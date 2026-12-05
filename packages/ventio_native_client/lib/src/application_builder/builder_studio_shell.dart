@@ -15,6 +15,7 @@ import '../application_manager/local_extension_store.dart';
 import '../application_manager/local_application_templates.dart';
 import '../applications/local_application_navigation_catalog.dart';
 import '../platform/applications/local_application_service.dart';
+import '../application_runtime/local_global_search_page.dart';
 import '../host/host_credentials.dart';
 import '../host/host_diagnostics.dart';
 import '../host/host_device_management.dart';
@@ -44,6 +45,8 @@ import '../platform/system_settings/system_settings_page.dart';
 import '../platform/attachments/local_record_attachment_service.dart';
 import '../platform/workspaces/local_sandbox_service.dart';
 import '../platform/workspaces/workspace_page.dart';
+import '../platform/workspaces/local_workspace_preferences.dart';
+import '../database/workspace_store.dart';
 
 import 'builder_host_support.dart';
 import 'builder_support.dart';
@@ -115,6 +118,10 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
   List<LocalExtension> _extensions = const [];
   List<LocalApplicationNavigationTarget> _applicationNavigationEntries =
       const [];
+  WorkspaceStore? _localWorkspaceStore;
+  String? _localWorkspaceOwnerKey;
+  LocalWorkspacePreferencesService? _localWorkspacePreferencesService;
+  LocalWorkspacePreferences? _localWorkspacePreferences;
   String _applicationNavigationRevision = '[]';
   HostConnectionProfile? _hostProfile;
   HostSessionIdentity? _hostIdentity;
@@ -147,6 +154,9 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
 
   String _applicationPageId(String routeId) =>
       '$_applicationPagePrefix$routeId';
+
+  String _workspaceShortcutId(String routeId) => 'workspace-shortcut:$routeId';
+  String _workspaceViewId(String viewId) => 'workspace-view:$viewId';
 
   String _navigationRevisionFor(
     List<LocalApplicationNavigationTarget> entries,
@@ -247,6 +257,141 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
       }
     }
     return sections;
+  }
+
+  List<VentioWorkspaceSection> _configuredWorkspaceSections(
+    BuildContext context,
+  ) {
+    final preferences = _localWorkspacePreferences;
+    if (!widget.standaloneMode || preferences == null) return const [];
+    LocalApplicationNavigationTarget? targetFor(String routeId) {
+      for (final target in _applicationNavigationEntries) {
+        if (target.routeId == routeId) return target;
+      }
+      return null;
+    }
+    void open(String routeId) {
+      unawaited(() async {
+        final service = _localWorkspacePreferencesService;
+        if (service == null) return;
+        try {
+          await service.authorizeRoute(routeId);
+          await _openLocalApplicationEntry(routeId);
+        } on Object {
+          await _load();
+        }
+      }());
+    }
+    return [
+      for (final routeId in preferences.shortcutRouteIds)
+        if (targetFor(routeId) case final target?)
+          VentioWorkspaceSection(
+            id: _workspaceShortcutId(routeId),
+            label: target.pageTitle,
+            icon: builderGeneratedPageIcon(target.pageIcon),
+            parentId: 'workspaces',
+            builder: (context) => _localApplicationTargetPage(context, target),
+            onOpen: () => open(routeId),
+          ),
+      for (final view in preferences.savedViews)
+        if (targetFor(view.routeId) case final target?)
+          VentioWorkspaceSection(
+            id: _workspaceViewId(view.id),
+            label: view.title,
+            icon: Icons.bookmark_outline,
+            parentId: 'workspaces',
+            builder: (_) => LocalWorkspaceSavedViewPage(
+              store: widget.store,
+              applicationService: _applications,
+              scope: widget.scope,
+              view: view,
+            ),
+            onOpen: () => unawaited(_openLocalSavedView(view)),
+          ),
+    ];
+  }
+
+  Future<void> _openLocalSavedView(LocalWorkspaceSavedView view) async {
+    try {
+      final service = _localWorkspacePreferencesService;
+      if (service == null) throw _unavailableApplicationTarget();
+      await service.authorizeRoute(view.routeId);
+      await _pageNavigator.push<void>(
+        MaterialPageRoute<void>(
+          settings: RouteSettings(name: 'saved-view:${view.id}'),
+          builder: (_) => LocalWorkspaceSavedViewPage(
+            store: widget.store,
+            applicationService: _applications,
+            scope: widget.scope,
+            view: view,
+          ),
+        ),
+      );
+    } on Object {
+      await _load();
+      if (mounted) _message('This saved view is unavailable under current permissions.');
+    }
+  }
+
+  Widget _localWorkspaceBuilder(BuildContext context) {
+    final preferences = _localWorkspacePreferences;
+    if (preferences == null) {
+      return const Center(
+        child: Text('Workspace configuration is unavailable under current permissions.'),
+      );
+    }
+    return LocalWorkspaceBuilderPage(
+      key: ValueKey('local-workspace-builder:${_localWorkspaceOwnerKey ?? 'none'}'),
+      initial: preferences,
+      targets: List.unmodifiable(_applicationNavigationEntries),
+      onSave: _saveLocalWorkspacePreferences,
+    );
+  }
+
+  Widget _localWorkspaceDashboard(BuildContext context) {
+    final preferences = _localWorkspacePreferences;
+    if (preferences == null) {
+      return const Center(child: Text('Dashboard is unavailable.'));
+    }
+    final targets = {
+      for (final target in _applicationNavigationEntries) target.routeId: target,
+    };
+    return ListView(
+      padding: const EdgeInsets.all(24),
+      children: [
+        Text(preferences.title, style: Theme.of(context).textTheme.headlineSmall),
+        if (preferences.dashboardRouteIds.isEmpty)
+          const Padding(
+            padding: EdgeInsets.all(16),
+            child: Text('Configure page slots in Workspace Builder.'),
+          ),
+        for (final routeId in preferences.dashboardRouteIds)
+          if (targets[routeId] case final target?)
+            Card(
+              key: ValueKey('s059-dashboard-card:$routeId'),
+              child: ListTile(
+                leading: Icon(builderGeneratedPageIcon(target.pageIcon)),
+                title: Text(target.pageTitle),
+                subtitle: Text(target.moduleName),
+                trailing: const Icon(Icons.open_in_new),
+                onTap: () async {
+                  final service = _localWorkspacePreferencesService;
+                  if (service == null) return;
+                  try {
+                    await service.authorizeRoute(routeId);
+                    await _openLocalApplicationEntry(routeId);
+                  } on Object {
+                    await _load();
+                  }
+                },
+              ),
+            ),
+        const Padding(
+          padding: EdgeInsets.all(16),
+          child: Text('Analytics cards are planned for Stage 088.'),
+        ),
+      ],
+    );
   }
 
   Future<void> _refreshWorkspaceQueue() async {
@@ -361,6 +506,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
     WidgetsBinding.instance.removeObserver(this);
     _workspaceTimer?.cancel();
     _identityRequest++;
+    _localWorkspaceStore?.close();
     super.dispose();
   }
 
@@ -388,6 +534,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
         }
         final extensions = await _applications.listExtensions();
         final navigationEntries = await _loadNavigationEntriesForDisplay();
+        await _loadLocalWorkspacePreferences(navigationEntries);
         if (!mounted) return;
         _applicationNavigationEntries = navigationEntries;
         _applicationNavigationRevision = _navigationRevisionFor(
@@ -443,6 +590,71 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
     }
   }
 
+  Future<void> _loadLocalWorkspacePreferences(
+    List<LocalApplicationNavigationTarget> targets,
+  ) async {
+    try {
+      final session = widget.store.authenticatedLocalSession;
+      if (session == null ||
+          !session.permissions.contains('platform.extensions.read') ||
+          !session.permissions.contains('platform.records.read')) {
+        _localWorkspacePreferencesService = null;
+        _localWorkspacePreferences = null;
+        await _localWorkspaceStore?.close();
+        _localWorkspaceStore = null;
+        _localWorkspaceOwnerKey = null;
+        return;
+      }
+      final ownerKey = jsonEncode([session.workspaceId, session.userId]);
+      if (_localWorkspaceOwnerKey != ownerKey ||
+          _localWorkspaceStore == null) {
+        await _localWorkspaceStore?.close();
+        final directory = await ventioApplicationSupportDirectory();
+        final store = await WorkspaceStore.openLocal(
+          factory: databaseFactoryForCurrentPlatform(),
+          path: p.join(directory.path, 'ventio_workspace.sqlite3'),
+          workspaceId: session.workspaceId,
+          userId: session.userId,
+        );
+        _localWorkspaceStore = store;
+        _localWorkspaceOwnerKey = ownerKey;
+        _localWorkspacePreferencesService = LocalWorkspacePreferencesService(
+          localStore: widget.store,
+          workspaceStore: store,
+        );
+      }
+      final service = _localWorkspacePreferencesService;
+      _localWorkspacePreferences = service == null
+          ? null
+          : await service.read(targets: targets);
+    } on Object {
+      _localWorkspacePreferencesService = null;
+      _localWorkspacePreferences = null;
+      await _localWorkspaceStore?.close();
+      _localWorkspaceStore = null;
+      _localWorkspaceOwnerKey = null;
+    }
+  }
+
+  Future<void> _saveLocalWorkspacePreferences(
+    LocalWorkspacePreferences preferences,
+  ) async {
+    final service = _localWorkspacePreferencesService;
+    if (service == null) throw _unavailableApplicationTarget();
+    final currentTargets = await _loadNavigationEntriesForDisplay();
+    final saved = await service.save(
+      preferences: preferences,
+      targets: currentTargets,
+    );
+    if (mounted) {
+      setState(() {
+        _applicationNavigationEntries = currentTargets;
+        _localWorkspacePreferences = saved;
+        _applicationNavigationRevision = _navigationRevisionFor(currentTargets);
+      });
+    }
+  }
+
   String _localSessionFingerprint(LocalWorkspaceSession? session) {
     if (session == null) return 'no-current-local-session';
     final permissions = session.permissions.toList()..sort();
@@ -470,6 +682,42 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
         if (!entries.any((entry) => entry.moduleId == moduleId)) {
           throw _unavailableApplicationTarget();
         }
+      } else if (sectionId == 'workspaces' && widget.standaloneMode) {
+        final service = _localWorkspacePreferencesService;
+        if (service == null) throw _unavailableApplicationTarget();
+        await widget.store.requireLocalPermission('platform.extensions.read');
+        await widget.store.requireLocalPermission('platform.records.read');
+        final entries = await _navigationCatalog.loadEntries();
+        _setApplicationNavigationEntries(entries);
+        final preferences = await service.read(targets: entries);
+        if (mounted) setState(() => _localWorkspacePreferences = preferences);
+      } else if (sectionId == 'workspace-dashboard' &&
+          widget.standaloneMode) {
+        final service = _localWorkspacePreferencesService;
+        if (service == null) throw _unavailableApplicationTarget();
+        await widget.store.requireLocalPermission('platform.extensions.read');
+        await widget.store.requireLocalPermission('platform.records.read');
+        final entries = await _navigationCatalog.loadEntries();
+        _setApplicationNavigationEntries(entries);
+        final preferences = await service.read(targets: entries);
+        if (mounted) setState(() => _localWorkspacePreferences = preferences);
+      } else if (sectionId.startsWith('workspace-shortcut:') &&
+          widget.standaloneMode) {
+        final routeId = sectionId.substring('workspace-shortcut:'.length);
+        final service = _localWorkspacePreferencesService;
+        if (service == null) throw _unavailableApplicationTarget();
+        await service.authorizeRoute(routeId);
+      } else if (sectionId.startsWith('workspace-view:') &&
+          widget.standaloneMode) {
+        final viewId = sectionId.substring('workspace-view:'.length);
+        final view = _localWorkspacePreferences?.savedViews
+            .where((item) => item.id == viewId)
+            .firstOrNull;
+        final service = _localWorkspacePreferencesService;
+        if (view == null || service == null) {
+          throw _unavailableApplicationTarget();
+        }
+        await service.authorizeRoute(view.routeId);
       } else if (sectionId == 'studio' ||
           (widget.standaloneMode && sectionId == 'applications')) {
         await widget.store.requireLocalPermission('platform.extensions.read');
@@ -478,6 +726,12 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
             await _loadNavigationEntriesForDisplay(),
           );
         }
+      } else if (widget.standaloneMode && sectionId == 'global-search') {
+        await widget.store.requireLocalPermission('platform.extensions.read');
+        await widget.store.requireLocalPermission('platform.records.read');
+        _setApplicationNavigationEntries(
+          await _loadNavigationEntriesForDisplay(),
+        );
       }
     } on Object catch (error) {
       if (error is! ExtensionStoreException ||
@@ -2418,6 +2672,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
         _identityFingerprint(_hostIdentity),
         _localAuthorizationRevision,
         _applicationNavigationRevision,
+        _localWorkspacePreferences?.toJson(),
       ]),
       connectionLabel: connectionLabel,
       connectionIcon: _hostProfile == null
@@ -2435,6 +2690,36 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
           icon: Icons.home_outlined,
           builder: _workspaceHome,
         ),
+        if (widget.standaloneMode && !widget.sandboxMode)
+          VentioWorkspaceSection(
+            id: 'workspaces',
+            label: 'Workspace Builder',
+            icon: Icons.space_dashboard_outlined,
+            builder: _localWorkspaceBuilder,
+          ),
+        if (widget.standaloneMode && !widget.sandboxMode)
+          ..._configuredWorkspaceSections(context),
+        if (widget.standaloneMode &&
+            !widget.sandboxMode &&
+            _localWorkspacePreferences != null)
+          VentioWorkspaceSection(
+            id: 'workspace-dashboard',
+            label: 'Dashboard',
+            icon: Icons.dashboard_outlined,
+            parentId: 'workspaces',
+            builder: _localWorkspaceDashboard,
+          ),
+        if (widget.standaloneMode && !widget.sandboxMode)
+          VentioWorkspaceSection(
+            id: 'global-search',
+            label: 'Global search',
+            icon: Icons.search,
+            builder: (_) => LocalGlobalSearchPage(
+              store: widget.store,
+              applicationService: _applications,
+              scope: widget.scope,
+            ),
+          ),
         VentioWorkspaceSection(
           id: 'applications',
           label: 'Applications',

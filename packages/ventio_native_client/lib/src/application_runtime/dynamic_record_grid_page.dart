@@ -1,16 +1,22 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../application_manager/local_extension_store.dart';
 import '../records/local_record_models.dart';
 import '../platform/applications/local_application_service.dart';
+import '../platform/applications/local_csv_export_service.dart';
 import '../platform/applications/local_ui_action_dispatcher.dart';
 import '../platform/applications/local_grid_preferences_service.dart';
 import '../platform/attachments/local_record_attachment_service.dart';
 import '../platform/localization/app_localization.dart';
 import 'dynamic_record_details_page.dart';
 import 'dynamic_record_form_page.dart';
+import '../records/local_csv_import_dialog.dart';
 
 const _gridPageSize = 50;
 const _gridMaximumRecords = 1000;
@@ -61,9 +67,11 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   bool _saving = false;
   bool _hasNextPage = false;
   bool _limitReached = false;
+  bool _exporting = false;
   String? _error;
   int _pageIndex = 0;
   int _generation = 0;
+  final Map<String, int> _bulkSelectedRevisions = {};
   String? _selectedRecordId;
   String? _selectedField;
   String? _editingRecordId;
@@ -123,6 +131,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         oldWidget.definition.name != widget.definition.name ||
         oldWidget.scope != widget.scope) {
       _pageIndex = 0;
+      _bulkSelectedRevisions.clear();
       _sortFieldSelections = const [];
       _sortAscending = const [];
       _groupBy = null;
@@ -400,7 +409,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       _loading = false;
       return;
     }
-    if (reset) _pageIndex = 0;
+    if (reset) {
+      _pageIndex = 0;
+      _bulkSelectedRevisions.clear();
+    }
     if (_pageIndex >= _gridMaximumRecords ~/ _gridPageSize) {
       _pageIndex = (_gridMaximumRecords ~/ _gridPageSize) - 1;
     }
@@ -782,12 +794,181 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     }
   }
 
+  Future<void> _bulkEditSelected() async {
+    final selected = [
+      for (final record in _records)
+        if (_bulkSelectedRevisions[record.recordId] == record.revision &&
+            record.documentStatus == 0)
+          record,
+    ];
+    if (selected.isEmpty ||
+        selected.length != _bulkSelectedRevisions.length ||
+        !_writableFields.isNotEmpty ||
+        !widget.definition.operations.contains('update')) {
+      return;
+    }
+    final fields = [
+      for (final field in widget.definition.fields)
+        if (_writableFields.contains(field.name) &&
+            field.childDocType == null &&
+            field.calculation == null &&
+            !field.readOnly &&
+            const {
+              'text', 'long_text', 'integer', 'decimal', 'boolean', 'date',
+              'datetime', 'enum', 'reference',
+            }.contains(field.type))
+          field,
+    ];
+    if (fields.isEmpty) return;
+    var fieldName = fields.first.name;
+    final controller = TextEditingController(
+      text: selected.first.values[fieldName]?.toString() ?? '',
+    );
+    final patch = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          final field = fields.firstWhere((item) => item.name == fieldName);
+          final parsed = _parseValue(field, controller.text);
+          final valid =
+              (controller.text.trim().isEmpty || parsed != null) &&
+              field.validate(parsed) == null;
+          return AlertDialog(
+            key: const ValueKey('s067-bulk-update-preview'),
+            title: Text('Bulk edit ${selected.length} records'),
+            content: SizedBox(
+              width: 420,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  DropdownButton<String>(
+                    key: const ValueKey('s067-bulk-update-field'),
+                    value: fieldName,
+                    items: [
+                      for (final item in fields)
+                        DropdownMenuItem(
+                          value: item.name,
+                          child: Text(item.name),
+                        ),
+                    ],
+                    onChanged: (value) {
+                      if (value == null) return;
+                      setDialogState(() {
+                        fieldName = value;
+                        controller.text =
+                            selected.first.values[fieldName]?.toString() ?? '';
+                      });
+                    },
+                  ),
+                  TextField(
+                    key: const ValueKey('s067-bulk-update-value'),
+                    controller: controller,
+                    decoration: InputDecoration(
+                      labelText: 'New ${field.name}',
+                      errorText: valid ? null : 'Enter a valid value.',
+                    ),
+                    onChanged: (_) => setDialogState(() {}),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text('Preview: authorized selected records'),
+                  for (final record in selected.take(12))
+                    Text(
+                      '${record.recordId}: ${_displayValue(record.values[field.name])} → ${_displayValue(parsed)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  if (selected.length > 12)
+                    Text('and ${selected.length - 12} more selected records'),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                key: const ValueKey('s067-bulk-update-apply'),
+                onPressed: valid
+                    ? () => Navigator.pop(context, {fieldName: parsed})
+                    : null,
+                child: const Text('Apply to all'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    controller.dispose();
+    if (patch == null || !mounted) return;
+    setState(() => _saving = true);
+    LocalBulkRecordUpdateReport report;
+    try {
+      report = await _applications.applyBulkRecordUpdate(
+        request: LocalBulkRecordUpdateRequest(
+          moduleId: widget.moduleId,
+          docTypeName: widget.definition.name,
+          scope: widget.scope,
+          records: [
+            for (final record in selected)
+              LocalBulkRecordUpdate(
+                recordId: record.recordId,
+                expectedRevision: record.revision,
+              ),
+          ],
+          values: patch,
+        ),
+      );
+    } on Object {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          key: ValueKey('s067-bulk-update-error'),
+          content: Text('No records were changed. Reload and try again.'),
+        ),
+      );
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _saving = false;
+      if (report.committed) _bulkSelectedRevisions.clear();
+    });
+    if (!report.committed) {
+      final failed = report.rows.where((row) => row.status == 'FAILED').firstOrNull;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          key: const ValueKey('s067-bulk-update-failed'),
+          content: Text(
+            'No records were changed${failed?.errorCode == null ? '.' : ' (${failed!.errorCode}).'}',
+          ),
+        ),
+      );
+    }
+    await _loadPage();
+  }
+
+  String _displayValue(Object? value) => value == null ? '—' : value.toString();
+
+  void _toggleBulkRow(LocalExtensionRecord record, bool selected) {
+    setState(() {
+      if (selected) {
+        _bulkSelectedRevisions[record.recordId] = record.revision;
+      } else {
+        _bulkSelectedRevisions.remove(record.recordId);
+      }
+    });
+  }
+
   Future<void> _changePage(int delta) async {
     if (_loading) return;
     final next = _pageIndex + delta;
     if (next < 0 || next >= _gridMaximumRecords ~/ _gridPageSize) return;
     if (delta > 0 && !_hasNextPage) return;
     _clearEditor();
+    _bulkSelectedRevisions.clear();
     setState(() => _pageIndex = next);
     await _loadPage();
     _reconcileSelection();
@@ -871,6 +1052,162 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       ),
     );
     if (changed == true) await _loadPage(reset: true);
+  }
+
+  Future<void> _importCsv() async {
+    final committed = await showDialog<bool>(
+      context: context,
+      builder: (context) => LocalCsvImportDialog(
+        store: widget.store,
+        moduleId: widget.moduleId,
+        definition: widget.definition,
+        scope: widget.scope,
+        writableFields: Set.unmodifiable(_writableFields),
+      ),
+    );
+    if (committed == true && mounted) await _loadPage(reset: true);
+  }
+
+  Future<File?> _chooseCsvDestination() async {
+    final directory = await getApplicationDocumentsDirectory();
+    if (!mounted) return null;
+    final safeName = widget.definition.name.replaceAll(
+      RegExp(r'[^A-Za-z0-9._-]'),
+      '_',
+    );
+    final controller = TextEditingController(
+      text: p.join(directory.path, '${safeName}_export.csv'),
+    );
+    final formKey = GlobalKey<FormState>();
+    final path = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Export CSV'),
+        content: Form(
+          key: formKey,
+          child: TextFormField(
+            key: const ValueKey('csv-export-destination'),
+            controller: controller,
+            autofocus: true,
+            decoration: const InputDecoration(
+              labelText: 'File path',
+              helperText: 'Choose an absolute path in an existing folder.',
+            ),
+            validator: (value) {
+              final candidate = value?.trim() ?? '';
+              if (candidate.isEmpty || !p.isAbsolute(candidate)) {
+                return 'Enter an absolute file path.';
+              }
+              if (p.extension(candidate).toLowerCase() != '.csv') {
+                return 'Choose a .csv filename.';
+              }
+              return null;
+            },
+            onFieldSubmitted: (_) {
+              if (formKey.currentState?.validate() == true) {
+                Navigator.pop(context, controller.text.trim());
+              }
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            key: const ValueKey('csv-export-confirm'),
+            onPressed: () {
+              if (formKey.currentState?.validate() == true) {
+                Navigator.pop(context, controller.text.trim());
+              }
+            },
+            child: const Text('Export'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (path == null) return null;
+    return File(path);
+  }
+
+  Future<void> _exportCsv() async {
+    if (_exporting || _loading) return;
+    final selectedFields = _visibleColumns
+        .map((column) => column.fieldName)
+        .toList(growable: false);
+    if (selectedFields.isEmpty) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('No readable fields are available.')),
+        );
+      return;
+    }
+    File? destination;
+    try {
+      destination = await _chooseCsvDestination();
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(content: Text('CSV export is unavailable.')),
+          );
+      }
+      return;
+    }
+    final selectedDestination = destination;
+    if (selectedDestination == null || !mounted) return;
+    setState(() => _exporting = true);
+    try {
+      final result =
+          await LocalCsvExportService(
+            LocalApplicationCsvExportSource(_applications),
+          ).export(
+            destination: selectedDestination,
+            moduleId: widget.moduleId,
+            docTypeName: widget.definition.name,
+            scope: widget.scope,
+            selectedFields: selectedFields,
+            search: _searchController.text,
+            filterField: _filterField,
+            filterContains: _filterController.text,
+            sortTerms: [
+              for (var index = 0; index < _sortFieldSelections.length; index++)
+                if (_sortFieldSelections[index] case final fieldName?)
+                  LocalRecordSortTerm(
+                    fieldName: fieldName,
+                    ascending: index < _sortAscending.length
+                        ? _sortAscending[index]
+                        : true,
+                  ),
+            ],
+            isCancelled: () => !mounted,
+          );
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text('Exported ${result.recordCount} records.')),
+          );
+      }
+    } on LocalCsvExportCancelled {
+      // Leaving the page cancels between records and removes the partial file.
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+              content: Text('CSV export failed. No file was published.'),
+            ),
+          );
+      }
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
   }
 
   Widget _cell(LocalExtensionRecord record, LocalGridColumnPreference column) {
@@ -971,10 +1308,38 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   Widget build(BuildContext context) {
     final columns = _visibleColumns;
     final canCreate = widget.definition.operations.contains('create');
+    final canBulkEdit = widget.definition.operations.contains('update') &&
+        _writableFields.isNotEmpty;
+    final canApplyBulkSelection = _bulkSelectedRevisions.isNotEmpty &&
+        _bulkSelectedRevisions.entries.every((entry) {
+          final record = _records
+              .where((item) => item.recordId == entry.key)
+              .firstOrNull;
+          return record != null &&
+              record.revision == entry.value &&
+              record.documentStatus == 0;
+        });
+    final canImport =
+        _writableFields.isNotEmpty &&
+        (widget.definition.operations.contains('create') ||
+            widget.definition.operations.contains('update'));
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.definition.pageTitle),
         actions: [
+          if (canBulkEdit)
+            TextButton.icon(
+              key: const ValueKey('s067-bulk-update-open'),
+              onPressed: _loading || _saving || !canApplyBulkSelection
+                  ? null
+                  : _bulkEditSelected,
+              icon: const Icon(Icons.edit_note),
+              label: Text(
+                _bulkSelectedRevisions.isEmpty
+                    ? 'Bulk edit'
+                    : 'Bulk edit (${_bulkSelectedRevisions.length})',
+              ),
+            ),
           for (final action in widget.definition.actions.where(
             (item) => item.placement == 'listToolbar',
           ))
@@ -990,6 +1355,20 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                 }),
                 label: Text(label),
               ),
+          IconButton(
+            key: const ValueKey('s068-local-csv-import'),
+            tooltip: 'Import CSV',
+            onPressed: _loading || !canImport ? null : _importCsv,
+            icon: const Icon(Icons.file_upload_outlined),
+          ),
+          IconButton(
+            key: const ValueKey('s069-local-csv-export'),
+            tooltip: 'Export CSV',
+            onPressed: _loading || _exporting || _visibleColumns.isEmpty
+                ? null
+                : _exportCsv,
+            icon: const Icon(Icons.file_download_outlined),
+          ),
           IconButton(
             tooltip: 'Refresh records',
             onPressed: _loading ? null : _loadPage,
@@ -1010,6 +1389,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (_exporting)
+                const LinearProgressIndicator(
+                  key: ValueKey('s069-local-csv-export-progress'),
+                ),
               TextField(
                 controller: _searchController,
                 decoration: const InputDecoration(
@@ -1187,7 +1570,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                 children: [
                                   Row(
                                     children: [
-                                      const SizedBox(width: 128),
+                                      const SizedBox(width: 176),
                                       for (final column in columns)
                                         SizedBox(
                                           width: column.widthLogicalPixels
@@ -1265,9 +1648,28 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                     Row(
                                       children: [
                                         SizedBox(
-                                          width: 128,
+                                          width: 176,
                                           child: Row(
                                             children: [
+                                              SizedBox(
+                                                width: 44,
+                                                child: Checkbox(
+                                                  key: ValueKey(
+                                                    's067-bulk-select:${record.recordId}',
+                                                  ),
+                                                  value: _bulkSelectedRevisions
+                                                      .containsKey(record.recordId),
+                                                  onChanged:
+                                                      canBulkEdit &&
+                                                          record.documentStatus == 0
+                                                      ? (value) =>
+                                                            _toggleBulkRow(
+                                                              record,
+                                                              value ?? false,
+                                                            )
+                                                      : null,
+                                                ),
+                                              ),
                                               IconButton(
                                                 key: ValueKey<String>(
                                                   's050-grid-open-record:${record.recordId}',
