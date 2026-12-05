@@ -62,16 +62,18 @@ class _LocalAuditDenial {
   final String correlationId;
 }
 
-/// Keeps successful audit appends in the import transaction and defers
+/// Keeps successful audit appends in their write transaction and defers
 /// denial events until that transaction has rolled back.
 class _LocalTransactionAuditView implements LocalAuditEventPort {
   const _LocalTransactionAuditView(
     this._parent,
-    this._denials,
+    this._denials, {
+    this.redactDeniedTarget = false,
   );
 
   final LocalAuditEventPort _parent;
   final List<_LocalAuditDenial> _denials;
+  final bool redactDeniedTarget;
 
   @override
   Future<void> appendSuccess(
@@ -99,9 +101,9 @@ class _LocalTransactionAuditView implements LocalAuditEventPort {
   }) async {
     _denials.add(
       _LocalAuditDenial(
-        action: action,
-        targetKind: targetKind,
-        targetId: targetId,
+        action: redactDeniedTarget ? 'authorization.denied' : action,
+        targetKind: redactDeniedTarget ? 'record' : targetKind,
+        targetId: redactDeniedTarget ? null : targetId,
         reasonCode: reasonCode,
         correlationId: correlationId,
       ),
@@ -956,6 +958,10 @@ class LocalRecordRepository
       }
 
       final report = await _transactions.runRetryingWrite((transaction) async {
+        // The transaction boundary may rerun this callback after a retryable
+        // conflict. Keep the invocation result ledger to the active attempt.
+        completed.clear();
+
         Future<void> requireBusinessRulePermission(String permission) async {
           try {
             await _identity.requireLocalPermissionWithin(
@@ -967,9 +973,9 @@ class LocalRecordRepository
             if (reason != null) {
               deferredAuditDenials.add(
                 _LocalAuditDenial(
-                  action: 'business_rule.apply',
-                  targetKind: 'business_rule',
-                  targetId: definition.id,
+                  action: 'authorization.denied',
+                  targetKind: 'record',
+                  targetId: null,
                   reasonCode: reason,
                   correlationId: _identityIds.newLocalIdentityId(),
                 ),
@@ -991,7 +997,11 @@ class LocalRecordRepository
           clock: _clock,
           auditEvents: auditEvents == null
               ? null
-              : _LocalTransactionAuditView(auditEvents!, deferredAuditDenials),
+              : _LocalTransactionAuditView(
+                  auditEvents!,
+                  deferredAuditDenials,
+                  redactDeniedTarget: true,
+                ),
           revisionHistory: revisionHistory,
           sharedOperationPolicy: sharedOperationPolicy,
         );
@@ -1031,6 +1041,8 @@ class LocalRecordRepository
 
         for (var index = 0; index < invocations.length; index++) {
           final invocation = invocations[index];
+          final deferredDenialCountBeforeInvocation =
+              deferredAuditDenials.length;
           try {
             final recordsByAlias = <String, LocalExtensionRecord>{};
             final snapshotsByAlias = <String, Map<String, dynamic>>{};
@@ -1107,7 +1119,7 @@ class LocalRecordRepository
             for (final entry in evaluation.patchesByAlias.entries) {
               if (entry.value.isEmpty) continue;
               final binding = invocation.recordsByAlias[entry.key]!;
-              await scopedRepository.updateRecord(
+              final updated = await scopedRepository.updateRecord(
                 moduleId: binding.moduleId,
                 docTypeName: binding.docTypeName,
                 recordId: binding.recordId,
@@ -1115,7 +1127,9 @@ class LocalRecordRepository
                 expectedRevision: binding.expectedRevision,
                 values: Map<String, dynamic>.of(entry.value),
               );
-              changedRecords++;
+              if (updated.revision != binding.expectedRevision) {
+                changedRecords++;
+              }
             }
             completed.add(
               LocalBusinessRuleInvocationResult(
@@ -1125,14 +1139,15 @@ class LocalRecordRepository
               ),
             );
           } on Object catch (error) {
-            if (localAuditDenialReason(error) case final reason?) {
+            final reason = localAuditDenialReason(error);
+            if (reason != null &&
+                deferredAuditDenials.length ==
+                    deferredDenialCountBeforeInvocation) {
               deferredAuditDenials.add(
                 _LocalAuditDenial(
-                  action: 'business_rule.apply',
+                  action: 'authorization.denied',
                   targetKind: 'record',
-                  targetId: invocation.recordsByAlias.values
-                      .map((binding) => binding.recordId)
-                      .join(','),
+                  targetId: null,
                   reasonCode: reason,
                   correlationId: _identityIds.newLocalIdentityId(),
                 ),

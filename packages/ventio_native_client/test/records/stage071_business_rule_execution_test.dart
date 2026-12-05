@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/audit/local_audit_event_repository.dart';
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
 import 'package:ventio_native_client/src/platform/audit/local_audit_trail_service.dart';
 import 'package:ventio_native_client/src/platform/records/local_record_revision_history_service.dart';
@@ -619,6 +620,33 @@ void main() {
       );
       expect(duplicate.committed, isFalse);
       expect(duplicate.rows.first.errorCode, 'DUPLICATE_BUSINESS_RULE_TARGET');
+
+      final duplicateAliasesRule = _rule(
+        condition: _literal(BusinessRuleValueType.boolean, true),
+        operations: [
+          _setField(
+            _field('amount', alias: 'asset'),
+            _literal(BusinessRuleValueType.integer, 9),
+          ),
+          _setField(
+            _field('amount', alias: 'other'),
+            _literal(BusinessRuleValueType.integer, 10),
+          ),
+        ],
+      );
+      final duplicateAliases = await fixture.store.applyBusinessRuleBatch(
+        request: _request(duplicateAliasesRule, [
+          _invocation({
+            'asset': _binding('asset-malformed'),
+            'other': _binding('asset-malformed'),
+          }),
+        ]),
+      );
+      expect(duplicateAliases.committed, isFalse);
+      expect(
+        duplicateAliases.rows.first.errorCode,
+        'DUPLICATE_BUSINESS_RULE_BINDING',
+      );
       final unchanged = await fixture.store.getRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
@@ -759,6 +787,153 @@ void main() {
       expect(report.failed, 101);
       expect(report.rows, hasLength(100));
       expect(report.rows.every((row) => row.errorCode == 'BUSINESS_RULE_BATCH_LIMIT'), isTrue);
+    } finally {
+      await _closeFixture(fixture);
+    }
+  });
+
+  test('S071-NATIVE-EXEC13 unchanged patches report no changed records', () async {
+    final fixture = await _openFixture();
+    try {
+      final record = await _createAsset(fixture.store, 'asset-noop', 2);
+      final rule = _rule(
+        condition: _literal(BusinessRuleValueType.boolean, true),
+        operations: [_setField(_field('amount'), _literal(BusinessRuleValueType.integer, 2))],
+      );
+      final report = await fixture.store.applyBusinessRuleBatch(
+        request: _request(rule, [
+          _invocation({'asset': _binding(record.recordId)}),
+        ]),
+      );
+
+      expect(report.committed, isTrue);
+      expect(report.rows.single.status, 'SUCCEEDED');
+      expect(report.rows.single.changedRecords, 0);
+      final unchanged = await fixture.store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: record.recordId,
+        scope: _scope,
+      );
+      expect(unchanged?.revision, record.revision);
+    } finally {
+      await _closeFixture(fixture);
+    }
+  });
+
+  test('S071-NATIVE-EXEC14 transaction denial persists a redacted audit event', () async {
+    final fixture = await _openFixture();
+    try {
+      final record = await _createAsset(fixture.store, 'asset-private', 2);
+      final member = await fixture.store.createLocalUser(
+        username: 's071_rule_policy_reader',
+        displayName: 'S071 Policy Reader',
+        password: 'S071-policy-reader-password',
+      );
+      final role = await fixture.store.createLocalRole(name: 'S071 Policy Reader');
+      await fixture.store.assignLocalRole(userId: member.userId, roleId: role.roleId);
+      await fixture.store.setLocalRolePermission(
+        roleId: role.roleId,
+        permission: 'platform.records.read',
+        effect: LocalPermissionEffect.allow,
+      );
+      await fixture.store.setLocalRolePermission(
+        roleId: role.roleId,
+        permission: 'platform.records.update',
+        effect: LocalPermissionEffect.allow,
+      );
+      fixture.store.signOutLocalOwner();
+      await fixture.store.internalAuthenticateLocalUser(
+        username: 's071_rule_policy_reader',
+        password: 'S071-policy-reader-password',
+      );
+      final rule = _rule(
+        condition: _literal(BusinessRuleValueType.boolean, true),
+        operations: [_setField(_field('amount'), _literal(BusinessRuleValueType.integer, 9))],
+      );
+      final report = await fixture.store.applyBusinessRuleBatch(
+        request: _request(rule, [
+          _invocation({'asset': _binding(record.recordId)}),
+        ]),
+      );
+
+      expect(report.committed, isFalse);
+      expect(report.rows.single.errorCode, 'LOCAL_RECORD_PERMISSION_DENIED');
+      fixture.store.signOutLocalOwner();
+      await fixture.store.authenticateLocalOwner(username: _username, password: _password);
+      final denials = (await LocalAuditTrailService(fixture.store).readRecent(limit: 100))
+          .where((event) =>
+              event.action == 'authorization.denied' &&
+              event.targetKind == 'record' &&
+              event.reasonCode == 'local_policy_unavailable')
+          .toList();
+      expect(denials, hasLength(1));
+      expect(denials.single.targetId, isNull);
+      expect(denials.single.outcome, LocalAuditOutcome.denied);
+      expect(denials.single.correlationId, isNotEmpty);
+    } finally {
+      await _closeFixture(fixture);
+    }
+  });
+
+  test('S071-NATIVE-EXEC15 update denial sanitizes nested audit targets', () async {
+    final fixture = await _openFixture();
+    try {
+      final record = await _createAsset(fixture.store, 'asset-update-private', 2);
+      final member = await fixture.store.createLocalUser(
+        username: 's071_rule_update_reader',
+        displayName: 'S071 Update Reader',
+        password: 'S071-update-reader-password',
+      );
+      final role = await fixture.store.createLocalRole(name: 'S071 Update Reader');
+      await fixture.store.assignLocalRole(userId: member.userId, roleId: role.roleId);
+      await fixture.store.setLocalRolePermission(
+        roleId: role.roleId,
+        permission: 'platform.records.read',
+        effect: LocalPermissionEffect.allow,
+      );
+      await fixture.store.setLocalRolePermission(
+        roleId: role.roleId,
+        permission: 'platform.records.update',
+        effect: LocalPermissionEffect.allow,
+      );
+      await fixture.store.setLocalRecordPolicy(
+        roleId: role.roleId,
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        operation: 'read',
+        effect: 'ALLOW',
+        predicate: const {'op': 'true'},
+      );
+      fixture.store.signOutLocalOwner();
+      await fixture.store.internalAuthenticateLocalUser(
+        username: 's071_rule_update_reader',
+        password: 'S071-update-reader-password',
+      );
+      final rule = _rule(
+        condition: _literal(BusinessRuleValueType.boolean, true),
+        operations: [_setField(_field('amount'), _literal(BusinessRuleValueType.integer, 9))],
+      );
+      final report = await fixture.store.applyBusinessRuleBatch(
+        request: _request(rule, [
+          _invocation({'asset': _binding(record.recordId)}),
+        ]),
+      );
+
+      expect(report.committed, isFalse);
+      expect(report.rows.single.errorCode, 'LOCAL_RECORD_PERMISSION_DENIED');
+      fixture.store.signOutLocalOwner();
+      await fixture.store.authenticateLocalOwner(username: _username, password: _password);
+      final denials = (await LocalAuditTrailService(fixture.store).readRecent(limit: 100))
+          .where((event) =>
+              event.action == 'authorization.denied' &&
+              event.targetKind == 'record' &&
+              event.reasonCode == 'local_policy_unavailable')
+          .toList();
+      expect(denials, hasLength(1));
+      expect(denials.single.targetId, isNull);
+      expect(denials.single.outcome, LocalAuditOutcome.denied);
+      expect(denials.single.correlationId, isNotEmpty);
     } finally {
       await _closeFixture(fixture);
     }
