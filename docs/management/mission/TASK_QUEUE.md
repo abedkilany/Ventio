@@ -1038,3 +1038,8 @@ S064 confirms explicit activation accepts any Core-valid mapping; only live/onSo
 ## S074 Native identity and UI heartbeat — 2026-12-05T22:24:36+02:00
 
 Source identity inventory is disjoint: S074 record integration NATIVE10–15 and NATIVE26–27; active binding repository NATIVE16–20; live refresh binding advancement NATIVE28–30; app-service wrappers NATIVE21–25; form action FORM01–04 reserved; editor activation EDITOR06–08 underway. S063 has started the DynamicRecordFormPage action and active-list wrapper. All authored identities are NOT_RUN; no checks ran.
+
+ 
+## S074 onSourceChange transaction integration assigned — 2026-12-05T22:27:13+02:00
+
+The S070 task now includes invoking the live mapping coordinator before the ordinary source-update transaction commits, using trusted current actor and exact scope/source schema+revision/changed-field metadata. A mapping denial/stale result rolls the source write and outbox back with target writes; no-op updates do not emit a source change, and mapped target updates suppress recursive re-entry in bounded v1. S064's repository is adding same-transaction actor/session reauthorization and binding revision advancement. New source case ranges: S070 NATIVE31–34; S064 NATIVE35–36 if not already covered. No automated checks ran.
