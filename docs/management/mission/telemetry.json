@@ -29,7 +29,7 @@
     "tree": "9d156dd886709d3f344ca3b392c32bbc6b2a32d5"
   },
   "runtime": {
-    "as_of": "2026-12-05T20:27:45+02:00",
+    "as_of": "2026-12-05T20:29:59+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,33 +39,33 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T20:27:45+02:00"
+      "observed_at": "2026-12-05T20:29:59+02:00"
     },
     "developers": [
       {
         "slot": 1,
-        "id": "/root/s064_calendar",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S072-STORE-CONTRACT-CLARIFICATION",
+        "id": "/root/s070_preflight",
+        "status": "REVIEWING",
+        "task_id": "W02-S072-STORE-CONTRACT-CLARIFICATION-REVIEW",
         "attempt": 1,
         "stage": "072",
-        "assignment_at": "2026-12-05T20:27:45+02:00",
-        "started_at": "2026-12-05T20:27:45+02:00",
-        "worktree": "/workspace/Ventio-wave02-s072-store-contract-fix",
-        "branch": "worker/vads-wave-02-s072-store-contract-fix",
+        "assignment_at": "2026-12-05T20:29:59+02:00",
+        "started_at": "2026-12-05T20:29:59+02:00",
+        "worktree": "/workspace/Ventio-wave02-s072-store-contract-fix-review",
+        "branch": "DETACHED@cf571d1b2ebe247438a85638fab2c7d75959282b",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T20:27:45+02:00"
+        "observed_at": "2026-12-05T20:29:59+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مراجعة storage contract وجدت تضارب receipt key وممر fallback لـdraft؛ تصحيح موثق نشط قبل إدماج proposal.",
-    "next_step_ar": "توحيد المفتاح واشتراط package snapshot مثبت داخل معاملة التنفيذ ثم مراجعة التصحيح."
+    "current_summary_ar": "تصحيح receipt key ورفض fallback لـdraft تم تسليمه؛ مراجعة مستقلة نشطة. التنفيذ لا يزال غير موجود.",
+    "next_step_ar": "مراجعة التصحيح ثم دمج الوثائق المقترحة؛ إبقاء retention/restore/activation غير محسومة."
   },
   "tasks": [
     {
@@ -3254,9 +3254,9 @@
       "agent_id": "/root/s064_calendar",
       "assignment_at": "2026-12-05T20:27:45+02:00",
       "start_at": "2026-12-05T20:27:45+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-05T18:29:59Z",
       "integration_at": null,
-      "observed_at": "2026-12-05T20:27:45+02:00",
+      "observed_at": "2026-12-05T20:29:59+02:00",
       "candidate_sha": "6b002c04a0785f3b33ed046c901bb73127d4eefc",
       "candidate_tree": "d6097a0e2b5e016b4c91f492fec46ddc36d0055d",
       "worktree": "/workspace/Ventio-wave02-s072-store-contract-fix",
@@ -3269,8 +3269,33 @@
         "S072 Native contract proposal document only",
         "S072 authoring acceptance trace only"
       ],
-      "disposition": "S072_STORE_CONTRACT_CLARIFICATION_ACTIVE",
-      "latest_status": "Clarify unique key consistently as workspace/user/module/DocType/graph ID/version/execution ID with request hash mismatch conflict. Require active installed state and non-null installed_bundle_json; reject draft export fallback; revalidate snapshot atomically with apply. Docs only; no checks.",
+      "disposition": "S072_STORE_CONTRACT_CLARIFICATION_DELIVERED_REVIEW_PENDING",
+      "latest_status": "Delivered cf571d1b2ebe247438a85638fab2c7d75959282b / tree be705707e56d4e676815c5ea121c36d7da54cf80. Receipt key now graph/version-scoped consistently; different request hash conflicts. Requires active+installed and non-null stored snapshot; rejects export fallback and mandates atomic revalidation/hash. Other retention/migration/activation seams remain open. Docs only.",
+      "current_paths": []
+    },
+    {
+      "task_id": "W02-S072-STORE-CONTRACT-CLARIFICATION-REVIEW",
+      "attempt": 1,
+      "stage_id": "072",
+      "agent_id": "/root/s070_preflight",
+      "assignment_at": "2026-12-05T20:29:59+02:00",
+      "start_at": "2026-12-05T20:29:59+02:00",
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T20:29:59+02:00",
+      "candidate_sha": "cf571d1b2ebe247438a85638fab2c7d75959282b",
+      "candidate_tree": "be705707e56d4e676815c5ea121c36d7da54cf80",
+      "worktree": "/workspace/Ventio-wave02-s072-store-contract-fix-review",
+      "branch": "DETACHED@cf571d1b2ebe247438a85638fab2c7d75959282b",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "Read-only S072 storage contract/trace clarification review"
+      ],
+      "disposition": "S072_STORE_CONTRACT_CLARIFICATION_REVIEW_ACTIVE",
+      "latest_status": "Independent review of graph-scoped receipt identity, hash conflict, installed snapshot validation and atomicity, trace, scope and remaining blockers. Candidate stays cbe. No checks.",
       "current_paths": []
     }
   ],
@@ -3470,9 +3495,9 @@
     }
   ],
   "coverage": {
-    "task_ledger": "118 unique task IDs / 121 attempts; one active isolated documentation worker (S072 storage contract clarification); no product verification under D-W02-003.",
-    "task_count_known": 118,
-    "task_attempts_known": 121,
+    "task_ledger": "119 unique task IDs / 122 attempts; one active isolated reviewer (S072 storage contract clarification); no product verification under D-W02-003.",
+    "task_count_known": 119,
+    "task_attempts_known": 122,
     "task_total": null,
     "source_inventory": "partial canonical inventory of 191 authored/materially updated cases; complete=false",
     "known_executable_cases": 191,
@@ -6705,7 +6730,7 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S072_STORE_CONTRACT_CLARIFICATION_ACTIVE",
+    "disposition": "S072_STORE_CONTRACT_CLARIFICATION_REVIEW_ACTIVE",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -6812,11 +6837,12 @@
       "W02-S072-ACTIVATION-RECEIPT-STORE-PREFLIGHT/1",
       "W02-S072-STORAGE-CONTRACT-REFINEMENT/1",
       "W02-S072-STORAGE-CONTRACT-REVIEW/1",
-      "W02-S072-STORE-CONTRACT-CLARIFICATION/1"
+      "W02-S072-STORE-CONTRACT-CLARIFICATION/1",
+      "W02-S072-STORE-CONTRACT-CLARIFICATION-REVIEW/1"
     ],
     "verification": "HOLD by D-W02-003; no product tests/analyzers/builds/CI/retries. All product identities remain NOT_RUN. One prohibited governance whitespace check (`git diff --check`) was disclosed in S072 documentation review; exit 0, no file change, exact invocation time unknown, nearest observation 20:09:04+02. No further checks are running.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T20:27:45+02:00"
+    "updated_at": "2026-12-05T20:29:59+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -7705,28 +7731,28 @@
     "workers": [
       {
         "slot": 1,
-        "id": "/root/s064_calendar",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S072-STORE-CONTRACT-CLARIFICATION",
+        "id": "/root/s070_preflight",
+        "status": "REVIEWING",
+        "task_id": "W02-S072-STORE-CONTRACT-CLARIFICATION-REVIEW",
         "attempt": 1,
         "stage": "072",
-        "assignment_at": "2026-12-05T20:27:45+02:00",
-        "started_at": "2026-12-05T20:27:45+02:00",
-        "worktree": "/workspace/Ventio-wave02-s072-store-contract-fix",
-        "branch": "worker/vads-wave-02-s072-store-contract-fix",
+        "assignment_at": "2026-12-05T20:29:59+02:00",
+        "started_at": "2026-12-05T20:29:59+02:00",
+        "worktree": "/workspace/Ventio-wave02-s072-store-contract-fix-review",
+        "branch": "DETACHED@cf571d1b2ebe247438a85638fab2c7d75959282b",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T20:27:45+02:00",
-        "latest_progress": "Clarifying graph-scoped receipt uniqueness and rejecting draft snapshot fallback; same-transaction installed snapshot revalidation, docs only."
+        "observed_at": "2026-12-05T20:29:59+02:00",
+        "latest_progress": "Reviewing cf571d1b2ebe247438a85638fab2c7d75959282b docs-only correction; candidate stays cbe."
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مراجعة storage contract وجدت تضارب receipt key وممر fallback لـdraft؛ تصحيح موثق نشط قبل إدماج proposal.",
+    "current_summary_ar": "تصحيح receipt key ورفض fallback لـdraft تم تسليمه؛ مراجعة مستقلة نشطة. التنفيذ لا يزال غير موجود.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -9046,14 +9072,30 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED"
+      },
+      {
+        "slot": 1,
+        "id": "/root/s070_preflight",
+        "status": "REVIEWING",
+        "task_id": "W02-S072-STORE-CONTRACT-CLARIFICATION-REVIEW",
+        "attempt": 1,
+        "stage": "072",
+        "assignment_at": "2026-12-05T20:29:59+02:00",
+        "started_at": "2026-12-05T20:29:59+02:00",
+        "worktree": "/workspace/Ventio-wave02-s072-store-contract-fix-review",
+        "branch": "DETACHED@cf571d1b2ebe247438a85638fab2c7d75959282b",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED"
       }
     ],
-    "next_step_ar": "توحيد المفتاح واشتراط package snapshot مثبت داخل معاملة التنفيذ ثم مراجعة التصحيح."
+    "next_step_ar": "مراجعة التصحيح ثم دمج الوثائق المقترحة؛ إبقاء retention/restore/activation غير محسومة."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T20:27:45+02:00",
+    "checkpoint_at": "2026-12-05T20:29:59+02:00",
     "same_wave": true,
     "candidate_sha": "cbe85535ea406f2aad9ee256437c75b66569b599",
     "candidate_tree": "eeeee1a6646b5d25687f4f42b33fed99e411d6d2",

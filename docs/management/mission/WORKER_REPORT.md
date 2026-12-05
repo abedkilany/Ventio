@@ -1147,3 +1147,8 @@ Docs-only refinement 6b002c04a0785f3b33ed046c901bb73127d4eefc proposes LocalExte
 ## S072 storage review findings and clarification — 2026-12-05T20:27:45+02:00
 
 Independent review requested consistent graph/version-scoped receipt uniqueness and an explicit prohibition on treating `readInstalledBundle`'s draft-export fallback as install evidence; revalidate non-null installed snapshot atomically with apply. A docs-only correction is active; no product implementation or checks.
+
+
+## S072 storage clarification delivery and review — 2026-12-05T20:29:59+02:00
+
+The docs-only correction standardizes the graph/version-scoped receipt key and request-hash conflict, requires a non-null stored installed snapshot (rejecting the draft-export fallback), and makes snapshot revalidation/hash part of the activation/effect transaction. Review is active. No code/checks.
