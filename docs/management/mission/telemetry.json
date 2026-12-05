@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T17:54:06+02:00",
+  "updated_at": "2026-12-05T17:56:45+02:00",
   "candidate": {
     "sha": "592e85a523756ca33150639aa58d73379e24ab54",
     "tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
   },
   "runtime": {
-    "as_of": "2026-12-05T17:54:06+02:00",
+    "as_of": "2026-12-05T17:56:45+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,7 +39,7 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T17:54:06+02:00"
+      "observed_at": "2026-12-05T17:56:45+02:00"
     },
     "developers": [
       {
@@ -75,31 +75,14 @@
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
         "observed_at": "2026-12-05T17:54:06+02:00"
-      },
-      {
-        "slot": 3,
-        "id": "/root/s070_preflight",
-        "status": "PREFLIGHT",
-        "task_id": "W02-S075-PREFLIGHT",
-        "attempt": 1,
-        "stage": "075",
-        "assignment_at": "2026-12-05T17:52:30+02:00",
-        "started_at": "2026-12-05T17:53:30+02:00",
-        "worktree": "/workspace/Ventio-wave02-s075-preflight",
-        "branch": "worker/vads-wave-02-s075-preflight",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T17:54:06+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "ثلاثة مسارات معزولة نشطة: adapter معاملات S071، ومؤلف S072، واستطلاع S075؛ كل حالات المصدر NOT_RUN ولا فحوص منتج.",
-    "next_step_ar": "استكمال adapter S071 ومؤلف S072 واستطلاع S075 مع تسجيل التوقيت والهوية والقيود؛ لا فحوص منتج دون تفويض المالك."
+    "current_summary_ar": "اكتمل استطلاع S075 للقراءة فقط: تنفيذ S075 ينتظر S071–S074؛ مسارا adapter S071 ومؤلف S072 ما زالا نشطين. لا فحوص منتج.",
+    "next_step_ar": "مواصلة المسارين المعزولين S071 وS072؛ إعادة تقييم S075 بعد تنفيذ العقود السابقة. لا فحوص منتج دون تفويض المالك."
   },
   "tasks": [
     {
@@ -2136,9 +2119,9 @@
       "agent_id": "/root/s070_preflight",
       "assignment_at": "2026-12-05T17:52:30+02:00",
       "start_at": "2026-12-05T17:53:30+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-05T17:55:56+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-05T17:54:06+02:00",
+      "observed_at": "2026-12-05T17:56:45+02:00",
       "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
       "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57",
       "worktree": "/workspace/Ventio-wave02-s075-preflight",
@@ -2150,8 +2133,8 @@
       "owned_paths": [
         "READ_ONLY S075 roadmap/acceptance/source path review; no source edits"
       ],
-      "disposition": "ASSIGNED_READ_ONLY_PREFLIGHT",
-      "latest_status": "Read-only scope and ownership preflight. Product files/checks untouched.",
+      "disposition": "READ_ONLY_PREFLIGHT_DELIVERED_RUNTIME_BLOCKED_ON_S071_S072_S073_S074",
+      "latest_status": "Read-only preflight complete. S075 requires event catalog/outbox and completed S071-S074 runtime contracts; no S075-specific source exists. Proposed cases are planning only and NOT_RUN. No edits/checks.",
       "current_paths": []
     }
   ],
@@ -5132,7 +5115,7 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S071_ADAPTER_ACTIVE_S072_AUTHORING_ACTIVE_S075_PREFLIGHT_ACTIVE",
+    "disposition": "S071_ADAPTER_ACTIVE_S072_AUTHORING_ACTIVE_S075_PREFLIGHT_COMPLETE_BLOCKED_ON_PREREQUISITES",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -5191,11 +5174,14 @@
       "W02-S072-PREFLIGHT/1",
       "W02-S071-NATIVE-EVALUATOR/1",
       "W02-S072-CORE-GRAPH/1",
-      "W02-S073-PREFLIGHT/1"
+      "W02-S073-PREFLIGHT/1",
+      "W02-S071-NATIVE-ADAPTER/1",
+      "W02-S072-AUTHORING/1",
+      "W02-S075-PREFLIGHT/1"
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T17:54:06+02:00"
+    "updated_at": "2026-12-05T17:56:45+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -6115,30 +6101,13 @@
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
         "observed_at": "2026-12-05T17:54:06+02:00"
-      },
-      {
-        "slot": 3,
-        "id": "/root/s070_preflight",
-        "status": "PREFLIGHT",
-        "task_id": "W02-S075-PREFLIGHT",
-        "attempt": 1,
-        "stage": "075",
-        "assignment_at": "2026-12-05T17:52:30+02:00",
-        "started_at": "2026-12-05T17:53:30+02:00",
-        "worktree": "/workspace/Ventio-wave02-s075-preflight",
-        "branch": "worker/vads-wave-02-s075-preflight",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T17:54:06+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "ثلاثة مسارات معزولة نشطة: adapter معاملات S071، ومؤلف S072، واستطلاع S075؛ كل حالات المصدر NOT_RUN ولا فحوص منتج.",
+    "current_summary_ar": "اكتمل استطلاع S075 للقراءة فقط: تنفيذ S075 ينتظر S071–S074؛ مسارا adapter S071 ومؤلف S072 ما زالا نشطين. لا فحوص منتج.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -6610,14 +6579,30 @@
         "delivered_at": "2026-12-05T17:40:51+02:00",
         "integrated_at": "2026-12-05T17:41:40+02:00",
         "delivery_sha": "5410645827d0fa63ba67dbe420cd0b55cddd8e5c"
+      },
+      {
+        "slot": 3,
+        "id": "/root/s070_preflight",
+        "status": "COMPLETED_READ_ONLY",
+        "stage": "075",
+        "task_id": "W02-S075-PREFLIGHT/1",
+        "started_at": "2026-12-05T17:53:30+02:00",
+        "delivered_at": "2026-12-05T17:55:56+02:00",
+        "worktree": "/workspace/Ventio-wave02-s075-preflight",
+        "branch": "worker/vads-wave-02-s075-preflight",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "attempt": 1
       }
     ],
-    "next_step_ar": "استكمال adapter S071 ومؤلف S072 واستطلاع S075 مع تسجيل التوقيت والهوية والقيود؛ لا فحوص منتج دون تفويض المالك."
+    "next_step_ar": "مواصلة المسارين المعزولين S071 وS072؛ إعادة تقييم S075 بعد تنفيذ العقود السابقة. لا فحوص منتج دون تفويض المالك."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T17:54:06+02:00",
+    "checkpoint_at": "2026-12-05T17:56:45+02:00",
     "same_wave": true,
     "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
     "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57",
@@ -6632,7 +6617,7 @@
       "D-W02-003 prohibits product tests, analyzers, formatters, checks, builds, CI and retries; new authored cases remain NOT_RUN.",
       "S071 Native transaction adapter is active; delivery remains pending.",
       "S072 visual authoring is active; activation and runtime remain gated on S071 Native.",
-      "S075 roadmap/acceptance preflight is active.",
+      "S075 runtime is blocked on S071-S074: no durable local event catalog/outbox, S071 transactional executor, S072 activation/runtime or S074 fetch runtime is present.",
       "S061 whitespace-only check deviation remains disclosed."
     ],
     "dashboard_or_main_modified": true,

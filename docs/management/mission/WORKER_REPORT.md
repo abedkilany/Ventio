@@ -708,3 +708,11 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 - S072 authoring: `/root/s056_preflight`, requested gpt-6-luna/high, observed start 17:52:58+02, `/workspace/Ventio-wave02-s072-authoring` / `worker/vads-wave-02-s072-authoring`. Visual graph editor and local draft handling only, disjoint from S071 paths; activation/runtime remain gated on S071 Native.
 - S075 read-only preflight: `/root/s070_preflight`, requested gpt-6-luna/high, observed start 17:53:30+02, `/workspace/Ventio-wave02-s075-preflight` / `worker/vads-wave-02-s075-preflight`. No source changes.
 - All three worktrees are pinned to candidate `592e85a523756ca33150639aa58d73379e24ab54` / verified tree `f3ab87d1d03013594fb998befc67f71141fa0c57`. The initial assignment message contained a coordinator tree transcription error; it was corrected before implementation work began. Effective model/effort remain UNVERIFIED. No product checks ran; D-W02-003 remains binding.
+
+
+## S075 read-only preflight complete — 2026-12-05T17:56:45+02:00
+
+- `/root/s070_preflight` completed W02-S075-PREFLIGHT/1 at 17:55:56+02, clean at candidate `592e85a523756ca33150639aa58d73379e24ab54` / tree `f3ab87d1d03013594fb998befc67f71141fa0c57`. No edits or product commands/checks.
+- S075 depends on S071–S074. Current candidate has only S071 Core/Native planning contracts and pure evaluator, S072 Core graph validator, and no completed Native transactional executor, graph activation/runtime, S073 durable local event pipeline, or S074 reference fetch runtime. No S075-specific source/test exists. Hold S075 implementation until prerequisites are delivered and integrated.
+- Durable dispatch must account for `runRetryingWrite` callbacks that can rerun on SQLite BUSY/LOCKED (up to eight attempts); place external work after commit with durable idempotency/recovery. Preflight proposed case identities are planning only, NOT_RUN and excluded from the authored-source inventory.
+- W02-S071-NATIVE-ADAPTER/1 and W02-S072-AUTHORING/1 remain active. No product checks ran; D-W02-003 remains binding.
