@@ -1060,3 +1060,9 @@ Independent review passed the installed-disabled and separate uninstalled-previe
 ## S072 Native seam preflight findings — 2026-12-05T19:53:13+02:00
 
 Read-only review of `ee08a0cc2293023953d24fd17d190d15e3796d39` / `3abc565659a70b357f2bdac5d7d94c47254b9974` found S071's one-transaction adapter is a pattern only: it supports prebound records and boolean assert/setField, not S072 graph traversal, tri-state routing, create/update, or message output. S072 requires separate bounded evaluator and typed Native request/report/transaction contracts; activation must be separate from local drafts. Ordinary create/update paths can preserve schema, authorization, lifecycle, audit/history within a transaction; trigger idempotency must coordinate with S073. Open blockers: created-record alias semantics, update target scope/revision binding, result semantics, and trigger identity. No edits or checks.
+
+
+## S072 pure Core evaluator delivery and review — 2026-12-05T19:54:53+02:00
+
+- W02-S072-CORE-EVALUATOR/1 delivered source-only as `a0573448c0cdb4ff368d5e57c36bd01b4bbb2f36` / tree `6569fb287ccf529f256fc4554e1e162394774c27`, based on d48. New bounded evaluator returns immutable selected path and ordered action-node plan; it does not authorize, persist, message or execute actions. EVAL01–03 NOT_RUN, existing CORE01–05 unchanged. No tests/checks; candidate unchanged.
+- W02-S072-CORE-EVALUATOR-REVIEW/1 started read-only at 19:54:53+02 on a fresh detached worktree pinned to delivery.

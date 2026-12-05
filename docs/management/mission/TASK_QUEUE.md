@@ -1,6 +1,6 @@
 # Task queue — VADS-WAVE-02
 
-## Latest coordinated checkpoint — 2026-12-05T19:53:13+02:00
+## Latest coordinated checkpoint — 2026-12-05T19:54:53+02:00
 
 Report head before this checkpoint: `91639d7`. Candidate `d48bc7627fb7815dcf55f940349ec9a0e3194c7e` / tree `9d156dd886709d3f344ca3b392c32bbc6b2a32d5`; canonical main state `9ca61ae73f24489a2a9806d3ad4dfa933c0ec5db`, registry revision/event 17, expected 70/99, accepted 55/99. Reviewed S071 manual runner page and S073 Core event contract/correction are integrated as partial source slices. S071 route source passed independent review and is integrated in candidate `ee08a0cc2293023953d24fd17d190d15e3796d39` / tree `3abc565659a70b357f2bdac5d7d94c47254b9974`. ROUTE01–05 remain NOT_RUN. S072 gap mapping is complete; a pure Core evaluator is active in an isolated worktree based on d48. Native effects remain gated on S071. S071 RUNUI01–03/ROUTE01–05, S073 CORE01–05, and six S072 authoring/draft cases remain NOT_RUN. Inventory is 185 unique partial identities. D-W02-003 holds all product checks; disclosed reviewer and historical check deviations remain recorded. No main merge/release; automatic dashboard projector remains the only dashboard publisher.
 Candidate `ae5fc1a8b63125d71dcc950d5a9d44b3f7116367` / tree `cdafedd02fd4c9603539430cb355705d62e0687f`; canonical main registry `de38bb9b56026fa73fdeafadf3502869bfad2a8b`, revision/event 17, expected delivery 70/99, accepted 55/99. S070 is repaired and re-delivered as event 17; all affected cases remain NOT_RUN. S071 Native evaluator is active (start 17:33:25+02); S072 Core graph is assigned with start UNKNOWN. No tests/checks; partial inventory remains 137.
@@ -679,3 +679,9 @@ W02-S071-RUNUI-DENIAL-CASE/1 started with `/root/s056_preflight` in fresh `/work
 ## S072 Native seam preflight findings — 2026-12-05T19:53:13+02:00
 
 W02-S072-NATIVE-SEAM-PREFLIGHT/1 completed read-only on candidate `ee08a0cc2293023953d24fd17d190d15e3796d39` / tree `3abc565659a70b357f2bdac5d7d94c47254b9974`. S071 `applyBusinessRuleBatch` (`local_record_repository.dart:852–1190`) is only a transaction pattern: boolean condition plus assert/setField over prebound records. It does not handle graph traversal, tri-state branches, create/update actions or committed message results. Ordinary create/update methods can execute inside the existing transaction and preserve lifecycle/audit/history; denial events are persisted after rollback. S072 needs its own evaluator/request/report/transaction adapter and activation bridge; collect message keys for post-commit display and coordinate trigger idempotency with S073. Unresolved design questions before Native work: whether created records can be referenced by later graph actions; how update target resource/scope/revision is bound; result semantics for created/updated/skipped/message results; and the shared trigger receipt identity. No edits/checks; S071 route and S072 Core/UI work remain separate.
+
+
+## S072 pure Core evaluator delivery and review — 2026-12-05T19:54:53+02:00
+
+- W02-S072-CORE-EVALUATOR/1 delivered at 19:54:27+02 locally as `a0573448c0cdb4ff368d5e57c36bd01b4bbb2f36` / tree `6569fb287ccf529f256fc4554e1e162394774c27` on `worker/vads-wave-02-s072-core-evaluator`, based on d48. It adds a pure bounded evaluator, Core export, focused tests, and trace. EVAL01–03 are NOT_RUN; graph CORE01–05 preserved. No checks or candidate integration.
+- W02-S072-CORE-EVALUATOR-REVIEW/1 started at 19:54:53+02 in fresh detached worktree pinned to the delivery commit/tree. Candidate remains ee08 pending review.
