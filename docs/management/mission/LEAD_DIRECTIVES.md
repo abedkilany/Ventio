@@ -84,3 +84,9 @@ Effective immediately on observation by the replacement Coordinator only. The Ow
 - Verify the report commit exists remotely and that its structured roster reflects the new team. The dashboard projector alone publishes generated dashboard files. Do not manually edit those files, change acceptance, or modify the canonical registry except for genuine reviewed delivery under D-W02-005. Keep D-W02-003 verification HOLD and D-W02-008 scope: no product tests, analyzers, formatters, builds, product CI, release, product merge to main or Wave03. At 20/20 programming deliveries, publish the final closure evidence and HOLD for Lead review and explicit Owner verification authorization.
 
 This reporting instruction is not a stop order. Proceed with closure without waiting for a reply.
+
+## D-W02-010 — Owner programming closure / final-only verification — 2026-12-06T00:09:43+02:00
+
+D-W02-010: Owner authorizes programming-only wave closure and defers all product verification until all 99 Local capabilities are implemented. Author and preserve mandatory test source and exact historical evidence; no product tests, analyzer, formatter, builds, product CI, or verification retries during remaining development. After 99/99, freeze the integrated candidate and obtain explicit Owner authorization for a complete standalone verification gate covering all applicable criteria, portable Linux and required real Windows evidence without needless duplicate executions. Fix failures surgically and retain results. Only then central acceptance and authorization to build the new version; no release or main product merge implied. Remaining 24 local stages are not launched by this directive.
+
+Wave02 programming-delivery closure is recorded against d8f453279f5f3a1c6a4298789a48021997e4834c. Preserve the candidate, evidence and archived team history. No active task or next wave is assigned by this directive.
