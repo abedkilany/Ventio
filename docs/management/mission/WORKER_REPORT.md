@@ -1337,3 +1337,8 @@ Candidate 74047c2797364659956f066569d84ca77342944d / 9ebad32a16e062f455bcd3a1747
 ## S074 runtime integration lanes — 2026-12-05T22:04:54+02:00
 
 S074 authoring source is integrated at candidate 74047c2797364659956f066569d84ca77342944d. Two implementation streams now cover (1) authorized transaction-bound record adapter/store select/refresh APIs and (2) explicit target-scoped binding persistence/resolution for live source refresh. Paths and reserved case ranges are in TASK_QUEUE.md and telemetry.json. All source cases are NOT_RUN; no automated checks ran.
+
+ 
+## S074 three-lane implementation checkpoint — 2026-12-05T22:07:45+02:00
+
+Three disjoint implementation paths are assigned: transaction-bound repository/store APIs (S070), explicit active mapping and selected-target binding repository (S064), and application-service wrappers (S063). The design keeps draft save inert and requires explicit active exact-scope state before runtime execution. Source tests remain NOT_RUN; no automated checks ran.
