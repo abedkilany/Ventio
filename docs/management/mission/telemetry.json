@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T13:11:09+02:00",
+  "updated_at": "2026-12-05T13:15:49+02:00",
   "candidate": {
     "sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
     "tree": "7439f641fa2678f0068429fd878f5bd5e02ca739"
   },
   "runtime": {
-    "as_of": "2026-12-05T13:11:09+02:00",
+    "as_of": "2026-12-05T13:15:49+02:00",
     "manager": {
       "id": "UNVERIFIED",
       "status": "COORDINATING",
@@ -39,13 +39,34 @@
       "started_at": null,
       "task_ar": "مزامنة التقرير والتحقق من سجلات التنفيذ؛ لا يوجد تشغيل اختبار حالي."
     },
-    "developers": [],
+    "developers": [
+      {
+        "slot": 1,
+        "id": "/root/s064_calendar",
+        "status": "ACTIVE_IMPLEMENTATION",
+        "stage": "064",
+        "task_id": "W02-S064-IMPLEMENTATION",
+        "attempt": 1,
+        "started_at": "2026-12-05T13:15:49+02:00",
+        "worktree": "/workspace/Ventio-wave02-s064",
+        "branch": "worker/vads-wave-02-s064",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "owned_paths": [
+          "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_calendar_page.dart",
+          "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart (minimal calendar entry only)",
+          "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart"
+        ]
+      }
+    ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار للمالك؛ لا اختبارات حالياً."
     },
-    "current_summary_ar": "S056 Core contract 5/5 وS068 Core 4/4 نجحا. ملفات Native الخمسة توقفت قبل الاختبارات بسبب منع كتابة إعداد Dart تحت /home/agent/.dart-tool؛ محاولتا S056 Builder المتتاليتان أكّدتا العائق. لا ادعاء قبول مركزي حتى اكتمال أدلة Native.",
-    "next_step_ar": "حل عائق إعداد Dart ضمن صلاحيات البيئة ثم تشغيل ملفات Native الجديدة فقط؛ لا تكرار Wave01 أو تشغيل CI تلقائي."
+    "current_summary_ar": "بدأ S064 في worktree معزول على المرشح المندمج. يركز العمل على عرض تقويم محلي مصرح وتواريخ مدنية وحدود DST؛ لا اختبارات جديدة بدأت بسبب عائق إعداد Dart.",
+    "next_step_ar": "مراجعة تسليم S064 مقابل عقد الوقت المحلي والصلاحيات وحدود المسارات، ثم دمج المرشح فقط بعد مراجعة المصدر."
   },
   "tasks": [
     {
@@ -653,6 +674,32 @@
       "owned_paths": [],
       "disposition": "ACTIVE_READ_ONLY_PREFLIGHT",
       "delivery_ref": null
+    },
+    {
+      "task_id": "W02-S064-IMPLEMENTATION",
+      "attempt": 1,
+      "stage_id": "064",
+      "agent_id": "/root/s064_calendar",
+      "assignment_at": "2026-12-05T13:15:49+02:00",
+      "start_at": "2026-12-05T13:15:49+02:00",
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T13:15:49+02:00",
+      "candidate_sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
+      "candidate_tree": "7439f641fa2678f0068429fd878f5bd5e02ca739",
+      "worktree": "/workspace/Ventio-wave02-s064",
+      "branch": "worker/vads-wave-02-s064",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_calendar_page.dart",
+        "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart (minimal calendar entry only)",
+        "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart"
+      ],
+      "disposition": "ACTIVE_IMPLEMENTATION",
+      "delivery_ref": null
     }
   ],
   "stage_times": {
@@ -689,7 +736,7 @@
       "completed_at": null
     },
     "064": {
-      "started_at": null,
+      "started_at": "2026-12-05T13:15:49+02:00",
       "completed_at": null
     },
     "065": {
@@ -1445,11 +1492,12 @@
     "assignments": [
       "W02-S057-PREFLIGHT-UPDATE/1",
       "W02-S074-PREFLIGHT/1",
-      "W02-S071-PREFLIGHT/1"
+      "W02-S071-PREFLIGHT/1",
+      "W02-S064-IMPLEMENTATION/1"
     ],
     "verification": "ATTEMPT03_CHECKPOINTED_NOT_STARTED",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T13:11:09+02:00"
+    "updated_at": "2026-12-05T13:15:49+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S056-S060-S068-ATTEMPT03-20261205T130331+0200",
@@ -1729,18 +1777,27 @@
     ]
   },
   "assignment_slots": {
-    "selected_concurrency": 0,
-    "workers": [],
+    "selected_concurrency": 1,
+    "workers": [
+      {
+        "slot": 1,
+        "id": "/root/s064_calendar",
+        "status": "ACTIVE_IMPLEMENTATION",
+        "stage": "064",
+        "task_id": "W02-S064-IMPLEMENTATION/1",
+        "started_at": "2026-12-05T13:15:49+02:00"
+      }
+    ],
     "owner_attention": {
       "status": "NONE",
-      "message_ar": "لا يوجد طلب قرار للمالك. جميع المطورين الثلاثة أنهوا مراجعاتهم للقراءة فقط؛ اختبار S056 التالي محدد النطاق."
+      "message_ar": "لا يوجد طلب قرار للمالك. تنفيذ S064 جارٍ في مسارات معزولة."
     },
-    "current_summary_ar": "S056 Core contract 5/5 وS068 Core 4/4 نجحا. ملفات Native الخمسة توقفت قبل الاختبارات بسبب منع كتابة إعداد Dart تحت /home/agent/.dart-tool؛ محاولتا S056 Builder المتتاليتان أكّدتا العائق. لا ادعاء قبول مركزي حتى اكتمال أدلة Native."
+    "current_summary_ar": "بدأ S064 في worktree معزول على المرشح المندمج. يركز العمل على عرض تقويم محلي مصرح وتواريخ مدنية وحدود DST؛ لا اختبارات جديدة بدأت بسبب عائق إعداد Dart."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-002",
     "directive_sha": "15cd4d9971de39e6dc51d5f959208bb7f2ef8670",
-    "checkpoint_at": "2026-12-05T13:11:09+02:00",
+    "checkpoint_at": "2026-12-05T13:15:49+02:00",
     "same_wave": true,
     "candidate_sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
     "candidate_tree": "7439f641fa2678f0068429fd878f5bd5e02ca739",
@@ -1752,10 +1809,10 @@
     "inventory_complete": false,
     "timestamps_offset_aware": true,
     "remaining_blockers": [
-      "Five new Native test files stopped before assertions because Dart analytics configuration is on a read-only filesystem at /home/agent/.dart-tool/dart-flutter-telemetry.config.",
-      "S056 Core cases passed 5/5; S068 Core cases passed 4/4; S056 Native and S060/S068 Native cases remain NOT_RUN.",
-      "S057 implementation remains blocked pending S056 central acceptance.",
-      "S071 implementation awaits S070; S074 implementation awaits S071."
+      "Native S056/S060/S068 selectors remain blocked before assertions by read-only Dart analytics config under /home/agent/.dart-tool/dart-flutter-telemetry.config.",
+      "S056 Core 5/5 and S068 Core 4/4 passed; S056 Native and S060/S068 Native cases are NOT_RUN.",
+      "S057 awaits S056 central acceptance; S071 awaits S070; S074 awaits S071.",
+      "S064 implementation is active; no S064 source or test identity delivered yet."
     ],
     "dashboard_or_main_modified": false
   }
