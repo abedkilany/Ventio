@@ -891,3 +891,9 @@ S073 terminal API commit `3a6772e2814fa60a29236af560e0e86bf0ed2e72` / tree `e85d
 S063 delivered the binding resolver and unique-ID correction commits `6ff36f8` and `5873631`; resolver cases are renumbered S073-NATIVE18–23. They are not yet on the candidate; S064 is instructed to cherry-pick both into its composition branch. The resolver requires trusted S072 activation to maintain registry freshness; this remains an explicit composition dependency.
 
 Slot 3 (`/root/s056_preflight`) is assigned W02-S072-NATIVE-SECURITY-COVERAGE/1: add source-only cases for cross-user receipt isolation, create/update replay, role-denial audit and malformed/revoked package/schema in distinct test paths, identities S072-NATIVE-EXEC07+. No tests/checks are run. S064 outbox composition and S056 test source are the active implementation paths; the resolver source is delivered and awaiting integration.
+
+## S073 binding resolver integrated; bounded recovery prepared — 2026-12-05T21:24:59+02:00
+
+Resolver commit `6ff36f8` plus identity correction `5873631` is integrated as candidate `9a706120cf6495ec3d02724935807c73011a3adf` / tree `3d2adbffdb041c94b809226a4c17f853ca0ef72b`. Six unique cases S073-NATIVE18–23 are inventoried NOT_RUN. The repository provides transaction-scoped enabled/approved binding activation/replacement/removal, exact workspace/module/DocType/event/phase/scope lookup bounded to 64, and a concrete dispatcher resolver. Trusted S072 activation freshness and store composition remain pending.
+
+S056 is active on S072 security source tests/trace in `/workspace/Ventio-wave02-s072-native-security`, branch `worker/vads-wave-02-s072-native-security`, based on candidate faced4d. S063 is assigned to an explicit bounded recovery facade on a new isolated worktree; no timers/background/startup behavior. S064 is composing LocalExtensionStore and mutation hooks, including delete and nested ancestry context. No tests/checks ran.

@@ -1254,3 +1254,7 @@ Additive outbox table registration and success-path hooks for create/update/tran
 ## S073 lease-safe terminal integration; S072 security coverage task — 2026-12-05T21:22:16+02:00
 
 Candidate faced4d adds the repository-owned lease-safe DEAD transition and three NOT_RUN identities. Resolver source is delivered with IDs corrected to S073-NATIVE18–23 and awaits integration into S064's hook branch. S056 is now authoring additional S072 source tests for the remaining replay/authorization seams; no checks run.
+
+## S073 binding resolver integrated; bounded recovery assignment — 2026-12-05T21:24:59+02:00
+
+Candidate 9a70612 includes the corrected trigger resolver with six NOT_RUN identities S073-NATIVE18–23. A downstream manual bounded recovery facade is assigned in a new non-overlapping path. S072 security source cases and S073 outbox mutation composition continue concurrently. Automatic verification remains prohibited and unrun.

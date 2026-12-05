@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T21:22:16+02:00",
+  "updated_at": "2026-12-05T21:24:59+02:00",
   "candidate": {
-    "sha": "faced4db91de5fb89f1f1896ad037255cf9d638b",
-    "tree": "e85ddc2a664768ef0bcbef5a2dc093115c62c148"
+    "sha": "9a706120cf6495ec3d02724935807c73011a3adf",
+    "tree": "3d2adbffdb041c94b809226a4c17f853ca0ef72b"
   },
   "runtime": {
-    "as_of": "2026-12-05T21:22:16+02:00",
+    "as_of": "2026-12-05T21:24:59+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -68,22 +68,22 @@
         "attempt": 1,
         "stage": "072",
         "assignment_at": "2026-12-05T21:22:16+02:00",
-        "started_at": null,
-        "worktree": "PENDING_FRESH_WORKTREE_CONFIRMATION",
-        "branch": "worker/vads-wave-02-s072-native-security-coverage",
+        "started_at": "2026-12-05T21:23:59+02:00",
+        "worktree": "/workspace/Ventio-wave02-s072-native-security",
+        "branch": "worker/vads-wave-02-s072-native-security",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:22:16+02:00",
-        "latest_progress": "S072 supplemental source tests assigned for explicit residual authorization/replay acceptance seams; fresh worktree confirmation pending."
+        "observed_at": "2026-12-05T21:24:59+02:00",
+        "latest_progress": "Fresh test/trace-only worktree pinned at candidate faced4d; author S072 EXEC07+ security/replay cases, all NOT_RUN."
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "ثلاث مكونات S073 مدمجة جزئياً؛ تكوين outbox مع mutation hooks قيد التنفيذ. S072 manual Native مدمجة، ويجري إضافة اختبارات مصدرية مستقلة لأمان/replay. جميع الاختبارات NOT_RUN.",
+    "current_summary_ar": "S073 outbox/dispatcher/auth adapter/trigger resolver مدمجة جزئياً؛ ثلاث مسارات نشطة: composition/hook، S072 security tests، وS073 bounded recovery. جميع الاختبارات NOT_RUN.",
     "next_step_ar": "إكمال مكونات S073 المتوازية وربطها بـLocalExtensionStore ومتحكم mutations؛ كل التحقق الآلي محظور وغير منفذ."
   },
   "tasks": [
@@ -3563,10 +3563,10 @@
       "assignment_at": "2026-12-05T21:07:44+02:00",
       "start_at": "2026-12-05T21:07:44+02:00",
       "delivery_at": "2026-12-05T21:20:55+02:00",
-      "integration_at": null,
-      "observed_at": "2026-12-05T21:18:27+02:00",
-      "candidate_sha": "8d233c0c10869b5a666d87a38fb0a8e369f36ba4",
-      "candidate_tree": "b0e2366e62295b6b66382c8b70df45eee08fe71f",
+      "integration_at": "2026-12-05T21:24:59+02:00",
+      "observed_at": "2026-12-05T21:24:59+02:00",
+      "candidate_sha": "9a706120cf6495ec3d02724935807c73011a3adf",
+      "candidate_tree": "3d2adbffdb041c94b809226a4c17f853ca0ef72b",
       "worktree": "/workspace/Ventio-wave02-s073-native-automation-resolver",
       "branch": "worker/vads-wave-02-s073-native-automation-resolver",
       "requested_model": "gpt-6-luna",
@@ -3578,8 +3578,8 @@
         "New focused S073 Native resolver source tests",
         "S073 trace"
       ],
-      "disposition": "S073_RESOLVER_SOURCE_DELIVERED_PENDING_INTEGRATION",
-      "latest_status": "Resolver source commit 6ff36f8 plus ID correction 5873631. Six unique identities S073-NATIVE18..23 after collision correction, all NOT_RUN. Worktree branch based on 0572327; S064 is cherry-picking both commits into its composition branch. S072 activation-to-binding freshness and store composition remain pending."
+      "disposition": "S073_RESOLVER_SOURCE_INTEGRATED_PARTIAL",
+      "latest_status": "Resolver commit 6ff36f8 plus collision correction 5873631 integrated as 7e6cd48/9a70612. Six unique identities S073-NATIVE18..23 inventoried NOT_RUN. Transactional activation/replacement/removal, exact workspace/module/DocType/event/phase/scope query and bounded immutable active trigger list. Trusted S072 activation freshness and store composition remain pending."
     },
     {
       "task_id": "W02-S073-NATIVE-EVENT-AUTHORIZATION-ADAPTER",
@@ -3666,14 +3666,14 @@
       "stage_id": "072",
       "agent_id": "/root/s056_preflight",
       "assignment_at": "2026-12-05T21:22:16+02:00",
-      "start_at": null,
+      "start_at": "2026-12-05T21:23:59+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T21:22:16+02:00",
+      "observed_at": "2026-12-05T21:24:59+02:00",
       "candidate_sha": "faced4db91de5fb89f1f1896ad037255cf9d638b",
       "candidate_tree": "e85ddc2a664768ef0bcbef5a2dc093115c62c148",
-      "worktree": "PENDING_FRESH_WORKTREE_CONFIRMATION",
-      "branch": "worker/vads-wave-02-s072-native-security-coverage",
+      "worktree": "/workspace/Ventio-wave02-s072-native-security",
+      "branch": "worker/vads-wave-02-s072-native-security",
       "requested_model": "gpt-6-luna",
       "requested_effort": "high",
       "effective_model": "UNVERIFIED",
@@ -3682,8 +3682,33 @@
         "New S072 focused Native security/replay source test file",
         "S072 acceptance trace coverage update"
       ],
-      "disposition": "S072_NATIVE_SECURITY_COVERAGE_ASSIGNED",
-      "latest_status": "Add source-only cases for cross-user receipt isolation, create/update replay, role denial/deferred audit, and malformed/revoked package/schema. New unique S072-NATIVE-EXEC07+ identities. No runtime implementation changes; do not execute tests/checks."
+      "disposition": "S072_NATIVE_SECURITY_COVERAGE_ACTIVE",
+      "latest_status": "Fresh worktree confirmed at candidate faced4d. Adding separate authored cases for cross-user receipt isolation, create/update replay, role-denial audit and malformed/revoked package/schema. Test/trace source only, NOT_RUN."
+    },
+    {
+      "task_id": "W02-S073-NATIVE-BOUNDED-RECOVERY",
+      "attempt": 1,
+      "stage_id": "073",
+      "agent_id": "/root/s063_preflight",
+      "assignment_at": "2026-12-05T21:24:59+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T21:24:59+02:00",
+      "candidate_sha": "9a706120cf6495ec3d02724935807c73011a3adf",
+      "candidate_tree": "3d2adbffdb041c94b809226a4c17f853ca0ef72b",
+      "worktree": "PENDING_FRESH_WORKTREE_CONFIRMATION",
+      "branch": "worker/vads-wave-02-s073-bounded-recovery",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "New explicit/manual bounded recovery facade over lifecycle dispatcher",
+        "New focused recovery test source"
+      ],
+      "disposition": "S073_NATIVE_BOUNDED_RECOVERY_ASSIGNED",
+      "latest_status": "Implement explicit `recoverPending(maxDeliveries 1..100)` over dispatcher, stop boundedly on no-work/reentry/lease loss, return summarized outcomes. No timers/background/startup behavior. New unique S073-NATIVE24+ source identities NOT_RUN; no checks."
     }
   ],
   "stage_times": {
@@ -6473,6 +6498,78 @@
         "case_id": "S073-NATIVE17",
         "new_or_materially_updated": true,
         "result": "NOT_RUN"
+      },
+      {
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart::resolves the enabled approved binding for the exact event and target scope",
+        "stage_id": "073",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart",
+        "test_name": "resolves the enabled approved binding for the exact event and target scope",
+        "source_sha": "86528e96ba5d7e678c17037b5bf6cc28090b977d",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9a706120cf6495ec3d02724935807c73011a3adf/packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart",
+        "case_id": "S073-NATIVE18",
+        "new_or_materially_updated": true,
+        "result": "NOT_RUN"
+      },
+      {
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart::disabled missing wrong-event wrong-workspace and wrong-scope bindings fail closed",
+        "stage_id": "073",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart",
+        "test_name": "disabled missing wrong-event wrong-workspace and wrong-scope bindings fail closed",
+        "source_sha": "86528e96ba5d7e678c17037b5bf6cc28090b977d",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9a706120cf6495ec3d02724935807c73011a3adf/packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart",
+        "case_id": "S073-NATIVE19",
+        "new_or_materially_updated": true,
+        "result": "NOT_RUN"
+      },
+      {
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart::graph approval mismatch and malformed persisted rows do not resolve",
+        "stage_id": "073",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart",
+        "test_name": "graph approval mismatch and malformed persisted rows do not resolve",
+        "source_sha": "86528e96ba5d7e678c17037b5bf6cc28090b977d",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9a706120cf6495ec3d02724935807c73011a3adf/packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart",
+        "case_id": "S073-NATIVE20",
+        "new_or_materially_updated": true,
+        "result": "NOT_RUN"
+      },
+      {
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart::activation is transaction scoped and rolls back atomically",
+        "stage_id": "073",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart",
+        "test_name": "activation is transaction scoped and rolls back atomically",
+        "source_sha": "86528e96ba5d7e678c17037b5bf6cc28090b977d",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9a706120cf6495ec3d02724935807c73011a3adf/packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart",
+        "case_id": "S073-NATIVE21",
+        "new_or_materially_updated": true,
+        "result": "NOT_RUN"
+      },
+      {
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart::lists only immutable active triggers for the current scope and event kind",
+        "stage_id": "073",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart",
+        "test_name": "lists only immutable active triggers for the current scope and event kind",
+        "source_sha": "86528e96ba5d7e678c17037b5bf6cc28090b977d",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9a706120cf6495ec3d02724935807c73011a3adf/packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart",
+        "case_id": "S073-NATIVE22",
+        "new_or_materially_updated": true,
+        "result": "NOT_RUN"
+      },
+      {
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart::trigger lookup rejects an active binding count above its fixed bound",
+        "stage_id": "073",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart",
+        "test_name": "trigger lookup rejects an active binding count above its fixed bound",
+        "source_sha": "86528e96ba5d7e678c17037b5bf6cc28090b977d",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9a706120cf6495ec3d02724935807c73011a3adf/packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart",
+        "case_id": "S073-NATIVE23",
+        "new_or_materially_updated": true,
+        "result": "NOT_RUN"
       }
     ],
     "known_subtotal": 203,
@@ -8601,7 +8698,7 @@
     ]
   },
   "assignment_slots": {
-    "selected_concurrency": 2,
+    "selected_concurrency": 3,
     "workers": [
       {
         "slot": 1,
@@ -8629,15 +8726,15 @@
         "attempt": 1,
         "stage": "072",
         "assignment_at": "2026-12-05T21:22:16+02:00",
-        "started_at": null,
-        "worktree": "PENDING_FRESH_WORKTREE_CONFIRMATION",
-        "branch": "worker/vads-wave-02-s072-native-security-coverage",
+        "started_at": "2026-12-05T21:23:59+02:00",
+        "worktree": "/workspace/Ventio-wave02-s072-native-security",
+        "branch": "worker/vads-wave-02-s072-native-security",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:22:16+02:00",
-        "latest_progress": "S072 supplemental source tests assigned for explicit residual authorization/replay acceptance seams; fresh worktree confirmation pending."
+        "observed_at": "2026-12-05T21:24:59+02:00",
+        "latest_progress": "Fresh test/trace-only worktree pinned at candidate faced4d; author S072 EXEC07+ security/replay cases, all NOT_RUN."
       }
     ],
     "owner_attention": {
@@ -10169,6 +10266,21 @@
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
         "observed_at": "2026-12-05T21:12:06+02:00"
+      },
+      {
+        "slot": 2,
+        "id": "/root/s063_preflight",
+        "status": "IMPLEMENTING",
+        "stage": "073",
+        "task_id": "W02-S073-NATIVE-BOUNDED-RECOVERY",
+        "attempt": 1,
+        "started_at": "2026-12-05T21:24:59+02:00",
+        "worktree": "PENDING_FRESH_WORKTREE_CONFIRMATION",
+        "branch": "worker/vads-wave-02-s073-bounded-recovery",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED"
       }
     ],
     "next_step_ar": "إكمال S072/S074 Native execution وS075 contract؛ دمج outbox composition بعد حسم ملكية LocalExtensionStore مع S072."
