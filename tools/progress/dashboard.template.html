@@ -108,14 +108,16 @@ function renderDecision(v,fresh){
  let snapshot=readDecision(ledger?.runtime,ledger?.updated_at);
  if(!snapshot&&v.runtime_current===true)snapshot=readDecision({as_of:v.runtime_as_of,owner_attention:v.owner_attention,manager:v.manager},v.as_of);
  lastDecisionObservation=chooseDecision(lastDecisionObservation,snapshot);
+ const saved=data.direct_decision;
+ if(saved?.wave_id===v.wave_id)lastDecisionObservation=chooseDecision(lastDecisionObservation,readDecision(saved.runtime,saved.updated_at));
  lastDecisionObservation=chooseDecision(lastDecisionObservation,directAttention);
  const d=lastDecisionObservation,age=Date.now()-Date.parse(d?.at);
  const directFresh=directAttention&&d&&directAttention.status===d.status&&Date.parse(directAttention.at)===Date.parse(d.at)&&Date.parse(directAttention.reportAt)===Date.parse(d.at);
  const projectedFresh=fresh&&snapshot&&d&&snapshot.status===d.status&&Date.parse(snapshot.at)===Date.parse(d.at)&&Date.parse(snapshot.reportAt)===Date.parse(d.at);
  const current=Boolean(!connectionFailed&&onlineMode&&Number.isFinite(age)&&age>=-5*60000&&age<=30*60000&&(directFresh||projectedFresh));
  const required=d?.status==='REQUIRED',clear=current&&d?.status==='NONE';
- const heading=required?(current?(d.manager==='WAITING'||d.manager==='BLOCKED'?'المدير بانتظار قرارك':'قرار مطلوب منك'):'آخر طلب قرار غير مؤكد الإغلاق'):clear?'لا يوجد قرار مطلوب منك':'حالة القرار غير مؤكدة';
- const info=required?(d.message||'طلب المدير قراراً؛ راجع التقرير.') :clear?(d.message||'لا يوجد طلب تدخل في آخر تقرير.'):'لا يمكن تأكيد عدم وجود طلب جديد؛ راجع آخر تقرير.';
+ const heading=required?(current?(d.manager==='WAITING'||d.manager==='BLOCKED'?'المدير بانتظار قرارك':'قرار مطلوب منك'):'آخر طلب قرار غير مؤكد الإغلاق'):clear?'لا يوجد قرار مطلوب منك':d?.status==='NONE'?'آخر تقرير: لا يوجد قرار مطلوب منك':'حالة القرار غير مؤكدة';
+ const info=required?(d.message||'طلب المدير قراراً؛ راجع التقرير.') :clear?(d.message||'لا يوجد طلب تدخل في آخر تقرير.'):d?.status==='NONE'?'آخر رصد لا يتضمن طلباً؛ تعذر تأكيد وجود تحديث أحدث.':'لا يمكن تأكيد عدم وجود طلب جديد؛ راجع آخر تقرير.';
  const wait=required&&d.started?'مدة الانتظار حتى الرصد: '+ownerDurationText(Date.parse(d.at)-Date.parse(d.started)):'';
  const metadata=[d?.stage?'S'+d.stage:'',d?'رُصد: '+ownerTime(d.at):'',wait,!current?'الحالة غير مؤكدة الآن':'من تقرير المدير'].filter(Boolean);
  const panel=$('owner-attention');panel.className='owner-attention '+(required?'required':clear?'clear':'uncertain');
@@ -407,7 +409,25 @@ async function refreshLive(){
   syncState='unchecked'; sourceAt=null;directAttention=null;
   // Publish/render independently from the optional verification of all three raw source files.
   const files=['telemetry.json','TASK_QUEUE.md','WORKER_REPORT.md'];
-  try{const texts=await Promise.all(files.map(async name=>{const u=new URL(source);u.pathname=u.pathname.replace(/telemetry\.json$/,name);const r=await fetch(u,opts);if(!r.ok)throw Error('HTTP '+r.status);const raw=await r.text();return raw;}));const report=JSON.parse(texts[0]);sourceAt=report.updated_at;readStructuredTelemetry(next,report);const hashes=next.dashboard_sync?.source_hashes;if(hashes&&crypto.subtle){const observed=await Promise.all(texts.map(fingerprint));syncState=files.every((name,i)=>hashes[name]===observed[i])?'current':'pending';}else if(report.wave_id===next.owner_view.wave_id){syncState=canonicalReport(report)===canonicalReport(next.owner_view.telemetry?.ledger)?'current':'pending';}if(syncState==='current'&&report.wave_id===next.owner_view.wave_id&&report.schema_version===1)directAttention=readDecision(report.runtime,report.updated_at);}catch(_){syncState='unchecked';directAttention=null;}
+  // Decision status is a direct, timestamped observation, independent of report publication.
+  let rawTelemetry=null,report=null;
+  try{
+   const r=await fetch(source,opts);if(!r.ok)throw Error('HTTP '+r.status);
+   rawTelemetry=await r.text();report=JSON.parse(rawTelemetry);sourceAt=report.updated_at;
+   if(report.schema_version===1&&report.wave_id===next.owner_view.wave_id&&/^[0-9a-f]{40}$/.test(report.candidate?.sha)&&/^[0-9a-f]{40}$/.test(report.candidate?.tree)&&Date.parse(report.updated_at)>=Date.parse(next.owner_view.telemetry?.ledger?.updated_at||next.owner_view.as_of)){
+    directAttention=readDecision(report.runtime,report.updated_at);
+    if(directAttention&&Date.parse(directAttention.at)!==Date.parse(report.updated_at))directAttention=null;
+    readStructuredTelemetry(next,report);
+   }
+  }catch(_){directAttention=null;}
+  // Optional hash comparison cannot invalidate independently observed owner decisions.
+  try{
+   if(rawTelemetry===null)throw Error('No telemetry');
+   const texts=await Promise.all(files.map(async name=>{if(name==='telemetry.json')return rawTelemetry;const u=new URL(source);u.pathname=u.pathname.replace(/telemetry\.json$/,name);const r=await fetch(u,opts);if(!r.ok)throw Error('HTTP '+r.status);return await r.text();}));
+   const hashes=next.dashboard_sync?.source_hashes;
+   if(hashes&&crypto.subtle){const observed=await Promise.all(texts.map(fingerprint));syncState=files.every((name,i)=>hashes[name]===observed[i])?'current':'pending';}
+   else if(report.wave_id===next.owner_view.wave_id){syncState=canonicalReport(report)===canonicalReport(next.owner_view.telemetry?.ledger)?'current':'pending';}
+  }catch(_){syncState='unchecked';}
   if(Date.parse(next.owner_view.as_of)<Date.parse(data.owner_view.as_of)|| (data.vims?.current?.measured_at&&(!next.vims?.current?.measured_at||Date.parse(next.vims.current.measured_at)<Date.parse(data.vims.current.measured_at))))throw Error('وصلت لقطة أقدم من المعروضة');
   const prior=data;
   connectionFailed=false;

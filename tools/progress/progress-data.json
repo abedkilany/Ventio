@@ -23074,5 +23074,20 @@
       "expected_indicator": "64/99",
       "central_accepted": "55/99"
     }
+  },
+  "direct_decision": {
+    "wave_id": "VADS-WAVE-02",
+    "updated_at": "2026-12-05T17:09:56+02:00",
+    "runtime": {
+      "as_of": "2026-12-05T17:09:56+02:00",
+      "owner_attention": {
+        "status": "NONE",
+        "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
+      },
+      "manager": {
+        "status": "COORDINATING"
+      }
+    },
+    "source_ref": "https://github.com/abedkilany/Ventio/blob/57cb15f4d5d36e524f763960dbd4ae0eddb05c44/docs/management/mission/telemetry.json"
   }
 }
