@@ -1013,3 +1013,8 @@ S063 confirmed fresh /workspace/Ventio-wave02-s074-application-service-api at ca
 ## Explicit S074 activation flow coordinated — 2026-12-05T22:10:45+02:00
 
 The S074 runtime contract now distinguishes Save Draft from an explicit user activation action. S064 owns the new active-mapping/target-binding repository plus Activate/Deactivate editor controls scoped to the exact Extension Details RecordScope (new EDITOR06–08 and Native NATIVE16–20); S070 composes active-definition checks and activation/deactivation with the transaction-bound record adapter/store APIs (NATIVE10–15); S063 adds LocalApplicationService wrappers by mapping ID/version and exact record context, including activation/deactivation (NATIVE21–25). Draft files are never runtime inputs. All source cases remain NOT_RUN; no checks ran.
+
+ 
+## S074 transaction and service API heartbeat — 2026-12-05T22:12:49+02:00
+
+S070 reports an ordinary update refactor into _updateRecordWithin and the first transaction-bound mapping catalog/projection/combined update adapter. LocalExtensionStore activation/deactivation/select/refresh calls now resolve active definitions and persist target bindings with effects in one transaction via executeWithin. Source test identities remain pending; no checks ran. S063 has authored identity-based application service wrappers and NATIVE21–25 source cases, NOT_RUN; the branch consumes the upcoming store API commit. S064 is implementing the explicitly scoped active binding repository and Activate/Deactivate UI; interface aligned to LocalDataMappingReferenceBindingRepository.

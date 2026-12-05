@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T22:10:45+02:00",
+  "updated_at": "2026-12-05T22:12:49+02:00",
   "candidate": {
     "sha": "74047c2797364659956f066569d84ca77342944d",
     "tree": "9ebad32a16e062f455bcd3a174740ce6eac072e7"
   },
   "runtime": {
-    "as_of": "2026-12-05T22:10:45+02:00",
+    "as_of": "2026-12-05T22:12:49+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -57,8 +57,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T22:10:45+02:00",
-        "latest_progress": "S074 adapter/store integration is expanding to explicit active registry proof and activate/deactivate APIs; current catalog/permission validation in transaction; no draft execution. Source cases NATIVE10–15 reserved."
+        "observed_at": "2026-12-05T22:12:49+02:00",
+        "latest_progress": "S070 factors ordinary update into shared _updateRecordWithin, implements current catalog/projection/combined write adapter and store composition. Identity-based active lookup + effect + target binding use one transaction; activation/deactivation APIs added. Source cases pending."
       },
       {
         "slot": 2,
@@ -75,8 +75,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T22:10:45+02:00",
-        "latest_progress": "New active mapping/binding repository plus explicit Activate/Deactivate UI distinct from Save Draft; owns editor/ExtensionDetails/localization/trace and NATIVE16–20 + EDITOR06–08. No checks."
+        "observed_at": "2026-12-05T22:12:49+02:00",
+        "latest_progress": "Owns new active mapping/selection binding repository and explicit Activate/Deactivate editor changes; API aligned to S070. NATIVE16–20 and EDITOR06–08 planned; source implementation pending observation."
       },
       {
         "slot": 3,
@@ -93,8 +93,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T22:10:45+02:00",
-        "latest_progress": "Service wrapper contract is identity-based (mapping ID/version), never accepts/executed draft definition. Expanding wrappers to explicit activation/deactivation; NATIVE21–25 reserved. No checks."
+        "observed_at": "2026-12-05T22:12:49+02:00",
+        "latest_progress": "LocalApplicationService identity-based activate/deactivate/select/refresh wrappers and source test file authored. NATIVE21–25 authored NOT_RUN; branch depends on S070 store APIs. No checks."
       }
     ],
     "owner_attention": {
@@ -3871,7 +3871,7 @@
       "start_at": "2026-12-05T22:04:38+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T22:10:45+02:00",
+      "observed_at": "2026-12-05T22:12:49+02:00",
       "candidate_sha": "74047c2797364659956f066569d84ca77342944d",
       "candidate_tree": "9ebad32a16e062f455bcd3a174740ce6eac072e7",
       "worktree": "/workspace/Ventio-wave02-s074-live-bindings",
@@ -3888,7 +3888,7 @@
         "S074 acceptance trace activation/source coverage"
       ],
       "disposition": "S074_LIVE_MAPPING_BINDINGS_ACTIVE",
-      "latest_status": "New repo API frozen: explicit activate/deactivate, activeMappingWithin, selected-target binding from successful execution result, exact workspace/scope and transaction-only identity; mapping wire version v1. Expanded to Activate/Deactivate UI distinct from Save Draft; EDITOR06–08 reserved; NATIVE16–20 reserved."
+      "latest_status": "API aligned to LocalDataMappingReferenceBindingRepository and S070 calls. Implements explicit activation state separately from drafts, exact workspace/scope identity and target binding/resolver. Source file/tests pending observation; reserved NATIVE16–20 and EDITOR06–08."
     },
     {
       "task_id": "W02-S074-APPLICATION-SERVICE-API",
@@ -3899,7 +3899,7 @@
       "start_at": "2026-12-05T22:07:50+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T22:10:45+02:00",
+      "observed_at": "2026-12-05T22:12:49+02:00",
       "candidate_sha": "74047c2797364659956f066569d84ca77342944d",
       "candidate_tree": "9ebad32a16e062f455bcd3a174740ce6eac072e7",
       "worktree": "/workspace/Ventio-wave02-s074-application-service-api",
@@ -3914,7 +3914,7 @@
         "Explicit activate/deactivate application-service wrappers"
       ],
       "disposition": "S074_APPLICATION_SERVICE_API_ASSIGNED",
-      "latest_status": "Identity-based service wrappers use mappingId/version + exact scope/target/revisions, not arbitrary caller definitions. Scope expanded to explicit activate/deactivate wrappers with source cases NATIVE24–25. No checks."
+      "latest_status": "Identity-based app wrappers for explicit activate/deactivate/select/refresh implemented; NATIVE21–25 authored NOT_RUN. Branch intentionally consumes forthcoming S070 store API commit; no checks."
     }
   ],
   "stage_times": {
@@ -10755,7 +10755,7 @@
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T22:10:45+02:00",
+    "checkpoint_at": "2026-12-05T22:12:49+02:00",
     "same_wave": true,
     "candidate_sha": "74047c2797364659956f066569d84ca77342944d",
     "candidate_tree": "9ebad32a16e062f455bcd3a174740ce6eac072e7",

@@ -1352,3 +1352,8 @@ The third worker confirmed its fresh isolated worktree and began the disjoint ap
 ## S074 activation contract checkpoint — 2026-12-05T22:10:45+02:00
 
 All three active S074 lanes now share an explicit mapping activation boundary. Saving a draft does not activate or execute it; runtime calls resolve an active mapping by ID/version and exact scope, and successful reference selection records a target binding in the same transaction. Activate/Deactivate, adapter/store, and service-wrapper ownership is disjoint. No tests or checks ran.
+
+ 
+### S074 transaction and service API heartbeat — 2026-12-05T22:12:49+02:00
+
+The LocalRecordRepository adapter and store APIs are being implemented with a single transaction for active mapping resolution, mapping effects, and target binding updates. App-service wrappers are authored; the new active-binding repository and explicit editor activation controls remain in progress. No automated checks ran.
