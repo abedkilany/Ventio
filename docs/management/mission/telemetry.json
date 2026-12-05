@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T13:35:27+02:00",
+  "updated_at": "2026-12-05T13:45:45+02:00",
   "candidate": {
     "sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
     "tree": "b70f740c8c2cc17067e8dbb189764f787729318b"
   },
   "runtime": {
-    "as_of": "2026-12-05T13:35:27+02:00",
+    "as_of": "2026-12-05T13:45:45+02:00",
     "manager": {
       "id": "UNVERIFIED",
       "status": "COORDINATING",
@@ -54,39 +54,21 @@
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
         "owned_paths": [
-          "new local_calendar_preferences_repository.dart",
-          "new local_calendar_preferences_service.dart",
-          "local_extension_store.dart: calendar-only registration/table hook",
-          "ExtensionDetailsPage and S064 calendar page integration",
-          "stage064_calendar_view_test.dart"
+          "new calendar preferences repository/service",
+          "local_extension_store.dart narrow hook",
+          "ExtensionDetailsPage/calendar wiring",
+          "S064 tests"
         ]
       },
       {
         "slot": 2,
         "id": "/root/s056_preflight",
-        "status": "ACTIVE_TEST_SOURCE_FIX",
+        "status": "ACTIVE_READ_ONLY_FORM_RETURN_TRACE",
         "stage": "056",
-        "task_id": "W02-S056-RUNTIME-TEST-FIX/1",
+        "task_id": "W02-S056-FORM-RETURN-TRACE/1",
         "started_at": null,
-        "worktree": "/workspace/Ventio-wave02-s056-runtimefix",
-        "branch": "worker/vads-wave-02-s056-runtimefix",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "owned_paths": [
-          "packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart"
-        ]
-      },
-      {
-        "slot": 3,
-        "id": "/root/s070_preflight",
-        "status": "ACTIVE_READ_ONLY_TEST_HAZARD_TRACE",
-        "stage": "060/068",
-        "task_id": "W02-S060-S068-TEST-HAZARD-TRACE/1",
-        "started_at": null,
-        "worktree": "/workspace/Ventio-wave02-test-hazards",
-        "branch": "worker/vads-wave-02-test-hazards",
+        "worktree": "/workspace/Ventio-wave02-s056-formtrace",
+        "branch": "worker/vads-wave-02-s056-formtrace",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
@@ -98,8 +80,8 @@
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار للمالك؛ لا اختبارات حالياً."
     },
-    "current_summary_ar": "S056 Native builder BUILDER02 ناجح وBUILDER01 انتهى بمهلة؛ ملف التشغيل انتهى فيه RUNTIME01 وFORM01 بمهلة 60 ثانية. تصحيح SQLite-runAsync قيد التنفيذ. تسليم S064 جزئي يتقدم لإضافة إعدادات تقويم محفوظة لكل مستخدم.",
-    "next_step_ar": "دمج تصحيحات الاختبارات أو التفضيلات بعد مراجعتها، ثم تشغيل المحددات الجديدة المتأثرة فقط على المرشح المثبت."
+    "current_summary_ar": "S056 runtime01 עבר. FORM01 عاد للنموذج ثم فشل شرط ظهور السجل بعد إغلاقه؛ التتبع الحالي يميز عيب الحفظ/العرض عن خطأ الاختبار. S064 مستمر في ربط تفضيلات محفوظة.",
+    "next_step_ar": "تحديد سبب غياب السجل من صفحة القائمة قبل إعادة FORM01؛ تشغيل S060/S068 selectors بعد تسجيل checkpoint."
   },
   "tasks": [
     {
@@ -812,8 +794,8 @@
       "assignment_at": "2026-12-05T13:30:03+02:00",
       "start_at": null,
       "delivery_at": null,
-      "integration_at": null,
-      "observed_at": "2026-12-05T13:35:27+02:00",
+      "integration_at": "2026-12-05T13:40:04+02:00",
+      "observed_at": "2026-12-05T13:40:04+02:00",
       "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
       "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
       "worktree": "/workspace/Ventio-wave02-s056-testfix",
@@ -825,8 +807,8 @@
       "owned_paths": [
         "packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart"
       ],
-      "disposition": "DELIVERED_UNINTEGRATED_TEST_PATCH",
-      "delivery_ref": "worker/vads-wave-02-s056-testfix"
+      "disposition": "DELIVERED_AND_INTEGRATED",
+      "delivery_ref": "600f70de6d3361e6b68da297c26083a429eef39a"
     },
     {
       "task_id": "W02-S064-PERSISTENCE-PREFLIGHT",
@@ -859,7 +841,7 @@
       "start_at": null,
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T13:35:27+02:00",
+      "observed_at": "2026-12-05T13:45:45+02:00",
       "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
       "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
       "worktree": "/workspace/Ventio-wave02-s064",
@@ -886,8 +868,8 @@
       "assignment_at": "2026-12-05T13:35:27+02:00",
       "start_at": null,
       "delivery_at": null,
-      "integration_at": null,
-      "observed_at": "2026-12-05T13:35:27+02:00",
+      "integration_at": "2026-12-05T13:45:45+02:00",
+      "observed_at": "2026-12-05T13:45:45+02:00",
       "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
       "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
       "worktree": "/workspace/Ventio-wave02-s056-runtimefix",
@@ -899,8 +881,8 @@
       "owned_paths": [
         "packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart"
       ],
-      "disposition": "ACTIVE_TEST_SOURCE_FIX",
-      "delivery_ref": null
+      "disposition": "DELIVERED_AND_INTEGRATED",
+      "delivery_ref": "120ba64ff16631bc533d9f59899ecfa510cca698"
     },
     {
       "task_id": "W02-S060-S068-TEST-HAZARD-TRACE",
@@ -911,7 +893,7 @@
       "start_at": null,
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T13:35:27+02:00",
+      "observed_at": "2026-12-05T13:40:04+02:00",
       "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
       "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
       "worktree": "/workspace/Ventio-wave02-test-hazards",
@@ -921,7 +903,132 @@
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
       "owned_paths": [],
-      "disposition": "ACTIVE_READ_ONLY_TEST_HAZARD_TRACE",
+      "disposition": "DELIVERED_READ_ONLY_TRACE",
+      "delivery_ref": "S060 page widget fake-async findings; S060 service and S068 native are regular async tests"
+    },
+    {
+      "task_id": "W02-S064-PREFERENCES",
+      "attempt": 1,
+      "stage_id": "064",
+      "agent_id": "/root/s064_calendar",
+      "assignment_at": "2026-12-05T13:40:04+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T13:45:45+02:00",
+      "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
+      "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
+      "worktree": "/workspace/Ventio-wave02-s064",
+      "branch": "worker/vads-wave-02-s064",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "new local calendar preferences repository/service",
+        "local_extension_store.dart scoped wiring",
+        "ExtensionDetailsPage/calendar wiring",
+        "S064 tests"
+      ],
+      "disposition": "ACTIVE_IMPLEMENTATION",
+      "delivery_ref": null
+    },
+    {
+      "task_id": "W02-S056-DIALOG-TEST-FIX",
+      "attempt": 1,
+      "stage_id": "056",
+      "agent_id": "/root/s056_preflight",
+      "assignment_at": "2026-12-05T13:40:04+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": "2026-12-05T13:43:01+02:00",
+      "observed_at": "2026-12-05T13:43:01+02:00",
+      "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
+      "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
+      "worktree": "/workspace/Ventio-wave02-s056-dialogfix",
+      "branch": "worker/vads-wave-02-s056-dialogfix",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/application_builder/doctype_builder_page.dart",
+        "packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart"
+      ],
+      "disposition": "DELIVERED_AND_INTEGRATED",
+      "delivery_ref": "87b58ae28f4450a15e1cd3c910c760bae451408c"
+    },
+    {
+      "task_id": "W02-S060-PAGE-TEST-FIX",
+      "attempt": 1,
+      "stage_id": "060",
+      "agent_id": "/root/s070_preflight",
+      "assignment_at": "2026-12-05T13:40:04+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": "2026-12-05T13:45:45+02:00",
+      "observed_at": "2026-12-05T13:45:45+02:00",
+      "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
+      "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
+      "worktree": "/workspace/Ventio-wave02-test-hazards",
+      "branch": "worker/vads-wave-02-test-hazards",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart"
+      ],
+      "disposition": "DELIVERED_AND_INTEGRATED",
+      "delivery_ref": "87b58ae28f4450a15e1cd3c910c760bae451408c"
+    },
+    {
+      "task_id": "W02-S064-PREFERENCES",
+      "attempt": 1,
+      "stage_id": "064",
+      "agent_id": "/root/s064_calendar",
+      "assignment_at": "2026-12-05T13:45:45+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T13:45:45+02:00",
+      "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
+      "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
+      "worktree": "/workspace/Ventio-wave02-s064",
+      "branch": "worker/vads-wave-02-s064",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "new calendar preferences repository/service",
+        "local_extension_store.dart narrow hook",
+        "ExtensionDetailsPage/calendar wiring",
+        "S064 tests"
+      ],
+      "disposition": "ACTIVE_IMPLEMENTATION",
+      "delivery_ref": null
+    },
+    {
+      "task_id": "W02-S056-FORM-RETURN-TRACE",
+      "attempt": 1,
+      "stage_id": "056",
+      "agent_id": "/root/s056_preflight",
+      "assignment_at": "2026-12-05T13:45:45+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T13:45:45+02:00",
+      "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
+      "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
+      "worktree": "/workspace/Ventio-wave02-s056-formtrace",
+      "branch": "worker/vads-wave-02-s056-formtrace",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [],
+      "disposition": "ACTIVE_READ_ONLY_FORM_RETURN_TRACE",
       "delivery_ref": null
     }
   ],
@@ -1770,6 +1877,108 @@
         "full_case_name": "S056-FORM01 declarative form save returns to the page and refreshes its list",
         "outcome": "TIMEOUT_60S",
         "note": "testWidgets case exceeded one-minute timeout; no pass claim."
+      },
+      {
+        "run_id": "W02-LINUX-S056-BUILDER-ATTEMPT13-20261205T133846+0200",
+        "attempt": 13,
+        "wave_id": "VADS-WAVE-02",
+        "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
+        "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
+        "package": "ventio_native_client",
+        "path": "packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart",
+        "case_id": "S056-BUILDER01",
+        "full_case_name": "S056-BUILDER01 composes previews saves reopens and packages supported components",
+        "outcome": "FAILED_TEST_UI_CONTROLLER_DISPOSED_AND_OFFSCREEN_TAP",
+        "note": "Builder01 reached assertions and exposed two UI/test interaction defects; see log."
+      },
+      {
+        "run_id": "W02-LINUX-S056-BUILDER-ATTEMPT13-20261205T133846+0200",
+        "attempt": 13,
+        "wave_id": "VADS-WAVE-02",
+        "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
+        "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
+        "package": "ventio_native_client",
+        "path": "packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart",
+        "case_id": "S056-BUILDER02",
+        "full_case_name": "S056-BUILDER02 legacy metadata remains without implicit page layout",
+        "outcome": "PASS",
+        "note": "Builder01 reached assertions and exposed two UI/test interaction defects; see log."
+      },
+      {
+        "run_id": "W02-LINUX-S056-BUILDER-ATTEMPT14-20261205T134143+0200",
+        "attempt": 14,
+        "wave_id": "VADS-WAVE-02",
+        "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
+        "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
+        "package": "ventio_native_client",
+        "path": "packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart",
+        "case_id": "S056-BUILDER01",
+        "full_case_name": "S056-BUILDER01 composes previews saves reopens and packages supported components",
+        "outcome": "PASS"
+      },
+      {
+        "run_id": "W02-LINUX-S056-BUILDER-ATTEMPT14-20261205T134143+0200",
+        "attempt": 14,
+        "wave_id": "VADS-WAVE-02",
+        "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
+        "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
+        "package": "ventio_native_client",
+        "path": "packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart",
+        "case_id": "S056-BUILDER02",
+        "full_case_name": "S056-BUILDER02 legacy metadata remains without implicit page layout",
+        "outcome": "PASS"
+      },
+      {
+        "run_id": "W02-LINUX-S056-RUNTIME-ATTEMPT15-20261205T134207+0200",
+        "attempt": 15,
+        "wave_id": "VADS-WAVE-02",
+        "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
+        "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
+        "package": "ventio_native_client",
+        "path": "packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart",
+        "case_id": "S056-RUNTIME01",
+        "full_case_name": "S056-RUNTIME01 installed layout responds to resizing and dispatches trusted actions",
+        "outcome": "PASS",
+        "note": null
+      },
+      {
+        "run_id": "W02-LINUX-S056-RUNTIME-ATTEMPT15-20261205T134207+0200",
+        "attempt": 15,
+        "wave_id": "VADS-WAVE-02",
+        "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
+        "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
+        "package": "ventio_native_client",
+        "path": "packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart",
+        "case_id": "S056-FORM01",
+        "full_case_name": "S056-FORM01 declarative form save returns to the page and refreshes its list",
+        "outcome": "FAIL_EXPECTED_RECORD_NOT_ON_RETURNED_PAGE",
+        "note": "Premature helper match while form route remained active; return-page condition being corrected."
+      },
+      {
+        "run_id": "W02-LINUX-S056-RUNTIME-ATTEMPT16-20261205T134435+0200",
+        "attempt": 16,
+        "wave_id": "VADS-WAVE-02",
+        "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
+        "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
+        "package": "ventio_native_client",
+        "path": "packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart",
+        "case_id": "S056-RUNTIME01",
+        "full_case_name": "S056-RUNTIME01 installed layout responds to resizing and dispatches trusted actions",
+        "outcome": "PASS",
+        "note": null
+      },
+      {
+        "run_id": "W02-LINUX-S056-RUNTIME-ATTEMPT16-20261205T134435+0200",
+        "attempt": 16,
+        "wave_id": "VADS-WAVE-02",
+        "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
+        "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
+        "package": "ventio_native_client",
+        "path": "packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart",
+        "case_id": "S056-FORM01",
+        "full_case_name": "S056-FORM01 declarative form save returns to the page and refreshes its list",
+        "outcome": "FAIL_SAVED_TEXT_NOT_VISIBLE_AFTER_RETURN",
+        "note": "Helper now confirms route closed; expected saved record text remains absent."
       }
     ],
     "workflow_totals_last_recorded": {
@@ -1802,23 +2011,28 @@
       "W02-S064-PERSISTENCE-PREFLIGHT/1",
       "W02-S064-PREFERENCES/1",
       "W02-S056-RUNTIME-TEST-FIX/1",
-      "W02-S060-S068-TEST-HAZARD-TRACE/1"
+      "W02-S060-S068-TEST-HAZARD-TRACE/1",
+      "W02-S064-PREFERENCES/1",
+      "W02-S056-DIALOG-TEST-FIX/1",
+      "W02-S060-PAGE-TEST-FIX/1",
+      "W02-S064-PREFERENCES/1",
+      "W02-S056-FORM-RETURN-TRACE/1"
     ],
     "verification": "ATTEMPT03_CHECKPOINTED_NOT_STARTED",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T13:35:27+02:00"
+    "updated_at": "2026-12-05T13:45:45+02:00"
   },
   "verification_plan": {
-    "run_id": "W02-LINUX-S056-RUNTIME-ATTEMPT12-20261205T133228+0200",
-    "attempt": 12,
+    "run_id": "W02-LINUX-S056-RUNTIME-ATTEMPT16-20261205T134435+0200",
+    "attempt": 16,
     "wave_id": "VADS-WAVE-02",
     "executor": "Coordinator / local Linux",
     "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
     "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
     "planned_at": "2026-12-05T13:03:31+02:00",
-    "start_at": "2026-12-05T13:32:28+02:00",
-    "end_at": "2026-12-05T13:34:36+02:00",
-    "status": "PARTIAL_TEST_TIMEOUT",
+    "start_at": "2026-12-05T13:44:35+02:00",
+    "end_at": "2026-12-05T13:44:52+02:00",
+    "status": "PARTIAL_RUNTIME_FORM_RETURN_FAILURE",
     "environment": "Linux x86_64; Flutter 3.44.1 / Dart 3.12.1; archive SHA-256 287937458126a53284ed112c8c7dbc647bea2d09ab65d46e2d5cf94e901aac69",
     "toolchain_path": "/workspace/.toolchains/flutter-3.44.1",
     "logs_root": "/tmp/vads-wave-02-linux-attempt03",
@@ -2202,6 +2416,87 @@
           "S056-RUNTIME01": "TIMEOUT_60S",
           "S056-FORM01": "TIMEOUT_60S"
         }
+      },
+      {
+        "run_id": "W02-LINUX-S056-BUILDER-ATTEMPT13-20261205T133846+0200",
+        "attempt": 13,
+        "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
+        "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
+        "start_at": "2026-12-05T13:38:46+02:00",
+        "end_at": "2026-12-05T13:38:57+02:00",
+        "duration_seconds": 11,
+        "exit_code": 1,
+        "outcome": "BUILDER01_FAILED_TEST_BUILDER02_PASS",
+        "package": "ventio_native_client",
+        "path": "packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart",
+        "command": "flutter test --no-pub test/application_builder/stage056_page_builder_test.dart",
+        "log_path": "/tmp/vads-wave-02-S056-builder-run13.log",
+        "environment": "Scoped write grant attached for /home/agent/.dart-tool",
+        "case_outcomes": {
+          "S056-BUILDER01": "FAILED_OFFSCREEN_TAP_AND_DISPOSED_TEXT_CONTROLLER",
+          "S056-BUILDER02": "PASS"
+        }
+      },
+      {
+        "run_id": "W02-LINUX-S056-BUILDER-ATTEMPT14-20261205T134143+0200",
+        "attempt": 14,
+        "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
+        "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
+        "start_at": "2026-12-05T13:41:43+02:00",
+        "end_at": "2026-12-05T13:41:54+02:00",
+        "duration_seconds": 11,
+        "exit_code": 0,
+        "outcome": "ALL_BUILDER_CASES_PASS",
+        "package": "ventio_native_client",
+        "path": "packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart",
+        "command": "flutter test --no-pub test/application_builder/stage056_page_builder_test.dart",
+        "log_path": "/tmp/vads-wave-02-S056-builder-run14.log",
+        "environment": "Scoped write grant attached for /home/agent/.dart-tool",
+        "case_outcomes": {
+          "S056-BUILDER01": "PASS",
+          "S056-BUILDER02": "PASS"
+        }
+      },
+      {
+        "run_id": "W02-LINUX-S056-RUNTIME-ATTEMPT15-20261205T134207+0200",
+        "attempt": 15,
+        "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
+        "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
+        "start_at": "2026-12-05T13:42:07+02:00",
+        "end_at": "2026-12-05T13:42:16+02:00",
+        "duration_seconds": 9,
+        "exit_code": 1,
+        "outcome": "RUNTIME01_PASS_FORM01_ASSERTION_FAILURE",
+        "package": "ventio_native_client",
+        "path": "packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart",
+        "command": "flutter test --no-pub test/application_runtime/stage056_page_runtime_test.dart",
+        "log_path": "/tmp/vads-wave-02-S056-runtime-run15.log",
+        "environment": "Scoped write grant attached for /home/agent/.dart-tool",
+        "case_outcomes": {
+          "S056-RUNTIME01": "PASS",
+          "S056-FORM01": "FAIL_EXPECTED_RECORD_NOT_ON_RETURNED_PAGE"
+        },
+        "note": "The test helper returned when text existed in the still-open form and title was visible behind it; final assertion after settle found no saved text on the returned page."
+      },
+      {
+        "run_id": "W02-LINUX-S056-RUNTIME-ATTEMPT16-20261205T134435+0200",
+        "attempt": 16,
+        "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
+        "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
+        "start_at": "2026-12-05T13:44:35+02:00",
+        "end_at": "2026-12-05T13:44:52+02:00",
+        "duration_seconds": 17,
+        "exit_code": 1,
+        "outcome": "RUNTIME01_PASS_FORM01_NO_SAVED_TEXT_ON_RETURN",
+        "package": "ventio_native_client",
+        "path": "packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart",
+        "command": "flutter test --no-pub test/application_runtime/stage056_page_runtime_test.dart",
+        "log_path": "/tmp/vads-wave-02-S056-runtime-run16.log",
+        "environment": "Scoped write grant attached for /home/agent/.dart-tool",
+        "case_outcomes": {
+          "S056-RUNTIME01": "PASS",
+          "S056-FORM01": "FAIL_SAVED_TEXT_NOT_VISIBLE_AFTER_RETURN"
+        }
       }
     ],
     "exclusions": [
@@ -2215,7 +2510,7 @@
     ]
   },
   "assignment_slots": {
-    "selected_concurrency": 3,
+    "selected_concurrency": 2,
     "workers": [
       {
         "slot": 1,
@@ -2228,30 +2523,22 @@
       {
         "slot": 2,
         "id": "/root/s056_preflight",
-        "status": "ACTIVE_TEST_SOURCE_FIX",
+        "status": "ACTIVE_READ_ONLY_FORM_RETURN_TRACE",
         "stage": "056",
-        "task_id": "W02-S056-RUNTIME-TEST-FIX/1",
-        "started_at": null
-      },
-      {
-        "slot": 3,
-        "id": "/root/s070_preflight",
-        "status": "ACTIVE_READ_ONLY_TEST_HAZARD_TRACE",
-        "stage": "060/068",
-        "task_id": "W02-S060-S068-TEST-HAZARD-TRACE/1",
+        "task_id": "W02-S056-FORM-RETURN-TRACE/1",
         "started_at": null
       }
     ],
     "owner_attention": {
       "status": "NONE",
-      "message_ar": "لا يوجد طلب قرار للمالك. الإصلاحات موزعة على اختبار S056، تفضيلات S064، وقراءة مخاطر اختبارات S060/S068."
+      "message_ar": "لا يوجد طلب قرار للمالك. تتبع FORM01 للقراءة فقط؛ تفضيلات S064 قيد التنفيذ."
     },
-    "current_summary_ar": "S056 Native builder BUILDER02 ناجح وBUILDER01 انتهى بمهلة؛ ملف التشغيل انتهى فيه RUNTIME01 وFORM01 بمهلة 60 ثانية. تصحيح SQLite-runAsync قيد التنفيذ. تسليم S064 جزئي يتقدم لإضافة إعدادات تقويم محفوظة لكل مستخدم."
+    "current_summary_ar": "S056 runtime01 עבר. FORM01 عاد للنموذج ثم فشل شرط ظهور السجل بعد إغلاقه؛ التتبع الحالي يميز عيب الحفظ/العرض عن خطأ الاختبار. S064 مستمر في ربط تفضيلات محفوظة."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-002",
     "directive_sha": "15cd4d9971de39e6dc51d5f959208bb7f2ef8670",
-    "checkpoint_at": "2026-12-05T13:35:27+02:00",
+    "checkpoint_at": "2026-12-05T13:45:45+02:00",
     "same_wave": true,
     "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
     "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
@@ -2263,10 +2550,11 @@
     "inventory_complete": false,
     "timestamps_offset_aware": true,
     "remaining_blockers": [
-      "S056 builder BUILDER01 and runtime RUNTIME01/FORM01 timed out after 60 seconds; test-only SQLite async fixes are active.",
-      "S056 runtime and S060/S068 Native coverage remains incomplete.",
-      "S064 restart-persisted settings are now assigned using a new authenticated S050-style preferences repository/service; no delivery yet.",
-      "S057 waits for central S056 acceptance; S071 waits for S070; S074 waits for S071."
+      "S056-FORM01 still fails after confirmed return to page: saved text not displayed; read-only source trace is active.",
+      "S056 Builder01/02 pass and RUNTIME01 pass; central acceptance still pending FORM01 and other evidence.",
+      "S060 service/page and S068 Native selectors remain pending; S060 page async correction integrated.",
+      "S064 restart-persisted preferences implementation active; no delivery yet.",
+      "S071 waits for S070; S074 waits for S071; S057 waits for S056 central acceptance."
     ],
     "dashboard_or_main_modified": false
   }
