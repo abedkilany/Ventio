@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T18:33:52+02:00",
+  "updated_at": "2026-12-05T18:35:09+02:00",
   "candidate": {
     "sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
     "tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
   },
   "runtime": {
-    "as_of": "2026-12-05T18:33:52+02:00",
+    "as_of": "2026-12-05T18:35:09+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,33 +39,15 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T18:33:52+02:00"
+      "observed_at": "2026-12-05T18:35:09+02:00"
     },
-    "developers": [
-      {
-        "slot": 1,
-        "id": "/root/s056_preflight",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S072-DRAFT-ISOLATION-FIX",
-        "attempt": 1,
-        "stage": "072",
-        "assignment_at": "2026-12-05T18:27:39+02:00",
-        "started_at": "2026-12-05T18:28:59+02:00",
-        "worktree": "/workspace/Ventio-wave02-s072-draft-fix",
-        "branch": "worker/vads-wave-02-s072-draft-fix",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:33:52+02:00"
-      }
-    ],
+    "developers": [],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "دُمجت شريحة adapter معاملات S071 بعد مراجعة مستقلة؛ 15 حالة NOT_RUN ولا قبول مركزي. إصلاح مسودات S072 لتقسيم الحساب واستبدال آمن قيد التنفيذ.",
-    "next_step_ar": "استكمال تصحيح مسودات S072 ومراجعتها؛ ثم متابعة واجهة/تشغيل S071 وS073–S075 وفق التبعيات. لا فحوص دون تفويض المالك."
+    "current_summary_ar": "سُلّم إصلاح مسودات S072 بعزل مساحة العمل/المستخدم وملف مؤقت عشوائي ورفض المسارات الرمزية؛ ست حالات مصدرية NOT_RUN. مراجعة المصدر مطلوبة قبل الدمج.",
+    "next_step_ar": "مراجعة إصلاح مسودات S072 وتكامل المصدر إن اجتاز؛ متابعة متطلبات تشغيل/تفعيل S071–S075 دون تجاوز التبعيات."
   },
   "tasks": [
     {
@@ -2236,9 +2218,9 @@
       "agent_id": "/root/s056_preflight",
       "assignment_at": "2026-12-05T18:27:39+02:00",
       "start_at": "2026-12-05T18:28:59+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-05T18:34:17+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-05T18:33:52+02:00",
+      "observed_at": "2026-12-05T18:35:09+02:00",
       "candidate_sha": "49198df0b14aaee2b95a037f8bc3adf946835716",
       "candidate_tree": "db2d2085bff0914a9cb2551bb11f633eb003428a",
       "worktree": "/workspace/Ventio-wave02-s072-draft-fix",
@@ -2251,9 +2233,11 @@
         "S072 draft store/editor identity and safe file replacement only",
         "S072 source tests/trace; no S071 paths"
       ],
-      "disposition": "FOCUSED_DRAFT_ISOLATION_FIX_ACTIVE",
-      "latest_status": "Started in fresh isolated worktree at source delivery 49198df/tree db2d208. Inspecting authenticated session API before enforcing immutable workspace/user draft partition. Parent symlink/canonical path and collision-safe atomic replacement plus source cases/trace remain scope. No checks.",
-      "current_paths": []
+      "disposition": "DRAFT_ISOLATION_SOURCE_FIX_DELIVERED_REVIEW_PENDING_D003_HOLD",
+      "latest_status": "Commit dbc9399/tree c9612ab delivered clean. Editor now requires authenticated workspace/user IDs, hashes all identity components into draft key, rejects unsafe/symlink parents, creates exclusive random same-directory temp and renames without pre-deleting destination. Added DRAFT02 cross-account/workspace isolation and DRAFT03 symlink/rejected-input preservation; all six S072 cases NOT_RUN. No checks.",
+      "current_paths": [],
+      "branch_head": "dbc93996aa575a6b176275c3835fd4714341f715",
+      "branch_tree": "c9612ab79bdc3fc964be4e82beead56f4a1de5b2"
     }
   ],
   "stage_times": {
@@ -2438,14 +2422,14 @@
     }
   ],
   "coverage": {
-    "task_ledger": "81 unique task IDs / 84 attempts; one active isolated developer (S072 draft correction); no product verification under D-W02-003.",
+    "task_ledger": "81 unique task IDs / 84 attempts; one active isolated developer (S071 follow-up review); no product verification under D-W02-003.",
     "task_count_known": 81,
     "task_attempts_known": 84,
     "task_total": null,
-    "source_inventory": "partial canonical inventory of 170 authored/materially updated cases; complete=false",
-    "known_executable_cases": 170,
+    "source_inventory": "partial canonical inventory of 172 authored/materially updated cases; complete=false",
+    "known_executable_cases": 172,
     "source_inventory_total": null,
-    "test_source_inventory": "partial canonical inventory of 170 authored/materially updated identities; complete=false"
+    "test_source_inventory": "partial canonical inventory of 172 authored/materially updated identities; complete=false"
   },
   "test_source_inventory": {
     "cases": [
@@ -4248,8 +4232,8 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
         "test_name": "S072-AUTHOR01 composes a nested typed condition with a routed action",
-        "source_sha": "49198df0b14aaee2b95a037f8bc3adf946835716",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/49198df0b14aaee2b95a037f8bc3adf946835716/packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
+        "source_sha": "dbc93996aa575a6b176275c3835fd4714341f715",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/dbc93996aa575a6b176275c3835fd4714341f715/packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
         "case_id": "S072-AUTHOR01",
         "new_or_materially_updated": true
       },
@@ -4259,8 +4243,8 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
         "test_name": "S072-AUTHOR02 authors an explicit permitted create-record target",
-        "source_sha": "49198df0b14aaee2b95a037f8bc3adf946835716",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/49198df0b14aaee2b95a037f8bc3adf946835716/packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
+        "source_sha": "dbc93996aa575a6b176275c3835fd4714341f715",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/dbc93996aa575a6b176275c3835fd4714341f715/packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
         "case_id": "S072-AUTHOR02",
         "new_or_materially_updated": true
       },
@@ -4270,8 +4254,8 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
         "test_name": "S072-AUTHOR03 invalid typed clause is not persisted as a draft",
-        "source_sha": "49198df0b14aaee2b95a037f8bc3adf946835716",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/49198df0b14aaee2b95a037f8bc3adf946835716/packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
+        "source_sha": "dbc93996aa575a6b176275c3835fd4714341f715",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/dbc93996aa575a6b176275c3835fd4714341f715/packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
         "case_id": "S072-AUTHOR03",
         "new_or_materially_updated": true
       },
@@ -4281,8 +4265,8 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
         "test_name": "S072-DRAFT01 local draft store round-trips and deletes only its graph",
-        "source_sha": "49198df0b14aaee2b95a037f8bc3adf946835716",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/49198df0b14aaee2b95a037f8bc3adf946835716/packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
+        "source_sha": "dbc93996aa575a6b176275c3835fd4714341f715",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/dbc93996aa575a6b176275c3835fd4714341f715/packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
         "case_id": "S072-DRAFT01",
         "new_or_materially_updated": true
       },
@@ -4318,9 +4302,31 @@
         "source_ref": "https://github.com/abedkilany/Ventio/blob/940ff6084c16929a2a9803286cc9cc624e6be4f7/packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
         "case_id": "S071-NATIVE-EXEC15",
         "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart::S072-DRAFT02 drafts are isolated by authenticated workspace and user",
+        "stage_id": "072",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
+        "test_name": "S072-DRAFT02 drafts are isolated by authenticated workspace and user",
+        "source_sha": "dbc93996aa575a6b176275c3835fd4714341f715",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/dbc93996aa575a6b176275c3835fd4714341f715/packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
+        "case_id": "S072-DRAFT02",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart::S072-DRAFT03 rejects symlinked parent and preserves draft after rejected replacement",
+        "stage_id": "072",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
+        "test_name": "S072-DRAFT03 rejects symlinked parent and preserves draft after rejected replacement",
+        "source_sha": "dbc93996aa575a6b176275c3835fd4714341f715",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/dbc93996aa575a6b176275c3835fd4714341f715/packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
+        "case_id": "S072-DRAFT03",
+        "new_or_materially_updated": true
       }
     ],
-    "known_subtotal": 170,
+    "known_subtotal": 172,
     "complete": false,
     "total": null,
     "scope": "S056/S057/S060/S063/S064/S065/S066/S068/S069/S070 only; partial inventory pending remaining S057-S075 source checkpoints"
@@ -5442,7 +5448,7 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S071_NATIVE_ADAPTER_SOURCE_SLICE_INTEGRATED_S072_DRAFT_FIX_ACTIVE_S075_BLOCKED",
+    "disposition": "S071_NATIVE_ADAPTER_PARTIAL_INTEGRATED_S072_DRAFT_ISOLATION_FIX_SOURCE_DELIVERED_REVIEW_PENDING_S075_BLOCKED",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -5514,7 +5520,7 @@
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T18:33:52+02:00"
+    "updated_at": "2026-12-05T18:35:09+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -6400,30 +6406,12 @@
   },
   "assignment_slots": {
     "selected_concurrency": 3,
-    "workers": [
-      {
-        "slot": 1,
-        "id": "/root/s056_preflight",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S072-DRAFT-ISOLATION-FIX",
-        "attempt": 1,
-        "stage": "072",
-        "assignment_at": "2026-12-05T18:27:39+02:00",
-        "started_at": "2026-12-05T18:28:59+02:00",
-        "worktree": "/workspace/Ventio-wave02-s072-draft-fix",
-        "branch": "worker/vads-wave-02-s072-draft-fix",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:33:52+02:00"
-      }
-    ],
+    "workers": [],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "دُمجت شريحة adapter معاملات S071 بعد مراجعة مستقلة؛ 15 حالة NOT_RUN ولا قبول مركزي. إصلاح مسودات S072 لتقسيم الحساب واستبدال آمن قيد التنفيذ.",
+    "current_summary_ar": "سُلّم إصلاح مسودات S072 بعزل مساحة العمل/المستخدم وملف مؤقت عشوائي ورفض المسارات الرمزية؛ ست حالات مصدرية NOT_RUN. مراجعة المصدر مطلوبة قبل الدمج.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -7039,14 +7027,46 @@
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
         "attempt": 1
+      },
+      {
+        "slot": 1,
+        "id": "/root/s056_preflight",
+        "status": "COMPLETED_SOURCE_FIX_REVIEW_PENDING",
+        "stage": "072",
+        "task_id": "W02-S072-DRAFT-ISOLATION-FIX/1",
+        "started_at": "2026-12-05T18:28:59+02:00",
+        "delivered_at": "2026-12-05T18:34:17+02:00",
+        "worktree": "/workspace/Ventio-wave02-s072-draft-fix",
+        "branch": "worker/vads-wave-02-s072-draft-fix",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "attempt": 1
+      },
+      {
+        "slot": 3,
+        "id": "/root/s070_preflight",
+        "status": "COMPLETED_INDEPENDENT_SOURCE_REVIEW_PASSED",
+        "stage": "071",
+        "task_id": "W02-S071-NATIVE-REVIEW2/1",
+        "started_at": "2026-12-05T18:27:48+02:00",
+        "delivered_at": "2026-12-05T18:32:09+02:00",
+        "worktree": "/workspace/Ventio-wave02-s071-native-review2",
+        "branch": "worker/vads-wave-02-s071-native-review2",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "attempt": 1
       }
     ],
-    "next_step_ar": "استكمال تصحيح مسودات S072 ومراجعتها؛ ثم متابعة واجهة/تشغيل S071 وS073–S075 وفق التبعيات. لا فحوص دون تفويض المالك."
+    "next_step_ar": "مراجعة إصلاح مسودات S072 وتكامل المصدر إن اجتاز؛ متابعة متطلبات تشغيل/تفعيل S071–S075 دون تجاوز التبعيات."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T18:33:52+02:00",
+    "checkpoint_at": "2026-12-05T18:35:09+02:00",
     "same_wave": true,
     "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
     "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da",
@@ -7054,14 +7074,14 @@
     "queue_status_vocabulary_valid": true,
     "active_roster_matches_unique_open_attempts": true,
     "inventory_keys_unique": true,
-    "inventory_known_subtotal": 170,
+    "inventory_known_subtotal": 172,
     "inventory_complete": false,
     "timestamps_offset_aware": true,
     "remaining_blockers": [
       "D-W02-003 prohibits product tests, analyzers, formatters, checks, builds, CI and retries; all authored cases remain NOT_RUN.",
-      "S071 Native adapter source slice is integrated and independently source-reviewed, but builder/runtime integration and full S071 delivery remain pending.",
-      "S072 draft correction must add immutable user/account partition and safe parent/temp/atomic replacement with source cases; source delivery/review pending.",
-      "S075 runtime is blocked on S071-S074: no durable local event catalog/outbox, S071 completed stage executor, S072 activation/runtime or S074 fetch runtime is present.",
+      "S071 adapter source slice is integrated and independently reviewed; builder/runtime/full-stage work remains pending.",
+      "S072 draft-isolation fix delivered with six NOT_RUN identities; independent review and candidate integration pending.",
+      "S075 runtime is blocked on S071-S074: no durable local event catalog/outbox, completed S071 stage executor, S072 activation/runtime or S074 fetch runtime is present.",
       "S061 whitespace-only check deviation remains disclosed."
     ],
     "dashboard_or_main_modified": true,

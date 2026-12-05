@@ -812,3 +812,9 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 - Independent review confirmed the S071 source corrections; the Native adapter was fast-forward integrated and pushed to candidate `940ff6084c16929a2a9803286cc9cc624e6be4f7` / tree `5665cfc20dc722a2f2c75ffa78af442756e4e0da`. The 15 Native cases remain NOT_RUN. This is a partial source slice; no central registry event or stage acceptance is claimed because builder/runtime work remains.
 - Main canonical candidate observation is refreshed at `9ca61ae73f24489aee9806d3ad4dfa933c0ec5db`; revision/event remain 17, expected 70/99, accepted 55/99. Main edit was only project-state candidate observation/source additions; no manual dashboard publication.
 - S072 draft isolation correction is active in its isolated worktree, using immutable user/workspace identity and safe path/replacement semantics. No checks ran; D-W02-003 remains binding.
+
+
+## S072 draft isolation source fix — 2026-12-05T18:35:09+02:00
+
+- Commit `dbc93996aa575a6b176275c3835fd4714341f715` / tree `c9612ab79bdc3fc964be4e82beead56f4a1de5b2` was delivered clean at 18:34:17+02. The editor now scopes drafts to authenticated workspace/user/module/DocType and fails closed if session identity is absent. Store rejects symlink parents and uses an exclusive random same-directory temp file plus rename without pre-deleting the destination.
+- Added NOT_RUN `S072-DRAFT02` for account/workspace isolation and `S072-DRAFT03` for symlink parent/rejected replacement preservation. All six S072 cases are NOT_RUN. Independent review and candidate integration pending; no checks ran.
