@@ -1008,3 +1008,8 @@ The live mapping repository lane now explicitly separates active mapping state f
 ### Third S074 worker started — 2026-12-05T22:08:22+02:00
 
 S063 confirmed fresh /workspace/Ventio-wave02-s074-application-service-api at candidate 74047c2, branch worker/vads-wave-02-s074-application-service-api. It owns LocalApplicationService wrappers and a new test file only, exposing the explicit store selection/manual-refresh API with diagnostic handling; identities NATIVE21–23 are reserved. Three disjoint S074 implementation lanes are active; no checks ran.
+
+ 
+## Explicit S074 activation flow coordinated — 2026-12-05T22:10:45+02:00
+
+The S074 runtime contract now distinguishes Save Draft from an explicit user activation action. S064 owns the new active-mapping/target-binding repository plus Activate/Deactivate editor controls scoped to the exact Extension Details RecordScope (new EDITOR06–08 and Native NATIVE16–20); S070 composes active-definition checks and activation/deactivation with the transaction-bound record adapter/store APIs (NATIVE10–15); S063 adds LocalApplicationService wrappers by mapping ID/version and exact record context, including activation/deactivation (NATIVE21–25). Draft files are never runtime inputs. All source cases remain NOT_RUN; no checks ran.

@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T22:08:22+02:00",
+  "updated_at": "2026-12-05T22:10:45+02:00",
   "candidate": {
     "sha": "74047c2797364659956f066569d84ca77342944d",
     "tree": "9ebad32a16e062f455bcd3a174740ce6eac072e7"
   },
   "runtime": {
-    "as_of": "2026-12-05T22:08:22+02:00",
+    "as_of": "2026-12-05T22:10:45+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -57,8 +57,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T22:07:45+02:00",
-        "latest_progress": "Transaction-bound mapping adapter/store selection/manual refresh in progress. Explicit calls will require an active exact-scope registry entry; draft JSON is never executed. No checks."
+        "observed_at": "2026-12-05T22:10:45+02:00",
+        "latest_progress": "S074 adapter/store integration is expanding to explicit active registry proof and activate/deactivate APIs; current catalog/permission validation in transaction; no draft execution. Source cases NATIVE10–15 reserved."
       },
       {
         "slot": 2,
@@ -75,8 +75,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T22:07:45+02:00",
-        "latest_progress": "Building new transaction-scoped active mapping and explicit reference-selection binding repository; exact workspace/scope and live source resolver. Separate explicit activation; editor draft save remains inert. IDs NATIVE16–20 reserved."
+        "observed_at": "2026-12-05T22:10:45+02:00",
+        "latest_progress": "New active mapping/binding repository plus explicit Activate/Deactivate UI distinct from Save Draft; owns editor/ExtensionDetails/localization/trace and NATIVE16–20 + EDITOR06–08. No checks."
       },
       {
         "slot": 3,
@@ -93,16 +93,16 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T22:08:22+02:00",
-        "latest_progress": "Fresh worktree confirmed at candidate 74047c2. Adding diagnostic-wrapped selection/manual-refresh service APIs and focused cases NATIVE21–23; no checks."
+        "observed_at": "2026-12-05T22:10:45+02:00",
+        "latest_progress": "Service wrapper contract is identity-based (mapping ID/version), never accepts/executed draft definition. Expanding wrappers to explicit activation/deactivation; NATIVE21–25 reserved. No checks."
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "تكامل سجل S074، مستودع التفعيل والربط الصريح، وغلاف الخدمة التطبيقية قيد التنفيذ بالتوازي. حفظ المسودات لا يفعّلها ولا يشغّلها.",
-    "next_step_ar": "استكمال واجهات التفعيل والتنفيذ المصرّح داخل المعاملة وربط واجهة السجل بها.",
+    "current_summary_ar": "ثلاثة مسارات S074 متوازية تشمل المهايئ والمعاملة، سجل تفعيل صريح، وواجهات خدمة التطبيق. حفظ المسودة منفصل عن تفعيل الربط.",
+    "next_step_ar": "إكمال التفعيل الصريح والقراءة/الكتابة المصرّحتين ضمن المعاملة، ثم استدعاؤهما من صفحة السجل.",
     "selected_concurrency": 3
   },
   "tasks": [
@@ -3871,7 +3871,7 @@
       "start_at": "2026-12-05T22:04:38+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T22:07:45+02:00",
+      "observed_at": "2026-12-05T22:10:45+02:00",
       "candidate_sha": "74047c2797364659956f066569d84ca77342944d",
       "candidate_tree": "9ebad32a16e062f455bcd3a174740ce6eac072e7",
       "worktree": "/workspace/Ventio-wave02-s074-live-bindings",
@@ -3882,10 +3882,13 @@
       "effective_effort": "UNVERIFIED",
       "owned_paths": [
         "New explicit target-scoped S074 mapping binding repository",
-        "New focused binding/resolver source test file"
+        "New focused binding/resolver source test file",
+        "DataMappingEditorPage explicit Activate/Deactivate actions",
+        "ExtensionDetails exact-scope editor wiring and localization",
+        "S074 acceptance trace activation/source coverage"
       ],
       "disposition": "S074_LIVE_MAPPING_BINDINGS_ACTIVE",
-      "latest_status": "Expanded to persist explicit active mappings separately from drafts and target-specific selection bindings. Uses trusted current workspace identity, exact scope and bounded resolver. NATIVE16–20 reserved; no store/editor/trace edits."
+      "latest_status": "New repo API frozen: explicit activate/deactivate, activeMappingWithin, selected-target binding from successful execution result, exact workspace/scope and transaction-only identity; mapping wire version v1. Expanded to Activate/Deactivate UI distinct from Save Draft; EDITOR06–08 reserved; NATIVE16–20 reserved."
     },
     {
       "task_id": "W02-S074-APPLICATION-SERVICE-API",
@@ -3896,7 +3899,7 @@
       "start_at": "2026-12-05T22:07:50+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T22:08:22+02:00",
+      "observed_at": "2026-12-05T22:10:45+02:00",
       "candidate_sha": "74047c2797364659956f066569d84ca77342944d",
       "candidate_tree": "9ebad32a16e062f455bcd3a174740ce6eac072e7",
       "worktree": "/workspace/Ventio-wave02-s074-application-service-api",
@@ -3907,10 +3910,11 @@
       "effective_effort": "UNVERIFIED",
       "owned_paths": [
         "LocalApplicationService mapping selection/refresh wrappers",
-        "New focused service API source test file"
+        "New focused service API source test file",
+        "Explicit activate/deactivate application-service wrappers"
       ],
       "disposition": "S074_APPLICATION_SERVICE_API_ASSIGNED",
-      "latest_status": "Fresh isolated worktree confirmed at exact base 74047c2. App-service wrappers and focused source cases begin; no draft reads or execution; no checks."
+      "latest_status": "Identity-based service wrappers use mappingId/version + exact scope/target/revisions, not arbitrary caller definitions. Scope expanded to explicit activate/deactivate wrappers with source cases NATIVE24–25. No checks."
     }
   ],
   "stage_times": {
@@ -10751,7 +10755,7 @@
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T22:08:22+02:00",
+    "checkpoint_at": "2026-12-05T22:10:45+02:00",
     "same_wave": true,
     "candidate_sha": "74047c2797364659956f066569d84ca77342944d",
     "candidate_tree": "9ebad32a16e062f455bcd3a174740ce6eac072e7",

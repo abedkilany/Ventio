@@ -1347,3 +1347,8 @@ Three disjoint implementation paths are assigned: transaction-bound repository/s
 ### App-service lane started — 2026-12-05T22:08:22+02:00
 
 The third worker confirmed its fresh isolated worktree and began the disjoint app-facing S074 service API path. All three implementation slots are engaged; source tests remain NOT_RUN and no checks ran.
+
+ 
+## S074 activation contract checkpoint — 2026-12-05T22:10:45+02:00
+
+All three active S074 lanes now share an explicit mapping activation boundary. Saving a draft does not activate or execute it; runtime calls resolve an active mapping by ID/version and exact scope, and successful reference selection records a target binding in the same transaction. Activate/Deactivate, adapter/store, and service-wrapper ownership is disjoint. No tests or checks ran.
