@@ -306,20 +306,20 @@
   "candidate_observation": {
     "schema": 1,
     "wave_id": "VADS-WAVE-02",
-    "candidate_sha": "effcb413f4fe63aea685751106108162151f21f7",
-    "candidate_tree": "45252bb5363914386deefeefd2124a7aca6e3b59",
-    "commit_at": "2026-12-05T22:48:30+02:00",
-    "source_ref": "https://github.com/abedkilany/Ventio/compare/cd63ad7cde254cd5bc9b426726a176ac9eab16c7...effcb413f4fe63aea685751106108162151f21f7",
+    "candidate_sha": "48f0884942b30431db38a02b6b9c0bbfdafdefa5",
+    "candidate_tree": "c7548c6b8e4baddfe91749b7df1dbd7f2e7e65d5",
+    "commit_at": "2026-12-05T22:51:58+02:00",
+    "source_ref": "https://github.com/abedkilany/Ventio/compare/cd63ad7cde254cd5bc9b426726a176ac9eab16c7...48f0884942b30431db38a02b6b9c0bbfdafdefa5",
     "baseline_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "git_delta": {
       "product": {
         "files": 87,
-        "added": 26757,
+        "added": 26765,
         "deleted": 444
       },
       "tests": {
         "files": 54,
-        "added": 21000,
+        "added": 21087,
         "deleted": 0
       }
     },
@@ -2807,9 +2807,29 @@
         "source_sha": "e38658cd74511ace9acbb6d6bcfcfc6d8b53bcf1",
         "source_ref": "https://github.com/abedkilany/Ventio/blob/effcb413f4fe63aea685751106108162151f21f7/packages/ventio_core/test/stage072_condition_action_graph_test.dart",
         "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "074",
+        "source_path": "packages/ventio_native_client/test/records/stage074_local_data_mapping_reference_binding_repository_test.dart",
+        "case_id": "S074-NATIVE37",
+        "test_name": "S074-NATIVE37 live resolution rejects source schema changed after selection",
+        "key": "packages/ventio_native_client/test/records/stage074_local_data_mapping_reference_binding_repository_test.dart::S074-NATIVE37 live resolution rejects source schema changed after selection",
+        "source_sha": "412e699a65b5d07ccf2a2bffea7015410359333e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/48f0884942b30431db38a02b6b9c0bbfdafdefa5/packages/ventio_native_client/test/records/stage074_local_data_mapping_reference_binding_repository_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "074",
+        "source_path": "packages/ventio_native_client/test/records/stage074_local_data_mapping_reference_binding_repository_test.dart",
+        "case_id": "S074-NATIVE38",
+        "test_name": "S074-NATIVE38 revoked read or update permission blocks live refresh reauthorization",
+        "key": "packages/ventio_native_client/test/records/stage074_local_data_mapping_reference_binding_repository_test.dart::S074-NATIVE38 revoked read or update permission blocks live refresh reauthorization",
+        "source_sha": "412e699a65b5d07ccf2a2bffea7015410359333e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/48f0884942b30431db38a02b6b9c0bbfdafdefa5/packages/ventio_native_client/test/records/stage074_local_data_mapping_reference_binding_repository_test.dart",
+        "new_or_materially_updated": true
       }
     ],
-    "latest_commit_summary": "S074 authorized record adapter/store integration, S074 service/editor/form paths, S073 explicit recovery service wrapper, S071 stale-route coverage, and S072 duplicate-target coverage integrated. S073 before-commit, S074 refresh reauthorization, and S075 executor gap closure continue in parallel. Product verification is prohibited; all new source identities remain NOT_RUN.",
+    "latest_commit_summary": "S074 integration plus NATIVE37/38 schema-drift and permission-revocation source cases integrated; active coding continues on S073, S074 runtime-boundary cases, and S075. Product verification remains prohibited; identities remain NOT_RUN.",
     "source_only_stage_ids": [
       "056",
       "057",
