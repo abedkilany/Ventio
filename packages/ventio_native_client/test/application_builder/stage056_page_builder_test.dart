@@ -1,4 +1,5 @@
 // S056 builder and package assertions. Source only; execution is NOT_RUN.
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -82,23 +83,58 @@ Future<void> _show(WidgetTester tester, Finder control) async {
   );
 }
 
+Future<Map<String, dynamic>> _waitForSavedLayout(
+  WidgetTester tester,
+  LocalExtensionStore store,
+) async {
+  final deadline = Stopwatch()..start();
+  Map<String, dynamic>? saved;
+  while (deadline.elapsed < const Duration(seconds: 8)) {
+    final remaining = const Duration(seconds: 8) - deadline.elapsed;
+    if (remaining <= Duration.zero) break;
+    saved = await tester.runAsync<Map<String, dynamic>?>(() async {
+      try {
+        return await store
+            .getDocType(_moduleId, 'Order')
+            .timeout(remaining);
+      } on TimeoutException {
+        return null;
+      }
+    });
+    final layout = (saved?['ui'] as Map?)?['pageLayout'];
+    final children = layout is Map
+        ? ((layout['root'] as Map?)?['children'] as List?)
+        : null;
+    if (children?.length == 4) return saved!;
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump(const Duration(milliseconds: 20));
+  }
+  fail('The Builder did not persist the page layout before the deadline.');
+}
+
 void main() {
   setUpAll(sqfliteFfiInit);
 
   testWidgets(
     'S056-BUILDER01 composes previews saves reopens and packages supported components',
     (tester) async {
-      final fixture = await _openStore();
+      final fixture = (await tester.runAsync(() => _openStore()))!;
       addTearDown(() async {
-        await fixture.store.close();
-        await fixture.directory.delete(recursive: true);
+        await tester.runAsync(() async {
+          await fixture.store.close();
+          await fixture.directory.delete(recursive: true);
+        });
       });
       tester.view.physicalSize = const Size(1280, 1600);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      final existing = await fixture.store.getDocType(_moduleId, 'Order');
+      final existing = (await tester.runAsync(
+        () => fixture.store.getDocType(_moduleId, 'Order'),
+      ))!;
       await tester.pumpWidget(
         MaterialApp(
           home: DocTypeBuilderPage(
@@ -138,9 +174,11 @@ void main() {
       await tester.pumpAndSettle();
 
       await _show(tester, find.byKey(const ValueKey('s055-action-save')));
-      await tester.tap(find.byKey(const ValueKey('s055-action-save')));
+      await tester.runAsync(
+        () => tester.tap(find.byKey(const ValueKey('s055-action-save'))),
+      );
+      final saved = await _waitForSavedLayout(tester, fixture.store);
       await tester.pumpAndSettle();
-      final saved = await fixture.store.getDocType(_moduleId, 'Order');
       final rawLayout = (saved!['ui'] as Map)['pageLayout'] as Map;
       expect(rawLayout['version'], 1);
       final children = (rawLayout['root'] as Map)['children'] as List;
@@ -150,7 +188,9 @@ void main() {
         'text',
         'action',
       ]);
-      final package = await fixture.store.exportLocalPackage(_moduleId);
+      final package = (await tester.runAsync(
+        () => fixture.store.exportLocalPackage(_moduleId),
+      ))!;
       final parsed = fixture.store.parseLocalPackage(package);
       expect(
         canonicalJson(

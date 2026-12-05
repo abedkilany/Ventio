@@ -108,16 +108,38 @@ _openInstalledPage() async {
   );
 }
 
+Future<void> _pumpUntilFound(
+  WidgetTester tester,
+  Finder finder, {
+  Finder? alsoFind,
+  required String reason,
+}) async {
+  final deadline = Stopwatch()..start();
+  bool found() =>
+      finder.evaluate().isNotEmpty &&
+      (alsoFind == null || alsoFind.evaluate().isNotEmpty);
+  while (!found() && deadline.elapsed < const Duration(seconds: 8)) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump(const Duration(milliseconds: 20));
+  }
+  expect(finder, findsWidgets, reason: reason);
+  if (alsoFind != null) expect(alsoFind, findsWidgets, reason: reason);
+}
+
 void main() {
   setUpAll(sqfliteFfiInit);
 
   testWidgets(
     'S056-RUNTIME01 installed layout responds to resizing and dispatches trusted actions',
     (tester) async {
-      final fixture = await _openInstalledPage();
+      final fixture = (await tester.runAsync(_openInstalledPage))!;
       addTearDown(() async {
-        await fixture.store.close();
-        await fixture.directory.delete(recursive: true);
+        await tester.runAsync(() async {
+          await fixture.store.close();
+          await fixture.directory.delete(recursive: true);
+        });
       });
       tester.view.physicalSize = const Size(1280, 1600);
       tester.view.devicePixelRatio = 1;
@@ -135,15 +157,29 @@ void main() {
           ),
         ),
       );
+      await _pumpUntilFound(
+        tester,
+        find.text('Installed orders'),
+        reason: 'The installed page did not finish loading.',
+      );
       await tester.pumpAndSettle();
       expect(find.text('Installed orders'), findsOneWidget);
       expect(find.text('Order'), findsWidgets);
       expect(find.byKey(const ValueKey('s056-action:create-action')), findsOneWidget);
       tester.view.physicalSize = const Size(480, 900);
-      await tester.pumpAndSettle();
+      await tester.pump();
       expect(find.text('Installed orders'), findsOneWidget);
       expect(find.byKey(const ValueKey('s056-action:create-action')), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('s056-action:create-action')));
+      await tester.runAsync(
+        () => tester.tap(
+          find.byKey(const ValueKey('s056-action:create-action')),
+        ),
+      );
+      await _pumpUntilFound(
+        tester,
+        find.text('Title'),
+        reason: 'The trusted action did not open its form.',
+      );
       await tester.pumpAndSettle();
       expect(find.text('Title'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -153,10 +189,12 @@ void main() {
   testWidgets(
     'S056-FORM01 declarative form save returns to the page and refreshes its list',
     (tester) async {
-      final fixture = await _openInstalledPage();
+      final fixture = (await tester.runAsync(_openInstalledPage))!;
       addTearDown(() async {
-        await fixture.store.close();
-        await fixture.directory.delete(recursive: true);
+        await tester.runAsync(() async {
+          await fixture.store.close();
+          await fixture.directory.delete(recursive: true);
+        });
       });
       tester.view.physicalSize = const Size(1280, 1600);
       tester.view.devicePixelRatio = 1;
@@ -174,23 +212,46 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(const ValueKey('s056-form-open:create-form')),
+      await _pumpUntilFound(
+        tester,
+        find.text('Installed orders'),
+        reason: 'The installed page did not finish loading.',
       );
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextFormField).first, 'Saved from page');
+      await tester.runAsync(
+        () => tester.tap(
+          find.byKey(const ValueKey('s056-form-open:create-form')),
+        ),
+      );
+      await _pumpUntilFound(
+        tester,
+        find.text('Title'),
+        reason: 'The declarative form did not open.',
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(TextFormField).first,
+        'Saved from page',
+      );
       await tester.ensureVisible(find.text('Save on device'));
-      await tester.tap(find.text('Save on device'));
+      await tester.runAsync(() => tester.tap(find.text('Save on device')));
+      await _pumpUntilFound(
+        tester,
+        find.text('Saved from page'),
+        alsoFind: find.text('Installed orders'),
+        reason: 'The page did not return with the newly saved record.',
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('Installed orders'), findsOneWidget);
       expect(find.text('Saved from page'), findsOneWidget);
-      final records = await fixture.store.listRecords(
-        moduleId: _moduleId,
-        docTypeName: 'Order',
-        scope: _scope,
-      );
+      final records = (await tester.runAsync(
+        () => fixture.store.listRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Order',
+          scope: _scope,
+        ),
+      ))!;
       expect(records.single.values['title'], 'Saved from page');
       expect(tester.takeException(), isNull);
     },
