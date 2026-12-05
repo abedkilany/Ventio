@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 14,
+  "revision": 15,
   "events": [
     {
       "sequence": 1,
@@ -248,25 +248,42 @@
       ],
       "decision_ref": "https://github.com/abedkilany/Ventio/commit/f86ec99655d2e794a7bf182bed134d5ed9df1301",
       "reason": "Coordinator source-reviewed the typed max-100 same-DocType batch, single-transaction reauthorization/revision/lifecycle/field/schema checks, atomic audit/history and rollback, plus grid selection and typed preview. Ten authored identities remain NOT_RUN under D-W02-003; includes S067-S070-LIFECYCLE01 for the S070 bulk regression. Programming delivery only; no verification or central acceptance."
+    },
+    {
+      "sequence": 15,
+      "event_id": "W02-S062-DELIVERY-001",
+      "wave_id": "VADS-WAVE-02",
+      "stage_id": "062",
+      "status": "IMPLEMENTATION_DELIVERED",
+      "authority": "COORDINATOR",
+      "recorded_at": "2026-12-05T17:20:01+02:00",
+      "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
+      "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5",
+      "criteria_ref": "https://github.com/abedkilany/Ventio/blob/7894baddc114651503f7073854c5e4313801cba6/docs/verification/STAGE062_DARK_MODE_ACCEPTANCE.md",
+      "test_source_refs": [
+        "https://github.com/abedkilany/Ventio/blob/7894baddc114651503f7073854c5e4313801cba6/packages/ventio_native_client/test/platform/appearance/stage062_theme_mode_test.dart"
+      ],
+      "decision_ref": "https://github.com/abedkilany/Ventio/commit/7894baddc114651503f7073854c5e4313801cba6",
+      "reason": "Coordinator source-reviewed persisted system/light/dark selection, live root theme updates, settings reset and page-state preservation, semantic contrast coverage, and print-renderer separation on the integrated candidate. Three authored cases remain NOT_RUN under D-W02-003; programming delivery only, no verification or central acceptance."
     }
   ],
   "candidate_observation": {
     "schema": 1,
     "wave_id": "VADS-WAVE-02",
-    "candidate_sha": "f86ec99655d2e794a7bf182bed134d5ed9df1301",
-    "candidate_tree": "b552deb7fc194716ba0ea5438497f34b62a14bad",
-    "commit_at": "2026-12-05T17:12:22+02:00",
-    "source_ref": "https://github.com/abedkilany/Ventio/compare/cd63ad7cde254cd5bc9b426726a176ac9eab16c7...f86ec99655d2e794a7bf182bed134d5ed9df1301",
+    "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
+    "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5",
+    "commit_at": "2026-12-05T17:20:01+02:00",
+    "source_ref": "https://github.com/abedkilany/Ventio/compare/cd63ad7cde254cd5bc9b426726a176ac9eab16c7...7894baddc114651503f7073854c5e4313801cba6",
     "baseline_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "git_delta": {
       "product": {
-        "files": 35,
-        "added": 9764,
-        "deleted": 115
+        "files": 37,
+        "added": 10579,
+        "deleted": 119
       },
       "tests": {
-        "files": 22,
-        "added": 8245,
+        "files": 24,
+        "added": 8802,
         "deleted": 0
       }
     },
@@ -919,6 +936,86 @@
         "key": "packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart::S067-BULK-UI01 update role selects row and previews typed patch",
         "source_sha": "f86ec99655d2e794a7bf182bed134d5ed9df1301",
         "source_ref": "https://github.com/abedkilany/Ventio/blob/f86ec99655d2e794a7bf182bed134d5ed9df1301/packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "062",
+        "source_path": "packages/ventio_native_client/test/platform/appearance/stage062_theme_mode_test.dart",
+        "case_id": "S062-THEME01",
+        "test_name": "S062-THEME01 dark semantic colors keep accessible foreground contrast",
+        "key": "packages/ventio_native_client/test/platform/appearance/stage062_theme_mode_test.dart::S062-THEME01 dark semantic colors keep accessible foreground contrast",
+        "source_sha": "7894baddc114651503f7073854c5e4313801cba6",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/7894baddc114651503f7073854c5e4313801cba6/packages/ventio_native_client/test/platform/appearance/stage062_theme_mode_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "062",
+        "source_path": "packages/ventio_native_client/test/platform/appearance/stage062_theme_mode_test.dart",
+        "case_id": "S062-SETTINGS01",
+        "test_name": "S062-SETTINGS01 theme mode persists across reopen and reset",
+        "key": "packages/ventio_native_client/test/platform/appearance/stage062_theme_mode_test.dart::S062-SETTINGS01 theme mode persists across reopen and reset",
+        "source_sha": "7894baddc114651503f7073854c5e4313801cba6",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/7894baddc114651503f7073854c5e4313801cba6/packages/ventio_native_client/test/platform/appearance/stage062_theme_mode_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "062",
+        "source_path": "packages/ventio_native_client/test/platform/appearance/stage062_theme_mode_test.dart",
+        "case_id": "S062-UI01",
+        "test_name": "S062-UI01 live theme selector preserves an unsaved page while switching",
+        "key": "packages/ventio_native_client/test/platform/appearance/stage062_theme_mode_test.dart::S062-UI01 live theme selector preserves an unsaved page while switching",
+        "source_sha": "7894baddc114651503f7073854c5e4313801cba6",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/7894baddc114651503f7073854c5e4313801cba6/packages/ventio_native_client/test/platform/appearance/stage062_theme_mode_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "071",
+        "source_path": "packages/ventio_core/test/stage071_business_rules_test.dart",
+        "case_id": "S071-CORE01",
+        "test_name": "S071-CORE01 Typed rule parses, round-trips and produces an ordered cross-record plan",
+        "key": "packages/ventio_core/test/stage071_business_rules_test.dart::S071-CORE01 Typed rule parses, round-trips and produces an ordered cross-record plan",
+        "source_sha": "7894baddc114651503f7073854c5e4313801cba6",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/7894baddc114651503f7073854c5e4313801cba6/packages/ventio_core/test/stage071_business_rules_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "071",
+        "source_path": "packages/ventio_core/test/stage071_business_rules_test.dart",
+        "case_id": "S071-CORE02",
+        "test_name": "S071-CORE02 Unknown properties, operators and unsafe operation kinds are rejected",
+        "key": "packages/ventio_core/test/stage071_business_rules_test.dart::S071-CORE02 Unknown properties, operators and unsafe operation kinds are rejected",
+        "source_sha": "7894baddc114651503f7073854c5e4313801cba6",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/7894baddc114651503f7073854c5e4313801cba6/packages/ventio_core/test/stage071_business_rules_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "071",
+        "source_path": "packages/ventio_core/test/stage071_business_rules_test.dart",
+        "case_id": "S071-CORE03",
+        "test_name": "S071-CORE03 Field resolution, operand typing and protected writes fail closed",
+        "key": "packages/ventio_core/test/stage071_business_rules_test.dart::S071-CORE03 Field resolution, operand typing and protected writes fail closed",
+        "source_sha": "7894baddc114651503f7073854c5e4313801cba6",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/7894baddc114651503f7073854c5e4313801cba6/packages/ventio_core/test/stage071_business_rules_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "071",
+        "source_path": "packages/ventio_core/test/stage071_business_rules_test.dart",
+        "case_id": "S071-CORE04",
+        "test_name": "S071-CORE04 Expression depth, total nodes, operation count and resource count are bounded",
+        "key": "packages/ventio_core/test/stage071_business_rules_test.dart::S071-CORE04 Expression depth, total nodes, operation count and resource count are bounded",
+        "source_sha": "7894baddc114651503f7073854c5e4313801cba6",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/7894baddc114651503f7073854c5e4313801cba6/packages/ventio_core/test/stage071_business_rules_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "071",
+        "source_path": "packages/ventio_core/test/stage071_business_rules_test.dart",
+        "case_id": "S071-CORE05",
+        "test_name": "S071-CORE05 Enum assignments must stay inside the target enum domain",
+        "key": "packages/ventio_core/test/stage071_business_rules_test.dart::S071-CORE05 Enum assignments must stay inside the target enum domain",
+        "source_sha": "7894baddc114651503f7073854c5e4313801cba6",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/7894baddc114651503f7073854c5e4313801cba6/packages/ventio_core/test/stage071_business_rules_test.dart",
         "new_or_materially_updated": true
       }
     ],
