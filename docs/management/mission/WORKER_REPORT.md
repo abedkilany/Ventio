@@ -1274,3 +1274,7 @@ The candidate now includes the S073 outbox composition/hooks, exact-scope trigge
 ### S075 Native executor roster correction — 2026-12-05T21:32:25+02:00
 
 Telemetry now records the active S075 executor assignment and exact fresh worktree/base. No verification is running.
+
+## Three-worker S072/S073/S075 execution roster — 2026-12-05T21:35:24+02:00
+
+Three active isolated assignments are published in TASK_QUEUE and telemetry: S075 Native executor in LocalRecordRepository/new executor paths, S072/S073 activation request/API surface in model/contract/LocalApplicationService paths, and new S075 binding activation tests in a separate test file. The shared `automaticActions` request API is coordinated between workers; test IDs are reserved without overlap. All tests remain NOT_RUN.

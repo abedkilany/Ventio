@@ -917,3 +917,11 @@ S072 activation still does not maintain S073 approved bindings automatically, an
 ### S075 Native executor assignment telemetry correction — 2026-12-05T21:32:25+02:00
 
 The active S075 Native automatic executor task is explicitly recorded in the task ledger and runtime roster: `/root/s063_preflight`, fresh worktree `/workspace/Ventio-wave02-s075-native-automatic-executor`, branch `worker/vads-wave-02-s075-native-automatic-executor`, start 21:32:04+02, candidate base babd8a0 / tree 62fc1c4. One worker is active; the other two delivered source-only tasks and await a new independent assignment after the S075 API boundary is frozen.
+
+## Revised S072/S073/S075 parallel assignments — 2026-12-05T21:35:24+02:00
+
+1. `/root/s063_preflight` (Luna/High requested), `/workspace/Ventio-wave02-s075-native-automatic-executor` / `worker/vads-wave-02-s075-native-automatic-executor`: transaction-bound graph execution plus concrete S073 dispatcher action executor; event actor/current auth, active graph/package/schema revalidation, stable idempotency mapping, no messages/network, one unambiguous event alias, trusted ancestry context. Owns LocalRecordRepository + new executor/tests; reserves S075-NATIVE01–06.
+2. `/root/s064_calendar` (Luna/High requested), fresh worktree pending, branch `worker/vads-wave-02-s072-s073-activation-api`: own S072 request model/contract and LocalApplicationService API to include a bounded unique automatic definition collection in graph activation. Coordinate exact signature with S063; no repository edits.
+3. `/root/s056_preflight` (Luna/High requested), `/workspace/Ventio-wave02-s075-binding-tests` / `worker/vads-wave-02-s075-binding-tests`: author only new activation binding source tests S075-NATIVE07–10, NOT_RUN, against S064 API/S063 implementation.
+
+These paths are separated by file ownership and honor the real repository/API dependency. No product tests, checks, analyzers, formatters, builds or CI will run.
