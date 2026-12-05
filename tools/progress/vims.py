@@ -43,7 +43,7 @@ def classify(path):
     name, ext = p.name.lower(), p.suffix.lower()
     if name in {"progress.html", "progress-data.json", "vito-history.json"}:
         return None
-    if any(s in {"vendor","node_modules","build",".dart_tool","bin","obj","__pycache__",
+    if any(s in {"vendor","node_modules","build",".dart_tool","obj","__pycache__",
                  "evidence","proof","fixtures","third_party"} for s in parts[:-1]):
         return None
     if name.startswith("generated_") or name.endswith((".g.dart", ".freezed.dart", ".designer.cs")):
@@ -131,6 +131,37 @@ def fingerprint(rows):
     return hashlib.sha256(json.dumps(sorted((p, oid, size) for p,(oid,size) in rows.items() if classify(p)), separators=(",",":")).encode()).hexdigest()
 
 
+def dependency_declarations(path, raw):
+    """Declared direct dependencies, not a resolved/transitive package count."""
+    text = raw.decode("utf-8-sig")
+    rows = []
+    if path.endswith("pubspec.yaml"):
+        section = None
+        for line in text.splitlines():
+            top = re.match(r"^([a-z_]+):\s*(?:#.*)?$", line)
+            if top:
+                section = top.group(1)
+                continue
+            if line and not line[0].isspace() and not line.startswith("#"):
+                section = None
+            if section in {"dependencies","dev_dependencies"}:
+                m = re.match(r"^  ([A-Za-z0-9_]+):(?:\s|$)",line)
+                if m:
+                    rows.append({"manifest":path,"name":m.group(1),"kind":section})
+    elif path.endswith(".csproj"):
+        import xml.etree.ElementTree as ET
+        try:
+            root = ET.fromstring(text)
+        except ET.ParseError as e:
+            raise ValueError("Invalid project manifest") from e
+        for node in root.iter():
+            if node.tag.split("}")[-1] == "PackageReference" and node.get("Include"):
+                rows.append({"manifest":path,"name":node.get("Include"),"kind":"PackageReference"})
+    else:
+        raise ValueError("Manifest dependency parser not supported")
+    return rows
+
+
 def summarize(revision, rows):
     selected = {p:v for p,v in rows.items() if classify(p)}
     data = blobs(selected)
@@ -138,6 +169,8 @@ def summarize(revision, rows):
     large = []
     packages = []
     errors = []
+    dependencies = []
+    dependency_errors = []
     for p, (oid,size) in selected.items():
         category, language = classify(p)
         c = categories[category]
@@ -145,6 +178,10 @@ def summarize(revision, rows):
         c["bytes"] += size
         if category == "manifest":
             packages.append(p)
+            try:
+                dependencies.extend(dependency_declarations(p, data[oid]))
+            except (UnicodeDecodeError, ValueError):
+                dependency_errors.append(p)
             continue
         try:
             counts = line_counts(data[oid], language)
@@ -166,11 +203,12 @@ def summarize(revision, rows):
         if category in {"product","tests","tools"}:
             for k in ("blank_lines","comment_only_lines_estimate","code_lines_estimate"):
                 c.setdefault(k,0)
-    return {"revision":revision,"fingerprint":fingerprint(rows),"tracked_regular_files":len(rows),
-            "tracked_bytes":sum(size for _,size in rows.values()),
+    return {"revision":revision,"fingerprint":fingerprint(rows),"tracked_regular_files":sum(p not in {"tools/progress/progress-data.json","Progress.html"} for p in rows),
+            "tracked_bytes":sum(size for p,(_,size) in rows.items() if p not in {"tools/progress/progress-data.json","Progress.html"}),
             "categories":{k:dict(v) for k,v in categories.items()},
             "languages":{k:dict(v) for k,v in sorted(languages.items())},
-            "package_manifests":sorted(packages),"large_product_files_count":len(large),
+            "package_manifests":sorted(packages),"dependency_declarations":dependencies,
+            "dependency_manifest_errors":dependency_errors,"large_product_files_count":len(large),
             "largest_product_files":sorted(large,key=lambda x:(-x["physical_lines"],x["path"]))[:20],
             "unreadable_text_paths":errors,
             "quality":{"coverage":None,"complexity":None,"duplication":None,
