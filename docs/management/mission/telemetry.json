@@ -23,17 +23,17 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T12:12:03+02:00",
+  "updated_at": "2026-12-05T12:19:52+02:00",
   "candidate": {
     "sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11"
   },
   "runtime": {
-    "as_of": "2026-12-05T12:12:03+02:00",
+    "as_of": "2026-12-05T12:19:52+02:00",
     "manager": {
       "id": null,
       "status": "ACTIVE",
-      "task_ar": "مراجعة تنفيذ S056 وS060 وتنسيق عقد الاستيراد المحلي S068؛ النموذج والجهد الفعليان غير متحقق منهما."
+      "task_ar": "تنسيق ثلاثة مسارات تنفيذ مستقلة؛ أُضيف منفذ ذري S068 بعد توقف المحاولة الأولى قبل التعديل."
     },
     "developers": [
       {
@@ -42,7 +42,7 @@
         "status": "ACTIVE",
         "stage": "056",
         "task_id": "W02-S056-IMPLEMENTATION",
-        "task_ar": "تنفيذ S056 وفق عقد pageLayout v1؛ كتابة الاختبارات دون تشغيلها قبل نقطة تحقق المنسق.",
+        "task_ar": "تنفيذ S056 وفق عقد pageLayout v1؛ لا تشغيل للاختبارات قبل تحقق المنسق.",
         "started_at": null
       },
       {
@@ -51,7 +51,7 @@
         "status": "ACTIVE",
         "stage": "060",
         "task_id": "W02-S060-IMPLEMENTATION",
-        "task_ar": "تنفيذ البحث الشامل S060 عبر بيانات محلية مصرح بها ومؤشر مؤقت لكل استعلام.",
+        "task_ar": "تنفيذ البحث العام S060 عبر واجهات محلية مصرح بها.",
         "started_at": null
       },
       {
@@ -59,8 +59,8 @@
         "id": "/root/s070_preflight",
         "status": "ACTIVE",
         "stage": "068",
-        "task_id": "W02-S068-CONTRACT",
-        "task_ar": "صياغة عقد استيراد محلي للقراءة فقط؛ لا تعديل أو اختبار.",
+        "task_id": "W02-S068-IMPLEMENTATION",
+        "task_ar": "إعادة تنفيذ S068 بعد تجميد منفذ محلي ذري؛ المحاولة الأولى توقفت قبل التعديل.",
         "started_at": null
       }
     ],
@@ -68,8 +68,8 @@
       "status": "NONE",
       "message_ar": "تمت موافقة المالك على الإطلاق؛ لا طلب قرار مسجل."
     },
-    "current_summary_ar": "تنفيذ S056 وS060 جارٍ؛ عامل ثالث يصوغ عقد الاستيراد المحلي S068 للقراءة فقط.",
-    "next_step_ar": "مراجعة نقاط تحقق S056 وS060، ثم تثبيت عقد ومسارات S068 قبل التنفيذ."
+    "current_summary_ar": "تنفيذ S056 وS060 وS068 جارٍ؛ محاولة S068 الأولى توقفت قبل التعديل وأعيدت بإسناد موسع.",
+    "next_step_ar": "مراجعة نقاط التحقق؛ لا اختبارات حتى تفويض محددات Linux بعد التسليم."
   },
   "tasks": [
     {
@@ -189,7 +189,7 @@
       "observed_at": "2026-12-05T12:09:40+02:00",
       "candidate_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
       "worktree": "/workspace/Ventio-wave02-s060",
-      "branch": "worker/vads-wave-02-s060-preflight",
+      "branch": "worker/vads-wave-02-s060",
       "requested_model": "gpt-6-luna",
       "requested_effort": "high",
       "effective_model": "UNVERIFIED",
@@ -209,9 +209,9 @@
       "agent_id": "/root/s070_preflight",
       "assignment_at": "2026-12-05T12:12:03+02:00",
       "start_at": null,
-      "delivery_at": null,
+      "delivery_at": "2026-12-05T12:18:11+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-05T12:12:03+02:00",
+      "observed_at": "2026-12-05T12:18:11+02:00",
       "candidate_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
       "worktree": "/workspace/Ventio-wave02-s068",
       "branch": "worker/vads-wave-02-s068-preflight",
@@ -220,7 +220,8 @@
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
       "owned_paths": [],
-      "disposition": "READ_ONLY_CONTRACT_DESIGN_ACTIVE"
+      "disposition": "READ_ONLY_CONTRACT_DELIVERED",
+      "delivery_ref": "WORKER_REPORT.md#S068-local-import-contract-freeze"
     },
     {
       "task_id": "W02-S056-IMPLEMENTATION",
@@ -246,6 +247,61 @@
         "packages/ventio_core/lib/src/page_layout.dart (new)",
         "packages/ventio_native_client/lib/src/application_runtime/declarative_page_renderer.dart (new)",
         "S056-only test files"
+      ],
+      "disposition": "IMPLEMENTATION_ACTIVE"
+    },
+    {
+      "task_id": "W02-S068-IMPLEMENTATION",
+      "attempt": 1,
+      "stage_id": "068",
+      "agent_id": "/root/s070_preflight",
+      "assignment_at": "2026-12-05T12:16:14+02:00",
+      "start_at": null,
+      "delivery_at": "2026-12-05T12:18:11+02:00",
+      "integration_at": null,
+      "observed_at": "2026-12-05T12:19:52+02:00",
+      "candidate_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
+      "worktree": "/workspace/Ventio-wave02-s068",
+      "branch": "worker/vads-wave-02-s068-local-import",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "packages/ventio_core/lib/src/data_transfer.dart",
+        "packages/ventio_native_client/lib/src/records/local_record_repository.dart (transactional batch entry only)",
+        "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_grid_page.dart (minimal local import entry)",
+        "one new local import service/dialog",
+        "S068-only Core/native tests"
+      ],
+      "disposition": "BLOCKED_BEFORE_EDITS",
+      "delivery_ref": "WORKER_REPORT.md#S068-atomic-write-boundary-resolved"
+    },
+    {
+      "task_id": "W02-S068-IMPLEMENTATION",
+      "attempt": 2,
+      "stage_id": "068",
+      "agent_id": "/root/s070_preflight",
+      "assignment_at": "2026-12-05T12:18:11+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T12:19:52+02:00",
+      "candidate_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
+      "worktree": "/workspace/Ventio-wave02-s068",
+      "branch": "worker/vads-wave-02-s068-local-import",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "packages/ventio_core/lib/src/data_transfer.dart",
+        "packages/ventio_native_client/lib/src/records/local_record_repository.dart (transactional batch entry)",
+        "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
+        "packages/ventio_native_client/lib/src/local_data/local_store_contracts.dart",
+        "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_grid_page.dart (minimal local import entry)",
+        "one new local import service/dialog",
+        "S068-only Core/native tests"
       ],
       "disposition": "IMPLEMENTATION_ACTIVE"
     }
@@ -300,7 +356,7 @@
       "completed_at": null
     },
     "068": {
-      "started_at": null,
+      "started_at": "2026-12-05T12:18:11+02:00",
       "completed_at": null
     },
     "069": {
@@ -334,9 +390,9 @@
   },
   "interruptions": [],
   "coverage": {
-    "task_ledger": "five read-only preflight/contract tasks delivered or active; S056 and S060 implementation tasks active",
-    "task_count_known": 8,
-    "task_attempts_known": 8,
+    "task_ledger": "four read-only preflight/contract tasks delivered; S056/S060 active and S068 attempt 2 active after attempt 1 blocked before edits",
+    "task_count_known": 9,
+    "task_attempts_known": 10,
     "task_total": null,
     "source_inventory": "not yet inventoried; no cases claimed",
     "known_executable_cases": 0,
@@ -356,11 +412,11 @@
       "cancelled": 0,
       "active": 0
     },
-    "coverage": "no Wave02 product test execution recorded; S056/S060 source work and S068 contract design in progress"
+    "coverage": "no Wave02 product test execution recorded; S056/S060/S068 source work in progress"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S056_S060_IMPLEMENTING_S068_CONTRACT_DESIGN_ACTIVE",
+    "disposition": "S056_S060_S068_IMPLEMENTING_S068_ATTEMPT2",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -370,10 +426,10 @@
     "assignments": [
       "W02-S056-IMPLEMENTATION",
       "W02-S060-IMPLEMENTATION",
-      "W02-S068-CONTRACT"
+      "W02-S068-IMPLEMENTATION"
     ],
     "verification": "NOT_RUN",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T12:12:03+02:00"
+    "updated_at": "2026-12-05T12:19:52+02:00"
   }
 }
