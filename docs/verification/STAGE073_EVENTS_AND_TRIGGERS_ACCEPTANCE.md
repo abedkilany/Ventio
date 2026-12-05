@@ -45,7 +45,7 @@ repository, facade, or export-barrel paths were changed in this work package.
 | Deterministic before/after semantics | Phase-to-boundary mapping in Core; `S073-CORE01` | Contract only; Native transactional hooks and durable publisher remain unimplemented. |
 | Stable logical event delivery and idempotency | Metadata envelope and `LocalLifecycleEventDeliveryKey`; `S073-CORE02`, `S073-CORE03` | Contract only; after-commit outbox/delivery behavior remains unimplemented. |
 | Bounded recursion and fail-closed cycle checks | `LocalLifecycleEventChain`, eight-trigger cap; `S073-CORE04` | Source authored; NOT_RUN. Runtime integration remains pending. |
-| Authenticated actor and metadata-only event payload | Validated typed envelope and target identity; `S073-CORE02`, `S073-CORE05` | Data shape authored. Native must take actor from the authenticated operation and reauthorize handlers before reads. |
+| Authenticated actor and metadata-only event payload | Validated typed envelope and target identity; `S073-CORE02`, `S073-CORE05` | Data shape authored. `S073-CORE05` directly rejects malformed logical event and correlation IDs, empty organization/company/branch scope IDs, invalid actor, invalid record identity, and invalid trigger identity. Native must take actor from the authenticated operation and reauthorize handlers before reads. |
 | Restart-safe delivery, transaction rollback and event attribution | Native store/outbox/hooks required | Not covered by this Core-only slice. |
 
 ## Authored test identities
@@ -54,7 +54,7 @@ repository, facade, or export-barrel paths were changed in this work package.
 - `packages/ventio_core/test/stage073_local_lifecycle_events_test.dart::S073-CORE02 Event envelope round-trips metadata and rejects arbitrary payloads` — NOT_RUN.
 - `packages/ventio_core/test/stage073_local_lifecycle_events_test.dart::S073-CORE03 Delivery identity is the logical event and trigger pair` — NOT_RUN.
 - `packages/ventio_core/test/stage073_local_lifecycle_events_test.dart::S073-CORE04 Trigger ancestry rejects cycles and chains beyond depth eight` — NOT_RUN.
-- `packages/ventio_core/test/stage073_local_lifecycle_events_test.dart::S073-CORE05 Actor, event IDs, target scope, and trigger ancestry are bounded` — NOT_RUN.
+- `packages/ventio_core/test/stage073_local_lifecycle_events_test.dart::S073-CORE05 Actor, event IDs, target scope, and trigger ancestry are bounded` — NOT_RUN; directly asserts malformed logical/correlation IDs and invalid organization/company/branch scope values.
 
 ## Remaining S073 obligations
 

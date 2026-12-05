@@ -160,11 +160,64 @@ void main() async {
     () {
       w2Contract(
         () => LocalLifecycleEventEnvelope(
+          logicalEventId: 'bad event id',
+          correlationId: 'operation_1',
+          kind: LocalLifecycleEventKind.recordCreated,
+          actorUserId: 'local_user_1',
+          target: _event().target,
+        ),
+        code: 'INVALID_LOCAL_LIFECYCLE_EVENT',
+      );
+      w2Contract(
+        () => LocalLifecycleEventEnvelope(
+          logicalEventId: 'event_1',
+          correlationId: 'bad correlation id',
+          kind: LocalLifecycleEventKind.recordCreated,
+          actorUserId: 'local_user_1',
+          target: _event().target,
+        ),
+        code: 'INVALID_LOCAL_LIFECYCLE_EVENT',
+      );
+      w2Contract(
+        () => LocalLifecycleEventEnvelope(
           logicalEventId: 'event_1',
           correlationId: 'operation_1',
           kind: LocalLifecycleEventKind.recordCreated,
           actorUserId: '',
           target: _event().target,
+        ),
+        code: 'INVALID_LOCAL_LIFECYCLE_EVENT',
+      );
+      w2Contract(
+        () => LocalLifecycleEventTarget(
+          organizationId: '',
+          companyId: 'company_1',
+          branchId: 'branch_1',
+          moduleId: 'com.example.events',
+          docTypeName: 'Invoice',
+          recordId: 'invoice_1',
+        ),
+        code: 'INVALID_LOCAL_LIFECYCLE_EVENT',
+      );
+      w2Contract(
+        () => LocalLifecycleEventTarget(
+          organizationId: 'org_1',
+          companyId: '',
+          branchId: 'branch_1',
+          moduleId: 'com.example.events',
+          docTypeName: 'Invoice',
+          recordId: 'invoice_1',
+        ),
+        code: 'INVALID_LOCAL_LIFECYCLE_EVENT',
+      );
+      w2Contract(
+        () => LocalLifecycleEventTarget(
+          organizationId: 'org_1',
+          companyId: 'company_1',
+          branchId: '',
+          moduleId: 'com.example.events',
+          docTypeName: 'Invoice',
+          recordId: 'invoice_1',
         ),
         code: 'INVALID_LOCAL_LIFECYCLE_EVENT',
       );
