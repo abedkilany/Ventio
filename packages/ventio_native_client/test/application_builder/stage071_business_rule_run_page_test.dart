@@ -3,11 +3,16 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_builder/local_business_rule_run_page.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
+import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
+import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
+import 'package:ventio_native_client/src/schema/local_schema_repository.dart';
 
 const _moduleId = 'com.example.s071_manual_rules';
 const _username = 's071_manual_rule_owner';
@@ -100,6 +105,117 @@ Future<_Fixture> _openFixture() async {
     values: const {'name': 'Shared', 'amount': 7},
   );
   return _Fixture(directory, store);
+}
+
+Future<_Fixture> _openUpdateDeniedFixture() async {
+  final ownerFixture = await _openFixture();
+  final ownerStore = ownerFixture.store;
+  final member = await ownerStore.createLocalUser(
+    username: 's071_rule_update_denied',
+    displayName: 'S071 Update Denied',
+    password: 'S071-update-denied-member-password',
+  );
+  final role = await ownerStore.createLocalRole(name: 'S071 Update Denied');
+  await ownerStore.assignLocalRole(userId: member.userId, roleId: role.roleId);
+
+  final grantedPermissions = [
+    'platform.extensions.read',
+    'platform.records.read',
+    'platform.records.update',
+    'extension.$_moduleId.asset.read',
+  ];
+  for (final permission in grantedPermissions) {
+    await ownerStore.setLocalRolePermission(
+      roleId: role.roleId,
+      permission: permission,
+      effect: LocalPermissionEffect.allow,
+    );
+  }
+  await ownerStore.setLocalRolePermission(
+    roleId: role.roleId,
+    permission: 'extension.$_moduleId.asset.update',
+    effect: LocalPermissionEffect.deny,
+  );
+  final resolvedPermissions = await ownerStore.resolveLocalUserPermissions(
+    userId: member.userId,
+  );
+  if (!resolvedPermissions.grants.contains('platform.records.update') ||
+      !resolvedPermissions.denies.contains(
+        'extension.$_moduleId.asset.update',
+      )) {
+    throw StateError(
+      'The S071 update-denial permissions were not established.',
+    );
+  }
+  for (final operation in ['read', 'update']) {
+    await ownerStore.setLocalRecordPolicy(
+      roleId: role.roleId,
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      operation: operation,
+      effect: 'ALLOW',
+      predicate: const {'op': 'true'},
+    );
+  }
+
+  final path =
+      '${ownerFixture.directory.path}${Platform.pathSeparator}workspace.sqlite3';
+  await ownerStore.close();
+  final database = await databaseFactoryFfiNoIsolate.openDatabase(
+    path,
+    options: OpenDatabaseOptions(singleInstance: false),
+  );
+  final transactions = LocalStoreTransactionCoordinator(database, path);
+  final ownerIdentity = LocalIdentityRepository(
+    transactions: transactions,
+    enforceIdentity: true,
+    clock: DateTime.now,
+  );
+  try {
+    await ownerIdentity.authenticateLocalOwner(
+      username: _username,
+      password: _password,
+    );
+    final schema = LocalSchemaRepository(
+      transactions: transactions,
+      identity: ownerIdentity,
+    );
+    final fieldPermissions = LocalRecordFieldPermissionsRepository(
+      transactions: transactions,
+      identity: ownerIdentity,
+      schema: schema,
+    );
+    for (final field in ['name', 'amount']) {
+      for (final operation in ['read', 'update']) {
+        await fieldPermissions.setPolicy(
+          roleId: role.roleId,
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          fieldPath: field,
+          operation: operation,
+          effect: 'ALLOW',
+        );
+      }
+    }
+  } finally {
+    ownerIdentity.signOutLocalOwner();
+    await transactions.close();
+  }
+
+  final memberStore = await LocalExtensionStore.open(
+    factory: databaseFactoryFfiNoIsolate,
+    path: path,
+    enforceLocalIdentity: true,
+    singleInstance: false,
+  );
+  final memberSession = await memberStore.authenticateLocalUser(
+    username: 's071_rule_update_denied',
+    password: 'S071-update-denied-member-password',
+  );
+  if (memberSession == null) {
+    throw StateError('The S071 update-denied member could not authenticate.');
+  }
+  return _Fixture(ownerFixture.directory, memberStore);
 }
 
 Future<void> _closeFixture(_Fixture fixture) async {
@@ -198,6 +314,62 @@ void main() {
         find.textContaining('The rule batch was rejected; no changes were committed.'),
         findsOneWidget,
       );
+    },
+  );
+
+  testWidgets(
+    'S071-RUNUI04 selected readable rows show denied update without mutation',
+    (tester) async {
+      final fixture = await _openUpdateDeniedFixture();
+      addTearDown(() => _closeFixture(fixture));
+      await tester.pumpWidget(_page(fixture));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('s071_rule_add_binding')));
+      await tester.pumpAndSettle();
+      final leftBinding = tester.widget<DropdownButtonFormField<String>>(
+        find.byKey(const ValueKey('s071_rule_left_record_1')),
+      );
+      final rightBinding = tester.widget<DropdownButtonFormField<String>>(
+        find.byKey(const ValueKey('s071_rule_right_record_1')),
+      );
+      expect(leftBinding.initialValue, isNotNull);
+      expect(rightBinding.initialValue, isNotNull);
+      expect(leftBinding.initialValue, isNot(rightBinding.initialValue));
+
+      await tester.tap(find.byKey(const ValueKey('s071_rule_mode_update')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('s071_rule_target_field')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('name').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('s071_rule_literal_value')),
+        'Denied update must not persist',
+      );
+      await tester.tap(find.byKey(const ValueKey('s071_rule_run_submit')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Committed: no · 0 succeeded · 0 skipped · 1 failed'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Invocation 1: FAILED'), findsOneWidget);
+      expect(
+        find.textContaining('Code: LOCAL_PERMISSION_DENIED'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Changed records: 0'), findsOneWidget);
+      for (final recordId in const ['asset-a', 'asset-b']) {
+        final saved = await fixture.store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: recordId,
+          scope: _scope,
+        );
+        expect(saved?.values['name'], 'Shared');
+        expect(saved?.revision, 1);
+      }
     },
   );
 }
