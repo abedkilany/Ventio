@@ -73,7 +73,16 @@ on S073 Native event and durable delivery work. Under the proposal,
 returns the same keys without guaranteeing exactly-once display. Clients
 should deduplicate by receipt ID and message ordinal where possible. Automatic
 graphs reject `showMessage`; automatic after-commit use remains prohibited until
-a durable notification sink and acknowledgement contract exist.
+a durable notification sink and acknowledgement contract exist. Storage
+preflight identifies `LocalExtensionStore`'s workspace SQLite v28 and its
+existing additive table-registration seam as the proposed owner for an S072
+receipt repository/table; no active-graph registry or execution-receipt table
+currently exists. The installed bundle snapshot must be consistency-checked
+and canonically hashed, and `local_audit_events` is unsuitable for receipts
+because it is pruned and has no request-hash/result payload. Activation
+ownership, fingerprint inputs, receipt retention/eviction, migration/version
+strategy, and backup/restore compatibility remain open. The proposal remains
+documentation only; no runtime or schema was added.
 
 No product tests, analyzers, formatter, builds, CI, retries, or Wave01 cases
 were run for this slice. An accidental `git diff --check` was invoked during

@@ -144,14 +144,50 @@ and receipt acknowledgement are atomic.
 ## Activation and idempotency
 
 The current S072 local draft store is explicitly not an activation or execution
-store. Before exposing activation, a trusted Native activation path must persist
-the graph version, canonical graph identity, owning workspace/user and module,
-and a fingerprint of every referenced active DocType schema. Activation must
-validate all branches/actions, all targets and types, declared operation
-permissions, and message keys against current catalogs. A removed or changed
-referenced field, permission, or DocType invalidates activation; apply-time
-validation remains mandatory. This proposal does not define a database schema
-or claim that such a persistence API exists.
+store. `LocalExtensionStore` owns the single workspace SQLite database, opened
+at schema version 28 in `local_extension_store.dart:945-963`. Its existing
+post-open initializer registers additive local tables inside a transaction
+(`local_extension_store.dart:1360-1367`); an S072-owned receipt repository and
+table should be composed there, through the store, rather than using a second
+database or the audit log. Whether registration requires a version bump or a
+versioned migration must be frozen by the store owner before implementation.
+
+`installed_bundle_json` is the current install snapshot stored with the
+extension row (`local_extension_store.dart:973-987`), not an active graph
+registry. Before using it as package evidence, Native must parse it and repeat
+the existing consistency checks against installed version, extension metadata,
+and current DocType rows (`local_extension_store.dart:2099-2144`), then hash its
+canonical representation. It is not sufficient to hash the raw JSON text.
+Activation ownership and the full set of inputs to an active-graph fingerprint
+remain open; candidate inputs include the revalidated install snapshot and
+current effective DocType metadata. Apply-time graph, schema, message-key, and
+permission validation remains mandatory regardless of any stored fingerprint.
+
+Proposed manual-run receipt storage is a new S072-owned additive table and
+repository exposed through `LocalExtensionStore`. A receipt key is the tuple
+of live workspace ID, authenticated user ID, trusted active module ID, and
+opaque execution ID. Workspace/user come from the authenticated session inside
+the transaction; the module comes from the current trusted graph owner. Store a
+canonical request hash plus a bounded versioned result payload (including
+receipt ID, ordered message keys, and ordered effect results). The request hash
+covers the canonical graph payload/identity, scope, and ordered alias bindings
+including record IDs and expected revisions. A repeated key with the same hash
+returns that stored result as a replay; a different hash fails closed. Generate
+the execution ID before entering any retryable write callback. Insert the
+success receipt in the same transaction as graph effects, revision history,
+and success audit, so neither effects without a receipt nor a receipt without
+effects can commit. A failure rolls the transaction back and does not create a
+success receipt; deferred denial audit remains post-rollback. A replay still
+revalidates the live session, current module/install state, and current
+permissions before returning the saved result; revoked or invalid scope fails
+closed without reapplying effects or disclosing the prior result.
+
+`local_audit_events` is not suitable as a receipt store: its event schema has
+no request hash or result payload (`local_audit_event_repository.dart:170-200`)
+and its retention prunes events older than 365 days and keeps at most 10,000
+rows (`local_audit_event_repository.dart:317-333`). Receipt retention/eviction,
+module-uninstall behavior, and backup/restore compatibility remain open and
+must be settled before promising replay protection across those boundaries.
 
 Each explicit manual run carries an opaque execution ID generated once before
 the repository's retryable transaction callback. A durable receipt is unique
@@ -186,11 +222,17 @@ provide the behavior:
 
 - The current device-local graph store is draft-only. The owner of extension
   activation/package persistence must choose the compatible active-graph
-  storage/fingerprint location and review any schema/version work before an
-  activation bridge is implemented.
-- The S071 record transaction API has no durable execution-receipt store. The
-  Native store owner must approve the minimal receipt persistence and replay
-  retention contract before duplicate manual-run suppression can be claimed.
+  storage location. The complete graph fingerprint inputs are not frozen;
+  revalidate/canonical-hash the installed bundle snapshot, then agree whether
+  current metadata, custom fields, permissions, and localization catalog version
+  are included. Apply-time revalidation remains mandatory either way.
+- `LocalExtensionStore` is the version-28 workspace database owner and has an
+  existing additive table-registration transaction. Propose a new S072 receipt
+  table/repository there, with the composite live workspace/user/module/
+  execution-ID key and canonical request hash described above. The S071 API
+  has no receipt store. Freeze table migration/version strategy, retention and
+  eviction, uninstall behavior, and backup/restore compatibility before
+  implementation; do not reuse `local_audit_events` for replay state.
 - Core validates message-key syntax, but the inspected Native code has no
   stable key allowlist port. Assign a catalog owner and define localization
   lookup behavior for unknown keys; unknown keys must fail closed before
