@@ -58,7 +58,7 @@
 <noscript><p class="error">يرجى تفعيل JavaScript لعرض البيانات.</p></noscript><div id="owner-error" class="error hidden" role="alert"></div>
 <section class="owner-attention uncertain" id="owner-attention" aria-live="polite" aria-atomic="true"><div class="owner-decision-icon">?</div><div class="owner-decision-content"><b>بانتظار تقرير المدير</b></div></section>
 <p id="live-status" class="owner-status-line" role="status">جارٍ الاتصال بمصدر البيانات…</p>
-<section class="owner-goal"><div class="owner-goal-line">هدف المشروع: <b id="owner-goal">النسخة المستقلة من Ventio</b><span id="owner-goal-text">99 مرحلة وظيفية</span></div><div class="owner-now"><div><div class="small muted">المرحلة الحالية حسب السجل</div><h3 id="owner-stage">—</h3><p id="owner-task">—</p><div class="owner-next" id="owner-next"></div></div><span id="owner-stage-status" class="status">—</span></div></section>
+<section class="owner-goal"><div class="owner-goal-line">هدف المشروع: <b id="owner-goal">النسخة المستقلة من Ventio</b><span id="owner-goal-text">99 مرحلة وظيفية</span></div><div class="owner-now"><div><div class="small muted">المرحلة الحالية حسب السجل</div><h3 id="owner-stage">—</h3><p id="owner-task">—</p><p class="small muted" id="owner-report-integrity"></p><div class="owner-next" id="owner-next"></div></div><span id="owner-stage-status" class="status">—</span></div></section>
 <section class="owner-kpis" id="owner-kpis" aria-label="نسب الإنجاز"></section><section class="owner-wave" id="owner-wave"></section>
 <div class="owner-lower"><section class="owner-section"><div class="row"><h2>فريق العمل</h2><span class="small muted" id="owner-team-count"></span></div><div id="owner-team"></div><p class="owner-note">حسب آخر تقرير موثق، وليس اتصالاً مباشراً بالعمال.</p></section>
 <section class="owner-section" id="owner-interruption-panel"><h2>العقبات وأسباب التعطّل</h2><div id="owner-current-blockers" class="owner-current-blockers"></div><p class="small muted">حوادث موثقة في الدفعة؛ نميز تعطّل مرحلة عن توقف المشروع وعن أعطال التقارير.</p><div id="owner-interruption-stats"></div><div id="owner-interruption-causes"></div><details class="owner-extra-timings"><summary>تفاصيل الحوادث والإجراءات الوقائية</summary><div id="owner-interruption-events"></div></details><p class="owner-note" id="owner-interruption-note"></p></section>
@@ -235,6 +235,12 @@ function renderOwner(){
  $('owner-kpis').innerHTML=[['المراحل المعتمدة',accepted,'accepted','اجتازت التحقق والقبول الهندسي'],['المراحل المنجزة برمجياً',done,'delivery','تشمل المراحل المعتمدة والمنفذة بانتظار التحقق']].map(([label,n,style,note])=>`<div class="owner-kpi ${style}"><div class="muted">${esc(label)}</div><div class="big">${n} <small>/ ${local.length}</small></div><div class="rate">${exactPct(n,local.length)}%</div>${bar(n,local.length)}<div class="small muted">${esc(note)} · المتبقي ${local.length-n}</div></div>`).join('');
  const ids=Array.isArray(v.stage_ids)?v.stage_ids.filter((id,i,a)=>a.indexOf(id)===i&&local.some(s=>s.id===id)):[];const wave=local.filter(s=>ids.includes(s.id)),n=wave.filter(ownerComplete).length;
  $('owner-wave').innerHTML=wave.length?`<div class="row"><b>الدفعة الحالية</b><b dir="ltr">${n} / ${wave.length}</b></div>${bar(n,wave.length)}<div class="small muted">${esc(v.wave_id)} · ${wave.length-n} مراحل متبقية برمجياً</div>`:'<b>الدفعة الحالية</b><div class="small muted">نطاق الدفعة غير مسجل.</div>';
+ const integrity=v.report_integrity||{},integrated=integrity.integrated_task_stage_ids||[],stale=integrity.stale_stage_rows||[];
+ const issues=[];
+ if(stale.length)issues.push('سجل المراحل متأخر عن دمج المهام: '+stale.map(x=>'S'+x).join('، '));
+ if(v.runtime_current===false)issues.push('حالة الفريق غير مؤكدة؛ سجل الفريق بحاجة إلى تحديث');
+ if(integrated.length)issues.push('مهام مدمجة في '+integrated.length+' مراحل ('+integrated.map(x=>'S'+x).join('، ')+')؛ لا تعني تسليم المرحلة بالكامل');
+ const ip=$('owner-report-integrity');ip.textContent=issues.join(' · ');ip.style.color=stale.length||v.runtime_current===false?'var(--warn)':'';
  const closed=waveClosed(v,wave);
  const decision=renderDecision(v,fresh);
  if(closed&&!decision.required&&v.owner_attention?.status==='NONE'){
@@ -246,7 +252,7 @@ function renderOwner(){
  $('owner-team-count').textContent=closed?'لا تكليف نشط · 3 خانات عمال':fresh?activeCount+' / 3 نشطين':'النشاط الحالي غير مؤكد · آخر تقرير: '+ownerTime(teamAt);
  $('owner-team').innerHTML=people.map(p=>{
   const managerDecision=p.symbol==='M'&&decision.required&&decision.current&&['WAITING','BLOCKED'].includes(decision.manager);
-  const status=managerDecision?'WAITING':p.status;
+  const status=managerDecision?'WAITING':(!fresh&&!closed&&p.status==='ACTIVE'?'UNKNOWN':p.status);
   const color=status==='ACTIVE'?'active':status==='DONE'?'unknown':status==='BLOCKED'?'blocked':['WAITING','HOLD','PAUSED'].includes(status)?'waiting':'unknown';
   const current=managerDecision||fresh||closed;
   const label=managerDecision?'بانتظار قرارك':ownerState[status]||ownerState.UNKNOWN;
@@ -261,7 +267,7 @@ function renderOwner(){
  const written=usable?new Set(inventory.cases.filter(c=>c.new_or_materially_updated===true).map(c=>c.key)).size:null;
  const writtenLabel=usable&&inventory.complete!==true?'الاختبارات المحصاة حتى الآن':'حالات الاختبار المكتوبة';
  const writtenValue=usable?(inventory.complete===true?written:'≥ '+written):ownerCount(m.written_cases);
- const cells=[[writtenLabel,writtenValue,usable&&inventory.complete!==true?'جرد جزئي؛ العدد الإجمالي غير متوفر':'حالات جديدة أو معدلة، دون تكرار'],['حالات الاختبار المنفذة',ownerCount(m.executed_cases),'حالات نُفذت فعلياً، لا عدد التشغيلات'],['اختبارات ناجحة',ownerCount(m.passed_cases),'حالات اختبار مؤكدة'],['اختبارات فاشلة',ownerCount(m.failed_cases),'حالات اختبار مؤكدة'],['المهام الموثقة',ownerCount(tasks),'مهام فريدة مسجلة؛ قد يكون السجل جزئياً'],['محاولات المهام',ownerCount(attempts),'تشمل إعادة التكليف'],['تشغيلات ناجحة',ownerCount(run.success),'تشغيلات GitHub، وليست حالات اختبار'],['تشغيلات فاشلة',ownerCount(run.failed),'تشغيلات GitHub'],['متوسط مدة المرحلة',avg===null?'غير متوفر':ownerDurationText(avg),known.length?'من '+known.length+' مراحل بأوقات موثقة':'لا توجد مدة مكتملة موثقة'],['تشغيلات تحقق جارية',ownerCount(run.active),'عدد تشغيلات GitHub الجارية']];
+ const cells=[[writtenLabel,writtenValue,usable&&inventory.complete!==true?'جرد جزئي؛ العدد الإجمالي غير متوفر':'حالات جديدة أو معدلة، دون تكرار'],['مراحل لها مهام مدمجة',ownerCount(v.report_integrity?.integrated_task_stage_ids?.length),'دمج المهام ليس تسليم مرحلة كاملة'],['حالات الاختبار المنفذة',ownerCount(m.executed_cases),'حالات نُفذت فعلياً، لا عدد التشغيلات'],['اختبارات ناجحة',ownerCount(m.passed_cases),'حالات اختبار مؤكدة'],['اختبارات فاشلة',ownerCount(m.failed_cases),'حالات اختبار مؤكدة'],['المهام الموثقة',ownerCount(tasks),'مهام فريدة مسجلة؛ قد يكون السجل جزئياً'],['محاولات المهام',ownerCount(attempts),'تشمل إعادة التكليف'],['تشغيلات ناجحة',ownerCount(run.success),'تشغيلات GitHub، وليست حالات اختبار'],['تشغيلات فاشلة',ownerCount(run.failed),'تشغيلات GitHub'],['متوسط مدة المرحلة',avg===null?'غير متوفر':ownerDurationText(avg),known.length?'من '+known.length+' مراحل بأوقات موثقة':'لا توجد مدة مكتملة موثقة'],['تشغيلات تحقق جارية',ownerCount(run.active),'عدد تشغيلات GitHub الجارية']];
  const provenance=$('telemetry-provenance');
  if(usable){provenance.textContent='Telemetry · '+ledger.updated_at+' · '+(inventory.coverage_note||'')+' · '+(results?.coverage||'')+' · '+(ledger.coverage?.task_ledger||'');const a=document.createElement('a');a.href=envelope.source_ref;a.textContent=' — سجل الأدلة';provenance.appendChild(a);}else{provenance.textContent='Telemetry: لا توجد لقطة موثقة لهذه الدفعة.';}
 
