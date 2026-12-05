@@ -1077,3 +1077,8 @@ Independent review found the pure evaluator bounded and inert with the described
 
 - S071 RUNUI04 is authored at `280ef97e83a4d9dc1719033dc4ac512f69569a5a`: readable selected records are denied on update and remain unchanged. Test/trace only; NOT_RUN. Read-only review is active.
 - S072 EVAL04 covers stale graph fields/types under changed resources. EVAL05 documents the parser's upstream 128-node boundary because an immutable graph cannot reach the evaluator over-budget. EVAL01–05 are NOT_RUN. Test/trace only; review active. No checks; candidate ee08 unchanged.
+
+
+## Reviewed S071 UI and S072 Core sources integrated — 2026-12-05T20:02:04+02:00
+
+Independent reviews passed the S071 RUNUI04 denial/no-mutation case and S072 EVAL04 schema refresh plus EVAL05 upstream graph parser bound. All new cases remain NOT_RUN. The reviewed changes are pushed on `worker/vads-wave-02` at `6f648a761f23b73214e48826c20ebbf29822da7f` / tree `acc15648850f6c7d2e1d55e6abe5486674212cf5`. No product tests/checks, CI, main merge or release. A repeated no-op cherry-pick was aborted; it made no candidate changes.
