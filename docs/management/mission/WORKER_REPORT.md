@@ -1006,3 +1006,8 @@ Worker reports an installed-active-only S071 runner entry with an authorization 
 
 - W02-S071-RUNNER-ROUTE-REVIEW/1 completed at 19:35:59+02, read-only on `98f74446021b3b05ddacc7c61f8243c70a3af259` / tree `36d730233029e127a834488d350765187586adb9`. Review confirms active+installed UI gating, extension-read/state/version rechecks, correct store/service/module/scope source wiring, localization, S072 separation, and trace alignment. No source blocker or mutation bypass.
 - Coverage refinements are recommended: ROUTE01 asserts the runner page type but not passed module/service/store/scope; ROUTE02 does not isolate installed-but-inactive from preview/uninstalled; no direct route case exercises permission denial or bundle version mismatch. All S071 cases remain NOT_RUN. Candidate remains unchanged pending a focused source-case correction; no checks.
+
+## S071 route coverage correction assignment — 2026-12-05T19:38:01+02:00
+
+- W02-S071-ROUTE-COVERAGE-FIX/1 started 19:37:53+02 with `/root/s056_preflight`, fresh clean `/workspace/Ventio-wave02-s071-route-coverage-fix` / `worker/vads-wave-02-s071-route-coverage-fix`, pinned to `98f74446021b3b05ddacc7c61f8243c70a3af259` / tree `36d730233029e127a834488d350765187586adb9`.
+- Scope is test/trace only: assert passed module/service/store/scope, cover installed-but-inactive separately from preview, add direct permission-denial and bundle-version-mismatch identities if existing fixtures support them. If fixtures cannot express, report exact blocker without widening production scope. All route identities remain NOT_RUN. No checks; candidate integration remains held.

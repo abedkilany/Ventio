@@ -1,6 +1,6 @@
 # Task queue — VADS-WAVE-02
 
-## Latest coordinated checkpoint — 2026-12-05T19:36:36+02:00
+## Latest coordinated checkpoint — 2026-12-05T19:38:01+02:00
 
 Report head before this checkpoint: `91639d7`. Candidate `d48bc7627fb7815dcf55f940349ec9a0e3194c7e` / tree `9d156dd886709d3f344ca3b392c32bbc6b2a32d5`; canonical main state `9ca61ae73f24489a2a9806d3ad4dfa933c0ec5db`, registry revision/event 17, expected 70/99, accepted 55/99. Reviewed S071 manual runner page and S073 Core event contract/correction are integrated as partial source slices. S071 route source `98f74446021b3b05ddacc7c61f8243c70a3af259` / tree `36d730233029e127a834488d350765187586adb9` is delivered and awaits independent review; candidate remains unchanged pending review. S071 RUNUI01–03/ROUTE01–02, S073 CORE01–05, and six S072 authoring/draft cases remain NOT_RUN. Inventory is 182 unique partial identities. D-W02-003 holds all product checks; disclosed reviewer and historical check deviations remain recorded. No main merge/release; automatic dashboard projector remains the only dashboard publisher.
 Candidate `ae5fc1a8b63125d71dcc950d5a9d44b3f7116367` / tree `cdafedd02fd4c9603539430cb355705d62e0687f`; canonical main registry `de38bb9b56026fa73fdeafadf3502869bfad2a8b`, revision/event 17, expected delivery 70/99, accepted 55/99. S070 is repaired and re-delivered as event 17; all affected cases remain NOT_RUN. S071 Native evaluator is active (start 17:33:25+02); S072 Core graph is assigned with start UNKNOWN. No tests/checks; partial inventory remains 137.
@@ -624,4 +624,10 @@ Worker reports the route now exposes the runner only for installed active extens
 
 ## S071 runner route independent review completed — 2026-12-05T19:36:36+02:00
 
-W02-S071-RUNNER-ROUTE-REVIEW/1 completed at 19:35:59+02, read-only on `98f74446021b3b05ddacc7c61f8243c70a3af259` / tree `36d730233029e127a834488d350765187586adb9`. Source checks confirm active+installed gating, extension read permission, state/version rechecks, correct service/scope routing and separation from S072. Coverage refinements: ROUTE01 does not assert passed module/service/store/scope; ROUTE02 does not isolate installed-but-inactive; no direct route case for permission denial or bundle mismatch. No source blocker; all cases NOT_RUN. Candidate remains d48 pending coverage refinement.
+W02-S071-RUNNER-ROUTE-REVIEW/1 completed at 19:35:59+02, read-only on `98f74446021b3b05ddacc7c61f8243c70a3af259` / tree `36d730233029e127a834488d350765187586adb9`. Source checks confirm active+installed gating, extension read permission, state/version rechecks, correct service/scope routing and separation from S072. Coverage refinements: ROUTE01 does not assert passed module/service/store/scope; ROUTE02 does not isolate installed-but-inactive; no direct route case for permission denial or bundle mismatch. No source blocker; all cases NOT_RUN. Candidate remains d48 while focused route coverage is being corrected in a fresh worktree. No checks.
+
+
+## S071 route coverage correction assignment — 2026-12-05T19:38:01+02:00
+
+- W02-S071-ROUTE-COVERAGE-FIX/1 started 19:37:53+02 with `/root/s056_preflight`, fresh clean `/workspace/Ventio-wave02-s071-route-coverage-fix` / `worker/vads-wave-02-s071-route-coverage-fix`, pinned to `98f74446021b3b05ddacc7c61f8243c70a3af259` / tree `36d730233029e127a834488d350765187586adb9`.
+- Test/trace-only correction: assert route args, isolate installed-but-inactive, add direct permission-denial and bundle-version-mismatch identities if fixtures support them. If not, report exact constraint; do not widen production paths. All route identities remain NOT_RUN; no checks or candidate integration.
