@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T16:39:33+02:00",
+  "updated_at": "2026-12-05T16:45:15+02:00",
   "candidate": {
-    "sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
-    "tree": "19d1b26d398bb6eb3056e20090fcc8b435e474ed"
+    "sha": "21015315ec74c5b5c417c95ca22dc980054454db",
+    "tree": "33c816fed98381d1181bcd9a35c762503e77990b"
   },
   "runtime": {
-    "as_of": "2026-12-05T16:39:33+02:00",
+    "as_of": "2026-12-05T16:45:15+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -40,48 +40,13 @@
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED"
     },
-    "developers": [
-      {
-        "slot": 1,
-        "id": "/root/s064_calendar",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S059-IMPLEMENTATION",
-        "attempt": 1,
-        "stage": "059",
-        "assignment_at": "2026-12-05T16:20:57+02:00",
-        "started_at": "2026-12-05T16:21:18+02:00",
-        "worktree": "/workspace/Ventio-wave02-s059",
-        "branch": "worker/vads-wave-02-s059",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T16:38:51+02:00"
-      },
-      {
-        "slot": 3,
-        "id": "/root/s063_kanban_impl",
-        "status": "REVIEWING",
-        "task_id": "W02-S070-INDEPENDENT-REVIEW",
-        "attempt": 1,
-        "stage": "070",
-        "assignment_at": "2026-12-05T16:39:33+02:00",
-        "started_at": null,
-        "worktree": "/workspace/Ventio-wave02-s070-review",
-        "branch": "DETACHED@d1232f7f7083d2aef4be2cce5460f9a95f40d2c5",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T16:39:33+02:00"
-      }
-    ],
+    "developers": [],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مطور نشط على S059 مع مراجعة مستقلة لمصدر S070 في مسار منفصل. سُلّم مصدر S061 مع ثمانية اختبارات موثقة NOT_RUN؛ سُجل فحص المسافات المحظور الذي أفصح عنه العامل. لا تُشغّل اختبارات أو فحوص.",
-    "next_step_ar": "مراجعة تكامل S061 وإغلاق عقد عروض S059 ومراجعة فجوة دورة حياة S070؛ مواصلة S067/S071 حسب التبعيات وقرار السجل."
+    "current_summary_ar": "سُلّم S059 وS061 وأُدمجا في المرشح وسُجلا في السجل الرئيسي؛ جميع الحالات الجديدة NOT_RUN. أُكملت مراجعة S070 المصدرية، وتبقى تهيئة الدمج واختبار دورة الحياة الجماعي. لا مطور نشط.",
+    "next_step_ar": "تهيئة مصدر S070 على المرشح الحالي ثم مراجعة ودمج وتسجيل حدثه قبل تعيين S067 أو S071؛ إبقاء الاختبارات معلقة."
   },
   "tasks": [
     {
@@ -1616,11 +1581,11 @@
       "agent_id": "/root/s064_calendar",
       "assignment_at": "2026-12-05T16:20:57+02:00",
       "start_at": "2026-12-05T16:21:18+02:00",
-      "delivery_at": null,
-      "integration_at": null,
-      "observed_at": "2026-12-05T16:38:51+02:00",
-      "candidate_sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
-      "candidate_tree": "19d1b26d398bb6eb3056e20090fcc8b435e474ed",
+      "delivery_at": "2026-12-05T16:41:57+02:00",
+      "integration_at": "2026-12-05T16:42:54+02:00",
+      "observed_at": "2026-12-05T16:45:15+02:00",
+      "candidate_sha": "21015315ec74c5b5c417c95ca22dc980054454db",
+      "candidate_tree": "33c816fed98381d1181bcd9a35c762503e77990b",
       "worktree": "/workspace/Ventio-wave02-s059",
       "branch": "worker/vads-wave-02-s059",
       "requested_model": "gpt-6-luna",
@@ -1637,15 +1602,18 @@
         "S059-only workspace tests and acceptance trace",
         "packages/ventio_native_client/lib/src/application_builder/builder_studio_shell.dart"
       ],
-      "disposition": "IMPLEMENTING_SOURCE_ONLY_ACKNOWLEDGED_NO_PRODUCT_EXECUTION",
-      "latest_status": "Local route and per-user persistence, current role-authorized route filtering, dashboard and bounded saved-view query behavior implemented. Six authored identities (WORKSPACE01-04, DASHBOARD01, VIEW01), all NOT_RUN. No product commands.",
+      "disposition": "IMPLEMENTATION_DELIVERED_INTEGRATED_REGISTRY_EVENT_11_NOT_RUN",
+      "latest_status": "Six authored test identities are integrated and NOT_RUN. Source review confirms per-user persistence, current permission/catalog route checks, dashboard slots and saved-search query path; trace discloses search text only, no field filters/sort.",
       "current_paths": [
         "packages/ventio_native_client/lib/src/application_builder/builder_studio_shell.dart",
         "packages/ventio_native_client/lib/src/database/workspace_store.dart",
         "packages/ventio_native_client/lib/src/platform/workspaces/local_workspace_preferences.dart",
         "packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart",
         "docs/verification/STAGE059_WORKSPACE_BUILDER_ACCEPTANCE.md"
-      ]
+      ],
+      "delivery_sha": "3a02f85eca9e641eca41c901fb97a891d82634df",
+      "delivery_tree": "d41a068395cbf0eca379544f87134076c23839ea",
+      "integrated_sha": "21015315ec74c5b5c417c95ca22dc980054454db"
     },
     {
       "task_id": "W02-S061-POST-S058-PREFLIGHT",
@@ -1678,10 +1646,10 @@
       "assignment_at": "2026-12-05T16:27:23+02:00",
       "start_at": "2026-12-05T16:23:54+02:00",
       "delivery_at": "2026-12-05T16:38:34+02:00",
-      "integration_at": null,
-      "observed_at": "2026-12-05T16:38:39+02:00",
-      "candidate_sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
-      "candidate_tree": "19d1b26d398bb6eb3056e20090fcc8b435e474ed",
+      "integration_at": "2026-12-05T16:42:47+02:00",
+      "observed_at": "2026-12-05T16:45:15+02:00",
+      "candidate_sha": "21015315ec74c5b5c417c95ca22dc980054454db",
+      "candidate_tree": "33c816fed98381d1181bcd9a35c762503e77990b",
       "worktree": "/workspace/Ventio-wave02-s061",
       "branch": "worker/vads-wave-02-s061",
       "requested_model": "gpt-6-luna",
@@ -1697,7 +1665,7 @@
         "S061-only appearance/system settings tests",
         "docs/verification/STAGE061_APPEARANCE_CUSTOMIZATION_ACCEPTANCE.md"
       ],
-      "disposition": "SOURCE_DELIVERED_PENDING_COORDINATOR_REVIEW_NOT_RUN_WITH_D003_DEVIATION",
+      "disposition": "IMPLEMENTATION_DELIVERED_INTEGRATED_REGISTRY_EVENT_12_NOT_RUN_D003_DEVIATION_RECORDED",
       "current_paths": [
         "docs/verification/STAGE061_APPEARANCE_CUSTOMIZATION_ACCEPTANCE.md",
         "packages/ventio_native_client/lib/main.dart",
@@ -1709,9 +1677,10 @@
         "packages/ventio_native_client/test/platform/appearance/stage061_appearance_theme_test.dart",
         "packages/ventio_native_client/test/platform/system_settings/stage061_appearance_settings_test.dart"
       ],
-      "latest_status": "Source/trace committed. Eight authored identities are NOT_RUN. Trace documents one prohibited whitespace-only check at 16:36:53+02 with no diagnostics; no tests ran. Candidate integration and D-W02-005 delivery event pending review.",
+      "latest_status": "Eight authored cases integrated and NOT_RUN; registry event 12 recorded. Trace reports one prohibited whitespace-only check at 16:36:53+02 with no diagnostics; no product tests ran.",
       "delivery_sha": "7b6414f01753f23667eca2616558afd9e3518613",
-      "delivery_tree": "c444dbc2e73d3a81a00f92836e1961a5a810524b"
+      "delivery_tree": "c444dbc2e73d3a81a00f92836e1961a5a810524b",
+      "integrated_sha": "79e789c32c0a57ac43f9f865d2acc8f8bf2d81c6"
     },
     {
       "task_id": "W02-S070-INDEPENDENT-REVIEW",
@@ -1720,7 +1689,7 @@
       "agent_id": "/root/s063_kanban_impl",
       "assignment_at": "2026-12-05T16:39:33+02:00",
       "start_at": null,
-      "delivery_at": null,
+      "delivery_at": "2026-12-05T16:45:15+02:00",
       "integration_at": null,
       "observed_at": "2026-12-05T16:39:33+02:00",
       "candidate_sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
@@ -1734,7 +1703,8 @@
       "owned_paths": [
         "read-only S070 implementation, test and trace review"
       ],
-      "disposition": "ASSIGNED_READ_ONLY_REVIEW_SOURCE_ONLY_NO_PRODUCT_CHECKS"
+      "disposition": "READ_ONLY_REVIEW_DELIVERED_PORT_REQUIRED_BEFORE_CURRENT_CANDIDATE_INTEGRATION",
+      "latest_status": "Independent review of d1232f7/tree bf4cf0a against cd935 found lifecycle guards, transactional transition/audit/revision and permission-filtered UI. Branch lacks S058 because it is based on 167fec; port S070 commits onto cd935. Bulk-edit lifecycle regression remains pending S067; S067 is not an S070 prerequisite. S070 can be registered after port/integration; S071 remains gated."
     }
   ],
   "stage_times": {
@@ -3172,9 +3142,75 @@
         "source_ref": "https://github.com/abedkilany/Ventio/blob/7b6414f01753f23667eca2616558afd9e3518613/packages/ventio_native_client/test/platform/system_settings/stage061_appearance_settings_test.dart",
         "case_id": "S061-SETTINGS04",
         "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart::S059-WORKSPACE01 creates and edits a workspace and reorders shortcuts",
+        "stage_id": "059",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart",
+        "test_name": "S059-WORKSPACE01 creates and edits a workspace and reorders shortcuts",
+        "source_sha": "3a02f85eca9e641eca41c901fb97a891d82634df",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/3a02f85eca9e641eca41c901fb97a891d82634df/packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart",
+        "case_id": "S059-WORKSPACE01",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart::S059-WORKSPACE02 preferences stay separate for two users and survive reopen",
+        "stage_id": "059",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart",
+        "test_name": "S059-WORKSPACE02 preferences stay separate for two users and survive reopen",
+        "source_sha": "3a02f85eca9e641eca41c901fb97a891d82634df",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/3a02f85eca9e641eca41c901fb97a891d82634df/packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart",
+        "case_id": "S059-WORKSPACE02",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart::S059-VIEW01 applies saved search state to the current authorized page",
+        "stage_id": "059",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart",
+        "test_name": "S059-VIEW01 applies saved search state to the current authorized page",
+        "source_sha": "3a02f85eca9e641eca41c901fb97a891d82634df",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/3a02f85eca9e641eca41c901fb97a891d82634df/packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart",
+        "case_id": "S059-VIEW01",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart::S059-WORKSPACE03 rejects forbidden routes and hides a missing app",
+        "stage_id": "059",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart",
+        "test_name": "S059-WORKSPACE03 rejects forbidden routes and hides a missing app",
+        "source_sha": "3a02f85eca9e641eca41c901fb97a891d82634df",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/3a02f85eca9e641eca41c901fb97a891d82634df/packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart",
+        "case_id": "S059-WORKSPACE03",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart::S059-WORKSPACE04 denies a role without current records permission",
+        "stage_id": "059",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart",
+        "test_name": "S059-WORKSPACE04 denies a role without current records permission",
+        "source_sha": "3a02f85eca9e641eca41c901fb97a891d82634df",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/3a02f85eca9e641eca41c901fb97a891d82634df/packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart",
+        "case_id": "S059-WORKSPACE04",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart::S059-DASHBOARD01 keeps analytics cards deferred to Stage 088",
+        "stage_id": "059",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart",
+        "test_name": "S059-DASHBOARD01 keeps analytics cards deferred to Stage 088",
+        "source_sha": "3a02f85eca9e641eca41c901fb97a891d82634df",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/3a02f85eca9e641eca41c901fb97a891d82634df/packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart",
+        "case_id": "S059-DASHBOARD01",
+        "new_or_materially_updated": true
       }
     ],
-    "known_subtotal": 113,
+    "known_subtotal": 119,
     "complete": false,
     "total": null,
     "scope": "S056/S057/S060/S063/S064/S065/S066/S068/S069/S070 only; partial inventory pending remaining S057-S075 source checkpoints"
@@ -4349,7 +4385,7 @@
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T16:39:33+02:00"
+    "updated_at": "2026-12-05T16:45:15+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -5235,45 +5271,12 @@
   },
   "assignment_slots": {
     "selected_concurrency": 3,
-    "workers": [
-      {
-        "slot": 1,
-        "id": "/root/s064_calendar",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S059-IMPLEMENTATION",
-        "attempt": 1,
-        "stage": "059",
-        "assignment_at": "2026-12-05T16:20:57+02:00",
-        "started_at": null,
-        "worktree": "/workspace/Ventio-wave02-s059",
-        "branch": "worker/vads-wave-02-s059",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED"
-      },
-      {
-        "slot": 3,
-        "id": "/root/s063_kanban_impl",
-        "status": "REVIEWING",
-        "task_id": "W02-S070-INDEPENDENT-REVIEW",
-        "attempt": 1,
-        "stage": "070",
-        "assignment_at": "2026-12-05T16:39:33+02:00",
-        "started_at": null,
-        "worktree": "/workspace/Ventio-wave02-s070-review",
-        "branch": "DETACHED@d1232f7f7083d2aef4be2cce5460f9a95f40d2c5",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED"
-      }
-    ],
+    "workers": [],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مطور نشط على S059 مع مراجعة مستقلة لمصدر S070 في مسار منفصل. سُلّم مصدر S061 مع ثمانية اختبارات موثقة NOT_RUN؛ سُجل فحص المسافات المحظور الذي أفصح عنه العامل. لا تُشغّل اختبارات أو فحوص.",
+    "current_summary_ar": "سُلّم S059 وS061 وأُدمجا في المرشح وسُجلا في السجل الرئيسي؛ جميع الحالات الجديدة NOT_RUN. أُكملت مراجعة S070 المصدرية، وتبقى تهيئة الدمج واختبار دورة الحياة الجماعي. لا مطور نشط.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -5423,13 +5426,66 @@
         "effective_effort": "UNVERIFIED",
         "delivery_sha": "7b6414f01753f23667eca2616558afd9e3518613",
         "delivery_tree": "c444dbc2e73d3a81a00f92836e1961a5a810524b"
+      },
+      {
+        "slot": 1,
+        "id": "/root/s064_calendar",
+        "status": "COMPLETED_SOURCE_ONLY",
+        "stage": "059",
+        "task_id": "W02-S059-IMPLEMENTATION/1",
+        "started_at": "2026-12-05T16:21:18+02:00",
+        "delivered_at": "2026-12-05T16:41:57+02:00",
+        "worktree": "/workspace/Ventio-wave02-s059",
+        "branch": "worker/vads-wave-02-s059",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "attempt": 1,
+        "effective_effort": "UNVERIFIED",
+        "delivery_sha": "3a02f85eca9e641eca41c901fb97a891d82634df",
+        "delivery_tree": "d41a068395cbf0eca379544f87134076c23839ea"
+      },
+      {
+        "slot": 2,
+        "id": "/root/s056_preflight",
+        "status": "COMPLETED_SOURCE_ONLY",
+        "stage": "061",
+        "task_id": "W02-S061-IMPLEMENTATION/1",
+        "started_at": "2026-12-05T16:23:54+02:00",
+        "delivered_at": "2026-12-05T16:38:34+02:00",
+        "worktree": "/workspace/Ventio-wave02-s061",
+        "branch": "worker/vads-wave-02-s061",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "attempt": 1,
+        "effective_effort": "UNVERIFIED",
+        "delivery_sha": "7b6414f01753f23667eca2616558afd9e3518613",
+        "delivery_tree": "c444dbc2e73d3a81a00f92836e1961a5a810524b"
+      },
+      {
+        "slot": 3,
+        "id": "/root/s063_kanban_impl",
+        "status": "COMPLETED_READ_ONLY_SOURCE_REVIEW",
+        "stage": "070",
+        "task_id": "W02-S070-INDEPENDENT-REVIEW/1",
+        "started_at": null,
+        "delivered_at": "2026-12-05T16:45:15+02:00",
+        "worktree": "/workspace/Ventio-wave02-s070-review",
+        "branch": "DETACHED@d1232f7f7083d2aef4be2cce5460f9a95f40d2c5",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "attempt": 1,
+        "effective_effort": "UNVERIFIED",
+        "delivery_sha": "d1232f7f7083d2aef4be2cce5460f9a95f40d2c5"
       }
     ]
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T16:39:33+02:00",
+    "checkpoint_at": "2026-12-05T16:45:15+02:00",
     "same_wave": true,
     "candidate_sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
     "candidate_tree": "19d1b26d398bb6eb3056e20090fcc8b435e474ed",
@@ -5437,23 +5493,22 @@
     "queue_status_vocabulary_valid": true,
     "active_roster_matches_unique_open_attempts": true,
     "inventory_keys_unique": true,
-    "inventory_known_subtotal": 113,
+    "inventory_known_subtotal": 119,
     "inventory_complete": false,
     "timestamps_offset_aware": true,
     "remaining_blockers": [
-      "D-W02-003 holds product verification; one prohibited S061 whitespace-only check was disclosed at 16:36:53+02, no diagnostics, no tests; worker was told to stop checks.",
-      "S059 active: six authored identities including bounded saved-view queries are present; all NOT_RUN; source delivery pending.",
-      "S061 source delivered at 7b6414f, eight authored identities, all NOT_RUN; Coordinator review and candidate integration pending; D-W02-003 deviation recorded.",
-      "S070 independent source review is assigned read-only. Candidate integration and registry delivery remain pending; bulk lifecycle regression is open and S067/S071 remain gated."
+      "D-W02-003 holds all product verification; new S059/S061 test cases remain NOT_RUN. S061 worker disclosed one prohibited whitespace-only check at 16:36:53+02, no diagnostics and no test execution; recorded in trace/report/registry.",
+      "S070 source review complete; core/UI commit chain is based on 167fec and lacks S058. Port only S070 commits onto current candidate cd935-derived branch; bulk-edit lifecycle regression remains pending S067.",
+      "S067 and S071 remain NOT_STARTED until S070 is ported, integrated and registered. S067 additionally needs transaction-bound bulk update and lifecycle-lock regression; S071 preflight is complete."
     ],
     "dashboard_or_main_modified": true,
     "main_change": "Main commit 33eb93ab208e6de357e608707cdc8f4d4f0a29ed appends only tools/progress/project-state.json under D-W02-005; generated dashboard files unchanged."
   },
   "programming_delivery_registry": {
-    "main_commit": "613c86e78bacbd4e7711ed43b6c33f331a233d95",
-    "revision": 10,
-    "event_count": 10,
-    "expected_indicator": "65/99",
-    "central_accepted": "55/99"
+    "main_commit": "1e621e45d34a5c06e156890862dc617f89ca3c3e",
+    "revision": 12,
+    "event_count": 12,
+    "expected_indicator": "67/99",
+    "accepted_indicator": "55/99"
   }
 }
