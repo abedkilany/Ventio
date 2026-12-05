@@ -1387,3 +1387,8 @@ The runtime record-integration lane now owns calling live refresh from ordinary 
 ## Source-check deviation disclosed — 2026-12-05T22:28:25+02:00
 
 One accidental git diff --check was reported from the S074 form-action worktree. It produced no output; exact time and numeric status are unknown and it was not rerun. No product tests ran. The worker remains under the source-only hold.
+
+ 
+### S074 form action delivered — 2026-12-05T22:30:55+02:00
+
+S074-FORM01–04 are authored and NOT_RUN in delivery e0d8d2c. Form action delivery awaits S070 store APIs before candidate integration; no tests ran.

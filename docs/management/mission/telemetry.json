@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T22:28:25+02:00",
+  "updated_at": "2026-12-05T22:30:55+02:00",
   "candidate": {
     "sha": "74047c2797364659956f066569d84ca77342944d",
     "tree": "9ebad32a16e062f455bcd3a174740ce6eac072e7"
   },
   "runtime": {
-    "as_of": "2026-12-05T22:28:25+02:00",
+    "as_of": "2026-12-05T22:30:55+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -77,33 +77,15 @@
         "effective_effort": "UNVERIFIED",
         "observed_at": "2026-12-05T22:27:13+02:00",
         "latest_progress": "Binding repository/source refresh cases and explicit editor activation are in progress; repository also implements current actor/session reauthorization for same-transaction source changes. NATIVE16–20,28–30,35–36 and EDITOR06–08 reserved."
-      },
-      {
-        "slot": 3,
-        "id": "/root/s063_preflight",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S074-RECORD-FORM-MAPPING-ACTION",
-        "attempt": 1,
-        "stage": "074",
-        "assignment_at": "2026-12-05T22:17:37+02:00",
-        "started_at": "2026-12-05T22:17:38+02:00",
-        "worktree": "/workspace/Ventio-wave02-s074-application-service-api",
-        "branch": "worker/vads-wave-02-s074-application-service-api",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T22:28:25+02:00",
-        "latest_progress": "FORM01–04 source cases and active-list wrapper authored; DynamicRecordFormPage action in progress. One accidental git diff --check during review produced no output; exact timestamp/numeric status unavailable. No further checks."
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "ثلاثة مسارات S074 نشطة: المهايئ وسطح المتجر، روابط التفعيل والتحديث، وإجراء صريح في نموذج السجل لاستعمال الربط النشط.",
-    "next_step_ar": "إكمال واجهة الإجراء السجلي وربط سجل الربط النشط مع التحقق الحالي والصلاحيات ضمن المعاملة.",
-    "selected_concurrency": 3
+    "current_summary_ar": "إجراء S074 في نموذج السجل ومغلف الخدمة سُلّما كمصدر، بانتظار واجهات متجر S070؛ تكامل سجل S074 ومستودع الربط مستمران.",
+    "next_step_ar": "دمج واجهات التفعيل/التنفيذ النشطة وربط واجهة النموذج، ثم استكمال استدعاء تحديث المصدر ضمن المعاملة.",
+    "selected_concurrency": 2
   },
   "tasks": [
     {
@@ -3871,7 +3853,7 @@
       "start_at": "2026-12-05T22:04:38+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T22:27:13+02:00",
+      "observed_at": "2026-12-05T22:30:55+02:00",
       "candidate_sha": "74047c2797364659956f066569d84ca77342944d",
       "candidate_tree": "9ebad32a16e062f455bcd3a174740ce6eac072e7",
       "worktree": "/workspace/Ventio-wave02-s074-live-bindings",
@@ -3924,9 +3906,9 @@
       "agent_id": "/root/s063_preflight",
       "assignment_at": "2026-12-05T22:17:37+02:00",
       "start_at": "2026-12-05T22:17:38+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-05T22:30:55+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-05T22:28:25+02:00",
+      "observed_at": "2026-12-05T22:30:55+02:00",
       "candidate_sha": "74047c2797364659956f066569d84ca77342944d",
       "candidate_tree": "9ebad32a16e062f455bcd3a174740ce6eac072e7",
       "worktree": "/workspace/Ventio-wave02-s074-application-service-api",
@@ -3940,8 +3922,9 @@
         "New focused S074 form-action source test file",
         "LocalApplicationService active-list wrapper only if needed"
       ],
-      "disposition": "S074_RECORD_FORM_ACTION_ASSIGNED",
-      "latest_status": "FORM01–04 source identities and active-list service wrapper authored; UI integration continues. Worker disclosed one accidental git diff --check with no output; exact timestamp and exit status unknown; not rerun. No tests ran."
+      "disposition": "S074_RECORD_FORM_ACTION_DELIVERED_PENDING_STORE_DEPENDENCY",
+      "latest_status": "Commit e0d8d2c delivered on service API branch; active-list wrapper plus DynamicRecordFormPage action. FORM01–04 authored NOT_RUN. It only invokes one active exact-scope map on explicit action, requires existing local editable record and no unrelated edits; returns true for caller reload. Pending S070 store API integration.",
+      "delivery_ref": "e0d8d2c5908fe439af37d8853e334cd265ec2677"
     }
   ],
   "stage_times": {
@@ -10782,7 +10765,7 @@
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T22:28:25+02:00",
+    "checkpoint_at": "2026-12-05T22:30:55+02:00",
     "same_wave": true,
     "candidate_sha": "74047c2797364659956f066569d84ca77342944d",
     "candidate_tree": "9ebad32a16e062f455bcd3a174740ce6eac072e7",
