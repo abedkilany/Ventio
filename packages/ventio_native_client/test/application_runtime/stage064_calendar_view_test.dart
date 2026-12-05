@@ -331,6 +331,7 @@ void main() {
       await _pumpUntilFound(tester, find.byTooltip('Create event'));
       await tester.tap(find.byTooltip('Create event'));
       await _pumpUntilFound(tester, find.byType(DynamicRecordFormPage));
+      await _pumpUntilFound(tester, find.byType(TextFormField));
       expect(find.byType(DynamicRecordFormPage), findsOneWidget);
 
       await tester.enterText(find.byType(TextFormField).last, 'Created event');
@@ -348,6 +349,7 @@ void main() {
       await _pumpUntilFound(tester, eventTile);
       await tester.tap(eventTile.first);
       await _pumpUntilFound(tester, find.byType(DynamicRecordFormPage));
+      await _pumpUntilFound(tester, find.byType(TextFormField));
       expect(find.byType(DynamicRecordFormPage), findsOneWidget);
       await tester.enterText(find.byType(TextFormField).last, 'Updated event');
       await tester.runAsync(() => tester.tap(find.text('Save changes')));
