@@ -5,7 +5,7 @@
 **Prerequisites:** S008, S013, S041, S047, S070  
 **Work package:** W02-S071-CORE-CONTRACT/1  
 **Pinned candidate:** `5334cbe93b71ca0e31910b5eb3d37f3b30c8e75d` (tree `816cdefb4046194d3caaecda51b55f09ed387662`)  
-**Status:** Core contract and test source authored; all cases NOT_RUN. This is not complete S071 delivery or acceptance.
+**Status:** Core contract and pure Native evaluator sources authored; all new cases NOT_RUN. This is not complete S071 delivery or acceptance.
 
 ## Core contract boundary
 
@@ -24,7 +24,9 @@ Bounds authored in Core: 256 expression nodes per rule; 16 expression levels; 32
 | Separate validation from mutation | `BusinessRuleValidator.validate` returns an immutable `ValidatedBusinessRulePlan`; the plan contains no executor or SQL; `S071-CORE01` | Source authored; Native apply path not included in this work package. |
 | Reject malformed, unknown or unsafe rule capabilities | Strict shape/unknown-key checks, finite operation/operator readers, field/permission/type validation; `S071-CORE02`, `S071-CORE03`, `S071-CORE05` | Source authored; cases NOT_RUN. |
 | Enforce expression and operation limits | Depth, node, operation, resource, field and literal bounds; `S071-CORE04` | Source authored; case NOT_RUN. |
-| Authorized transactional effects, audit and atomic multi-record behavior | Must be provided by the Native rule executor through the Coordinator-frozen transaction/mutation contract | Not covered by Core-only package; required before S071 delivery or acceptance. |
+| Interpret a validated typed plan over immutable authorized snapshots | `packages/ventio_native_client/lib/src/records/local_business_rule_interpreter.dart`; `S071-NATIVE-EVAL01`–`S071-NATIVE-EVAL09` | Pure evaluator source authored. Cases NOT_RUN. Does not authorize or load snapshots. |
+| Return deterministic alias patches and fail closed on invalid plan or values | Native interpreter's bounded node/depth/operation checks, runtime scalar validation, ordered assertions, and ordered `setField` composition; `S071-NATIVE-EVAL03`–`S071-NATIVE-EVAL09` | Evaluator source authored. Assertion and invalid snapshot cases return bounded error codes by exception. NOT_RUN. |
+| Authorized transactional effects, audit and atomic multi-record behavior | Must be provided by the Native repository adapter through the Coordinator-frozen transaction/mutation contract | Not part of the pure evaluator; required before S071 delivery or acceptance. |
 
 ## Authored test identities
 
@@ -34,9 +36,23 @@ Bounds authored in Core: 256 expression nodes per rule; 16 expression levels; 32
 - `packages/ventio_core/test/stage071_business_rules_test.dart::S071-CORE04 Expression depth, total nodes, operation count and resource count are bounded` — NOT_RUN.
 - `packages/ventio_core/test/stage071_business_rules_test.dart::S071-CORE05 Enum assignments must stay inside the target enum domain` — NOT_RUN.
 
+### Native evaluator cases authored in W02-S071-NATIVE-EVALUATOR/1
+
+All cases below are source only and **NOT_RUN** under D-W02-003.
+
+- `packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart::S071-NATIVE-EVAL01 evaluates typed boolean logic and scalar operators` — NOT_RUN.
+- `packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart::S071-NATIVE-EVAL02 false top-level condition skips every effect` — NOT_RUN.
+- `packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart::S071-NATIVE-EVAL03 ordered assertions and setField compose deterministically` — NOT_RUN.
+- `packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart::S071-NATIVE-EVAL04 failed assertion exposes code and no patch result` — NOT_RUN.
+- `packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart::S071-NATIVE-EVAL05 isNull and nullable equality are deterministic` — NOT_RUN.
+- `packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart::S071-NATIVE-EVAL06 missing and type-invalid snapshots fail closed` — NOT_RUN.
+- `packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart::S071-NATIVE-EVAL07 datetime comparisons use equivalent instants` — NOT_RUN.
+- `packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart::S071-NATIVE-EVAL08 deterministic replay returns immutable patches` — NOT_RUN.
+- `packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart::S071-NATIVE-EVAL09 expression and operation budgets reject forged plans` — NOT_RUN.
+
 ## Remaining S071 obligations
 
-- Add the Native bounded interpreter/execution path with active row, resource-scope and permission rechecks, expected revisions, cancellation/failure semantics, transaction atomicity, and audit/revision-history writes.
+- Integrate the pure Native evaluator with the bounded repository adapter. The adapter must revalidate current schemas, authorize/load records inside the transaction, recheck apply-time field permissions and revisions, and preserve atomic audit/revision-history behavior.
 - Integrate the rule builder and runtime without bypassing ordinary DocType validation or lifecycle locks.
-- Add Native tests for correct/incorrect data, atomic multi-record behavior, permission denial, stale revisions, failure rollback and deterministic replay. No runtime tests, analyzers, formatter, build or CI were run for this Core source task.
+- Add Native adapter tests for atomic multi-record behavior, permission denial, stale revisions and failure rollback. Evaluator cases above cover correct/incorrect conditions, bounded errors and deterministic replay but remain NOT_RUN. No tests, analyzer, formatter, build or CI command was run for this evaluator source task.
 - This authored Core subset does not make the stage accepted. All authored cases remain NOT_RUN, and central Lead review plus the remaining stage work are pending.
