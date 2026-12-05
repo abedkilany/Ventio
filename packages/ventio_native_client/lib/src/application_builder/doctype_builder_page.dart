@@ -1596,7 +1596,10 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   List<Map<String, dynamic>>? _pageLayoutChildrenOf(String containerId) {
     if (containerId == 'root') return _pageLayoutChildren;
     final found = _findPageLayoutNode(containerId, _pageLayoutChildren);
-    if (found == null || found.node['type'] != 'container') return null;
+    if (found == null ||
+        !const {'container', 'section'}.contains(found.node['type'])) {
+      return null;
+    }
     final rawChildren = found.node['children'];
     if (rawChildren is! List) return null;
     return rawChildren.cast<Map<String, dynamic>>();
@@ -1606,7 +1609,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     final ids = <String>['root'];
     void collect(Iterable<Map<String, dynamic>> nodes) {
       for (final node in nodes) {
-        if (node['type'] != 'container') continue;
+        if (!const {'container', 'section'}.contains(node['type'])) continue;
         ids.add(node['id']! as String);
         final children = node['children'];
         if (children is List) {
@@ -1640,9 +1643,12 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         _containsPageLayoutId(source.node, targetContainerId)) {
       return false;
     }
+    final sourceParent = source.parentId == 'root'
+        ? null
+        : _findPageLayoutNode(source.parentId, _pageLayoutChildren);
     if (source.parentId != targetContainerId &&
-        source.siblings.length == 1 &&
-        source.depth > 2) {
+        sourceParent?.node['type'] == 'container' &&
+        source.siblings.length == 1) {
       return false;
     }
     final targetDepth = targetContainerId == 'root'
@@ -1701,7 +1707,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   void _removePageLayoutNode(String nodeId) {
     final found = _findPageLayoutNode(nodeId, _pageLayoutChildren);
     if (found == null) return;
-    if (found.parentId != 'root' && found.siblings.length == 1) {
+    if (found.parentId != 'root' &&
+        found.node['type'] == 'container' &&
+        found.siblings.length == 1) {
       _message('A nested container must keep at least one component.');
       return;
     }
@@ -1775,6 +1783,234 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     });
   }
 
+  Future<void> _addPageLayoutSection() async {
+    if (!_pageLayoutHasRoom()) return;
+    var title = '';
+    final value = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Add page section'),
+        content: TextField(
+          key: const ValueKey('s058-section-title'),
+          maxLength: PageLayoutDefinition.maxTextLength,
+          decoration: const InputDecoration(labelText: 'Section title'),
+          onChanged: (value) => title = value,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            key: const ValueKey('s058-section-add'),
+            onPressed: () => Navigator.pop(context, title.trim()),
+            child: const Text('Add section'),
+          ),
+        ],
+      ),
+    );
+    if (value == null || value.isEmpty ||
+        value.length > PageLayoutDefinition.maxTextLength) {
+      return;
+    }
+    _recordLayoutUndo();
+    setState(() {
+      _pageLayoutEnabled = true;
+      _pageLayoutChildren.add({
+        'id': _nextPageLayoutId('section'),
+        'type': 'section',
+        'title': value,
+        'direction': 'column',
+        'children': <Map<String, dynamic>>[],
+      });
+    });
+  }
+
+  Future<void> _addPageLayoutTable() async {
+    if (!_pageLayoutHasRoom()) return;
+    final name = _nameController.text.trim();
+    if (name.isEmpty) {
+      _message('Enter the DocType ID before adding a bound component.');
+      return;
+    }
+    final fields = _fields
+        .where((field) => field['type'] != 'table' && field['name'] is String)
+        .toList(growable: false);
+    if (fields.isEmpty) {
+      _message('Add supported fields before configuring a table.');
+      return;
+    }
+    final available = fields.map((field) => field['name']! as String).toSet();
+    final selected = <String>{
+      ..._listColumns.where(available.contains).take(
+        PageLayoutDefinition.maxTableColumns,
+      ),
+    };
+    if (selected.isEmpty) {
+      selected.addAll(
+        fields
+            .take(4)
+            .map((field) => field['name']! as String),
+      );
+    }
+    final columns = await showDialog<List<String>>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Configure page table'),
+          content: SizedBox(
+            width: 420,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final field in fields)
+                    CheckboxListTile(
+                      value: selected.contains(field['name']),
+                      title: Text(field['label'] as String? ?? field['name'] as String),
+                      onChanged: (checked) {
+                        final fieldName = field['name']! as String;
+                        if (checked == true &&
+                            selected.length >= PageLayoutDefinition.maxTableColumns) {
+                          return;
+                        }
+                        setDialogState(() {
+                          if (checked == true) {
+                            selected.add(fieldName);
+                          } else {
+                            selected.remove(fieldName);
+                          }
+                        });
+                      },
+                    ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              key: const ValueKey('s058-table-add'),
+              onPressed: selected.isEmpty
+                  ? null
+                  : () => Navigator.pop(context, selected.toList()),
+              child: const Text('Add table'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (columns == null || columns.isEmpty) return;
+    _recordLayoutUndo();
+    setState(() {
+      _pageLayoutEnabled = true;
+      _pageLayoutChildren.add({
+        'id': _nextPageLayoutId('table'),
+        'type': 'table',
+        'binding': {'moduleId': widget.moduleId, 'docType': name},
+        'columns': columns,
+      });
+    });
+  }
+
+  Future<void> _addPageLayoutMetric() async {
+    if (!_pageLayoutHasRoom()) return;
+    final name = _nameController.text.trim();
+    if (name.isEmpty) {
+      _message('Enter the DocType ID before adding a bound component.');
+      return;
+    }
+    final numericFields = _fields
+        .where(
+          (field) =>
+              (field['type'] == 'integer' || field['type'] == 'decimal') &&
+              field['name'] is String,
+        )
+        .toList(growable: false);
+    var aggregation = 'count';
+    String? fieldName = numericFields.isEmpty
+        ? null
+        : numericFields.first['name']! as String;
+    final configuration = await showDialog<({String aggregation, String? field})>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Configure page metric'),
+          content: SizedBox(
+            width: 420,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButtonFormField<String>(
+                  key: const ValueKey('s058-metric-aggregation'),
+                  initialValue: aggregation,
+                  decoration: const InputDecoration(labelText: 'Aggregation'),
+                  items: [
+                    const DropdownMenuItem(value: 'count', child: Text('Count records')),
+                    if (numericFields.isNotEmpty) ...[
+                      const DropdownMenuItem(value: 'sum', child: Text('Sum')),
+                      const DropdownMenuItem(value: 'average', child: Text('Average')),
+                      const DropdownMenuItem(value: 'minimum', child: Text('Minimum')),
+                      const DropdownMenuItem(value: 'maximum', child: Text('Maximum')),
+                    ],
+                  ],
+                  onChanged: (value) => setDialogState(
+                    () => aggregation = value ?? 'count',
+                  ),
+                ),
+                if (aggregation != 'count')
+                  DropdownButtonFormField<String>(
+                    key: const ValueKey('s058-metric-field'),
+                    initialValue: fieldName,
+                    decoration: const InputDecoration(labelText: 'Numeric field'),
+                    items: [
+                      for (final field in numericFields)
+                        DropdownMenuItem<String>(
+                          value: field['name']! as String,
+                          child: Text(field['label'] as String? ?? field['name']! as String),
+                        ),
+                    ],
+                    onChanged: (value) => setDialogState(() => fieldName = value),
+                  ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              key: const ValueKey('s058-metric-add'),
+              onPressed: aggregation != 'count' && fieldName == null
+                  ? null
+                  : () => Navigator.pop(context, (
+                      aggregation: aggregation,
+                      field: aggregation == 'count' ? null : fieldName,
+                    )),
+              child: const Text('Add metric'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (configuration == null) return;
+    _recordLayoutUndo();
+    setState(() {
+      _pageLayoutEnabled = true;
+      _pageLayoutChildren.add({
+        'id': _nextPageLayoutId('metric'),
+        'type': 'metric',
+        'binding': {'moduleId': widget.moduleId, 'docType': name},
+        'aggregation': configuration.aggregation,
+        if (configuration.field != null) 'field': configuration.field,
+      });
+    });
+  }
+
   void _addPageLayoutComponent(String type) {
     if (!_pageLayoutHasRoom()) return;
     if (type == 'text') {
@@ -1795,6 +2031,18 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
           'actionId': _localActions.first['id'],
         });
       });
+      return;
+    }
+    if (type == 'section') {
+      _addPageLayoutSection();
+      return;
+    }
+    if (type == 'table') {
+      _addPageLayoutTable();
+      return;
+    }
+    if (type == 'metric') {
+      _addPageLayoutMetric();
       return;
     }
     final name = _nameController.text.trim();
@@ -1892,12 +2140,15 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   ) {
     final id = node['id']! as String;
     final type = node['type']! as String;
-    final isContainer = type == 'container';
+    final isContainer = const {'container', 'section'}.contains(type);
     final direction = node['direction'] as String? ?? 'column';
     final subtitle = switch (type) {
       'text' => node['value'] as String? ?? '',
       'action' => node['actionId'] as String? ?? '',
       'container' => '${direction == 'row' ? 'Row' : 'Column'} container',
+      'section' => node['title'] as String? ?? '',
+      'table' => 'Table · ${(node['columns'] as List?)?.length ?? 0} columns',
+      'metric' => '${node['aggregation']} metric',
       _ => '${(node['binding'] as Map?)?['moduleId']}::${(node['binding'] as Map?)?['docType']}',
     };
     return LongPressDraggable<String>(
@@ -1952,6 +2203,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
               'list' => Icons.list_alt,
               'form' => Icons.edit_note,
               'text' => Icons.text_fields,
+              'metric' => Icons.query_stats_outlined,
+              'table' => Icons.table_chart_outlined,
+              'section' => Icons.view_agenda_outlined,
               'container' => Icons.view_column_outlined,
               _ => Icons.bolt_outlined,
             }),
@@ -2115,7 +2369,15 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final component in const ['list', 'form', 'text', 'action'])
+              for (final component in const [
+                'list',
+                'form',
+                'text',
+                'metric',
+                'table',
+                'section',
+                'action',
+              ])
                 OutlinedButton(
                   key: ValueKey('s056-add-$component'),
                   onPressed: () => _addPageLayoutComponent(component),
@@ -2125,7 +2387,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                 OutlinedButton(
                   key: ValueKey('s057-add-container-$direction'),
                   onPressed: () => _addPageLayoutContainer(direction),
-                  child: Text('Add $direction container'),
+              child: Text('Add $direction container'),
                 ),
               OutlinedButton.icon(
                 key: const ValueKey('s056-preview-layout'),
