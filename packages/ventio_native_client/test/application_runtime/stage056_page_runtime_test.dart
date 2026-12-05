@@ -88,7 +88,17 @@ _openInstalledPage() async {
   final store = await LocalExtensionStore.open(
     factory: databaseFactoryFfiNoIsolate,
     path: '${directory.path}${Platform.pathSeparator}workspace.sqlite3',
-    enforceLocalIdentity: false,
+    enforceLocalIdentity: true,
+  );
+  await store.createLocalWorkspace(
+    workspaceName: 'S056 runtime workspace',
+    ownerDisplayName: 'Workspace Owner',
+    username: 'workspace-owner',
+    password: 'S056-Local-Owner-Password-2026!',
+  );
+  await store.authenticateLocalOwner(
+    username: 'workspace-owner',
+    password: 'S056-Local-Owner-Password-2026!',
   );
   await store.createExtension(
     moduleId: _moduleId,

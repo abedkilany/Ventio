@@ -18,6 +18,8 @@ const _scope = RecordScope(
 );
 const _ownerUsername = 's068_owner';
 const _ownerPassword = 'S068-local-import-owner-password';
+const _newAssetId = '11111111-1111-4111-8111-111111111111';
+const _existingAssetId = '22222222-2222-4222-8222-222222222222';
 
 Map<String, dynamic> _docType({bool uniqueName = false}) => {
   'name': 'Asset',
@@ -113,7 +115,7 @@ void main() {
       moduleId: _moduleId,
       docTypeName: 'Asset',
       scope: _scope,
-      recordId: 'existing',
+      recordId: _existingAssetId,
       values: const {'name': 'Before', 'amount': 1},
     );
     final preview = await LocalCsvImportService.preview(
@@ -121,7 +123,7 @@ void main() {
       moduleId: _moduleId,
       definition: DocTypeDefinition.fromJson(_docType()),
       scope: _scope,
-      sourceBytes: utf8.encode('id,Name,Amount\nnew-asset,New,2\nexisting,After,3'),
+      sourceBytes: utf8.encode('id,Name,Amount\n$_newAssetId,New,2\n$_existingAssetId,After,3'),
       delimiter: CsvImportDelimiter.comma,
       recordIdHeader: 'id',
       mapping: const {'Name': 'name', 'Amount': 'amount'},
@@ -146,13 +148,13 @@ void main() {
     final created = await store.getRecord(
       moduleId: _moduleId,
       docTypeName: 'Asset',
-      recordId: 'new-asset',
+      recordId: _newAssetId,
       scope: _scope,
     );
     final updated = await store.getRecord(
       moduleId: _moduleId,
       docTypeName: 'Asset',
-      recordId: 'existing',
+      recordId: _existingAssetId,
       scope: _scope,
     );
     expect(created?.values, {'name': 'New', 'amount': 2});
@@ -160,10 +162,10 @@ void main() {
     expect(updated?.values, {'name': 'After', 'amount': 3});
     final createdHistory = await LocalRecordRevisionHistoryService(
       store,
-    ).readHistory(moduleId: _moduleId, docTypeName: 'Asset', recordId: 'new-asset');
+    ).readHistory(moduleId: _moduleId, docTypeName: 'Asset', recordId: _newAssetId);
     final updatedHistory = await LocalRecordRevisionHistoryService(
       store,
-    ).readHistory(moduleId: _moduleId, docTypeName: 'Asset', recordId: 'existing');
+    ).readHistory(moduleId: _moduleId, docTypeName: 'Asset', recordId: _existingAssetId);
     expect(createdHistory.map((entry) => entry.reason), ['record.create']);
     expect(updatedHistory.map((entry) => entry.reason), [
       'record.update',
@@ -173,11 +175,11 @@ void main() {
       limit: 100,
     );
     expect(
-      auditEvents.where((event) => event.targetId == 'new-asset').map((event) => event.action),
+      auditEvents.where((event) => event.targetId == _newAssetId).map((event) => event.action),
       ['record.create'],
     );
     expect(
-      auditEvents.where((event) => event.targetId == 'existing').map((event) => event.action),
+      auditEvents.where((event) => event.targetId == _existingAssetId).map((event) => event.action),
       ['record.update', 'record.create'],
     );
   });
@@ -188,7 +190,7 @@ void main() {
       moduleId: _moduleId,
       docTypeName: 'Asset',
       scope: _scope,
-      recordId: 'existing',
+      recordId: _existingAssetId,
       values: const {'name': 'Before'},
     );
     final preview = await LocalCsvImportService.preview(
@@ -196,7 +198,7 @@ void main() {
       moduleId: _moduleId,
       definition: DocTypeDefinition.fromJson(_docType()),
       scope: _scope,
-      sourceBytes: utf8.encode('id,Name\nnew-asset,New\nexisting,After'),
+      sourceBytes: utf8.encode('id,Name\n$_newAssetId,New\n$_existingAssetId,After'),
       delimiter: CsvImportDelimiter.comma,
       recordIdHeader: 'id',
       mapping: const {'Name': 'name'},
@@ -224,7 +226,7 @@ void main() {
       await store.getRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
-        recordId: 'new-asset',
+        recordId: _newAssetId,
         scope: _scope,
       ),
       isNull,
