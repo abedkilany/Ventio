@@ -266,8 +266,8 @@ class _DynamicRecordTreePageState extends State<DynamicRecordTreePage> {
               end: 16,
             ),
             leading: IconButton(
-              tooltip: branch.records.any((item) => item.recordId == record.recordId)
-                  ? 'Expand or collapse'
+              tooltip: _branches[record.recordId]?.expanded == true
+                  ? 'Collapse'
                   : 'Expand',
               icon: Icon(
                 _branches[record.recordId]?.expanded == true
