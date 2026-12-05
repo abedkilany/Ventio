@@ -20,7 +20,7 @@ URL = "https://github.com/abedkilany/Ventio/blob/"
 SHA = re.compile(r"^[0-9a-f]{40}$")
 CENTRAL = {"AUTO-VERIFIED", "HUMAN-ACCEPTED"}
 TEAM = {"ACTIVE", "WAITING", "BLOCKED", "DONE", "UNKNOWN", "HOLD", "PAUSED"}
-PROJECTION_VERSION = 10
+PROJECTION_VERSION = 11
 
 
 def require(condition, message):
@@ -163,8 +163,10 @@ def runtime_view(ledger, wave_ids, markdown, previous, warnings):
     r["manager"] = manager
     dev = r.get("developers") or []
     for w in dev:
-        if w.get("status") == "ACTIVE_IMPLEMENTATION":
+        if w.get("status") in {"ACTIVE_IMPLEMENTATION", "IMPLEMENTING", "PREFLIGHT_ACTIVE"}:
+            source_status = w["status"]
             w["status"] = "ACTIVE"
+            w.setdefault("task_ar", "مراجعة العقد — قراءة فقط" if source_status == "PREFLIGHT_ACTIVE" else "تنفيذ برمجي")
         tid = w.get("task_id")
         if isinstance(tid,str):
             m = re.fullmatch(r"(.+)/(\d+)",tid)
@@ -176,9 +178,9 @@ def runtime_view(ledger, wave_ids, markdown, previous, warnings):
                        and t.get("stage_id")==w.get("stage") and open_task(t)]
             if len(matches)==1:
                 w.setdefault("task_ar",task_label(matches[0]))
-    # An empty roster is not evidence of active workers; preserve unknown slots.
-    if r.get("developers") == [] and manager.get("status") in TEAM and r.get("as_of") and stamp(r["as_of"]) == stamp(at):
-        dev = [dict(slot=i,id=None,status="UNKNOWN",stage=None,task_ar="لا تكليف نشط مثبت في هذا التقرير",started_at=None) for i in (1,2,3)]
+    # Valid partial rosters leave absent slots unknown, rather than discarding real assignments.
+    if isinstance(r.get("developers"), list) and len(dev) <= 3 and len({w.get("slot") for w in dev}) == len(dev) and all(w.get("slot") in (1,2,3) for w in dev):
+        dev = [next((w for w in dev if w.get("slot")==i), dict(slot=i,id=None,status="UNKNOWN",stage=None,task_ar="لا تكليف نشط مثبت في هذا التقرير",started_at=None)) for i in (1,2,3)]
     # Primary: fresh structured observation. Validate the roster without blocking other metrics.
     if (r.get("as_of") and stamp(r["as_of"]) == stamp(at) and len(dev)==3
             and {w.get("slot") for w in dev}=={1,2,3} and all(valid_worker(w) for w in dev)
