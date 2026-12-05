@@ -236,16 +236,16 @@
   "candidate_observation": {
     "schema": 1,
     "wave_id": "VADS-WAVE-02",
-    "candidate_sha": "dce2efaf2efce8d2e7e8d9bbef899001c5b9b712",
-    "candidate_tree": "fcbad99c88daf38871e6d872e1152d418ee5132c",
-    "commit_at": "2026-12-05T16:48:51+02:00",
-    "source_ref": "https://github.com/abedkilany/Ventio/compare/cd63ad7cde254cd5bc9b426726a176ac9eab16c7...dce2efaf2efce8d2e7e8d9bbef899001c5b9b712",
+    "candidate_sha": "f6bc019bb2386c9321e2a30b228b4dde8cb8a7e1",
+    "candidate_tree": "5f99a29c6f5350e15a8d8dc030cd5988d68d2a84",
+    "commit_at": "2026-12-05T17:09:09+02:00",
+    "source_ref": "https://github.com/abedkilany/Ventio/compare/cd63ad7cde254cd5bc9b426726a176ac9eab16c7...f6bc019bb2386c9321e2a30b228b4dde8cb8a7e1",
     "baseline_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "git_delta": {
       "product": {
-        "files": 33,
-        "added": 9307,
-        "deleted": 111
+        "files": 35,
+        "added": 9539,
+        "deleted": 112
       },
       "tests": {
         "files": 21,
@@ -805,7 +805,7 @@
         "new_or_materially_updated": true
       }
     ],
-    "latest_commit_summary": "S070 document lifecycle core and detail actions integrated with regression dependency noted",
+    "latest_commit_summary": "S067 transaction-bound batch API and exported typed request/report; source-only implementation in progress",
     "source_only_stage_ids": [
       "056",
       "057",
