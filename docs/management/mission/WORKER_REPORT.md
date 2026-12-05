@@ -1332,3 +1332,8 @@ S073 now has explicit store-level bounded manual recovery source with no open-ti
 ## S074 authoring integrated and runtime adapter started — 2026-12-05T22:03:15+02:00
 
 Candidate 74047c2797364659956f066569d84ca77342944d / 9ebad32a16e062f455bcd3a174740ce6eac072e7 now includes S074 draft authoring. Five editor identities remain NOT_RUN. S070 is implementing the authorized transaction-bound record adapter and explicit store APIs in a fresh isolated worktree; no checks ran.
+
+ 
+## S074 runtime integration lanes — 2026-12-05T22:04:54+02:00
+
+S074 authoring source is integrated at candidate 74047c2797364659956f066569d84ca77342944d. Two implementation streams now cover (1) authorized transaction-bound record adapter/store select/refresh APIs and (2) explicit target-scoped binding persistence/resolution for live source refresh. Paths and reserved case ranges are in TASK_QUEUE.md and telemetry.json. All source cases are NOT_RUN; no automated checks ran.

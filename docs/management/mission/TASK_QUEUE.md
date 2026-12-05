@@ -993,3 +993,8 @@ S070 reports the S074 live source-change component and four identities S074-NATI
 S064 authoring commit 3802078 is integrated as candidate 74047c2797364659956f066569d84ca77342944d / tree 9ebad32a16e062f455bcd3a174740ce6eac072e7. The draft-only editor, user/workspace/module/DocType-scoped bounded store, Extension Details entry, refreshed S043/schema catalog, localization and five source cases S074-EDITOR01–05 are present; all five remain NOT_RUN.
 
 S070 started W02-S074-NATIVE-RECORD-INTEGRATION/1 at 20:01:51Z in fresh /workspace/Ventio-wave02-s074-native-record-integration from exact candidate ddcdd5c. It owns the concrete LocalRecordRepository transaction-bound adapter, explicit LocalExtensionStore reference-selection/manual-refresh APIs and new focused source tests NATIVE10–15. It must preserve current authorization, ordinary update validation/lifecycle/audit/history/outbox and keep draft saves inert. No checks ran.
+
+ 
+## S074 authoring integrated; two runtime paths active — 2026-12-05T22:04:54+02:00
+
+Candidate is 74047c2797364659956f066569d84ca77342944d / tree 9ebad32a16e062f455bcd3a174740ce6eac072e7. S064 authoring commit 3802078 is integrated; editor/draft source and S074-EDITOR01–05 are present, all NOT_RUN. S070 is implementing LocalRecordRepository's transaction-bound authorized mapping adapter and explicit LocalExtensionStore selection/manual-refresh APIs in /workspace/Ventio-wave02-s074-native-record-integration, based on ddcdd5c; reserved identities NATIVE10–15. S064 started a disjoint new-file repository lane in /workspace/Ventio-wave02-s074-live-bindings from exact candidate 74047c2, implementing explicit target-scoped selection bindings and source-change resolution; reserved identities NATIVE16–20. No tests/checks ran.
