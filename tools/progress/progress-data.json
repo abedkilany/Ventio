@@ -23135,27 +23135,27 @@
       }
     },
     "current": {
-      "revision": "7a2a54797b950aca15b98d9b48c42eb37ee95613",
-      "fingerprint": "d0fa89f47e09f5a0fce535c8d68bb83a4b715e7b146a377a4d57d0e53ff3d303",
-      "tracked_regular_files": 2402,
-      "tracked_bytes": 32145572,
+      "revision": "3aee5b581b5ad0e4920c43b78d0b378890864cde",
+      "fingerprint": "79c140e8411958ca7052442153caf64e113020dbd165b6c494474a1193655f8f",
+      "tracked_regular_files": 2408,
+      "tracked_bytes": 32202455,
       "categories": {
         "documentation": {
-          "files": 249,
-          "bytes": 3255295,
-          "physical_lines": 26289
+          "files": 250,
+          "bytes": 3265933,
+          "physical_lines": 26332
         },
         "manifest": {
           "files": 9,
           "bytes": 4704
         },
         "tests": {
-          "files": 221,
-          "bytes": 3850827,
-          "physical_lines": 112205,
-          "blank_lines": 4974,
-          "comment_only_lines_estimate": 635,
-          "code_lines_estimate": 106596
+          "files": 224,
+          "bytes": 3862308,
+          "physical_lines": 112419,
+          "blank_lines": 5002,
+          "comment_only_lines_estimate": 637,
+          "code_lines_estimate": 106780
         },
         "product": {
           "files": 288,
@@ -23166,12 +23166,12 @@
           "code_lines_estimate": 104739
         },
         "tools": {
-          "files": 121,
-          "bytes": 1134728,
-          "physical_lines": 19200,
-          "blank_lines": 1092,
-          "comment_only_lines_estimate": 228,
-          "code_lines_estimate": 17880
+          "files": 123,
+          "bytes": 1166273,
+          "physical_lines": 19654,
+          "blank_lines": 1129,
+          "comment_only_lines_estimate": 234,
+          "code_lines_estimate": 18291
         }
       },
       "languages": {
@@ -23209,11 +23209,11 @@
         },
         "HTML": {
           "files": 1,
-          "bytes": 76110,
-          "physical_lines": 285,
-          "blank_lines": 17,
+          "bytes": 86512,
+          "physical_lines": 361,
+          "blank_lines": 18,
           "comment_only_lines_estimate": 0,
-          "code_lines_estimate": 268
+          "code_lines_estimate": 343
         },
         "Inno Setup": {
           "files": 6,
@@ -23240,12 +23240,12 @@
           "code_lines_estimate": 15383
         },
         "Python": {
-          "files": 30,
-          "bytes": 241088,
-          "physical_lines": 4637,
-          "blank_lines": 439,
-          "comment_only_lines_estimate": 76,
-          "code_lines_estimate": 4122
+          "files": 35,
+          "bytes": 273712,
+          "physical_lines": 5229,
+          "blank_lines": 503,
+          "comment_only_lines_estimate": 84,
+          "code_lines_estimate": 4642
         },
         "SQL": {
           "files": 64,
@@ -23535,17 +23535,19 @@
         "analyzer_warnings": null,
         "technical_debt": null,
         "large_functions": null,
-        "external_dependencies": null
+        "external_dependencies": null,
+        "exact_duplicate_product_files": 0,
+        "exact_duplicate_product_groups": 0
       },
-      "repo_content": "d5e9eccdbea702e0eac03478a76cb07838bd6a4bb708e192f506caa82a9c325d",
-      "measured_at": "2026-12-05T07:53:11.086762+00:00",
+      "repo_content": "c020d96fa8f41d7e6ca65ba2bbfa3934d35da3eb411d4ebb89901f95eb049961",
+      "measured_at": "2026-12-05T09:36:52.817649+00:00",
       "delta": {
         "documentation": {
-          "added_files": 1,
-          "added_lines": 27,
+          "modified_files": 1,
+          "added_files": 2,
+          "added_lines": 70,
           "deleted_lines": 0,
           "deleted_files": 0,
-          "modified_files": 0,
           "binary_changes": 0
         },
         "manifest": {
@@ -23557,8 +23559,8 @@
           "binary_changes": 0
         },
         "tests": {
-          "added_files": 1,
-          "added_lines": 51,
+          "added_files": 4,
+          "added_lines": 265,
           "deleted_lines": 0,
           "deleted_files": 0,
           "modified_files": 0,
@@ -23573,10 +23575,10 @@
           "binary_changes": 0
         },
         "tools": {
-          "modified_files": 1,
-          "added_files": 1,
-          "added_lines": 353,
-          "deleted_lines": 0,
+          "modified_files": 2,
+          "added_files": 3,
+          "added_lines": 824,
+          "deleted_lines": 17,
           "deleted_files": 0,
           "binary_changes": 0
         }
@@ -23872,6 +23874,886 @@
         },
         "measured_at": "2026-12-05T07:53:11.086762+00:00"
       }
-    ]
+    ],
+    "evidence_accounting": {
+      "schema": 1,
+      "tasks": {
+        "known_tasks": 267,
+        "known_attempts": 274,
+        "delivered_observations": 187,
+        "reviewed_observations": 107,
+        "integrated_observations": 99,
+        "known_repeated_tasks": 10,
+        "known_repeat_attempts": 7,
+        "coverage": "partial; normalized source with quarantined records",
+        "report_commit": "008edaad4cb4b1b214aba063701886677704c562",
+        "wave_id": "VADS-WAVE-01",
+        "phase_intervals": {
+          "assignment_wait": {
+            "known": 34,
+            "eligible": 274,
+            "total_seconds": 1240.0,
+            "mean_seconds": 36.471
+          },
+          "implementation": {
+            "known": 41,
+            "eligible": 274,
+            "total_seconds": 25823.0,
+            "mean_seconds": 629.829
+          },
+          "review_wait": {
+            "known": 83,
+            "eligible": 274,
+            "total_seconds": 60529.0,
+            "mean_seconds": 729.265
+          },
+          "integration_wait": {
+            "known": 51,
+            "eligible": 274,
+            "total_seconds": 3371.0,
+            "mean_seconds": 66.098
+          }
+        },
+        "stage_delivery": {
+          "known": 9,
+          "eligible": 20,
+          "total_seconds": 60565.0,
+          "mean_seconds": 6729.444
+        },
+        "incident_duration_coverage": {
+          "known": 4,
+          "recorded": 15
+        },
+        "agents": [
+          {
+            "agent_id": "/root/s044_report_tests",
+            "known_tasks": 63,
+            "known_attempts": 63,
+            "delivered_observations": 49,
+            "reviewed_observations": 29,
+            "integrated_observations": 35
+          },
+          {
+            "agent_id": "/root/s045_security_integration",
+            "known_tasks": 57,
+            "known_attempts": 58,
+            "delivered_observations": 37,
+            "reviewed_observations": 23,
+            "integrated_observations": 21
+          },
+          {
+            "agent_id": "/root/s044_report_implementation",
+            "known_tasks": 48,
+            "known_attempts": 48,
+            "delivered_observations": 35,
+            "reviewed_observations": 16,
+            "integrated_observations": 23
+          },
+          {
+            "agent_id": "/root/s052_tests",
+            "known_tasks": 31,
+            "known_attempts": 31,
+            "delivered_observations": 24,
+            "reviewed_observations": 15,
+            "integrated_observations": 6
+          },
+          {
+            "agent_id": "/root/s045_l017_review",
+            "known_tasks": 6,
+            "known_attempts": 6,
+            "delivered_observations": 4,
+            "reviewed_observations": 2,
+            "integrated_observations": 2
+          },
+          {
+            "agent_id": "/root/s042_permissions_test_source",
+            "known_tasks": 5,
+            "known_attempts": 5,
+            "delivered_observations": 4,
+            "reviewed_observations": 5,
+            "integrated_observations": 1
+          },
+          {
+            "agent_id": "/root/d020_w3_id962",
+            "known_tasks": 4,
+            "known_attempts": 4,
+            "delivered_observations": 0,
+            "reviewed_observations": 1,
+            "integrated_observations": 0
+          },
+          {
+            "agent_id": "/root/s041_role_matrix_test_source",
+            "known_tasks": 4,
+            "known_attempts": 4,
+            "delivered_observations": 3,
+            "reviewed_observations": 3,
+            "integrated_observations": 1
+          },
+          {
+            "agent_id": "/root/s042_row_policy_implementation",
+            "known_tasks": 4,
+            "known_attempts": 4,
+            "delivered_observations": 2,
+            "reviewed_observations": 3,
+            "integrated_observations": 1
+          },
+          {
+            "agent_id": "/root/s044_l017_review",
+            "known_tasks": 4,
+            "known_attempts": 4,
+            "delivered_observations": 3,
+            "reviewed_observations": 1,
+            "integrated_observations": 1
+          },
+          {
+            "agent_id": "/root",
+            "known_tasks": 3,
+            "known_attempts": 3,
+            "delivered_observations": 3,
+            "reviewed_observations": 3,
+            "integrated_observations": 3
+          },
+          {
+            "agent_id": "/root/s034_l030_review",
+            "known_tasks": 3,
+            "known_attempts": 3,
+            "delivered_observations": 2,
+            "reviewed_observations": 0,
+            "integrated_observations": 1
+          },
+          {
+            "agent_id": "/root/s042_record_permissions_map",
+            "known_tasks": 3,
+            "known_attempts": 3,
+            "delivered_observations": 2,
+            "reviewed_observations": 0,
+            "integrated_observations": 0
+          },
+          {
+            "agent_id": "/root/s044_delivery_review",
+            "known_tasks": 3,
+            "known_attempts": 3,
+            "delivered_observations": 1,
+            "reviewed_observations": 1,
+            "integrated_observations": 1
+          },
+          {
+            "agent_id": "/root/s040_acceptance_map",
+            "known_tasks": 2,
+            "known_attempts": 2,
+            "delivered_observations": 1,
+            "reviewed_observations": 0,
+            "integrated_observations": 0
+          },
+          {
+            "agent_id": "/root/s041_lifecycle_test_source",
+            "known_tasks": 2,
+            "known_attempts": 2,
+            "delivered_observations": 1,
+            "reviewed_observations": 0,
+            "integrated_observations": 0
+          },
+          {
+            "agent_id": "/root/s041_remaining_boundaries_v2",
+            "known_tasks": 2,
+            "known_attempts": 2,
+            "delivered_observations": 1,
+            "reviewed_observations": 0,
+            "integrated_observations": 0
+          },
+          {
+            "agent_id": "/root/s043_field_permissions_map",
+            "known_tasks": 2,
+            "known_attempts": 2,
+            "delivered_observations": 1,
+            "reviewed_observations": 0,
+            "integrated_observations": 0
+          },
+          {
+            "agent_id": "/root/s044_ui_report_permissions_map",
+            "known_tasks": 2,
+            "known_attempts": 2,
+            "delivered_observations": 0,
+            "reviewed_observations": 0,
+            "integrated_observations": 0
+          },
+          {
+            "agent_id": "/root/s045_sensitive_data_map",
+            "known_tasks": 2,
+            "known_attempts": 2,
+            "delivered_observations": 1,
+            "reviewed_observations": 0,
+            "integrated_observations": 0
+          },
+          {
+            "agent_id": "/root/s048_source_review",
+            "known_tasks": 2,
+            "known_attempts": 2,
+            "delivered_observations": 1,
+            "reviewed_observations": 1,
+            "integrated_observations": 0
+          },
+          {
+            "agent_id": "/root/d020_w1_id973",
+            "known_tasks": 1,
+            "known_attempts": 1,
+            "delivered_observations": 1,
+            "reviewed_observations": 0,
+            "integrated_observations": 0
+          },
+          {
+            "agent_id": "/root/s041_configured_reset_test_source",
+            "known_tasks": 1,
+            "known_attempts": 1,
+            "delivered_observations": 1,
+            "reviewed_observations": 0,
+            "integrated_observations": 0
+          },
+          {
+            "agent_id": "/root/s041_numbering_test_source",
+            "known_tasks": 1,
+            "known_attempts": 1,
+            "delivered_observations": 1,
+            "reviewed_observations": 0,
+            "integrated_observations": 0
+          },
+          {
+            "agent_id": "/root/s041_remaining_assertions",
+            "known_tasks": 1,
+            "known_attempts": 1,
+            "delivered_observations": 1,
+            "reviewed_observations": 1,
+            "integrated_observations": 1
+          },
+          {
+            "agent_id": "/root/s042_map_current_review",
+            "known_tasks": 1,
+            "known_attempts": 1,
+            "delivered_observations": 0,
+            "reviewed_observations": 0,
+            "integrated_observations": 0
+          },
+          {
+            "agent_id": "/root/s043_calc_write_source",
+            "known_tasks": 1,
+            "known_attempts": 1,
+            "delivered_observations": 0,
+            "reviewed_observations": 0,
+            "integrated_observations": 0
+          },
+          {
+            "agent_id": "/root/s043_map_current_refresh",
+            "known_tasks": 1,
+            "known_attempts": 1,
+            "delivered_observations": 1,
+            "reviewed_observations": 0,
+            "integrated_observations": 0
+          },
+          {
+            "agent_id": "/root/s043_map_current_review",
+            "known_tasks": 1,
+            "known_attempts": 1,
+            "delivered_observations": 0,
+            "reviewed_observations": 0,
+            "integrated_observations": 0
+          },
+          {
+            "agent_id": "/root/s043_security_closure",
+            "known_tasks": 1,
+            "known_attempts": 1,
+            "delivered_observations": 0,
+            "reviewed_observations": 0,
+            "integrated_observations": 0
+          },
+          {
+            "agent_id": "/root/s045_current_map_review_v2",
+            "known_tasks": 1,
+            "known_attempts": 1,
+            "delivered_observations": 0,
+            "reviewed_observations": 0,
+            "integrated_observations": 0
+          },
+          {
+            "agent_id": "/root/s046_current_map_review_v2",
+            "known_tasks": 1,
+            "known_attempts": 1,
+            "delivered_observations": 0,
+            "reviewed_observations": 0,
+            "integrated_observations": 0
+          },
+          {
+            "agent_id": "/root/s047_map_current_refresh",
+            "known_tasks": 1,
+            "known_attempts": 1,
+            "delivered_observations": 0,
+            "reviewed_observations": 1,
+            "integrated_observations": 0
+          },
+          {
+            "agent_id": "/root/s048_map_current_refresh",
+            "known_tasks": 1,
+            "known_attempts": 1,
+            "delivered_observations": 1,
+            "reviewed_observations": 0,
+            "integrated_observations": 0
+          },
+          {
+            "agent_id": "/root/s049_map_current_refresh",
+            "known_tasks": 1,
+            "known_attempts": 1,
+            "delivered_observations": 1,
+            "reviewed_observations": 0,
+            "integrated_observations": 0
+          },
+          {
+            "agent_id": "/root/s051_form_builder_map",
+            "known_tasks": 1,
+            "known_attempts": 1,
+            "delivered_observations": 1,
+            "reviewed_observations": 0,
+            "integrated_observations": 0
+          },
+          {
+            "agent_id": "/root/s051_map_current_refresh_v2",
+            "known_tasks": 1,
+            "known_attempts": 1,
+            "delivered_observations": 0,
+            "reviewed_observations": 0,
+            "integrated_observations": 0
+          },
+          {
+            "agent_id": "/root/s052_map_current_refresh",
+            "known_tasks": 1,
+            "known_attempts": 1,
+            "delivered_observations": 1,
+            "reviewed_observations": 0,
+            "integrated_observations": 0
+          },
+          {
+            "agent_id": "/root/s053_map_current_refresh",
+            "known_tasks": 1,
+            "known_attempts": 1,
+            "delivered_observations": 1,
+            "reviewed_observations": 1,
+            "integrated_observations": 1
+          },
+          {
+            "agent_id": "/root/s054_map_current_refresh",
+            "known_tasks": 1,
+            "known_attempts": 1,
+            "delivered_observations": 1,
+            "reviewed_observations": 0,
+            "integrated_observations": 0
+          },
+          {
+            "agent_id": "/root/s055_map_current_refresh",
+            "known_tasks": 1,
+            "known_attempts": 1,
+            "delivered_observations": 0,
+            "reviewed_observations": 0,
+            "integrated_observations": 0
+          },
+          {
+            "agent_id": "Lead/ChatGPT",
+            "known_tasks": 1,
+            "known_attempts": 1,
+            "delivered_observations": 1,
+            "reviewed_observations": 1,
+            "integrated_observations": 1
+          }
+        ],
+        "agent_note": "Historical runtime identifiers, not current worker slots; missing timestamps never counted as zero."
+      },
+      "quality_diagnostic": {
+        "sha": "9868acd0210d938a15a7f7a2914ab0da6e3865ac",
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "seconds": 6.4,
+        "source": "Owner pasted local analyzer; later changes not analyzed",
+        "scope": "historical diagnostic only; current revision not established"
+      },
+      "execution": {
+        "historical_profile": {
+          "archive_revision": "799a02ceecd24cf3523cf1a6adae6849af0e90b7",
+          "files": 128,
+          "case_samples": 802,
+          "timed_case_samples": 802,
+          "cumulative_case_seconds": 4001.098,
+          "source_runs": 1,
+          "mixed_revisions": false,
+          "original_run": 47300110873,
+          "original_revision": "6e9408145d86cfe0749572c84dae2380dd03a388",
+          "original_counts": {
+            "PASS": 798,
+            "FAIL": 2,
+            "SKIP": 2
+          },
+          "method": "Timestamped visible START to terminal PASS/FAIL/SKIP pairs; cumulative case seconds, not runner wall time. Failed cases retained as workload samples.",
+          "note": "Per-file historical workload samples, possibly mixed runs; not a wall-clock time, a test inventory, or acceptance."
+        },
+        "recorded": {
+          "run_attempts": 0,
+          "unique_native_cases": null,
+          "terminal_native_attempts": null,
+          "executed_native_attempts": null,
+          "repeat_native_attempts": null,
+          "pass_attempts": null,
+          "fail_attempts": null,
+          "skip_attempts": null,
+          "native_case_seconds": null,
+          "gate_seconds": null,
+          "gate_intervals_known": 0,
+          "expected_jobs": 0,
+          "complete_native_runs": 0,
+          "partial_runs": 0,
+          "core_reported_attempts": null,
+          "integration_reported_attempts": null
+        },
+        "waves": {},
+        "latest": [],
+        "savings_seconds": null,
+        "runner_billed_seconds": null,
+        "full_inventory_total": null,
+        "coverage": "VITO archived attempts only; native terminal identities; Core/integration command totals separate. Historical Wave01 timing is not a run-attempt ledger."
+      },
+      "archive_status": "verified"
+    },
+    "wave_snapshots": {
+      "VADS-WAVE-01": {
+        "wave_id": "VADS-WAVE-01",
+        "report_commit": "008edaad4cb4b1b214aba063701886677704c562",
+        "measured_revision": "3aee5b581b5ad0e4920c43b78d0b378890864cde",
+        "measured_at": "2026-12-05T09:36:52.817649+00:00",
+        "accepted_count": 55,
+        "delivered_count": 55,
+        "stage_ids": [
+          "037",
+          "038",
+          "039",
+          "040",
+          "041",
+          "042",
+          "043",
+          "044",
+          "045",
+          "034",
+          "046",
+          "047",
+          "048",
+          "049",
+          "050",
+          "051",
+          "052",
+          "053",
+          "054",
+          "055"
+        ],
+        "product": {
+          "files": 288,
+          "bytes": 4317400,
+          "physical_lines": 111260,
+          "blank_lines": 4796,
+          "comment_only_lines_estimate": 1725,
+          "code_lines_estimate": 104739
+        },
+        "tests": {
+          "files": 224,
+          "bytes": 3862308,
+          "physical_lines": 112419,
+          "blank_lines": 5002,
+          "comment_only_lines_estimate": 637,
+          "code_lines_estimate": 106780
+        },
+        "task_accounting": {
+          "known_tasks": 267,
+          "known_attempts": 274,
+          "delivered_observations": 187,
+          "reviewed_observations": 107,
+          "integrated_observations": 99,
+          "known_repeated_tasks": 10,
+          "known_repeat_attempts": 7,
+          "coverage": "partial; normalized source with quarantined records",
+          "report_commit": "008edaad4cb4b1b214aba063701886677704c562",
+          "wave_id": "VADS-WAVE-01",
+          "phase_intervals": {
+            "assignment_wait": {
+              "known": 34,
+              "eligible": 274,
+              "total_seconds": 1240.0,
+              "mean_seconds": 36.471
+            },
+            "implementation": {
+              "known": 41,
+              "eligible": 274,
+              "total_seconds": 25823.0,
+              "mean_seconds": 629.829
+            },
+            "review_wait": {
+              "known": 83,
+              "eligible": 274,
+              "total_seconds": 60529.0,
+              "mean_seconds": 729.265
+            },
+            "integration_wait": {
+              "known": 51,
+              "eligible": 274,
+              "total_seconds": 3371.0,
+              "mean_seconds": 66.098
+            }
+          },
+          "stage_delivery": {
+            "known": 9,
+            "eligible": 20,
+            "total_seconds": 60565.0,
+            "mean_seconds": 6729.444
+          },
+          "incident_duration_coverage": {
+            "known": 4,
+            "recorded": 15
+          },
+          "agents": [
+            {
+              "agent_id": "/root/s044_report_tests",
+              "known_tasks": 63,
+              "known_attempts": 63,
+              "delivered_observations": 49,
+              "reviewed_observations": 29,
+              "integrated_observations": 35
+            },
+            {
+              "agent_id": "/root/s045_security_integration",
+              "known_tasks": 57,
+              "known_attempts": 58,
+              "delivered_observations": 37,
+              "reviewed_observations": 23,
+              "integrated_observations": 21
+            },
+            {
+              "agent_id": "/root/s044_report_implementation",
+              "known_tasks": 48,
+              "known_attempts": 48,
+              "delivered_observations": 35,
+              "reviewed_observations": 16,
+              "integrated_observations": 23
+            },
+            {
+              "agent_id": "/root/s052_tests",
+              "known_tasks": 31,
+              "known_attempts": 31,
+              "delivered_observations": 24,
+              "reviewed_observations": 15,
+              "integrated_observations": 6
+            },
+            {
+              "agent_id": "/root/s045_l017_review",
+              "known_tasks": 6,
+              "known_attempts": 6,
+              "delivered_observations": 4,
+              "reviewed_observations": 2,
+              "integrated_observations": 2
+            },
+            {
+              "agent_id": "/root/s042_permissions_test_source",
+              "known_tasks": 5,
+              "known_attempts": 5,
+              "delivered_observations": 4,
+              "reviewed_observations": 5,
+              "integrated_observations": 1
+            },
+            {
+              "agent_id": "/root/d020_w3_id962",
+              "known_tasks": 4,
+              "known_attempts": 4,
+              "delivered_observations": 0,
+              "reviewed_observations": 1,
+              "integrated_observations": 0
+            },
+            {
+              "agent_id": "/root/s041_role_matrix_test_source",
+              "known_tasks": 4,
+              "known_attempts": 4,
+              "delivered_observations": 3,
+              "reviewed_observations": 3,
+              "integrated_observations": 1
+            },
+            {
+              "agent_id": "/root/s042_row_policy_implementation",
+              "known_tasks": 4,
+              "known_attempts": 4,
+              "delivered_observations": 2,
+              "reviewed_observations": 3,
+              "integrated_observations": 1
+            },
+            {
+              "agent_id": "/root/s044_l017_review",
+              "known_tasks": 4,
+              "known_attempts": 4,
+              "delivered_observations": 3,
+              "reviewed_observations": 1,
+              "integrated_observations": 1
+            },
+            {
+              "agent_id": "/root",
+              "known_tasks": 3,
+              "known_attempts": 3,
+              "delivered_observations": 3,
+              "reviewed_observations": 3,
+              "integrated_observations": 3
+            },
+            {
+              "agent_id": "/root/s034_l030_review",
+              "known_tasks": 3,
+              "known_attempts": 3,
+              "delivered_observations": 2,
+              "reviewed_observations": 0,
+              "integrated_observations": 1
+            },
+            {
+              "agent_id": "/root/s042_record_permissions_map",
+              "known_tasks": 3,
+              "known_attempts": 3,
+              "delivered_observations": 2,
+              "reviewed_observations": 0,
+              "integrated_observations": 0
+            },
+            {
+              "agent_id": "/root/s044_delivery_review",
+              "known_tasks": 3,
+              "known_attempts": 3,
+              "delivered_observations": 1,
+              "reviewed_observations": 1,
+              "integrated_observations": 1
+            },
+            {
+              "agent_id": "/root/s040_acceptance_map",
+              "known_tasks": 2,
+              "known_attempts": 2,
+              "delivered_observations": 1,
+              "reviewed_observations": 0,
+              "integrated_observations": 0
+            },
+            {
+              "agent_id": "/root/s041_lifecycle_test_source",
+              "known_tasks": 2,
+              "known_attempts": 2,
+              "delivered_observations": 1,
+              "reviewed_observations": 0,
+              "integrated_observations": 0
+            },
+            {
+              "agent_id": "/root/s041_remaining_boundaries_v2",
+              "known_tasks": 2,
+              "known_attempts": 2,
+              "delivered_observations": 1,
+              "reviewed_observations": 0,
+              "integrated_observations": 0
+            },
+            {
+              "agent_id": "/root/s043_field_permissions_map",
+              "known_tasks": 2,
+              "known_attempts": 2,
+              "delivered_observations": 1,
+              "reviewed_observations": 0,
+              "integrated_observations": 0
+            },
+            {
+              "agent_id": "/root/s044_ui_report_permissions_map",
+              "known_tasks": 2,
+              "known_attempts": 2,
+              "delivered_observations": 0,
+              "reviewed_observations": 0,
+              "integrated_observations": 0
+            },
+            {
+              "agent_id": "/root/s045_sensitive_data_map",
+              "known_tasks": 2,
+              "known_attempts": 2,
+              "delivered_observations": 1,
+              "reviewed_observations": 0,
+              "integrated_observations": 0
+            },
+            {
+              "agent_id": "/root/s048_source_review",
+              "known_tasks": 2,
+              "known_attempts": 2,
+              "delivered_observations": 1,
+              "reviewed_observations": 1,
+              "integrated_observations": 0
+            },
+            {
+              "agent_id": "/root/d020_w1_id973",
+              "known_tasks": 1,
+              "known_attempts": 1,
+              "delivered_observations": 1,
+              "reviewed_observations": 0,
+              "integrated_observations": 0
+            },
+            {
+              "agent_id": "/root/s041_configured_reset_test_source",
+              "known_tasks": 1,
+              "known_attempts": 1,
+              "delivered_observations": 1,
+              "reviewed_observations": 0,
+              "integrated_observations": 0
+            },
+            {
+              "agent_id": "/root/s041_numbering_test_source",
+              "known_tasks": 1,
+              "known_attempts": 1,
+              "delivered_observations": 1,
+              "reviewed_observations": 0,
+              "integrated_observations": 0
+            },
+            {
+              "agent_id": "/root/s041_remaining_assertions",
+              "known_tasks": 1,
+              "known_attempts": 1,
+              "delivered_observations": 1,
+              "reviewed_observations": 1,
+              "integrated_observations": 1
+            },
+            {
+              "agent_id": "/root/s042_map_current_review",
+              "known_tasks": 1,
+              "known_attempts": 1,
+              "delivered_observations": 0,
+              "reviewed_observations": 0,
+              "integrated_observations": 0
+            },
+            {
+              "agent_id": "/root/s043_calc_write_source",
+              "known_tasks": 1,
+              "known_attempts": 1,
+              "delivered_observations": 0,
+              "reviewed_observations": 0,
+              "integrated_observations": 0
+            },
+            {
+              "agent_id": "/root/s043_map_current_refresh",
+              "known_tasks": 1,
+              "known_attempts": 1,
+              "delivered_observations": 1,
+              "reviewed_observations": 0,
+              "integrated_observations": 0
+            },
+            {
+              "agent_id": "/root/s043_map_current_review",
+              "known_tasks": 1,
+              "known_attempts": 1,
+              "delivered_observations": 0,
+              "reviewed_observations": 0,
+              "integrated_observations": 0
+            },
+            {
+              "agent_id": "/root/s043_security_closure",
+              "known_tasks": 1,
+              "known_attempts": 1,
+              "delivered_observations": 0,
+              "reviewed_observations": 0,
+              "integrated_observations": 0
+            },
+            {
+              "agent_id": "/root/s045_current_map_review_v2",
+              "known_tasks": 1,
+              "known_attempts": 1,
+              "delivered_observations": 0,
+              "reviewed_observations": 0,
+              "integrated_observations": 0
+            },
+            {
+              "agent_id": "/root/s046_current_map_review_v2",
+              "known_tasks": 1,
+              "known_attempts": 1,
+              "delivered_observations": 0,
+              "reviewed_observations": 0,
+              "integrated_observations": 0
+            },
+            {
+              "agent_id": "/root/s047_map_current_refresh",
+              "known_tasks": 1,
+              "known_attempts": 1,
+              "delivered_observations": 0,
+              "reviewed_observations": 1,
+              "integrated_observations": 0
+            },
+            {
+              "agent_id": "/root/s048_map_current_refresh",
+              "known_tasks": 1,
+              "known_attempts": 1,
+              "delivered_observations": 1,
+              "reviewed_observations": 0,
+              "integrated_observations": 0
+            },
+            {
+              "agent_id": "/root/s049_map_current_refresh",
+              "known_tasks": 1,
+              "known_attempts": 1,
+              "delivered_observations": 1,
+              "reviewed_observations": 0,
+              "integrated_observations": 0
+            },
+            {
+              "agent_id": "/root/s051_form_builder_map",
+              "known_tasks": 1,
+              "known_attempts": 1,
+              "delivered_observations": 1,
+              "reviewed_observations": 0,
+              "integrated_observations": 0
+            },
+            {
+              "agent_id": "/root/s051_map_current_refresh_v2",
+              "known_tasks": 1,
+              "known_attempts": 1,
+              "delivered_observations": 0,
+              "reviewed_observations": 0,
+              "integrated_observations": 0
+            },
+            {
+              "agent_id": "/root/s052_map_current_refresh",
+              "known_tasks": 1,
+              "known_attempts": 1,
+              "delivered_observations": 1,
+              "reviewed_observations": 0,
+              "integrated_observations": 0
+            },
+            {
+              "agent_id": "/root/s053_map_current_refresh",
+              "known_tasks": 1,
+              "known_attempts": 1,
+              "delivered_observations": 1,
+              "reviewed_observations": 1,
+              "integrated_observations": 1
+            },
+            {
+              "agent_id": "/root/s054_map_current_refresh",
+              "known_tasks": 1,
+              "known_attempts": 1,
+              "delivered_observations": 1,
+              "reviewed_observations": 0,
+              "integrated_observations": 0
+            },
+            {
+              "agent_id": "/root/s055_map_current_refresh",
+              "known_tasks": 1,
+              "known_attempts": 1,
+              "delivered_observations": 0,
+              "reviewed_observations": 0,
+              "integrated_observations": 0
+            },
+            {
+              "agent_id": "Lead/ChatGPT",
+              "known_tasks": 1,
+              "known_attempts": 1,
+              "delivered_observations": 1,
+              "reviewed_observations": 1,
+              "integrated_observations": 1
+            }
+          ],
+          "agent_note": "Historical runtime identifiers, not current worker slots; missing timestamps never counted as zero."
+        },
+        "execution": null
+      }
+    }
   }
 }
