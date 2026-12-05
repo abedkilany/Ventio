@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T17:07:27+02:00",
+  "updated_at": "2026-12-05T17:08:23+02:00",
   "candidate": {
     "sha": "5334cbe93b71ca0e31910b5eb3d37f3b30c8e75d",
     "tree": "816cdefb4046194d3caaecda51b55f09ed387662"
   },
   "runtime": {
-    "as_of": "2026-12-05T17:07:27+02:00",
+    "as_of": "2026-12-05T17:08:23+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -73,7 +73,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T17:04:34+02:00"
+        "observed_at": "2026-12-05T17:07:53+02:00"
       },
       {
         "slot": 3,
@@ -97,8 +97,8 @@
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "S067 يطوّر التحديث الدفعي مع تحديد الصفوف ومعاينة وتطبيق، وثمانية اختبارات مصدرية قيد الكتابة؛ S062 يراجع عقد الإعدادات قبل التحرير. S071 بدأ عقد Core. لا فحوص منتج.",
-    "next_step_ar": "استكمال S067 وبدء تحرير S062 وS071 مع تسجيل نقاط التقدم والمراجع الدقيقة؛ تبقى الاختبارات NOT_RUN."
+    "current_summary_ar": "S067 يكتب الخدمة الدفعيّة وصفحة الشبكة والاختبارات المصدرية؛ S071 أنشأ عقد Core محدوداً؛ S062 ما زال يراجع الإعدادات. لا فحوص منتج.",
+    "next_step_ar": "إكمال ملفات S067 وS071 وبدء تغييرات S062 مع الإبلاغ عن كل مسار وتوقيت بدقة."
   },
   "tasks": [
     {
@@ -1852,7 +1852,7 @@
       "start_at": "2026-12-05T17:04:16+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T17:04:34+02:00",
+      "observed_at": "2026-12-05T17:07:53+02:00",
       "candidate_sha": "5334cbe93b71ca0e31910b5eb3d37f3b30c8e75d",
       "candidate_tree": "816cdefb4046194d3caaecda51b55f09ed387662",
       "worktree": "/workspace/Ventio-wave02-s071-core",
@@ -1869,7 +1869,10 @@
         "no Native or shared transaction files"
       ],
       "disposition": "ASSIGNED_SOURCE_ONLY_CORE_CONTRACT_NO_PRODUCT_CHECKS",
-      "latest_status": "Start observed at 2026-12-05T15:04:16Z on clean candidate 5334cbe/tree 816cdefb; restricted to new Core contract/export/test/trace paths. No product checks."
+      "latest_status": "Bounded pure Core contract/interpreter source underway. Tests, public export and trace not yet authored. No blocker; no checks.",
+      "current_paths": [
+        "packages/ventio_core/lib/src/business_rules.dart"
+      ]
     },
     {
       "task_id": "W02-S062-IMPLEMENTATION",
@@ -4584,7 +4587,7 @@
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T17:07:27+02:00"
+    "updated_at": "2026-12-05T17:08:23+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -5503,7 +5506,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T17:02:21+02:00"
+        "observed_at": "2026-12-05T17:07:53+02:00"
       },
       {
         "slot": 3,
@@ -5527,7 +5530,7 @@
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "S067 يطوّر التحديث الدفعي مع تحديد الصفوف ومعاينة وتطبيق، وثمانية اختبارات مصدرية قيد الكتابة؛ S062 يراجع عقد الإعدادات قبل التحرير. S071 بدأ عقد Core. لا فحوص منتج.",
+    "current_summary_ar": "S067 يكتب الخدمة الدفعيّة وصفحة الشبكة والاختبارات المصدرية؛ S071 أنشأ عقد Core محدوداً؛ S062 ما زال يراجع الإعدادات. لا فحوص منتج.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -5790,7 +5793,7 @@
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T17:07:27+02:00",
+    "checkpoint_at": "2026-12-05T17:08:23+02:00",
     "same_wave": true,
     "candidate_sha": "5334cbe93b71ca0e31910b5eb3d37f3b30c8e75d",
     "candidate_tree": "816cdefb4046194d3caaecda51b55f09ed387662",
@@ -5802,10 +5805,10 @@
     "inventory_complete": false,
     "timestamps_offset_aware": true,
     "remaining_blockers": [
-      "D-W02-003 prohibits all product verification; no checks have run in these lanes. S061 disclosed whitespace-check deviation remains recorded.",
-      "S067 source is active with 8 test identities in progress and a lifecycle-lock regression; exact inventory refs await immutable delivery commit.",
-      "S062 source implementation has not started yet; worker is reviewing existing root/settings/print contracts.",
-      "S071 Core contract implementation start observed; Native integration will consume the Coordinator-owned typed bulk API after the Core phase."
+      "D-W02-003 holds tests/analyzers/formatter/checks/builds/CI/retries. No product command has run in the three current lanes; authored cases remain NOT_RUN.",
+      "S067 has repository/grid/test source in progress; acceptance trace and exact immutable identities pending commit. S070 lifecycle regression is included in the assigned S067 scope.",
+      "S071 Core contract file is in progress; tests/export/trace pending. Native transactional execution remains outside this Core-only phase.",
+      "S062 reviewed settings/root/print contracts at its last heartbeat; implementation has not started."
     ],
     "dashboard_or_main_modified": true,
     "main_change": "Main commit a71d066294a1946c1d34d06eee25066843472090 appends only tools/progress/project-state.json for registry event 13; generated dashboard files unchanged."

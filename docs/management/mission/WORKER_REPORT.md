@@ -602,3 +602,8 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 - S062 heartbeat `2026-12-05T15:06:38Z` (`17:06:38+02`): branch remains clean at candidate `5334cbe93b71ca0e31910b5eb3d37f3b30c8e75d` / tree `816cdefb4046194d3caaecda51b55f09ed387662`. Worker is reviewing existing settings persistence, root theme wiring, S061 tokens and print renderer; no code, tests or trace changes yet. No checks/product commands.
 - S071 Core contract task began 17:04:16+02 on the same candidate in its separate worktree. No heartbeat or changed paths observed since start.
 - Candidate is `5334cbe93b71ca0e31910b5eb3d37f3b30c8e75d` / `816cdefb4046194d3caaecda51b55f09ed387662`; main registry revision/events 13/13, expected delivery 68/99, accepted 55/99.
+
+
+## S071 Core contract heartbeat — 2026-12-05T17:08:23+02:00
+
+- `/root/s063_kanban_impl` reported at `2026-12-05T15:07:53Z` (`17:07:53+02`): W02-S071-CORE-CONTRACT/1 remains at candidate `5334cbe93b71ca0e31910b5eb3d37f3b30c8e75d` / tree `816cdefb4046194d3caaecda51b55f09ed387662`; only new `packages/ventio_core/lib/src/business_rules.dart` is dirty. Bounded pure contract/interpreter source is underway; tests, export and trace pending. No checks/product commands, no blocker reported.
