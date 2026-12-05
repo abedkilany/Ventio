@@ -4,10 +4,10 @@
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
   "snapshot_label": "Wave01 CLOSED — reconciled standalone evidence; VITO engineering trial retained",
-  "updated_at": "2026-12-05T21:07:56+02:00",
+  "updated_at": "2026-12-05T21:11:44+02:00",
   "active_stage": "071",
-  "active_task": "المرحلة الحالية: محرك قواعد الأعمال — IMPLEMENTING",
-  "next_action": "متابعة المتطلبات المسجلة في تقرير المرحلة.",
+  "active_task": "S072 manual Native source مدمجة جزئياً؛ S073 dispatcher مدمج، وثلاثة مسارات S073 نشطة: outbox composition، trigger resolver، وevent actor reauthorization. جميع الاختبارات NOT_RUN.",
+  "next_action": "إكمال مكونات S073 المتوازية مع حفظ ملكية المسارات؛ ثم ربط التنفيذ الآلي بـS072 graph activation وS073 outbox مع بقاء أي تحقق آلي متوقفاً.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -9647,21 +9647,21 @@
       "status_tone": "info",
       "stage": "071",
       "status": "ACTIVE",
-      "current_task": "المرحلة الحالية: محرك قواعد الأعمال — IMPLEMENTING",
-      "commit": "92bcb50283f251dc7219b3599176e945cab0317c",
-      "last_activity": "2026-12-05T21:07:56+02:00",
-      "report_commit": "efaf38701e1e7c537e7efa4edc662db31f239be0",
-      "report_observed_at": "2026-12-05T21:07:56+02:00",
-      "report_worker_updated_at": "2026-12-05T21:07:56+02:00",
-      "report_status": "المرحلة الحالية: محرك قواعد الأعمال — IMPLEMENTING",
+      "current_task": "S072 manual Native source مدمجة جزئياً؛ S073 dispatcher مدمج، وثلاثة مسارات S073 نشطة: outbox composition، trigger resolver، وevent actor reauthorization. جميع الاختبارات NOT_RUN.",
+      "commit": "8d233c0c10869b5a666d87a38fb0a8e369f36ba4",
+      "last_activity": "2026-12-05T21:11:44+02:00",
+      "report_commit": "3a12e0e958323c79a4f2bf4d5ab588d03511589d",
+      "report_observed_at": "2026-12-05T21:11:44+02:00",
+      "report_worker_updated_at": "2026-12-05T21:11:44+02:00",
+      "report_status": "S072 manual Native source مدمجة جزئياً؛ S073 dispatcher مدمج، وثلاثة مسارات S073 نشطة: outbox composition، trigger resolver، وevent actor reauthorization. جميع الاختبارات NOT_RUN.",
       "report_open_issues": "See current stage ledger",
       "report_resolved_issues": "See current report",
       "directive_id": null,
       "directive_ack": "See current report",
       "report_urls": {
-        "report": "https://github.com/abedkilany/Ventio/blob/efaf38701e1e7c537e7efa4edc662db31f239be0/docs/management/mission/WORKER_REPORT.md",
-        "queue": "https://github.com/abedkilany/Ventio/blob/efaf38701e1e7c537e7efa4edc662db31f239be0/docs/management/mission/TASK_QUEUE.md",
-        "decisions": "https://github.com/abedkilany/Ventio/blob/efaf38701e1e7c537e7efa4edc662db31f239be0/docs/management/mission/DECISION_LOG.md"
+        "report": "https://github.com/abedkilany/Ventio/blob/3a12e0e958323c79a4f2bf4d5ab588d03511589d/docs/management/mission/WORKER_REPORT.md",
+        "queue": "https://github.com/abedkilany/Ventio/blob/3a12e0e958323c79a4f2bf4d5ab588d03511589d/docs/management/mission/TASK_QUEUE.md",
+        "decisions": "https://github.com/abedkilany/Ventio/blob/3a12e0e958323c79a4f2bf4d5ab588d03511589d/docs/management/mission/DECISION_LOG.md"
       }
     }
   },
@@ -9746,14 +9746,14 @@
       "074": "جلب البيانات تلقائياً",
       "075": "الإجراءات التلقائية"
     },
-    "as_of": "2026-12-05T21:07:56+02:00",
-    "report_commit": "efaf38701e1e7c537e7efa4edc662db31f239be0",
+    "as_of": "2026-12-05T21:11:44+02:00",
+    "report_commit": "3a12e0e958323c79a4f2bf4d5ab588d03511589d",
     "report_branch": "reports/vads-wave-02",
     "candidate_branch": "worker/vads-wave-02",
     "goal_ar": "إنجاز النسخة المستقلة من Ventio: منصة لإنشاء التطبيقات وإدارة البيانات والصلاحيات محلياً، عبر استكمال 99 مرحلة وظيفية.",
     "current_stage": "071",
-    "current_summary_ar": "المرحلة الحالية: محرك قواعد الأعمال — IMPLEMENTING",
-    "next_step_ar": "متابعة المتطلبات المسجلة في تقرير المرحلة.",
+    "current_summary_ar": "S072 manual Native source مدمجة جزئياً؛ S073 dispatcher مدمج، وثلاثة مسارات S073 نشطة: outbox composition، trigger resolver، وevent actor reauthorization. جميع الاختبارات NOT_RUN.",
+    "next_step_ar": "إكمال مكونات S073 المتوازية مع حفظ ملكية المسارات؛ ثم ربط التنفيذ الآلي بـS072 graph activation وS073 outbox مع بقاء أي تحقق آلي متوقفاً.",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -9770,70 +9770,73 @@
         "slot": 1,
         "id": "/root/s064_calendar",
         "status": "ACTIVE",
-        "task_id": "W02-S072-NATIVE-MANUAL-EXECUTION",
+        "task_id": "W02-S073-NATIVE-OUTBOX-COMPOSITION",
         "attempt": 1,
-        "stage": "072",
-        "assignment_at": "2026-12-05T20:35:10+02:00",
-        "started_at": "2026-12-05T20:35:10+02:00",
-        "worktree": "/workspace/Ventio-wave02-s072-native-manual",
-        "branch": "worker/vads-wave-02-s072-native-manual",
+        "stage": "073",
+        "assignment_at": "2026-12-05T21:11:44+02:00",
+        "started_at": null,
+        "worktree": "/workspace/Ventio-wave02-s073-native-outbox",
+        "branch": "worker/vads-wave-02-s073-native-outbox",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:03:09+02:00",
+        "observed_at": "2026-12-05T21:11:44+02:00",
+        "latest_progress": "Starting table composition and success-only metadata outbox hooks in S072-owned shared storage paths; all test source only NOT_RUN.",
         "task_ar": "تنفيذ برمجي"
       },
       {
         "slot": 2,
         "id": "/root/s063_preflight",
         "status": "ACTIVE",
-        "task_id": "W02-S074-NATIVE-MAPPING-EXECUTOR",
+        "task_id": "W02-S073-NATIVE-AUTOMATION-RESOLVER",
         "attempt": 1,
-        "stage": "074",
-        "assignment_at": "2026-12-05T20:49:48+02:00",
-        "started_at": "2026-12-05T20:49:48+02:00",
-        "worktree": "/workspace/Ventio-wave02-s074-native-executor",
-        "branch": "worker/vads-wave-02-s074-native-executor",
+        "stage": "073",
+        "assignment_at": "2026-12-05T21:07:44+02:00",
+        "started_at": "2026-12-05T21:07:44+02:00",
+        "worktree": "/workspace/Ventio-wave02-s073-native-automation-resolver",
+        "branch": "worker/vads-wave-02-s073-native-automation-resolver",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:02:37+02:00",
+        "observed_at": "2026-12-05T21:11:44+02:00",
+        "latest_progress": "Binding repository and concrete current-automation resolver in new paths. Activated S072 graph registration from trusted activation caller remains a freshness/composition seam.",
         "task_ar": "تنفيذ برمجي"
       },
       {
         "slot": 3,
         "id": "/root/s056_preflight",
         "status": "ACTIVE",
-        "task_id": "W02-S073-NATIVE-DISPATCH-RECOVERY",
+        "task_id": "W02-S073-NATIVE-EVENT-AUTHORIZATION-ADAPTER",
         "attempt": 1,
         "stage": "073",
-        "assignment_at": "2026-12-05T20:56:33+02:00",
-        "started_at": "2026-12-05T20:57:32+02:00",
-        "worktree": "/workspace/Ventio-wave02-s073-native-dispatch",
-        "branch": "worker/vads-wave-02-s073-native-dispatch",
+        "assignment_at": "2026-12-05T21:11:23+02:00",
+        "started_at": "2026-12-05T21:11:23+02:00",
+        "worktree": "/workspace/Ventio-wave02-s073-event-auth-adapter",
+        "branch": "worker/vads-wave-02-s073-event-auth-adapter",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:01:30+02:00",
+        "observed_at": "2026-12-05T21:11:44+02:00",
+        "latest_progress": "Creating independent concrete actor/session/workspace/permission reauthorization adapter and focused tests in new paths.",
         "task_ar": "تنفيذ برمجي"
       }
     ],
     "owner_attention": {
-      "status": "UNKNOWN",
-      "message_ar": "لا توجد حالة تدخل مؤكدة."
+      "status": "NONE",
+      "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
     "metrics": {
       "scope": "VADS-WAVE-02",
       "written_cases": null,
-      "known_written_cases": 214,
+      "known_written_cases": 225,
       "inventory_complete": false,
-      "counted_at": "2026-12-05T21:06:13+02:00",
+      "counted_at": "2026-12-05T21:11:44+02:00",
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/blob/efaf38701e1e7c537e7efa4edc662db31f239be0/docs/management/mission/telemetry.json",
-        "https://github.com/abedkilany/Ventio/blob/efaf38701e1e7c537e7efa4edc662db31f239be0/docs/management/mission/TASK_QUEUE.md"
+        "https://github.com/abedkilany/Ventio/blob/3a12e0e958323c79a4f2bf4d5ab588d03511589d/docs/management/mission/telemetry.json",
+        "https://github.com/abedkilany/Ventio/blob/3a12e0e958323c79a4f2bf4d5ab588d03511589d/docs/management/mission/TASK_QUEUE.md"
       ],
       "workflow_runs": {
         "success": 2,
@@ -9846,7 +9849,7 @@
       "failed_cases": null,
       "skipped_cases": null,
       "scoped_evidence": {
-        "known_written": 214,
+        "known_written": 225,
         "pass_evidence": 34,
         "executed": 34,
         "failure_evidence": 6,
@@ -9934,12 +9937,12 @@
             "executed": 0
           },
           "072": {
-            "written": 16,
+            "written": 22,
             "pass_evidence": 0,
             "executed": 0
           },
           "073": {
-            "written": 10,
+            "written": 15,
             "pass_evidence": 0,
             "executed": 0
           },
@@ -9965,152 +9968,152 @@
         "started_at": "2026-12-05T12:03:55+02:00",
         "completed_at": "2026-12-05T15:11:37+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/efaf38701e1e7c537e7efa4edc662db31f239be0/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/3a12e0e958323c79a4f2bf4d5ab588d03511589d/docs/management/mission/telemetry.json"
         ]
       },
       "057": {
         "started_at": null,
         "completed_at": "2026-12-05T15:16:27+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/efaf38701e1e7c537e7efa4edc662db31f239be0/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/3a12e0e958323c79a4f2bf4d5ab588d03511589d/docs/management/mission/telemetry.json"
         ]
       },
       "058": {
         "started_at": null,
         "completed_at": "2026-12-05T16:15:47+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/efaf38701e1e7c537e7efa4edc662db31f239be0/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/3a12e0e958323c79a4f2bf4d5ab588d03511589d/docs/management/mission/telemetry.json"
         ]
       },
       "059": {
         "started_at": null,
         "completed_at": "2026-12-05T17:16:09+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/efaf38701e1e7c537e7efa4edc662db31f239be0/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/3a12e0e958323c79a4f2bf4d5ab588d03511589d/docs/management/mission/telemetry.json"
         ]
       },
       "060": {
         "started_at": "2026-12-05T12:07:58+02:00",
         "completed_at": "2026-12-05T15:11:37+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/efaf38701e1e7c537e7efa4edc662db31f239be0/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/3a12e0e958323c79a4f2bf4d5ab588d03511589d/docs/management/mission/telemetry.json"
         ]
       },
       "061": {
         "started_at": null,
         "completed_at": "2026-12-05T17:16:09+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/efaf38701e1e7c537e7efa4edc662db31f239be0/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/3a12e0e958323c79a4f2bf4d5ab588d03511589d/docs/management/mission/telemetry.json"
         ]
       },
       "062": {
         "started_at": "2026-12-05T17:04:19+02:00",
         "completed_at": "2026-12-05T17:20:48+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/efaf38701e1e7c537e7efa4edc662db31f239be0/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/3a12e0e958323c79a4f2bf4d5ab588d03511589d/docs/management/mission/telemetry.json"
         ]
       },
       "063": {
         "started_at": null,
         "completed_at": "2026-12-05T15:45:30+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/efaf38701e1e7c537e7efa4edc662db31f239be0/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/3a12e0e958323c79a4f2bf4d5ab588d03511589d/docs/management/mission/telemetry.json"
         ]
       },
       "064": {
         "started_at": "2026-12-05T13:15:49+02:00",
         "completed_at": "2026-12-05T15:11:37+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/efaf38701e1e7c537e7efa4edc662db31f239be0/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/3a12e0e958323c79a4f2bf4d5ab588d03511589d/docs/management/mission/telemetry.json"
         ]
       },
       "065": {
         "started_at": "2026-12-05T15:11:40+02:00",
         "completed_at": "2026-12-05T15:28:19+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/efaf38701e1e7c537e7efa4edc662db31f239be0/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/3a12e0e958323c79a4f2bf4d5ab588d03511589d/docs/management/mission/telemetry.json"
         ]
       },
       "066": {
         "started_at": null,
         "completed_at": "2026-12-05T15:30:21+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/efaf38701e1e7c537e7efa4edc662db31f239be0/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/3a12e0e958323c79a4f2bf4d5ab588d03511589d/docs/management/mission/telemetry.json"
         ]
       },
       "067": {
         "started_at": "2026-12-05T16:53:04+02:00",
         "completed_at": "2026-12-05T17:12:06+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/efaf38701e1e7c537e7efa4edc662db31f239be0/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/3a12e0e958323c79a4f2bf4d5ab588d03511589d/docs/management/mission/telemetry.json"
         ]
       },
       "068": {
         "started_at": "2026-12-05T12:18:11+02:00",
         "completed_at": "2026-12-05T15:11:37+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/efaf38701e1e7c537e7efa4edc662db31f239be0/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/3a12e0e958323c79a4f2bf4d5ab588d03511589d/docs/management/mission/telemetry.json"
         ]
       },
       "069": {
         "started_at": null,
         "completed_at": "2026-12-05T15:45:30+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/efaf38701e1e7c537e7efa4edc662db31f239be0/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/3a12e0e958323c79a4f2bf4d5ab588d03511589d/docs/management/mission/telemetry.json"
         ]
       },
       "070": {
         "started_at": "2026-12-05T15:22:06+02:00",
         "completed_at": "2026-12-05T17:41:40+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/efaf38701e1e7c537e7efa4edc662db31f239be0/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/3a12e0e958323c79a4f2bf4d5ab588d03511589d/docs/management/mission/telemetry.json"
         ]
       },
       "071": {
         "started_at": "2026-12-05T17:04:16+02:00",
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/efaf38701e1e7c537e7efa4edc662db31f239be0/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/3a12e0e958323c79a4f2bf4d5ab588d03511589d/docs/management/mission/telemetry.json"
         ]
       },
       "072": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/efaf38701e1e7c537e7efa4edc662db31f239be0/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/3a12e0e958323c79a4f2bf4d5ab588d03511589d/docs/management/mission/telemetry.json"
         ]
       },
       "073": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/efaf38701e1e7c537e7efa4edc662db31f239be0/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/3a12e0e958323c79a4f2bf4d5ab588d03511589d/docs/management/mission/telemetry.json"
         ]
       },
       "074": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/efaf38701e1e7c537e7efa4edc662db31f239be0/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/3a12e0e958323c79a4f2bf4d5ab588d03511589d/docs/management/mission/telemetry.json"
         ]
       },
       "075": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/efaf38701e1e7c537e7efa4edc662db31f239be0/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/3a12e0e958323c79a4f2bf4d5ab588d03511589d/docs/management/mission/telemetry.json"
         ]
       }
     },
     "task_history": [],
-    "runtime_current": false,
-    "runtime_as_of": "2026-12-05T21:03:09+02:00",
-    "runtime_source": "last_observation",
+    "runtime_current": true,
+    "runtime_as_of": "2026-12-05T21:11:44+02:00",
+    "runtime_source": "telemetry",
     "notes_ar": "جرد الاختبارات من سجل المدير؛ لا يُستنتج نجاح أو تنفيذ من كتابة الاختبار.",
     "telemetry": {
       "version": 1,
-      "report_commit": "efaf38701e1e7c537e7efa4edc662db31f239be0",
-      "source_ref": "https://github.com/abedkilany/Ventio/blob/efaf38701e1e7c537e7efa4edc662db31f239be0/docs/management/mission/telemetry.json",
+      "report_commit": "3a12e0e958323c79a4f2bf4d5ab588d03511589d",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/3a12e0e958323c79a4f2bf4d5ab588d03511589d/docs/management/mission/telemetry.json",
       "ledger": {
         "schema_version": 1,
         "wave_id": "VADS-WAVE-02",
@@ -10136,13 +10139,13 @@
           "074",
           "075"
         ],
-        "updated_at": "2026-12-05T21:06:13+02:00",
+        "updated_at": "2026-12-05T21:11:44+02:00",
         "candidate": {
-          "sha": "92bcb50283f251dc7219b3599176e945cab0317c",
-          "tree": "c6f88df551fb1c142f9c4a74b3f2826088990e27"
+          "sha": "8d233c0c10869b5a666d87a38fb0a8e369f36ba4",
+          "tree": "b0e2366e62295b6b66382c8b70df45eee08fe71f"
         },
         "runtime": {
-          "as_of": "2026-12-05T21:06:13+02:00",
+          "as_of": "2026-12-05T21:11:44+02:00",
           "manager": {
             "id": "/root",
             "status": "COORDINATING",
@@ -10159,60 +10162,63 @@
               "slot": 1,
               "id": "/root/s064_calendar",
               "status": "IMPLEMENTING",
-              "task_id": "W02-S072-NATIVE-MANUAL-EXECUTION",
+              "task_id": "W02-S073-NATIVE-OUTBOX-COMPOSITION",
               "attempt": 1,
-              "stage": "072",
-              "assignment_at": "2026-12-05T20:35:10+02:00",
-              "started_at": "2026-12-05T20:35:10+02:00",
-              "worktree": "/workspace/Ventio-wave02-s072-native-manual",
-              "branch": "worker/vads-wave-02-s072-native-manual",
+              "stage": "073",
+              "assignment_at": "2026-12-05T21:11:44+02:00",
+              "started_at": null,
+              "worktree": "/workspace/Ventio-wave02-s073-native-outbox",
+              "branch": "worker/vads-wave-02-s073-native-outbox",
               "requested_model": "gpt-6-luna",
               "requested_effort": "high",
               "effective_model": "UNVERIFIED",
               "effective_effort": "UNVERIFIED",
-              "observed_at": "2026-12-05T21:03:09+02:00"
+              "observed_at": "2026-12-05T21:11:44+02:00",
+              "latest_progress": "Starting table composition and success-only metadata outbox hooks in S072-owned shared storage paths; all test source only NOT_RUN."
             },
             {
               "slot": 2,
               "id": "/root/s063_preflight",
-              "status": "COMPLETED_SOURCE_ONLY_INTEGRATED",
-              "task_id": "W02-S074-NATIVE-MAPPING-EXECUTOR",
+              "status": "IMPLEMENTING",
+              "task_id": "W02-S073-NATIVE-AUTOMATION-RESOLVER",
               "attempt": 1,
-              "stage": "074",
-              "assignment_at": "2026-12-05T20:49:48+02:00",
-              "started_at": "2026-12-05T20:49:48+02:00",
-              "worktree": "/workspace/Ventio-wave02-s074-native-executor",
-              "branch": "worker/vads-wave-02-s074-native-executor",
+              "stage": "073",
+              "assignment_at": "2026-12-05T21:07:44+02:00",
+              "started_at": "2026-12-05T21:07:44+02:00",
+              "worktree": "/workspace/Ventio-wave02-s073-native-automation-resolver",
+              "branch": "worker/vads-wave-02-s073-native-automation-resolver",
               "requested_model": "gpt-6-luna",
               "requested_effort": "high",
               "effective_model": "UNVERIFIED",
               "effective_effort": "UNVERIFIED",
-              "observed_at": "2026-12-05T21:06:13+02:00"
+              "observed_at": "2026-12-05T21:11:44+02:00",
+              "latest_progress": "Binding repository and concrete current-automation resolver in new paths. Activated S072 graph registration from trusted activation caller remains a freshness/composition seam."
             },
             {
               "slot": 3,
               "id": "/root/s056_preflight",
               "status": "IMPLEMENTING",
-              "task_id": "W02-S073-NATIVE-DISPATCH-RECOVERY",
+              "task_id": "W02-S073-NATIVE-EVENT-AUTHORIZATION-ADAPTER",
               "attempt": 1,
               "stage": "073",
-              "assignment_at": "2026-12-05T20:56:33+02:00",
-              "started_at": "2026-12-05T20:57:32+02:00",
-              "worktree": "/workspace/Ventio-wave02-s073-native-dispatch",
-              "branch": "worker/vads-wave-02-s073-native-dispatch",
+              "assignment_at": "2026-12-05T21:11:23+02:00",
+              "started_at": "2026-12-05T21:11:23+02:00",
+              "worktree": "/workspace/Ventio-wave02-s073-event-auth-adapter",
+              "branch": "worker/vads-wave-02-s073-event-auth-adapter",
               "requested_model": "gpt-6-luna",
               "requested_effort": "high",
               "effective_model": "UNVERIFIED",
               "effective_effort": "UNVERIFIED",
-              "observed_at": "2026-12-05T21:01:30+02:00"
+              "observed_at": "2026-12-05T21:11:44+02:00",
+              "latest_progress": "Creating independent concrete actor/session/workspace/permission reauthorization adapter and focused tests in new paths."
             }
           ],
           "owner_attention": {
             "status": "NONE",
             "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
           },
-          "current_summary_ar": "S074 Native executor مدمج كمصدر جزئي؛ S072 manual Native وS073 dispatcher قيد التنفيذ. S073/S074/S075 ما زالت تتطلب وصلات runtime. جميع الاختبارات NOT_RUN.",
-          "next_step_ar": "استكمال S072 Native وS073 dispatcher بالتوازي، ثم دمج S073 مع S072 storage seam وS074 adapter composition؛ لا تشغيل للتحقق."
+          "current_summary_ar": "S072 manual Native source مدمجة جزئياً؛ S073 dispatcher مدمج، وثلاثة مسارات S073 نشطة: outbox composition، trigger resolver، وevent actor reauthorization. جميع الاختبارات NOT_RUN.",
+          "next_step_ar": "إكمال مكونات S073 المتوازية مع حفظ ملكية المسارات؛ ثم ربط التنفيذ الآلي بـS072 graph activation وS073 outbox مع بقاء أي تحقق آلي متوقفاً."
         },
         "tasks": [
           {
@@ -13412,22 +13418,22 @@
             "current_paths": []
           },
           {
-            "candidate_sha": "b0705f8deaea10241a1030685d981e6caec64614",
-            "candidate_tree": "f19be29046f1c3cbd0e8fa467f9a807cac1c9516",
+            "candidate_sha": "8d233c0c10869b5a666d87a38fb0a8e369f36ba4",
+            "candidate_tree": "b0e2366e62295b6b66382c8b70df45eee08fe71f",
             "requested_model": "gpt-6-luna",
             "requested_effort": "high",
             "effective_model": "UNVERIFIED",
             "effective_effort": "UNVERIFIED",
             "attempt": 1,
-            "delivery_at": null,
-            "integration_at": null,
+            "delivery_at": "2026-12-05T21:09:20+02:00",
+            "integration_at": "2026-12-05T21:11:44+02:00",
             "current_paths": [],
             "task_id": "W02-S072-NATIVE-MANUAL-EXECUTION",
             "stage_id": "072",
             "agent_id": "/root/s064_calendar",
             "assignment_at": "2026-12-05T20:35:10+02:00",
             "start_at": "2026-12-05T20:35:10+02:00",
-            "observed_at": "2026-12-05T21:03:09+02:00",
+            "observed_at": "2026-12-05T21:11:44+02:00",
             "worktree": "/workspace/Ventio-wave02-s072-native-manual",
             "branch": "worker/vads-wave-02-s072-native-manual",
             "owned_paths": [
@@ -13435,8 +13441,8 @@
               "LocalExtensionStore/LocalRecordRepository/LocalApplicationService S072 integration",
               "S072 Native source tests and trace"
             ],
-            "disposition": "S072_MANUAL_NATIVE_EXECUTION_ACTIVE",
-            "latest_status": "Follow-up: persisted receipt hash now includes canonical graph plus scope/bindings; replay skips stale expected-revision comparison only after full live graph/package/schema/session/permission/binding reauthorization. Receipt-wide message ordinals; failure discards tentative effects, marks prior rows ROLLED_BACK and later NOT_RUN. Added S072-NATIVE-EXEC04 duplicate physical update targets. Four test identities NOT_RUN; source review/commit prep; no checks."
+            "disposition": "S072_NATIVE_MANUAL_EXECUTION_SOURCE_INTEGRATED_PARTIAL",
+            "latest_status": "Commit d0ef38c316e79a7140d6ce1f0ede8edddc155370/tree f27a27a integrated as candidate 8d233c0. Manual activation/run, persisted active graph and receipt, revalidated package/schema/permission, transaction CRUD, replay/hash conflict and rollback/audit. Six authored Native identities NOT_RUN. Cross-user/role denial runtime proof, backup/restore/retention policy and S073 automatic hooks remain."
           },
           {
             "candidate_sha": "1cb8f1610a59489f98a8f71e1831bde33d78a2f8",
@@ -13605,9 +13611,9 @@
             "start_at": null,
             "delivery_at": null,
             "integration_at": null,
-            "observed_at": "2026-12-05T21:01:30+02:00",
-            "candidate_sha": "b0705f8deaea10241a1030685d981e6caec64614",
-            "candidate_tree": "f19be29046f1c3cbd0e8fa467f9a807cac1c9516",
+            "observed_at": "2026-12-05T21:11:44+02:00",
+            "candidate_sha": "8d233c0c10869b5a666d87a38fb0a8e369f36ba4",
+            "candidate_tree": "b0e2366e62295b6b66382c8b70df45eee08fe71f",
             "worktree": "/workspace/Ventio-wave02-s073-native-dispatch",
             "branch": "worker/vads-wave-02-s073-native-dispatch",
             "requested_model": "gpt-6-luna",
@@ -13619,9 +13625,86 @@
               "New S073 Native focused source tests",
               "S073 acceptance trace"
             ],
-            "disposition": "S073_NATIVE_DISPATCH_RECOVERY_ACTIVE",
+            "disposition": "S073_NATIVE_DISPATCH_SOURCE_INTEGRATED_PARTIAL",
             "latest_status": "Dispatcher source is underway in new events/local_lifecycle_event_dispatcher.dart. Manual bounded claim, current trigger validation, event actor/scope reauthorization, transaction-bound effects and stale-lease rollback are being implemented. Coordinator asked to enforce bounded failure-code validation before persisting retry/dead-letter codes. Focused tests/trace pending; no checks.",
             "started_at": "2026-12-05T20:57:32+02:00"
+          },
+          {
+            "task_id": "W02-S073-NATIVE-AUTOMATION-RESOLVER",
+            "attempt": 1,
+            "stage_id": "073",
+            "agent_id": "/root/s063_preflight",
+            "assignment_at": "2026-12-05T21:07:44+02:00",
+            "start_at": "2026-12-05T21:07:44+02:00",
+            "delivery_at": null,
+            "integration_at": null,
+            "observed_at": "2026-12-05T21:11:44+02:00",
+            "candidate_sha": "8d233c0c10869b5a666d87a38fb0a8e369f36ba4",
+            "candidate_tree": "b0e2366e62295b6b66382c8b70df45eee08fe71f",
+            "worktree": "/workspace/Ventio-wave02-s073-native-automation-resolver",
+            "branch": "worker/vads-wave-02-s073-native-automation-resolver",
+            "requested_model": "gpt-6-luna",
+            "requested_effort": "high",
+            "effective_model": "UNVERIFIED",
+            "effective_effort": "UNVERIFIED",
+            "owned_paths": [
+              "New transaction-scoped S073 trigger/binding repository and concrete dispatcher resolver",
+              "New focused S073 Native resolver source tests",
+              "S073 trace"
+            ],
+            "disposition": "S073_NATIVE_AUTOMATION_RESOLVER_ACTIVE",
+            "latest_status": "Fresh isolated worktree at candidate 0572327. Implement enabled after-commit definitions bound to an approved S072 graph identity; active registry/trigger resolution via caller transaction. Trace retains S072 activation-to-registry freshness composition as pending; no shared store files, no checks."
+          },
+          {
+            "task_id": "W02-S073-NATIVE-EVENT-AUTHORIZATION-ADAPTER",
+            "attempt": 1,
+            "stage_id": "073",
+            "agent_id": "/root/s056_preflight",
+            "assignment_at": "2026-12-05T21:11:23+02:00",
+            "start_at": "2026-12-05T21:11:23+02:00",
+            "delivery_at": null,
+            "integration_at": null,
+            "observed_at": "2026-12-05T21:11:44+02:00",
+            "candidate_sha": "8d233c0c10869b5a666d87a38fb0a8e369f36ba4",
+            "candidate_tree": "b0e2366e62295b6b66382c8b70df45eee08fe71f",
+            "worktree": "/workspace/Ventio-wave02-s073-event-auth-adapter",
+            "branch": "worker/vads-wave-02-s073-event-auth-adapter",
+            "requested_model": "gpt-6-luna",
+            "requested_effort": "high",
+            "effective_model": "UNVERIFIED",
+            "effective_effort": "UNVERIFIED",
+            "owned_paths": [
+              "New LocalLifecycleEventReauthorizationPort implementation",
+              "New focused event actor/permission test source"
+            ],
+            "disposition": "S073_NATIVE_EVENT_AUTH_ADAPTER_ACTIVE",
+            "latest_status": "Fresh isolated worktree based on candidate 8d233c0. Reauthorize exact current authenticated event actor, workspace, target scope and current event-kind platform.records permission in caller transaction; no elevation. No dispatcher/resolver/store path edits; tests NOT_RUN."
+          },
+          {
+            "task_id": "W02-S073-NATIVE-OUTBOX-COMPOSITION",
+            "attempt": 1,
+            "stage_id": "073",
+            "agent_id": "/root/s064_calendar",
+            "assignment_at": "2026-12-05T21:11:44+02:00",
+            "start_at": "2026-12-05T21:11:44+02:00",
+            "delivery_at": null,
+            "integration_at": null,
+            "observed_at": "2026-12-05T21:11:44+02:00",
+            "candidate_sha": "8d233c0c10869b5a666d87a38fb0a8e369f36ba4",
+            "candidate_tree": "b0e2366e62295b6b66382c8b70df45eee08fe71f",
+            "worktree": "/workspace/Ventio-wave02-s073-native-outbox",
+            "branch": "worker/vads-wave-02-s073-native-outbox",
+            "requested_model": "gpt-6-luna",
+            "requested_effort": "high",
+            "effective_model": "UNVERIFIED",
+            "effective_effort": "UNVERIFIED",
+            "owned_paths": [
+              "LocalExtensionStore additive outbox table composition",
+              "LocalRecordRepository transaction-bound event enqueue hooks",
+              "New focused S073 mutation-outbox test source"
+            ],
+            "disposition": "S073_NATIVE_OUTBOX_COMPOSITION_ACTIVE",
+            "latest_status": "Fresh isolated worktree based on candidate 8d233c0. Compose existing outbox table and enqueue metadata-only events inside successful create/update/delete/transition transactions; no events on rollback/denial, no record values, one transition event, no shared new-port/dispatcher paths. Tests NOT_RUN."
           }
         ],
         "stage_times": {
@@ -13821,8 +13904,8 @@
         ],
         "coverage": {
           "task_ledger": "partial; normalized source with quarantined records",
-          "task_count_known": 126,
-          "task_attempts_known": 129,
+          "task_count_known": 129,
+          "task_attempts_known": 132,
           "task_total": null,
           "source_inventory": "partial canonical inventory of 203 authored/materially updated cases; complete=false",
           "known_executable_cases": 203,
@@ -16195,13 +16278,145 @@
               "case_id": "S074-NATIVE05",
               "new_or_materially_updated": true,
               "result": "NOT_RUN"
+            },
+            {
+              "key": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart::activation survives store reopen and commits create plus ordered message result",
+              "stage_id": "072",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+              "test_name": "activation survives store reopen and commits create plus ordered message result",
+              "source_sha": "c1f7b186e31b8c4ae03ea0da4ac0710bfece8534",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/8d233c0c10869b5a666d87a38fb0a8e369f36ba4/packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+              "case_id": "S072-NATIVE-EXEC01",
+              "new_or_materially_updated": true,
+              "result": "NOT_RUN"
+            },
+            {
+              "key": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart::same receipt replays ordered keys without another write and rejects hash conflict",
+              "stage_id": "072",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+              "test_name": "same receipt replays ordered keys without another write and rejects hash conflict",
+              "source_sha": "c1f7b186e31b8c4ae03ea0da4ac0710bfece8534",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/8d233c0c10869b5a666d87a38fb0a8e369f36ba4/packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+              "case_id": "S072-NATIVE-EXEC02",
+              "new_or_materially_updated": true,
+              "result": "NOT_RUN"
+            },
+            {
+              "key": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart::later lifecycle denial rolls back earlier action and exposes no message result",
+              "stage_id": "072",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+              "test_name": "later lifecycle denial rolls back earlier action and exposes no message result",
+              "source_sha": "c1f7b186e31b8c4ae03ea0da4ac0710bfece8534",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/8d233c0c10869b5a666d87a38fb0a8e369f36ba4/packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+              "case_id": "S072-NATIVE-EXEC03",
+              "new_or_materially_updated": true,
+              "result": "NOT_RUN"
+            },
+            {
+              "key": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart::one physical update target cannot repeat across batch invocations",
+              "stage_id": "072",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+              "test_name": "one physical update target cannot repeat across batch invocations",
+              "source_sha": "c1f7b186e31b8c4ae03ea0da4ac0710bfece8534",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/8d233c0c10869b5a666d87a38fb0a8e369f36ba4/packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+              "case_id": "S072-NATIVE-EXEC04",
+              "new_or_materially_updated": true,
+              "result": "NOT_RUN"
+            },
+            {
+              "key": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart::true false and null branches use their explicit bounded paths",
+              "stage_id": "072",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+              "test_name": "true false and null branches use their explicit bounded paths",
+              "source_sha": "c1f7b186e31b8c4ae03ea0da4ac0710bfece8534",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/8d233c0c10869b5a666d87a38fb0a8e369f36ba4/packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+              "case_id": "S072-NATIVE-EXEC05",
+              "new_or_materially_updated": true,
+              "result": "NOT_RUN"
+            },
+            {
+              "key": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart::created record aliases cannot be read or targeted later in graph v1",
+              "stage_id": "072",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+              "test_name": "created record aliases cannot be read or targeted later in graph v1",
+              "source_sha": "c1f7b186e31b8c4ae03ea0da4ac0710bfece8534",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/8d233c0c10869b5a666d87a38fb0a8e369f36ba4/packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+              "case_id": "S072-NATIVE-EXEC06",
+              "new_or_materially_updated": true,
+              "result": "NOT_RUN"
+            },
+            {
+              "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart::dispatches one item manually after current trigger and actor reauthorization",
+              "stage_id": "073",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart",
+              "test_name": "dispatches one item manually after current trigger and actor reauthorization",
+              "source_sha": "15c33327724021ba1bbef45d1e43bda020b94677",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/8d233c0c10869b5a666d87a38fb0a8e369f36ba4/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart",
+              "case_id": "S073-NATIVE06",
+              "new_or_materially_updated": true,
+              "result": "NOT_RUN"
+            },
+            {
+              "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart::permission revocation dead-letters before action effects",
+              "stage_id": "073",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart",
+              "test_name": "permission revocation dead-letters before action effects",
+              "source_sha": "15c33327724021ba1bbef45d1e43bda020b94677",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/8d233c0c10869b5a666d87a38fb0a8e369f36ba4/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart",
+              "case_id": "S073-NATIVE07",
+              "new_or_materially_updated": true,
+              "result": "NOT_RUN"
+            },
+            {
+              "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart::expired lease cannot acknowledge or commit stale action effects",
+              "stage_id": "073",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart",
+              "test_name": "expired lease cannot acknowledge or commit stale action effects",
+              "source_sha": "15c33327724021ba1bbef45d1e43bda020b94677",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/8d233c0c10869b5a666d87a38fb0a8e369f36ba4/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart",
+              "case_id": "S073-NATIVE08",
+              "new_or_materially_updated": true,
+              "result": "NOT_RUN"
+            },
+            {
+              "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart::unsafe port failure codes are reduced to a bounded visible code",
+              "stage_id": "073",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart",
+              "test_name": "unsafe port failure codes are reduced to a bounded visible code",
+              "source_sha": "15c33327724021ba1bbef45d1e43bda020b94677",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/8d233c0c10869b5a666d87a38fb0a8e369f36ba4/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart",
+              "case_id": "S073-NATIVE09",
+              "new_or_materially_updated": true,
+              "result": "NOT_RUN"
+            },
+            {
+              "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart::retryable action failure rolls back effects and schedules one bounded retry",
+              "stage_id": "073",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart",
+              "test_name": "retryable action failure rolls back effects and schedules one bounded retry",
+              "source_sha": "15c33327724021ba1bbef45d1e43bda020b94677",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/8d233c0c10869b5a666d87a38fb0a8e369f36ba4/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart",
+              "case_id": "S073-NATIVE10",
+              "new_or_materially_updated": true,
+              "result": "NOT_RUN"
             }
           ],
-          "known_subtotal": 214,
+          "known_subtotal": 225,
           "complete": false,
           "total": null,
           "scope": "S056/S057/S060/S063/S064/S065/S066/S068/S069/S070 only; partial inventory pending remaining S057-S075 source checkpoints",
-          "coverage_note": "Partial normalized inventory: 214 evidenced unique definitions; source claims 203."
+          "coverage_note": "Partial normalized inventory: 225 evidenced unique definitions; source claims 203."
         },
         "result_ledger": {
           "case_results": [
@@ -18330,55 +18545,55 @@
               "slot": 1,
               "id": "/root/s064_calendar",
               "status": "IMPLEMENTING",
-              "task_id": "W02-S072-NATIVE-MANUAL-EXECUTION",
+              "task_id": "W02-S073-NATIVE-OUTBOX-COMPOSITION",
               "attempt": 1,
-              "stage": "072",
-              "assignment_at": "2026-12-05T20:35:10+02:00",
-              "started_at": "2026-12-05T20:35:10+02:00",
-              "worktree": "/workspace/Ventio-wave02-s072-native-manual",
-              "branch": "worker/vads-wave-02-s072-native-manual",
+              "stage": "073",
+              "assignment_at": "2026-12-05T21:11:44+02:00",
+              "started_at": null,
+              "worktree": "/workspace/Ventio-wave02-s073-native-outbox",
+              "branch": "worker/vads-wave-02-s073-native-outbox",
               "requested_model": "gpt-6-luna",
               "requested_effort": "high",
               "effective_model": "UNVERIFIED",
               "effective_effort": "UNVERIFIED",
-              "observed_at": "2026-12-05T21:03:09+02:00",
-              "latest_progress": "Receipt hash includes canonical graph and scope/bindings; full reauthorization precedes replay; message ordinal and rollback semantics tightened. Added duplicate physical target case EXEC04; source review/commit prep."
+              "observed_at": "2026-12-05T21:11:44+02:00",
+              "latest_progress": "Starting table composition and success-only metadata outbox hooks in S072-owned shared storage paths; all test source only NOT_RUN."
             },
             {
               "slot": 2,
               "id": "/root/s063_preflight",
-              "status": "COMPLETED_SOURCE_ONLY_INTEGRATED",
-              "task_id": "W02-S074-NATIVE-MAPPING-EXECUTOR",
+              "status": "IMPLEMENTING",
+              "task_id": "W02-S073-NATIVE-AUTOMATION-RESOLVER",
               "attempt": 1,
-              "stage": "074",
-              "assignment_at": "2026-12-05T20:49:48+02:00",
-              "started_at": "2026-12-05T20:49:48+02:00",
-              "worktree": "/workspace/Ventio-wave02-s074-native-executor",
-              "branch": "worker/vads-wave-02-s074-native-executor",
+              "stage": "073",
+              "assignment_at": "2026-12-05T21:07:44+02:00",
+              "started_at": "2026-12-05T21:07:44+02:00",
+              "worktree": "/workspace/Ventio-wave02-s073-native-automation-resolver",
+              "branch": "worker/vads-wave-02-s073-native-automation-resolver",
               "requested_model": "gpt-6-luna",
               "requested_effort": "high",
               "effective_model": "UNVERIFIED",
               "effective_effort": "UNVERIFIED",
-              "observed_at": "2026-12-05T21:06:13+02:00",
-              "latest_progress": "Delivered f0318fa, integrated as 92bcb50. Five Native identities NOT_RUN. Runtime adapter/store composition and event delivery remain pending."
+              "observed_at": "2026-12-05T21:11:44+02:00",
+              "latest_progress": "Binding repository and concrete current-automation resolver in new paths. Activated S072 graph registration from trusted activation caller remains a freshness/composition seam."
             },
             {
               "slot": 3,
               "id": "/root/s056_preflight",
               "status": "IMPLEMENTING",
-              "task_id": "W02-S073-NATIVE-DISPATCH-RECOVERY",
+              "task_id": "W02-S073-NATIVE-EVENT-AUTHORIZATION-ADAPTER",
               "attempt": 1,
               "stage": "073",
-              "assignment_at": "2026-12-05T20:56:33+02:00",
-              "started_at": "2026-12-05T20:57:32+02:00",
-              "worktree": "/workspace/Ventio-wave02-s073-native-dispatch",
-              "branch": "worker/vads-wave-02-s073-native-dispatch",
+              "assignment_at": "2026-12-05T21:11:23+02:00",
+              "started_at": "2026-12-05T21:11:23+02:00",
+              "worktree": "/workspace/Ventio-wave02-s073-event-auth-adapter",
+              "branch": "worker/vads-wave-02-s073-event-auth-adapter",
               "requested_model": "gpt-6-luna",
               "requested_effort": "high",
               "effective_model": "UNVERIFIED",
               "effective_effort": "UNVERIFIED",
-              "observed_at": "2026-12-05T21:01:30+02:00",
-              "latest_progress": "New dispatcher source started; explicit manual work with reauthorization and lease-bound effects. Failure-code validation tightened inline; tests/trace pending; no checks."
+              "observed_at": "2026-12-05T21:11:44+02:00",
+              "latest_progress": "Creating independent concrete actor/session/workspace/permission reauthorization adapter and focused tests in new paths."
             }
           ],
           "owner_attention": {
@@ -19864,6 +20079,51 @@
               "effective_model": "UNVERIFIED",
               "effective_effort": "UNVERIFIED",
               "observed_at": "2026-12-05T20:57:32+02:00"
+            },
+            {
+              "slot": 2,
+              "id": "/root/s063_preflight",
+              "status": "IMPLEMENTING",
+              "stage": "073",
+              "task_id": "W02-S073-NATIVE-AUTOMATION-RESOLVER",
+              "attempt": 1,
+              "started_at": "2026-12-05T21:07:44+02:00",
+              "worktree": "/workspace/Ventio-wave02-s073-native-automation-resolver",
+              "branch": "worker/vads-wave-02-s073-native-automation-resolver",
+              "requested_model": "gpt-6-luna",
+              "requested_effort": "high",
+              "effective_model": "UNVERIFIED",
+              "effective_effort": "UNVERIFIED"
+            },
+            {
+              "slot": 3,
+              "id": "/root/s056_preflight",
+              "status": "IMPLEMENTING",
+              "stage": "073",
+              "task_id": "W02-S073-NATIVE-EVENT-AUTHORIZATION-ADAPTER",
+              "attempt": 1,
+              "started_at": "2026-12-05T21:11:23+02:00",
+              "worktree": "/workspace/Ventio-wave02-s073-event-auth-adapter",
+              "branch": "worker/vads-wave-02-s073-event-auth-adapter",
+              "requested_model": "gpt-6-luna",
+              "requested_effort": "high",
+              "effective_model": "UNVERIFIED",
+              "effective_effort": "UNVERIFIED"
+            },
+            {
+              "slot": 1,
+              "id": "/root/s064_calendar",
+              "status": "IMPLEMENTING",
+              "stage": "073",
+              "task_id": "W02-S073-NATIVE-OUTBOX-COMPOSITION",
+              "attempt": 1,
+              "started_at": "2026-12-05T21:11:44+02:00",
+              "worktree": "/workspace/Ventio-wave02-s073-native-outbox",
+              "branch": "worker/vads-wave-02-s073-native-outbox",
+              "requested_model": "gpt-6-luna",
+              "requested_effort": "high",
+              "effective_model": "UNVERIFIED",
+              "effective_effort": "UNVERIFIED"
             }
           ],
           "next_step_ar": "إكمال S072/S074 Native execution وS075 contract؛ دمج outbox composition بعد حسم ملكية LocalExtensionStore مع S072."
@@ -19906,7 +20166,7 @@
     "interruptions": {
       "version": 1,
       "wave_id": "VADS-WAVE-02",
-      "as_of": "2026-12-05T21:07:56+02:00",
+      "as_of": "2026-12-05T21:11:44+02:00",
       "coverage": "PARTIAL",
       "count": 3,
       "open_count": 0,
@@ -20045,27 +20305,27 @@
         "074",
         "075"
       ],
-      "roster_current": false,
-      "report_checkpoint": "2026-12-05T21:07:56+02:00",
-      "telemetry_checkpoint": "2026-12-05T21:06:13+02:00",
+      "roster_current": true,
+      "report_checkpoint": "2026-12-05T21:11:44+02:00",
+      "telemetry_checkpoint": "2026-12-05T21:11:44+02:00",
       "mission_candidate": "1b7fbfe446fcf7fa82c1ef24d01c2fe5b6c3d99e"
     }
   },
   "dashboard_sync": {
     "version": 11,
-    "source_report": "efaf38701e1e7c537e7efa4edc662db31f239be0",
-    "source_at": "2026-12-05T21:07:56+02:00",
-    "telemetry_at": "2026-12-05T21:06:13+02:00",
-    "worker_report_at": "2026-12-05T21:07:56+02:00",
+    "source_report": "3a12e0e958323c79a4f2bf4d5ab588d03511589d",
+    "source_at": "2026-12-05T21:11:44+02:00",
+    "telemetry_at": "2026-12-05T21:11:44+02:00",
+    "worker_report_at": "2026-12-05T21:11:44+02:00",
     "warnings": [
       "task: malformed record excluded",
       "task: malformed record excluded",
-      "test inventory: reported subtotal 203 differs from or cannot validate against 214 evidenced definitions",
-      "runtime: no complete current roster; retain last evidenced observation",
+      "test inventory: reported subtotal 203 differs from or cannot validate against 225 evidenced definitions",
       "stage 071: task integration newer than queue row; complete stage delivery not inferred",
       "stage 071: task integration newer than queue row; complete stage delivery not inferred",
       "stage 072: task integration newer than queue row; complete stage delivery not inferred",
       "stage 071: task integration newer than queue row; complete stage delivery not inferred",
+      "stage 072: task integration newer than queue row; complete stage delivery not inferred",
       "stage 072: task integration newer than queue row; complete stage delivery not inferred",
       "stage 072: task integration newer than queue row; complete stage delivery not inferred",
       "stage 072: task integration newer than queue row; complete stage delivery not inferred",
@@ -20075,16 +20335,15 @@
       "stage 074: task integration newer than queue row; complete stage delivery not inferred",
       "stage 074: task integration newer than queue row; complete stage delivery not inferred",
       "stage 074: task integration newer than queue row; complete stage delivery not inferred",
-      "stage 075: task integration newer than queue row; complete stage delivery not inferred",
-      "telemetry: checkpoint older than worker report"
+      "stage 075: task integration newer than queue row; complete stage delivery not inferred"
     ],
     "mode": "automatic",
     "historical_advanced_fields": true,
     "source_branch": "reports/vads-wave-02",
     "source_hashes": {
-      "telemetry.json": "89e575b0279b9fd266d7ae8e92730f7129d80aa446ce90d16824e3f654884ab4",
-      "TASK_QUEUE.md": "85be3d19bb91a39a46ebb96fe2a06beefcbffb2182f30f0b142b4c54f368804c",
-      "WORKER_REPORT.md": "57a050753a490261dec9bc3436f8c4bd11a0f5126dcb458048771a54e0c2f2a2"
+      "telemetry.json": "cf4f3560f03792d2b45a2f9426f2dcab7d0f6ab69d17522c704d25a720634bc7",
+      "TASK_QUEUE.md": "66e3c4d261d3aa4b31d5253f676fb8ad4ab41e32fee4a690739507aca4f29865",
+      "WORKER_REPORT.md": "669e47ab99d62eb7f53b026478c33e3ed8dc7c929bb16413510cd8e033507c05"
     }
   },
   "vims": {
@@ -21083,7 +21342,7 @@
         "unique_total": 934,
         "source": "RECONCILED: 47402237032 + 47407288944 + 47409494176 (not single-run PASS)",
         "wave_written": null,
-        "wave_known_written": 214,
+        "wave_known_written": 225,
         "wave_inventory_complete": false,
         "wave_executed": null,
         "execution_attempts": null,
@@ -22261,38 +22520,38 @@
     "evidence_accounting": {
       "schema": 1,
       "tasks": {
-        "known_tasks": 126,
-        "known_attempts": 129,
-        "delivered_observations": 94,
+        "known_tasks": 129,
+        "known_attempts": 132,
+        "delivered_observations": 95,
         "reviewed_observations": 0,
-        "integrated_observations": 46,
+        "integrated_observations": 47,
         "known_repeated_tasks": 3,
         "known_repeat_attempts": 3,
         "coverage": "partial; normalized source with quarantined records",
-        "report_commit": "efaf38701e1e7c537e7efa4edc662db31f239be0",
+        "report_commit": "3a12e0e958323c79a4f2bf4d5ab588d03511589d",
         "wave_id": "VADS-WAVE-02",
         "phase_intervals": {
           "assignment_wait": {
-            "known": 69,
-            "eligible": 129,
+            "known": 72,
+            "eligible": 132,
             "total_seconds": 1239.0,
-            "mean_seconds": 17.957
+            "mean_seconds": 17.208
           },
           "implementation": {
-            "known": 69,
-            "eligible": 129,
-            "total_seconds": 22762.0,
-            "mean_seconds": 329.884
+            "known": 70,
+            "eligible": 132,
+            "total_seconds": 24812.0,
+            "mean_seconds": 354.457
           },
           "review_wait": {
             "known": 0,
-            "eligible": 129,
+            "eligible": 132,
             "total_seconds": null,
             "mean_seconds": null
           },
           "integration_wait": {
             "known": 0,
-            "eligible": 129,
+            "eligible": 132,
             "total_seconds": null,
             "mean_seconds": null
           }
@@ -22318,24 +22577,24 @@
           },
           {
             "agent_id": "/root/s056_preflight",
-            "known_tasks": 32,
-            "known_attempts": 32,
+            "known_tasks": 33,
+            "known_attempts": 33,
             "delivered_observations": 17,
             "reviewed_observations": 0,
             "integrated_observations": 11
           },
           {
             "agent_id": "/root/s064_calendar",
-            "known_tasks": 21,
-            "known_attempts": 23,
-            "delivered_observations": 17,
+            "known_tasks": 22,
+            "known_attempts": 24,
+            "delivered_observations": 18,
             "reviewed_observations": 0,
-            "integrated_observations": 11
+            "integrated_observations": 12
           },
           {
             "agent_id": "/root/s063_preflight",
-            "known_tasks": 19,
-            "known_attempts": 19,
+            "known_tasks": 20,
+            "known_attempts": 20,
             "delivered_observations": 13,
             "reviewed_observations": 0,
             "integrated_observations": 5
@@ -22859,7 +23118,7 @@
       },
       "VADS-WAVE-02": {
         "wave_id": "VADS-WAVE-02",
-        "report_commit": "efaf38701e1e7c537e7efa4edc662db31f239be0",
+        "report_commit": "3a12e0e958323c79a4f2bf4d5ab588d03511589d",
         "measured_revision": "9ca61ae73f24489aee9806d3ad4dfa933c0ec5db",
         "measured_at": "2026-12-05T16:35:20.624913+00:00",
         "accepted_count": 55,
@@ -22903,38 +23162,38 @@
           "code_lines_estimate": 106872
         },
         "task_accounting": {
-          "known_tasks": 126,
-          "known_attempts": 129,
-          "delivered_observations": 94,
+          "known_tasks": 129,
+          "known_attempts": 132,
+          "delivered_observations": 95,
           "reviewed_observations": 0,
-          "integrated_observations": 46,
+          "integrated_observations": 47,
           "known_repeated_tasks": 3,
           "known_repeat_attempts": 3,
           "coverage": "partial; normalized source with quarantined records",
-          "report_commit": "efaf38701e1e7c537e7efa4edc662db31f239be0",
+          "report_commit": "3a12e0e958323c79a4f2bf4d5ab588d03511589d",
           "wave_id": "VADS-WAVE-02",
           "phase_intervals": {
             "assignment_wait": {
-              "known": 69,
-              "eligible": 129,
+              "known": 72,
+              "eligible": 132,
               "total_seconds": 1239.0,
-              "mean_seconds": 17.957
+              "mean_seconds": 17.208
             },
             "implementation": {
-              "known": 69,
-              "eligible": 129,
-              "total_seconds": 22762.0,
-              "mean_seconds": 329.884
+              "known": 70,
+              "eligible": 132,
+              "total_seconds": 24812.0,
+              "mean_seconds": 354.457
             },
             "review_wait": {
               "known": 0,
-              "eligible": 129,
+              "eligible": 132,
               "total_seconds": null,
               "mean_seconds": null
             },
             "integration_wait": {
               "known": 0,
-              "eligible": 129,
+              "eligible": 132,
               "total_seconds": null,
               "mean_seconds": null
             }
@@ -22960,24 +23219,24 @@
             },
             {
               "agent_id": "/root/s056_preflight",
-              "known_tasks": 32,
-              "known_attempts": 32,
+              "known_tasks": 33,
+              "known_attempts": 33,
               "delivered_observations": 17,
               "reviewed_observations": 0,
               "integrated_observations": 11
             },
             {
               "agent_id": "/root/s064_calendar",
-              "known_tasks": 21,
-              "known_attempts": 23,
-              "delivered_observations": 17,
+              "known_tasks": 22,
+              "known_attempts": 24,
+              "delivered_observations": 18,
               "reviewed_observations": 0,
-              "integrated_observations": 11
+              "integrated_observations": 12
             },
             {
               "agent_id": "/root/s063_preflight",
-              "known_tasks": 19,
-              "known_attempts": 19,
+              "known_tasks": 20,
+              "known_attempts": 20,
               "delivered_observations": 13,
               "reviewed_observations": 0,
               "integrated_observations": 5
@@ -23021,35 +23280,35 @@
       }
     },
     "candidate": {
-      "revision": "05723272807bdcb0e68e15ee9c70b8e314867dbc",
-      "fingerprint": "a6ffcfe11ff7e8186345d552fa7daedbcefb43b9300eeba4bfebcd69d76d3dba",
-      "tracked_regular_files": 2499,
-      "tracked_bytes": 33418668,
+      "revision": "8d233c0c10869b5a666d87a38fb0a8e369f36ba4",
+      "fingerprint": "b2e252b2275572823c3fc1115a407f7fdc277bff8dcc8ccb5da9dd3801a136c7",
+      "tracked_regular_files": 2503,
+      "tracked_bytes": 33508323,
       "categories": {
         "documentation": {
           "files": 273,
-          "bytes": 3415362,
-          "physical_lines": 27869
+          "bytes": 3418600,
+          "physical_lines": 27920
         },
         "manifest": {
           "files": 9,
           "bytes": 4704
         },
         "tests": {
-          "files": 261,
-          "bytes": 4314514,
-          "physical_lines": 125935,
-          "blank_lines": 5792,
-          "comment_only_lines_estimate": 670,
-          "code_lines_estimate": 119473
+          "files": 262,
+          "bytes": 4338459,
+          "physical_lines": 126675,
+          "blank_lines": 5816,
+          "comment_only_lines_estimate": 671,
+          "code_lines_estimate": 120188
         },
         "product": {
-          "files": 319,
-          "bytes": 4931978,
-          "physical_lines": 128762,
-          "blank_lines": 5844,
-          "comment_only_lines_estimate": 1980,
-          "code_lines_estimate": 120938
+          "files": 322,
+          "bytes": 4994450,
+          "physical_lines": 130459,
+          "blank_lines": 5907,
+          "comment_only_lines_estimate": 1989,
+          "code_lines_estimate": 122563
         },
         "tools": {
           "files": 123,
@@ -23086,12 +23345,12 @@
           "code_lines_estimate": 85
         },
         "Dart": {
-          "files": 459,
-          "bytes": 8058409,
-          "physical_lines": 234420,
-          "blank_lines": 10651,
-          "comment_only_lines_estimate": 2167,
-          "code_lines_estimate": 221602
+          "files": 463,
+          "bytes": 8144826,
+          "physical_lines": 236857,
+          "blank_lines": 10738,
+          "comment_only_lines_estimate": 2177,
+          "code_lines_estimate": 223942
         },
         "HTML": {
           "files": 1,
@@ -23337,11 +23596,11 @@
         },
         {
           "path": "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
-          "physical_lines": 5275
+          "physical_lines": 6528
         },
         {
           "path": "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
-          "physical_lines": 4963
+          "physical_lines": 4984
         },
         {
           "path": "packages/ventio_core/lib/src/metadata.dart",
@@ -23425,7 +23684,7 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "measured_at": "2026-12-05T19:09:41.821572+00:00"
+      "measured_at": "2026-12-05T19:13:18.551713+00:00"
     }
   },
   "project_state": {
