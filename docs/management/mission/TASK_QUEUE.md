@@ -431,3 +431,8 @@ Six programming deliveries remain recognized: S056, S060, S064 and S068 recogniz
 - Independent source review completed at 18:38:21+02. It confirms authenticated immutable workspace/user keys and static symlink-parent rejection. However, `S072-DRAFT03` constructs an invalid `ConditionActionGraph` before calling the draft store, so it does not exercise temporary-file write/rename failure; the trace overclaims preservation after replacement failure. The test also lacks a direct cross-account delete assertion.
 - `File.rename` is called without a platform-specific fallback; atomic overwrite semantics across supported platforms are not established by source tests. Add an injectable rename failure or equivalent filesystem boundary test proving the existing draft remains readable after a post-temp replacement failure, cover cross-account delete, and state the platform guarantee accurately before integration.
 - Reviewer disclosed the accidental `git diff --check`; empty output, no file changes, exact invocation time unavailable. This deviation is logged and no further checks were run.
+
+## S072 replacement test correction assignment — 2026-12-05T18:40:31+02:00
+
+- W02-S072-DRAFT-REPLACEMENT-FIX/1 started 18:40:16+02 in fresh `/workspace/Ventio-wave02-s072-draft-replace-fix` / `worker/vads-wave-02-s072-draft-replace-fix`, pinned to delivered source `dbc93996aa575a6b176275c3835fd4714341f715` / tree `c9612ab79bdc3fc964be4e82beead56f4a1de5b2`.
+- Scope: inject a file-stage replacement failure after temp creation and prove the previous draft survives; directly assert a different account cannot delete the owner draft; document/implement the supported-platform replacement guarantee. Source-only cases and trace, all NOT_RUN. No checks.

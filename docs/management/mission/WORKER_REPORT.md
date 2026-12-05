@@ -829,3 +829,8 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 
 - Independent review found DRAFT03's invalid graph constructor throws before `save` runs, so existing-draft preservation after filesystem replacement failure is untested although the trace claims it. Cross-account delete is not directly asserted; platform overwrite behavior for `File.rename` is not established by authored cases.
 - Hold S072 candidate integration for a focused test/trace correction and source-level confirmation of replacement semantics. The earlier disclosed `git diff --check` deviation remains recorded; no further checks were run.
+
+
+## S072 filesystem replacement correction active
+
+- Source-only fix started at 18:40:16+02 in `/workspace/Ventio-wave02-s072-draft-replace-fix`. It must make DRAFT03 fail during filesystem replacement after temp creation, assert preservation of the old draft, cover cross-account deletion directly, and establish safe replacement semantics across supported platforms. No checks/tests ran; D-W02-003 remains binding.

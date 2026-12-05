@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T18:38:40+02:00",
+  "updated_at": "2026-12-05T18:40:31+02:00",
   "candidate": {
     "sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
     "tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
   },
   "runtime": {
-    "as_of": "2026-12-05T18:38:40+02:00",
+    "as_of": "2026-12-05T18:40:31+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,15 +39,33 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T18:38:40+02:00"
+      "observed_at": "2026-12-05T18:40:31+02:00"
     },
-    "developers": [],
+    "developers": [
+      {
+        "slot": 2,
+        "id": "/root/s056_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S072-DRAFT-REPLACEMENT-FIX",
+        "attempt": 1,
+        "stage": "072",
+        "assignment_at": "2026-12-05T18:38:40+02:00",
+        "started_at": "2026-12-05T18:40:16+02:00",
+        "worktree": "/workspace/Ventio-wave02-s072-draft-replace-fix",
+        "branch": "worker/vads-wave-02-s072-draft-replace-fix",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T18:40:31+02:00"
+      }
+    ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مراجعة S072 أكدت عزل المستخدمين، لكنها وجدت أن DRAFT03 يفشل قبل استدعاء المخزن ولا يثبت حفظ المسودة عند فشل الاستبدال؛ يلزم تصحيح الاختبار/التوثيق.",
-    "next_step_ar": "تصحيح اختبار فشل استبدال الملفات والاختبار الخاص بالحذف بين الحسابات، وتوضيح ضمان rename عبر المنصات؛ إبقاء S072 خارج المرشح حتى مراجعة التصحيح."
+    "current_summary_ar": "إصلاح S072 الأخير يعمل على اختبار فشل الاستبدال بعد إنشاء الملف المؤقت، وتغطية الحذف بين الحسابات وضمان rename عبر المنصات. لا فحوص.",
+    "next_step_ar": "استكمال التصحيح المصدرّي ومراجعته؛ دمج S072 فقط بعد إثبات بقاء المسودة القديمة عند فشل الاستبدال."
   },
   "tasks": [
     {
@@ -2263,6 +2281,32 @@
       "disposition": "INDEPENDENT_SOURCE_REVIEW_DELIVERED_DRAFT03_OVERCLAIM_PLATFORM_RENAME_UNPROVEN",
       "latest_status": "Review confirms authenticated immutable workspace/user identity, hashed scoped keys and static symlink rejection. Findings: DRAFT03 invalid graph constructor throws before save, so it does not test filesystem-stage replacement failure; trace overclaims. Cross-account delete is not explicitly asserted. File.rename replacement atomicity across supported platforms is not established; consider session check at save/delete when app session changes.",
       "current_paths": []
+    },
+    {
+      "task_id": "W02-S072-DRAFT-REPLACEMENT-FIX",
+      "attempt": 1,
+      "stage_id": "072",
+      "agent_id": "/root/s056_preflight",
+      "assignment_at": "2026-12-05T18:38:40+02:00",
+      "start_at": "2026-12-05T18:40:16+02:00",
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T18:40:31+02:00",
+      "candidate_sha": "dbc93996aa575a6b176275c3835fd4714341f715",
+      "candidate_tree": "c9612ab79bdc3fc964be4e82beead56f4a1de5b2",
+      "worktree": "/workspace/Ventio-wave02-s072-draft-replace-fix",
+      "branch": "worker/vads-wave-02-s072-draft-replace-fix",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "S072 LocalConditionActionGraphDraftStore replacement semantics",
+        "S072 DRAFT02/DRAFT03 test coverage and trace only"
+      ],
+      "disposition": "FOCUSED_DRAFT_REPLACEMENT_FIX_ACTIVE",
+      "latest_status": "Fix DRAFT03 to inject filesystem-stage rename failure after temp creation and prove old draft remains; add direct cross-account delete assertion; source-document platform rename guarantee or implement safe replacement. All cases NOT_RUN; no checks.",
+      "current_paths": []
     }
   ],
   "stage_times": {
@@ -2461,9 +2505,9 @@
     }
   ],
   "coverage": {
-    "task_ledger": "82 unique task IDs / 85 attempts; one active isolated developer (S072 source review); no product verification under D-W02-003. One disclosed no-output git diff --check deviation, with no files changed.",
-    "task_count_known": 82,
-    "task_attempts_known": 85,
+    "task_ledger": "83 unique task IDs / 86 attempts; one active isolated developer (S072 replacement correction); no product verification under D-W02-003.",
+    "task_count_known": 83,
+    "task_attempts_known": 86,
     "task_total": null,
     "source_inventory": "partial canonical inventory of 172 authored/materially updated cases; complete=false",
     "known_executable_cases": 172,
@@ -5487,7 +5531,7 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S072_DRAFT_SOURCE_REVIEW_BLOCKS_ON_DRAFT03_COVERAGE_AND_RENAME_SEMANTICS_S071_PARTIAL_INTEGRATED_S075_BLOCKED",
+    "disposition": "S072_REPLACEMENT_FIX_ACTIVE_REVIEW_FINDING_HOLD_S071_PARTIAL_INTEGRATED_S075_BLOCKED",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -5556,11 +5600,12 @@
       "W02-S072-AUTHORING-REVIEW/1",
       "W02-S071-NATIVE-REVIEW2/1",
       "W02-S072-DRAFT-ISOLATION-FIX/1",
-      "W02-S072-DRAFT-ISOLATION-REVIEW/1"
+      "W02-S072-DRAFT-ISOLATION-REVIEW/1",
+      "W02-S072-DRAFT-REPLACEMENT-FIX/1"
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T18:38:40+02:00"
+    "updated_at": "2026-12-05T18:40:31+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -6446,12 +6491,30 @@
   },
   "assignment_slots": {
     "selected_concurrency": 3,
-    "workers": [],
+    "workers": [
+      {
+        "slot": 2,
+        "id": "/root/s056_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S072-DRAFT-REPLACEMENT-FIX",
+        "attempt": 1,
+        "stage": "072",
+        "assignment_at": "2026-12-05T18:38:40+02:00",
+        "started_at": "2026-12-05T18:40:16+02:00",
+        "worktree": "/workspace/Ventio-wave02-s072-draft-replace-fix",
+        "branch": "worker/vads-wave-02-s072-draft-replace-fix",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T18:40:31+02:00"
+      }
+    ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مراجعة S072 أكدت عزل المستخدمين، لكنها وجدت أن DRAFT03 يفشل قبل استدعاء المخزن ولا يثبت حفظ المسودة عند فشل الاستبدال؛ يلزم تصحيح الاختبار/التوثيق.",
+    "current_summary_ar": "إصلاح S072 الأخير يعمل على اختبار فشل الاستبدال بعد إنشاء الملف المؤقت، وتغطية الحذف بين الحسابات وضمان rename عبر المنصات. لا فحوص.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -7117,12 +7180,12 @@
         "attempt": 1
       }
     ],
-    "next_step_ar": "تصحيح اختبار فشل استبدال الملفات والاختبار الخاص بالحذف بين الحسابات، وتوضيح ضمان rename عبر المنصات؛ إبقاء S072 خارج المرشح حتى مراجعة التصحيح."
+    "next_step_ar": "استكمال التصحيح المصدرّي ومراجعته؛ دمج S072 فقط بعد إثبات بقاء المسودة القديمة عند فشل الاستبدال."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T18:38:40+02:00",
+    "checkpoint_at": "2026-12-05T18:40:31+02:00",
     "same_wave": true,
     "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
     "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da",
@@ -7136,7 +7199,7 @@
     "remaining_blockers": [
       "D-W02-003 prohibits product tests, analyzers, formatters, checks, builds, CI and retries; all authored cases remain NOT_RUN.",
       "One accidental git diff --check deviation was disclosed, produced no output or file changes; reviewer stopped checks.",
-      "S072 DRAFT03 throws during invalid graph construction before save; it does not test filesystem replacement failure although the trace claims it. Cross-account delete is not directly covered; platform rename replacement behavior needs source/API clarification or safer strategy.",
+      "S072 DRAFT03 filesystem failure case is being corrected, cross-account delete needs direct coverage, and rename overwrite guarantees need precise source documentation.",
       "S071 adapter source slice is integrated and independently reviewed, but builder/runtime/full-stage work remains pending.",
       "S075 runtime is blocked on S071-S074: no durable local event catalog/outbox, completed S071 stage executor, S072 activation/runtime or S074 fetch runtime is present.",
       "S061 whitespace-only check deviation remains disclosed."
