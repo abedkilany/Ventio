@@ -21,6 +21,10 @@ on:
         description: Original GitHub Actions run ID for repair only
         type: string
         default: ''
+      wave_id:
+        description: Authorized mission wave identifier for reporting only
+        type: string
+        default: ''
       authorization:
         description: For product execution enter AUTHORIZE_PRODUCT_TESTS
         type: string
@@ -150,6 +154,8 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or $head -cne $env:GITHUB_SHA) { throw 'Wrong revision' }
           @{commit=$head; operation=$env:VITO_OPERATION; id=$env:VITO_ID} |
             ConvertTo-Json | Set-Content (Join-Path $evidence 'vito-meta.json') -Encoding utf8
+          @{run_id=[long]$env:GITHUB_RUN_ID; attempt=[int]$env:GITHUB_RUN_ATTEMPT} |
+            ConvertTo-Json | Set-Content (Join-Path $evidence 'vito-observation.json') -Encoding utf8
           $options = @{Operation=$env:VITO_OPERATION; EvidenceRoot=$evidence}
           if ($env:VITO_OPERATION -eq 'native-shard') {
             $manifest = Join-Path $env:RUNNER_TEMP "vito-plan/$env:VITO_ID.json"
@@ -200,6 +206,13 @@ jobs:
             mv "$dir" "evidence/${name#vito-evidence-}"
           done
           python tools/verification/vito_scoped.py aggregate --plan vito-plan/plan.json --evidence evidence --output vito-result --run-id "$GITHUB_RUN_ID" --execute-result "$EXECUTE_RESULT"
+      - name: Capture observed attempts and timings (reporting only)
+        if: ${{ always() }}
+        env:
+          EXECUTE_RESULT: ${{ needs.execute.result }}
+          WAVE_ID: ${{ inputs.wave_id }}
+        run: |
+          python tools/verification/vito_metrics_record.py --plan vito-plan/plan.json --evidence evidence --result vito-result/result.json --output vito-result/run-metrics.json --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --wave-id "$WAVE_ID" --execute-result "$EXECUTE_RESULT"
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
@@ -209,13 +222,13 @@ jobs:
           retention-days: 90
 
   archive:
-    if: ${{ inputs.mode != 'plan-only' && (github.ref_name == 'main' || github.ref_name == 'lead/vito-1-closure') }}
+    if: ${{ always() && inputs.mode != 'plan-only' && (github.ref_name == 'main' || github.ref_name == 'lead/vito-1-closure') && (needs.aggregate.result == 'success' || needs.aggregate.result == 'failure') }}
     needs: aggregate
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
-      actions: read
+      actions: write
     concurrency:
       group: vito-timing-archive
       cancel-in-progress: false
@@ -235,13 +248,29 @@ jobs:
         with:
           ref: reports/vito-timing-history
           path: archive
-      - name: Promote verified timing rows to permanent archive
+      - name: Archive immutable observations and promote only verified timing rows
         run: |
-          python tools/verification/vito_scoped.py promote-history --baseline archive/tools/verification/vito-history.json --candidate vito-result/history-candidate.json --output archive/tools/verification/vito-history.json
+          set -euo pipefail
+          python -c 'import json,os; r=json.load(open("vito-result/run-metrics.json")); assert r["run_id"]==int(os.environ["GITHUB_RUN_ID"]) and r["attempt"]==int(os.environ["GITHUB_RUN_ATTEMPT"]) and r["commit"]==os.environ["GITHUB_SHA"]'
+          mkdir -p archive/tools/verification/vito-runs
+          record="archive/tools/verification/vito-runs/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json"
+          if [ -f "$record" ]; then
+            cmp "$record" vito-result/run-metrics.json
+          else
+            cp vito-result/run-metrics.json "$record"
+          fi
+          if [ "${{ needs.aggregate.result }}" = success ]; then
+            python tools/verification/vito_scoped.py promote-history --baseline archive/tools/verification/vito-history.json --candidate vito-result/history-candidate.json --output archive/tools/verification/vito-history.json
+          fi
           git -C archive config user.name 'github-actions[bot]'
           git -C archive config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git -C archive add tools/verification/vito-history.json
+          git -C archive add tools/verification/vito-history.json tools/verification/vito-runs/
           if ! git -C archive diff --cached --quiet; then
-            git -C archive commit -m "[skip ci] VITO timings from run $GITHUB_RUN_ID"
+            git -C archive commit -m "[skip ci] VITO observations from run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT"
             git -C archive push origin HEAD:refs/heads/reports/vito-timing-history
           fi
+      - name: Request main dashboard refresh (no product tests)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run dashboard-data-sync.yml --repo "$GITHUB_REPOSITORY" --ref main || echo "::warning::Dashboard dispatch unavailable; scheduled synchronization will reconcile."

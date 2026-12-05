@@ -9,6 +9,7 @@ import re
 import subprocess
 import tempfile
 import os
+import metrics_evidence as evidence
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 BASELINE = "ff05f26016d56b379de7cc1f6c048ce4f78a8a9e"
@@ -203,6 +204,10 @@ def summarize(revision, rows):
         if category in {"product","tests","tools"}:
             for k in ("blank_lines","comment_only_lines_estimate","code_lines_estimate"):
                 c.setdefault(k,0)
+    # Exact identical nonempty product blobs, not a semantic duplication score.
+    product_blobs = collections.Counter(oid for path,(oid,size) in selected.items()
+                                        if classify(path)[0]=="product" and size>0)
+    duplicate_files = sum(n for n in product_blobs.values() if n>1)
     return {"revision":revision,"fingerprint":fingerprint(rows),"tracked_regular_files":sum(p not in {"tools/progress/progress-data.json","Progress.html"} for p in rows),
             "tracked_bytes":sum(size for p,(_,size) in rows.items() if p not in {"tools/progress/progress-data.json","Progress.html"}),
             "categories":{k:dict(v) for k,v in categories.items()},
@@ -213,7 +218,9 @@ def summarize(revision, rows):
             "unreadable_text_paths":errors,
             "quality":{"coverage":None,"complexity":None,"duplication":None,
                        "analyzer_errors":None,"analyzer_warnings":None,"technical_debt":None,
-                       "large_functions":None,"external_dependencies":None}}
+                       "large_functions":None,"external_dependencies":None,
+                       "exact_duplicate_product_files":duplicate_files,
+                       "exact_duplicate_product_groups":sum(n>1 for n in product_blobs.values())}}
 
 
 def changes(base, head, before, after):
@@ -270,7 +277,17 @@ def progress(data):
                 "execution_attempts":None,"saved_seconds":None}}
 
 
-def update(data, head, before, after):
+def read_vito_archive(ref):
+    revision = git("rev-parse", "--verify", ref+"^{commit}").decode().strip()
+    history = json.loads(git("show", revision+":tools/verification/vito-history.json"))
+    records = []
+    for path in sorted(tree(revision)):
+        if evidence.RUN_PATH.fullmatch(path):
+            records.append((path,json.loads(git("show",revision+":"+path))))
+    return evidence.execution_metrics(history,revision,records)
+
+
+def update(data, head, before, after, archive=None):
     old = data.get("vims",{})
     b = old.get("baseline",{})
     if b.get("revision") != BASELINE or b.get("fingerprint") != fingerprint(before) or old.get("schema") != 1:
@@ -293,7 +310,24 @@ def update(data, head, before, after):
     history = list(old.get("checkpoints",[])) if old.get("schema")==1 else []
     if not history or history[-1]["progress"] != checkpoint["progress"]:
         history.append(checkpoint)
-    data["vims"] = {"schema":1,"baseline":b,"current":cur,"progress":p,"checkpoints":history}
+    owner = data.get("owner_view",{})
+    task = evidence.task_metrics(owner)
+    account = dict(schema=1,tasks=task,quality_diagnostic=evidence.quality_evidence(owner),
+                   execution=archive,archive_status="verified" if archive is not None else "unavailable")
+    # Keep the last observed snapshot for each wave, without claiming that a
+    # historical stage or individual worker caused a Git delta.
+    waves = dict(old.get("wave_snapshots",{}))
+    wave = p.get("wave_id")
+    if wave:
+        waves[wave] = dict(wave_id=wave,report_commit=owner.get("report_commit"),
+                           measured_revision=cur["revision"],measured_at=cur["measured_at"],
+                           accepted_count=len(p["accepted"]),delivered_count=len(p["delivered"]),
+                           stage_ids=owner.get("stage_ids",[]),
+                           product=cur["categories"]["product"],tests=cur["categories"]["tests"],
+                           task_accounting=task,
+                           execution=(archive or {}).get("waves",{}).get(wave))
+    data["vims"] = {"schema":1,"baseline":b,"current":cur,"progress":p,"checkpoints":history,
+                    "evidence_accounting":account,"wave_snapshots":waves}
     return data
 
 
@@ -301,11 +335,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data",type=pathlib.Path,default=ROOT/"tools/progress/progress-data.json")
     ap.add_argument("--output",type=pathlib.Path)
+    ap.add_argument("--archive-ref",help="Fetched immutable or remote VITO archive reference")
     args = ap.parse_args()
     head = git("rev-parse","HEAD").decode().strip()
     data = json.loads(args.data.read_text(encoding="utf-8"))
     old = data.get("vims")
-    update(data,head,tree(BASELINE),tree(head))
+    archive = read_vito_archive(args.archive_ref) if args.archive_ref else None
+    update(data,head,tree(BASELINE),tree(head),archive)
     print(json.dumps({"baseline":data["vims"]["baseline"]["categories"],
                       "current":data["vims"]["current"]["categories"],
                       "revision":data["vims"]["current"]["revision"]},ensure_ascii=False))

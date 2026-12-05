@@ -67,6 +67,7 @@
 
 <section class="owner-section"><h2>نتائج التحقق المعتمدة للمشروع</h2><div class="owner-grid" id="owner-metrics"></div><details class="owner-extra-timings owner-metric-secondary"><summary>إحصاءات الموجة وسجل المهام (منفصلة عن نتائج المشروع)</summary><div class="owner-grid" id="owner-metrics-secondary"></div></details><p class="owner-note" id="owner-metric-note"></p></section>
 <section class="owner-section"><h2>إحصاءات الكود — VIMS</h2><div class="owner-grid" id="vims-metrics"></div><details class="owner-extra-timings"><summary>تفاصيل اللغات والتغييرات والجودة</summary><div id="vims-details"></div></details><p class="owner-note" id="vims-note"></p></section>
+<section class="owner-section"><h2>كفاءة التنفيذ والتوثيق — VIMS × VITO</h2><div class="owner-grid" id="vims-evidence"></div><details class="owner-extra-timings"><summary>تفاصيل الوقت والمهام ومحاولات الاختبارات ومقارنة الموجات</summary><div id="vims-evidence-details"></div></details><p class="owner-note" id="vims-evidence-note"></p></section>
 <p class="owner-foot" id="owner-footer">تحديث الصفحة كل 30 ثانية · بيانات محفوظة على GitHub</p>
 </main>
 <details class="owner-advanced" id="advanced"><summary>Advanced — التفاصيل الهندسية</summary><p class="owner-note">البيانات التاريخية الهندسية تبقى محفوظة؛ حالة العمل الحالية من سجل المدير المنشور تلقائياً.</p><p class="owner-note" id="telemetry-provenance"></p><div class="shell"><aside class="side"><div class="brand"><div class="logo">V</div><div><b>VENTIO</b><small>DEVELOPMENT CONTROL</small></div></div><nav><a href="#overview">نظرة عامة</a><a href="#current">المرحلة النشطة</a><a href="#parallel">تنسيق العمل المتوازي</a><a href="#components">تقدم المكونات</a><a href="#verification">التحقق والأدلة</a><a href="#checkpoints">نقاط Git</a><a href="#activity">العوائق والنشاط</a><a href="#roadmap">خارطة الطريق</a></nav><div class="bottom">Windows · SQLite<br>Standalone milestone<br><span class="mono" id="branch">main</span></div></aside><main class="main" id="overview"><header class="top"><div><div class="eyebrow">PROJECT OPERATIONS / 01</div><h1>مركز التحكم بالتطوير</h1><div class="muted">مراقبة الإنجاز الهندسي والتحقق — دون خلطه بالقبول البشري</div></div><div><button id="refresh">تحديث الصفحة ↻</button> <span class="small muted" id="timer">تحديث تلقائي: 30 ث</span></div></header><div id="notice" class="note"><strong>لقطة محفوظة:</strong> __FALLBACK__</div><noscript><p class="error">JavaScript غير مفعّل. البيانات محفوظة داخل هذا الملف؛ فعّله لإظهار التفاصيل والبحث.</p></noscript><div id="render-error" class="error hidden" role="alert"></div><section class="grid kpis" id="kpis"><div class="panel">الإنجاز المعتمد هندسياً<br>بانتظار عرض البيانات</div><div class="panel">الإنجاز البرمجي الإجمالي<br>بانتظار عرض البيانات</div><div class="panel">بوابة التأسيس<br>بانتظار عرض البيانات</div><div class="panel">القدرات المؤجلة<br>بانتظار عرض البيانات</div><div class="panel">القبول البشري<br>بانتظار عرض البيانات</div></section><section class="grid hero" id="current"><article class="panel"><div class="row"><div class="eyebrow">ACTIVE STAGE</div><span id="active-status"></span></div><div class="task-title" id="active-name">Stage 000</div><div class="muted">المهمة النشطة</div><h3 id="active-task">الاختبارات الآلية</h3><div class="row"><span class="small muted">تحقق معايير المرحلة المسجلة</span><b id="check-count" dir="ltr">—</b></div><div class="bar"><span id="check-bar" style="width:0%"></span></div><p class="small muted">المعيار المنجز برمجياً لا يدخل في نسبة التحقق قبل تسجيل دليل نجاحه.</p><div class="note" style="margin:12px 0 0"><b>التالي:</b> <span id="next-action"></span></div></article><article class="panel"><h2>بوابات المرحلة الحالية</h2><div id="gate-summary"></div><p class="muted small">النتائج المُبلّغ عنها لا تعني إعادة تشغيل الاختبارات بواسطة هذه اللوحة.</p></article></section><section class="panel section"><div class="row"><h2>تفاصيل تنفيذ المرحلة الحالية</h2><span class="small muted" id="check-summary"></span></div><div class="checks" id="checks"></div></section><section class="panel section" id="parallel"><div class="row"><h2>أرشيف تنسيق العمل (ليس الفريق الحالي)</h2><span class="small muted" id="parallel-asof"></span></div><div class="grid workergrid" id="workers"></div><div class="grid testgrid" id="parallel-metrics"></div><h3>الدمج المعلّق</h3><div id="pending-integrations"></div></section><section class="section" id="components"><div class="row"><h2>التقدم حسب المكوّن</h2><span class="small muted">القدرات المحلية فقط في نسب الإنجاز</span></div><div class="grid groupgrid" id="groups"></div></section><section class="panel section" id="verification"><div class="row"><h2>التحقق الهندسي والأدلة</h2><span class="small muted" id="run-id"></span></div><div class="grid testgrid" id="test-stats"></div><div class="tablewrap"><table><thead><tr><th>الأمر / الفحص</th><th>النتيجة</th><th>Exit</th><th>الدليل</th></tr></thead><tbody id="runs"></tbody></table></div></section><section class="panel section" id="checkpoints"><div class="row"><h2>نقاط Git المعتمدة</h2><span class="small muted">مراجع الالتزام المحلية والبعيدة</span></div><div id="checkpoint-list"></div><p class="small muted">لا يُسجل checkpoint على أنه مدفوع حتى يتطابق معرّف الالتزام البعيد مع الالتزام المحلي.</p></section><section class="split section" id="activity"><article class="panel"><h2>سجل العوائق والإصلاحات</h2><div id="issues"></div></article><article class="panel"><h2>آخر النشاطات المسجلة</h2><div id="events"></div></article></section><section class="panel section" id="roadmap"><div class="row"><h2>خارطة الطريق · 122 قدرة + بوابة التأسيس</h2><span id="match-count" class="small muted"></span></div><div class="filters"><input id="search" placeholder="بحث بالرقم أو الاسم أو المرجع" aria-label="بحث"><select id="scope" aria-label="النطاق"><option value="all">كل النطاقات</option><option value="Foundation">التأسيس</option><option value="Local">محلي</option><option value="Deferred">مؤجل</option></select><select id="status" aria-label="الحالة"><option value="all">كل الحالات</option></select><select id="group-filter" aria-label="المكوّن"><option value="all">كل المكونات</option></select><select id="sort" aria-label="الترتيب"><option value="execution">ترتيب التنفيذ المحلي</option><option value="id">رقم المرحلة</option></select></div><div class="tablewrap"><table class="stage-table"><thead><tr><th>المرحلة</th><th>القدرة</th><th>النطاق</th><th>الحالة</th><th>الجاهزية /10</th><th>التفاصيل</th></tr></thead><tbody id="stage-rows"></tbody></table></div></section><footer class="foot">Ventio Control Center · يقرأ ملف الحالة الرسمي؛ النسخة المحلية تعرض آخر لقطة محفوظة. <span class="mono" id="commit"></span></footer></main></div></details><div id="detail" class="detail" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="detail-title"><div class="row"><h2 id="detail-title"></h2><button id="close">إغلاق ✕</button></div><div id="detail-body"></div></section></div><script id="progress-data" type="application/json">__DATA__</script><script>
@@ -122,8 +123,62 @@ function renderDecision(v,fresh){
  return {required,clear,current,manager:d?.manager||'UNKNOWN'};
 }
 
+function renderEvidenceAccounting(v){
+ const root=$('vims-evidence'),details=$('vims-evidence-details'),note=$('vims-evidence-note'),a=v?.evidence_accounting;
+ const number=n=>Number.isFinite(n)?n.toLocaleString('en-US'):'غير مقاس';
+ const duration=n=>Number.isFinite(n)?(n===0?'0 ث':n<60?number(n)+' ث':ownerDurationText(n*1000)):'غير مقاس';
+ const row=(label,val)=>'<div class="owner-team-row"><div class="owner-person">'+esc(label)+'</div><b>'+esc(val)+'</b></div>';
+ const card=(label,val,sub='')=>'<div class="owner-stat"><span class="small muted">'+esc(label)+'</span><b class="n">'+esc(val)+'</b><span class="small muted">'+esc(sub)+'</span></div>';
+ if(!a){root.textContent='بانتظار نشر قياسات الأدلة الموثقة';details.textContent='';note.textContent='لا تُستنتج إحصاءات التنفيذ من عدد أسطر الاختبارات.';return;}
+ const t=a.tasks||{},x=a.execution,h=x?.historical_profile,r=x?.recorded,q=a.quality_diagnostic;
+ const wave=v.progress?.wave_id||'—',w=x?.waves?.[wave];
+ root.innerHTML=[
+ card('المهام الفريدة المسجلة',number(t.known_tasks),'جرد تاريخي قد يكون جزئياً'),
+ card('محاولات المهام المسجلة',number(t.known_attempts),'تشمل المحاولات المعادة'),
+ card('مدة تسليم المرحلة — متوسط موثق',duration(t.stage_delivery?.mean_seconds),number(t.stage_delivery?.known)+' من '+number(t.stage_delivery?.eligible)+' مراحل'),
+ card('تغطية أرشيف توقيت VITO',number(h?.case_samples),number(h?.files)+' ملف Native؛ عينات تاريخية'),
+ card('محاولات تشغيل VITO المؤرشفة',number(r?.run_attempts),'منذ بدء سجل المحاولات الجديد'),
+ card('محاولات حالات Native المنفذة',number(r?.executed_native_attempts),'PASS / FAIL فقط؛ النطاق المؤرشف')
+ ].join('');
+ const phaseNames={assignment_wait:'من التكليف إلى البداية',implementation:'من البداية إلى التسليم',review_wait:'من التسليم إلى المراجعة',integration_wait:'من المراجعة إلى الدمج'};
+ const phaseRows=Object.entries(t.phase_intervals||{}).map(([k,p])=>row(phaseNames[k]||k,duration(p.mean_seconds)+' متوسط · '+number(p.known)+' / '+number(p.eligible)+' فترة موثقة')).join('');
+ const runRows=r=>[
+ row('حالات Native الفريدة التي رُصدت',number(r?.unique_native_cases)),
+ row('محاولات Native بنتيجة نهائية',number(r?.terminal_native_attempts)),
+ row('محاولات التنفيذ الفعلي (PASS / FAIL)',number(r?.executed_native_attempts)),
+ row('محاولات Native المتكررة المرصودة',number(r?.repeat_native_attempts)),
+ row('محاولات ناجحة / فاشلة / متخطاة',[r?.pass_attempts,r?.fail_attempts,r?.skip_attempts].map(number).join(' / ')),
+ row('تغطية المحاولات الكاملة / الجزئية',[r?.complete_native_runs,r?.partial_runs].map(number).join(' / ')),
+ row('زمن الحالات التراكمي المرصود',duration(r?.native_case_seconds)),
+ row('مجموع مدد عمليات التحقق الموثقة',duration(r?.gate_seconds)+' · '+number(r?.gate_intervals_known)+' / '+number(r?.expected_jobs)+' عملية'),
+ row('محاولات Core / Windows integrations من مجاميع الأوامر',[r?.core_reported_attempts,r?.integration_reported_attempts].map(number).join(' / '))
+ ].join('');
+ details.innerHTML='<h3>وقت المهام — '+esc(wave)+'</h3>'+phaseRows+
+ row('محاولات مهام متكررة موثقة',number(t.known_repeat_attempts))+
+ row('تواريخ التسليم / المراجعة / الدمج المرصودة',[t.delivered_observations,t.reviewed_observations,t.integrated_observations].map(number).join(' / '))+
+ row('تغطية مدد الحوادث',number(t.incident_duration_coverage?.known)+' / '+number(t.incident_duration_coverage?.recorded))+
+ '<h3>أرشيف توقيت VITO (عينات تخطيط، ليس زمن تشغيل)</h3>'+
+ row('زمن الحالات التراكمي في الأرشيف',duration(h?.cumulative_case_seconds))+
+ row('حالات ذات توقيت موثق',number(h?.timed_case_samples))+
+ row('مرجع أرشيف التوقيت',h?.archive_revision?.slice(0,12)||'غير متاح')+
+ '<h3>التنفيذ المؤرشف منذ تفعيل السجل الجديد</h3>'+runRows(r)+
+ '<h3>نتائج الموجة حسب معرفها المصرح به</h3>'+runRows(w)+
+ row('مدة التوفير المثبتة',duration(x?.savings_seconds))+
+ row('إجمالي دقائق runners / الفوترة','غير مقاس')+
+ '<h3>الجودة — دليل المحلل التاريخي</h3>'+row('الأخطاء / التحذيرات / المعلومات',q?[q.errors,q.warnings,q.infos].map(number).join(' / '):'غير مقاس')+
+ row('نسخة الدليل (ليست بالضرورة الحالية)',q?.sha?.slice(0,12)||'غير متاح')+
+ '<h3>تسليمات موثقة حسب معرف العامل التاريخي</h3>'+
+ (t.agents||[]).map(z=>row(z.agent_id,number(z.known_tasks)+' مهمة · '+number(z.known_attempts)+' محاولة · '+number(z.delivered_observations)+' تسليم بتوقيت')).join('')+
+ '<h3>لقطات الموجات (آخر رصد، لا نسبة إنتاجية لكل عامل)</h3>'+
+ Object.entries(v.wave_snapshots||{}).map(([id,z])=>row(id,number(z.accepted_count)+' معتمدة · '+number(z.product?.code_lines_estimate)+' سطر منتج · '+(z.measured_revision?.slice(0,7)||'—'))).join('')+
+ '<h3>آخر محاولات VITO المؤرشفة</h3>'+
+ (x?.latest||[]).map(z=>row('#'+z.run_id+' / '+z.attempt,(z.wave_id||'غير منسوب لموجة')+' · '+(z.aggregate_status||'UNKNOWN')+' · '+(z.commit||'').slice(0,7))).join('');
+ note.textContent='الأرقام حسب نطاق الدليل، وليست إحصاءً كاملاً لكل المشروع. الوقت التراكمي ليس وقت الساعة؛ لا تُحسب حالة مكررة كاختبار فريد جديد. '+(a.archive_status==='verified'?'أرشيف VITO مقروء من مرجع Git موثق.':'أرشيف VITO غير متاح لهذه اللقطة.');
+}
+
 function renderVims(){
  const v=data.vims, root=$('vims-metrics'),details=$('vims-details'),note=$('vims-note');
+ renderEvidenceAccounting(v);
  if(!v||v.schema!==1){root.textContent='بانتظار أول قياس موثق';details.textContent='';note.textContent='لا تُعرض أرقام تقديرية قبل القياس.';return;}
  const c=v.current,b=v.baseline,p=c.categories.product,t=c.categories.tests,tools=c.categories.tools,docs=c.categories.documentation;
  const number=x=>Number.isFinite(x)?x.toLocaleString('en-US'):'غير مقاس';
@@ -135,6 +190,8 @@ function renderVims(){
  stat('ملفات الاختبارات',t.files),
  stat('ملفات الأدوات',tools.files),
  stat('ملفات التوثيق',docs.files),
+ stat('إجمالي الملفات المتتبعة',c.tracked_regular_files,'بما فيها الأدلة والأصول'),
+ stat('حجم الملفات المتتبعة (MB)',Number.isFinite(c.tracked_bytes)?Math.round(c.tracked_bytes/10000)/100:null,'حجم Git وليس حجم التثبيت'),
  stat('ملفات تعريف الحزم والمشاريع',c.package_manifests.length),
  stat('تصريحات التبعيات المباشرة',c.dependency_manifest_errors?.length?null:c.dependency_declarations.length,'ليست عدد التبعيات الفريدة المحلولة')
  ].join('');
@@ -142,7 +199,7 @@ function renderVims(){
  const delta=c.delta?.product||{};
  details.innerHTML='<h3>مقارنة مع خط الأساس قبل Wave 02</h3>'+row('أسطر المنتج التقديرية عند خط الأساس',number(b.categories.product.code_lines_estimate))+row('أسطر Git المضافة / المحذوفة',number(delta.added_lines)+' / '+number(delta.deleted_lines))+row('ملفات جديدة / معدلة / محذوفة',[delta.added_files,delta.modified_files,delta.deleted_files].map(number).join(' / '))+
  '<h3>حسب اللغة (المنتج والاختبارات والأدوات)</h3>'+Object.entries(c.languages||{}).map(([lang,x])=>row(lang,number(x.files)+' ملف · '+number(x.code_lines_estimate)+' سطر تقديري')).join('')+
- '<h3>الجودة</h3>'+row('ملفات المنتج الكبيرة (500 سطر فأكثر)',number(c.large_product_files_count))+row('تغطية الاختبارات',number(c.quality.coverage))+row('التعقيد / التكرار','غير مقاس')+row('أخطاء وتحذيرات المحلل','غير مقاس')+
+ '<h3>الجودة</h3>'+row('ملفات المنتج الكبيرة (500 سطر فأكثر)',number(c.large_product_files_count))+row('تغطية الاختبارات',number(c.quality.coverage))+row('ملفات منتج متطابقة تماماً',number(c.quality.exact_duplicate_product_files))+row('التعقيد / التكرار الدلالي','غير مقاس')+row('أخطاء وتحذيرات المحلل','غير مقاس')+
  '<h3>أكبر ملفات المنتج</h3>'+(c.largest_product_files||[]).slice(0,10).map(x=>row(x.path,number(x.physical_lines)+' سطر فعلي')).join('')+
  '<h3>سجل نقاط القياس</h3>'+(v.checkpoints||[]).slice(-10).map(x=>row(x.progress.wave_id||'—',x.progress.accepted.length+' معتمدة · '+number(x.categories.product.code_lines_estimate)+' سطر · '+x.revision.slice(0,7))).join('');
  note.textContent='القياس من Git عند '+c.revision.slice(0,12)+' · '+ownerTime(c.measured_at)+' · أسطر الكود تقدير نصي لا تحليل نحوي. البيانات غير المقاسة ليست صفراً.'+(c.unreadable_text_paths.length?' · '+c.unreadable_text_paths.length+' ملف غير قابل للقراءة؛ العد جزئي.':'');
