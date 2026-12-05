@@ -298,7 +298,10 @@ class AutomaticActionFailure {
     }
     final key = action.keyFor(event: event, phase: phase);
     if (key == null) _invalidAutomaticAction('Disabled automation cannot record an execution failure.');
-    final shouldRetry = retryable && attempt < definition.retryPolicy.maxAttempts;
+    final shouldRetry =
+        definition.phase == LocalLifecycleEventPhase.afterCommit &&
+        retryable &&
+        attempt < definition.retryPolicy.maxAttempts;
     return AutomaticActionFailure._(
       key: key,
       attempt: attempt,
