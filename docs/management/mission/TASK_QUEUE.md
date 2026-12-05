@@ -1068,3 +1068,8 @@ S064 cherry-picked S063 activation API prerequisite 3e0a33f as local commit a6f1
 ## S074 active binding repository integrated — 2026-12-05T22:35:20+02:00
 
 S064 checkpoint commit 9ac4667791575f86f043a9b7e6a2774ae8622236 is integrated as candidate 991d42e77bf8dcb219023cf52d7d6ba8f51c6616 / tree e018a7bc91dd670a6bb7d888bdea9d31fb111aba. It adds explicit active mapping and target reference binding tables, exact workspace/scope list and resolver, current actor/session reauthorization, and binding revision advancement after live refresh. Source cases NATIVE16–20, NATIVE28–30, NATIVE35–36 remain NOT_RUN. S070 has cherry-picked the checkpoint to its isolated branch and is finishing same-transaction source update wiring. Explicit editor Activate/Deactivate controls, localization and trace remain underway in S064's task. S063 app/form commits still await S070 store integration before candidate integration. No checks ran.
+
+ 
+## Third worker assigned to S073 manual recovery API — 2026-12-05T22:37:11+02:00
+
+S063 started a fresh isolated service worktree from exact candidate 991d42e to expose LocalExtensionStore's bounded recovery through LocalApplicationService, with diagnostics and focused source cases NATIVE36–38. It is explicitly caller-invoked; no automatic dispatch, timers, or background work. The three active lanes are now S074 record adapter/source hook, S074 active bindings/editor activation, and S073 app-service recovery. No checks ran.
