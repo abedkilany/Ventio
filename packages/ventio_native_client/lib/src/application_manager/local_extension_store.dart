@@ -31,6 +31,7 @@ import '../records/local_record_permissions_repository.dart';
 import '../records/local_record_field_permissions_repository.dart';
 import '../records/local_record_revision_history_repository.dart';
 import '../records/local_grid_preferences_repository.dart';
+import '../records/local_calendar_preferences_repository.dart';
 import '../records/local_relationship_repository.dart';
 import '../records/local_relationship_models.dart';
 export '../records/local_relationship_models.dart'
@@ -291,6 +292,17 @@ class LocalExtensionStore
       enforceLocalIdentity: enforceLocalIdentity,
     );
     LocalGridPreferencesRepository.registerForStore(this, _gridPreferences);
+    _calendarPreferences = LocalCalendarPreferencesRepository(
+      transactions: _transactions,
+      identity: _identity,
+      schema: _schema,
+      fieldPermissions: _recordFieldPermissions,
+      enforceLocalIdentity: enforceLocalIdentity,
+    );
+    LocalCalendarPreferencesRepository.registerForStore(
+      this,
+      _calendarPreferences,
+    );
     _numbering = LocalNumberingRepository(
       transactions: _transactions,
       identity: _identity,
@@ -377,6 +389,7 @@ class LocalExtensionStore
   late final LocalRecordFieldPermissionsRepository _recordFieldPermissions;
   late final LocalRecordRevisionHistoryRepository _recordRevisionHistory;
   late final LocalGridPreferencesRepository _gridPreferences;
+  late final LocalCalendarPreferencesRepository _calendarPreferences;
   late final LocalSchemaReadPort _schemaReads;
   late final LocalNumberingPort _numbering;
   late final LocalRecordDataPort _recordData;
@@ -704,10 +717,7 @@ class LocalExtensionStore
   Future<CsvImportApplyReport> applyLocalCsvImport({
     required CsvImportPreview preview,
     required RecordScope scope,
-  }) => _recordOperations.applyLocalCsvImport(
-    preview: preview,
-    scope: scope,
-  );
+  }) => _recordOperations.applyLocalCsvImport(preview: preview, scope: scope);
 
   Future<LocalExtensionRecord> updateRecord({
     required String moduleId,
@@ -1306,6 +1316,7 @@ class LocalExtensionStore
       await LocalAuditEventRepository.createTable(transaction);
       await LocalRecordRevisionHistoryRepository.createTable(transaction);
       await LocalGridPreferencesRepository.createTable(transaction);
+      await LocalCalendarPreferencesRepository.createTable(transaction);
     });
     return LocalExtensionStore._(
       database,

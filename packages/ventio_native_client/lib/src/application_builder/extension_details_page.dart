@@ -27,6 +27,7 @@ import 'builder_reports_and_widgets.dart'
         builderDependencyVersionRange;
 import 'builder_support.dart';
 import 'doctype_builder_page.dart' show DocTypeBuilderPage, DynamicDocTypePage;
+import '../application_runtime/dynamic_record_calendar_page.dart';
 
 class LocalApplicationPreviewPage extends StatelessWidget {
   const LocalApplicationPreviewPage({
@@ -560,6 +561,55 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         ),
       ),
     );
+  }
+
+  Future<void> _openCalendar(Map<String, dynamic> metadata) async {
+    try {
+      await widget.store.requireLocalPermission('platform.extensions.read');
+      await widget.store.requireLocalPermission('platform.records.read');
+      final extension = await _applications.getExtension(widget.moduleId);
+      if (extension == null ||
+          !extension.isInstalled ||
+          extension.state != ExtensionState.active) {
+        throw const FormatException(
+          'The local calendar target is unavailable.',
+        );
+      }
+      final bundle = await widget.store.readInstalledBundle(widget.moduleId);
+      final name = metadata['name'];
+      if (name is! String || !bundle.manifest.entryPoints.contains(name)) {
+        throw const FormatException(
+          'The local calendar target is unavailable.',
+        );
+      }
+      final definition = DocTypeDefinition.fromJson(metadata);
+      if (!definition.operations.contains('read')) {
+        throw const FormatException(
+          'The local calendar target is unavailable.',
+        );
+      }
+      if (!mounted) return;
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (context) => DynamicRecordCalendarPage(
+            store: widget.store,
+            applicationService: _applications,
+            moduleId: widget.moduleId,
+            definition: definition,
+            scope: widget.scope,
+          ),
+        ),
+      );
+      if (mounted) await _reauthorizeVisibleState();
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(content: Text('Calendar is unavailable.')),
+          );
+      }
+    }
   }
 
   Future<void> _previewApplication() async {
@@ -1367,13 +1417,30 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                       )
                     else
                       for (final metadata in _docTypes)
-                        BuilderDocTypeCard(
-                          metadata: metadata,
-                          active: extension.state == ExtensionState.active,
-                          onEdit: () => _addDocType(metadata),
-                          onPreview: () => _openPreview(metadata),
-                          onOpen: () =>
-                              _openPreview(metadata, previewOnly: false),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            BuilderDocTypeCard(
+                              metadata: metadata,
+                              active: extension.state == ExtensionState.active,
+                              onEdit: () => _addDocType(metadata),
+                              onPreview: () => _openPreview(metadata),
+                              onOpen: () =>
+                                  _openPreview(metadata, previewOnly: false),
+                            ),
+                            if (extension.isInstalled &&
+                                extension.state == ExtensionState.active)
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton.icon(
+                                  onPressed: () => _openCalendar(metadata),
+                                  icon: const Icon(
+                                    Icons.calendar_month_outlined,
+                                  ),
+                                  label: const Text('Open calendar'),
+                                ),
+                              ),
+                          ],
                         ),
                     const SizedBox(height: 24),
                     Wrap(
