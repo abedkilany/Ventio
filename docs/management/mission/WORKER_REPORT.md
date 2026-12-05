@@ -891,3 +891,9 @@ Three isolated read-only assignments are active on candidate `3d2b00dde972a51070
 - W02-S074-POST-S071-S072-PREFLIGHT/1: `/root/s063_preflight`, started 18:58:36+02, `/workspace/Ventio-wave02-s074-post-s071-s072` / `worker/vads-wave-02-s074-post-s071-s072-preflight`. Scope: S074 dependency/readiness delta after S071/S072 source changes.
 
 All are source/roadmap analysis only with non-overlapping stage scopes. No edits or checks are allowed; D-W02-003 remains binding. No Wave01 tests have been repeated. Effective runtime model identities are UNVERIFIED.
+
+## S071/S074 current-candidate trace findings — 2026-12-05T19:02:04+02:00
+
+- W02-S071-RESIDUAL-RUNTIME-GAP-TRACE/1 completed at 19:00:24+02, read-only on exact candidate `3d2b00dde972a51070c94fd715938f3b7c5fdf38` / tree `0364fc6fb5c05de29a390033bca7beb394348002`. The typed Core contract, pure bounded evaluator, transaction-scoped Native adapter and S072 draft UI exist; the S071 roadmap criterion still lacks a no-code builder/run surface. S072 is a separate graph draft format, with no S071 activation/runtime bridge. The roadmap does not require durable active-rule persistence for S071; activation is a separate S072 boundary. Recommended smallest next task: dedicated no-code manual builder/run against `applyBusinessRuleBatch`, keeping shared route wiring Coordinator-owned and excluding triggers. No checks.
+- W02-S074-POST-S071-S072-PREFLIGHT/1 completed at 19:01:27+02, read-only on the same candidate. The S071 adapter is a plausible secure atomic primitive, but S071 remains incomplete. S074 still lacks a typed fetch mapping, source lookup/copy runtime, refresh policy, snapshot/live behavior and dependency-cycle policy. Keep S074 gated; freeze its mapping contract first and avoid S071-owned shared API paths. No checks.
+- W02-S073-POST-S071-S072-PREFLIGHT/1 remains active in its pinned clean worktree. No edits or checks from the completed traces; all authored cases remain NOT_RUN.
