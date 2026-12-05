@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T21:49:07+02:00",
+  "updated_at": "2026-12-05T21:50:19+02:00",
   "candidate": {
     "sha": "fc3eb632dad41a97a1a1246e45269a46155050db",
     "tree": "92c8b918cd1a76ce790cdff6552cd1cbc84e6b36"
   },
   "runtime": {
-    "as_of": "2026-12-05T21:49:07+02:00",
+    "as_of": "2026-12-05T21:50:19+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -57,8 +57,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:49:07+02:00",
-        "latest_progress": "S075 transaction-bound graph action executor and S073 dispatch adapter in progress; no checks."
+        "observed_at": "2026-12-05T21:50:19+02:00",
+        "latest_progress": "LocalRecordRepository now has transaction-bound graph execution plus exact-scope binding replace/remove during activation. Executor adapter and S075-NATIVE01–07 source cases/trace are authored; manual source review and commit pending. All NOT_RUN; no checks."
       },
       {
         "slot": 2,
@@ -3740,7 +3740,7 @@
       "start_at": "2026-12-05T21:32:04+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T21:42:27+02:00",
+      "observed_at": "2026-12-05T21:50:19+02:00",
       "candidate_sha": "fc3eb632dad41a97a1a1246e45269a46155050db",
       "candidate_tree": "92c8b918cd1a76ce790cdff6552cd1cbc84e6b36",
       "worktree": "/workspace/Ventio-wave02-s075-native-automatic-executor",
@@ -3753,10 +3753,11 @@
         "New S075 Native automatic action executor implementing S073 dispatcher action port",
         "S072 transaction-bound graph execution API in LocalRecordRepository",
         "Focused S075 Native executor source tests",
-        "S075 trace"
+        "S075 trace",
+        "New binding activation replacement coverage"
       ],
       "disposition": "S075_NATIVE_AUTOMATIC_EXECUTOR_ACTIVE",
-      "latest_status": "New executor file and LocalRecordRepository transaction-scoped execution API are being implemented. S072 manual wrapper is intentionally not nested. Executor must use exact event actor, current package/schema/permissions, stable receipt identity, one unambiguous event alias, reject messages, pass ancestry. No checks."
+      "latest_status": "Transaction-bound graph runner and executor adapter are authored; activation clears/replaces exact-scope bindings atomically, including empty activation. Seven Native source identities S075-NATIVE01–07 authored and NOT_RUN. Manual source review/commit pending; no checks."
     },
     {
       "task_id": "W02-S072-S073-ACTIVATION-API-SURFACE",
