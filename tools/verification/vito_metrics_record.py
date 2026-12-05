@@ -103,6 +103,10 @@ def record(plan, evidence, result, run_id, attempt, wave_id, job_result):
         try:
             if vito.load(directory / "vito-meta.json") != {"commit":commit,"operation":op,"id":jid}:
                 raise ValueError("Wrong evidence identity")
+            # GitHub reruns can download artifacts produced by earlier attempts.
+            # Count only jobs actually observed in this exact run attempt.
+            if vito.load(directory / "vito-observation.json") != {"run_id":run_id,"attempt":attempt}:
+                raise ValueError("Artifact belongs to another attempt")
             summary = vito.load(directory / "summary.json")
             if summary["operation"] != op:
                 raise ValueError("Wrong operation")
