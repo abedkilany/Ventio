@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T15:56:04+02:00",
+  "updated_at": "2026-12-05T16:03:04+02:00",
   "candidate": {
     "sha": "167fec05d98f9ce6bde5693206536fc7bade7390",
     "tree": "01d43ccc61c7b922d02ae753a285749d365b6efa"
   },
   "runtime": {
-    "as_of": "2026-12-05T15:56:04+02:00",
+    "as_of": "2026-12-05T16:03:04+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -56,46 +56,14 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED"
-      },
-      {
-        "slot": 2,
-        "id": "/root/s070_preflight",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S070-UI",
-        "attempt": 1,
-        "stage": "070",
-        "assignment_at": "2026-12-05T15:51:55+02:00",
-        "started_at": "2026-12-05T15:51:55+02:00",
-        "worktree": "/workspace/Ventio-wave02-s070-ui",
-        "branch": "worker/vads-wave-02-s070-ui",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED"
-      },
-      {
-        "slot": 3,
-        "id": "/root/s056_preflight",
-        "status": "PREFLIGHT_ACTIVE",
-        "task_id": "W02-S071-RULE-CONTRACT",
-        "attempt": 1,
-        "stage": "071",
-        "assignment_at": "2026-12-05T15:56:04+02:00",
-        "started_at": "2026-12-05T15:56:04+02:00",
-        "worktree": "/workspace/Ventio-wave02-s071-preflight",
-        "branch": "worker/vads-wave-02-s071-preflight",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "ثلاثة مطورين في مسارات معزولة: تنفيذ مصدر S058، تنفيذ واجهة انتقالات S070، وفحص عقد S071 للقراءة فقط. فحص S071 لا يبدأ التنفيذ قبل تسليم S070. لا تعمل أي أوامر منتج.",
-    "next_step_ar": "متابعة المسارات دون تحقق منتج، ومراجعة عقد S071 تمهيداً لتنفيذه بعد إغلاق اعتماد S070."
+    "current_summary_ar": "المطوّر الوحيد النشط يعمل على S058. سُلّم مصدر S070 الكامل مع واجهة انتقالات واختبارات مصدرية، لكنه ينتظر دمج المرشح بعد تحرير مسار metadata المشترك. فحص S071 مكتمل للقراءة فقط وينتظر اعتماد S070.",
+    "next_step_ar": "استكمال تسليم S058 ثم دمج ومراجعة S070 وتسجيل حدث التسليم قبل تعيين S071؛ لا تشغيل لاختبارات أو أدوات تحقق."
   },
   "tasks": [
     {
@@ -1547,9 +1515,9 @@
       "agent_id": "/root/s070_preflight",
       "assignment_at": "2026-12-05T15:51:55+02:00",
       "start_at": "2026-12-05T15:51:55+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-05T16:00:29+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-05T15:51:55+02:00",
+      "observed_at": "2026-12-05T16:00:29+02:00",
       "candidate_sha": "167fec05d98f9ce6bde5693206536fc7bade7390",
       "candidate_tree": "01d43ccc61c7b922d02ae753a285749d365b6efa",
       "worktree": "/workspace/Ventio-wave02-s070-ui",
@@ -1563,7 +1531,9 @@
         "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
         "docs/verification/STAGE070_DOCUMENT_LIFECYCLE_ACCEPTANCE.md"
       ],
-      "disposition": "IMPLEMENTING_SOURCE_ONLY_NO_PRODUCT_EXECUTION"
+      "disposition": "SOURCE_DELIVERED_REVIEWED_WAITING_FOR_CANDIDATE_INTEGRATION",
+      "delivery_sha": "d1232f7f7083d2aef4be2cce5460f9a95f40d2c5",
+      "delivery_tree": "bf4cf0a89fc6e43635d72cc17a994a871c7160cd"
     },
     {
       "task_id": "W02-S071-RULE-CONTRACT",
@@ -1572,9 +1542,9 @@
       "agent_id": "/root/s056_preflight",
       "assignment_at": "2026-12-05T15:56:04+02:00",
       "start_at": "2026-12-05T15:56:04+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-05T15:58:34+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-05T15:56:04+02:00",
+      "observed_at": "2026-12-05T15:58:34+02:00",
       "candidate_sha": "167fec05d98f9ce6bde5693206536fc7bade7390",
       "candidate_tree": "01d43ccc61c7b922d02ae753a285749d365b6efa",
       "worktree": "/workspace/Ventio-wave02-s071-preflight",
@@ -1584,7 +1554,9 @@
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
       "owned_paths": [],
-      "disposition": "READ_ONLY_PREFLIGHT_ACTIVE_S070_DEPENDENCY"
+      "disposition": "READ_ONLY_PREFLIGHT_DELIVERED_S070_DEPENDENCY_REMAINS",
+      "delivery_sha": "160d87a5c88c1e611a5f020b4684d533b44badd4",
+      "delivery_tree": "1bf2ed98d0f6f80956160c6f09f6baddb8b4a784"
     }
   ],
   "stage_times": {
@@ -2578,8 +2550,8 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
         "test_name": "S070-RECORD-LOCK01 trusted update rejects locked documents after reopen",
-        "source_sha": "24a3d3421bc652706eff99320b686cd900d2b26c",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/24a3d3421bc652706eff99320b686cd900d2b26c/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "source_sha": "d1232f7f7083d2aef4be2cce5460f9a95f40d2c5",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/d1232f7f7083d2aef4be2cce5460f9a95f40d2c5/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
         "case_id": "S070-RECORD-LOCK01",
         "new_or_materially_updated": true
       },
@@ -2589,8 +2561,8 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
         "test_name": "S070-DELETE-LOCK01 direct delete cannot bypass a submitted lifecycle lock",
-        "source_sha": "24a3d3421bc652706eff99320b686cd900d2b26c",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/24a3d3421bc652706eff99320b686cd900d2b26c/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "source_sha": "d1232f7f7083d2aef4be2cce5460f9a95f40d2c5",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/d1232f7f7083d2aef4be2cce5460f9a95f40d2c5/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
         "case_id": "S070-DELETE-LOCK01",
         "new_or_materially_updated": true
       },
@@ -2600,8 +2572,8 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
         "test_name": "S070-KANBAN-LOCK01 Kanban restores a card when lifecycle blocks its move",
-        "source_sha": "24a3d3421bc652706eff99320b686cd900d2b26c",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/24a3d3421bc652706eff99320b686cd900d2b26c/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "source_sha": "d1232f7f7083d2aef4be2cce5460f9a95f40d2c5",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/d1232f7f7083d2aef4be2cce5460f9a95f40d2c5/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
         "case_id": "S070-KANBAN-LOCK01",
         "new_or_materially_updated": true
       },
@@ -2611,8 +2583,8 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
         "test_name": "S070-IMPORT-LOCK01 CSV lifecycle failure rolls back the entire batch",
-        "source_sha": "24a3d3421bc652706eff99320b686cd900d2b26c",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/24a3d3421bc652706eff99320b686cd900d2b26c/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "source_sha": "d1232f7f7083d2aef4be2cce5460f9a95f40d2c5",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/d1232f7f7083d2aef4be2cce5460f9a95f40d2c5/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
         "case_id": "S070-IMPORT-LOCK01",
         "new_or_materially_updated": true
       },
@@ -2776,8 +2748,8 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
         "test_name": "S070-PERMISSION01 transitions require the declared edge permission",
-        "source_sha": "24a3d3421bc652706eff99320b686cd900d2b26c",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/24a3d3421bc652706eff99320b686cd900d2b26c/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "source_sha": "d1232f7f7083d2aef4be2cce5460f9a95f40d2c5",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/d1232f7f7083d2aef4be2cce5460f9a95f40d2c5/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
         "case_id": "S070-PERMISSION01",
         "new_or_materially_updated": true
       },
@@ -2787,13 +2759,46 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
         "test_name": "S070-ROLLBACK01 failed history append rolls back state and audit together",
-        "source_sha": "24a3d3421bc652706eff99320b686cd900d2b26c",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/24a3d3421bc652706eff99320b686cd900d2b26c/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "source_sha": "d1232f7f7083d2aef4be2cce5460f9a95f40d2c5",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/d1232f7f7083d2aef4be2cce5460f9a95f40d2c5/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
         "case_id": "S070-ROLLBACK01",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart::S070-UI01 detail action applies an allowed local transition and refreshes",
+        "stage_id": "070",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "test_name": "S070-UI01 detail action applies an allowed local transition and refreshes",
+        "source_sha": "d1232f7f7083d2aef4be2cce5460f9a95f40d2c5",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/d1232f7f7083d2aef4be2cce5460f9a95f40d2c5/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "case_id": "S070-UI01",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart::S070-UI02 detail actions hide transitions without edge permission",
+        "stage_id": "070",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "test_name": "S070-UI02 detail actions hide transitions without edge permission",
+        "source_sha": "d1232f7f7083d2aef4be2cce5460f9a95f40d2c5",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/d1232f7f7083d2aef4be2cce5460f9a95f40d2c5/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "case_id": "S070-UI02",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart::S070-UI03 stale detail transition reloads current state safely",
+        "stage_id": "070",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "test_name": "S070-UI03 stale detail transition reloads current state safely",
+        "source_sha": "d1232f7f7083d2aef4be2cce5460f9a95f40d2c5",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/d1232f7f7083d2aef4be2cce5460f9a95f40d2c5/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "case_id": "S070-UI03",
         "new_or_materially_updated": true
       }
     ],
-    "known_subtotal": 92,
+    "known_subtotal": 95,
     "complete": false,
     "total": null,
     "scope": "S056/S057/S060/S063/S064/S065/S066/S068/S069/S070 only; partial inventory pending remaining S057-S075 source checkpoints"
@@ -3915,7 +3920,7 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "SOURCE_ONLY_IMPLEMENTATION_ACTIVE_S058_S070_UI_WITH_S071_READ_ONLY_PREFLIGHT",
+    "disposition": "S070_SOURCE_DELIVERED_PENDING_CANDIDATE_INTEGRATION_S058_ACTIVE",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -3963,7 +3968,7 @@
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T15:56:04+02:00"
+    "updated_at": "2026-12-05T16:03:04+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -4865,38 +4870,6 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED"
-      },
-      {
-        "slot": 2,
-        "id": "/root/s070_preflight",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S070-UI",
-        "attempt": 1,
-        "stage": "070",
-        "assignment_at": "2026-12-05T15:51:55+02:00",
-        "started_at": "2026-12-05T15:51:55+02:00",
-        "worktree": "/workspace/Ventio-wave02-s070-ui",
-        "branch": "worker/vads-wave-02-s070-ui",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED"
-      },
-      {
-        "slot": 3,
-        "id": "/root/s056_preflight",
-        "status": "PREFLIGHT_ACTIVE",
-        "task_id": "W02-S071-RULE-CONTRACT",
-        "attempt": 1,
-        "stage": "071",
-        "assignment_at": "2026-12-05T15:56:04+02:00",
-        "started_at": "2026-12-05T15:56:04+02:00",
-        "worktree": "/workspace/Ventio-wave02-s071-preflight",
-        "branch": "worker/vads-wave-02-s071-preflight",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED"
       }
     ],
     "owner_attention": {
@@ -4952,13 +4925,45 @@
         "delivered_at": "2026-12-05T15:44:13+02:00",
         "attempt": 1,
         "effective_effort": "UNVERIFIED"
+      },
+      {
+        "slot": 3,
+        "id": "/root/s056_preflight",
+        "status": "COMPLETED_READ_ONLY_PREFLIGHT",
+        "stage": "071",
+        "task_id": "W02-S071-RULE-CONTRACT/1",
+        "started_at": "2026-12-05T15:56:04+02:00",
+        "delivered_at": "2026-12-05T15:58:34+02:00",
+        "worktree": "/workspace/Ventio-wave02-s071-preflight",
+        "branch": "worker/vads-wave-02-s071-preflight",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "attempt": 1
+      },
+      {
+        "slot": 2,
+        "id": "/root/s070_preflight",
+        "status": "COMPLETED_SOURCE_ONLY_PENDING_INTEGRATION",
+        "stage": "070",
+        "task_id": "W02-S070-UI/1",
+        "started_at": "2026-12-05T15:51:53+02:00",
+        "delivered_at": "2026-12-05T16:00:29+02:00",
+        "worktree": "/workspace/Ventio-wave02-s070-ui",
+        "branch": "worker/vads-wave-02-s070-ui",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "attempt": 1
       }
     ]
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T15:56:04+02:00",
+    "checkpoint_at": "2026-12-05T16:03:04+02:00",
     "same_wave": true,
     "candidate_sha": "167fec05d98f9ce6bde5693206536fc7bade7390",
     "candidate_tree": "01d43ccc61c7b922d02ae753a285749d365b6efa",
@@ -4966,13 +4971,13 @@
     "queue_status_vocabulary_valid": true,
     "active_roster_matches_unique_open_attempts": true,
     "inventory_keys_unique": true,
-    "inventory_known_subtotal": 92,
+    "inventory_known_subtotal": 95,
     "inventory_complete": false,
     "timestamps_offset_aware": true,
     "remaining_blockers": [
       "D-W02-003 strictly holds product tests, analyzers, builds, CI and retries; no product command is running and all unexecuted cases remain NOT_RUN.",
-      "S058 and S070 transition-UI source-only implementation assignments are active in separate worktrees; candidate integration and programming-delivery events are pending source review.",
-      "S071 has a read-only rule-contract preflight active; implementation remains blocked by its S070 prerequisite. S059 and S067/S072-S075 remain dependency gated. Windows-native S056/S064/S065 obligations and comprehensive wave gate remain pending.",
+      "S058 implementation is active in the PageLayout portion of metadata.dart, renderer, and builder. S070 lifecycle Core/UI source is source-reviewed and delivered on branch d1232f7 but not integrated; wait for S058 to release the shared metadata file before candidate integration. No S070 delivery event yet.",
+      "S071 read-only preflight is complete but implementation must wait for S070 registry delivery. S059 and S067/S072-S075 remain dependency gated. Windows-native S056/S064/S065 obligations and comprehensive wave gate remain pending.",
       "Main registry revision 9 records nine programming deliveries; accepted baseline remains 55/99. Automatic dashboard projector remains sole publisher."
     ],
     "dashboard_or_main_modified": true,
