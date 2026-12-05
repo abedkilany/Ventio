@@ -72,3 +72,12 @@ This is an implementation contract only; it does not claim delivery or acceptanc
 ## S060 integration seam resolved — 2026-12-05T12:09:40+02:00
 
 S060's first composition assumption was wrong: `unified_workspace_shell.dart` does not own the local app service or section list. Worker inspection located the actual local section constructor in `packages/ventio_native_client/lib/src/application_builder/builder_studio_shell.dart`. Coordinator assigned that exact callsite for minimal search entry wiring to S060, while excluding unrelated shell behavior. Worker acknowledged and has not edited files at this correction checkpoint. No scope expanded into shared repository/store/metadata paths.
+
+## S068 contract design and task status — 2026-12-05T12:12:03+02:00
+
+- Re-read latest report branch at `90994a857e30310c690046b7ec04748c7b013697`; D-W02-001 and L-W02-001..003 unchanged.
+- S060 worker acknowledged the corrected entry path. New owned callsite is only the minimal local section/button wiring in `builder_studio_shell.dart`; `unified_workspace_shell.dart` is excluded. No S060 code edit was observed yet.
+- S068 local-import source trace is delivered. Its current core CSV parser/preview handles bounded parsing and typed values, but the Native path calls a Host preview endpoint and queues Host jobs; this fails local-only apply, create/update match selection and local outcome reconciliation. Stage remains NOT_STARTED.
+- Third slot is now on read-only task `W02-S068-CONTRACT` with `/root/s070_preflight`, reusing the clean `/workspace/Ventio-wave02-s068` worktree. It will propose local preview/apply, deterministic match/duplicate semantics, authorization, transaction/batch and result-report contracts; no edits/tests. S056 and S060 remain the two active implementation tasks, so no three-worker implementation fan-out is claimed.
+- Read VIMS metrics policy and VITO implementation policy for routing: metrics do not authorize tests; VITO identity is GitHub run ID + attempt + tested revision; exact case identities and actual timestamps are required. D-019 assigns portable Linux checks to Coordinator after a delivery checkpoint and Windows-specific checks to Lead. No VITO run or test has started.
+- Candidate remains unchanged; S056 modified only its isolated worktree. No test identities have been written, no tests ran, and no automatic CI/Windows dispatch/full regression/release/main merge occurred.
