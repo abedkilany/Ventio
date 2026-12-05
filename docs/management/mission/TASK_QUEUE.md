@@ -1028,3 +1028,8 @@ S070 has added the bounded exact-scope active mapping list API and will keep tra
 ### Record-form action worker started — 2026-12-05T22:18:05+02:00
 
 S063 confirmed the clean service API worktree at commit 3e0a33f and began the independent DynamicRecordFormPage action lane. It will only invoke an explicitly active mapping for a selected authorized reference and will preserve draft/save boundaries. FORM01–04 reserved, NOT_RUN. No checks ran.
+
+ 
+## S074 activation and form-path heartbeat — 2026-12-05T22:21:09+02:00
+
+S064 confirms explicit activation accepts any Core-valid mapping; only live/onSourceChange mappings persist source-change target bindings. Snapshot and live/manual mappings remain explicitly executable, not automatic. S070 is preserving no-op revisions and using same-transaction active resolution/effect/binding writes. S063 has begun the app-service active list wrapper and explicit form action using one exact-scope active map for a selected authorized reference; drafts and ordinary save remain inert. Case ranges remain disjoint. No checks ran.
