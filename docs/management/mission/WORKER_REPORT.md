@@ -1270,3 +1270,7 @@ Mutation hooks and additive table registration are implemented in the compositio
 ## S073 hook/recovery and S072 security cases integrated — 2026-12-05T21:32:10+02:00
 
 The candidate now includes the S073 outbox composition/hooks, exact-scope trigger binding registry, actor reauthorization adapter, terminal lease API and bounded explicit recovery facade. S073-NATIVE24–31 are inventoried NOT_RUN. S072 EXEC07–12 security/replay cases are also integrated and NOT_RUN. Remaining work is atomic graph-to-binding activation and concrete S075 action execution with ancestry propagation. No automated verification ran.
+
+### S075 Native executor roster correction — 2026-12-05T21:32:25+02:00
+
+Telemetry now records the active S075 executor assignment and exact fresh worktree/base. No verification is running.

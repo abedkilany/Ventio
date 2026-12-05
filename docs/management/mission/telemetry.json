@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T21:32:10+02:00",
+  "updated_at": "2026-12-05T21:32:25+02:00",
   "candidate": {
     "sha": "babd8a02dedee54d90703a3cbb3103b7ae2fe8ba",
     "tree": "62fc1c4ed1ed9e04b943c1647c9578f6532be58d"
   },
   "runtime": {
-    "as_of": "2026-12-05T21:32:10+02:00",
+    "as_of": "2026-12-05T21:32:25+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -41,12 +41,31 @@
       "effective_effort": "UNVERIFIED",
       "observed_at": "2026-12-05T20:49:48+02:00"
     },
-    "developers": [],
+    "developers": [
+      {
+        "slot": 3,
+        "id": "/root/s063_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S075-NATIVE-AUTOMATIC-EXECUTOR",
+        "attempt": 1,
+        "stage": "075",
+        "assignment_at": "2026-12-05T21:32:04+02:00",
+        "started_at": "2026-12-05T21:32:04+02:00",
+        "worktree": "/workspace/Ventio-wave02-s075-native-automatic-executor",
+        "branch": "worker/vads-wave-02-s075-native-automatic-executor",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T21:32:25+02:00",
+        "latest_progress": "Fresh clean worktree confirmed at candidate babd8a0; source design/implementation starting."
+      }
+    ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "S072 manual execution and security coverage are integrated source-only. S073 now includes outbox/hooks, resolver, actor auth, dispatcher, terminal API and bounded recovery source; binding activation and automatic action executor remain open. S075 Native action executor is active.",
+    "current_summary_ar": "S072/S073 source integrations and authored NOT_RUN cases are on candidate babd8a0; S075 Native automatic executor is the active implementation lane.",
     "next_step_ar": "Implement S075 transaction-bound executor and atomic S072 activation-to-binding bridge while preserving ancestry, idempotency and authorization; no automated checks."
   },
   "tasks": [
@@ -3672,6 +3691,33 @@
       ],
       "disposition": "S073_NATIVE_BOUNDED_RECOVERY_INTEGRATED_PARTIAL",
       "latest_status": "Recovery source commits 5e591c4/afa675c integrated at candidate 5e591c4 then carried forward to babd8a0. Explicit sequential recovery 1–100, stops no-work/reentry/lease-loss, immutable outcome summary. Four identities NATIVE28–31 NOT_RUN; no checks."
+    },
+    {
+      "task_id": "W02-S075-NATIVE-AUTOMATIC-EXECUTOR",
+      "attempt": 1,
+      "stage_id": "075",
+      "agent_id": "/root/s063_preflight",
+      "assignment_at": "2026-12-05T21:32:04+02:00",
+      "start_at": "2026-12-05T21:32:04+02:00",
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T21:32:25+02:00",
+      "candidate_sha": "babd8a02dedee54d90703a3cbb3103b7ae2fe8ba",
+      "candidate_tree": "62fc1c4ed1ed9e04b943c1647c9578f6532be58d",
+      "worktree": "/workspace/Ventio-wave02-s075-native-automatic-executor",
+      "branch": "worker/vads-wave-02-s075-native-automatic-executor",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "New S075 Native automatic action executor implementing S073 dispatcher action port",
+        "S072 transaction-bound graph execution API in LocalRecordRepository",
+        "Focused S075 Native executor source tests",
+        "S075 trace"
+      ],
+      "disposition": "S075_NATIVE_AUTOMATIC_EXECUTOR_ACTIVE",
+      "latest_status": "Implement transaction-bound S072 graph execution as S073 dispatcher action port, exact event actor/current authorization, stable AutomaticActionIdempotencyKey-to-receipt mapping, active graph/package/schema/permission revalidation, no messages/network, and LocalLifecycleMutationContext ancestry forwarding. Fail closed on ambiguous event-to-graph alias; do not invent bindings. Tests NOT_RUN; no checks."
     }
   ],
   "stage_times": {
@@ -8830,7 +8876,26 @@
   },
   "assignment_slots": {
     "selected_concurrency": 1,
-    "workers": [],
+    "workers": [
+      {
+        "slot": 3,
+        "id": "/root/s063_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S075-NATIVE-AUTOMATIC-EXECUTOR",
+        "attempt": 1,
+        "stage": "075",
+        "assignment_at": "2026-12-05T21:32:04+02:00",
+        "started_at": "2026-12-05T21:32:04+02:00",
+        "worktree": "/workspace/Ventio-wave02-s075-native-automatic-executor",
+        "branch": "worker/vads-wave-02-s075-native-automatic-executor",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T21:32:25+02:00",
+        "latest_progress": "Fresh clean worktree confirmed at candidate babd8a0; source design/implementation starting."
+      }
+    ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
@@ -10371,6 +10436,21 @@
         "started_at": "2026-12-05T21:24:59+02:00",
         "worktree": "PENDING_FRESH_WORKTREE_CONFIRMATION",
         "branch": "worker/vads-wave-02-s073-bounded-recovery",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED"
+      },
+      {
+        "slot": 3,
+        "id": "/root/s063_preflight",
+        "status": "IMPLEMENTING",
+        "stage": "075",
+        "task_id": "W02-S075-NATIVE-AUTOMATIC-EXECUTOR",
+        "attempt": 1,
+        "started_at": "2026-12-05T21:32:04+02:00",
+        "worktree": "/workspace/Ventio-wave02-s075-native-automatic-executor",
+        "branch": "worker/vads-wave-02-s075-native-automatic-executor",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
