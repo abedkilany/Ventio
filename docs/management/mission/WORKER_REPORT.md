@@ -1422,3 +1422,11 @@ Owner's acceleration directive acknowledged. Three Luna/High-requested workers a
 3. `/root/s056_preflight`, `W02-S075-AUTOMATION-GAP-CLOSURE`, `/workspace/Ventio-wave02-s075-gap-closure`, branch `worker/vads-wave-02-s075-gap-closure`; started `2026-12-05T22:42:46+02:00`. Owns S075 executor/receipt, tests and trace for unsafe action rejection, ancestry, idempotency and terminal failure behavior.
 
 All source cases remain NOT_RUN. No tests, analyzers, formatters, builds, CI, Wave01 commands, release, or main merge were run/authorized. Candidate remains at `991d42e`; coordinator is integrating the delivered S074 record adapter plus S063 S073/S074 service wrappers. Dashboard publication remains automatic-projector-only. Effective worker model/effort remain UNVERIFIED.
+
+### Candidate integration and S071 checkpoint — 2026-12-05T22:45:59+02:00
+
+Integrated/pushed candidate `59dc190be11adc9c36e730b8f712538e54110c3f` / tree `8469bf242c1e132ba3059012ad076bfa540fd8b6`. It now contains S074 transaction-bound record adapter/store APIs (`e913c04`), S074 activate/deactivate UI (`c056138`), S074 service wrappers (`3e0a33f`), S074 form action (`e0d8d2c`), and S073 manual recovery service wrapper (`65f016a`), in addition to prior S074 binding repository. All new authored IDs remain NOT_RUN.
+
+S071 route baseline already implemented active-installed-only entry and rechecks; worker added `S071-ROUTE06 stale active entry rechecks installation state before navigation` plus acceptance trace in commit `cb29482`, integrated as `59dc190`. No verification ran. The available slot is assigned to `/root/s063_kanban_impl` for S072 Core execution gap closure, isolated at `/workspace/Ventio-wave02-s072-core-gap-closure`, branch `worker/vads-wave-02-s072-core-gap-closure`, start `2026-12-05T22:45:29+02:00`; it owns Core S072 evaluator/contract source and tests/trace.
+
+The active three paths are S072 Core, S073 Native before-commit execution, and S075 Native automation gap closure. S073 transaction hooks overlap the just-integrated S074 repository/store files; coordinator advised the S073 worker to incorporate the current candidate before extending those hooks. No tests, analyzers, formatters, builds, CI, or Wave01 commands ran. Candidate remains unaccepted and all authored identities remain NOT_RUN.

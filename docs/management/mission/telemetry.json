@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T22:43:34+02:00",
+  "updated_at": "2026-12-05T22:45:59+02:00",
   "candidate": {
-    "sha": "991d42e77bf8dcb219023cf52d7d6ba8f51c6616",
-    "tree": "e018a7bc91dd670a6bb7d888bdea9d31fb111aba"
+    "sha": "59dc190be11adc9c36e730b8f712538e54110c3f",
+    "tree": "8469bf242c1e132ba3059012ad076bfa540fd8b6"
   },
   "runtime": {
-    "as_of": "2026-12-05T22:43:34+02:00",
+    "as_of": "2026-12-05T22:45:59+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -46,19 +46,19 @@
         "slot": 1,
         "id": "/root/s063_kanban_impl",
         "status": "IMPLEMENTING",
-        "task_id": "W02-S071-ROUTE-WIRING",
+        "task_id": "W02-S072-CORE-EXECUTION-GAP-CLOSURE",
         "attempt": 1,
-        "stage": "071",
-        "assignment_at": "2026-12-05T22:42:30+02:00",
-        "started_at": "2026-12-05T22:42:39+02:00",
-        "worktree": "/workspace/Ventio-wave02-s071-route-wiring",
-        "branch": "worker/vads-wave-02-s071-route-wiring",
+        "stage": "072",
+        "assignment_at": "2026-12-05T22:45:20+02:00",
+        "started_at": "2026-12-05T22:45:29+02:00",
+        "worktree": "/workspace/Ventio-wave02-s072-core-gap-closure",
+        "branch": "worker/vads-wave-02-s072-core-gap-closure",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T22:42:39+02:00",
-        "latest_progress": "Route wiring started from candidate 991d42e; S071 source cases will remain NOT_RUN."
+        "observed_at": "2026-12-05T22:45:29+02:00",
+        "latest_progress": "Inspecting S072 Core evaluator and adding/closing focused nested-branch or duplicate-target source coverage; no checks."
       },
       {
         "slot": 2,
@@ -75,8 +75,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T22:42:55+02:00",
-        "latest_progress": "Implementing transaction-bound before-commit handler path; preserving actor authorization, scope, recursion, idempotency and no background dispatch."
+        "observed_at": "2026-12-05T22:45:59+02:00",
+        "latest_progress": "Implementing transaction-bound before-commit handlers; coordinator advised incorporating latest S074 LocalRecordRepository/Store integration before editing overlapping hooks."
       },
       {
         "slot": 3,
@@ -93,16 +93,16 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T22:42:46+02:00",
-        "latest_progress": "Reviewing concrete S075 executor gaps and implementing source/tests/trace; tests remain NOT_RUN."
+        "observed_at": "2026-12-05T22:45:59+02:00",
+        "latest_progress": "Implementing concrete S075 executor safety/ancestry/idempotency gaps and source cases; no checks."
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "إعادة توزيع التنفيذ: S071 توصيل المسار، S073 تنفيذ قبل الالتزام ضمن المعاملة، وS075 سد فجوات التنفيذ؛ دمج تسليمات S074 يجري بالتوازي.",
-    "next_step_ar": "إدماج تسليم S074 الأصلي وغلافي خدمة S073/S074؛ متابعة مسارات S071/S073/S075 بالتوازي دون تشغيل أي تحقق.",
+    "current_summary_ar": "تسليمات S074 الأصلية وغلاف استرداد S073 مدمجة؛ التنفيذ المتوازي مستمر في S072 وS073 وS075.",
+    "next_step_ar": "توحيد نقطة أساس S073 مع دمج S074، ثم دمج تسليمات العاملين مع بقاء جميع حالات الاختبار NOT_RUN.",
     "selected_concurrency": 3
   },
   "tasks": [
@@ -3976,19 +3976,19 @@
       "agent_id": "/root/s063_kanban_impl",
       "assignment_at": "2026-12-05T22:42:30+02:00",
       "start_at": "2026-12-05T22:42:39+02:00",
-      "delivery_at": null,
-      "integration_at": null,
-      "observed_at": "2026-12-05T22:42:39+02:00",
-      "candidate_sha": "991d42e77bf8dcb219023cf52d7d6ba8f51c6616",
-      "candidate_tree": "e018a7bc91dd670a6bb7d888bdea9d31fb111aba",
+      "delivery_at": "2026-12-05T22:44:51+02:00",
+      "integration_at": "2026-12-05T22:44:51+02:00",
+      "observed_at": "2026-12-05T22:45:59+02:00",
+      "candidate_sha": "59dc190be11adc9c36e730b8f712538e54110c3f",
+      "candidate_tree": "8469bf242c1e132ba3059012ad076bfa540fd8b6",
       "worktree": "/workspace/Ventio-wave02-s071-route-wiring",
       "branch": "worker/vads-wave-02-s071-route-wiring",
       "requested_model": "gpt-6-luna",
       "requested_effort": "high",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "disposition": "IMPLEMENTING_SOURCE_ONLY",
-      "latest_status": "Route wiring started from candidate 991d42e; S071 source cases will remain NOT_RUN. No tests, analyzers, formatters, builds or CI."
+      "disposition": "S071_ROUTE_STALE_STATE_CASE_INTEGRATED",
+      "latest_status": "Baseline already had active-installed-only route and rechecks; added S071-ROUTE06 stale-state test and trace, NOT_RUN. Commit cb29482 integrated as candidate 59dc190. No checks."
     },
     {
       "task_id": "W02-S073-BEFORE-COMMIT-EXECUTION",
@@ -3999,9 +3999,9 @@
       "start_at": "2026-12-05T22:42:55+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T22:42:55+02:00",
-      "candidate_sha": "991d42e77bf8dcb219023cf52d7d6ba8f51c6616",
-      "candidate_tree": "e018a7bc91dd670a6bb7d888bdea9d31fb111aba",
+      "observed_at": "2026-12-05T22:45:59+02:00",
+      "candidate_sha": "59dc190be11adc9c36e730b8f712538e54110c3f",
+      "candidate_tree": "8469bf242c1e132ba3059012ad076bfa540fd8b6",
       "worktree": "/workspace/Ventio-wave02-s073-before-commit",
       "branch": "worker/vads-wave-02-s073-before-commit",
       "requested_model": "gpt-6-luna",
@@ -4009,7 +4009,7 @@
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
       "disposition": "IMPLEMENTING_SOURCE_ONLY",
-      "latest_status": "Implementing transaction-bound before-commit handler path; preserving actor authorization, scope, recursion, idempotency and no background dispatch. No tests, analyzers, formatters, builds or CI."
+      "latest_status": "Implementation underway; coordinator advised incorporating latest S074 LocalRecordRepository/Store commits because transaction-hook paths overlap. No checks."
     },
     {
       "task_id": "W02-S075-AUTOMATION-GAP-CLOSURE",
@@ -4031,6 +4031,31 @@
       "effective_effort": "UNVERIFIED",
       "disposition": "IMPLEMENTING_SOURCE_ONLY",
       "latest_status": "Reviewing concrete S075 executor gaps and implementing source/tests/trace; tests remain NOT_RUN. No tests, analyzers, formatters, builds or CI."
+    },
+    {
+      "task_id": "W02-S072-CORE-EXECUTION-GAP-CLOSURE",
+      "attempt": 1,
+      "stage_id": "072",
+      "agent_id": "/root/s063_kanban_impl",
+      "assignment_at": "2026-12-05T22:45:20+02:00",
+      "start_at": "2026-12-05T22:45:29+02:00",
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T22:45:29+02:00",
+      "candidate_sha": "59dc190be11adc9c36e730b8f712538e54110c3f",
+      "candidate_tree": "8469bf242c1e132ba3059012ad076bfa540fd8b6",
+      "worktree": "/workspace/Ventio-wave02-s072-core-gap-closure",
+      "branch": "worker/vads-wave-02-s072-core-gap-closure",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "Core S072 evaluator/contract source",
+        "Core S072 tests and trace"
+      ],
+      "disposition": "IMPLEMENTING_SOURCE_ONLY",
+      "latest_status": "Checking for concrete nested-branch or duplicate-target implementation gap; author focused source cases if missing. All NOT_RUN; no verification."
     }
   ],
   "stage_times": {
@@ -4127,32 +4152,32 @@
     "071": {
       "started_at": "2026-12-05T17:04:16+02:00",
       "completed_at": null,
-      "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
-      "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
+      "candidate_sha": "59dc190be11adc9c36e730b8f712538e54110c3f",
+      "candidate_tree": "8469bf242c1e132ba3059012ad076bfa540fd8b6"
     },
     "072": {
-      "started_at": null,
+      "started_at": "2026-12-05T22:45:29+02:00",
       "completed_at": null,
-      "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
-      "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
+      "candidate_sha": "59dc190be11adc9c36e730b8f712538e54110c3f",
+      "candidate_tree": "8469bf242c1e132ba3059012ad076bfa540fd8b6"
     },
     "073": {
-      "started_at": null,
+      "started_at": "2026-12-05T22:42:55+02:00",
       "completed_at": null,
-      "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
-      "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
+      "candidate_sha": "59dc190be11adc9c36e730b8f712538e54110c3f",
+      "candidate_tree": "8469bf242c1e132ba3059012ad076bfa540fd8b6"
     },
     "074": {
       "started_at": null,
       "completed_at": null,
-      "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
-      "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
+      "candidate_sha": "59dc190be11adc9c36e730b8f712538e54110c3f",
+      "candidate_tree": "8469bf242c1e132ba3059012ad076bfa540fd8b6"
     },
     "075": {
-      "started_at": null,
+      "started_at": "2026-12-05T22:42:46+02:00",
       "completed_at": null,
-      "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
-      "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
+      "candidate_sha": "59dc190be11adc9c36e730b8f712538e54110c3f",
+      "candidate_tree": "8469bf242c1e132ba3059012ad076bfa540fd8b6"
     }
   },
   "interruptions": [
@@ -7108,9 +7133,21 @@
         "case_id": "S075-NATIVE10",
         "new_or_materially_updated": true,
         "result": "NOT_RUN"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart::S071-ROUTE06 stale active entry rechecks installation state before navigation",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart",
+        "test_name": "S071-ROUTE06 stale active entry rechecks installation state before navigation",
+        "source_sha": "e93d1d0f2c5f39d3ba73620ed662ed9566ef0ef7",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/59dc190be11adc9c36e730b8f712538e54110c3f/packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart",
+        "case_id": "S071-ROUTE06",
+        "new_or_materially_updated": true,
+        "result": "NOT_RUN"
       }
     ],
-    "known_subtotal": 203,
+    "known_subtotal": 257,
     "complete": false,
     "total": null,
     "scope": "S056/S057/S060/S063/S064/S065/S066/S068/S069/S070 only; partial inventory pending remaining S057-S075 source checkpoints"
@@ -8232,13 +8269,13 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S072_S074_NATIVE_AND_S075_CORE_IMPLEMENTING",
+    "disposition": "S072_S073_S075_IMPLEMENTING; S074_S073_SOURCE_INTEGRATED",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
     "report_branch": "reports/vads-wave-02",
-    "candidate_sha": "1b7fbfe446fcf7fa82c1ef24d01c2fe5b6c3d99e",
-    "candidate_tree": "bc67864c309eb0d97b7aa7c1c9f6e269397101f8",
+    "candidate_sha": "59dc190be11adc9c36e730b8f712538e54110c3f",
+    "candidate_tree": "8469bf242c1e132ba3059012ad076bfa540fd8b6",
     "assignments": [
       "W02-S057-PREFLIGHT-UPDATE/1",
       "W02-S074-PREFLIGHT/1",
@@ -8347,11 +8384,15 @@
       "W02-S074-CORE-MAPPING/1",
       "W02-S074-CORE-MAPPING-REVIEW/1",
       "W02-S074-REFERENCE-OWNER-ALIAS-FIX/1",
-      "W02-S074-NATIVE-MAPPING-EXECUTOR/1"
+      "W02-S074-NATIVE-MAPPING-EXECUTOR/1",
+      "W02-S071-ROUTE-WIRING/1",
+      "W02-S072-CORE-EXECUTION-GAP-CLOSURE/1",
+      "W02-S073-BEFORE-COMMIT-EXECUTION/1",
+      "W02-S075-AUTOMATION-GAP-CLOSURE/1"
     ],
     "verification": "HOLD by D-W02-003; no product tests/analyzers/builds/CI/retries. All product identities remain NOT_RUN. One prohibited governance whitespace check (`git diff --check`) was disclosed in S072 documentation review; exit 0, no file change, exact invocation time unknown, nearest observation 20:09:04+02. No further checks are running.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T20:49:48+02:00"
+    "updated_at": "2026-12-05T22:45:59+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -9242,19 +9283,19 @@
         "slot": 1,
         "id": "/root/s063_kanban_impl",
         "status": "IMPLEMENTING",
-        "task_id": "W02-S071-ROUTE-WIRING",
+        "task_id": "W02-S072-CORE-EXECUTION-GAP-CLOSURE",
         "attempt": 1,
-        "stage": "071",
-        "assignment_at": "2026-12-05T22:42:30+02:00",
-        "started_at": "2026-12-05T22:42:39+02:00",
-        "worktree": "/workspace/Ventio-wave02-s071-route-wiring",
-        "branch": "worker/vads-wave-02-s071-route-wiring",
+        "stage": "072",
+        "assignment_at": "2026-12-05T22:45:20+02:00",
+        "started_at": "2026-12-05T22:45:29+02:00",
+        "worktree": "/workspace/Ventio-wave02-s072-core-gap-closure",
+        "branch": "worker/vads-wave-02-s072-core-gap-closure",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T22:42:39+02:00",
-        "latest_progress": "Route wiring started from candidate 991d42e; S071 source cases will remain NOT_RUN."
+        "observed_at": "2026-12-05T22:45:29+02:00",
+        "latest_progress": "Inspecting S072 Core evaluator and adding/closing focused nested-branch or duplicate-target source coverage; no checks."
       },
       {
         "slot": 2,
@@ -9271,8 +9312,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T22:42:55+02:00",
-        "latest_progress": "Implementing transaction-bound before-commit handler path; preserving actor authorization, scope, recursion, idempotency and no background dispatch."
+        "observed_at": "2026-12-05T22:45:59+02:00",
+        "latest_progress": "Implementing transaction-bound before-commit handlers; coordinator advised incorporating latest S074 LocalRecordRepository/Store integration before editing overlapping hooks."
       },
       {
         "slot": 3,
@@ -9289,15 +9330,15 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T22:42:46+02:00",
-        "latest_progress": "Reviewing concrete S075 executor gaps and implementing source/tests/trace; tests remain NOT_RUN."
+        "observed_at": "2026-12-05T22:45:59+02:00",
+        "latest_progress": "Implementing concrete S075 executor safety/ancestry/idempotency gaps and source cases; no checks."
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "إعادة توزيع التنفيذ: S071 توصيل المسار، S073 تنفيذ قبل الالتزام ضمن المعاملة، وS075 سد فجوات التنفيذ؛ دمج تسليمات S074 يجري بالتوازي.",
+    "current_summary_ar": "تسليمات S074 الأصلية وغلاف استرداد S073 مدمجة؛ التنفيذ المتوازي مستمر في S072 وS073 وS075.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -10884,20 +10925,20 @@
         "effective_effort": "UNVERIFIED"
       }
     ],
-    "next_step_ar": "إدماج تسليم S074 الأصلي وغلافي خدمة S073/S074؛ متابعة مسارات S071/S073/S075 بالتوازي دون تشغيل أي تحقق."
+    "next_step_ar": "توحيد نقطة أساس S073 مع دمج S074، ثم دمج تسليمات العاملين مع بقاء جميع حالات الاختبار NOT_RUN."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T22:43:34+02:00",
+    "checkpoint_at": "2026-12-05T22:45:59+02:00",
     "same_wave": true,
-    "candidate_sha": "991d42e77bf8dcb219023cf52d7d6ba8f51c6616",
-    "candidate_tree": "e018a7bc91dd670a6bb7d888bdea9d31fb111aba",
+    "candidate_sha": "59dc190be11adc9c36e730b8f712538e54110c3f",
+    "candidate_tree": "8469bf242c1e132ba3059012ad076bfa540fd8b6",
     "queue_rows_unique_for_scope": true,
     "queue_status_vocabulary_valid": true,
     "active_roster_matches_unique_open_attempts": true,
     "inventory_keys_unique": true,
-    "inventory_known_subtotal": 182,
+    "inventory_known_subtotal": 257,
     "inventory_complete": false,
     "timestamps_offset_aware": true,
     "remaining_blockers": [

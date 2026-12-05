@@ -1083,3 +1083,9 @@ S063 started a fresh isolated service worktree from exact candidate 991d42e to e
 | W02-S075-AUTOMATION-GAP-CLOSURE | S075 | `/root/s056_preflight` | `/workspace/Ventio-wave02-s075-gap-closure` / `worker/vads-wave-02-s075-gap-closure` | 22:42:46+02 | IMPLEMENTING; close concrete executor gaps and author source cases/trace; identities NOT_RUN. |
 
 S072 source implementation is present on candidate; its source identities remain NOT_RUN. S074 integration is coordinator-owned and underway. No automatic checks or dashboard edits.
+
+### 22:45:59+02 integration and reassignment update
+
+- Candidate advanced to `59dc190be11adc9c36e730b8f712538e54110c3f` / `8469bf242c1e132ba3059012ad076bfa540fd8b6`; S074 record adapter/store, activation UI, service/form actions and S073 manual recovery service wrapper are integrated.
+- S071 route wiring was already present; `S071-ROUTE06` stale-state source case and trace were integrated from `cb29482`, remains NOT_RUN.
+- The available worker slot now owns `W02-S072-CORE-EXECUTION-GAP-CLOSURE` in `/workspace/Ventio-wave02-s072-core-gap-closure`; active concurrency remains three: S072 Core, S073 before-commit Native, S075 automation Native.
