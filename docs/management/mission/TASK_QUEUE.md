@@ -1,5 +1,15 @@
 # Task queue — VADS-WAVE-02
 
+## Urgent three-worker implementation checkpoint — 2026-12-05T21:49:07+02:00
+
+Candidate `worker/vads-wave-02` is ``fc3eb632dad41a97a1a1246e45269a46155050db`` / tree ``92c8b918cd1a76ce790cdff6552cd1cbc84e6b36``. Three isolated implementation assignments are active with disjoint ownership:
+
+1. `/root/s063_preflight` — **W02-S075-NATIVE-AUTOMATIC-EXECUTOR/1** in `/workspace/Ventio-wave02-s075-native-automatic-executor` (`worker/vads-wave-02-s075-native-automatic-executor`): transaction-bound graph execution and concrete S073 dispatch action executor; owns `LocalRecordRepository`, its new executor, focused tests and S075 trace.
+2. `/root/s064_calendar` — **W02-S074-MAPPING-AUTHORING/1** in `/workspace/Ventio-wave02-s074-mapping-authoring` (`worker/vads-wave-02-s074-mapping-authoring`): mapping editor, bounded identity-scoped local drafts, Extension Details/Studio entry, focused tests, S074 trace, and required English editor labels.
+3. `/root/s070_preflight` — **W02-S074-LIVE-SOURCE-REFRESH/1** in `/workspace/Ventio-wave02-s074-live-source-refresh` (`worker/vads-wave-02-s074-live-source-refresh`): exact-scope transaction-bound live `onSourceChange` coordinator and its focused tests on new paths; excludes `LocalRecordRepository`, `LocalExtensionStore`, editor/Studio files and S074 trace.
+
+All source test identities remain **NOT_RUN**. No tests, analyzers, formatters, builds, CI or Wave01 tests were run. Candidate/report pointers are aligned; the dashboard remains projector-owned.
+
 ## Latest coordinated checkpoint — 2026-12-05T20:49:48+02:00
 
 Report head before this checkpoint: `d16cda2`. Candidate `cbe85535ea406f2aad9ee256437c75b66569b599` / tree `eeeee1a6646b5d25687f4f42b33fed99e411d6d2`; canonical main state `9ca61ae73f24489a2a9806d3ad4dfa933c0ec5db`, registry revision/event 17, expected 70/99, accepted 55/99. S071 route and RUNUI denial source plus S072 pure Core evaluator/cases are integrated as partial source slices. S071 RUNUI01–04/ROUTE01–05, S072 CORE01–05/EVAL01–05, S073 CORE01–05, and six S072 authoring/draft identities remain NOT_RUN. Inventory is 191 unique partial identities. D-W02-003 holds product checks. One accidental prohibited `git diff --check` in S072 documentation review exited 0 with no file changes; exact time unknown, nearest observation 20:09:04+02. No main merge/release; automatic dashboard projector remains sole dashboard publisher.

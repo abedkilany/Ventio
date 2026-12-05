@@ -1302,3 +1302,8 @@ Candidate fc3eb63 includes four S075 binding activation source tests, all NOT_RU
 ### Active concurrency checkpoint — 2026-12-05T21:45:29+02:00
 
 S056's S075 binding activation tests are integrated. S063 continues transaction-bound S075 execution; S064 has a fresh S074 editor/draft worktree. Two implementation lanes remain active while preserving non-overlapping file ownership; no checks run.
+
+
+## Urgent three-worker implementation checkpoint — 2026-12-05T21:49:07+02:00
+
+The revised roster now uses all three independent implementation paths: S075 transaction-bound automatic execution; S074 mapping authoring and identity-scoped drafts; and S074 exact-scope live source-change refresh. Worker assignments and owned paths are recorded in `TASK_QUEUE.md` and `telemetry.json`. Candidate is fc3eb632dad41a97a1a1246e45269a46155050db / tree 92c8b918cd1a76ce790cdff6552cd1cbc84e6b36. Source tests remain NOT_RUN; no automated checks ran.
