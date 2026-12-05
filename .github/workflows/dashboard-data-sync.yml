@@ -11,6 +11,9 @@ on:
       - 'tools/progress/interruptions.py'
       - 'tools/progress/test_sync_report.py'
       - 'tools/progress/build_dashboard.py'
+      - 'tools/progress/vims.py'
+      - 'tools/progress/test_vims.py'
+      - 'tools/progress/dashboard.template.html'
   schedule:
     - cron: '3,8,13,18,23,28,33,38,43,48,53,58 * * * *'
   workflow_dispatch:
@@ -21,6 +24,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   sync:
+    if: ${{ github.ref_name == 'main' || github.ref_name == 'reports/vads-wave-01' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -42,15 +46,43 @@ jobs:
             report=$(git rev-parse origin/reports/vads-wave-01)
             python3 tools/progress/test_sync_report.py
             python3 tools/progress/sync_report.py "$report"
+            git fetch --no-tags --depth=1 origin ff05f26016d56b379de7cc1f6c048ce4f78a8a9e
+            python3 tools/progress/test_vims.py
+            python3 tools/progress/vims.py
             if git diff --quiet -- tools/progress/progress-data.json; then
               echo "Dashboard already reconciled"
               exit 0
             fi
             git add -- tools/progress/progress-data.json
             test "$(git diff --cached --name-only)" = "tools/progress/progress-data.json"
-            git commit -m "Dashboard: reconcile authoritative report state"
+            git commit -m "[skip ci] Dashboard: reconcile authoritative report and VIMS metrics"
             if git push origin HEAD:refs/heads/main; then exit 0; fi
             sleep "$attempt"
           done
           echo "::error::Dashboard publication failed after safe retries"
           exit 1
+
+  validate-vims:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref_name != 'main' && github.ref_name != 'reports/vads-wave-01' }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Fetch immutable pre-Wave02 baseline
+        run: git fetch --no-tags --depth=1 origin ff05f26016d56b379de7cc1f6c048ce4f78a8a9e
+      - name: Verify VIMS and render dashboard snapshot without product tests
+        run: |
+          python3 tools/progress/test_vims.py
+          python3 tools/progress/vims.py --output /tmp/vims/progress-data.json
+          PYTHONPATH=tools/progress python3 -c 'import pathlib, build_dashboard as b; pathlib.Path("/tmp/vims/Progress.html").write_text(b.render(pathlib.Path("/tmp/vims/progress-data.json")),encoding="utf-8")'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vims-baseline
+          path: /tmp/vims/
+          if-no-files-found: error
