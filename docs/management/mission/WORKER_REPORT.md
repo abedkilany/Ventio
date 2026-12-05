@@ -1278,3 +1278,7 @@ Telemetry now records the active S075 executor assignment and exact fresh worktr
 ## Three-worker S072/S073/S075 execution roster — 2026-12-05T21:35:24+02:00
 
 Three active isolated assignments are published in TASK_QUEUE and telemetry: S075 Native executor in LocalRecordRepository/new executor paths, S072/S073 activation request/API surface in model/contract/LocalApplicationService paths, and new S075 binding activation tests in a separate test file. The shared `automaticActions` request API is coordinated between workers; test IDs are reserved without overlap. All tests remain NOT_RUN.
+
+### Activation scope decision — 2026-12-05T21:35:19+02:00
+
+The atomic activation API now has an explicit exact `automaticActionScope`, mandatory only when automatic definitions are attached. No wildcard/default scope is allowed; tests will cover absence/invalidity and exact scope. No automated checks run.

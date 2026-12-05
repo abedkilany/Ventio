@@ -925,3 +925,7 @@ The active S075 Native automatic executor task is explicitly recorded in the tas
 3. `/root/s056_preflight` (Luna/High requested), `/workspace/Ventio-wave02-s075-binding-tests` / `worker/vads-wave-02-s075-binding-tests`: author only new activation binding source tests S075-NATIVE07–10, NOT_RUN, against S064 API/S063 implementation.
 
 These paths are separated by file ownership and honor the real repository/API dependency. No product tests, checks, analyzers, formatters, builds or CI will run.
+
+## Atomic activation scope decision — 2026-12-05T21:35:19+02:00
+
+S072 graph activation accepts optional `automaticActionScope`; it is required and validated whenever `automaticActions` is nonempty, and remains null for manual-only activations. Every binding is scoped to that exact organization/company/branch tuple; there is no wildcard or inferred scope. S063 will persist graph+bindings in the same transaction using that same explicit scope. S056's source tests will cover missing/invalid scope and exact-scope binding. This keeps the public request, registry and executor aligned without a new approval wait.
