@@ -987,3 +987,7 @@ Coordinator integrated the independently reviewed S071 manual runner UI and S073
 ### S071 runner route implementation heartbeat — 2026-12-05T19:31:24+02:00
 
 Coordinator observed the assigned `extension_details_page.dart` and Native English localization paths modified in the isolated route worktree. The route test source and S071 trace update remain pending. No checks or candidate integration.
+
+### S071 runner route finalization heartbeat — 2026-12-05T19:32:43+02:00
+
+Worker reports an installed-active-only S071 runner entry with an authorization recheck, English localization, focused source cases for active navigation and inactive/preview exclusion, and an updated trace. All four assigned paths are present. Final source-only review before commit; ETA about two minutes. No checks.

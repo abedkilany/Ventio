@@ -605,3 +605,8 @@ Coordinator integrated the independently reviewed S071 page and S073 Core contra
 ### S071 runner route implementation heartbeat — 2026-12-05T19:31:24+02:00
 
 Coordinator observed only the assigned ExtensionDetails route and Native English localization files modified in the isolated route worktree. Route test source and S071 trace update remain pending. No checks or candidate integration.
+
+
+### S071 runner route finalization heartbeat — 2026-12-05T19:32:43+02:00
+
+Worker reports the route now exposes the runner only for installed active extensions with authorization recheck; English localization, active-navigation and inactive/preview route cases, and S071 trace are present. Final source-only review before commit; ETA about two minutes. No checks.
