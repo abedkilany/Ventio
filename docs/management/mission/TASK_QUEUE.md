@@ -929,3 +929,7 @@ These paths are separated by file ownership and honor the real repository/API de
 ## Atomic activation scope decision — 2026-12-05T21:35:19+02:00
 
 S072 graph activation accepts optional `automaticActionScope`; it is required and validated whenever `automaticActions` is nonempty, and remains null for manual-only activations. Every binding is scoped to that exact organization/company/branch tuple; there is no wildcard or inferred scope. S063 will persist graph+bindings in the same transaction using that same explicit scope. S056's source tests will cover missing/invalid scope and exact-scope binding. This keeps the public request, registry and executor aligned without a new approval wait.
+
+## Automatic binding activation API/source heartbeat — 2026-12-05T21:39:19+02:00
+
+S064 has drafted the S072 activation request contract: at most 64 automatic definitions; each is unique, enabled, afterCommit-only and bound to the activated graph ID/version. `automaticActionScope` is explicit, required iff definitions are present, validated and exact; no scope inference/wildcard. The repository worker will persist graph+scoped bindings in one transaction. S056 is authoring four source-only tests S075-NATIVE07–10 for atomic commit/rollback, invalid/duplicate/disabled bindings and exact scope. S063 owns the transaction-bound action executor/repository path; substantive source change requested. All test execution remains prohibited.

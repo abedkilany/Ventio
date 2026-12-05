@@ -1282,3 +1282,7 @@ Three active isolated assignments are published in TASK_QUEUE and telemetry: S07
 ### Activation scope decision — 2026-12-05T21:35:19+02:00
 
 The atomic activation API now has an explicit exact `automaticActionScope`, mandatory only when automatic definitions are attached. No wildcard/default scope is allowed; tests will cover absence/invalidity and exact scope. No automated checks run.
+
+### S072/S073 atomic binding API heartbeat — 2026-12-05T21:39:19+02:00
+
+The activation request contract and focused test matrix are aligned across the three assignments. Automatic definitions require the same approved graph version and an explicit exact tenant scope; missing/malformed scope fails closed. S063 owns transaction-bound runtime persistence/execution, S064 owns the API surface, and S056 owns tests only.

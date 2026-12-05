@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T21:35:19+02:00",
+  "updated_at": "2026-12-05T21:39:19+02:00",
   "candidate": {
     "sha": "babd8a02dedee54d90703a3cbb3103b7ae2fe8ba",
     "tree": "62fc1c4ed1ed9e04b943c1647c9578f6532be58d"
   },
   "runtime": {
-    "as_of": "2026-12-05T21:35:19+02:00",
+    "as_of": "2026-12-05T21:39:19+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -57,8 +57,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:35:19+02:00",
-        "latest_progress": "Owns transaction-bound LocalRecordRepository automatic execution and concrete dispatcher action executor; one unambiguous target alias only; atomic bindings API coordinated with S064; S075-NATIVE01–06 reserved."
+        "observed_at": "2026-12-05T21:39:19+02:00",
+        "latest_progress": "Owns LocalRecordRepository and new executor; shared request/scope contract frozen; beginning first substantive implementation change."
       },
       {
         "slot": 2,
@@ -68,15 +68,15 @@
         "attempt": 1,
         "stage": "072-073",
         "assignment_at": "2026-12-05T21:35:24+02:00",
-        "started_at": null,
-        "worktree": "PENDING_FRESH_WORKTREE_CONFIRMATION",
+        "started_at": "2026-12-05T21:35:19+02:00",
+        "worktree": "/workspace/Ventio-wave02-s072-s073-activation-api",
         "branch": "worker/vads-wave-02-s072-s073-activation-api",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:35:19+02:00",
-        "latest_progress": "Assigned request-model/contract/service activation API surface for atomically registering S073 definitions with S072 graph activation; no repository shared paths."
+        "observed_at": "2026-12-05T21:39:19+02:00",
+        "latest_progress": "API source drafted; exact scope required for bindings, unique enabled afterCommit definitions, same graph revision."
       },
       {
         "slot": 3,
@@ -87,14 +87,14 @@
         "stage": "075",
         "assignment_at": "2026-12-05T21:35:24+02:00",
         "started_at": "2026-12-05T21:35:24+02:00",
-        "worktree": "/workspace/Ventio-wave02-s075-binding-tests",
+        "worktree": "/workspace/Ventio-wave02-s075-activation-binding-tests",
         "branch": "worker/vads-wave-02-s075-binding-tests",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:35:19+02:00",
-        "latest_progress": "Authoring new source-only transaction/rollback/disabled/mismatch cases S075-NATIVE07–10; coordinating S064 API; no tests/checks."
+        "observed_at": "2026-12-05T21:39:19+02:00",
+        "latest_progress": "Authoring four source-only atomicity/validation/exact-scope cases S075-NATIVE07–10; NOT_RUN."
       }
     ],
     "owner_attention": {
@@ -3737,7 +3737,7 @@
       "start_at": "2026-12-05T21:32:04+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T21:35:19+02:00",
+      "observed_at": "2026-12-05T21:39:19+02:00",
       "candidate_sha": "babd8a02dedee54d90703a3cbb3103b7ae2fe8ba",
       "candidate_tree": "62fc1c4ed1ed9e04b943c1647c9578f6532be58d",
       "worktree": "/workspace/Ventio-wave02-s075-native-automatic-executor",
@@ -3753,7 +3753,7 @@
         "S075 trace"
       ],
       "disposition": "S075_NATIVE_AUTOMATIC_EXECUTOR_ACTIVE",
-      "latest_status": "Repository executor implementation is aligned on same explicit `automaticActionScope` field; graph and scoped binding rows will activate atomically, with no scope inference. One-alias fail-closed event execution and trusted ancestry remain."
+      "latest_status": "Ownership and scope frozen; implementing transaction-bound S072 graph execution as S073 action port with exact event actor, key-derived receipt ID, graph/package/schema/permission checks, one event-bound alias, no messages, and ancestry context. Initial worktree review is complete; substantive source change requested."
     },
     {
       "task_id": "W02-S072-S073-ACTIVATION-API-SURFACE",
@@ -3764,7 +3764,7 @@
       "start_at": "2026-12-05T21:35:19+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T21:35:19+02:00",
+      "observed_at": "2026-12-05T21:39:19+02:00",
       "candidate_sha": "babd8a02dedee54d90703a3cbb3103b7ae2fe8ba",
       "candidate_tree": "62fc1c4ed1ed9e04b943c1647c9578f6532be58d",
       "worktree": "/workspace/Ventio-wave02-s072-s073-activation-api",
@@ -3780,7 +3780,7 @@
         "S072 trace"
       ],
       "disposition": "S072_S073_ACTIVATION_API_ACTIVE",
-      "latest_status": "Fresh worktree pinned at candidate babd8a0. Added explicit `automaticActionScope` proposal: required+validated only when automaticActions nonempty, null for manual-only activation. Scope is exact tenant binding; no wildcard. S063 agrees to pass it into same graph/binding transaction."
+      "latest_status": "API source is drafted in models/contracts/service and S072 trace: bounded `automaticActions`, exact `automaticActionScope` required iff any definitions; unique enabled afterCommit definitions bound to active graph ID/version. S063 agrees to persist same scope+bindings atomically. No tests/checks."
     },
     {
       "task_id": "W02-S075-ACTIVATION-BINDING-TESTS",
@@ -3791,10 +3791,10 @@
       "start_at": "2026-12-05T21:35:24+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T21:35:19+02:00",
+      "observed_at": "2026-12-05T21:39:19+02:00",
       "candidate_sha": "babd8a02dedee54d90703a3cbb3103b7ae2fe8ba",
       "candidate_tree": "62fc1c4ed1ed9e04b943c1647c9578f6532be58d",
-      "worktree": "/workspace/Ventio-wave02-s075-binding-tests",
+      "worktree": "/workspace/Ventio-wave02-s075-activation-binding-tests",
       "branch": "worker/vads-wave-02-s075-binding-tests",
       "requested_model": "gpt-6-luna",
       "requested_effort": "high",
@@ -3804,7 +3804,7 @@
         "New stage075_automatic_binding_activation_test.dart only"
       ],
       "disposition": "S075_ACTIVATION_BINDING_TESTS_ACTIVE",
-      "latest_status": "Test design aligned with explicit exact-scope API: missing/invalid scope rejection and exact scope binding included. Awaiting precise field/type name from S064; test source only, no checks."
+      "latest_status": "Source-only test authoring underway against S064 API: commit atomic graph+binding; reject mismatch/malformed/duplicate bindings; reject disabled definitions; missing/invalid scope and exact-scope persistence. Four identities S075-NATIVE07–10 reserved; NOT_RUN, no checks."
     }
   ],
   "stage_times": {
