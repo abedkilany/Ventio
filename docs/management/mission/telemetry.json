@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T22:07:45+02:00",
+  "updated_at": "2026-12-05T22:08:22+02:00",
   "candidate": {
     "sha": "74047c2797364659956f066569d84ca77342944d",
     "tree": "9ebad32a16e062f455bcd3a174740ce6eac072e7"
   },
   "runtime": {
-    "as_of": "2026-12-05T22:07:45+02:00",
+    "as_of": "2026-12-05T22:08:22+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -81,20 +81,20 @@
       {
         "slot": 3,
         "id": "/root/s063_preflight",
-        "status": "ASSIGNED",
+        "status": "IMPLEMENTING",
         "task_id": "W02-S074-APPLICATION-SERVICE-API",
         "attempt": 1,
         "stage": "074",
         "assignment_at": "2026-12-05T22:07:45+02:00",
-        "started_at": null,
-        "worktree": "PENDING_FRESH_WORKTREE_CONFIRMATION",
+        "started_at": "2026-12-05T22:07:50+02:00",
+        "worktree": "/workspace/Ventio-wave02-s074-application-service-api",
         "branch": "worker/vads-wave-02-s074-application-service-api",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T22:07:45+02:00",
-        "latest_progress": "Assigned disjoint LocalApplicationService wrappers and focused source cases NATIVE21–23, pending fresh worktree confirmation."
+        "observed_at": "2026-12-05T22:08:22+02:00",
+        "latest_progress": "Fresh worktree confirmed at candidate 74047c2. Adding diagnostic-wrapped selection/manual-refresh service APIs and focused cases NATIVE21–23; no checks."
       }
     ],
     "owner_attention": {
@@ -103,7 +103,7 @@
     },
     "current_summary_ar": "تكامل سجل S074، مستودع التفعيل والربط الصريح، وغلاف الخدمة التطبيقية قيد التنفيذ بالتوازي. حفظ المسودات لا يفعّلها ولا يشغّلها.",
     "next_step_ar": "استكمال واجهات التفعيل والتنفيذ المصرّح داخل المعاملة وربط واجهة السجل بها.",
-    "selected_concurrency": 2
+    "selected_concurrency": 3
   },
   "tasks": [
     {
@@ -3893,13 +3893,13 @@
       "stage_id": "074",
       "agent_id": "/root/s063_preflight",
       "assignment_at": "2026-12-05T22:07:45+02:00",
-      "start_at": null,
+      "start_at": "2026-12-05T22:07:50+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T22:07:45+02:00",
+      "observed_at": "2026-12-05T22:08:22+02:00",
       "candidate_sha": "74047c2797364659956f066569d84ca77342944d",
       "candidate_tree": "9ebad32a16e062f455bcd3a174740ce6eac072e7",
-      "worktree": "PENDING_FRESH_WORKTREE_CONFIRMATION",
+      "worktree": "/workspace/Ventio-wave02-s074-application-service-api",
       "branch": "worker/vads-wave-02-s074-application-service-api",
       "requested_model": "gpt-6-luna",
       "requested_effort": "high",
@@ -3910,7 +3910,7 @@
         "New focused service API source test file"
       ],
       "disposition": "S074_APPLICATION_SERVICE_API_ASSIGNED",
-      "latest_status": "Adds diagnostic-wrapped app-facing wrappers for the store selection/manual-refresh API; never reads or executes draft files. Reserved NATIVE21–23, NOT_RUN. Fresh worktree pending."
+      "latest_status": "Fresh isolated worktree confirmed at exact base 74047c2. App-service wrappers and focused source cases begin; no draft reads or execution; no checks."
     }
   ],
   "stage_times": {
@@ -10751,7 +10751,7 @@
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T22:07:45+02:00",
+    "checkpoint_at": "2026-12-05T22:08:22+02:00",
     "same_wave": true,
     "candidate_sha": "74047c2797364659956f066569d84ca77342944d",
     "candidate_tree": "9ebad32a16e062f455bcd3a174740ce6eac072e7",

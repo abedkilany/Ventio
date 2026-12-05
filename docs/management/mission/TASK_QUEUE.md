@@ -1003,3 +1003,8 @@ Candidate is 74047c2797364659956f066569d84ca77342944d / tree 9ebad32a16e062f455b
 ## S074 explicit activation and app-service lanes assigned — 2026-12-05T22:07:45+02:00
 
 The live mapping repository lane now explicitly separates active mapping state from draft files: activation is a separate transaction-bound operation, and only explicitly selected targets can resolve for source-change refresh. S070's store selection API must require active exact-scope proof; saving editor drafts remains inert. S063 is assigned disjoint app-facing LocalApplicationService wrappers over that frozen store API, with focused source cases NATIVE21–23. Fresh worktree confirmation pending. Three implementation assignments cover record adapter/store APIs, live active/target bindings, and app-service exposure. No checks ran.
+
+
+### Third S074 worker started — 2026-12-05T22:08:22+02:00
+
+S063 confirmed fresh /workspace/Ventio-wave02-s074-application-service-api at candidate 74047c2, branch worker/vads-wave-02-s074-application-service-api. It owns LocalApplicationService wrappers and a new test file only, exposing the explicit store selection/manual-refresh API with diagnostic handling; identities NATIVE21–23 are reserved. Three disjoint S074 implementation lanes are active; no checks ran.
