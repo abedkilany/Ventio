@@ -228,7 +228,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
-      actions: read
+      actions: write
     concurrency:
       group: vito-timing-archive
       cancel-in-progress: false
@@ -269,3 +269,8 @@ jobs:
             git -C archive commit -m "[skip ci] VITO observations from run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT"
             git -C archive push origin HEAD:refs/heads/reports/vito-timing-history
           fi
+      - name: Request main dashboard refresh (no product tests)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run dashboard-data-sync.yml --repo "$GITHUB_REPOSITORY" --ref main || echo "::warning::Dashboard dispatch unavailable; scheduled synchronization will reconcile."
