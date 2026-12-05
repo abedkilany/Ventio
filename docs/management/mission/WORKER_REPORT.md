@@ -1262,3 +1262,7 @@ Candidate 9a70612 includes the corrected trigger resolver with six NOT_RUN ident
 ### S073 ancestry and S072 supplemental coverage heartbeat — 2026-12-05T21:26:28+02:00
 
 Nested S073 writes now carry the current trigger ancestry through the private Native mutation context, while ordinary writes remain top-level. A bounded manual recovery facade is underway in a separate file; S072 supplemental authorization/replay cases are being authored separately. No checks run.
+
+### S073 outbox and recovery source checkpoint — 2026-12-05T21:27:05+02:00
+
+Mutation hooks and additive table registration are implemented in the composition worktree with metadata-only events and ancestry propagation. The recovery facade is authored in separate paths and bounded; test IDs are being made unique before delivery. All source tests remain NOT_RUN.

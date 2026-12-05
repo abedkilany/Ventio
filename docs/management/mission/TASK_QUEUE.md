@@ -901,3 +901,9 @@ S056 is active on S072 security source tests/trace in `/workspace/Ventio-wave02-
 ## S073 ancestry propagation and recovery implementation heartbeat — 2026-12-05T21:26:28+02:00
 
 The outbox composition source carries `delivery.chain` through an internal `LocalLifecycleMutationContext.fromDelivery`, preserving ancestry including the currently executing trigger for nested mutation hooks. Ordinary store-originated mutations use an empty chain. Create/update/transition/delete hooks and an integration test source are present; one assertion is being corrected. S063 has started a separate bounded explicit recovery facade. S056 is authoring distinct S072 security/replay source tests. No tests/checks executed.
+
+## S073 hook composition and recovery source updates — 2026-12-05T21:27:05+02:00
+
+S064 reports additive outbox and binding-table registration in LocalExtensionStore (no version bump), create/update/transition/delete hooks, exact-scope fail-closed trigger lookup, trusted actor, metadata-only payload and ancestry context. Cases S073-NATIVE24–26 are authored NOT_RUN; one source review then commit remains.
+
+S063's explicit recovery facade and source cases are in place: sequential `dispatchNext`, bounded limit 1–100, stop on no-work/reentry/lease loss, immutable enum summary. The initial NATIVE24–27 collided with composition IDs and are being renumbered to NATIVE27–30 before commit. No tests/checks ran.
