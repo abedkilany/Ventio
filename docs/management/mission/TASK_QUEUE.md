@@ -1,6 +1,6 @@
 # Task queue — VADS-WAVE-02
 
-## Latest coordinated checkpoint — 2026-12-05T19:33:20+02:00
+## Latest coordinated checkpoint — 2026-12-05T19:35:05+02:00
 
 Report head before this checkpoint: `91639d7`. Candidate `d48bc7627fb7815dcf55f940349ec9a0e3194c7e` / tree `9d156dd886709d3f344ca3b392c32bbc6b2a32d5`; canonical main state `9ca61ae73f24489a2a9806d3ad4dfa933c0ec5db`, registry revision/event 17, expected 70/99, accepted 55/99. Reviewed S071 manual runner page and S073 Core event contract/correction are integrated as partial source slices. S071 route source `98f74446021b3b05ddacc7c61f8243c70a3af259` / tree `36d730233029e127a834488d350765187586adb9` is delivered and awaits independent review; candidate remains unchanged pending review. S071 RUNUI01–03/ROUTE01–02, S073 CORE01–05, and six S072 authoring/draft cases remain NOT_RUN. Inventory is 182 unique partial identities. D-W02-003 holds all product checks; disclosed reviewer and historical check deviations remain recorded. No main merge/release; automatic dashboard projector remains the only dashboard publisher.
 Candidate `ae5fc1a8b63125d71dcc950d5a9d44b3f7116367` / tree `cdafedd02fd4c9603539430cb355705d62e0687f`; canonical main registry `de38bb9b56026fa73fdeafadf3502869bfad2a8b`, revision/event 17, expected delivery 70/99, accepted 55/99. S070 is repaired and re-delivered as event 17; all affected cases remain NOT_RUN. S071 Native evaluator is active (start 17:33:25+02); S072 Core graph is assigned with start UNKNOWN. No tests/checks; partial inventory remains 137.
@@ -615,3 +615,8 @@ Worker reports the route now exposes the runner only for installed active extens
 ## S071 runner route source delivery — 2026-12-05T19:33:20+02:00
 
 - W02-S071-RUNNER-ROUTE/1 delivered 19:32:57+02 as `98f74446021b3b05ddacc7c61f8243c70a3af259` / tree `36d730233029e127a834488d350765187586adb9`, clean in `/workspace/Ventio-wave02-s071-runner-route` / `worker/vads-wave-02-s071-runner-route`, based on candidate `d48bc7627fb7815dcf55f940349ec9a0e3194c7e` / tree `9d156dd886709d3f344ca3b392c32bbc6b2a32d5`. Exactly four assigned route/localization/test/trace paths changed. Route is visible only for installed active extension and rechecks read permission, active state and bundle version; passes existing store/service/module/scope; S072 draft path remains separate. `S071-ROUTE01/02` recorded, NOT_RUN. No checks; independent review pending; candidate unchanged.
+
+
+## S071 runner route independent review assignment — 2026-12-05T19:35:05+02:00
+
+- W02-S071-RUNNER-ROUTE-REVIEW/1 started at 19:34:51+02 with `/root/s070_preflight`, requested gpt-6-luna/high, in fresh `/workspace/Ventio-wave02-s071-route-review` / `worker/vads-wave-02-s071-route-review`, pinned to `98f74446021b3b05ddacc7c61f8243c70a3af259` / tree `36d730233029e127a834488d350765187586adb9`. Read-only review covers gating/rechecks/arguments, S072 separation, localization and route cases. No edits/checks; candidate unchanged.

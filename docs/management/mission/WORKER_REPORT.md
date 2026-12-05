@@ -996,3 +996,8 @@ Worker reports an installed-active-only S071 runner entry with an authorization 
 
 - W02-S071-RUNNER-ROUTE/1 delivered at 19:32:57+02 as `98f74446021b3b05ddacc7c61f8243c70a3af259` / tree `36d730233029e127a834488d350765187586adb9`, clean in `/workspace/Ventio-wave02-s071-runner-route` / `worker/vads-wave-02-s071-runner-route`, based on candidate `d48bc7627fb7815dcf55f940349ec9a0e3194c7e` / tree `9d156dd886709d3f344ca3b392c32bbc6b2a32d5`.
 - Exactly the assigned `extension_details_page.dart`, Native English message, new route test and S071 trace changed. Runner entry is restricted to installed active extension; route rechecks extension read permission, installed active state and installed bundle version and supplies existing store/service/module/scope. S072 graph draft remains separate. `S071-ROUTE01` active navigation and `S071-ROUTE02` inactive/preview exclusion are inventoried and NOT_RUN. No tests/checks. Independent review is pending; no candidate integration.
+
+## S071 runner route independent review assignment — 2026-12-05T19:35:05+02:00
+
+- W02-S071-RUNNER-ROUTE-REVIEW/1 started 19:34:51+02 with `/root/s070_preflight`, requested `gpt-6-luna/high`, in fresh `/workspace/Ventio-wave02-s071-route-review` / `worker/vads-wave-02-s071-route-review`, pinned to `98f74446021b3b05ddacc7c61f8243c70a3af259` / tree `36d730233029e127a834488d350765187586adb9`.
+- Read-only scope checks active+installed gating, permission/state/version rechecks, route arguments, S072 separation, localization, and S071-ROUTE01/02 trace alignment. No edits/checks; candidate remains unchanged pending review.
