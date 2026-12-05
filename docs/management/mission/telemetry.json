@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T17:20:48+02:00",
+  "updated_at": "2026-12-05T17:23:13+02:00",
   "candidate": {
     "sha": "7894baddc114651503f7073854c5e4313801cba6",
     "tree": "158a115cf400f9839a90abb9702672fcfa559fb5"
   },
   "runtime": {
-    "as_of": "2026-12-05T17:20:48+02:00",
+    "as_of": "2026-12-05T17:23:13+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,15 +39,33 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T17:20:48+02:00"
+      "observed_at": "2026-12-05T17:23:13+02:00"
     },
-    "developers": [],
+    "developers": [
+      {
+        "slot": 2,
+        "id": "/root/s063_kanban_impl",
+        "status": "AUDITING",
+        "task_id": "W02-S071-NATIVE-PATH-REVIEW",
+        "attempt": 1,
+        "stage": "071",
+        "assignment_at": "2026-12-05T17:23:13+02:00",
+        "started_at": "2026-12-05T17:23:04+02:00",
+        "worktree": "/workspace/Ventio-wave02-s071-native-plan",
+        "branch": "worker/vads-wave-02-s071-native-plan",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T17:23:13+02:00"
+      }
+    ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "S067 مدمج ومسجل، S062 مدمج ومسجل كحدث البرنامج 15، وS071 Core مدمج؛ مرحلة S071 Native التالية غير معيّنة بعد. لا فحوص منتج.",
-    "next_step_ar": "مزامنة التقرير مع المرشح والسجل، ثم فتح مهمة S071 Native بعد مراجعة ملكية المسارات؛ تبقى جميع الاختبارات NOT_RUN."
+    "current_summary_ar": "تم تعيين مراجعة مصدرية S071 Native فقط لتحديد حدود التغيير الذري عبر السجلات؛ بدأ العامل في مساحة معزولة. لا فحوص منتج.",
+    "next_step_ar": "تثبيت عقد S071 Native بعد مراجعة المسارات ثم تنفيذ المصدر والاختبارات المكتوبة؛ جميع الاختبارات تبقى NOT_RUN."
   },
   "tasks": [
     {
@@ -1861,6 +1879,31 @@
       ],
       "branch_head": "96eaa33bec60ad71af1e0bffe203fc5065650bc4",
       "branch_tree": "18e4d7b27c7de7ca0b5d47ddef6f4b227c4f01e4"
+    },
+    {
+      "task_id": "W02-S071-NATIVE-PATH-REVIEW",
+      "attempt": 1,
+      "stage_id": "071",
+      "agent_id": "/root/s063_kanban_impl",
+      "assignment_at": "2026-12-05T17:23:13+02:00",
+      "start_at": "2026-12-05T17:23:04+02:00",
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T17:23:13+02:00",
+      "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
+      "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5",
+      "worktree": "/workspace/Ventio-wave02-s071-native-plan",
+      "branch": "worker/vads-wave-02-s071-native-plan",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "READ_ONLY: Native rule execution/resource/transaction source, S071 trace and test requirements; no writes"
+      ],
+      "disposition": "ASSIGNED_READ_ONLY_PATH_AND_TRANSACTION_CONTRACT_REVIEW",
+      "latest_status": "Started read-only assessment of cross-record atomic execution, per-row patches, permission/scope/revision/lifecycle checks, audit/history and disjoint implementation paths. No edits or checks.",
+      "current_paths": []
     }
   ],
   "stage_times": {
@@ -2045,9 +2088,9 @@
     }
   ],
   "coverage": {
-    "task_ledger": "66 unique task IDs / 69 attempts; zero active developers; product verification prohibited by D-W02-003.",
-    "task_count_known": 66,
-    "task_attempts_known": 69,
+    "task_ledger": "67 unique task IDs / 70 attempts; one observed read-only developer; no product verification under D-W02-003.",
+    "task_count_known": 67,
+    "task_attempts_known": 70,
     "task_total": null,
     "source_inventory": "partial canonical inventory of 137 authored/materially updated cases; complete=false",
     "known_executable_cases": 137,
@@ -4686,7 +4729,7 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S067_S062_DELIVERED_S071_CORE_INTEGRATED_NATIVE_PHASE_REQUIRED",
+    "disposition": "S067_S062_DELIVERED_S071_CORE_INTEGRATED_NATIVE_CONTRACT_REVIEW_ACTIVE",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -4740,11 +4783,12 @@
       "W02-S067-IMPLEMENTATION/1",
       "W02-S071-POST-S070-PATH-REVIEW/1",
       "W02-S071-CORE-CONTRACT/1",
-      "W02-S062-IMPLEMENTATION/1"
+      "W02-S062-IMPLEMENTATION/1",
+      "W02-S071-NATIVE-PATH-REVIEW/1"
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T17:20:48+02:00"
+    "updated_at": "2026-12-05T17:23:13+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -5630,12 +5674,30 @@
   },
   "assignment_slots": {
     "selected_concurrency": 3,
-    "workers": [],
+    "workers": [
+      {
+        "slot": 2,
+        "id": "/root/s063_kanban_impl",
+        "status": "AUDITING",
+        "task_id": "W02-S071-NATIVE-PATH-REVIEW",
+        "attempt": 1,
+        "stage": "071",
+        "assignment_at": "2026-12-05T17:23:13+02:00",
+        "started_at": "2026-12-05T17:23:04+02:00",
+        "worktree": "/workspace/Ventio-wave02-s071-native-plan",
+        "branch": "worker/vads-wave-02-s071-native-plan",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T17:23:13+02:00"
+      }
+    ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "S067 مدمج ومسجل، S062 مدمج ومسجل كحدث البرنامج 15، وS071 Core مدمج؛ مرحلة S071 Native التالية غير معيّنة بعد. لا فحوص منتج.",
+    "current_summary_ar": "تم تعيين مراجعة مصدرية S071 Native فقط لتحديد حدود التغيير الذري عبر السجلات؛ بدأ العامل في مساحة معزولة. لا فحوص منتج.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -5948,14 +6010,32 @@
         "delivery_sha": "ea279ad000d2d65bb442651992d8b7f7d4f8d4fe",
         "integrated_at": "2026-12-05T17:19:26+02:00",
         "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6"
+      },
+      {
+        "slot": 2,
+        "id": "/root/s063_kanban_impl",
+        "status": "AUDITING_READ_ONLY",
+        "stage": "071",
+        "task_id": "W02-S071-NATIVE-PATH-REVIEW/1",
+        "assignment_at": "2026-12-05T17:23:13+02:00",
+        "started_at": "2026-12-05T17:23:04+02:00",
+        "worktree": "/workspace/Ventio-wave02-s071-native-plan",
+        "branch": "worker/vads-wave-02-s071-native-plan",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "attempt": 1,
+        "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
+        "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5"
       }
     ],
-    "next_step_ar": "مزامنة التقرير مع المرشح والسجل، ثم فتح مهمة S071 Native بعد مراجعة ملكية المسارات؛ تبقى جميع الاختبارات NOT_RUN."
+    "next_step_ar": "تثبيت عقد S071 Native بعد مراجعة المسارات ثم تنفيذ المصدر والاختبارات المكتوبة؛ جميع الاختبارات تبقى NOT_RUN."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T17:20:48+02:00",
+    "checkpoint_at": "2026-12-05T17:23:13+02:00",
     "same_wave": true,
     "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
     "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5",
@@ -5967,9 +6047,9 @@
     "inventory_complete": false,
     "timestamps_offset_aware": true,
     "remaining_blockers": [
-      "D-W02-003 prohibits all product checks; all newly authored S062/S067/S071 cases remain NOT_RUN. No product command is running.",
-      "S071 Native interpreter/effect application through authorized transaction boundaries and corresponding Native tests remain required before S071 implementation delivery.",
-      "S061 whitespace-only check deviation remains disclosed; it emitted no diagnostics and no tests ran."
+      "D-W02-003 prohibits all product checks; all new S062/S067/S071 cases remain NOT_RUN. No product command is running.",
+      "S071 Native path review is determining the atomic cross-record transaction boundary before implementation assignment.",
+      "S061 whitespace-only check deviation remains disclosed; no tests ran."
     ],
     "dashboard_or_main_modified": true,
     "main_change": "Main commit e88be141e84a728ed2558cccb472b4d508b5c415 appends only tools/progress/project-state.json for registry event 15; generated dashboard files unchanged."

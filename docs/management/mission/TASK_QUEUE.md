@@ -1,12 +1,16 @@
 # Task queue — VADS-WAVE-02
 
+## Latest coordinated checkpoint — 2026-12-05T17:23:13+02:00
+
+Candidate `7894baddc114651503f7073854c5e4313801cba6` / tree `158a115cf400f9839a90abb9702672fcfa559fb5`; main registry `e88be141e84a728ed2558cccb472b4d508b5c415`, revision/event 15, expected programming delivery 70/99, central accepted 55/99. One source-only read-only reviewer is assigned to W02-S071-NATIVE-PATH-REVIEW/1 in `/workspace/Ventio-wave02-s071-native-plan`, started 17:23:04+02. Review will freeze the Native all-or-nothing cross-record execution boundary and disjoint write paths before coding. No product checks are running or authorized; inventory is 137 unique partial identities.
+
 ## Latest coordinated checkpoint — 2026-12-05T17:20:48+02:00
 
 Candidate `7894baddc114651503f7073854c5e4313801cba6` / tree `158a115cf400f9839a90abb9702672fcfa559fb5`; main registry `e88be141e84a728ed2558cccb472b4d508b5c415`, revision/event 15, expected programming delivery 70/99, central accepted 55/99. S062 is integrated and recorded as event 15; S071 Core is integrated as a partial phase and still requires Native execution/effect handling. No workers are active at this checkpoint. Inventory remains 137 distinct, partial identities; current new tests are NOT_RUN. D-W02-003 remains binding; no product commands/checks ran or are running.
 
 Candidate f86ec99655d2e794a7bf182bed134d5ed9df1301 / tree b552deb7fc194716ba0ea5438497f34b62a14bad; canonical main registry commit `436e231094828814158e191cdf82a2251a9b6602`, revision/event 14, expected programming delivery 69/99, centrally accepted 55/99. S067 is integrated and recorded; S062 and S071 Core were delivered by workers and await Coordinator source review/integration. No workers are active. Inventory is 137 distinct partial identities; all new S062/S067/S071 cases are NOT_RUN. D-W02-003 remains binding, no product commands/checks are running, and the S061 whitespace-only check deviation remains recorded.
 
-Coordinator checkpoint 2026-12-05T17:20:48+02:00; candidate 7894baddc114651503f7073854c5e4313801cba6 / 158a115cf400f9839a90abb9702672fcfa559fb5; main registry revision 15/events 15; expected program delivery 70/99, central accepted 55/99. Latest directives D-W02-003/004/005/006 observed at report head f7ef8f13859fec79e5a3c550b5ff36b60105a3b4; candidate 167fec05d98f9ce6bde5693206536fc7bade7390 / tree 01d43ccc61c7b922d02ae753a285749d365b6efa. D-W02-003 holds product verification; unexecuted cases remain NOT_RUN.
+Coordinator checkpoint 2026-12-05T17:23:13+02:00; candidate 7894baddc114651503f7073854c5e4313801cba6 / 158a115cf400f9839a90abb9702672fcfa559fb5; main registry revision 15/events 15; expected program delivery 70/99, central accepted 55/99. Latest directives D-W02-003/004/005/006 observed at report head f7ef8f13859fec79e5a3c550b5ff36b60105a3b4; candidate 167fec05d98f9ce6bde5693206536fc7bade7390 / tree 01d43ccc61c7b922d02ae753a285749d365b6efa. D-W02-003 holds product verification; unexecuted cases remain NOT_RUN.
 
 ## Completed assignments (read-only preflight)
 
@@ -232,3 +236,9 @@ Six programming deliveries remain recognized: S056, S060, S064 and S068 recogniz
 - S059 heartbeat `2026-12-05T14:31:22Z`: worktree based at candidate `cd9351166d63ed327735cca4657a6e91ca9b65ee` / tree `19d1b26d398bb6eb3056e20090fcc8b435e474ed`; changed paths are `builder_studio_shell.dart`, `database/workspace_store.dart`, new `local_workspace_preferences.dart`, and new `stage059_workspace_builder_test.dart`. Local authenticated users now have a workspace route design with per-user immutable workspace/user IDs, saved shortcuts/views, and route revalidation against current extension/record permissions and installed active catalog; missing routes are filtered. Host workspace flow remains unchanged. No blocker; no checks. Test case exact identity/source SHA not yet reported; inventory excludes it until immutable commit.
 - S061 heartbeat `2026-12-05T14:31:14Z`: finite native appearance token model and contrast-checked palette authored in `appearance_preferences.dart`, `appearance_tokens.dart`, `ventio_theme.dart`, and `system_settings_store.dart`. Root/page integration, tests and trace remain pending; no blocker reported, no checks. Prior delete of `ventio_theme.dart` was an intermediate rewrite and replacement is present.
 - Candidate remains `cd9351166d63ed327735cca4657a6e91ca9b65ee` / `19d1b26d398bb6eb3056e20090fcc8b435e474ed`; inventory 105 unique partial identities. All new tests NOT_RUN. D-W02-003 remains binding.
+
+
+## S071 Native contract review assignment — 2026-12-05T17:23:13+02:00
+
+- Assigned W02-S071-NATIVE-PATH-REVIEW/1 to `/root/s063_kanban_impl`, requested gpt-6-luna/high (effective identity UNVERIFIED), isolated worktree `/workspace/Ventio-wave02-s071-native-plan`, branch `worker/vads-wave-02-s071-native-plan`, exact candidate `7894baddc114651503f7073854c5e4313801cba6 / `158a115cf400f9839a90abb9702672fcfa559fb5`. Worker start observed 17:23:04+02.
+- Read-only scope: determine the minimum atomic cross-record Native contract and non-overlapping path ownership. The current S067 API remains limited to one DocType/common patch; reviewer is checking whether a typed extension is required for per-row planned values while preserving ordinary auth, scope, revision, lifecycle, transaction, audit/history behavior. No edits or product commands/checks.

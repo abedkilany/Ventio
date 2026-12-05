@@ -632,3 +632,10 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 - S071 Core source `ea279ad000d2d65bb442651992d8b7f7d4f8d4fe` was reviewed and integrated; five Core cases remain NOT_RUN. It provides bounded typed validation/planning only. Native resource resolution, reauthorization, expected-revision checks, atomic effects, audit/history and Native tests remain required before S071 delivery.
 - Main registry commit `e88be141e84a728ed2558cccb472b4d508b5c415` records S062 as event 15. Revision/events 15/15; expected programming-delivery indicator 70/99; central accepted remains 55/99. The registry commit changed only `tools/progress/project-state.json`; automatic dashboard projector remains sole dashboard publisher.
 - No worker assignment is active. Canonical partial authored-source inventory remains 137 distinct identities. D-W02-003 prohibits product execution; no tests, analyzers, formatters, checks, builds, CI or retries ran, no product command is running, and Wave01 tests were not repeated. The previously disclosed S061 whitespace-only check deviation remains recorded.
+
+
+## S071 Native contract review assignment — 2026-12-05T17:23:13+02:00
+
+- `/root/s063_kanban_impl` started W02-S071-NATIVE-PATH-REVIEW/1 at 17:23:04+02 in clean isolated worktree `/workspace/Ventio-wave02-s071-native-plan` / `worker/vads-wave-02-s071-native-plan`, exact candidate `7894baddc114651503f7073854c5e4313801cba6 / `158a115cf400f9839a90abb9702672fcfa559fb5`. Requested Luna/High; effective runtime identity UNVERIFIED.
+- Read-only review will determine whether the current one-DocType/common-patch S067 batch API can implement S071's cross-record conditions and atomic multi-record effects. It will define typed per-row write and transaction boundaries plus exact disjoint ownership before implementation starts. No files are being edited and no product checks are being run.
+- Candidate, S062 registry event 15, accepted baseline 55/99, 137-case partial inventory, and D-W02-003 hold remain as in the preceding checkpoint.
