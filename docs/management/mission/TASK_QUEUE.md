@@ -1,6 +1,8 @@
 # Task queue — VADS-WAVE-02
 
-## Latest coordinated checkpoint — 2026-12-05T17:23:13+02:00
+## Latest coordinated checkpoint — 2026-12-05T17:25:08+02:00
+
+Candidate `7894baddc114651503f7073854c5e4313801cba6` / tree `158a115cf400f9839a90abb9702672fcfa559fb5`; main registry revision/event 15, expected programming delivery 70/99, central accepted 55/99. Three isolated source-only assignments are open: S071 Native path review (started 17:23:04+02), S072 preflight (start UNKNOWN), and S074 preflight (started 17:24:37+02). Their write scopes do not overlap; all are read-only, no checks. Inventory is 137 unique partial identities; D-W02-003 remains binding.
 
 Candidate `7894baddc114651503f7073854c5e4313801cba6` / tree `158a115cf400f9839a90abb9702672fcfa559fb5`; main registry `e88be141e84a728ed2558cccb472b4d508b5c415`, revision/event 15, expected programming delivery 70/99, central accepted 55/99. One source-only read-only reviewer is assigned to W02-S071-NATIVE-PATH-REVIEW/1 in `/workspace/Ventio-wave02-s071-native-plan`, started 17:23:04+02. Review will freeze the Native all-or-nothing cross-record execution boundary and disjoint write paths before coding. No product checks are running or authorized; inventory is 137 unique partial identities.
 
@@ -10,7 +12,7 @@ Candidate `7894baddc114651503f7073854c5e4313801cba6` / tree `158a115cf400f9839a9
 
 Candidate f86ec99655d2e794a7bf182bed134d5ed9df1301 / tree b552deb7fc194716ba0ea5438497f34b62a14bad; canonical main registry commit `436e231094828814158e191cdf82a2251a9b6602`, revision/event 14, expected programming delivery 69/99, centrally accepted 55/99. S067 is integrated and recorded; S062 and S071 Core were delivered by workers and await Coordinator source review/integration. No workers are active. Inventory is 137 distinct partial identities; all new S062/S067/S071 cases are NOT_RUN. D-W02-003 remains binding, no product commands/checks are running, and the S061 whitespace-only check deviation remains recorded.
 
-Coordinator checkpoint 2026-12-05T17:23:13+02:00; candidate 7894baddc114651503f7073854c5e4313801cba6 / 158a115cf400f9839a90abb9702672fcfa559fb5; main registry revision 15/events 15; expected program delivery 70/99, central accepted 55/99. Latest directives D-W02-003/004/005/006 observed at report head f7ef8f13859fec79e5a3c550b5ff36b60105a3b4; candidate 167fec05d98f9ce6bde5693206536fc7bade7390 / tree 01d43ccc61c7b922d02ae753a285749d365b6efa. D-W02-003 holds product verification; unexecuted cases remain NOT_RUN.
+Coordinator checkpoint 2026-12-05T17:25:08+02:00; candidate 7894baddc114651503f7073854c5e4313801cba6 / 158a115cf400f9839a90abb9702672fcfa559fb5; main registry revision 15/events 15; expected program delivery 70/99, central accepted 55/99. Latest directives D-W02-003/004/005/006 observed at report head f7ef8f13859fec79e5a3c550b5ff36b60105a3b4; candidate 167fec05d98f9ce6bde5693206536fc7bade7390 / tree 01d43ccc61c7b922d02ae753a285749d365b6efa. D-W02-003 holds product verification; unexecuted cases remain NOT_RUN.
 
 ## Completed assignments (read-only preflight)
 
@@ -242,3 +244,10 @@ Six programming deliveries remain recognized: S056, S060, S064 and S068 recogniz
 
 - Assigned W02-S071-NATIVE-PATH-REVIEW/1 to `/root/s063_kanban_impl`, requested gpt-6-luna/high (effective identity UNVERIFIED), isolated worktree `/workspace/Ventio-wave02-s071-native-plan`, branch `worker/vads-wave-02-s071-native-plan`, exact candidate `7894baddc114651503f7073854c5e4313801cba6 / `158a115cf400f9839a90abb9702672fcfa559fb5`. Worker start observed 17:23:04+02.
 - Read-only scope: determine the minimum atomic cross-record Native contract and non-overlapping path ownership. The current S067 API remains limited to one DocType/common patch; reviewer is checking whether a typed extension is required for per-row planned values while preserving ordinary auth, scope, revision, lifecycle, transaction, audit/history behavior. No edits or product commands/checks.
+
+
+## Parallel S072 and S074 preflight assignments — 2026-12-05T17:25:08+02:00
+
+- W02-S072-PREFLIGHT/1 assigned to `/root/s056_preflight` in `/workspace/Ventio-wave02-s072-preflight` / `worker/vads-wave-02-s072-preflight`, based on `7894baddc114651503f7073854c5e4313801cba6 / `158a115cf400f9839a90abb9702672fcfa559fb5`. Start time UNKNOWN at checkpoint. Read-only visual-composer, typed action, permission/transaction boundary and path-ownership review.
+- W02-S074-PREFLIGHT/1 assigned to `/root/s070_preflight` in `/workspace/Ventio-wave02-s074-preflight` / `worker/vads-wave-02-s074-preflight`, same candidate/tree. Start observed 17:24:37+02. Read-only local auto-fetch, permission, bounds, persistence/cancellation and path-ownership review.
+- Both tasks are independent read-only planning alongside the S071 Native transaction review. No tests/analyzers/formatters/checks/builds/CI are authorized or running.
