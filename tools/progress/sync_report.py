@@ -20,7 +20,7 @@ URL = "https://github.com/abedkilany/Ventio/blob/"
 SHA = re.compile(r"^[0-9a-f]{40}$")
 CENTRAL = {"AUTO-VERIFIED", "HUMAN-ACCEPTED"}
 TEAM = {"ACTIVE", "WAITING", "BLOCKED", "DONE", "UNKNOWN", "HOLD", "PAUSED"}
-PROJECTION_VERSION = 11
+PROJECTION_VERSION = 12
 
 
 def require(condition, message):
@@ -158,15 +158,17 @@ def runtime_view(ledger, wave_ids, markdown, previous, warnings):
                    and t.get("attempt",1)==w.get("attempt",1) and open_task(t) for t in tasks)
     # Normalize the actual coordinator vocabulary, not arbitrary statuses.
     manager = r.get("manager") or {}
-    if manager.get("status") == "COORDINATING":
+    if manager.get("status") in {"COORDINATING","ACTIVE_IMPLEMENTATION","IMPLEMENTING","ASSIGNED_IMPLEMENTING","REVIEWING","ASSIGNED_REVIEWING","PREFLIGHT_ACTIVE"}:
         manager["status"] = "ACTIVE"
+    if manager.get("status") not in TEAM:
+        manager["status"] = "UNKNOWN"
     r["manager"] = manager
     dev = r.get("developers") or []
     for w in dev:
-        if w.get("status") in {"ACTIVE_IMPLEMENTATION", "IMPLEMENTING", "PREFLIGHT_ACTIVE"}:
+        if w.get("status") in {"ACTIVE_IMPLEMENTATION", "IMPLEMENTING", "PREFLIGHT_ACTIVE", "ASSIGNED_IMPLEMENTING", "REVIEWING", "ASSIGNED_REVIEWING"}:
             source_status = w["status"]
             w["status"] = "ACTIVE"
-            w.setdefault("task_ar", "مراجعة العقد — قراءة فقط" if source_status == "PREFLIGHT_ACTIVE" else "تنفيذ برمجي")
+            w.setdefault("task_ar", "مراجعة العقد — قراءة فقط" if source_status in {"PREFLIGHT_ACTIVE","REVIEWING","ASSIGNED_REVIEWING"} else "تنفيذ برمجي")
         tid = w.get("task_id")
         if isinstance(tid,str):
             m = re.fullmatch(r"(.+)/(\d+)",tid)
@@ -178,12 +180,23 @@ def runtime_view(ledger, wave_ids, markdown, previous, warnings):
                        and t.get("stage_id")==w.get("stage") and open_task(t)]
             if len(matches)==1:
                 w.setdefault("task_ar",task_label(matches[0]))
-    # Valid partial rosters leave absent slots unknown, rather than discarding real assignments.
-    if isinstance(r.get("developers"), list) and len(dev) <= 3 and len({w.get("slot") for w in dev}) == len(dev) and all(w.get("slot") in (1,2,3) for w in dev):
-        dev = [next((w for w in dev if w.get("slot")==i), dict(slot=i,id=None,status="UNKNOWN",stage=None,task_ar="لا تكليف نشط مثبت في هذا التقرير",started_at=None)) for i in (1,2,3)]
+    # Validate each slot independently so one malformed observation cannot hide other workers.
+    if isinstance(r.get("developers"), list):
+        slots = []
+        for i in (1,2,3):
+            rows = [w for w in dev if w.get("slot")==i]
+            if len(rows)!=1:
+                slots.append(dict(slot=i,id=None,status="UNKNOWN",stage=None,task_ar="لا تكليف نشط مسجل في هذا التقرير" if not rows else "تعارض في بيانات هذه الخانة",started_at=None))
+                continue
+            w=rows[0]
+            if not valid_worker(w):
+                w=dict(w,status="UNKNOWN",task_ar="حالة العامل أو تكليفه غير مؤكد")
+                warnings.append("runtime: invalid worker observation in slot "+str(i))
+            slots.append(w)
+        dev=[dict(w,status="UNKNOWN",task_ar="تكرار معرّف العامل") if w.get("status")=="ACTIVE" and sum(q.get("status")=="ACTIVE" and q.get("id")==w.get("id") for q in slots)>1 else w for w in slots]
     # Primary: fresh structured observation. Validate the roster without blocking other metrics.
     if (r.get("as_of") and stamp(r["as_of"]) == stamp(at) and len(dev)==3
-            and {w.get("slot") for w in dev}=={1,2,3} and all(valid_worker(w) for w in dev)
+            and {w.get("slot") for w in dev}=={1,2,3} and isinstance(r.get("developers"), list) and all(valid_worker(w) for w in dev)
             and len({w["id"] for w in dev if w["status"]=="ACTIVE"})==sum(w["status"]=="ACTIVE" for w in dev)
             and r.get("manager",{}).get("status") in TEAM):
         return dict(manager=r["manager"], developers=dev,

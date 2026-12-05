@@ -367,20 +367,31 @@ function applyProjectState(snapshot,registry,previous){
 function candidateEvidence(snapshot){const x=snapshot.project_state?.candidate_observation;return x?.schema===1&&x.wave_id===snapshot.owner_view.wave_id&&/^[0-9a-f]{40}$/.test(x.candidate_sha)&&Array.isArray(x.test_source_additions)?x:null;}
 function combinedCases(snapshot){const v=snapshot.owner_view,raw=snapshot.direct_telemetry||v.telemetry?.ledger,seen=new Set(),out=[];for(const c of [...(raw?.test_source_inventory?.cases||[]),...(candidateEvidence(snapshot)?.test_source_additions||[])]){if(!c||c.new_or_materially_updated!==true||!v.stage_ids.includes(c.stage_id)||!c.source_ref||!c.case_id||!c.source_path)continue;const k=JSON.stringify([c.stage_id,c.source_path,c.case_id]);if(!seen.has(k)){seen.add(k);out.push(c);}}return out;}
 function readStructuredTelemetry(snapshot,t){
- const v=snapshot.owner_view,prior=snapshot.direct_telemetry||v.telemetry?.ledger,ids=new Set(v.stage_ids),sha=/^[0-9a-f]{40}$/;
+ const v=snapshot.owner_view,prior=v.telemetry?.ledger,ids=new Set(v.stage_ids),sha=/^[0-9a-f]{40}$/;
  if(t?.schema_version!==1||t.wave_id!==v.wave_id||!Number.isFinite(Date.parse(t.updated_at))||Date.parse(t.updated_at)<Date.parse(prior?.updated_at||v.as_of)||!sha.test(t.candidate?.sha)||!sha.test(t.candidate?.tree)||!Array.isArray(t.tasks))return false;
  const cases=t.test_source_inventory?.cases;
  if(Array.isArray(cases)&&new Set(cases.map(c=>c.key)).size===cases.length&&cases.length===t.test_source_inventory.known_subtotal&&!cases.some(c=>!ids.has(c.stage_id)||!c.key||!sha.test(c.source_sha)||!c.source_ref||c.new_or_materially_updated!==true))snapshot.direct_telemetry=t;
  const r=t.runtime,allowed=['ACTIVE','WAITING','BLOCKED','DONE','UNKNOWN','HOLD','PAUSED'];
- const activeStates=['COORDINATING','ACTIVE_IMPLEMENTATION','IMPLEMENTING','PREFLIGHT_ACTIVE'];
+ const activeStates=['COORDINATING','ACTIVE_IMPLEMENTATION','IMPLEMENTING','PREFLIGHT_ACTIVE','ASSIGNED_IMPLEMENTING','REVIEWING','ASSIGNED_REVIEWING'];
  const norm=x=>activeStates.includes(x)?'ACTIVE':x;
- const dev=r?.developers;
- if(Date.parse(r?.as_of)!==Date.parse(t.updated_at)||!allowed.includes(norm(r?.manager?.status))||!Array.isArray(dev)||dev.length>3)return true;
- const slots=dev.map(w=>{const tid=typeof w.task_id==='string'?w.task_id.match(/^(.+)\/(\d+)$/):null;return {...w,task_id:tid?tid[1]:w.task_id,attempt:tid?Number(tid[2]):(w.attempt??1),status:norm(w.status),task_ar:w.task_ar||(w.status==='PREFLIGHT_ACTIVE'?'مراجعة العقد — قراءة فقط':w.status==='IMPLEMENTING'||w.status==='ACTIVE_IMPLEMENTATION'?'تنفيذ برمجي':w.task_id||'')};});
+ if(!Number.isFinite(Date.parse(r?.as_of))||Date.parse(r.as_of)!==Date.parse(t.updated_at)||!Array.isArray(r.developers))return true;
+ const priorRuntime=selectRuntime(snapshot);
+ if(priorRuntime&&Date.parse(r.as_of)<Date.parse(priorRuntime.as_of))return true;
  const open=q=>!q.delivery_at&&!q.integration_at&&!/DELIVERED|INTEGRATED|RESOLVED|FAILED|CLOSED/.test(q.disposition||'');
- if(new Set(slots.map(w=>w.slot)).size!==slots.length||slots.some(w=>![1,2,3].includes(w.slot)||!allowed.includes(w.status)||(w.status==='ACTIVE'&&(!w.id||!ids.has(w.stage)||t.tasks.filter(q=>q.agent_id===w.id&&q.stage_id===w.stage&&q.task_id===w.task_id&&(q.attempt??1)===w.attempt&&open(q)).length!==1))))return true;
- const active=slots.filter(w=>w.status==='ACTIVE');if(new Set(active.map(w=>w.id)).size!==active.length)return true;
- snapshot.direct_runtime={as_of:r.as_of,manager:{...r.manager,status:norm(r.manager.status),task_ar:r.manager.task_ar||'إدارة التطوير والتكامل'},developers:[1,2,3].map(slot=>slots.find(w=>w.slot===slot)||{slot,id:null,stage:null,status:'UNKNOWN',task_ar:'لا تكليف نشط مثبت',started_at:null})};
+ const unknown=(slot,why)=>({slot,id:null,stage:null,status:'UNKNOWN',task_ar:why,started_at:null});
+ const slots=[1,2,3].map(slot=>{
+  const matches=r.developers.filter(w=>w?.slot===slot);
+  if(!matches.length)return unknown(slot,'لا تكليف نشط مسجل في هذا التقرير');
+  if(matches.length!==1)return unknown(slot,'تعارض في بيانات هذه الخانة');
+  const w=matches[0],tid=typeof w.task_id==='string'?w.task_id.match(/^(.+)\/(\d+)$/):null;
+  const p={...w,task_id:tid?tid[1]:w.task_id,attempt:tid?Number(tid[2]):(w.attempt??1),status:norm(w.status),task_ar:w.task_ar||(['PREFLIGHT_ACTIVE','REVIEWING','ASSIGNED_REVIEWING'].includes(w.status)?'مراجعة هندسية':activeStates.includes(w.status)?'تنفيذ برمجي':w.task_id||'')};
+  if(!allowed.includes(p.status))return {...p,status:'UNKNOWN',task_ar:'تصنيف غير معروف: '+String(w.status)};
+  if(p.status==='ACTIVE'&&(!p.id||!ids.has(p.stage)||t.tasks.filter(q=>q.agent_id===p.id&&q.stage_id===p.stage&&q.task_id===p.task_id&&(q.attempt??1)===p.attempt&&open(q)).length!==1))return {...p,status:'UNKNOWN',task_ar:'التكليف غير مؤكد في سجل المهام'};
+  return p;
+ });
+ const developers=slots.map(w=>w.status==='ACTIVE'&&slots.filter(q=>q.status==='ACTIVE'&&q.id===w.id).length>1?{...w,status:'UNKNOWN',task_ar:'تكرار معرّف العامل'}:w);
+ const manager={...r.manager,status:allowed.includes(norm(r.manager?.status))?norm(r.manager.status):'UNKNOWN',task_ar:r.manager?.task_ar||'إدارة التطوير والتكامل'};
+ snapshot.direct_runtime={as_of:r.as_of,manager,developers};
  return true;
 }
 function renderCandidateData(){const x=candidateEvidence(data),c=data.vims?.candidate,el=$('candidate-source-evidence');const row=(a,b)=>'<div class="owner-team-row"><div class="owner-person">'+esc(a)+'</div><b>'+esc(b)+'</b></div>';let h='';if(c?.categories){h+=row('ملفات المنتج في فرع التطوير',c.categories.product.files)+row('أسطر المنتج التقديرية',c.categories.product.code_lines_estimate)+row('ملفات الاختبارات في فرع التطوير',c.categories.tests.files)+row('أسطر الاختبارات التقديرية',c.categories.tests.code_lines_estimate)+'<p class="small muted">قياس '+esc(c.revision.slice(0,12))+' · '+esc(ownerTime(c.measured_at))+'</p>';}if(x){const g=x.git_delta;h+=row('آخر كود مرفوع موثق',x.latest_commit_summary)+row('ملفات المنتج المعدلة',g.product.files)+row('أسطر المنتج المضافة / المحذوفة',g.product.added+' / '+g.product.deleted)+row('ملفات الاختبارات المعدلة',g.tests.files)+row('أسطر الاختبارات المضافة / المحذوفة',g.tests.added+' / '+g.tests.deleted)+row('حالات اختبار محصاة من المصدر والسجل','≥ '+combinedCases(data).length)+'<p class="small muted">مقارنة Git في <a href="'+esc(x.source_ref)+'" target="_blank" rel="noopener noreferrer">'+esc(x.candidate_sha.slice(0,12))+'</a> · '+esc(ownerTime(x.commit_at))+'؛ لا تثبت نشاط الفريق أو نتائج الاختبارات.</p>';}el.innerHTML=h||'بانتظار قياس فرع التطوير';}
