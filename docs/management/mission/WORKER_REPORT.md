@@ -1097,3 +1097,8 @@ W02-S072-MESSAGE-EVENT-SEAM-PREFLIGHT/1 started read-only in `/workspace/Ventio-
 ## S072 documentation check deviation disclosure — 2026-12-05T20:09:04+02:00
 
 The documentation worker disclosed accidentally running prohibited `git diff --check` during review. It exited 0, changed no files, and no product tests/builds/analyzers/formatter/CI or Wave01 commands ran. Exact invocation time is unknown; nearest observed checkpoint is 20:09:04+02. Worker stopped further check commands and continues only the authorized docs edits.
+
+
+## S072 message/S073 trigger seam findings and proposal review — 2026-12-05T20:10:15+02:00
+
+Preflight found no graph-connected installed message-key allowlist and no Native durable S073 trigger/outbox/receipt/dispatcher/recovery. S073 provides a typed Core `(logicalEventId, triggerId)` key only. Graphs must remain inert until reviewed manual authorization/data rechecks exist; automatic lifecycle invocation waits on Native S073 durable/idempotent delivery. The S072 contract proposal is docs-only and under independent review. No edits or checks in the preflight.

@@ -1,6 +1,6 @@
 # Task queue — VADS-WAVE-02
 
-## Latest coordinated checkpoint — 2026-12-05T20:09:04+02:00
+## Latest coordinated checkpoint — 2026-12-05T20:10:15+02:00
 
 Report head before this checkpoint: `088dbd0`. Candidate `6f648a761f23b73214e48826c20ebbf29822da7f` / tree `acc15648850f6c7d2e1d55e6abe5486674212cf5`; canonical main state `9ca61ae73f24489a2a9806d3ad4dfa933c0ec5db`, registry revision/event 17, expected 70/99, accepted 55/99. S071 route and RUNUI denial source plus S072 pure Core evaluator/cases are integrated as partial source slices. S071 RUNUI01–04/ROUTE01–05, S072 CORE01–05/EVAL01–05, S073 CORE01–05, and six S072 authoring/draft identities remain NOT_RUN. Inventory is 191 unique partial identities. D-W02-003 holds product checks. One accidental prohibited `git diff --check` in S072 documentation review exited 0 with no file changes; exact time unknown, nearest observation 20:09:04+02. No main merge/release; automatic dashboard projector remains sole dashboard publisher.
 Candidate `ae5fc1a8b63125d71dcc950d5a9d44b3f7116367` / tree `cdafedd02fd4c9603539430cb355705d62e0687f`; canonical main registry `de38bb9b56026fa73fdeafadf3502869bfad2a8b`, revision/event 17, expected delivery 70/99, accepted 55/99. S070 is repaired and re-delivered as event 17; all affected cases remain NOT_RUN. S071 Native evaluator is active (start 17:33:25+02); S072 Core graph is assigned with start UNKNOWN. No tests/checks; partial inventory remains 137.
@@ -720,3 +720,9 @@ W02-S072-MESSAGE-EVENT-SEAM-PREFLIGHT/1 started with `/root/s063_preflight` in f
 ## S072 documentation check deviation disclosure — 2026-12-05T20:09:04+02:00
 
 The S072 Native contract proposal worker reported an accidental `git diff --check` while reviewing whitespace. It exited 0 and changed no files; no product tests/builds/analyzers/formatter/CI or Wave01 commands ran. The exact invocation time is unavailable; the nearest observed checkpoint is 20:09:04+02. The worker stopped all check commands and will finish only the assigned documentation edits. This new deviation is disclosed alongside historical S061 and reviewer deviations.
+
+
+## S072 message/S073 trigger seam findings and proposal review — 2026-12-05T20:10:15+02:00
+
+- W02-S072-MESSAGE-EVENT-SEAM-PREFLIGHT/1 completed read-only at 18:10:03Z on candidate 6f648a7. `showMessage` keys are syntactically namespaced but no graph-specific validation is connected to installed extension or Native catalogs. S073 `LocalLifecycleEventDeliveryKey` validates a logical/trigger pair but is only a Core value; no Native hooks, durable outbox, receipt, dispatcher or recovery exists. Graphs remain inert; manual execution needs a separately reviewed actor/permission/data recheck. Automatic lifecycle execution waits for S073 Native persistence and idempotent recovery. No edits/checks.
+- W02-S072-NATIVE-CONTRACT-PROPOSAL/1 delivered as `d8e0f79307d5190abac76c391ed64c0fabf385e6` / tree `ad2786ea1effd0c35ac8b5961f907a1ced2f7100`; docs-only proposal and trace link, all identities unchanged NOT_RUN. Independent review started at 20:10:15+02. One prohibited `git diff --check` disclosure remains recorded; no product check was run.
