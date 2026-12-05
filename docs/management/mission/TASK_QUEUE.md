@@ -594,3 +594,9 @@ The Core catalog/contract, focused source case and trace drafts are present. Wor
 ## Reviewed S071/S073 source integrated into candidate — 2026-12-05T19:27:04+02:00
 
 Coordinator integrated the independently reviewed S071 page and S073 Core contract/correction into `worker/vads-wave-02`, now `d48bc7627fb7815dcf55f940349ec9a0e3194c7e` / tree `9d156dd886709d3f344ca3b392c32bbc6b2a32d5`, and pushed the candidate branch. S071 route wiring remains pending; S073 Native hooks, durable outbox/dispatcher and restart behavior remain unimplemented. `S071-RUNUI01`–`03` and `S073-CORE01`–`05` remain NOT_RUN. Main registry remains revision/event 17, expected 70/99, accepted 55/99; no delivery event or stage acceptance is claimed. No product checks, main merge or release.
+
+
+## S071 runner route implementation assignment — 2026-12-05T19:28:41+02:00
+
+- W02-S071-RUNNER-ROUTE/1 started at 19:28:32+02 with `/root/s056_preflight`, requested gpt-6-luna/high, in fresh clean `/workspace/Ventio-wave02-s071-runner-route` / `worker/vads-wave-02-s071-runner-route`, based on candidate `d48bc7627fb7815dcf55f940349ec9a0e3194c7e` / tree `9d156dd886709d3f344ca3b392c32bbc6b2a32d5`.
+- Scope: add the reviewed runner entry gated to installed/active extensions in ExtensionDetails, English label, new route case NOT_RUN, update S071 trace. Shared rule execution/API paths are excluded. No checks; no candidate integration until source review. Effective identity UNVERIFIED.

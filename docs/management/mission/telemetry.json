@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T19:27:04+02:00",
+  "updated_at": "2026-12-05T19:28:41+02:00",
   "candidate": {
     "sha": "d48bc7627fb7815dcf55f940349ec9a0e3194c7e",
     "tree": "9d156dd886709d3f344ca3b392c32bbc6b2a32d5"
   },
   "runtime": {
-    "as_of": "2026-12-05T19:27:04+02:00",
+    "as_of": "2026-12-05T19:28:41+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,15 +39,33 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T19:27:04+02:00"
+      "observed_at": "2026-12-05T19:28:41+02:00"
     },
-    "developers": [],
+    "developers": [
+      {
+        "slot": 1,
+        "id": "/root/s056_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S071-RUNNER-ROUTE",
+        "attempt": 1,
+        "stage": "071",
+        "assignment_at": "2026-12-05T19:28:32+02:00",
+        "started_at": "2026-12-05T19:28:32+02:00",
+        "worktree": "/workspace/Ventio-wave02-s071-runner-route",
+        "branch": "worker/vads-wave-02-s071-runner-route",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T19:28:41+02:00"
+      }
+    ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "S071 manual runner وسجل عقد S073 أدمجا في فرع المرشح؛ RUNUI01-03 وCORE01-05 تظل NOT_RUN. مسار S071 والRuntime ما زالا غير مكتملين.",
-    "next_step_ar": "إكمال توصيل مسار S071 ومراجعة حدود الواجهة؛ لا تشغيل منتجات أو دمج main."
+    "current_summary_ar": "توصيل صفحة تشغيل S071 اليدوي بدأ على مرشح d48؛ يقتصر التغيير على مدخل ExtensionDetails واللغة واختبار جديد والأثر الكتابي. لا فحوص.",
+    "next_step_ar": "إتمام طريق التشغيل ثم مراجعة مصدرية مستقلة؛ لا دمج قبل المراجعة."
   },
   "tasks": [
     {
@@ -2632,6 +2650,34 @@
       "disposition": "REVIEW_PASS_SOURCE_ONLY",
       "latest_status": "Independent review confirms CORE05 directly tests malformed logicalEventId/correlationId and empty organization/company/branch scope IDs; CORE04 separately covers chain bounds; trace accurately maps each. Only two assigned test/trace paths changed. CORE01-05 all NOT_RUN; no checks.",
       "current_paths": []
+    },
+    {
+      "task_id": "W02-S071-RUNNER-ROUTE",
+      "attempt": 1,
+      "stage_id": "071",
+      "agent_id": "/root/s056_preflight",
+      "assignment_at": "2026-12-05T19:28:32+02:00",
+      "start_at": "2026-12-05T19:28:32+02:00",
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T19:28:41+02:00",
+      "candidate_sha": "d48bc7627fb7815dcf55f940349ec9a0e3194c7e",
+      "candidate_tree": "9d156dd886709d3f344ca3b392c32bbc6b2a32d5",
+      "worktree": "/workspace/Ventio-wave02-s071-runner-route",
+      "branch": "worker/vads-wave-02-s071-runner-route",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "extension_details_page.dart runner entry/gating",
+        "native_english_messages.dart label",
+        "new focused S071 route test file",
+        "S071 acceptance trace"
+      ],
+      "disposition": "S071_ROUTE_WIRING_SOURCE_IMPLEMENTATION_ACTIVE",
+      "latest_status": "Add visible runner entry only for installed active extensions; route to reviewed LocalBusinessRuleRunPage using current store/service/module/scope. Add label, focused route identity NOT_RUN, update S071 trace. Do not touch shared execution API or rule page. No checks; no candidate integration before review.",
+      "current_paths": []
     }
   ],
   "stage_times": {
@@ -2830,9 +2876,9 @@
     }
   ],
   "coverage": {
-    "task_ledger": "94 unique task IDs / 97 attempts; no active developer assignments at this checkpoint; no product verification under D-W02-003.",
-    "task_count_known": 94,
-    "task_attempts_known": 97,
+    "task_ledger": "95 unique task IDs / 98 attempts; one active isolated source worker (S071 runner route); no product verification under D-W02-003.",
+    "task_count_known": 95,
+    "task_attempts_known": 98,
     "task_total": null,
     "source_inventory": "partial canonical inventory of 180 authored/materially updated cases; complete=false",
     "known_executable_cases": 180,
@@ -5944,7 +5990,7 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S071_RUN_UI_AND_S073_CORE_CONTRACT_PARTIAL_SOURCE_INTEGRATED_ROUTE_AND_NATIVE_RUNTIME_PENDING",
+    "disposition": "S071_RUNNER_ROUTE_IMPLEMENTATION_ACTIVE_S071_S073_SOURCE_PARTIAL_INTEGRATED",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -6026,11 +6072,12 @@
       "W02-S073-CORE-CONTRACT-REVIEW/1",
       "W02-S073-CORE05-ID-SCOPE-COVERAGE-FIX/1",
       "W02-S071-BUILDER-RUN-UI-REVIEW/1",
-      "W02-S073-CORE05-COVERAGE-REVIEW/1"
+      "W02-S073-CORE05-COVERAGE-REVIEW/1",
+      "W02-S071-RUNNER-ROUTE/1"
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T19:27:04+02:00"
+    "updated_at": "2026-12-05T19:28:41+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -6916,12 +6963,31 @@
   },
   "assignment_slots": {
     "selected_concurrency": 3,
-    "workers": [],
+    "workers": [
+      {
+        "slot": 1,
+        "id": "/root/s056_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S071-RUNNER-ROUTE",
+        "attempt": 1,
+        "stage": "071",
+        "assignment_at": "2026-12-05T19:28:32+02:00",
+        "started_at": "2026-12-05T19:28:32+02:00",
+        "worktree": "/workspace/Ventio-wave02-s071-runner-route",
+        "branch": "worker/vads-wave-02-s071-runner-route",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T19:28:41+02:00",
+        "latest_progress": "Pinned fresh clean worktree to candidate d48bc7627fb7815dcf55f940349ec9a0e3194c7e / 9d156dd886709d3f344ca3b392c32bbc6b2a32d5; route wiring S071 runner active in assigned paths only; no edits/checks at pin."
+      }
+    ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "S071 manual runner وسجل عقد S073 أدمجا في فرع المرشح؛ RUNUI01-03 وCORE01-05 تظل NOT_RUN. مسار S071 والRuntime ما زالا غير مكتملين.",
+    "current_summary_ar": "توصيل صفحة تشغيل S071 اليدوي بدأ على مرشح d48؛ يقتصر التغيير على مدخل ExtensionDetails واللغة واختبار جديد والأثر الكتابي. لا فحوص.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -7827,12 +7893,12 @@
         "effective_effort": "UNVERIFIED"
       }
     ],
-    "next_step_ar": "إكمال توصيل مسار S071 ومراجعة حدود الواجهة؛ لا تشغيل منتجات أو دمج main."
+    "next_step_ar": "إتمام طريق التشغيل ثم مراجعة مصدرية مستقلة؛ لا دمج قبل المراجعة."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T19:27:04+02:00",
+    "checkpoint_at": "2026-12-05T19:28:41+02:00",
     "same_wave": true,
     "candidate_sha": "d48bc7627fb7815dcf55f940349ec9a0e3194c7e",
     "candidate_tree": "9d156dd886709d3f344ca3b392c32bbc6b2a32d5",

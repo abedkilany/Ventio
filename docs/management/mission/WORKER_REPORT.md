@@ -978,3 +978,8 @@ At coordinator observation 19:14:05+02, the worker reports the Core catalog/cont
 ## Reviewed S071/S073 source integrated into candidate — 2026-12-05T19:27:04+02:00
 
 Coordinator integrated the independently reviewed S071 manual runner UI and S073 Core event contract/CORE05 correction into `worker/vads-wave-02`, now `d48bc7627fb7815dcf55f940349ec9a0e3194c7e` / tree `9d156dd886709d3f344ca3b392c32bbc6b2a32d5`, and pushed the candidate branch. The candidate contains the S071 typed manual runner and the S073 finite Core catalog/contract only. S071 route wiring remains pending; S073 Native event hooks, durable outbox/dispatcher, and restart behavior remain unimplemented. S071-RUNUI01–03 and S073-CORE01–05 all remain NOT_RUN. Main registry remains revision/event 17, expected 70/99, accepted 55/99; no delivery event or stage acceptance is claimed. No tests/checks, main merge or release.
+
+## S071 runner route implementation assignment — 2026-12-05T19:28:41+02:00
+
+- W02-S071-RUNNER-ROUTE/1 started at 19:28:32+02 with `/root/s056_preflight`, requested `gpt-6-luna/high`, in fresh clean `/workspace/Ventio-wave02-s071-runner-route` / `worker/vads-wave-02-s071-runner-route`, based on candidate `d48bc7627fb7815dcf55f940349ec9a0e3194c7e` / tree `9d156dd886709d3f344ca3b392c32bbc6b2a32d5`.
+- Scope: runner entry gated to installed/active extensions, Native English label, one focused route identity (NOT_RUN), and S071 trace update. Shared execution/service/repository/contracts and the reviewed run page are excluded. No checks; candidate integration waits for independent source review.
