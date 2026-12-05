@@ -114,7 +114,7 @@ function renderDecision(v,fresh){
  const d=lastDecisionObservation,age=Date.now()-Date.parse(d?.at);
  const directFresh=directAttention&&d&&directAttention.status===d.status&&Date.parse(directAttention.at)===Date.parse(d.at)&&Date.parse(directAttention.reportAt)===Date.parse(d.at);
  const projectedFresh=fresh&&snapshot&&d&&snapshot.status===d.status&&Date.parse(snapshot.at)===Date.parse(d.at)&&Date.parse(snapshot.reportAt)===Date.parse(d.at);
- const current=Boolean(!connectionFailed&&onlineMode&&Number.isFinite(age)&&age>=-5*60000&&age<=30*60000&&(directFresh||projectedFresh));
+ const current=Boolean(!connectionFailed&&onlineMode&&Number.isFinite(age)&&age>=0&&age<=10*60000&&(directFresh||projectedFresh));
  const required=d?.status==='REQUIRED',clear=current&&d?.status==='NONE';
  const heading=required?(current?(d.manager==='WAITING'||d.manager==='BLOCKED'?'المدير بانتظار قرارك':'قرار مطلوب منك'):'آخر طلب قرار غير مؤكد الإغلاق'):clear?'لا يوجد قرار مطلوب منك':d?.status==='NONE'?'آخر تقرير: لا يوجد قرار مطلوب منك':'حالة القرار غير مؤكدة';
  const info=required?(d.message||'طلب المدير قراراً؛ راجع التقرير.') :clear?(d.message||'لا يوجد طلب تدخل في آخر تقرير.'):d?.status==='NONE'?'آخر رصد لا يتضمن طلباً؛ تعذر تأكيد وجود تحديث أحدث.':'لا يمكن تأكيد عدم وجود طلب جديد؛ راجع آخر تقرير.';
@@ -228,6 +228,14 @@ function selectRuntime(snapshot){
  if(live&&Number.isFinite(Date.parse(live.as_of))&&(!p||Date.parse(live.as_of)>=Date.parse(p.as_of)))return live;
  return p;
 }
+function managerHeartbeat(runtime,closed,connected,now=Date.now()){
+ if(closed)return {status:'CLOSED',minutes:null};
+ const at=Date.parse(runtime?.as_of),age=now-at;
+ if(!Number.isFinite(age)||age<0)return {status:'UNKNOWN',minutes:null};
+ const minutes=Math.floor(age/60000);
+ if(!connected)return {status:'UNKNOWN',minutes};
+ return {status:age>10*60000?'INTERRUPTED':'CURRENT',minutes};
+}
 function renderOwner(){
  renderVims();renderCandidateData();
  const v=data.owner_view||{},local=data.stages.filter(s=>s.scope==='Local'),accepted=local.filter(verified).length,done=local.filter(ownerComplete).length;
@@ -235,7 +243,7 @@ function renderOwner(){
  const asof=v.as_of||null,teamAt=v.runtime_as_of||asof,stamp=Date.parse(asof),published=Date.parse(data.updated_at),age=Date.now()-Date.parse(teamAt);
  const same=Number.isFinite(stamp)&&typeof v.report_commit==='string'&&/^[0-9a-f]{40}$/.test(v.report_commit)&&v.current_stage===data.active_stage;
  const old=!Number.isFinite(published)||published-stamp>30*60000;
- const clockStale=!Number.isFinite(age)||age>30*60000||age< -5*60000;
+ const clockStale=!Number.isFinite(age)||age>10*60000||age<0;
  const fresh=same&&!old&&!clockStale&&v.runtime_current!==false&&!connectionFailed&&onlineMode&&syncState==='current';
  const s=data.stages.find(x=>x.id===data.active_stage);const title=id=>v.stage_labels?.[id]||ownerNames[id]||data.stages.find(x=>x.id===id)?.name||id;
  $('owner-updated').textContent='سجل الإنجاز: '+(registryState==='current'?'متصل · '+ownerTime(registryContact):'آخر سجل محفوظ — الاتصال غير مؤكد')+' · تقرير العمل: '+ownerTime(asof||data.updated_at)+' · قياس الكود: '+ownerTime(data.vims?.current?.measured_at);
@@ -265,15 +273,18 @@ function renderOwner(){
   const panel=$('owner-attention');panel.className='owner-attention clear';panel.innerHTML='<div class="owner-decision-content"><b>'+ (sourceClosed&&!centralClosed?'الموجة مغلقة برمجياً':'الموجة السابقة مغلقة') +'</b><p>لا طلب قرار نشط في سجل الإغلاق. الموجة التالية غير مفعّلة.</p></div>';panel.dataset.rendered=panel.innerHTML;
  }
  if(closed){$('owner-stage').textContent='لا توجد موجة قيد التنفيذ';$('owner-task').textContent='أُغلقت '+v.wave_id+'؛ لا تكليف جديد في السجل.';$('owner-next').textContent='بانتظار تكليف معتمد للموجة التالية';$('owner-stage-status').textContent=sourceClosed&&!centralClosed?'مغلقة برمجياً — التحقق مؤجل':'الموجة مغلقة';$('owner-stage-status').className='status good';$('owner-wave').innerHTML=`<div class="row"><b>آخر موجة مغلقة</b><b dir="ltr">${n} / ${wave.length}</b></div>${bar(n,wave.length)}<div class="small muted">${esc(v.wave_id)} · لا موجة جديدة مفعّلة</div>`;}
- const live=selectRuntime(data),teamFresh=Boolean(live&&onlineMode&&!connectionFailed&&Date.now()-Date.parse(live.as_of)>=-5*60000&&Date.now()-Date.parse(live.as_of)<30*60000&&(live===data.direct_runtime||v.runtime_current===true)),manager=live?.manager||v.manager;const dev=live?.developers||(Array.isArray(v.developers)?v.developers:[]);const people=[{label:'المدير السحابي',symbol:'M',status:manager?.status||'UNKNOWN',task_ar:manager?.task_ar},...[1,2,3].map(i=>{const p=dev.find(x=>x.slot===i)||{};return {...p,label:'العامل '+['الأول','الثاني','الثالث'][i-1],symbol:String(i),status:p.status||'UNKNOWN'}})];
+ const live=selectRuntime(data),teamFresh=Boolean(live&&onlineMode&&!connectionFailed&&Date.now()-Date.parse(live.as_of)>=0&&Date.now()-Date.parse(live.as_of)<=10*60000&&(live===data.direct_runtime||v.runtime_current===true)),manager=live?.manager||v.manager;const dev=live?.developers||(Array.isArray(v.developers)?v.developers:[]);const people=[{label:'المدير السحابي',symbol:'M',status:manager?.status||'UNKNOWN',task_ar:manager?.task_ar},...[1,2,3].map(i=>{const p=dev.find(x=>x.slot===i)||{};return {...p,label:'العامل '+['الأول','الثاني','الثالث'][i-1],symbol:String(i),status:p.status||'UNKNOWN'}})];
+ const heartbeat=managerHeartbeat(live,closed,Boolean(onlineMode&&!connectionFailed&&lastContact&&(teamFresh||fresh||syncState==='current'||live===data.direct_runtime)));
  const activeCount=dev.filter(x=>x.status==='ACTIVE').length;
- $('owner-team-count').textContent=closed?'لا تكليف نشط · 3 خانات عمال':(teamFresh||fresh)?activeCount+' / 3 نشطين موثقين':'النشاط الحالي غير مؤكد · آخر تقرير: '+ownerTime(live?.as_of||teamAt);
+ $('owner-team-count').textContent=closed?'لا تكليف نشط · 3 خانات عمال':heartbeat.status==='INTERRUPTED'?'انقطاع التواصل مع المدير · آخر تأكيد منذ '+heartbeat.minutes+' دقيقة':heartbeat.status==='CURRENT'?'المدير متصل · آخر تأكيد منذ '+heartbeat.minutes+' دقيقة · '+activeCount+' / 3 نشطين موثقين':'اتصال المدير غير مؤكد · آخر تقرير: '+ownerTime(live?.as_of||teamAt);
+ $('owner-team-count').style.color=heartbeat.status==='INTERRUPTED'?'var(--bad)':heartbeat.status==='UNKNOWN'?'var(--warn)':'';
  $('owner-team').innerHTML=people.map(p=>{
   const managerDecision=p.symbol==='M'&&decision.required&&decision.current&&['WAITING','BLOCKED'].includes(decision.manager);
-  const status=managerDecision?'WAITING':(!(teamFresh||fresh)&&!closed&&p.status==='ACTIVE'?'UNKNOWN':p.status);
-  const color=status==='ACTIVE'?'active':status==='DONE'?'unknown':status==='BLOCKED'?'blocked':['WAITING','HOLD','PAUSED'].includes(status)?'waiting':'unknown';
+  const interrupted=p.symbol==='M'&&heartbeat.status==='INTERRUPTED';
+  const status=interrupted?'UNKNOWN':managerDecision?'WAITING':(!(teamFresh||fresh)&&!closed&&p.status==='ACTIVE'?'UNKNOWN':p.status);
+  const color=interrupted?'blocked':status==='ACTIVE'?'active':status==='DONE'?'unknown':status==='BLOCKED'?'blocked':['WAITING','HOLD','PAUSED'].includes(status)?'waiting':'unknown';
   const current=managerDecision||teamFresh||fresh||closed;
-  const label=managerDecision?'بانتظار قرارك':ownerState[status]||ownerState.UNKNOWN;
+  const label=interrupted?'انقطاع التواصل':managerDecision?'بانتظار قرارك':ownerState[status]||ownerState.UNKNOWN;
   return `<div class="owner-team-row"><div class="owner-avatar">${esc(p.symbol)}</div><div class="owner-person"><b>${esc(p.label)}</b><div class="small muted">${esc((p.stage?'S'+p.stage+' · ':'')+(p.task_ar||'—'))}</div></div><span class="owner-state ${color}" title="${esc(current?'حسب التقرير الحالي':'آخر حالة مسجلة؛ النشاط الحالي غير مؤكد')}"><span class="owner-state-dot" aria-hidden="true"></span><span>${esc(label)}${!current&&status!=='UNKNOWN'?'<small>آخر حالة</small>':''}</span></span></div>`;
  }).join('');
  const times=v.stage_times||{},durations=wave.map(x=>{const tm=times[x.id]||{},start=Date.parse(tm.started_at),finish=Date.parse(tm.completed_at);return {s:x,start,finish,ms:ownerComplete(x)&&Number.isFinite(start)&&Number.isFinite(finish)&&finish>=start?finish-start:null}});
@@ -417,7 +428,7 @@ function showConnection(){
  if(syncState!=='current'){el.textContent='تم جلب البيانات المنشورة؛ '+(syncState==='pending'?'هناك اختلاف مع تقرير المصدر':'تعذر التحقق من المصدر')+' · وقت المصدر: '+ownerTime(sourceAt);return;}
  const warnings=data.dashboard_sync?.warnings||[];if(warnings.length){el.textContent='تم جلب اللقطة الرسمية؛ '+warnings.length+' تنبيه في سجل التقارير · وقت جلب اللقطة: '+ownerTime(lastContact);el.title=warnings.join('\n');return;}el.title='';
  const age=Date.now()-Date.parse(data.owner_view.as_of);
- el.textContent=(age>30*60000?'التقرير قديم؛ النشاط غير مؤكد':'تم الاتصال بمصدر البيانات')+' · آخر اتصال ناجح: '+ownerTime(lastContact);
+ el.textContent=(data.owner_view.ref_mode!=='PINNED_CLOSED_WAVE'&&age>10*60000?'التقرير قديم؛ النشاط غير مؤكد':'تم الاتصال بمصدر البيانات')+' · آخر اتصال ناجح: '+ownerTime(lastContact);
 }
 async function fingerprint(text){const bytes=new TextEncoder().encode(text.replace(/\r\n?/g,'\n'));const digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');}
 async function refreshLive(){

@@ -59,6 +59,22 @@ if (closure?.status === 'CENTRAL_ACCEPTANCE_AUTHORIZED' &&
 """
         subprocess.run(["node", "-e", js + checks, str(DATA)], check=True)
 
+    def test_manager_heartbeat_boundary(self):
+        template = TEMPLATE.read_text(encoding="utf-8")
+        js = template[template.index("function managerHeartbeat("):
+                      template.index("function renderOwner(")]
+        checks = r"""
+const assert = require('node:assert/strict');
+const r={as_of:'2026-12-06T00:00:00Z'}, at=Date.parse(r.as_of);
+assert.equal(managerHeartbeat(r,false,true,at+600000).status,'CURRENT');
+assert.deepEqual(managerHeartbeat(r,false,true,at+600001),{status:'INTERRUPTED',minutes:10});
+assert.equal(managerHeartbeat(r,true,true,at+3600000).status,'CLOSED');
+assert.equal(managerHeartbeat(r,false,false,at+600001).status,'UNKNOWN');
+assert.equal(managerHeartbeat(null,false,true,at).status,'UNKNOWN');
+assert.equal(managerHeartbeat(r,false,true,at-1).status,'UNKNOWN');
+"""
+        subprocess.run(["node", "-e", js + checks], check=True)
+
     def test_browser_registry_immutable_review_document(self):
         template = TEMPLATE.read_text(encoding="utf-8")
         js = template[template.index("function decisionCommit("):
