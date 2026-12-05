@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T15:45:30+02:00",
+  "updated_at": "2026-12-05T15:51:55+02:00",
   "candidate": {
     "sha": "167fec05d98f9ce6bde5693206536fc7bade7390",
     "tree": "01d43ccc61c7b922d02ae753a285749d365b6efa"
   },
   "runtime": {
-    "as_of": "2026-12-05T15:45:30+02:00",
+    "as_of": "2026-12-05T15:51:55+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -40,13 +40,46 @@
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED"
     },
-    "developers": [],
+    "developers": [
+      {
+        "slot": 1,
+        "id": "/root/s064_calendar",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S058-IMPLEMENTATION",
+        "attempt": 1,
+        "stage": "058",
+        "assignment_at": "2026-12-05T15:51:55+02:00",
+        "started_at": "2026-12-05T15:51:55+02:00",
+        "worktree": "/workspace/Ventio-wave02-s058",
+        "branch": "worker/vads-wave-02-s058",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED"
+      },
+      {
+        "slot": 2,
+        "id": "/root/s070_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S070-UI",
+        "attempt": 1,
+        "stage": "070",
+        "assignment_at": "2026-12-05T15:51:55+02:00",
+        "started_at": "2026-12-05T15:51:55+02:00",
+        "worktree": "/workspace/Ventio-wave02-s070-ui",
+        "branch": "worker/vads-wave-02-s070-ui",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED"
+      }
+    ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "لا يوجد مطور نشط بعد تسليم S065 وS066 وS070. مصدر S070 الأساسي سُلّم على فرع العامل لكنه غير مدمج؛ واجهة انتقال الحالة المحلية ما زالت مطلوبة.",
-    "next_step_ar": "بعد نشر هذه النقطة، تعيين كتابة واجهة انتقالات S070 المعتمدة على الصلاحيات؛ لا تحقق أو تشغيل اختبارات."
+    "current_summary_ar": "مطوّران يعملان على تنفيذ مصدر فقط لـS058 واجهة التصميم المخصصة وS070 عناصر انتقال دورة حياة المستند. الاختبارات والتحققات محظورة حسب D-W02-003؛ ولا تعمل أي أوامر منتج.",
+    "next_step_ar": "استكمال الواجهتين والاختبارات المصدرية دون تشغيلها، ثم مراجعة المصدر والتكامل وإضافة الأحداث للسجل عند استيفاء التسليم فقط."
   },
   "tasks": [
     {
@@ -1464,6 +1497,57 @@
       ],
       "disposition": "INTEGRATED_S066_RESTART_CASE_AND_TRACE_NOT_RUN",
       "delivery_ref": "https://github.com/abedkilany/Ventio/commit/d61cb43acb77406d90934049112fac062cd4bc89"
+    },
+    {
+      "task_id": "W02-S058-IMPLEMENTATION",
+      "attempt": 1,
+      "stage_id": "058",
+      "agent_id": "/root/s064_calendar",
+      "assignment_at": "2026-12-05T15:51:55+02:00",
+      "start_at": "2026-12-05T15:51:55+02:00",
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T15:51:55+02:00",
+      "candidate_sha": "167fec05d98f9ce6bde5693206536fc7bade7390",
+      "candidate_tree": "01d43ccc61c7b922d02ae753a285749d365b6efa",
+      "worktree": "/workspace/Ventio-wave02-s058",
+      "branch": "worker/vads-wave-02-s058",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "packages/ventio_core/lib/src/metadata.dart",
+        "packages/ventio_native_client/lib/src/application_runtime/page_layout_renderer.dart",
+        "packages/ventio_native_client/lib/src/application_builder/doctype_builder_page.dart",
+        "S058-only Core/native tests and docs/verification/STAGE058_CUSTOM_INTERFACE_ACCEPTANCE.md"
+      ],
+      "disposition": "IMPLEMENTING_SOURCE_ONLY_NO_PRODUCT_EXECUTION"
+    },
+    {
+      "task_id": "W02-S070-UI",
+      "attempt": 1,
+      "stage_id": "070",
+      "agent_id": "/root/s070_preflight",
+      "assignment_at": "2026-12-05T15:51:55+02:00",
+      "start_at": "2026-12-05T15:51:55+02:00",
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T15:51:55+02:00",
+      "candidate_sha": "167fec05d98f9ce6bde5693206536fc7bade7390",
+      "candidate_tree": "01d43ccc61c7b922d02ae753a285749d365b6efa",
+      "worktree": "/workspace/Ventio-wave02-s070-ui",
+      "branch": "worker/vads-wave-02-s070-ui",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_details_page.dart",
+        "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "docs/verification/STAGE070_DOCUMENT_LIFECYCLE_ACCEPTANCE.md"
+      ],
+      "disposition": "IMPLEMENTING_SOURCE_ONLY_NO_PRODUCT_EXECUTION"
     }
   ],
   "stage_times": {
@@ -3794,7 +3878,7 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "D_W02_006_STATUS_RECONCILED_S070_CORE_SOURCE_DELIVERED_UI_GAP_OPEN_NO_ACTIVE_WORKERS",
+    "disposition": "SOURCE_ONLY_IMPLEMENTATION_ACTIVE_S058_AND_S070_UI",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -3835,11 +3919,13 @@
       "W02-S065-GANTT/1",
       "W02-S070-LIFECYCLE-COVERAGE/1",
       "W02-S070-IMPLEMENT/1",
-      "W02-S066-RESTART-COVERAGE/1"
+      "W02-S066-RESTART-COVERAGE/1",
+      "W02-S058-IMPLEMENTATION/1",
+      "W02-S070-UI/1"
     ],
-    "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; all new cases NOT_RUN.",
+    "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T15:45:30+02:00"
+    "updated_at": "2026-12-05T15:51:55+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -4725,7 +4811,40 @@
   },
   "assignment_slots": {
     "selected_concurrency": 3,
-    "workers": [],
+    "workers": [
+      {
+        "slot": 1,
+        "id": "/root/s064_calendar",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S058-IMPLEMENTATION",
+        "attempt": 1,
+        "stage": "058",
+        "assignment_at": "2026-12-05T15:51:55+02:00",
+        "started_at": "2026-12-05T15:51:55+02:00",
+        "worktree": "/workspace/Ventio-wave02-s058",
+        "branch": "worker/vads-wave-02-s058",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED"
+      },
+      {
+        "slot": 2,
+        "id": "/root/s070_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S070-UI",
+        "attempt": 1,
+        "stage": "070",
+        "assignment_at": "2026-12-05T15:51:55+02:00",
+        "started_at": "2026-12-05T15:51:55+02:00",
+        "worktree": "/workspace/Ventio-wave02-s070-ui",
+        "branch": "worker/vads-wave-02-s070-ui",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED"
+      }
+    ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
@@ -4785,7 +4904,7 @@
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T15:45:30+02:00",
+    "checkpoint_at": "2026-12-05T15:51:55+02:00",
     "same_wave": true,
     "candidate_sha": "167fec05d98f9ce6bde5693206536fc7bade7390",
     "candidate_tree": "01d43ccc61c7b922d02ae753a285749d365b6efa",
@@ -4798,8 +4917,8 @@
     "timestamps_offset_aware": true,
     "remaining_blockers": [
       "D-W02-003 strictly holds product tests, analyzers, builds, CI and retries; no product command is running and all unexecuted cases remain NOT_RUN.",
-      "S070 core lifecycle source is delivered on its worker branch but not integrated. Local transition UI controls remain absent; review and assign that source task after this checkpoint. No programming-delivery event is recorded for S070.",
-      "S058/S059/S061/S062/S067 and S071-S075 remain dependency gated. Windows-native S056/S064/S065 obligations and comprehensive wave gate remain pending.",
+      "S058 and S070 transition-UI source-only implementation assignments are active in separate worktrees; candidate integration and programming-delivery events are pending source review.",
+      "S059 depends on S058; S067/S071-S075 remain dependency gated. Windows-native S056/S064/S065 obligations and comprehensive wave gate remain pending.",
       "Main registry revision 9 records nine programming deliveries; accepted baseline remains 55/99. Automatic dashboard projector remains sole publisher."
     ],
     "dashboard_or_main_modified": true,
