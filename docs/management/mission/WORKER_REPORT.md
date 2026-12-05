@@ -587,3 +587,10 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 - Assigned W02-S071-CORE-CONTRACT/1 to `/root/s063_kanban_impl`, slot 2, isolated `/workspace/Ventio-wave02-s071-core` / `worker/vads-wave-02-s071-core`, based on candidate `5334cbe93b71ca0e31910b5eb3d37f3b30c8e75d` / tree `816cdefb4046194d3caaecda51b55f09ed387662`. Scope: new pure Core typed bounded rule contract/interpreter, export, Core test source and acceptance trace; no Native or shared transaction files. Start UNKNOWN.
 - S061 registry event 12 is complete, so assigned W02-S062-IMPLEMENTATION/1 to `/root/s070_preflight`, slot 3, isolated `/workspace/Ventio-wave02-s062` / `worker/vads-wave-02-s062`, on current candidate. Scope: persisted light/dark/system mode, live root theme switching without page-state loss, accessibility/readability, keep print/export styling unchanged, S062 test source and trace. Start UNKNOWN.
 - D-W02-003 remains binding; all new tests NOT_RUN and no product checks are running. Current candidate `5334cbe93b71ca0e31910b5eb3d37f3b30c8e75d` / `816cdefb4046194d3caaecda51b55f09ed387662`; registry revision/events 13/13, expected 68/99, accepted 55/99.
+
+
+## S062 and S071 Core worker starts observed — 2026-12-05T17:04:34+02:00
+
+- `/root/s063_kanban_impl` started W02-S071-CORE-CONTRACT/1 at `2026-12-05T15:04:16Z` (`17:04:16+02`) in clean `/workspace/Ventio-wave02-s071-core` / `worker/vads-wave-02-s071-core`, candidate `5334cbe93b71ca0e31910b5eb3d37f3b30c8e75d` / tree `816cdefb4046194d3caaecda51b55f09ed387662`. Worker will edit only assigned Core contract/export/test/trace files and run no checks.
+- `/root/s070_preflight` started W02-S062-IMPLEMENTATION/1 at `2026-12-05T15:04:19Z` (`17:04:19+02`) in clean `/workspace/Ventio-wave02-s062` / `worker/vads-wave-02-s062`, same candidate/tree. Worker read the latest available directives and acknowledged D-W02-003/004/005/006; no product verification will run.
+- All three slots are now active: S067 atomic bulk update, S071 Core-only bounded contract, S062 persisted theme mode. Their write paths are disjoint. D-W02-003 remains binding.
