@@ -1132,3 +1132,8 @@ W02-S072-ACTIVATION-RECEIPT-STORE-PREFLIGHT/1 started read-only on candidate cbe
 ## S072 activation and receipt storage preflight findings — 2026-12-05T20:21:06+02:00
 
 Read-only map found existing package state in workspace SQLite v28 under `LocalExtensionStore`; installed snapshot is `installed_bundle_json`, but no active graph or manual receipt table exists. Existing audit log is fixed-vocabulary/redacted/pruned and must not serve as a replay receipt. Proposed ownership: additive S072 repository/table through `LocalExtensionStore`, transactionally stored with effects, keyed by live workspace/user/module/execution ID and canonical request hash. Avoid user_version bump absent explicit restore compatibility review. No checks or edits; candidate unchanged.
+
+
+## S072 storage contract refinement assignment — 2026-12-05T20:22:42+02:00
+
+W02-S072-STORAGE-CONTRACT-REFINEMENT/1 started in a clean isolated worktree based on cbe8553. It updates the docs-only S072 contract proposal with LocalExtensionStore and workspace SQLite ownership facts; it does not implement persistence. No checks.

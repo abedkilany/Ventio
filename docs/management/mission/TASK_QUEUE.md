@@ -1,6 +1,6 @@
 # Task queue — VADS-WAVE-02
 
-## Latest coordinated checkpoint — 2026-12-05T20:21:06+02:00
+## Latest coordinated checkpoint — 2026-12-05T20:22:42+02:00
 
 Report head before this checkpoint: `d16cda2`. Candidate `cbe85535ea406f2aad9ee256437c75b66569b599` / tree `eeeee1a6646b5d25687f4f42b33fed99e411d6d2`; canonical main state `9ca61ae73f24489a2a9806d3ad4dfa933c0ec5db`, registry revision/event 17, expected 70/99, accepted 55/99. S071 route and RUNUI denial source plus S072 pure Core evaluator/cases are integrated as partial source slices. S071 RUNUI01–04/ROUTE01–05, S072 CORE01–05/EVAL01–05, S073 CORE01–05, and six S072 authoring/draft identities remain NOT_RUN. Inventory is 191 unique partial identities. D-W02-003 holds product checks. One accidental prohibited `git diff --check` in S072 documentation review exited 0 with no file changes; exact time unknown, nearest observation 20:09:04+02. No main merge/release; automatic dashboard projector remains sole dashboard publisher.
 Candidate `ae5fc1a8b63125d71dcc950d5a9d44b3f7116367` / tree `cdafedd02fd4c9603539430cb355705d62e0687f`; canonical main registry `de38bb9b56026fa73fdeafadf3502869bfad2a8b`, revision/event 17, expected delivery 70/99, accepted 55/99. S070 is repaired and re-delivered as event 17; all affected cases remain NOT_RUN. S071 Native evaluator is active (start 17:33:25+02); S072 Core graph is assigned with start UNKNOWN. No tests/checks; partial inventory remains 137.
@@ -12,7 +12,7 @@ Candidate `7894baddc114651503f7073854c5e4313801cba6` / tree `158a115cf400f9839a9
 
 Candidate `7894baddc114651503f7073854c5e4313801cba6` / tree `158a115cf400f9839a90abb9702672fcfa559fb5`; main registry `e88be141e84a728ed2558cccb472b4d508b5c415`, revision/event 15, expected programming delivery 70/99, central accepted 55/99. One source-only read-only reviewer is assigned to W02-S071-NATIVE-PATH-REVIEW/1 in `/workspace/Ventio-wave02-s071-native-plan`, started 17:23:04+02. Review will freeze the Native all-or-nothing cross-record execution boundary and disjoint write paths before coding. No product checks are running or authorized; inventory is 137 unique partial identities.
 
-## Latest coordinated checkpoint — 2026-12-05T20:21:06+02:00
+## Latest coordinated checkpoint — 2026-12-05T20:22:42+02:00
 
 Candidate `7894baddc114651503f7073854c5e4313801cba6` / tree `158a115cf400f9839a90abb9702672fcfa559fb5`; main registry `e88be141e84a728ed2558cccb472b4d508b5c415`, revision/event 15, expected programming delivery 70/99, central accepted 55/99. S062 is integrated and recorded as event 15; S071 Core is integrated as a partial phase and still requires Native execution/effect handling. No workers are active at this checkpoint. Inventory remains 137 distinct, partial identities; current new tests are NOT_RUN. D-W02-003 remains binding; no product commands/checks ran or are running.
 
@@ -756,3 +756,7 @@ W02-S072-ACTIVATION-RECEIPT-STORE-PREFLIGHT/1 started with `/root/s063_preflight
 ## S072 activation and receipt storage preflight findings — 2026-12-05T20:21:06+02:00
 
 W02-S072-ACTIVATION-RECEIPT-STORE-PREFLIGHT/1 completed read-only on candidate cbe8553. `LocalExtensionStore` owns the workspace SQLite database at `user_version` 28 and creates auxiliary tables transactionally without bumping the version. `local_extensions.installed_bundle_json` is the authoritative installed snapshot; callers can revalidate and hash canonical content, but `local_extension_versions.content_sha256` is only for captured releases. No activation graph or manual receipt table exists. `local_audit_events` is a fixed, redacted, pruned audit stream and is not suitable for receipt replay. Recommended seam: a new S072-owned table/repository composed through `LocalExtensionStore`, with effects+receipt in one transaction and `(workspace,user,module,executionId)` identity plus canonical request hash. Keep activation graph persistence separately defined and avoid user_version bump unless S020 restore compatibility is reviewed. No edits/checks; candidate unchanged.
+
+## S072 storage contract refinement assignment — 2026-12-05T20:22:42+02:00
+
+W02-S072-STORAGE-CONTRACT-REFINEMENT/1 started with `/root/s064_calendar` in fresh `/workspace/Ventio-wave02-s072-storage-contract` / `worker/vads-wave-02-s072-storage-contract`, based on candidate `cbe85535ea406f2aad9ee256437c75b66569b599` / tree `eeeee1a6646b5d25687f4f42b33fed99e411d6d2`. Docs-only update adds storage ownership/receipt proposal and leaves activation/fingerprint inputs, retention, eviction and restore compatibility open. No product edits/checks.
