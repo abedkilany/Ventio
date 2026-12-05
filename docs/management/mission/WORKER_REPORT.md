@@ -494,3 +494,17 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 - Assigned W02-S061-POST-S058-PREFLIGHT/1 to `/root/s056_preflight`, slot 2, at `2026-12-05T16:23:40+02:00`; worker start observed at `2026-12-05T16:23:54+02:00`. Isolated `/workspace/Ventio-wave02-s061-post-s058` / `worker/vads-wave-02-s061-post-s058` is clean at candidate `cd9351166d63ed327735cca4657a6e91ca9b65ee` / `19d1b26d398bb6eb3056e20090fcc8b435e474ed`. Worker acknowledged latest report checkpoint `a2f6b3399d7172e0b06ca66ffa845c887526af0f`, D-W02-003/004/005/006; effective model UNVERIFIED.
 - Read-only scope is path/contract review because S061 appearance work may collide with active S059 workspace paths. S061 implementation remains NOT_STARTED until disjoint ownership is confirmed; S059 continues source-only.
 - No product test/analyzer/formatter/check/build/CI/retry ran. Candidate unchanged, inventory remains 105 unique partial identities, and all new selectors stay NOT_RUN.
+
+
+## S059 design heartbeat — 2026-12-05T16:25:27+02:00
+
+- Worker heartbeat `2026-12-05T14:25:27Z`: S059 branch HEAD remains candidate `cd9351166d63ed327735cca4657a6e91ca9b65ee` / `19d1b26d398bb6eb3056e20090fcc8b435e474ed`, clean, no changed paths yet. No blocker beyond implementation underway; no tests/checks/product commands ran.
+- Preference decision: use per-user preferences because local auth exposes immutable user/workspace IDs but no role IDs. Revalidate saved routes against the current role-authorized local navigation catalog at load/save/open to fail closed after revocation. Minimal local route composition in `builder_studio_shell.dart` is approved within S059 scope; preserve Host routes and profile requests.
+- S059 remains active, S061 read-only path review remains active, inventory 105 unique partial cases. D-W02-003 remains binding.
+
+
+## S061 appearance preflight completion — 2026-12-05T16:26:11+02:00
+
+- `/root/s056_preflight` completed W02-S061-POST-S058-PREFLIGHT/1 read-only at `2026-12-05T16:25:43+02:00`, clean at `cd9351166d63ed327735cca4657a6e91ca9b65ee` / `19d1b26d398bb6eb3056e20090fcc8b435e474ed`. S061 prereqs S018/S048/S056 are satisfied. Suggested non-overlapping paths: `platform/appearance/ventio_theme.dart`, `platform/system_settings/system_settings_store.dart`, `system_settings_page.dart`, `main.dart`, an appearance controller/scope if needed, and S061-only tests/trace. S059 workspace files, unified shell and builder shell remain excluded.
+- Appearance settings should be device-local, use finite validated native tokens, retain contrast/accessibility/security constraints and leave theme-mode selection compatible with S062. Existing Host workspace preferences stay separate. S061 implementation is not yet assigned; S059 remains active.
+- No tests/product commands ran. Candidate unchanged; inventory 105 unique, partial.
