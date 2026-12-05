@@ -1092,3 +1092,8 @@ W02-S072-NATIVE-CONTRACT-PROPOSAL/1 started in a clean isolated worktree at cand
 ## S072 message/event seam preflight assignment — 2026-12-05T20:07:54+02:00
 
 W02-S072-MESSAGE-EVENT-SEAM-PREFLIGHT/1 started read-only in `/workspace/Ventio-wave02-s072-message-event-seam`, pinned to `6f648a761f23b73214e48826c20ebbf29822da7f` / `acc15648850f6c7d2e1d55e6abe5486674212cf5`. It checks available message localization/allowlist and S073 trigger/idempotency seams; no edits/checks.
+
+
+## S072 documentation check deviation disclosure — 2026-12-05T20:09:04+02:00
+
+The documentation worker disclosed accidentally running prohibited `git diff --check` during review. It exited 0, changed no files, and no product tests/builds/analyzers/formatter/CI or Wave01 commands ran. Exact invocation time is unknown; nearest observed checkpoint is 20:09:04+02. Worker stopped further check commands and continues only the authorized docs edits.
