@@ -1,0 +1,4 @@
+Command: dart format --output=none --set-exit-if-changed C:\Users\User\AppData\Local\Temp\ventio-stage001-probe-seed.dart
+Seed source extracted from tools/verification/Invoke-LocalWindowsVerification.ps1 without edits.
+Formatted 1 file (0 changed) in 0.01 seconds.
+Exit: 0

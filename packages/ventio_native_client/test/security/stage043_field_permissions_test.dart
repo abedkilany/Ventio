@@ -1,3 +1,6 @@
+@Timeout(Duration(minutes: 2))
+library;
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -130,6 +133,12 @@ Map<String, dynamic> _orderDocType() => {
 void main() {
   setUpAll(sqfliteFfiInit);
 
+  Directory? seedDirectory;
+  late String seedPath;
+  tearDownAll(() async {
+    await seedDirectory?.delete(recursive: true);
+  });
+
   late Directory temporary;
   late String databasePath;
   late Database database;
@@ -178,101 +187,128 @@ void main() {
         limit: 1,
       )).single;
 
-  setUp(() async {
-    temporary = await Directory.systemTemp.createTemp('ventio_s043_fields_');
-    databasePath =
-        '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+  setUpAll(() async {
+    final directory = await Directory.systemTemp.createTemp(
+      'ventio_security_seed_',
+    );
+    seedDirectory = directory;
+    seedPath = '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
     final seed = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
-      path: databasePath,
+      path: seedPath,
       enforceLocalIdentity: false,
       singleInstance: false,
       clock: clock,
     );
-    await seed.createLocalWorkspace(
-      workspaceName: 'S043 Field Policy Workspace',
-      ownerDisplayName: 'Workspace Owner',
-      username: 'workspace-owner',
-      password: _ownerPassword,
-    );
-    await seed.createExtension(
-      moduleId: _module,
-      displayName: 'S043 Field Policy Fixture',
-      description: 'Synthetic field projection and write fixture.',
-    );
-    await seed.saveDocType(_orderDocType());
-    await seed.activate(_module);
-    final user = await seed.createLocalUser(
-      username: 's043-member',
-      displayName: 'S043 Member',
-      password: _memberPassword,
-    );
-    memberUserId = user.userId;
-    memberRole = await seed.createLocalRole(name: 'S043 Member Role');
-    await seed.assignLocalRole(userId: user.userId, roleId: memberRole.roleId);
-    final secondUser = await seed.createLocalUser(
-      username: 's043-member-b',
-      displayName: 'S043 Member B',
-      password: _secondMemberPassword,
-    );
-    secondMemberRole = await seed.createLocalRole(name: 'S043 Member B Role');
-    await seed.assignLocalRole(
-      userId: secondUser.userId,
-      roleId: secondMemberRole.roleId,
-    );
-    memberDenyRole = await seed.createLocalRole(
-      name: 'S043 Member A Deny Role',
-    );
-    await seed.assignLocalRole(
-      userId: user.userId,
-      roleId: memberDenyRole.roleId,
-    );
-    await seed.createRecord(
-      moduleId: _module,
-      docTypeName: 'Order',
-      recordId: 'order-1',
-      scope: _scope,
-      values: {
-        'title': 'Visible order',
-        'secret': 'classified',
-        'status': 'approved',
-        'lines': [
-          {'quantity': 2, 'unitPrice': 3.5},
-        ],
-      },
-    );
-    // Host compatibility masks are seeded independently. They cannot act as
-    // local grants when the identity-enforced repository is opened below.
-    await seed.applyHostFieldPermissions(
-      moduleId: _module,
-      docTypeName: 'Order',
-      scope: _scope,
-      readableFields: const ['title', 'secret', 'status', 'lines', 'total'],
-      writableFields: const ['title', 'secret', 'status', 'lines'],
-      creatableFields: const ['title', 'secret', 'status', 'lines'],
-    );
-    await seed.close();
+    try {
+      await seed.createLocalWorkspace(
+        workspaceName: 'S043 Field Policy Workspace',
+        ownerDisplayName: 'Workspace Owner',
+        username: 'workspace-owner',
+        password: _ownerPassword,
+      );
+      await seed.createExtension(
+        moduleId: _module,
+        displayName: 'S043 Field Policy Fixture',
+        description: 'Synthetic field projection and write fixture.',
+      );
+      await seed.saveDocType(_orderDocType());
+      await seed.activate(_module);
+      final user = await seed.createLocalUser(
+        username: 's043-member',
+        displayName: 'S043 Member',
+        password: _memberPassword,
+      );
+      memberUserId = user.userId;
+      memberRole = await seed.createLocalRole(name: 'S043 Member Role');
+      await seed.assignLocalRole(
+        userId: user.userId,
+        roleId: memberRole.roleId,
+      );
+      final secondUser = await seed.createLocalUser(
+        username: 's043-member-b',
+        displayName: 'S043 Member B',
+        password: _secondMemberPassword,
+      );
+      secondMemberRole = await seed.createLocalRole(name: 'S043 Member B Role');
+      await seed.assignLocalRole(
+        userId: secondUser.userId,
+        roleId: secondMemberRole.roleId,
+      );
+      memberDenyRole = await seed.createLocalRole(
+        name: 'S043 Member A Deny Role',
+      );
+      await seed.assignLocalRole(
+        userId: user.userId,
+        roleId: memberDenyRole.roleId,
+      );
+      await seed.createRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: 'order-1',
+        scope: _scope,
+        values: {
+          'title': 'Visible order',
+          'secret': 'classified',
+          'status': 'approved',
+          'lines': [
+            {'quantity': 2, 'unitPrice': 3.5},
+          ],
+        },
+      );
+      // Host compatibility masks are seeded independently. They cannot act as
+      // local grants when the identity-enforced repository is opened below.
+      await seed.applyHostFieldPermissions(
+        moduleId: _module,
+        docTypeName: 'Order',
+        scope: _scope,
+        readableFields: const ['title', 'secret', 'status', 'lines', 'total'],
+        writableFields: const ['title', 'secret', 'status', 'lines'],
+        creatableFields: const ['title', 'secret', 'status', 'lines'],
+      );
+    } finally {
+      await seed.close();
+    }
+    // Only copy a closed, fully flushed fixture. Each case gets its own database.
+    for (final suffix in ['-wal', '-shm', '-journal']) {
+      if (await File('$seedPath$suffix').exists()) {
+        throw StateError('Seed database still has an active sidecar: $suffix');
+      }
+    }
+  });
+
+  setUp(() async {
+    temporary = await Directory.systemTemp.createTemp('ventio_s043_fields_');
+    databasePath =
+        '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    final caseDirectory = temporary;
+    addTearDown(() => caseDirectory.delete(recursive: true));
+    await File(seedPath).copy(databasePath);
 
     database = await databaseFactoryFfiNoIsolate.openDatabase(
       databasePath,
       options: OpenDatabaseOptions(singleInstance: false),
     );
     transactions = LocalStoreTransactionCoordinator(database, databasePath);
+    addTearDown(transactions.close);
     ownerIdentity = LocalIdentityRepository(
       transactions: transactions,
       enforceIdentity: true,
       clock: clock,
     );
+    addTearDown(ownerIdentity.signOutLocalOwner);
     memberIdentity = LocalIdentityRepository(
       transactions: transactions,
       enforceIdentity: true,
       clock: clock,
     );
+    addTearDown(memberIdentity.signOutLocalOwner);
     secondMemberIdentity = LocalIdentityRepository(
       transactions: transactions,
       enforceIdentity: true,
       clock: clock,
     );
+    addTearDown(secondMemberIdentity.signOutLocalOwner);
     await ownerIdentity.authenticateLocalOwner(
       username: 'workspace-owner',
       password: _ownerPassword,
@@ -373,14 +409,6 @@ void main() {
       ),
       clock: clock,
     );
-  });
-
-  tearDown(() async {
-    ownerIdentity.signOutLocalOwner();
-    memberIdentity.signOutLocalOwner();
-    secondMemberIdentity.signOutLocalOwner();
-    await transactions.close();
-    await temporary.delete(recursive: true);
   });
 
   test('S043-FIELD-READ01 projects only explicit grants recursively', () async {

@@ -1,0 +1,7 @@
+Command: C:\flutter\bin\dart.bat pub get --offline
+Working directory: C:\Users\User\Desktop\Ventio\packages\ventio_core
+Started: 2026-11-28T20:47:25.1059722+02:00
+
+Resolving dependencies...
+Downloading packages...
+Got dependencies!

@@ -80,3 +80,8 @@ Decision alert is first, independent of roster validity: reads explicit owner_at
 
 ### Owner layout refinement
 Removed the duplicate four-card executive overview; the top decision alert remains. Team badges use green for ACTIVE/DONE, amber for WAITING, red for BLOCKED and neutral for UNKNOWN. Historical observations retain the reported-state color but explicitly show 'آخر حالة'; they are not live presence indicators. No change to reporting sources or automatic projection.
+
+
+## Single-branch repository (owner consolidation)
+
+Closed Wave02 is projected from exact report commit `b3f93dfef2a5009191c8d6c39211c36060c13a07` and candidate `d8f453279f5f3a1c6a4298789a48021997e4834c`, configured as PINNED_CLOSED_WAVE. These are immutable commit IDs, not live branch names. Current mission files and timing history are present on main; historical report copies and the original ref manifest live under docs/archive. VIMS reads VITO evidence from main and excludes archival copies from active-source metrics. The previous-wave acceptance gate is unchanged; programming-only closure is not central acceptance. A future wave requires a new explicit launch and reporting configuration. No product verification until the 99-capability gate is explicitly authorized.

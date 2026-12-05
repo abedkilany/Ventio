@@ -4,12 +4,16 @@ import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../identity/local_identity_repository.dart';
+import '../events/local_lifecycle_automation_binding_repository.dart';
+import '../events/local_lifecycle_before_commit_handler.dart';
+import '../events/local_lifecycle_event_outbox_repository.dart';
 import '../audit/local_audit_event_repository.dart';
 import '../local_data/local_store_contracts.dart';
 import '../schema/schema_models.dart';
 import 'local_record_models.dart';
 import 'local_record_permissions_repository.dart';
 import 'local_record_revision_history_repository.dart';
+import 'local_record_repository.dart' show LocalLifecycleMutationContext;
 
 /// Performs the existing atomic local-record deletion operation.
 ///
@@ -27,6 +31,10 @@ class LocalRecordDeletionRepository {
     required this._clock,
     this.auditEvents,
     this.revisionHistory,
+    this.lifecycleOutbox,
+    this.lifecycleBindings,
+    this.lifecycleMutationContext,
+    this.beforeCommitLifecycleHandler,
   });
 
   static const _recordsTable = localRecordsTableName;
@@ -44,6 +52,60 @@ class LocalRecordDeletionRepository {
   final DateTime Function() _clock;
   final LocalAuditEventPort? auditEvents;
   final LocalRecordRevisionHistoryPort? revisionHistory;
+  final LocalLifecycleEventOutboxRepository? lifecycleOutbox;
+  final LocalLifecycleAutomationBindingRepository? lifecycleBindings;
+  final LocalLifecycleMutationContext? lifecycleMutationContext;
+  final LocalLifecycleBeforeCommitHandler? beforeCommitLifecycleHandler;
+
+  Future<void> _enqueueDeletedEventWithin(
+    Transaction transaction, {
+    required String correlationId,
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+  }) async {
+    final outbox = lifecycleOutbox;
+    final bindings = lifecycleBindings;
+    if (outbox == null || bindings == null) return;
+    final session = _identity.authenticatedLocalSession;
+    if (session == null) {
+      throw const ContractError(
+        'LOCAL_LIFECYCLE_ACTOR_REQUIRED',
+        'An authenticated local actor is required for lifecycle events.',
+      );
+    }
+    final triggerIds = await bindings.listAfterCommitTriggerIdsWithin(
+      transaction,
+      workspaceId: session.workspaceId,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      scope: scope,
+      eventKind: LocalLifecycleEventKind.recordDeleted,
+    );
+    if (triggerIds.isEmpty) return;
+    final target = LocalLifecycleEventTarget(
+      organizationId: scope.organizationId,
+      companyId: scope.companyId,
+      branchId: scope.branchId,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      recordId: recordId,
+    );
+    for (final triggerId in triggerIds) {
+      await outbox.enqueueAfterCommit(
+        transaction,
+        LocalLifecycleEventOutboxRequest(
+          logicalEventId: correlationId,
+          correlationId: correlationId,
+          kind: LocalLifecycleEventKind.recordDeleted,
+          target: target,
+          triggerId: triggerId,
+          ancestry: lifecycleMutationContext?.ancestry ?? const [],
+        ),
+      );
+    }
+  }
 
   Future<T> _captureAuthorizationDenial<T>(
     Future<T> Function() action, {
@@ -88,7 +150,7 @@ class LocalRecordDeletionRepository {
           transaction,
           'platform.records.delete',
         );
-        final targetRows = await transaction.query(
+        var targetRows = await transaction.query(
           _recordsTable,
           where: '''record_id = ? AND module_id = ? AND doctype_name = ?
           AND organization_id = ? AND company_id = ? AND branch_id = ?
@@ -131,6 +193,105 @@ class LocalRecordDeletionRepository {
           await _schema.loadActiveDocType(transaction, moduleId, docTypeName),
         );
         _schema.requireOperation(definition, 'delete');
+        final lifecycle = definition.documentLifecycle;
+        if (targetRows.isNotEmpty && lifecycle != null) {
+          final current = LocalExtensionRecord.fromRow(targetRows.single);
+          final currentStateId = current.values[lifecycle.stateField];
+          final currentState = lifecycle.state(
+            currentStateId is String ? currentStateId : null,
+          );
+          if (currentState == null) {
+            throw const ExtensionStoreException(
+              'DOCUMENT_LIFECYCLE_INVALID',
+              'The stored document lifecycle state is unavailable.',
+            );
+          }
+          if (!currentState.deletable) {
+            throw const ExtensionStoreException(
+              'DOCUMENT_DELETE_NOT_ALLOWED',
+              'The current document lifecycle state does not allow deletion.',
+            );
+          }
+        }
+        final beforeCommitHandler = beforeCommitLifecycleHandler;
+        if (beforeCommitHandler != null && targetRows.isNotEmpty) {
+          final session = _identity.authenticatedLocalSession;
+          if (session == null) {
+            throw const ContractError(
+              'LOCAL_LIFECYCLE_ACTOR_REQUIRED',
+              'An authenticated local actor is required for lifecycle events.',
+            );
+          }
+          await beforeCommitHandler.runWithin(
+            transaction,
+            LocalLifecycleBeforeCommitRequest(
+              workspaceId: session.workspaceId,
+              event: LocalLifecycleEventEnvelope(
+                logicalEventId: correlationId,
+                correlationId: correlationId,
+                kind: LocalLifecycleEventKind.recordDeleted,
+                actorUserId: session.userId,
+                target: LocalLifecycleEventTarget(
+                  organizationId: scope.organizationId,
+                  companyId: scope.companyId,
+                  branchId: scope.branchId,
+                  moduleId: moduleId,
+                  docTypeName: docTypeName,
+                  recordId: recordId,
+                ),
+              ),
+              ancestry: lifecycleMutationContext?.ancestry ?? const [],
+            ),
+          );
+          targetRows = await transaction.query(
+            _recordsTable,
+            where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+            AND organization_id = ? AND company_id = ? AND branch_id = ?
+            AND is_deleted = 0''',
+            whereArgs: [
+              recordId,
+              moduleId,
+              docTypeName,
+              scope.organizationId,
+              scope.companyId,
+              scope.branchId,
+            ],
+            limit: 1,
+          );
+          if (targetRows.isEmpty) {
+            throw const ExtensionStoreException(
+              'LOCAL_RECORD_PERMISSION_DENIED',
+              'The record is not available.',
+            );
+          }
+          final current = LocalExtensionRecord.fromRow(targetRows.single);
+          if (expectedRevision != null &&
+              current.revision != expectedRevision) {
+            throw const ExtensionStoreException(
+              'RECORD_REVISION_CONFLICT',
+              'The local record changed before deletion.',
+            );
+          }
+          await _permissions?.requireRowAccess(
+            transaction,
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+            operation: 'delete',
+            values: current.values,
+          );
+          if (lifecycle != null) {
+            final currentStateId = current.values[lifecycle.stateField];
+            final currentState = lifecycle.state(
+              currentStateId is String ? currentStateId : null,
+            );
+            if (currentState == null || !currentState.deletable) {
+              throw const ExtensionStoreException(
+                'DOCUMENT_DELETE_NOT_ALLOWED',
+                'The current document lifecycle state does not allow deletion.',
+              );
+            }
+          }
+        }
         await _relationships.applyRelationshipDeletePolicies(
           transaction,
           moduleId: moduleId,
@@ -222,6 +383,14 @@ class LocalRecordDeletionRepository {
             occurredAtUtc: DateTime.parse(deletedAt).toUtc(),
           );
         }
+        await _enqueueDeletedEventWithin(
+          transaction,
+          correlationId: correlationId,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          recordId: recordId,
+          scope: scope,
+        );
       }),
       correlationId: correlationId,
       targetId: recordId,

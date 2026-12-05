@@ -1,0 +1,1191 @@
+{
+  "schema": 1,
+  "source_main": "e2a8d47c998e49d221264f124ece02a0256ad5cb",
+  "consolidated_product_tree": "4599a1549a1fc9dd797940c9d8df0a1f6232aed0",
+  "source_candidate": "d8f453279f5f3a1c6a4298789a48021997e4834c",
+  "backup_verified_by_owner": true,
+  "backup_original_heads": 282,
+  "branch_tips": [
+    {
+      "branch": "ci/targeted-verification-dispatch",
+      "sha": "a606a5f3ed10469ef72c4de96aaa3a6161e646d0"
+    },
+    {
+      "branch": "codex/architecture-r001-r002",
+      "sha": "068490952139303f8f692aa9be5782743b94093c"
+    },
+    {
+      "branch": "codex/chatgpt-s015-local-attachments",
+      "sha": "1790de1499f5988a1f253c921b8dcba30631700c"
+    },
+    {
+      "branch": "codex/cloud-implementation-through-s036",
+      "sha": "e201d7c44af6861e0c7d93dbe652f8e317fbadc5"
+    },
+    {
+      "branch": "codex/cloud-s018-system-settings",
+      "sha": "c1505d5d82e2036a9ebf92b9a6510edaa379c9ff"
+    },
+    {
+      "branch": "codex/cloud1-s009-constraints",
+      "sha": "3ae66d56e67c35368b1e5c808dacdbea89b76ce5"
+    },
+    {
+      "branch": "codex/cloud1-s010-relationships",
+      "sha": "45562ec53aed143eb1a394f8662d1fd43c0d1e6a"
+    },
+    {
+      "branch": "codex/cloud2-s014-numbering",
+      "sha": "302b382d2bf56568e7a1cb84b061aee886ec977d"
+    },
+    {
+      "branch": "codex/integration-cloud-s036",
+      "sha": "c8658a75654a79a80c3490acb4c9c04263bff3e9"
+    },
+    {
+      "branch": "codex/integration-s010-s014",
+      "sha": "1e26c12b3ccd2e1243c8fd5207d91d9537575d3b"
+    },
+    {
+      "branch": "codex/integration-s010-s014-office",
+      "sha": "615ac0d8df090d28930d599aec01ef60ec719678"
+    },
+    {
+      "branch": "codex/localization-check-s036",
+      "sha": "32b0bafb7e1980a02de6c3ace6e0978a219630ee"
+    },
+    {
+      "branch": "codex/refactoring-r003",
+      "sha": "089eb1b20b3d0f134e8c72b40a887436672eb170"
+    },
+    {
+      "branch": "codex/refactoring-r004-builder",
+      "sha": "7fd20af6271f5ca5a562773e71f3da0999b79604"
+    },
+    {
+      "branch": "codex/refactoring-r004-recovery",
+      "sha": "b101d82d2bdb02885ce591c32cc2f340ada41ff2"
+    },
+    {
+      "branch": "codex/refactoring-r004-runtime",
+      "sha": "14a70fb5c380be488d56331eac64bda95efba941"
+    },
+    {
+      "branch": "codex/stage000-control-center",
+      "sha": "fbd5ebe2115fc1f709956a849321fe062f0fa019"
+    },
+    {
+      "branch": "codex/windows-cloud-verification-s036",
+      "sha": "7af2d6427f9dbd91d29ace0c8e53eab7916a07ad"
+    },
+    {
+      "branch": "coordinator/vads-wave-01-L017-checkpoint",
+      "sha": "9598b8e0c9c641a7bd2e5f8a95be4eb036ab0507"
+    },
+    {
+      "branch": "coordinator/vads-wave-01-repair",
+      "sha": "ef4bd4f39f2146e6b2a18927100541e52ba27cfc"
+    },
+    {
+      "branch": "coordinator/vads-wave-01-runtime-repair",
+      "sha": "987bdbce1be41403418f353025a1219e4da8682c"
+    },
+    {
+      "branch": "fix/standalone-record-delete",
+      "sha": "c65bdb7d58b4276ce6ca23789fd11786ea241069"
+    },
+    {
+      "branch": "integration/vads-wave-01-repair",
+      "sha": "e54e9ac359790c19060b711c3f15e4d95356aefe"
+    },
+    {
+      "branch": "lead/automatic-dashboard-sync",
+      "sha": "348d6be24c7309d3f9267d8cc35107d37a2a2142"
+    },
+    {
+      "branch": "lead/d008-dashboard-telemetry",
+      "sha": "8494f50ed1793cb76b263b8cdd8466515be719f8"
+    },
+    {
+      "branch": "lead/d009-owner-timestamp",
+      "sha": "17295d2446982e5cc05d5c94d6fbc6e8c835918d"
+    },
+    {
+      "branch": "lead/d018-focused-root-cause-repair",
+      "sha": "fcb626d186f18ec5980c0a1328f0194b9cbcb31e"
+    },
+    {
+      "branch": "lead/d018-lm01-c03-closure",
+      "sha": "037823046fb95801ba9a564ac139bfeb203ae741"
+    },
+    {
+      "branch": "lead/d018-win1108-recovery-dialog",
+      "sha": "5a1a2a77dcd14771a87e149e1cc1cf90eb71d7d8"
+    },
+    {
+      "branch": "lead/d020-hosted-reconciliation",
+      "sha": "bcf4b922a45f0d3382dc213911e88976f81ead6c"
+    },
+    {
+      "branch": "lead/d023-hosted-failure-repair",
+      "sha": "87ba49606b5ae8c0e8f8057879ac0b2c2a090440"
+    },
+    {
+      "branch": "lead/d024-gap044-repair",
+      "sha": "77052c83cd2155b8b8030569330ae853598630ca"
+    },
+    {
+      "branch": "lead/d024-policy-reconciliation",
+      "sha": "c1c4581beb0993e7eb299fd39d93ec7958482646"
+    },
+    {
+      "branch": "lead/d024-premerge-ready",
+      "sha": "e3cf07893405010b8fbc1ddeb677d9bff9265f57"
+    },
+    {
+      "branch": "lead/d024-wave01-integration",
+      "sha": "280907fe26ef944c4406c1ffa8d43c6d78513fb7"
+    },
+    {
+      "branch": "lead/d025-narrow-acceptance",
+      "sha": "13322d722198e36c04414066cea51f9849f45558"
+    },
+    {
+      "branch": "lead/d026-security-closure",
+      "sha": "bb0cc554f993881606155fef1f7618db533d0c05"
+    },
+    {
+      "branch": "lead/dashboard-r2-registry-repair",
+      "sha": "990f35bb719726877fb7bfd1016fa3473c4a6b7b"
+    },
+    {
+      "branch": "lead/dashboard-truth-repair",
+      "sha": "e27d0e7fccac6350c6c13aef8a1687a52b14c544"
+    },
+    {
+      "branch": "lead/owner-team-freshness",
+      "sha": "87607fa62291ee5fb8afbf5e3c2d143d9db14e68"
+    },
+    {
+      "branch": "lead/policy-linux-first-20261201",
+      "sha": "1d20751d79e38c41b00ba6a0ee75d210efbaeb23"
+    },
+    {
+      "branch": "lead/progress-r004-start",
+      "sha": "2418679036bfe2abf48c41166a55e8328f65abf0"
+    },
+    {
+      "branch": "lead/progress-r006-authorized",
+      "sha": "146e3da0add3b0fad2d32b8b1cd834399db4f7a0"
+    },
+    {
+      "branch": "lead/progress-r006-ready",
+      "sha": "795a1dd2888c320fc5b07ed7b3a8f23ba6a4718b"
+    },
+    {
+      "branch": "lead/r004-runtime-seam",
+      "sha": "a78594bb085d1acc75ccb2e218720dcbba396679"
+    },
+    {
+      "branch": "lead/refactoring-r005-integration",
+      "sha": "82980c3ad62757fd4a16adc04d9993970c5a3d5b"
+    },
+    {
+      "branch": "lead/refactoring-r006-candidate",
+      "sha": "82980c3ad62757fd4a16adc04d9993970c5a3d5b"
+    },
+    {
+      "branch": "lead/refactoring-r006-repairs",
+      "sha": "7efa5afe208fc824715685ff1a8b903f8c4e7c77"
+    },
+    {
+      "branch": "lead/single-source-live-dashboard",
+      "sha": "1c5da68388a5c7933054a30366fdce437c9b6bfc"
+    },
+    {
+      "branch": "lead/vads-wave-01-repair",
+      "sha": "ff346e86b9d58d7713b51bbd89f248fb56dabb9a"
+    },
+    {
+      "branch": "lead/vims-1-metrics",
+      "sha": "b12c827ed78416713d7cac25e901a1ef94e7e985"
+    },
+    {
+      "branch": "lead/vims-2-evidence-accounting",
+      "sha": "2f3c48dbf75d38779b73feb24faa725e0eb7825e"
+    },
+    {
+      "branch": "lead/vito-1-closure",
+      "sha": "b04e872a5a51830ccd98e8442865f10c0afd2676"
+    },
+    {
+      "branch": "lead/vito-1-test-orchestrator",
+      "sha": "6ae73630b570a144d0fe82c1eaabed161df703e5"
+    },
+    {
+      "branch": "lead/wave01-final-quality",
+      "sha": "a604753c9e4920ee873fdba1e547f1fa3782efcf"
+    },
+    {
+      "branch": "lead/wave01-security-final-gate",
+      "sha": "8d8c8f47aee3732995df3c9755902b522e46d1d1"
+    },
+    {
+      "branch": "lead/wave02-launch",
+      "sha": "ed0cd25336f22fdad0080247ce2102c774082163"
+    },
+    {
+      "branch": "lead/wave02-live-evidence",
+      "sha": "086db1ebb4ff2e74c14009bbf2a230afec00cbdb"
+    },
+    {
+      "branch": "lead/wave02-report-integrity",
+      "sha": "ab89e56e1c9164a1cf53f35002c10e0f9905432e"
+    },
+    {
+      "branch": "lead/wave02-source-closure",
+      "sha": "b3f93dfef2a5009191c8d6c39211c36060c13a07"
+    },
+    {
+      "branch": "local-manager/d018-s049-s050-grid-repair",
+      "sha": "67588b5e3d02a34fc0c8d8c9fb8ef02b4e3982f4"
+    },
+    {
+      "branch": "main",
+      "sha": "e2a8d47c998e49d221264f124ece02a0256ad5cb"
+    },
+    {
+      "branch": "manager/d018-id348-id356-repair",
+      "sha": "8f6b28bfcb84724c0cab5cb5d594f64610454e14"
+    },
+    {
+      "branch": "reports/r003-central",
+      "sha": "e78cbab78355e03dc6ad55724e708a48246db5d9"
+    },
+    {
+      "branch": "reports/r004-builder",
+      "sha": "64f22078f9e8d50f8b788aa662736c67b747b95f"
+    },
+    {
+      "branch": "reports/r004-recovery",
+      "sha": "2127de603d76577d6e36a202fd01d07babe840fe"
+    },
+    {
+      "branch": "reports/r004-runtime",
+      "sha": "4111ce7857099345551c8034cf173e6780476f89"
+    },
+    {
+      "branch": "reports/r006-acceptance",
+      "sha": "0a9febf4ae6aa9dc1eca9c9d05772477ef3dcd50"
+    },
+    {
+      "branch": "reports/s013-calculations",
+      "sha": "23aa3a10d248924ecd8b8e6d7fa8ec23428b6ddb"
+    },
+    {
+      "branch": "reports/s036-targeted-acceptance",
+      "sha": "59acbb88e870436c5abebde8c69f118f6bb19673"
+    },
+    {
+      "branch": "reports/vads-wave-01",
+      "sha": "3dd0e7b0d7d49ecbcd98db79e39b642de15d8ef0"
+    },
+    {
+      "branch": "reports/vads-wave-02",
+      "sha": "b3f93dfef2a5009191c8d6c39211c36060c13a07"
+    },
+    {
+      "branch": "reports/vito-timing-history",
+      "sha": "1ab44a76017805601206398152517cc4a67fef75"
+    },
+    {
+      "branch": "state/vads-wave02-delivery",
+      "sha": "81d9c4ecd7494590934eb021c8e01de927c18599"
+    },
+    {
+      "branch": "worker/d018-lm02-metadata-v2",
+      "sha": "c67c3a4d83e892229e48b1393d59227769e6ae5f"
+    },
+    {
+      "branch": "worker/d018-lm02-security-v2",
+      "sha": "c819c380d0a1d746b8f686a659be7389eb6008ec"
+    },
+    {
+      "branch": "worker/d020-w1-id973",
+      "sha": "feff7f5ceb716b68b8cf75b32c544a256503db08"
+    },
+    {
+      "branch": "worker/d020-w2-id621-test-repair",
+      "sha": "24fbf2f696aba49e67c54b95e73bf831f4cc9fe9"
+    },
+    {
+      "branch": "worker/r006-d006-b4-prep",
+      "sha": "ad5d8dd25e5594f7401290e893a034101e82bfd9"
+    },
+    {
+      "branch": "worker/r006-d007-lockfix",
+      "sha": "745226d84695b4dc9bbb03956105fe91da975199"
+    },
+    {
+      "branch": "worker/s013-calculations",
+      "sha": "dad1ea56aa900f7c0cfd0c46634d34434fa3890d"
+    },
+    {
+      "branch": "worker/s013-core",
+      "sha": "d9472d752446a09b7a4804068ac5182fd95f3fd9"
+    },
+    {
+      "branch": "worker/s013-native",
+      "sha": "f9009240ae56829ff73b2b825f432f26f6fb9813"
+    },
+    {
+      "branch": "worker/s036-targeted-acceptance",
+      "sha": "5170b844b209bfb087921c03a39fc4aaa86a2baf"
+    },
+    {
+      "branch": "worker/vads-wave-01",
+      "sha": "3911dea68fca4bfd711da6b215222daad1f3169e"
+    },
+    {
+      "branch": "worker/vads-wave-01-d017-builder-manager",
+      "sha": "21ad9a3471f3ba9e58275d5e44d724d9f435107a"
+    },
+    {
+      "branch": "worker/vads-wave-01-d017-runtime-identity",
+      "sha": "b87e3f3ba357ec879fd74e1e648618ad35f02e26"
+    },
+    {
+      "branch": "worker/vads-wave-01-d017-security",
+      "sha": "d52e9850816c829d884a243e174120380ab4d4e8"
+    },
+    {
+      "branch": "worker/vads-wave-01-l017-s034-current-candidate-map",
+      "sha": "3d9b0db723536c1dfa4de5d8bf763f94d452f900"
+    },
+    {
+      "branch": "worker/vads-wave-01-l017-s044-999-boundary-source",
+      "sha": "af3019cc5a8cdbaa17e0b1daca8be2ed9bc314ec"
+    },
+    {
+      "branch": "worker/vads-wave-01-l017-s044-filter-edge-test-source",
+      "sha": "a3a9cdc06fdfe2a3c3a306b21daaa2c8f5d6406c"
+    },
+    {
+      "branch": "worker/vads-wave-01-l017-s044-implementation",
+      "sha": "c96abd1b5f93d58719a13bbed1509d88ce49d5b5"
+    },
+    {
+      "branch": "worker/vads-wave-01-l017-s044-navigation",
+      "sha": "bf467768ebcdf3937ea782e4b71f710d16c9eef1"
+    },
+    {
+      "branch": "worker/vads-wave-01-l017-s044-navigation-tests",
+      "sha": "eca1c9b79575a2a1a28958ae34b9a584795d359c"
+    },
+    {
+      "branch": "worker/vads-wave-01-l017-s044-report-boundary-tests",
+      "sha": "53e9c7b88b7260e7daec1b9f37d1584202f57557"
+    },
+    {
+      "branch": "worker/vads-wave-01-l017-s044-report-dialog-test",
+      "sha": "42f3ba47e73604b0b465e415592b55074fca6e4e"
+    },
+    {
+      "branch": "worker/vads-wave-01-l017-s044-report-edge-test-source",
+      "sha": "2adfb8a625a69534b924a7ac708dc94e0c7594a0"
+    },
+    {
+      "branch": "worker/vads-wave-01-l017-s044-tests",
+      "sha": "321414addc2a460bbf050807a849b5168c034f12"
+    },
+    {
+      "branch": "worker/vads-wave-01-l017-s044-trace-current-refresh",
+      "sha": "e8dc09b004320b5a4b6ac65c8165aba40af3beac"
+    },
+    {
+      "branch": "worker/vads-wave-01-l017-s044-trace-reconcile",
+      "sha": "2ba2885c90ea7358eac91bf32b6a3bd84c0aa8a3"
+    },
+    {
+      "branch": "worker/vads-wave-01-l017-s044-trace-refresh",
+      "sha": "ccee87f10acde98f97977b79b3b3e294e889f1ed"
+    },
+    {
+      "branch": "worker/vads-wave-01-l017-s045-clipboard",
+      "sha": "28d7eac312bc9a0edef795fdb1fbf0b8a969a17a"
+    },
+    {
+      "branch": "worker/vads-wave-01-l017-s045-details-projection-fix",
+      "sha": "b3cf29ee386b684186e407c58c0c0042d7d223fd"
+    },
+    {
+      "branch": "worker/vads-wave-01-l017-s045-initial-projection-repair",
+      "sha": "99425854ddefa736d57a1dcd0e38c3424017a3c4"
+    },
+    {
+      "branch": "worker/vads-wave-01-l017-s045-log01-observe-redaction",
+      "sha": "ef5ad86908bb6e7ce8b278ff20830249c8bb0d4d"
+    },
+    {
+      "branch": "worker/vads-wave-01-l017-s045-projection-fix-trace-refresh",
+      "sha": "86009343eb986cf284371d3208864a08b4cade38"
+    },
+    {
+      "branch": "worker/vads-wave-01-l017-s045-revocation",
+      "sha": "2678ca2162d8575ba69564572fbe6c3c95a0e764"
+    },
+    {
+      "branch": "worker/vads-wave-01-l017-s045-revocation-ui-fix",
+      "sha": "01c20d7ff857affee877699caecd95898b007c70"
+    },
+    {
+      "branch": "worker/vads-wave-01-l017-s045-scope-trace-update",
+      "sha": "4a8096d3da0a576bb2325ffbcfd9cbbbd7727a42"
+    },
+    {
+      "branch": "worker/vads-wave-01-l017-s045-secret-restore",
+      "sha": "a2504a0fe4c5f0008d0d61ebec963a9a761841a5"
+    },
+    {
+      "branch": "worker/vads-wave-01-l017-s045-security",
+      "sha": "d2467dc3e674fd25cc133b6989f60115c1415fbc"
+    },
+    {
+      "branch": "worker/vads-wave-01-l017-s045-trace-log01-refresh",
+      "sha": "e63375fe9e78f7732663dc3b3a5dd1f65e8f4c1f"
+    },
+    {
+      "branch": "worker/vads-wave-01-l017-s045-ui",
+      "sha": "10203a94937b22aec4d0bda5abe8e8cf211370cf"
+    },
+    {
+      "branch": "worker/vads-wave-01-l017-s046-l017-map-reconcile",
+      "sha": "ebfd3a5d5ede9f652cef5054f25f89699f513c1b"
+    },
+    {
+      "branch": "worker/vads-wave-01-l017-s046-map-refresh",
+      "sha": "e336aea5f30e5c4831ddd50593cc8355ad00d23b"
+    },
+    {
+      "branch": "worker/vads-wave-01-l017-s047-current-map-refresh",
+      "sha": "9c8dd9c707f72d26d774b7b7faa2cbef3ac9f6b3"
+    },
+    {
+      "branch": "worker/vads-wave-01-l018-s048-lifecycle-tests",
+      "sha": "7f23e1445d7ffe4ec8357087386f2c51707d93ae"
+    },
+    {
+      "branch": "worker/vads-wave-01-l018-s048-nav-catalog",
+      "sha": "af27cbbff2e9c02f9de661856eefc7b65799c2b4"
+    },
+    {
+      "branch": "worker/vads-wave-01-l018-s048-navigation-metadata-tests",
+      "sha": "d2e3d7fb53fd3104e72c28efd47bf78bf2cc84cd"
+    },
+    {
+      "branch": "worker/vads-wave-01-l018-s048-production-shell-test",
+      "sha": "b09f8358c45a008fb3debdfb9f3c0d8f09b0011c"
+    },
+    {
+      "branch": "worker/vads-wave-01-l018-s048-revocation-tests",
+      "sha": "9ac6550047d80683751268de5cf1f181185200bf"
+    },
+    {
+      "branch": "worker/vads-wave-01-l018-s048-target-tests",
+      "sha": "16eb3cb68f86f4cdaabc5231be8c2c30661694d5"
+    },
+    {
+      "branch": "worker/vads-wave-01-l018-s048-test-source-trace",
+      "sha": "c2ebaf4a837cd7708c57170fddfc8c8e06893e76"
+    },
+    {
+      "branch": "worker/vads-wave-01-l018-s048-trace-lifecycle-refresh",
+      "sha": "4f4db803b1da519c487b2121cb5ec95bd49d1343"
+    },
+    {
+      "branch": "worker/vads-wave-01-l018-s048-trace-refresh",
+      "sha": "cbe118834ffe647c370e9c664f4dbaa8dc8d84a7"
+    },
+    {
+      "branch": "worker/vads-wave-01-l018-s048-trace-revocation-refresh",
+      "sha": "c540301c2555b1fef0da8848595fc2739caa7ceb"
+    },
+    {
+      "branch": "worker/vads-wave-01-l018-s048-trace-target-refresh",
+      "sha": "fd4055961e361d5832cb91b5a57c748c8984eca9"
+    },
+    {
+      "branch": "worker/vads-wave-01-l020-record-noop-repair",
+      "sha": "10a22ab503792a8d5129bb297cef443fe7270e84"
+    },
+    {
+      "branch": "worker/vads-wave-01-l020-s046-audit-test-source",
+      "sha": "ecb86b8b8d3b3e17670897d5e38a31d37ed87ec9"
+    },
+    {
+      "branch": "worker/vads-wave-01-l022-s047-history-implementation",
+      "sha": "024631480dd88880a6ece7ef63d5bcc5283b8cd7"
+    },
+    {
+      "branch": "worker/vads-wave-01-s034-cross-app-core",
+      "sha": "a703b4d5142f7aafc2ef0bb588a817af5cd9ad2e"
+    },
+    {
+      "branch": "worker/vads-wave-01-s034-l030-map",
+      "sha": "e180821ce1444dcd93a1e2f56a1af9d94a781bab"
+    },
+    {
+      "branch": "worker/vads-wave-01-s034-map",
+      "sha": "73fda24110a0dfde9b3c8296ddd7e2d7b23f0cd4"
+    },
+    {
+      "branch": "worker/vads-wave-01-s034-map-current-refresh",
+      "sha": "8c49cd38e667d27a7f39d85fb59f5beff757c6f5"
+    },
+    {
+      "branch": "worker/vads-wave-01-s037",
+      "sha": "64ce81592270eabcb9dcdbf4106949a16949469c"
+    },
+    {
+      "branch": "worker/vads-wave-01-s038",
+      "sha": "3747e3d2a68f6551d382483c147fc0db5e09e6e4"
+    },
+    {
+      "branch": "worker/vads-wave-01-s038-policy-test",
+      "sha": "18009ae42bb5f1b17b5e74ea604971818f7b64bc"
+    },
+    {
+      "branch": "worker/vads-wave-01-s038-trace",
+      "sha": "d69425ecc819fd17d99b6c2aed77291ce3d25bae"
+    },
+    {
+      "branch": "worker/vads-wave-01-s039",
+      "sha": "a550714f0f0fef986d45639eecf33074b9f2b551"
+    },
+    {
+      "branch": "worker/vads-wave-01-s039-close",
+      "sha": "a30b8ce0b14dd4fb598db07dd611ce9b2da00e6d"
+    },
+    {
+      "branch": "worker/vads-wave-01-s039-map",
+      "sha": "56dc3381970ef3f285bb6c8b59b259f700a640da"
+    },
+    {
+      "branch": "worker/vads-wave-01-s040",
+      "sha": "208bf459c94d17a48d3e2d226a653f3134cd8e54"
+    },
+    {
+      "branch": "worker/vads-wave-01-s040-gate-test-sync-repair",
+      "sha": "517be8b16acb40662467849dcb78262849f95323"
+    },
+    {
+      "branch": "worker/vads-wave-01-s040-legacy-recovery-ui-test",
+      "sha": "8691608348d5139ba86cb9935ea9b63f1216d328"
+    },
+    {
+      "branch": "worker/vads-wave-01-s040-map",
+      "sha": "15c23dd7d0ddb2487542d531930d16e80d0499e4"
+    },
+    {
+      "branch": "worker/vads-wave-01-s040-repair",
+      "sha": "2d0af9770f13ca5b439c8b83b347927e97f981aa"
+    },
+    {
+      "branch": "worker/vads-wave-01-s041-configured-reset-test-source",
+      "sha": "a87288b0270711095ecadd0b9f8cab8e9639b7a9"
+    },
+    {
+      "branch": "worker/vads-wave-01-s041-impl",
+      "sha": "5e5ad9b84d898d41a4a6d3fc0368701bf7bc2013"
+    },
+    {
+      "branch": "worker/vads-wave-01-s041-lifecycle-test-source",
+      "sha": "991619628d773998484bfa4c530c9fc3ed354fef"
+    },
+    {
+      "branch": "worker/vads-wave-01-s041-map",
+      "sha": "44c4c2e0d6522e4996ecf91521bebeef05745369"
+    },
+    {
+      "branch": "worker/vads-wave-01-s041-map-refresh",
+      "sha": "bead039452da89f6c9021da1a2a027d9d8799df2"
+    },
+    {
+      "branch": "worker/vads-wave-01-s041-map-refresh-0251",
+      "sha": "5e697f697fb51f875f5f41d367a0bd5e3b374ee2"
+    },
+    {
+      "branch": "worker/vads-wave-01-s041-numbering-test-source",
+      "sha": "9b029b512099f65cca80fde81ce8fed91f065b1a"
+    },
+    {
+      "branch": "worker/vads-wave-01-s041-operation-tests",
+      "sha": "2cd5d07ff2db28f7c25b442e21dffb0aa76b4f7d"
+    },
+    {
+      "branch": "worker/vads-wave-01-s041-protected-write-boundaries",
+      "sha": "83ecabff934158845119e40b87c475b4e6424782"
+    },
+    {
+      "branch": "worker/vads-wave-01-s041-remaining-assertions",
+      "sha": "a4439a9a4102bd4703cd5e97e9fb16434fa4f09c"
+    },
+    {
+      "branch": "worker/vads-wave-01-s041-remaining-boundaries-v2",
+      "sha": "1fc380e960edbc5d5d2ed5cddec2dab3d8dfbc8a"
+    },
+    {
+      "branch": "worker/vads-wave-01-s041-role-matrix-test-source",
+      "sha": "c6ff7680c6eb42582a1fd4ff0f70bc447cea54df"
+    },
+    {
+      "branch": "worker/vads-wave-01-s042-map",
+      "sha": "c67b7fce033cb549a740dd3a2775b45c999fbb24"
+    },
+    {
+      "branch": "worker/vads-wave-01-s042-map-refresh",
+      "sha": "a1247eac814591cb5c304871d313bbb3cba81436"
+    },
+    {
+      "branch": "worker/vads-wave-01-s042-permissions-test-correction",
+      "sha": "95c945cb6f2f99dcb7788d33df1b720d4f174ed5"
+    },
+    {
+      "branch": "worker/vads-wave-01-s042-permissions-test-source",
+      "sha": "69c1a5dbfef0757e4fc1fd72505a2ba33115e93a"
+    },
+    {
+      "branch": "worker/vads-wave-01-s042-row-policy-correction-2",
+      "sha": "aed59be9519ae0915c3e4b10e80a8e1fec761cdc"
+    },
+    {
+      "branch": "worker/vads-wave-01-s042-row-policy-implementation",
+      "sha": "254ac04fc90f0e5271d9b65f5da89cc652c9808e"
+    },
+    {
+      "branch": "worker/vads-wave-01-s042-row-policy-proposal",
+      "sha": "8b61a932a2cd000d0239c42085b0e9d15b8fed7f"
+    },
+    {
+      "branch": "worker/vads-wave-01-s043-calc-write-source",
+      "sha": "a50be9e080a2b2c8c312af46774e0f88ca47297a"
+    },
+    {
+      "branch": "worker/vads-wave-01-s043-consumer-tests",
+      "sha": "0fe2cfe62105b487838de52fc532d521a6c275dd"
+    },
+    {
+      "branch": "worker/vads-wave-01-s043-field-implementation",
+      "sha": "0f30ef03dbf2b9d868d5be0b94d724b79ede724f"
+    },
+    {
+      "branch": "worker/vads-wave-01-s043-field-tests",
+      "sha": "50d2fcb26fd22a27a9747b8f19645d65c9648b56"
+    },
+    {
+      "branch": "worker/vads-wave-01-s043-live-diagnostics-closure",
+      "sha": "631202a708346ad974c0a6128c338914f8675ad0"
+    },
+    {
+      "branch": "worker/vads-wave-01-s043-map",
+      "sha": "1668e62a649026987fa7df0645c4c16ded176c26"
+    },
+    {
+      "branch": "worker/vads-wave-01-s043-map-current-refresh",
+      "sha": "fb82b19187504eb8a19ebca18e13093b379ae861"
+    },
+    {
+      "branch": "worker/vads-wave-01-s043-map-refresh",
+      "sha": "396e24e53a3df95aa1116c605dec4bf7d3edad82"
+    },
+    {
+      "branch": "worker/vads-wave-01-s044-l017-residual-test-source",
+      "sha": "0ce9e5f95440afecd2caa03b1c235a13395d530b"
+    },
+    {
+      "branch": "worker/vads-wave-01-s044-live-revocation-test-source",
+      "sha": "13672200115f390365e0e6ff369d976ed691c1ca"
+    },
+    {
+      "branch": "worker/vads-wave-01-s044-map",
+      "sha": "c09833a404b1a6a2071cffdb8276c6c38b8b10f6"
+    },
+    {
+      "branch": "worker/vads-wave-01-s044-map-refresh",
+      "sha": "bd52a3e421f10d0417a00f15338942b16e700910"
+    },
+    {
+      "branch": "worker/vads-wave-01-s044-nav-role-matrix",
+      "sha": "6644d69d53d8adcb3193af816b8362657e6a2b77"
+    },
+    {
+      "branch": "worker/vads-wave-01-s044-report-bound-tests",
+      "sha": "d3fe70fae3babccb733d865f8f455aea6b709fdc"
+    },
+    {
+      "branch": "worker/vads-wave-01-s044-report-coverage",
+      "sha": "95675153b97376ef03d5edff1dbb6e55f9b31ffa"
+    },
+    {
+      "branch": "worker/vads-wave-01-s044-report-oracle-repair",
+      "sha": "2288a4149b2936d553af1ba718b811ab3809483d"
+    },
+    {
+      "branch": "worker/vads-wave-01-s044-report-result-bound",
+      "sha": "6dbc582bfbea9c99cfe1b3ebb4f10e5c8f0c819f"
+    },
+    {
+      "branch": "worker/vads-wave-01-s045-current-trace-fix",
+      "sha": "3beaa942e3ba809b467e812db5727378a9dfa313"
+    },
+    {
+      "branch": "worker/vads-wave-01-s045-l017-doc-reconcile",
+      "sha": "d494b544e3e4473c921e12ab770dc88114f0288e"
+    },
+    {
+      "branch": "worker/vads-wave-01-s045-map",
+      "sha": "c281f6d9114dd15508c3402de59c825c9e854a11"
+    },
+    {
+      "branch": "worker/vads-wave-01-s045-map-refresh",
+      "sha": "bef5443e1ef9074a7a15f877bce16c50740a752d"
+    },
+    {
+      "branch": "worker/vads-wave-01-s045-report-result-sensitivity",
+      "sha": "5148e4f9346443dd61a7e490e344813be3f3334e"
+    },
+    {
+      "branch": "worker/vads-wave-01-s045-sensitive-copy-source",
+      "sha": "6d710dcc43500212629bef966681c28e8205ad5a"
+    },
+    {
+      "branch": "worker/vads-wave-01-s045-threat-model-trace-refresh",
+      "sha": "319b7c52c68da262f1514c2d55bdb602d29b8fb0"
+    },
+    {
+      "branch": "worker/vads-wave-01-s045-trace-current-refresh",
+      "sha": "ee74fe2b91b128f6617d38d5b13272610b6a29b9"
+    },
+    {
+      "branch": "worker/vads-wave-01-s045-trace-refresh",
+      "sha": "23570d53987b3e81c2fb6becd3f5e28177da3388"
+    },
+    {
+      "branch": "worker/vads-wave-01-s046-audit-implementation",
+      "sha": "187fc6bc4749d534fbf1731c52012a08fe7f164b"
+    },
+    {
+      "branch": "worker/vads-wave-01-s046-audit-test-repair",
+      "sha": "27e4048355f4c01724e8f8a932bba2b9c4e9b608"
+    },
+    {
+      "branch": "worker/vads-wave-01-s046-map",
+      "sha": "cb5da894c5e28cf5ba6ab7c0b1dacd5ecfedc553"
+    },
+    {
+      "branch": "worker/vads-wave-01-s046-map-refresh",
+      "sha": "0ca276f27941e8f9334121de697e9199d5631809"
+    },
+    {
+      "branch": "worker/vads-wave-01-s046-record-noop-test",
+      "sha": "80d7b4af89bebab1a87317f172ae219ff7110cd8"
+    },
+    {
+      "branch": "worker/vads-wave-01-s046-trace-currency",
+      "sha": "f6821408133b02f47795379c4f15d82880b6ff9c"
+    },
+    {
+      "branch": "worker/vads-wave-01-s046-trace-current-refresh",
+      "sha": "09b8b7026ba1355e3fe9bef875cee7ac819db81b"
+    },
+    {
+      "branch": "worker/vads-wave-01-s046-trace-current-refresh-2",
+      "sha": "1001b04110a344e00b1f582939647e36ded2dfee"
+    },
+    {
+      "branch": "worker/vads-wave-01-s047-current-map-refresh",
+      "sha": "04c82010bc51253aa610e1e26665725e14c41969"
+    },
+    {
+      "branch": "worker/vads-wave-01-s047-history-test-source",
+      "sha": "e1813d6071602a934c0fdfc913262f4d2b3d5706"
+    },
+    {
+      "branch": "worker/vads-wave-01-s047-map",
+      "sha": "9a14411eed241f78b77584dc44500d4de0626401"
+    },
+    {
+      "branch": "worker/vads-wave-01-s047-map-current-refresh",
+      "sha": "c4054596f28cac767da086a4a6b018232de61bf6"
+    },
+    {
+      "branch": "worker/vads-wave-01-s047-map-refresh",
+      "sha": "94e49bfba2b27eb37bd0dcbb30cea429e452397c"
+    },
+    {
+      "branch": "worker/vads-wave-01-s047-test-trace-repair",
+      "sha": "537477809bad434730ddf218620ea7ede8b76411"
+    },
+    {
+      "branch": "worker/vads-wave-01-s047-trace-candidate-refresh",
+      "sha": "e26d36b8ebed217f0d6526b8f18f392e02a53058"
+    },
+    {
+      "branch": "worker/vads-wave-01-s047-trace-current-refresh",
+      "sha": "50eb544e8f0fa700933f8119b760ac21c1986b90"
+    },
+    {
+      "branch": "worker/vads-wave-01-s048-map",
+      "sha": "85584dca385197298d48bbb26e67bf9fa60809b0"
+    },
+    {
+      "branch": "worker/vads-wave-01-s048-map-current-refresh",
+      "sha": "edabac2446327106ac0b3539941f81c49f20476c"
+    },
+    {
+      "branch": "worker/vads-wave-01-s048-trace-current-refresh",
+      "sha": "5c8fb42be0886722da2abc7daa7ec508d731f79b"
+    },
+    {
+      "branch": "worker/vads-wave-01-s048-uninstall-lifecycle-test",
+      "sha": "fb31a9e6159bda9b3ef673282fb4029756016483"
+    },
+    {
+      "branch": "worker/vads-wave-01-s049-list-view",
+      "sha": "6b1fa14a17dfe8481f4bec47b673ae1b834cc014"
+    },
+    {
+      "branch": "worker/vads-wave-01-s049-local-field-choice-repair",
+      "sha": "e3183a4ac6d64627f0aa0894682d77d339dc68d3"
+    },
+    {
+      "branch": "worker/vads-wave-01-s049-map",
+      "sha": "e6e6984bd3087226dc1e0f16df42e0a2af3f2bef"
+    },
+    {
+      "branch": "worker/vads-wave-01-s049-map-current-refresh",
+      "sha": "14701f5874ce373815a1f84be88cb917b90b3680"
+    },
+    {
+      "branch": "worker/vads-wave-01-s049-map-refresh-2026",
+      "sha": "dc951199cd0e42f228e602307774cb83b89687e6"
+    },
+    {
+      "branch": "worker/vads-wave-01-s049-test-completion",
+      "sha": "11fb03a93c635d6dc03c0ab2b299074cf4f4fa3e"
+    },
+    {
+      "branch": "worker/vads-wave-01-s049-trace-current-refresh",
+      "sha": "60269cf4d7f2a6637c8b306f0cb0136af33fba0d"
+    },
+    {
+      "branch": "worker/vads-wave-01-s049-trace-current-refresh-2",
+      "sha": "f8fac42b20400f4c1f301515a794a4ee9cc29722"
+    },
+    {
+      "branch": "worker/vads-wave-01-s049-trace-current-refresh-3",
+      "sha": "d97ee00fe03933dd4743418e2adeb5f86165a8d2"
+    },
+    {
+      "branch": "worker/vads-wave-01-s050-current-map-refresh",
+      "sha": "eaf10d42a6eedaceaeffc618bae75fe0e3c16fa1"
+    },
+    {
+      "branch": "worker/vads-wave-01-s050-grid-implementation",
+      "sha": "120ca4aae45c8c842015f9589176754a2c7ca160"
+    },
+    {
+      "branch": "worker/vads-wave-01-s050-map",
+      "sha": "87d6e47f56c07c6a3573933123ab0b74c60e10ed"
+    },
+    {
+      "branch": "worker/vads-wave-01-s050-map-current-reconciliation",
+      "sha": "c699e164c87e6878cf1edc40fbc1187481d77821"
+    },
+    {
+      "branch": "worker/vads-wave-01-s050-map-current-refresh",
+      "sha": "26ed0cea79d38963a98249e0dee606f14c26b3ea"
+    },
+    {
+      "branch": "worker/vads-wave-01-s050-map-refresh",
+      "sha": "c679c71e9495a5c1171798ed7752fc19f44f60fd"
+    },
+    {
+      "branch": "worker/vads-wave-01-s050-test-source",
+      "sha": "1760b89c6e6d3c03bf9368798cb69516a4ed441a"
+    },
+    {
+      "branch": "worker/vads-wave-01-s050-trace-current-refresh",
+      "sha": "5035f26d1ca8c803e08d1979dc46328c13f10615"
+    },
+    {
+      "branch": "worker/vads-wave-01-s051-form-sections-implementation",
+      "sha": "d6d2348321bc83baa219d1ac78dcc6e5efcd0864"
+    },
+    {
+      "branch": "worker/vads-wave-01-s051-form-sections-map",
+      "sha": "c1983310985500e1f6f32a4ead2a0339b45ee596"
+    },
+    {
+      "branch": "worker/vads-wave-01-s051-form-sections-test-source",
+      "sha": "8fd1025664c12b1c2a1f2a7c8a8e8ad4e52c2a0e"
+    },
+    {
+      "branch": "worker/vads-wave-01-s051-map",
+      "sha": "89a937087b59eaba1572cabc37b6e7ce74245dfb"
+    },
+    {
+      "branch": "worker/vads-wave-01-s051-map-current-refresh-3",
+      "sha": "84f8bbf0e3e522fafd67fa51efa1ed7ea66e9cdc"
+    },
+    {
+      "branch": "worker/vads-wave-01-s051-map-current-refresh-v2",
+      "sha": "f29630f57e8b6791e54b054f49ea33452e8335ec"
+    },
+    {
+      "branch": "worker/vads-wave-01-s051-map-refresh",
+      "sha": "be369d17eab6169b879fe7beea850e73396089aa"
+    },
+    {
+      "branch": "worker/vads-wave-01-s052-current-map-refresh",
+      "sha": "9004ae09478266f4971219da5139a2ed30b1f1d2"
+    },
+    {
+      "branch": "worker/vads-wave-01-s052-map",
+      "sha": "9828583b7b8c2d21f81c81b1690063d97ec47d40"
+    },
+    {
+      "branch": "worker/vads-wave-01-s052-map-current-refresh",
+      "sha": "6b64efbd8abfc08bc054851dfbcbb2f8104a5465"
+    },
+    {
+      "branch": "worker/vads-wave-01-s052-map-refresh",
+      "sha": "982bd5dfe3a34252f9afd44deda5de328fb9a32d"
+    },
+    {
+      "branch": "worker/vads-wave-01-s052-search-filter-tests",
+      "sha": "3f440a07f065a1e4c366f28d5d4b973557521084"
+    },
+    {
+      "branch": "worker/vads-wave-01-s053-map",
+      "sha": "b58775f012d3cf29fb543c59fb1db1263ce2ec2c"
+    },
+    {
+      "branch": "worker/vads-wave-01-s053-map-current-refresh",
+      "sha": "f8fc7566e38f8a451f86ac322b2c1f3be60476e4"
+    },
+    {
+      "branch": "worker/vads-wave-01-s053-map-current-refresh-2",
+      "sha": "9f616bf0f953fd04ceb42ccbd50451f523a2dbb2"
+    },
+    {
+      "branch": "worker/vads-wave-01-s053-map-refresh",
+      "sha": "1b31092d383e3710648b934b9a806f01cdcb3eef"
+    },
+    {
+      "branch": "worker/vads-wave-01-s053-sort-group-implementation",
+      "sha": "0c6dfb3d8ca7aba0a5e65ce25ed1f67c8b1804ad"
+    },
+    {
+      "branch": "worker/vads-wave-01-s053-sort-group-tests",
+      "sha": "8153056324dc4721bf42e0c091c15a4dddf3a05b"
+    },
+    {
+      "branch": "worker/vads-wave-01-s054-acceptance-map-refresh",
+      "sha": "9fb77586493eb10b7982e30a3e36b0b28236ce67"
+    },
+    {
+      "branch": "worker/vads-wave-01-s054-builder-ast-test",
+      "sha": "6f7c38b2428b6737305a232189eaec6210db40a5"
+    },
+    {
+      "branch": "worker/vads-wave-01-s054-builder-test-source",
+      "sha": "560c730812f94e1a0c0bd7357a0413081797fc4b"
+    },
+    {
+      "branch": "worker/vads-wave-01-s054-calculation-preflight",
+      "sha": "665645e7a0b83d1f74ae69c8943dce8d9a397d1f"
+    },
+    {
+      "branch": "worker/vads-wave-01-s054-calculation-test-source",
+      "sha": "e3cdaade246fa0a44e299f05287ce001fe9fbbb5"
+    },
+    {
+      "branch": "worker/vads-wave-01-s054-conditional-implementation",
+      "sha": "c5dd317a774244aac446c6e8ad8273f333d88f6a"
+    },
+    {
+      "branch": "worker/vads-wave-01-s054-conditional-test-repair",
+      "sha": "0e03bcff2c78fb32d49a585f45f30763b372a42a"
+    },
+    {
+      "branch": "worker/vads-wave-01-s054-conditional-test-source",
+      "sha": "38bfe8132c14eafff02babcb55693adea9e64ab2"
+    },
+    {
+      "branch": "worker/vads-wave-01-s054-grammar-tests",
+      "sha": "23e5203ff4a459932263969257caef80169b7490"
+    },
+    {
+      "branch": "worker/vads-wave-01-s054-l016-policy-order-repair",
+      "sha": "03eb83e2fa7b6f4818a10033aa120cf14766bcf3"
+    },
+    {
+      "branch": "worker/vads-wave-01-s054-l032-source",
+      "sha": "00414a652781b3d4e900f51c7c9334589cfce8eb"
+    },
+    {
+      "branch": "worker/vads-wave-01-s054-l032-test-repair",
+      "sha": "01062c06bce5b3d2bc01908c08379f42a62827ba"
+    },
+    {
+      "branch": "worker/vads-wave-01-s054-l033-s043-order-repair",
+      "sha": "4d55aa29f32e6450dfebff26c74cb565cd828005"
+    },
+    {
+      "branch": "worker/vads-wave-01-s054-map",
+      "sha": "b4cb8349b5641a6ff34d198a813854356344a362"
+    },
+    {
+      "branch": "worker/vads-wave-01-s054-map-current-refresh",
+      "sha": "e86ce2923073abfae2c3ad8deb3cfd2d14f0310f"
+    },
+    {
+      "branch": "worker/vads-wave-01-s054-map-current-refresh-3",
+      "sha": "70c8ebfebe69358fa3287a42fcb03f568bbf3ecb"
+    },
+    {
+      "branch": "worker/vads-wave-01-s054-map-refresh-2",
+      "sha": "7e4254cc076e2b83611a1173adb1a3b2e51749b9"
+    },
+    {
+      "branch": "worker/vads-wave-01-s054-row-before-condition-preflight",
+      "sha": "8b817e05ec4c6ad2a95079696acc1b7286d8cc72"
+    },
+    {
+      "branch": "worker/vads-wave-01-s054-trace-current-refresh",
+      "sha": "c08038ed37d903bd29e94ab5ebdfa519322c37c1"
+    },
+    {
+      "branch": "worker/vads-wave-01-s055-current-map-refresh",
+      "sha": "b46a7662f96641e783ccccb3e21d731c118ee334"
+    },
+    {
+      "branch": "worker/vads-wave-01-s055-l031-implementation",
+      "sha": "739ec8e8a27cc1b757f049b61cb29c1def444de5"
+    },
+    {
+      "branch": "worker/vads-wave-01-s055-l031-map",
+      "sha": "0f1013431fb61092e5c6ac07efd3dcbda3743ba4"
+    },
+    {
+      "branch": "worker/vads-wave-01-s055-map",
+      "sha": "2014e51a61b26d296e3c6682d8b863c153143b99"
+    },
+    {
+      "branch": "worker/vads-wave-01-s055-map-current-refresh",
+      "sha": "6400f1c3819469ce42e162d97627303984ffd6ae"
+    },
+    {
+      "branch": "worker/vads-wave-02",
+      "sha": "d8f453279f5f3a1c6a4298789a48021997e4834c"
+    },
+    {
+      "branch": "worker/vads-wave-02-coordinator-s075-before-commit",
+      "sha": "4829ee2244780b929a536b155fceba88ac440cd0"
+    },
+    {
+      "branch": "worker/vads-wave-02-r2-coordinator",
+      "sha": "d8f453279f5f3a1c6a4298789a48021997e4834c"
+    },
+    {
+      "branch": "worker/vads-wave-02-s056",
+      "sha": "60dcc9df0abf05803acce8de3fd349777524c51b"
+    },
+    {
+      "branch": "worker/vads-wave-02-s060",
+      "sha": "ce39d690aaf3366130f1d8cff5feb02843d990f3"
+    },
+    {
+      "branch": "worker/vads-wave-02-s064-trace",
+      "sha": "c92c01b909d3cc730d93763b789c0069382c24a1"
+    },
+    {
+      "branch": "worker/vads-wave-02-s068-gap",
+      "sha": "a15ac6f0bd879d835762feb6a2cd7262a8af5b1f"
+    },
+    {
+      "branch": "worker/vads-wave-02-s072-authoring",
+      "sha": "49198df0b14aaee2b95a037f8bc3adf946835716"
+    },
+    {
+      "branch": "worker/vads-wave-02-s072-before-commit-activation-api",
+      "sha": "b7da680b952015b4b880723fceb61ad529810b0d"
+    },
+    {
+      "branch": "worker/vads-wave-02-s072-core",
+      "sha": "3ca5abc1f415bf1d05f5cddac6acb86cb9437ee3"
+    },
+    {
+      "branch": "worker/vads-wave-02-s073-before-commit",
+      "sha": "39769e037c706ccd66407b6170f6bf5df55b022d"
+    },
+    {
+      "branch": "worker/vads-wave-02-s074-manual-refresh-form-action",
+      "sha": "b7da680b952015b4b880723fceb61ad529810b0d"
+    }
+  ],
+  "reports": [
+    {
+      "ref": "reports/r003-central",
+      "sha": "e78cbab78355e03dc6ad55724e708a48246db5d9",
+      "files": 4
+    },
+    {
+      "ref": "reports/r004-builder",
+      "sha": "64f22078f9e8d50f8b788aa662736c67b747b95f",
+      "files": 4
+    },
+    {
+      "ref": "reports/r004-recovery",
+      "sha": "2127de603d76577d6e36a202fd01d07babe840fe",
+      "files": 4
+    },
+    {
+      "ref": "reports/r004-runtime",
+      "sha": "4111ce7857099345551c8034cf173e6780476f89",
+      "files": 4
+    },
+    {
+      "ref": "reports/r006-acceptance",
+      "sha": "0a9febf4ae6aa9dc1eca9c9d05772477ef3dcd50",
+      "files": 8
+    },
+    {
+      "ref": "reports/s013-calculations",
+      "sha": "23aa3a10d248924ecd8b8e6d7fa8ec23428b6ddb",
+      "files": 7
+    },
+    {
+      "ref": "reports/s036-targeted-acceptance",
+      "sha": "59acbb88e870436c5abebde8c69f118f6bb19673",
+      "files": 6
+    },
+    {
+      "ref": "reports/vads-wave-01",
+      "sha": "3dd0e7b0d7d49ecbcd98db79e39b642de15d8ef0",
+      "files": 700
+    },
+    {
+      "ref": "reports/vads-wave-02",
+      "sha": "b3f93dfef2a5009191c8d6c39211c36060c13a07",
+      "files": 8
+    },
+    {
+      "ref": "reports/vito-timing-history",
+      "sha": "1ab44a76017805601206398152517cc4a67fef75",
+      "files": 2
+    }
+  ],
+  "notes": "Historical mission files and Wave01 evidence archived byte-for-byte, Wave02 terminal reports and VITO archive copied to their operational main paths. Original report commits preserved as archive-only integration parents; all remaining unintegrated worker WIP preserved in verified local bundle. Publish archive tag before deleting remote branches. Programming closure only, no central acceptance."
+}

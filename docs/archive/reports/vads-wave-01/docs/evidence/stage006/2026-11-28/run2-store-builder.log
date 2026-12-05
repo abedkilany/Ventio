@@ -1,0 +1,85 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart
+test/application_manager/extension_store_test.dart:88:14: Error: The method 'whereType' isn't defined for the type 'Object'.
+ - 'Object' is from 'dart:core'.
+Try correcting the name to the name of an existing method, or defining a method named 'whereType'.
+            .whereType<String>()
+             ^^^^^^^^^
+00:00 +0 -1: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart [E]
+  Failed to load "C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart":
+  Compilation failed for testPath=C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: test/application_manager/extension_store_test.dart:88:14: Error: The method 'whereType' isn't defined for the type 'Object'.
+   - 'Object' is from 'dart:core'.
+  Try correcting the name to the name of an existing method, or defining a method named 'whereType'.
+              .whereType<String>()
+               ^^^^^^^^^
+  .
+  Error: The Dart compiler exited unexpectedly.
+  package:flutter_tools/src/base/common.dart 34:3  throwToolExit
+  package:flutter_tools/src/compile.dart 1009:11   DefaultResidentCompiler._compile.<fn>
+  dart:async/zone_root.dart 48:47                  _rootRunUnary
+  dart:async/zone.dart 733:19                      _CustomZone.runUnary
+  dart:async/future_impl.dart 948:45               Future._propagateToListeners.handleValueCallback
+  dart:async/future_impl.dart 977:13               Future._propagateToListeners
+  dart:async/future_impl.dart 862:9                Future._propagateToListeners
+  dart:async/future_impl.dart 720:5                Future._completeWithValue
+  dart:async/future_impl.dart 804:7                Future._asyncCompleteWithValue.<fn>
+  dart:async/zone_root.dart 35:13                  _rootRun
+  dart:async/zone.dart 726:19                      _CustomZone.run
+  dart:async/zone.dart 625:7                       _CustomZone.runGuarded
+  dart:async/zone.dart 666:23                      _CustomZone.bindCallbackGuarded.<fn>
+  dart:async/schedule_microtask.dart 40:35         _microtaskLoop
+  dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop
+  dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback
+  dart:isolate-patch/isolate_patch.dart 193:5      _RawReceivePort._handleMessage
+  
+00:00 +0 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: (setUpAll)
+00:00 +0 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:02 +1 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Removal is blocked by unresolved extension commands
+00:02 +2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Extension Studio builds and exports a bounded report
+00:03 +3 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Extension Studio builds and exports a declarative print format
+00:03 +4 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated form round-trips long text and table rows
+00:04 +5 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Typed child grid edits rows and queues the parent atomically
+00:05 +6 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated form shows and queues provisional document names
+00:05 +7 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated form applies defaults and enforces field precision
+00:05 +8 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated typed form preserves optional boolean states and explicit null defaults
+00:07 +9 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder requires and saves decimal precision for new fields
+00:08 +10 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder adds and reorders optional custom fields used by generated records
+00:09 +11 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder verifies Host and saves an exact granted scope
+00:09 +12 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Users administration entry depends on the Host user permission, not device mode
+00:10 +13 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Host overview and role admin entries require exact scoped permissions
+00:10 +14 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Host device entry follows scoped user permissions, independent of device role
+00:11 +15 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: local diagnostics and Host settings are available before authentication
+00:11 +16 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Host Settings binds a legacy profile to the authenticated admin device
+00:11 +17 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Host Settings rejects a mismatched saved device identity
+00:12 +18 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Client enrollment entry is available without deriving permissions from device role
+00:12 +19 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: durable synchronization queue is available in the integrated app
+00:12 +20 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Changed Host profile identity stops sync before queue attempts
+00:12 +21 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder browses scoped approved packages and installs a draft
+00:13 +22 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder creates, previews, activates and runs a generated DocType
+00:14 +23 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Field editor configures Host-granted field permissions
+00:16 +24 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: DocType Builder authors a validated migration step
+00:16 +25 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: DocType Builder saves declarative numbering settings
+00:16 +26 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Governed operation commands persist and recover from the local queue
+00:16 +27 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: DocType Builder authors a typed child DocType
+00:18 +28 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Conflict review seeds a merge from the selected Host values
+00:18 +29 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Dynamic records read from Host and stay branch scoped
+00:19 +30 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Offline record saves enqueue a durable Host command
+00:19 +31 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Host read denial hides cached records until an authorized refresh succeeds
+00:19 +32 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Host field masks hide details and persist per identity
+00:20 +33 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Startup recovers a saved record missing its queued command
+00:20 +34 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder saves an explicitly selected extension dependency
+00:20 +35 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder saves configured list columns and form order
+00:22 +36 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated details follow the configured detail fields
+00:22 +37 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Printing refreshes an accepted record from its exact Host scope
+Helvetica-Bold has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+00:22 +38 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Amend queues a local draft copy for a cancelled document
+00:22 +39 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: The full builder setup flow fits a phone-sized viewport
+00:23 +40 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated record list and form fit a phone-sized viewport
+00:23 +41 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated forms follow configured order and preserve hidden values
+00:23 +42 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Standalone Extension Builder creates and runs local data with networking disabled
+00:38 +43 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: (tearDownAll)
+00:38 +43 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart
+EXIT_CODE=1

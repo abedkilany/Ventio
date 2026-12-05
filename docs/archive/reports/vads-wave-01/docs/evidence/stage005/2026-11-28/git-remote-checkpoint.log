@@ -1,0 +1,9 @@
+$ git rev-parse HEAD
+55a882694a7ac2d6a3df97e0d36ed9fd6ca02426
+$ git ls-remote origin refs/heads/codex/stage000-control-center refs/heads/main
+55a882694a7ac2d6a3df97e0d36ed9fd6ca02426	refs/heads/codex/stage000-control-center
+10479eb7b017b91b0952b43dc7a95bd1031457ee	refs/heads/main
+$ git merge-base --is-ancestor HEAD origin/codex/stage000-control-center
+merge-base exit: 0
+$ git status --short
+?? docs/evidence/stage005/2026-11-28/git-remote-checkpoint.log

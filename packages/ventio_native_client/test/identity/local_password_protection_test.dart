@@ -5,6 +5,8 @@ import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/diagnostics/local_diagnostics.dart';
+import 'package:ventio_native_client/src/platform/workspaces/local_workspace_service.dart';
 import 'package:ventio_native_client/src/platform/attachments/local_record_attachment_service.dart';
 import 'package:ventio_native_client/src/platform/backup/local_workspace_backup_service.dart';
 import 'package:ventio_native_client/src/platform/backup/local_workspace_restore_service.dart';
@@ -135,6 +137,101 @@ void main() {
       await database.close();
     }
 
+    const wrongPassword = 'Wave01-rejected-password-sentinel-2026!';
+    final secrets = [
+      _ownerPassword,
+      _replacementPassword,
+      wrongPassword,
+      code,
+      ownerVerifier,
+      recoveryVerifier,
+    ];
+    final diagnosticsPath = p.join(temporary.path, 'diagnostics.sqlite3');
+    final diagnostics = await LocalDiagnosticsStore.open(
+      factory: databaseFactoryFfiNoIsolate,
+      path: diagnosticsPath,
+    );
+    try {
+      final service = LocalWorkspaceService(
+        store,
+        diagnosticEventSource: diagnostics,
+      );
+      await expectLater(
+        service.changeOwnerPassword(
+          currentPassword: wrongPassword,
+          newPassword: _replacementPassword,
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_CREDENTIAL_INVALID',
+          ),
+        ),
+      );
+      expect(
+        (await diagnostics.recent()).single.code,
+        'LOCAL_CREDENTIAL_INVALID',
+      );
+      final exported = await diagnostics.exportJson();
+      expect(exported, contains('LOCAL_CREDENTIAL_INVALID'));
+      for (final secret in secrets) {
+        expect(exported.contains(secret), isFalse);
+      }
+    } finally {
+      await diagnostics.close();
+    }
+    for (final suffix in ['', '-wal', '-shm']) {
+      final file = File('$diagnosticsPath$suffix');
+      if (await file.exists()) {
+        final contents = String.fromCharCodes(await file.readAsBytes());
+        for (final secret in secrets) {
+          expect(contents.contains(secret), isFalse);
+        }
+      }
+    }
+
+    const moduleId = 'com.example.wave01_redaction';
+    await store.createExtension(
+      moduleId: moduleId,
+      displayName: 'Wave01 Redaction',
+      description: 'Synthetic export control',
+    );
+    await store.saveDocType({
+      'name': 'Entry',
+      'moduleId': moduleId,
+      'schemaVersion': 1,
+      'kind': 'operational',
+      'label': 'Entry',
+      'labelKey': 'extension.com_example_wave01_redaction.entry.label',
+      'operations': ['read'],
+      'permissions': {
+        'read': 'extension.com_example_wave01_redaction.entry.read',
+      },
+      'fields': [
+        {
+          'name': 'title',
+          'type': 'text',
+          'required': true,
+          'maxLength': 80,
+          'label': 'Title',
+          'labelKey': 'extension.com_example_wave01_redaction.entry.title',
+        },
+      ],
+      'ui': {
+        'listColumns': ['title'],
+        'formFields': ['title'],
+        'detailFields': ['title'],
+      },
+    });
+    final exportedBundle = canonicalJson(
+      (await store.exportBundle(moduleId)).toJson(),
+    );
+    expect(exportedBundle, contains(moduleId));
+    for (final secret in secrets) {
+      expect(exportedBundle.contains(secret), isFalse);
+    }
+
     final attachmentRoot = Directory(p.join(temporary.path, 'attachments'));
     final backupRoot = await Directory.systemTemp.createTemp(
       'ventio_s040_backups_',
@@ -159,6 +256,14 @@ void main() {
       final snapshot = File(
         p.join(backup.directory.path, 'data', 'ventio_extensions.sqlite3'),
       );
+      await for (final entry in backup.directory.list(recursive: true)) {
+        if (entry is File) {
+          final contents = String.fromCharCodes(await entry.readAsBytes());
+          for (final secret in secrets) {
+            expect(contents.contains(secret), isFalse);
+          }
+        }
+      }
       final snapshotText = String.fromCharCodes(await snapshot.readAsBytes());
       expect(snapshotText, isNot(contains(ownerVerifier)));
       expect(snapshotText, isNot(contains(recoveryVerifier)));

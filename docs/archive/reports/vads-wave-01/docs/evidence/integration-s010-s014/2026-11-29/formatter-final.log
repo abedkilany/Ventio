@@ -1,0 +1,8 @@
+WORKDIR: V:\Projects\Ventio-integration-s010-s014\packages\ventio_native_client
+COMMAND: dart format --output=none --set-exit-if-changed integration_test/application_builder/s010_s014_authenticated_numbering_windows_test.dart lib/src/application_builder/parts/doctype_builder.part.dart lib/src/application_manager/local_extension_store.dart lib/src/application_manager/parts/extension_store_relationships.part.dart lib/src/application_manager/parts/local_numbering.part.dart lib/src/application_runtime/parts/dynamic_record_pages.part.dart lib/src/platform/applications/local_application_service.dart lib/src/platform/localization/native_english_messages.dart test/application_builder/extension_studio_test.dart test/application_manager/s010_s014_schema_migration_test.dart test/application_manager/stage010_relationships_test.dart test/application_manager/stage014_numbering_test.dart test/database/local_transaction_safety_test.dart
+Formatted 13 files (0 changed) in 1.13 seconds.
+EXIT_CODE=0
+WORKDIR: V:\Projects\Ventio-integration-s010-s014\packages\ventio_core
+COMMAND: dart format --output=none --set-exit-if-changed lib/src/metadata.dart
+Formatted 1 file (0 changed) in 0.05 seconds.
+EXIT_CODE=0

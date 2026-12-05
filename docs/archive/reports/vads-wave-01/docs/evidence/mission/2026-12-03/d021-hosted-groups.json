@@ -1,0 +1,242 @@
+{
+  "directive": "D-021",
+  "status": "READY_FOR_LEAD_WORKFLOW_ADAPTATION",
+  "platform": "Linux",
+  "source_sha": "fcb626d186f18ec5980c0a1328f0194b9cbcb31e",
+  "source_tree": "a45cac4a3798a33234be9a034d7e9d01d73ec731",
+  "ledger_report_sha": "fd6e7696d4017b135a4c7de1fa4bca31dbbdb730",
+  "ledger_path": "docs/evidence/mission/2026-12-03/d018-lm02-case-reconciliation.csv",
+  "ledger_sha256": "c3aea12feef75a82dd6c3df01ca01381311f7729f86f5d18c6cb8bee781a9ea0",
+  "in_flight_discovery": 0,
+  "eligible_case_count": 30,
+  "excluded_prior_id_mapped_pass_count": 26,
+  "excluded_completed_current_linux_count": 104,
+  "excluded_windows_ids": [
+    "1108"
+  ],
+  "groups": [
+    {
+      "group_id": "A-S053-QUERY-GROUPS-BOUNDS",
+      "purpose": "Sorting, grouping, authorization filters, query limits, and bounded pagination on one S053 query surface.",
+      "dependency_rationale": "All cases share the S053 sorting/grouping query implementation, field-authorization policy, and pagination/count semantics; they are an independently runnable suite cluster.",
+      "execution_risks": [
+        "ID1222 exercises exactly 10,000 rows and is performance-sensitive.",
+        "Authorization and hidden-field checks must preserve fail-closed behavior and count/order secrecy."
+      ],
+      "cases": [
+        {
+          "original_test_id": "1192",
+          "path": "test/records/stage053_sorting_grouping_test.dart",
+          "selector": "S053-PAGE01 concatenated sorted pages have no duplicates or omissions"
+        },
+        {
+          "original_test_id": "1200",
+          "path": "test/records/stage053_sorting_grouping_test.dart",
+          "selector": "S053-GROUP01 counts the full authorized filtered set before page slicing"
+        },
+        {
+          "original_test_id": "1207",
+          "path": "test/records/stage053_sorting_grouping_test.dart",
+          "selector": "S053-GROUP02 null and missing share a group while empty is separate"
+        },
+        {
+          "original_test_id": "1209",
+          "path": "test/records/stage053_sorting_grouping_test.dart",
+          "selector": "S053-PERM01 hidden sort and group keys deny before exposing order or counts"
+        },
+        {
+          "original_test_id": "1211",
+          "path": "test/records/stage053_sorting_grouping_test.dart",
+          "selector": "S053-PERM02 group totals exclude S042-denied rows for the current member"
+        },
+        {
+          "original_test_id": "1213",
+          "path": "test/records/stage053_sorting_grouping_test.dart",
+          "selector": "S053-PERM03 S041 record-read denial returns no query result"
+        },
+        {
+          "original_test_id": "1221",
+          "path": "test/records/stage053_sorting_grouping_test.dart",
+          "selector": "S053-QUERY01 undeclared keys and more than three sort terms fail closed"
+        },
+        {
+          "original_test_id": "1222",
+          "path": "test/records/stage053_sorting_grouping_test.dart",
+          "selector": "S053-BOUND01 exactly 10,000 in-scope rows return complete group counts"
+        },
+        {
+          "original_test_id": "1229",
+          "path": "test/records/stage053_sorting_grouping_test.dart",
+          "selector": "S053-BOUND02 more than 10,000 in-scope candidates fail closed"
+        }
+      ]
+    },
+    {
+      "group_id": "B-S044-REPORT-PROJECTION",
+      "purpose": "Local report aggregation and filter/projection edge behavior.",
+      "dependency_rationale": "Report aggregate/filter boundaries share report projection and role-matrix setup; each test is a separate selector but can reuse one isolated report group fixture.",
+      "execution_risks": [
+        "Do not merge owner/member/anonymous permission assertions or weaken row caps.",
+        "Keep nullable filter semantics and complete authorized counts intact."
+      ],
+      "cases": [
+        {
+          "original_test_id": "1220",
+          "path": "test/security/stage044_local_report_999_boundary_test.dart",
+          "selector": "S044-REPORT01 999 authorized projected rows return complete count and sum below the fail-closed limit"
+        },
+        {
+          "original_test_id": "1244",
+          "path": "test/security/stage044_local_report_filter_edge_test.dart",
+          "selector": "S044-FILTER01 omitted and empty maps include all rows while null selects only null-valued projected rows"
+        },
+        {
+          "original_test_id": "1282",
+          "path": "test/security/stage044_navigation_report_role_matrix_test.dart",
+          "selector": "S044-MAT01 owner reaches Extension Studio and runs the saved report"
+        },
+        {
+          "original_test_id": "1284",
+          "path": "test/security/stage044_navigation_report_role_matrix_test.dart",
+          "selector": "S044-MAT01 explicitly granted member reaches Studio and saved report"
+        },
+        {
+          "original_test_id": "1323",
+          "path": "test/security/stage044_navigation_report_role_matrix_test.dart",
+          "selector": "S044-MAT01 anonymous and explicit DENY cannot reach Studio or saved report"
+        },
+        {
+          "original_test_id": "1368",
+          "path": "test/security/stage044_navigation_report_role_matrix_test.dart",
+          "selector": "S044-MAT01 member operation-grant matrix denies each missing read key"
+        }
+      ]
+    },
+    {
+      "group_id": "C-S044-S048-ROUTE-REVOCATION",
+      "purpose": "Production navigation routes, direct targets, current permissions, and state clearing after session changes.",
+      "dependency_rationale": "These selectors exercise related route admission, current records-read authorization, direct navigation and revocation/session cache invalidation across S044/S048.",
+      "execution_risks": [
+        "Session revocation must clear nested protected state.",
+        "Direct target checks must remain independent of section/page UI gates."
+      ],
+      "cases": [
+        {
+          "original_test_id": "1100",
+          "path": "test/platform/stage048_navigation_revocation_test.dart",
+          "selector": "production member route clears nested protected state after grant revocation and resume"
+        },
+        {
+          "original_test_id": "1107",
+          "path": "test/platform/stage048_navigation_target_security_test.dart",
+          "selector": "direct initial target to a non-entryPoint DocType is rejected"
+        },
+        {
+          "original_test_id": "1118",
+          "path": "test/platform/stage048_navigation_target_security_test.dart",
+          "selector": "declared direct target still requires current records-read permission"
+        },
+        {
+          "original_test_id": "1206",
+          "path": "test/security/stage044_direct_navigation_permissions_test.dart",
+          "selector": "S044-NAV01 and S044-DEEP01 denied member cannot bypass section or page gates"
+        },
+        {
+          "original_test_id": "1245",
+          "path": "test/security/stage044_direct_navigation_permissions_test.dart",
+          "selector": "S044-CACHE01 and S044-REVOKE01 session change clears report and page state"
+        }
+      ]
+    },
+    {
+      "group_id": "D-S043-S045-CONFIDENTIALITY",
+      "purpose": "Field confidentiality through query, diagnostics/logging, clipboard, details, forms, and UI revocation.",
+      "dependency_rationale": "All cases verify sensitive data remains constrained across S043/S045 authorization and presentation boundaries; grouped to share role/sentinel setup while preserving separate selector results.",
+      "execution_risks": [
+        "Never expose sentinels through logs, clipboard, stale detail/form state, or member projections.",
+        "Revocation assertions must remain live and fail closed."
+      ],
+      "cases": [
+        {
+          "original_test_id": "1267",
+          "path": "test/security/stage043_field_permissions_test.dart",
+          "selector": "S043-FIELD-QUERY01 search filter and sort reject unreadable-field inference"
+        },
+        {
+          "original_test_id": "1291",
+          "path": "test/security/stage045_local_clipboard_boundary_test.dart",
+          "selector": "S045-A03/A04 local diagnostics clipboard copies safe denial only"
+        },
+        {
+          "original_test_id": "1304",
+          "path": "test/security/stage045_log01_observe_redaction_test.dart",
+          "selector": "S043-LOG01 internal member denial stays generic through production observe"
+        },
+        {
+          "original_test_id": "1310",
+          "path": "test/security/stage045_revocation_ui_boundary_test.dart",
+          "selector": "S045-A06 revoked member save clears form and stale detail projection"
+        },
+        {
+          "original_test_id": "1322",
+          "path": "test/security/stage045_sensitive_copy_boundary_test.dart",
+          "selector": "S045-A03 ordinary detail copy uses the current authorized projection"
+        },
+        {
+          "original_test_id": "1335",
+          "path": "test/security/stage045_sensitive_display_test.dart",
+          "selector": "S045-A01 owner detail is exact and member selectable projection omits sentinel"
+        },
+        {
+          "original_test_id": "1367",
+          "path": "test/security/stage045_sensitive_display_test.dart",
+          "selector": "S045-A01 local form clears owner state when the real member projection arrives"
+        }
+      ]
+    },
+    {
+      "group_id": "E-S054-CONDITION-AUTH-REFRESH",
+      "purpose": "Conditional visibility revalidation on resume and rebuild after live authorization changes.",
+      "dependency_rationale": "Both selectors target the S054 live condition dependency authorization refresh path and share the same focused widget contract.",
+      "execution_risks": [
+        "A rebuild must revalidate current grants; stale authorization may not expose a condition."
+      ],
+      "cases": [
+        {
+          "original_test_id": "1341",
+          "path": "test/security/stage054_condition_authorization_refresh_test.dart",
+          "selector": "S054 resume hides revoked conditions and restores only after reauthorization"
+        },
+        {
+          "original_test_id": "1342",
+          "path": "test/security/stage054_condition_authorization_refresh_test.dart",
+          "selector": "S054 unchanged widget rebuild revalidates live condition dependencies"
+        }
+      ]
+    },
+    {
+      "group_id": "F-STANDALONE-STARTUP",
+      "purpose": "Cold standalone initialization without Host or network.",
+      "dependency_rationale": "This is a single independent startup contract and does not share a natural selector group with the other hosted cases.",
+      "execution_risks": [
+        "Must remain local-only and must not require Host/network readiness."
+      ],
+      "cases": [
+        {
+          "original_test_id": "1120",
+          "path": "test/platform/standalone_foundation_test.dart",
+          "selector": "cold app creates a local owner without Host or network"
+        }
+      ]
+    }
+  ],
+  "execution_policy": {
+    "dispatch_owner": "Owner",
+    "manager_dispatch": "PROHIBITED",
+    "independent_jobs": true,
+    "fail_fast": false,
+    "max_parallel": 3,
+    "run_reserved_cases_locally": false,
+    "full_regression": false
+  }
+}

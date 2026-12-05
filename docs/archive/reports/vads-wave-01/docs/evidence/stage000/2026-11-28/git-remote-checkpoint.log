@@ -1,0 +1,8 @@
+Command: git ls-remote origin refs/heads/main refs/heads/codex/stage000-control-center
+29d782f7c51f6cecb643f62cc4509b0cb330552e	refs/heads/codex/stage000-control-center
+10479eb7b017b91b0952b43dc7a95bd1031457ee	refs/heads/main
+
+Command: git merge-base --is-ancestor 1780fba3f4933c844af113b13ebbf0f18447d6c1 29d782f7c51f6cecb643f62cc4509b0cb330552e
+Exit: 0
+Local branch head: 29d782f7c51f6cecb643f62cc4509b0cb330552e
+Working tree status:

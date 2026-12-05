@@ -1,0 +1,32 @@
+{
+  "diff_check": {
+    "branches": [
+      "codex/chatgpt-s015-local-attachments",
+      "codex/cloud-s018-system-settings"
+    ],
+    "command": "git diff --check origin/codex/stage000-control-center...origin/<worker-branch>",
+    "exit_code": 0
+  },
+  "verified_remote_heads": {
+    "s015": {
+      "branch": "codex/chatgpt-s015-local-attachments",
+      "sha": "1790de1499f5988a1f253c921b8dcba30631700c",
+      "base_sha": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b"
+    },
+    "s018": {
+      "branch": "codex/cloud-s018-system-settings",
+      "sha": "c1505d5d82e2036a9ebf92b9a6510edaa379c9ff",
+      "base_sha": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b"
+    }
+  },
+  "fetch": {
+    "exit_code": 0,
+    "command": "git fetch origin"
+  },
+  "observed_at": "2026-11-29T01:10:26+02:00",
+  "notes": [
+    "S015 remote scope: 5 files; service, focused tests, acceptance document, two evidence records.",
+    "S018 remote scope: 7 files; settings UI/store/tests, Studio integration, acceptance document, Linux evidence.",
+    "No merge performed yet. S015 disposable verification worktree retained with local formatter/dependency state; remote commit is the integration source."
+  ]
+}

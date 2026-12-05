@@ -236,6 +236,71 @@ void main() {
   );
 
   test(
+    'Wave01 security member cannot assign a grant bearing role to self',
+    () async {
+      final member = await _createMember(store);
+      final role = await store.createLocalRole(name: 'Privileged Role');
+      const permission = 'platform.extensions.manage';
+      await store.setLocalRolePermission(
+        roleId: role.roleId,
+        permission: permission,
+        effect: LocalPermissionEffect.allow,
+      );
+      final before = await store.resolveLocalUserPermissions(
+        userId: member.userId,
+      );
+      expect(before.allows(permission), isFalse);
+
+      store.signOutLocalOwner();
+      expect(
+        await store.internalAuthenticateLocalUser(
+          username: 'role-member',
+          password: _password,
+        ),
+        isNotNull,
+      );
+      await expectLater(
+        store.assignLocalRole(userId: member.userId, roleId: role.roleId),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_OWNER_REQUIRED',
+          ),
+        ),
+      );
+      store.signOutLocalOwner();
+      expect(
+        await store.authenticateLocalOwner(
+          username: 'workspace-owner',
+          password: _password,
+        ),
+        isNotNull,
+      );
+      final after = await store.resolveLocalUserPermissions(
+        userId: member.userId,
+      );
+      expect(after.allows(permission), isFalse);
+      expect(
+        (await store.listLocalUsers())
+            .singleWhere((user) => user.userId == member.userId)
+            .roles,
+        isNot(contains('Privileged Role')),
+      );
+
+      // Positive control: the same assignment works for the real owner.
+      await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
+      expect(
+        (await store.resolveLocalUserPermissions(
+          userId: member.userId,
+        )).allows(permission),
+        isTrue,
+      );
+    },
+    timeout: const Timeout(Duration(seconds: 120)),
+  );
+
+  test(
     'role administration requires the authenticated owner session',
     () async {
       await _createMember(store);

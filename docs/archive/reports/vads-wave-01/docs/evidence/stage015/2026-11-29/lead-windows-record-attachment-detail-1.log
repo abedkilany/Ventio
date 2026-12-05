@@ -1,0 +1,33 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: local record detail supports explicit attachment actions
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _KeyWidgetFinder:<Found 0 widgets with key [<'local-record-attachments'>]: []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart:304:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart line 304
+The test description was:
+  local record detail supports explicit attachment actions
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:06 +0 -1: local record detail supports explicit attachment actions [E]
+  Test failed. See exception logs above.
+  The test description was: local record detail supports explicit attachment actions
+  
+00:06 +0 -1: (tearDownAll)
+00:06 +0 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: local record detail supports explicit attachment actions

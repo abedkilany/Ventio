@@ -1,0 +1,5 @@
+00:00 +0: loading /workspace/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: W2-S023 [C08,F05,B09] additive v12 upgrade preserves metadata and projected tampering fails closed
+00:00 +1: (tearDownAll)
+00:00 +1: All tests passed!

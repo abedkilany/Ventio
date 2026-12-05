@@ -12,10 +12,12 @@ import '../../applications/local_application_navigation_catalog.dart';
 import '../../database/app_database.dart';
 import '../../diagnostics/local_diagnostics.dart';
 import '../../records/local_record_models.dart';
+import '../../records/local_business_rule_models.dart';
 import '../attachments/local_record_attachment_service.dart';
 import '../backup/local_workspace_backup_service.dart';
 import '../backup/local_workspace_restore_service.dart';
 import '../../records/local_record_condition.dart';
+import '../../records/local_data_mapping_executor.dart';
 import 'local_sample_report_service.dart';
 
 class LocalApplicationRemovalPreview {
@@ -109,6 +111,18 @@ class LocalApplicationService {
   Future<LocalExtension?> getExtension(String moduleId) => _observe(
     LocalDiagnosticOperation.applicationRead,
     () => _repository.getExtension(moduleId),
+  );
+
+  /// Explicitly recovers a bounded batch of pending local lifecycle events.
+  /// Callers decide when to invoke this; it is never run on store open or by a
+  /// background worker.
+  Future<LocalLifecycleRecoverySummary> recoverPendingLifecycleEvents({
+    required int maxDeliveries,
+  }) => _observe(
+    LocalDiagnosticOperation.recordWrite,
+    () => _repository.recoverPendingLifecycleEvents(
+      maxDeliveries: maxDeliveries,
+    ),
   );
 
   Future<void> createExtension({
@@ -728,6 +742,138 @@ class LocalApplicationService {
       readableFields: readableFields,
       writableFields: writableFields,
       creatableFields: creatableFields,
+    ),
+  );
+
+  Future<LocalBulkRecordUpdateReport> applyBulkRecordUpdate({
+    required LocalBulkRecordUpdateRequest request,
+    Iterable<String>? readableFields,
+    Iterable<String>? writableFields,
+    Iterable<String>? creatableFields,
+  }) => _observe(
+    LocalDiagnosticOperation.recordWrite,
+    () => _repository.applyBulkRecordUpdate(
+      request: request,
+      readableFields: readableFields,
+      writableFields: writableFields,
+      creatableFields: creatableFields,
+    ),
+  );
+
+  Future<LocalBusinessRuleBatchReport> applyBusinessRuleBatch({
+    required LocalBusinessRuleBatchRequest request,
+  }) => _observe(
+    LocalDiagnosticOperation.recordWrite,
+    () => _repository.applyBusinessRuleBatch(request: request),
+  );
+
+  /// Observes one atomic S072 graph activation, including any explicitly
+  /// scoped S073 after-commit definitions in the request.
+  Future<void> activateLocalConditionActionGraph({
+    required LocalConditionActionActivationRequest request,
+  }) => _observe(
+    LocalDiagnosticOperation.applicationWrite,
+    () => _repository.activateLocalConditionActionGraph(request: request),
+  );
+
+  Future<LocalConditionActionRunReport> runLocalConditionActionGraph({
+    required LocalConditionActionRunRequest request,
+  }) => _observe(
+    LocalDiagnosticOperation.recordWrite,
+    () => _repository.runLocalConditionActionGraph(request: request),
+  );
+
+  /// Explicitly activates a declarative mapping for the requested local scope.
+  Future<void> activateLocalDataMapping({
+    required DataMappingDefinition mapping,
+    required RecordScope scope,
+  }) => _observe(
+    LocalDiagnosticOperation.applicationWrite,
+    () => _repository.activateLocalDataMapping(
+      mapping: mapping,
+      scope: scope,
+    ),
+  );
+
+  /// Removes the active mapping for one module, DocType, and local scope.
+  Future<void> deactivateLocalDataMapping({
+    required String moduleId,
+    required String docTypeName,
+    required String mappingId,
+    required RecordScope scope,
+  }) => _observe(
+    LocalDiagnosticOperation.applicationWrite,
+    () => _repository.deactivateLocalDataMapping(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      mappingId: mappingId,
+      scope: scope,
+    ),
+  );
+
+  Future<List<DataMappingDefinition>> listActiveLocalDataMappings({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+  }) => _observe(
+    LocalDiagnosticOperation.recordRead,
+    () => _repository.listActiveLocalDataMappings(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      scope: scope,
+    ),
+  );
+
+  /// Selects a reference using a versioned mapping resolved as active by store.
+  /// This API takes identity only; it never reads a local draft file.
+  Future<LocalDataMappingExecutionResult> selectLocalDataMappingReference({
+    required String moduleId,
+    required String docTypeName,
+    required String mappingId,
+    required int mappingVersion,
+    required String targetRecordId,
+    required RecordScope scope,
+    required int expectedTargetRevision,
+    required int expectedSourceRevision,
+    required String selectedReferenceRecordId,
+  }) => _observe(
+    LocalDiagnosticOperation.recordWrite,
+    () => _repository.selectLocalDataMappingReference(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      mappingId: mappingId,
+      mappingVersion: mappingVersion,
+      targetRecordId: targetRecordId,
+      scope: scope,
+      expectedTargetRevision: expectedTargetRevision,
+      expectedSourceRevision: expectedSourceRevision,
+      selectedReferenceRecordId: selectedReferenceRecordId,
+    ),
+  );
+
+  /// Refreshes a versioned active mapping through the authorized local store.
+  Future<LocalDataMappingExecutionResult> refreshLocalDataMapping({
+    required String moduleId,
+    required String docTypeName,
+    required String mappingId,
+    required int mappingVersion,
+    required String targetRecordId,
+    required RecordScope scope,
+    required int expectedTargetRevision,
+    required int expectedSourceRevision,
+    String? selectedReferenceRecordId,
+  }) => _observe(
+    LocalDiagnosticOperation.recordWrite,
+    () => _repository.refreshLocalDataMapping(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      mappingId: mappingId,
+      mappingVersion: mappingVersion,
+      targetRecordId: targetRecordId,
+      scope: scope,
+      expectedTargetRevision: expectedTargetRevision,
+      expectedSourceRevision: expectedSourceRevision,
+      selectedReferenceRecordId: selectedReferenceRecordId,
     ),
   );
 

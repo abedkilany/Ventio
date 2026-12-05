@@ -135,11 +135,7 @@ Future<void> _openAuthenticatedApp(
   LocalExtensionStore store,
 ) async {
   await tester.pumpWidget(
-    VentioClientApp(
-      queue: queue,
-      extensionStore: store,
-      standaloneMode: true,
-    ),
+    VentioClientApp(queue: queue, extensionStore: store, standaloneMode: true),
   );
   await _waitForWidget(tester, find.text('Sign in to Ventio'));
   final fields = find.byType(TextFormField);
@@ -165,8 +161,7 @@ Future<void> _openExtensionStudio(WidgetTester tester) async {
   final group = find.byKey(const ValueKey('workspace-group-applications'));
   await _waitForWidget(tester, group);
   await tester.ensureVisible(group);
-  if (tester.widget<IconButton>(group).tooltip?.startsWith('Expand ') ==
-      true) {
+  if (tester.widget<IconButton>(group).tooltip?.startsWith('Expand ') == true) {
     await tester.tap(group);
     await tester.pumpAndSettle();
   }

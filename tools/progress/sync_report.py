@@ -11,6 +11,7 @@ from urllib.request import Request, urlopen
 import os
 from build_dashboard import validate, write_atomically
 from interruptions import summarize_interruptions
+from project_state import apply_registry, validate_registry
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "tools/progress/progress-data.json"
@@ -19,7 +20,7 @@ URL = "https://github.com/abedkilany/Ventio/blob/"
 SHA = re.compile(r"^[0-9a-f]{40}$")
 CENTRAL = {"AUTO-VERIFIED", "HUMAN-ACCEPTED"}
 TEAM = {"ACTIVE", "WAITING", "BLOCKED", "DONE", "UNKNOWN", "HOLD", "PAUSED"}
-PROJECTION_VERSION = 6
+PROJECTION_VERSION = 13
 
 
 def require(condition, message):
@@ -87,9 +88,9 @@ def stage_rows(queue, wave, wave_ids, warnings, report_at=None):
             if delivered:
                 status="TESTING"
             else:
-                status_match=re.match(r"^(NOT_STARTED|NOT-STARTED|IMPLEMENTING|AUDITING|BLOCKED|FAILED|TESTING)\b",raw)
+                status_match=re.match(r"^(NOT_STARTED|NOT-STARTED|IMPLEMENTING|AUDITING|REVIEW_BLOCKED|BLOCKED|FAILED|TESTING)\b",raw)
                 require(status_match is not None,"unknown stage status")
-                status=status_match[1].replace("_","-")
+                status="BLOCKED" if status_match[1]=="REVIEW_BLOCKED" else status_match[1].replace("_","-")
             msha=re.fullmatch(r"([0-9a-f]{40})\s*/\s*([0-9a-f]{12,40})",cells[3].replace(chr(96),""))
             require(msha is not None,"invalid candidate")
             tree=msha[2]
@@ -138,14 +139,15 @@ def task_label(task):
 
 
 def runtime_view(ledger, wave_ids, markdown, previous, warnings):
-    r = ledger.get("runtime") or {}
+    r = copy.deepcopy(ledger.get("runtime") or {})
     report_at, section = last_checkpoint(markdown)
     at = max((x for x in (ledger["updated_at"], report_at) if x), key=stamp)
     tasks = ledger.get("tasks", [])
     old = previous.get("developers", [])
     unknown = {"status":"UNKNOWN","message_ar":"لا توجد حالة تدخل مؤكدة."}
     def open_task(t):
-        return not t.get("delivery_at") and not t.get("integration_at")
+        state=t.get("disposition") or ""
+        return not t.get("delivery_at") and not t.get("integration_at") and not any(x in state for x in ("DELIVERED","INTEGRATED","RESOLVED","FAILED","CLOSED"))
     def valid_worker(w):
         if w.get("status") not in TEAM or w.get("slot") not in (1,2,3):
             return False
@@ -153,11 +155,48 @@ def runtime_view(ledger, wave_ids, markdown, previous, warnings):
             return True
         return any(t.get("task_id")==w.get("task_id") and t.get("agent_id")==w.get("id")
                    and t.get("stage_id")==w.get("stage") and t.get("stage_id") in wave_ids
-                   and open_task(t) for t in tasks)
-    # Primary: fresh structured observation. Validate the roster without blocking other metrics.
+                   and t.get("attempt",1)==w.get("attempt",1) and open_task(t) for t in tasks)
+    # Normalize the actual coordinator vocabulary, not arbitrary statuses.
+    manager = r.get("manager") or {}
+    if manager.get("status") in {"COORDINATING","ACTIVE_IMPLEMENTATION","IMPLEMENTING","ASSIGNED_IMPLEMENTING","REVIEWING","ASSIGNED_REVIEWING","PREFLIGHT_ACTIVE"}:
+        manager["status"] = "ACTIVE"
+    if manager.get("status") not in TEAM:
+        manager["status"] = "UNKNOWN"
+    r["manager"] = manager
     dev = r.get("developers") or []
+    for w in dev:
+        if w.get("status") in {"ACTIVE_IMPLEMENTATION", "IMPLEMENTING", "PREFLIGHT_ACTIVE", "ASSIGNED_IMPLEMENTING", "REVIEWING", "ASSIGNED_REVIEWING"}:
+            source_status = w["status"]
+            w["status"] = "ACTIVE"
+            w.setdefault("task_ar", "مراجعة العقد — قراءة فقط" if source_status in {"PREFLIGHT_ACTIVE","REVIEWING","ASSIGNED_REVIEWING"} else "تنفيذ برمجي")
+        tid = w.get("task_id")
+        if isinstance(tid,str):
+            m = re.fullmatch(r"(.+)/(\d+)",tid)
+            if m:
+                w["task_id"], w["attempt"] = m[1], int(m[2])
+        if w.get("status") == "ACTIVE":
+            matches = [t for t in tasks if t.get("task_id")==w.get("task_id")
+                       and t.get("attempt",1)==w.get("attempt",1) and t.get("agent_id")==w.get("id")
+                       and t.get("stage_id")==w.get("stage") and open_task(t)]
+            if len(matches)==1:
+                w.setdefault("task_ar",task_label(matches[0]))
+    # Validate each slot independently so one malformed observation cannot hide other workers.
+    if isinstance(r.get("developers"), list):
+        slots = []
+        for i in (1,2,3):
+            rows = [w for w in dev if w.get("slot")==i]
+            if len(rows)!=1:
+                slots.append(dict(slot=i,id=None,status="UNKNOWN",stage=None,task_ar="لا تكليف نشط مسجل في هذا التقرير" if not rows else "تعارض في بيانات هذه الخانة",started_at=None))
+                continue
+            w=rows[0]
+            if not valid_worker(w):
+                w=dict(w,status="UNKNOWN",task_ar="حالة العامل أو تكليفه غير مؤكد")
+                warnings.append("runtime: invalid worker observation in slot "+str(i))
+            slots.append(w)
+        dev=[dict(w,status="UNKNOWN",task_ar="تكرار معرّف العامل") if w.get("status")=="ACTIVE" and sum(q.get("status")=="ACTIVE" and q.get("id")==w.get("id") for q in slots)>1 else w for w in slots]
+    # Primary: fresh structured observation. Validate the roster without blocking other metrics.
     if (r.get("as_of") and stamp(r["as_of"]) == stamp(at) and len(dev)==3
-            and {w.get("slot") for w in dev}=={1,2,3} and all(valid_worker(w) for w in dev)
+            and {w.get("slot") for w in dev}=={1,2,3} and isinstance(r.get("developers"), list) and all(valid_worker(w) for w in dev)
             and len({w["id"] for w in dev if w["status"]=="ACTIVE"})==sum(w["status"]=="ACTIVE" for w in dev)
             and r.get("manager",{}).get("status") in TEAM):
         return dict(manager=r["manager"], developers=dev,
@@ -171,7 +210,7 @@ def runtime_view(ledger, wave_ids, markdown, previous, warnings):
         for line in section.splitlines():
             if not re.search(r"\b(?:actual active roster|actual active count|actual active developers|actual developer count|actual active concurrency|active roster|active count|active assignments|three active independent|three active assignments)\b", line, re.I):
                 continue
-            pairs = re.findall(r"`(/[^\s`]+)`\s*(?:\(|:)?\s*`?(W01-S\d{3}-[A-Z0-9-]+)", line)
+            pairs = re.findall(r"`(/[^\s`]+)`\s*(?:\(|:)?\s*`?(W\d{2}-S\d{3}-[A-Z0-9-]+)", line)
             if not pairs:
                 continue
             observations = pairs
@@ -252,7 +291,22 @@ def normalize_ledger(raw, wave_ids, warnings):
     if not isinstance(inv,dict): inv={}
     reported=inv.get("known_subtotal")
     before=len(warnings)
-    cases=group_valid(inv.get("cases"),
+    # Explicit authored source identities from current-wave producers can be
+    # normalized without inventing execution outcomes or completed stage credit.
+    raw_cases=inv.get("cases")
+    if isinstance(raw_cases,list):
+        for c in raw_cases:
+            if not isinstance(c,dict) or c.get("key") or c.get("source_ref"):
+                continue
+            path,name,package,sha=(c.get(k) for k in ("source_path","test_name","package","source_sha"))
+            if (isinstance(package,str) and re.fullmatch(r"ventio_[a-z0-9_]+",package)
+                    and isinstance(path,str) and re.fullmatch(r"packages/"+re.escape(package)+r"/(?:test|integration_test)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.dart",path)
+                    and text_id(name) and isinstance(sha,str) and SHA.fullmatch(sha)
+                    and isinstance(c.get("case_id"),str) and re.fullmatch(r"S"+str(c.get("stage_id"))+r"-[A-Z0-9-]+",c["case_id"])
+                    and c.get("status") in {"AUTHORED_NOT_RUN","NOT_RUN_COMPILE_BLOCKER","NOT_RUN","PASS","FAIL","SKIP","FAILED","PASSED","SKIPPED"}
+                    and c.get("new_or_materially_updated") is not False):
+                c.update(key=path+"::"+name,source_ref=URL+sha+"/"+path,new_or_materially_updated=True)
+    cases=group_valid(raw_cases,
         lambda c:c["key"],
         lambda c:text_id(c.get("key")) and c.get("stage_id") in wave_ids
             and c.get("new_or_materially_updated") is True and text_id(c.get("source_ref")),
@@ -283,6 +337,64 @@ def normalize_ledger(raw, wave_ids, warnings):
     ledger["result_ledger"]=results
     return ledger
 
+def scoped_result_evidence(ledger, warnings):
+    """Unique observed case evidence, not final-candidate or central acceptance."""
+    inv=ledger["test_source_inventory"]
+    by_identity={}
+    for c in inv["cases"]:
+        if all(isinstance(c.get(k),str) and c[k] for k in ("case_id","package","source_path","test_name")):
+            k=(c["package"],c["source_path"],c["case_id"])
+            by_identity.setdefault(k,[]).append(c)
+    rows=ledger["result_ledger"].get("case_results",[])
+    attempts={}
+    rejected=0
+    for r in rows:
+        if not isinstance(r,dict):
+            rejected+=1
+            continue
+        cs=by_identity.get((r.get("package"),r.get("path"),r.get("case_id")),[])
+        sha=r.get("candidate_sha")
+        run=r.get("run_id")
+        n=r.get("attempt")
+        outcome=r.get("outcome")
+        if (len(cs)!=1 or r.get("wave_id")!=ledger["wave_id"] or not isinstance(sha,str)
+                or not SHA.fullmatch(sha) or not isinstance(run,str) or not run.strip()
+                or type(n) is not int or n<1 or not isinstance(outcome,str)):
+            rejected+=1
+            continue
+        c=cs[0]
+        if r.get("full_case_name") not in (c["test_name"],c["case_id"]+" "+c["test_name"]):
+            rejected+=1
+            continue
+        key=(run,n,c["key"])
+        attempts.setdefault(key,set()).add((sha,outcome))
+    passed,executed,failed,skipped=set(),set(),set(),set()
+    for (_,_,case),values in attempts.items():
+        if len(values)!=1:
+            rejected+=1
+            continue
+        _,outcome=next(iter(values))
+        if outcome=="PASS":
+            passed.add(case); executed.add(case)
+        elif outcome=="SKIP":
+            skipped.add(case)
+        elif outcome=="FAIL" or outcome.startswith(("FAIL_","FAILED_TEST_","TIMEOUT_")):
+            failed.add(case); executed.add(case)
+        # Compile errors, setup errors and NOT_RUN are not executed assertions.
+    if rejected:
+        warnings.append("scoped results: "+str(rejected)+" records not matched to canonical identities or conflicting; excluded")
+    stages={}
+    for c in inv["cases"]:
+        s=stages.setdefault(c["stage_id"],dict(written=0,pass_evidence=0,executed=0))
+        s["written"]+=1
+        s["pass_evidence"]+=int(c["key"] in passed)
+        s["executed"]+=int(c["key"] in executed)
+    return dict(known_written=inv["known_subtotal"],pass_evidence=len(passed),executed=len(executed),
+                failure_evidence=len(failed),without_pass_after_failure=len(failed-passed),skip_evidence=len(skipped),
+                stages=stages,coverage="partial; observed distinct case evidence across recorded revisions, not final candidate acceptance",
+                rejected=rejected,observed=bool(rows),complete=False)
+
+
 def project(data, ledger, queue, report, markdown):
     before = copy.deepcopy(data)
     owner = data["owner_view"]
@@ -301,6 +413,25 @@ def project(data, ledger, queue, report, markdown):
     inventory = ledger["test_source_inventory"]
     evidence = URL + report + "/" + REPORT
     team = runtime_view(ledger, ids, markdown, owner, warnings)
+    # Integrated tasks are useful progress, but cannot establish complete stage
+    # delivery or acceptance without the explicit stage trace and evidence.
+    integrated_stages = set()
+    for t in ledger["tasks"]:
+        sid = t["stage_id"]
+        commit = t.get("candidate_sha")
+        if (t.get("integration_at") and t.get("delivery_at") and isinstance(commit,str)
+                and SHA.fullmatch(commit) and stamp(t["integration_at"]) <= stamp(at)):
+            integrated_stages.add(sid)
+            row = rows.get(sid)
+            if row and row["status"] in {"NOT-STARTED","IMPLEMENTING"} and stamp(row["updated_at"]) < stamp(t["integration_at"]):
+                warnings.append("stage "+sid+": task integration newer than queue row; complete stage delivery not inferred")
+    owner["report_integrity"] = dict(integrated_task_stage_ids=sorted(integrated_stages),
+        stale_stage_rows=sorted(sid for sid in integrated_stages if sid in rows and rows[sid]["status"] in {"NOT-STARTED","IMPLEMENTING"}
+            and any(t["stage_id"]==sid and t.get("integration_at") and stamp(t["integration_at"])>stamp(rows[sid]["updated_at"]) for t in ledger["tasks"])),
+        roster_current=team["runtime_current"],report_checkpoint=at,telemetry_checkpoint=ledger_at,
+        mission_candidate=ledger.get("mission_activity",{}).get("candidate_sha"))
+    if stamp(ledger_at)<stamp(at):
+        warnings.append("telemetry: checkpoint older than worker report")
     for s in data["stages"]:
         sid = s["id"]
         if sid not in rows or s["status"] in CENTRAL:
@@ -376,11 +507,18 @@ def project(data, ledger, queue, report, markdown):
                    inventory_complete=inventory["complete"], counted_at=ledger_at,
                    evidence_refs=[evidence+"telemetry.json",evidence+"TASK_QUEUE.md"],
                    workflow_runs={k:runs.get(k) for k in ("success","failed","cancelled","active")})
+    metrics["scoped_evidence"] = scoped_result_evidence(ledger,warnings)
     for k in ("executed_cases","passed_cases","failed_cases","skipped_cases"):
         metrics[k] = None
     data.update(updated_at=at, active_stage=active, active_task=owner["current_summary_ar"],
                 next_action=owner["next_step_ar"])
-    w = data.get("workers",{}).get("wave01_coordinator",{})
+    key = "wave"+wave.rsplit("-",1)[-1]+"_coordinator" if re.fullmatch(r"VADS-WAVE-\d{2}",wave) else "wave01_coordinator"
+    w = data.setdefault("workers",{}).setdefault(key,{})
+    w.update(name="VADS 2.0 — Cloud Coordinator · "+wave,
+             mission_id=wave,report_branch=owner.get("report_branch","reports/vads-wave-01"),
+             branch=owner.get("candidate_branch","worker/vads-wave-01"),
+             status_label={"ACTIVE":"نشط حسب آخر تقرير","UNKNOWN":"غير مؤكد","DONE":"أنهى المهمة"}.get(team["manager"]["status"],team["manager"]["status"]),
+             status_tone="good" if team["manager"]["status"]=="DONE" else "info")
     w.update(stage=active,status=team["manager"]["status"],current_task=owner["current_summary_ar"],
              commit=candidate["sha"],last_activity=at,report_commit=report,report_observed_at=at,
              report_worker_updated_at=at,report_status=owner["current_summary_ar"],
@@ -392,24 +530,114 @@ def project(data, ledger, queue, report, markdown):
     data["parallel_metrics"]["completed_local_stages"] = sum(s["scope"]=="Local" and s["status"] in CENTRAL for s in data["stages"])
     data["dashboard_sync"] = {"version":PROJECTION_VERSION,"source_report":report,"source_at":at,
                                "telemetry_at":ledger_at,"worker_report_at":report_at,
-                               "warnings":warnings,"mode":"automatic","historical_advanced_fields":True}
+                               "warnings":warnings,"mode":"automatic","historical_advanced_fields":True,
+                               "source_branch":owner.get("report_branch","reports/vads-wave-01")}
     validate(data)
     return data
+
+
+def activate_wave(data, config, ledger):
+    """Explicit owner-authorized boundary; never infer launch from a worker report."""
+    wave, ids = config["wave_id"], config["stage_ids"]
+    require(config["schema"] == 1 and re.fullmatch(r"VADS-WAVE-\d{2}", wave), "Invalid active wave configuration")
+    pinned = config.get("ref_mode") == "PINNED_CLOSED_WAVE"
+    if pinned:
+        closure = ledger.get("mission_activity", {}).get("final_closure", {})
+        require(SHA.fullmatch(config["report_branch"]) and SHA.fullmatch(config["candidate_branch"]), "Invalid pinned refs")
+        require(data["owner_view"]["wave_id"] == wave, "Pinned closure cannot launch a wave")
+        require(closure.get("status") == "PROGRAMMING_CLOSED_VERIFICATION_DEFERRED" and
+                set(closure.get("stage_ids", [])) == set(ids) and
+                closure.get("candidate_sha") == config["candidate_branch"] and
+                ledger.get("candidate", {}).get("sha") == config["candidate_branch"], "Pinned report does not match closed wave")
+    else:
+        require(config["report_branch"] == "reports/vads-wave-"+wave[-2:] and
+                config["candidate_branch"] == "worker/vads-wave-"+wave[-2:], "Wrong configured branch")
+    require(ledger["wave_id"] == wave and ledger.get("stage_ids", ids) == ids, "Wrong report wave or stage IDs")
+    require(ledger.get("mission_activity",{}).get("base_sha") == config["base_sha"] and
+            ledger.get("mission_activity",{}).get("base_tree") == config["base_tree"], "Wrong mission baseline")
+    owner = data["owner_view"]
+    if owner["wave_id"] == wave:
+        require(owner["stage_ids"] == ids, "Existing wave scope differs")
+        owner.update(report_branch=config["report_branch"],candidate_branch=config["candidate_branch"])
+        if pinned:
+            owner["ref_mode"] = "PINNED_CLOSED_WAVE"
+        else:
+            owner.pop("ref_mode", None)
+        return data
+    require(owner["wave_id"] == config["previous_wave_id"], "Refusing unapproved wave transition")
+    closure = owner.get("telemetry",{}).get("ledger",{}).get("mission_activity",{}).get("final_closure",{})
+    require(closure.get("status") == "CENTRAL_ACCEPTANCE_AUTHORIZED" and
+            set(closure.get("stage_ids",[])) == set(owner["stage_ids"]), "Prior wave not centrally closed")
+    require(owner.get("interruptions",{}).get("open_count")==0, "Prior wave has unresolved incidents")
+    require(stamp(config["authorized_at"]) >= stamp(owner["as_of"]), "Stale launch authorization")
+    local = {s["id"]:s for s in data["stages"] if s["scope"]=="Local"}
+    require(sum(s["status"] in CENTRAL for s in local.values()) == config["accepted_baseline"], "Changed acceptance baseline")
+    require(len(ids)==20 and len(set(ids))==20 and all(i in local and local[i]["status"]=="NOT-STARTED" for i in ids), "Invalid new stage scope")
+    require(set(config["stage_labels"])==set(ids), "Missing stage labels")
+    data["owner_view"] = dict(version=1,wave_id=wave,stage_ids=ids,stage_labels=config["stage_labels"],
+        as_of=config["authorized_at"],report_commit=config["initial_report"],report_branch=config["report_branch"],
+        candidate_branch=config["candidate_branch"],goal_ar=owner.get("goal_ar",""),current_stage=ids[0],
+        current_summary_ar="موجة جديدة مصرح بها؛ بانتظار تقرير التشغيل الأول.",
+        next_step_ar="المدير يؤكد البيئة والتكليفات الفعلية.",
+        manager={"status":"UNKNOWN","task_ar":"لم يصل تقرير تشغيل المدير"},
+        developers=[dict(slot=i,id=None,status="UNKNOWN",stage=None,started_at=None,task_ar="لم يثبت التشغيل بعد") for i in (1,2,3)],
+        owner_attention={"status":"NONE","message_ar":"الإطلاق مصرح به؛ لا قرار مطلوب مسجل."},
+        metrics={"scope":wave},stage_times={},task_history=[],runtime_current=False)
+    # Old worker, stage acceptance, immutable reports and VIMS wave snapshots remain historical.
+    data["active_stage"] = ids[0]
+    return data
+
+
+def pin_archived_dashboard_links(data, manifest):
+    """Resolve old dashboard navigation links, without changing raw report evidence."""
+    tips = {r["branch"]: r["sha"] for r in manifest["branch_tips"]
+            if isinstance(r.get("branch"), str) and SHA.fullmatch(r.get("sha", ""))}
+    def pinned(url):
+        if not isinstance(url, str):
+            return url
+        for branch in sorted(tips, key=len, reverse=True):
+            for kind in ("blob", "tree"):
+                prefix = "https://github.com/abedkilany/Ventio/" + kind + "/"
+                if url.startswith(prefix + branch + "/"):
+                    return prefix + tips[branch] + url[len(prefix + branch):]
+        return url
+    for worker in data.get("workers", {}).values():
+        if isinstance(worker, dict):
+            urls = worker.get("report_urls", {})
+            for key, url in list(urls.items()):
+                urls[key] = pinned(url)
+    for stage in data.get("stages", []):
+        if "assignment_ref" in stage:
+            stage["assignment_ref"] = pinned(stage["assignment_ref"])
 
 
 def main():
     report = sys.argv[1]
     require(SHA.fullmatch(report), "Invalid report ref")
     data = json.loads(DATA.read_text(encoding="utf-8"))
-    if (data.get("dashboard_sync", {}).get("source_report") == report
-            and data.get("dashboard_sync", {}).get("version") == PROJECTION_VERSION):
+    config = json.loads((ROOT/"tools/progress/active-wave.json").read_text(encoding="utf-8"))
+    if config.get("ref_mode") == "PINNED_CLOSED_WAVE":
+        require(report == config["report_branch"], "Report ref differs from pinned closure")
+    registry = json.loads((ROOT/"tools/progress/project-state.json").read_text(encoding="utf-8"))
+    validate_registry(registry, data.get("project_state"))
+    if (data.get("project_state") == registry
+            and data.get("dashboard_sync", {}).get("source_report") == report
+            and data.get("dashboard_sync", {}).get("version") == PROJECTION_VERSION
+            and data["owner_view"]["wave_id"] == config["wave_id"]):
         print("Already projected")
         return
     telemetry_text = read_report(report, "telemetry.json")
     ledger = json.loads(telemetry_text)
+    activate_wave(data,config,ledger)
     queue = read_report(report, "TASK_QUEUE.md")
     markdown = read_report(report, "WORKER_REPORT.md")
+    previous_registry = data.get('project_state')
     result = project(data, ledger, queue, report, markdown)
+    apply_registry(result, registry, previous_registry)
+    if config.get("ref_mode") == "PINNED_CLOSED_WAVE":
+        manifest = json.loads((ROOT/"docs/archive/branch-manifest.json").read_text(encoding="utf-8"))
+        pin_archived_dashboard_links(result, manifest)
+    validate(result)
     result["dashboard_sync"]["source_hashes"] = {name:hashlib.sha256(raw.encode("utf-8")).hexdigest() for name,raw in (("telemetry.json",telemetry_text),("TASK_QUEUE.md",queue),("WORKER_REPORT.md",markdown))}
     write_atomically(DATA, json.dumps(result, ensure_ascii=False, indent=2)+"\n")
     print("Dashboard reconciled from report "+report)

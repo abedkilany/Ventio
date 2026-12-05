@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "stage": "015",
+  "name": "Files and attachments",
+  "scope": "Local",
+  "status": "AUTO-VERIFIED",
+  "verified_at": "2026-11-29T02:22:31+02:00",
+  "branch": "codex/stage000-control-center",
+  "branch_base_commit": "f9d7da6f5613cc26434816ca99aae02deee58b35",
+  "authoritative_worker_commit": "1790de1499f5988a1f253c921b8dcba30631700c",
+  "git_checkpoint": {
+    "local_commit": "99f47462998cba99a4b1bb973b821cad2eb6a338",
+    "remote_commit": "99f47462998cba99a4b1bb973b821cad2eb6a338",
+    "remote_main_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
+    "status": "PUSHED_AND_VERIFIED",
+    "evidence": "git-remote-checkpoint.log"
+  },
+  "acceptance_assertions": [
+    {
+      "id": "S015-AC01",
+      "status": "PASS",
+      "evidence": [
+        "lead-windows-attachment-tests-final-3.log",
+        "lead-windows-native-attachments-5.log"
+      ]
+    },
+    {
+      "id": "S015-AC02",
+      "status": "PASS",
+      "evidence": [
+        "lead-windows-attachment-tests-final-3.log"
+      ]
+    },
+    {
+      "id": "S015-AC03",
+      "status": "PASS",
+      "evidence": [
+        "lead-windows-attachment-tests-final-3.log"
+      ],
+      "future_regression_obligation": "Rerun role/record authorization coverage after Stage 042; reopen S015 if any check regresses."
+    },
+    {
+      "id": "S015-AC04",
+      "status": "PASS",
+      "evidence": [
+        "lead-windows-attachment-tests-final-3.log",
+        "lead-windows-attachment-delete-failure-1.log"
+      ]
+    },
+    {
+      "id": "S015-AC05",
+      "status": "PASS",
+      "evidence": [
+        "lead-windows-attachment-tests-final-3.log"
+      ]
+    },
+    {
+      "id": "S015-AC06",
+      "status": "PASS",
+      "evidence": [
+        "lead-windows-attachment-tests-final-3.log",
+        "lead-windows-native-attachments-5.log",
+        "lead-windows-attachment-startup-recovery-1.log"
+      ]
+    },
+    {
+      "id": "S015-AC07",
+      "status": "PASS",
+      "evidence": [
+        "lead-windows-attachment-tests-final-3.log",
+        "lead-windows-native-attachments-5.log"
+      ]
+    }
+  ],
+  "verification": [
+    {
+      "command": "flutter test --no-pub test/platform/attachments --reporter expanded --timeout 180s",
+      "working_directory": "packages/ventio_native_client",
+      "exit_code": 0,
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "lead-windows-attachment-tests-final-3.log"
+    },
+    {
+      "command": "flutter test --no-pub integration_test/platform/record_attachments_windows_test.dart -d windows --reporter expanded --timeout 240s",
+      "working_directory": "packages/ventio_native_client",
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "mode": "Windows Debug",
+      "evidence": "lead-windows-native-attachments-5.log"
+    },
+    {
+      "command": "dart format --output=none --set-exit-if-changed lib/src/platform/attachments lib/src/application_builder/extension_studio_page.dart lib/src/application_builder/parts/studio_shell.part.dart lib/src/application_manager/local_extension_store.dart lib/src/application_runtime/parts/dynamic_record_pages.part.dart test/platform/attachments integration_test/platform/record_attachments_windows_test.dart",
+      "working_directory": "packages/ventio_native_client",
+      "exit_code": 0,
+      "formatted_files": 10,
+      "changed_files": 0,
+      "evidence": "lead-windows-format-final-6.log"
+    },
+    {
+      "command": "flutter analyze --no-pub",
+      "working_directory": "packages/ventio_native_client",
+      "exit_code": 0,
+      "issues": 0,
+      "evidence": "lead-windows-analyze-final-6.log"
+    }
+  ],
+  "scope_notes": [
+    "Verification used temporary local files and disposable SQLite databases; no production data, installation, service, network setting or OS setting was changed.",
+    "The Windows integration ran before a final service change that only retains the cleanup journal when record deletion reports an error. That changed branch was then exercised by a real SQLite trigger test included in the final 22-test suite; the successful Windows delete path was unchanged.",
+    "No full platform regression or Windows Release build was run under the approved optimized policy.",
+    "No manual owner acceptance or usability evaluation is claimed.",
+    "The implementation checkpoint was committed and pushed normally; local and origin branch heads matched at 99f47462998cba99a4b1bb973b821cad2eb6a338, and origin/main remained unchanged at 10479eb7b017b91b0952b43dc7a95bd1031457ee. No force push or protection bypass."
+  ],
+  "limitations": [
+    "The UI accepts explicit absolute paths instead of using a graphical file picker.",
+    "PDF bytes are integrity checked and explicitly exported; PDF rendering is not included. Text and supported images preview in the application.",
+    "Bounded file signature and type validation is not malware scanning or full document parsing.",
+    "Backup/restore and extension removal must coordinate this separate attachment database and managed file store in their assigned stages."
+  ],
+  "prior_failed_runs_preserved": [
+    "lead-windows-attachment-integration-1.log",
+    "lead-windows-record-attachment-service-1.log",
+    "lead-windows-record-attachment-service-2.log",
+    "lead-windows-record-attachment-detail-1.log",
+    "lead-windows-record-attachment-detail-2.log",
+    "lead-windows-record-attachment-detail-3.log",
+    "lead-windows-native-attachments-1.log",
+    "lead-windows-native-attachments-2.log",
+    "lead-windows-native-attachments-3.log",
+    "lead-windows-native-attachments-4.log",
+    "lead-windows-analyze-s015-initial-failure-1.log",
+    "lead-windows-analyze-final-3.log",
+    "lead-windows-analyze-final-5.log"
+  ]
+}
