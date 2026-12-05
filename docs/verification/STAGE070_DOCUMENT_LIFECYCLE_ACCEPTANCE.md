@@ -13,6 +13,12 @@
 **Observed detail UI start:** `2026-12-05T13:51:53Z`  
 **Status:** lifecycle API and local detail actions authored; NOT_RUN under D-W02-003; no acceptance claim.
 
+## Source-review blocker — 2026-12-05
+
+Read-only review of the integrated candidate found that lifecycle transitions cannot persist their declared audit and revision-history records under the current frozen schemas. `LocalRecordRepository.transitionDocument` calls the audit port with action `record.lifecycle.transition` and the revision-history port with the same reason (`packages/ventio_native_client/lib/src/records/local_record_repository.dart`). The audit repository allowlist and `local_audit_events` CHECK constraint admit only `record.create`, `record.update`, and `record.delete` for record actions; the revision-history allowlist and CHECK constraint admit the same three reasons. The append paths therefore reject the transition before its transaction can commit. Existing transition success/rollback cases are authored but NOT_RUN; no runtime failure is claimed.
+
+This source incompatibility invalidates the S070 implementation delivery pending a focused repair. The next implementation must keep transition state/revision, an allowed audit action, and revision history atomic under the existing policy, then update the trace and preserve all S070 identities as NOT_RUN. `S067-S070-LIFECYCLE01` also depends on successful transition setup and remains NOT_RUN. No product checks were run for this finding.
+
 ## Lifecycle contract
 
 DocTypes may declare an optional `documentLifecycle` object:
