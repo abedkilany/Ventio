@@ -4,7 +4,7 @@
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
   "snapshot_label": "Wave01 CLOSED — reconciled standalone evidence; VITO engineering trial retained",
-  "updated_at": "2026-12-05T12:37:06+02:00",
+  "updated_at": "2026-12-05T12:39:57+02:00",
   "active_stage": "056",
   "active_task": "المرحلة الحالية: بناء الصفحات — IMPLEMENTING",
   "next_action": "متابعة المتطلبات المسجلة في تقرير المرحلة.",
@@ -9445,19 +9445,19 @@
       "status": "ACTIVE",
       "current_task": "المرحلة الحالية: بناء الصفحات — IMPLEMENTING",
       "commit": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
-      "last_activity": "2026-12-05T12:37:06+02:00",
-      "report_commit": "5bc34eeb42bb93be46065da2e4dc144f81fb995c",
-      "report_observed_at": "2026-12-05T12:37:06+02:00",
-      "report_worker_updated_at": "2026-12-05T12:37:06+02:00",
+      "last_activity": "2026-12-05T12:39:57+02:00",
+      "report_commit": "5c34f92c13afbb3d44cc787896c0b78f42846734",
+      "report_observed_at": "2026-12-05T12:39:57+02:00",
+      "report_worker_updated_at": "2026-12-05T12:39:57+02:00",
       "report_status": "المرحلة الحالية: بناء الصفحات — IMPLEMENTING",
       "report_open_issues": "See current stage ledger",
       "report_resolved_issues": "See current report",
       "directive_id": null,
       "directive_ack": "See current report",
       "report_urls": {
-        "report": "https://github.com/abedkilany/Ventio/blob/5bc34eeb42bb93be46065da2e4dc144f81fb995c/docs/management/mission/WORKER_REPORT.md",
-        "queue": "https://github.com/abedkilany/Ventio/blob/5bc34eeb42bb93be46065da2e4dc144f81fb995c/docs/management/mission/TASK_QUEUE.md",
-        "decisions": "https://github.com/abedkilany/Ventio/blob/5bc34eeb42bb93be46065da2e4dc144f81fb995c/docs/management/mission/DECISION_LOG.md"
+        "report": "https://github.com/abedkilany/Ventio/blob/5c34f92c13afbb3d44cc787896c0b78f42846734/docs/management/mission/WORKER_REPORT.md",
+        "queue": "https://github.com/abedkilany/Ventio/blob/5c34f92c13afbb3d44cc787896c0b78f42846734/docs/management/mission/TASK_QUEUE.md",
+        "decisions": "https://github.com/abedkilany/Ventio/blob/5c34f92c13afbb3d44cc787896c0b78f42846734/docs/management/mission/DECISION_LOG.md"
       }
     }
   },
@@ -9542,8 +9542,8 @@
       "074": "جلب البيانات تلقائياً",
       "075": "الإجراءات التلقائية"
     },
-    "as_of": "2026-12-05T12:37:06+02:00",
-    "report_commit": "5bc34eeb42bb93be46065da2e4dc144f81fb995c",
+    "as_of": "2026-12-05T12:39:57+02:00",
+    "report_commit": "5c34f92c13afbb3d44cc787896c0b78f42846734",
     "report_branch": "reports/vads-wave-02",
     "candidate_branch": "worker/vads-wave-02",
     "goal_ar": "إنجاز النسخة المستقلة من Ventio: منصة لإنشاء التطبيقات وإدارة البيانات والصلاحيات محلياً، عبر استكمال 99 مرحلة وظيفية.",
@@ -9595,12 +9595,12 @@
       "inventory_complete": false,
       "counted_at": "2026-12-05T12:19:52+02:00",
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/blob/5bc34eeb42bb93be46065da2e4dc144f81fb995c/docs/management/mission/telemetry.json",
-        "https://github.com/abedkilany/Ventio/blob/5bc34eeb42bb93be46065da2e4dc144f81fb995c/docs/management/mission/TASK_QUEUE.md"
+        "https://github.com/abedkilany/Ventio/blob/5c34f92c13afbb3d44cc787896c0b78f42846734/docs/management/mission/telemetry.json",
+        "https://github.com/abedkilany/Ventio/blob/5c34f92c13afbb3d44cc787896c0b78f42846734/docs/management/mission/TASK_QUEUE.md"
       ],
       "workflow_runs": {
         "success": 0,
-        "failed": 0,
+        "failed": 1,
         "cancelled": 0,
         "active": 0
       },
@@ -9614,140 +9614,140 @@
         "started_at": "2026-12-05T12:03:55+02:00",
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/5bc34eeb42bb93be46065da2e4dc144f81fb995c/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/5c34f92c13afbb3d44cc787896c0b78f42846734/docs/management/mission/telemetry.json"
         ]
       },
       "057": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/5bc34eeb42bb93be46065da2e4dc144f81fb995c/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/5c34f92c13afbb3d44cc787896c0b78f42846734/docs/management/mission/telemetry.json"
         ]
       },
       "058": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/5bc34eeb42bb93be46065da2e4dc144f81fb995c/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/5c34f92c13afbb3d44cc787896c0b78f42846734/docs/management/mission/telemetry.json"
         ]
       },
       "059": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/5bc34eeb42bb93be46065da2e4dc144f81fb995c/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/5c34f92c13afbb3d44cc787896c0b78f42846734/docs/management/mission/telemetry.json"
         ]
       },
       "060": {
         "started_at": "2026-12-05T12:07:58+02:00",
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/5bc34eeb42bb93be46065da2e4dc144f81fb995c/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/5c34f92c13afbb3d44cc787896c0b78f42846734/docs/management/mission/telemetry.json"
         ]
       },
       "061": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/5bc34eeb42bb93be46065da2e4dc144f81fb995c/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/5c34f92c13afbb3d44cc787896c0b78f42846734/docs/management/mission/telemetry.json"
         ]
       },
       "062": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/5bc34eeb42bb93be46065da2e4dc144f81fb995c/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/5c34f92c13afbb3d44cc787896c0b78f42846734/docs/management/mission/telemetry.json"
         ]
       },
       "063": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/5bc34eeb42bb93be46065da2e4dc144f81fb995c/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/5c34f92c13afbb3d44cc787896c0b78f42846734/docs/management/mission/telemetry.json"
         ]
       },
       "064": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/5bc34eeb42bb93be46065da2e4dc144f81fb995c/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/5c34f92c13afbb3d44cc787896c0b78f42846734/docs/management/mission/telemetry.json"
         ]
       },
       "065": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/5bc34eeb42bb93be46065da2e4dc144f81fb995c/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/5c34f92c13afbb3d44cc787896c0b78f42846734/docs/management/mission/telemetry.json"
         ]
       },
       "066": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/5bc34eeb42bb93be46065da2e4dc144f81fb995c/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/5c34f92c13afbb3d44cc787896c0b78f42846734/docs/management/mission/telemetry.json"
         ]
       },
       "067": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/5bc34eeb42bb93be46065da2e4dc144f81fb995c/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/5c34f92c13afbb3d44cc787896c0b78f42846734/docs/management/mission/telemetry.json"
         ]
       },
       "068": {
         "started_at": "2026-12-05T12:18:11+02:00",
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/5bc34eeb42bb93be46065da2e4dc144f81fb995c/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/5c34f92c13afbb3d44cc787896c0b78f42846734/docs/management/mission/telemetry.json"
         ]
       },
       "069": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/5bc34eeb42bb93be46065da2e4dc144f81fb995c/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/5c34f92c13afbb3d44cc787896c0b78f42846734/docs/management/mission/telemetry.json"
         ]
       },
       "070": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/5bc34eeb42bb93be46065da2e4dc144f81fb995c/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/5c34f92c13afbb3d44cc787896c0b78f42846734/docs/management/mission/telemetry.json"
         ]
       },
       "071": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/5bc34eeb42bb93be46065da2e4dc144f81fb995c/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/5c34f92c13afbb3d44cc787896c0b78f42846734/docs/management/mission/telemetry.json"
         ]
       },
       "072": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/5bc34eeb42bb93be46065da2e4dc144f81fb995c/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/5c34f92c13afbb3d44cc787896c0b78f42846734/docs/management/mission/telemetry.json"
         ]
       },
       "073": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/5bc34eeb42bb93be46065da2e4dc144f81fb995c/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/5c34f92c13afbb3d44cc787896c0b78f42846734/docs/management/mission/telemetry.json"
         ]
       },
       "074": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/5bc34eeb42bb93be46065da2e4dc144f81fb995c/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/5c34f92c13afbb3d44cc787896c0b78f42846734/docs/management/mission/telemetry.json"
         ]
       },
       "075": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/5bc34eeb42bb93be46065da2e4dc144f81fb995c/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/5c34f92c13afbb3d44cc787896c0b78f42846734/docs/management/mission/telemetry.json"
         ]
       }
     },
@@ -9758,8 +9758,8 @@
     "notes_ar": "جرد الاختبارات من سجل المدير؛ لا يُستنتج نجاح أو تنفيذ من كتابة الاختبار.",
     "telemetry": {
       "version": 1,
-      "report_commit": "5bc34eeb42bb93be46065da2e4dc144f81fb995c",
-      "source_ref": "https://github.com/abedkilany/Ventio/blob/5bc34eeb42bb93be46065da2e4dc144f81fb995c/docs/management/mission/telemetry.json",
+      "report_commit": "5c34f92c13afbb3d44cc787896c0b78f42846734",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/5c34f92c13afbb3d44cc787896c0b78f42846734/docs/management/mission/telemetry.json",
       "ledger": {
         "schema_version": 1,
         "wave_id": "VADS-WAVE-02",
@@ -10164,7 +10164,7 @@
         },
         "interruptions": [],
         "coverage": {
-          "task_ledger": "S056 and S060 integrated and internally reviewed for portable selectors; Linux dependency resolution and exact new cases scheduled. S068 attempt 2 active.",
+          "task_ledger": "S056/S060 integrated; first Core selector compile-blocked before assertions due S056 dependencyVersions ordering; worker correction active, other selectors paused. S068 attempt 2 active.",
           "task_count_known": 9,
           "task_attempts_known": 10,
           "task_total": null,
@@ -10181,18 +10181,85 @@
           "coverage_note": "Partial normalized inventory: 0 evidenced unique definitions; source claims 16."
         },
         "result_ledger": {
-          "case_results": [],
+          "case_results": [
+            {
+              "run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
+              "attempt": 1,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+              "package": "ventio_core",
+              "path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+              "case_id": "S056-CONTRACT01",
+              "full_case_name": "Versioned layout parses and serializes deterministically",
+              "outcome": "NOT_RUN_COMPILE_BLOCKER",
+              "command_exit_code": 1,
+              "note": "Compiler failed before assertions executed."
+            },
+            {
+              "run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
+              "attempt": 1,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+              "package": "ventio_core",
+              "path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+              "case_id": "S056-CONTRACT02",
+              "full_case_name": "Unknown component types and executable keys are rejected",
+              "outcome": "NOT_RUN_COMPILE_BLOCKER",
+              "command_exit_code": 1,
+              "note": "Compiler failed before assertions executed."
+            },
+            {
+              "run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
+              "attempt": 1,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+              "package": "ventio_core",
+              "path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+              "case_id": "S056-CONTRACT03",
+              "full_case_name": "Unique IDs and depth, node and text bounds are enforced",
+              "outcome": "NOT_RUN_COMPILE_BLOCKER",
+              "command_exit_code": 1,
+              "note": "Compiler failed before assertions executed."
+            },
+            {
+              "run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
+              "attempt": 1,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+              "package": "ventio_core",
+              "path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+              "case_id": "S056-CONTRACT04",
+              "full_case_name": "Bindings must target package DocTypes or declared dependencies",
+              "outcome": "NOT_RUN_COMPILE_BLOCKER",
+              "command_exit_code": 1,
+              "note": "Compiler failed before assertions executed."
+            },
+            {
+              "run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
+              "attempt": 1,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+              "package": "ventio_core",
+              "path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+              "case_id": "S056-CONTRACT05",
+              "full_case_name": "Actions must resolve to declared local actions",
+              "outcome": "NOT_RUN_COMPILE_BLOCKER",
+              "command_exit_code": 1,
+              "note": "Compiler failed before assertions executed."
+            }
+          ],
           "workflow_totals_last_recorded": {
             "success": 0,
-            "failed": 0,
+            "failed": 1,
             "cancelled": 0,
-            "active": 0
+            "active": 0,
+            "note": "one local selector command failed during compilation; zero assertions executed"
           },
-          "coverage": "No product cases started. Pinned Flutter/Dart installed and verified; exact new S056/S060 selectors recorded for candidate 046fa4f3f5875d1abcdc84efff60e37d55a5aab3."
+          "coverage": "One Core selector invocation failed to compile before assertions; no cases executed. Remaining S056/S060 selectors paused pending correction."
         },
         "mission_activity": {
           "mission_id": "VADS-WAVE-02",
-          "disposition": "S056_S060_TESTING_SETUP",
+          "disposition": "S056_COMPILE_BLOCKED_S060_SELECTORS_PAUSED_S068_ATTEMPT2_ACTIVE",
           "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
           "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
           "coordinator_branch": "worker/vads-wave-02",
@@ -10204,9 +10271,9 @@
             "W02-S060-IMPLEMENTATION",
             "W02-S068-IMPLEMENTATION"
           ],
-          "verification": "TESTING_SETUP_NO_CASES_STARTED",
+          "verification": "PARTIAL_BLOCKED_NO_CASES_EXECUTED",
           "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-          "updated_at": "2026-12-05T12:37:06+02:00"
+          "updated_at": "2026-12-05T12:39:57+02:00"
         },
         "verification_plan": {
           "run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
@@ -10216,9 +10283,9 @@
           "candidate_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
           "candidate_tree": "bd8abbb38a3ed54cd81f684d184a54f52bf923e3",
           "planned_at": "2026-12-05T12:37:06+02:00",
-          "start_at": null,
-          "end_at": null,
-          "status": "SETUP_PENDING",
+          "start_at": "2026-12-05T12:39:37+02:00",
+          "end_at": "2026-12-05T12:39:38+02:00",
+          "status": "BLOCKED_AFTER_COMPILE_FAILURE",
           "environment": "Linux x86_64, Flutter 3.44.1, Dart 3.12.1; official archive SHA-256 287937458126a53284ed112c8c7dbc647bea2d09ab65d46e2d5cf94e901aac69",
           "toolchain_path": "/workspace/.toolchains/flutter-3.44.1",
           "logs_root": "/tmp/vads-wave-02-linux-attempt01",
@@ -10282,6 +10349,32 @@
             "Windows selectors",
             "release",
             "main merge"
+          ],
+          "blocker": "S056 Core compile failure: page-layout validation references dependencyVersions before declaration in packages/ventio_core/lib/src/extension_bundle.dart; remaining selectors paused.",
+          "attempts": [
+            {
+              "run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
+              "attempt": 1,
+              "candidate_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+              "candidate_tree": "bd8abbb38a3ed54cd81f684d184a54f52bf923e3",
+              "package": "ventio_core",
+              "path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+              "command": "flutter pub run test/stage056_page_layout_contract_test.dart",
+              "start_at": "2026-12-05T12:39:37+02:00",
+              "end_at": "2026-12-05T12:39:38+02:00",
+              "duration_seconds": 1,
+              "exit_code": 1,
+              "command_outcome": "FAILED_COMPILE_NO_ASSERTIONS",
+              "log_path": "/tmp/vads-wave-02-s056-core-run01.log",
+              "case_ids": [
+                "S056-CONTRACT01",
+                "S056-CONTRACT02",
+                "S056-CONTRACT03",
+                "S056-CONTRACT04",
+                "S056-CONTRACT05"
+              ],
+              "case_outcomes": "NOT_RUN because package compilation failed before test main started."
+            }
           ]
         }
       },
@@ -10290,7 +10383,7 @@
     "interruptions": {
       "version": 1,
       "wave_id": "VADS-WAVE-02",
-      "as_of": "2026-12-05T12:37:06+02:00",
+      "as_of": "2026-12-05T12:39:57+02:00",
       "coverage": "PARTIAL",
       "count": 0,
       "open_count": 0,
@@ -10326,10 +10419,10 @@
   },
   "dashboard_sync": {
     "version": 7,
-    "source_report": "5bc34eeb42bb93be46065da2e4dc144f81fb995c",
-    "source_at": "2026-12-05T12:37:06+02:00",
+    "source_report": "5c34f92c13afbb3d44cc787896c0b78f42846734",
+    "source_at": "2026-12-05T12:39:57+02:00",
     "telemetry_at": "2026-12-05T12:19:52+02:00",
-    "worker_report_at": "2026-12-05T12:37:06+02:00",
+    "worker_report_at": "2026-12-05T12:39:57+02:00",
     "warnings": [
       "test case: malformed record excluded",
       "test case: malformed record excluded",
@@ -10354,9 +10447,9 @@
     "historical_advanced_fields": true,
     "source_branch": "reports/vads-wave-02",
     "source_hashes": {
-      "telemetry.json": "60028d5ae4413ed19c2d00c2e00f6206ae0e34374739e36904e814635efb680d",
+      "telemetry.json": "46b463d71d46054c9c8659f0acbcf514886c8429b62ecbfd5b079a69920ab6a6",
       "TASK_QUEUE.md": "35464f53325452b0eb476e54d3bf665c6ab900ecf75a6497d5dec45dcc122e8d",
-      "WORKER_REPORT.md": "5e3fbc84fb73bdb843597e494054afd8eef9ada22be7c1c0366c7a7cc1e31665"
+      "WORKER_REPORT.md": "9b8f31da4b939bac4cd56fdab50bff0a5789c704f2ad852d5ad2c493f0a85d96"
     }
   },
   "vims": {
@@ -11673,8 +11766,8 @@
         "integrated_observations": 2,
         "known_repeated_tasks": 1,
         "known_repeat_attempts": 1,
-        "coverage": "S056 and S060 integrated and internally reviewed for portable selectors; Linux dependency resolution and exact new cases scheduled. S068 attempt 2 active.",
-        "report_commit": "5bc34eeb42bb93be46065da2e4dc144f81fb995c",
+        "coverage": "S056/S060 integrated; first Core selector compile-blocked before assertions due S056 dependencyVersions ordering; worker correction active, other selectors paused. S068 attempt 2 active.",
+        "report_commit": "5c34f92c13afbb3d44cc787896c0b78f42846734",
         "wave_id": "VADS-WAVE-02",
         "phase_intervals": {
           "assignment_wait": {
@@ -12224,7 +12317,7 @@
       },
       "VADS-WAVE-02": {
         "wave_id": "VADS-WAVE-02",
-        "report_commit": "5bc34eeb42bb93be46065da2e4dc144f81fb995c",
+        "report_commit": "5c34f92c13afbb3d44cc787896c0b78f42846734",
         "measured_revision": "969105b9894b060492350afed6599f36d9782711",
         "measured_at": "2026-12-05T09:45:54.601890+00:00",
         "accepted_count": 55,
@@ -12275,8 +12368,8 @@
           "integrated_observations": 2,
           "known_repeated_tasks": 1,
           "known_repeat_attempts": 1,
-          "coverage": "S056 and S060 integrated and internally reviewed for portable selectors; Linux dependency resolution and exact new cases scheduled. S068 attempt 2 active.",
-          "report_commit": "5bc34eeb42bb93be46065da2e4dc144f81fb995c",
+          "coverage": "S056/S060 integrated; first Core selector compile-blocked before assertions due S056 dependencyVersions ordering; worker correction active, other selectors paused. S068 attempt 2 active.",
+          "report_commit": "5c34f92c13afbb3d44cc787896c0b78f42846734",
           "wave_id": "VADS-WAVE-02",
           "phase_intervals": {
             "assignment_wait": {
