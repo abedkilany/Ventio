@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T19:32:43+02:00",
+  "updated_at": "2026-12-05T19:33:20+02:00",
   "candidate": {
     "sha": "d48bc7627fb7815dcf55f940349ec9a0e3194c7e",
     "tree": "9d156dd886709d3f344ca3b392c32bbc6b2a32d5"
   },
   "runtime": {
-    "as_of": "2026-12-05T19:32:43+02:00",
+    "as_of": "2026-12-05T19:33:20+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,33 +39,15 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T19:32:43+02:00"
+      "observed_at": "2026-12-05T19:33:20+02:00"
     },
-    "developers": [
-      {
-        "slot": 1,
-        "id": "/root/s056_preflight",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S071-RUNNER-ROUTE",
-        "attempt": 1,
-        "stage": "071",
-        "assignment_at": "2026-12-05T19:28:32+02:00",
-        "started_at": "2026-12-05T19:28:32+02:00",
-        "worktree": "/workspace/Ventio-wave02-s071-runner-route",
-        "branch": "worker/vads-wave-02-s071-runner-route",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T19:32:43+02:00"
-      }
-    ],
+    "developers": [],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مسار S071 النشط صار مكشوفاً من ExtensionDetails مع تحقق active/installed؛ التوطين والاختبار والأثر الكتابي جاهزة للمراجعة النهائية. لا فحوص.",
-    "next_step_ar": "انتظار تسليم route source ثم مراجعة مستقلة."
+    "current_summary_ar": "S071 runner route source سلّم: مدخل active/installed مع تحقق الإذن والنسخة؛ حالتا route جديدتان NOT_RUN. مراجعة مستقلة قبل الإدماج.",
+    "next_step_ar": "نشر دليل route ثم مراجعة مستقلة؛ إبقاء المرشح دون تغيير حتى المراجعة."
   },
   "tasks": [
     {
@@ -2658,11 +2640,11 @@
       "agent_id": "/root/s056_preflight",
       "assignment_at": "2026-12-05T19:28:32+02:00",
       "start_at": "2026-12-05T19:28:32+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-05T19:32:57+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-05T19:32:43+02:00",
-      "candidate_sha": "d48bc7627fb7815dcf55f940349ec9a0e3194c7e",
-      "candidate_tree": "9d156dd886709d3f344ca3b392c32bbc6b2a32d5",
+      "observed_at": "2026-12-05T19:33:20+02:00",
+      "candidate_sha": "98f74446021b3b05ddacc7c61f8243c70a3af259",
+      "candidate_tree": "36d730233029e127a834488d350765187586adb9",
       "worktree": "/workspace/Ventio-wave02-s071-runner-route",
       "branch": "worker/vads-wave-02-s071-runner-route",
       "requested_model": "gpt-6-luna",
@@ -2675,9 +2657,12 @@
         "new focused S071 route test file",
         "S071 acceptance trace"
       ],
-      "disposition": "S071_ROUTE_WIRING_SOURCE_IMPLEMENTATION_ACTIVE",
-      "latest_status": "All four assigned paths are present. Route is installed-active only with authorization recheck; English label added; focused tests cover active navigation and inactive/preview exclusion; trace updated. Final source-only review before commit; ETA ~2 minutes. No checks.",
-      "current_paths": [
+      "disposition": "SOURCE_DELIVERED_REVIEW_PENDING",
+      "latest_status": "Delivered clean source-only commit 98f74446021b3b05ddacc7c61f8243c70a3af259 / tree 36d730233029e127a834488d350765187586adb9, based on candidate d48bc762. Four assigned paths only. Active-installed-only entry checks local extension read permission, installed active state and bundle version before routing with existing store/service/module/scope; S072 draft path remains separate. S071-ROUTE01/02 authored NOT_RUN. No checks; independent review pending.",
+      "current_paths": [],
+      "delivery_evidence": [
+        "worker/vads-wave-02-s071-runner-route@98f74446021b3b05ddacc7c61f8243c70a3af259",
+        "tree:36d730233029e127a834488d350765187586adb9",
         "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
         "packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart",
         "packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart",
@@ -2881,14 +2866,14 @@
     }
   ],
   "coverage": {
-    "task_ledger": "95 unique task IDs / 98 attempts; one active isolated source worker (S071 runner route); no product verification under D-W02-003.",
+    "task_ledger": "95 unique task IDs / 98 attempts; no active developer assignments at this checkpoint; no product verification under D-W02-003.",
     "task_count_known": 95,
     "task_attempts_known": 98,
     "task_total": null,
-    "source_inventory": "partial canonical inventory of 180 authored/materially updated cases; complete=false",
-    "known_executable_cases": 180,
+    "source_inventory": "partial canonical inventory of 182 authored/materially updated cases; complete=false",
+    "known_executable_cases": 182,
     "source_inventory_total": null,
-    "test_source_inventory": "partial canonical inventory of 180 authored/materially updated identities; complete=false"
+    "test_source_inventory": "partial canonical inventory of 182 authored/materially updated identities; complete=false"
   },
   "test_source_inventory": {
     "cases": [
@@ -4871,9 +4856,31 @@
         "source_ref": "https://github.com/abedkilany/Ventio/blob/207d0b7421319986a0cc7011b5714674eebed04e/packages/ventio_native_client/test/application_builder/stage071_business_rule_run_page_test.dart",
         "case_id": "S071-RUNUI03",
         "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart::active installed extension opens the scoped manual rule page",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart",
+        "test_name": "active installed extension opens the scoped manual rule page",
+        "source_sha": "98f74446021b3b05ddacc7c61f8243c70a3af259",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/98f74446021b3b05ddacc7c61f8243c70a3af259/packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart",
+        "case_id": "S071-ROUTE01",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart::inactive and preview-only applications have no run entry",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart",
+        "test_name": "inactive and preview-only applications have no run entry",
+        "source_sha": "98f74446021b3b05ddacc7c61f8243c70a3af259",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/98f74446021b3b05ddacc7c61f8243c70a3af259/packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart",
+        "case_id": "S071-ROUTE02",
+        "new_or_materially_updated": true
       }
     ],
-    "known_subtotal": 180,
+    "known_subtotal": 182,
     "complete": false,
     "total": null,
     "scope": "S056/S057/S060/S063/S064/S065/S066/S068/S069/S070 only; partial inventory pending remaining S057-S075 source checkpoints"
@@ -5991,11 +5998,11 @@
       "active": 0,
       "not_run": 2
     },
-    "coverage": "S056 Core 5/5, Builder 2/2, Runtime 2/2 PASS across their exact recorded candidate revisions; S060 service 5/5 and page 2/2 PASS; S068 Core 4/4 and Native 3/3 PASS; S064 11/11 canonical identities have PASS evidence across candidate revisions after two scoped widget corrections. No central stage acceptance is claimed. S073-CORE01 through S073-CORE05 are source-only NOT_RUN; no new VITO run occurred. S071-RUNUI01 through S071-RUNUI03 are source-only NOT_RUN; no VITO run. Candidate source now includes reviewed S071-RUNUI01..03 and S073-CORE01..05; all eight are NOT_RUN."
+    "coverage": "S056 Core 5/5, Builder 2/2, Runtime 2/2 PASS across their exact recorded candidate revisions; S060 service 5/5 and page 2/2 PASS; S068 Core 4/4 and Native 3/3 PASS; S064 11/11 canonical identities have PASS evidence across candidate revisions after two scoped widget corrections. No central stage acceptance is claimed. S073-CORE01 through S073-CORE05 are source-only NOT_RUN; no new VITO run occurred. S071-RUNUI01 through S071-RUNUI03 are source-only NOT_RUN; no VITO run. Candidate source now includes reviewed S071-RUNUI01..03 and S073-CORE01..05; all eight are NOT_RUN. S071-ROUTE01 and S071-ROUTE02 are source-only NOT_RUN; no new VITO run."
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S071_RUNNER_ROUTE_IMPLEMENTATION_ACTIVE_S071_S073_SOURCE_PARTIAL_INTEGRATED",
+    "disposition": "S071_RUNNER_ROUTE_SOURCE_DELIVERED_REVIEW_PENDING_S071_S073_PARTIAL_CANDIDATE",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -6082,7 +6089,7 @@
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T19:28:41+02:00"
+    "updated_at": "2026-12-05T19:33:20+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -6968,37 +6975,12 @@
   },
   "assignment_slots": {
     "selected_concurrency": 3,
-    "workers": [
-      {
-        "slot": 1,
-        "id": "/root/s056_preflight",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S071-RUNNER-ROUTE",
-        "attempt": 1,
-        "stage": "071",
-        "assignment_at": "2026-12-05T19:28:32+02:00",
-        "started_at": "2026-12-05T19:28:32+02:00",
-        "worktree": "/workspace/Ventio-wave02-s071-runner-route",
-        "branch": "worker/vads-wave-02-s071-runner-route",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T19:32:43+02:00",
-        "latest_progress": "Worker reports active-installed-only route with recheck, English localization, focused tests for active navigation and inactive/preview exclusion, and updated trace. Final source-only review; ETA ~2 minutes. No checks.",
-        "current_paths": [
-          "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
-          "packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart",
-          "packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart",
-          "docs/verification/STAGE071_BUSINESS_RULES_ACCEPTANCE.md"
-        ]
-      }
-    ],
+    "workers": [],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مسار S071 النشط صار مكشوفاً من ExtensionDetails مع تحقق active/installed؛ التوطين والاختبار والأثر الكتابي جاهزة للمراجعة النهائية. لا فحوص.",
+    "current_summary_ar": "S071 runner route source سلّم: مدخل active/installed مع تحقق الإذن والنسخة؛ حالتا route جديدتان NOT_RUN. مراجعة مستقلة قبل الإدماج.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -7902,14 +7884,30 @@
         "effective_model": "UNVERIFIED",
         "attempt": 1,
         "effective_effort": "UNVERIFIED"
+      },
+      {
+        "slot": 1,
+        "id": "/root/s056_preflight",
+        "status": "COMPLETED_SOURCE_ONLY",
+        "stage": "071",
+        "task_id": "W02-S071-RUNNER-ROUTE/1",
+        "started_at": "2026-12-05T19:28:32+02:00",
+        "delivered_at": "2026-12-05T19:32:57+02:00",
+        "worktree": "/workspace/Ventio-wave02-s071-runner-route",
+        "branch": "worker/vads-wave-02-s071-runner-route",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "attempt": 1,
+        "effective_effort": "UNVERIFIED"
       }
     ],
-    "next_step_ar": "انتظار تسليم route source ثم مراجعة مستقلة."
+    "next_step_ar": "نشر دليل route ثم مراجعة مستقلة؛ إبقاء المرشح دون تغيير حتى المراجعة."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T19:32:43+02:00",
+    "checkpoint_at": "2026-12-05T19:33:20+02:00",
     "same_wave": true,
     "candidate_sha": "d48bc7627fb7815dcf55f940349ec9a0e3194c7e",
     "candidate_tree": "9d156dd886709d3f344ca3b392c32bbc6b2a32d5",
@@ -7917,7 +7915,7 @@
     "queue_status_vocabulary_valid": true,
     "active_roster_matches_unique_open_attempts": true,
     "inventory_keys_unique": true,
-    "inventory_known_subtotal": 180,
+    "inventory_known_subtotal": 182,
     "inventory_complete": false,
     "timestamps_offset_aware": true,
     "remaining_blockers": [

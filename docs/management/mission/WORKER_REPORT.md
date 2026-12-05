@@ -991,3 +991,8 @@ Coordinator observed the assigned `extension_details_page.dart` and Native Engli
 ### S071 runner route finalization heartbeat — 2026-12-05T19:32:43+02:00
 
 Worker reports an installed-active-only S071 runner entry with an authorization recheck, English localization, focused source cases for active navigation and inactive/preview exclusion, and an updated trace. All four assigned paths are present. Final source-only review before commit; ETA about two minutes. No checks.
+
+## S071 runner route source delivery — 2026-12-05T19:33:20+02:00
+
+- W02-S071-RUNNER-ROUTE/1 delivered at 19:32:57+02 as `98f74446021b3b05ddacc7c61f8243c70a3af259` / tree `36d730233029e127a834488d350765187586adb9`, clean in `/workspace/Ventio-wave02-s071-runner-route` / `worker/vads-wave-02-s071-runner-route`, based on candidate `d48bc7627fb7815dcf55f940349ec9a0e3194c7e` / tree `9d156dd886709d3f344ca3b392c32bbc6b2a32d5`.
+- Exactly the assigned `extension_details_page.dart`, Native English message, new route test and S071 trace changed. Runner entry is restricted to installed active extension; route rechecks extension read permission, installed active state and installed bundle version and supplies existing store/service/module/scope. S072 graph draft remains separate. `S071-ROUTE01` active navigation and `S071-ROUTE02` inactive/preview exclusion are inventoried and NOT_RUN. No tests/checks. Independent review is pending; no candidate integration.
