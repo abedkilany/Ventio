@@ -1127,3 +1127,8 @@ Independent review passed after aligning trace language with the proposal. Revie
 ## S072 activation and receipt storage preflight assignment — 2026-12-05T20:18:44+02:00
 
 W02-S072-ACTIVATION-RECEIPT-STORE-PREFLIGHT/1 started read-only on candidate cbe8553 to map active bundle persistence/fingerprint, transaction/migration owner and durable manual receipt storage. No edits or checks. Effective identity UNVERIFIED.
+
+
+## S072 activation and receipt storage preflight findings — 2026-12-05T20:21:06+02:00
+
+Read-only map found existing package state in workspace SQLite v28 under `LocalExtensionStore`; installed snapshot is `installed_bundle_json`, but no active graph or manual receipt table exists. Existing audit log is fixed-vocabulary/redacted/pruned and must not serve as a replay receipt. Proposed ownership: additive S072 repository/table through `LocalExtensionStore`, transactionally stored with effects, keyed by live workspace/user/module/execution ID and canonical request hash. Avoid user_version bump absent explicit restore compatibility review. No checks or edits; candidate unchanged.
