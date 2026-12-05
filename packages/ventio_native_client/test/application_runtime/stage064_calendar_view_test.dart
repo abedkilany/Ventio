@@ -24,7 +24,7 @@ const _ownerPassword = 'S064-Calendar-Owner-Password-2026!';
 const _readerName = 's064-calendar-reader';
 const _readerPassword = 'S064-Calendar-Reader-Password-2026!';
 
-DocTypeDefinition _calendarDefinition() => DocTypeDefinition.fromJson({
+Map<String, dynamic> _calendarMetadata() => {
   'name': 'Event',
   'moduleId': _calendarModule,
   'schemaVersion': 1,
@@ -59,7 +59,10 @@ DocTypeDefinition _calendarDefinition() => DocTypeDefinition.fromJson({
     'formFields': ['date', 'title'],
     'detailFields': ['date', 'title'],
   },
-});
+};
+
+DocTypeDefinition _calendarDefinition() =>
+    DocTypeDefinition.fromJson(_calendarMetadata());
 
 Future<LocalExtensionStore> _openCalendarStore(String path) =>
     LocalExtensionStore.open(
@@ -81,7 +84,7 @@ Future<void> _prepareCalendarWorkspace(LocalExtensionStore store) async {
     displayName: 'S064 Calendar',
     description: 'Synthetic local calendar test fixture.',
   );
-  await store.saveDocType(_calendarDefinition().toJson());
+  await store.saveDocType(_calendarMetadata());
   await store.activate(_calendarModule);
 }
 
@@ -265,7 +268,7 @@ void main() {
         description: 'Synthetic local calendar test fixture.',
       );
       final definition = _calendarDefinition();
-      await store.saveDocType(definition.toJson());
+      await store.saveDocType(_calendarMetadata());
       await store.activate(_calendarModule);
 
       await tester.pumpWidget(
