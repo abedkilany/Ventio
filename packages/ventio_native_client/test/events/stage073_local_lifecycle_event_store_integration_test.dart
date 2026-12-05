@@ -11,6 +11,8 @@ import 'package:ventio_native_client/src/events/local_lifecycle_automation_bindi
 import 'package:ventio_native_client/src/events/local_lifecycle_event_outbox_repository.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
+import 'package:ventio_native_client/src/records/local_condition_action_models.dart';
+import 'package:ventio_native_client/src/records/local_condition_action_repository.dart';
 import 'package:ventio_native_client/src/records/local_record_repository.dart'
     show LocalLifecycleMutationContext;
 
@@ -127,7 +129,6 @@ Future<void> _installBindings(String path) async {
     for (final (kind, trigger) in const [
       (LocalLifecycleEventKind.recordCreated, 'ticket_created'),
       (LocalLifecycleEventKind.recordUpdated, 'ticket_updated'),
-      (LocalLifecycleEventKind.recordDeleted, 'ticket_deleted'),
       (LocalLifecycleEventKind.recordTransitioned, 'ticket_transitioned'),
     ]) {
       final definition = _definition(kind, trigger);
@@ -158,11 +159,78 @@ Future<List<Map<String, Object?>>> _outboxRows(String path) async {
   }
 }
 
+ConditionActionGraph _beforeCommitGraph() {
+  final title = {
+    'record': 'ticket',
+    'moduleId': _moduleId,
+    'docType': 'Ticket',
+    'field': 'title',
+  };
+  return ConditionActionGraph.fromJson({
+    'version': 1,
+    'entry': 'same_value',
+    'nodes': [
+      {
+        'id': 'same_value',
+        'kind': 'action',
+        'action': {
+          'kind': 'setField',
+          'target': title,
+          'value': title,
+          'permission':
+              'extension.com_example_s073_store_hooks.ticket.update',
+        },
+        'next': 'done',
+      },
+      {'id': 'done', 'kind': 'end'},
+    ],
+  });
+}
+
+List<AutomaticActionDefinition> _beforeCommitBindings() => [
+  for (final (kind, suffix) in const [
+    (LocalLifecycleEventKind.recordCreated, 'created'),
+    (LocalLifecycleEventKind.recordUpdated, 'updated'),
+    (LocalLifecycleEventKind.recordTransitioned, 'transitioned'),
+    (LocalLifecycleEventKind.recordDeleted, 'deleted'),
+  ])
+    AutomaticActionDefinition.fromJson({
+      'id': 's073_before_${suffix}_automation',
+      'version': 1,
+      'triggerId': 's073_before_${suffix}_trigger',
+      'graph': {'id': 's073_before_commit_graph', 'version': 1},
+      'event': {'kind': kind.wireName, 'phase': 'beforeCommit'},
+      'executionIdentity': 'eventActor',
+      'enabled': true,
+      'retry': {
+        'maxAttempts': 1,
+        'initialDelaySeconds': 1,
+        'maxDelaySeconds': 4,
+      },
+    }),
+];
+
+Future<List<Map<String, Object?>>> _beforeCommitReceipts(String path) async {
+  final database = await databaseFactoryFfiNoIsolate.openDatabase(
+    path,
+    options: OpenDatabaseOptions(version: 28, singleInstance: false),
+  );
+  try {
+    return database.query(
+      localConditionActionReceiptsTableName,
+      where: 'graph_id = ?',
+      whereArgs: ['s073_before_commit_graph'],
+    );
+  } finally {
+    await database.close();
+  }
+}
+
 void main() {
   setUpAll(sqfliteFfiInit);
 
   test(
-    'S073-NATIVE24 LocalExtensionStore composes additive tables and emits one metadata-only event per successful mutation kind',
+    'S073-NATIVE24 LocalExtensionStore emits metadata-only after-commit events for configured mutation kinds',
     () async {
       final directory = await Directory.systemTemp.createTemp(
         's073_store_hooks_',
@@ -260,7 +328,7 @@ void main() {
       );
 
       final rows = await _outboxRows(path);
-      expect(rows, hasLength(5));
+      expect(rows, hasLength(4));
       final payloads = rows
           .map((row) => jsonDecode(row['payload_json']! as String) as Map)
           .toList();
@@ -269,10 +337,10 @@ void main() {
       expect(kinds, [
         'record.created',
         'record.created',
-        'record.deleted',
         'record.transitioned',
         'record.updated',
       ]);
+      expect(kinds, isNot(contains('record.deleted')));
       expect(
         events.any((event) => event['kind'] == 'record.updated' &&
             ((event['target'] as Map)['recordId'] == 'ticket-transition')),
@@ -292,6 +360,147 @@ void main() {
         ),
         isTrue,
       );
+    },
+  );
+
+  test(
+    'S073-NATIVE44 composed before-commit hooks cover create update transition delete and rollback',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        's073_before_commit_composed_',
+      );
+      final path = '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
+      var store = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: path,
+        singleInstance: false,
+      );
+      addTearDown(() async {
+        await store.close();
+        await directory.delete(recursive: true);
+      });
+      await store.createLocalWorkspace(
+        workspaceName: 'S073 before-commit composition',
+        ownerDisplayName: 'S073 Store Owner',
+        username: _username,
+        password: _password,
+      );
+      await store.createExtension(
+        moduleId: _moduleId,
+        displayName: 'S073 Store Hooks',
+        description: 'Synthetic before-commit composition fixture.',
+      );
+      await store.saveDocType(_docType());
+      await store.activate(_moduleId);
+      await store.close();
+      await _installBindings(path);
+      store = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: path,
+        singleInstance: false,
+      );
+      await store.authenticateLocalOwner(
+        username: _username,
+        password: _password,
+      );
+      await store.activateLocalConditionActionGraph(
+        request: LocalConditionActionActivationRequest(
+          moduleId: _moduleId,
+          docTypeName: 'Ticket',
+          graphId: 's073_before_commit_graph',
+          graphVersion: 1,
+          graph: _beforeCommitGraph(),
+          automaticActions: _beforeCommitBindings(),
+          automaticActionScope: _scope,
+        ),
+      );
+
+      final created = await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Ticket',
+        scope: _scope,
+        recordId: 'ticket-created',
+        values: const {'title': 'Created'},
+      );
+      final updated = await store.updateRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Ticket',
+        recordId: created.recordId,
+        scope: _scope,
+        expectedRevision: created.revision,
+        values: const {'title': 'Updated'},
+      );
+      final transitionTarget = await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Ticket',
+        scope: _scope,
+        recordId: 'ticket-transition',
+        values: const {'title': 'Transition'},
+      );
+      await store.transitionDocument(
+        moduleId: _moduleId,
+        docTypeName: 'Ticket',
+        recordId: transitionTarget.recordId,
+        scope: _scope,
+        transitionId: 'submit',
+        expectedRevision: transitionTarget.revision,
+      );
+      await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Ticket',
+        scope: _scope,
+        recordId: 'ticket-rollback',
+        values: const {'title': 'Rollback source'},
+      );
+      await store.deleteLocalRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Ticket',
+        recordId: created.recordId,
+        scope: _scope,
+      );
+      expect(await _beforeCommitReceipts(path), hasLength(6));
+
+      await store.close();
+      final database = await databaseFactoryFfiNoIsolate.openDatabase(
+        path,
+        options: OpenDatabaseOptions(version: 28, singleInstance: false),
+      );
+      await database.update(
+        localConditionActionGraphsTableName,
+        {'graph_json': canonicalJson(_approvedGraph().toJson())},
+        where: 'graph_id = ?',
+        whereArgs: ['s073_before_commit_graph'],
+      );
+      await database.close();
+      store = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: path,
+        singleInstance: false,
+      );
+      await store.authenticateLocalOwner(
+        username: _username,
+        password: _password,
+      );
+      await expectLater(
+        store.updateRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Ticket',
+          recordId: 'ticket-rollback',
+          scope: _scope,
+          expectedRevision: 1,
+          values: const {'title': 'Must roll back'},
+        ),
+        throwsA(isA<ExtensionStoreException>()),
+      );
+      final unchanged = await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Ticket',
+        recordId: 'ticket-rollback',
+        scope: _scope,
+      );
+      expect(unchanged?.values['title'], 'Rollback source');
+      expect(await _beforeCommitReceipts(path), hasLength(6));
+      expect(updated.values['title'], 'Updated');
     },
   );
 

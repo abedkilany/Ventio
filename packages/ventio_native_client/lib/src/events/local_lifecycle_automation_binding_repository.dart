@@ -98,6 +98,8 @@ class LocalLifecycleAutomationBindingRepository
         !isValidModuleId(moduleId) ||
         !_automationDocType.hasMatch(docTypeName) ||
         !definition.enabled ||
+        (definition.eventKind == LocalLifecycleEventKind.recordDeleted &&
+            definition.phase == LocalLifecycleEventPhase.afterCommit) ||
         definition.graph != approvedGraph ||
         definition.graph.id.isEmpty ||
         definition.graph.version < 1) {
@@ -348,6 +350,8 @@ class LocalLifecycleAutomationBindingRepository
             !definition.enabled ||
             definition.triggerId != triggerId ||
             definition.eventKind != eventKind ||
+            (eventKind == LocalLifecycleEventKind.recordDeleted &&
+                phase == LocalLifecycleEventPhase.afterCommit) ||
             definition.phase != phase ||
             definition.graph != approvedGraph) {
           throw _invalidBinding();
@@ -403,6 +407,10 @@ class LocalLifecycleAutomationBindingRepository
     required LocalLifecycleEventPhase phase,
   }) async {
     _transactions.ensureOpen();
+    if (event.kind == LocalLifecycleEventKind.recordDeleted &&
+        phase == LocalLifecycleEventPhase.afterCommit) {
+      return null;
+    }
     final target = event.target;
     final rows = await transaction.query(
       localLifecycleAutomationBindingsTableName,

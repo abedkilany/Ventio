@@ -68,12 +68,14 @@ class LocalConditionActionActivationRequest {
     );
     for (final definition in automaticActions) {
       if (!definition.enabled ||
+          (definition.eventKind == LocalLifecycleEventKind.recordDeleted &&
+              definition.phase == LocalLifecycleEventPhase.afterCommit) ||
           definition.graph != approvedGraph ||
           !triggerIds.add(definition.triggerId) ||
           !automationVersions.add('${definition.id}:${definition.version}')) {
         throw const ContractError(
           'INVALID_CONDITION_ACTION_AUTOMATION',
-          'Automatic bindings must be unique, enabled phase-aware definitions of this graph revision.',
+          'Automatic bindings must be unique, enabled, phase-supported definitions of this graph revision.',
         );
       }
       AutomaticActionValidator().validate(

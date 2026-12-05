@@ -21,6 +21,11 @@ No clock/scheduler event type is in this slice.
 - **afterCommit:** enqueue durable handler work in the same transaction as the
   source mutation. Delivery is at least once; handlers use
   `(logicalEventId, triggerId)` as the stable idempotency pair.
+- **Delete visibility:** Native does not activate `record.deleted` at
+  `afterCommit`: the envelope deliberately contains no record snapshot and the
+  deleted target is unavailable to the current record reader. Deletion
+  automations must use `beforeCommit`, while the authorized target is still
+  visible. Unsupported or corrupted post-commit deletion bindings fail closed.
 - Generate or reuse the logical event and operation correlation IDs before
   entering a retryable write callback. The event actor comes from the
   authenticated local operation, never a rule/UI-supplied actor field.
@@ -43,6 +48,7 @@ through the composed store. Automatic scheduling remains outside this slice.
 | --- | --- | --- |
 | Finite local lifecycle event catalog | `packages/ventio_core/lib/src/local_lifecycle_events.dart`; `S073-CORE01` | Source authored; NOT_RUN. Four record lifecycle event kinds only. |
 | Deterministic before/after semantics | `packages/ventio_native_client/lib/src/events/local_lifecycle_before_commit_handler.dart`, `local_record_repository.dart`, and `local_record_deletion_repository.dart`; `S073-CORE01`, `S073-NATIVE39` through `S073-NATIVE42` | Before-commit handlers resolve and execute in the caller-owned record transaction with current actor authorization, approved graph revalidation, idempotency receipts, and bounded ancestry. Any handler failure propagates and rolls back the source transaction; cases remain NOT_RUN. |
+| Delete target visibility | `local_condition_action_models.dart`, `local_lifecycle_automation_binding_repository.dart`; `S073-NATIVE43`, `S073-NATIVE44` | Native permits delete automation only at before-commit, while the target is visible in the caller transaction. After-commit delete activation is rejected; corrupted bindings fail closed. Cases remain NOT_RUN. |
 | Stable logical event delivery and idempotency | Metadata envelope and `LocalLifecycleEventDeliveryKey`; `S073-CORE02`, `S073-CORE03`; `packages/ventio_native_client/lib/src/events/local_lifecycle_event_outbox_repository.dart`, `local_extension_store.dart` | Repository adds idempotent enqueue, leased claims, bounded retry, and completion over caller transactions. Store open creates the outbox table transactionally without a schema-version bump, and explicit recovery is exposed through the store; all cases remain NOT_RUN. |
 | Manual after-commit dispatch and current-actor authorization | `packages/ventio_native_client/lib/src/events/local_lifecycle_event_dispatcher.dart`, `local_lifecycle_event_reauthorization.dart`, and `local_extension_store.dart`; `S073-NATIVE06` through `S073-NATIVE14`, `S073-NATIVE32` through `S073-NATIVE34` | `LocalExtensionStore.recoverPendingLifecycleEvents(maxDeliveries:)` exposes an explicit bounded facade over one-item dispatch. Store construction composes the current binding resolver, event-actor reauthorization adapter, transaction-bound S075 executor, and recovery facade. Calls require identity enforcement and a current local session. No open-time dispatch, timer, isolate, or background worker is started. |
 | Resolve approved S072 graph/version and enumerate active triggers in the current event scope | `packages/ventio_native_client/lib/src/events/local_lifecycle_automation_binding_repository.dart`, `packages/ventio_native_client/lib/src/records/local_record_repository.dart`; `S073-NATIVE18` through `S073-NATIVE23`, `S073-NATIVE42` | Transaction-scoped binding storage implements phase-specific resolution and bounded immutable trigger lookup. S072 activation validates and writes approved definitions through `LocalRecordRepository.activateLocalConditionActionGraph` in the same graph transaction; each execution resolves the current phase/event/scope binding. |
@@ -80,11 +86,14 @@ through the composed store. Automatic scheduling remains outside this slice.
 - `packages/ventio_native_client/test/events/stage073_local_lifecycle_before_commit_test.dart::S073-NATIVE40 before-commit execution uses one stable key and bounded trigger ancestry` — NOT_RUN.
 - `packages/ventio_native_client/test/events/stage073_local_lifecycle_before_commit_test.dart::S073-NATIVE41 before-commit ancestry rejects a repeated trigger before effects` — NOT_RUN.
 - `packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart::S073-NATIVE42 before-commit activation and lookup stay exact to event scope` — NOT_RUN.
+- `packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart::S073-NATIVE43 after-commit delete bindings are rejected and corrupted rows fail closed` — NOT_RUN.
+- `packages/ventio_native_client/test/events/stage073_local_lifecycle_event_store_integration_test.dart::S073-NATIVE44 composed before-commit hooks cover create update transition delete and rollback` — NOT_RUN.
 - `packages/ventio_native_client/test/events/stage073_local_lifecycle_event_recovery_test.dart::S073-NATIVE28 recovery dispatches sequentially and stops at no work with bounded summary` — NOT_RUN.
 - `packages/ventio_native_client/test/events/stage073_local_lifecycle_event_recovery_test.dart::S073-NATIVE29 recovery stops immediately on reentry or lease loss` — NOT_RUN.
 - `packages/ventio_native_client/test/events/stage073_local_lifecycle_event_recovery_test.dart::S073-NATIVE30 recovery never exceeds requested delivery bound` — NOT_RUN.
 - `packages/ventio_native_client/test/events/stage073_local_lifecycle_event_recovery_test.dart::S073-NATIVE31 recovery rejects bounds outside 1..100 before dispatch` — NOT_RUN.
-- `packages/ventio_native_client/test/events/stage073_local_lifecycle_event_store_integration_test.dart::S073-NATIVE24` through `S073-NATIVE27` — source mutation-to-outbox composition and nested ancestry cases; NOT_RUN.
+- `packages/ventio_native_client/test/events/stage073_local_lifecycle_event_store_integration_test.dart::S073-NATIVE24 LocalExtensionStore emits metadata-only after-commit events for configured mutation kinds` — NOT_RUN.
+- `packages/ventio_native_client/test/events/stage073_local_lifecycle_event_store_integration_test.dart::S073-NATIVE25` through `S073-NATIVE27` — denied/rolled-back mutations, binding overflow, and nested ancestry; NOT_RUN.
 - `packages/ventio_native_client/test/events/stage073_local_lifecycle_store_dispatch_test.dart::S073-NATIVE32 store exposes explicit bounded recovery and stops on no work` — NOT_RUN.
 - `packages/ventio_native_client/test/events/stage073_local_lifecycle_store_dispatch_test.dart::S073-NATIVE33 store recovery rejects bounds outside the dispatcher cap` — NOT_RUN.
 - `packages/ventio_native_client/test/events/stage073_local_lifecycle_store_dispatch_test.dart::S073-NATIVE34 compatibility mode cannot dispatch lifecycle work` — NOT_RUN.
@@ -136,8 +145,9 @@ repository accepts both phases. The resolver fails closed on inconsistent
 persisted rows; the S075 executor rechecks the current active graph, installed
 package/schema fingerprints, and current permissions before effects. The
 before-commit source tests cover handler rollback, stable event identity,
-ancestry, and exact-scope resolution; they do not exercise the four composed
-store mutation hooks. In particular, after-commit execution of a delete event
-cannot read the deleted target through the current record reader and requires
-an explicit deletion visibility policy before claiming that event path works.
+ancestry, exact-scope resolution, the four composed store mutation hooks, and
+an atomic failure path; all remain NOT_RUN. Native explicitly supports delete
+automation only before commit, when the target remains visible. It rejects
+post-commit delete bindings because the metadata-only envelope does not retain
+record values and the current record reader excludes deleted targets.
 Central S072/S073 acceptance and integrated runtime evidence remain pending.

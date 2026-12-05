@@ -443,4 +443,72 @@ void main() {
       expect(resolved?.scope.organizationId, _scope.organizationId);
     },
   );
+
+  test(
+    'S073-NATIVE43 after-commit delete bindings are rejected and corrupted rows fail closed',
+    () async {
+      final fixture = await _openFixture();
+      addTearDown(() async {
+        await fixture.transactions.close();
+        await fixture.directory.delete(recursive: true);
+      });
+      final definition = _definition(eventKind: 'record.deleted');
+      final activation = LocalConditionActionActivationRequest(
+        moduleId: _moduleId,
+        docTypeName: 'Invoice',
+        graphId: 'approve_invoice',
+        graphVersion: 1,
+        graph: _graph(),
+        automaticActions: [definition],
+        automaticActionScope: _scope,
+      );
+      expect(activation.validate, throwsA(isA<ContractError>()));
+      await expectLater(
+        _activate(fixture, definition: definition),
+        throwsA(isA<ContractError>()),
+      );
+
+      await fixture.transactions.runRetryingWrite((transaction) async {
+        await transaction.insert(localLifecycleAutomationBindingsTableName, {
+          'workspace_id': _workspaceId,
+          'module_id': _moduleId,
+          'doc_type_name': 'Invoice',
+          'organization_id': _scope.organizationId,
+          'company_id': _scope.companyId,
+          'branch_id': _scope.branchId,
+          'trigger_id': definition.triggerId,
+          'automation_id': definition.id,
+          'automation_version': definition.version,
+          'graph_id': definition.graph.id,
+          'graph_version': definition.graph.version,
+          'event_kind': definition.eventKind.wireName,
+          'phase': definition.phase.wireName,
+          'enabled': 1,
+          'approval_state': 'APPROVED',
+          'definition_json': canonicalJson(definition.toJson()),
+          'graph_json': canonicalJson(_graph().toJson()),
+        });
+      });
+      await expectLater(
+        fixture.transactions.runReadTransaction(
+          (transaction) => fixture.repository.listAfterCommitTriggerIdsWithin(
+            transaction,
+            workspaceId: _workspaceId,
+            moduleId: _moduleId,
+            docTypeName: 'Invoice',
+            scope: _scope,
+            eventKind: LocalLifecycleEventKind.recordDeleted,
+          ),
+        ),
+        throwsA(isA<ContractError>()),
+      );
+      final resolved = await fixture.transactions.runReadTransaction(
+        (transaction) => fixture.repository.resolveCurrentWithin(
+          transaction,
+          _delivery(event: _event(kind: LocalLifecycleEventKind.recordDeleted)),
+        ),
+      );
+      expect(resolved, isNull);
+    },
+  );
 }
