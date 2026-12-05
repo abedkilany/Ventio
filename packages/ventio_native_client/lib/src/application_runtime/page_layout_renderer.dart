@@ -11,6 +11,12 @@ import 'dynamic_record_details_page.dart';
 import 'dynamic_record_form_page.dart';
 import 'dynamic_record_grid_page.dart';
 
+@visibleForTesting
+const pageLayoutRecordLimit = 50;
+
+@visibleForTesting
+const pageLayoutOverflowNotice = 'Showing the first 50 authorized records.';
+
 /// Renders only the validated, versioned S056 page layout tree. All record
 /// reads use the local application service and its current authorization.
 class PageLayoutRenderer extends StatefulWidget {
@@ -40,6 +46,8 @@ class PageLayoutRenderer extends StatefulWidget {
 class _PageLayoutRendererState extends State<PageLayoutRenderer> {
   Map<String, DocTypeDefinition> _definitions = const {};
   Map<String, List<LocalExtensionRecord>> _records = const {};
+  Map<String, Set<String>> _readableFields = const {};
+  Set<String> _overflowBindings = const {};
   ExtensionBundle? _ownerBundle;
   LocalExtensionRecord? _selectedRecord;
   bool _loading = true;
@@ -73,6 +81,8 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
       _available = true;
       _definitions = const {};
       _records = const {};
+      _readableFields = const {};
+      _overflowBindings = const {};
       _ownerBundle = null;
       _selectedRecord = null;
     });
@@ -124,32 +134,51 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
         }
       }
       final records = <String, List<LocalExtensionRecord>>{};
+      final readableFields = <String, Set<String>>{};
+      final overflowBindings = <String>{};
       if (!widget.previewOnly) {
         for (final binding in bindings.values) {
           final definition = definitions[_key(binding.moduleId, binding.docType)]!;
           if (!definition.operations.contains('read')) {
             records[_key(binding.moduleId, binding.docType)] = const [];
+            readableFields[_key(binding.moduleId, binding.docType)] = const {};
             continue;
           }
           final readable = await widget.applicationService.listReadableLocalFields(
             moduleId: binding.moduleId,
             docTypeName: binding.docType,
           );
-          records[_key(binding.moduleId, binding.docType)] = await widget
+          final key = _key(binding.moduleId, binding.docType);
+          readableFields[key] = readable;
+          final page = await widget
               .applicationService
               .listRecords(
                 moduleId: binding.moduleId,
                 docTypeName: binding.docType,
                 scope: widget.scope,
-                limit: 50,
+                limit: pageLayoutRecordLimit,
                 readableFields: readable,
               );
+          records[key] = page;
+          if (page.length == pageLayoutRecordLimit) {
+            final overflow = await widget.applicationService.listRecords(
+              moduleId: binding.moduleId,
+              docTypeName: binding.docType,
+              scope: widget.scope,
+              offset: pageLayoutRecordLimit,
+              limit: 1,
+              readableFields: readable,
+            );
+            if (overflow.isNotEmpty) overflowBindings.add(key);
+          }
         }
       }
       if (!mounted) return;
       setState(() {
         _definitions = Map.unmodifiable(definitions);
         _records = Map.unmodifiable(records);
+        _readableFields = Map.unmodifiable(readableFields);
+        _overflowBindings = Set.unmodifiable(overflowBindings);
         _ownerBundle = ownerBundle;
         _loading = false;
       });
@@ -203,23 +232,9 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
 
   Widget _renderNode(PageLayoutNode node, double availableWidth) {
     if (node.type == 'container') {
-      final direction = node.direction == 'row' && availableWidth >= 640
-          ? Axis.horizontal
-          : Axis.vertical;
-      final children = node.children
-          .map((child) => _renderNode(child, availableWidth))
-          .toList(growable: false);
-      if (direction == Axis.horizontal) {
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [for (final child in children) Expanded(child: child)],
-        );
-      }
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
-      );
+      return _renderChildren(node, availableWidth);
     }
+    if (node.type == 'section') return _renderSection(node, availableWidth);
     if (node.type == 'text') {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -227,10 +242,53 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
       );
     }
     if (node.type == 'list') return _renderList(node);
+    if (node.type == 'table') return _renderTable(node);
+    if (node.type == 'metric') return _renderMetric(node);
     if (node.type == 'form') return _renderForm(node);
     if (node.type == 'action') return _renderAction(node);
     return const SizedBox.shrink();
   }
+
+  Widget _renderChildren(PageLayoutNode node, double availableWidth) {
+    final direction = node.direction == 'row' && availableWidth >= 640
+        ? Axis.horizontal
+        : Axis.vertical;
+    final childWidth = direction == Axis.horizontal
+        ? availableWidth / node.children.length
+        : availableWidth;
+    final children = node.children
+        .map((child) => _renderNode(child, childWidth))
+        .toList(growable: false);
+    if (direction == Axis.horizontal) {
+      return Row(
+        key: ValueKey('s058-layout-row:${node.id}'),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [for (final child in children) Expanded(child: child)],
+      );
+    }
+    return Column(
+      key: ValueKey('s058-layout-column:${node.id}'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    );
+  }
+
+  Widget _renderSection(PageLayoutNode node, double availableWidth) => Card(
+    key: ValueKey('s058-section:${node.id}'),
+    child: Padding(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(node.title ?? '', style: Theme.of(context).textTheme.titleMedium),
+          if (node.children.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            _renderChildren(node, availableWidth - 24),
+          ],
+        ],
+      ),
+    ),
+  );
 
   Widget _renderList(PageLayoutNode node) {
     final binding = node.binding!;
@@ -261,8 +319,12 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
             ),
           ]
         : _records[key] ?? const [];
-    final columns = definition.listColumns.where((name) =>
-        definition.fields.any((field) => field.name == name));
+    final readable = _readableFields[key] ?? const <String>{};
+    final columns = definition.listColumns.where(
+      (name) =>
+          readable.contains(name) &&
+          definition.fields.any((field) => field.name == name),
+    );
     return Card(
       child: SizedBox(
         height: 260,
@@ -289,10 +351,213 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
                       ],
                     ),
             ),
+            if (_overflowBindings.contains(key))
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Text(pageLayoutOverflowNotice),
+              ),
           ],
         ),
       ),
     );
+  }
+
+  Widget _renderTable(PageLayoutNode node) {
+    final binding = node.binding!;
+    final key = _key(binding.moduleId, binding.docType);
+    final definition = _definitions[key];
+    if (widget.previewOnly) {
+      return Card(
+        key: ValueKey('s058-table-preview:${node.id}'),
+        child: SizedBox(
+          height: 180,
+          child: Center(child: Text('Table preview · ${binding.docType}')),
+        ),
+      );
+    }
+    if (definition == null || !definition.operations.contains('read')) {
+      return const ListTile(
+        title: Text('Table unavailable under current permissions.'),
+      );
+    }
+    final readable = _readableFields[key] ?? const <String>{};
+    final columns = node.columns
+        .where(readable.contains)
+        .map((name) => definition.fields
+            .where((field) => field.name == name && field.type != 'table')
+            .firstOrNull)
+        .whereType<FieldDefinition>()
+        .toList(growable: false);
+    if (columns.isEmpty) {
+      return const ListTile(
+        title: Text('Table unavailable under current permissions.'),
+      );
+    }
+    final records = _records[key] ?? const <LocalExtensionRecord>[];
+    return Card(
+      key: ValueKey('s058-table:${node.id}'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ListTile(title: Text(definition.pageTitle)),
+          if (records.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text('No records.'),
+            )
+          else
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: DataTable(
+                columns: [
+                  for (final field in columns)
+                    DataColumn(
+                      label: Text(
+                        context.extensionMetadataText(
+                          field.labelKey,
+                          field.label,
+                        ),
+                      ),
+                    ),
+                ],
+                rows: [
+                  for (final record in records)
+                    DataRow(
+                      selected: _selectedRecord?.recordId == record.recordId,
+                      onSelectChanged: (_) =>
+                          setState(() => _selectedRecord = record),
+                      cells: [
+                        for (final field in columns)
+                          DataCell(Text(_cellText(record.values[field.name]))),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          if (_overflowBindings.contains(key))
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Text(pageLayoutOverflowNotice),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _renderMetric(PageLayoutNode node) {
+    final binding = node.binding!;
+    final key = _key(binding.moduleId, binding.docType);
+    final definition = _definitions[key];
+    if (widget.previewOnly) {
+      return Card(
+        key: ValueKey('s058-metric-preview:${node.id}'),
+        child: const ListTile(title: Text('Metric preview · 123')),
+      );
+    }
+    if (definition == null || !definition.operations.contains('read')) {
+      return const ListTile(
+        title: Text('Metric unavailable under current permissions.'),
+      );
+    }
+    final aggregation = node.metricAggregation!;
+    final field = node.metricField == null
+        ? null
+        : definition.fields
+            .where((candidate) => candidate.name == node.metricField)
+            .firstOrNull;
+    final readable = _readableFields[key] ?? const <String>{};
+    final allowedField = field != null && readable.contains(field.name);
+    final label = aggregation == 'count'
+        ? 'Records'
+        : field == null || !allowedField
+        ? 'Metric'
+        : '${context.extensionMetadataText(field.labelKey, field.label)} · ${aggregation[0].toUpperCase()}${aggregation.substring(1)}';
+    final value = _metricValue(
+      key: key,
+      records: _records[key] ?? const [],
+      aggregation: aggregation,
+      field: allowedField ? field : null,
+    );
+    return Card(
+      key: ValueKey('s058-metric:${node.id}'),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 8),
+            Text(value, style: Theme.of(context).textTheme.headlineMedium),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _metricValue({
+    required String key,
+    required List<LocalExtensionRecord> records,
+    required String aggregation,
+    required FieldDefinition? field,
+  }) {
+    if (aggregation == 'count') {
+      return '${records.length}${_overflowBindings.contains(key) ? '+' : ''}';
+    }
+    if (field == null ||
+        (field.type != 'integer' && field.type != 'decimal') ||
+        _overflowBindings.contains(key)) {
+      return 'Unavailable';
+    }
+    final values = <num>[];
+    for (final record in records) {
+      final value = record.values[field.name];
+      if (value == null) continue;
+      if (value is! num || !value.isFinite) return 'Unavailable';
+      values.add(value);
+    }
+    final scale = field.type == 'integer' ? 0 : field.precision ?? 9;
+    if (scale > 9 || (values.isEmpty && aggregation != 'sum')) {
+      return 'Unavailable';
+    }
+    try {
+      final scaledValues = values
+          .map((value) => ExactDecimal.toScaledInteger(value, scale))
+          .toList(growable: false);
+      final total = scaledValues.fold<BigInt>(
+        BigInt.zero,
+        (sum, value) => sum + value,
+      );
+      return switch (aggregation) {
+        'sum' => ExactDecimal.fromScaledInteger(total, scale).toString(),
+        'average' => ExactDecimal.fromScaledInteger(
+          ExactRational.fromInteger(total)
+              .divide(ExactRational.fromInteger(BigInt.from(values.length)))
+              .divide(
+                ExactRational.fromInteger(BigInt.from(10).pow(scale)),
+              )
+              .quantize(2, halfAwayFromZero: true),
+          2,
+        ).toString(),
+        'minimum' => ExactDecimal.fromScaledInteger(
+          scaledValues.reduce((left, right) => left < right ? left : right),
+          scale,
+        ).toString(),
+        'maximum' => ExactDecimal.fromScaledInteger(
+          scaledValues.reduce((left, right) => left > right ? left : right),
+          scale,
+        ).toString(),
+        _ => 'Unavailable',
+      };
+    } on Object {
+      return 'Unavailable';
+    }
+  }
+
+  String _cellText(Object? value) {
+    if (value == null) return '';
+    if (value is List || value is Map) return 'Available';
+    final text = value.toString();
+    return text.length <= 200 ? text : '${text.substring(0, 200)}…';
   }
 
   Widget _renderForm(PageLayoutNode node) {

@@ -1099,7 +1099,8 @@ class LocalUiActionDefinition {
 
 /// A bounded versioned tree for a native declarative local page.
 ///
-/// Nodes contain only identifiers and literal metadata. They never carry code,
+/// Nodes contain only identifiers, bounded literal labels, allowlisted
+/// component configuration, and DocType bindings. They never carry code,
 /// selectors, styles, SQL, or executable callbacks.
 class PageLayoutDefinition {
   const PageLayoutDefinition({required this.version, required this.root});
@@ -1108,6 +1109,7 @@ class PageLayoutDefinition {
   static const int maxDepth = 8;
   static const int maxNodes = 100;
   static const int maxTextLength = 1000;
+  static const int maxTableColumns = 16;
 
   final int version;
   final PageLayoutNode root;
@@ -1174,9 +1176,14 @@ class PageLayoutNode {
     this.binding,
     this.value,
     this.actionId,
+    this.title,
+    this.columns = const [],
+    this.metricField,
+    this.metricAggregation,
   });
 
   static final _idPattern = RegExp(r'^[A-Za-z][A-Za-z0-9_-]{0,63}$');
+  static final _fieldPattern = RegExp(r'^[a-z][A-Za-z0-9_]{0,79}$');
 
   final String id;
   final String type;
@@ -1185,6 +1192,10 @@ class PageLayoutNode {
   final PageLayoutBinding? binding;
   final String? value;
   final String? actionId;
+  final String? title;
+  final List<String> columns;
+  final String? metricField;
+  final String? metricAggregation;
 
   factory PageLayoutNode.fromJson(
     Object? raw, {
@@ -1240,6 +1251,40 @@ class PageLayoutNode {
       );
     }
 
+    if (type == 'section') {
+      const keys = {'id', 'type', 'title', 'direction', 'children'};
+      final title = requireString(json, 'title');
+      final direction = requireString(json, 'direction');
+      final rawChildren = requireList(json, 'children');
+      if (json.keys.toSet().difference(keys).isNotEmpty ||
+          keys.difference(json.keys.toSet()).isNotEmpty ||
+          title.trim().isEmpty ||
+          title.length > PageLayoutDefinition.maxTextLength ||
+          !const {'row', 'column'}.contains(direction)) {
+        throw const ContractError(
+          'INVALID_DOCTYPE',
+          'Page layout sections require a bounded title, direction, and children.',
+        );
+      }
+      final children = rawChildren
+          .map(
+            (child) => PageLayoutNode.fromJson(
+              child,
+              depth: depth + 1,
+              countNode: countNode,
+              ids: ids,
+            ),
+          )
+          .toList(growable: false);
+      return PageLayoutNode(
+        id: id,
+        type: type,
+        title: title,
+        direction: direction,
+        children: List.unmodifiable(children),
+      );
+    }
+
     if (type == 'list' || type == 'form') {
       const keys = {'id', 'type', 'binding'};
       if (json.keys.toSet().difference(keys).isNotEmpty ||
@@ -1255,6 +1300,72 @@ class PageLayoutNode {
         binding: PageLayoutBinding.fromJson(
           json['binding'],
         ),
+      );
+    }
+
+    if (type == 'table') {
+      const keys = {'id', 'type', 'binding', 'columns'};
+      final rawColumns = requireList(json, 'columns');
+      final columns = rawColumns
+          .map((column) => requireString({'column': column}, 'column'))
+          .toList(growable: false);
+      if (json.keys.toSet().difference(keys).isNotEmpty ||
+          keys.difference(json.keys.toSet()).isNotEmpty ||
+          columns.isEmpty ||
+          columns.length > PageLayoutDefinition.maxTableColumns ||
+          columns.any((column) => !_fieldPattern.hasMatch(column)) ||
+          columns.toSet().length != columns.length) {
+        throw const ContractError(
+          'INVALID_DOCTYPE',
+          'Page layout tables require a bounded, unique field allowlist and binding.',
+        );
+      }
+      return PageLayoutNode(
+        id: id,
+        type: type,
+        binding: PageLayoutBinding.fromJson(json['binding']),
+        columns: List.unmodifiable(columns),
+      );
+    }
+
+    if (type == 'metric') {
+      const requiredKeys = {'id', 'type', 'binding', 'aggregation'};
+      const allowedKeys = {
+        'id',
+        'type',
+        'binding',
+        'aggregation',
+        'field',
+      };
+      final aggregation = requireString(json, 'aggregation');
+      final rawField = json['field'];
+      final field = rawField == null
+          ? null
+          : requireString({'field': rawField}, 'field');
+      const aggregations = {
+        'count',
+        'sum',
+        'average',
+        'minimum',
+        'maximum',
+      };
+      if (json.keys.toSet().difference(allowedKeys).isNotEmpty ||
+          requiredKeys.difference(json.keys.toSet()).isNotEmpty ||
+          !aggregations.contains(aggregation) ||
+          (aggregation == 'count' && json.containsKey('field')) ||
+          (aggregation != 'count' &&
+              (field == null || !_fieldPattern.hasMatch(field)))) {
+        throw const ContractError(
+          'INVALID_DOCTYPE',
+          'Page layout metrics require an allowlisted aggregation and compatible field binding.',
+        );
+      }
+      return PageLayoutNode(
+        id: id,
+        type: type,
+        binding: PageLayoutBinding.fromJson(json['binding']),
+        metricField: field,
+        metricAggregation: aggregation,
       );
     }
 
@@ -1303,6 +1414,26 @@ class PageLayoutNode {
       'id': id,
       'type': type,
       'binding': binding!.toJson(),
+    },
+    'section' => {
+      'id': id,
+      'type': type,
+      'title': title,
+      'direction': direction,
+      'children': children.map((child) => child.toJson()).toList(),
+    },
+    'table' => {
+      'id': id,
+      'type': type,
+      'binding': binding!.toJson(),
+      'columns': List<String>.of(columns),
+    },
+    'metric' => {
+      'id': id,
+      'type': type,
+      'binding': binding!.toJson(),
+      'aggregation': metricAggregation,
+      if (metricField != null) 'field': metricField,
     },
     'text' => {'id': id, 'type': type, 'value': value},
     'action' => {'id': id, 'type': type, 'actionId': actionId},
