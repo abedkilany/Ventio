@@ -137,9 +137,9 @@ void main() async {
       final tooManyNodes = _bundle(layout: _pageLayout());
       final manyRoot = (((_docType(tooManyNodes)['ui']['pageLayout'] as Map)
           ['root'] as Map));
-      (manyRoot['children'] as List).addAll([
+      (manyRoot['children'] as List).addAll(<Map<String, Object>>[
         for (var i = 0; i < 97; i++)
-          {'id': 'text-$i', 'type': 'text', 'value': 'x'},
+          <String, Object>{'id': 'text-$i', 'type': 'text', 'value': 'x'},
       ]);
       w2Contract(() => ExtensionBundle.fromJson(tooManyNodes));
 
