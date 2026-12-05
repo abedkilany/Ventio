@@ -98,19 +98,27 @@ New Native source identities in
 - `S072-NATIVE-EXEC04` one physical update target cannot repeat across batch invocations.
 - `S072-NATIVE-EXEC05` true, false and null branches use their explicit bounded paths.
 - `S072-NATIVE-EXEC06` created-record aliases cannot be read or targeted later in graph v1.
+- `S072-NATIVE-EXEC07` the same execution ID has an independent receipt for a second authenticated user; that user can replay only their own receipt.
+- `S072-NATIVE-EXEC08` a create action replay returns the first created record ID and does not add a second record.
+- `S072-NATIVE-EXEC09` an explicit role update denial leaves the target unchanged and persists a redacted denial audit event after the rejected transaction.
+- `S072-NATIVE-EXEC10` malformed installed bundle JSON fails closed with no effects.
+- `S072-NATIVE-EXEC11` a disabled/revoked installed package cannot execute an active graph.
+- `S072-NATIVE-EXEC12` installed package/schema disagreement fails closed with no effects.
 
-All six are **NOT_RUN**. These source assertions do not establish runtime,
-restart, cross-user, permission-revocation, Windows, or wave-gate results.
+All twelve are **NOT_RUN**. The new cases are authored in
+`packages/ventio_native_client/test/records/stage072_native_execution_test.dart`;
+EXEC07-09 use the local identity, record-policy, and audit APIs, while
+EXEC10-12 construct malformed/revoked package or schema states and assert
+rejection without effects. These source assertions do not establish runtime,
+restart, cross-workspace, Windows, or wave-gate results.
 
 ## Remaining Stage 072 work
 
 The Core evaluator is a pure action-path planner; it does not perform Native
 authorization or effects. Native manual activation/execution source is now
 present but remains NOT_RUN and unaccepted. Remaining source/runtime review
-includes deeper nested-branch coverage, cross-user receipt isolation,
-create/update replay behavior, role-denial audit, malformed or revoked
-installed-package/schema state, and runtime proof of duplicate physical-target
-rejection across an invocation batch. Native requires each action permission
+includes deeper nested-branch coverage and runtime proof of duplicate
+physical-target rejection across an invocation batch. Native requires each action permission
 to match the current DocType operation permission and checks it against the
 live session; the graph declaration itself is never a grant.
 

@@ -1,11 +1,14 @@
 // S072 Native manual execution source cases. Authored, NOT_RUN under D-W02-003.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/audit/local_audit_event_repository.dart';
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
+import 'package:ventio_native_client/src/platform/audit/local_audit_trail_service.dart';
 
 const _module = 'com.example.s072_manual';
 const _ownerName = 's072_manual_owner';
@@ -416,6 +419,53 @@ LocalConditionActionRunRequest _run(
   invocations: [LocalBusinessRuleInvocation(recordsByAlias: records)],
 );
 
+Future<String> _createMemberRunner(
+  LocalExtensionStore store, {
+  required String username,
+  required bool allowUpdate,
+}) async {
+  final member = await store.createLocalUser(
+    username: username,
+    displayName: 'S072 runner',
+    password: 'S072-runner-password',
+  );
+  final role = await store.createLocalRole(name: 'S072 runner role');
+  await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
+  await store.setLocalRolePermission(
+    roleId: role.roleId,
+    permission: 'platform.records.read',
+    effect: LocalPermissionEffect.allow,
+  );
+  await store.setLocalRolePermission(
+    roleId: role.roleId,
+    permission: 'platform.records.update',
+    effect: allowUpdate
+        ? LocalPermissionEffect.allow
+        : LocalPermissionEffect.deny,
+  );
+  for (final permission in [
+    'extension.com_example_s072_manual.asset.read',
+    'extension.com_example_s072_manual.asset.update',
+  ]) {
+    await store.setLocalRolePermission(
+      roleId: role.roleId,
+      permission: permission,
+      effect: LocalPermissionEffect.allow,
+    );
+  }
+  for (final operation in ['read', 'update']) {
+    await store.setLocalRecordPolicy(
+      roleId: role.roleId,
+      moduleId: _module,
+      docTypeName: 'Asset',
+      operation: operation,
+      effect: 'ALLOW',
+      predicate: const {'op': 'true'},
+    );
+  }
+  return member.userId;
+}
+
 void main() {
   setUpAll(sqfliteFfiInit);
 
@@ -732,6 +782,342 @@ void main() {
             ),
           ),
         );
+      } finally {
+        await _close(fixture);
+      }
+    },
+  );
+
+  test(
+    'S072-NATIVE-EXEC07 receipt identity is isolated per authenticated user',
+    () async {
+      final fixture = await _openFixture();
+      try {
+        final asset = await fixture.store.createRecord(
+          moduleId: _module,
+          docTypeName: 'Asset',
+          scope: _scope,
+          recordId: 'asset-cross-user-receipt',
+          values: {'name': 'Cross user', 'amount': 1},
+        );
+        final service = LocalApplicationService(fixture.store);
+        await service.activateLocalConditionActionGraph(
+          request: _activation('cross_user_update', _updateGraph()),
+        );
+        final ownerResult = await service.runLocalConditionActionGraph(
+          request: _run('cross_user_update', 'same_execution_id', {
+            'asset': _binding('Asset', asset.recordId, asset.revision),
+          }),
+        );
+        final afterOwner = await fixture.store.getRecord(
+          moduleId: _module,
+          docTypeName: 'Asset',
+          recordId: asset.recordId,
+          scope: _scope,
+        );
+        expect(ownerResult.committed, isTrue);
+
+        final memberId = await _createMemberRunner(
+          fixture.store,
+          username: 's072_cross_user_runner',
+          allowUpdate: true,
+        );
+        fixture.store.signOutLocalOwner();
+        await fixture.store.internalAuthenticateLocalUser(
+          username: 's072_cross_user_runner',
+          password: 'S072-runner-password',
+        );
+        final memberRequest = _run('cross_user_update', 'same_execution_id', {
+          'asset': _binding('Asset', asset.recordId, afterOwner!.revision),
+        });
+        final memberResult = await service.runLocalConditionActionGraph(
+          request: memberRequest,
+        );
+        final memberReplay = await service.runLocalConditionActionGraph(
+          request: memberRequest,
+        );
+
+        expect(memberId, isNotEmpty);
+        expect(memberResult.committed, isTrue);
+        expect(memberResult.replayed, isFalse);
+        expect(memberResult.receiptId, isNot(ownerResult.receiptId));
+        expect(memberReplay.replayed, isTrue);
+        expect(memberReplay.receiptId, memberResult.receiptId);
+      } finally {
+        await _close(fixture);
+      }
+    },
+  );
+
+  test(
+    'S072-NATIVE-EXEC08 create receipt replay returns one created record without duplicating it',
+    () async {
+      final fixture = await _openFixture();
+      try {
+        final asset = await fixture.store.createRecord(
+          moduleId: _module,
+          docTypeName: 'Asset',
+          scope: _scope,
+          recordId: 'asset-create-replay-source',
+          values: {'name': 'Create replay source', 'amount': 13},
+        );
+        final note = await fixture.store.createRecord(
+          moduleId: _module,
+          docTypeName: 'Note',
+          scope: _scope,
+          recordId: 'note-create-replay-binding',
+          values: {'name': 'Existing note', 'amount': 2},
+        );
+        final before = await fixture.store.countRecords(_module);
+        final service = LocalApplicationService(fixture.store);
+        await service.activateLocalConditionActionGraph(
+          request: _activation('create_replay', _copyGraph()),
+        );
+        final request = _run('create_replay', 'create_once', {
+          'asset': _binding('Asset', asset.recordId, asset.revision),
+          'note': _binding('Note', note.recordId, note.revision),
+        });
+        final first = await service.runLocalConditionActionGraph(
+          request: request,
+        );
+        final replay = await service.runLocalConditionActionGraph(
+          request: request,
+        );
+        final createdId = first.rows.single.effects.first.recordId;
+        final created = await fixture.store.getRecord(
+          moduleId: _module,
+          docTypeName: 'Note',
+          recordId: createdId!,
+          scope: _scope,
+        );
+
+        expect(first.committed, isTrue);
+        expect(first.replayed, isFalse);
+        expect(replay.replayed, isTrue);
+        expect(replay.receiptId, first.receiptId);
+        expect(replay.rows.single.effects.first.recordId, createdId);
+        expect(await fixture.store.countRecords(_module), before + 1);
+        expect(created?.values, {'name': 'Create replay source', 'amount': 13});
+      } finally {
+        await _close(fixture);
+      }
+    },
+  );
+
+  test(
+    'S072-NATIVE-EXEC09 role update denial is audited after the rejected transaction',
+    () async {
+      final fixture = await _openFixture();
+      try {
+        final asset = await fixture.store.createRecord(
+          moduleId: _module,
+          docTypeName: 'Asset',
+          scope: _scope,
+          recordId: 'asset-role-denial',
+          values: {'name': 'Denied update', 'amount': 6},
+        );
+        final service = LocalApplicationService(fixture.store);
+        await service.activateLocalConditionActionGraph(
+          request: _activation('role_denied_update', _updateGraph()),
+        );
+        final memberId = await _createMemberRunner(
+          fixture.store,
+          username: 's072_denied_runner',
+          allowUpdate: false,
+        );
+        fixture.store.signOutLocalOwner();
+        await fixture.store.internalAuthenticateLocalUser(
+          username: 's072_denied_runner',
+          password: 'S072-runner-password',
+        );
+        final report = await service.runLocalConditionActionGraph(
+          request: _run('role_denied_update', 'denied_execution', {
+            'asset': _binding('Asset', asset.recordId, asset.revision),
+          }),
+        );
+
+        expect(report.committed, isFalse);
+        expect(report.rows.single.status, 'FAILED');
+        expect(report.rows.single.errorCode, 'LOCAL_PERMISSION_DENIED');
+        fixture.store.signOutLocalOwner();
+        await fixture.store.authenticateLocalOwner(
+          username: _ownerName,
+          password: _password,
+        );
+        final deniedEvents = (await LocalAuditTrailService(
+          fixture.store,
+        ).readRecent(limit: 100)).where(
+          (event) =>
+              event.actorUserId == memberId &&
+              event.action == 'authorization.denied' &&
+              event.targetKind == 'record' &&
+              event.outcome == LocalAuditOutcome.denied &&
+              event.reasonCode == 'local_permission_denied',
+        );
+        final unchanged = await fixture.store.getRecord(
+          moduleId: _module,
+          docTypeName: 'Asset',
+          recordId: asset.recordId,
+          scope: _scope,
+        );
+
+        expect(deniedEvents, hasLength(1));
+        expect(unchanged?.revision, asset.revision);
+        expect(unchanged?.values['amount'], 6);
+      } finally {
+        await _close(fixture);
+      }
+    },
+  );
+
+  test(
+    'S072-NATIVE-EXEC10 malformed installed bundle fails closed without effects',
+    () async {
+      final fixture = await _openFixture();
+      try {
+        final asset = await fixture.store.createRecord(
+          moduleId: _module,
+          docTypeName: 'Asset',
+          scope: _scope,
+          recordId: 'asset-malformed-bundle',
+          values: {'name': 'Malformed package', 'amount': 3},
+        );
+        final service = LocalApplicationService(fixture.store);
+        await service.activateLocalConditionActionGraph(
+          request: _activation('malformed_bundle', _updateGraph()),
+        );
+        final database = await databaseFactoryFfiNoIsolate.openDatabase(
+          fixture.path,
+        );
+        try {
+          await database.update(
+            'local_extensions',
+            {'installed_bundle_json': '{'},
+            where: 'module_id = ?',
+            whereArgs: [_module],
+          );
+        } finally {
+          await database.close();
+        }
+        final report = await service.runLocalConditionActionGraph(
+          request: _run('malformed_bundle', 'malformed_execution', {
+            'asset': _binding('Asset', asset.recordId, asset.revision),
+          }),
+        );
+
+        expect(report.committed, isFalse);
+        expect(report.rows.single.status, 'FAILED');
+        expect(report.rows.single.errorCode, 'INVALID_CONDITION_ACTION_REQUEST');
+        expect(report.rows.single.effects, isEmpty);
+        final unchanged = await fixture.store.getRecord(
+          moduleId: _module,
+          docTypeName: 'Asset',
+          recordId: asset.recordId,
+          scope: _scope,
+        );
+        expect(unchanged?.revision, asset.revision);
+        expect(unchanged?.values['amount'], 3);
+      } finally {
+        await _close(fixture);
+      }
+    },
+  );
+
+  test(
+    'S072-NATIVE-EXEC11 revoked installed package blocks execution without effects',
+    () async {
+      final fixture = await _openFixture();
+      try {
+        final asset = await fixture.store.createRecord(
+          moduleId: _module,
+          docTypeName: 'Asset',
+          scope: _scope,
+          recordId: 'asset-revoked-package',
+          values: {'name': 'Revoked package', 'amount': 3},
+        );
+        final service = LocalApplicationService(fixture.store);
+        await service.activateLocalConditionActionGraph(
+          request: _activation('revoked_package', _updateGraph()),
+        );
+        await fixture.store.disable(_module);
+        final report = await service.runLocalConditionActionGraph(
+          request: _run('revoked_package', 'revoked_execution', {
+            'asset': _binding('Asset', asset.recordId, asset.revision),
+          }),
+        );
+
+        expect(report.committed, isFalse);
+        expect(report.rows.single.status, 'FAILED');
+        expect(report.rows.single.errorCode, 'CONDITION_ACTION_PACKAGE_UNAVAILABLE');
+        expect(report.rows.single.effects, isEmpty);
+        final unchanged = await fixture.store.getRecord(
+          moduleId: _module,
+          docTypeName: 'Asset',
+          recordId: asset.recordId,
+          scope: _scope,
+        );
+        expect(unchanged?.revision, asset.revision);
+        expect(unchanged?.values['amount'], 3);
+      } finally {
+        await _close(fixture);
+      }
+    },
+  );
+
+  test(
+    'S072-NATIVE-EXEC12 installed schema mismatch blocks execution without effects',
+    () async {
+      final fixture = await _openFixture();
+      try {
+        final asset = await fixture.store.createRecord(
+          moduleId: _module,
+          docTypeName: 'Asset',
+          scope: _scope,
+          recordId: 'asset-schema-mismatch',
+          values: {'name': 'Schema mismatch', 'amount': 3},
+        );
+        final service = LocalApplicationService(fixture.store);
+        await service.activateLocalConditionActionGraph(
+          request: _activation('schema_mismatch', _updateGraph()),
+        );
+        final metadata = _assetDefinition()..['schemaVersion'] = 2;
+        final database = await databaseFactoryFfiNoIsolate.openDatabase(
+          fixture.path,
+        );
+        try {
+          await database.update(
+            'local_extension_doctypes',
+            {
+              'schema_version': 2,
+              'metadata_json': jsonEncode(metadata),
+            },
+            where: 'module_id = ? AND doctype_name = ?',
+            whereArgs: [_module, 'Asset'],
+          );
+        } finally {
+          await database.close();
+        }
+        final report = await service.runLocalConditionActionGraph(
+          request: _run('schema_mismatch', 'schema_execution', {
+            'asset': _binding('Asset', asset.recordId, asset.revision),
+          }),
+        );
+
+        expect(report.committed, isFalse);
+        expect(report.rows.single.status, 'FAILED');
+        expect(
+          report.rows.single.errorCode,
+          'INVALID_INSTALLED_CONDITION_ACTION_PACKAGE',
+        );
+        expect(report.rows.single.effects, isEmpty);
+        final unchanged = await fixture.store.getRecord(
+          moduleId: _module,
+          docTypeName: 'Asset',
+          recordId: asset.recordId,
+          scope: _scope,
+        );
+        expect(unchanged?.revision, asset.revision);
+        expect(unchanged?.values['amount'], 3);
       } finally {
         await _close(fixture);
       }
