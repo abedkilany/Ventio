@@ -296,10 +296,10 @@
       "agent_id": "/root/s070_preflight",
       "assignment_at": "2026-12-05T12:18:11+02:00",
       "start_at": null,
-      "delivery_at": null,
+      "delivery_at": "2026-12-05T12:40:34+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-05T12:19:52+02:00",
-      "candidate_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
+      "observed_at": "2026-12-05T12:43:26+02:00",
+      "candidate_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
       "worktree": "/workspace/Ventio-wave02-s068",
       "branch": "worker/vads-wave-02-s068-local-import",
       "requested_model": "gpt-6-luna",
@@ -308,14 +308,59 @@
       "effective_effort": "UNVERIFIED",
       "owned_paths": [
         "packages/ventio_core/lib/src/data_transfer.dart",
-        "packages/ventio_native_client/lib/src/records/local_record_repository.dart (transactional batch entry)",
+        "packages/ventio_core/test/stage068_local_csv_import_test.dart",
+        "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
         "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
         "packages/ventio_native_client/lib/src/local_data/local_store_contracts.dart",
-        "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_grid_page.dart (minimal local import entry)",
-        "one new local import service/dialog",
-        "S068-only Core/native tests"
+        "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_grid_page.dart",
+        "packages/ventio_native_client/lib/src/records/local_csv_import_dialog.dart",
+        "packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart"
       ],
-      "disposition": "IMPLEMENTATION_ACTIVE"
+      "disposition": "DELIVERED_REVIEW_BLOCKED_BOM_AUDIT",
+      "delivery_sha": "e382bb028de03813d961dafd04fa29f0a055ff40",
+      "delivery_tree": "2dbe9cb208db6a87294f967fdf13146febe0ca70"
+    },
+    {
+      "task_id": "W02-S057-PREFLIGHT",
+      "attempt": 1,
+      "stage_id": "057",
+      "agent_id": "/root/s056_preflight",
+      "assignment_at": "2026-12-05T12:43:26+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T12:43:26+02:00",
+      "candidate_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
+      "worktree": "/workspace/Ventio-wave02-s056",
+      "branch": "worker/vads-wave-02-s056",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [],
+      "disposition": "READ_ONLY_PREFLIGHT_ACTIVE",
+      "delivery_ref": null
+    },
+    {
+      "task_id": "W02-S063-PREFLIGHT",
+      "attempt": 1,
+      "stage_id": "063",
+      "agent_id": "/root/s063_preflight",
+      "assignment_at": "2026-12-05T12:43:26+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T12:43:26+02:00",
+      "candidate_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
+      "worktree": "/workspace/Ventio-wave02-s060",
+      "branch": "worker/vads-wave-02-s060",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [],
+      "disposition": "READ_ONLY_PREFLIGHT_ACTIVE",
+      "delivery_ref": null
     }
   ],
   "stage_times": {
@@ -402,7 +447,7 @@
   },
   "interruptions": [],
   "coverage": {
-    "task_ledger": "S056/S060 integrated; first Core selector compile-blocked before assertions due S056 dependencyVersions ordering; worker correction active, other selectors paused. S068 attempt 2 active.",
+    "task_ledger": "S056 compile correction reviewed/integrated; S056 and S060 selectors ready for a new attempt on candidate 4fc52cf. S068 attempt 2 source delivery reviewed with BOM and successful-audit gaps; correction requested. Read-only preflights S057/S063 active.",
     "task_count_known": 9,
     "task_attempts_known": 10,
     "task_total": null,
@@ -423,9 +468,9 @@
         "attempt": null,
         "tested_sha": null,
         "package": "ventio_core",
-        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
-        "planned_attempt": 1,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
+        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
+        "planned_attempt": 2,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200",
         "attempted_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
         "attempted_revision": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3"
       },
@@ -440,9 +485,9 @@
         "attempt": null,
         "tested_sha": null,
         "package": "ventio_core",
-        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
-        "planned_attempt": 1,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
+        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
+        "planned_attempt": 2,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200",
         "attempted_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
         "attempted_revision": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3"
       },
@@ -457,9 +502,9 @@
         "attempt": null,
         "tested_sha": null,
         "package": "ventio_core",
-        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
-        "planned_attempt": 1,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
+        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
+        "planned_attempt": 2,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200",
         "attempted_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
         "attempted_revision": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3"
       },
@@ -474,9 +519,9 @@
         "attempt": null,
         "tested_sha": null,
         "package": "ventio_core",
-        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
-        "planned_attempt": 1,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
+        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
+        "planned_attempt": 2,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200",
         "attempted_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
         "attempted_revision": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3"
       },
@@ -491,9 +536,9 @@
         "attempt": null,
         "tested_sha": null,
         "package": "ventio_core",
-        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
-        "planned_attempt": 1,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
+        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
+        "planned_attempt": 2,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200",
         "attempted_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
         "attempted_revision": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3"
       },
@@ -508,9 +553,9 @@
         "attempt": null,
         "tested_sha": null,
         "package": "ventio_native_client",
-        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
-        "planned_attempt": 1,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
+        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
+        "planned_attempt": 2,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200"
       },
       {
         "stage_id": "056",
@@ -523,9 +568,9 @@
         "attempt": null,
         "tested_sha": null,
         "package": "ventio_native_client",
-        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
-        "planned_attempt": 1,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
+        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
+        "planned_attempt": 2,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200"
       },
       {
         "stage_id": "056",
@@ -538,9 +583,9 @@
         "attempt": null,
         "tested_sha": null,
         "package": "ventio_native_client",
-        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
-        "planned_attempt": 1,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
+        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
+        "planned_attempt": 2,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200"
       },
       {
         "stage_id": "060",
@@ -553,9 +598,9 @@
         "attempt": null,
         "tested_sha": null,
         "package": "ventio_native_client",
-        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
-        "planned_attempt": 1,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
+        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
+        "planned_attempt": 2,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200"
       },
       {
         "stage_id": "060",
@@ -568,9 +613,9 @@
         "attempt": null,
         "tested_sha": null,
         "package": "ventio_native_client",
-        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
-        "planned_attempt": 1,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
+        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
+        "planned_attempt": 2,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200"
       },
       {
         "stage_id": "060",
@@ -583,9 +628,9 @@
         "attempt": null,
         "tested_sha": null,
         "package": "ventio_native_client",
-        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
-        "planned_attempt": 1,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
+        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
+        "planned_attempt": 2,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200"
       },
       {
         "stage_id": "060",
@@ -598,9 +643,9 @@
         "attempt": null,
         "tested_sha": null,
         "package": "ventio_native_client",
-        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
-        "planned_attempt": 1,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
+        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
+        "planned_attempt": 2,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200"
       },
       {
         "stage_id": "060",
@@ -613,9 +658,9 @@
         "attempt": null,
         "tested_sha": null,
         "package": "ventio_native_client",
-        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
-        "planned_attempt": 1,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
+        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
+        "planned_attempt": 2,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200"
       },
       {
         "stage_id": "060",
@@ -628,9 +673,9 @@
         "attempt": null,
         "tested_sha": null,
         "package": "ventio_native_client",
-        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
-        "planned_attempt": 1,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
+        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
+        "planned_attempt": 2,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200"
       },
       {
         "stage_id": "060",
@@ -643,9 +688,9 @@
         "attempt": null,
         "tested_sha": null,
         "package": "ventio_native_client",
-        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
-        "planned_attempt": 1,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
+        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
+        "planned_attempt": 2,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200"
       },
       {
         "stage_id": "056",
@@ -658,9 +703,9 @@
         "attempt": null,
         "tested_sha": null,
         "package": "ventio_native_client",
-        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
-        "planned_attempt": 1,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
+        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
+        "planned_attempt": 2,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200"
       }
     ],
     "known_subtotal": 16,
@@ -743,40 +788,42 @@
       "active": 0,
       "note": "one local selector command failed during compilation; zero assertions executed"
     },
-    "coverage": "One Core selector invocation failed to compile before assertions; no cases executed. Remaining S056/S060 selectors paused pending correction."
+    "coverage": "Run attempt 1: one S056 Core command failed at compile before assertions. No S056/S060 case executed. New candidate includes compile correction; attempt 2 not started."
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S056_COMPILE_BLOCKED_S060_SELECTORS_PAUSED_S068_ATTEMPT2_ACTIVE",
+    "disposition": "S056_S060_TESTING_SETUP_S068_REVIEW_BLOCKED",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
     "report_branch": "reports/vads-wave-02",
-    "candidate_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
-    "candidate_tree": "bd8abbb38a3ed54cd81f684d184a54f52bf923e3",
+    "candidate_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
+    "candidate_tree": "5f5e0e28ec9aadee539be399d0f4619969061843",
     "assignments": [
       "W02-S056-IMPLEMENTATION",
       "W02-S060-IMPLEMENTATION",
-      "W02-S068-IMPLEMENTATION"
+      "W02-S068-IMPLEMENTATION",
+      "W02-S057-PREFLIGHT",
+      "W02-S063-PREFLIGHT"
     ],
-    "verification": "PARTIAL_BLOCKED_NO_CASES_EXECUTED",
+    "verification": "PARTIAL_BLOCKED_FIRST_COMMAND_ONLY_RETRY_READY",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T12:39:57+02:00"
+    "updated_at": "2026-12-05T12:43:26+02:00"
   },
   "verification_plan": {
-    "run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
-    "attempt": 1,
+    "run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200",
+    "attempt": 2,
     "wave_id": "VADS-WAVE-02",
     "executor": "Coordinator / local Linux",
-    "candidate_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
-    "candidate_tree": "bd8abbb38a3ed54cd81f684d184a54f52bf923e3",
-    "planned_at": "2026-12-05T12:37:06+02:00",
-    "start_at": "2026-12-05T12:39:37+02:00",
-    "end_at": "2026-12-05T12:39:38+02:00",
-    "status": "BLOCKED_AFTER_COMPILE_FAILURE",
+    "candidate_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
+    "candidate_tree": "5f5e0e28ec9aadee539be399d0f4619969061843",
+    "planned_at": "2026-12-05T12:43:26+02:00",
+    "start_at": null,
+    "end_at": null,
+    "status": "RETRY_CHECKPOINT_PUBLISHED_SETUP_PENDING",
     "environment": "Linux x86_64, Flutter 3.44.1, Dart 3.12.1; official archive SHA-256 287937458126a53284ed112c8c7dbc647bea2d09ab65d46e2d5cf94e901aac69",
     "toolchain_path": "/workspace/.toolchains/flutter-3.44.1",
-    "logs_root": "/tmp/vads-wave-02-linux-attempt01",
+    "logs_root": "/tmp/vads-wave-02-linux-attempt02",
     "selectors": [
       {
         "package": "ventio_core",
@@ -838,7 +885,7 @@
       "release",
       "main merge"
     ],
-    "blocker": "S056 Core compile failure: page-layout validation references dependencyVersions before declaration in packages/ventio_core/lib/src/extension_bundle.dart; remaining selectors paused.",
+    "blocker": null,
     "attempts": [
       {
         "run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
@@ -862,7 +909,51 @@
           "S056-CONTRACT05"
         ],
         "case_outcomes": "NOT_RUN because package compilation failed before test main started."
+      },
+      {
+        "run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200",
+        "attempt": 2,
+        "candidate_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
+        "candidate_tree": "5f5e0e28ec9aadee539be399d0f4619969061843",
+        "selectors_pending": true,
+        "start_at": null,
+        "end_at": null,
+        "note": "Published checkpoint after reviewed S056 compile correction; no case commands started yet."
       }
     ]
+  },
+  "assignment_slots": {
+    "selected_concurrency": 3,
+    "workers": [
+      {
+        "slot": 1,
+        "id": "/root/s056_preflight",
+        "status": "ACTIVE_READ_ONLY_PREFLIGHT",
+        "stage": "057",
+        "task_id": "W02-S057-PREFLIGHT",
+        "started_at": null
+      },
+      {
+        "slot": 2,
+        "id": "/root/s063_preflight",
+        "status": "ACTIVE_READ_ONLY_PREFLIGHT",
+        "stage": "063",
+        "task_id": "W02-S063-PREFLIGHT",
+        "started_at": null
+      },
+      {
+        "slot": 3,
+        "id": "/root/s070_preflight",
+        "status": "ACTIVE_CORRECTION",
+        "stage": "068",
+        "task_id": "W02-S068-IMPLEMENTATION",
+        "started_at": null
+      }
+    ],
+    "owner_attention": {
+      "status": "NONE",
+      "message_ar": "لا يوجد طلب قرار للمالك. تصحيح S068 قيد المراجعة، واختبارات S056/S060 لم تبدأ بعد."
+    },
+    "current_summary_ar": "تحديث S056 مرجّح ومندمج؛ محاولة التحقق الأولى توقفت عند خطأ ترجمة قبل تنفيذ الحالات. محاولة ثانية جاهزة على المرشح الجديد. S068 يحتاج تصحيح BOM وتسجيل التدقيق قبل الدمج. تحضير S057 وS063 للقراءة فقط جارٍ."
   }
 }
