@@ -881,3 +881,13 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 
 - After the independent DRAFT03 source review passed, Coordinator cherry-picked the four reviewed S072 commits onto candidate `worker/vads-wave-02`: `49198df0b14aaee2b95a037f8bc3adf946835716` (editor/draft authoring), `dbc93996aa575a6b176275c3835fd4714341f715` (identity/path safety), `eb1bf8bda0994ed48da1e71797df3bec3b9e4e5e` (recovery replacement) and `15588f79abd4c6576d901a9edd101f0555a9f849` (distinct valid graph recovery evidence). Candidate is `3d2b00dde972a51070c94fd715938f3b7c5fdf38` / tree `0364fc6fb5c05de29a390033bca7beb394348002`; pushed to the candidate branch.
 - This is a partial source slice only. Six authored S072 identities remain NOT_RUN. Builder activation, Native runtime integration and atomic execution remain pending S071. Main registry remains revision/event 17, expected 70/99, centrally accepted 55/99. No delivery/acceptance event, main merge, release or product check is claimed. Automatic dashboard projection remains the sole dashboard publisher.
+
+## Three current-candidate dependency traces — 2026-12-05T19:00:03+02:00
+
+Three isolated read-only assignments are active on candidate `3d2b00dde972a51070c94fd715938f3b7c5fdf38` / tree `0364fc6fb5c05de29a390033bca7beb394348002`:
+
+- W02-S071-RESIDUAL-RUNTIME-GAP-TRACE/1: `/root/s070_preflight`, started 18:58:19+02, `/workspace/Ventio-wave02-s071-residual-review` / `worker/vads-wave-02-s071-residual-review`. Scope: remaining S071 runtime/activation criteria and smallest safe implementation package.
+- W02-S073-POST-S071-S072-PREFLIGHT/1: `/root/s063_kanban_impl`, started 18:58:34+02, `/workspace/Ventio-wave02-s073-post-s071-s072-review`, detached at candidate. Scope: S073 dependency/readiness delta after S071/S072 source changes.
+- W02-S074-POST-S071-S072-PREFLIGHT/1: `/root/s063_preflight`, started 18:58:36+02, `/workspace/Ventio-wave02-s074-post-s071-s072` / `worker/vads-wave-02-s074-post-s071-s072-preflight`. Scope: S074 dependency/readiness delta after S071/S072 source changes.
+
+All are source/roadmap analysis only with non-overlapping stage scopes. No edits or checks are allowed; D-W02-003 remains binding. No Wave01 tests have been repeated. Effective runtime model identities are UNVERIFIED.

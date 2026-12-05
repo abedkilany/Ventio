@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T18:56:34+02:00",
+  "updated_at": "2026-12-05T19:00:03+02:00",
   "candidate": {
     "sha": "3d2b00dde972a51070c94fd715938f3b7c5fdf38",
     "tree": "0364fc6fb5c05de29a390033bca7beb394348002"
   },
   "runtime": {
-    "as_of": "2026-12-05T18:56:34+02:00",
+    "as_of": "2026-12-05T19:00:03+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,33 +39,67 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T18:56:34+02:00"
+      "observed_at": "2026-12-05T19:00:03+02:00"
     },
     "developers": [
       {
-        "slot": 2,
-        "id": "/root/s056_preflight",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S072-DRAFT-REPLACEMENT-FIX",
+        "slot": 1,
+        "id": "/root/s070_preflight",
+        "status": "REVIEWING_SOURCE",
+        "task_id": "W02-S071-RESIDUAL-RUNTIME-GAP-TRACE",
         "attempt": 1,
-        "stage": "072",
-        "assignment_at": "2026-12-05T18:38:40+02:00",
-        "started_at": "2026-12-05T18:40:16+02:00",
-        "worktree": "/workspace/Ventio-wave02-s072-draft-replace-fix",
-        "branch": "worker/vads-wave-02-s072-draft-replace-fix",
+        "stage": "071",
+        "assignment_at": "2026-12-05T18:58:19+02:00",
+        "started_at": "2026-12-05T18:58:19+02:00",
+        "worktree": "/workspace/Ventio-wave02-s071-residual-review",
+        "branch": "worker/vads-wave-02-s071-residual-review",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:40:31+02:00"
+        "observed_at": "2026-12-05T19:00:03+02:00"
+      },
+      {
+        "slot": 2,
+        "id": "/root/s063_kanban_impl",
+        "status": "REVIEWING_SOURCE",
+        "task_id": "W02-S073-POST-S071-S072-PREFLIGHT",
+        "attempt": 1,
+        "stage": "073",
+        "assignment_at": "2026-12-05T18:58:34+02:00",
+        "started_at": "2026-12-05T18:58:34+02:00",
+        "worktree": "/workspace/Ventio-wave02-s073-post-s071-s072-review",
+        "branch": "detached at candidate 3d2b00d",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T19:00:03+02:00"
+      },
+      {
+        "slot": 3,
+        "id": "/root/s063_preflight",
+        "status": "REVIEWING_SOURCE",
+        "task_id": "W02-S074-POST-S071-S072-PREFLIGHT",
+        "attempt": 1,
+        "stage": "074",
+        "assignment_at": "2026-12-05T18:58:36+02:00",
+        "started_at": "2026-12-05T18:58:36+02:00",
+        "worktree": "/workspace/Ventio-wave02-s074-post-s071-s072",
+        "branch": "worker/vads-wave-02-s074-post-s071-s072-preflight",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T19:00:03+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "شريحة S072 المؤلفة والمراجعة أدمجت في فرع المرشح 3d2b00d؛ ست حالات S072 تظل NOT_RUN، والتسليم جزئي مع انتظار تكامل runtime عبر S071.",
-    "next_step_ar": "متابعة تنفيذ واعتمادات المراحل وفق الاعتماديات؛ لا فحوص أو نشر إلى main."
+    "current_summary_ar": "ثلاثة مسارات قراءة فقط تعمل على المرشح 3d2: فجوات runtime في S071، وتحديث جاهزية S073 وS074. لا اختبارات أو فحوص.",
+    "next_step_ar": "استلام التتبعات الثلاث وتحديد أصغر مهام تنفيذ مستقلة لا تتجاوز الاعتماديات."
   },
   "tasks": [
     {
@@ -2396,6 +2430,81 @@
       ],
       "disposition": "REVIEW_PASS_SOURCE_ONLY",
       "latest_status": "Completed read-only at 18:54:31+02 on clean 15588f79abd4c6576d901a9edd101f0555a9f849 / c9a114f20a2a4502002aed934542b0e8907ba3b2. Confirms A and B differ, injected install failure occurs after nonempty temp, recovery returns A rather than B; DRAFT02/trace align, six cases NOT_RUN. No checks. Candidate integration may proceed as source-only partial slice.",
+      "current_paths": []
+    },
+    {
+      "task_id": "W02-S071-RESIDUAL-RUNTIME-GAP-TRACE",
+      "attempt": 1,
+      "stage_id": "071",
+      "agent_id": "/root/s070_preflight",
+      "assignment_at": "2026-12-05T18:58:19+02:00",
+      "start_at": "2026-12-05T18:58:19+02:00",
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T19:00:03+02:00",
+      "candidate_sha": "3d2b00dde972a51070c94fd715938f3b7c5fdf38",
+      "candidate_tree": "0364fc6fb5c05de29a390033bca7beb394348002",
+      "worktree": "/workspace/Ventio-wave02-s071-residual-review",
+      "branch": "worker/vads-wave-02-s071-residual-review",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "Read-only roadmap/source/dependency trace; no writes"
+      ],
+      "disposition": "READ_ONLY_CURRENT_CANDIDATE_PREFLIGHT_ACTIVE",
+      "latest_status": "Pinned clean to current candidate 3d2b00dde972a51070c94fd715938f3b7c5fdf38 / 0364fc6fb5c05de29a390033bca7beb394348002; read-only residual S071 runtime trace active; no checks.",
+      "current_paths": []
+    },
+    {
+      "task_id": "W02-S073-POST-S071-S072-PREFLIGHT",
+      "attempt": 1,
+      "stage_id": "073",
+      "agent_id": "/root/s063_kanban_impl",
+      "assignment_at": "2026-12-05T18:58:34+02:00",
+      "start_at": "2026-12-05T18:58:34+02:00",
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T19:00:03+02:00",
+      "candidate_sha": "3d2b00dde972a51070c94fd715938f3b7c5fdf38",
+      "candidate_tree": "0364fc6fb5c05de29a390033bca7beb394348002",
+      "worktree": "/workspace/Ventio-wave02-s073-post-s071-s072-review",
+      "branch": "detached at candidate 3d2b00d",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "Read-only roadmap/source/dependency trace; no writes"
+      ],
+      "disposition": "READ_ONLY_CURRENT_CANDIDATE_PREFLIGHT_ACTIVE",
+      "latest_status": "Pinned clean/detached to current candidate 3d2b00dde972a51070c94fd715938f3b7c5fdf38 / 0364fc6fb5c05de29a390033bca7beb394348002; read-only S073 delta preflight active; no checks.",
+      "current_paths": []
+    },
+    {
+      "task_id": "W02-S074-POST-S071-S072-PREFLIGHT",
+      "attempt": 1,
+      "stage_id": "074",
+      "agent_id": "/root/s063_preflight",
+      "assignment_at": "2026-12-05T18:58:36+02:00",
+      "start_at": "2026-12-05T18:58:36+02:00",
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T19:00:03+02:00",
+      "candidate_sha": "3d2b00dde972a51070c94fd715938f3b7c5fdf38",
+      "candidate_tree": "0364fc6fb5c05de29a390033bca7beb394348002",
+      "worktree": "/workspace/Ventio-wave02-s074-post-s071-s072",
+      "branch": "worker/vads-wave-02-s074-post-s071-s072-preflight",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "Read-only roadmap/source/dependency trace; no writes"
+      ],
+      "disposition": "READ_ONLY_CURRENT_CANDIDATE_PREFLIGHT_ACTIVE",
+      "latest_status": "Pinned to current candidate 3d2b00dde972a51070c94fd715938f3b7c5fdf38 / 0364fc6fb5c05de29a390033bca7beb394348002; read-only S074 delta preflight active; no checks.",
       "current_paths": []
     }
   ],
@@ -5621,7 +5730,7 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S072_AUTHORING_DRAFT_SLICE_INTEGRATED_CANDIDATE_PARTIAL_NOT_ACCEPTED_S071_RUNTIME_PENDING_S075_BLOCKED",
+    "disposition": "THREE_READ_ONLY_CURRENT_CANDIDATE_TRACES_ACTIVE_S071_S073_S074_S072_PARTIAL_INTEGRATED_S075_BLOCKED",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -5694,11 +5803,14 @@
       "W02-S072-DRAFT-REPLACEMENT-FIX/1",
       "W02-S072-DRAFT-REPLACEMENT-REVIEW/1",
       "W02-S072-DRAFT03-DISTINCT-GRAPH-FIX/1",
-      "W02-S072-DRAFT03-DISTINCT-GRAPH-REVIEW/1"
+      "W02-S072-DRAFT03-DISTINCT-GRAPH-REVIEW/1",
+      "W02-S071-RESIDUAL-RUNTIME-GAP-TRACE/1",
+      "W02-S073-POST-S071-S072-PREFLIGHT/1",
+      "W02-S074-POST-S071-S072-PREFLIGHT/1"
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T18:56:34+02:00"
+    "updated_at": "2026-12-05T19:00:03+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -6584,12 +6696,67 @@
   },
   "assignment_slots": {
     "selected_concurrency": 3,
-    "workers": [],
+    "workers": [
+      {
+        "slot": 1,
+        "id": "/root/s070_preflight",
+        "status": "REVIEWING_SOURCE",
+        "task_id": "W02-S071-RESIDUAL-RUNTIME-GAP-TRACE",
+        "attempt": 1,
+        "stage": "071",
+        "assignment_at": "2026-12-05T18:58:19+02:00",
+        "started_at": "2026-12-05T18:58:19+02:00",
+        "worktree": "/workspace/Ventio-wave02-s071-residual-review",
+        "branch": "worker/vads-wave-02-s071-residual-review",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T19:00:03+02:00",
+        "latest_progress": "Pinned clean to current candidate 3d2b00dde972a51070c94fd715938f3b7c5fdf38 / 0364fc6fb5c05de29a390033bca7beb394348002; read-only residual S071 runtime trace active; no checks."
+      },
+      {
+        "slot": 2,
+        "id": "/root/s063_kanban_impl",
+        "status": "REVIEWING_SOURCE",
+        "task_id": "W02-S073-POST-S071-S072-PREFLIGHT",
+        "attempt": 1,
+        "stage": "073",
+        "assignment_at": "2026-12-05T18:58:34+02:00",
+        "started_at": "2026-12-05T18:58:34+02:00",
+        "worktree": "/workspace/Ventio-wave02-s073-post-s071-s072-review",
+        "branch": "detached at candidate 3d2b00d",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T19:00:03+02:00",
+        "latest_progress": "Pinned clean/detached to current candidate 3d2b00dde972a51070c94fd715938f3b7c5fdf38 / 0364fc6fb5c05de29a390033bca7beb394348002; read-only S073 delta preflight active; no checks."
+      },
+      {
+        "slot": 3,
+        "id": "/root/s063_preflight",
+        "status": "REVIEWING_SOURCE",
+        "task_id": "W02-S074-POST-S071-S072-PREFLIGHT",
+        "attempt": 1,
+        "stage": "074",
+        "assignment_at": "2026-12-05T18:58:36+02:00",
+        "started_at": "2026-12-05T18:58:36+02:00",
+        "worktree": "/workspace/Ventio-wave02-s074-post-s071-s072",
+        "branch": "worker/vads-wave-02-s074-post-s071-s072-preflight",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T19:00:03+02:00",
+        "latest_progress": "Pinned to current candidate 3d2b00dde972a51070c94fd715938f3b7c5fdf38 / 0364fc6fb5c05de29a390033bca7beb394348002; read-only S074 delta preflight active; no checks."
+      }
+    ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "شريحة S072 المؤلفة والمراجعة أدمجت في فرع المرشح 3d2b00d؛ ست حالات S072 تظل NOT_RUN، والتسليم جزئي مع انتظار تكامل runtime عبر S071.",
+    "current_summary_ar": "ثلاثة مسارات قراءة فقط تعمل على المرشح 3d2: فجوات runtime في S071، وتحديث جاهزية S073 وS074. لا اختبارات أو فحوص.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -7335,12 +7502,12 @@
         "effective_effort": "UNVERIFIED"
       }
     ],
-    "next_step_ar": "متابعة تنفيذ واعتمادات المراحل وفق الاعتماديات؛ لا فحوص أو نشر إلى main."
+    "next_step_ar": "استلام التتبعات الثلاث وتحديد أصغر مهام تنفيذ مستقلة لا تتجاوز الاعتماديات."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T18:56:34+02:00",
+    "checkpoint_at": "2026-12-05T19:00:03+02:00",
     "same_wave": true,
     "candidate_sha": "3d2b00dde972a51070c94fd715938f3b7c5fdf38",
     "candidate_tree": "0364fc6fb5c05de29a390033bca7beb394348002",

@@ -1,6 +1,6 @@
 # Task queue — VADS-WAVE-02
 
-## Latest coordinated checkpoint — 2026-12-05T18:56:34+02:00
+## Latest coordinated checkpoint — 2026-12-05T19:00:03+02:00
 
 Report head before this heartbeat: `afe3f4f`. Candidate `3d2b00dde972a51070c94fd715938f3b7c5fdf38` / tree `0364fc6fb5c05de29a390033bca7beb394348002`; S072 authoring/draft slice is integrated by reviewed commits `710eec4`, `4f16633`, `6bc8c67`, and `3d2b00d`, but remains a partial source phase pending S071 runtime. main state `9ca61ae73f24489a2a9806d3ad4dfa933c0ec5db` observes the candidate, registry remains revision/event 17, expected delivery 70/99, accepted 55/99. S071 Native adapter is an independently reviewed partial source slice; builder/runtime integration remains pending. S072 draft replacement correction `eb1bf8bda0994ed48da1e71797df3bec3b9e4e5e` / tree `23f083b308674cac81923deedecf42d4cc3783c6` is source-delivered on its isolated branch; independent read-only review completed at 18:49:29+02. S072-DRAFT03 distinct-graph correction `15588f79abd4c6576d901a9edd101f0555a9f849` / tree `c9a114f20a2a4502002aed934542b0e8907ba3b2` is source-delivered clean on its isolated branch and has passed independent read-only review on clean commit `15588f79abd4c6576d901a9edd101f0555a9f849` / tree `c9a114f20a2a4502002aed934542b0e8907ba3b2`; review confirms distinct A/B graphs, failure after nonempty temp, and recovery returns A. Six S072 cases remain NOT_RUN. Source-only candidate integration is next; no product checks. Inventory is 172 unique partial identities. D-W02-003 prohibits product checks; reviewer check deviations are disclosed in telemetry.
 Candidate `ae5fc1a8b63125d71dcc950d5a9d44b3f7116367` / tree `cdafedd02fd4c9603539430cb355705d62e0687f`; canonical main registry `de38bb9b56026fa73fdeafadf3502869bfad2a8b`, revision/event 17, expected delivery 70/99, accepted 55/99. S070 is repaired and re-delivered as event 17; all affected cases remain NOT_RUN. S071 Native evaluator is active (start 17:33:25+02); S072 Core graph is assigned with start UNKNOWN. No tests/checks; partial inventory remains 137.
@@ -489,3 +489,16 @@ Six programming deliveries remain recognized: S056, S060, S064 and S068 recogniz
 
 - Coordinator cherry-picked the four reviewed S072 source commits onto `worker/vads-wave-02`: `49198df0b14aaee2b95a037f8bc3adf946835716` (authoring), `dbc93996aa575a6b176275c3835fd4714341f715` (user scope/path), `eb1bf8bda0994ed48da1e71797df3bec3b9e4e5e` (replacement recovery), and `15588f79abd4c6576d901a9edd101f0555a9f849` (distinct-graph evidence). Candidate is now `3d2b00dde972a51070c94fd715938f3b7c5fdf38` / tree `0364fc6fb5c05de29a390033bca7beb394348002`, pushed.
 - This is partial S072 authoring/draft source delivery only; six S072 identities remain NOT_RUN. Full activation/runtime/effects remain pending S071. Main registry remains revision/event 17, expected 70/99, accepted 55/99; no stage acceptance or delivery event is claimed. D-W02-003 holds product checks; no main merge/release.
+
+
+## Three current-candidate dependency traces — 2026-12-05T19:00:03+02:00
+
+Three isolated read-only assignments are active, pinned to candidate `3d2b00dde972a51070c94fd715938f3b7c5fdf38` / tree `0364fc6fb5c05de29a390033bca7beb394348002`:
+
+| Task | Agent | Worktree / branch | Start | Scope |
+|---|---|---|---|---|
+| W02-S071-RESIDUAL-RUNTIME-GAP-TRACE/1 | `/root/s070_preflight` | `/workspace/Ventio-wave02-s071-residual-review` / `worker/vads-wave-02-s071-residual-review` | 18:58:19+02 | Read-only S071 completion gap and smallest next task |
+| W02-S073-POST-S071-S072-PREFLIGHT/1 | `/root/s063_kanban_impl` | `/workspace/Ventio-wave02-s073-post-s071-s072-review` / detached at candidate | 18:58:34+02 | Current-candidate S073 dependency/readiness delta |
+| W02-S074-POST-S071-S072-PREFLIGHT/1 | `/root/s063_preflight` | `/workspace/Ventio-wave02-s074-post-s071-s072` / `worker/vads-wave-02-s074-post-s071-s072-preflight` | 18:58:36+02 | Current-candidate S074 dependency/readiness delta |
+
+All three are analysis-only, have non-overlapping stage scopes, and may not edit or run checks. Effective model identities are UNVERIFIED. Product verification remains held by D-W02-003; no Wave01 repeat.
