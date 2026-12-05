@@ -150,7 +150,8 @@ def main():
             raise ValueError("Execution jobs did not all succeed")
         result = vito.aggregate(p, args.evidence) if mode == "full-regression" else scoped_aggregate(p, args.evidence, history)
         result["scope"] = mode
-        result["full_acceptance"] = mode == "full-regression"
+        result["full_gate_passed"] = mode == "full-regression"
+        result["full_acceptance"] = False  # Owner acceptance is a separate decision.
         candidate = timing_candidate(result, history, args.run_id)
         vito.save(args.output / "history-candidate.json", candidate)
         vito.save(args.output / "result.json", result)
