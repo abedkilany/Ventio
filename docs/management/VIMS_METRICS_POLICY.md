@@ -1,3 +1,7 @@
+# Technical reference only — operating authority is AGENTS.md
+
+For MAIN_ACTIVE, main is the only remote branch, event-driven projector the only publisher, and delivery occurs on reviewed main. All older workflow, timing and branch instructions are superseded. Measurement/schema details below remain applicable.
+
 # VIMS — Ventio Integrated Metrics System, policy v1 + evidence accounting extension
 
 ## Governance

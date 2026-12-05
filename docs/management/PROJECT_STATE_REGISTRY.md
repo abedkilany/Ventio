@@ -1,3 +1,7 @@
+# Technical reference only — operating authority is AGENTS.md
+
+For MAIN_ACTIVE, main is the only remote branch, event-driven projector the only publisher, and delivery occurs on reviewed main. All older workflow, timing and branch instructions are superseded. Measurement/schema details below remain applicable.
+
 # Project State Registry — canonical programming delivery
 
 Effective 2026-12-05, approved by Owner. The authoritative structured state for programming delivery is `tools/progress/project-state.json` on main. The dashboard reads it directly every refresh (30 seconds), independent of the report publisher. Reports and product verification do not grant programming-delivery credit. The scheduled projector uses the same registry for the offline snapshot. Preserve the existing layout and accepted baseline.
