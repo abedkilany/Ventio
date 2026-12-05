@@ -339,6 +339,13 @@ function normalizeSnapshot(snapshot){
 // The delivery registry is read independently of report publication and remains authoritative.
 const projectStateUrl='https://raw.githubusercontent.com/abedkilany/Ventio/main/tools/progress/project-state.json';
 let registryContact=null,registryState='cached';
+function decisionCommit(ref,candidateSha){
+ const root='https://github.com/abedkilany/Ventio/',commit=root+'commit/',prefix=root+'blob/'+candidateSha+'/';
+ if(typeof ref!=='string')throw Error('مرجع قرار غير صالح');
+ if(ref.startsWith(commit)&&/^[0-9a-f]{40}$/.test(ref.slice(commit.length)))return ref.slice(commit.length);
+ if(ref.startsWith(prefix)&&/^docs\/evidence\/mission\/[0-9]{4}-[0-9]{2}-[0-9]{2}\/[A-Za-z0-9_-]+\.md$/.test(ref.slice(prefix.length)))return candidateSha;
+ throw Error('مرجع قرار غير صالح');
+}
 function applyProjectState(snapshot,registry,previous){
  const sha=/^[0-9a-f]{40}$/,root='https://github.com/abedkilany/Ventio/';
  if(registry?.schema_version!==1||!Array.isArray(registry.events)||registry.revision!==registry.events.length)throw Error('سجل الإنجاز غير صالح');
@@ -346,7 +353,8 @@ function applyProjectState(snapshot,registry,previous){
  const seen=new Set(),latest=new Map(),v=snapshot.owner_view,ids=new Set(v.stage_ids);
  for(const [i,e] of registry.events.entries()){
   const prefix=root+'blob/'+e.candidate_sha+'/';
-  if(e.sequence!==i+1||typeof e.event_id!=='string'||!e.event_id||seen.has(e.event_id)||!/^VADS-WAVE-[0-9]{2}$/.test(e.wave_id)||!/^\d{3}$/.test(e.stage_id)||!['IMPLEMENTATION_DELIVERED','REOPENED'].includes(e.status)||!['LEAD','COORDINATOR'].includes(e.authority)||!sha.test(e.candidate_sha)||!sha.test(e.candidate_tree)||!Number.isFinite(Date.parse(e.recorded_at))||!/(?:Z|[+-]\d{2}:\d{2})$/.test(e.recorded_at)||typeof e.criteria_ref!=='string'||!e.criteria_ref.startsWith(prefix+'docs/verification/STAGE'+e.stage_id+'_')||!e.criteria_ref.endsWith('.md')||!Array.isArray(e.test_source_refs)||!e.test_source_refs.length||e.test_source_refs.some(x=>typeof x!=='string'||!x.startsWith(prefix+'packages/')||!x.includes('/test/'))||typeof e.decision_ref!=='string'||!e.decision_ref.startsWith(root+'commit/')||!sha.test(e.decision_ref.slice(-40))||typeof e.reason!=='string'||!e.reason)throw Error('حدث إنجاز غير صالح');
+  if(e.sequence!==i+1||typeof e.event_id!=='string'||!e.event_id||seen.has(e.event_id)||!/^VADS-WAVE-[0-9]{2}$/.test(e.wave_id)||!/^\d{3}$/.test(e.stage_id)||!['IMPLEMENTATION_DELIVERED','REOPENED'].includes(e.status)||!['LEAD','COORDINATOR'].includes(e.authority)||!sha.test(e.candidate_sha)||!sha.test(e.candidate_tree)||!Number.isFinite(Date.parse(e.recorded_at))||!/(?:Z|[+-]\d{2}:\d{2})$/.test(e.recorded_at)||typeof e.criteria_ref!=='string'||!e.criteria_ref.startsWith(prefix+'docs/verification/STAGE'+e.stage_id+'_')||!e.criteria_ref.endsWith('.md')||!Array.isArray(e.test_source_refs)||!e.test_source_refs.length||e.test_source_refs.some(x=>typeof x!=='string'||!x.startsWith(prefix+'packages/')||!x.includes('/test/'))||typeof e.reason!=='string'||!e.reason)throw Error('حدث إنجاز غير صالح');
+  decisionCommit(e.decision_ref,e.candidate_sha);
   seen.add(e.event_id);
   if(e.wave_id===v.wave_id){if(!ids.has(e.stage_id))throw Error('حدث خارج الموجة');latest.set(e.stage_id,e);}
  }
@@ -355,7 +363,7 @@ function applyProjectState(snapshot,registry,previous){
   delete s.implementation_delivery;delete s.internal_acceptance;
   const e=latest.get(s.id);if(!e)continue;
   if(e.status==='REOPENED'){if(s.status==='TESTING')s.status='IMPLEMENTING';if(v.stage_times?.[s.id])v.stage_times[s.id].completed_at=null;}
-  else{s.status='TESTING';s.implementation_delivery={status:e.status,wave_id:e.wave_id,candidate_sha:e.candidate_sha,candidate_tree:e.candidate_tree,report_commit:e.decision_ref.slice(-40),criteria_ref:e.criteria_ref,test_source_refs:e.test_source_refs,unresolved_delivery_items:[],updated_at:e.recorded_at};}
+  else{s.status='TESTING';s.implementation_delivery={status:e.status,wave_id:e.wave_id,candidate_sha:e.candidate_sha,candidate_tree:e.candidate_tree,report_commit:decisionCommit(e.decision_ref,e.candidate_sha),criteria_ref:e.criteria_ref,test_source_refs:e.test_source_refs,unresolved_delivery_items:[],updated_at:e.recorded_at};}
   s.evidence=e.reason+' '+e.decision_ref;s.updated_at=e.recorded_at;
  }
  snapshot.project_state=registry;
