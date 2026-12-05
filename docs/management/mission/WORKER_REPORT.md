@@ -1152,3 +1152,8 @@ Independent review requested consistent graph/version-scoped receipt uniqueness 
 ## S072 storage clarification delivery and review — 2026-12-05T20:29:59+02:00
 
 The docs-only correction standardizes the graph/version-scoped receipt key and request-hash conflict, requires a non-null stored installed snapshot (rejecting the draft-export fallback), and makes snapshot revalidation/hash part of the activation/effect transaction. Review is active. No code/checks.
+
+
+## S072 storage contract review and label correction — 2026-12-05T20:30:57+02:00
+
+Independent review passed the storage semantics and found one minor wording mismatch for same-key/different-hash requests. A proposal/trace-only label normalization is active. No checks or runtime changes.
