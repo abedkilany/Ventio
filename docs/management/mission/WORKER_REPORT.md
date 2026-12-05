@@ -928,3 +928,7 @@ At 19:11:07+02, `/root/s063_kanban_impl` reported the new Core catalog/envelope/
 ### S071 builder/run implementation heartbeat — 2026-12-05T19:13:21+02:00
 
 `/root/s064_calendar` reports the new `local_business_rule_run_page.dart` now exists. It loads active bundle entrypoints/current schema and S043 field projections, then selects rows through permission-filtered `LocalApplicationService.listRecords`. No blocker; widget cases and trace remain pending; revised ETA about 15 minutes. No checks.
+
+### S073 contract source heartbeat — 2026-12-05T19:14:05+02:00
+
+At coordinator observation 19:14:05+02, the worker reports the Core catalog/contract, focused source case and trace drafts are present. It is doing final source-only review before committing only the three assigned new files; ETA about three minutes. No tests or checks.

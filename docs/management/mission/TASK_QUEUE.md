@@ -537,3 +537,8 @@ All three are analysis-only, have non-overlapping stage scopes, and may not edit
 ### S071 builder/run implementation heartbeat — 2026-12-05T19:13:21+02:00
 
 `/root/s064_calendar` reports the new `local_business_rule_run_page.dart` exists. It loads active bundle entrypoints/current schema and S043 field projections, then selects rows via permission-filtered `LocalApplicationService.listRecords`. No blocker. Widget cases and trace are pending; revised ETA about 15 minutes. No checks.
+
+
+### S073 contract source heartbeat — 2026-12-05T19:14:05+02:00
+
+The Core catalog/contract, focused source case and trace drafts are present. Worker is doing final source-only review before committing only the three assigned new files; ETA about three minutes. No tests/checks.
