@@ -402,7 +402,7 @@
   },
   "interruptions": [],
   "coverage": {
-    "task_ledger": "S056 and S060 integrated and internally reviewed for portable selectors; Linux dependency resolution and exact new cases scheduled. S068 attempt 2 active.",
+    "task_ledger": "S056/S060 integrated; first Core selector compile-blocked before assertions due S056 dependencyVersions ordering; worker correction active, other selectors paused. S068 attempt 2 active.",
     "task_count_known": 9,
     "task_attempts_known": 10,
     "task_total": null,
@@ -418,14 +418,16 @@
         "test_name": "Versioned layout parses and serializes deterministically",
         "source_path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
         "source_sha": "be2b8f7e4738364b5bdacaa110e8aa55f9073138",
-        "status": "AUTHORED_NOT_RUN",
+        "status": "NOT_RUN_COMPILE_BLOCKER",
         "run_id": null,
         "attempt": null,
         "tested_sha": null,
         "package": "ventio_core",
         "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
         "planned_attempt": 1,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
+        "attempted_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
+        "attempted_revision": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3"
       },
       {
         "stage_id": "056",
@@ -433,14 +435,16 @@
         "test_name": "Unknown component types and executable keys are rejected",
         "source_path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
         "source_sha": "be2b8f7e4738364b5bdacaa110e8aa55f9073138",
-        "status": "AUTHORED_NOT_RUN",
+        "status": "NOT_RUN_COMPILE_BLOCKER",
         "run_id": null,
         "attempt": null,
         "tested_sha": null,
         "package": "ventio_core",
         "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
         "planned_attempt": 1,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
+        "attempted_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
+        "attempted_revision": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3"
       },
       {
         "stage_id": "056",
@@ -448,14 +452,16 @@
         "test_name": "Unique IDs and depth, node and text bounds are enforced",
         "source_path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
         "source_sha": "be2b8f7e4738364b5bdacaa110e8aa55f9073138",
-        "status": "AUTHORED_NOT_RUN",
+        "status": "NOT_RUN_COMPILE_BLOCKER",
         "run_id": null,
         "attempt": null,
         "tested_sha": null,
         "package": "ventio_core",
         "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
         "planned_attempt": 1,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
+        "attempted_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
+        "attempted_revision": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3"
       },
       {
         "stage_id": "056",
@@ -463,14 +469,16 @@
         "test_name": "Bindings must target package DocTypes or declared dependencies",
         "source_path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
         "source_sha": "be2b8f7e4738364b5bdacaa110e8aa55f9073138",
-        "status": "AUTHORED_NOT_RUN",
+        "status": "NOT_RUN_COMPILE_BLOCKER",
         "run_id": null,
         "attempt": null,
         "tested_sha": null,
         "package": "ventio_core",
         "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
         "planned_attempt": 1,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
+        "attempted_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
+        "attempted_revision": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3"
       },
       {
         "stage_id": "056",
@@ -478,14 +486,16 @@
         "test_name": "Actions must resolve to declared local actions",
         "source_path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
         "source_sha": "be2b8f7e4738364b5bdacaa110e8aa55f9073138",
-        "status": "AUTHORED_NOT_RUN",
+        "status": "NOT_RUN_COMPILE_BLOCKER",
         "run_id": null,
         "attempt": null,
         "tested_sha": null,
         "package": "ventio_core",
         "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
         "planned_attempt": 1,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
+        "attempted_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
+        "attempted_revision": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3"
       },
       {
         "stage_id": "056",
@@ -659,18 +669,85 @@
     "note": "Partial source inventory: all 9 authored S056 and 7 authored S060 cases are separately identified by package/path/full name. All AUTHORED_NOT_RUN; remaining S056-S075 source inventory is pending."
   },
   "result_ledger": {
-    "case_results": [],
+    "case_results": [
+      {
+        "run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
+        "attempt": 1,
+        "wave_id": "VADS-WAVE-02",
+        "candidate_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+        "package": "ventio_core",
+        "path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+        "case_id": "S056-CONTRACT01",
+        "full_case_name": "Versioned layout parses and serializes deterministically",
+        "outcome": "NOT_RUN_COMPILE_BLOCKER",
+        "command_exit_code": 1,
+        "note": "Compiler failed before assertions executed."
+      },
+      {
+        "run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
+        "attempt": 1,
+        "wave_id": "VADS-WAVE-02",
+        "candidate_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+        "package": "ventio_core",
+        "path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+        "case_id": "S056-CONTRACT02",
+        "full_case_name": "Unknown component types and executable keys are rejected",
+        "outcome": "NOT_RUN_COMPILE_BLOCKER",
+        "command_exit_code": 1,
+        "note": "Compiler failed before assertions executed."
+      },
+      {
+        "run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
+        "attempt": 1,
+        "wave_id": "VADS-WAVE-02",
+        "candidate_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+        "package": "ventio_core",
+        "path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+        "case_id": "S056-CONTRACT03",
+        "full_case_name": "Unique IDs and depth, node and text bounds are enforced",
+        "outcome": "NOT_RUN_COMPILE_BLOCKER",
+        "command_exit_code": 1,
+        "note": "Compiler failed before assertions executed."
+      },
+      {
+        "run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
+        "attempt": 1,
+        "wave_id": "VADS-WAVE-02",
+        "candidate_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+        "package": "ventio_core",
+        "path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+        "case_id": "S056-CONTRACT04",
+        "full_case_name": "Bindings must target package DocTypes or declared dependencies",
+        "outcome": "NOT_RUN_COMPILE_BLOCKER",
+        "command_exit_code": 1,
+        "note": "Compiler failed before assertions executed."
+      },
+      {
+        "run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
+        "attempt": 1,
+        "wave_id": "VADS-WAVE-02",
+        "candidate_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+        "package": "ventio_core",
+        "path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+        "case_id": "S056-CONTRACT05",
+        "full_case_name": "Actions must resolve to declared local actions",
+        "outcome": "NOT_RUN_COMPILE_BLOCKER",
+        "command_exit_code": 1,
+        "note": "Compiler failed before assertions executed."
+      }
+    ],
     "workflow_totals_last_recorded": {
       "success": 0,
-      "failed": 0,
+      "failed": 1,
       "cancelled": 0,
-      "active": 0
+      "active": 0,
+      "note": "one local selector command failed during compilation; zero assertions executed"
     },
-    "coverage": "No product cases started. Pinned Flutter/Dart installed and verified; exact new S056/S060 selectors recorded for candidate 046fa4f3f5875d1abcdc84efff60e37d55a5aab3."
+    "coverage": "One Core selector invocation failed to compile before assertions; no cases executed. Remaining S056/S060 selectors paused pending correction."
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S056_S060_TESTING_SETUP",
+    "disposition": "S056_COMPILE_BLOCKED_S060_SELECTORS_PAUSED_S068_ATTEMPT2_ACTIVE",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -682,9 +759,9 @@
       "W02-S060-IMPLEMENTATION",
       "W02-S068-IMPLEMENTATION"
     ],
-    "verification": "TESTING_SETUP_NO_CASES_STARTED",
+    "verification": "PARTIAL_BLOCKED_NO_CASES_EXECUTED",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T12:37:06+02:00"
+    "updated_at": "2026-12-05T12:39:57+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
@@ -694,9 +771,9 @@
     "candidate_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
     "candidate_tree": "bd8abbb38a3ed54cd81f684d184a54f52bf923e3",
     "planned_at": "2026-12-05T12:37:06+02:00",
-    "start_at": null,
-    "end_at": null,
-    "status": "SETUP_PENDING",
+    "start_at": "2026-12-05T12:39:37+02:00",
+    "end_at": "2026-12-05T12:39:38+02:00",
+    "status": "BLOCKED_AFTER_COMPILE_FAILURE",
     "environment": "Linux x86_64, Flutter 3.44.1, Dart 3.12.1; official archive SHA-256 287937458126a53284ed112c8c7dbc647bea2d09ab65d46e2d5cf94e901aac69",
     "toolchain_path": "/workspace/.toolchains/flutter-3.44.1",
     "logs_root": "/tmp/vads-wave-02-linux-attempt01",
@@ -760,6 +837,32 @@
       "Windows selectors",
       "release",
       "main merge"
+    ],
+    "blocker": "S056 Core compile failure: page-layout validation references dependencyVersions before declaration in packages/ventio_core/lib/src/extension_bundle.dart; remaining selectors paused.",
+    "attempts": [
+      {
+        "run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
+        "attempt": 1,
+        "candidate_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+        "candidate_tree": "bd8abbb38a3ed54cd81f684d184a54f52bf923e3",
+        "package": "ventio_core",
+        "path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+        "command": "flutter pub run test/stage056_page_layout_contract_test.dart",
+        "start_at": "2026-12-05T12:39:37+02:00",
+        "end_at": "2026-12-05T12:39:38+02:00",
+        "duration_seconds": 1,
+        "exit_code": 1,
+        "command_outcome": "FAILED_COMPILE_NO_ASSERTIONS",
+        "log_path": "/tmp/vads-wave-02-s056-core-run01.log",
+        "case_ids": [
+          "S056-CONTRACT01",
+          "S056-CONTRACT02",
+          "S056-CONTRACT03",
+          "S056-CONTRACT04",
+          "S056-CONTRACT05"
+        ],
+        "case_outcomes": "NOT_RUN because package compilation failed before test main started."
+      }
     ]
   }
 }
