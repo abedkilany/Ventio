@@ -55,7 +55,14 @@ export '../applications/local_extension.dart'
 export '../schema/schema_models.dart'
     show LocalSchemaChangePreview, LocalSchemaMigrationHistoryEntry;
 export '../records/local_record_models.dart'
-    show RecordScope, LocalExtensionRecord, LocalRecordFieldPermissions;
+    show
+        RecordScope,
+        LocalExtensionRecord,
+        LocalRecordFieldPermissions,
+        LocalBulkRecordUpdate,
+        LocalBulkRecordUpdateRequest,
+        LocalBulkRecordUpdateResult,
+        LocalBulkRecordUpdateReport;
 import '../platform/backup/local_workspace_backup_service.dart';
 
 part 'parts/extension_store_models.part.dart';
