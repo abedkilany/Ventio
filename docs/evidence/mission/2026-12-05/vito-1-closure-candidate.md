@@ -1,6 +1,6 @@
 # VITO 1.0 — engineering closure candidate
 
-Status: previous revision PLAN_ONLY_PASS; current archive/repair revision NOT_RUN, not full end-to-end acceptance. Do not authorize Wave02 on the basis of this document alone.
+Status: PLAN_ONLY_PASS for the archive/repair implementation; engineering integration approved, end-to-end product execution pending. Wave02 launch requires separate authorization.
 
 Base: main at aed6744e2477aa15d55f34efdf9567dae9ea1a12 (Wave01 reconciled closure).
 No product source or product test files changed. No Wave01 product test execution, no release authorization, no automatic worker launch.
@@ -33,3 +33,7 @@ Limitations: file-level scoped execution (not arbitrary case-level retry); no au
 - Permanent archive initialized at reports/vito-timing-history; planner reads the archive on each dispatch. Successful aggregate on main or lead/vito-1-closure automatically promotes newer validated per-file rows to that branch only. Other branches retain result artifacts, without permanent promotion. No dashboard or main write, no product test trigger, no force push.
 - Repair mode now validates the original failed workflow run ID, same workflow identity, revision-bound retry manifest, and selected unresolved file scope. Repairs remain file-level and do not imply that previously successful files are unaffected by a source edit; use explicit targeted testing for additional affected files.
 - Two additional synthetic tests added. Current revision needs plan-only verification; archive write and repair artifact retrieval remain end-to-end NOT_RUN. Do not merge before plan-only validation. No new product tests dispatched.
+
+## Second plan-only acceptance — 2026-12-05
+- Run [47494127618](https://github.com/abedkilany/Ventio/actions/runs/47494127618), revision 7ebc3afd0196a7474bab4b854fd301132ec050fd: SUCCESS. All 16 synthetic tests passed, including archive promotion and repair provenance checks. PowerShell parse, archive read, pinned planning and artifact upload succeeded. Execute, aggregate and archive jobs skipped as designed; zero product tests.
+- Engineering disposition: integrate tooling into main through PR #32; no product code changed. Manual-only policy retained. The archive write, actual failed-run artifact retrieval and full product execution pipeline remain end-to-end unverified; verify on an authorized Wave02 targeted run when appropriate. No reopening of Wave01. No automatic launch.
