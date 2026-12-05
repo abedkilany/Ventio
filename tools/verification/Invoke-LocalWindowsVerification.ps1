@@ -3,10 +3,11 @@ param(
     [switch]$VerifyFailurePropagation,
     [switch]$WindowsCloudOnly,
     [switch]$IncludeRelease,
-    [ValidateSet('full-regression','unit-widget','sqlite-integration','builder-integration','core','core-s034','analyze','format-check','test-file','test-directory','single-test')]
+    [ValidateSet('full-regression','unit-widget','sqlite-integration','builder-integration','core','core-s034','analyze','format-check','test-file','test-directory','single-test','native-shard','core-quality','windows-integrations')]
     [string]$Operation = 'full-regression',
     [string]$TestPath,
     [string]$TestName,
+    [string]$ShardManifest,
     [Alias('EvidenceRoot')]
     [string]$RequestedEvidenceRoot
 )
@@ -397,6 +398,8 @@ function Invoke-LoggedCommand {
     Push-Location -LiteralPath $WorkingDirectory
     try {
         $testNames = @{}
+        $testSources = @{}
+        $suiteSources = @{}
         & $Executable @Arguments 2>&1 |
             Tee-Object -FilePath $logPath -Append |
             ForEach-Object {
@@ -411,8 +414,19 @@ function Invoke-LoggedCommand {
 
                 if ($event -is [System.Collections.IDictionary]) {
                     switch ($event.type) {
+                        'suite' {
+                            $suiteSources[[string]$event.suite.id] = $event.suite.path
+                        }
                         'testStart' {
-                            $testNames[[string]$event.test.id] = $event.test.name
+                            $testId = [string]$event.test.id
+                            $testNames[$testId] = $event.test.name
+                            $testSources[$testId] = $suiteSources[[string]$event.test.suiteID]
+                            Write-Host "[START] $($testNames[$testId]) | $($testSources[$testId])"
+                        }
+                        'print' {
+                            $testId = [string]$event.testID
+                            Write-Host "[TEST OUTPUT] $($testNames[$testId]) | $($testSources[$testId])"
+                            Write-Host $event.message
                         }
                         'testDone' {
                             if (-not $event.hidden -or $event.skipped -or $event.result -ne 'success') {
@@ -423,7 +437,8 @@ function Invoke-LoggedCommand {
                                 } else {
                                     'FAIL'
                                 }
-                                Write-Host "[$result] $($testNames[[string]$event.testID])"
+                                $testId = [string]$event.testID
+                                Write-Host "[$result] $($testNames[$testId]) | $($testSources[$testId])"
                             }
                         }
                         'error' {
@@ -1104,6 +1119,9 @@ try {
             if ($Operation -ne 'full-regression') {
                 $ids = switch ($Operation) {
                     'unit-widget' { 'native-tests' }
+                    'native-shard' { 'native-tests' }
+                    'core-quality' { 'native-format'; 'native-analyze'; 'core-dependency-resolution'; 'core-format'; 'core-contracts'; 'core-wave2-contracts'; 'core-s034-contracts' }
+                    'windows-integrations' { 'windows-sqlite-integration'; 'windows-builder-integration' }
                     'sqlite-integration' { 'windows-sqlite-integration' }
                     'builder-integration' { 'windows-builder-integration' }
                     'core' { 'core-dependency-resolution'; 'core-contracts'; 'core-wave2-contracts'; 'core-s034-contracts' }
@@ -1113,6 +1131,40 @@ try {
                     default { 'native-tests' }
                 }
                 $steps = @($steps | Where-Object { $_.Id -eq 'dependency-resolution' -or $_.Id -in $ids })
+                if ($Operation -eq 'native-shard') {
+                    if ($WindowsCloudOnly -or [string]::IsNullOrWhiteSpace($ShardManifest)) {
+                        throw 'A native shard requires a manifest and the standard Windows runner.'
+                    }
+                    $manifest = Get-Content -LiteralPath $ShardManifest -Raw | ConvertFrom-Json
+                    $head = (& git -C $script:RepoRoot rev-parse HEAD | Out-String).Trim()
+                    if ($LASTEXITCODE -ne 0 -or $manifest.commit -cne $head -or $manifest.schema -ne 1) {
+                        throw 'Invalid or wrong-revision shard manifest.'
+                    }
+                    $paths = @($manifest.files)
+                    if ($paths.Count -eq 0 -or @($paths | Sort-Object -Unique).Count -ne $paths.Count) {
+                        throw 'Empty or duplicate shard targets.'
+                    }
+                    foreach ($path in $paths) {
+                        if ($path -cnotmatch '^test/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+_test\.dart$' -or
+                            -not (Test-Path -LiteralPath (Join-Path $script:NativeRoot $path) -PathType Leaf)) {
+                            throw "Invalid shard target: $path"
+                        }
+                    }
+                    $targetStep = $steps | Where-Object Id -eq 'native-tests'
+                    $exclusive = @(
+                        'test/records/local_record_permissions_test.dart',
+                        'test/security/stage043_field_permissions_test.dart',
+                        'test/security/stage044_local_report_projection_test.dart'
+                    )
+                    $serial = @($paths | Where-Object { $_ -cin $exclusive }).Count -gt 0
+                    $expectedConcurrency = if ($serial) { 1 } else { 2 }
+                    if ($manifest.concurrency -ne $expectedConcurrency) {
+                        throw 'Shard concurrency violates the resource isolation policy.'
+                    }
+                    $targetStep.Args = @('test','--no-pub','--reporter=json',"--concurrency=$expectedConcurrency") + $paths
+                    $targetStep.Min = $paths.Count
+                    $targetStep.Name = "Native Client shard $($manifest.id)"
+                }
                 if ($Operation -in @('test-file','test-directory','single-test')) {
                     if ([string]::IsNullOrWhiteSpace($TestPath) -or $TestPath -notmatch '^(test|integration_test)/[A-Za-z0-9_./-]+$' -or $TestPath -match '(^|/)\.\.(/|$)') {
                         throw 'Provide a relative path under test/ or integration_test/.'
@@ -1161,6 +1213,16 @@ try {
                     Set-PlanStatus -Id $step.Id -Status 'NOT-RUN'
                     Write-Host "[NOT-RUN] $($step.Name): prerequisite failed"
                     continue
+                }
+                if ($step.Id -eq 'windows-builder-integration' -or $step.Args -contains 'integration_test/application_builder/extension_builder_app_test.dart') {
+                    $isolatedRoot = [System.IO.Path]::GetFullPath($script:Isolation.tempRoot).TrimEnd('\') + '\'
+                    $supportLeaf = 'ventio-builder-ui-' + [Guid]::NewGuid().ToString('N')
+                    $supportPath = [System.IO.Path]::GetFullPath((Join-Path $script:Isolation.tempRoot $supportLeaf))
+                    if (-not $supportPath.StartsWith($isolatedRoot, [StringComparison]::OrdinalIgnoreCase) -or
+                        (Test-Path -LiteralPath $supportPath)) {
+                        throw 'Refusing an invalid or pre-existing Builder app support fixture path.'
+                    }
+                    $env:VENTIO_APP_SUPPORT_DIRECTORY = $supportPath
                 }
                 $null = Invoke-LoggedCommand -Id $step.Id -Name $step.Name -Executable $step.Exe -Arguments $step.Args -WorkingDirectory $step.Cwd -Parser $step.Parser -IsTestSuite $step.Test -MinimumTests $step.Min
                 if ($script:GateFailed -and $step.Id -eq 'dependency-resolution') {

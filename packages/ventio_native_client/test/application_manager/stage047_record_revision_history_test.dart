@@ -15,6 +15,7 @@ import 'package:ventio_native_client/src/platform/backup/local_workspace_backup_
 import 'package:ventio_native_client/src/platform/backup/local_workspace_restore_service.dart';
 import 'package:ventio_native_client/src/platform/records/local_record_revision_history_service.dart';
 import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
+import 'package:ventio_native_client/src/records/local_record_models.dart';
 import 'package:ventio_native_client/src/records/local_record_permissions_repository.dart';
 import 'package:ventio_native_client/src/schema/local_schema_repository.dart';
 
@@ -24,7 +25,7 @@ const _ownerPassword = 'S047-Revision-History-Owner-2026!';
 const _memberUsername = 's047-history-member';
 const _memberPassword = 'S047-Revision-History-Member-2026!';
 const _moduleId = 'com.example.s047_revision_history';
-const _recordId = 's047-record-opaque-01';
+const _recordId = '04700000-0000-4000-8000-000000000001';
 const _scope = RecordScope(
   organizationId: 's047-history-org',
   companyId: 's047-history-company',
@@ -41,13 +42,13 @@ Map<String, dynamic> _docType() => {
   'schemaVersion': 1,
   'kind': 'operational',
   'label': 'Asset',
-  'labelKey': 'extension.s047_revision_history.asset.name',
+  'labelKey': 'extension.com_example_s047_revision_history.asset.name',
   'operations': ['read', 'create', 'update', 'delete'],
   'permissions': {
-    'read': 'extension.s047_revision_history.asset.read',
-    'create': 'extension.s047_revision_history.asset.create',
-    'update': 'extension.s047_revision_history.asset.update',
-    'delete': 'extension.s047_revision_history.asset.delete',
+    'read': 'extension.com_example_s047_revision_history.asset.read',
+    'create': 'extension.com_example_s047_revision_history.asset.create',
+    'update': 'extension.com_example_s047_revision_history.asset.update',
+    'delete': 'extension.com_example_s047_revision_history.asset.delete',
   },
   'fields': [
     {
@@ -56,7 +57,7 @@ Map<String, dynamic> _docType() => {
       'required': true,
       'maxLength': 120,
       'label': 'Name',
-      'labelKey': 'extension.s047_revision_history.asset.name',
+      'labelKey': 'extension.com_example_s047_revision_history.asset.name',
     },
     {
       'name': 'ownerKey',
@@ -64,7 +65,7 @@ Map<String, dynamic> _docType() => {
       'required': true,
       'maxLength': 120,
       'label': 'Owner key',
-      'labelKey': 'extension.s047_revision_history.asset.owner',
+      'labelKey': 'extension.com_example_s047_revision_history.asset.owner',
     },
     {
       'name': 'secret',
@@ -72,18 +73,18 @@ Map<String, dynamic> _docType() => {
       'required': false,
       'maxLength': 200,
       'label': 'Secret',
-      'labelKey': 'extension.s047_revision_history.asset.secret',
+      'labelKey': 'extension.com_example_s047_revision_history.asset.secret',
     },
     {
       'name': 'lines',
       'type': 'table',
       'required': false,
       'label': 'Lines',
-      'labelKey': 'extension.s047_revision_history.asset.lines',
+      'labelKey': 'extension.com_example_s047_revision_history.asset.lines',
       'childDocType': {
         'name': 'AssetLine',
         'label': 'Asset line',
-        'labelKey': 'extension.s047_revision_history.asset.line',
+        'labelKey': 'extension.com_example_s047_revision_history.asset.line',
         'fields': [
           {
             'name': 'item',
@@ -91,7 +92,8 @@ Map<String, dynamic> _docType() => {
             'required': true,
             'maxLength': 60,
             'label': 'Item',
-            'labelKey': 'extension.s047_revision_history.asset.line.item',
+            'labelKey':
+                'extension.com_example_s047_revision_history.asset.line.item',
           },
           {
             'name': 'quantity',
@@ -99,7 +101,8 @@ Map<String, dynamic> _docType() => {
             'required': true,
             'minValue': 1,
             'label': 'Quantity',
-            'labelKey': 'extension.s047_revision_history.asset.line.quantity',
+            'labelKey':
+                'extension.com_example_s047_revision_history.asset.line.quantity',
           },
         ],
       },
@@ -145,7 +148,7 @@ void main() {
   late LocalSchemaRepository policySchema;
   late LocalRecordPermissionsRepository rowPolicies;
   late LocalRecordFieldPermissionsRepository fieldPolicies;
-  late bool policyResourcesClosed;
+  bool policyResourcesClosed = true;
   late String ownerUserId;
 
   Future<void> installFixturePackage() async {
@@ -172,6 +175,15 @@ void main() {
       policyDatabase,
       databasePath,
     );
+    policyResourcesClosed = false;
+    // Register after the store/directory cleanup so this handle closes first.
+    addTearDown(() async {
+      if (!policyResourcesClosed) {
+        policyOwnerIdentity.signOutLocalOwner();
+        await policyTransactions.close();
+        policyResourcesClosed = true;
+      }
+    });
     policyOwnerIdentity = LocalIdentityRepository(
       transactions: policyTransactions,
       enforceIdentity: true,
@@ -239,6 +251,28 @@ void main() {
     ownerUserId = session!.userId;
   }
 
+  // Inspect internal row identity only in the disposable fixture database.
+  // The public record projection must never expose this bookkeeping key.
+  Future<String> storedChildIdentity() async {
+    final database = await databaseFactoryFfiNoIsolate.openDatabase(
+      databasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    try {
+      final rows = await database.query(
+        localRecordsTableName,
+        columns: ['data_json'],
+        where: 'record_id = ? AND module_id = ? AND doctype_name = ?',
+        whereArgs: [_recordId, _moduleId, 'Asset'],
+      );
+      expect(rows, hasLength(1));
+      final raw = jsonDecode(rows.single['data_json']! as String) as Map;
+      return (raw['lines'] as List).single[childRowIdentityKey] as String;
+    } finally {
+      await database.close();
+    }
+  }
+
   Future<List<dynamic>> readHistory({
     String recordId = _recordId,
     int limit = 100,
@@ -250,7 +284,9 @@ void main() {
   );
 
   setUp(() async {
+    policyResourcesClosed = true;
     temporary = await Directory.systemTemp.createTemp('ventio_s047_history_');
+    addTearDown(() => temporary.delete(recursive: true));
     final sourceRoot = Directory(p.join(temporary.path, 'source'));
     await sourceRoot.create();
     sourceSupportPath = sourceRoot.path;
@@ -261,6 +297,10 @@ void main() {
       path: databasePath,
       clock: () => now,
     );
+    addTearDown(() async {
+      store.signOutLocalOwner();
+      await store.close();
+    });
     await store.createLocalWorkspace(
       workspaceName: 'S047 revision history workspace',
       ownerDisplayName: 'Revision History Owner',
@@ -271,7 +311,10 @@ void main() {
     audit = LocalAuditTrailService(store);
     history = LocalRecordRevisionHistoryService(store);
     await installFixturePackage();
+  });
 
+  // Only the member-policy scenario needs a second identity and policy store.
+  Future<void> prepareMemberPolicies() async {
     final member = await store.createLocalUser(
       username: _memberUsername,
       displayName: 'S047 revision history member',
@@ -282,21 +325,10 @@ void main() {
     await store.assignLocalRole(userId: member.userId, roleId: memberRoleId);
     await grantMemberRecordRead();
     await seedOwnerPolicies();
-    policyResourcesClosed = false;
     await setMemberRowPolicy('ALLOW');
     await setMemberFieldPolicy('name', 'ALLOW');
     await setMemberFieldPolicy('ownerKey', 'ALLOW');
-  });
-
-  tearDown(() async {
-    if (!policyResourcesClosed) {
-      policyOwnerIdentity.signOutLocalOwner();
-      await policyTransactions.close();
-    }
-    store.signOutLocalOwner();
-    await store.close();
-    await temporary.delete(recursive: true);
-  });
+  }
 
   test(
     'create update no-op delete history is ordered by sequence at equal timestamps',
@@ -315,9 +347,13 @@ void main() {
           ],
         },
       );
-      final childId =
-          (created.values['lines'] as List).single[childRowIdentityKey]
-              as String;
+      expect(
+        ((created.values['lines'] as List).single as Map).containsKey(
+          childRowIdentityKey,
+        ),
+        isFalse,
+      );
+      final childId = await storedChildIdentity();
       final createdHistory = await readHistory();
       expect(createdHistory, hasLength(1));
       expect(createdHistory.single.reason, 'record.create');
@@ -440,6 +476,8 @@ void main() {
         'value': 2,
       });
     },
+    // Real SQLite and password verification exceeded the default 30s budget.
+    timeout: const Timeout(Duration(seconds: 90)),
   );
 
   test(
@@ -523,6 +561,8 @@ void main() {
       );
       expect(updated.revision, created.revision + 1);
     },
+    // Real SQLite and password verification exceeded the default 30s budget.
+    timeout: const Timeout(Duration(seconds: 90)),
   );
 
   test(
@@ -634,11 +674,14 @@ void main() {
         await contender.close();
       }
     },
+    // Real SQLite and password verification exceeded the default 30s budget.
+    timeout: const Timeout(Duration(seconds: 90)),
   );
 
   test(
     'member history uses live row and field policy with redaction and revocation',
     () async {
+      await prepareMemberPolicies();
       final created = await store.createRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
@@ -654,7 +697,8 @@ void main() {
         },
       );
       final childRow = (created.values['lines'] as List).single as Map;
-      final childId = childRow[childRowIdentityKey] as String;
+      expect(childRow.containsKey(childRowIdentityKey), isFalse);
+      final childId = await storedChildIdentity();
       await store.updateRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
@@ -785,6 +829,8 @@ void main() {
       expect(deniedTombstone.code, absentRecord.code);
       expect(deniedTombstone.message, absentRecord.message);
     },
+    // Real SQLite and password verification exceeded the default 30s budget.
+    timeout: const Timeout(Duration(seconds: 90)),
   );
 
   test(
@@ -815,6 +861,8 @@ void main() {
       expect(await readHistory(limit: 101), hasLength(100));
 
       now = now.add(const Duration(days: 366));
+      // The previous session has expired after advancing the store clock.
+      await authenticateOwner();
       record = await store.updateRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
@@ -828,6 +876,8 @@ void main() {
       expect(retained.single.currentRevision, record.revision);
       expect(retained.single.occurredAtUtc, now);
     },
+    // Real SQLite and password verification exceeded the default 30s budget.
+    timeout: const Timeout(Duration(seconds: 90)),
   );
 
   test(
@@ -846,8 +896,9 @@ void main() {
       );
       try {
         await fixtureDb.transaction((transaction) async {
+          final batch = transaction.batch();
           for (var index = 0; index < 10000; index++) {
-            await transaction.insert('local_record_revision_history', {
+            batch.insert('local_record_revision_history', {
               'revision_id': 's047-fixture-revision-$index',
               'record_id': 's047-fixture-record-$index',
               'module_id': _moduleId,
@@ -860,6 +911,7 @@ void main() {
               'changes_json': '[]',
             });
           }
+          await batch.commit(noResult: true);
         });
       } finally {
         await fixtureDb.close();
@@ -887,6 +939,8 @@ void main() {
       }
       expect((await readHistory()).first.currentRevision, updated.revision);
     },
+    // Real SQLite and password verification exceeded the default 30s budget.
+    timeout: const Timeout(Duration(seconds: 90)),
   );
 
   test(
@@ -907,15 +961,66 @@ void main() {
         expectedRevision: created.revision,
         values: {'name': 'Pending business record updated'},
       );
-      await store.markRecordPending(
-        recordId: _recordId,
-        scope: _scope,
-        commandId: 's020-s047-pending-marker',
-      );
       final originalHistory = await readHistory();
+      expect(originalHistory, hasLength(2));
       final sourceEvents = originalHistory
           .map((entry) => entry.revisionId)
           .toSet();
+
+      // Keep an ordinary local record to verify history through the restored
+      // authenticated service. Pending Host records must remain inaccessible
+      // from standalone mode, even though backup preserves their bytes.
+      const localRecordId = '04700000-0000-4000-8000-000000000002';
+      await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: localRecordId,
+        scope: _scope,
+        values: {'name': 'Local history record', 'ownerKey': 'member-a'},
+      );
+      final localHistory = await readHistory(recordId: localRecordId);
+      expect(localHistory, hasLength(1));
+      await expectLater(
+        store.markRecordPending(
+          recordId: _recordId,
+          scope: _scope,
+          commandId: 's020-s047-pending-marker',
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'HOST_OPERATION_DISABLED',
+          ),
+        ),
+      );
+      // The existing Host-compatible backup fixture uses this same mode.
+      final hostStore = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: databasePath,
+        enforceLocalIdentity: false,
+        singleInstance: false,
+        clock: () => now,
+      );
+      try {
+        await hostStore.markRecordPending(
+          recordId: _recordId,
+          scope: _scope,
+          commandId: 's020-s047-pending-marker',
+        );
+      } finally {
+        await hostStore.close();
+      }
+      await expectLater(
+        readHistory(),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_RECORD_PERMISSION_DENIED',
+          ),
+        ),
+      );
 
       final backupParent = Directory(p.join(temporary.path, 'backups'));
       final targetRoot = Directory(p.join(temporary.path, 'target'));
@@ -936,9 +1041,6 @@ void main() {
             clock: () => now,
           );
       await attachments.close();
-      policyOwnerIdentity.signOutLocalOwner();
-      await policyTransactions.close();
-      policyResourcesClosed = true;
       await store.close();
 
       final restore = LocalWorkspaceRestoreService(
@@ -961,7 +1063,10 @@ void main() {
       );
       history = LocalRecordRevisionHistoryService(store);
       expect(await store.requiresLocalOwnerReauthentication(), isTrue);
-      await expectLater(readHistory(), throwsA(isA<ExtensionStoreException>()));
+      await expectLater(
+        readHistory(recordId: localRecordId),
+        throwsA(isA<ExtensionStoreException>()),
+      );
       await store.reconfigureRestoredLocalOwner(
         ownerDisplayName: 'S047 Restored Owner',
         username: 's047-restored-owner',
@@ -979,19 +1084,63 @@ void main() {
         password: 'S047-Restored-Owner-2026!',
       );
       expect(await store.requiresLocalOwnerReauthentication(), isFalse);
-      final restoredHistory = await readHistory();
+      final restoredHistory = await readHistory(recordId: localRecordId);
       expect(
-        restoredHistory.map((entry) => entry.revisionId).toSet(),
-        containsAll(sourceEvents),
+        restoredHistory.map((entry) => entry.revisionId),
+        orderedEquals(localHistory.map((entry) => entry.revisionId)),
       );
-      final restoredRecord = await store.getRecord(
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        recordId: _recordId,
-        scope: _scope,
+      expect(
+        await store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: _recordId,
+          scope: _scope,
+        ),
+        isNull,
       );
-      expect(restoredRecord!.pendingCommandId, 's020-s047-pending-marker');
-      expect(restoredRecord.authorityState, 'PENDING');
+      await expectLater(
+        readHistory(),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_RECORD_PERMISSION_DENIED',
+          ),
+        ),
+      );
+      // Inspect the restored synthetic database, not the standalone API,
+      // to prove the pending marker AND its original history survived.
+      final restoredDb = await databaseFactoryFfiNoIsolate.openDatabase(
+        restoredPath,
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      try {
+        final pending = await restoredDb.query(
+          localRecordsTableName,
+          columns: ['pending_command_id', 'authority_state'],
+          where: 'record_id = ?',
+          whereArgs: [_recordId],
+        );
+        expect(pending, hasLength(1));
+        expect(
+          pending.single['pending_command_id'],
+          's020-s047-pending-marker',
+        );
+        expect(pending.single['authority_state'], 'PENDING');
+        final revisions = await restoredDb.query(
+          'local_record_revision_history',
+          columns: ['revision_id'],
+          where: 'record_id = ? AND module_id = ? AND doctype_name = ?',
+          whereArgs: [_recordId, _moduleId, 'Asset'],
+        );
+        expect(
+          revisions.map((row) => row['revision_id']).toSet(),
+          sourceEvents,
+        );
+      } finally {
+        await restoredDb.close();
+      }
     },
+    timeout: const Timeout(Duration(seconds: 90)),
   );
 }

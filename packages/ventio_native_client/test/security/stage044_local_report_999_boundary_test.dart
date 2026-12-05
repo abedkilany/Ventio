@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +8,7 @@ import 'package:ventio_native_client/src/identity/local_identity_repository.dart
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
 import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
+import 'package:ventio_native_client/src/records/local_record_models.dart';
 import 'package:ventio_native_client/src/schema/local_schema_repository.dart';
 
 // S044-REPORT01 and S044-FILTER01. The report must return the complete
@@ -27,12 +29,12 @@ Map<String, dynamic> _docType() => {
   'schemaVersion': 1,
   'kind': 'operational',
   'label': 'Asset',
-  'labelKey': 'extension.com_example.s044_report_999_boundary.asset.name',
+  'labelKey': 'extension.com_example_s044_report_999_boundary.asset.name',
   'operations': ['read', 'create', 'update'],
   'permissions': {
-    'read': 'extension.com_example.s044_report_999_boundary.asset.read',
-    'create': 'extension.com_example.s044_report_999_boundary.asset.create',
-    'update': 'extension.com_example.s044_report_999_boundary.asset.update',
+    'read': 'extension.com_example_s044_report_999_boundary.asset.read',
+    'create': 'extension.com_example_s044_report_999_boundary.asset.create',
+    'update': 'extension.com_example_s044_report_999_boundary.asset.update',
   },
   'fields': [
     {
@@ -42,7 +44,7 @@ Map<String, dynamic> _docType() => {
       'maxLength': 80,
       'label': 'Owner key',
       'labelKey':
-          'extension.com_example.s044_report_999_boundary.asset.field.owner_key',
+          'extension.com_example_s044_report_999_boundary.asset.field.owner_key',
     },
     {
       'name': 'category',
@@ -51,7 +53,7 @@ Map<String, dynamic> _docType() => {
       'maxLength': 80,
       'label': 'Category',
       'labelKey':
-          'extension.com_example.s044_report_999_boundary.asset.field.category',
+          'extension.com_example_s044_report_999_boundary.asset.field.category',
     },
     {
       'name': 'amount',
@@ -59,7 +61,7 @@ Map<String, dynamic> _docType() => {
       'required': true,
       'label': 'Amount',
       'labelKey':
-          'extension.com_example.s044_report_999_boundary.asset.field.amount',
+          'extension.com_example_s044_report_999_boundary.asset.field.amount',
     },
     {
       'name': 'secretTag',
@@ -68,12 +70,12 @@ Map<String, dynamic> _docType() => {
       'maxLength': 100,
       'label': 'Secret tag',
       'labelKey':
-          'extension.com_example.s044_report_999_boundary.asset.field.secret_tag',
+          'extension.com_example_s044_report_999_boundary.asset.field.secret_tag',
     },
   ],
   'ui': {
     'listColumns': ['category', 'amount'],
-    'formFields': ['category', 'amount'],
+    'formFields': ['category', 'amount', 'ownerKey', 'secretTag'],
   },
 };
 
@@ -82,7 +84,7 @@ Map<String, dynamic> _report() => {
   'docType': 'Asset',
   'label': 'Category totals',
   'labelKey':
-      'extension.com_example.s044_report_999_boundary.report.category_totals',
+      'extension.com_example_s044_report_999_boundary.report.category_totals',
   'filters': const <String>[],
   'groupBy': 'category',
   'sortBy': 'category',
@@ -93,7 +95,7 @@ Map<String, dynamic> _report() => {
       'operation': 'count',
       'label': 'Count',
       'labelKey':
-          'extension.com_example.s044_report_999_boundary.report.category_totals.count',
+          'extension.com_example_s044_report_999_boundary.report.category_totals.count',
     },
     {
       'id': 'total',
@@ -101,7 +103,7 @@ Map<String, dynamic> _report() => {
       'field': 'amount',
       'label': 'Total',
       'labelKey':
-          'extension.com_example.s044_report_999_boundary.report.category_totals.total',
+          'extension.com_example_s044_report_999_boundary.report.category_totals.total',
     },
   ],
 };
@@ -231,14 +233,42 @@ void main() {
       );
     }
 
-    for (var index = 0; index < 999; index++) {
-      await createRecord(
-        recordId: 'member-row-$index',
-        ownerKey: 'member-a',
-        amount: 1,
-        secretTag: 'S044-999-PRIVATE-$index',
-      );
-    }
+    await createRecord(
+      recordId: 'member-row-0',
+      ownerKey: 'member-a',
+      amount: 1,
+      secretTag: 'S044-999-PRIVATE-0',
+    );
+    // The fixture exercises report reads, not bulk record creation. Keep a
+    // real owner-created row and batch the remaining synthetic records.
+    await fieldTransactions.runRetryingWrite((transaction) async {
+      final batch = transaction.batch();
+      for (var index = 1; index < 999; index++) {
+        batch.insert(localRecordsTableName, {
+          'record_id': 'member-row-$index',
+          'module_id': _moduleId,
+          'doctype_name': 'Asset',
+          'organization_id': _scope.organizationId,
+          'company_id': _scope.companyId,
+          'branch_id': _scope.branchId,
+          'data_json': jsonEncode({
+            'ownerKey': 'member-a',
+            'category': 'all',
+            'amount': 1,
+            'secretTag': 'S044-999-PRIVATE-$index',
+          }),
+          'schema_version': 1,
+          'revision': 1,
+          'sync_state': 'LOCAL_ONLY',
+          'authority_state': 'LOCAL_ONLY',
+          'document_status': 0,
+          'is_deleted': 0,
+          'created_at_utc': '2026-12-02T10:00:00.000Z',
+          'updated_at_utc': '2026-12-02T10:00:00.000Z',
+        });
+      }
+      await batch.commit(noResult: true);
+    });
     await createRecord(
       recordId: 'other-owner-sentinel',
       ownerKey: 'member-b',

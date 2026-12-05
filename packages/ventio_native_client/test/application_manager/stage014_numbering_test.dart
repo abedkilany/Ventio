@@ -327,6 +327,7 @@ void main() {
   test('S014-AC06 monthly period changes and safe explicit reset', () async {
     expect((await create('jan')).values['documentNumber'], 'INV-2026-01-0001');
     clockValue = DateTime.utc(2026, 2, 1);
+    await signIn(store);
     expect((await create('feb')).values['documentNumber'], 'INV-2026-02-0001');
     await expectLater(
       store.resetDocumentNumberSequence(
@@ -364,6 +365,7 @@ void main() {
       'INV-2026-0001',
     );
     clockValue = DateTime.utc(2027, 1, 1);
+    await signIn(store);
     expect(
       (await create('annual-2', typeName: 'Annual')).values['documentNumber'],
       'INV-2027-0001',
@@ -395,6 +397,7 @@ void main() {
       );
       await create('configured');
       clockValue = DateTime.utc(2026, 2, 1);
+      await signIn(store);
       final changedDefinition = _definition(
         'com.example.numbering',
         'Invoice',

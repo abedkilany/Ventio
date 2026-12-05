@@ -41,7 +41,12 @@ class ExtensionBundle {
   String get moduleId => manifest.moduleId;
   String get version => manifest.version;
 
-  factory ExtensionBundle.fromJson(Map<String, dynamic> source) {
+  /// Sensitive metadata is opt-in for the standalone local package engine.
+  /// The default retains the operational-only Host package boundary.
+  factory ExtensionBundle.fromJson(
+    Map<String, dynamic> source, {
+    bool allowSensitiveDocTypes = false,
+  }) {
     _validateJsonTree(source);
     _checkKeys(
         source,
@@ -182,6 +187,7 @@ class ExtensionBundle {
             'pageTitleKey',
             'pageIcon',
             'pageOrder',
+            'pageLayout',
           },
           'ui');
       final fields = requireList(json, 'fields');
@@ -346,8 +352,10 @@ class ExtensionBundle {
         docTypeJson.map(DocTypeDefinition.fromJson).toList(growable: false);
     if (docTypes.any(
       (type) => type.actions.any(
-        (action) => !docTypeNames.contains(action.targetDocType) ||
-            (const {'openRecord', 'editRecord', 'deleteRecord'}.contains(action.kind) &&
+        (action) =>
+            !docTypeNames.contains(action.targetDocType) ||
+            (const {'openRecord', 'editRecord', 'deleteRecord'}
+                    .contains(action.kind) &&
                 action.targetDocType != type.name),
       ),
     )) {
@@ -444,11 +452,13 @@ class ExtensionBundle {
         !names.containsAll(manifest.docTypes) ||
         docTypes.any(
           (type) =>
-              type.moduleId != manifest.moduleId || type.kind != 'operational',
+              type.moduleId != manifest.moduleId ||
+              (type.kind != 'operational' &&
+                  !(allowSensitiveDocTypes && type.kind == 'sensitive')),
         )) {
       throw const ContractError(
         'INVALID_EXTENSION_BUNDLE',
-        'DocTypes must uniquely match the package manifest and remain operational.',
+        'DocTypes must uniquely match the package manifest and use supported kinds.',
       );
     }
 
@@ -633,6 +643,29 @@ class ExtensionBundle {
       semverParts(minimum);
       dependencyVersions[id] = minimum;
     }
+    if (docTypes.any((type) {
+      final layout = type.pageLayout;
+      if (layout == null) return false;
+      return _pageLayoutNodes(layout.root).any((node) {
+        final binding = node.binding;
+        if (binding == null) return false;
+        if (binding.moduleId == manifest.moduleId) {
+          final matching = docTypes.where(
+            (candidate) => candidate.name == binding.docType,
+          );
+          if (matching.isEmpty) return true;
+          final target = matching.first;
+          return (node.type == 'list' && !target.operations.contains('read')) ||
+              (node.type == 'form' && !target.operations.contains('create'));
+        }
+        return !dependencyVersions.containsKey(binding.moduleId);
+      });
+    })) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'Page layout bindings must target a packaged DocType or declared dependency.',
+      );
+    }
     if (dependencyVersions.keys
             .toSet()
             .difference(manifest.dependencies.toSet())
@@ -788,6 +821,13 @@ class ExtensionBundle {
         'dependencyVersions': dependencyVersions,
         'englishCatalog': englishCatalog,
       };
+}
+
+Iterable<PageLayoutNode> _pageLayoutNodes(PageLayoutNode root) sync* {
+  yield root;
+  for (final child in root.children) {
+    yield* _pageLayoutNodes(child);
+  }
 }
 
 final RegExp _moduleId = RegExp(r'^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$');

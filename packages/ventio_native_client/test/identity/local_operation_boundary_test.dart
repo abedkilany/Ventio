@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
@@ -10,7 +9,6 @@ import 'package:ventio_native_client/src/applications/application_lifecycle_repo
 import 'package:ventio_native_client/src/applications/local_extension.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
-import 'package:ventio_native_client/src/local_data/local_store_contracts.dart';
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
 import 'package:ventio_native_client/src/records/local_numbering_repository.dart';
 import 'package:ventio_native_client/src/records/local_record_deletion_repository.dart';
@@ -191,7 +189,7 @@ void main() {
   late LocalRoleSummary denyRole;
   _RevokingOperationIdentity? revocationIdentity;
 
-  final clock = () => DateTime.utc(2026, 12, 1, 12);
+  DateTime clock() => DateTime.utc(2026, 12, 1, 12);
 
   Future<void> allow(String key) => ownerIdentity
       .setLocalRolePermission(
@@ -300,9 +298,9 @@ void main() {
       scope: _scope,
       values: const {'name': 'Related target'},
     );
-    operationBundle = await setup.exportBundle(_moduleId);
     operationPackage = await setup.exportLocalPackage(_moduleId);
     await setup.saveDocType(_numberedDocType());
+    operationBundle = await setup.exportBundle(_moduleId);
     await setup.createRecord(
       moduleId: _hierarchyModuleId,
       docTypeName: 'Category',
@@ -960,7 +958,10 @@ void main() {
       expect(await extensionState(), ExtensionState.active.databaseValue);
 
       await allow('platform.extensions.read');
-      expect((await catalog.listExtensions()).single.moduleId, _moduleId);
+      expect(
+        (await catalog.listExtensions()).map((extension) => extension.moduleId),
+        unorderedEquals([_moduleId, _hierarchyModuleId]),
+      );
       await allow('platform.extensions.manage');
       await catalog.createExtension(
         moduleId: 'com.example.granted_package',
@@ -1316,6 +1317,7 @@ void main() {
       expect(await recordCount(), 2);
 
       await allow('platform.extensions.read');
+      await allow('platform.records.read');
       expect(
         await numbering.previewDocumentNumber(
           moduleId: _moduleId,
@@ -1452,7 +1454,8 @@ void main() {
       );
       expect(
         await database.rawQuery(
-          'SELECT COUNT(*) AS row_count FROM local_numbering_counters',
+          'SELECT COUNT(*) AS row_count FROM local_numbering_counters WHERE module_id = ? AND doctype_name = ?',
+          [_moduleId, 'Asset'],
         ),
         everyElement(containsPair('row_count', 0)),
       );

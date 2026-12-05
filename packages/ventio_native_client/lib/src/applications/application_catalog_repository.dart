@@ -212,9 +212,9 @@ class LocalApplicationCatalogRepository
 
   Future<ExtensionBundle> _requireActiveInstalledBundle(
     DatabaseExecutor executor,
-    String moduleId,
-    {bool requireActive = true}
-  ) async {
+    String moduleId, {
+    bool requireActive = true,
+  }) async {
     final rows = await executor.query(
       localExtensionsTableName,
       where: 'module_id = ?',
@@ -240,7 +240,10 @@ class LocalApplicationCatalogRepository
       if (decoded is! Map || decoded.keys.any((key) => key is! String)) {
         throw const FormatException('Invalid installed package snapshot.');
       }
-      bundle = ExtensionBundle.fromJson(decoded.cast<String, dynamic>());
+      bundle = ExtensionBundle.fromJson(
+        decoded.cast<String, dynamic>(),
+        allowSensitiveDocTypes: true,
+      );
     } on Object {
       throw _sharedOperationUnavailable();
     }
@@ -359,28 +362,28 @@ class LocalApplicationCatalogRepository
     try {
       await _captureAuthorizationDenial(
         () => _transactions.runRetryingWrite((transaction) async {
-        await _identity.requireLocalPermissionWithin(
-          transaction,
-          'platform.extensions.manage',
-        );
-        await validateDependencyGraph(
-          transaction,
-          moduleId: id,
-          dependencies: normalizedDependencies,
-        );
-        await validateDependencyTargets(transaction, normalizedDependencies);
-        await transaction.insert(localExtensionsTableName, {
-          'module_id': id,
-          'display_name': name,
-          'description': summary,
-          'version': version,
-          'dependencies_json': canonicalJson(normalizedDependencies),
-          'reports_json': '[]',
-          'print_formats_json': '[]',
-          'state': ExtensionState.draft.databaseValue,
-          'created_at_utc': now,
-          'updated_at_utc': now,
-        }, conflictAlgorithm: ConflictAlgorithm.abort);
+          await _identity.requireLocalPermissionWithin(
+            transaction,
+            'platform.extensions.manage',
+          );
+          await validateDependencyGraph(
+            transaction,
+            moduleId: id,
+            dependencies: normalizedDependencies,
+          );
+          await validateDependencyTargets(transaction, normalizedDependencies);
+          await transaction.insert(localExtensionsTableName, {
+            'module_id': id,
+            'display_name': name,
+            'description': summary,
+            'version': version,
+            'dependencies_json': canonicalJson(normalizedDependencies),
+            'reports_json': '[]',
+            'print_formats_json': '[]',
+            'state': ExtensionState.draft.databaseValue,
+            'created_at_utc': now,
+            'updated_at_utc': now,
+          }, conflictAlgorithm: ConflictAlgorithm.abort);
         }),
         correlationId: correlationId,
       );
@@ -459,66 +462,66 @@ class LocalApplicationCatalogRepository
     }
     await _captureAuthorizationDenial(
       () => _transactions.runRetryingWrite((transaction) async {
-      await _identity.requireLocalPermissionWithin(
-        transaction,
-        'platform.extensions.manage',
-      );
-      final rows = await transaction.query(
-        localExtensionsTableName,
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-        limit: 1,
-      );
-      if (rows.isEmpty) throw StateError('Unknown extension: $moduleId');
-      final existing = LocalExtension.fromRow(rows.single);
-      if (compareSemver(version, existing.version) < 0) {
-        throw const ExtensionStoreException(
-          'VERSION_DOWNGRADE',
-          'Extension versions cannot move backwards.',
+        await _identity.requireLocalPermissionWithin(
+          transaction,
+          'platform.extensions.manage',
         );
-      }
-      final nextDependencies = normalizeLocalDependencies(
-        moduleId,
-        dependencies ?? existing.dependencies,
-      );
-      if (existing.displayName == name &&
-          existing.description == summary &&
-          existing.version == version &&
-          sameLocalDependencies(existing.dependencies, nextDependencies)) {
-        return;
-      }
-      if (existing.state == ExtensionState.active &&
-          !sameLocalDependencies(existing.dependencies, nextDependencies)) {
-        throw const ExtensionStoreException(
-          'DISABLE_BEFORE_DEPENDENCY_CHANGE',
-          'Disable the extension before changing its dependencies.',
+        final rows = await transaction.query(
+          localExtensionsTableName,
+          where: 'module_id = ?',
+          whereArgs: [moduleId],
+          limit: 1,
         );
-      }
-      await validateDependencyGraph(
-        transaction,
-        moduleId: moduleId,
-        dependencies: nextDependencies,
-      );
-      await validateDependencyTargets(transaction, nextDependencies);
-      await validateDependentsForVersion(transaction, moduleId, version);
-      await transaction.update(
-        localExtensionsTableName,
-        {
-          'display_name': name,
-          'description': summary,
-          'version': version,
-          'dependencies_json': canonicalJson(nextDependencies),
-          'updated_at_utc': _clock().toUtc().toIso8601String(),
-        },
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-      );
-      await auditEvents?.appendSuccess(
-        transaction,
-        action: 'package.update',
-        targetKind: 'package',
-        correlationId: correlationId,
-      );
+        if (rows.isEmpty) throw StateError('Unknown extension: $moduleId');
+        final existing = LocalExtension.fromRow(rows.single);
+        if (compareSemver(version, existing.version) < 0) {
+          throw const ExtensionStoreException(
+            'VERSION_DOWNGRADE',
+            'Extension versions cannot move backwards.',
+          );
+        }
+        final nextDependencies = normalizeLocalDependencies(
+          moduleId,
+          dependencies ?? existing.dependencies,
+        );
+        if (existing.displayName == name &&
+            existing.description == summary &&
+            existing.version == version &&
+            sameLocalDependencies(existing.dependencies, nextDependencies)) {
+          return;
+        }
+        if (existing.state == ExtensionState.active &&
+            !sameLocalDependencies(existing.dependencies, nextDependencies)) {
+          throw const ExtensionStoreException(
+            'DISABLE_BEFORE_DEPENDENCY_CHANGE',
+            'Disable the extension before changing its dependencies.',
+          );
+        }
+        await validateDependencyGraph(
+          transaction,
+          moduleId: moduleId,
+          dependencies: nextDependencies,
+        );
+        await validateDependencyTargets(transaction, nextDependencies);
+        await validateDependentsForVersion(transaction, moduleId, version);
+        await transaction.update(
+          localExtensionsTableName,
+          {
+            'display_name': name,
+            'description': summary,
+            'version': version,
+            'dependencies_json': canonicalJson(nextDependencies),
+            'updated_at_utc': _clock().toUtc().toIso8601String(),
+          },
+          where: 'module_id = ?',
+          whereArgs: [moduleId],
+        );
+        await auditEvents?.appendSuccess(
+          transaction,
+          action: 'package.update',
+          targetKind: 'package',
+          correlationId: correlationId,
+        );
       }),
       correlationId: correlationId,
     );

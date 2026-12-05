@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -76,7 +77,7 @@ Map<String, dynamic> _docType({bool sections = true}) => {
         'expression': {
           'op': 'add',
           'left': {'op': 'field', 'name': 'quantity'},
-          'right': {'op': 'literal', 'value': 1},
+          'right': {'op': 'literal', 'value': '1'},
         },
         'rounding': 'reject',
       },
@@ -142,6 +143,78 @@ Map<String, dynamic> _sealLocalPackage(Map<String, dynamic> source) {
         .convert(utf8.encode(canonicalJson(payload)))
         .toString(),
   };
+}
+
+Future<void> _revealBuilderControl(WidgetTester tester, Finder finder) async {
+  if (finder.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      finder,
+      260,
+      scrollable: find.byType(Scrollable).first,
+    );
+  }
+  await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
+  await tester.pumpAndSettle();
+  expect(finder.hitTestable(), findsOneWidget);
+}
+
+Future<Completer<bool?>> _openBuilder(
+  WidgetTester tester,
+  LocalExtensionStore store,
+  Map<String, dynamic> metadata,
+) async {
+  final result = Completer<bool?>();
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () async {
+              result.complete(
+                await Navigator.of(context).push<bool>(
+                  MaterialPageRoute<bool>(
+                    builder: (_) => DocTypeBuilderPage(
+                      store: store,
+                      moduleId: _moduleId,
+                      existing: metadata,
+                    ),
+                  ),
+                ),
+              );
+            },
+            child: const Text('Open S051 Builder'),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('Open S051 Builder'));
+  await tester.pumpAndSettle();
+  return result;
+}
+
+Future<void> _saveBuilder(WidgetTester tester, Completer<bool?> result) async {
+  final save = find.text('Save DocType');
+  await _revealBuilderControl(tester, save);
+  await tester.runAsync(() => tester.tap(save.hitTestable()));
+  final deadline = Stopwatch()..start();
+  while (!result.isCompleted && deadline.elapsed < const Duration(seconds: 8)) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump(const Duration(milliseconds: 20));
+    final snackbars = find.byType(SnackBar).evaluate().toList();
+    if (snackbars.isNotEmpty) {
+      final message = (snackbars.first.widget as SnackBar).content;
+      fail('Builder rejected save: $message');
+    }
+    if (find.byType(AlertDialog).evaluate().isNotEmpty) {
+      fail('Unexpected schema review dialog during presentation-only save.');
+    }
+  }
+  expect(result.isCompleted, isTrue, reason: 'Builder did not finish saving.');
+  expect(await result.future, isTrue, reason: 'Builder did not confirm save.');
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -242,16 +315,19 @@ void main() {
   testWidgets('S051-FORM02 legacy flat metadata renders without migration', (
     tester,
   ) async {
-    final temporary = await Directory.systemTemp.createTemp('s051_legacy_');
-    final store = await LocalExtensionStore.open(
-      factory: databaseFactoryFfiNoIsolate,
-      path: '${temporary.path}${Platform.pathSeparator}workspace.sqlite3',
-      enforceLocalIdentity: false,
-    );
-    addTearDown(() async {
-      await store.close();
-      await temporary.delete(recursive: true);
-    });
+    final store = (await tester.runAsync(() async {
+      final temporary = await Directory.systemTemp.createTemp('s051_legacy_');
+      addTearDown(() async {
+        await temporary.delete(recursive: true);
+      });
+      final opened = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: '${temporary.path}${Platform.pathSeparator}workspace.sqlite3',
+        enforceLocalIdentity: false,
+      );
+      addTearDown(opened.close);
+      return opened;
+    }))!;
     final metadata = _docType(sections: false);
     await tester.pumpWidget(
       MaterialApp(
@@ -280,73 +356,76 @@ void main() {
   testWidgets(
     'S051-BUILDER01 Builder reorder, save, reopen and preview keep records unchanged',
     (tester) async {
-      final temporary = await Directory.systemTemp.createTemp('s051_builder_');
-      final store = await LocalExtensionStore.open(
-        factory: databaseFactoryFfiNoIsolate,
-        path: '${temporary.path}${Platform.pathSeparator}workspace.sqlite3',
-        enforceLocalIdentity: false,
-      );
-      addTearDown(() async {
-        await store.close();
-        await temporary.delete(recursive: true);
-      });
+      final (store, original, before) = (await tester.runAsync(() async {
+        final temporary = await Directory.systemTemp.createTemp(
+          's051_builder_',
+        );
+        addTearDown(() async {
+          await temporary.delete(recursive: true);
+        });
+        final store = await LocalExtensionStore.open(
+          factory: databaseFactoryFfiNoIsolate,
+          path: '${temporary.path}${Platform.pathSeparator}workspace.sqlite3',
+          enforceLocalIdentity: false,
+        );
+        addTearDown(store.close);
+        await store.createExtension(
+          moduleId: _moduleId,
+          displayName: 'S051 Form Sections',
+          description: 'Synthetic section layout fixture.',
+        );
+        final original = _docType();
+        await store.saveDocType(original);
+        await store.activate(_moduleId);
+        final before = await store.createRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Order',
+          recordId: 's051-layout-record',
+          scope: _scope,
+          values: {
+            'title': 'Pump',
+            'secret': 'never rendered to the member',
+            'quantity': 2,
+            'total': 3,
+            'lines': [
+              {'lineName': 'Bearing'},
+            ],
+          },
+        );
+        return (store, original, before);
+      }))!;
       tester.view.physicalSize = const Size(1200, 1600);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      await store.createExtension(
-        moduleId: _moduleId,
-        displayName: 'S051 Form Sections',
-        description: 'Synthetic section layout fixture.',
+      final saveResult = await _openBuilder(tester, store, original);
+      await tester.scrollUntilVisible(
+        find.text('Overview'),
+        260,
+        scrollable: find.byType(Scrollable).first,
       );
-      final original = _docType();
-      await store.saveDocType(original);
-      await store.activate(_moduleId);
-      final before = await store.createRecord(
-        moduleId: _moduleId,
-        docTypeName: 'Order',
-        recordId: 's051-layout-record',
-        scope: _scope,
-        values: {
-          'title': 'Pump',
-          'secret': 'never rendered to the member',
-          'quantity': 2,
-          'total': 3,
-          'lines': [
-            {'lineName': 'Bearing'},
-          ],
-        },
-      );
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: DocTypeBuilderPage(
-            store: store,
-            moduleId: _moduleId,
-            existing: original,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
       expect(find.text('Overview'), findsOneWidget);
       expect(find.text('Protected details'), findsOneWidget);
       expect(find.text('Calculated and child values'), findsOneWidget);
 
-      await tester.tap(
-        find.byKey(const ValueKey('s051-section-move-up:calculated')),
+      final moveUp = find.byKey(
+        const ValueKey('s051-section-move-up:calculated'),
       );
-      await tester.pumpAndSettle();
-      final save = find.text('Save DocType');
-      await tester.scrollUntilVisible(
-        save,
-        260,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(save);
-      await tester.pumpAndSettle();
+      // Move towards the first position, verifying the actual enabled control.
+      for (var move = 0; move < 2; move++) {
+        await _revealBuilderControl(tester, moveUp);
+        if (tester.widget<IconButton>(moveUp).onPressed == null) break;
+        await tester.tap(moveUp.hitTestable());
+        await tester.pumpAndSettle();
+      }
+      await _revealBuilderControl(tester, moveUp);
+      expect(tester.widget<IconButton>(moveUp).onPressed, isNull);
+      await _saveBuilder(tester, saveResult);
 
-      final saved = (await store.getDocType(_moduleId, 'Order'))!;
+      final saved = (await tester.runAsync(
+        () => store.getDocType(_moduleId, 'Order'),
+      ))!;
       final sections = (saved['ui']['formSections'] as List).cast<Map>().toList(
         growable: false,
       );
@@ -361,11 +440,13 @@ void main() {
       expect(saved['schemaVersion'], 1);
       expect(saved, isNot(contains('migrations')));
 
-      final after = (await store.getRecord(
-        moduleId: _moduleId,
-        docTypeName: 'Order',
-        recordId: before.recordId,
-        scope: _scope,
+      final after = (await tester.runAsync(
+        () => store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Order',
+          recordId: before.recordId,
+          scope: _scope,
+        ),
       ))!;
       expect(after.values, before.values);
       expect(after.revision, before.revision);
@@ -373,6 +454,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          key: const ValueKey('s051-reopened-builder'),
           home: DocTypeBuilderPage(
             store: store,
             moduleId: _moduleId,
@@ -381,6 +463,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Calculated and child values'),
+        260,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Calculated and child values'), findsOneWidget);
       expect(find.text('Overview'), findsOneWidget);
 
@@ -411,69 +498,62 @@ void main() {
   testWidgets(
     'S051-BUILDER02 Builder creates a section from a legacy flat layout',
     (tester) async {
-      final temporary = await Directory.systemTemp.createTemp(
-        's051_add_section_',
-      );
-      final store = await LocalExtensionStore.open(
-        factory: databaseFactoryFfiNoIsolate,
-        path: '${temporary.path}${Platform.pathSeparator}workspace.sqlite3',
-        enforceLocalIdentity: false,
-      );
-      addTearDown(() async {
-        await store.close();
-        await temporary.delete(recursive: true);
-      });
+      final (store, legacy) = (await tester.runAsync(() async {
+        final temporary = await Directory.systemTemp.createTemp(
+          's051_add_section_',
+        );
+        addTearDown(() async {
+          await temporary.delete(recursive: true);
+        });
+        final store = await LocalExtensionStore.open(
+          factory: databaseFactoryFfiNoIsolate,
+          path: '${temporary.path}${Platform.pathSeparator}workspace.sqlite3',
+          enforceLocalIdentity: false,
+        );
+        addTearDown(store.close);
+        await store.createExtension(
+          moduleId: _moduleId,
+          displayName: 'S051 Legacy Layout',
+          description: 'Synthetic legacy flat layout fixture.',
+        );
+        final legacy = _docType(sections: false);
+        await store.saveDocType(legacy);
+        return (store, legacy);
+      }))!;
       tester.view.physicalSize = const Size(1200, 1600);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      await store.createExtension(
-        moduleId: _moduleId,
-        displayName: 'S051 Legacy Layout',
-        description: 'Synthetic legacy flat layout fixture.',
-      );
-      final legacy = _docType(sections: false);
-      await store.saveDocType(legacy);
-      await tester.pumpWidget(
-        MaterialApp(
-          home: DocTypeBuilderPage(
-            store: store,
-            moduleId: _moduleId,
-            existing: legacy,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
+      final saveResult = await _openBuilder(tester, store, legacy);
 
-      await tester.tap(find.byKey(const ValueKey('s051-section-add')));
+      final addSection = find.byKey(const ValueKey('s051-section-add'));
+      await _revealBuilderControl(tester, addSection);
+      await tester.tap(addSection.hitTestable());
       await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const ValueKey('s051-section-new-id')),
-        'summary',
-      );
-      await tester.enterText(
-        find.byKey(const ValueKey('s051-section-new-label')),
-        'Summary',
-      );
-      await tester.tap(find.byKey(const ValueKey('s051-section-create')));
+      final sectionId = find.byKey(const ValueKey('s051-section-new-id'));
+      final sectionLabel = find.byKey(const ValueKey('s051-section-new-label'));
+      final createSection = find.byKey(const ValueKey('s051-section-create'));
+      await _revealBuilderControl(tester, sectionId);
+      await tester.enterText(sectionId, 'summary');
+      await _revealBuilderControl(tester, sectionLabel);
+      await tester.enterText(sectionLabel, 'Summary');
+      await _revealBuilderControl(tester, createSection);
+      await tester.tap(createSection.hitTestable());
       await tester.pumpAndSettle();
       final titleMembership = find.byKey(
         const ValueKey('s051-section-field:summary:title'),
       );
-      await tester.ensureVisible(titleMembership);
-      await tester.tap(titleMembership);
+      await _revealBuilderControl(tester, titleMembership);
+      expect(tester.widget<CheckboxListTile>(titleMembership).value, isFalse);
+      await tester.tap(titleMembership.hitTestable());
       await tester.pumpAndSettle();
+      expect(tester.widget<CheckboxListTile>(titleMembership).value, isTrue);
 
-      final save = find.text('Save DocType');
-      await tester.scrollUntilVisible(
-        save,
-        260,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(save);
-      await tester.pumpAndSettle();
-      final saved = (await store.getDocType(_moduleId, 'Order'))!;
+      await _saveBuilder(tester, saveResult);
+      final saved = (await tester.runAsync(
+        () => store.getDocType(_moduleId, 'Order'),
+      ))!;
       final sections = (saved['ui']['formSections'] as List).cast<Map>().toList(
         growable: false,
       );
@@ -594,128 +674,143 @@ void main() {
   testWidgets(
     'S051-PROJECTION01 S043 projection omits denied fields and empty sections',
     (tester) async {
-      final temporary = await Directory.systemTemp.createTemp('s051_policy_');
-      final path =
-          '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
-      final seed = await LocalExtensionStore.open(
-        factory: databaseFactoryFfiNoIsolate,
-        path: path,
-        enforceLocalIdentity: false,
-        singleInstance: false,
-      );
-      await seed.createLocalWorkspace(
-        workspaceName: 'S051 Field Policy Workspace',
-        ownerDisplayName: 'Workspace Owner',
-        username: 'workspace-owner',
-        password: _ownerPassword,
-      );
-      await seed.createExtension(
-        moduleId: _moduleId,
-        displayName: 'S051 Form Sections',
-        description: 'Synthetic field projection fixture.',
-      );
-      await seed.saveDocType(_docType());
-      await seed.activate(_moduleId);
-      await seed.createRecord(
-        moduleId: _moduleId,
-        docTypeName: 'Order',
-        recordId: 's051-policy-record',
-        scope: _scope,
-        values: {
-          'title': 'Visible title',
-          'secret': 'S051-FORM-SECTION-SENTINEL',
-          'quantity': 2,
-          'total': 3,
-          'lines': [
-            {'lineName': 'Bearing'},
-          ],
-        },
-      );
-      final member = await seed.createLocalUser(
-        username: 's051-member',
-        displayName: 'S051 Member',
-        password: _memberPassword,
-      );
-      final role = await seed.createLocalRole(name: 'S051 Member Role');
-      await seed.assignLocalRole(userId: member.userId, roleId: role.roleId);
-      await seed.close();
+      final (memberStore, memberRecord) = (await tester.runAsync(() async {
+        final temporary = await Directory.systemTemp.createTemp('s051_policy_');
+        addTearDown(() async {
+          await temporary.delete(recursive: true);
+        });
+        final path =
+            '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+        final seed = await LocalExtensionStore.open(
+          factory: databaseFactoryFfiNoIsolate,
+          path: path,
+          enforceLocalIdentity: false,
+          singleInstance: false,
+        );
+        var seedClosed = false;
+        addTearDown(() async {
+          if (!seedClosed) await seed.close();
+        });
+        await seed.createLocalWorkspace(
+          workspaceName: 'S051 Field Policy Workspace',
+          ownerDisplayName: 'Workspace Owner',
+          username: 'workspace-owner',
+          password: _ownerPassword,
+        );
+        await seed.createExtension(
+          moduleId: _moduleId,
+          displayName: 'S051 Form Sections',
+          description: 'Synthetic field projection fixture.',
+        );
+        await seed.saveDocType(_docType());
+        await seed.activate(_moduleId);
+        await seed.createRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Order',
+          recordId: 's051-policy-record',
+          scope: _scope,
+          values: {
+            'title': 'Visible title',
+            'secret': 'S051-FORM-SECTION-SENTINEL',
+            'quantity': 2,
+            'total': 3,
+            'lines': [
+              {'lineName': 'Bearing'},
+            ],
+          },
+        );
+        final member = await seed.createLocalUser(
+          username: 's051-member',
+          displayName: 'S051 Member',
+          password: _memberPassword,
+        );
+        final role = await seed.createLocalRole(name: 'S051 Member Role');
+        await seed.assignLocalRole(userId: member.userId, roleId: role.roleId);
+        await seed.close();
+        seedClosed = true;
 
-      final database = await databaseFactoryFfiNoIsolate.openDatabase(
-        path,
-        options: OpenDatabaseOptions(singleInstance: false),
-      );
-      final transactions = LocalStoreTransactionCoordinator(database, path);
-      final ownerIdentity = LocalIdentityRepository(
-        transactions: transactions,
-        enforceIdentity: true,
-        clock: DateTime.now,
-      );
-      await ownerIdentity.authenticateLocalOwner(
-        username: 'workspace-owner',
-        password: _ownerPassword,
-      );
-      final ownerSchema = LocalSchemaRepository(
-        transactions: transactions,
-        identity: ownerIdentity,
-      );
-      final rowPolicies = LocalRecordPermissionsRepository(
-        transactions: transactions,
-        identity: ownerIdentity,
-        schema: ownerSchema,
-      );
-      for (final operation in ['read', 'create', 'update']) {
-        await rowPolicies.setPolicy(
+        final database = await databaseFactoryFfiNoIsolate.openDatabase(
+          path,
+          options: OpenDatabaseOptions(singleInstance: false),
+        );
+        final transactions = LocalStoreTransactionCoordinator(database, path);
+        addTearDown(transactions.close);
+        final ownerIdentity = LocalIdentityRepository(
+          transactions: transactions,
+          enforceIdentity: true,
+          clock: DateTime.now,
+        );
+        addTearDown(ownerIdentity.signOutLocalOwner);
+        await ownerIdentity.authenticateLocalOwner(
+          username: 'workspace-owner',
+          password: _ownerPassword,
+        );
+        final ownerSchema = LocalSchemaRepository(
+          transactions: transactions,
+          identity: ownerIdentity,
+        );
+        final rowPolicies = LocalRecordPermissionsRepository(
+          transactions: transactions,
+          identity: ownerIdentity,
+          schema: ownerSchema,
+        );
+        for (final operation in ['read', 'create', 'update']) {
+          await rowPolicies.setPolicy(
+            roleId: role.roleId,
+            moduleId: _moduleId,
+            docTypeName: 'Order',
+            operation: operation,
+            effect: 'ALLOW',
+            predicate: {'op': 'true'},
+          );
+          await ownerIdentity.setLocalRolePermission(
+            roleId: role.roleId,
+            permission: 'platform.records.$operation',
+            effect: LocalPermissionEffect.allow,
+          );
+        }
+        await LocalRecordFieldPermissionsRepository(
+          transactions: transactions,
+          identity: ownerIdentity,
+          schema: ownerSchema,
+        ).setPolicy(
           roleId: role.roleId,
           moduleId: _moduleId,
           docTypeName: 'Order',
-          operation: operation,
+          fieldPath: 'title',
+          operation: 'read',
           effect: 'ALLOW',
-          predicate: {'op': 'true'},
         );
-        await ownerIdentity.setLocalRolePermission(
-          roleId: role.roleId,
-          permission: 'platform.records.$operation',
-          effect: LocalPermissionEffect.allow,
+
+        final memberStore = await LocalExtensionStore.open(
+          factory: databaseFactoryFfiNoIsolate,
+          path: path,
+          enforceLocalIdentity: true,
+          singleInstance: false,
         );
-      }
-      await LocalRecordFieldPermissionsRepository(
-        transactions: transactions,
-        identity: ownerIdentity,
-        schema: ownerSchema,
-      ).setPolicy(
-        roleId: role.roleId,
-        moduleId: _moduleId,
-        docTypeName: 'Order',
-        fieldPath: 'title',
-        operation: 'read',
-        effect: 'ALLOW',
-      );
-
-      final memberStore = await LocalExtensionStore.open(
-        factory: databaseFactoryFfiNoIsolate,
-        path: path,
-        enforceLocalIdentity: true,
-        singleInstance: false,
-      );
-      await memberStore.internalAuthenticateLocalUser(
-        username: 's051-member',
-        password: _memberPassword,
-      );
-      final memberRecord = (await memberStore.getRecord(
-        moduleId: _moduleId,
-        docTypeName: 'Order',
-        recordId: 's051-policy-record',
-        scope: _scope,
-      ))!;
-      expect(memberRecord.values, {'title': 'Visible title'});
-
-      addTearDown(() async {
-        memberStore.signOutLocalOwner();
-        ownerIdentity.signOutLocalOwner();
-        await memberStore.close();
-        await transactions.close();
-        await temporary.delete(recursive: true);
-      });
+        addTearDown(() async {
+          memberStore.signOutLocalOwner();
+          await memberStore.close();
+        });
+        await memberStore.internalAuthenticateLocalUser(
+          username: 's051-member',
+          password: _memberPassword,
+        );
+        final memberRecord = (await memberStore.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Order',
+          recordId: 's051-policy-record',
+          scope: _scope,
+        ))!;
+        expect(memberRecord.values, {'title': 'Visible title'});
+        expect(memberRecord.readableFields, isNull);
+        expect(memberRecord.writableFields, isNull);
+        expect(memberRecord.creatableFields, isNull);
+        expect(memberRecord.localFormPermissions?.readableFields, {'title'});
+        expect(memberRecord.localFormPermissions?.writableFields, isEmpty);
+        expect(memberRecord.localFormPermissions?.creatableFields, isEmpty);
+        return (memberStore, memberRecord);
+      }))!;
       final definition = DocTypeDefinition.fromJson(_docType());
       await tester.pumpWidget(
         MaterialApp(

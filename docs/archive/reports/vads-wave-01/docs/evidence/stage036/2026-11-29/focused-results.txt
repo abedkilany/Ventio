@@ -1,0 +1,18 @@
+S036 focused evidence; commands executed from packages/ventio_native_client
+
+1. /workspace/.tools/flutter/bin/flutter test test/application_manager/stage036_application_cloning_test.dart --reporter expanded
+Exit: 0
+00:00 +3: All tests passed!
+Counts: 3 passed, 0 failed, 0 skipped.
+
+2. /workspace/.tools/flutter/bin/flutter analyze --no-pub
+Exit: 0
+No issues found. (ran in 1.8s)
+
+3. /workspace/.tools/flutter/bin/dart format --output=none --set-exit-if-changed lib/src/application_manager/local_application_cloning.dart lib/src/platform/applications/local_application_service.dart lib/src/application_builder/parts/extension_details.part.dart lib/ventio_native_client.dart test/application_manager/stage036_application_cloning_test.dart
+Exit: 0
+Formatted 5 files (0 changed).
+
+4. git diff --check
+Exit: 0
+Clean.

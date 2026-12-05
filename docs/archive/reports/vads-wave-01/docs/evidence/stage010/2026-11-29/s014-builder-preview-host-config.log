@@ -1,0 +1,5 @@
+COMMAND: flutter test --no-pub test/application_builder/extension_studio_test.dart --plain-name Generated forms preview numbers without standalone identity enforcement|Host-backed generated forms show provisional document names|DocType Builder saves declarative numbering settings --reporter expanded --timeout 240s
+00:00 +0: loading V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_builder/extension_studio_test.dart
+No tests ran.
+No tests match "Generated forms preview numbers without standalone identity enforcement|Host-backed generated forms show provisional document names|DocType Builder saves declarative numbering settings".
+EXIT_CODE=79

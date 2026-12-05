@@ -1,0 +1,31 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/backup/local_workspace_restore_service_test.dart
+lib/src/platform/backup/local_workspace_restore_service.dart:496:54: Error: Expected an identifier, but got '...'.
+Try inserting an identifier before '...'.
+      final resolved = p.normalize(p.join(root.path, ...p.posix.split(relative)));
+                                                     ^^^
+lib/src/platform/backup/local_workspace_restore_service.dart:496:57: Error: Expected ',' before this.
+      final resolved = p.normalize(p.join(root.path, ...p.posix.split(relative)));
+                                                        ^
+lib/src/platform/backup/local_workspace_restore_service.dart:496:65: Error: The argument type 'List<String>' can't be assigned to the parameter type 'String?'.
+ - 'List' is from 'dart:core'.
+      final resolved = p.normalize(p.join(root.path, ...p.posix.split(relative)));
+                                                                ^
+00:00 +0 -1: loading C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/backup/local_workspace_restore_service_test.dart [E]
+  Failed to load "C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/backup/local_workspace_restore_service_test.dart":
+  Compilation failed for testPath=C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/backup/local_workspace_restore_service_test.dart: lib/src/platform/backup/local_workspace_restore_service.dart:496:54: Error: Expected an identifier, but got '...'.
+  Try inserting an identifier before '...'.
+        final resolved = p.normalize(p.join(root.path, ...p.posix.split(relative)));
+                                                       ^^^
+  lib/src/platform/backup/local_workspace_restore_service.dart:496:57: Error: Expected ',' before this.
+        final resolved = p.normalize(p.join(root.path, ...p.posix.split(relative)));
+                                                          ^
+  lib/src/platform/backup/local_workspace_restore_service.dart:496:65: Error: The argument type 'List<String>' can't be assigned to the parameter type 'String?'.
+   - 'List' is from 'dart:core'.
+        final resolved = p.normalize(p.join(root.path, ...p.posix.split(relative)));
+                                                                  ^
+  .
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/backup/local_workspace_restore_service_test.dart: loading C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/backup/local_workspace_restore_service_test.dart
+EXIT_CODE=1

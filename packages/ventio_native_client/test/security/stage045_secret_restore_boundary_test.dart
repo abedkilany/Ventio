@@ -181,4 +181,144 @@ void main() {
       await _expectNoSecretInTree(restoreRoot, _platformSecret);
     },
   );
+
+  test(
+    'S020 post-S045 restore cannot revive old member credentials or grants',
+    () async {
+      const memberPassword = 'S020-Old-Member-Password-2026!';
+      const newMemberPassword = 'S020-New-Member-Password-2026!';
+      const username = 'restore-member';
+      const permission = 'platform.records.read';
+
+      final member = await source.createLocalUser(
+        username: username,
+        displayName: 'Original Member',
+        password: memberPassword,
+      );
+      final role = await source.createLocalRole(name: 'Restore reader');
+      await source.assignLocalRole(userId: member.userId, roleId: role.roleId);
+      await source.setLocalRolePermission(
+        roleId: role.roleId,
+        permission: permission,
+        effect: LocalPermissionEffect.allow,
+      );
+      expect(
+        await source.internalAuthenticateLocalUser(
+          username: username,
+          password: memberPassword,
+        ),
+        isNotNull,
+      );
+      await source.requireLocalPermission(permission);
+      expect(
+        await source.authenticateLocalOwner(
+          username: 'secret-restore-owner',
+          password: _ownerPassword,
+        ),
+        isNotNull,
+      );
+
+      final result =
+          await LocalWorkspaceBackupService(
+            factory: databaseFactoryFfiNoIsolate,
+          ).create(
+            records: source,
+            attachments: attachments,
+            destinationParent: backupRoot,
+          );
+      final restore = LocalWorkspaceRestoreService(
+        factory: databaseFactoryFfiNoIsolate,
+        spaceProbe: (_, _) async => true,
+      );
+      await restore.preflight(
+        backup: result.directory,
+        supportDirectory: restoreRoot,
+      );
+      await restore.restore(
+        backup: result.directory,
+        supportDirectory: restoreRoot,
+      );
+      final restoredPath = p.join(
+        restoreRoot.path,
+        'ventio_extensions.sqlite3',
+      );
+      restored = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: restoredPath,
+        enforceLocalIdentity: true,
+        singleInstance: false,
+      );
+      expect(await restored!.requiresLocalOwnerReauthentication(), isTrue);
+      expect(
+        await restored!.internalAuthenticateLocalUser(
+          username: username,
+          password: memberPassword,
+        ),
+        isNull,
+      );
+      await expectLater(
+        restored!.requireLocalPermission(permission),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_AUTH_REQUIRED',
+          ),
+        ),
+      );
+      await restored!.reconfigureRestoredLocalOwner(
+        ownerDisplayName: 'Restored Workspace Owner',
+        username: 'restored-secret-restore-owner',
+        password: _replacementPassword,
+      );
+      expect(await restored!.requiresLocalOwnerReauthentication(), isFalse);
+      expect(
+        (await restored!.listLocalUsers()).any(
+          (user) => user.userId == member.userId,
+        ),
+        isFalse,
+      );
+
+      // Recreating the same username must not resurrect old role assignments.
+      final recreated = await restored!.createLocalUser(
+        username: username,
+        displayName: 'New Member',
+        password: newMemberPassword,
+      );
+      expect(recreated.userId, isNot(member.userId));
+      await restored!.close();
+      restored = null;
+      restored = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: restoredPath,
+        enforceLocalIdentity: true,
+        singleInstance: false,
+      );
+      expect(
+        await restored!.internalAuthenticateLocalUser(
+          username: username,
+          password: memberPassword,
+        ),
+        isNull,
+      );
+      expect(
+        await restored!.internalAuthenticateLocalUser(
+          username: username,
+          password: newMemberPassword,
+        ),
+        isNotNull,
+      );
+      await expectLater(
+        restored!.requireLocalPermission(permission),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
+      );
+    },
+    timeout: const Timeout(Duration(minutes: 2)),
+  );
 }

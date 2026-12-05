@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/ventio_native_client.dart';
 
+import '../support/real_loopback_http.dart';
+
 class _MemoryCredentialBackend implements HostCredentialBackend {
   final values = <String, String>{};
 
@@ -47,6 +49,7 @@ Map<String, dynamic> _response(CommandEnvelope envelope, String status) => {
 };
 
 void main() {
+  useRealLoopbackHttpForSuite();
   const token = 'abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG';
 
   test(

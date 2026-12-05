@@ -33,11 +33,12 @@ Map<String, dynamic> _docType() => {
   'kind': 'operational',
   'label': 'Asset',
   'labelKey': 'extension.com_example_s046_audit_fixture.asset.name',
-  'operations': ['read', 'create', 'update'],
+  'operations': ['read', 'create', 'update', 'delete'],
   'permissions': {
     'read': 'extension.com_example_s046_audit_fixture.asset.read',
     'create': 'extension.com_example_s046_audit_fixture.asset.create',
     'update': 'extension.com_example_s046_audit_fixture.asset.update',
+    'delete': 'extension.com_example_s046_audit_fixture.asset.delete',
   },
   'fields': [
     {
@@ -184,7 +185,7 @@ void main() {
         moduleId: _moduleId,
         docTypeName: 'Asset',
         scope: _scope,
-        recordId: 's046-record-opaque-01',
+        recordId: '04600000-0000-4000-8000-000000000010',
         values: {'label': 'Visible label', 'private_note': _secretSentinel},
       );
       final updated = await store.updateRecord(
@@ -248,8 +249,22 @@ void main() {
       );
       expect(enabledEvents, hasLength(1));
       expect(enabledEvents.single.outcome, LocalAuditOutcome.success);
+      // Bootstrap events precede the authenticated owner session.
+      final bootstrap = chronological.take(4).toList();
+      expect(bootstrap.map((event) => event.action), [
+        'user.create',
+        'role.create',
+        'role.create',
+        'role.assign',
+      ]);
+      expect(bootstrap.first.targetId, ownerUserId);
+      expect(bootstrap.map((event) => event.actorUserId), everyElement(isNull));
       expect(
-        chronological.map((event) => event.actorUserId),
+        bootstrap.map((event) => event.correlationId).toSet(),
+        hasLength(1),
+      );
+      expect(
+        chronological.skip(4).map((event) => event.actorUserId),
         everyElement(ownerUserId),
       );
       expect(chronological.every((event) => event.occurredAtUtc.isUtc), isTrue);
@@ -428,7 +443,8 @@ void main() {
       expect(removalAppend.single.action, 'package.remove');
       expect(removalAppend.single.outcome, LocalAuditOutcome.success);
       expect(removalAppend.single.targetKind, 'package');
-      expect(removalAppend.single.targetId, _moduleId);
+      // Package identifiers are not opaque UUIDs and must not leak into audit targets.
+      expect(removalAppend.single.targetId, isNull);
       expect(removalAppend.single.reasonCode, isNull);
     },
   );
@@ -603,7 +619,7 @@ void main() {
         moduleId: _moduleId,
         docTypeName: 'Asset',
         scope: _scope,
-        recordId: 's046-contention-record-opaque',
+        recordId: '04600000-0000-4000-8000-000000000011',
         values: const {'label': 'Before contention'},
       );
       final before = await audit.readRecent(limit: 10000);
@@ -878,6 +894,17 @@ void main() {
       expect(
         restoredEvents.map((event) => event.sequence).toSet(),
         containsAll(sourceEvents.map((event) => event.sequence)),
+      );
+      await store.close();
+      // Normal reads intentionally hide Host-pending records. Reopen in the
+      // compatibility fixture mode only for this metadata-preservation check;
+      // owner reauthentication and the owner-gated audit read were asserted
+      // above with identity enforcement enabled.
+      store = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: restoredPath,
+        clock: () => now,
+        enforceLocalIdentity: false,
       );
       final pending = await store.getRecord(
         moduleId: _moduleId,

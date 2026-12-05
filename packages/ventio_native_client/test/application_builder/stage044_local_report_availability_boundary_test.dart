@@ -60,7 +60,7 @@ Map<String, dynamic> _report() => {
   'docType': 'Asset',
   'label': 'Asset count by category',
   'labelKey':
-      'extension.com_example.s044_report_availability.report.asset_count',
+      'extension.com_example_s044_report_availability.report.asset_count',
   'filters': const <String>[],
   'groupBy': 'category',
   'sortBy': 'category',
@@ -71,7 +71,7 @@ Map<String, dynamic> _report() => {
       'operation': 'count',
       'label': 'Count',
       'labelKey':
-          'extension.com_example.s044_report_availability.report.asset_count.count',
+          'extension.com_example_s044_report_availability.report.asset_count.count',
     },
   ],
 };

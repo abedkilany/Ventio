@@ -135,6 +135,8 @@ void main() {
         isNull,
       );
     },
+    // Real credential verification and database reopen exceeded 30s on Windows.
+    timeout: const Timeout(Duration(seconds: 90)),
   );
 
   test(
@@ -203,7 +205,7 @@ void main() {
       store = await _openStore(databasePath, clock: nextTime);
       final upgradedOwner = await _readOwnerRow(databasePath);
       expect(upgradedOwner, originalOwner);
-      expect((await _readUserVersion(databasePath)), 27);
+      expect((await _readUserVersion(databasePath)), 28);
       expect(await _readHostFixture(databasePath), 'Synthetic Branch');
       expect(
         (await store.getLocalWorkspaceInfo())?.ownerUserId,
@@ -249,7 +251,7 @@ void main() {
     await recoveryDatabase.execute('DROP TABLE local_users_migration_v26');
     await recoveryDatabase.close();
     store = await _openStore(databasePath, clock: nextTime);
-    expect(await _readUserVersion(databasePath), 27);
+    expect(await _readUserVersion(databasePath), 28);
     expect(await _readOwnerRow(databasePath), originalOwner);
     expect(
       (await store.getLocalWorkspaceInfo())?.ownerUserId,

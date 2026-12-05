@@ -35,10 +35,9 @@ Map<String, dynamic> _target({
   Map<String, dynamic>? requiredWhen,
 }) => {
   'field': field,
-  if (visibleWhen case final visibleCondition?) 'visibleWhen': visibleCondition,
-  if (enabledWhen case final enabledCondition?) 'enabledWhen': enabledCondition,
-  if (requiredWhen case final requiredCondition?)
-    'requiredWhen': requiredCondition,
+  'visibleWhen': ?visibleWhen,
+  'enabledWhen': ?enabledWhen,
+  'requiredWhen': ?requiredWhen,
 };
 
 Map<String, dynamic> _docType({
@@ -58,7 +57,7 @@ Map<String, dynamic> _docType({
     'create': 'extension.com_example_s054_conditions.order.create',
     'update': 'extension.com_example_s054_conditions.order.update',
   },
-  'fields': [
+  'fields': <Map<String, dynamic>>[
     {
       'name': 'status',
       'type': 'text',
@@ -104,7 +103,7 @@ Map<String, dynamic> _docType({
       },
     ],
     'detailFields': ['status', 'details', 'secret'],
-    if (conditions case final value?) 'formFieldConditions': value,
+    'formFieldConditions': ?conditions,
   },
 };
 
@@ -232,18 +231,19 @@ Map<String, dynamic> _withConditionScalarFields(Map<String, dynamic> source) {
   ];
   (json['fields'] as List).addAll(additions);
   final ui = json['ui'] as Map<String, dynamic>;
+  final fieldNames = additions.map((field) => field['name'] as String);
   for (final key in ['formFields', 'detailFields']) {
-    (ui[key] as List).addAll(additions.map((field) => field['name']));
+    (ui[key] as List<String>).addAll(fieldNames);
   }
-  (((ui['formSections'] as List).last as Map)['fields'] as List).addAll(
-    additions.map((field) => field['name']),
+  (((ui['formSections'] as List).last as Map)['fields'] as List<String>).addAll(
+    fieldNames,
   );
   return json;
 }
 
 Map<String, dynamic> _withCalculatedField(Map<String, dynamic> source) {
   final json = Map<String, dynamic>.from(source);
-  (json['fields'] as List).addAll([
+  (json['fields'] as List).addAll(<Map<String, dynamic>>[
     {
       'name': 'amount',
       'type': 'decimal',
@@ -259,21 +259,25 @@ Map<String, dynamic> _withCalculatedField(Map<String, dynamic> source) {
       'precision': 2,
       'readOnly': true,
       'calculation': {
-        'type': 'multiply',
-        'leftField': 'amount',
-        'rightField': 'amount',
+        'type': 'expression',
+        'version': 1,
+        'rounding': 'reject',
+        'expression': {
+          'op': 'multiply',
+          'left': {'op': 'field', 'name': 'amount'},
+          'right': {'op': 'field', 'name': 'amount'},
+        },
       },
       'label': 'Calculated',
       'labelKey': 'extension.com_example_s054_conditions.order.calculated',
     },
   ]);
   final ui = json['ui'] as Map<String, dynamic>;
-  (ui['formFields'] as List).addAll(['amount', 'calculated']);
-  (ui['detailFields'] as List).addAll(['amount', 'calculated']);
-  (((ui['formSections'] as List).last as Map)['fields'] as List).addAll([
-    'amount',
-    'calculated',
-  ]);
+  (ui['formFields'] as List<String>).addAll(['amount', 'calculated']);
+  (ui['detailFields'] as List<String>).addAll(['amount', 'calculated']);
+  (((ui['formSections'] as List).last as Map)['fields'] as List<String>).addAll(
+    ['amount', 'calculated'],
+  );
   return json;
 }
 
@@ -552,11 +556,19 @@ void main() {
           conditions: [_target(visibleWhen: _leaf('eq', 'missing', 'x'))],
         ),
       );
-      _expectInvalid(
+      final layoutOmittedScalarDependency = DocTypeDefinition.fromJson(
         _docType(
           conditions: [_target(visibleWhen: _leaf('eq', 'secret', 'x'))],
           includeSecretInForm: false,
         ),
+      );
+      expect(
+        layoutOmittedScalarDependency
+            .formFieldConditions
+            .single
+            .visibleWhen!
+            .referencedFields,
+        {'secret'},
       );
       _expectInvalid(
         _docType(
@@ -672,7 +684,13 @@ void main() {
           scope: _scope,
           values: {'status': 'open'},
         ),
-        throwsA(isA<ContractError>()),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'REQUIRED_FIELD_MISSING',
+          ),
+        ),
       );
       expect(
         await store.getRecord(
@@ -706,7 +724,13 @@ void main() {
           expectedRevision: created.revision,
           values: {'status': 'open'},
         ),
-        throwsA(isA<ContractError>()),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'REQUIRED_FIELD_MISSING',
+          ),
+        ),
       );
       final after = await store.getRecord(
         moduleId: _module,

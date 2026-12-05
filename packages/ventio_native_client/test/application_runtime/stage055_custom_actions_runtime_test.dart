@@ -133,12 +133,14 @@ void main() {
   testWidgets(
     'S055-RUN01 trusted list action resolves and opens an installed same-app target',
     (tester) async {
-      final fixture = await _openInstalledFixture();
+      final fixture = (await tester.runAsync(() => _openInstalledFixture()))!;
       addTearDown(() async {
         await fixture.store.close();
         await fixture.directory.delete(recursive: true);
       });
-      final bundle = await fixture.store.readInstalledBundle(_moduleId);
+      final bundle = (await tester.runAsync(
+        () => fixture.store.readInstalledBundle(_moduleId),
+      ))!;
       final order = bundle.docTypes.singleWhere((type) => type.name == 'Order');
 
       await tester.pumpWidget(

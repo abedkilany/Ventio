@@ -1,0 +1,8 @@
+Formatted lib/src/application_manager/local_extension_store.dart
+Formatted lib/src/application_manager/local_application_cloning.dart
+Formatted lib/src/platform/backup/local_workspace_restore_service.dart
+Formatted test/application_manager/stage036_application_cloning_test.dart
+Formatted test/platform/backup/local_workspace_backup_service_test.dart
+Formatted test/platform/backup/local_workspace_restore_service_test.dart
+Formatted 8 files (6 changed) in 0.25 seconds.
+EXIT_CODE=0

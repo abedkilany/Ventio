@@ -29,8 +29,50 @@ void main() {
         path: p.join(directory.path, 'commands.sqlite3'),
       );
 
-      expect(await extensionStore.listExtensions(), isEmpty);
+      final openedStore = extensionStore;
+      await expectLater(
+        openedStore.listExtensions(),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_AUTH_REQUIRED',
+          ),
+        ),
+      );
+      final owner = await openedStore.createLocalWorkspace(
+        workspaceName: 'SQLite integration fixture',
+        ownerDisplayName: 'Integration Owner',
+        username: 'sqlite-owner',
+        password: 'SQLite-Integration-Fixture-2026!',
+      );
+      expect(await openedStore.listExtensions(), isEmpty);
       expect(await commandQueue.list(), isEmpty);
+
+      await openedStore.close();
+      extensionStore = null;
+      extensionStore = await LocalExtensionStore.open(
+        factory: factory,
+        path: p.join(directory.path, 'extensions.sqlite3'),
+      );
+      final reopened = extensionStore;
+      await expectLater(
+        reopened.listExtensions(),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_AUTH_REQUIRED',
+          ),
+        ),
+      );
+      final signedIn = await reopened.authenticateLocalOwner(
+        username: 'sqlite-owner',
+        password: 'SQLite-Integration-Fixture-2026!',
+      );
+      expect(signedIn?.userId, owner.userId);
+      expect(signedIn?.workspaceId, owner.workspaceId);
+      expect(await reopened.listExtensions(), isEmpty);
     } finally {
       await commandQueue?.close();
       await extensionStore?.close();

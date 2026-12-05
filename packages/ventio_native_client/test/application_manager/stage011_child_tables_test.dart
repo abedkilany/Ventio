@@ -111,6 +111,26 @@ void main() {
     await store.activate(_module);
   }
 
+  Future<Map<String, dynamic>> storedValues(String recordId) async {
+    final database = await databaseFactoryFfiNoIsolate.openDatabase(
+      path,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    try {
+      final row = (await database.query(
+        'local_extension_records',
+        columns: const ['data_json'],
+        where: 'record_id = ?',
+        whereArgs: [recordId],
+      )).single;
+      return Map<String, dynamic>.from(
+        jsonDecode(row['data_json']! as String) as Map,
+      );
+    } finally {
+      await database.close();
+    }
+  }
+
   setUp(() async {
     temp = await Directory.systemTemp.createTemp('s011-child-');
     path = '${temp.path}/workspace.sqlite3';
@@ -140,8 +160,16 @@ void main() {
         },
       );
       final originalRows = created.values['lines'] as List;
-      final firstId = originalRows[0][childRowIdentityKey] as String;
-      final secondId = originalRows[1][childRowIdentityKey] as String;
+      expect(
+        originalRows.every(
+          (row) => !(row as Map).containsKey(childRowIdentityKey),
+        ),
+        isTrue,
+      );
+      final persistedOriginalRows =
+          ((await storedValues(created.recordId))['lines'] as List).cast<Map>();
+      final firstId = persistedOriginalRows[0][childRowIdentityKey] as String;
+      final secondId = persistedOriginalRows[1][childRowIdentityKey] as String;
       final localId = RegExp(
         r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
       );
@@ -162,7 +190,16 @@ void main() {
         scope: _scope,
       ))!;
       final rows = reopened.values['lines'] as List;
-      expect(rows.map((row) => row[childRowIdentityKey]), [firstId, secondId]);
+      expect(
+        rows.every((row) => !(row as Map).containsKey(childRowIdentityKey)),
+        isTrue,
+      );
+      expect(
+        ((await storedValues(reopened.recordId))['lines'] as List).map(
+          (row) => (row as Map)[childRowIdentityKey],
+        ),
+        [firstId, secondId],
+      );
 
       final updated = await store.updateRecord(
         moduleId: _module,
@@ -173,20 +210,36 @@ void main() {
         values: {
           'title': 'Reordered',
           'lines': [
-            {...Map<String, dynamic>.from(rows[1] as Map), 'quantity': 3},
-            {...Map<String, dynamic>.from(rows[0] as Map), 'item': 'A updated'},
+            {
+              ...Map<String, dynamic>.from(rows[1] as Map),
+              childRowIdentityKey: secondId,
+              'quantity': 3,
+            },
+            {
+              ...Map<String, dynamic>.from(rows[0] as Map),
+              childRowIdentityKey: firstId,
+              'item': 'A updated',
+            },
             {'item': 'C', 'quantity': 1},
           ],
         },
       );
       final updatedRows = updated.values['lines'] as List;
-      expect(updatedRows[0][childRowIdentityKey], secondId);
-      expect(updatedRows[1][childRowIdentityKey], firstId);
       expect(
-        updatedRows[2][childRowIdentityKey],
-        isNot(anyOf(firstId, secondId)),
+        updatedRows.every(
+          (row) => !(row as Map).containsKey(childRowIdentityKey),
+        ),
+        isTrue,
       );
       expect(updatedRows.map((row) => row['item']), ['B', 'A updated', 'C']);
+      final persistedUpdatedRows =
+          ((await storedValues(updated.recordId))['lines'] as List).cast<Map>();
+      final updatedIds = persistedUpdatedRows
+          .map((row) => row[childRowIdentityKey] as String)
+          .toList();
+      expect(updatedIds.take(2), [secondId, firstId]);
+      expect(updatedIds[2], matches(localId));
+      expect(updatedIds[2], isNot(anyOf(firstId, secondId)));
     },
   );
 
@@ -270,8 +323,7 @@ void main() {
         },
       );
       final originalLine = (created.values['lines'] as List).single as Map;
-      final originalIdentity = originalLine[childRowIdentityKey] as String;
-
+      expect(originalLine, isNot(contains(childRowIdentityKey)));
       final database = await databaseFactoryFfiNoIsolate.openDatabase(
         path,
         options: OpenDatabaseOptions(singleInstance: false),
@@ -388,6 +440,12 @@ void main() {
         where: 'record_id = ?',
         whereArgs: [created.recordId],
       )).single;
+      final originalValues =
+          jsonDecode(rawBefore['data_json']! as String) as Map;
+      final originalStoredLine =
+          (originalValues['lines'] as List).single as Map;
+      final originalIdentity =
+          originalStoredLine[childRowIdentityKey] as String;
 
       await expectLater(
         memberRecords.updateRecord(
@@ -527,7 +585,15 @@ void main() {
       scope: _scope,
     ))!;
     final migratedRows = migrated.values['lines'] as List;
-    final identities = migratedRows
+    expect(
+      migratedRows.every(
+        (row) => !(row as Map).containsKey(childRowIdentityKey),
+      ),
+      isTrue,
+    );
+    final persistedMigratedRows =
+        ((await storedValues(migrated.recordId))['lines'] as List).cast<Map>();
+    final identities = persistedMigratedRows
         .map((row) => row[childRowIdentityKey] as String)
         .toList();
     expect(identities.toSet(), hasLength(2));
@@ -544,8 +610,17 @@ void main() {
       recordId: 'legacy-order',
       scope: _scope,
     ))!;
+    final reopenedRows = reopened.values['lines'] as List;
     expect(
-      (reopened.values['lines'] as List).map((row) => row[childRowIdentityKey]),
+      reopenedRows.every(
+        (row) => !(row as Map).containsKey(childRowIdentityKey),
+      ),
+      isTrue,
+    );
+    expect(
+      ((await storedValues(reopened.recordId))['lines'] as List).map(
+        (row) => (row as Map)[childRowIdentityKey],
+      ),
       identities,
     );
   });
@@ -564,7 +639,18 @@ void main() {
         ],
       },
     );
-    final firstChild = (first.values['lines'] as List).single;
+    final firstChild = Map<String, dynamic>.from(
+      (first.values['lines'] as List).single as Map,
+    );
+    expect(firstChild, isNot(contains(childRowIdentityKey)));
+    final storedFirstRows =
+        (await storedValues(first.recordId))['lines'] as List;
+    final firstIdentity =
+        ((storedFirstRows.single as Map)[childRowIdentityKey] as String);
+    final transferredChild = {
+      ...firstChild,
+      childRowIdentityKey: firstIdentity,
+    };
     await expectLater(
       store.createRecord(
         moduleId: _module,
@@ -573,7 +659,7 @@ void main() {
         recordId: 'order-forged',
         values: {
           'title': 'Forged',
-          'lines': [Map<String, dynamic>.from(firstChild)],
+          'lines': [transferredChild],
         },
       ),
       throwsA(isA<ExtensionStoreException>()),
@@ -599,7 +685,7 @@ void main() {
         scope: _scope,
         expectedRevision: second.revision,
         values: {
-          'lines': [Map<String, dynamic>.from(firstChild)],
+          'lines': [transferredChild],
         },
       ),
       throwsA(isA<ExtensionStoreException>()),
@@ -640,12 +726,13 @@ void main() {
         values: {'title': 'Full', 'lines': rows},
       );
       expect(full.values['lines'], hasLength(maxRowsPerTableField));
-      expect(
-        (full.values['lines'] as List)
-            .map((row) => row[childRowIdentityKey])
-            .toSet(),
-        hasLength(maxRowsPerTableField),
-      );
+      final persistedRows =
+          ((await storedValues(full.recordId))['lines'] as List).cast<Map>();
+      final identities = persistedRows
+          .map((row) => row[childRowIdentityKey])
+          .toList();
+      expect(identities, everyElement(isA<String>()));
+      expect(identities.toSet(), hasLength(maxRowsPerTableField));
 
       await expectLater(
         store.createRecord(
@@ -661,7 +748,13 @@ void main() {
             ],
           },
         ),
-        throwsA(isA<ExtensionStoreException>()),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'INVALID_CALCULATION',
+          ),
+        ),
       );
       expect(
         await store.getRecord(

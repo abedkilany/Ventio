@@ -1,0 +1,120 @@
+D018-LM01 focused local test evidence
+Candidate: 33b017b00303e91be2ebcb3626bcaea838dc8f5f
+Execution: local Flutter focused selectors only; no full regression or integration
+
+=== S050 read reprojects preferences after live S043 revocation and schema change ===
+Command: flutter test --no-pub test/application_manager/stage050_grid_preferences_test.dart --plain-name "S050 read reprojects preferences after live S043 revocation and schema change" --timeout 4m
+00:00 +0: loading C:/Users/User/Desktop/Ventio-D018-LM01/packages/ventio_native_client/test/application_manager/stage050_grid_preferences_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: S050 read reprojects preferences after live S043 revocation and schema change
+01:09 +1: (tearDownAll)
+01:09 +1: All tests passed!
+Result: exit=0 duration_seconds=73.6
+
+=== S050 validates text and numeric edits at the trusted write boundary ===
+Command: flutter test --no-pub test/application_runtime/dynamic_record_grid_page_test.dart --plain-name "S050 validates text and numeric edits at the trusted write boundary" --timeout 2m
+00:00 +0: loading C:/Users/User/Desktop/Ventio-D018-LM01/packages/ventio_native_client/test/application_runtime/dynamic_record_grid_page_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: S050 validates text and numeric edits at the trusted write boundary
+00:10 +1: (tearDownAll)
+00:10 +1: All tests passed!
+Result: exit=0 duration_seconds=18.9
+
+=== S050 keyboard focus traverses cells and Escape cancels editing ===
+Command: flutter test --no-pub test/application_runtime/dynamic_record_grid_page_test.dart --plain-name "S050 keyboard focus traverses cells and Escape cancels editing" --timeout 2m
+00:00 +0: loading C:/Users/User/Desktop/Ventio-D018-LM01/packages/ventio_native_client/test/application_runtime/dynamic_record_grid_page_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: S050 keyboard focus traverses cells and Escape cancels editing
+00:09 +1: (tearDownAll)
+00:09 +1: All tests passed!
+Result: exit=0 duration_seconds=14.1
+
+=== S050 member grid omits S043-denied field names and values ===
+Command: flutter test --no-pub test/application_runtime/dynamic_record_grid_page_test.dart --plain-name "S050 member grid omits S043-denied field names and values" --timeout 2m
+00:00 +0: loading C:/Users/User/Desktop/Ventio-D018-LM01/packages/ventio_native_client/test/application_runtime/dynamic_record_grid_page_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: S050 member grid omits S043-denied field names and values
+00:29 +1: (tearDownAll)
+00:29 +1: All tests passed!
+Result: exit=0 duration_seconds=34.2
+
+=== S050 child reorder and edits save once through parent aggregate ===
+Command: flutter test --no-pub test/application_runtime/dynamic_record_grid_page_test.dart --plain-name "S050 child reorder and edits save once through parent aggregate" --timeout 2m
+00:00 +0: loading C:/Users/User/Desktop/Ventio-D018-LM01/packages/ventio_native_client/test/application_runtime/dynamic_record_grid_page_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: S050 child reorder and edits save once through parent aggregate
+00:11 +1: (tearDownAll)
+00:11 +1: All tests passed!
+Result: exit=0 duration_seconds=15.4
+
+=== S050 uses stable ties and stops at 1,000 with generic lookahead ===
+Command: flutter test --no-pub test/application_runtime/dynamic_record_grid_page_test.dart --plain-name "S050 uses stable ties and stops at 1,000 with generic lookahead" --timeout 3m
+00:00 +0: loading C:/Users/User/Desktop/Ventio-D018-LM01/packages/ventio_native_client/test/application_runtime/dynamic_record_grid_page_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: S050 uses stable ties and stops at 1,000 with generic lookahead
+01:19 +1: (tearDownAll)
+01:19 +1: All tests passed!
+Result: exit=0 duration_seconds=83.8
+
+=== S049 local pages are bounded, deterministic and accessible ===
+Command: flutter test --no-pub test/application_runtime/stage049_dynamic_record_list_page_test.dart --plain-name "S049 local pages are bounded, deterministic and accessible" --timeout 2m
+00:00 +0: loading C:/Users/User/Desktop/Ventio-D018-LM01/packages/ventio_native_client/test/application_runtime/stage049_dynamic_record_list_page_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: S049 local pages are bounded, deterministic and accessible
+00:12 +1: (tearDownAll)
+00:12 +1: All tests passed!
+Result: exit=0 duration_seconds=16.7
+
+=== S049 detail return keeps page and refresh reconciles delete ===
+Command: flutter test --no-pub test/application_runtime/stage049_dynamic_record_list_page_test.dart --plain-name "S049 detail return keeps page and refresh reconciles delete" --timeout 2m
+00:00 +0: loading C:/Users/User/Desktop/Ventio-D018-LM01/packages/ventio_native_client/test/application_runtime/stage049_dynamic_record_list_page_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: S049 detail return keeps page and refresh reconciles delete
+00:12 +1: (tearDownAll)
+00:12 +1: All tests passed!
+Result: exit=0 duration_seconds=17.1
+
+=== S049 persisted rows reload into the reopened local list ===
+Command: flutter test --no-pub test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart --plain-name "S049 persisted rows reload into the reopened local list" --timeout 2m
+00:00 +0: loading C:/Users/User/Desktop/Ventio-D018-LM01/packages/ventio_native_client/test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: S049 persisted rows reload into the reopened local list
+00:17 +1: (tearDownAll)
+00:17 +1: All tests passed!
+Result: exit=0 duration_seconds=22
+
+=== S049 member list omits denied rows and fields in rendered semantics ===
+Command: flutter test --no-pub test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart --plain-name "S049 member list omits denied rows and fields in rendered semantics" --timeout 3m
+00:00 +0: loading C:/Users/User/Desktop/Ventio-D018-LM01/packages/ventio_native_client/test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: S049 member list omits denied rows and fields in rendered semantics
+00:48 +1: (tearDownAll)
+00:48 +1: All tests passed!
+Result: exit=0 duration_seconds=52.7
+
+=== S049 empty and failed queries present safe states ===
+Command: flutter test --no-pub test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart --plain-name "S049 empty and failed queries present safe states" --timeout 2m
+00:00 +0: loading C:/Users/User/Desktop/Ventio-D018-LM01/packages/ventio_native_client/test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: S049 empty and failed queries present safe states
+00:11 +1: (tearDownAll)
+00:11 +1: All tests passed!
+Result: exit=0 duration_seconds=16.4
+
+=== S049 pagination semantics and keyboard actions work both ways ===
+Command: flutter test --no-pub test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart --plain-name "S049 pagination semantics and keyboard actions work both ways" --timeout 2m
+00:00 +0: loading C:/Users/User/Desktop/Ventio-D018-LM01/packages/ventio_native_client/test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: S049 pagination semantics and keyboard actions work both ways
+00:13 +1: (tearDownAll)
+00:13 +1: All tests passed!
+Result: exit=0 duration_seconds=18.1
+
+=== S049 detail edit returns changed and reloads the retained page ===
+Command: flutter test --no-pub test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart --plain-name "S049 detail edit returns changed and reloads the retained page" --timeout 2m
+00:00 +0: loading C:/Users/User/Desktop/Ventio-D018-LM01/packages/ventio_native_client/test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: S049 detail edit returns changed and reloads the retained page
+00:13 +1: (tearDownAll)
+00:13 +1: All tests passed!
+Result: exit=0 duration_seconds=17.5

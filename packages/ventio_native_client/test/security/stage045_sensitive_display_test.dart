@@ -192,19 +192,43 @@ void main() {
     await temporary.delete(recursive: true);
   });
 
+  Future<void> waitForProjection(
+    WidgetTester tester,
+    bool Function() ready,
+  ) async {
+    for (var attempt = 0; attempt < 200; attempt++) {
+      if (ready()) return;
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(ready(), isTrue, reason: 'Authorized projection must load.');
+  }
+
+  bool hasSelectableValue(WidgetTester tester, String value) => tester
+      .widgetList<SelectableText>(find.byType(SelectableText))
+      .any((widget) => widget.data == value);
+
+  bool hasEditableValue(WidgetTester tester, String value) => tester
+      .widgetList<EditableText>(find.byType(EditableText))
+      .any((widget) => widget.controller.text == value);
+
   testWidgets(
     'S045-A01 owner detail is exact and member selectable projection omits sentinel',
     (tester) async {
-      await store.authenticateLocalOwner(
-        username: 'display-owner',
-        password: _ownerPassword,
-      );
-      final ownerRecord = (await service.getRecord(
-        moduleId: _module,
-        docTypeName: 'Case',
-        recordId: 'display-case-1',
-        scope: _scope,
-      ))!;
+      final ownerRecord = (await tester.runAsync(() async {
+        await store.authenticateLocalOwner(
+          username: 'display-owner',
+          password: _ownerPassword,
+        );
+        return service.getRecord(
+          moduleId: _module,
+          docTypeName: 'Case',
+          recordId: 'display-case-1',
+          scope: _scope,
+        );
+      }))!;
       expect(ownerRecord.values['sensitiveValue'], _sensitiveValue);
 
       Widget details(LocalExtensionRecord record, {Key? pageKey}) =>
@@ -226,6 +250,10 @@ void main() {
 
       await tester.pumpWidget(details(ownerRecord));
       await tester.pumpAndSettle();
+      await waitForProjection(
+        tester,
+        () => hasSelectableValue(tester, _sensitiveValue),
+      );
       expect(
         tester
             .widgetList<SelectableText>(find.byType(SelectableText))
@@ -233,16 +261,18 @@ void main() {
         contains(_sensitiveValue),
       );
 
-      await store.internalAuthenticateLocalUser(
-        username: 'display-member',
-        password: _memberPassword,
-      );
-      final memberRecord = (await service.getRecord(
-        moduleId: _module,
-        docTypeName: 'Case',
-        recordId: 'display-case-1',
-        scope: _scope,
-      ))!;
+      final memberRecord = (await tester.runAsync(() async {
+        await store.internalAuthenticateLocalUser(
+          username: 'display-member',
+          password: _memberPassword,
+        );
+        return service.getRecord(
+          moduleId: _module,
+          docTypeName: 'Case',
+          recordId: 'display-case-1',
+          scope: _scope,
+        );
+      }))!;
       expect(memberRecord.values, {'title': 'Visible title'});
       await tester.pumpWidget(details(memberRecord));
       await tester.pump();
@@ -255,6 +285,10 @@ void main() {
       expect(find.text(_sensitiveValue), findsNothing);
       await tester.pumpAndSettle();
 
+      await waitForProjection(
+        tester,
+        () => hasSelectableValue(tester, 'Visible title'),
+      );
       final selectableText = tester
           .widgetList<SelectableText>(find.byType(SelectableText))
           .map((widget) => widget.data ?? '')
@@ -274,6 +308,10 @@ void main() {
       expect(find.text(_sensitiveValue), findsNothing);
       expect(find.byType(SelectableText), findsNothing);
       await tester.pumpAndSettle();
+      await waitForProjection(
+        tester,
+        () => hasSelectableValue(tester, 'Visible title'),
+      );
       final freshMemberText = tester
           .widgetList<SelectableText>(find.byType(SelectableText))
           .map((widget) => widget.data ?? '')
@@ -287,16 +325,18 @@ void main() {
   testWidgets(
     'S045-A01 local form clears owner state when the real member projection arrives',
     (tester) async {
-      await store.authenticateLocalOwner(
-        username: 'display-owner',
-        password: _ownerPassword,
-      );
-      final ownerRecord = (await service.getRecord(
-        moduleId: _module,
-        docTypeName: 'Case',
-        recordId: 'display-case-1',
-        scope: _scope,
-      ))!;
+      final ownerRecord = (await tester.runAsync(() async {
+        await store.authenticateLocalOwner(
+          username: 'display-owner',
+          password: _ownerPassword,
+        );
+        return service.getRecord(
+          moduleId: _module,
+          docTypeName: 'Case',
+          recordId: 'display-case-1',
+          scope: _scope,
+        );
+      }))!;
       Widget form(LocalExtensionRecord record) => MaterialApp(
         home: DynamicRecordFormPage(
           store: store,
@@ -310,6 +350,10 @@ void main() {
 
       await tester.pumpWidget(form(ownerRecord));
       await tester.pumpAndSettle();
+      await waitForProjection(
+        tester,
+        () => hasEditableValue(tester, _sensitiveValue),
+      );
       final ownerEditors = tester.widgetList<EditableText>(
         find.byType(EditableText),
       );
@@ -322,20 +366,26 @@ void main() {
       await tester.pump();
       expect(find.text(_ownerUnsavedEdit), findsOneWidget);
 
-      await store.internalAuthenticateLocalUser(
-        username: 'display-member',
-        password: _memberPassword,
-      );
-      final memberRecord = (await service.getRecord(
-        moduleId: _module,
-        docTypeName: 'Case',
-        recordId: 'display-case-1',
-        scope: _scope,
-      ))!;
+      final memberRecord = (await tester.runAsync(() async {
+        await store.internalAuthenticateLocalUser(
+          username: 'display-member',
+          password: _memberPassword,
+        );
+        return service.getRecord(
+          moduleId: _module,
+          docTypeName: 'Case',
+          recordId: 'display-case-1',
+          scope: _scope,
+        );
+      }))!;
       expect(memberRecord.values, {'title': 'Visible title'});
       await tester.pumpWidget(form(memberRecord));
       await tester.pumpAndSettle();
 
+      await waitForProjection(
+        tester,
+        () => hasEditableValue(tester, 'Visible title'),
+      );
       final memberEditors = tester
           .widgetList<EditableText>(find.byType(EditableText))
           .toList();

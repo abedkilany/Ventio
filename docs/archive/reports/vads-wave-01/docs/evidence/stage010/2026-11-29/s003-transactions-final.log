@@ -1,0 +1,11 @@
+COMMAND: flutter test --no-pub test/database/local_transaction_safety_test.dart --reporter expanded --timeout 240s
+00:00 +0: loading V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/database/local_transaction_safety_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: local connection applies durable SQLite configuration and foreign keys
+00:00 +1: workspace and owner writes roll back after each constituent insert
+00:05 +2: package install rolls back after extension and each DocType write
+00:05 +3: bound SQL values remain literal and invalid metadata leaves rows intact
+00:06 +4: independent writers preserve definitions and reject stale record revisions
+00:06 +5: (tearDownAll)
+00:06 +5: All tests passed!
+EXIT_CODE=0

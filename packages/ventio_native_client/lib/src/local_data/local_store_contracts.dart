@@ -2,6 +2,8 @@ import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../records/local_record_condition.dart';
+import '../records/local_business_rule_contracts.dart';
+import '../records/local_condition_action_contracts.dart';
 import '../records/local_record_models.dart';
 import '../records/local_relationship_models.dart';
 
@@ -150,7 +152,25 @@ abstract interface class LocalRecordDataPort {
 
 /// Public record use cases with their original authorization and transaction
 /// semantics. Low-level executor-scoped data remains on LocalRecordDataPort.
-abstract interface class LocalRecordOperationsPort {
+abstract interface class LocalRecordOperationsPort
+    extends
+        LocalBusinessRuleExecutionPort,
+        LocalConditionActionExecutionPort {
+  Future<CsvImportApplyReport> applyLocalCsvImport({
+    required CsvImportPreview preview,
+    required RecordScope scope,
+  });
+
+  /// Applies one bounded, revision-checked update batch for one DocType.
+  /// Implementations must authorize and validate every row in one write
+  /// transaction and must never report partial success.
+  Future<LocalBulkRecordUpdateReport> applyBulkRecordUpdate({
+    required LocalBulkRecordUpdateRequest request,
+    Iterable<String>? readableFields,
+    Iterable<String>? writableFields,
+    Iterable<String>? creatableFields,
+  });
+
   Future<LocalExtensionRecord> createRecord({
     required String moduleId,
     required String docTypeName,
@@ -172,6 +192,15 @@ abstract interface class LocalRecordOperationsPort {
     Iterable<String>? readableFields,
     Iterable<String>? writableFields,
     Iterable<String>? creatableFields,
+  });
+
+  Future<LocalExtensionRecord> transitionDocument({
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+    required String transitionId,
+    required int expectedRevision,
   });
 
   Future<LocalSharedOperationResult> invokeSharedOperation({

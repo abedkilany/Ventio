@@ -1,7 +1,6 @@
 import 'package:ventio_core/ventio_core.dart';
 
 import '../../application_manager/local_extension_store.dart';
-import '../../records/local_record_models.dart';
 
 /// One grouped row returned by the internal local sample-report boundary.
 class LocalSampleReportGroup {
@@ -85,9 +84,8 @@ class LocalSampleReportService {
 
     final projectedFieldNames = <String>{
       ...report.filterFields,
-      if (report.groupBy case final groupBy?) groupBy,
-      for (final aggregate in report.aggregates)
-        if (aggregate.field case final field?) field,
+      ?report.groupBy,
+      for (final aggregate in report.aggregates) ?aggregate.field,
     };
     if (projectedFieldNames.any((field) => !fields.containsKey(field)) ||
         projectedFieldNames.any((field) => fields[field]!.type == 'table')) {
@@ -119,12 +117,14 @@ class LocalSampleReportService {
     // return potentially truncated totals or aggregates at that boundary.
     if (records.length == _maximumRows) throw _denied();
 
-    final selected = records.where((record) {
-      for (final entry in filters.entries) {
-        if (record.values[entry.key] != entry.value) return false;
-      }
-      return true;
-    }).toList(growable: false);
+    final selected = records
+        .where((record) {
+          for (final entry in filters.entries) {
+            if (record.values[entry.key] != entry.value) return false;
+          }
+          return true;
+        })
+        .toList(growable: false);
     final grouped = <Object?, List<LocalExtensionRecord>>{};
     if (report.groupBy == null) {
       grouped[null] = selected;
@@ -192,10 +192,7 @@ class LocalSampleReportService {
   }
 
   static bool _isUnsupportedFilterValue(Object? value) =>
-      value != null &&
-      value is! String &&
-      value is! num &&
-      value is! bool;
+      value != null && value is! String && value is! num && value is! bool;
 
   Future<List<LocalExtensionRecord>> _listRecords({
     required String moduleId,
@@ -227,9 +224,8 @@ class LocalSampleReportService {
     }
   }
 
-  static ExtensionStoreException _denied() =>
-      const ExtensionStoreException(
-        'LOCAL_REPORT_UNAVAILABLE',
-        'The local report is unavailable for the current workspace policy.',
-      );
+  static ExtensionStoreException _denied() => const ExtensionStoreException(
+    'LOCAL_REPORT_UNAVAILABLE',
+    'The local report is unavailable for the current workspace policy.',
+  );
 }

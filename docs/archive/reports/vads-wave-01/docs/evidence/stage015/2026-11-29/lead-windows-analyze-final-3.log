@@ -1,0 +1,5 @@
+Analyzing ventio_native_client...                               
+
+warning - Unused import: 'package:ventio_native_client/src/database/local_command_queue.dart'. Try removing the import directive - test\platform\attachments\local_record_attachment_service_test.dart:12:8 - unused_import
+
+1 issue found. (ran in 6.0s)

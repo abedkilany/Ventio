@@ -17,6 +17,7 @@ import 'package:ventio_native_client/src/records/local_record_permissions_reposi
 import 'package:ventio_native_client/src/schema/local_schema_repository.dart';
 
 const _targetModule = 'com.example.s034_target';
+const _targetRecordId = 'd0340000-0000-4000-8000-000000000001';
 const _sourceModule = 'com.example.s034_source';
 const _scope = RecordScope(
   organizationId: 's034-org',
@@ -329,7 +330,7 @@ void main() {
     await store.createRecord(
       moduleId: _targetModule,
       docTypeName: 'Asset',
-      recordId: 'opaque-target-01',
+      recordId: _targetRecordId,
       scope: _scope,
       values: {'name': 'Original name', 'secret': 'target-secret-sentinel'},
     );
@@ -354,9 +355,9 @@ void main() {
         docTypeName: 'Invoice',
         recordId: 'invoice-01',
         scope: _scope,
-        values: const {'asset_ref': 'opaque-target-01'},
+        values: const {'asset_ref': _targetRecordId},
       );
-      expect(invoice.values['asset_ref'], 'opaque-target-01');
+      expect(invoice.values['asset_ref'], _targetRecordId);
       final auditBeforeLookup = await LocalAuditTrailService(
         store,
       ).readRecent(limit: 100);
@@ -365,10 +366,10 @@ void main() {
         targetDocTypeName: 'Asset',
         operationId: 'asset.lookup',
         operationVersion: 1,
-        recordId: 'opaque-target-01',
+        recordId: _targetRecordId,
       );
 
-      expect(result.recordId, 'opaque-target-01');
+      expect(result.recordId, _targetRecordId);
       expect(result.values['name'], 'Original name');
       expect(result.values['secret'], 'target-secret-sentinel');
       expect(result.values.keys, containsAll(['name', 'secret']));
@@ -376,7 +377,7 @@ void main() {
       final targetAfterLookup = await store.getRecord(
         moduleId: _targetModule,
         docTypeName: 'Asset',
-        recordId: 'opaque-target-01',
+        recordId: _targetRecordId,
         scope: _scope,
       );
       expect(targetAfterLookup!.revision, 1);
@@ -421,14 +422,14 @@ void main() {
         docTypeName: 'Invoice',
         recordId: 'invoice-untouched',
         scope: _scope,
-        values: const {'asset_ref': 'opaque-target-01'},
+        values: const {'asset_ref': _targetRecordId},
       );
       final result = await sourceRoute.invokeSharedOperation(
         targetModuleId: _targetModule,
         targetDocTypeName: 'Asset',
         operationId: 'asset.rename',
         operationVersion: 1,
-        recordId: 'opaque-target-01',
+        recordId: _targetRecordId,
         expectedRevision: 1,
         values: const {'name': 'Renamed asset'},
       );
@@ -438,7 +439,7 @@ void main() {
       final stored = await store.getRecord(
         moduleId: _targetModule,
         docTypeName: 'Asset',
-        recordId: 'opaque-target-01',
+        recordId: _targetRecordId,
         scope: _scope,
       );
       expect(stored!.revision, 2);
@@ -451,13 +452,13 @@ void main() {
         scope: _scope,
       );
       expect(source!.revision, 1);
-      expect(source.values['asset_ref'], 'opaque-target-01');
+      expect(source.values['asset_ref'], _targetRecordId);
       final audit = await LocalAuditTrailService(store).readRecent(limit: 100);
       expect(
         audit.where(
           (event) =>
               event.action == 'record.update' &&
-              event.targetId == 'opaque-target-01',
+              event.targetId == _targetRecordId,
         ),
         hasLength(1),
       );
@@ -465,7 +466,7 @@ void main() {
           .readHistory(
             moduleId: _targetModule,
             docTypeName: 'Asset',
-            recordId: 'opaque-target-01',
+            recordId: _targetRecordId,
             limit: 100,
           );
       expect(history, hasLength(2));
@@ -476,7 +477,7 @@ void main() {
           targetDocTypeName: 'Asset',
           operationId: 'asset.rename',
           operationVersion: 1,
-          recordId: 'opaque-target-01',
+          recordId: _targetRecordId,
           expectedRevision: 1,
           values: const {'name': 'Stale overwrite'},
         ),
@@ -491,7 +492,7 @@ void main() {
       final afterStaleReplay = await store.getRecord(
         moduleId: _targetModule,
         docTypeName: 'Asset',
-        recordId: 'opaque-target-01',
+        recordId: _targetRecordId,
         scope: _scope,
       );
       expect(afterStaleReplay!.revision, 2);
@@ -500,7 +501,7 @@ void main() {
         (await LocalAuditTrailService(store).readRecent(limit: 100)).where(
           (event) =>
               event.action == 'record.update' &&
-              event.targetId == 'opaque-target-01',
+              event.targetId == _targetRecordId,
         ),
         hasLength(1),
       );
@@ -533,7 +534,7 @@ void main() {
           targetDocTypeName: 'Asset',
           operationId: 'asset.rename',
           operationVersion: 2,
-          recordId: 'opaque-target-01',
+          recordId: _targetRecordId,
           expectedRevision: 1,
           values: const {'name': 'Never changed'},
         ),
@@ -544,7 +545,7 @@ void main() {
           targetDocTypeName: 'Asset',
           operationId: 'asset.rename',
           operationVersion: 1,
-          recordId: 'opaque-target-01',
+          recordId: _targetRecordId,
           expectedRevision: 1,
           values: const {'name': 12},
         ),
@@ -555,7 +556,7 @@ void main() {
           targetDocTypeName: 'MissingAsset',
           operationId: 'asset.lookup',
           operationVersion: 1,
-          recordId: 'opaque-target-01',
+          recordId: _targetRecordId,
         ),
       );
       await store.disable(_sourceModule);
@@ -565,7 +566,7 @@ void main() {
           targetDocTypeName: 'Asset',
           operationId: 'asset.lookup',
           operationVersion: 1,
-          recordId: 'opaque-target-01',
+          recordId: _targetRecordId,
         ),
       );
       await expectUnavailable(
@@ -574,7 +575,7 @@ void main() {
           targetDocTypeName: 'Asset',
           operationId: 'asset.rename',
           operationVersion: 1,
-          recordId: 'opaque-target-01',
+          recordId: _targetRecordId,
           expectedRevision: 1,
           values: const {'secret': 'target-secret-sentinel'},
         ),
@@ -582,7 +583,7 @@ void main() {
       final stored = await store.getRecord(
         moduleId: _targetModule,
         docTypeName: 'Asset',
-        recordId: 'opaque-target-01',
+        recordId: _targetRecordId,
         scope: _scope,
       );
       expect(stored!.revision, 1);
@@ -603,7 +604,7 @@ void main() {
           targetDocTypeName: 'Asset',
           operationId: 'asset.lookup',
           operationVersion: 1,
-          recordId: 'opaque-target-01',
+          recordId: _targetRecordId,
         );
         expect(projected.values, {'name': 'Original name'});
         expect(
@@ -616,7 +617,7 @@ void main() {
             targetDocTypeName: 'Asset',
             operationId: 'asset.rename',
             operationVersion: 1,
-            recordId: 'opaque-target-01',
+            recordId: _targetRecordId,
             expectedRevision: 1,
             values: const {'name': 'Denied field change'},
           ),
@@ -634,7 +635,7 @@ void main() {
       final unchanged = await store.getRecord(
         moduleId: _targetModule,
         docTypeName: 'Asset',
-        recordId: 'opaque-target-01',
+        recordId: _targetRecordId,
         scope: _scope,
       );
       expect(unchanged!.revision, 1);
@@ -654,7 +655,7 @@ void main() {
           targetDocTypeName: 'Asset',
           operationId: 'asset.lookup',
           operationVersion: 1,
-          recordId: 'opaque-target-01',
+          recordId: _targetRecordId,
         );
         expect(beforeRevocation.values, {'name': 'Original name'});
 
@@ -665,7 +666,7 @@ void main() {
             targetDocTypeName: 'Asset',
             operationId: 'asset.lookup',
             operationVersion: 1,
-            recordId: 'opaque-target-01',
+            recordId: _targetRecordId,
           ),
           throwsA(
             isA<ExtensionStoreException>().having(
@@ -688,13 +689,13 @@ void main() {
     'S034-SCOPE-01 shared-operation request cannot select source route or scope',
     () async {
       final unavailableService = LocalApplicationService(store);
-      await expectLater(
-        unavailableService.invokeSharedOperation(
+      expect(
+        () => unavailableService.invokeSharedOperation(
           targetModuleId: _targetModule,
           targetDocTypeName: 'Asset',
           operationId: 'asset.lookup',
           operationVersion: 1,
-          recordId: 'opaque-target-01',
+          recordId: _targetRecordId,
         ),
         throwsA(
           isA<ExtensionStoreException>().having(
@@ -710,9 +711,9 @@ void main() {
         targetDocTypeName: 'Asset',
         operationId: 'asset.lookup',
         operationVersion: 1,
-        recordId: 'opaque-target-01',
+        recordId: _targetRecordId,
       );
-      expect(result.recordId, 'opaque-target-01');
+      expect(result.recordId, _targetRecordId);
       expect(result.values, {
         'name': 'Original name',
         'secret': 'target-secret-sentinel',
@@ -781,7 +782,7 @@ void main() {
             targetDocTypeName: 'Asset',
             operationId: 'asset.rename',
             operationVersion: 1,
-            recordId: 'opaque-target-01',
+            recordId: _targetRecordId,
             expectedRevision: 1,
             values: {'name': message},
           ),
@@ -803,10 +804,10 @@ void main() {
 
       Future<(String, int)> readTargetSnapshot() async {
         final rows = await setup.query(
-          'local_records',
+          'local_extension_records',
           columns: const ['data_json', 'revision'],
           where: 'record_id = ? AND module_id = ? AND doctype_name = ?',
-          whereArgs: ['opaque-target-01', _targetModule, 'Asset'],
+          whereArgs: [_targetRecordId, _targetModule, 'Asset'],
           limit: 1,
         );
         return (
@@ -906,7 +907,7 @@ void main() {
             targetDocTypeName: 'Asset',
             operationId: 'asset.lookup',
             operationVersion: 1,
-            recordId: 'opaque-target-01',
+            recordId: _targetRecordId,
           ),
           throwsA(
             isA<ExtensionStoreException>().having(
@@ -931,7 +932,7 @@ void main() {
             targetDocTypeName: 'Asset',
             operationId: 'asset.lookup',
             operationVersion: 1,
-            recordId: 'opaque-target-01',
+            recordId: _targetRecordId,
           ),
           throwsA(
             isA<ExtensionStoreException>().having(
@@ -957,7 +958,7 @@ void main() {
           .readHistory(
             moduleId: _targetModule,
             docTypeName: 'Asset',
-            recordId: 'opaque-target-01',
+            recordId: _targetRecordId,
             limit: 100,
           );
       final setup = await databaseFactoryFfiNoIsolate.openDatabase(
@@ -977,7 +978,7 @@ void main() {
           targetDocTypeName: 'Asset',
           operationId: 'asset.rename',
           operationVersion: 1,
-          recordId: 'opaque-target-01',
+          recordId: _targetRecordId,
           expectedRevision: 1,
           values: const {'name': 'Mutation before rollback'},
         ),
@@ -998,7 +999,7 @@ void main() {
       final stored = await store.getRecord(
         moduleId: _targetModule,
         docTypeName: 'Asset',
-        recordId: 'opaque-target-01',
+        recordId: _targetRecordId,
         scope: _scope,
       );
       final auditAfter = await LocalAuditTrailService(
@@ -1008,7 +1009,7 @@ void main() {
           .readHistory(
             moduleId: _targetModule,
             docTypeName: 'Asset',
-            recordId: 'opaque-target-01',
+            recordId: _targetRecordId,
             limit: 100,
           );
       expect(stored!.revision, 1);

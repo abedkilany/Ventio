@@ -1,5 +1,3 @@
-import 'package:ventio_core/ventio_core.dart';
-
 import '../application_manager/local_extension_store.dart';
 
 /// A validated navigation target derived from an installed local package.
@@ -40,13 +38,11 @@ class LocalApplicationNavigationTarget {
 /// module, page, or scope when they create an operation service.
 class LocalTrustedPageRouteContext {
   LocalTrustedPageRouteContext._({
-    required LocalExtensionStore store,
+    required this._store,
     required LocalApplicationNavigationTarget target,
-    required RecordScope scope,
-  }) : _store = store,
-       moduleId = target.moduleId,
-       docTypeName = target.docTypeName,
-       scope = scope;
+    required this.scope,
+  }) : moduleId = target.moduleId,
+       docTypeName = target.docTypeName;
 
   final LocalExtensionStore _store;
   final String moduleId;

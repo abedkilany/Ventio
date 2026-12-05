@@ -5,7 +5,6 @@ import 'package:ventio_core/ventio_core.dart';
 
 import '../identity/local_identity_repository.dart';
 import '../local_data/local_store_contracts.dart';
-import '../schema/schema_models.dart';
 
 const localRecordPoliciesTableName = 'local_record_policies';
 
@@ -15,12 +14,10 @@ const localRecordPoliciesTableName = 'local_record_policies';
 /// owner-session-only and is not wired to application UI controls.
 class LocalRecordPermissionsRepository {
   const LocalRecordPermissionsRepository({
-    required LocalStoreTransactionBoundary transactions,
-    required LocalOperationAuthorizationPort identity,
-    required LocalSchemaReadPort schema,
-  }) : _transactions = transactions,
-       _identity = identity,
-       _schema = schema;
+    required this._transactions,
+    required this._identity,
+    required this._schema,
+  });
 
   static const int maxBooleanDepth = 8;
   static const int maxAstNodes = 128;
@@ -61,10 +58,7 @@ class LocalRecordPermissionsRepository {
       final definition = DocTypeDefinition.fromJson(
         await _schema.loadActiveDocType(transaction, moduleId, docTypeName),
       );
-      final canonicalPredicate = _validatePredicate(
-        predicate,
-        definition,
-      );
+      final canonicalPredicate = _validatePredicate(predicate, definition);
       final document = <String, dynamic>{
         'version': 1,
         'effect': effect,
@@ -77,18 +71,14 @@ class LocalRecordPermissionsRepository {
           'The record policy exceeds the supported size.',
         );
       }
-      await transaction.insert(
-        localRecordPoliciesTableName,
-        {
-          'workspace_id': session.workspaceId,
-          'role_id': roleId,
-          'module_id': moduleId,
-          'doctype_name': docTypeName,
-          'operation': operation,
-          'policy_json': encoded,
-        },
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+      await transaction.insert(localRecordPoliciesTableName, {
+        'workspace_id': session.workspaceId,
+        'role_id': roleId,
+        'module_id': moduleId,
+        'doctype_name': docTypeName,
+        'operation': operation,
+        'policy_json': encoded,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
     });
   }
 
@@ -242,8 +232,11 @@ class LocalRecordPermissionsRepository {
     required String operation,
     required String effect,
   }) {
-    if (roleId.isEmpty || moduleId.isEmpty || docTypeName.isEmpty ||
-        !operations.contains(operation) || !effects.contains(effect)) {
+    if (roleId.isEmpty ||
+        moduleId.isEmpty ||
+        docTypeName.isEmpty ||
+        !operations.contains(operation) ||
+        !effects.contains(effect)) {
       throw const ExtensionStoreException(
         'INVALID_RECORD_POLICY',
         'The record policy key or operation is unsupported.',
@@ -288,8 +281,10 @@ class LocalRecordPermissionsRepository {
       whereArgs: [session.workspaceId, session.userId],
       limit: 1,
     );
-    if (rows.isEmpty || rows.single['owner_user_id'] != session.userId ||
-        users.isEmpty || users.single['state'] != 'ACTIVE') {
+    if (rows.isEmpty ||
+        rows.single['owner_user_id'] != session.userId ||
+        users.isEmpty ||
+        users.single['state'] != 'ACTIVE') {
       throw _denied();
     }
   }
@@ -311,29 +306,46 @@ class LocalRecordPermissionsRepository {
         final childDepth = booleanDepth + 1;
         if (childDepth > maxBooleanDepth) throw _invalidPolicy();
         final rawChildren = node['children'];
-        if (rawChildren is! List || rawChildren.isEmpty || rawChildren.length > maxAstNodes) {
+        if (rawChildren is! List ||
+            rawChildren.isEmpty ||
+            rawChildren.length > maxAstNodes) {
           throw _invalidPolicy();
         }
         return {
           'op': op,
-          'children': rawChildren.map((child) {
-            if (child is! Map) throw _invalidPolicy();
-            return visit(Map<String, dynamic>.from(child), childDepth);
-          }).toList(growable: false),
+          'children': rawChildren
+              .map((child) {
+                if (child is! Map) throw _invalidPolicy();
+                return visit(Map<String, dynamic>.from(child), childDepth);
+              })
+              .toList(growable: false),
         };
       }
-      if (node.keys.length < 2 || node['field'] is! String) throw _invalidPolicy();
+      if (node.keys.length < 2 || node['field'] is! String) {
+        throw _invalidPolicy();
+      }
       final fieldName = node['field']! as String;
       final field = fields[fieldName];
-      if (field == null || field.childDocType != null ||
-          !{'text', 'enum', 'reference', 'date', 'datetime', 'integer', 'decimal', 'boolean'}
-              .contains(field.type)) {
+      if (field == null ||
+          field.childDocType != null ||
+          !{
+            'text',
+            'enum',
+            'reference',
+            'date',
+            'datetime',
+            'integer',
+            'decimal',
+            'boolean',
+          }.contains(field.type)) {
         throw _invalidPolicy();
       }
       if ((op == 'isNull' || op == 'notNull') && node.keys.length == 2) {
         return {'op': op, 'field': fieldName};
       }
-      if (!{'eq', 'ne', 'in'}.contains(op) || node.keys.length != 3 || !node.containsKey('value')) {
+      if (!{'eq', 'ne', 'in'}.contains(op) ||
+          node.keys.length != 3 ||
+          !node.containsKey('value')) {
         throw _invalidPolicy();
       }
       final value = node['value'];
@@ -342,27 +354,42 @@ class LocalRecordPermissionsRepository {
         if (op == 'in' &&
             (context == 'session.roleIds' || context == 'session.userId') &&
             field.type == 'text') {
-          return {'op': op, 'field': fieldName, 'value': {'context': context}};
+          return {
+            'op': op,
+            'field': fieldName,
+            'value': {'context': context},
+          };
         }
         if (op != 'in' && context == 'session.userId' && field.type == 'text') {
-          return {'op': op, 'field': fieldName, 'value': {'context': context}};
+          return {
+            'op': op,
+            'field': fieldName,
+            'value': {'context': context},
+          };
         }
         throw _invalidPolicy();
       }
       if (op == 'in') {
-        if (value is! List || value.isEmpty || value.length > maxInValues ||
-            value.any((item) => item == null || !_literalMatches(field, item))) {
+        if (value is! List ||
+            value.isEmpty ||
+            value.length > maxInValues ||
+            value.any(
+              (item) => item == null || !_literalMatches(field, item),
+            )) {
           throw _invalidPolicy();
         }
         return {'op': op, 'field': fieldName, 'value': List<Object?>.of(value)};
       }
-      if (value == null || !_literalMatches(field, value)) throw _invalidPolicy();
+      if (value == null || !_literalMatches(field, value)) {
+        throw _invalidPolicy();
+      }
       return {'op': op, 'field': fieldName, 'value': value};
     }
 
     try {
       final result = visit(predicate, 0);
-      if (utf8.encode(canonicalJson(result)).length > maxSerializedPolicyBytes) {
+      if (utf8.encode(canonicalJson(result)).length >
+          maxSerializedPolicyBytes) {
         throw _invalidPolicy();
       }
       return result;
@@ -377,15 +404,21 @@ class LocalRecordPermissionsRepository {
     if (value == null) return false;
     final typed = switch (field.type as String) {
       'text' || 'reference' =>
-        value is String && utf8.encode(value).length <= maxStringLiteralUtf8Bytes,
-      'enum' => value is String && field.enumValues.contains(value) &&
-          utf8.encode(value).length <= maxStringLiteralUtf8Bytes,
-      'date' => value is String &&
-          RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value) &&
-          DateTime.tryParse(value) != null &&
-          utf8.encode(value).length <= maxStringLiteralUtf8Bytes,
-      'datetime' => value is String && DateTime.tryParse(value) != null &&
-          utf8.encode(value).length <= maxStringLiteralUtf8Bytes,
+        value is String &&
+            utf8.encode(value).length <= maxStringLiteralUtf8Bytes,
+      'enum' =>
+        value is String &&
+            field.enumValues.contains(value) &&
+            utf8.encode(value).length <= maxStringLiteralUtf8Bytes,
+      'date' =>
+        value is String &&
+            RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value) &&
+            DateTime.tryParse(value) != null &&
+            utf8.encode(value).length <= maxStringLiteralUtf8Bytes,
+      'datetime' =>
+        value is String &&
+            DateTime.tryParse(value) != null &&
+            utf8.encode(value).length <= maxStringLiteralUtf8Bytes,
       'integer' => value is int,
       'decimal' => value is num && value.isFinite,
       'boolean' => value is bool,
@@ -412,14 +445,17 @@ class LocalRecordPermissionsRepository {
     DocTypeDefinition definition,
   ) {
     try {
-      if (raw is! String || utf8.encode(raw).length > maxSerializedPolicyBytes) {
+      if (raw is! String ||
+          utf8.encode(raw).length > maxSerializedPolicyBytes) {
         throw _invalidPolicy();
       }
       final decoded = jsonDecode(raw);
       if (decoded is! Map) throw _invalidPolicy();
       final map = Map<String, dynamic>.from(decoded);
-      if (map.length != 3 || map['version'] != 1 ||
-          !effects.contains(map['effect']) || map['predicate'] is! Map) {
+      if (map.length != 3 ||
+          map['version'] != 1 ||
+          !effects.contains(map['effect']) ||
+          map['predicate'] is! Map) {
         throw _invalidPolicy();
       }
       final predicate = _validatePredicate(
@@ -445,12 +481,24 @@ class LocalRecordPermissionsRepository {
     if (op == 'true') return true;
     if (op == 'and') {
       return (node['children'] as List).every(
-        (child) => _evaluate(Map<String, dynamic>.from(child as Map), values, session, roleIds, definition),
+        (child) => _evaluate(
+          Map<String, dynamic>.from(child as Map),
+          values,
+          session,
+          roleIds,
+          definition,
+        ),
       );
     }
     if (op == 'or') {
       return (node['children'] as List).any(
-        (child) => _evaluate(Map<String, dynamic>.from(child as Map), values, session, roleIds, definition),
+        (child) => _evaluate(
+          Map<String, dynamic>.from(child as Map),
+          values,
+          session,
+          roleIds,
+          definition,
+        ),
       );
     }
     final field = node['field'] as String;
@@ -554,16 +602,19 @@ class LocalRecordPermissionsRepository {
       'ne' => actual != expected,
       _ => throw _invalidPolicy(),
     };
-    return matches
-        ? _RowPolicyTruth.trueValue
-        : _RowPolicyTruth.falseValue;
+    return matches ? _RowPolicyTruth.trueValue : _RowPolicyTruth.falseValue;
   }
 
-  static ExtensionStoreException _denied() =>
-      const ExtensionStoreException('LOCAL_RECORD_PERMISSION_DENIED', 'The record is not available.');
+  static ExtensionStoreException _denied() => const ExtensionStoreException(
+    'LOCAL_RECORD_PERMISSION_DENIED',
+    'The record is not available.',
+  );
 
   static ExtensionStoreException _invalidPolicy() =>
-      const ExtensionStoreException('INVALID_RECORD_POLICY', 'The local record policy is invalid or unsupported.');
+      const ExtensionStoreException(
+        'INVALID_RECORD_POLICY',
+        'The local record policy is invalid or unsupported.',
+      );
 }
 
 final class _DecodedPolicy {

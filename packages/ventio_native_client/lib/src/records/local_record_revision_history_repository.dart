@@ -5,13 +5,11 @@ import 'package:ventio_core/ventio_core.dart';
 
 import '../identity/local_identity_repository.dart';
 import '../local_data/local_store_contracts.dart';
-import '../schema/schema_models.dart';
 import 'local_record_field_permissions_repository.dart';
 import 'local_record_models.dart';
 import 'local_record_permissions_repository.dart';
 
-const localRecordRevisionHistoryTableName =
-    'local_record_revision_history';
+const localRecordRevisionHistoryTableName = 'local_record_revision_history';
 
 final class LocalRecordRevisionChange {
   LocalRecordRevisionChange({
@@ -82,16 +80,12 @@ abstract interface class LocalRecordRevisionHistoryPort {
 final class LocalRecordRevisionHistoryRepository
     implements LocalRecordRevisionHistoryPort {
   LocalRecordRevisionHistoryRepository({
-    required LocalStoreTransactionBoundary transactions,
-    required LocalOperationAuthorizationPort identity,
-    required LocalSchemaReadPort schema,
-    required LocalRecordPermissionsRepository rowPermissions,
-    required LocalRecordFieldTransactionPermissionPort fieldPermissions,
-  }) : _transactions = transactions,
-       _identity = identity,
-       _schema = schema,
-       _rowPermissions = rowPermissions,
-       _fieldPermissions = fieldPermissions;
+    required this._transactions,
+    required this._identity,
+    required this._schema,
+    required this._rowPermissions,
+    required this._fieldPermissions,
+  });
 
   static final Expando<LocalRecordRevisionHistoryRepository> _byStore =
       Expando<LocalRecordRevisionHistoryRepository>(
@@ -158,8 +152,11 @@ final class LocalRecordRevisionHistoryRepository
     required String revisionId,
     required DateTime occurredAtUtc,
   }) async {
-    if (!const {'record.create', 'record.update', 'record.delete'}
-        .contains(reason)) {
+    if (!const {
+      'record.create',
+      'record.update',
+      'record.delete',
+    }.contains(reason)) {
       throw ArgumentError.value(reason, 'reason');
     }
     final changes = <LocalRecordRevisionChange>[];
@@ -235,11 +232,7 @@ final class LocalRecordRevisionHistoryRepository
         }
         final recordRows = await executor.query(
           localRecordsTableName,
-          columns: const [
-            'data_json',
-            'authority_state',
-            'pending_command_id',
-          ],
+          columns: const ['data_json', 'authority_state', 'pending_command_id'],
           where: 'record_id=? AND module_id=? AND doctype_name=?',
           whereArgs: [recordId, moduleId, docTypeName],
           limit: 1,
@@ -348,7 +341,8 @@ final class LocalRecordRevisionHistoryRepository
       where: 'occurred_at_utc < ?',
       whereArgs: [cutoff],
     );
-    await executor.execute('''
+    await executor.execute(
+      '''
       DELETE FROM $localRecordRevisionHistoryTableName
       WHERE module_id = ? AND doctype_name = ? AND record_id = ?
         AND sequence NOT IN (
@@ -356,7 +350,9 @@ final class LocalRecordRevisionHistoryRepository
           WHERE module_id = ? AND doctype_name = ? AND record_id = ?
           ORDER BY occurred_at_utc DESC, sequence DESC LIMIT 100
         )
-    ''', [moduleId, docTypeName, recordId, moduleId, docTypeName, recordId]);
+    ''',
+      [moduleId, docTypeName, recordId, moduleId, docTypeName, recordId],
+    );
     await executor.execute('''
       DELETE FROM $localRecordRevisionHistoryTableName
       WHERE sequence NOT IN (
@@ -381,11 +377,13 @@ final class LocalRecordRevisionHistoryRepository
       final newValue = after[field.name];
       if (field.childDocType == null) {
         if (canonicalJson(oldValue) != canonicalJson(newValue)) {
-          output.add(LocalRecordRevisionChange(
-            fieldPath: path,
-            beforeValue: _withRowIds(oldValue, rowIds),
-            afterValue: _withRowIds(newValue, rowIds),
-          ));
+          output.add(
+            LocalRecordRevisionChange(
+              fieldPath: path,
+              beforeValue: _withRowIds(oldValue, rowIds),
+              afterValue: _withRowIds(newValue, rowIds),
+            ),
+          );
         }
         continue;
       }
@@ -427,15 +425,21 @@ final class LocalRecordRevisionHistoryRepository
         final prior = priorById[identity];
         final next = nextById[identity];
         if (prior == null || next == null) {
-          output.add(LocalRecordRevisionChange(
-            fieldPath: path,
-            beforeValue: prior == null
-                ? null
-                : {'rowIds': [...rowIds, identity]},
-            afterValue: next == null
-                ? null
-                : {'rowIds': [...rowIds, identity]},
-          ));
+          output.add(
+            LocalRecordRevisionChange(
+              fieldPath: path,
+              beforeValue: prior == null
+                  ? null
+                  : {
+                      'rowIds': [...rowIds, identity],
+                    },
+              afterValue: next == null
+                  ? null
+                  : {
+                      'rowIds': [...rowIds, identity],
+                    },
+            ),
+          );
         }
         _diffFields(
           field.childDocType!.fields,
@@ -446,13 +450,16 @@ final class LocalRecordRevisionHistoryRepository
           [...rowIds, identity],
         );
       }
-      if (priorById.isEmpty && nextById.isEmpty &&
+      if (priorById.isEmpty &&
+          nextById.isEmpty &&
           canonicalJson(priorRows) != canonicalJson(nextRows)) {
-        output.add(LocalRecordRevisionChange(
-          fieldPath: path,
-          beforeValue: {'rowCount': priorRows.length},
-          afterValue: {'rowCount': nextRows.length},
-        ));
+        output.add(
+          LocalRecordRevisionChange(
+            fieldPath: path,
+            beforeValue: {'rowCount': priorRows.length},
+            afterValue: {'rowCount': nextRows.length},
+          ),
+        );
       }
     }
   }
