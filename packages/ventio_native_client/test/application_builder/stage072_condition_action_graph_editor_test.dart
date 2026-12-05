@@ -48,7 +48,9 @@ ConditionActionEditorResource _resource() => ConditionActionEditorResource(
   updatePermission: 'extension.example.s072_authoring.invoice.update',
 );
 
-ConditionActionGraph _graph() => ConditionActionGraph.fromJson({
+ConditionActionGraph _graph({
+  String messageKey = 'rules.invoice.changed',
+}) => ConditionActionGraph.fromJson({
   'version': 1,
   'entry': 'branch_1',
   'nodes': [
@@ -66,7 +68,7 @@ ConditionActionGraph _graph() => ConditionActionGraph.fromJson({
     {
       'id': 'action_1',
       'kind': 'action',
-      'action': {'kind': 'showMessage', 'messageKey': 'rules.invoice.changed'},
+      'action': {'kind': 'showMessage', 'messageKey': messageKey},
       'next': 'end_1',
     },
     {'id': 'end_1', 'kind': 'end'},
@@ -305,25 +307,30 @@ void main() {
           return source.rename(destination);
         },
       );
+      final originalGraph = _graph();
+      final attemptedGraph = _graph(messageKey: 'rules.invoice.updated');
+      expect(originalGraph.toJson(), isNot(attemptedGraph.toJson()));
       await drafts.save(
         moduleId: _module,
         docTypeName: 'Invoice',
-        graph: _graph(),
+        graph: originalGraph,
       );
       shouldFailInstallRename = true;
       await expectLater(
         drafts.save(
           moduleId: _module,
           docTypeName: 'Invoice',
-          graph: _graph(),
+          graph: attemptedGraph,
         ),
         throwsA(isA<FileSystemException>()),
       );
       expect(installRenameFailed, isTrue);
-      expect(
-        (await drafts.load(moduleId: _module, docTypeName: 'Invoice'))?.toJson(),
-        _graph().toJson(),
+      final recovered = await drafts.load(
+        moduleId: _module,
+        docTypeName: 'Invoice',
       );
+      expect(recovered?.toJson(), originalGraph.toJson());
+      expect(recovered?.toJson(), isNot(attemptedGraph.toJson()));
 
       final symlink = Link('${root.path}/draft-parent-link');
       await symlink.create(linkedDirectory.path);

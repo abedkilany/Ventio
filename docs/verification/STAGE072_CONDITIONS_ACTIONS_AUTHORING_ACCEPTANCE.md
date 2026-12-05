@@ -47,7 +47,7 @@ Authored widget/store cases in
 - `S072-AUTHOR03` invalid typed condition value is not saved.
 - `S072-DRAFT01` local draft round-trip and delete.
 - `S072-DRAFT02` same module/DocType drafts remain isolated across authenticated workspace and user IDs; a different user's delete leaves the owner draft readable.
-- `S072-DRAFT03` symlinked parent rejection and recovery of the old draft after an injected install-rename failure that occurs after the temp has been written.
+- `S072-DRAFT03` symlinked parent rejection and recovery of graph A rather than distinct valid graph B after an injected install-rename failure that occurs after the temp has been written.
 
 All six are **NOT_RUN**. The existing Core identities `S072-CORE01` through
 `S072-CORE05` remain separately NOT_RUN.
