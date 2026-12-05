@@ -1,0 +1,40 @@
+{
+  "directive": "D-004",
+  "stage": "S026",
+  "assertion": "interrupted application preview leaves no resources or live data changes",
+  "sourceCandidateParent": "0757e528cd43b5df998f6c27ed56fe6ccd93b9a8",
+  "changedSource": [],
+  "changedTests": [
+    "packages/ventio_native_client/test/application_builder/stage026_application_preview_test.dart"
+  ],
+  "verification": {
+    "command": "flutter test --no-pub --reporter=expanded --plain-name \"interrupted application preview leaves no resources or live data changes\" test/application_builder/stage026_application_preview_test.dart",
+    "workingDirectory": "packages/ventio_native_client",
+    "exitCode": 0,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "transcript": "docs/evidence/integration-mission/2026-12-01/s036-targeted/d004-s026/test-final.log",
+    "testCompletionTimestamp": null
+  },
+  "formatter": {
+    "command": "dart format --output=none --set-exit-if-changed test/application_builder/stage026_application_preview_test.dart",
+    "exitCode": 0,
+    "result": "1 file, 0 changed",
+    "transcript": "docs/evidence/integration-mission/2026-12-01/s036-targeted/d004-s026/format-check.log"
+  },
+  "diffCheck": {
+    "command": "git diff --check",
+    "exitCode": 0,
+    "transcript": null,
+    "result": "No output; exit 0"
+  },
+  "assertions": [
+    "Takes a baseline of disposable workspace resource paths and all Note/Target record IDs, revisions, schema versions, values, and update timestamps.",
+    "Opens application and generated form preview, edits a synthetic value, then replaces the root widget tree without navigating back through either preview route.",
+    "Confirms the live Note and Target record snapshots and workspace resource paths are unchanged after teardown; no widget exception is reported."
+  ],
+  "productionChanges": "None",
+  "fullRegression": "NOT_RUN",
+  "releaseBuild": "NOT_RUN"
+}

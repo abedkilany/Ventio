@@ -1,0 +1,6 @@
+Command: dart format --output=none --set-exit-if-changed lib test
+Started: 2026-11-28T18:35:41.9131469+02:00
+Formatted 112 files (0 changed) in 1.84 seconds.
+
+Exit: 0
+Finished: 2026-11-28T18:35:45.0698252+02:00

@@ -122,6 +122,7 @@ void main() {
     store = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
       path: '${directory.path}${Platform.pathSeparator}extensions.sqlite3',
+      enforceLocalIdentity: false,
     );
     await store.createExtension(
       moduleId: _moduleId,
@@ -222,7 +223,7 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      final workspaceBeforePreview = await _snapshotResources(directory);
+      final workspaceBeforePreview = _snapshotResources(directory);
       final notesBeforePreview = await _snapshotRecords(store, 'Note');
       final targetsBeforePreview = await _snapshotRecords(store, 'Target');
       await tester.pumpWidget(
@@ -265,7 +266,7 @@ void main() {
         targetsBeforePreview,
         reason: 'Interrupted preview must not mutate referenced live records.',
       );
-      expect(await _snapshotResources(directory), workspaceBeforePreview);
+      expect(_snapshotResources(directory), workspaceBeforePreview);
       expect(tester.takeException(), isNull);
     },
   );

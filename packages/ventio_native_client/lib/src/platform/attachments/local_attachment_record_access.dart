@@ -20,11 +20,11 @@ final class LocalAttachmentOwner {
 /// on every operation. It deliberately exposes no database handle or store
 /// internals to the attachment repository.
 abstract interface class LocalAttachmentRecordAccess {
-  LocalAttachmentOwner requireOwner();
+  Future<LocalAttachmentOwner> requireOwner();
 
-  void requireDeletePermission();
+  Future<void> requireDeletePermission();
 
-  bool authorize(AttachmentAction action, AttachmentScope scope);
+  Future<bool> authorize(AttachmentAction action, AttachmentScope scope);
 
   Future<AttachmentScope> requireCurrentLocalRecord({
     required LocalExtensionRecord snapshot,
@@ -52,7 +52,8 @@ final class LocalStoreAttachmentRecordAccess
   final LocalExtensionStore _records;
 
   @override
-  LocalAttachmentOwner requireOwner() {
+  Future<LocalAttachmentOwner> requireOwner() async {
+    await _records.requireLocalOwnerAuthority();
     final session = _records.requireAuthenticatedLocalOwner();
     return LocalAttachmentOwner(
       workspaceId: session.workspaceId,
@@ -61,11 +62,11 @@ final class LocalStoreAttachmentRecordAccess
   }
 
   @override
-  void requireDeletePermission() =>
+  Future<void> requireDeletePermission() =>
       _records.requireLocalPermission('platform.records.delete');
 
   @override
-  bool authorize(AttachmentAction action, AttachmentScope scope) {
+  Future<bool> authorize(AttachmentAction action, AttachmentScope scope) async {
     final session = _records.authenticatedLocalSession;
     if (session == null ||
         session.workspaceId != scope.workspaceId ||
@@ -81,7 +82,8 @@ final class LocalStoreAttachmentRecordAccess
       AttachmentAction.cleanup => 'platform.records.delete',
     };
     try {
-      _records.requireLocalPermission(permission);
+      await _records.requireLocalOwnerAuthority();
+      await _records.requireLocalPermission(permission);
       return true;
     } on Object {
       return false;
@@ -94,8 +96,10 @@ final class LocalStoreAttachmentRecordAccess
     required RecordScope scope,
     required String permission,
   }) async {
-    final owner = requireOwner();
-    _records.requireLocalPermission(permission);
+    final owner = await requireOwner();
+    await _records.requireLocalPermission(permission);
+    // Store lookup is the common direct-ID boundary and applies the S042
+    // policy to the current persisted row before attachment access continues.
     final current = await _records.getRecord(
       moduleId: snapshot.moduleId,
       docTypeName: snapshot.docTypeName,
@@ -129,6 +133,7 @@ final class LocalStoreAttachmentRecordAccess
     docTypeName: record.docTypeName,
     recordId: record.recordId,
     scope: scope,
+    expectedRevision: record.revision,
   );
 
   @override

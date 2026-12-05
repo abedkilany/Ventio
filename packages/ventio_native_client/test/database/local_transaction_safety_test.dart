@@ -24,6 +24,7 @@ Future<void> _independentStoreWriter(List<Object?> args) async {
     factory: databaseFactoryFfiNoIsolate,
     path: path,
     singleInstance: false,
+    enforceLocalIdentity: false,
   );
   readyPort.send(requests.sendPort);
   await for (final request in requests) {
@@ -153,6 +154,7 @@ void main() {
       factory: databaseFactoryFfi,
       path: dbPath(name),
       singleInstance: singleInstance,
+      enforceLocalIdentity: false,
     );
     stores.add(store);
     return store;
@@ -204,7 +206,7 @@ void main() {
       final database = await databaseFactoryFfi.openDatabase(dbPath('pragmas'));
       expect(
         (await database.rawQuery('PRAGMA user_version')).single.values.single,
-        27,
+        28,
       );
       expect(
         (await database.rawQuery('PRAGMA foreign_keys')).single.values.single,
@@ -244,6 +246,7 @@ void main() {
         final initial = await LocalExtensionStore.open(
           factory: databaseFactoryFfi,
           path: path,
+          enforceLocalIdentity: false,
         );
         stores.add(initial);
         final table = failurePoint == 'workspace'
@@ -268,6 +271,7 @@ void main() {
         final reopened = await LocalExtensionStore.open(
           factory: databaseFactoryFfi,
           path: path,
+          enforceLocalIdentity: false,
         );
         stores.add(reopened);
         expect(await reopened.getLocalWorkspaceInfo(), isNull);
@@ -286,6 +290,7 @@ void main() {
         final target = await LocalExtensionStore.open(
           factory: databaseFactoryFfi,
           path: path,
+          enforceLocalIdentity: false,
         );
         stores.add(target);
         if (failurePoint == 'extension') {
@@ -311,6 +316,7 @@ void main() {
         final reopened = await LocalExtensionStore.open(
           factory: databaseFactoryFfi,
           path: path,
+          enforceLocalIdentity: false,
         );
         stores.add(reopened);
         expect(await reopened.getExtension(_moduleId), isNull);
@@ -486,12 +492,14 @@ void main() {
         factory: databaseFactoryFfi,
         path: path,
         singleInstance: false,
+        enforceLocalIdentity: false,
       );
       stores.add(first);
       final second = await LocalExtensionStore.open(
         factory: databaseFactoryFfi,
         path: path,
         singleInstance: false,
+        enforceLocalIdentity: false,
       );
       stores.add(second);
 

@@ -1,9 +1,17 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
+import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
+import 'package:ventio_native_client/src/records/local_numbering_repository.dart';
+import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
+import 'package:ventio_native_client/src/records/local_record_permissions_repository.dart';
+import 'package:ventio_native_client/src/records/local_record_repository.dart';
+import 'package:ventio_native_client/src/schema/local_schema_repository.dart';
 
 const _module = 'com.example.calculation';
 const _scope = RecordScope(
@@ -131,6 +139,26 @@ void main() {
     enforceLocalIdentity: true,
   );
 
+  Future<Map<String, dynamic>> storedValues(String recordId) async {
+    final database = await databaseFactoryFfiNoIsolate.openDatabase(
+      databasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    try {
+      final row = (await database.query(
+        'local_extension_records',
+        columns: const ['data_json'],
+        where: 'record_id = ?',
+        whereArgs: [recordId],
+      )).single;
+      return Map<String, dynamic>.from(
+        jsonDecode(row['data_json']! as String) as Map,
+      );
+    } finally {
+      await database.close();
+    }
+  }
+
   setUp(() async {
     temp = await Directory.systemTemp.createTemp('s013-calculation-');
     databasePath = '${temp.path}/workspace.sqlite3';
@@ -173,10 +201,17 @@ void main() {
       );
       expect(created.values['total'], 0.5);
       final createdLines = (created.values['lines'] as List).cast<Map>();
-      final rowIds = createdLines
-          .map((row) => row[childRowIdentityKey])
+      expect(
+        createdLines.every((row) => !row.containsKey(childRowIdentityKey)),
+        isTrue,
+      );
+      final persistedCreatedLines =
+          (((await storedValues(created.recordId))['lines'] as List)
+              .cast<Map>());
+      final rowIds = persistedCreatedLines
+          .map((row) => row[childRowIdentityKey] as String)
           .toList(growable: false);
-      expect(rowIds.every((id) => id is String && id.isNotEmpty), isTrue);
+      expect(rowIds.every((id) => id.isNotEmpty), isTrue);
 
       final updated = await store.updateRecord(
         moduleId: _module,
@@ -195,7 +230,14 @@ void main() {
       final updatedLines = (updated.values['lines'] as List).cast<Map>();
       expect(updatedLines.map((row) => row['lineTotal']), [0.6, 0.3]);
       expect(
-        updatedLines.map((row) => row[childRowIdentityKey]),
+        updatedLines.every((row) => !row.containsKey(childRowIdentityKey)),
+        isTrue,
+      );
+      final persistedUpdatedLines =
+          (((await storedValues(updated.recordId))['lines'] as List)
+              .cast<Map>());
+      expect(
+        persistedUpdatedLines.map((row) => row[childRowIdentityKey]),
         rowIds,
         reason: 'Recalculation must preserve S011 child row identity.',
       );
@@ -213,6 +255,393 @@ void main() {
         scope: _scope,
       );
       expect(reopened!.values, updated.values);
+      final persistedReopenedLines =
+          (((await storedValues(reopened.recordId))['lines'] as List)
+              .cast<Map>());
+      expect(
+        persistedReopenedLines.map((row) => row[childRowIdentityKey]),
+        rowIds,
+      );
+    },
+  );
+
+  test(
+    'calculated child and parent values require every transitive read input',
+    () async {
+      const memberPassword = 'S013-Calculation-Member-Password-2026!';
+      final member = await store.createLocalUser(
+        username: 's013-calculation-member',
+        displayName: 'Calculation member',
+        password: memberPassword,
+      );
+      final role = await store.createLocalRole(name: 'S013 Calculation Reader');
+      await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
+      await store.setLocalRolePermission(
+        roleId: role.roleId,
+        permission: 'platform.records.read',
+        effect: LocalPermissionEffect.allow,
+      );
+      final created = await store.createRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        scope: _scope,
+        recordId: 'order-field-calculation',
+        values: {
+          'title': 'Private calculation',
+          'lines': [
+            {'quantity': 2, 'unitPrice': 3.5},
+          ],
+        },
+      );
+
+      final database = await databaseFactoryFfiNoIsolate.openDatabase(
+        databasePath,
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      final transactions = LocalStoreTransactionCoordinator(
+        database,
+        databasePath,
+      );
+      final ownerIdentity = LocalIdentityRepository(
+        transactions: transactions,
+        enforceIdentity: true,
+        clock: DateTime.now,
+      );
+      final memberIdentity = LocalIdentityRepository(
+        transactions: transactions,
+        enforceIdentity: true,
+        clock: DateTime.now,
+      );
+      await ownerIdentity.authenticateLocalOwner(
+        username: 'calculation-owner',
+        password: _password,
+      );
+      await memberIdentity.authenticateLocalUser(
+        username: 's013-calculation-member',
+        password: memberPassword,
+      );
+      final ownerSchema = LocalSchemaRepository(
+        transactions: transactions,
+        identity: ownerIdentity,
+      );
+      final memberSchema = LocalSchemaRepository(
+        transactions: transactions,
+        identity: memberIdentity,
+      );
+      final rowPolicies = LocalRecordPermissionsRepository(
+        transactions: transactions,
+        identity: ownerIdentity,
+        schema: ownerSchema,
+      );
+      await rowPolicies.setPolicy(
+        roleId: role.roleId,
+        moduleId: _module,
+        docTypeName: 'Order',
+        operation: 'read',
+        effect: 'ALLOW',
+        predicate: {'op': 'true'},
+      );
+      final fieldPolicies = LocalRecordFieldPermissionsRepository(
+        transactions: transactions,
+        identity: ownerIdentity,
+        schema: ownerSchema,
+      );
+      for (final fieldPath in [
+        'title',
+        'lines',
+        'lines.quantity',
+        'lines.unitPrice',
+        'lines.lineTotal',
+        'total',
+      ]) {
+        await fieldPolicies.setPolicy(
+          roleId: role.roleId,
+          moduleId: _module,
+          docTypeName: 'Order',
+          fieldPath: fieldPath,
+          operation: 'read',
+          effect: 'ALLOW',
+        );
+      }
+      final memberRecords = LocalRecordRepository(
+        transactions: transactions,
+        identity: memberIdentity,
+        identityIds: memberIdentity,
+        schema: memberSchema,
+        permissions: LocalRecordPermissionsRepository(
+          transactions: transactions,
+          identity: memberIdentity,
+          schema: memberSchema,
+        ),
+        fieldPermissions: LocalRecordFieldPermissionsRepository(
+          transactions: transactions,
+          identity: memberIdentity,
+          schema: memberSchema,
+        ),
+        enforceLocalIdentity: true,
+        numbering: LocalNumberingRepository(
+          transactions: transactions,
+          identity: memberIdentity,
+          schema: memberSchema,
+          clock: DateTime.now,
+        ),
+        clock: DateTime.now,
+      );
+
+      final fullyReadable = (await memberRecords.getRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: created.recordId,
+        scope: _scope,
+      ))!;
+      expect(fullyReadable.values['total'], 7);
+      expect((fullyReadable.values['lines'] as List).single['lineTotal'], 7);
+
+      await fieldPolicies.setPolicy(
+        roleId: role.roleId,
+        moduleId: _module,
+        docTypeName: 'Order',
+        fieldPath: 'lines.unitPrice',
+        operation: 'read',
+        effect: 'DENY',
+      );
+      final inputDenied = (await memberRecords.getRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: created.recordId,
+        scope: _scope,
+      ))!;
+      expect(inputDenied.values['title'], 'Private calculation');
+      expect(inputDenied.values, isNot(contains('total')));
+      final projectedLine = (inputDenied.values['lines'] as List).single as Map;
+      expect(projectedLine['quantity'], 2);
+      expect(projectedLine, isNot(contains('unitPrice')));
+      expect(projectedLine, isNot(contains('lineTotal')));
+      expect(
+        (await store.getRecord(
+          moduleId: _module,
+          docTypeName: 'Order',
+          recordId: created.recordId,
+          scope: _scope,
+        ))!.values['total'],
+        7,
+        reason:
+            'Local projection must not mutate the owner-visible persisted calculation.',
+      );
+
+      ownerIdentity.signOutLocalOwner();
+      memberIdentity.signOutLocalOwner();
+      await transactions.close();
+    },
+  );
+
+  test(
+    'S043-CALC01 rejects caller supplied calculations atomically on create and update',
+    () async {
+      const memberPassword = 'S013-Calculated-Write-Member-Password-2026!';
+      final member = await store.createLocalUser(
+        username: 's013-calculated-write-member',
+        displayName: 'Calculated write member',
+        password: memberPassword,
+      );
+      final role = await store.createLocalRole(
+        name: 'S013 Calculated Write Role',
+      );
+      await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
+      for (final operation in ['read', 'create', 'update']) {
+        await store.setLocalRolePermission(
+          roleId: role.roleId,
+          permission: 'platform.records.$operation',
+          effect: LocalPermissionEffect.allow,
+        );
+      }
+
+      final database = await databaseFactoryFfiNoIsolate.openDatabase(
+        databasePath,
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      final transactions = LocalStoreTransactionCoordinator(
+        database,
+        databasePath,
+      );
+      final ownerIdentity = LocalIdentityRepository(
+        transactions: transactions,
+        enforceIdentity: true,
+        clock: DateTime.now,
+      );
+      final memberIdentity = LocalIdentityRepository(
+        transactions: transactions,
+        enforceIdentity: true,
+        clock: DateTime.now,
+      );
+      await ownerIdentity.authenticateLocalOwner(
+        username: 'calculation-owner',
+        password: _password,
+      );
+      await memberIdentity.authenticateLocalUser(
+        username: 's013-calculated-write-member',
+        password: memberPassword,
+      );
+      final ownerSchema = LocalSchemaRepository(
+        transactions: transactions,
+        identity: ownerIdentity,
+      );
+      final memberSchema = LocalSchemaRepository(
+        transactions: transactions,
+        identity: memberIdentity,
+      );
+      final ownerRows = LocalRecordPermissionsRepository(
+        transactions: transactions,
+        identity: ownerIdentity,
+        schema: ownerSchema,
+      );
+      for (final operation in ['read', 'create', 'update']) {
+        await ownerRows.setPolicy(
+          roleId: role.roleId,
+          moduleId: _module,
+          docTypeName: 'Order',
+          operation: operation,
+          effect: 'ALLOW',
+          predicate: {'op': 'true'},
+        );
+      }
+      final ownerFields = LocalRecordFieldPermissionsRepository(
+        transactions: transactions,
+        identity: ownerIdentity,
+        schema: ownerSchema,
+      );
+      for (final fieldPath in [
+        'title',
+        'lines',
+        'lines.quantity',
+        'lines.unitPrice',
+        'lines.lineTotal',
+        'total',
+      ]) {
+        for (final operation in ['read', 'create', 'update']) {
+          await ownerFields.setPolicy(
+            roleId: role.roleId,
+            moduleId: _module,
+            docTypeName: 'Order',
+            fieldPath: fieldPath,
+            operation: operation,
+            effect: 'ALLOW',
+          );
+        }
+      }
+      final memberRecords = LocalRecordRepository(
+        transactions: transactions,
+        identity: memberIdentity,
+        identityIds: memberIdentity,
+        schema: memberSchema,
+        permissions: LocalRecordPermissionsRepository(
+          transactions: transactions,
+          identity: memberIdentity,
+          schema: memberSchema,
+        ),
+        fieldPermissions: LocalRecordFieldPermissionsRepository(
+          transactions: transactions,
+          identity: memberIdentity,
+          schema: memberSchema,
+        ),
+        enforceLocalIdentity: true,
+        numbering: LocalNumberingRepository(
+          transactions: transactions,
+          identity: memberIdentity,
+          schema: memberSchema,
+          clock: DateTime.now,
+        ),
+        clock: DateTime.now,
+      );
+
+      await expectLater(
+        memberRecords.createRecord(
+          moduleId: _module,
+          docTypeName: 'Order',
+          scope: _scope,
+          recordId: 'order-forged-calculation-create',
+          values: {
+            'title': 'Forged calculation create',
+            'lines': [
+              {'quantity': 2, 'unitPrice': 3.5, 'lineTotal': 700},
+            ],
+            'total': 700,
+          },
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_FIELD_PERMISSION_DENIED',
+          ),
+        ),
+      );
+      expect(
+        await database.query(
+          'local_extension_records',
+          where: 'record_id = ?',
+          whereArgs: ['order-forged-calculation-create'],
+        ),
+        isEmpty,
+      );
+
+      final created = await memberRecords.createRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        scope: _scope,
+        recordId: 'order-forged-calculation-update',
+        values: {
+          'title': 'Original calculated order',
+          'lines': [
+            {'quantity': 2, 'unitPrice': 3.5},
+          ],
+        },
+      );
+      expect(created.values['total'], 7);
+      final beforeRejectedPatch = (await database.query(
+        'local_extension_records',
+        where: 'record_id = ?',
+        whereArgs: [created.recordId],
+        limit: 1,
+      )).single;
+      await expectLater(
+        memberRecords.updateRecord(
+          moduleId: _module,
+          docTypeName: 'Order',
+          recordId: created.recordId,
+          scope: _scope,
+          expectedRevision: created.revision,
+          values: {
+            'title': 'Changed with forged calculation',
+            'lines': [
+              {'quantity': 3, 'unitPrice': 3.5, 'lineTotal': 999},
+            ],
+            'total': 999,
+          },
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_FIELD_PERMISSION_DENIED',
+          ),
+        ),
+      );
+      expect(
+        (await database.query(
+          'local_extension_records',
+          where: 'record_id = ?',
+          whereArgs: [created.recordId],
+          limit: 1,
+        )).single,
+        beforeRejectedPatch,
+        reason:
+            'Rejecting calculated child/parent values must preserve the whole raw record and revision.',
+      );
+
+      ownerIdentity.signOutLocalOwner();
+      memberIdentity.signOutLocalOwner();
+      await transactions.close();
     },
   );
 

@@ -1,0 +1,33 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/integration_test/platform/record_attachments_windows_test.dart
+Building Windows application...                                    47.0s
+√ Built build\windows\x64\runner\Debug\ventio_native_client.exe
+00:00 +0: Windows standalone record attachment lifecycle works offline
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following ExtensionStoreException was thrown running a test:
+PERMISSION_NAMESPACE: An extension can declare only permission names in its own namespace. A Host
+administrator grants permissions separately.
+
+When the exception was thrown, this was the stack:
+#0      LocalExtensionStore._validateDefinition (package:ventio_native_client/src/application_manager/local_extension_store.dart:4026:7)
+#1      LocalExtensionStore.saveDocType (package:ventio_native_client/src/application_manager/local_extension_store.dart:1798:5)
+#2      main.<anonymous closure> (file:///C:/Users/User/Desktop/Ventio/packages/ventio_native_client/integration_test/platform/record_attachments_windows_test.dart:89:21)
+<asynchronous suspension>
+#3      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#4      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  Windows standalone record attachment lifecycle works offline
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:05 +0 -1: Windows standalone record attachment lifecycle works offline [E]
+  Test failed. See exception logs above.
+  The test description was: Windows standalone record attachment lifecycle works offline
+  
+00:05 +0 -1: (tearDownAll)
+00:05 +0 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/User/Desktop/Ventio/packages/ventio_native_client/integration_test/platform/record_attachments_windows_test.dart: Windows standalone record attachment lifecycle works offline

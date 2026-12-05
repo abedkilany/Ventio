@@ -1,0 +1,17 @@
+Command: C:\flutter\bin\flutter.bat test --no-pub --reporter=json --plain-name "clone remaps internal identity, retains dependencies and excludes records" test/application_manager/stage036_application_cloning_test.dart
+Working directory: C:\Users\User\Desktop\Ventio-S036-Acceptance\packages\ventio_native_client
+Started: 2026-12-01T20:40:47.9862493+02:00
+
+{"protocolVersion":"0.1.1","runnerVersion":null,"pid":7556,"type":"start","time":0}
+{"suite":{"id":0,"platform":"vm","path":"C:/Users/User/Desktop/Ventio-S036-Acceptance/packages/ventio_native_client/test/application_manager/stage036_application_cloning_test.dart"},"type":"suite","time":0}
+{"test":{"id":1,"name":"loading C:/Users/User/Desktop/Ventio-S036-Acceptance/packages/ventio_native_client/test/application_manager/stage036_application_cloning_test.dart","suiteID":0,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":1}
+{"count":1,"time":5,"type":"allSuites"}
+{"testID":1,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":2692}
+{"group":{"id":2,"suiteID":0,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":1,"line":null,"column":null,"url":null},"type":"group","time":2694}
+{"test":{"id":3,"name":"(setUpAll)","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":64,"column":3,"url":"file:///C:/Users/User/Desktop/Ventio-S036-Acceptance/packages/ventio_native_client/test/application_manager/stage036_application_cloning_test.dart"},"type":"testStart","time":2694}
+{"testID":3,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":2731}
+{"test":{"id":4,"name":"clone remaps internal identity, retains dependencies and excludes records","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":113,"column":3,"url":"file:///C:/Users/User/Desktop/Ventio-S036-Acceptance/packages/ventio_native_client/test/application_manager/stage036_application_cloning_test.dart"},"type":"testStart","time":2732}
+{"testID":4,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":2939}
+{"test":{"id":5,"name":"(tearDownAll)","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":2939}
+{"testID":5,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":2942}
+{"success":true,"type":"done","time":2973}

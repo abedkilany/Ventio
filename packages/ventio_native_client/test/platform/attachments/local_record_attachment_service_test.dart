@@ -125,7 +125,7 @@ void main() {
   Future<LocalAttachmentStore> openJournalStore() => LocalAttachmentStore.open(
     factory: databaseFactoryFfiNoIsolate,
     root: attachmentRoot,
-    authorize: (action, scope) {
+    authorize: (action, scope) async {
       final session = records.authenticatedLocalSession;
       if (session == null ||
           session.workspaceId != scope.workspaceId ||
@@ -141,7 +141,7 @@ void main() {
         AttachmentAction.cleanup => 'platform.records.delete',
       };
       try {
-        records.requireLocalPermission(permission);
+        await records.requireLocalPermission(permission);
         return true;
       } on Object {
         return false;

@@ -1,0 +1,17 @@
+Command: C:\flutter\bin\flutter.bat test --no-pub --reporter=json --plain-name "calculation masks hide outputs or reject missing inputs atomically" test/application_manager/extension_store_test.dart
+Working directory: C:\Users\User\Desktop\Ventio-S036-Acceptance\packages\ventio_native_client
+Started: 2026-12-01T20:39:49.6670728+02:00
+
+{"protocolVersion":"0.1.1","runnerVersion":null,"pid":19972,"type":"start","time":0}
+{"suite":{"id":0,"platform":"vm","path":"C:/Users/User/Desktop/Ventio-S036-Acceptance/packages/ventio_native_client/test/application_manager/extension_store_test.dart"},"type":"suite","time":0}
+{"test":{"id":1,"name":"loading C:/Users/User/Desktop/Ventio-S036-Acceptance/packages/ventio_native_client/test/application_manager/extension_store_test.dart","suiteID":0,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":1}
+{"count":1,"time":6,"type":"allSuites"}
+{"testID":1,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":2635}
+{"group":{"id":2,"suiteID":0,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":1,"line":null,"column":null,"url":null},"type":"group","time":2637}
+{"test":{"id":3,"name":"(setUpAll)","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":164,"column":3,"url":"file:///C:/Users/User/Desktop/Ventio-S036-Acceptance/packages/ventio_native_client/test/application_manager/extension_store_test.dart"},"type":"testStart","time":2638}
+{"testID":3,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":2669}
+{"test":{"id":4,"name":"calculation masks hide outputs or reject missing inputs atomically","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":2146,"column":3,"url":"file:///C:/Users/User/Desktop/Ventio-S036-Acceptance/packages/ventio_native_client/test/application_manager/extension_store_test.dart"},"type":"testStart","time":2670}
+{"testID":4,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":2854}
+{"test":{"id":5,"name":"(tearDownAll)","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":2854}
+{"testID":5,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":2856}
+{"success":true,"type":"done","time":2881}

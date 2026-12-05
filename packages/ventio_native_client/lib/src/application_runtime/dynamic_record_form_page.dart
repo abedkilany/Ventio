@@ -10,6 +10,7 @@ import '../synchronization/command_id.dart';
 import '../host/host_credentials.dart';
 import '../platform/applications/local_application_service.dart';
 import '../platform/localization/app_localization.dart';
+import '../records/local_form_child_identity.dart';
 import 'dynamic_record_command_support.dart';
 import 'runtime_presentation_support.dart';
 
@@ -68,11 +69,13 @@ class DynamicRecordFormPage extends StatefulWidget {
   State<DynamicRecordFormPage> createState() => _DynamicRecordFormPageState();
 }
 
-class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
+class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
+    with WidgetsBindingObserver {
   LocalApplicationService get _applications =>
       widget.applicationService ?? LocalApplicationService(widget.store);
 
-  final _formKey = GlobalKey<FormState>();
+  GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  int _projectionGeneration = 0;
   String? _newRecordId;
   final Map<String, TextEditingController> _controllers = {};
   // A missing protected value is unknown, never an empty value. Replacement
@@ -84,48 +87,147 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
   final Map<String, List<LocalExtensionRecord>> _references = {};
   final Map<String, List<Map<String, dynamic>>> _childRows = {};
   final Map<String, List<Object>> _childRowKeys = {};
+  final Set<String> _changedConditionInputs = {};
   bool _loadingReferences = false;
+  List<DataMappingDefinition> _activeDataMappings = const [];
+  bool _loadingActiveDataMappings = false;
+  bool _activeDataMappingsUnavailable = false;
+  int _activeDataMappingGeneration = 0;
+  String? _selectedMappingReferenceField;
   bool _saving = false;
+  bool _authorizationInvalidated = false;
+  bool _conditionAuthorizationLoading = false;
+  bool _conditionAuthorizationFailed = false;
+  bool _conditionEvaluationFailed = false;
+  Set<String> _liveReadableConditionFields = const {};
+  Map<String, dynamic> _authorizedConditionRecordValues = const {};
+  int _conditionAuthorizationGeneration = 0;
 
-  Set<String> get _effectiveReadableFields =>
-      widget.readableFields ??
-      widget.definition.fields
-          .where((field) => field.readPermission == null)
-          .map((field) => field.name)
-          .toSet();
+  // Local policy and Host masks are distinct. Missing or mismatched
+  // local edit evidence must not fall back to unrestricted metadata.
+  bool get _usesLocalEditProjection =>
+      !widget.previewOnly &&
+      widget.submitGovernedDraft == null &&
+      widget.hostProfile == null &&
+      widget.store.enforceLocalIdentity &&
+      widget.record?.authorityState == 'LOCAL_ONLY';
 
-  Set<String> get _effectiveWritableFields =>
-      widget.writableFields ??
-      widget.definition.fields
-          .where((field) => field.writePermission == null)
-          .map((field) => field.name)
-          .toSet();
+  bool get _canUseLocalMappingAction =>
+      widget.record != null &&
+      widget.record!.authorityState == 'LOCAL_ONLY' &&
+      !widget.record!.isDeleted &&
+      !widget.previewOnly &&
+      widget.submitGovernedDraft == null &&
+      widget.hostProfile == null &&
+      widget.referenceLoader == null &&
+      _usesLocalEditProjection &&
+      _localEditPermissions != null &&
+      !_authorizationInvalidated;
 
-  Set<String> get _effectiveCreatableFields =>
-      widget.creatableFields ??
-      widget.definition.fields
-          .where(
-            (field) =>
-                field.writePermission == null && field.readPermission == null,
-          )
-          .map((field) => field.name)
-          .toSet();
+  LocalRecordFieldPermissions? get _localEditPermissions {
+    final record = widget.record;
+    final session = widget.store.authenticatedLocalSession;
+    if (record == null ||
+        session == null ||
+        !identical(record.localFormPermissionSession, session)) {
+      return null;
+    }
+    return record.localFormPermissions;
+  }
+
+  Set<String> _restrictLocalFields(
+    Set<String>? allowed,
+    Set<String>? additionalMask,
+  ) {
+    if (allowed == null) return const <String>{};
+    return additionalMask == null
+        ? allowed
+        : allowed.intersection(additionalMask);
+  }
+
+  // An existing record's projection bounds any additional UI mask.
+  // Metadata defaults apply only when neither projection supplies a mask.
+  Set<String>? _restrictRecordFields(
+    Set<String>? recordMask,
+    Set<String>? additionalMask,
+  ) {
+    if (recordMask == null) return additionalMask;
+    return _restrictLocalFields(recordMask, additionalMask);
+  }
+
+  Set<String> get _effectiveReadableFields => _usesLocalEditProjection
+      ? _restrictLocalFields(
+          _localEditPermissions?.readableFields,
+          widget.readableFields,
+        )
+      : _restrictRecordFields(
+              widget.record?.readableFields,
+              widget.readableFields,
+            ) ??
+            widget.definition.fields
+                .where((field) => field.readPermission == null)
+                .map((field) => field.name)
+                .toSet();
+
+  Set<String> get _effectiveWritableFields => _usesLocalEditProjection
+      ? _restrictLocalFields(
+          _localEditPermissions?.writableFields,
+          widget.writableFields,
+        )
+      : _restrictRecordFields(
+              widget.record?.writableFields,
+              widget.writableFields,
+            ) ??
+            widget.definition.fields
+                .where((field) => field.writePermission == null)
+                .map((field) => field.name)
+                .toSet();
+
+  Set<String> get _effectiveCreatableFields => _usesLocalEditProjection
+      ? _restrictLocalFields(
+          _localEditPermissions?.creatableFields,
+          widget.creatableFields,
+        )
+      : widget.creatableFields ??
+            widget.definition.fields
+                .where(
+                  (field) =>
+                      field.writePermission == null &&
+                      field.readPermission == null,
+                )
+                .map((field) => field.name)
+                .toSet();
+
+  bool get _hasLocalFieldConditions =>
+      widget.submitGovernedDraft == null &&
+      widget.definition.formFieldConditions.isNotEmpty;
 
   bool _isEditable(FieldDefinition field) => widget.previewOnly
-      ? !field.readOnly
+      ? !field.readOnly && _conditionState(field).enabled
       : widget.record == null
-      ? !field.readOnly && _effectiveCreatableFields.contains(field.name)
-      : !field.readOnly && _effectiveWritableFields.contains(field.name);
+      ? !field.readOnly &&
+            _effectiveCreatableFields.contains(field.name) &&
+            _conditionState(field).enabled
+      : !field.readOnly &&
+            _effectiveWritableFields.contains(field.name) &&
+            _conditionState(field).enabled;
 
   bool get _canSaveOperation {
     final editing = widget.record != null;
+    if (_hasLocalFieldConditions &&
+        (_conditionAuthorizationLoading || _conditionAuthorizationFailed)) {
+      return false;
+    }
     if (!widget.definition.operations.contains(editing ? 'update' : 'create')) {
       return false;
     }
     if (editing) return _formFields.any(_isEditable);
+    final values = _conditionValues();
     final requiredFields = widget.definition.fields.where(
       (field) =>
-          field.required && !field.hasDefault && field.calculation == null,
+          _isConditionRequired(field, values) &&
+          !field.hasDefault &&
+          field.calculation == null,
     );
     return requiredFields.every(
       (field) => _effectiveCreatableFields.contains(field.name),
@@ -151,9 +253,303 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
         .toList(growable: false);
   }
 
+  Map<String, FieldDefinition> get _fieldsByName => {
+    for (final field in widget.definition.fields) field.name: field,
+  };
+
+  Set<String> get _conditionDependencies => {
+    for (final condition
+        in _hasLocalFieldConditions
+            ? widget.definition.formFieldConditions
+            : const <FormFieldConditionDefinition>[])
+      for (final expression in condition.expressions)
+        ...expression.referencedFields,
+  };
+
+  FormFieldConditionDefinition? _conditionFor(String fieldName) =>
+      (_hasLocalFieldConditions
+              ? widget.definition.formFieldConditions
+              : const <FormFieldConditionDefinition>[])
+          .where((condition) => condition.field == fieldName)
+          .firstOrNull;
+
+  bool _isConditionFieldVisible(FieldDefinition field) {
+    if (_hasLocalFieldConditions &&
+        (_conditionAuthorizationLoading ||
+            _conditionAuthorizationFailed ||
+            _conditionEvaluationFailed) &&
+        _conditionDependencies.contains(field.name)) {
+      return false;
+    }
+    return _conditionState(field).visible;
+  }
+
+  void _markConditionEvaluationUnavailable() {
+    if (_conditionEvaluationFailed) return;
+    _conditionEvaluationFailed = true;
+    _liveReadableConditionFields = const {};
+    _authorizedConditionRecordValues = const {};
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  Map<String, dynamic> _conditionValues() {
+    final values = <String, dynamic>{
+      if (widget.record != null) ...widget.record!.values,
+      ...widget.store.defaultValuesForNewRecord(widget.definition),
+      ..._authorizedConditionRecordValues,
+      if (widget.initialValues != null) ...widget.initialValues!,
+    };
+    final currentControls = _values(
+      changedOnly: false,
+      includeReadOnlySources: true,
+      includeHidden: true,
+    );
+    if (widget.record == null) {
+      // An untouched blank text control represents its initial value, not
+      // an explicitly entered empty string. Preserve missing/null/empty
+      // distinctions in the condition map without changing form submission.
+      for (final field in _formFields) {
+        if (_conditionDependencies.contains(field.name) &&
+            (field.type == 'text' || field.type == 'long_text') &&
+            field.calculation == null &&
+            !_changedConditionInputs.contains(field.name) &&
+            _controllers[field.name]?.text.isEmpty == true) {
+          currentControls.remove(field.name);
+        }
+      }
+      values.addAll(currentControls);
+    } else {
+      for (final field in _changedConditionInputs) {
+        if (currentControls.containsKey(field)) {
+          values[field] = currentControls[field];
+        }
+      }
+    }
+    // Form submission keeps its established normalization (blank text becomes
+    // null). Conditions also need to distinguish an explicitly empty text
+    // value from null, so overlay raw text only in this private evaluation map.
+    for (final field in _formFields) {
+      if (!_conditionDependencies.contains(field.name) ||
+          (field.type != 'text' && field.type != 'long_text') ||
+          !_controllers.containsKey(field.name)) {
+        continue;
+      }
+      if (widget.record != null &&
+          !_changedConditionInputs.contains(field.name)) {
+        continue;
+      }
+      final raw = _controllers[field.name]!.text;
+      if (widget.record == null &&
+          field.calculation == null &&
+          !_changedConditionInputs.contains(field.name) &&
+          raw.isEmpty) {
+        continue;
+      }
+      values[field.name] = raw;
+    }
+    if (_hasLocalFieldConditions) {
+      values.removeWhere(
+        (field, _) => !_liveReadableConditionFields.contains(field),
+      );
+    }
+    return values;
+  }
+
+  ({bool visible, bool enabled, bool required}) _conditionState(
+    FieldDefinition field,
+  ) {
+    final condition = _conditionFor(field.name);
+    if (condition == null) {
+      return (visible: true, enabled: true, required: field.required);
+    }
+    if (_conditionAuthorizationLoading ||
+        _conditionAuthorizationFailed ||
+        _conditionEvaluationFailed ||
+        !_liveReadableConditionFields.containsAll(_conditionDependencies)) {
+      return (visible: false, enabled: false, required: false);
+    }
+    final values = _conditionValues();
+    try {
+      final visible = condition.isVisible(values, _fieldsByName);
+      return (
+        visible: visible,
+        enabled: visible && condition.isEnabled(values, _fieldsByName),
+        required:
+            field.required ||
+            (visible &&
+                (condition.requiredWhen?.evaluate(values, _fieldsByName) ??
+                    false)),
+      );
+    } on ContractError {
+      _markConditionEvaluationUnavailable();
+      return (visible: false, enabled: false, required: false);
+    }
+  }
+
+  bool _isConditionRequired(
+    FieldDefinition field,
+    Map<String, dynamic> values,
+  ) {
+    final condition = _conditionFor(field.name);
+    if (condition == null || field.required) return field.required;
+    if (_conditionAuthorizationLoading ||
+        _conditionAuthorizationFailed ||
+        _conditionEvaluationFailed ||
+        !_liveReadableConditionFields.containsAll(_conditionDependencies)) {
+      return false;
+    }
+    try {
+      return condition.isRequired(values, _fieldsByName);
+    } on ContractError {
+      _markConditionEvaluationUnavailable();
+      return false;
+    }
+  }
+
+  void _refreshConditionAuthorization() {
+    final generation = ++_conditionAuthorizationGeneration;
+    if (!_hasLocalFieldConditions || widget.previewOnly) {
+      _conditionAuthorizationLoading = false;
+      _conditionAuthorizationFailed = false;
+      _conditionEvaluationFailed = false;
+      _liveReadableConditionFields = widget.definition.fields
+          .map((field) => field.name)
+          .toSet();
+      _authorizedConditionRecordValues = const {};
+      return;
+    }
+    _conditionAuthorizationLoading = true;
+    _conditionAuthorizationFailed = false;
+    _conditionEvaluationFailed = false;
+    _liveReadableConditionFields = const {};
+    _authorizedConditionRecordValues = const {};
+    final applications = _applications;
+    final moduleId = widget.moduleId;
+    final docTypeName = widget.definition.name;
+    final record = widget.record;
+    final scope = widget.scope;
+    Future<void>.microtask(() async {
+      try {
+        if (!mounted || generation != _conditionAuthorizationGeneration) return;
+        final readable = await applications.listReadableLocalFields(
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+        );
+        // Do not continue a superseded policy read into another workspace.
+        if (!mounted || generation != _conditionAuthorizationGeneration) return;
+        final currentRecord =
+            record == null || record.authorityState != 'LOCAL_ONLY'
+            ? null
+            : await applications.getRecord(
+                moduleId: moduleId,
+                docTypeName: docTypeName,
+                recordId: record.recordId,
+                scope: scope,
+              );
+        if (!mounted || generation != _conditionAuthorizationGeneration) return;
+        setState(() {
+          _liveReadableConditionFields = readable;
+          _authorizedConditionRecordValues = currentRecord?.values ?? const {};
+          _conditionAuthorizationFailed =
+              !_liveReadableConditionFields.containsAll(
+                _conditionDependencies,
+              ) ||
+              (widget.record?.authorityState == 'LOCAL_ONLY' &&
+                  currentRecord == null);
+          _conditionAuthorizationLoading = false;
+        });
+      } on Object {
+        if (!mounted || generation != _conditionAuthorizationGeneration) return;
+        setState(() {
+          _liveReadableConditionFields = const {};
+          _authorizedConditionRecordValues = const {};
+          _conditionAuthorizationFailed = true;
+          _conditionAuthorizationLoading = false;
+        });
+      }
+    });
+  }
+
+  void _loadActiveDataMappings() {
+    final generation = ++_activeDataMappingGeneration;
+    _activeDataMappings = const [];
+    _activeDataMappingsUnavailable = false;
+    _loadingActiveDataMappings = _canUseLocalMappingAction;
+    if (!_loadingActiveDataMappings) return;
+    final applications = _applications;
+    final moduleId = widget.moduleId;
+    final docTypeName = widget.definition.name;
+    final scope = widget.scope;
+    Future<void>.microtask(() async {
+      try {
+        final mappings = await applications.listActiveLocalDataMappings(
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          scope: scope,
+        );
+        if (!mounted || generation != _activeDataMappingGeneration) return;
+        setState(() {
+          _activeDataMappings = List.unmodifiable(mappings);
+          _loadingActiveDataMappings = false;
+        });
+      } on Object {
+        if (!mounted || generation != _activeDataMappingGeneration) return;
+        setState(() {
+          _activeDataMappings = const [];
+          _activeDataMappingsUnavailable = true;
+          _loadingActiveDataMappings = false;
+        });
+      }
+    });
+  }
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _initializeProjectionState();
+    _loadNumberPreview();
+    _loadReferences();
+    _loadActiveDataMappings();
+    _refreshConditionAuthorization();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    _loadActiveDataMappings();
+    if (_hasLocalFieldConditions) _refreshConditionAuthorization();
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void didUpdateWidget(covariant DynamicRecordFormPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_sameAuthorizedProjectionInputs(oldWidget, widget)) {
+      _refreshConditionAuthorization();
+      return;
+    }
+    _resetProjectionState();
+    _refreshConditionAuthorization();
+  }
+
+  String? _childIdentityForForm(FieldDefinition field, Map row) {
+    if (!_usesLocalEditProjection) {
+      final identity = row[childRowIdentityKey];
+      return identity is String ? identity : null;
+    }
+    if (_localEditPermissions == null) return null;
+    final projectedRows = widget.record?.values[field.name];
+    if (projectedRows is! List ||
+        !projectedRows.any((candidate) => identical(candidate, row))) {
+      return null;
+    }
+    return localFormChildIdentity(row, widget.store.authenticatedLocalSession);
+  }
+
+  void _initializeProjectionState() {
     _newRecordId = widget.initialRecordId;
     if (widget.record == null && widget.definition.namingSeries != null) {
       _newRecordId ??= createCommandId();
@@ -188,20 +584,22 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
         final sourceRows = displayValue is List
             ? displayValue.whereType<Map>().toList()
             : [];
+        final identities = [
+          for (final row in sourceRows) _childIdentityForForm(field, row),
+        ];
         _childRows[field.name] = [
-          for (final row in sourceRows)
+          for (var index = 0; index < sourceRows.length; index++)
             {
-              if (row[childRowIdentityKey] is String)
-                childRowIdentityKey: row[childRowIdentityKey],
+              if (identities[index] != null)
+                childRowIdentityKey: identities[index],
               for (final childField in child.fields)
-                if (row.containsKey(childField.name))
-                  childField.name: row[childField.name],
+                if (sourceRows[index].containsKey(childField.name))
+                  childField.name: sourceRows[index][childField.name],
             },
         ];
         _childRowKeys[field.name] = List<Object>.generate(
           sourceRows.length,
-          (index) =>
-              sourceRows[index][childRowIdentityKey] as String? ?? Object(),
+          (index) => identities[index] ?? Object(),
         );
       } else if (field.type == 'table') {
         _controllers[field.name] = TextEditingController(
@@ -214,14 +612,514 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
       }
     }
     _initialControlValues = requireMap(
-      jsonDecode(canonicalJson(_values(changedOnly: false))),
+      jsonDecode(
+        canonicalJson(_values(changedOnly: false, includeHidden: true)),
+      ),
       'initial controls',
     );
-    _loadNumberPreview();
-    _loadReferences();
   }
 
+  void _resetProjectionState() {
+    _projectionGeneration++;
+    _authorizationInvalidated = false;
+    _authorizedConditionRecordValues = const {};
+    for (final controller in _controllers.values) {
+      controller.dispose();
+    }
+    _controllers.clear();
+    _booleans.clear();
+    _selections.clear();
+    _references.clear();
+    _childRows.clear();
+    _childRowKeys.clear();
+    _replaceProtected.clear();
+    _changedConditionInputs.clear();
+    _initialControlValues = {};
+    _loadingReferences = false;
+    _saving = false;
+    _activeDataMappingGeneration++;
+    _activeDataMappings = const [];
+    _loadingActiveDataMappings = false;
+    _activeDataMappingsUnavailable = false;
+    _selectedMappingReferenceField = null;
+    _formKey = GlobalKey<FormState>();
+    _initializeProjectionState();
+
+    final generation = _projectionGeneration;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || generation != _projectionGeneration) return;
+      _loadNumberPreview();
+      _loadReferences();
+      _loadActiveDataMappings();
+    });
+  }
+
+  void _clearAuthorizationProjection() {
+    _projectionGeneration++;
+    _authorizationInvalidated = true;
+    for (final controller in _controllers.values) {
+      controller.dispose();
+    }
+    _controllers.clear();
+    _booleans.clear();
+    _selections.clear();
+    _references.clear();
+    _childRows.clear();
+    _childRowKeys.clear();
+    _replaceProtected.clear();
+    _changedConditionInputs.clear();
+    _initialControlValues = {};
+    _loadingReferences = false;
+    _saving = false;
+    _activeDataMappingGeneration++;
+    _activeDataMappings = const [];
+    _loadingActiveDataMappings = false;
+    _activeDataMappingsUnavailable = false;
+    _selectedMappingReferenceField = null;
+    _formKey = GlobalKey<FormState>();
+  }
+
+  List<DataMappingDefinition> _mappingsForReferenceField(
+    FieldDefinition field,
+  ) {
+    if (field.type != 'reference' || field.referenceTo == null) {
+      return const [];
+    }
+    final sourceModule = field.referenceModuleId ?? widget.moduleId;
+    return List.unmodifiable(
+      _activeDataMappings.where((mapping) {
+        return mapping.rules.every((rule) {
+          final reference = rule.reference;
+          final target = rule.target;
+          return reference.fieldName == field.name &&
+              reference.moduleId == widget.moduleId &&
+              reference.docTypeName == widget.definition.name &&
+              reference.moduleId == target.moduleId &&
+              reference.docTypeName == target.docTypeName &&
+              reference.moduleId == widget.moduleId &&
+              target.moduleId == widget.moduleId &&
+              target.docTypeName == widget.definition.name &&
+              rule.source.moduleId == sourceModule &&
+              rule.source.docTypeName == field.referenceTo;
+        });
+      }),
+    );
+  }
+
+  bool _hasUnrelatedFormChanges(String referenceField) {
+    try {
+      final current = _values(
+        changedOnly: false,
+        includeReadOnlySources: true,
+        includeHidden: true,
+      );
+      final fields = <String>{...current.keys, ..._initialControlValues.keys};
+      for (final name in fields) {
+        if (name == referenceField) continue;
+        if (canonicalJson(current[name]) !=
+            canonicalJson(_initialControlValues[name])) {
+          return true;
+        }
+      }
+      return false;
+    } on Object {
+      return true;
+    }
+  }
+
+  Widget _mappingActionForField(FieldDefinition field) {
+    final selectedReference = _selections[field.name];
+    final mappings = _mappingsForReferenceField(field);
+    if (!_canUseLocalMappingAction || !_isEditable(field) ||
+        selectedReference == null) {
+      return const SizedBox.shrink();
+    }
+    if (_loadingActiveDataMappings) return const SizedBox.shrink();
+    if (_activeDataMappingsUnavailable || mappings.length != 1) {
+      return Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: Text(
+          context.ventioText('native.ui.s074_mapping_unavailable'),
+        ),
+      );
+    }
+    final mapping = mappings.single;
+    final hasManualRefresh = mapping.rules.isNotEmpty &&
+        mapping.rules.every(
+          (rule) =>
+              rule.semantics == DataMappingSemantics.live &&
+              rule.refresh == DataMappingRefresh.manual,
+        );
+    final selectionAction = _selectedMappingReferenceField == field.name
+        ? _mappingButton(
+            field: field,
+            keyName: 's074-apply-mapping-${field.name}',
+            labelKey: 'native.ui.s074_apply_mapping',
+            icon: Icons.input_outlined,
+            onPressed: () => _applyLocalMapping(field, mapping),
+          )
+        : const SizedBox.shrink();
+    final persistedReference = _initialControlValues[field.name];
+    final referenceIsCurrent = canonicalJson(persistedReference) ==
+        canonicalJson(selectedReference);
+    final refreshAction = hasManualRefresh && referenceIsCurrent
+        ? _mappingButton(
+            field: field,
+            keyName: 's074-refresh-mapping-${field.name}',
+            labelKey: 'native.ui.s074_refresh_mapping',
+            icon: Icons.refresh,
+            onPressed: () => _refreshLocalMapping(field, mapping),
+          )
+        : const SizedBox.shrink();
+    if (selectionAction is SizedBox && refreshAction is SizedBox) {
+      return const SizedBox.shrink();
+    }
+    return Align(
+      alignment: AlignmentDirectional.centerEnd,
+      child: Wrap(
+        spacing: 8,
+        children: [selectionAction, refreshAction],
+      ),
+    );
+  }
+
+  Widget _mappingButton({
+    required FieldDefinition field,
+    required String keyName,
+    required String labelKey,
+    required IconData icon,
+    required VoidCallback onPressed,
+  }) {
+    final hasUnrelatedChanges = _hasUnrelatedFormChanges(field.name);
+    return TextButton.icon(
+      key: ValueKey(keyName),
+      onPressed: _loadingActiveDataMappings ||
+              _activeDataMappingsUnavailable ||
+              hasUnrelatedChanges ||
+              _saving
+          ? null
+          : onPressed,
+      icon: Icon(icon),
+      label: Text(context.ventioText(labelKey)),
+    );
+  }
+
+  Future<void> _applyLocalMapping(
+    FieldDefinition field,
+    DataMappingDefinition mapping,
+  ) async {
+    final record = widget.record;
+    final selectedReferenceId = _selections[field.name];
+    final source = _references[field.name]
+        ?.where((candidate) => candidate.recordId == selectedReferenceId)
+        .toList(growable: false);
+    if (!_canUseLocalMappingAction ||
+        record == null ||
+        selectedReferenceId == null ||
+        source == null ||
+        source.length != 1 ||
+        _hasUnrelatedFormChanges(field.name)) {
+      _message('native.ui.s074_mapping_unavailable');
+      return;
+    }
+    final selectedSource = source.single;
+    final currentSession = widget.store.authenticatedLocalSession;
+    if (selectedSource.isDeleted ||
+        selectedSource.authorityState != 'LOCAL_ONLY' ||
+        !identical(selectedSource.localFormPermissionSession, currentSession) ||
+        selectedSource.moduleId != (field.referenceModuleId ?? widget.moduleId) ||
+        selectedSource.docTypeName != field.referenceTo ||
+        !_sameScope(selectedSource.scope, widget.scope)) {
+      _message('native.ui.s074_mapping_unavailable');
+      return;
+    }
+    final generation = _projectionGeneration;
+    setState(() => _saving = true);
+    try {
+      final currentTarget = await _applications.getRecord(
+        moduleId: widget.moduleId,
+        docTypeName: widget.definition.name,
+        recordId: record.recordId,
+        scope: widget.scope,
+      );
+      if (!mounted || generation != _projectionGeneration) return;
+      if (currentTarget == null ||
+          currentTarget.isDeleted ||
+          currentTarget.authorityState != 'LOCAL_ONLY' ||
+          currentTarget.recordId != record.recordId ||
+          !identical(
+            currentTarget.localFormPermissionSession,
+            widget.store.authenticatedLocalSession,
+          ) ||
+          !(currentTarget.localFormPermissions?.writableFields.contains(
+                field.name,
+              ) ??
+              false) ||
+          !_sameScope(currentTarget.scope, widget.scope) ||
+          currentTarget.revision != record.revision) {
+        _message('native.ui.s074_mapping_unavailable');
+        return;
+      }
+      await _applications.selectLocalDataMappingReference(
+        moduleId: widget.moduleId,
+        docTypeName: widget.definition.name,
+        mappingId: mapping.id,
+        mappingVersion: 1,
+        targetRecordId: record.recordId,
+        scope: widget.scope,
+        expectedTargetRevision: currentTarget.revision,
+        expectedSourceRevision: selectedSource.revision,
+        selectedReferenceRecordId: selectedReferenceId,
+      );
+      if (!mounted || generation != _projectionGeneration) return;
+      Navigator.pop(context, true);
+    } on Object catch (error) {
+      if (!mounted || generation != _projectionGeneration) return;
+      if (_isLocalAuthorizationFailure(error)) {
+        _clearAuthorizationProjection();
+        Navigator.pop(context, false);
+        return;
+      }
+      _message('native.ui.s074_mapping_unavailable');
+    } finally {
+      if (mounted && generation == _projectionGeneration) {
+        setState(() => _saving = false);
+      }
+    }
+  }
+
+  Future<void> _refreshLocalMapping(
+    FieldDefinition field,
+    DataMappingDefinition mapping,
+  ) async {
+    final record = widget.record;
+    final selectedReferenceId = _selections[field.name];
+    final source = _references[field.name]
+        ?.where((candidate) => candidate.recordId == selectedReferenceId)
+        .toList(growable: false);
+    if (!_canUseLocalMappingAction ||
+        record == null ||
+        selectedReferenceId == null ||
+        canonicalJson(_initialControlValues[field.name]) !=
+            canonicalJson(selectedReferenceId) ||
+        source == null ||
+        source.length != 1 ||
+        _hasUnrelatedFormChanges(field.name)) {
+      _message('native.ui.s074_mapping_unavailable');
+      return;
+    }
+    final selectedSource = source.single;
+    final currentSession = widget.store.authenticatedLocalSession;
+    if (selectedSource.isDeleted ||
+        selectedSource.authorityState != 'LOCAL_ONLY' ||
+        !identical(selectedSource.localFormPermissionSession, currentSession) ||
+        selectedSource.moduleId != (field.referenceModuleId ?? widget.moduleId) ||
+        selectedSource.docTypeName != field.referenceTo ||
+        !mapping.rules.every(
+          (rule) =>
+              selectedSource.localFormPermissions?.readableFields.contains(
+                rule.source.fieldName,
+              ) ??
+              false,
+        ) ||
+        !_sameScope(selectedSource.scope, widget.scope)) {
+      _message('native.ui.s074_mapping_unavailable');
+      return;
+    }
+    final generation = _projectionGeneration;
+    setState(() => _saving = true);
+    try {
+      final currentTarget = await _applications.getRecord(
+        moduleId: widget.moduleId,
+        docTypeName: widget.definition.name,
+        recordId: record.recordId,
+        scope: widget.scope,
+      );
+      if (!mounted || generation != _projectionGeneration) return;
+      if (currentTarget == null ||
+          currentTarget.isDeleted ||
+          currentTarget.authorityState != 'LOCAL_ONLY' ||
+          currentTarget.recordId != record.recordId ||
+          !identical(
+            currentTarget.localFormPermissionSession,
+            widget.store.authenticatedLocalSession,
+          ) ||
+          !mapping.rules.every(
+            (rule) =>
+                currentTarget.localFormPermissions?.writableFields.contains(
+                  rule.target.fieldName,
+                ) ??
+                false,
+          ) ||
+          !_sameScope(currentTarget.scope, widget.scope) ||
+          currentTarget.revision != record.revision ||
+          currentTarget.values[field.name] != selectedReferenceId) {
+        _message('native.ui.s074_mapping_unavailable');
+        return;
+      }
+      await _applications.refreshLocalDataMapping(
+        moduleId: widget.moduleId,
+        docTypeName: widget.definition.name,
+        mappingId: mapping.id,
+        mappingVersion: 1,
+        targetRecordId: record.recordId,
+        scope: widget.scope,
+        expectedTargetRevision: currentTarget.revision,
+        expectedSourceRevision: selectedSource.revision,
+        selectedReferenceRecordId: selectedReferenceId,
+      );
+      if (!mounted || generation != _projectionGeneration) return;
+      Navigator.pop(context, true);
+    } on Object catch (error) {
+      if (!mounted || generation != _projectionGeneration) return;
+      if (_isLocalAuthorizationFailure(error)) {
+        _clearAuthorizationProjection();
+        Navigator.pop(context, false);
+        return;
+      }
+      _message('native.ui.s074_mapping_unavailable');
+    } finally {
+      if (mounted && generation == _projectionGeneration) {
+        setState(() => _saving = false);
+      }
+    }
+  }
+
+  bool _sameScope(RecordScope left, RecordScope right) =>
+      left.organizationId == right.organizationId &&
+      left.companyId == right.companyId &&
+      left.branchId == right.branchId;
+
+  bool _isLocalAuthorizationFailure(Object error) =>
+      error is ExtensionStoreException &&
+      const {
+        'LOCAL_AUTH_REQUIRED',
+        'LOCAL_PERMISSION_DENIED',
+        'LOCAL_OWNER_REQUIRED',
+        'LOCAL_FIELD_PERMISSION_DENIED',
+      }.contains(error.code);
+
+  bool _sameAuthorizedProjectionInputs(
+    DynamicRecordFormPage previous,
+    DynamicRecordFormPage next,
+  ) {
+    if (previous.moduleId != next.moduleId ||
+        previous.previewOnly != next.previewOnly ||
+        previous.initialRecordId != next.initialRecordId ||
+        previous.scope.organizationId != next.scope.organizationId ||
+        previous.scope.companyId != next.scope.companyId ||
+        previous.scope.branchId != next.scope.branchId ||
+        !identical(previous.store, next.store) ||
+        !identical(previous.applicationService, next.applicationService) ||
+        !identical(previous.referenceLoader, next.referenceLoader) ||
+        !identical(previous.hostProfile, next.hostProfile) ||
+        canonicalJson(_definitionProjectionData(previous.definition)) !=
+            canonicalJson(_definitionProjectionData(next.definition)) ||
+        canonicalJson(previous.initialValues) !=
+            canonicalJson(next.initialValues) ||
+        _fieldSetKey(previous.initialChangedFields) !=
+            _fieldSetKey(next.initialChangedFields) ||
+        _fieldSetKey(previous.readableFields) !=
+            _fieldSetKey(next.readableFields) ||
+        _fieldSetKey(previous.writableFields) !=
+            _fieldSetKey(next.writableFields) ||
+        _fieldSetKey(previous.creatableFields) !=
+            _fieldSetKey(next.creatableFields)) {
+      return false;
+    }
+
+    final oldRecord = previous.record;
+    final newRecord = next.record;
+    if (oldRecord == null || newRecord == null) {
+      return oldRecord == null && newRecord == null;
+    }
+    return oldRecord.recordId == newRecord.recordId &&
+        oldRecord.moduleId == newRecord.moduleId &&
+        oldRecord.docTypeName == newRecord.docTypeName &&
+        oldRecord.scope.organizationId == newRecord.scope.organizationId &&
+        oldRecord.scope.companyId == newRecord.scope.companyId &&
+        oldRecord.scope.branchId == newRecord.scope.branchId &&
+        oldRecord.schemaVersion == newRecord.schemaVersion &&
+        oldRecord.revision == newRecord.revision &&
+        oldRecord.updatedAtUtc == newRecord.updatedAtUtc &&
+        oldRecord.hostRevision == newRecord.hostRevision &&
+        oldRecord.pendingCommandId == newRecord.pendingCommandId &&
+        oldRecord.authorityState == newRecord.authorityState &&
+        oldRecord.documentStatus == newRecord.documentStatus &&
+        oldRecord.isDeleted == newRecord.isDeleted &&
+        oldRecord.conflictRevision == newRecord.conflictRevision &&
+        canonicalJson(oldRecord.values) == canonicalJson(newRecord.values) &&
+        canonicalJson(oldRecord.conflictValues) ==
+            canonicalJson(newRecord.conflictValues) &&
+        _fieldSetKey(oldRecord.readableFields) ==
+            _fieldSetKey(newRecord.readableFields) &&
+        _fieldSetKey(oldRecord.writableFields) ==
+            _fieldSetKey(newRecord.writableFields) &&
+        _fieldSetKey(oldRecord.creatableFields) ==
+            _fieldSetKey(newRecord.creatableFields) &&
+        identical(
+          oldRecord.localFormPermissionSession,
+          newRecord.localFormPermissionSession,
+        ) &&
+        _fieldSetKey(oldRecord.localFormPermissions?.readableFields) ==
+            _fieldSetKey(newRecord.localFormPermissions?.readableFields) &&
+        _fieldSetKey(oldRecord.localFormPermissions?.writableFields) ==
+            _fieldSetKey(newRecord.localFormPermissions?.writableFields) &&
+        _fieldSetKey(oldRecord.localFormPermissions?.creatableFields) ==
+            _fieldSetKey(newRecord.localFormPermissions?.creatableFields);
+  }
+
+  String? _fieldSetKey(Iterable<String>? fields) {
+    if (fields == null) return null;
+    final sorted = fields.toList()..sort();
+    return canonicalJson(sorted);
+  }
+
+  Map<String, dynamic> _definitionProjectionData(
+    DocTypeDefinition definition,
+  ) => {
+    'name': definition.name,
+    'moduleId': definition.moduleId,
+    'schemaVersion': definition.schemaVersion,
+    'operations': definition.operations,
+    'formFields': definition.formFields,
+    'formFieldConditions': [
+      for (final condition in definition.formFieldConditions)
+        condition.toJson(),
+    ],
+    'hierarchyParentField': definition.hierarchy?.parentField,
+    'fields': [
+      for (final field in definition.fields)
+        {
+          'name': field.name,
+          'type': field.type,
+          'readOnly': field.readOnly,
+          'required': field.required,
+          'readPermission': field.readPermission,
+          'writePermission': field.writePermission,
+          'referenceTo': field.referenceTo,
+          'enumValues': field.enumValues,
+          'calculation': field.calculation?.toJson(),
+          'childFields': field.childDocType == null
+              ? null
+              : [
+                  for (final child in field.childDocType!.fields)
+                    {
+                      'name': child.name,
+                      'type': child.type,
+                      'readOnly': child.readOnly,
+                      'readPermission': child.readPermission,
+                      'writePermission': child.writePermission,
+                      'referenceTo': child.referenceTo,
+                      'calculation': child.calculation?.toJson(),
+                    },
+                ],
+        },
+    ],
+  };
+
   Future<void> _loadNumberPreview() async {
+    final generation = _projectionGeneration;
     final series = widget.definition.namingSeries;
     if (widget.previewOnly ||
         widget.record != null ||
@@ -235,7 +1133,9 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
         docTypeName: widget.definition.name,
         scope: widget.scope,
       );
-      if (!mounted || preview == null) return;
+      if (!mounted || generation != _projectionGeneration || preview == null) {
+        return;
+      }
       _controllers[series.field]?.text = preview;
       _initialControlValues[series.field] = preview;
       setState(() {});
@@ -247,6 +1147,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _conditionAuthorizationGeneration++;
     for (final controller in _controllers.values) {
       controller.dispose();
     }
@@ -254,6 +1156,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
   }
 
   Future<void> _loadReferences() async {
+    final generation = _projectionGeneration;
     final references = <({String key, String docType})>[];
     for (final field in _formFields) {
       if (field.type == 'reference') {
@@ -277,47 +1180,63 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
       for (final reference in references) {
         if (widget.previewOnly) {
           final loader = widget.referenceLoader;
-          _references[reference.key] = loader == null
+          final records = loader == null
               ? const <LocalExtensionRecord>[]
               : await loader(reference.docType);
+          if (!mounted || generation != _projectionGeneration) return;
+          _references[reference.key] = records;
         } else if (widget.referenceLoader != null) {
-          _references[reference.key] = await widget.referenceLoader!(
-            reference.docType,
-          );
+          final records = await widget.referenceLoader!(reference.docType);
+          if (!mounted || generation != _projectionGeneration) return;
+          _references[reference.key] = records;
         } else if (widget.definition.hierarchy?.parentField == reference.key) {
-          _references[reference.key] = await _applications
-              .listHierarchyParentCandidates(
-                moduleId: widget.moduleId,
-                docTypeName: widget.definition.name,
-                scope: widget.scope,
-                currentRecordId: widget.record?.recordId ?? _newRecordId,
-              );
+          final records = await _applications.listHierarchyParentCandidates(
+            moduleId: widget.moduleId,
+            docTypeName: widget.definition.name,
+            scope: widget.scope,
+            currentRecordId: widget.record?.recordId ?? _newRecordId,
+          );
+          if (!mounted || generation != _projectionGeneration) return;
+          _references[reference.key] = records;
         } else {
-          _references[reference.key] = await _applications.listRecords(
+          final records = await _applications.listRecords(
             moduleId: widget.moduleId,
             docTypeName: reference.docType,
             scope: widget.scope,
             limit: 500,
           );
+          if (!mounted || generation != _projectionGeneration) return;
+          _references[reference.key] = records;
         }
       }
     } catch (_) {
       // A reference list can be empty in a preview; saving still validates it.
     } finally {
-      if (mounted) setState(() => _loadingReferences = false);
+      if (mounted && generation == _projectionGeneration) {
+        setState(() => _loadingReferences = false);
+      }
     }
   }
 
   Map<String, dynamic> _values({
     bool changedOnly = true,
     bool includeReadOnlySources = false,
+    bool includeHidden = false,
   }) {
     final values = <String, dynamic>{};
     for (final field in _formFields) {
-      if (!_isEditable(field) &&
+      if (!includeHidden && !_conditionState(field).visible) continue;
+      if (!includeHidden &&
+          !_isEditable(field) &&
           !(includeReadOnlySources &&
               field.calculation == null &&
               _effectiveReadableFields.contains(field.name))) {
+        continue;
+      }
+      if (includeHidden &&
+          !widget.previewOnly &&
+          !_effectiveReadableFields.contains(field.name) &&
+          !_replaceProtected.contains(field.name)) {
         continue;
       }
       if (widget.record != null &&
@@ -380,6 +1299,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
 
   Future<void> _save() async {
     if (widget.previewOnly) return;
+    final generation = _projectionGeneration;
     final operation = widget.record == null ? 'create' : 'update';
     if (!widget.definition.operations.contains(operation)) {
       _message('native.ui.form_operation_not_declared');
@@ -407,7 +1327,16 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
       values,
       partial: widget.record != null || widget.submitGovernedDraft != null,
     );
-    if (issues.isNotEmpty) {
+    final conditionValues = _conditionValues()..addAll(values);
+    final missingConditionallyRequired = _formFields.any((field) {
+      final state = _conditionState(field);
+      if (!state.visible || !state.required) return false;
+      final value = conditionValues[field.name];
+      return value == null ||
+          (value is String && value.trim().isEmpty) ||
+          (value is List && value.isEmpty);
+    });
+    if (issues.isNotEmpty || missingConditionallyRequired) {
       _message('native.ui.correct_form_errors_before_saving');
       return;
     }
@@ -418,6 +1347,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
           widget.record?.recordId ?? _newRecordId ?? createCommandId(),
           values,
         );
+        if (!mounted || generation != _projectionGeneration) return;
         if (mounted) Navigator.pop(context, true);
         return;
       }
@@ -442,11 +1372,19 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
           scope: widget.scope,
           expectedRevision: widget.record!.revision,
           values: values,
-          readableFields: _effectiveReadableFields,
-          writableFields: _effectiveWritableFields,
-          creatableFields: _effectiveCreatableFields,
+          // Local UI rights must never become persisted Host policy masks.
+          readableFields: _usesLocalEditProjection
+              ? widget.record!.readableFields
+              : _effectiveReadableFields,
+          writableFields: _usesLocalEditProjection
+              ? widget.record!.writableFields
+              : _effectiveWritableFields,
+          creatableFields: _usesLocalEditProjection
+              ? widget.record!.creatableFields
+              : _effectiveCreatableFields,
         );
       }
+      if (!mounted || generation != _projectionGeneration) return;
       try {
         await queueDynamicRecordCommand(
           queue: widget.queue,
@@ -458,13 +1396,27 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
           values: values,
         );
       } catch (_) {
+        if (generation != _projectionGeneration) return;
         _message('native.ui.saved_record_needs_queue_recovery');
       }
+      if (!mounted || generation != _projectionGeneration) return;
       if (mounted) Navigator.pop(context, true);
-    } catch (_) {
+    } catch (error) {
+      if (!mounted || generation != _projectionGeneration) return;
+      if (_isLocalAuthorizationFailure(error)) {
+        _clearAuthorizationProjection();
+        if (Navigator.of(context).canPop()) {
+          Navigator.of(context).pop(false);
+        } else {
+          setState(() {});
+        }
+        return;
+      }
       _message('native.ui.form_save_failed');
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted && generation == _projectionGeneration) {
+        setState(() => _saving = false);
+      }
     }
   }
 
@@ -476,6 +1428,35 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (_authorizationInvalidated) {
+      return Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(context.ventioText('native.ui.form_save_failed')),
+          ),
+        ),
+      );
+    }
+    if (_hasLocalFieldConditions &&
+        !_conditionAuthorizationLoading &&
+        !_conditionAuthorizationFailed &&
+        !_conditionEvaluationFailed) {
+      for (final condition in widget.definition.formFieldConditions) {
+        final field = _fieldsByName[condition.field];
+        if (field != null) _conditionState(field);
+      }
+    }
+    if (_conditionAuthorizationFailed || _conditionEvaluationFailed) {
+      return Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(context.ventioText('native.ui.form_save_failed')),
+          ),
+        ),
+      );
+    }
     final editing = widget.record != null;
     final canSave = _canSaveOperation;
     return Scaffold(
@@ -537,10 +1518,41 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
                       : Icons.save_outlined,
                 ),
                 const SizedBox(height: 20),
-                for (final field in _formFields) ...[
-                  _protectedFieldInput(field),
-                  const SizedBox(height: 14),
-                ],
+                if (widget.definition.formSections.isEmpty)
+                  for (final field in _formFields.where(
+                    _isConditionFieldVisible,
+                  )) ...[
+                    _protectedFieldInput(field),
+                    _mappingActionForField(field),
+                    const SizedBox(height: 14),
+                  ]
+                else
+                  for (final section in widget.definition.formSections)
+                    if (_formFields.any(
+                      (field) =>
+                          section.fields.contains(field.name) &&
+                          _isConditionFieldVisible(field),
+                    )) ...[
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8, bottom: 4),
+                        child: Text(
+                          context.extensionMetadataText(
+                            section.labelKey,
+                            section.label,
+                          ),
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                      ),
+                      for (final field in _formFields.where(
+                        (field) =>
+                            section.fields.contains(field.name) &&
+                            _isConditionFieldVisible(field),
+                      )) ...[
+                        _protectedFieldInput(field),
+                        _mappingActionForField(field),
+                        const SizedBox(height: 14),
+                      ],
+                    ],
                 if (_loadingReferences) const LinearProgressIndicator(),
                 const SizedBox(height: 12),
                 Align(
@@ -660,9 +1672,14 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
   }
 
   void _refreshCalculatedValues() {
+    _refreshConditionAuthorization();
     if (widget.submitGovernedDraft != null) return;
     try {
-      final values = _values(changedOnly: false, includeReadOnlySources: true);
+      final values = _values(
+        changedOnly: false,
+        includeReadOnlySources: true,
+        includeHidden: true,
+      );
       final childTables = widget.definition.fields
           .where((field) => field.childDocType != null)
           .toList(growable: false);
@@ -681,7 +1698,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
         if (rows is! List) continue;
         _childRows[tableField.name] = rows
             .map((row) => Map<String, dynamic>.from(row as Map))
-            .toList(growable: false);
+            .toList();
       }
       for (final field in widget.definition.fields.where(
         (item) => item.calculation != null,
@@ -752,14 +1769,24 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
   Widget _childRowsGrid(FieldDefinition tableField, {required bool editable}) {
     final child = tableField.childDocType!;
     final rows = _childRows[tableField.name] ?? const [];
+    final tableLabel = context.extensionMetadataText(
+      tableField.labelKey,
+      tableField.label,
+    );
+    final childLabel = context.extensionMetadataText(
+      child.labelKey,
+      child.label,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (tableLabel != childLabel)
+          Text(tableLabel, style: Theme.of(context).textTheme.titleMedium),
         Row(
           children: [
             Expanded(
               child: Text(
-                context.extensionMetadataText(child.labelKey, child.label),
+                childLabel,
                 style: Theme.of(context).textTheme.titleSmall,
               ),
             ),
@@ -1053,6 +2080,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
   }
 
   Widget _fieldInput(FieldDefinition field, {required bool editable}) {
+    final requiredNow = _conditionState(field).required;
     if (field.type == 'table' && field.childDocType != null) {
       return _childRowsGrid(field, editable: editable);
     }
@@ -1060,7 +2088,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
       return FormField<bool?>(
         initialValue: _booleans[field.name],
         validator: (value) {
-          if (field.required && value == null) {
+          if (requiredNow && value == null) {
             return context.ventioText('native.ui.select_boolean_value');
           }
           return _crossFieldValidationMessage(field);
@@ -1075,7 +2103,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
                 context.extensionMetadataText(field.labelKey, field.label),
               ),
               subtitle: VentioText(
-                field.required ? 'native.ui.required' : 'native.ui.optional',
+                requiredNow ? 'native.ui.required' : 'native.ui.optional',
               ),
               value: state.value,
               onChanged: !editable
@@ -1084,6 +2112,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
                       state.didChange(value);
                       setState(() {
                         _booleans[field.name] = value;
+                        _changedConditionInputs.add(field.name);
                         _refreshCalculatedValues();
                       });
                     },
@@ -1109,7 +2138,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
           border: const OutlineInputBorder(),
         ),
         items: [
-          if (!field.required)
+          if (!requiredNow)
             const DropdownMenuItem<String?>(
               value: null,
               child: VentioText('native.ui.not_set'),
@@ -1124,10 +2153,11 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
             ? null
             : (value) => setState(() {
                 _selections[field.name] = value;
+                _changedConditionInputs.add(field.name);
                 _refreshCalculatedValues();
               }),
         validator: (value) {
-          if (field.required && value == null) {
+          if (requiredNow && value == null) {
             return context.ventioText(
               'native.ui.select_field',
               params: {
@@ -1155,7 +2185,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
           border: const OutlineInputBorder(),
         ),
         items: [
-          if (!field.required)
+          if (!requiredNow)
             const DropdownMenuItem<String?>(
               value: null,
               child: VentioText('native.ui.not_set'),
@@ -1180,10 +2210,16 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
             ? null
             : (value) => setState(() {
                 _selections[field.name] = value;
+                if (value != null && _canUseLocalMappingAction) {
+                  _selectedMappingReferenceField = field.name;
+                } else if (_selectedMappingReferenceField == field.name) {
+                  _selectedMappingReferenceField = null;
+                }
+                _changedConditionInputs.add(field.name);
                 _refreshCalculatedValues();
               }),
         validator: (value) {
-          if (field.required && value == null) {
+          if (requiredNow && value == null) {
             return context.ventioText(
               'native.ui.select_related_record',
               params: {'doctype': field.referenceTo!},
@@ -1228,7 +2264,13 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
     return TextFormField(
       controller: _controllers[field.name],
       readOnly: !editable,
-      onChanged: editable ? (_) => _refreshCalculatedValues() : null,
+      onChanged: editable
+          ? (_) {
+              _changedConditionInputs.add(field.name);
+              _refreshCalculatedValues();
+              setState(() {});
+            }
+          : null,
       keyboardType: field.type == 'long_text' || field.type == 'table'
           ? TextInputType.multiline
           : switch (field.type) {
@@ -1263,7 +2305,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
           }),
           context
               .ventioText(
-                field.required ? 'native.ui.required' : 'native.ui.optional',
+                requiredNow ? 'native.ui.required' : 'native.ui.optional',
               )
               .toLowerCase(),
           ...lengthConstraints,
@@ -1280,7 +2322,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
       ),
       validator: (value) {
         final raw = value?.trim() ?? '';
-        if (editable && field.required && raw.isEmpty) {
+        if (editable && requiredNow && raw.isEmpty) {
           return context.ventioText(
             'native.ui.enter_field',
             params: {

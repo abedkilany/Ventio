@@ -97,6 +97,7 @@ void main() {
         factory: databaseFactoryFfi,
         path: path,
         singleInstance: singleInstance,
+        enforceLocalIdentity: false,
       );
 
   Future<void> setup(List<Map<String, Object?>> types) async {
@@ -230,6 +231,7 @@ void main() {
       final mirror = await LocalExtensionStore.open(
         factory: databaseFactoryFfi,
         path: mirrorPath,
+        enforceLocalIdentity: false,
       );
       try {
         await mirror.installBundle(roundTripped);
@@ -487,7 +489,7 @@ void main() {
       );
       expect(
         (await upgraded.rawQuery('PRAGMA user_version')).single['user_version'],
-        27,
+        28,
       );
     } finally {
       await upgraded.close();
@@ -1055,6 +1057,7 @@ void main() {
       store = await LocalExtensionStore.open(
         factory: databaseFactoryFfiNoIsolate,
         path: path,
+        enforceLocalIdentity: false,
       );
     });
     await tester.pumpWidget(
@@ -1106,6 +1109,7 @@ void main() {
       store = await LocalExtensionStore.open(
         factory: databaseFactoryFfiNoIsolate,
         path: path,
+        enforceLocalIdentity: false,
       );
     });
     await tester.pumpWidget(

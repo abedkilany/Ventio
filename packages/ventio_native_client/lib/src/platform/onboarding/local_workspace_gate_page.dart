@@ -88,12 +88,12 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
     });
     try {
       final session = _isSetup
-          ? await widget.service.createWorkspace(
+          ? (await widget.service.createWorkspaceWithRecovery(
               workspaceName: _workspaceName.text,
               ownerDisplayName: _ownerName.text,
               username: _username.text,
               password: _password.text,
-            )
+            )).session
           : _isReauthentication
           ? await widget.service.reconfigureRestoredOwner(
               ownerDisplayName: _ownerName.text,
@@ -107,6 +107,14 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
       if (session == null) {
         throw StateError('The username or password is incorrect.');
       }
+      var recoveryCode = session.takeOwnerRecoveryCode();
+      if (recoveryCode == null && !_isSetup && !_isReauthentication) {
+        recoveryCode = await widget.service
+            .provisionOwnerRecoveryCodeIfMissing();
+      }
+      if (recoveryCode != null && mounted) {
+        await _showRecoveryCode(recoveryCode);
+      }
       if (mounted) widget.onAuthenticated(session);
     } catch (error) {
       if (!mounted) return;
@@ -119,6 +127,144 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
       });
     } finally {
       if (mounted) setState(() => _submitting = false);
+    }
+  }
+
+  Future<void> _showRecoveryCode(String recoveryCode) => showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (context) => AlertDialog(
+      title: const Text('Save your owner recovery code'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'This code is shown once. Keep it somewhere private. Anyone with it can reset the local owner password.',
+          ),
+          const SizedBox(height: 16),
+          SelectableText(recoveryCode),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('I saved it'),
+        ),
+      ],
+    ),
+  );
+
+  Future<void> _recoverOwner() async {
+    final recoveryController = TextEditingController();
+    final passwordController = TextEditingController();
+    final confirmController = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+    LocalOwnerRecoveryResult? result;
+    var submitting = false;
+    var failed = false;
+    try {
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (context, setDialogState) => AlertDialog(
+            title: const Text('Recover owner access'),
+            content: Form(
+              key: formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'Enter the saved recovery code and choose a new password.',
+                  ),
+                  TextFormField(
+                    controller: recoveryController,
+                    decoration: const InputDecoration(
+                      labelText: 'Recovery code',
+                    ),
+                    validator: (value) => value == null || value.isEmpty
+                        ? 'Enter the recovery code.'
+                        : null,
+                  ),
+                  TextFormField(
+                    controller: passwordController,
+                    obscureText: true,
+                    decoration: const InputDecoration(
+                      labelText: 'New password',
+                    ),
+                    validator: (value) =>
+                        value == null || value.runes.length < 15
+                        ? 'Use at least 15 characters.'
+                        : null,
+                  ),
+                  TextFormField(
+                    controller: confirmController,
+                    obscureText: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Confirm new password',
+                    ),
+                    validator: (value) => value != passwordController.text
+                        ? 'The passwords do not match.'
+                        : null,
+                  ),
+                  if (failed)
+                    const Text(
+                      'Recovery failed. Check the code and try again.',
+                    ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: submitting
+                    ? null
+                    : () => Navigator.of(dialogContext).pop(),
+                child: const Text('Cancel'),
+              ),
+              TextButton(
+                onPressed: submitting
+                    ? null
+                    : () async {
+                        if (!formKey.currentState!.validate()) return;
+                        setDialogState(() {
+                          submitting = true;
+                          failed = false;
+                        });
+                        try {
+                          result = await widget.service.recoverOwner(
+                            username: _username.text,
+                            recoveryCode: recoveryController.text,
+                            newPassword: passwordController.text,
+                          );
+                          if (result == null) {
+                            setDialogState(() {
+                              submitting = false;
+                              failed = true;
+                            });
+                            return;
+                          }
+                          if (dialogContext.mounted) {
+                            Navigator.of(dialogContext).pop();
+                          }
+                        } catch (_) {
+                          setDialogState(() {
+                            submitting = false;
+                            failed = true;
+                          });
+                        }
+                      },
+                child: const Text('Reset password'),
+              ),
+            ],
+          ),
+        ),
+      );
+      final rotatedCode = result?.ownerRecoveryCode;
+      if (rotatedCode != null && mounted) await _showRecoveryCode(rotatedCode);
+    } finally {
+      recoveryController.dispose();
+      passwordController.dispose();
+      confirmController.dispose();
     }
   }
 
@@ -275,6 +421,12 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                                   style: TextStyle(
                                     color: Theme.of(context).colorScheme.error,
                                   ),
+                                ),
+                              ],
+                              if (!_isSetup && !_isReauthentication) ...[
+                                TextButton(
+                                  onPressed: _submitting ? null : _recoverOwner,
+                                  child: const Text('Forgot owner password?'),
                                 ),
                               ],
                               const SizedBox(height: 20),

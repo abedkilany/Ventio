@@ -1,0 +1,4 @@
+Command: inspect staged paths against protected architecture and generated/sensitive artifact patterns
+Staged paths inspected: 33
+Protected paths: []
+Generated or sensitive candidates: []

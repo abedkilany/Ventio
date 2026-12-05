@@ -28,6 +28,7 @@ void main() {
     applicationStore = await LocalExtensionStore.open(
       factory: databaseFactoryFfi,
       path: applicationPath,
+      enforceLocalIdentity: false,
     );
     diagnosticsStore = await LocalDiagnosticsStore.open(
       factory: databaseFactoryFfi,
@@ -118,6 +119,7 @@ void main() {
       applicationStore = await LocalExtensionStore.open(
         factory: databaseFactoryFfi,
         path: applicationPath,
+        enforceLocalIdentity: false,
       );
       expect(await applicationStore.listExtensions(), isEmpty);
 
@@ -135,6 +137,49 @@ void main() {
       expect(reopenedEvent.correlationId, event.correlationId);
       expect(reopenedEvent.safeExplanation, event.safeExplanation);
       expect(reopenedEvent.recommendedAction, event.recommendedAction);
+    },
+  );
+
+  test(
+    'S043 field denial operation logs omit protected field and patch values',
+    () async {
+      const protectedFieldValue = 'S043-PROTECTED-FIELD-OPERATION-SENTINEL';
+      const rawPatchValue = 'S043-RAW-PATCH-OPERATION-SENTINEL';
+      final observedFailure = await _captureFailure(() async {
+        final failure = const ExtensionStoreException(
+          'LOCAL_FIELD_PERMISSION_DENIED',
+          'Denied $protectedFieldValue with raw patch $rawPatchValue',
+        );
+        await recordLocalDiagnosticFailure(
+          source: diagnosticsStore,
+          operation: LocalDiagnosticOperation.recordWrite,
+          failure: failure,
+          stackTrace: StackTrace.fromString(
+            '#0 LocalRecordRepository.updateRecord ('
+            '$protectedFieldValue, $rawPatchValue)',
+          ),
+        );
+        Error.throwWithStackTrace(failure, StackTrace.current);
+      });
+
+      expect(
+        (observedFailure.error as ExtensionStoreException).code,
+        'LOCAL_FIELD_PERMISSION_DENIED',
+      );
+      final event = (await diagnosticsStore.recent()).single;
+      expect(event.code, 'LOCAL_FIELD_PERMISSION_DENIED');
+      expect(event.component, 'local.runtime.record');
+      expect(event.safeExplanation, isNot(contains(protectedFieldValue)));
+      expect(event.safeExplanation, isNot(contains(rawPatchValue)));
+      expect(
+        event.protectedFailureSource,
+        'LocalRecordRepository.updateRecord',
+      );
+
+      final exported = await diagnosticsStore.exportJson();
+      expect(exported, contains('LOCAL_FIELD_PERMISSION_DENIED'));
+      expect(exported, isNot(contains(protectedFieldValue)));
+      expect(exported, isNot(contains(rawPatchValue)));
     },
   );
 
@@ -181,6 +226,7 @@ void main() {
       applicationStore = await LocalExtensionStore.open(
         factory: databaseFactoryFfi,
         path: applicationPath,
+        enforceLocalIdentity: false,
       );
       expect(await applicationStore.getLocalWorkspaceInfo(), isNull);
     },
@@ -289,6 +335,7 @@ void main() {
       applicationStore = await LocalExtensionStore.open(
         factory: databaseFactoryFfi,
         path: applicationPath,
+        enforceLocalIdentity: false,
       );
       expect(
         (await applicationStore.listExtensions()).single.moduleId,

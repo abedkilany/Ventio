@@ -142,6 +142,7 @@ class LocalWorkspaceBackupService {
       final excludedOwnerCredentials = await _removeOwnerCredentials(
         extensionSnapshot,
       );
+      await _validateDatabaseSnapshot(extensionSnapshot);
       await _recordFile(staging, extensionSnapshot, files, isCancelled);
 
       final attachmentData = Directory(p.join(data.path, 'ventio_attachments'));
@@ -388,6 +389,7 @@ class LocalWorkspaceBackupService {
   }
 
   Future<void> _verifyOwnerCredentialsExcluded(File snapshot) async {
+    await _validateDatabaseSnapshot(snapshot);
     final db = await factory.openDatabase(
       snapshot.path,
       options: OpenDatabaseOptions(singleInstance: false),
@@ -405,6 +407,25 @@ class LocalWorkspaceBackupService {
           'CREDENTIALS_INCLUDED',
           'The backup workspace still contains owner credential verifiers.',
         );
+      }
+      for (final tableName in const [
+        'local_owner_recovery',
+        'local_auth_attempts',
+      ]) {
+        final table = await db.rawQuery(
+          'SELECT name FROM sqlite_master WHERE type = ? AND name = ?',
+          ['table', tableName],
+        );
+        if (table.isNotEmpty &&
+            (await db.query(
+              tableName,
+              columns: const ['workspace_id'],
+            )).isNotEmpty) {
+          throw const LocalWorkspaceBackupException(
+            'CREDENTIALS_INCLUDED',
+            'The backup workspace still contains excluded local security data.',
+          );
+        }
       }
     } finally {
       await db.close();
@@ -537,7 +558,10 @@ class LocalWorkspaceBackupService {
             'An installed package snapshot is malformed.',
           );
         }
-        final bundle = ExtensionBundle.fromJson(decoded);
+        final bundle = ExtensionBundle.fromJson(
+          decoded,
+          allowSensitiveDocTypes: true,
+        );
         if (bundle.moduleId != moduleId || bundle.version != version) {
           throw const LocalWorkspaceBackupException(
             'PACKAGE_IDENTITY_MISMATCH',
@@ -564,13 +588,35 @@ class LocalWorkspaceBackupService {
       options: OpenDatabaseOptions(singleInstance: false),
     );
     try {
+      await db.execute('PRAGMA foreign_keys = ON');
       final table = await db.rawQuery(
         "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'local_users'",
       );
       if (table.isEmpty) return false;
       final users = await db.query('local_users', columns: const ['user_id']);
       await db.execute('PRAGMA secure_delete = ON');
+      final assignmentsTable = await db.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'local_role_assignments'",
+      );
+      if (assignmentsTable.isNotEmpty) {
+        await db.delete(
+          'local_role_assignments',
+          where: 'user_id IN (SELECT user_id FROM local_users)',
+        );
+      }
+      final recoveryTable = await db.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'local_owner_recovery'",
+      );
+      if (recoveryTable.isNotEmpty) {
+        await db.delete('local_owner_recovery');
+      }
       await db.delete('local_users');
+      final attemptsTable = await db.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'local_auth_attempts'",
+      );
+      if (attemptsTable.isNotEmpty) {
+        await db.delete('local_auth_attempts');
+      }
       // VACUUM INTO produced a compact snapshot before deletion. Compact it
       // again after sanitization so freed database pages cannot retain the
       // excluded credential verifiers.

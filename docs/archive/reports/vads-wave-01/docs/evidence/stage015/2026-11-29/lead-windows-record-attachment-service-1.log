@@ -1,0 +1,38 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: service authorization follows the live local owner session
+00:04 +0 -1: service authorization follows the live local owner session [E]
+  INVALID_DOCTYPE: Invalid labelKey
+  package:ventio_core/src/metadata.dart 990:7                                              new DocTypeDefinition.fromJson
+  package:ventio_native_client/src/application_manager/local_extension_store.dart 1791:42  LocalExtensionStore.saveDocType
+  test\platform\attachments\local_record_attachment_service_test.dart 85:19                main.<fn>
+  
+00:04 +0 -1: record deletion removes attachments through a durable cleanup intent
+00:08 +0 -2: record deletion removes attachments through a durable cleanup intent [E]
+  INVALID_DOCTYPE: Invalid labelKey
+  package:ventio_core/src/metadata.dart 990:7                                              new DocTypeDefinition.fromJson
+  package:ventio_native_client/src/application_manager/local_extension_store.dart 1791:42  LocalExtensionStore.saveDocType
+  test\platform\attachments\local_record_attachment_service_test.dart 85:19                main.<fn>
+  
+00:08 +0 -2: recovery preserves active records and cleans deleted records
+00:13 +0 -3: recovery preserves active records and cleans deleted records [E]
+  INVALID_DOCTYPE: Invalid labelKey
+  package:ventio_core/src/metadata.dart 990:7                                              new DocTypeDefinition.fromJson
+  package:ventio_native_client/src/application_manager/local_extension_store.dart 1791:42  LocalExtensionStore.saveDocType
+  test\platform\attachments\local_record_attachment_service_test.dart 85:19                main.<fn>
+  
+00:13 +0 -3: local record detail supports explicit attachment actions
+00:17 +0 -4: local record detail supports explicit attachment actions [E]
+  INVALID_DOCTYPE: Invalid labelKey
+  package:ventio_core/src/metadata.dart 990:7                                              new DocTypeDefinition.fromJson
+  package:ventio_native_client/src/application_manager/local_extension_store.dart 1791:42  LocalExtensionStore.saveDocType
+  test\platform\attachments\local_record_attachment_service_test.dart 85:19                main.<fn>
+  
+00:17 +0 -4: (tearDownAll)
+00:17 +0 -4: Some tests failed.
+
+Failing tests:
+  C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: local record detail supports explicit attachment actions
+  C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: record deletion removes attachments through a durable cleanup intent
+  C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: recovery preserves active records and cleans deleted records
+  C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: service authorization follows the live local owner session

@@ -1,0 +1,42 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/stage011_child_tables_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: owned child IDs survive reorder, edit, reopen, and parent update
+00:06 +1: invalid child update rolls back parent and child values
+00:09 +2: v19 local child rows receive stable IDs during upgrade
+error SqfliteFfiException(sqlite_error: 1, , SqliteException(1): while executing, duplicate column name: installation_state, SQL logic error (code 1)
+  Causing statement:               ALTER TABLE local_extensions ADD COLUMN installation_state TEXT
+                NOT NULL DEFAULT 'INSTALLED'
+                CHECK (installation_state IN ('INSTALLED', 'UNINSTALLED'))
+            , parameters: }) DatabaseException(SqliteException(1): while executing, duplicate column name: installation_state, SQL logic error (code 1)
+  Causing statement:               ALTER TABLE local_extensions ADD COLUMN installation_state TEXT
+                NOT NULL DEFAULT 'INSTALLED'
+                CHECK (installation_state IN ('INSTALLED', 'UNINSTALLED'))
+            , parameters: ) sql '              ALTER TABLE local_extensions ADD COLUMN installation_state TEXT
+                NOT NULL DEFAULT 'INSTALLED'
+                CHECK (installation_state IN ('INSTALLED', 'UNINSTALLED'))
+            ' {details: {database: {path: C:\Users\User\AppData\Local\Temp\s011-child-87e2b514\workspace.sqlite3, id: 6, readOnly: false, singleInstance: false}}} during open, closing...
+00:12 +2 -1: v19 local child rows receive stable IDs during upgrade [E]
+  SqfliteFfiException(sqlite_error: 1, , SqliteException(1): while executing, duplicate column name: installation_state, SQL logic error (code 1)
+    Causing statement:               ALTER TABLE local_extensions ADD COLUMN installation_state TEXT
+                  NOT NULL DEFAULT 'INSTALLED'
+                  CHECK (installation_state IN ('INSTALLED', 'UNINSTALLED'))
+              , parameters: }) DatabaseException(SqliteException(1): while executing, duplicate column name: installation_state, SQL logic error (code 1)
+    Causing statement:               ALTER TABLE local_extensions ADD COLUMN installation_state TEXT
+                  NOT NULL DEFAULT 'INSTALLED'
+                  CHECK (installation_state IN ('INSTALLED', 'UNINSTALLED'))
+              , parameters: ) sql '              ALTER TABLE local_extensions ADD COLUMN installation_state TEXT
+                  NOT NULL DEFAULT 'INSTALLED'
+                  CHECK (installation_state IN ('INSTALLED', 'UNINSTALLED'))
+              ' {details: {database: {path: C:\Users\User\AppData\Local\Temp\s011-child-87e2b514\workspace.sqlite3, id: 6, readOnly: false, singleInstance: false}}}
+  package:sqflite_common_ffi/src/method_call.dart 126:9  responseToResultOrThrow
+  package:sqflite_common_ffi/src/isolate_io.dart 84:12   SqfliteIsolate.handle
+  
+00:12 +2 -1: child IDs cannot be supplied or transferred across parents
+00:16 +3 -1: empty and maximum bounded child lists persist; oversized input fails
+00:20 +4 -1: parent soft deletion keeps child ownership inside the parent record
+00:23 +5 -1: (tearDownAll)
+00:23 +5 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/stage011_child_tables_test.dart: v19 local child rows receive stable IDs during upgrade
+EXIT_CODE=1
