@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'appearance_preferences.dart';
+
 class VentioTheme {
   VentioTheme._();
 
@@ -8,39 +10,87 @@ class VentioTheme {
   static const violet = Color(0xFF7B3FF2);
   static const dark = Color(0xFF0D1117);
 
-  static ThemeData light() => _build(Brightness.light);
-  static ThemeData darkMode() => _build(Brightness.dark);
+  static const _accents = <String, ({Color light, Color dark})>{
+    'blue': (light: Color(0xFF2563EB), dark: Color(0xFF93C5FD)),
+    'teal': (light: Color(0xFF0F766E), dark: Color(0xFF5EEAD4)),
+    'violet': (light: Color(0xFF6D28D9), dark: Color(0xFFC4B5FD)),
+    'orange': (light: Color(0xFFC2410C), dark: Color(0xFFFDBA74)),
+  };
 
-  static ThemeData _build(Brightness brightness) {
+  static ThemeData light() => fromPreferences(AppearancePreferences.defaults);
+
+  static ThemeData darkMode() => fromPreferences(
+    AppearancePreferences.defaults,
+    brightness: Brightness.dark,
+  );
+
+  static ThemeData fromPreferences(
+    AppearancePreferences preferences, {
+    Brightness brightness = Brightness.light,
+  }) {
+    preferences.validate();
+    if (!hasAccessibleAccentContrast(preferences.accent)) {
+      throw ArgumentError.value(preferences.accent, 'accent');
+    }
+    return _build(brightness, preferences);
+  }
+
+  static bool hasAccessibleAccentContrast(String token) {
+    final accent = _accents[token];
+    if (accent == null) return false;
+    return contrastRatio(accent.light, Colors.white) >= 4.5 &&
+        contrastRatio(accent.dark, dark) >= 4.5;
+  }
+
+  static double contrastRatio(Color first, Color second) {
+    final firstLuminance = first.computeLuminance();
+    final secondLuminance = second.computeLuminance();
+    final lighter = firstLuminance > secondLuminance
+        ? firstLuminance
+        : secondLuminance;
+    final darker = firstLuminance > secondLuminance
+        ? secondLuminance
+        : firstLuminance;
+    return (lighter + 0.05) / (darker + 0.05);
+  }
+
+  static ThemeData _build(
+    Brightness brightness,
+    AppearancePreferences preferences,
+  ) {
     final isDark = brightness == Brightness.dark;
-    final scheme =
-        ColorScheme.fromSeed(
-          seedColor: primary,
-          brightness: brightness,
-          primary: isDark ? const Color(0xFF60A5FA) : primary,
-          surface: isDark ? dark : Colors.white,
-        ).copyWith(
-          primaryContainer: isDark
-              ? const Color(0xFF17345D)
-              : const Color(0xFFE8F1FF),
-          onPrimaryContainer: isDark
-              ? const Color(0xFFBFD9FF)
-              : const Color(0xFF1847A7),
-          tertiaryContainer: isDark
-              ? const Color(0xFF123E32)
-              : const Color(0xFFE5F5EB),
-          onTertiaryContainer: isDark
-              ? const Color(0xFF9EE6C7)
-              : const Color(0xFF17613F),
-          outlineVariant: isDark
-              ? const Color(0xFF303D4B)
-              : const Color(0xFFDEE5EE),
-        );
-    final border = BorderSide(color: scheme.outlineVariant);
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(10),
+    final accent = _accents[preferences.accent]!;
+    final selectedPrimary = isDark ? accent.dark : accent.light;
+    final foreground = isDark ? dark : Colors.white;
+    final scheme = ColorScheme.fromSeed(
+      seedColor: selectedPrimary,
+      brightness: brightness,
+      primary: selectedPrimary,
+      onPrimary: foreground,
+      surface: isDark ? dark : Colors.white,
+    ).copyWith(
+      primaryContainer: isDark
+          ? const Color(0xFF17345D)
+          : const Color(0xFFE8F1FF),
+      onPrimaryContainer: isDark
+          ? const Color(0xFFBFD9FF)
+          : const Color(0xFF1847A7),
+      tertiaryContainer: isDark
+          ? const Color(0xFF123E32)
+          : const Color(0xFFE5F5EB),
+      onTertiaryContainer: isDark
+          ? const Color(0xFF9EE6C7)
+          : const Color(0xFF17613F),
+      outlineVariant: isDark
+          ? const Color(0xFF303D4B)
+          : const Color(0xFFDEE5EE),
     );
-    return ThemeData(
+    final border = BorderSide(color: scheme.outlineVariant);
+    final radius = preferences.componentStyle == 'soft' ? 16.0 : 10.0;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(radius),
+    );
+    final theme = ThemeData(
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
@@ -54,7 +104,7 @@ class VentioTheme {
         scrolledUnderElevation: 0,
         titleTextStyle: TextStyle(
           color: scheme.onSurface,
-          fontSize: 18,
+          fontSize: 18 * preferences.textScale,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -63,34 +113,38 @@ class VentioTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(radius + 2),
           side: border,
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(64, 42),
+          minimumSize: const Size(64, 48),
           shape: shape,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(64, 42),
+          minimumSize: const Size(64, 48),
           shape: shape,
           side: border,
         ),
       ),
       inputDecorationTheme: InputDecorationThemeData(
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(9)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(radius)),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(9),
+          borderRadius: BorderRadius.circular(radius),
           borderSide: border,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(9),
+          borderRadius: BorderRadius.circular(radius),
           borderSide: BorderSide(color: scheme.primary, width: 1.5),
         ),
       ),
+    );
+    return theme.copyWith(
+      textTheme: theme.textTheme.apply(fontSizeFactor: preferences.textScale),
+      visualDensity: preferences.visualDensity,
     );
   }
 }

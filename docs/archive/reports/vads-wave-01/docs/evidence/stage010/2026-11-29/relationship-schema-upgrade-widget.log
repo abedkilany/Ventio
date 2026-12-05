@@ -1,0 +1,5 @@
+00:00 +0: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: version sixteen database upgrade creates relationship storage
+00:00 +1: (tearDownAll)
+00:00 +1: All tests passed!

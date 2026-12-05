@@ -6,7 +6,7 @@ on:
       operation:
         description: Select verification scope
         type: choice
-        options: [preflight, single-test, test-file, test-directory, unit-widget, sqlite-integration, builder-integration, core, analyze, format-check, full-regression]
+        options: [preflight, single-test, test-file, test-directory, unit-widget, sqlite-integration, builder-integration, core, core-s034, analyze, format-check, full-regression]
         default: preflight
       test_path:
         description: Relative Native Client test path
@@ -82,6 +82,18 @@ jobs:
           if ($env:VENTIO_TEST_PATH) { $options.TestPath = $env:VENTIO_TEST_PATH }
           if ($env:VENTIO_TEST_NAME) { $options.TestName = $env:VENTIO_TEST_NAME }
           ./tools/verification/Invoke-LocalWindowsVerification.ps1 @options
+      - name: Scoped format check for S050 preferences
+        if: ${{ always() && inputs.operation == 'test-file' && inputs.test_path == 'test/application_manager/stage050_grid_preferences_test.dart' }}
+        working-directory: packages/ventio_native_client
+        run: |
+          dart format --output=none --set-exit-if-changed lib/src/records/local_grid_preferences_repository.dart test/application_manager/stage050_grid_preferences_test.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Scoped analyzer for S050 preferences
+        if: ${{ always() && inputs.operation == 'test-file' && inputs.test_path == 'test/application_manager/stage050_grid_preferences_test.dart' }}
+        working-directory: packages/ventio_native_client
+        run: |
+          flutter analyze --no-pub lib/src/records/local_grid_preferences_repository.dart test/application_manager/stage050_grid_preferences_test.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Collect verification evidence
         if: ${{ always() && env.RUN_WINDOWS_ACCEPTANCE == 'true' }}
         run: |

@@ -1,0 +1,132 @@
+00:00 +0: loading /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: Builder exports, reviews and installs a declarative package locally
+00:02 +1: Removal is blocked by unresolved extension commands
+00:02 +2: Extension Studio builds and exports a bounded report
+00:03 +3: Extension Studio builds and exports a declarative print format
+00:04 +4: Generated form round-trips long text and table rows
+00:04 +5: Typed child grid edits rows and queues the parent atomically
+00:05 +6: Generated forms preview numbers without standalone identity enforcement
+00:05 +7: Host-backed generated forms show provisional document names
+00:05 +8: Generated form applies defaults and enforces field precision
+00:06 +9: Generated forms display creation defaults and preserve historical omissions
+00:06 +10: Generated typed form preserves optional boolean states and explicit null defaults
+00:07 +11: Builder requires and saves decimal precision for new fields
+00:09 +12: Builder adds and reorders optional custom fields used by generated records
+00:10 +13: Builder verifies Host and saves an exact granted scope
+00:10 +14: Users administration entry depends on the Host user permission, not device mode
+00:11 +15: Host overview and role admin entries require exact scoped permissions
+00:11 +16: Host device entry follows scoped user permissions, independent of device role
+00:12 +17: local diagnostics and Host settings are available before authentication
+00:12 +18: Host Settings binds a legacy profile to the authenticated admin device
+00:12 +19: Host Settings rejects a mismatched saved device identity
+00:13 +20: Client enrollment entry is available without deriving permissions from device role
+00:13 +21: durable synchronization queue is available in the integrated app
+00:13 +22: Changed Host profile identity stops sync before queue attempts
+00:13 +23: Builder browses scoped approved packages and installs a draft
+00:14 +24: Builder creates, previews, activates and runs a generated DocType
+00:17 +25: Field editor configures Host-granted field permissions
+00:18 +26: DocType Builder authors a validated migration step
+00:19 +27: DocType Builder saves declarative numbering settings
+00:19 +28: Governed operation commands persist and recover from the local queue
+00:19 +29: DocType Builder authors a typed child DocType
+00:21 +30: Conflict review seeds a merge from the selected Host values
+00:21 +31: Dynamic records read from Host and stay branch scoped
+00:22 +32: Offline record saves enqueue a durable Host command
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+The finder "Found 0 widgets with text "Open records" (considering only hit-testable widgets with a
+RenderBox): []" (used in a call to "tap()") could not find any matching widgets.
+
+When the exception was thrown, this was the stack:
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2095:7)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1947:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1080:7)
+#3      main.<anonymous closure> (file:///workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:4183:18)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  Offline record saves enqueue a durable Host command
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:23 +32 -1: Offline record saves enqueue a durable Host command [E]
+  Test failed. See exception logs above.
+  The test description was: Offline record saves enqueue a durable Host command
+  
+00:23 +32 -1: Host read denial hides cached records until an authorized refresh succeeds
+00:24 +33 -1: Host field masks hide details and persist per identity
+00:24 +34 -1: Startup recovers a saved record missing its queued command
+00:24 +35 -1: Builder saves an explicitly selected extension dependency
+00:24 +36 -1: Builder saves configured list columns and form order
+00:27 +37 -1: Generated details follow the configured detail fields
+00:27 +38 -1: Printing refreshes an accepted record from its exact Host scope
+Helvetica-Bold has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+00:27 +39 -1: Amend queues a local draft copy for a cancelled document
+00:27 +40 -1: The full builder setup flow fits a phone-sized viewport
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: null
+  Actual: FlutterError:<A RenderFlex overflowed by 98 pixels on the right.>
+after opening DocType editor
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:5491:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart line 5491
+The test description was:
+  The full builder setup flow fits a phone-sized viewport
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:29 +40 -2: The full builder setup flow fits a phone-sized viewport [E]
+  Test failed. See exception logs above.
+  The test description was: The full builder setup flow fits a phone-sized viewport
+  
+00:29 +40 -2: Generated record list and form fit a phone-sized viewport
+00:29 +41 -2: Generated forms follow configured order and preserve hidden values
+00:30 +42 -2: Standalone Extension Builder creates and runs local data with networking disabled
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+The finder "Found 0 widgets with text "Updated desk lamp" (ignoring all but first) (considering only
+hit-testable widgets with a RenderBox): []" (used in a call to "tap()") could not find any matching
+widgets.
+
+When the exception was thrown, this was the stack:
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2095:7)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1947:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1080:7)
+#3      main.<anonymous closure> (file:///workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:6026:20)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  Standalone Extension Builder creates and runs local data with networking disabled
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:38 +42 -3: Standalone Extension Builder creates and runs local data with networking disabled [E]
+  Test failed. See exception logs above.
+  The test description was: Standalone Extension Builder creates and runs local data with networking disabled
+  
+00:38 +42 -3: (tearDownAll)
+00:38 +42 -3: Some tests failed.
+
+Failing tests:
+  /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Offline record saves enqueue a durable Host command
+  /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Standalone Extension Builder creates and runs local data with networking disabled
+  /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: The full builder setup flow fits a phone-sized viewport

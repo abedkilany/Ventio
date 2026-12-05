@@ -13,11 +13,14 @@ import '../database/local_command_queue.dart';
 import '../synchronization/command_id.dart';
 import '../host/host_credentials.dart';
 import '../platform/applications/local_application_service.dart';
+import '../platform/applications/local_ui_action_dispatcher.dart';
 import '../platform/attachments/local_record_attachment_service.dart';
 import '../platform/attachments/local_record_attachments_panel.dart';
 import '../platform/localization/app_localization.dart';
 import 'dynamic_record_conflict_page.dart';
 import 'dynamic_record_form_page.dart';
+import 'dynamic_record_grid_page.dart';
+import 'dynamic_record_revision_history_page.dart';
 import 'print_format_renderer.dart';
 import 'runtime_presentation_support.dart';
 
@@ -104,11 +107,15 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
   bool _refreshingConflict = false;
   String? _conflictRefreshError;
   bool _printingRecord = false;
+  bool _lifecycleTransitionPending = false;
+  Set<String> _permittedLifecycleTransitionIds = const {};
   LocalRecordAttachmentService? _recordAttachments;
   String? _attachmentError;
   int _recordLoadGeneration = 0;
   bool _recordProjectionLoading = true;
   bool _authorizationInvalidated = false;
+  bool _historyOwnerAdmitted = false;
+  Map<String, String> _actionLabels = const {};
 
   @override
   void initState() {
@@ -116,7 +123,9 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
     // The route input may be a snapshot authorized under a previous session.
     // Never render it before this store session supplies a fresh projection.
     _record = _withoutValues(widget.record);
+    _loadActionLabels();
     _loadRecord();
+    _refreshHistoryOwnerAdmission();
   }
 
   @override
@@ -128,6 +137,10 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
     // the owner values visible while the store resolves the current session.
     _clearRecordProjection(widget.record, authorizationInvalidated: false);
     _loadRecord();
+    if (!identical(oldWidget.store, widget.store)) {
+      _historyOwnerAdmitted = false;
+      _refreshHistoryOwnerAdmission();
+    }
   }
 
   bool _sameRecordProjection(
@@ -198,6 +211,9 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
         widget.moduleId,
       )).map(DocTypeDefinition.fromJson).toList(growable: false);
       if (!mounted || generation != _recordLoadGeneration) return;
+      final permittedLifecycleTransitionIds =
+          await _loadPermittedLifecycleTransitionIds(latest);
+      if (!mounted || generation != _recordLoadGeneration) return;
       final formats =
           extension?.printFormatDefinitions
               .map(
@@ -227,6 +243,9 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
       if (!mounted || generation != _recordLoadGeneration) return;
       setState(() {
         _record = latest;
+        _permittedLifecycleTransitionIds =
+            permittedLifecycleTransitionIds;
+        _lifecycleTransitionPending = false;
         _printFormats = formats;
         _recordAttachments = attachments;
         _attachmentError = attachmentError;
@@ -246,6 +265,257 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
         return;
       }
       _clearAuthorizationProjection();
+    }
+  }
+
+  Future<Set<String>> _loadPermittedLifecycleTransitionIds(
+    LocalExtensionRecord record,
+  ) async {
+    final lifecycle = widget.definition.documentLifecycle;
+    if (lifecycle == null ||
+        !widget.definition.operations.contains('update') ||
+        record.authorityState != 'LOCAL_ONLY' ||
+        record.hostRevision != null ||
+        record.pendingCommandId != null ||
+        record.documentStatus != 0 ||
+        record.isDeleted) {
+      return const {};
+    }
+    final stateId = record.values[lifecycle.stateField];
+    final state = lifecycle.state(stateId is String ? stateId : null);
+    if (state == null) return const {};
+    try {
+      await widget.store.requireLocalPermission('platform.records.update');
+    } on Object {
+      return const {};
+    }
+    final permitted = <String>{};
+    for (final transition in lifecycle.transitions.where(
+      (item) => item.from == state.id,
+    )) {
+      try {
+        await widget.store.requireLocalPermission(transition.permission);
+        permitted.add(transition.id);
+      } on Object {
+        // The transactional record API repeats this check when the action runs.
+      }
+    }
+    return Set.unmodifiable(permitted);
+  }
+
+  List<DocumentLifecycleTransition> get _availableLifecycleTransitions {
+    final lifecycle = widget.definition.documentLifecycle;
+    if (lifecycle == null ||
+        !widget.definition.operations.contains('update') ||
+        _recordProjectionLoading ||
+        _authorizationInvalidated ||
+        _lifecycleTransitionPending ||
+        _record.authorityState != 'LOCAL_ONLY' ||
+        _record.hostRevision != null ||
+        _record.pendingCommandId != null ||
+        _record.documentStatus != 0 ||
+        _record.isDeleted) {
+      return const [];
+    }
+    final stateId = _record.values[lifecycle.stateField];
+    final state = lifecycle.state(stateId is String ? stateId : null);
+    if (state == null) return const [];
+    return lifecycle.transitions
+        .where(
+          (transition) =>
+              transition.from == state.id &&
+              _permittedLifecycleTransitionIds.contains(transition.id),
+        )
+        .toList(growable: false);
+  }
+
+  String _lifecycleTransitionLabel(DocumentLifecycleTransition transition) {
+    final words = transition.id
+        .replaceAll(RegExp(r'[_-]+'), ' ')
+        .split(' ')
+        .where((word) => word.isNotEmpty);
+    return words
+        .map((word) => '${word[0].toUpperCase()}${word.substring(1)}')
+        .join(' ');
+  }
+
+  Future<void> _runLifecycleTransition(
+    DocumentLifecycleTransition transition,
+  ) async {
+    if (_lifecycleTransitionPending || _authorizationInvalidated) return;
+    setState(() => _lifecycleTransitionPending = true);
+    try {
+      final changed = await widget.store.transitionDocument(
+        moduleId: widget.moduleId,
+        docTypeName: widget.definition.name,
+        recordId: _record.recordId,
+        scope: widget.scope,
+        transitionId: transition.id,
+        expectedRevision: _record.revision,
+      );
+      if (!mounted) return;
+      setState(() => _record = changed);
+      await _loadRecord();
+    } on Object catch (error) {
+      if (!mounted) return;
+      await _loadRecord();
+      if (!mounted) return;
+      if (error is ExtensionStoreException &&
+          const {
+            'LOCAL_PERMISSION_DENIED',
+            'LOCAL_FIELD_PERMISSION_DENIED',
+            'LOCAL_RECORD_PERMISSION_DENIED',
+          }.contains(error.code) &&
+          !_authorizationInvalidated) {
+        setState(() {
+          _permittedLifecycleTransitionIds = Set.unmodifiable(
+            _permittedLifecycleTransitionIds.where(
+              (id) => id != transition.id,
+            ),
+          );
+        });
+      }
+      final message = error is ExtensionStoreException
+          ? switch (error.code) {
+              'REVISION_CONFLICT' =>
+                'This record changed. The latest details were loaded.',
+              'DOCUMENT_TRANSITION_NOT_ALLOWED' ||
+              'DOCUMENT_TRANSITION_UNAVAILABLE' =>
+                'This transition is no longer available for this record.',
+              'LOCAL_PERMISSION_DENIED' ||
+              'LOCAL_FIELD_PERMISSION_DENIED' ||
+              'LOCAL_RECORD_PERMISSION_DENIED' ||
+              'LOCAL_AUTH_REQUIRED' ||
+              'LOCAL_OWNER_REQUIRED' =>
+                'You are not authorized to perform this transition.',
+              _ => 'The document transition could not be completed.',
+            }
+          : 'The document transition could not be completed.';
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
+    } finally {
+      if (mounted) setState(() => _lifecycleTransitionPending = false);
+    }
+  }
+
+  Future<void> _loadActionLabels() async {
+    if (widget.definition.actions.isEmpty) return;
+    try {
+      final bundle = await widget.store.readInstalledBundle(widget.moduleId);
+      if (!mounted) return;
+      setState(() => _actionLabels = Map.unmodifiable(bundle.englishCatalog));
+    } on Object {
+      if (mounted) setState(() => _actionLabels = const {});
+    }
+  }
+
+  Future<void> _invokeLocalAction(LocalUiActionDefinition action) async {
+    final dispatcher = LocalUiActionDispatcher(widget.store, widget.scope);
+    try {
+      await dispatcher.run<void>(
+        moduleId: widget.moduleId,
+        sourceDocType: widget.definition.name,
+        placement: 'recordDetails',
+        action: action,
+        record: _record,
+        perform: (invocation) async {
+          if (!mounted || _authorizationInvalidated) {
+            throw LocalUiActionDispatcher.unavailable;
+          }
+          switch (action.kind) {
+            case 'openList':
+              await Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  builder: (context) => DynamicRecordGridPage(
+                    store: widget.store,
+                    applicationService: _applications,
+                    moduleId: widget.moduleId,
+                    definition: invocation.target,
+                    scope: widget.scope,
+                  ),
+                ),
+              );
+              return;
+            case 'editRecord':
+              final targetRecord = invocation.record;
+              if (targetRecord == null) {
+                throw LocalUiActionDispatcher.unavailable;
+              }
+              final changed = await Navigator.of(context).push<bool>(
+                MaterialPageRoute<bool>(
+                  builder: (context) => DynamicRecordFormPage(
+                    store: widget.store,
+                    applicationService: _applications,
+                    moduleId: widget.moduleId,
+                    definition: invocation.target,
+                    scope: widget.scope,
+                    record: targetRecord,
+                  ),
+                ),
+              );
+              if (mounted) {
+                await _loadRecord();
+                if (changed == true && mounted && !_authorizationInvalidated) {
+                  Navigator.pop(context, true);
+                }
+              }
+              return;
+            case 'deleteRecord':
+              final targetRecord = invocation.record;
+              if (targetRecord == null) {
+                throw LocalUiActionDispatcher.unavailable;
+              }
+              final confirmed = await showDialog<bool>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: const VentioText('native.ui.delete_record'),
+                  content: const VentioText('native.ui.confirm_delete_record'),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      child: const VentioText('native.ui.cancel'),
+                    ),
+                    FilledButton(
+                      onPressed: () => Navigator.pop(context, true),
+                      child: const VentioText('native.ui.delete_record'),
+                    ),
+                  ],
+                ),
+              );
+              if (confirmed != true || !mounted) return;
+              try {
+                await dispatcher.deleteConfirmed(
+                  moduleId: widget.moduleId,
+                  sourceDocType: widget.definition.name,
+                  placement: 'recordDetails',
+                  action: action,
+                  record: targetRecord,
+                );
+              } on AttachmentCleanupPendingException {
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: VentioText(
+                        'native.ui.local_the_record_was_deleted',
+                      ),
+                    ),
+                  );
+                }
+              }
+              if (mounted) Navigator.pop(context, true);
+              return;
+            default:
+              throw LocalUiActionDispatcher.unavailable;
+          }
+        },
+      );
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(const SnackBar(content: Text('Action unavailable.')));
+      }
     }
   }
 
@@ -338,6 +608,8 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
       _relationshipTargets.clear();
       _relationshipChoices.clear();
       _relationshipsLoading = false;
+      _permittedLifecycleTransitionIds = const {};
+      _lifecycleTransitionPending = false;
       _relationshipError = null;
       _conflictRefreshError = null;
       _attachmentError = null;
@@ -835,6 +1107,39 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
     }
   }
 
+  Future<void> _openRevisionHistory() async {
+    try {
+      await widget.store.requireLocalOwnerAuthority();
+    } on Object {
+      if (mounted) setState(() => _historyOwnerAdmitted = false);
+      return;
+    }
+    if (!mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (context) => DynamicRecordRevisionHistoryPage(
+          store: widget.store,
+          moduleId: widget.moduleId,
+          docTypeName: widget.definition.name,
+          recordId: _record.recordId,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _refreshHistoryOwnerAdmission() async {
+    var admitted = false;
+    try {
+      await widget.store.requireLocalOwnerAuthority();
+      admitted = true;
+    } on Object {
+      admitted = false;
+    }
+    if (mounted && admitted != _historyOwnerAdmitted) {
+      setState(() => _historyOwnerAdmitted = admitted);
+    }
+  }
+
   Future<void> _executeBusinessOperation(
     BusinessOperationDefinition operation,
   ) async {
@@ -972,15 +1277,11 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
   @override
   Widget build(BuildContext context) {
     if (_recordProjectionLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     if (_authorizationInvalidated) {
       return Scaffold(
-        appBar: AppBar(
-          title: const VentioText('native.ui.form_save_failed'),
-        ),
+        appBar: AppBar(title: const VentioText('native.ui.form_save_failed')),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
@@ -1005,6 +1306,16 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
           ),
         ),
         actions: [
+          if (_historyOwnerAdmitted &&
+              record.authorityState == 'LOCAL_ONLY' &&
+              record.pendingCommandId == null &&
+              !record.isDeleted)
+            IconButton(
+              key: const ValueKey('record-revision-history-button'),
+              tooltip: context.ventioText('native.ui.version_history'),
+              onPressed: _openRevisionHistory,
+              icon: const Icon(Icons.history),
+            ),
           if (_printFormats.isNotEmpty)
             IconButton(
               tooltip: context.ventioText('native.ui.print_record'),
@@ -1024,6 +1335,22 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
                     )
                   : const Icon(Icons.print_outlined),
             ),
+          for (final action in widget.definition.actions.where(
+            (item) => item.placement == 'recordDetails',
+          ))
+            if (_actionLabels[action.labelKey] case final label?)
+              IconButton(
+                key: ValueKey('s055-action:${action.id}'),
+                tooltip: label,
+                onPressed: _recordProjectionLoading || _authorizationInvalidated
+                    ? null
+                    : () => _invokeLocalAction(action),
+                icon: Icon(switch (action.kind) {
+                  'openList' => Icons.list_alt,
+                  'editRecord' => Icons.edit_outlined,
+                  _ => Icons.delete_outline,
+                }),
+              ),
           if (widget.definition.operations.contains('delete'))
             IconButton(
               tooltip: context.ventioText('native.ui.delete_record'),
@@ -1079,6 +1406,30 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
                     ? Icons.verified_user_outlined
                     : Icons.info_outline,
               ),
+              if (_availableLifecycleTransitions.isNotEmpty ||
+                  _lifecycleTransitionPending) ...[
+                const SizedBox(height: 12),
+                for (final transition in _availableLifecycleTransitions)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: FilledButton.tonalIcon(
+                      key: ValueKey(
+                        'document-lifecycle-transition:${transition.id}',
+                      ),
+                      onPressed: _recordProjectionLoading ||
+                              _lifecycleTransitionPending ||
+                              _authorizationInvalidated
+                          ? null
+                          : () => _runLifecycleTransition(transition),
+                      icon: const Icon(Icons.swap_horiz),
+                      label: Text(_lifecycleTransitionLabel(transition)),
+                    ),
+                  ),
+                if (_lifecycleTransitionPending)
+                  const LinearProgressIndicator(
+                    key: ValueKey('document-lifecycle-transition-progress'),
+                  ),
+              ],
               for (final operation in widget.definition.businessOperations)
                 if (operation.effects.any((effect) {
                   if (effect.type == 'document.amend') {

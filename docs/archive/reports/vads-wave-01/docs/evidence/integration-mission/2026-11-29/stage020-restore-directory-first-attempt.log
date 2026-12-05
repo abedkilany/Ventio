@@ -1,0 +1,34 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/backup/local_workspace_restore_service_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: round-trips packages, records, attachments, pending markers and owner setup
+00:10 +1: preflight rejects tampering, incompatible schema, unsafe and inaccessible paths
+00:14 +2: interrupted replacement recovers original databases and attachments
+00:20 +2 -1: interrupted replacement recovers original databases and attachments [E]
+  Expected: throws <Instance of 'RestoreInterruptionSimulation'>
+    Actual: <Instance of 'Future<void>'>
+     Which: threw LocalWorkspaceRestoreException:<UNSAFE_RESTORE_CONTROL_PATH: Rollback folders cannot contain symbolic links or special files.>
+            stack package:ventio_native_client/src/platform/backup/local_workspace_restore_service.dart 718:9  LocalWorkspaceRestoreService._digestEntity
+                  ===== asynchronous gap ===========================
+                  package:matcher                                                                              expectLater
+                  package:flutter_test/src/widget_tester.dart 507:8                                            expectLater
+                  test\platform\backup\local_workspace_restore_service_test.dart 392:13                        main.<fn>
+                  ===== asynchronous gap ===========================
+                  dart:async                                                                                   _CustomZone.registerUnaryCallback
+                  test\platform\backup\local_workspace_restore_service_test.dart 350:24                        main.<fn>
+                  
+            which is not an instance of 'RestoreInterruptionSimulation'
+  
+  package:matcher                                                        expectLater
+  package:flutter_test/src/widget_tester.dart 507:8                      expectLater
+  test\platform\backup\local_workspace_restore_service_test.dart 392:13  main.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                                             _CustomZone.registerUnaryCallback
+  test\platform\backup\local_workspace_restore_service_test.dart 350:24  main.<fn>
+  
+00:20 +2 -1: restored workspace gate requires setting owner credentials
+00:29 +3 -1: (tearDownAll)
+00:29 +3 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/backup/local_workspace_restore_service_test.dart: interrupted replacement recovers original databases and attachments
+EXIT_CODE=1

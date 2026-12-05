@@ -1,0 +1,13 @@
+Command: C:\flutter\bin\dart.bat pub get --offline
+Working directory: C:\Users\User\Desktop\Ventio-Integration-S036\packages\ventio_core
+Started: 2026-11-29T23:28:15.3461250+02:00
+
+Resolving dependencies...
+Downloading packages...
++ collection 1.19.1
++ crypto 3.0.8
++ cryptography 2.9.0
++ ffi 2.2.0
++ meta 1.19.0
++ typed_data 1.4.0
+Changed 6 dependencies!

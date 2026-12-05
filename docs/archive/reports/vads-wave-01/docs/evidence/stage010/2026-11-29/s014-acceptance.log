@@ -1,0 +1,107 @@
+COMMAND: flutter test --no-pub test/application_manager/stage014_numbering_test.dart --reporter expanded --timeout 240s
+00:00 +0: loading V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage014_numbering_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: S014-AC01 prefix padding and optional date formatting
+00:04 +1: S014-AC02 scopes isolate branch application DocType and workspace
+00:19 +2: S014-AC03 concurrent allocations are unique
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+04:19 +2 -1: S014-AC03 concurrent allocations are unique [E]
+  TimeoutException after 0:04:00.000000: Test timed out after 4 minutes.
+  dart:isolate  _RawReceivePort._handleMessage
+
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+Warning database has been locked for 0:00:10.000000. Make sure you always use the transaction object for database operations during a transaction
+  PathAccessException: Deletion failed, path = 'V:\Temp\s014-efe69bec' (OS Error: The process cannot access the file because it is being used by another process, errno = 32)
+  dart:io                                                       FileSystemEntity.delete
+  test\application_manager\stage014_numbering_test.dart 179:16  main.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                                    _CustomZone.registerUnaryCallback
+  test\application_manager\stage014_numbering_test.dart 178:5   main.<fn>
+
+05:13 +2 -1: S014-AC04 counters persist after reopening SQLite
+05:13 +2 -1: S014-AC03 concurrent allocations are unique [E]
+  DatabaseException(error database_closed)
+  package:sqflite_common/src/database_mixin.dart 521:7                                     SqfliteDatabaseMixin.checkNotClosed
+  package:sqflite_common/src/database_mixin.dart 898:5                                     SqfliteDatabaseMixin.transaction
+  package:ventio_native_client/src/application_manager/local_extension_store.dart 4496:32  LocalExtensionStore._runLocalWriteTransaction
+
+05:29 +3 -1: S014-AC05 failed record transaction rolls counter back
+05:35 +4 -1: S014-AC06 monthly period changes and safe explicit reset
+05:42 +5 -1: S014-AC07 invalid and changed duplicate configuration is rejected
+05:49 +6 -1: S014-AC08 sequence exhaustion does not wrap
+05:56 +7 -1: S014-AC09 assigned numbers are immutable on update
+06:02 +8 -1: S014-AC10 preview does not consume the production sequence
+06:08 +9 -1: S014-AC13 reset periods require distinguishing date components
+06:16 +10 -1: S014-AC14 series ID cannot bypass allocation history
+06:25 +11 -1: S014-AC15 reuse_latest checks the entire organization scope
+06:33 +12 -1: S014-AC16 schema upgrades reject legacy collisions atomically
+06:40 +13 -1: S014-AC17 legacy provisional names do not consume display numbers
+06:48 +14 -1: S014-AC12 reuse_latest only reclaims the latest deleted value
+06:56 +15 -1: (tearDownAll)
+06:56 +15 -1: Some tests failed.
+
+Failing tests:
+  V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage014_numbering_test.dart: S014-AC03 concurrent allocations are unique
+EXIT_CODE=1

@@ -113,7 +113,7 @@ class LocalCustomizationPackage {
         'The customization is pinned to another base package version or digest.',
       );
     }
-    return overlay.merge(base);
+    return overlay.merge(base, allowSensitiveDocTypes: true);
   }
 
   LocalCustomizationPackage rebaseOnto(
@@ -123,7 +123,11 @@ class LocalCustomizationPackage {
     final digest = sha256
         .convert(utf8.encode(canonicalJson(target.toJson())))
         .toString();
-    final rebased = overlay.rebase(target, digest);
+    final rebased = overlay.rebase(
+      target,
+      digest,
+      allowSensitiveDocTypes: true,
+    );
     return LocalCustomizationPackage.create(
       overlay: rebased,
       createdAtUtc: createdAtUtc,

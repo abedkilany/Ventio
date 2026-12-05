@@ -1,0 +1,38 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart
+test/application_manager/extension_store_test.dart:4122:34: Error: The getter 'details' isn't defined for the type 'ExtensionStoreException'.
+ - 'ExtensionStoreException' is from 'package:ventio_native_client/src/application_manager/local_extension_store.dart' ('lib/src/application_manager/local_extension_store.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'details'.
+                (error) => error.details,
+                                 ^^^^^^^
+test/application_manager/extension_store_test.dart:4138:30: Error: The getter 'details' isn't defined for the type 'ExtensionStoreException'.
+ - 'ExtensionStoreException' is from 'package:ventio_native_client/src/application_manager/local_extension_store.dart' ('lib/src/application_manager/local_extension_store.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'details'.
+            (error) => error.details,
+                             ^^^^^^^
+test/application_manager/extension_store_test.dart:4157:30: Error: The getter 'details' isn't defined for the type 'ExtensionStoreException'.
+ - 'ExtensionStoreException' is from 'package:ventio_native_client/src/application_manager/local_extension_store.dart' ('lib/src/application_manager/local_extension_store.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'details'.
+            (error) => error.details,
+                             ^^^^^^^
+00:00 +0 -1: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart [E]
+  Failed to load "C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart":
+  Compilation failed for testPath=C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: test/application_manager/extension_store_test.dart:4122:34: Error: The getter 'details' isn't defined for the type 'ExtensionStoreException'.
+   - 'ExtensionStoreException' is from 'package:ventio_native_client/src/application_manager/local_extension_store.dart' ('lib/src/application_manager/local_extension_store.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'details'.
+                  (error) => error.details,
+                                   ^^^^^^^
+  test/application_manager/extension_store_test.dart:4138:30: Error: The getter 'details' isn't defined for the type 'ExtensionStoreException'.
+   - 'ExtensionStoreException' is from 'package:ventio_native_client/src/application_manager/local_extension_store.dart' ('lib/src/application_manager/local_extension_store.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'details'.
+              (error) => error.details,
+                               ^^^^^^^
+  test/application_manager/extension_store_test.dart:4157:30: Error: The getter 'details' isn't defined for the type 'ExtensionStoreException'.
+   - 'ExtensionStoreException' is from 'package:ventio_native_client/src/application_manager/local_extension_store.dart' ('lib/src/application_manager/local_extension_store.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'details'.
+              (error) => error.details,
+                               ^^^^^^^
+  .
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart

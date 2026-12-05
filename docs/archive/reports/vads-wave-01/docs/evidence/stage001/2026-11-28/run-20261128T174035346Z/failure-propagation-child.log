@@ -1,0 +1,6 @@
+Command: C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt\dependencies\native\powershell\pwsh.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File "C:\Users\User\AppData\Local\Temp\vwp-78cecb23\tools\verification\Invoke-LocalWindowsVerification.ps1"
+
+Verification summary: C:\Users\User\AppData\Local\Temp\vwp-78cecb23\docs\evidence\stage001\2026-11-28\run-20261128T174038103Z\summary.json
+Verification status: FAILED; exit=1; pass=437 fail=1 skip=2
+
+Child exit: 1

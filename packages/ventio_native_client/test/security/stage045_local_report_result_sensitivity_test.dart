@@ -2,9 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_builder/extension_details_page.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/diagnostics/local_diagnostics.dart';
@@ -33,10 +31,12 @@ Map<String, dynamic> _caseDocType() => {
   'schemaVersion': 1,
   'kind': 'sensitive',
   'label': 'Case',
-  'labelKey': 'extension.com_example_s045_report_result.case.name',
-  'operations': ['read'],
+  'labelKey': 'extension.com_example_s045_report_result_sensitivity.case.name',
+  'operations': ['read', 'create'],
   'permissions': {
-    'read': 'extension.com_example_s045_report_result.case.read',
+    'read': 'extension.com_example_s045_report_result_sensitivity.case.read',
+    'create':
+        'extension.com_example_s045_report_result_sensitivity.case.create',
   },
   'fields': [
     {
@@ -45,14 +45,16 @@ Map<String, dynamic> _caseDocType() => {
       'required': true,
       'maxLength': 80,
       'label': 'Category',
-      'labelKey': 'extension.com_example_s045_report_result.case.category',
+      'labelKey':
+          'extension.com_example_s045_report_result_sensitivity.case.category',
     },
     {
       'name': 'amount',
       'type': 'integer',
       'required': true,
       'label': 'Amount',
-      'labelKey': 'extension.com_example_s045_report_result.case.amount',
+      'labelKey':
+          'extension.com_example_s045_report_result_sensitivity.case.amount',
     },
     {
       'name': 'secretTag',
@@ -60,10 +62,14 @@ Map<String, dynamic> _caseDocType() => {
       'required': true,
       'maxLength': 120,
       'label': 'Sensitive tag',
-      'labelKey': 'extension.com_example_s045_report_result.case.secret_tag',
+      'labelKey':
+          'extension.com_example_s045_report_result_sensitivity.case.secret_tag',
     },
   ],
-  'ui': {'listColumns': ['category'], 'formFields': ['category', 'amount']},
+  'ui': {
+    'listColumns': ['category'],
+    'formFields': ['category', 'amount', 'secretTag'],
+  },
 };
 
 Map<String, dynamic> _report({
@@ -80,8 +86,8 @@ Map<String, dynamic> _report({
   'label': label,
   'labelKey': labelKey,
   'filters': filters,
-  if (groupBy != null) 'groupBy': groupBy,
-  if (sortBy != null) 'sortBy': sortBy,
+  ...?groupBy == null ? null : {'groupBy': groupBy},
+  ...?sortBy == null ? null : {'sortBy': sortBy},
   'descending': false,
   'aggregates': aggregates,
 };
@@ -136,18 +142,75 @@ void main() {
     );
   }
 
-  Future<void> tapReport(WidgetTester tester, String reportId) async {
-    final reportTile = find.ancestor(
-      of: find.text('$reportId · Case'),
-      matching: find.byType(ListTile),
+  Future<void> waitFor(WidgetTester tester, Finder finder) async {
+    final deadline = Stopwatch()..start();
+    while (finder.evaluate().isEmpty &&
+        deadline.elapsed < const Duration(seconds: 8)) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(
+      finder,
+      findsOneWidget,
+      reason:
+          'Visible text: ${tester.widgetList<Text>(find.byType(Text)).map((text) => text.data).whereType<String>().join(' | ')}',
     );
+  }
+
+  Future<void> tapReport(
+    WidgetTester tester,
+    String reportId, {
+    bool denied = false,
+  }) async {
+    final reportTile = find.widgetWithText(ListTile, '$reportId · Case');
+    if (reportTile.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(
+        reportTile,
+        260,
+        scrollable: find.byType(Scrollable).first,
+      );
+    }
     expect(reportTile, findsOneWidget);
     final runButton = find.descendant(
       of: reportTile,
-      matching: find.byTooltip('Run local report'),
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is IconButton && widget.tooltip == 'Run local report',
+      ),
     );
-    await tester.ensureVisible(runButton);
-    await tester.tap(runButton);
+    await Scrollable.ensureVisible(tester.element(runButton), alignment: 0.5);
+    await tester.pumpAndSettle();
+    // The previous report keeps _busy true until the dialog Future returns
+    // to the real asynchronous zone. A visible disabled icon is not ready.
+    final deadline = Stopwatch()..start();
+    while (deadline.elapsed < const Duration(seconds: 8)) {
+      if (runButton.evaluate().length == 1 &&
+          tester.widget<IconButton>(runButton).onPressed != null &&
+          find.byType(AlertDialog).evaluate().isEmpty) {
+        break;
+      }
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(runButton.hitTestable(), findsOneWidget);
+    expect(
+      tester.widget<IconButton>(runButton).onPressed,
+      isNotNull,
+      reason: 'Previous report must finish before opening $reportId.',
+    );
+    await tester.runAsync(() => tester.tap(runButton.hitTestable()));
+    await waitFor(
+      tester,
+      denied
+          ? find.text(
+              'The local report is unavailable under the current policy.',
+            )
+          : find.byType(AlertDialog),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -206,9 +269,9 @@ void main() {
       predicate: const {'op': 'true'},
     );
     const protectedReportKey =
-        'extension.com_example_s045_report_result.secret_breakdown';
+        'extension.com_example_s045_report_result_sensitivity.report.secret_breakdown';
     const publicReportKey =
-        'extension.com_example_s045_report_result.allowed_summary';
+        'extension.com_example_s045_report_result_sensitivity.report.allowed_summary';
     await store.saveReportDefinition(
       moduleId: _moduleId,
       metadata: _report(
@@ -241,22 +304,14 @@ void main() {
       docTypeName: 'Case',
       recordId: 's045-report-one',
       scope: _scope,
-      values: {
-        'category': 'North',
-        'amount': 31,
-        'secretTag': _sentinelOne,
-      },
+      values: {'category': 'North', 'amount': 31, 'secretTag': _sentinelOne},
     );
     await store.createRecord(
       moduleId: _moduleId,
       docTypeName: 'Case',
       recordId: 's045-report-two',
       scope: _scope,
-      values: {
-        'category': 'South',
-        'amount': 71,
-        'secretTag': _sentinelTwo,
-      },
+      values: {'category': 'South', 'amount': 71, 'secretTag': _sentinelTwo},
     );
 
     fieldDatabase = await databaseFactoryFfiNoIsolate.openDatabase(
@@ -318,37 +373,40 @@ void main() {
   testWidgets(
     'S045-A02/A04 local report results disclose only authorized projections',
     (tester) async {
-      await authenticateOwner();
-      final ownerResult = await service.runLocalReport(
-        moduleId: _moduleId,
-        reportId: 'secret_breakdown',
-        scope: _scope,
-      );
-      expect(ownerResult.rowCount, 2);
-      expect(
-        ownerResult.groups.map((group) => group.key),
-        [_sentinelOne, _sentinelTwo],
-      );
-      expect(
-        ownerResult.groups.map((group) => group.aggregates),
-        [const {'count': 1}, const {'count': 1}],
-      );
-
-      await authenticateMember();
-      Object? filterFailure;
-      try {
-        await service.runLocalReport(
+      await tester.runAsync(authenticateOwner);
+      final ownerResult = (await tester.runAsync(
+        () => service.runLocalReport(
           moduleId: _moduleId,
           reportId: 'secret_breakdown',
           scope: _scope,
-          filters: const {'secretTag': _sentinelOne},
-        );
-        fail('A member filter on an unreadable field must be denied.');
-      } on Object catch (failure) {
-        filterFailure = failure;
-      }
+        ),
+      ))!;
+      expect(ownerResult.rowCount, 2);
+      expect(ownerResult.groups.map((group) => group.key), [
+        _sentinelOne,
+        _sentinelTwo,
+      ]);
+      expect(ownerResult.groups.map((group) => group.aggregates), [
+        const {'count': 1},
+        const {'count': 1},
+      ]);
+
+      await tester.runAsync(authenticateMember);
+      final filterFailure = await tester.runAsync(() async {
+        try {
+          await service.runLocalReport(
+            moduleId: _moduleId,
+            reportId: 'secret_breakdown',
+            scope: _scope,
+            filters: const {'secretTag': _sentinelOne},
+          );
+          fail('A member filter on an unreadable field must be denied.');
+        } on Object catch (failure) {
+          return failure;
+        }
+      });
       expect(filterFailure, isA<ExtensionStoreException>());
-      final denied = filterFailure! as ExtensionStoreException;
+      final denied = filterFailure as ExtensionStoreException;
       expect(denied.code, 'LOCAL_FIELD_PERMISSION_DENIED');
       expect(
         denied.message,
@@ -357,17 +415,31 @@ void main() {
       expect(denied.toString(), isNot(contains(_sentinelOne)));
       expect(denied.toString(), isNot(contains('secretTag')));
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: ExtensionDetailsPage(
-            store: store,
-            applicationService: service,
-            moduleId: _moduleId,
-            scope: _scope,
+      tester.view.physicalSize = const Size(1200, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.runAsync(() async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: ExtensionDetailsPage(
+              store: store,
+              applicationService: service,
+              moduleId: _moduleId,
+              scope: _scope,
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+      });
+      final deadline = Stopwatch()..start();
+      while (find.byType(CircularProgressIndicator).evaluate().isNotEmpty &&
+          deadline.elapsed < const Duration(seconds: 8)) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      expect(find.byType(CircularProgressIndicator), findsNothing);
       await tapReport(tester, 'allowed_summary');
       expect(find.text('Group: North'), findsOneWidget);
       expect(find.text('Group: South'), findsOneWidget);
@@ -378,12 +450,14 @@ void main() {
       expect(find.textContaining(_sentinelTwo), findsNothing);
       expect(tester.takeException(), isNull);
 
-      await tester.tap(find.descendant(
+      final closeButton = find.descendant(
         of: find.byType(AlertDialog),
         matching: find.byType(TextButton),
-      ));
+      );
+      expect(closeButton.hitTestable(), findsOneWidget);
+      await tester.runAsync(() => tester.tap(closeButton.hitTestable()));
       await tester.pumpAndSettle();
-      await tapReport(tester, 'secret_breakdown');
+      await tapReport(tester, 'secret_breakdown', denied: true);
       expect(find.byType(AlertDialog), findsNothing);
       expect(
         find.text('The local report is unavailable under the current policy.'),
@@ -393,7 +467,7 @@ void main() {
       expect(find.textContaining(_sentinelTwo), findsNothing);
       expect(tester.takeException(), isNull);
 
-      final events = await diagnostics.recent();
+      final events = (await tester.runAsync(diagnostics.recent))!;
       expect(events, hasLength(2));
       for (final event in events) {
         expect(event.code, 'LOCAL_FIELD_PERMISSION_DENIED');
@@ -402,26 +476,26 @@ void main() {
         expect(event.recommendedAction, isNot(contains(_sentinelOne)));
         expect(event.recommendedAction, isNot(contains(_sentinelTwo)));
       }
-      final exportedDiagnostics = await diagnostics.exportJson();
+      final exportedDiagnostics = (await tester.runAsync(
+        diagnostics.exportJson,
+      ))!;
       expect(exportedDiagnostics, isNot(contains(_sentinelOne)));
       expect(exportedDiagnostics, isNot(contains(_sentinelTwo)));
 
-      final persistedDatabase = await databaseFactoryFfi.openDatabase(
-        diagnosticsPath,
-      );
-      try {
-        final persisted = await persistedDatabase.query(
-          'local_diagnostic_events',
+      final persisted = (await tester.runAsync(() async {
+        final persistedDatabase = await databaseFactoryFfi.openDatabase(
+          diagnosticsPath,
         );
-        expect(persisted, hasLength(2));
-        final persistedText = persisted
-            .expand((row) => row.values)
-            .join(' ');
-        expect(persistedText, isNot(contains(_sentinelOne)));
-        expect(persistedText, isNot(contains(_sentinelTwo)));
-      } finally {
-        await persistedDatabase.close();
-      }
+        try {
+          return await persistedDatabase.query('local_diagnostic_events');
+        } finally {
+          await persistedDatabase.close();
+        }
+      }))!;
+      expect(persisted, hasLength(2));
+      final persistedText = persisted.expand((row) => row.values).join(' ');
+      expect(persistedText, isNot(contains(_sentinelOne)));
+      expect(persistedText, isNot(contains(_sentinelTwo)));
     },
   );
 }

@@ -1,7 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
@@ -139,6 +139,26 @@ void main() {
     enforceLocalIdentity: true,
   );
 
+  Future<Map<String, dynamic>> storedValues(String recordId) async {
+    final database = await databaseFactoryFfiNoIsolate.openDatabase(
+      databasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    try {
+      final row = (await database.query(
+        'local_extension_records',
+        columns: const ['data_json'],
+        where: 'record_id = ?',
+        whereArgs: [recordId],
+      )).single;
+      return Map<String, dynamic>.from(
+        jsonDecode(row['data_json']! as String) as Map,
+      );
+    } finally {
+      await database.close();
+    }
+  }
+
   setUp(() async {
     temp = await Directory.systemTemp.createTemp('s013-calculation-');
     databasePath = '${temp.path}/workspace.sqlite3';
@@ -181,10 +201,17 @@ void main() {
       );
       expect(created.values['total'], 0.5);
       final createdLines = (created.values['lines'] as List).cast<Map>();
-      final rowIds = createdLines
-          .map((row) => row[childRowIdentityKey])
+      expect(
+        createdLines.every((row) => !row.containsKey(childRowIdentityKey)),
+        isTrue,
+      );
+      final persistedCreatedLines =
+          (((await storedValues(created.recordId))['lines'] as List)
+              .cast<Map>());
+      final rowIds = persistedCreatedLines
+          .map((row) => row[childRowIdentityKey] as String)
           .toList(growable: false);
-      expect(rowIds.every((id) => id is String && id.isNotEmpty), isTrue);
+      expect(rowIds.every((id) => id.isNotEmpty), isTrue);
 
       final updated = await store.updateRecord(
         moduleId: _module,
@@ -203,7 +230,14 @@ void main() {
       final updatedLines = (updated.values['lines'] as List).cast<Map>();
       expect(updatedLines.map((row) => row['lineTotal']), [0.6, 0.3]);
       expect(
-        updatedLines.map((row) => row[childRowIdentityKey]),
+        updatedLines.every((row) => !row.containsKey(childRowIdentityKey)),
+        isTrue,
+      );
+      final persistedUpdatedLines =
+          (((await storedValues(updated.recordId))['lines'] as List)
+              .cast<Map>());
+      expect(
+        persistedUpdatedLines.map((row) => row[childRowIdentityKey]),
         rowIds,
         reason: 'Recalculation must preserve S011 child row identity.',
       );
@@ -221,6 +255,13 @@ void main() {
         scope: _scope,
       );
       expect(reopened!.values, updated.values);
+      final persistedReopenedLines =
+          (((await storedValues(reopened.recordId))['lines'] as List)
+              .cast<Map>());
+      expect(
+        persistedReopenedLines.map((row) => row[childRowIdentityKey]),
+        rowIds,
+      );
     },
   );
 
@@ -257,14 +298,19 @@ void main() {
         databasePath,
         options: OpenDatabaseOptions(singleInstance: false),
       );
-      final transactions = LocalStoreTransactionCoordinator(database, databasePath);
+      final transactions = LocalStoreTransactionCoordinator(
+        database,
+        databasePath,
+      );
       final ownerIdentity = LocalIdentityRepository(
         transactions: transactions,
         enforceIdentity: true,
+        clock: DateTime.now,
       );
       final memberIdentity = LocalIdentityRepository(
         transactions: transactions,
         enforceIdentity: true,
+        clock: DateTime.now,
       );
       await ownerIdentity.authenticateLocalOwner(
         username: 'calculation-owner',
@@ -349,10 +395,7 @@ void main() {
         scope: _scope,
       ))!;
       expect(fullyReadable.values['total'], 7);
-      expect(
-        (fullyReadable.values['lines'] as List).single['lineTotal'],
-        7,
-      );
+      expect((fullyReadable.values['lines'] as List).single['lineTotal'], 7);
 
       await fieldPolicies.setPolicy(
         roleId: role.roleId,
@@ -382,7 +425,8 @@ void main() {
           scope: _scope,
         ))!.values['total'],
         7,
-        reason: 'Local projection must not mutate the owner-visible persisted calculation.',
+        reason:
+            'Local projection must not mutate the owner-visible persisted calculation.',
       );
 
       ownerIdentity.signOutLocalOwner();
@@ -416,14 +460,19 @@ void main() {
         databasePath,
         options: OpenDatabaseOptions(singleInstance: false),
       );
-      final transactions = LocalStoreTransactionCoordinator(database, databasePath);
+      final transactions = LocalStoreTransactionCoordinator(
+        database,
+        databasePath,
+      );
       final ownerIdentity = LocalIdentityRepository(
         transactions: transactions,
         enforceIdentity: true,
+        clock: DateTime.now,
       );
       final memberIdentity = LocalIdentityRepository(
         transactions: transactions,
         enforceIdentity: true,
+        clock: DateTime.now,
       );
       await ownerIdentity.authenticateLocalOwner(
         username: 'calculation-owner',
@@ -514,11 +563,7 @@ void main() {
           values: {
             'title': 'Forged calculation create',
             'lines': [
-              {
-                'quantity': 2,
-                'unitPrice': 3.5,
-                'lineTotal': 700,
-              },
+              {'quantity': 2, 'unitPrice': 3.5, 'lineTotal': 700},
             ],
             'total': 700,
           },
@@ -569,11 +614,7 @@ void main() {
           values: {
             'title': 'Changed with forged calculation',
             'lines': [
-              {
-                'quantity': 3,
-                'unitPrice': 3.5,
-                'lineTotal': 999,
-              },
+              {'quantity': 3, 'unitPrice': 3.5, 'lineTotal': 999},
             ],
             'total': 999,
           },

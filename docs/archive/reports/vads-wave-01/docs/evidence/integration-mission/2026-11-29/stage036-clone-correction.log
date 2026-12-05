@@ -1,0 +1,8 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/stage036_application_cloning_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: clone remaps internal identity, retains dependencies and excludes records
+00:00 +1: namespace collisions and invalid clone targets fail before mutation
+00:00 +2: clone preview reports separately stored customization overlays
+00:00 +3: (tearDownAll)
+00:00 +3: All tests passed!
+EXIT_CODE=0

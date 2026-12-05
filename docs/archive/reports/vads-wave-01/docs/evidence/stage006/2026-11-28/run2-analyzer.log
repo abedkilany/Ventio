@@ -1,0 +1,8 @@
+Analyzing ventio_native_client...                               
+
+   info - Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' - test\application_manager\extension_store_test.dart:51:5 - use_null_aware_elements
+   info - Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' - test\application_manager\extension_store_test.dart:52:5 - use_null_aware_elements
+  error - The method 'whereType' isn't defined for the type 'Object'. Try correcting the name to the name of an existing method, or defining a method named 'whereType' - test\application_manager\extension_store_test.dart:88:14 - undefined_method
+
+3 issues found. (ran in 5.5s)
+EXIT_CODE=1

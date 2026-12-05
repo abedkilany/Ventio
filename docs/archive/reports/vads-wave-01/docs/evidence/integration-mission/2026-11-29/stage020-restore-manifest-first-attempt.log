@@ -1,0 +1,94 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/backup/local_workspace_restore_service_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: round-trips packages, records, attachments, pending markers and owner setup
+00:03 +0 -1: round-trips packages, records, attachments, pending markers and owner setup [E]
+  INVALID_BACKUP_MANIFEST: A backup file entry is malformed.
+  package:ventio_native_client/src/platform/backup/local_workspace_restore_service.dart 483:9   LocalWorkspaceRestoreService._verifyManifestFiles
+  package:ventio_native_client/src/platform/backup/local_workspace_restore_service.dart 438:13  LocalWorkspaceRestoreService._verifyStaged
+  package:ventio_native_client/src/platform/backup/local_workspace_restore_service.dart 148:13  LocalWorkspaceRestoreService.restore
+  
+00:03 +0 -1: preflight rejects tampering, incompatible schema, unsafe and inaccessible paths
+00:06 +1 -1: interrupted replacement recovers original databases and attachments
+00:13 +1 -2: interrupted replacement recovers original databases and attachments [E]
+  Expected: throws <Instance of 'RestoreInterruptionSimulation'>
+    Actual: <Instance of 'Future<void>'>
+     Which: threw LocalWorkspaceRestoreException:<INVALID_BACKUP_MANIFEST: A backup file entry is malformed.>
+            stack package:ventio_native_client/src/platform/backup/local_workspace_restore_service.dart 483:9   LocalWorkspaceRestoreService._verifyManifestFiles
+                  package:ventio_native_client/src/platform/backup/local_workspace_restore_service.dart 438:13  LocalWorkspaceRestoreService._verifyStaged
+                  package:ventio_native_client/src/platform/backup/local_workspace_restore_service.dart 148:13  LocalWorkspaceRestoreService.restore
+                  ===== asynchronous gap ===========================
+                  package:matcher                                                                               expectLater
+                  package:flutter_test/src/widget_tester.dart 507:8                                             expectLater
+                  test\platform\backup\local_workspace_restore_service_test.dart 392:13                         main.<fn>
+                  ===== asynchronous gap ===========================
+                  dart:async                                                                                    _CustomZone.registerUnaryCallback
+                  test\platform\backup\local_workspace_restore_service_test.dart 350:24                         main.<fn>
+                  
+            which is not an instance of 'RestoreInterruptionSimulation'
+  
+  package:matcher                                                        expectLater
+  package:flutter_test/src/widget_tester.dart 507:8                      expectLater
+  test\platform\backup\local_workspace_restore_service_test.dart 392:13  main.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                                             _CustomZone.registerUnaryCallback
+  test\platform\backup\local_workspace_restore_service_test.dart 350:24  main.<fn>
+  
+00:13 +1 -2: restored workspace gate requires setting owner credentials
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following LocalWorkspaceRestoreException was thrown while running async test code:
+INVALID_BACKUP_MANIFEST: A backup file entry is malformed.
+
+When the exception was thrown, this was the stack:
+#0      LocalWorkspaceRestoreService._verifyManifestFiles (package:ventio_native_client/src/platform/backup/local_workspace_restore_service.dart:483:9)
+#1      LocalWorkspaceRestoreService._verifyStaged (package:ventio_native_client/src/platform/backup/local_workspace_restore_service.dart:438:13)
+#2      LocalWorkspaceRestoreService.restore (package:ventio_native_client/src/platform/backup/local_workspace_restore_service.dart:148:13)
+<asynchronous suspension>
+#3      main.<anonymous closure>.<anonymous closure> (file:///C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/backup/local_workspace_restore_service_test.dart:453:7)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      main.<anonymous closure> (file:///C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/backup/local_workspace_restore_service_test.dart:452:5)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 2 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following LateError was thrown running a test:
+LateInitializationError: Local 'restored' has not been initialized.
+
+When the exception was thrown, this was the stack:
+#0      LateError._throwLocalNotInitialized (dart:_internal-patch/internal_patch.dart:215:5)
+#1      main.<anonymous closure> (file:///C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/backup/local_workspace_restore_service_test.dart)
+<asynchronous suspension>
+#2      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#3      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  restored workspace gate requires setting owner credentials
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following message was thrown:
+Multiple exceptions (2) were detected during the running of the current test, and at least one was
+unexpected.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:16 +1 -3: restored workspace gate requires setting owner credentials [E]
+  Test failed. See exception logs above.
+  The test description was: restored workspace gate requires setting owner credentials
+  
+00:16 +1 -3: (tearDownAll)
+00:16 +1 -3: Some tests failed.
+
+Failing tests:
+  C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/backup/local_workspace_restore_service_test.dart: interrupted replacement recovers original databases and attachments
+  C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/backup/local_workspace_restore_service_test.dart: restored workspace gate requires setting owner credentials
+  C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/backup/local_workspace_restore_service_test.dart: round-trips packages, records, attachments, pending markers and owner setup
+EXIT_CODE=1

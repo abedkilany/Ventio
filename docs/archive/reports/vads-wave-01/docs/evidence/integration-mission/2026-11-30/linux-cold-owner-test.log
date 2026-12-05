@@ -1,0 +1,5 @@
+00:00 +0: loading /workspace/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: cold app creates a local owner without Host or network
+00:05 +1: (tearDownAll)
+00:05 +1: All tests passed!
