@@ -42,7 +42,7 @@ def documented_s043(markdown, evidence):
                 evidence_refs=[evidence+"WORKER_REPORT.md",
                                "https://github.com/abedkilany/Ventio/commit/8f805ccbab6a80c3ac3ccee03bf33766889519c6"])
 
-def summarize_interruptions(ledger,markdown,rows,previous,as_of,wave_ids,evidence):
+def summarize_interruptions(ledger,markdown,rows,previous,as_of,wave_ids,evidence, source_name="TASK_QUEUE.md"):
     warnings=[]
     prev=previous if isinstance(previous,dict) and previous.get("wave_id")==ledger.get("wave_id") else {}
     events={}
@@ -126,7 +126,7 @@ def summarize_interruptions(ledger,markdown,rows,previous,as_of,wave_ids,evidenc
                          reason_ar="حالة متوقفة موثقة في سجل المرحلة؛ السبب والمدة الفعلية غير مصنفين.",
                          prevention_ar="تحديد السبب ووقت البداية والنهاية في سجل العمل.",
                          started_at=None,ended_at=None,observed_at=observed,basis="STATUS_OBSERVATION",
-                         evidence_refs=[evidence+"TASK_QUEUE.md"])
+                         evidence_refs=[evidence+source_name])
                 event=valid(raw)
                 events[event["id"]]=event
             except (ValueError,TypeError,KeyError,AttributeError) as exc:
@@ -139,7 +139,7 @@ def summarize_interruptions(ledger,markdown,rows,previous,as_of,wave_ids,evidenc
                         events.pop(old["id"],None)
                     elif stamp(row["updated_at"])>=stamp(old["observed_at"]):
                         events[old["id"]]=valid(dict(old,ended_at=row["updated_at"],observed_at=row["updated_at"],
-                                                     evidence_refs=list(dict.fromkeys(old["evidence_refs"]+[evidence+"TASK_QUEUE.md"]))))
+                                                     evidence_refs=list(dict.fromkeys(old["evidence_refs"]+[evidence+source_name]))))
                 except (ValueError,TypeError,KeyError,AttributeError) as exc:
                     warnings.append("blocked stage "+sid+": "+str(exc))
     # Deduplicate status-only history when a structured incident later covers the same stage and observation.

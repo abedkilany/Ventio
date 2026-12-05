@@ -518,7 +518,7 @@ def project(data, ledger, queue, report, markdown):
                  **team)
     owner["notes_ar"] = "جرد الاختبارات من سجل المدير؛ لا يُستنتج نجاح أو تنفيذ من كتابة الاختبار."
     owner["telemetry"] = dict(version=1,report_commit=report,source_ref=evidence+"telemetry.json",ledger=ledger,projection="validated normalized view; immutable raw source linked")
-    owner["interruptions"] = summarize_interruptions(ledger, markdown, rows, owner.get("interruptions"), at, ids, evidence)
+    owner["interruptions"] = summarize_interruptions(ledger, markdown, rows, owner.get("interruptions"), at, ids, evidence, source_name="telemetry.json" if owner.get("ref_mode")=="MAIN_ACTIVE" else "TASK_QUEUE.md")
     metrics = owner["metrics"]
     runs = ledger["result_ledger"].get("workflow_totals_last_recorded", {})
     metrics.update(written_cases=inventory["total"],known_written_cases=inventory["known_subtotal"],
@@ -603,7 +603,7 @@ def activate_wave(data, config, ledger):
     require(stamp(config["authorized_at"]) >= stamp(owner["as_of"]), "Stale launch authorization")
     local = {s["id"]:s for s in data["stages"] if s["scope"]=="Local"}
     require(sum(s["status"] in CENTRAL for s in local.values()) == config["accepted_baseline"], "Changed acceptance baseline")
-    remaining = [i for i, s in local.items() if s["status"] not in CENTRAL and not s.get("implementation_delivery")]
+    remaining = [i for i, s in sorted(local.items(), key=lambda item: item[1].get("order", int(item[0]))) if s["status"] not in CENTRAL and not s.get("implementation_delivery")]
     require((ids == remaining[:20] if main_active else len(ids)==20) and 0 < len(ids) <= 20 and len(set(ids))==len(ids) and all(i in local and local[i]["status"]=="NOT-STARTED" for i in ids), "Invalid new stage scope")
     require(set(config["stage_labels"])==set(ids), "Missing stage labels")
     data["owner_view"] = dict(version=1,wave_id=wave,stage_ids=ids,stage_labels=config["stage_labels"],
@@ -617,6 +617,8 @@ def activate_wave(data, config, ledger):
         metrics={"scope":wave},stage_times={},task_history=[],runtime_current=False)
     # Old worker, stage acceptance, immutable reports and VIMS wave snapshots remain historical.
     data["active_stage"] = ids[0]
+    for transient in ("direct_runtime", "direct_telemetry", "direct_decision"):
+        data.pop(transient, None)
     if main_active:
         data["owner_view"]["ref_mode"] = "MAIN_ACTIVE"
     return data
@@ -685,6 +687,13 @@ def main():
     sources = [("telemetry.json",telemetry_text)] if main_active else [("telemetry.json",telemetry_text),("TASK_QUEUE.md",queue),("WORKER_REPORT.md",markdown)]
     result["dashboard_sync"]["source_hashes"] = {name:hashlib.sha256(raw.encode("utf-8")).hexdigest() for name,raw in sources}
     if main_active:
+        finalize_active_projection(result, ledger, report, config)
+    validate(result)
+    write_atomically(DATA, json.dumps(result, ensure_ascii=False, indent=2)+"\n")
+    print("Dashboard reconciled from report "+report)
+
+
+def finalize_active_projection(result, ledger, report, config):
         worker = result["workers"]["wave"+config["wave_id"][-2:]+"_coordinator"]
         worker["report_urls"] = {"report":URL+report+"/"+REPORT+"telemetry.json","queue":URL+report+"/"+REPORT+"telemetry.json","decisions":URL+report+"/"+REPORT+"LEAD_DIRECTIVES.md"}
         result["owner_view"]["metrics"]["evidence_refs"] = [URL+report+"/"+REPORT+"telemetry.json"]
@@ -693,8 +702,20 @@ def main():
         remaining = [i for i in owner["stage_ids"] if stages[i]["status"] not in CENTRAL and not stages[i].get("implementation_delivery")]
         active = next((i for i in remaining if stages[i]["status"] in {"IMPLEMENTING","BLOCKED","FAILED","AUDITING","TESTING"}),remaining[0] if remaining else owner["stage_ids"][-1])
         owner["current_stage"] = result["active_stage"] = worker["stage"] = active
-    write_atomically(DATA, json.dumps(result, ensure_ascii=False, indent=2)+"\n")
-    print("Dashboard reconciled from report "+report)
+        # Durations use actual observed timestamps, not delivery credit or heartbeat times.
+        for sid in owner["stage_ids"]:
+            timing = owner.setdefault("stage_times", {}).setdefault(sid, {"started_at":None,"completed_at":None,"evidence_refs":[]})
+            observation = ledger.get("stage_times", {}).get(sid, {})
+            if stages[sid].get("implementation_delivery"):
+                end = observation.get("completed_at")
+                start = timing.get("started_at")
+                if end and stamp(end) <= stamp(ledger["updated_at"]) and (not start or stamp(end) >= stamp(start)):
+                    timing["completed_at"] = end
+                    timing["evidence_refs"] = [URL+report+"/"+REPORT+"telemetry.json"]
+            else:
+                timing["completed_at"] = None
+        for transient in ("direct_runtime", "direct_telemetry", "direct_decision"):
+            result.pop(transient, None)
 
 
 if __name__ == "__main__":

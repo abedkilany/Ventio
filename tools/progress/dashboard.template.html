@@ -234,6 +234,7 @@ function managerHeartbeat(runtime,closed,connected,now=Date.now()){
  if(!Number.isFinite(age)||age<0)return {status:'UNKNOWN',minutes:null};
  const minutes=Math.floor(age/60000);
  if(!connected)return {status:'UNKNOWN',minutes};
+ if(runtime?.manager?.status==='UNKNOWN'&&age<=10*60000)return {status:'UNKNOWN',minutes};
  return {status:age>10*60000?'INTERRUPTED':'CURRENT',minutes};
 }
 function renderOwner(){
@@ -273,8 +274,8 @@ function renderOwner(){
   const panel=$('owner-attention');panel.className='owner-attention clear';panel.innerHTML='<div class="owner-decision-content"><b>'+ (sourceClosed&&!centralClosed?'الموجة مغلقة برمجياً':'الموجة السابقة مغلقة') +'</b><p>لا طلب قرار نشط في سجل الإغلاق. الموجة التالية غير مفعّلة.</p></div>';panel.dataset.rendered=panel.innerHTML;
  }
  if(closed){$('owner-stage').textContent='لا توجد موجة قيد التنفيذ';$('owner-task').textContent='أُغلقت '+v.wave_id+'؛ لا تكليف جديد في السجل.';$('owner-next').textContent='بانتظار تكليف معتمد للموجة التالية';$('owner-stage-status').textContent=sourceClosed&&!centralClosed?'مغلقة برمجياً — التحقق مؤجل':'الموجة مغلقة';$('owner-stage-status').className='status good';$('owner-wave').innerHTML=`<div class="row"><b>آخر موجة مغلقة</b><b dir="ltr">${n} / ${wave.length}</b></div>${bar(n,wave.length)}<div class="small muted">${esc(v.wave_id)} · لا موجة جديدة مفعّلة</div>`;}
- const live=selectRuntime(data),teamFresh=Boolean(live&&onlineMode&&!connectionFailed&&Date.now()-Date.parse(live.as_of)>=0&&Date.now()-Date.parse(live.as_of)<=10*60000&&(live===data.direct_runtime||v.runtime_current===true)),manager=live?.manager||v.manager;const dev=live?.developers||(Array.isArray(v.developers)?v.developers:[]);const people=[{label:'المدير السحابي',symbol:'M',status:manager?.status||'UNKNOWN',task_ar:manager?.task_ar},...[1,2,3].map(i=>{const p=dev.find(x=>x.slot===i)||{};return {...p,label:'العامل '+['الأول','الثاني','الثالث'][i-1],symbol:String(i),status:p.status||'UNKNOWN'}})];
- const heartbeat=managerHeartbeat(live,closed,Boolean(onlineMode&&!connectionFailed&&lastContact&&(teamFresh||fresh||syncState==='current'||live===data.direct_runtime)));
+ const live=selectRuntime(data),teamFresh=Boolean(live&&onlineMode&&!connectionFailed&&Date.now()-Date.parse(live.as_of)>=0&&Date.now()-Date.parse(live.as_of)<=10*60000&&(live.as_of===confirmedRuntimeAt||(syncState==='current'&&v.runtime_current===true))),manager=live?.manager||v.manager;const dev=live?.developers||(Array.isArray(v.developers)?v.developers:[]);const people=[{label:'المدير السحابي',symbol:'M',status:manager?.status||'UNKNOWN',task_ar:manager?.task_ar},...[1,2,3].map(i=>{const p=dev.find(x=>x.slot===i)||{};return {...p,label:'العامل '+['الأول','الثاني','الثالث'][i-1],symbol:String(i),status:p.status||'UNKNOWN'}})];
+ const heartbeat=managerHeartbeat(live,closed,Boolean(onlineMode&&!connectionFailed&&live&&(live.as_of===confirmedRuntimeAt||(syncState==='current'&&v.runtime_current===true))));
  const activeCount=dev.filter(x=>x.status==='ACTIVE').length;
  $('owner-team-count').textContent=closed?'لا تكليف نشط · 3 خانات عمال':heartbeat.status==='INTERRUPTED'?'انقطاع التواصل مع المدير · آخر تأكيد منذ '+heartbeat.minutes+' دقيقة':heartbeat.status==='CURRENT'?'المدير متصل · آخر تأكيد منذ '+heartbeat.minutes+' دقيقة · '+activeCount+' / 3 نشطين موثقين':'اتصال المدير غير مؤكد · آخر تقرير: '+ownerTime(live?.as_of||teamAt);
  $('owner-team-count').style.color=heartbeat.status==='INTERRUPTED'?'var(--bad)':heartbeat.status==='UNKNOWN'?'var(--warn)':'';
@@ -327,7 +328,7 @@ const savedStatus=$('status').value,savedGroup=$('group-filter').value;$('status
 function renderRows(){const q=$('search').value.trim().toLowerCase(),sc=$('scope').value,st=$('status').value,g=$('group-filter').value;const a=data.stages.filter(s=>(sc==='all'||s.scope===sc)&&(st==='all'||s.status===st)&&(g==='all'||s.group===Number(g))&&(!q||`${s.id} ${s.reference??''} ${s.name} ${data.groups[s.group]}`.toLowerCase().includes(q))).sort((a,b)=>$('sort').value==='id'?a.id.localeCompare(b.id):((a.id==='000'?0:a.order??1000+Number(a.id))-(b.id==='000'?0:b.order??1000+Number(b.id))));$('match-count').textContent=`${a.length} من ${data.stages.length}`;$('stage-rows').innerHTML=a.length?a.map(s=>`<tr><td class="mono">${s.id}${s.order?`<div class="small muted">#${s.order}</div>`:''}</td><td><b>${esc(s.name)}</b><div class="small muted">${esc(data.groups[s.group])} · ${esc(s.classification)}</div></td><td>${scopes[s.scope]}</td><td>${badge(s.status)}${internallyAccepted(s)?'<div class="small pending-key">منفذة بانتظار التحقق — بانتظار الاعتماد</div>':''}</td><td>${value(s.score)}</td><td><button data-open="${s.id}">عرض</button></td></tr>`).join(''):'<tr><td colspan="6">لا نتائج مطابقة.</td></tr>';}
 function openDetail(id){const s=data.stages.find(x=>x.id===id);if(!s)return;detailFocus=document.activeElement;$('detail-title').textContent='Stage '+s.id+' · '+s.name;const fields=[['الحالة',badge(s.status)],['التسليم البرمجي',implementationDelivered(s)?'<span class="status info">مسجل في سجل الإنجاز — بانتظار التحقق</span>':'—'],['مرجع التسليم البرمجي',implementationDelivered(s)?esc(s.implementation_delivery.criteria_ref+' · '+s.implementation_delivery.candidate_sha+' · '+s.implementation_delivery.test_source_refs.join(' · ')):'—'],['القبول الداخلي',internallyAccepted(s)?'<span class="status info">بانتظار الاعتماد الهندسي</span>':'—'],['دليل القبول الداخلي',internallyAccepted(s)?esc(s.internal_acceptance.criteria_ref+' · '+s.internal_acceptance.candidate_sha+' · '+s.internal_acceptance.evidence_refs.join(' · ')):'—'],['مرجع القدرة',value(s.reference)],['النطاق',esc(scopes[s.scope])],['التصنيف',esc(s.classification)],['ترتيب التنفيذ المحلي',value(s.order)],['الجاهزية الأساسية',value(s.baseline_score)],['الجاهزية الحالية',value(s.score)],['مرجع النتيجة',value(s.result_ref||null)],['آخر تحديث',value(s.updated_at)],['الدليل',esc(s.evidence)],['الخطوة التالية',value(s.next_action||null)]];const list=(title,items)=>`<h3>${title}</h3>${items?.length?'<ul>'+items.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'<div class="muted">غير مسجل</div>'}`;$('detail-body').innerHTML='<dl>'+fields.map(([n,v])=>`<dt>${n}</dt><dd>${v}</dd>`).join('')+'</dl>'+list('التبعيات',s.prerequisites)+list('التغييرات',s.changes)+list('معايير التحقق',s.checks?.map(c=>`${c.name} — ${labels[c.status]||c.status} — ${c.evidence}`))+list('القيود',s.limitations)+list('التزامات الانحدار اللاحقة',s.obligations);$('detail').hidden=false;$('close').focus();}function closeDetail(){$('detail').hidden=true;detailFocus?.focus();}
 
-let liveBusy=false,lastContact=null,connectionFailed=false,syncState='unchecked',sourceAt=null,directAttention=null,lastDecisionObservation=null;
+let liveBusy=false,lastContact=null,connectionFailed=false,syncState='unchecked',sourceAt=null,directAttention=null,lastDecisionObservation=null,confirmedRuntimeAt=null;
 // The repository is public. Try credential-free CORS reads from local file copies too.
 const onlineMode=['https:','http:','file:'].includes(location.protocol);
 function normalizeSnapshot(snapshot){
@@ -447,7 +448,8 @@ async function refreshLive(){
   const source=new URL('https://raw.githubusercontent.com/abedkilany/Ventio/'+reportBranch(next.owner_view)+'/docs/management/mission/telemetry.json');
   source.searchParams.set('_',String(Date.now()));
   if(next.owner_view.wave_id!==data.owner_view.wave_id)lastDecisionObservation=null;
-  syncState='unchecked'; sourceAt=null;directAttention=null;
+  syncState='unchecked'; sourceAt=null;directAttention=null;confirmedRuntimeAt=null;
+  delete next.direct_runtime;delete next.direct_telemetry;delete next.direct_decision;
   // Publish/render independently from the optional verification of all three raw source files.
   const files=next.owner_view.ref_mode==='MAIN_ACTIVE'?['telemetry.json']:['telemetry.json','TASK_QUEUE.md','WORKER_REPORT.md'];
   // Decision status is a direct, timestamped observation, independent of report publication.
@@ -459,6 +461,7 @@ async function refreshLive(){
     directAttention=readDecision(report.runtime,report.updated_at);
     if(directAttention&&Date.parse(directAttention.at)!==Date.parse(report.updated_at))directAttention=null;
     readStructuredTelemetry(next,report);
+    if(next.direct_runtime&&Date.parse(next.direct_runtime.as_of)===Date.parse(report.updated_at))confirmedRuntimeAt=next.direct_runtime.as_of;
    }
   }catch(_){directAttention=null;}
   // Optional hash comparison cannot invalidate independently observed owner decisions.
