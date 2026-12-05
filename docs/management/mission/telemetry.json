@@ -402,7 +402,7 @@
   },
   "interruptions": [],
   "coverage": {
-    "task_ledger": "S056 and S060 source-reviewed and integrated; S068 attempt 2 active. S056 form-route blocker corrected in a second worker commit; no tests run.",
+    "task_ledger": "S056 and S060 integrated and internally reviewed for portable selectors; Linux dependency resolution and exact new cases scheduled. S068 attempt 2 active.",
     "task_count_known": 9,
     "task_attempts_known": 10,
     "task_total": null,
@@ -421,7 +421,11 @@
         "status": "AUTHORED_NOT_RUN",
         "run_id": null,
         "attempt": null,
-        "tested_sha": null
+        "tested_sha": null,
+        "package": "ventio_core",
+        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+        "planned_attempt": 1,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
       },
       {
         "stage_id": "056",
@@ -432,7 +436,11 @@
         "status": "AUTHORED_NOT_RUN",
         "run_id": null,
         "attempt": null,
-        "tested_sha": null
+        "tested_sha": null,
+        "package": "ventio_core",
+        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+        "planned_attempt": 1,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
       },
       {
         "stage_id": "056",
@@ -443,7 +451,11 @@
         "status": "AUTHORED_NOT_RUN",
         "run_id": null,
         "attempt": null,
-        "tested_sha": null
+        "tested_sha": null,
+        "package": "ventio_core",
+        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+        "planned_attempt": 1,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
       },
       {
         "stage_id": "056",
@@ -454,7 +466,11 @@
         "status": "AUTHORED_NOT_RUN",
         "run_id": null,
         "attempt": null,
-        "tested_sha": null
+        "tested_sha": null,
+        "package": "ventio_core",
+        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+        "planned_attempt": 1,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
       },
       {
         "stage_id": "056",
@@ -465,7 +481,11 @@
         "status": "AUTHORED_NOT_RUN",
         "run_id": null,
         "attempt": null,
-        "tested_sha": null
+        "tested_sha": null,
+        "package": "ventio_core",
+        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+        "planned_attempt": 1,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
       },
       {
         "stage_id": "056",
@@ -476,7 +496,11 @@
         "status": "AUTHORED_NOT_RUN",
         "run_id": null,
         "attempt": null,
-        "tested_sha": null
+        "tested_sha": null,
+        "package": "ventio_native_client",
+        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+        "planned_attempt": 1,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
       },
       {
         "stage_id": "056",
@@ -487,7 +511,11 @@
         "status": "AUTHORED_NOT_RUN",
         "run_id": null,
         "attempt": null,
-        "tested_sha": null
+        "tested_sha": null,
+        "package": "ventio_native_client",
+        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+        "planned_attempt": 1,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
       },
       {
         "stage_id": "056",
@@ -498,7 +526,11 @@
         "status": "AUTHORED_NOT_RUN",
         "run_id": null,
         "attempt": null,
-        "tested_sha": null
+        "tested_sha": null,
+        "package": "ventio_native_client",
+        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+        "planned_attempt": 1,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
       },
       {
         "stage_id": "060",
@@ -509,7 +541,11 @@
         "status": "AUTHORED_NOT_RUN",
         "run_id": null,
         "attempt": null,
-        "tested_sha": null
+        "tested_sha": null,
+        "package": "ventio_native_client",
+        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+        "planned_attempt": 1,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
       },
       {
         "stage_id": "060",
@@ -520,7 +556,11 @@
         "status": "AUTHORED_NOT_RUN",
         "run_id": null,
         "attempt": null,
-        "tested_sha": null
+        "tested_sha": null,
+        "package": "ventio_native_client",
+        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+        "planned_attempt": 1,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
       },
       {
         "stage_id": "060",
@@ -531,7 +571,11 @@
         "status": "AUTHORED_NOT_RUN",
         "run_id": null,
         "attempt": null,
-        "tested_sha": null
+        "tested_sha": null,
+        "package": "ventio_native_client",
+        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+        "planned_attempt": 1,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
       },
       {
         "stage_id": "060",
@@ -542,7 +586,11 @@
         "status": "AUTHORED_NOT_RUN",
         "run_id": null,
         "attempt": null,
-        "tested_sha": null
+        "tested_sha": null,
+        "package": "ventio_native_client",
+        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+        "planned_attempt": 1,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
       },
       {
         "stage_id": "060",
@@ -553,7 +601,11 @@
         "status": "AUTHORED_NOT_RUN",
         "run_id": null,
         "attempt": null,
-        "tested_sha": null
+        "tested_sha": null,
+        "package": "ventio_native_client",
+        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+        "planned_attempt": 1,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
       },
       {
         "stage_id": "060",
@@ -564,7 +616,11 @@
         "status": "AUTHORED_NOT_RUN",
         "run_id": null,
         "attempt": null,
-        "tested_sha": null
+        "tested_sha": null,
+        "package": "ventio_native_client",
+        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+        "planned_attempt": 1,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
       },
       {
         "stage_id": "060",
@@ -575,7 +631,11 @@
         "status": "AUTHORED_NOT_RUN",
         "run_id": null,
         "attempt": null,
-        "tested_sha": null
+        "tested_sha": null,
+        "package": "ventio_native_client",
+        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+        "planned_attempt": 1,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
       },
       {
         "stage_id": "056",
@@ -586,13 +646,17 @@
         "status": "AUTHORED_NOT_RUN",
         "run_id": null,
         "attempt": null,
-        "tested_sha": null
+        "tested_sha": null,
+        "package": "ventio_native_client",
+        "candidate_test_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+        "planned_attempt": 1,
+        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200"
       }
     ],
     "known_subtotal": 16,
     "complete": false,
     "total": null,
-    "note": "Inventory is partial: authored S056/S060 identities only; rest of S056–S075 pending source checkpoints. All statuses AUTHORED_NOT_RUN."
+    "note": "Partial source inventory: all 9 authored S056 and 7 authored S060 cases are separately identified by package/path/full name. All AUTHORED_NOT_RUN; remaining S056-S075 source inventory is pending."
   },
   "result_ledger": {
     "case_results": [],
@@ -602,11 +666,11 @@
       "cancelled": 0,
       "active": 0
     },
-    "coverage": "No Wave02 product tests executed; authored S056/S060 cases inventoried and integrated; S068 implementation active."
+    "coverage": "No product cases started. Pinned Flutter/Dart installed and verified; exact new S056/S060 selectors recorded for candidate 046fa4f3f5875d1abcdc84efff60e37d55a5aab3."
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S056_S060_INTEGRATED_PENDING_SCOPED_TESTS_S068_ATTEMPT2_ACTIVE",
+    "disposition": "S056_S060_TESTING_SETUP",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -618,8 +682,84 @@
       "W02-S060-IMPLEMENTATION",
       "W02-S068-IMPLEMENTATION"
     ],
-    "verification": "NOT_RUN",
+    "verification": "TESTING_SETUP_NO_CASES_STARTED",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T12:29:14+02:00"
+    "updated_at": "2026-12-05T12:37:06+02:00"
+  },
+  "verification_plan": {
+    "run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
+    "attempt": 1,
+    "wave_id": "VADS-WAVE-02",
+    "executor": "Coordinator / local Linux",
+    "candidate_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+    "candidate_tree": "bd8abbb38a3ed54cd81f684d184a54f52bf923e3",
+    "planned_at": "2026-12-05T12:37:06+02:00",
+    "start_at": null,
+    "end_at": null,
+    "status": "SETUP_PENDING",
+    "environment": "Linux x86_64, Flutter 3.44.1, Dart 3.12.1; official archive SHA-256 287937458126a53284ed112c8c7dbc647bea2d09ab65d46e2d5cf94e901aac69",
+    "toolchain_path": "/workspace/.toolchains/flutter-3.44.1",
+    "logs_root": "/tmp/vads-wave-02-linux-attempt01",
+    "selectors": [
+      {
+        "package": "ventio_core",
+        "path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+        "cases": [
+          "S056-CONTRACT01",
+          "S056-CONTRACT02",
+          "S056-CONTRACT03",
+          "S056-CONTRACT04",
+          "S056-CONTRACT05"
+        ],
+        "command": "dart run test/stage056_page_layout_contract_test.dart (five indivisible W2Cases assertions)"
+      },
+      {
+        "package": "ventio_native_client",
+        "path": "packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart",
+        "cases": [
+          "S056-BUILDER01",
+          "S056-BUILDER02"
+        ],
+        "command": "flutter test --no-pub test/application_builder/stage056_page_builder_test.dart (only new S056 cases)"
+      },
+      {
+        "package": "ventio_native_client",
+        "path": "packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart",
+        "cases": [
+          "S056-RUNTIME01",
+          "S056-FORM01"
+        ],
+        "command": "flutter test --no-pub test/application_runtime/stage056_page_runtime_test.dart (only new S056 cases)"
+      },
+      {
+        "package": "ventio_native_client",
+        "path": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+        "cases": [
+          "S060-CROSS01",
+          "S060-UPDATE01",
+          "S060-SEC01",
+          "S060-ROLE01",
+          "S060-BOUND01"
+        ],
+        "command": "flutter test --no-pub test/platform/stage060_global_search_service_test.dart (only new S060 cases)"
+      },
+      {
+        "package": "ventio_native_client",
+        "path": "packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart",
+        "cases": [
+          "S060-NAV01",
+          "S060-LINK01"
+        ],
+        "command": "flutter test --no-pub test/application_runtime/stage060_global_search_page_test.dart (only new S060 cases)"
+      }
+    ],
+    "exclusions": [
+      "Wave01 tests",
+      "full regression",
+      "automatic product CI",
+      "Windows selectors",
+      "release",
+      "main merge"
+    ]
   }
 }
