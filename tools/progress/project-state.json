@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 15,
+  "revision": 16,
   "events": [
     {
       "sequence": 1,
@@ -265,15 +265,33 @@
       ],
       "decision_ref": "https://github.com/abedkilany/Ventio/commit/7894baddc114651503f7073854c5e4313801cba6",
       "reason": "Coordinator source-reviewed persisted system/light/dark selection, live root theme updates, settings reset and page-state preservation, semantic contrast coverage, and print-renderer separation on the integrated candidate. Three authored cases remain NOT_RUN under D-W02-003; programming delivery only, no verification or central acceptance."
+    },
+    {
+      "sequence": 16,
+      "event_id": "W02-S070-REOPEN-001",
+      "wave_id": "VADS-WAVE-02",
+      "stage_id": "070",
+      "status": "REOPENED",
+      "authority": "COORDINATOR",
+      "recorded_at": "2026-12-05T17:37:17+02:00",
+      "candidate_sha": "86da0490e8988686a2646e1afdafe326b3d73e93",
+      "candidate_tree": "d9bf5d1d75b14aab43a095d3af827b344517a47d",
+      "criteria_ref": "https://github.com/abedkilany/Ventio/blob/86da0490e8988686a2646e1afdafe326b3d73e93/docs/verification/STAGE070_DOCUMENT_LIFECYCLE_ACCEPTANCE.md",
+      "test_source_refs": [
+        "https://github.com/abedkilany/Ventio/blob/86da0490e8988686a2646e1afdafe326b3d73e93/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/86da0490e8988686a2646e1afdafe326b3d73e93/packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart"
+      ],
+      "decision_ref": "https://github.com/abedkilany/Ventio/commit/86da0490e8988686a2646e1afdafe326b3d73e93",
+      "reason": "Source review found transitionDocument emits record.lifecycle.transition for audit action and revision-history reason, but both allowlists/table constraints admit only record.create/update/delete; append therefore rejects the transition and the transaction cannot commit. The source incompatibility invalidates S070 delivery pending repair. Existing cases remain NOT_RUN; this is not runtime test evidence."
     }
   ],
   "candidate_observation": {
     "schema": 1,
     "wave_id": "VADS-WAVE-02",
-    "candidate_sha": "54a551b7af598a1f85cc61e3a322860995f68bd4",
-    "candidate_tree": "d3f57f0b7545479837fab123c33630af18df4d6f",
-    "commit_at": "2026-12-05T17:31:32+02:00",
-    "source_ref": "https://github.com/abedkilany/Ventio/compare/cd63ad7cde254cd5bc9b426726a176ac9eab16c7...54a551b7af598a1f85cc61e3a322860995f68bd4",
+    "candidate_sha": "86da0490e8988686a2646e1afdafe326b3d73e93",
+    "candidate_tree": "d9bf5d1d75b14aab43a095d3af827b344517a47d",
+    "commit_at": "2026-12-05T17:37:17+02:00",
+    "source_ref": "https://github.com/abedkilany/Ventio/compare/cd63ad7cde254cd5bc9b426726a176ac9eab16c7...86da0490e8988686a2646e1afdafe326b3d73e93",
     "baseline_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "git_delta": {
       "product": {
