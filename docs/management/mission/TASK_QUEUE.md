@@ -542,3 +542,9 @@ All three are analysis-only, have non-overlapping stage scopes, and may not edit
 ### S073 contract source heartbeat — 2026-12-05T19:14:05+02:00
 
 The Core catalog/contract, focused source case and trace drafts are present. Worker is doing final source-only review before committing only the three assigned new files; ETA about three minutes. No tests/checks.
+
+
+## S073 Core event contract source delivery — 2026-12-05T19:14:25+02:00
+
+- W02-S073-LOCAL-EVENT-CONTRACT/1 delivered at 19:14:25+02 as `b6f39069d4564d473038fec68b7424ec822b833b` / tree `0a15b15ddbc69b00f1db303d69358910b8a75ebb`, clean in `/workspace/Ventio-wave02-s073-local-event-contract`, detached at candidate `3d2b00dde972a51070c94fd715938f3b7c5fdf38` / tree `0364fc6fb5c05de29a390033bca7beb394348002`. It changes only `local_lifecycle_events.dart`, its Core test source and S073 trace.
+- Five identities `S073-CORE01` through `S073-CORE05` are recorded in inventory and remain NOT_RUN. This is a pure Core catalog/contract; dispatcher/outbox/hooks, transaction/restart behavior, runtime authorization and full S073 acceptance remain unimplemented. No checks ran. Independent review is next; no candidate integration.

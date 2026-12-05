@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T19:14:05+02:00",
+  "updated_at": "2026-12-05T19:14:25+02:00",
   "candidate": {
     "sha": "3d2b00dde972a51070c94fd715938f3b7c5fdf38",
     "tree": "0364fc6fb5c05de29a390033bca7beb394348002"
   },
   "runtime": {
-    "as_of": "2026-12-05T19:14:05+02:00",
+    "as_of": "2026-12-05T19:14:25+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,7 +39,7 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T19:14:05+02:00"
+      "observed_at": "2026-12-05T19:14:25+02:00"
     },
     "developers": [
       {
@@ -58,31 +58,14 @@
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
         "observed_at": "2026-12-05T19:13:21+02:00"
-      },
-      {
-        "slot": 2,
-        "id": "/root/s063_kanban_impl",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S073-LOCAL-EVENT-CONTRACT",
-        "attempt": 1,
-        "stage": "073",
-        "assignment_at": "2026-12-05T19:08:13+02:00",
-        "started_at": "2026-12-05T19:08:13+02:00",
-        "worktree": "/workspace/Ventio-wave02-s073-local-event-contract",
-        "branch": "detached at candidate 3d2b00dde972a51070c94fd715938f3b7c5fdf38",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T19:14:05+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "S073 كتالوج وعقد الأحداث واختبارات المصدر والأثر الكتابي جاهزة للمراجعة النهائية؛ لا فحوص. S071 يستمر منفصلاً.",
-    "next_step_ar": "انتظار تسليم S073 ثم مراجعة العقد دون تشغيل اختبارات."
+    "current_summary_ar": "S073 Core contract/catalog المصدرّي سلّم مع خمس حالات NOT_RUN؛ مراجعة مستقلة مطلوبة. S071 منشئ وتشغيل يدوي مستمر؛ لا فحوص.",
+    "next_step_ar": "نشر دليل التسليم ثم مراجعة Core العقد دون تشغيل حالات."
   },
   "tasks": [
     {
@@ -2526,11 +2509,11 @@
       "agent_id": "/root/s063_kanban_impl",
       "assignment_at": "2026-12-05T19:08:13+02:00",
       "start_at": "2026-12-05T19:08:13+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-05T19:14:25+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-05T19:14:05+02:00",
-      "candidate_sha": "3d2b00dde972a51070c94fd715938f3b7c5fdf38",
-      "candidate_tree": "0364fc6fb5c05de29a390033bca7beb394348002",
+      "observed_at": "2026-12-05T19:14:25+02:00",
+      "candidate_sha": "b6f39069d4564d473038fec68b7424ec822b833b",
+      "candidate_tree": "0a15b15ddbc69b00f1db303d69358910b8a75ebb",
       "worktree": "/workspace/Ventio-wave02-s073-local-event-contract",
       "branch": "detached at candidate 3d2b00dde972a51070c94fd715938f3b7c5fdf38",
       "requested_model": "gpt-6-luna",
@@ -2542,12 +2525,15 @@
         "new focused Core S073 tests",
         "docs/verification/STAGE073_EVENTS_TRIGGERS_ACCEPTANCE.md"
       ],
-      "disposition": "CORE_CONTRACT_ONLY_SOURCE_IMPLEMENTATION_ACTIVE",
-      "latest_status": "Core contract/catalog, focused source test and trace drafts are present; worker is doing final read-only source review before committing the three assigned new files. ETA ~3 minutes. No checks.",
-      "current_paths": [
-        "packages/ventio_core/lib/src/stage073_local_event_contract.dart",
-        "packages/ventio_core/test/stage073_local_event_contract_test.dart",
-        "docs/verification/STAGE073_EVENTS_TRIGGERS_ACCEPTANCE.md"
+      "disposition": "CORE_CONTRACT_SOURCE_DELIVERED_REVIEW_PENDING",
+      "latest_status": "Delivered clean source-only commit b6f39069d4564d473038fec68b7424ec822b833b / tree 0a15b15ddbc69b00f1db303d69358910b8a75ebb, detached worktree based on candidate 3d2b00d. Only new Core event contract, test source and S073 trace changed. Five S073-CORE01..05 authored identities remain NOT_RUN. No tests/checks. Outbox/hooks/dispatcher/runtime and full acceptance remain unimplemented.",
+      "current_paths": [],
+      "delivery_evidence": [
+        "worker candidate @b6f39069d4564d473038fec68b7424ec822b833b",
+        "tree:0a15b15ddbc69b00f1db303d69358910b8a75ebb",
+        "packages/ventio_core/lib/src/local_lifecycle_events.dart",
+        "packages/ventio_core/test/stage073_local_lifecycle_events_test.dart",
+        "docs/verification/STAGE073_EVENTS_AND_TRIGGERS_ACCEPTANCE.md"
       ]
     }
   ],
@@ -2747,14 +2733,14 @@
     }
   ],
   "coverage": {
-    "task_ledger": "83 unique task IDs / 86 attempts; one active isolated developer (S072 replacement correction); no product verification under D-W02-003.",
-    "task_count_known": 83,
-    "task_attempts_known": 86,
+    "task_ledger": "90 unique task IDs / 93 attempts; one active isolated implementation worker (S071 builder/run); no product verification under D-W02-003.",
+    "task_count_known": 90,
+    "task_attempts_known": 93,
     "task_total": null,
-    "source_inventory": "partial canonical inventory of 172 authored/materially updated cases; complete=false",
-    "known_executable_cases": 172,
+    "source_inventory": "partial canonical inventory of 177 authored/materially updated cases; complete=false",
+    "known_executable_cases": 177,
     "source_inventory_total": null,
-    "test_source_inventory": "partial canonical inventory of 172 authored/materially updated identities; complete=false"
+    "test_source_inventory": "partial canonical inventory of 177 authored/materially updated identities; complete=false"
   },
   "test_source_inventory": {
     "cases": [
@@ -4649,9 +4635,64 @@
         "source_ref": "https://github.com/abedkilany/Ventio/blob/dbc93996aa575a6b176275c3835fd4714341f715/packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
         "case_id": "S072-DRAFT03",
         "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_core/test/stage073_local_lifecycle_events_test.dart::Event catalog is finite and phases have fixed transaction semantics",
+        "stage_id": "073",
+        "package": "ventio_core",
+        "source_path": "packages/ventio_core/test/stage073_local_lifecycle_events_test.dart",
+        "test_name": "Event catalog is finite and phases have fixed transaction semantics",
+        "source_sha": "b6f39069d4564d473038fec68b7424ec822b833b",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b6f39069d4564d473038fec68b7424ec822b833b/packages/ventio_core/test/stage073_local_lifecycle_events_test.dart",
+        "case_id": "S073-CORE01",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_core/test/stage073_local_lifecycle_events_test.dart::Event envelope round-trips metadata and rejects arbitrary payloads",
+        "stage_id": "073",
+        "package": "ventio_core",
+        "source_path": "packages/ventio_core/test/stage073_local_lifecycle_events_test.dart",
+        "test_name": "Event envelope round-trips metadata and rejects arbitrary payloads",
+        "source_sha": "b6f39069d4564d473038fec68b7424ec822b833b",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b6f39069d4564d473038fec68b7424ec822b833b/packages/ventio_core/test/stage073_local_lifecycle_events_test.dart",
+        "case_id": "S073-CORE02",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_core/test/stage073_local_lifecycle_events_test.dart::Delivery identity is the logical event and trigger pair",
+        "stage_id": "073",
+        "package": "ventio_core",
+        "source_path": "packages/ventio_core/test/stage073_local_lifecycle_events_test.dart",
+        "test_name": "Delivery identity is the logical event and trigger pair",
+        "source_sha": "b6f39069d4564d473038fec68b7424ec822b833b",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b6f39069d4564d473038fec68b7424ec822b833b/packages/ventio_core/test/stage073_local_lifecycle_events_test.dart",
+        "case_id": "S073-CORE03",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_core/test/stage073_local_lifecycle_events_test.dart::Trigger ancestry rejects cycles and chains beyond depth eight",
+        "stage_id": "073",
+        "package": "ventio_core",
+        "source_path": "packages/ventio_core/test/stage073_local_lifecycle_events_test.dart",
+        "test_name": "Trigger ancestry rejects cycles and chains beyond depth eight",
+        "source_sha": "b6f39069d4564d473038fec68b7424ec822b833b",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b6f39069d4564d473038fec68b7424ec822b833b/packages/ventio_core/test/stage073_local_lifecycle_events_test.dart",
+        "case_id": "S073-CORE04",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_core/test/stage073_local_lifecycle_events_test.dart::Actor, event IDs, target scope, and trigger ancestry are bounded",
+        "stage_id": "073",
+        "package": "ventio_core",
+        "source_path": "packages/ventio_core/test/stage073_local_lifecycle_events_test.dart",
+        "test_name": "Actor, event IDs, target scope, and trigger ancestry are bounded",
+        "source_sha": "b6f39069d4564d473038fec68b7424ec822b833b",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b6f39069d4564d473038fec68b7424ec822b833b/packages/ventio_core/test/stage073_local_lifecycle_events_test.dart",
+        "case_id": "S073-CORE05",
+        "new_or_materially_updated": true
       }
     ],
-    "known_subtotal": 172,
+    "known_subtotal": 177,
     "complete": false,
     "total": null,
     "scope": "S056/S057/S060/S063/S064/S065/S066/S068/S069/S070 only; partial inventory pending remaining S057-S075 source checkpoints"
@@ -5769,11 +5810,11 @@
       "active": 0,
       "not_run": 2
     },
-    "coverage": "S056 Core 5/5, Builder 2/2, Runtime 2/2 PASS across their exact recorded candidate revisions; S060 service 5/5 and page 2/2 PASS; S068 Core 4/4 and Native 3/3 PASS; S064 11/11 canonical identities have PASS evidence across candidate revisions after two scoped widget corrections. No central stage acceptance is claimed."
+    "coverage": "S056 Core 5/5, Builder 2/2, Runtime 2/2 PASS across their exact recorded candidate revisions; S060 service 5/5 and page 2/2 PASS; S068 Core 4/4 and Native 3/3 PASS; S064 11/11 canonical identities have PASS evidence across candidate revisions after two scoped widget corrections. No central stage acceptance is claimed. S073-CORE01 through S073-CORE05 are source-only NOT_RUN; no new VITO run occurred."
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S071_BUILDER_RUN_UI_AND_S073_CORE_CONTRACT_ACTIVE_S074_BLOCKED_S072_PARTIAL",
+    "disposition": "S073_CORE_EVENT_CONTRACT_SOURCE_DELIVERED_REVIEW_PENDING_S071_BUILDER_RUN_ACTIVE_S074_BLOCKED",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -5855,7 +5896,7 @@
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T19:08:22+02:00"
+    "updated_at": "2026-12-05T19:14:25+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -6759,31 +6800,13 @@
         "effective_effort": "UNVERIFIED",
         "observed_at": "2026-12-05T19:13:21+02:00",
         "latest_progress": "At 19:13:21+02 worker confirms new local_business_rule_run_page.dart exists; loads active bundle entrypoints/current schema/S043 field projections then selects rows through filtered listRecords. No blocker. ETA ~15 min for remaining source review/widget tests/trace. No checks."
-      },
-      {
-        "slot": 2,
-        "id": "/root/s063_kanban_impl",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S073-LOCAL-EVENT-CONTRACT",
-        "attempt": 1,
-        "stage": "073",
-        "assignment_at": "2026-12-05T19:08:13+02:00",
-        "started_at": "2026-12-05T19:08:13+02:00",
-        "worktree": "/workspace/Ventio-wave02-s073-local-event-contract",
-        "branch": "detached at candidate 3d2b00dde972a51070c94fd715938f3b7c5fdf38",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T19:14:05+02:00",
-        "latest_progress": "At coordinator observation 19:14:05+02 worker reports Core contract, source test and trace drafted; final source-only review in progress; plans commit of assigned three files only. ETA ~3 minutes. No tests or checks."
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "S073 كتالوج وعقد الأحداث واختبارات المصدر والأثر الكتابي جاهزة للمراجعة النهائية؛ لا فحوص. S071 يستمر منفصلاً.",
+    "current_summary_ar": "S073 Core contract/catalog المصدرّي سلّم مع خمس حالات NOT_RUN؛ مراجعة مستقلة مطلوبة. S071 منشئ وتشغيل يدوي مستمر؛ لا فحوص.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -7575,14 +7598,30 @@
         "effective_model": "UNVERIFIED",
         "attempt": 1,
         "effective_effort": "UNVERIFIED"
+      },
+      {
+        "slot": 2,
+        "id": "/root/s063_kanban_impl",
+        "status": "COMPLETED_SOURCE_ONLY",
+        "stage": "073",
+        "task_id": "W02-S073-LOCAL-EVENT-CONTRACT/1",
+        "started_at": "2026-12-05T19:08:13+02:00",
+        "delivered_at": "2026-12-05T19:14:25+02:00",
+        "worktree": "/workspace/Ventio-wave02-s073-local-event-contract",
+        "branch": "detached at candidate 3d2b00dde972a51070c94fd715938f3b7c5fdf38",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "attempt": 1,
+        "effective_effort": "UNVERIFIED"
       }
     ],
-    "next_step_ar": "انتظار تسليم S073 ثم مراجعة العقد دون تشغيل اختبارات."
+    "next_step_ar": "نشر دليل التسليم ثم مراجعة Core العقد دون تشغيل حالات."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T19:14:05+02:00",
+    "checkpoint_at": "2026-12-05T19:14:25+02:00",
     "same_wave": true,
     "candidate_sha": "3d2b00dde972a51070c94fd715938f3b7c5fdf38",
     "candidate_tree": "0364fc6fb5c05de29a390033bca7beb394348002",
@@ -7590,7 +7629,7 @@
     "queue_status_vocabulary_valid": true,
     "active_roster_matches_unique_open_attempts": true,
     "inventory_keys_unique": true,
-    "inventory_known_subtotal": 172,
+    "inventory_known_subtotal": 177,
     "inventory_complete": false,
     "timestamps_offset_aware": true,
     "remaining_blockers": [
