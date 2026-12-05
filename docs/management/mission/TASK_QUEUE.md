@@ -378,3 +378,9 @@ Six programming deliveries remain recognized: S056, S060, S064 and S068 recogniz
 
 - S072 worker heartbeat at 18:21:01+02 reports the `ExtensionDetailsPage` route, editor and local draft store in place. Eligible DocTypes open the draft editor; save runs Core graph validation. Locale keys, four authored UI identities and the S072 trace are present in the isolated worktree.
 - Worker is finalizing exact case mapping and manual source review before delivery. No tests/checks ran; no blocker reported. S071 follow-up remains active for denial-audit vocabulary, retry result isolation, duplicate alias coverage and semantic no-op result counts.
+
+## S072 authoring source delivery — 2026-12-05T18:22:10+02:00
+
+- `/root/s056_preflight` delivered commit `49198df0b14aaee2b95a037f8bc3adf946835716` / tree `db2d2085bff0914a9cb2551bb11f633eb003428a` at 18:21:56+02, clean in `/workspace/Ventio-wave02-s072-authoring` / `worker/vads-wave-02-s072-authoring`.
+- Authoring slice adds the graph editor entry point, bounded device-local draft JSON storage, route and English labels, acceptance trace, and four canonical test identities `S072-AUTHOR01`–`03`, `S072-DRAFT01`. All four remain NOT_RUN. Source inventory now has 167 unique partial identities.
+- This is authoring source delivery only. Activation, Native graph execution, current permissions, transaction/rollback and duplicate-trigger handling remain pending S071–S074. No product checks ran; coordinator/source review and candidate integration remain pending.

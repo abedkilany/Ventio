@@ -775,3 +775,9 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 ## S072 editor source heartbeat — 2026-12-05T18:21:16+02:00
 
 - The editor route, local draft store, Core validation-before-save, locale keys and four UI case identities are now present in the isolated worker tree, along with the S072 trace. Four identities are still uncommitted and NOT_RUN. Final source review/case mapping precede delivery; no checks ran.
+
+
+## S072 authoring source delivery — 2026-12-05T18:22:10+02:00
+
+- Commit `49198df0b14aaee2b95a037f8bc3adf946835716` / tree `db2d2085bff0914a9cb2551bb11f633eb003428a` was delivered clean at 18:21:56+02 on the isolated authoring branch. It adds a Core-validated editor, device-local bounded draft store, extension details route, English localization, source trace and four test cases.
+- Canonical case identities `S072-AUTHOR01`, `AUTHOR02`, `AUTHOR03`, `DRAFT01` are NOT_RUN. Candidate is not yet updated. Activation/Native execution/authorization/transactions remain gated on S071–S074. No tests or product checks ran; source review is pending.
