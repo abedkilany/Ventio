@@ -314,4 +314,36 @@ void main() {
       expect(find.byType(LocalBusinessRuleRunPage), findsNothing);
     },
   );
+
+  testWidgets(
+    'S071-ROUTE06 stale active entry rechecks installation state before navigation',
+    (tester) async {
+      final fixture = await _openFixture(activate: true);
+      addTearDown(() => _closeFixture(fixture));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ExtensionDetailsPage(
+            store: fixture.store,
+            moduleId: _moduleId,
+            scope: _scope,
+          ),
+        ),
+      );
+
+      final entry = find.byKey(const ValueKey('s071-open-runner'));
+      await _waitFor(tester, entry);
+      await tester.ensureVisible(entry);
+      await fixture.store.disable(_moduleId);
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LocalBusinessRuleRunPage), findsNothing);
+      expect(
+        find.text(
+          'Business rules are unavailable for the active local application.',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 }
