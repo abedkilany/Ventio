@@ -1222,3 +1222,7 @@ Security tightening added explicit write rechecks for all target fields and a pr
 ### S072 replay/rollback refinement — 2026-12-05T21:03:09+02:00
 
 Receipt replay now binds the canonical graph and scope/bindings and is preceded by full current authorization/fingerprint checks. Failure behavior records rolled back versus not-run action rows, and duplicate physical update targets have a dedicated authored case. All four cases remain NOT_RUN.
+
+## S074 Native source integration — 2026-12-05T21:06:13+02:00
+
+The isolated Native executor was integrated at candidate 92bcb50 with five test identities recorded in the source inventory, all NOT_RUN. The port contract keeps adapters transaction-bound and requires current permission/schema/field rechecks. Runtime composition into Native services, durable mapping state and automatic event delivery remain pending. No product checks ran.

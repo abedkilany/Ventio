@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T21:03:09+02:00",
+  "updated_at": "2026-12-05T21:06:13+02:00",
   "candidate": {
-    "sha": "b0705f8deaea10241a1030685d981e6caec64614",
-    "tree": "f19be29046f1c3cbd0e8fa467f9a807cac1c9516"
+    "sha": "92bcb50283f251dc7219b3599176e945cab0317c",
+    "tree": "c6f88df551fb1c142f9c4a74b3f2826088990e27"
   },
   "runtime": {
-    "as_of": "2026-12-05T21:03:09+02:00",
+    "as_of": "2026-12-05T21:06:13+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -62,7 +62,7 @@
       {
         "slot": 2,
         "id": "/root/s063_preflight",
-        "status": "IMPLEMENTING",
+        "status": "COMPLETED_SOURCE_ONLY_INTEGRATED",
         "task_id": "W02-S074-NATIVE-MAPPING-EXECUTOR",
         "attempt": 1,
         "stage": "074",
@@ -74,7 +74,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:02:37+02:00"
+        "observed_at": "2026-12-05T21:06:13+02:00"
       },
       {
         "slot": 3,
@@ -98,8 +98,8 @@
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "S072 Native، S074 Native، وS073 manual dispatcher قيد التنفيذ في مسارات منفصلة. S075 Core مدمجة جزئياً. الاختبارات مؤلفة فقط وNOT_RUN.",
-    "next_step_ar": "تنفيذ مكونات Native المتوازية مع احترام واجهة LocalExtensionStore التي يملكها S072؛ دمج dispatcher عند اكتمال الواجهة، دون تشغيل أي تحقق محظور."
+    "current_summary_ar": "S074 Native executor مدمج كمصدر جزئي؛ S072 manual Native وS073 dispatcher قيد التنفيذ. S073/S074/S075 ما زالت تتطلب وصلات runtime. جميع الاختبارات NOT_RUN.",
+    "next_step_ar": "استكمال S072 Native وS073 dispatcher بالتوازي، ثم دمج S073 مع S072 storage seam وS074 adapter composition؛ لا تشغيل للتحقق."
   },
   "tasks": [
     {
@@ -3497,11 +3497,11 @@
       "agent_id": "/root/s063_preflight",
       "assignment_at": "2026-12-05T20:49:48+02:00",
       "start_at": "2026-12-05T20:49:48+02:00",
-      "delivery_at": null,
-      "integration_at": null,
-      "observed_at": "2026-12-05T21:02:37+02:00",
-      "candidate_sha": "b0705f8deaea10241a1030685d981e6caec64614",
-      "candidate_tree": "f19be29046f1c3cbd0e8fa467f9a807cac1c9516",
+      "delivery_at": "2026-12-05T21:03:07+02:00",
+      "integration_at": "2026-12-05T21:06:13+02:00",
+      "observed_at": "2026-12-05T21:06:13+02:00",
+      "candidate_sha": "92bcb50283f251dc7219b3599176e945cab0317c",
+      "candidate_tree": "c6f88df551fb1c142f9c4a74b3f2826088990e27",
       "worktree": "/workspace/Ventio-wave02-s074-native-executor",
       "branch": "worker/vads-wave-02-s074-native-executor",
       "requested_model": "gpt-6-luna",
@@ -3513,8 +3513,8 @@
         "New Native S074 executor tests",
         "S074 acceptance trace only"
       ],
-      "disposition": "S074_NATIVE_MAPPING_EXECUTOR_ACTIVE",
-      "latest_status": "Source checkpoint: multi-rule reference contracts now compare structurally; Native adapter contract requires field-level write rechecks for reference and copied targets; NATIVE03 includes protected copied-target denial. Trace marks event delivery/persistence pending. Final source/trace review then commit ETA ~5 min; five cases NOT_RUN; no checks.",
+      "disposition": "S074_NATIVE_EXECUTOR_SOURCE_INTEGRATED_PARTIAL",
+      "latest_status": "Source-only commit f0318fa5b974c07960c09aa25047efdef6890ed8/tree 959ba9e integrated at candidate 92bcb50. Adds isolated transaction-port executor, five NOT_RUN identities and trace. Runtime adapter composition/persistence/event delivery remain pending; no checks ran.",
       "current_paths": []
     },
     {
@@ -6082,6 +6082,66 @@
         "case_id": "S075-CORE06",
         "new_or_materially_updated": true,
         "result": "NOT_RUN"
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart::reference selection copies source fields and writes reference atomically",
+        "stage_id": "074",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart",
+        "test_name": "reference selection copies source fields and writes reference atomically",
+        "source_sha": "557c1ed0d993f05cd0187d0a0b2588895f2b426e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/92bcb50283f251dc7219b3599176e945cab0317c/packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart",
+        "case_id": "S074-NATIVE01",
+        "new_or_materially_updated": true,
+        "result": "NOT_RUN"
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart::inaccessible or stale projections fail closed before update",
+        "stage_id": "074",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart",
+        "test_name": "inaccessible or stale projections fail closed before update",
+        "source_sha": "557c1ed0d993f05cd0187d0a0b2588895f2b426e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/92bcb50283f251dc7219b3599176e945cab0317c/packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart",
+        "case_id": "S074-NATIVE02",
+        "new_or_materially_updated": true,
+        "result": "NOT_RUN"
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart::reference field write and current field access are rechecked",
+        "stage_id": "074",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart",
+        "test_name": "reference field write and current field access are rechecked",
+        "source_sha": "557c1ed0d993f05cd0187d0a0b2588895f2b426e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/92bcb50283f251dc7219b3599176e945cab0317c/packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart",
+        "case_id": "S074-NATIVE03",
+        "new_or_materially_updated": true,
+        "result": "NOT_RUN"
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart::snapshot remains fixed while live manual refresh reads current values",
+        "stage_id": "074",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart",
+        "test_name": "snapshot remains fixed while live manual refresh reads current values",
+        "source_sha": "557c1ed0d993f05cd0187d0a0b2588895f2b426e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/92bcb50283f251dc7219b3599176e945cab0317c/packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart",
+        "case_id": "S074-NATIVE04",
+        "new_or_materially_updated": true,
+        "result": "NOT_RUN"
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart::null source values propagate and mismatched owner aliases are rejected",
+        "stage_id": "074",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart",
+        "test_name": "null source values propagate and mismatched owner aliases are rejected",
+        "source_sha": "557c1ed0d993f05cd0187d0a0b2588895f2b426e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/92bcb50283f251dc7219b3599176e945cab0317c/packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart",
+        "case_id": "S074-NATIVE05",
+        "new_or_materially_updated": true,
+        "result": "NOT_RUN"
       }
     ],
     "known_subtotal": 203,
@@ -8233,7 +8293,7 @@
       {
         "slot": 2,
         "id": "/root/s063_preflight",
-        "status": "IMPLEMENTING",
+        "status": "COMPLETED_SOURCE_ONLY_INTEGRATED",
         "task_id": "W02-S074-NATIVE-MAPPING-EXECUTOR",
         "attempt": 1,
         "stage": "074",
@@ -8245,8 +8305,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:02:37+02:00",
-        "latest_progress": "Structural multi-rule validation and explicit field-level write requirements added; protected copied-target denial is covered. Trace/source final review, ETA ~5 min."
+        "observed_at": "2026-12-05T21:06:13+02:00",
+        "latest_progress": "Delivered f0318fa, integrated as 92bcb50. Five Native identities NOT_RUN. Runtime adapter/store composition and event delivery remain pending."
       },
       {
         "slot": 3,
