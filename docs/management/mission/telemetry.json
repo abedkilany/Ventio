@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T16:54:15+02:00",
+  "updated_at": "2026-12-05T17:02:21+02:00",
   "candidate": {
-    "sha": "dce2efaf2efce8d2e7e8d9bbef899001c5b9b712",
-    "tree": "fcbad99c88daf38871e6d872e1152d418ee5132c"
+    "sha": "5334cbe93b71ca0e31910b5eb3d37f3b30c8e75d",
+    "tree": "816cdefb4046194d3caaecda51b55f09ed387662"
   },
   "runtime": {
-    "as_of": "2026-12-05T16:54:15+02:00",
+    "as_of": "2026-12-05T17:02:21+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -56,32 +56,49 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T16:53:33+02:00"
+        "observed_at": "2026-12-05T17:02:21+02:00"
       },
       {
         "slot": 2,
         "id": "/root/s063_kanban_impl",
-        "status": "REVIEWING",
-        "task_id": "W02-S071-POST-S070-PATH-REVIEW",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S071-CORE-CONTRACT",
         "attempt": 1,
         "stage": "071",
-        "assignment_at": "2026-12-05T16:51:40+02:00",
-        "started_at": "2026-12-05T16:53:09+02:00",
-        "worktree": "/workspace/Ventio-wave02-s071-current-preflight",
-        "branch": "worker/vads-wave-02-s071-post-s070-review",
+        "assignment_at": "2026-12-05T17:02:21+02:00",
+        "started_at": null,
+        "worktree": "/workspace/Ventio-wave02-s071-core",
+        "branch": "worker/vads-wave-02-s071-core",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T16:54:15+02:00"
+        "observed_at": "2026-12-05T17:02:21+02:00"
+      },
+      {
+        "slot": 3,
+        "id": "/root/s070_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S062-IMPLEMENTATION",
+        "attempt": 1,
+        "stage": "062",
+        "assignment_at": "2026-12-05T17:02:21+02:00",
+        "started_at": null,
+        "worktree": "/workspace/Ventio-wave02-s062",
+        "branch": "worker/vads-wave-02-s062",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T17:02:21+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "S067 implementation started 16:53:04+02; S071 post-S070 path review started 16:53:09+02 on the same clean candidate in a separate worktree. No edits in review lane and no product checks.",
-    "next_step_ar": "Complete read-only S071/S067 path boundary review; continue S067 transaction-bound bulk source work and report actual heartbeats."
+    "current_summary_ar": "S067 مستمر بعد تثبيت عقد تحديث دفعي ذري مشترك؛ يعمل S062 للمظهر الداكن، ويبدأ S071 بعقد القواعد الأساسية في مسارات منفصلة. لا اختبارات أو فحوص منتج.",
+    "next_step_ar": "استكمال S067 وS062 وعقد S071 المصدرية، ثم مراجعة التكامل وحدود المعاملات؛ إبقاء كل الاختبارات NOT_RUN."
   },
   "tasks": [
     {
@@ -1776,7 +1793,7 @@
       "start_at": "2026-12-05T16:53:04+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T16:53:33+02:00",
+      "observed_at": "2026-12-05T17:02:21+02:00",
       "candidate_sha": "dce2efaf2efce8d2e7e8d9bbef899001c5b9b712",
       "candidate_tree": "fcbad99c88daf38871e6d872e1152d418ee5132c",
       "worktree": "/workspace/Ventio-wave02-s067",
@@ -1793,7 +1810,13 @@
         "no rules-engine files or S070-owned files"
       ],
       "disposition": "ASSIGNED_IMPLEMENTATION_SOURCE_ONLY_D003_HOLD",
-      "latest_status": "Worker acknowledged directives D-W02-003/004/005/006, read S067 roadmap, started clean at candidate dce2efaf/tree fcbad99c. No tests/checks run; none will be started."
+      "latest_status": "Coordinator froze and integrated typed applyBulkRecordUpdate API through LocalRecordOperationsPort, LocalExtensionStore and LocalApplicationService in candidate commit 5334cbe/tree 816cdefb. Worker cherry-picked API commit as 7bd213f/tree 816cdefb; worktree clean at acknowledgement, implementation continues. No checks.",
+      "branch_head": "7bd213f1f10cb447820d4cb44ed867d463e3d69b",
+      "branch_tree": "816cdefb4046194d3caaecda51b55f09ed387662",
+      "current_paths": [
+        "packages/ventio_native_client/lib/src/records/local_record_models.dart",
+        "packages/ventio_native_client/lib/src/records/local_record_repository.dart"
+      ]
     },
     {
       "task_id": "W02-S071-POST-S070-PATH-REVIEW",
@@ -1802,9 +1825,9 @@
       "agent_id": "/root/s063_kanban_impl",
       "assignment_at": "2026-12-05T16:51:40+02:00",
       "start_at": "2026-12-05T16:53:09+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-05T16:54:25+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-05T16:54:15+02:00",
+      "observed_at": "2026-12-05T17:02:21+02:00",
       "candidate_sha": "dce2efaf2efce8d2e7e8d9bbef899001c5b9b712",
       "candidate_tree": "fcbad99c88daf38871e6d872e1152d418ee5132c",
       "worktree": "/workspace/Ventio-wave02-s071-current-preflight",
@@ -1816,8 +1839,62 @@
       "owned_paths": [
         "read-only S071 post-S070 contract and disjoint path review against W02-S067-IMPLEMENTATION"
       ],
-      "disposition": "ASSIGNED_READ_ONLY_REVIEW_NO_PRODUCT_COMMANDS",
-      "latest_status": "Worker acknowledged start at 2026-12-05T14:53:09Z; isolated worktree is clean at exact current candidate dce2efaf/tree fcbad99c. Read-only review in progress; no edits/product checks."
+      "disposition": "READ_ONLY_REVIEW_DELIVERED_SHARED_TRANSACTION_SEAM_COORDINATOR_OWNED",
+      "latest_status": "Review completed read-only. S071 may own new Core rule-contract/interpreter and tests plus new Native rule-planning/execution modules. Coordinator owns shared LocalRecordOperationsPort, LocalExtensionStore and LocalApplicationService transaction API. S067 write paths remain disjoint."
+    },
+    {
+      "task_id": "W02-S071-CORE-CONTRACT",
+      "attempt": 1,
+      "stage_id": "071",
+      "agent_id": "/root/s063_kanban_impl",
+      "assignment_at": "2026-12-05T17:02:21+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T17:02:21+02:00",
+      "candidate_sha": "5334cbe93b71ca0e31910b5eb3d37f3b30c8e75d",
+      "candidate_tree": "816cdefb4046194d3caaecda51b55f09ed387662",
+      "worktree": "/workspace/Ventio-wave02-s071-core",
+      "branch": "worker/vads-wave-02-s071-core",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "packages/ventio_core/lib/src/business_rules.dart (new bounded typed contract/interpreter)",
+        "packages/ventio_core/lib/ventio_core.dart (export only)",
+        "packages/ventio_core/test/stage071_business_rules_test.dart",
+        "docs/verification/STAGE071_BUSINESS_RULES_ACCEPTANCE.md",
+        "no Native or shared transaction files"
+      ],
+      "disposition": "ASSIGNED_SOURCE_ONLY_CORE_CONTRACT_NO_PRODUCT_CHECKS"
+    },
+    {
+      "task_id": "W02-S062-IMPLEMENTATION",
+      "attempt": 1,
+      "stage_id": "062",
+      "agent_id": "/root/s070_preflight",
+      "assignment_at": "2026-12-05T17:02:21+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T17:02:21+02:00",
+      "candidate_sha": "5334cbe93b71ca0e31910b5eb3d37f3b30c8e75d",
+      "candidate_tree": "816cdefb4046194d3caaecda51b55f09ed387662",
+      "worktree": "/workspace/Ventio-wave02-s062",
+      "branch": "worker/vads-wave-02-s062",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/main.dart (theme mode only)",
+        "packages/ventio_native_client/lib/src/platform/system_settings/system_settings_page.dart (theme selector/live mode only)",
+        "one new theme-mode controller if needed",
+        "S062-only tests and acceptance trace",
+        "no S067/S071 paths"
+      ],
+      "disposition": "ASSIGNED_IMPLEMENTATION_SOURCE_ONLY_D003_HOLD"
     }
   ],
   "stage_times": {
@@ -4445,13 +4522,13 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S059_S061_S070_SOURCE_DELIVERED_INTEGRATED_TESTING_HELD",
+    "disposition": "S059_S061_S070_DELIVERED_S067_S062_S071_CORE_ACTIVE_SOURCE_ONLY",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
     "report_branch": "reports/vads-wave-02",
-    "candidate_sha": "dce2efaf2efce8d2e7e8d9bbef899001c5b9b712",
-    "candidate_tree": "fcbad99c88daf38871e6d872e1152d418ee5132c",
+    "candidate_sha": "5334cbe93b71ca0e31910b5eb3d37f3b30c8e75d",
+    "candidate_tree": "816cdefb4046194d3caaecda51b55f09ed387662",
     "assignments": [
       "W02-S057-PREFLIGHT-UPDATE/1",
       "W02-S074-PREFLIGHT/1",
@@ -4497,11 +4574,13 @@
       "W02-S070-INDEPENDENT-REVIEW/1",
       "W02-S070-PORT-INTEGRATION/1",
       "W02-S067-IMPLEMENTATION/1",
-      "W02-S071-POST-S070-PATH-REVIEW/1"
+      "W02-S071-POST-S070-PATH-REVIEW/1",
+      "W02-S071-CORE-CONTRACT/1",
+      "W02-S062-IMPLEMENTATION/1"
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T16:54:15+02:00"
+    "updated_at": "2026-12-05T17:02:21+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -5403,31 +5482,48 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T16:51:40+02:00"
+        "observed_at": "2026-12-05T17:02:21+02:00"
       },
       {
         "slot": 2,
         "id": "/root/s063_kanban_impl",
-        "status": "REVIEWING",
-        "task_id": "W02-S071-POST-S070-PATH-REVIEW",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S071-CORE-CONTRACT",
         "attempt": 1,
         "stage": "071",
-        "assignment_at": "2026-12-05T16:51:40+02:00",
-        "started_at": "2026-12-05T16:53:09+02:00",
-        "worktree": "/workspace/Ventio-wave02-s071-current-preflight",
-        "branch": "worker/vads-wave-02-s071-post-s070-review",
+        "assignment_at": "2026-12-05T17:02:21+02:00",
+        "started_at": null,
+        "worktree": "/workspace/Ventio-wave02-s071-core",
+        "branch": "worker/vads-wave-02-s071-core",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T16:51:40+02:00"
+        "observed_at": "2026-12-05T17:02:21+02:00"
+      },
+      {
+        "slot": 3,
+        "id": "/root/s070_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S062-IMPLEMENTATION",
+        "attempt": 1,
+        "stage": "062",
+        "assignment_at": "2026-12-05T17:02:21+02:00",
+        "started_at": null,
+        "worktree": "/workspace/Ventio-wave02-s062",
+        "branch": "worker/vads-wave-02-s062",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T17:02:21+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "S067 implementation started 16:53:04+02; S071 post-S070 path review started 16:53:09+02 on the same clean candidate in a separate worktree. No edits in review lane and no product checks.",
+    "current_summary_ar": "S067 مستمر بعد تثبيت عقد تحديث دفعي ذري مشترك؛ يعمل S062 للمظهر الداكن، ويبدأ S071 بعقد القواعد الأساسية في مسارات منفصلة. لا اختبارات أو فحوص منتج.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -5666,16 +5762,34 @@
         "attempt": 1,
         "effective_effort": "UNVERIFIED",
         "delivery_sha": "d1232f7f7083d2aef4be2cce5460f9a95f40d2c5"
+      },
+      {
+        "slot": 2,
+        "id": "/root/s063_kanban_impl",
+        "status": "COMPLETED_READ_ONLY_CONTRACT_REVIEW",
+        "stage": "071",
+        "task_id": "W02-S071-POST-S070-PATH-REVIEW/1",
+        "started_at": "2026-12-05T16:53:09+02:00",
+        "delivered_at": "2026-12-05T16:54:25+02:00",
+        "worktree": "/workspace/Ventio-wave02-s071-current-preflight",
+        "branch": "worker/vads-wave-02-s071-post-s070-review",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "attempt": 1,
+        "effective_effort": "UNVERIFIED",
+        "delivery_sha": "dce2efaf2efce8d2e7e8d9bbef899001c5b9b712",
+        "delivery_tree": "fcbad99c88daf38871e6d872e1152d418ee5132c"
       }
     ]
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T16:54:15+02:00",
+    "checkpoint_at": "2026-12-05T17:02:21+02:00",
     "same_wave": true,
-    "candidate_sha": "dce2efaf2efce8d2e7e8d9bbef899001c5b9b712",
-    "candidate_tree": "fcbad99c88daf38871e6d872e1152d418ee5132c",
+    "candidate_sha": "5334cbe93b71ca0e31910b5eb3d37f3b30c8e75d",
+    "candidate_tree": "816cdefb4046194d3caaecda51b55f09ed387662",
     "queue_rows_unique_for_scope": true,
     "queue_status_vocabulary_valid": true,
     "active_roster_matches_unique_open_attempts": true,
@@ -5684,10 +5798,9 @@
     "inventory_complete": false,
     "timestamps_offset_aware": true,
     "remaining_blockers": [
-      "D-W02-003 holds all product verification; S061 whitespace-check deviation remains documented. No product command is running.",
-      "S070 programming delivery event 13 is recorded; its required bulk-edit lifecycle regression remains pending S067, so S070 acceptance remains incomplete.",
-      "S067 is assigned after S070 event 13; it must implement transaction-bound bulk updates with apply-time authorization/revision checks and add lifecycle-lock regression.",
-      "S071 implementation is not assigned yet; independent read-only post-S070 path review is active to avoid overlap with S067."
+      "D-W02-003 prohibits product tests, analyzers, formatters, checks, builds, CI and retries; all unexecuted cases remain NOT_RUN. S061 whitespace check deviation remains documented.",
+      "S070 programming event 13 is recorded; its bulk-edit lifecycle regression remains pending S067 and S070 acceptance remains incomplete.",
+      "S067 implementation owns the atomic update path; Coordinator-owned API is frozen/committed; S071 core contract and S062 theme-mode implementations are active on disjoint paths. S071 Native execution integration waits for the Core contract and shared transaction boundary."
     ],
     "dashboard_or_main_modified": true,
     "main_change": "Main commit a71d066294a1946c1d34d06eee25066843472090 appends only tools/progress/project-state.json for registry event 13; generated dashboard files unchanged."
