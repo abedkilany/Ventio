@@ -1357,3 +1357,8 @@ All three active S074 lanes now share an explicit mapping activation boundary. S
 ### S074 transaction and service API heartbeat — 2026-12-05T22:12:49+02:00
 
 The LocalRecordRepository adapter and store APIs are being implemented with a single transaction for active mapping resolution, mapping effects, and target binding updates. App-service wrappers are authored; the new active-binding repository and explicit editor activation controls remain in progress. No automated checks ran.
+
+ 
+## S074 form-action lane added — 2026-12-05T22:17:37+02:00
+
+The roster now has three disjoint implementation lanes: LocalRecordRepository/LocalExtensionStore runtime, explicit active/target binding repository and editor activation, and DynamicRecordFormPage action using active mappings. Source ID ranges are non-overlapping. No automated checks ran.

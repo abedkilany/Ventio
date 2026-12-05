@@ -1018,3 +1018,8 @@ The S074 runtime contract now distinguishes Save Draft from an explicit user act
 ## S074 transaction and service API heartbeat — 2026-12-05T22:12:49+02:00
 
 S070 reports an ordinary update refactor into _updateRecordWithin and the first transaction-bound mapping catalog/projection/combined update adapter. LocalExtensionStore activation/deactivation/select/refresh calls now resolve active definitions and persist target bindings with effects in one transaction via executeWithin. Source test identities remain pending; no checks ran. S063 has authored identity-based application service wrappers and NATIVE21–25 source cases, NOT_RUN; the branch consumes the upcoming store API commit. S064 is implementing the explicitly scoped active binding repository and Activate/Deactivate UI; interface aligned to LocalDataMappingReferenceBindingRepository.
+
+ 
+## S074 record-form action lane added — 2026-12-05T22:17:37+02:00
+
+S070 has added the bounded exact-scope active mapping list API and will keep transaction-bound selection plus target binding atomic; its cases are split NATIVE10–15 and NATIVE26–27. S064's active/target binding repo uses NATIVE16–20 and owns explicit editor Activate/Deactivate actions EDITOR06–08. S063's earlier LocalApplicationService commit 3e0a33f provides NATIVE21–25 and is pending the store API dependency; the released slot is reassigned to an explicit record-form mapping action using only active mappings, with NATIVE-FORM01–04 identities reserved. Ordinary form save and draft save do not execute mappings. All tests remain NOT_RUN.
