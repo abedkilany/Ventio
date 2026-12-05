@@ -1,8 +1,9 @@
 # Stage 074 — Core data mapping contract
 
-Status: source and authored Core cases only; every case below is **NOT_RUN**.
-This delivery does not claim Native execution, runtime acceptance, or stage
-acceptance.
+Status: Core contract plus isolated Native executor/adapter-port source and
+authored cases; every Core and Native identity below is **NOT_RUN**. This
+delivery does not claim composed runtime execution, runtime acceptance, or
+stage acceptance.
 
 ## Roadmap criteria and trace
 
@@ -14,14 +15,14 @@ the pure Core v1 contract in
 
 | Roadmap criterion | Contract coverage | Authored case |
 | --- | --- | --- |
-| Selecting a reference populates configured fields correctly | Reference field must be declared as a reference to the mapping source DocType; Core returns a typed inert plan only. Actual selection/population remains Native work. | `S074-CORE01` (declaration/schema binding only) |
-| Missing target is rejected | Schema validator rejects absent source/target resources or fields. | `S074-CORE02` |
-| Changed source follows declared refresh policy | Snapshot contract is selection-time only; live contract requires source-change notification or explicit manual refresh. Runtime refresh behavior is pending. | `S074-CORE03` |
-| Snapshot/live behavior | Explicit `snapshot` or `live` semantics and required refresh policy are strict wire fields. | `S074-CORE03` |
-| Null values | Mapping preserves the declared source/target scalar type, which permits nullable record values; Core contains no value evaluator, so actual null propagation remains Native work. | `S074-CORE04` (schema/type boundary only) |
-| Protected/inaccessible source field cannot leak | Validator rejects a source without `readable=true` in the trusted current authorization catalog and rejects a non-writable target. Native must construct that catalog from current identity and repeat authorization in the execution transaction. | `S074-CORE05` |
+| Selecting a reference populates configured fields correctly | Core validates reference ownership; Native executor source combines the selected reference and copied values in one adapter update with the expected target revision. Shared adapter composition remains pending. | `S074-CORE01`, `S074-NATIVE01` |
+| Missing target is rejected | Schema validator rejects absent source/target resources or fields. Native requires an exact current-scope target projection and fails closed when missing. | `S074-CORE02`, `S074-NATIVE02` |
+| Changed source follows declared refresh policy | Snapshot allows only reference selection; live allows its declared source-change or manual trigger. Native rereads current projections on each allowed call; automatic source-change subscription remains pending. | `S074-CORE03`, `S074-NATIVE04` |
+| Snapshot/live behavior | Explicit `snapshot` or `live` semantics and required refresh policy are strict wire fields. Native source writes snapshot values on selection and rejects later refresh requests; automatic delivery remains pending. | `S074-CORE03`, `S074-NATIVE04` |
+| Null values | Mapping preserves the declared source/target scalar type, which permits nullable record values; Native executor source accepts and copies null for the declared scalar. | `S074-CORE04`, `S074-NATIVE05` |
+| Protected/inaccessible source field cannot leak | Validator rejects a source without `readable=true` in the trusted current authorization catalog and rejects a non-writable target. Native adapter contract requires read permission and field projection checks in the execution transaction; reference-field writes are checked separately. | `S074-CORE05`, `S074-NATIVE02`, `S074-NATIVE03` |
 | Dependency cycles are rejected | Definition parser builds source-to-target field dependencies and rejects cycles. | `S074-CORE06` |
-| A selected reference cannot populate an unrelated record | Validator requires the target alias/module/DocType to match the record that owns the reference field. | `S074-CORE07` |
+| A selected reference cannot populate an unrelated record | Validator requires the target alias/module/DocType to match the record that owns the reference field. Native bounds each execution to one owner/reference and one related source schema. | `S074-CORE07`, `S074-NATIVE05` |
 
 ## Conservative v1 contract decisions
 
@@ -42,7 +43,8 @@ refresh event names. This contract makes those choices explicit for review:
 - `snapshot` requires `onReferenceSelection`; it captures the selected value
   and later source changes must not rewrite it. `live` requires either
   `onSourceChange` or `manual`; initial reference selection still establishes
-  the initial value. Native owns delivering those events and persistence.
+  the initial value. The composed Native runtime must deliver those events and
+  persist mapping state; these integrations are pending.
 - Duplicate rule IDs and target fields, unknown keys, unsupported types,
   missing fields, and source/target dependency cycles are rejected.
 - Core validates only the supplied trusted schema/access catalog. It does not
@@ -74,15 +76,60 @@ All seven identities are **NOT_RUN** under D-W02-003. No tests, analyzers,
 formatter, checks, builds, CI, retries, or Wave01 tests were run for this
 delivery.
 
+## Native executor source
+
+`packages/ventio_native_client/lib/src/records/local_data_mapping_executor.dart`
+adds `LocalDataMappingExecutor` and the explicit
+`LocalDataMappingTransactionPort`. All port operations receive the active
+SQLite `Transaction`. The adapter contract requires current-session
+authorization, current-scope projections only, and one ordinary update that
+combines the selected reference (when it changes) and copied target values
+using the expected target revision. The executor validates the Core schema and
+access catalog, row/scope/schema identities, exact projection masks, source and
+target revisions, scalar/null values, and refresh policy before issuing that
+single update.
+
+Selection requests a metadata-only target projection, checks current reference
+field write authorization, then reads the selected source values through the
+authorized projection adapter. Refresh reads the current reference from the
+target projection and re-resolves source values on each call. Snapshot mappings
+reject source-change/manual refresh; live mappings permit only their declared
+`onSourceChange` or `manual` refresh. No automatic source-change listener is
+connected in this source slice.
+
+The shared adapter implementation is deliberately not added to
+`LocalExtensionStore`, `LocalApplicationService` or `LocalRecordRepository`.
+After S072 transaction work settles, the Coordinator must compose the adapter
+from current schema, identity/field-permission and transaction-bound record
+update use cases. That adapter must ensure the source read and single target
+write use the same executor's transaction and current identity; raw record
+table reads are prohibited. The isolated executor cannot verify an adapter
+implementation that is not yet composed.
+
+Authored Native identities in
+`packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart`:
+
+- `S074-NATIVE01` reference selection copies values and updates the reference
+  in one transaction handle.
+- `S074-NATIVE02` missing/inaccessible projections and stale source/target
+  revisions fail before target update.
+- `S074-NATIVE03` reference-field write, source-field read, and copied-target
+  field write permissions are checked before updating.
+- `S074-NATIVE04` snapshot refresh rejection and live manual refresh against
+  current source values.
+- `S074-NATIVE05` null propagation and cross-owner alias rejection.
+
+All five identities are **NOT_RUN**; test cases use an adapter fake and do not
+substitute for integration evidence with the actual local record service.
+
 ## Prerequisites and pending Native work
 
 Roadmap prerequisites S010, S013, S042, S043, and S071 remain the governing
-stage dependencies. This assignment implements only a dependency-independent
-Core contract slice; it does not assert that those runtime prerequisites are
-accepted or that S074 is complete. Native integration must resolve the
-reference row inside the active workspace/scope, reauthorize source field
-reads and target field writes at execution time, copy nulls without leaking
-inaccessible values, implement source-change/manual refresh, persist snapshots
-stably, and make a failed lookup/write leave the target unchanged. Those runtime
-and transactional cases remain pending and must be authored/verified in the
-Native lane before S074 acceptance.
+stage dependencies. This source delivery does not assert that those runtime
+prerequisites are accepted or that S074 is complete. Real adapter composition,
+record-store atomicity, denied read/write behavior, selected-record/missing-row
+integration, source-change/manual refresh across runtime boundaries, and live
+schema/permission-change integration remain pending and must be authored and
+verified in the Native lane before S074 acceptance. No tests, analyzers,
+formatter, checks, builds, CI, retries, or Wave01 commands were run for this
+source slice.
