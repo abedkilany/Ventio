@@ -1,5 +1,6 @@
 """Synthetic VITO scoped tests: never launch Flutter."""
 import copy
+import json
 import pathlib
 import tempfile
 import unittest
@@ -53,6 +54,39 @@ class ScopedTests(unittest.TestCase):
         bad["failed"] = 1
         with self.assertRaises(ValueError):
             scoped.timing_candidate(bad, self.history, "123")
+
+
+    def test_successful_scoped_artifact_and_manifest_mismatch(self):
+        f = self.files[0]
+        p = scoped.scoped_plan(self.files, self.history, f, 1, "abc", "targeted")
+        shard = p["shards"][0]
+        with tempfile.TemporaryDirectory() as root:
+            root = pathlib.Path(root)
+            d = root / shard["id"]
+            d.mkdir()
+            vito.save(d / "vito-meta.json", {"commit": "abc", "operation": "native-shard", "id": shard["id"]})
+            vito.save(d / "shard.json", shard)
+            summary = {"operation": "native-shard", "exitCode": 0, "status": "PASS",
+                       "unexpectedSkips": [], "finishedAt": "now",
+                       "toolchain": {"flutterVersion": "3.44.1", "dartVersion": "3.12.1"},
+                       "totals": {"passed": 1, "failed": 0, "skipped": 0}}
+            vito.save(d / "summary.json", summary)
+            events = [
+                {"type": "suite", "suite": {"id": 1, "path": f}},
+                {"type": "testStart", "time": 0, "test": {"id": 2, "suiteID": 1, "name": "case"}},
+                {"type": "testDone", "time": 100, "testID": 2, "result": "success"},
+                {"type": "done", "success": True},
+            ]
+            (d / "native-tests.log").write_text("\n".join(map(json.dumps, events)), encoding="utf-8")
+            result = scoped.scoped_aggregate(p, root, self.history)
+            self.assertEqual(result["passed"], 1)
+            self.assertFalse(result["full_acceptance"])
+            self.assertEqual(scoped.retry_manifest(p, root, self.history)["validated_files"], [f])
+            summary["totals"]["passed"] = 2
+            vito.save(d / "summary.json", summary)
+            with self.assertRaises(ValueError):
+                scoped.scoped_aggregate(p, root, self.history)
+            self.assertEqual(scoped.retry_manifest(p, root, self.history)["unresolved_files"], [f])
 
 
 if __name__ == "__main__":
