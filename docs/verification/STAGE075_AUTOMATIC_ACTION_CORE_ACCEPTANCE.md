@@ -102,13 +102,19 @@ nested record mutations inherit the trusted S073 delivery ancestry.
 | Disabled and mismatched event/trigger/graph bindings fail closed | Executor validation and current active binding checks | `S075-NATIVE03`, `S075-NATIVE05`, `S075-NATIVE06` |
 | Reauthorize event actor and require exact workspace/tenant scope | Executor checks plus `platform.records.read` and per-effect permissions in repository | `S075-NATIVE04` |
 | Atomically clear prior graph bindings, including when the new set is empty | `LocalRecordRepository.activateLocalConditionActionGraph`; `LocalLifecycleAutomationBindingRepository.removeGraphBindingsWithin` | `S075-NATIVE11` exercises the clear API; activation callsite remains source-only |
-| Reject unsafe multi-alias or automatic message behavior | Repository requires exactly one target alias and rejects `ConditionActionShowMessage` | No direct Native runtime case authored in this slice; NOT_RUN gap |
-| Preserve ancestry for nested effects and transaction rollback/idempotency | Scoped repository uses `LocalLifecycleMutationContext.fromDelivery`; effects and receipt use dispatcher transaction | No dispatcher integration/runtime case authored in this slice; NOT_RUN gap |
+| Reject unsafe multi-alias or automatic message behavior | Repository requires exactly one target alias and rejects `ConditionActionShowMessage`; deterministic rejections become terminal safe dispatcher failures in `LocalLifecycleActionExecutor` | `S075-NATIVE13` |
+| Preserve ancestry for nested effects and transaction rollback/idempotency | Scoped repository uses `LocalLifecycleMutationContext.fromDelivery`; effects, nested outbox rows, receipt, and acknowledgement share the dispatcher transaction | `S075-NATIVE14`, `S075-NATIVE15` |
+| Contain deterministic graph, capability, and authorization failures | The S075 executor maps known permanent graph/capability/permission failures and `ContractError` to bounded nonretryable codes; transient/unclassified failures still propagate for dispatcher retry handling | `S075-NATIVE12`, `S075-NATIVE13`, `S075-NATIVE15` |
 
 Native case source:
 `packages/ventio_native_client/test/events/stage075_local_lifecycle_action_executor_test.dart`
-and `packages/ventio_native_client/test/events/stage075_local_lifecycle_binding_replacement_test.dart`.
-`S075-NATIVE01`–`S075-NATIVE06` and `S075-NATIVE11` are authored only and **NOT_RUN**. Runtime
-create/update, duplicate-delivery crash recovery, permission
-revocation, and transaction-failure acceptance remain pending. No claim of
-S075 acceptance is made.
+`packages/ventio_native_client/test/events/stage075_local_lifecycle_binding_replacement_test.dart`,
+and `packages/ventio_native_client/test/events/stage075_native_execution_safety_test.dart`.
+`S075-NATIVE01`–`S075-NATIVE06`, `S075-NATIVE11`, and `S075-NATIVE12`–
+`S075-NATIVE15` are authored only and **NOT_RUN**. The new safety cases cover
+terminal classification, dead-letter containment for multi-alias/message
+graphs, nested trigger ancestry, transaction rollback after a later field
+denial, and no duplicate execution on a subsequent recovery call. Broader
+crash/restart duplicate-delivery, permission-revocation, and transaction-failure
+acceptance beyond these source assertions remain pending. No claim of S075
+acceptance is made.

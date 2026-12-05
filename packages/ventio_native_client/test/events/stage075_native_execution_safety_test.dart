@@ -40,7 +40,18 @@ Map<String, dynamic> _docType(String name) => {
       'required': true,
       'label': 'Amount',
       'labelKey': 'extension.com_example_s075_safety.${name.toLowerCase()}.amount',
+      if (name == 'Asset')
+        'writePermission': 'extension.com_example_s075_safety.asset.amount.write',
     },
+    if (name == 'Asset')
+      {
+        'name': 'locked',
+        'type': 'integer',
+        'required': false,
+        'label': 'Locked amount',
+        'labelKey': 'extension.com_example_s075_safety.asset.locked',
+        'writePermission': 'extension.com_example_s075_safety.asset.locked.write',
+      },
     if (name == 'Asset')
       {
         'name': 'active',
@@ -134,6 +145,36 @@ ConditionActionGraph _setAssetAmountGraph() => ConditionActionGraph.fromJson({
         'kind': 'setField',
         'target': _field('asset', 'Asset', 'amount'),
         'value': _literal(9),
+        'permission': 'extension.com_example_s075_safety.asset.update',
+      },
+      'next': 'done',
+    },
+    {'id': 'done', 'kind': 'end'},
+  ],
+});
+
+ConditionActionGraph _partialFailureGraph() => ConditionActionGraph.fromJson({
+  'version': 1,
+  'entry': 'first',
+  'nodes': [
+    {
+      'id': 'first',
+      'kind': 'action',
+      'action': {
+        'kind': 'setField',
+        'target': _field('asset', 'Asset', 'amount'),
+        'value': _literal(9),
+        'permission': 'extension.com_example_s075_safety.asset.update',
+      },
+      'next': 'denied',
+    },
+    {
+      'id': 'denied',
+      'kind': 'action',
+      'action': {
+        'kind': 'setField',
+        'target': _field('asset', 'Asset', 'locked'),
+        'value': _literal(8),
         'permission': 'extension.com_example_s075_safety.asset.update',
       },
       'next': 'done',
@@ -237,7 +278,7 @@ void main() {
   setUpAll(sqfliteFfiInit);
 
   test(
-    'S075-NATIVE14 multi-alias and message graphs produce safe terminal failures without partial effects',
+    'S075-NATIVE13 multi-alias and message graphs produce safe terminal failures without partial effects',
     () async {
       final fixture = await _openFixture();
       try {
@@ -347,7 +388,7 @@ void main() {
   );
 
   test(
-    'S075-NATIVE15 nested after-commit execution preserves ancestry and commits one receipt per delivery',
+    'S075-NATIVE14 nested after-commit execution preserves ancestry and commits one receipt per delivery',
     () async {
       final fixture = await _openFixture();
       try {
@@ -432,6 +473,124 @@ void main() {
         expect(receipts, hasLength(2));
         expect(after?.revision, 2);
         expect(after?.values['amount'], 9);
+      } finally {
+        await _closeFixture(fixture);
+      }
+    },
+  );
+
+  test(
+    'S075-NATIVE15 later field denial rolls back earlier automatic effects and records a terminal delivery failure',
+    () async {
+      final fixture = await _openFixture();
+      try {
+        final asset = await fixture.store.createRecord(
+          moduleId: _module,
+          docTypeName: 'Asset',
+          scope: _scope,
+          recordId: 's075-partial-rollback',
+          values: {'amount': 1, 'locked': 1, 'active': false},
+        );
+        await fixture.store.activateLocalConditionActionGraph(
+          request: LocalConditionActionActivationRequest(
+            moduleId: _module,
+            docTypeName: 'Asset',
+            graphId: 's075_partial_failure_graph',
+            graphVersion: 1,
+            graph: _partialFailureGraph(),
+            automaticActions: [
+              _automaticAction(
+                id: 's075_partial_failure_action',
+                trigger: 's075_partial_failure_trigger',
+                graphId: 's075_partial_failure_graph',
+              ),
+            ],
+            automaticActionScope: _scope,
+          ),
+        );
+        final member = await fixture.store.createLocalUser(
+          username: 's075_partial_denied_member',
+          displayName: 'S075 field-limited member',
+          password: 'S075-member-password',
+        );
+        final role = await fixture.store.createLocalRole(
+          name: 'S075 amount-only updater',
+        );
+        await fixture.store.assignLocalRole(
+          userId: member.userId,
+          roleId: role.roleId,
+        );
+        for (final permission in [
+          'platform.records.read',
+          'platform.records.update',
+          'extension.com_example_s075_safety.asset.read',
+          'extension.com_example_s075_safety.asset.update',
+          'extension.com_example_s075_safety.asset.amount.write',
+        ]) {
+          await fixture.store.setLocalRolePermission(
+            roleId: role.roleId,
+            permission: permission,
+            effect: LocalPermissionEffect.allow,
+          );
+        }
+        await fixture.store.setLocalRolePermission(
+          roleId: role.roleId,
+          permission: 'extension.com_example_s075_safety.asset.locked.write',
+          effect: LocalPermissionEffect.deny,
+        );
+        for (final operation in ['read', 'update']) {
+          await fixture.store.setLocalRecordPolicy(
+            roleId: role.roleId,
+            moduleId: _module,
+            docTypeName: 'Asset',
+            operation: operation,
+            effect: 'ALLOW',
+            predicate: const {'op': 'true'},
+          );
+        }
+        fixture.store.signOutLocalOwner();
+        await fixture.store.internalAuthenticateLocalUser(
+          username: 's075_partial_denied_member',
+          password: 'S075-member-password',
+        );
+        await fixture.store.updateRecord(
+          moduleId: _module,
+          docTypeName: 'Asset',
+          recordId: asset.recordId,
+          scope: _scope,
+          expectedRevision: asset.revision,
+          values: {'amount': 2},
+        );
+
+        final recovery = await fixture.store.recoverPendingLifecycleEvents(
+          maxDeliveries: 2,
+        );
+        final outbox = await _queryRows(
+          fixture.path,
+          localLifecycleEventOutboxTableName,
+          where: 'trigger_id = ?',
+          whereArgs: ['s075_partial_failure_trigger'],
+        );
+        final receipts = await _queryRows(
+          fixture.path,
+          localConditionActionReceiptsTableName,
+        );
+        final after = await fixture.store.getRecord(
+          moduleId: _module,
+          docTypeName: 'Asset',
+          recordId: asset.recordId,
+          scope: _scope,
+        );
+
+        expect(recovery.deadLetteredCount, 1);
+        expect(outbox, hasLength(1));
+        expect(outbox.single['state'], 'DEAD');
+        expect(outbox.single['attempts'], 1);
+        expect(outbox.single['last_error_code'], 'AUTOMATION_EXECUTION_REJECTED');
+        expect(receipts, isEmpty);
+        expect(after?.revision, asset.revision + 1);
+        expect(after?.values['amount'], 2);
+        expect(after?.values['locked'], 1);
       } finally {
         await _closeFixture(fixture);
       }
