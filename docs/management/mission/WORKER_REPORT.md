@@ -1071,3 +1071,9 @@ Read-only review of `ee08a0cc2293023953d24fd17d190d15e3796d39` / `3abc565659a70b
 ## S072 evaluator review and coverage refinement — 2026-12-05T19:56:18+02:00
 
 Independent review found the pure evaluator bounded and inert with the described true/false/null routing and no S071/Native source changes. It passed with two focused coverage suggestions: direct changed-resource reevaluation and budget rejection cases. Those test/trace-only cases are being authored; all remain NOT_RUN and candidate ee08 is unchanged. No checks.
+
+
+## S071 UI denial and S072 evaluator coverage deliveries/reviews — 2026-12-05T19:59:28+02:00
+
+- S071 RUNUI04 is authored at `280ef97e83a4d9dc1719033dc4ac512f69569a5a`: readable selected records are denied on update and remain unchanged. Test/trace only; NOT_RUN. Read-only review is active.
+- S072 EVAL04 covers stale graph fields/types under changed resources. EVAL05 documents the parser's upstream 128-node boundary because an immutable graph cannot reach the evaluator over-budget. EVAL01–05 are NOT_RUN. Test/trace only; review active. No checks; candidate ee08 unchanged.
