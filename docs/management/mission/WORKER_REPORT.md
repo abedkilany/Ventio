@@ -1034,3 +1034,9 @@ Worker reports an installed-active-only S071 runner entry with an authorization 
 - W02-S071-PREVIEW-EXCLUSION-FIX/1 started in `/workspace/Ventio-wave02-s071-route-preview-fix` at exact base `0803eb3a1405080a10871f05dae97772c1337211` / tree `734374e963d5d1c7bac37f6683fa277743779921`; separate uninstalled preview-only exclusion case, test/trace only.
 - W02-S072-CORE-EVALUATOR/1 started in `/workspace/Ventio-wave02-s072-core-evaluator` at candidate `d48bc7627fb7815dcf55f940349ec9a0e3194c7e` / tree `9d156dd886709d3f344ca3b392c32bbc6b2a32d5`; pure Core evaluator, focused Core tests and trace only, no Native effects.
 - Both use requested gpt-6-luna/high; effective identities UNVERIFIED. No tests/checks/builds/CI/retries/Wave01 ran.
+
+
+## S071 preview-only source delivery and review — 2026-12-05T19:46:45+02:00
+
+- W02-S071-PREVIEW-EXCLUSION-FIX/1 delivered `65472e67b50ad85272baa07fb33fe4c553c7343c` / tree `3abc565659a70b357f2bdac5d7d94c47254b9974`, based on `0803eb3a1405080a10871f05dae97772c1337211`. Test/trace only; ROUTE02 installed-disabled remains separate and ROUTE05 proves uninstalled preview-only has no runner entry/page. All route cases NOT_RUN. No checks or candidate integration.
+- W02-S071-PREVIEW-EXCLUSION-REVIEW/1 started read-only in `/workspace/Ventio-wave02-s071-route-preview-review` pinned to the delivery. Candidate remains d48 pending review.
