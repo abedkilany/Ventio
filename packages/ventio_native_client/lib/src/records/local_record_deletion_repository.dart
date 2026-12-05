@@ -131,6 +131,26 @@ class LocalRecordDeletionRepository {
           await _schema.loadActiveDocType(transaction, moduleId, docTypeName),
         );
         _schema.requireOperation(definition, 'delete');
+        final lifecycle = definition.documentLifecycle;
+        if (targetRows.isNotEmpty && lifecycle != null) {
+          final current = LocalExtensionRecord.fromRow(targetRows.single);
+          final currentStateId = current.values[lifecycle.stateField];
+          final currentState = lifecycle.state(
+            currentStateId is String ? currentStateId : null,
+          );
+          if (currentState == null) {
+            throw const ExtensionStoreException(
+              'DOCUMENT_LIFECYCLE_INVALID',
+              'The stored document lifecycle state is unavailable.',
+            );
+          }
+          if (!currentState.deletable) {
+            throw const ExtensionStoreException(
+              'DOCUMENT_DELETE_NOT_ALLOWED',
+              'The current document lifecycle state does not allow deletion.',
+            );
+          }
+        }
         await _relationships.applyRelationshipDeletePolicies(
           transaction,
           moduleId: moduleId,

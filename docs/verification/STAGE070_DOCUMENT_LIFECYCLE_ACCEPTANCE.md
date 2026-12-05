@@ -3,36 +3,65 @@
 **Stage:** S070 Document lifecycle (LOCAL)  
 **Roadmap reference:** 41  
 **Prerequisites:** S003, S041, S046, S047, S055  
-**Candidate at authoring start:** `9b329ae998a6322176f8c4c80e7cf36ee6985daa`  
-**Candidate tree at authoring start:** `4c06ed3a605c772d0ca48953597618b1ffead6cc`  
-**Observed authoring checkpoint:** `2026-12-05T13:19:48Z`  
-**Work status:** lifecycle regression test source authored; S070 implementation and verification are not established by this trace.  
-**Verification:** NOT_RUN under D-W02-003. No test, analyzer, formatter, build, CI or verification command was run.
+**Implementation worktree:** `/workspace/Ventio-wave02-s070-local`  
+**Branch:** `worker/vads-wave-02-s070-impl`  
+**Pinned start candidate:** `85f098fe55bbb39d42c80a37920b5d63d90f266b` (tree `4a7f4ff22111cf7e016077c046fefe9e1804f6ed`)  
+**Observed implementation start:** `2026-12-05T13:22:06Z`  
+**Requested model profile:** `gpt-6-luna/high`; effective runtime identity: **UNVERIFIED**  
+**Status:** source implementation and tests authored; NOT_RUN under D-W02-003; no acceptance claim.
 
-## Roadmap trace
+## Lifecycle contract
 
-| Requirement or acceptance criterion | Source and authored coverage | Source review status |
+DocTypes may declare an optional `documentLifecycle` object:
+
+```json
+{
+  "stateField": "documentState",
+  "initialState": "draft",
+  "states": [
+    {"id": "draft", "mutable": true, "deletable": true},
+    {"id": "submitted", "mutable": false, "deletable": false}
+  ],
+  "transitions": [
+    {
+      "id": "submit",
+      "from": "draft",
+      "to": "submitted",
+      "permission": "extension.example.document.submit"
+    }
+  ]
+}
+```
+
+The referenced state field must be a required, read-only enum whose values exactly match the declared states and whose default is the initial state. State and edge identifiers are bounded and unique, transition edges cannot repeat or self-loop, and every edge requires a namespaced permission. A new record starts at the declared initial state; callers cannot create directly into another state or update the state field outside the transition operation. A transition is deliberately limited to the declared state change plus revision, audit and revision-history appends; all four writes share one SQLite transaction. It does not execute scripts or infer financial behavior.
+
+`LocalExtensionStore.transitionDocument` rechecks local update authority, edge permission, row access, active metadata, current state and expected revision inside the write transaction. Local transitions apply only to unqueued `LOCAL_ONLY` records. Regular record updates and shared-operation updates respect the current state's `mutable` flag; deletion checks `deletable` before relationship or numbering changes.
+
+## Criteria trace
+
+| Roadmap criterion | Source and authored evidence | Source-review result |
 | --- | --- | --- |
-| Metadata-declared states and controlled transitions with mutability, revision checks and transactional effects | `packages/ventio_native_client/lib/src/records/local_record_models.dart` persists an integer `documentStatus`; `packages/ventio_core/lib/src/business_operations.dart` accepts `document.transition` targets 1/2. `packages/ventio_native_client/lib/src/application_runtime/dynamic_record_details_page.dart` executes those operations only with a Host profile, queue, Host revision and `HOST_ACCEPTED` record, then waits for Host receipt reconciliation. | **NOT_MET for standalone local lifecycle.** No local metadata-declared transition service or local state-plus-audit transaction was found. The integer statuses have fixed meanings rather than a local metadata state catalog. |
-| Only allowed transitions succeed; submitted/locked records cannot be changed through unauthorized paths | `packages/ventio_native_client/lib/src/records/local_record_repository.dart` rejects `updateRecord` when `documentStatus != 0`. New `S070-RECORD-LOCK01` checks that trusted update rejection survives reopen; `S070-KANBAN-LOCK01` checks S063 drag rollback; `S070-IMPORT-LOCK01` checks S068 batch rollback. | Update and transactional-import guard paths exist. All new cases are NOT_RUN. A local transition allow-list and stale-transition revision check are not implemented at the observed candidate. |
-| Cancellation and deletion follow policy | The observed lifecycle operation path is Host-authoritative. `packages/ventio_native_client/lib/src/records/local_record_deletion_repository.dart` checks delete authorization, revision, relationships, pending commands and Host-sharing state, but does not check `documentStatus`. New `S070-DELETE-LOCK01` records the expected policy that direct local delete cannot remove a submitted record. | **NOT_MET / implementation gap:** source review indicates the current local delete path has no submitted-document lifecycle guard. The authored assertion is NOT_RUN and is not evidence of a pass. Local cancellation policy is not implemented. |
-| State and audit commit together | `packages/ventio_native_client/lib/src/records/local_record_repository.dart` runs CSV apply in one transaction and routes updates through `updateRecord`; `S070-IMPORT-LOCK01` asserts rollback leaves records, revisions and audit history unchanged after a locked-row failure. | This covers rollback behavior for the S068 integration only. Successful local transition plus audit atomicity remains **NOT_MET** because no local transition operation is present. |
+| Metadata-declared states, controlled transitions, explicit mutability and revision checks | `packages/ventio_core/lib/src/document_lifecycle.dart`; `packages/ventio_core/lib/src/metadata.dart`; `packages/ventio_native_client/lib/src/records/local_record_repository.dart::transitionDocument`. Core cases `S070-CORE01`–`S070-CORE03`; Native `S070-RECORD-LOCK01` exercises initial state, submit/cancel, stale revision, repeated submit, locked update and reopen. | Contract and transaction path authored. Not runtime verified. |
+| Submitted/locked records cannot change through direct, Kanban or import paths | Normal update and shared update paths enforce `mutable`; `packages/ventio_native_client/lib/src/application_runtime/dynamic_record_kanban_page.dart` and S068 import route through the guarded record update. Native cases `S070-RECORD-LOCK01`, `S070-KANBAN-LOCK01`, `S070-IMPORT-LOCK01`. | Guard paths are wired in source; tests NOT_RUN. |
+| Cancellation and deletion follow declared policy | Transition edges govern cancellation. `packages/ventio_native_client/lib/src/records/local_record_deletion_repository.dart` rejects deletion when the declared state is not deletable. Native `S070-DELETE-LOCK01`. | Source path authored; test NOT_RUN. |
+| State and audit commit together; rollback on a failed effect | `transitionDocument` updates state/revision and appends audit/history in the same transaction. Native `S070-ROLLBACK01` injects a revision-history append failure and checks state, audit and history rollback. S068 atomic import lifecycle failure is covered by `S070-IMPORT-LOCK01`. | Source path and assertions authored; NOT_RUN. |
+| Avoid assumptions about specific business document types | Lifecycle states and transition edges are supplied by each DocType; the contract has no fixed draft/submitted/cancelled workflow. | Contract is generic. |
 
 ## Authored test identities
 
-| Full test identity | Purpose |
-| --- | --- |
-| `packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart::S070-RECORD-LOCK01 trusted update rejects locked documents after reopen` | Exercises the repository write guard and persisted lifecycle status after close/reopen. |
-| `packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart::S070-DELETE-LOCK01 direct delete cannot bypass a submitted lifecycle lock` | Captures the required submitted-document delete policy; source review indicates the assertion needs a product fix before it can pass. |
-| `packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart::S070-KANBAN-LOCK01 Kanban restores a card when lifecycle blocks its move` | Exercises S063 Kanban rollback when repository lifecycle validation rejects a move. |
-| `packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart::S070-IMPORT-LOCK01 CSV lifecycle failure rolls back the entire batch` | Exercises S068 atomic rollback, row reconciliation, audit and revision preservation when an update targets a locked record. |
+- `packages/ventio_core/test/stage070_document_lifecycle_contract_test.dart::S070-CORE01 Metadata parses and serializes declared states and transitions`
+- `packages/ventio_core/test/stage070_document_lifecycle_contract_test.dart::S070-CORE02 Metadata rejects undeclared and ambiguous lifecycle edges`
+- `packages/ventio_core/test/stage070_document_lifecycle_contract_test.dart::S070-CORE03 State enum values exactly match declared lifecycle states`
+- `packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart::S070-RECORD-LOCK01 trusted update rejects locked documents after reopen`
+- `packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart::S070-PERMISSION01 transitions require the declared edge permission`
+- `packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart::S070-DELETE-LOCK01 direct delete cannot bypass a submitted lifecycle lock`
+- `packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart::S070-ROLLBACK01 failed history append rolls back state and audit together`
+- `packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart::S070-KANBAN-LOCK01 Kanban restores a card when lifecycle blocks its move`
+- `packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart::S070-IMPORT-LOCK01 CSV lifecycle failure rolls back the entire batch`
 
-The lifecycle status in these fixtures is seeded directly in the disposable SQLite test database so that tests can reach the existing lock boundary without adding Host traffic or claiming a local transition capability. The fixture mutation is setup only; lifecycle behavior is exercised through the trusted local APIs and S063/S068 flows.
+## Remaining review obligations
 
-## Remaining S070 obligations
-
-- Implement local metadata-declared states and an explicit allowed-transition contract without assuming financial document behavior.
-- Add a local transition API that revalidates identity and expected revision in the write transaction and commits state, audit and revision history together.
-- Define cancellation and deletion policy, and enforce the lock at the trusted local delete boundary.
-- Cover valid/invalid transitions, stale revisions, repeated submission, failed-transition rollback and restart through the local lifecycle API.
-- Re-run the authored S063 Kanban and S068 import lifecycle regressions only after an authorized verification phase. All cases in this trace remain NOT_RUN; this trace makes no implementation, verification or acceptance claim.
+- All authored cases remain NOT_RUN. Only scoped verification after Coordinator scheduling can establish execution results.
+- No user-facing local transition controls were added in this unit; transitions are available through the trusted local store API. Review whether a separate S070 UI task is required for the intended product flow.
+- No arbitrary transition side-effect language is supported. The v1 transactional effects are the state change, revision, audit event and revision-history row. If the frozen roadmap interpretation requires additional declared local effects, define a bounded typed effect contract before extending this API.
+- Windows-specific verification, integrated S063/S068 selectors, and the Wave02 gate remain pending under their governing authorization and routing.

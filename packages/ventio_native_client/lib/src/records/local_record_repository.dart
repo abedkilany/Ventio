@@ -1310,6 +1310,17 @@ class LocalRecordRepository
         final definition = DocTypeDefinition.fromJson(metadata);
         _schema.requireOperation(definition, 'create');
         final creationTime = defaultTimeOverride ?? _clock();
+        final lifecycleInput = Map<String, dynamic>.of(values);
+        final lifecycle = definition.documentLifecycle;
+        if (lifecycle != null) {
+          if (lifecycleInput.containsKey(lifecycle.stateField)) {
+            throw const ExtensionStoreException(
+              'READ_ONLY_FIELD',
+              'The lifecycle state is assigned by the local lifecycle policy.',
+            );
+          }
+          lifecycleInput[lifecycle.stateField] = lifecycle.initialState;
+        }
         final malformedConditionSources = _malformedConditionalDependencyNames(
           definition,
           values,
@@ -1321,7 +1332,7 @@ class LocalRecordRepository
           );
           final rowCandidate = _buildUnknownConditionRowCandidate(
             definition,
-            values,
+            lifecycleInput,
             unknownFields,
             applyDefaults: true,
             now: creationTime,
@@ -1359,7 +1370,7 @@ class LocalRecordRepository
             await _requireOmittedRequiredFieldRights(
               transaction,
               definition,
-              values,
+              lifecycleInput,
               operation: 'create',
               moduleId: moduleId,
               docTypeName: docTypeName,
@@ -1379,7 +1390,10 @@ class LocalRecordRepository
         }
         Map<String, dynamic> storedValues;
         try {
-          storedValues = definition.applyDefaults(values, now: creationTime);
+          storedValues = definition.applyDefaults(
+            lifecycleInput,
+            now: creationTime,
+          );
         } on ContractError catch (error) {
           throw ExtensionStoreException(error.code, error.details);
         }
@@ -1461,7 +1475,7 @@ class LocalRecordRepository
           await _requireOmittedRequiredFieldRights(
             transaction,
             definition,
-            values,
+            lifecycleInput,
             operation: 'create',
             moduleId: moduleId,
             docTypeName: docTypeName,
@@ -1662,6 +1676,31 @@ class LocalRecordRepository
             'DOCUMENT_NOT_DRAFT',
             'Only draft documents can be edited.',
           );
+        }
+        final lifecycle = definition.documentLifecycle;
+        if (lifecycle != null) {
+          final currentStateId = current.values[lifecycle.stateField];
+          final currentState = lifecycle.state(
+            currentStateId is String ? currentStateId : null,
+          );
+          if (currentState == null) {
+            throw const ExtensionStoreException(
+              'DOCUMENT_LIFECYCLE_INVALID',
+              'The stored document lifecycle state is unavailable.',
+            );
+          }
+          if (!currentState.mutable) {
+            throw const ExtensionStoreException(
+              'DOCUMENT_NOT_MUTABLE',
+              'The current document lifecycle state does not permit edits.',
+            );
+          }
+          if (values.containsKey(lifecycle.stateField)) {
+            throw const ExtensionStoreException(
+              'DOCUMENT_TRANSITION_REQUIRED',
+              'Document state can change only through a declared transition.',
+            );
+          }
         }
         if (current.authorityState == 'CONFLICT' &&
             (current.conflictValues == null ||
@@ -1977,6 +2016,225 @@ class LocalRecordRepository
   }
 
   @override
+  Future<LocalExtensionRecord> transitionDocument({
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+    required String transitionId,
+    required int expectedRevision,
+  }) async {
+    _transactions.ensureOpen();
+    final correlationId = _identityIds.newLocalIdentityId();
+    await _captureAuthorizationDenial(
+      () => _identity.requireLocalPermission('platform.records.update'),
+      correlationId: correlationId,
+      targetId: recordId,
+    );
+    scope.validate();
+    if (expectedRevision < 1) throw ArgumentError.value(expectedRevision);
+    return _captureAuthorizationDenial(
+      () => _transactions.runRetryingWrite((transaction) async {
+        await _identity.requireLocalPermissionWithin(
+          transaction,
+          'platform.records.update',
+        );
+        final definition = DocTypeDefinition.fromJson(
+          await _schema.loadActiveDocType(transaction, moduleId, docTypeName),
+        );
+        _schema.requireOperation(definition, 'update');
+        final lifecycle = definition.documentLifecycle;
+        final transition = lifecycle?.transition(transitionId);
+        if (lifecycle == null || transition == null) {
+          throw const ExtensionStoreException(
+            'DOCUMENT_TRANSITION_UNAVAILABLE',
+            'The requested document transition is unavailable.',
+          );
+        }
+        await _identity.requireLocalPermissionWithin(
+          transaction,
+          transition.permission,
+        );
+        final rows = await transaction.query(
+          _recordsTable,
+          where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+            AND organization_id = ? AND company_id = ? AND branch_id = ?
+            AND is_deleted = 0''',
+          whereArgs: [
+            recordId,
+            moduleId,
+            docTypeName,
+            scope.organizationId,
+            scope.companyId,
+            scope.branchId,
+          ],
+          limit: 1,
+        );
+        if (rows.isEmpty) {
+          throw const ExtensionStoreException(
+            'LOCAL_RECORD_PERMISSION_DENIED',
+            'The record is not available.',
+          );
+        }
+        final current = decodeRecordRow(rows.single);
+        await _requireRowAccess(
+          transaction,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          operation: 'update',
+          values: current.values,
+        );
+        if (current.authorityState != 'LOCAL_ONLY' ||
+            current.hostRevision != null ||
+            current.pendingCommandId != null ||
+            current.documentStatus != 0) {
+          throw const ExtensionStoreException(
+            'DOCUMENT_NOT_LOCAL',
+            'Only an unqueued local document can use local transitions.',
+          );
+        }
+        if (current.revision != expectedRevision) {
+          throw const ExtensionStoreException(
+            'REVISION_CONFLICT',
+            'The document changed; reload before transitioning it.',
+          );
+        }
+        final currentStateId = current.values[lifecycle.stateField];
+        final currentState = lifecycle.state(
+          currentStateId is String ? currentStateId : null,
+        );
+        if (currentState == null) {
+          throw const ExtensionStoreException(
+            'DOCUMENT_LIFECYCLE_INVALID',
+            'The stored document lifecycle state is unavailable.',
+          );
+        }
+        if (currentState.id != transition.from) {
+          throw const ExtensionStoreException(
+            'DOCUMENT_TRANSITION_NOT_ALLOWED',
+            'The requested transition is not allowed from the current state.',
+          );
+        }
+        final stateField = definition.fields.firstWhere(
+          (field) => field.name == lifecycle.stateField,
+        );
+        if (fieldPermissions != null &&
+            !await _allowsField(
+              transaction,
+              moduleId: moduleId,
+              docTypeName: docTypeName,
+              fieldPath: stateField.name,
+              operation: 'update',
+            )) {
+          throw _fieldPermissionDenied();
+        }
+        final candidate = Map<String, dynamic>.of(current.values)
+          ..[lifecycle.stateField] = transition.to;
+        final calculated = definition.calculateValues(
+          candidate,
+          applyDefaults: false,
+        );
+        _schema.validatePayload(definition, calculated);
+        await _requireRowAccess(
+          transaction,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          operation: 'update',
+          values: calculated,
+        );
+        await _validateConditionalRequiredFields(
+          transaction,
+          definition,
+          calculated,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+        );
+        await _validateUniqueConstraints(
+          transaction,
+          definition,
+          calculated,
+          scope,
+          excludingRecordId: recordId,
+        );
+        final nextRevision = current.revision + 1;
+        final now = _clock().toUtc().toIso8601String();
+        final changed = await transaction.update(
+          _recordsTable,
+          {
+            'data_json': canonicalJson(calculated),
+            'revision': nextRevision,
+            'updated_at_utc': now,
+          },
+          where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+            AND organization_id = ? AND company_id = ? AND branch_id = ?
+            AND revision = ? AND document_status = 0
+            AND authority_state = 'LOCAL_ONLY'
+            AND pending_command_id IS NULL AND is_deleted = 0''',
+          whereArgs: [
+            recordId,
+            moduleId,
+            docTypeName,
+            scope.organizationId,
+            scope.companyId,
+            scope.branchId,
+            expectedRevision,
+          ],
+        );
+        if (changed != 1) {
+          throw const ExtensionStoreException(
+            'REVISION_CONFLICT',
+            'The document changed while its transition was being saved.',
+          );
+        }
+        await auditEvents?.appendSuccess(
+          transaction,
+          action: 'record.lifecycle.transition',
+          targetKind: 'record',
+          targetId: recordId,
+          correlationId: correlationId,
+        );
+        await revisionHistory?.appendRevision(
+          transaction,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          recordId: recordId,
+          reason: 'record.lifecycle.transition',
+          previousRevision: current.revision,
+          currentRevision: nextRevision,
+          beforeValues: current.values,
+          afterValues: calculated,
+          definition: definition,
+          revisionId: _identityIds.newLocalIdentityId(),
+          occurredAtUtc: DateTime.parse(now).toUtc(),
+        );
+        final transitioned = LocalExtensionRecord(
+          recordId: recordId,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          scope: scope,
+          schemaVersion: definition.schemaVersion,
+          revision: nextRevision,
+          values: Map.unmodifiable(calculated),
+          updatedAtUtc: DateTime.parse(now),
+          documentStatus: current.documentStatus,
+          authorityState: 'LOCAL_ONLY',
+          readableFields: current.readableFields,
+          writableFields: current.writableFields,
+          creatableFields: current.creatableFields,
+        );
+        return _projectRecord(
+          transaction,
+          transitioned,
+          definition,
+          additionalReadMask: current.readableFields,
+        );
+      }),
+      correlationId: correlationId,
+      targetId: recordId,
+    );
+  }
+
+  @override
   Future<LocalSharedOperationResult> invokeSharedOperation({
     required String sourceModuleId,
     required String sourceDocTypeName,
@@ -2120,8 +2378,19 @@ class LocalRecordRepository
         throw _sharedOperationUnavailable();
       }
       final writeTransaction = transaction;
+      final lifecycle = definition.documentLifecycle;
+      final lifecycleStateId = lifecycle == null
+          ? null
+          : current.values[lifecycle.stateField];
+      final lifecycleState = lifecycle?.state(
+        lifecycleStateId is String ? lifecycleStateId : null,
+      );
       if (current.pendingCommandId != null ||
           current.documentStatus != 0 ||
+          (lifecycle != null &&
+              (lifecycleState == null ||
+                  !lifecycleState.mutable ||
+                  values.containsKey(lifecycle.stateField))) ||
           (current.authorityState == 'CONFLICT' &&
               (current.conflictValues == null ||
                   current.conflictRevision == null ||

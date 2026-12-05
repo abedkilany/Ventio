@@ -741,6 +741,22 @@ class LocalExtensionStore
     creatableFields: creatableFields,
   );
 
+  Future<LocalExtensionRecord> transitionDocument({
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+    required String transitionId,
+    required int expectedRevision,
+  }) => _recordOperations.transitionDocument(
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    recordId: recordId,
+    scope: scope,
+    transitionId: transitionId,
+    expectedRevision: expectedRevision,
+  );
+
   Future<List<LocalExtensionRecord>> getHierarchyDescendants({
     required String moduleId,
     required String docTypeName,

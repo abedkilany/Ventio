@@ -1,5 +1,6 @@
 import 'contracts.dart';
 import 'business_operations.dart';
+import 'document_lifecycle.dart';
 import 'exact_decimal.dart';
 import 'safe_text_pattern.dart';
 
@@ -2197,6 +2198,7 @@ class DocTypeDefinition {
   final List<DocTypeMigration> migrations;
   final DocumentNamingSeries? namingSeries;
   final List<BusinessOperationDefinition> businessOperations;
+  final DocumentLifecycleDefinition? documentLifecycle;
   final List<SharedOperationDefinition> sharedOperations;
   final List<LocalUiActionDefinition> actions;
   final List<CrossFieldValidationRule> crossFieldValidations;
@@ -2226,6 +2228,7 @@ class DocTypeDefinition {
     this.migrations = const [],
     this.namingSeries,
     this.businessOperations = const [],
+    this.documentLifecycle,
     this.sharedOperations = const [],
     this.actions = const [],
     this.crossFieldValidations = const [],
@@ -2353,6 +2356,30 @@ class DocTypeDefinition {
       );
     }
     final fieldsByName = {for (final field in fields) field.name: field};
+    final documentLifecycle = json['documentLifecycle'] == null
+        ? null
+        : DocumentLifecycleDefinition.fromJson(
+            requireMap(json['documentLifecycle'], 'documentLifecycle'),
+          );
+    if (documentLifecycle != null) {
+      final stateField = fieldsByName[documentLifecycle.stateField];
+      if (stateField == null) {
+        throw const ContractError(
+          'INVALID_DOCUMENT_LIFECYCLE',
+          'The lifecycle state field is unavailable.',
+        );
+      }
+      documentLifecycle.validateAgainst(
+        permissionPrefix:
+            'extension.${moduleId.replaceAll('.', '_')}.',
+        fieldType: stateField.type,
+        fieldRequired: stateField.required,
+        fieldReadOnly: stateField.readOnly,
+        fieldDefaultValue: stateField.defaultValue,
+        hasCalculation: stateField.calculation != null,
+        enumValues: stateField.enumValues,
+      );
+    }
     for (final rule in crossFieldValidations) {
       final target = fieldsByName[rule.field];
       final other = fieldsByName[rule.otherField];
@@ -2700,6 +2727,7 @@ class DocTypeDefinition {
       migrations: List.unmodifiable(migrations),
       namingSeries: namingSeries,
       businessOperations: List.unmodifiable(businessOperations),
+      documentLifecycle: documentLifecycle,
       sharedOperations: List.unmodifiable(sharedOperations),
       actions: actions,
       crossFieldValidations: List.unmodifiable(crossFieldValidations),

@@ -24,6 +24,37 @@ const _scope = RecordScope(
   branchId: 's070-branch',
 );
 
+Map<String, dynamic> _documentLifecycle() => {
+  'stateField': 'documentState',
+  'initialState': 'draft',
+  'states': [
+    {'id': 'draft', 'mutable': true, 'deletable': true},
+    {'id': 'submitted', 'mutable': false, 'deletable': false},
+    {'id': 'cancelled', 'mutable': false, 'deletable': false},
+    {'id': 'archived', 'mutable': false, 'deletable': false},
+  ],
+  'transitions': [
+    {
+      'id': 'submit',
+      'from': 'draft',
+      'to': 'submitted',
+      'permission': 'extension.com_example_s070_lifecycle.document.submit',
+    },
+    {
+      'id': 'cancel',
+      'from': 'submitted',
+      'to': 'cancelled',
+      'permission': 'extension.com_example_s070_lifecycle.document.cancel',
+    },
+    {
+      'id': 'archive',
+      'from': 'cancelled',
+      'to': 'archived',
+      'permission': 'extension.com_example_s070_lifecycle.document.archive',
+    },
+  ],
+};
+
 Map<String, dynamic> _taskDefinition() => {
   'name': 'Task',
   'moduleId': _moduleId,
@@ -32,6 +63,7 @@ Map<String, dynamic> _taskDefinition() => {
   'label': 'Task',
   'labelKey': 'extension.com_example_s070_lifecycle.task.label',
   'operations': ['read', 'create', 'update', 'delete'],
+  'documentLifecycle': _documentLifecycle(),
   'permissions': {
     'read': 'extension.com_example_s070_lifecycle.task.read',
     'create': 'extension.com_example_s070_lifecycle.task.create',
@@ -65,11 +97,39 @@ Map<String, dynamic> _taskDefinition() => {
         },
       },
     },
+    {
+      'name': 'documentState',
+      'type': 'enum',
+      'required': true,
+      'readOnly': true,
+      'default': 'draft',
+      'label': 'Document state',
+      'labelKey': 'extension.com_example_s070_lifecycle.task.document_state',
+      'enumValues': ['draft', 'submitted', 'cancelled', 'archived'],
+      'enumLabels': {
+        'draft': {
+          'label': 'Draft',
+          'labelKey': 'extension.com_example_s070_lifecycle.task.draft',
+        },
+        'submitted': {
+          'label': 'Submitted',
+          'labelKey': 'extension.com_example_s070_lifecycle.task.submitted',
+        },
+        'cancelled': {
+          'label': 'Cancelled',
+          'labelKey': 'extension.com_example_s070_lifecycle.task.cancelled',
+        },
+        'archived': {
+          'label': 'Archived',
+          'labelKey': 'extension.com_example_s070_lifecycle.task.archived',
+        },
+      },
+    },
   ],
   'ui': {
     'listColumns': ['title', 'status'],
-    'formFields': ['title', 'status'],
-    'detailFields': ['title', 'status'],
+    'formFields': ['title', 'status', 'documentState'],
+    'detailFields': ['title', 'status', 'documentState'],
   },
 };
 
@@ -81,6 +141,7 @@ Map<String, dynamic> _assetDefinition() => {
   'label': 'Asset',
   'labelKey': 'extension.com_example_s070_lifecycle.asset.label',
   'operations': ['read', 'create', 'update', 'delete'],
+  'documentLifecycle': _documentLifecycle(),
   'permissions': {
     'read': 'extension.com_example_s070_lifecycle.asset.read',
     'create': 'extension.com_example_s070_lifecycle.asset.create',
@@ -103,11 +164,39 @@ Map<String, dynamic> _assetDefinition() => {
       'label': 'Amount',
       'labelKey': 'extension.com_example_s070_lifecycle.asset.amount',
     },
+    {
+      'name': 'documentState',
+      'type': 'enum',
+      'required': true,
+      'readOnly': true,
+      'default': 'draft',
+      'label': 'Document state',
+      'labelKey': 'extension.com_example_s070_lifecycle.asset.document_state',
+      'enumValues': ['draft', 'submitted', 'cancelled', 'archived'],
+      'enumLabels': {
+        'draft': {
+          'label': 'Draft',
+          'labelKey': 'extension.com_example_s070_lifecycle.asset.draft',
+        },
+        'submitted': {
+          'label': 'Submitted',
+          'labelKey': 'extension.com_example_s070_lifecycle.asset.submitted',
+        },
+        'cancelled': {
+          'label': 'Cancelled',
+          'labelKey': 'extension.com_example_s070_lifecycle.asset.cancelled',
+        },
+        'archived': {
+          'label': 'Archived',
+          'labelKey': 'extension.com_example_s070_lifecycle.asset.archived',
+        },
+      },
+    },
   ],
   'ui': {
     'listColumns': ['name'],
-    'formFields': ['name', 'amount'],
-    'detailFields': ['name', 'amount'],
+    'formFields': ['name', 'amount', 'documentState'],
+    'detailFields': ['name', 'amount', 'documentState'],
   },
 };
 
@@ -153,32 +242,19 @@ Future<void> _closeFixture(_Fixture fixture) async {
   await fixture.directory.delete(recursive: true);
 }
 
-Future<void> _setDocumentStatus(
-  _Fixture fixture, {
+Future<LocalExtensionRecord> _submitDocument(
+  LocalExtensionStore store, {
   required String docTypeName,
   required String recordId,
-  required int status,
-}) async {
-  final database = await databaseFactoryFfiNoIsolate.openDatabase(
-    fixture.databasePath,
-  );
-  final changed = await database.update(
-    localRecordsTableName,
-    {'document_status': status},
-    where: '''record_id = ? AND module_id = ? AND doctype_name = ?
-      AND organization_id = ? AND company_id = ? AND branch_id = ?''',
-    whereArgs: [
-      recordId,
-      _moduleId,
-      docTypeName,
-      _scope.organizationId,
-      _scope.companyId,
-      _scope.branchId,
-    ],
-  );
-  await database.close();
-  if (changed != 1) throw StateError('Lifecycle fixture row was not updated.');
-}
+  required int expectedRevision,
+}) => store.transitionDocument(
+  moduleId: _moduleId,
+  docTypeName: docTypeName,
+  recordId: recordId,
+  scope: _scope,
+  transitionId: 'submit',
+  expectedRevision: expectedRevision,
+);
 
 Future<void> _pumpUntilFound(WidgetTester tester, Finder finder) async {
   final deadline = Stopwatch()..start();
@@ -220,12 +296,78 @@ void main() {
           recordId: 'task-locked',
           values: const {'title': 'Keep title', 'status': 'todo'},
         );
-        await _setDocumentStatus(
-          fixture,
+        expect(record.values['documentState'], 'draft');
+        final submitted = await _submitDocument(
+          fixture.store,
           docTypeName: 'Task',
           recordId: record.recordId,
-          status: 1,
+          expectedRevision: record.revision,
         );
+        expect(submitted.values['documentState'], 'submitted');
+        expect(submitted.revision, record.revision + 1);
+        final audit = await LocalAuditTrailService(
+          fixture.store,
+        ).readRecent(limit: 100);
+        expect(
+          audit
+              .where((event) => event.targetId == record.recordId)
+              .map((event) => event.action)
+              .first,
+          'record.lifecycle.transition',
+        );
+        final history = await LocalRecordRevisionHistoryService(
+          fixture.store,
+        ).readHistory(
+          moduleId: _moduleId,
+          docTypeName: 'Task',
+          recordId: record.recordId,
+        );
+        expect(history.first.reason, 'record.lifecycle.transition');
+
+        await expectLater(
+          fixture.store.transitionDocument(
+            moduleId: _moduleId,
+            docTypeName: 'Task',
+            recordId: record.recordId,
+            scope: _scope,
+            transitionId: 'submit',
+            expectedRevision: submitted.revision,
+          ),
+          throwsA(
+            isA<ExtensionStoreException>().having(
+              (error) => error.code,
+              'code',
+              'DOCUMENT_TRANSITION_NOT_ALLOWED',
+            ),
+          ),
+        );
+        await expectLater(
+          fixture.store.transitionDocument(
+            moduleId: _moduleId,
+            docTypeName: 'Task',
+            recordId: record.recordId,
+            scope: _scope,
+            transitionId: 'cancel',
+            expectedRevision: record.revision,
+          ),
+          throwsA(
+            isA<ExtensionStoreException>().having(
+              (error) => error.code,
+              'code',
+              'REVISION_CONFLICT',
+            ),
+          ),
+        );
+        final cancelled = await fixture.store.transitionDocument(
+          moduleId: _moduleId,
+          docTypeName: 'Task',
+          recordId: record.recordId,
+          scope: _scope,
+          transitionId: 'cancel',
+          expectedRevision: submitted.revision,
+        );
+        expect(cancelled.values['documentState'], 'cancelled');
+        expect(cancelled.revision, submitted.revision + 1);
 
         await expectLater(
           fixture.store.updateRecord(
@@ -233,14 +375,14 @@ void main() {
             docTypeName: 'Task',
             recordId: record.recordId,
             scope: _scope,
-            expectedRevision: record.revision,
+            expectedRevision: cancelled.revision,
             values: const {'title': 'Unauthorized edit'},
           ),
           throwsA(
             isA<ExtensionStoreException>().having(
               (error) => error.code,
               'code',
-              'DOCUMENT_NOT_DRAFT',
+              'DOCUMENT_NOT_MUTABLE',
             ),
           ),
         );
@@ -263,8 +405,8 @@ void main() {
           recordId: record.recordId,
           scope: _scope,
         );
-        expect(reopened?.documentStatus, 1);
-        expect(reopened?.revision, record.revision);
+        expect(reopened?.values['documentState'], 'cancelled');
+        expect(reopened?.revision, cancelled.revision);
         expect(reopened?.values['title'], 'Keep title');
       } finally {
         await _closeFixture(fixture);
@@ -284,11 +426,11 @@ void main() {
           recordId: 'task-delete-locked',
           values: const {'title': 'Retain submitted task', 'status': 'todo'},
         );
-        await _setDocumentStatus(
-          fixture,
+        final submitted = await _submitDocument(
+          fixture.store,
           docTypeName: 'Task',
           recordId: record.recordId,
-          status: 1,
+          expectedRevision: record.revision,
         );
 
         await expectLater(
@@ -297,13 +439,13 @@ void main() {
             docTypeName: 'Task',
             recordId: record.recordId,
             scope: _scope,
-            expectedRevision: record.revision,
+            expectedRevision: submitted.revision,
           ),
           throwsA(
             isA<ExtensionStoreException>().having(
               (error) => error.code,
               'code',
-              'DOCUMENT_NOT_DRAFT',
+              'DOCUMENT_DELETE_NOT_ALLOWED',
             ),
           ),
         );
@@ -313,8 +455,152 @@ void main() {
           recordId: record.recordId,
           scope: _scope,
         );
-        expect(retained?.documentStatus, 1);
-        expect(retained?.revision, record.revision);
+        expect(retained?.values['documentState'], 'submitted');
+        expect(retained?.revision, submitted.revision);
+      } finally {
+        await _closeFixture(fixture);
+      }
+    },
+  );
+
+  test(
+    'S070-PERMISSION01 transitions require the declared edge permission',
+    () async {
+      final fixture = await _openFixture();
+      try {
+        final record = await fixture.store.createRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Task',
+          scope: _scope,
+          recordId: 'task-permission',
+          values: const {'title': 'Permission check', 'status': 'todo'},
+        );
+        final member = await fixture.store.createLocalUser(
+          username: 's070_lifecycle_member',
+          displayName: 'S070 Member',
+          password: 'S070-member-password',
+        );
+        final role = await fixture.store.createLocalRole(
+          name: 'S070 Record Updater',
+        );
+        await fixture.store.assignLocalRole(
+          userId: member.userId,
+          roleId: role.roleId,
+        );
+        await fixture.store.setLocalRolePermission(
+          roleId: role.roleId,
+          permission: 'platform.records.update',
+          effect: LocalPermissionEffect.allow,
+        );
+        await fixture.store.setLocalRecordPolicy(
+          roleId: role.roleId,
+          moduleId: _moduleId,
+          docTypeName: 'Task',
+          operation: 'update',
+          effect: 'ALLOW',
+          predicate: const {'op': 'true'},
+        );
+        fixture.store.signOutLocalOwner();
+        await fixture.store.internalAuthenticateLocalUser(
+          username: 's070_lifecycle_member',
+          password: 'S070-member-password',
+        );
+
+        await expectLater(
+          fixture.store.transitionDocument(
+            moduleId: _moduleId,
+            docTypeName: 'Task',
+            recordId: record.recordId,
+            scope: _scope,
+            transitionId: 'submit',
+            expectedRevision: record.revision,
+          ),
+          throwsA(
+            isA<ExtensionStoreException>().having(
+              (error) => error.code,
+              'code',
+              'LOCAL_PERMISSION_DENIED',
+            ),
+          ),
+        );
+
+        fixture.store.signOutLocalOwner();
+        await fixture.store.authenticateLocalOwner(
+          username: _username,
+          password: _password,
+        );
+        final unchanged = await fixture.store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Task',
+          recordId: record.recordId,
+          scope: _scope,
+        );
+        expect(unchanged?.values['documentState'], 'draft');
+        expect(unchanged?.revision, record.revision);
+      } finally {
+        await _closeFixture(fixture);
+      }
+    },
+  );
+
+  test(
+    'S070-ROLLBACK01 failed history append rolls back state and audit together',
+    () async {
+      final fixture = await _openFixture();
+      try {
+        final record = await fixture.store.createRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Task',
+          scope: _scope,
+          recordId: 'task-transition-rollback',
+          values: const {'title': 'Keep draft', 'status': 'todo'},
+        );
+        final database = await databaseFactoryFfiNoIsolate.openDatabase(
+          fixture.databasePath,
+        );
+        await database.execute('''
+          CREATE TRIGGER fail_s070_revision_append
+          BEFORE INSERT ON local_record_revision_history
+          BEGIN
+            SELECT RAISE(ABORT, 'S070 revision history fault');
+          END
+        ''');
+        await database.close();
+
+        await expectLater(
+          _submitDocument(
+            fixture.store,
+            docTypeName: 'Task',
+            recordId: record.recordId,
+            expectedRevision: record.revision,
+          ),
+          throwsA(isA<Exception>()),
+        );
+        final unchanged = await fixture.store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Task',
+          recordId: record.recordId,
+          scope: _scope,
+        );
+        expect(unchanged?.values['documentState'], 'draft');
+        expect(unchanged?.revision, record.revision);
+        final history = await LocalRecordRevisionHistoryService(
+          fixture.store,
+        ).readHistory(
+          moduleId: _moduleId,
+          docTypeName: 'Task',
+          recordId: record.recordId,
+        );
+        expect(history.map((entry) => entry.reason), ['record.create']);
+        final events = await LocalAuditTrailService(
+          fixture.store,
+        ).readRecent(limit: 100);
+        expect(
+          events
+              .where((event) => event.targetId == record.recordId)
+              .map((event) => event.action),
+          ['record.create'],
+        );
       } finally {
         await _closeFixture(fixture);
       }
@@ -335,12 +621,12 @@ void main() {
           values: const {'title': 'Locked task', 'status': 'todo'},
         ),
       ))!;
-      await tester.runAsync(
-        () => _setDocumentStatus(
-          fixture,
+      final submitted = await tester.runAsync(
+        () => _submitDocument(
+          fixture.store,
           docTypeName: 'Task',
           recordId: record.recordId,
-          status: 1,
+          expectedRevision: record.revision,
         ),
       );
 
@@ -375,8 +661,8 @@ void main() {
         ),
       );
       expect(after?.values['status'], 'todo');
-      expect(after?.documentStatus, 1);
-      expect(after?.revision, record.revision);
+      expect(after?.values['documentState'], 'submitted');
+      expect(after?.revision, submitted?.revision);
       expect(
         find.byKey(const ValueKey('kanban-card-task-locked')),
         findsOneWidget,
@@ -397,11 +683,11 @@ void main() {
           recordId: 'asset-locked',
           values: const {'name': 'Original', 'amount': 1},
         );
-        await _setDocumentStatus(
-          fixture,
+        final submitted = await _submitDocument(
+          fixture.store,
           docTypeName: 'Asset',
           recordId: 'asset-locked',
-          status: 1,
+          expectedRevision: 1,
         );
         final source = utf8.encode(
           'id,Name,Amount\nasset-new,New,2\nasset-locked,Changed,3',
@@ -430,7 +716,7 @@ void main() {
         expect(report.succeeded, 0);
         expect(report.failed, 2);
         expect(report.rows.map((row) => row.status), ['ROLLED_BACK', 'FAILED']);
-        expect(report.rows.last.errorCode, 'DOCUMENT_NOT_DRAFT');
+        expect(report.rows.last.errorCode, 'DOCUMENT_NOT_MUTABLE');
         expect(
           await fixture.store.getRecord(
             moduleId: _moduleId,
@@ -447,8 +733,8 @@ void main() {
           scope: _scope,
         );
         expect(locked?.values, {'name': 'Original', 'amount': 1});
-        expect(locked?.revision, 1);
-        expect(locked?.documentStatus, 1);
+        expect(locked?.revision, submitted.revision);
+        expect(locked?.values['documentState'], 'submitted');
         final history = await LocalRecordRevisionHistoryService(
           fixture.store,
         ).readHistory(
@@ -456,7 +742,10 @@ void main() {
           docTypeName: 'Asset',
           recordId: 'asset-locked',
         );
-        expect(history.map((entry) => entry.reason), ['record.create']);
+        expect(history.map((entry) => entry.reason), [
+          'record.lifecycle.transition',
+          'record.create',
+        ]);
         final events = await LocalAuditTrailService(
           fixture.store,
         ).readRecent(limit: 100);
@@ -468,7 +757,7 @@ void main() {
           events
               .where((event) => event.targetId == 'asset-locked')
               .map((event) => event.action),
-          ['record.update', 'record.create'],
+          ['record.lifecycle.transition', 'record.create'],
         );
       } finally {
         await _closeFixture(fixture);

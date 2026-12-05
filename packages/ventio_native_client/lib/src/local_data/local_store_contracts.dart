@@ -179,6 +179,15 @@ abstract interface class LocalRecordOperationsPort {
     Iterable<String>? creatableFields,
   });
 
+  Future<LocalExtensionRecord> transitionDocument({
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+    required String transitionId,
+    required int expectedRevision,
+  });
+
   Future<LocalSharedOperationResult> invokeSharedOperation({
     required String sourceModuleId,
     required String sourceDocTypeName,
