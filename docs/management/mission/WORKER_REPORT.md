@@ -823,3 +823,9 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 ## S072 draft isolation review check deviation
 
 - The S072 reviewer disclosed accidentally running `git diff --check` despite D-W02-003. It returned no output and changed no files. The exact invocation timestamp was not captured; it occurred before `2026-12-05T16:37:23Z`. The reviewer stopped all checks and continued source-only inspection. No product tests were run.
+
+
+## S072 DRAFT03 filesystem-stage coverage gap
+
+- Independent review found DRAFT03's invalid graph constructor throws before `save` runs, so existing-draft preservation after filesystem replacement failure is untested although the trace claims it. Cross-account delete is not directly asserted; platform overwrite behavior for `File.rename` is not established by authored cases.
+- Hold S072 candidate integration for a focused test/trace correction and source-level confirmation of replacement semantics. The earlier disclosed `git diff --check` deviation remains recorded; no further checks were run.

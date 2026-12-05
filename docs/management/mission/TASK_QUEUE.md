@@ -425,3 +425,9 @@ Six programming deliveries remain recognized: S056, S060, S064 and S068 recogniz
 
 - W02-S072-DRAFT-ISOLATION-REVIEW/1 is active in fresh `/workspace/Ventio-wave02-s072-draft-review` / `worker/vads-wave-02-s072-draft-review`, pinned to `dbc93996aa575a6b176275c3835fd4714341f715` / tree `c9612ab79bdc3fc964be4e82beead56f4a1de5b2`. Exact start was not captured and is recorded UNKNOWN.
 - Reviewer disclosed an inadvertent `git diff --check`. It returned no output and made no changes; exact invocation time was not captured, bounded before 16:37:23Z. Reviewer stopped checks and continues source-only review. This is recorded as a D-W02-003 deviation. No product tests ran.
+
+## S072 follow-up review: DRAFT03 filesystem failure gap — 2026-12-05T18:38:40+02:00
+
+- Independent source review completed at 18:38:21+02. It confirms authenticated immutable workspace/user keys and static symlink-parent rejection. However, `S072-DRAFT03` constructs an invalid `ConditionActionGraph` before calling the draft store, so it does not exercise temporary-file write/rename failure; the trace overclaims preservation after replacement failure. The test also lacks a direct cross-account delete assertion.
+- `File.rename` is called without a platform-specific fallback; atomic overwrite semantics across supported platforms are not established by source tests. Add an injectable rename failure or equivalent filesystem boundary test proving the existing draft remains readable after a post-temp replacement failure, cover cross-account delete, and state the platform guarantee accurately before integration.
+- Reviewer disclosed the accidental `git diff --check`; empty output, no file changes, exact invocation time unavailable. This deviation is logged and no further checks were run.
