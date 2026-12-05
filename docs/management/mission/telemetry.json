@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T18:04:40+02:00",
+  "updated_at": "2026-12-05T18:08:36+02:00",
   "candidate": {
     "sha": "592e85a523756ca33150639aa58d73379e24ab54",
     "tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
   },
   "runtime": {
-    "as_of": "2026-12-05T18:04:40+02:00",
+    "as_of": "2026-12-05T18:08:36+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,7 +39,7 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T18:04:40+02:00"
+      "observed_at": "2026-12-05T18:08:36+02:00"
     },
     "developers": [
       {
@@ -57,7 +57,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:04:40+02:00"
+        "observed_at": "2026-12-05T18:08:36+02:00"
       },
       {
         "slot": 2,
@@ -74,15 +74,15 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:04:40+02:00"
+        "observed_at": "2026-12-05T18:08:36+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مسار S071 يضيف معاملات ذرية واختبارات مصدرية؛ مؤلف S072 يضيف واجهة محرر ومسودات محلية منفصلة، والربط والاختبارات المصدرية قيد العمل. S075 محجوب بالتبعيات. لا فحوص منتج.",
-    "next_step_ar": "استكمال الواجهات والاختبارات المصدرية مع مراجعة التفويض والتراجع؛ إبقاء جميع الحالات NOT_RUN حتى تفويض المالك."
+    "current_summary_ar": "S071 أضاف عشرة هويات حالات مصدرية أولية للمعاملة الذرية؛ مراجعة تدقيق رفض الصلاحيات أثناء المعاملة ما زالت مفتوحة. S072 يربط محرر المسودات بصفحة تفاصيل الامتداد. لا فحوص منتج.",
+    "next_step_ar": "استكمال مصدر S071/S072 ومعالجة مراجعة تدقيق الرفض؛ لا تشغيل اختبارات قبل تفويض المالك."
   },
   "tasks": [
     {
@@ -2069,7 +2069,7 @@
       "start_at": "2026-12-05T17:52:57+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T18:03:57+02:00",
+      "observed_at": "2026-12-05T18:08:36+02:00",
       "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
       "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57",
       "worktree": "/workspace/Ventio-wave02-s071-native-adapter",
@@ -2083,12 +2083,13 @@
         "S071 Native integration test source and acceptance trace; no evaluator files"
       ],
       "disposition": "ASSIGNED_SOURCE_ONLY_D003_HOLD",
-      "latest_status": "Heartbeat 18:02:41+02: repository design now checks strict rule/resource/alias catalog, bounds and duplicate targets, active permissions/revisions in one write transaction; reads authorized projected records, evaluates invocations, and applies patches via transaction-scoped ordinary updateRecord. No blockers or checks. Integration cases and trace remain next; expected source delivery about 18:20Z.",
+      "latest_status": "Heartbeat 18:08:03+02: adapter and new execution test source drafted. Ten case identities authored (uncommitted; NOT_RUN): EXEC01–10 cover atomic service, cross-alias snapshots, false condition, current schema, stale revision, role denial, lifecycle rollback, malformed/duplicate targets, deterministic replay and scope denial. Trace pending. Source-review item: preserve deferred audit for transaction-time read/update denials; asked worker to resolve. No checks.",
       "current_paths": [
         "packages/ventio_native_client/lib/src/local_data/local_store_contracts.dart",
         "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
         "packages/ventio_native_client/lib/src/platform/applications/local_application_service.dart",
-        "packages/ventio_native_client/lib/src/records/local_record_repository.dart"
+        "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
+        "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart"
       ]
     },
     {
@@ -2100,7 +2101,7 @@
       "start_at": "2026-12-05T17:52:58+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T18:04:40+02:00",
+      "observed_at": "2026-12-05T18:08:36+02:00",
       "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
       "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57",
       "worktree": "/workspace/Ventio-wave02-s072-authoring",
@@ -2114,10 +2115,12 @@
         "S072-only authored tests and trace; no shared S071 paths"
       ],
       "disposition": "ASSIGNED_SOURCE_ONLY_D003_HOLD",
-      "latest_status": "Heartbeat 18:04:25+02: editor page and separate device-local draft store authored. Editor models branch/action/end nodes, typed field/operator clauses, set/create/update/show-message actions, validate-before-save and draft-only notice. Route wiring, locale keys, nested-clause preservation refinement, UI cases and trace pending. No blockers/checks.",
+      "latest_status": "Heartbeat 18:08:26+02: editor, local draft store, ExtensionDetailsPage and Native English messages in progress. Route is being moved outside active-extension-only controls so inactive drafts can be authored. UI/store cases and Stage072 trace pending. No checks/blocker.",
       "current_paths": [
         "packages/ventio_native_client/lib/src/application_builder/local_condition_action_graph_draft_store.dart",
-        "packages/ventio_native_client/lib/src/application_builder/condition_action_graph_editor_page.dart"
+        "packages/ventio_native_client/lib/src/application_builder/condition_action_graph_editor_page.dart",
+        "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
+        "packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart"
       ]
     },
     {
@@ -6091,7 +6094,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:04:40+02:00"
+        "observed_at": "2026-12-05T18:08:36+02:00"
       },
       {
         "slot": 2,
@@ -6108,14 +6111,14 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:04:40+02:00"
+        "observed_at": "2026-12-05T18:08:36+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مسار S071 يضيف معاملات ذرية واختبارات مصدرية؛ مؤلف S072 يضيف واجهة محرر ومسودات محلية منفصلة، والربط والاختبارات المصدرية قيد العمل. S075 محجوب بالتبعيات. لا فحوص منتج.",
+    "current_summary_ar": "S071 أضاف عشرة هويات حالات مصدرية أولية للمعاملة الذرية؛ مراجعة تدقيق رفض الصلاحيات أثناء المعاملة ما زالت مفتوحة. S072 يربط محرر المسودات بصفحة تفاصيل الامتداد. لا فحوص منتج.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -6605,12 +6608,12 @@
         "attempt": 1
       }
     ],
-    "next_step_ar": "استكمال الواجهات والاختبارات المصدرية مع مراجعة التفويض والتراجع؛ إبقاء جميع الحالات NOT_RUN حتى تفويض المالك."
+    "next_step_ar": "استكمال مصدر S071/S072 ومعالجة مراجعة تدقيق الرفض؛ لا تشغيل اختبارات قبل تفويض المالك."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T18:04:40+02:00",
+    "checkpoint_at": "2026-12-05T18:08:36+02:00",
     "same_wave": true,
     "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
     "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57",
@@ -6623,7 +6626,7 @@
     "timestamps_offset_aware": true,
     "remaining_blockers": [
       "D-W02-003 prohibits product tests, analyzers, formatters, checks, builds, CI and retries; new authored cases remain NOT_RUN.",
-      "S071 Native transaction adapter is active; delivery remains pending.",
+      "S071 Native transaction adapter is active; review deferred audit behavior for transaction-time read/update denials before delivery.",
       "S072 visual authoring is active; activation and runtime remain gated on S071 Native.",
       "S075 runtime is blocked on S071-S074: no durable local event catalog/outbox, S071 transactional executor, S072 activation/runtime or S074 fetch runtime is present.",
       "S061 whitespace-only check deviation remains disclosed."

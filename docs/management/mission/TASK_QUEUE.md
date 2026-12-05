@@ -339,3 +339,9 @@ Six programming deliveries remain recognized: S056, S060, S064 and S068 recogniz
 
 - At 18:04:25+02, the authoring worker reports new `condition_action_graph_editor_page.dart` alongside the isolated local draft store. The editor models branch/action/end nodes, typed field/operator clauses, set/create/update/show-message actions, validate-before-save and a draft-only notice.
 - Route wiring, locale keys, nested-clause preservation refinement, UI case source and acceptance trace remain pending. No blocker/checks. Candidate is unchanged and no cases have run.
+
+## S071 execution cases and S072 route heartbeat — 2026-12-05T18:08:36+02:00
+
+- S071 worker heartbeat 18:08:03+02 reports ten authored but uncommitted Native execution case identities `S071-NATIVE-EXEC01`–`EXEC10`; all are NOT_RUN. They cover atomic apply, per-invocation cross-alias snapshots, false-condition no-write, current schema, stale revision, role denial, lifecycle rollback, malformed/duplicate targets, deterministic replay and scope denial. Trace still pending.
+- Source review flagged deferred-audit behavior for transaction-time read/update permission denials; this has been sent to the worker for resolution before delivery. No checks ran.
+- S072 heartbeat 18:08:26+02 reports editor, local draft store, `ExtensionDetailsPage` and Native English message changes. Route wiring is being placed outside active-only controls so local drafts can be authored without activating a package. UI/store cases and trace remain pending; no checks/blocker.

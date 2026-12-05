@@ -733,3 +733,9 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 ## S072 authoring UI heartbeat — 2026-12-05T18:04:40+02:00
 
 - At 18:04:25+02, the isolated S072 authoring worker reports the editor page and draft store. Branch/action/end nodes, typed clauses and actions, validate-before-save, and a draft-only notice are represented. Route/locale wiring, nested-clause preservation, authored UI cases and trace remain in progress. No blocker or checks.
+
+
+## S071 execution-source and S072 route heartbeat — 2026-12-05T18:08:36+02:00
+
+- S071 has ten authored, currently uncommitted execution identities `S071-NATIVE-EXEC01`–`EXEC10`. All remain NOT_RUN. Scope includes cross-alias snapshots, false-condition skipping, revalidation, stale revisions, permission denial, lifecycle rollback, malformed inputs and replay. Trace is pending. Deferred audit behavior for transaction-time read/update denials is a source-review item sent to the worker before delivery.
+- S072 now includes the editor, local draft store, `ExtensionDetailsPage` and localization paths. Route is being wired outside active-extension-only controls. Test sources and trace remain pending. No checks ran; D-W02-003 remains binding.
