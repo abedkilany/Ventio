@@ -64,6 +64,17 @@ Map<String, dynamic> _calendarMetadata() => {
 DocTypeDefinition _calendarDefinition() =>
     DocTypeDefinition.fromJson(_calendarMetadata());
 
+Future<void> _pumpUntilFound(WidgetTester tester, Finder finder) async {
+  const attempts = 80;
+  const interval = Duration(milliseconds: 25);
+  for (var attempt = 0; attempt < attempts; attempt++) {
+    if (finder.evaluate().isNotEmpty) return;
+    await tester.runAsync(() => Future<void>.delayed(interval));
+    await tester.pump(const Duration(milliseconds: 25));
+  }
+  expect(finder, findsOneWidget);
+}
+
 Future<LocalExtensionStore> _openCalendarStore(String path) =>
     LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
@@ -232,7 +243,10 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await _pumpUntilFound(
+        tester,
+        find.text('Calendar events are unavailable for the current session.'),
+      );
 
       expect(
         find.text('Calendar events are unavailable for the current session.'),
@@ -262,6 +276,10 @@ void main() {
         username: 's064-calendar-owner',
         password: 'S064-Calendar-Owner-Password-2026!',
       );
+      await store.authenticateLocalOwner(
+        username: 's064-calendar-owner',
+        password: 'S064-Calendar-Owner-Password-2026!',
+      );
       await store.createExtension(
         moduleId: _calendarModule,
         displayName: 'S064 Calendar',
@@ -281,24 +299,29 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await _pumpUntilFound(tester, find.byTooltip('Create event'));
       await tester.tap(find.byTooltip('Create event'));
-      await tester.pumpAndSettle();
+      await _pumpUntilFound(tester, find.byType(DynamicRecordFormPage));
       expect(find.byType(DynamicRecordFormPage), findsOneWidget);
 
       await tester.enterText(find.byType(TextFormField).last, 'Created event');
       await tester.tap(find.text('Save on device'));
-      await tester.pumpAndSettle();
-      expect(find.text('Created event'), findsOneWidget);
+      await _pumpUntilFound(tester, find.text('Created event'));
 
-      await tester.tap(find.text('Created event').first);
+      await tester.tap(find.text('Month'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Created event').first);
-      await tester.pumpAndSettle();
+      await tester.tap(find.text('Day').last);
+      await _pumpUntilFound(tester, find.text('Created event'));
+      final eventTile = find.ancestor(
+        of: find.text('Created event'),
+        matching: find.byType(ListTile),
+      );
+      await tester.tap(eventTile.first);
+      await _pumpUntilFound(tester, find.byType(DynamicRecordFormPage));
       expect(find.byType(DynamicRecordFormPage), findsOneWidget);
       await tester.enterText(find.byType(TextFormField).last, 'Updated event');
       await tester.tap(find.text('Save changes'));
-      await tester.pumpAndSettle();
+      await _pumpUntilFound(tester, find.text('Updated event'));
 
       final records = await LocalApplicationService(store).listRecords(
         moduleId: _calendarModule,
