@@ -751,3 +751,10 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 
 - Worker commit `be069b451abe8ed5164e87e5f54d7052272527a8` / tree `7c806cf637f762cb52b99befd06c9723f9e4474c` was delivered from clean `/workspace/Ventio-wave02-s071-native-adapter` / `worker/vads-wave-02-s071-native-adapter` at 18:11:16+02. Changes span the Native operation port, extension-store/application-service forwarding, atomic repository executor, 12-case test source and updated trace.
 - All 12 new execution identities are recorded and NOT_RUN. Source claims one transaction, current schema/permission/revision checks, scoped authorized snapshots, ordinary updates, deferred denial audit and rollback. Coordinator source review is pending. No tests or product checks ran; no central acceptance is implied.
+
+
+## S071 source blocker and scope fix — 2026-12-05T18:14:42+02:00
+
+- Coordinator and independent reviewer found `requireBusinessRulePermission` out of lexical scope in the first adapter delivery. The reviewer confirmed the local declaration at lines 603–624 is inside `applyLocalCsvImport`; calls at 998/1000/1003 belong to `applyBusinessRuleBatch`. This is a source-level compile blocker.
+- Focused fix commit `a9107e1ffc6b22a823b9a91f87fb89703ad6af03` / tree `41486e31cafcd7d08d2186a684497e4ba22830b5` moves the helper into the S071 callback where used and preserves deferred denial audit after rollback. All 12 cases remain NOT_RUN. Fix is not yet integrated pending remaining independent review.
+- No tests or product checks ran. S072 authoring remains active and disjoint.

@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T18:11:56+02:00",
+  "updated_at": "2026-12-05T18:14:42+02:00",
   "candidate": {
     "sha": "592e85a523756ca33150639aa58d73379e24ab54",
     "tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
   },
   "runtime": {
-    "as_of": "2026-12-05T18:11:56+02:00",
+    "as_of": "2026-12-05T18:14:42+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,7 +39,7 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T18:11:56+02:00"
+      "observed_at": "2026-12-05T18:14:42+02:00"
     },
     "developers": [
       {
@@ -57,15 +57,32 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:10:24+02:00"
+        "observed_at": "2026-12-05T18:14:42+02:00"
+      },
+      {
+        "slot": 3,
+        "id": "/root/s070_preflight",
+        "status": "REVIEWING",
+        "task_id": "W02-S071-NATIVE-REVIEW",
+        "attempt": 1,
+        "stage": "071",
+        "assignment_at": "2026-12-05T18:12:30+02:00",
+        "started_at": "2026-12-05T18:12:49+02:00",
+        "worktree": "/workspace/Ventio-wave02-s071-native-review",
+        "branch": "worker/vads-wave-02-s071-native-review",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T18:14:42+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "سُلّم adapter معاملات S071 مع 12 حالة مصدرية NOT_RUN؛ مراجعة المستودع/التفويض/التراجع جارية. مؤلف S072 نشط. لا فحوص منتج.",
-    "next_step_ar": "مراجعة adapter S071 وتكامل المصدر إذا اجتاز المراجعة؛ مواصلة واجهة S072 دون تفعيل. لا فحوص دون تفويض المالك."
+    "current_summary_ar": "مراجعة مستقلة أكدت أن helper صلاحية S071 كان خارج نطاقه؛ تم تسليم إصلاح معزول وننتظر مراجعة بقية المسار قبل الدمج. S072 نشط. لا فحوص منتج.",
+    "next_step_ar": "مراجعة إصلاح النطاق ومسار المعاملة بالكامل، ثم دمج المصدر وتسجيل الحدث إذا اجتاز المراجعة؛ متابعة S072. لا اختبارات دون تفويض المالك."
   },
   "tasks": [
     {
@@ -2126,6 +2143,58 @@
       "disposition": "READ_ONLY_PREFLIGHT_DELIVERED_RUNTIME_BLOCKED_ON_S071_S072_S073_S074",
       "latest_status": "Read-only preflight complete. S075 requires event catalog/outbox and completed S071-S074 runtime contracts; no S075-specific source exists. Proposed cases are planning only and NOT_RUN. No edits/checks.",
       "current_paths": []
+    },
+    {
+      "task_id": "W02-S071-NATIVE-SCOPE-FIX",
+      "attempt": 1,
+      "stage_id": "071",
+      "agent_id": "/root/s064_calendar",
+      "assignment_at": "2026-12-05T18:13:30+02:00",
+      "start_at": "2026-12-05T18:13:53+02:00",
+      "delivery_at": "2026-12-05T18:14:39+02:00",
+      "integration_at": null,
+      "observed_at": "2026-12-05T18:14:42+02:00",
+      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
+      "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57",
+      "worktree": "/workspace/Ventio-wave02-s071-native-scopefix",
+      "branch": "worker/vads-wave-02-s071-native-scopefix",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/records/local_record_repository.dart; focused lexical-scope fix only"
+      ],
+      "disposition": "FOCUSED_SOURCE_FIX_DELIVERED_PENDING_REVIEW_D003_HOLD",
+      "latest_status": "Moved `requireBusinessRulePermission` into the S071 transaction callback where used. Deferred denial audit still persists after rollback. Commit a9107e1, tree 41486e31. No checks.",
+      "current_paths": [],
+      "branch_head": "a9107e1ffc6b22a823b9a91f87fb89703ad6af03",
+      "branch_tree": "41486e31cafcd7d08d2186a684497e4ba22830b5"
+    },
+    {
+      "task_id": "W02-S071-NATIVE-REVIEW",
+      "attempt": 1,
+      "stage_id": "071",
+      "agent_id": "/root/s070_preflight",
+      "assignment_at": "2026-12-05T18:12:30+02:00",
+      "start_at": "2026-12-05T18:12:49+02:00",
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T18:14:42+02:00",
+      "candidate_sha": "be069b451abe8ed5164e87e5f54d7052272527a8",
+      "candidate_tree": "7c806cf637f762cb52b99befd06c9723f9e4474c",
+      "worktree": "/workspace/Ventio-wave02-s071-native-review",
+      "branch": "worker/vads-wave-02-s071-native-review",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "READ_ONLY source review of S071 Native adapter delivery; no edits/checks"
+      ],
+      "disposition": "INDEPENDENT_SOURCE_REVIEW_ACTIVE",
+      "latest_status": "Independent reviewer confirms the requireBusinessRulePermission helper at local_record_repository.dart:603 is scoped inside applyLocalCsvImport but called from applyBusinessRuleBatch at :998/:1000/:1003, a source compile blocker. Review remains active on remaining transaction/auth/audit semantics.",
+      "current_paths": []
     }
   ],
   "stage_times": {
@@ -2310,9 +2379,9 @@
     }
   ],
   "coverage": {
-    "task_ledger": "75 unique task IDs / 78 attempts; one active isolated developer; no product verification under D-W02-003.",
-    "task_count_known": 75,
-    "task_attempts_known": 78,
+    "task_ledger": "77 unique task IDs / 80 attempts; two active isolated developers (S072 authoring and S071 independent source review); no product verification under D-W02-003.",
+    "task_count_known": 77,
+    "task_attempts_known": 80,
     "task_total": null,
     "source_inventory": "partial canonical inventory of 163 authored/materially updated cases; complete=false",
     "known_executable_cases": 163,
@@ -5237,7 +5306,7 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S071_ADAPTER_SOURCE_DELIVERED_REVIEW_PENDING_S072_AUTHORING_ACTIVE_S075_BLOCKED",
+    "disposition": "S071_SOURCE_SCOPE_FIX_DELIVERED_REVIEW_ACTIVE_CANDIDATE_INTEGRATION_PENDING_S072_AUTHORING_ACTIVE_S075_BLOCKED",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -5299,11 +5368,13 @@
       "W02-S073-PREFLIGHT/1",
       "W02-S071-NATIVE-ADAPTER/1",
       "W02-S072-AUTHORING/1",
-      "W02-S075-PREFLIGHT/1"
+      "W02-S075-PREFLIGHT/1",
+      "W02-S071-NATIVE-REVIEW/1",
+      "W02-S071-NATIVE-SCOPE-FIX/1"
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T18:11:56+02:00"
+    "updated_at": "2026-12-05T18:14:42+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -6205,14 +6276,31 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:10:24+02:00"
+        "observed_at": "2026-12-05T18:14:42+02:00"
+      },
+      {
+        "slot": 3,
+        "id": "/root/s070_preflight",
+        "status": "REVIEWING",
+        "task_id": "W02-S071-NATIVE-REVIEW",
+        "attempt": 1,
+        "stage": "071",
+        "assignment_at": "2026-12-05T18:12:30+02:00",
+        "started_at": "2026-12-05T18:12:49+02:00",
+        "worktree": "/workspace/Ventio-wave02-s071-native-review",
+        "branch": "worker/vads-wave-02-s071-native-review",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T18:14:42+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "سُلّم adapter معاملات S071 مع 12 حالة مصدرية NOT_RUN؛ مراجعة المستودع/التفويض/التراجع جارية. مؤلف S072 نشط. لا فحوص منتج.",
+    "current_summary_ar": "مراجعة مستقلة أكدت أن helper صلاحية S071 كان خارج نطاقه؛ تم تسليم إصلاح معزول وننتظر مراجعة بقية المسار قبل الدمج. S072 نشط. لا فحوص منتج.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -6716,14 +6804,30 @@
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
         "attempt": 1
+      },
+      {
+        "slot": 1,
+        "id": "/root/s064_calendar",
+        "status": "COMPLETED_FOCUSED_SOURCE_FIX",
+        "stage": "071",
+        "task_id": "W02-S071-NATIVE-SCOPE-FIX/1",
+        "started_at": "2026-12-05T18:13:53+02:00",
+        "delivered_at": "2026-12-05T18:14:39+02:00",
+        "worktree": "/workspace/Ventio-wave02-s071-native-scopefix",
+        "branch": "worker/vads-wave-02-s071-native-scopefix",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "attempt": 1
       }
     ],
-    "next_step_ar": "مراجعة adapter S071 وتكامل المصدر إذا اجتاز المراجعة؛ مواصلة واجهة S072 دون تفعيل. لا فحوص دون تفويض المالك."
+    "next_step_ar": "مراجعة إصلاح النطاق ومسار المعاملة بالكامل، ثم دمج المصدر وتسجيل الحدث إذا اجتاز المراجعة؛ متابعة S072. لا اختبارات دون تفويض المالك."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T18:11:56+02:00",
+    "checkpoint_at": "2026-12-05T18:14:42+02:00",
     "same_wave": true,
     "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
     "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57",
@@ -6736,7 +6840,7 @@
     "timestamps_offset_aware": true,
     "remaining_blockers": [
       "D-W02-003 prohibits product tests, analyzers, formatters, checks, builds, CI and retries; all authored cases remain NOT_RUN.",
-      "S071 Native adapter source delivered; coordinator review and candidate integration pending.",
+      "S071 source had a confirmed lexical-scope compile blocker. Focused fix a9107e1 delivered; independent source review and candidate integration remain pending.",
       "S072 visual authoring UI, tests and trace remain in progress; activation/runtime depend on S071 Native.",
       "S075 runtime is blocked on S071-S074: no durable local event catalog/outbox, S071 transactional executor, S072 activation/runtime or S074 fetch runtime is present.",
       "S061 whitespace-only check deviation remains disclosed."
