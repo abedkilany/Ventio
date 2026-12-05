@@ -22,6 +22,11 @@ Future<void> _openNavigation(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+// These shell-only widget regressions cover layout and route-stack mechanics.
+// Authorization assertions use the real LocalExtensionStore boundary in the
+// dedicated S044 security suite.
+Future<void> _allowShellFixtureSection(String sectionId) async {}
+
 Widget _app({
   bool admin = true,
   VoidCallback? onSignOut,
@@ -29,6 +34,7 @@ Widget _app({
   VentioSidebarPreferences? preferences,
 }) => MaterialApp(
   home: VentioWorkspaceShell(
+    authorizeSection: _allowShellFixtureSection,
     sidebarPreferenceScope: scope,
     sidebarPreferences: preferences ?? _MemoryPreferences(),
     connectionLabel: 'Last session verified',
@@ -123,6 +129,59 @@ void main() {
   });
 
   testWidgets(
+    'unknown direct section selection leaves the safe root selected',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: VentioWorkspaceShell(
+            authorizeSection: _allowShellFixtureSection,
+            connectionLabel: 'Local workspace',
+            connectionIcon: Icons.home_outlined,
+            onRefresh: () {},
+            sections: [
+              VentioWorkspaceSection(
+                id: 'home',
+                label: 'Home',
+                icon: Icons.home_outlined,
+                builder: (context) => Column(
+                  children: [
+                    const Text('Safe home root'),
+                    TextButton(
+                      onPressed: () => VentioWorkspaceShell.selectSection(
+                        context,
+                        'removed',
+                      ),
+                      child: const Text('Select removed section'),
+                    ),
+                  ],
+                ),
+              ),
+              VentioWorkspaceSection(
+                id: 'applications',
+                label: 'Applications',
+                icon: Icons.apps_outlined,
+                builder: (_) => const Text('Applications root'),
+              ),
+            ],
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Select removed section'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Safe home root'), findsOneWidget);
+      expect(find.text('Applications root'), findsNothing);
+      expect(find.text('removed'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
     'detail stays in shell and section switching asks before leaving',
     (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
@@ -133,6 +192,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: VentioWorkspaceShell(
+            authorizeSection: _allowShellFixtureSection,
             navigatorKey: navigator,
             connectionLabel: 'Online · last check',
             connectionIcon: Icons.cloud_done_outlined,
@@ -197,6 +257,7 @@ void main() {
     final navigator = GlobalKey<NavigatorState>();
     Widget app(bool allowed) => MaterialApp(
       home: VentioWorkspaceShell(
+        authorizeSection: _allowShellFixtureSection,
         navigatorKey: navigator,
         connectionLabel: 'Online · last check',
         connectionIcon: Icons.cloud_done_outlined,
@@ -252,6 +313,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: VentioWorkspaceShell(
+              authorizeSection: _allowShellFixtureSection,
               navigatorKey: navigator,
               connectionLabel: 'Online · last check',
               connectionIcon: Icons.cloud_done_outlined,

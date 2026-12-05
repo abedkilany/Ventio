@@ -1,0 +1,255 @@
+{
+  "schemaVersion": 1,
+  "project": "Ventio",
+  "stage": "001",
+  "runId": "20261201T183353250Z",
+  "mode": "full-local-windows-gate",
+  "status": "PASS",
+  "startedAt": "2026-12-01T20:33:53.2596924+02:00",
+  "updatedAt": "2026-12-01T20:34:08.1800436+02:00",
+  "finishedAt": "2026-12-01T20:34:08.1799920+02:00",
+  "exitCode": 0,
+  "evidenceRoot": "docs/evidence/integration-mission/2026-12-01/s036-targeted/stage036-clone-ui",
+  "toolchain": {
+    "flutterVersion": "3.44.1",
+    "flutterChannel": "stable",
+    "dartVersion": "3.12.1",
+    "powerShellVersion": "7.6.9",
+    "architecture": "AMD64",
+    "flutterExecutable": "C:\\flutter\\bin\\flutter.bat",
+    "dartExecutable": "C:\\flutter\\bin\\dart.bat",
+    "windowsDevice": {
+      "name": "Windows",
+      "id": "windows",
+      "isSupported": true,
+      "targetPlatform": "windows-x64",
+      "emulator": false,
+      "sdk": "Microsoft Windows [Version 10.0.26300.9974]",
+      "capabilities": {
+        "hotReload": true,
+        "hotRestart": true,
+        "screenshot": false,
+        "flutterExit": true,
+        "hardwareRendering": false,
+        "startPaused": true
+      }
+    }
+  },
+  "scope": [
+    "Selected verification operation: single-test"
+  ],
+  "excludedScope": [
+    "ventio_host, ventio_host_api and ventio_postgres package suites",
+    "live Host or PostgreSQL service tests",
+    "Android and synchronization integration tests",
+    "installer execution or changes to existing installations",
+    "Windows Release build and payload verification deferred",
+    "All verification operations not selected in this targeted run"
+  ],
+  "operation": "single-test",
+  "testPath": "test/application_manager/stage036_application_cloning_test.dart",
+  "testName": "Extension Details reviews clone identity and creates an empty draft",
+  "releaseRequested": false,
+  "commands": [
+    {
+      "id": "toolchain-preflight",
+      "name": "Pinned Windows toolchain and Windows desktop device preflight",
+      "command": "flutter --version --machine; dart --version; flutter devices --machine",
+      "status": "PASS",
+      "startedAt": "2026-12-01T20:33:53.2596924+02:00",
+      "finishedAt": "2026-12-01T20:33:56.4316936+02:00",
+      "exitCode": 0,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "toolchain": {
+        "flutterVersion": "3.44.1",
+        "flutterChannel": "stable",
+        "dartVersion": "3.12.1",
+        "powerShellVersion": "7.6.9",
+        "architecture": "AMD64",
+        "flutterExecutable": "C:\\flutter\\bin\\flutter.bat",
+        "dartExecutable": "C:\\flutter\\bin\\dart.bat",
+        "windowsDevice": {
+          "name": "Windows",
+          "id": "windows",
+          "isSupported": true,
+          "targetPlatform": "windows-x64",
+          "emulator": false,
+          "sdk": "Microsoft Windows [Version 10.0.26300.9974]",
+          "capabilities": {
+            "hotReload": true,
+            "hotRestart": true,
+            "screenshot": false,
+            "flutterExit": true,
+            "hardwareRendering": false,
+            "startPaused": true
+          }
+        }
+      },
+      "log": null
+    },
+    {
+      "id": "dependency-resolution",
+      "name": "Resolve the pinned dependency lockfile offline",
+      "command": "C:\\flutter\\bin\\flutter.bat pub get --enforce-lockfile --offline",
+      "workingDirectory": "packages/ventio_native_client",
+      "status": "PASS",
+      "startedAt": "2026-12-01T20:33:56.5803774+02:00",
+      "finishedAt": "2026-12-01T20:34:01.4333438+02:00",
+      "exitCode": 0,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "total": null,
+      "log": "docs/evidence/integration-mission/2026-12-01/s036-targeted/stage036-clone-ui/dependency-resolution.log",
+      "failureDetails": [],
+      "skipDetails": [],
+      "artifactDetails": [],
+      "error": null
+    },
+    {
+      "id": "native-tests",
+      "name": "Targeted test: test/application_manager/stage036_application_cloning_test.dart Extension Details reviews clone identity and creates an empty draft",
+      "command": "C:\\flutter\\bin\\flutter.bat test --no-pub --reporter=json --plain-name \"Extension Details reviews clone identity and creates an empty draft\" test/application_manager/stage036_application_cloning_test.dart",
+      "workingDirectory": "packages/ventio_native_client",
+      "status": "PASS",
+      "startedAt": "2026-12-01T20:34:01.4562361+02:00",
+      "finishedAt": "2026-12-01T20:34:08.1015920+02:00",
+      "exitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "total": 1,
+      "log": "docs/evidence/integration-mission/2026-12-01/s036-targeted/stage036-clone-ui/native-tests.log",
+      "failureDetails": [],
+      "skipDetails": [],
+      "artifactDetails": [],
+      "error": null
+    }
+  ],
+  "plan": [
+    {
+      "id": "toolchain-preflight",
+      "name": "Pinned Windows toolchain and Windows desktop device preflight",
+      "status": "PASS",
+      "updatedAt": "2026-12-01T20:33:56.4378030+02:00"
+    },
+    {
+      "id": "dependency-resolution",
+      "name": "Offline lockfile dependency resolution",
+      "status": "PASS",
+      "updatedAt": "2026-12-01T20:34:01.4362822+02:00"
+    },
+    {
+      "id": "native-format",
+      "name": "Native Client formatter",
+      "status": "NOT-RUN",
+      "updatedAt": "2026-12-01T20:33:56.5132036+02:00"
+    },
+    {
+      "id": "native-analyze",
+      "name": "Native Client analyzer",
+      "status": "NOT-RUN",
+      "updatedAt": "2026-12-01T20:33:56.5174482+02:00"
+    },
+    {
+      "id": "core-dependency-resolution",
+      "name": "Prepare Core formatter package metadata offline",
+      "status": "NOT-RUN",
+      "updatedAt": "2026-12-01T20:33:56.5214759+02:00"
+    },
+    {
+      "id": "core-format",
+      "name": "Core formatter",
+      "status": "NOT-RUN",
+      "updatedAt": "2026-12-01T20:33:56.5254774+02:00"
+    },
+    {
+      "id": "core-contracts",
+      "name": "Core unit harness",
+      "status": "NOT-RUN",
+      "updatedAt": "2026-12-01T20:33:56.5293713+02:00"
+    },
+    {
+      "id": "core-wave2-contracts",
+      "name": "Core declarative contract harness",
+      "status": "NOT-RUN",
+      "updatedAt": "2026-12-01T20:33:56.5339352+02:00"
+    },
+    {
+      "id": "native-tests",
+      "name": "Native Client unit and widget suite",
+      "status": "PASS",
+      "updatedAt": "2026-12-01T20:34:08.1413876+02:00"
+    },
+    {
+      "id": "windows-sqlite-integration",
+      "name": "Windows platform SQLite integration",
+      "status": "NOT-RUN",
+      "updatedAt": "2026-12-01T20:33:56.5408827+02:00"
+    },
+    {
+      "id": "windows-builder-integration",
+      "name": "Windows declarative Builder integration",
+      "status": "NOT-RUN",
+      "updatedAt": "2026-12-01T20:33:56.5449414+02:00"
+    },
+    {
+      "id": "windows-release-build",
+      "name": "Windows Release package build",
+      "status": "NOT-RUN",
+      "updatedAt": "2026-12-01T20:33:56.5488940+02:00"
+    },
+    {
+      "id": "windows-release-payload",
+      "name": "Windows Release payload inspection",
+      "status": "NOT-RUN",
+      "updatedAt": "2026-12-01T20:33:56.5531143+02:00"
+    }
+  ],
+  "totals": {
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "total": 1,
+    "artifactChecksPassed": 0,
+    "artifactChecksFailed": 0
+  },
+  "failedTests": [],
+  "skippedTests": [],
+  "unexpectedSkips": [],
+  "tempDataRoot": "C:\\Users\\User\\AppData\\Local\\Temp\\ventio-stage001-20261201T183353250Z",
+  "tempDataRetained": false,
+  "tempDataCleanup": "removed after successful run",
+  "environmentIsolation": {
+    "redirectedTempVariables": [
+      "TEMP",
+      "TMP"
+    ],
+    "clearedOptInAndServiceVariables": [
+      "VENTIO_ALLOW_DATABASE_TESTS",
+      "VENTIO_TEST_DATABASE_URL",
+      "VENTIO_TEST_RUNTIME_DATABASE_URL",
+      "VENTIO_TEST_ADMIN_DATABASE_URL",
+      "VENTIO_TEST_API_ADMIN_DATABASE_URL",
+      "VENTIO_CLIENT_HOST_ENDPOINT",
+      "VENTIO_CLIENT_HOST_WRITER_TOKEN",
+      "VENTIO_CLIENT_HOST_READER_TOKEN",
+      "VENTIO_CLIENT_HOST_TENANT",
+      "VENTIO_CLIENT_HOST_COMPANY",
+      "VENTIO_CLIENT_HOST_BRANCH",
+      "VENTIO_CLIENT_HOST_TRUSTED_CERTIFICATE",
+      "VENTIO_DIAGNOSTICS_ENDPOINT",
+      "VENTIO_DIAGNOSTICS_TOKEN",
+      "VENTIO_DIAGNOSTICS_TENANT",
+      "VENTIO_DIAGNOSTICS_COMPANY",
+      "VENTIO_DIAGNOSTICS_BRANCH",
+      "VENTIO_DIAGNOSTICS_EXPECTED_CORRELATION",
+      "VENTIO_APP_SUPPORT_DIRECTORY"
+    ],
+    "valuesRecorded": false
+  },
+  "failureProbe": null,
+  "error": null
+}

@@ -1,0 +1,65 @@
+COMMAND: flutter test --no-pub test/application_manager/stage009_constraints_test.dart test/application_manager/extension_store_test.dart --reporter expanded --timeout 240s
+00:00 +0: loading V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart
+00:00 +0: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: (setUpAll)
+00:00 +0: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: unique and composite constraints enforce case, null and sanitized failures
+00:00 +1: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:00 +2: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: references enforce target type, exact scope and prevent target deletion
+00:00 +3: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: deletion scans references in typed child rows
+00:00 +4: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Extension metadata and lifecycle survive database reopen
+00:00 +5: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:00 +6: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:00 +7: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:01 +8: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:01 +9: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:01 +10: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:01 +11: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:01 +12: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:01 +13: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:01 +14: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:01 +15: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:01 +16: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:01 +17: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:01 +18: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:01 +19: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:02 +20: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:02 +21: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:02 +22: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:02 +23: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:02 +24: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:02 +25: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:02 +26: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:02 +27: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:02 +28: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:02 +29: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:02 +30: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:02 +31: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:03 +32: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:03 +33: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:03 +34: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:03 +35: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:03 +36: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:03 +37: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:03 +38: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:03 +39: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Search filters before paging when a DocType exceeds one thousand rows
+00:03 +40: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Search filters before paging when a DocType exceeds one thousand rows
+00:03 +41: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Search filters before paging when a DocType exceeds one thousand rows
+00:06 +42: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Record filters and ordering run in SQLite using declared fields
+00:06 +43: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Search treats user wildcards as literal text
+00:06 +44: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Local record engine enforces each DocType operation declaration
+00:06 +45: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Relationships cannot cross organization, company or branch scope
+00:06 +46: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom fields persist in an owner-bound overlay without rewriting base metadata
+00:06 +47: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom field collisions and invalid overlays roll back atomically
+00:06 +48: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom-field overlay writes require the authenticated local owner
+00:12 +49: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom field order and values survive SQLite reopen
+00:12 +50: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom-field removal permits unused fields and rejects stored keys
+00:12 +51: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Version-fifteen local stores gain the empty custom-field overlay column
+00:12 +52: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Schema upgrades preserve records and reject destructive changes
+00:12 +53: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Reviewed rename and default migrations transform saved records
+00:12 +54: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Data migrations wait for unresolved Host commands
+00:12 +55: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Numeric validation and schema upgrades preserve saved records
+00:12 +56: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Patterns and cross-field rules reject direct SQLite writes atomically
+00:12 +57: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Text length validation blocks destructive schema tightening
+00:12 +58: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Removal refuses to destroy data; disable keeps it readable offline
+00:12 +59: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: (tearDownAll)
+00:12 +59: All tests passed!
+EXIT_CODE=0

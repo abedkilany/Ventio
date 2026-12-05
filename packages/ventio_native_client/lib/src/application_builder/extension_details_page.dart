@@ -1,12 +1,15 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../application_manager/host_extension_packages.dart';
 import '../application_manager/local_extension_store.dart';
+import '../applications/local_application_navigation_catalog.dart';
 import '../database/local_command_queue.dart';
 import '../host/host_credentials.dart';
 import '../platform/applications/local_application_service.dart';
@@ -24,7 +27,14 @@ import 'builder_reports_and_widgets.dart'
         BuilderStatusPill,
         builderDependencyVersionRange;
 import 'builder_support.dart';
+import 'condition_action_graph_editor_page.dart';
+import 'data_mapping_editor_page.dart';
+import 'local_business_rule_run_page.dart';
 import 'doctype_builder_page.dart' show DocTypeBuilderPage, DynamicDocTypePage;
+import '../application_runtime/dynamic_record_calendar_page.dart';
+import '../application_runtime/dynamic_record_gantt_page.dart';
+import '../application_runtime/dynamic_record_kanban_page.dart';
+import '../application_runtime/dynamic_record_tree_page.dart';
 
 class LocalApplicationPreviewPage extends StatelessWidget {
   const LocalApplicationPreviewPage({
@@ -188,6 +198,8 @@ class ExtensionDetailsPage extends StatefulWidget {
     this.applicationService,
     required this.moduleId,
     required this.scope,
+    this.initialDocTypeName,
+    this.trustedPageContext,
     this.hostProfile,
     this.credentialVault,
     this.hostPackageClientFactory,
@@ -201,6 +213,8 @@ class ExtensionDetailsPage extends StatefulWidget {
   final LocalCommandQueue? queue;
   final LocalApplicationService? applicationService;
   final String moduleId;
+  final String? initialDocTypeName;
+  final LocalTrustedPageRouteContext? trustedPageContext;
   final RecordScope scope;
   final HostConnectionProfile? hostProfile;
   final HostCredentialVault? credentialVault;
@@ -213,7 +227,8 @@ class ExtensionDetailsPage extends StatefulWidget {
   State<ExtensionDetailsPage> createState() => _ExtensionDetailsPageState();
 }
 
-class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
+class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
+    with WidgetsBindingObserver {
   LocalApplicationService get _applications =>
       widget.applicationService ?? LocalApplicationService(widget.store);
 
@@ -225,16 +240,81 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
   LocalExtensionRollbackPreview? _rollbackPreview;
   bool _loading = true;
   bool _busy = false;
+  bool _reportDialogOpen = false;
+  bool _initialDocTypeOpened = false;
   String? _error;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _load();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_reauthorizeVisibleState());
+    }
+  }
+
+  Future<void> _reauthorizeVisibleState() async {
+    try {
+      await widget.store.requireLocalPermission('platform.extensions.read');
+      if (_reportDialogOpen) {
+        await widget.store.requireLocalPermission('platform.records.read');
+      }
+      if (widget.initialDocTypeName != null) {
+        await _validatedInitialDocType();
+      }
+    } on Object {
+      _clearProtectedState();
+    }
+  }
+
+  Future<Map<String, dynamic>> _validatedInitialDocType() async {
+    final name = widget.initialDocTypeName;
+    if (name == null) {
+      throw const FormatException('No initial DocType target was supplied.');
+    }
+    await widget.store.requireLocalPermission('platform.extensions.read');
+    await widget.store.requireLocalPermission('platform.records.read');
+    final extension = await _applications.getExtension(widget.moduleId);
+    if (extension == null ||
+        !extension.isInstalled ||
+        extension.state != ExtensionState.active) {
+      throw const FormatException('The local page target is unavailable.');
+    }
+    final bundle = await widget.store.readInstalledBundle(widget.moduleId);
+    if (!bundle.manifest.entryPoints.contains(name)) {
+      throw const FormatException('The local page target is unavailable.');
+    }
+    final docTypes = await _applications.listDocTypes(widget.moduleId);
+    for (final docType in docTypes) {
+      if (docType['name'] == name) return docType;
+    }
+    throw const FormatException('The local page target is unavailable.');
+  }
+
+  void _clearProtectedState() {
+    if (!mounted) return;
+    setState(() {
+      _extension = null;
+      _docTypes = const [];
+      _versions = const [];
+      _customizations = const [];
+      _dependencyPreview = null;
+      _rollbackPreview = null;
+      _loading = false;
+      _error = 'The extension is unavailable under the current policy.';
+      _reportDialogOpen = false;
+    });
+    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   Future<void> _load() async {
     try {
+      await widget.store.requireLocalPermission('platform.extensions.read');
       final values = await Future.wait<Object?>([
         _applications.getExtension(widget.moduleId),
         _applications.listDocTypes(widget.moduleId),
@@ -242,6 +322,15 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
         _applications.listCustomizations(widget.moduleId),
       ]);
       final extension = values[0] as LocalExtension?;
+      Map<String, dynamic>? initialDocType;
+      if (widget.initialDocTypeName != null) {
+        try {
+          initialDocType = await _validatedInitialDocType();
+        } on Object {
+          _clearProtectedState();
+          return;
+        }
+      }
       final dependencyPreview = extension == null
           ? null
           : await _applications.previewDependencyActivation(widget.moduleId);
@@ -282,13 +371,34 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
         _loading = false;
         _error = null;
       });
+      if (initialDocType != null && !_initialDocTypeOpened) {
+        _initialDocTypeOpened = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          unawaited(_openPreview(initialDocType!, previewOnly: false));
+        });
+      }
     } catch (error) {
+      if (error is ExtensionStoreException &&
+          const {
+            'LOCAL_AUTH_REQUIRED',
+            'LOCAL_PERMISSION_DENIED',
+          }.contains(error.code)) {
+        _clearProtectedState();
+        return;
+      }
       if (!mounted) return;
       setState(() {
         _loading = false;
         _error = error.toString();
       });
     }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   Future<void> _editExtension() async {
@@ -329,6 +439,375 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     if (saved == true) await _load();
   }
 
+  List<ConditionActionEditorResource> _conditionActionResources() {
+    final resources = <ConditionActionEditorResource>[];
+    for (final metadata in _docTypes) {
+      final definition = DocTypeDefinition.fromJson(metadata);
+      final fields = definition.fields
+          .where((field) => BusinessRuleValueType.fromFieldType(field.type) != null)
+          .map(BusinessRuleFieldDefinition.fromField)
+          .toList(growable: false);
+      if (fields.isEmpty) continue;
+      final id = sha256
+          .convert(utf8.encode(definition.name))
+          .toString()
+          .substring(0, 16);
+      resources.add(
+        ConditionActionEditorResource(
+          definition: BusinessRuleResourceDefinition(
+            recordAlias: 'record_$id',
+            moduleId: definition.moduleId,
+            docTypeName: definition.name,
+            fields: fields,
+          ),
+          label: definition.label,
+          createPermission: definition.permissions['create'],
+          updatePermission: definition.permissions['update'],
+        ),
+      );
+    }
+    return List.unmodifiable(resources);
+  }
+
+  Future<void> _openConditionActionEditor(
+    Map<String, dynamic> metadata,
+  ) async {
+    try {
+      final resources = _conditionActionResources();
+      if (resources.isEmpty ||
+          !resources.any((item) => item.docTypeName == metadata['name'])) {
+        _message(context.ventioText('native.ui.s072_requires_scalar_fields'));
+        return;
+      }
+      final session = widget.store.authenticatedLocalSession;
+      if (session == null || session.workspaceId.isEmpty || session.userId.isEmpty) {
+        throw const ContractError(
+          'LOCAL_GRAPH_DRAFT_AUTH_REQUIRED',
+          'Sign in to a local workspace before authoring a condition/action draft.',
+        );
+      }
+      await ConditionActionGraphEditorPage.open(
+        context: context,
+        moduleId: widget.moduleId,
+        docTypeName: metadata['name']! as String,
+        resources: resources,
+        workspaceId: session.workspaceId,
+        userId: session.userId,
+        applicationService: _applications,
+        scope: widget.scope,
+      );
+    } on Object catch (error) {
+      if (mounted) _message(error.toString());
+    }
+  }
+
+  String _mappingRecordAlias(String prefix, String moduleId, String docType) =>
+      '${prefix}_${sha256.convert(utf8.encode('$moduleId/$docType')).toString().substring(0, 12)}';
+
+  DataMappingEditorResource _mappingEditorResource({
+    required DocTypeDefinition definition,
+    required String recordAlias,
+    required Set<String> readableFields,
+    required Set<String> writableFields,
+  }) {
+    final fields = <DataMappingFieldDefinition>[];
+    final labels = <String, String>{};
+    for (final field in definition.fields) {
+      if (BusinessRuleValueType.fromFieldType(field.type) == null) continue;
+      final referenceModuleId = field.type == 'reference'
+          ? field.referenceModuleId ?? definition.moduleId
+          : null;
+      final referenceDocType = field.type == 'reference'
+          ? field.referenceTo
+          : null;
+      if (field.type == 'reference' &&
+          (referenceModuleId == null || referenceDocType == null)) {
+        continue;
+      }
+      fields.add(
+        DataMappingFieldDefinition(
+          name: field.name,
+          type: field.type,
+          readable:
+              field.readPermission == null && readableFields.contains(field.name),
+          writable: field.writePermission == null &&
+              !field.readOnly &&
+              field.calculation == null &&
+              writableFields.contains(field.name),
+          relatedModuleId: referenceModuleId,
+          relatedDocTypeName: referenceDocType,
+          enumValues: field.enumValues,
+        ),
+      );
+      labels[field.name] = field.label;
+    }
+    if (fields.isEmpty) {
+      throw const ContractError(
+        'DATA_MAPPING_UNAVAILABLE',
+        'The current DocType has no supported scalar or reference fields.',
+      );
+    }
+    return DataMappingEditorResource(
+      definition: DataMappingResourceDefinition(
+        recordAlias: recordAlias,
+        moduleId: definition.moduleId,
+        docTypeName: definition.name,
+        fields: fields,
+      ),
+      label: definition.label,
+      fieldLabels: labels,
+    );
+  }
+
+  Future<DataMappingEditorCatalog> _loadDataMappingCatalog(
+    String targetDocTypeName, {
+    required String workspaceId,
+    required String userId,
+  ) async {
+    final session = widget.store.authenticatedLocalSession;
+    if (session == null ||
+        session.workspaceId != workspaceId ||
+        session.userId != userId) {
+      throw const ContractError(
+        'DATA_MAPPING_DRAFT_AUTH_REQUIRED',
+        'The authenticated local user changed while authoring the mapping.',
+      );
+    }
+    await widget.store.requireLocalPermission('platform.extensions.read');
+    await widget.store.requireLocalPermission('platform.extensions.manage');
+    await widget.store.requireLocalPermission('platform.records.read');
+    await widget.store.requireLocalPermission('platform.records.update');
+
+    Future<ExtensionBundle> requireActiveBundle(String moduleId) async {
+      final extension = await _applications.getExtension(moduleId);
+      if (extension == null ||
+          !extension.isInstalled ||
+          extension.state != ExtensionState.active) {
+        throw const ContractError(
+          'DATA_MAPPING_UNAVAILABLE',
+          'A source or target application is not currently active.',
+        );
+      }
+      final bundle = await widget.store.readInstalledBundle(moduleId);
+      if (bundle.moduleId != moduleId || bundle.version != extension.version) {
+        throw const ContractError(
+          'DATA_MAPPING_UNAVAILABLE',
+          'A source or target installed package is unavailable.',
+        );
+      }
+      return bundle;
+    }
+
+    final targetBundle = await requireActiveBundle(widget.moduleId);
+    final targetMetadata = await _applications.getDocType(
+      widget.moduleId,
+      targetDocTypeName,
+    );
+    if (targetMetadata == null ||
+        !targetBundle.docTypeJson.any(
+          (item) => item['name'] == targetDocTypeName,
+        )) {
+      throw const ContractError(
+        'DATA_MAPPING_UNAVAILABLE',
+        'The target DocType is not in the active installed package.',
+      );
+    }
+    final targetDefinition = DocTypeDefinition.fromJson(targetMetadata);
+    if (!targetDefinition.operations.contains('read') ||
+        !targetDefinition.operations.contains('update')) {
+      throw const ContractError(
+        'DATA_MAPPING_UNAVAILABLE',
+        'The target DocType does not allow current read and update operations.',
+      );
+    }
+    final targetReadable = await widget.store.readableLocalFieldNames(
+      moduleId: widget.moduleId,
+      docTypeName: targetDocTypeName,
+    );
+    final targetWritable = await widget.store.writableLocalGridFieldNames(
+      moduleId: widget.moduleId,
+      docTypeName: targetDocTypeName,
+    );
+    final targetAlias = _mappingRecordAlias(
+      'target',
+      widget.moduleId,
+      targetDocTypeName,
+    );
+    final targetResource = _mappingEditorResource(
+      definition: targetDefinition,
+      recordAlias: targetAlias,
+      readableFields: targetReadable,
+      writableFields: targetWritable,
+    );
+
+    final references = <DataMappingEditorReferenceChoice>[];
+    for (final field in targetDefinition.fields.where(
+      (item) => item.type == 'reference',
+    )) {
+      final relatedDocType = field.referenceTo;
+      final relatedModule = field.referenceModuleId ?? widget.moduleId;
+      if (relatedDocType == null ||
+          !targetReadable.contains(field.name) ||
+          field.readOnly ||
+          field.calculation != null ||
+          field.writePermission != null ||
+          !targetWritable.contains(field.name)) {
+        continue;
+      }
+      try {
+        final sourceBundle = await requireActiveBundle(relatedModule);
+        final sourceMetadata = await _applications.getDocType(
+          relatedModule,
+          relatedDocType,
+        );
+        if (sourceMetadata == null ||
+            !sourceBundle.docTypeJson.any(
+              (item) => item['name'] == relatedDocType,
+            )) {
+          continue;
+        }
+        final sourceDefinition = DocTypeDefinition.fromJson(sourceMetadata);
+        if (!sourceDefinition.operations.contains('read')) continue;
+        final sourceReadable = await widget.store.readableLocalFieldNames(
+          moduleId: relatedModule,
+          docTypeName: relatedDocType,
+        );
+        final sourceAlias = _mappingRecordAlias(
+          'source',
+          relatedModule,
+          relatedDocType,
+        );
+        final sourceResource = _mappingEditorResource(
+          definition: sourceDefinition,
+          recordAlias: sourceAlias,
+          readableFields: sourceReadable,
+          writableFields: const {},
+        );
+        if (!sourceResource.definition.fields.any(
+          (candidate) =>
+              candidate.type != 'reference' && candidate.readable,
+        )) {
+          continue;
+        }
+        references.add(
+          DataMappingEditorReferenceChoice(
+            reference: BusinessRuleFieldReference(
+              recordAlias: targetAlias,
+              moduleId: widget.moduleId,
+              docTypeName: targetDocTypeName,
+              fieldName: field.name,
+            ),
+            label: '${targetDefinition.label} · ${field.label} → ${sourceDefinition.label}',
+            source: sourceResource,
+          ),
+        );
+      } on ExtensionStoreException {
+        // A source permission or package failure hides the choice entirely.
+        continue;
+      } on ContractError {
+        continue;
+      }
+    }
+    if (references.length > maxDataMappingResources) {
+      throw const ContractError(
+        'DATA_MAPPING_UNAVAILABLE',
+        'The current reference catalog exceeds the local bound.',
+      );
+    }
+    return DataMappingEditorCatalog(
+      target: targetResource,
+      references: references,
+    );
+  }
+
+  Future<void> _openDataMappingEditor(Map<String, dynamic> metadata) async {
+    try {
+      await widget.store.requireLocalPermission('platform.extensions.manage');
+      final targetDocTypeName = metadata['name'];
+      if (targetDocTypeName is! String) {
+        throw const ContractError(
+          'DATA_MAPPING_UNAVAILABLE',
+          'The target DocType is unavailable.',
+        );
+      }
+      final session = widget.store.authenticatedLocalSession;
+      if (session == null ||
+          session.workspaceId.isEmpty ||
+          session.userId.isEmpty) {
+        throw const ContractError(
+          'DATA_MAPPING_DRAFT_AUTH_REQUIRED',
+          'Sign in to a local workspace before authoring a mapping draft.',
+        );
+      }
+      await DataMappingEditorPage.open(
+        context: context,
+        moduleId: widget.moduleId,
+        docTypeName: targetDocTypeName,
+        loadCatalog: () => _loadDataMappingCatalog(
+          targetDocTypeName,
+          workspaceId: session.workspaceId,
+          userId: session.userId,
+        ),
+        scope: widget.scope,
+        loadActiveMappings: (scope) => _applications.listActiveLocalDataMappings(
+          moduleId: widget.moduleId,
+          docTypeName: targetDocTypeName,
+          scope: scope,
+        ),
+        activateMapping: (mapping, scope) =>
+            _applications.activateLocalDataMapping(
+              mapping: mapping,
+              scope: scope,
+            ),
+        deactivateMapping: (mappingId, scope) =>
+            _applications.deactivateLocalDataMapping(
+              moduleId: widget.moduleId,
+              docTypeName: targetDocTypeName,
+              mappingId: mappingId,
+              scope: scope,
+            ),
+        workspaceId: session.workspaceId,
+        userId: session.userId,
+      );
+      if (mounted) await _reauthorizeVisibleState();
+    } on Object catch (error) {
+      if (mounted) _message(error.toString());
+    }
+  }
+
+  Future<void> _openBusinessRuleRunner() async {
+    try {
+      await widget.store.requireLocalPermission('platform.extensions.read');
+      final extension = await _applications.getExtension(widget.moduleId);
+      if (extension == null ||
+          !extension.isInstalled ||
+          extension.state != ExtensionState.active) {
+        throw const FormatException('The active application is unavailable.');
+      }
+      final bundle = await widget.store.readInstalledBundle(widget.moduleId);
+      if (bundle.moduleId != widget.moduleId ||
+          bundle.version != extension.version) {
+        throw const FormatException('The active application is unavailable.');
+      }
+      if (!mounted) return;
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (context) => LocalBusinessRuleRunPage(
+            store: widget.store,
+            applicationService: _applications,
+            moduleId: widget.moduleId,
+            scope: widget.scope,
+          ),
+        ),
+      );
+      if (mounted) await _reauthorizeVisibleState();
+    } on Object {
+      if (mounted) {
+        _message(context.ventioText('native.ui.s071_rules_unavailable'));
+      }
+    }
+  }
+
   Future<void> _addReport() async {
     if (_docTypes.isEmpty) return;
     final metadata = await showDialog<Map<String, dynamic>>(
@@ -345,6 +824,68 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
         metadata: metadata,
       );
     });
+  }
+
+  Future<void> _runLocalReport(Map<String, dynamic> metadata) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final result = await _applications.runLocalReport(
+        moduleId: widget.moduleId,
+        reportId: metadata['id'] as String,
+        scope: widget.scope,
+      );
+      if (!mounted) return;
+      _reportDialogOpen = true;
+      await showDialog<void>(
+        context: context,
+        useRootNavigator: false,
+        builder: (context) => AlertDialog(
+          scrollable: true,
+          title: Text(
+            context.extensionMetadataText(
+              metadata['labelKey'] as String,
+              metadata['label'] as String,
+            ),
+          ),
+          content: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('${result.rowCount} rows · ${result.packageVersion}'),
+              const SizedBox(height: 12),
+              for (final group in result.groups) ...[
+                if (result.groups.length > 1 || group.key != null)
+                  Text('Group: ${group.key ?? '—'}'),
+                for (final aggregate in group.aggregates.entries)
+                  Text('${aggregate.key}: ${aggregate.value}'),
+                const SizedBox(height: 8),
+              ],
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const VentioText('native.ui.close'),
+            ),
+          ],
+        ),
+      );
+      _reportDialogOpen = false;
+    } catch (_) {
+      _reportDialogOpen = false;
+      try {
+        await widget.store.requireLocalPermission('platform.extensions.read');
+      } on Object {
+        _clearProtectedState();
+        return;
+      }
+      if (mounted) {
+        _message('The local report is unavailable under the current policy.');
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Future<void> _addPrintFormat() async {
@@ -369,11 +910,21 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     Map<String, dynamic> metadata, {
     bool previewOnly = true,
   }) async {
+    final pageContext = widget.trustedPageContext;
+    final activeRouteService =
+        !previewOnly &&
+            widget.initialDocTypeName == metadata['name'] &&
+            pageContext != null
+        ? LocalApplicationService.forTrustedLocalPageRoute(
+            widget.store,
+            pageContext: pageContext,
+          )
+        : _applications;
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (context) => DynamicDocTypePage(
           store: widget.store,
-          applicationService: _applications,
+          applicationService: activeRouteService,
           queue: widget.queue,
           moduleId: widget.moduleId,
           metadata: metadata,
@@ -387,6 +938,128 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
       ),
     );
   }
+
+  Future<void> _openCalendar(Map<String, dynamic> metadata) async {
+    try {
+      await widget.store.requireLocalPermission('platform.extensions.read');
+      await widget.store.requireLocalPermission('platform.records.read');
+      final extension = await _applications.getExtension(widget.moduleId);
+      if (extension == null ||
+          !extension.isInstalled ||
+          extension.state != ExtensionState.active) {
+        throw const FormatException(
+          'The local calendar target is unavailable.',
+        );
+      }
+      final bundle = await widget.store.readInstalledBundle(widget.moduleId);
+      final name = metadata['name'];
+      if (name is! String || !bundle.manifest.entryPoints.contains(name)) {
+        throw const FormatException(
+          'The local calendar target is unavailable.',
+        );
+      }
+      final definition = DocTypeDefinition.fromJson(metadata);
+      if (!definition.operations.contains('read')) {
+        throw const FormatException(
+          'The local calendar target is unavailable.',
+        );
+      }
+      if (!mounted) return;
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (context) => DynamicRecordCalendarPage(
+            store: widget.store,
+            applicationService: _applications,
+            moduleId: widget.moduleId,
+            definition: definition,
+            scope: widget.scope,
+          ),
+        ),
+      );
+      if (mounted) await _reauthorizeVisibleState();
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(content: Text('Calendar is unavailable.')),
+          );
+      }
+    }
+  }
+
+  Future<void> _openRecordView(
+    Map<String, dynamic> metadata, {
+    required String unavailableMessage,
+    required Widget Function(DocTypeDefinition definition) pageBuilder,
+  }) async {
+    try {
+      await widget.store.requireLocalPermission('platform.extensions.read');
+      await widget.store.requireLocalPermission('platform.records.read');
+      final extension = await _applications.getExtension(widget.moduleId);
+      if (extension == null ||
+          !extension.isInstalled ||
+          extension.state != ExtensionState.active) {
+        throw const FormatException('The record view is unavailable.');
+      }
+      final bundle = await widget.store.readInstalledBundle(widget.moduleId);
+      final name = metadata['name'];
+      if (name is! String || !bundle.manifest.entryPoints.contains(name)) {
+        throw const FormatException('The record view is unavailable.');
+      }
+      final definition = DocTypeDefinition.fromJson(metadata);
+      if (!definition.operations.contains('read')) {
+        throw const FormatException('The record view is unavailable.');
+      }
+      if (!mounted) return;
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(builder: (context) => pageBuilder(definition)),
+      );
+      if (mounted) await _reauthorizeVisibleState();
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(unavailableMessage)));
+      }
+    }
+  }
+
+  Future<void> _openKanban(Map<String, dynamic> metadata) => _openRecordView(
+    metadata,
+    unavailableMessage: 'Kanban is unavailable.',
+    pageBuilder: (definition) => DynamicRecordKanbanPage(
+      store: widget.store,
+      applicationService: _applications,
+      moduleId: widget.moduleId,
+      definition: definition,
+      scope: widget.scope,
+    ),
+  );
+
+  Future<void> _openGantt(Map<String, dynamic> metadata) => _openRecordView(
+    metadata,
+    unavailableMessage: 'Gantt view is unavailable.',
+    pageBuilder: (definition) => DynamicRecordGanttPage(
+      store: widget.store,
+      applicationService: _applications,
+      moduleId: widget.moduleId,
+      definition: definition,
+      scope: widget.scope,
+    ),
+  );
+
+  Future<void> _openTree(Map<String, dynamic> metadata) => _openRecordView(
+    metadata,
+    unavailableMessage: 'This tree is not available.',
+    pageBuilder: (definition) => DynamicRecordTreePage(
+      store: widget.store,
+      applicationService: _applications,
+      moduleId: widget.moduleId,
+      definition: definition,
+      scope: widget.scope,
+    ),
+  );
 
   Future<void> _previewApplication() async {
     final extension = _extension;
@@ -1051,6 +1724,38 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     }
   }
 
+  Future<void> _recoverPendingLifecycleEvents() async {
+    setState(() => _busy = true);
+    try {
+      final summary = await _applications.recoverPendingLifecycleEvents(
+        maxDeliveries: 25,
+      );
+      if (!mounted) return;
+      if (summary.dispatchCalls == 1 &&
+          summary.stopReason == LocalLifecycleRecoveryStopReason.noWork) {
+        _message(context.ventioText('native.ui.s075_no_pending'));
+        return;
+      }
+      _message(
+        context.ventioText(
+          'native.ui.s075_recovery_summary',
+          params: {
+            'value1': summary.completedCount,
+            'value2': summary.disabledCount,
+            'value3': summary.retryScheduledCount,
+            'value4': summary.deadLetteredCount,
+          },
+        ),
+      );
+    } on Object {
+      if (mounted) {
+        _message(context.ventioText('native.ui.s075_recovery_unavailable'));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   void _message(String value) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -1142,12 +1847,33 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                         spacing: 10,
                         children: [
                           FilledButton.icon(
+                            key: const ValueKey('s071-preview-application'),
                             onPressed: _busy ? null : _previewApplication,
                             icon: const Icon(Icons.preview_outlined),
                             label: const VentioText(
                               'native.ui.preview_application',
                             ),
                           ),
+                          if (extension.isInstalled &&
+                              extension.state == ExtensionState.active)
+                            OutlinedButton.icon(
+                              key: const ValueKey('s071-open-runner'),
+                              onPressed: _busy ? null : _openBusinessRuleRunner,
+                              icon: const Icon(Icons.rule_folder_outlined),
+                              label: const VentioText('native.ui.s071_run_rules'),
+                            ),
+                          if (extension.isInstalled &&
+                              extension.state == ExtensionState.active)
+                            OutlinedButton.icon(
+                              key: const ValueKey('s075-process-pending'),
+                              onPressed: _busy
+                                  ? null
+                                  : _recoverPendingLifecycleEvents,
+                              icon: const Icon(Icons.play_circle_outline),
+                              label: const VentioText(
+                                'native.ui.s075_process_pending',
+                              ),
+                            ),
                           OutlinedButton.icon(
                             onPressed: _busy ? null : _cloneApplication,
                             icon: const Icon(Icons.library_add_outlined),
@@ -1193,13 +1919,97 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                       )
                     else
                       for (final metadata in _docTypes)
-                        BuilderDocTypeCard(
-                          metadata: metadata,
-                          active: extension.state == ExtensionState.active,
-                          onEdit: () => _addDocType(metadata),
-                          onPreview: () => _openPreview(metadata),
-                          onOpen: () =>
-                              _openPreview(metadata, previewOnly: false),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            BuilderDocTypeCard(
+                              metadata: metadata,
+                              active: extension.state == ExtensionState.active,
+                              onEdit: () => _addDocType(metadata),
+                              onPreview: () => _openPreview(metadata),
+                              onOpen: () =>
+                                  _openPreview(metadata, previewOnly: false),
+                            ),
+                            Wrap(
+                                alignment: WrapAlignment.end,
+                                spacing: 8,
+                                children: [
+                                  TextButton.icon(
+                                    key: ValueKey(
+                                      's072-open-graph-${metadata['name']}',
+                                    ),
+                                    onPressed: _busy
+                                        ? null
+                                        : () => _openConditionActionEditor(metadata),
+                                    icon: const Icon(Icons.account_tree_outlined),
+                                    label: Text(
+                                      context.ventioText(
+                                        'native.ui.s072_condition_action_graph',
+                                      ),
+                                    ),
+                                  ),
+                                  if (extension.isInstalled &&
+                                      extension.state == ExtensionState.active) ...[
+                                  TextButton.icon(
+                                    key: ValueKey(
+                                      's074-open-mapping-${metadata['name']}',
+                                    ),
+                                    onPressed: _busy
+                                        ? null
+                                        : () => _openDataMappingEditor(metadata),
+                                    icon: const Icon(Icons.compare_arrows),
+                                    label: const VentioText(
+                                      'native.ui.s074_open_mapping',
+                                    ),
+                                  ),
+                                  if (metadata['fields'] is List &&
+                                      (metadata['fields'] as List)
+                                          .whereType<Map>()
+                                          .any(
+                                            (field) =>
+                                                field['type'] == 'date' ||
+                                                field['type'] == 'datetime',
+                                          ))
+                                    TextButton.icon(
+                                      key: const ValueKey('open-gantt-view'),
+                                      onPressed: () => _openGantt(metadata),
+                                      icon: const Icon(Icons.timeline_outlined),
+                                      label: const Text('Open Gantt'),
+                                    ),
+                                  TextButton.icon(
+                                    onPressed: () => _openCalendar(metadata),
+                                    icon: const Icon(
+                                      Icons.calendar_month_outlined,
+                                    ),
+                                    label: const Text('Open calendar'),
+                                  ),
+                                  if (metadata['fields'] is List &&
+                                      (metadata['fields'] as List)
+                                          .whereType<Map>()
+                                          .any(
+                                            (field) => field['type'] == 'enum',
+                                          ))
+                                    TextButton.icon(
+                                      key: const ValueKey('open-kanban-view'),
+                                      onPressed: () => _openKanban(metadata),
+                                      icon: const Icon(
+                                        Icons.view_kanban_outlined,
+                                      ),
+                                      label: const Text('Open Kanban'),
+                                    ),
+                                  if (metadata['hierarchy'] != null)
+                                    TextButton.icon(
+                                      key: const ValueKey('open-tree-view'),
+                                      onPressed: () => _openTree(metadata),
+                                      icon: const Icon(
+                                        Icons.account_tree_outlined,
+                                      ),
+                                      label: const Text('Open tree'),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                          ],
                         ),
                     const SizedBox(height: 24),
                     Wrap(
@@ -1243,6 +2053,13 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                             ),
                             subtitle: Text(
                               '${report['id']} · ${report['docType']}',
+                            ),
+                            trailing: IconButton(
+                              tooltip: 'Run local report',
+                              onPressed: _busy
+                                  ? null
+                                  : () => _runLocalReport(report),
+                              icon: const Icon(Icons.play_arrow),
                             ),
                           ),
                         ),

@@ -1,0 +1,15 @@
+# D-026 — final security closure decision
+
+Integrated baseline: main 13322d722198e36c04414066cea51f9849f45558. D025 native SQLite and Builder integration PASS retained. Do not repeat any successful unaffected checks.
+
+## S045 disposition
+
+Retain S018 actual Windows secure-storage write/read/delete PASS and byte-identical production adapter and secure-storage lock entries established in d025-final-preintegration-review.md. The local policy removes unauthorized values before UI, clipboard, report and diagnostics rendering; this is suppression rather than a reversible visual mask. Do not expose denied field names merely to display a mask, weaken S043, claim encryption of SQLite records, or claim that the in-memory S045 backup sentinel independently proves Windows plugin isolation. The existing inventory has no production standalone named-secret consumer. A future such consumer must demonstrate actual secret exclusion from backups and diagnostics. Retain actual restore and old-member credential/grant denial evidence. The separate S045 classification/presentation requirement and criterion-level evidence reconciliation must be explicitly accepted against the roadmap before central stage credit; no change to requirements by implication.
+
+## S054 bounded correction
+
+Source review identified a concrete stale-operation issue: after awaiting the policy read, the old continuation could read the newer widget's service and record context, before the existing final-generation check suppressed publication. No observed disclosure or new runtime failure is claimed. D026 candidate bb0cc554f993881606155fef1f7618db533d0c05 on lead/d026-security-closure captures the service and target before suspension and checks mounted/current generation before either asynchronous boundary is crossed. Existing final checks remain. The stale/disposed tests retain real SQLite and authentication. The stale test additionally counts record reads against the newer workspace and requires no extra read after old-policy release; completion marker uses microtask turns, not a claim of a separate full-record completion trace. Exactly two affected named selectors, in one invocation, are requested:
+
+flutter test --no-pub --reporter expanded test/security/stage054_condition_authorization_refresh_test.dart --name "S054 (stale condition refresh cannot overwrite|disposed form ignores)"
+
+Candidate is NOT_RUN; no local Flutter/Dart or native Windows runner is available in the Lead chat environment, and the connected GitHub API has no new workflow-dispatch action. Portable Linux Coordinator may execute these two selectors in isolated pinned environment, or Owner's existing Windows checkout may perform the one focused batch. No new full regression, GitHub auto-run, release or public member enablement. Final formatter/analyzer evidence after late changes must be scoped to actual affected paths; no repeated full suite. Keep 35 accepted, 55 programmatically delivered; no invented credit. Main unchanged. Wave02 draft may be prepared but launch depends on closure and explicit authorization.

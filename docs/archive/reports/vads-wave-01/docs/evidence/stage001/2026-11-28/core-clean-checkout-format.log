@@ -1,0 +1,52 @@
+Create fresh checkout
+$ git worktree add --quiet --detach 'C:\Users\User\AppData\Local\Temp\vwp-core-64ab79e1' HEAD
+
+Exit: 0
+
+Resolve Core locked packages offline
+$ dart pub get --enforce-lockfile --offline
+Retrieving dependencies failed.
+Cannot do `--enforce-lockfile` without an existing `pubspec.lock`.
+
+Try running `dart pub get` to create `pubspec.lock`.
+Exit: 1
+
+Format Core after locked package resolution
+$ dart format --output=none --set-exit-if-changed lib bin test
+Changed lib\src\account_password.dart
+Changed lib\src\bootstrap.dart
+Changed lib\src\business_operations.dart
+Changed lib\src\contracts.dart
+Changed lib\src\customization.dart
+Changed lib\src\data_transfer.dart
+Changed lib\src\exact_decimal.dart
+Changed lib\src\extension_bundle.dart
+Changed lib\src\extension_commands.dart
+Changed lib\src\host.dart
+Changed lib\src\installation.dart
+Changed lib\src\localization.dart
+Changed lib\src\management_contracts.dart
+Changed lib\src\metadata.dart
+Changed lib\src\modules.dart
+Changed lib\src\permissions.dart
+Changed lib\src\platform_administration.dart
+Changed lib\src\print_format_metadata.dart
+Changed lib\src\report_metadata.dart
+Changed bin\maintenance_demo.dart
+Changed bin\two_module_demo.dart
+Changed test\all_tests.dart
+Changed test\support\wave2_fixtures.dart
+Changed test\wave2_contracts_test.dart
+Formatted 27 files (24 changed) in 0.33 seconds.
+Exit: 1
+
+Verify Dart checkout line ending
+$ git -C 'C:\Users\User\AppData\Local\Temp\vwp-core-64ab79e1' check-attr text eol -- packages/ventio_core/lib/src/account_password.dart
+packages/ventio_core/lib/src/account_password.dart: text: set
+packages/ventio_core/lib/src/account_password.dart: eol: lf
+Exit: 0
+
+Remove fresh checkout
+$ git worktree remove --force -- 'C:\Users\User\AppData\Local\Temp\vwp-core-64ab79e1'
+
+Exit: 0

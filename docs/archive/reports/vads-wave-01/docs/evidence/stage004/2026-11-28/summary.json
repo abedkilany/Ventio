@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "stage_id": "004",
+  "status": "AUTO-VERIFIED",
+  "recorded_at": "2026-11-28T21:17:38+02:00",
+  "verification_policy": "docs/verification/LOCAL_STAGE_VERIFICATION_POLICY.md",
+  "test_totals": {
+    "passed": 87,
+    "failed": 0,
+    "skipped": 0,
+    "total": 87
+  },
+  "runs": [
+    {
+      "kind": "stage_and_affected_regression",
+      "command": "flutter test --no-pub --reporter expanded test\\application_manager\\extension_store_test.dart test\\application_builder\\extension_studio_test.dart",
+      "exit": 0,
+      "passed": 82,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "s004-focused-tests-final.log"
+    },
+    {
+      "kind": "affected_foundation_regression",
+      "command": "flutter test --no-pub --reporter expanded test\\platform\\standalone_foundation_test.dart",
+      "exit": 0,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "s004-foundation-regression.log"
+    },
+    {
+      "kind": "focused_acceptance_probe_overlap",
+      "command": "flutter test --no-pub --reporter expanded test\\application_builder\\extension_studio_test.dart --plain-name \"Standalone Extension Builder creates and runs local data with networking disabled\"",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "included_in_test_totals": false,
+      "evidence": "s004-widget-probe.log"
+    },
+    {
+      "kind": "static_analysis",
+      "command": "flutter analyze --no-pub",
+      "exit": 0,
+      "result": "No issues found",
+      "evidence": "s004-analyze-final.log"
+    },
+    {
+      "kind": "format_check",
+      "command": "dart format --output=none --set-exit-if-changed lib\\src\\application_builder\\parts\\doctype_builder.part.dart test\\application_manager\\extension_store_test.dart test\\application_builder\\extension_studio_test.dart",
+      "exit": 0,
+      "changed_files": 0,
+      "evidence": "s004-format-check-final-rerun3.log"
+    },
+    {
+      "kind": "corrected_initial_failure",
+      "command": "flutter test --no-pub --reporter expanded test\\application_manager\\extension_store_test.dart test\\application_builder\\extension_studio_test.dart",
+      "exit": 1,
+      "passed": 81,
+      "failed": 1,
+      "skipped": 0,
+      "evidence": "s004-focused-tests-rerun1.log"
+    },
+    {
+      "kind": "initial_failure",
+      "command": "flutter test --no-pub --reporter expanded test\\application_manager\\extension_store_test.dart test\\application_builder\\extension_studio_test.dart",
+      "exit": 1,
+      "passed": 80,
+      "failed": 2,
+      "skipped": 0,
+      "evidence": "s004-focused-tests.log"
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "S004-AC01",
+      "status": "PASS"
+    },
+    {
+      "id": "S004-AC02",
+      "status": "PASS"
+    },
+    {
+      "id": "S004-AC03",
+      "status": "PASS"
+    },
+    {
+      "id": "S004-AC04",
+      "status": "PASS"
+    },
+    {
+      "id": "S004-AC05",
+      "status": "PASS"
+    }
+  ],
+  "windows_release_build": {
+    "status": "NOT_RUN",
+    "reason": "Focused Flutter widget and on-disk SQLite tests directly exercised the S004 acceptance behavior; the owner-directed per-stage policy reserves comprehensive Windows Release verification for final mission verification or a justified architectural change."
+  },
+  "limitations": [
+    "Cross-module authorization is assigned to S041.",
+    "Stage 000 dashboard browser-interaction checks remain outstanding and explicitly non-blocking.",
+    "Automated verification is not human acceptance."
+  ]
+}

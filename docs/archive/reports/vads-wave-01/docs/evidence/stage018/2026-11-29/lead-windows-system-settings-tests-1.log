@@ -1,0 +1,13 @@
+COMMAND: flutter test --no-pub test/platform/system_settings/system_settings_test.dart --reporter expanded
+WORKDIR: packages/ventio_native_client
+EXIT_CODE: 0
+00:00 +0: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/system_settings/system_settings_test.dart
+00:00 +0: defaults and committed setting survive an on-disk reopen
+00:00 +1: invalid values leave committed settings unchanged; reset is explicit
+00:00 +2: missing version and unsupported version fail closed
+00:00 +3: corrupt SQLite storage is rejected
+00:00 +4: reset preserves credentials outside settings storage and history has no values
+00:00 +5: settings page works offline and confirms reset explicitly
+00:01 +6: protected settings deny unauthorized reads and writes
+00:01 +7: All tests passed!
+PASS: 7, FAIL: 0, SKIP: 0

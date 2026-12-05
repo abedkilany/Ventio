@@ -29,10 +29,35 @@ class WorkspaceStore {
       profile.branchId,
       profile.actorId,
     ]);
+    return _open(owner: owner, factory: factory, path: path);
+  }
+
+  /// Opens the same local workspace store for a signed-in standalone account.
+  static Future<WorkspaceStore> openLocal({
+    required DatabaseFactory factory,
+    required String path,
+    required String workspaceId,
+    required String userId,
+  }) {
+    if (workspaceId.isEmpty || userId.isEmpty) {
+      throw ArgumentError('A local workspace and user identity are required.');
+    }
+    return _open(
+      owner: canonicalJson(['local-workspace', workspaceId, userId]),
+      factory: factory,
+      path: path,
+    );
+  }
+
+  static Future<WorkspaceStore> _open({
+    required String owner,
+    required DatabaseFactory factory,
+    required String path,
+  }) async {
     final database = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 3,
+        version: 4,
         onConfigure: (db) async {
           await db.execute('PRAGMA foreign_keys=ON');
           await db.rawQuery('PRAGMA journal_mode=WAL');
@@ -48,6 +73,7 @@ class WorkspaceStore {
             );
           }
           if (oldVersion < 3) await _createOperations(db);
+          if (oldVersion < 4) await _createLocalPreferences(db);
         },
         onCreate: (db, version) async {
           await _createOperations(db);
@@ -67,6 +93,7 @@ class WorkspaceStore {
           state TEXT NOT NULL DEFAULT 'PENDING', PRIMARY KEY(owner,job_id),
           CHECK(state IN ('PENDING','HOST_RECEIVED'))
         )''');
+          await _createLocalPreferences(db);
         },
       ),
     );
@@ -79,6 +106,46 @@ class WorkspaceStore {
       db.execute('''CREATE TABLE workspace_operation_submissions(
     owner TEXT NOT NULL, operation_id TEXT NOT NULL, operation TEXT NOT NULL, body TEXT NOT NULL,
     PRIMARY KEY(owner,operation_id))''');
+
+  static Future<void> _createLocalPreferences(DatabaseExecutor db) => db
+      .execute('''CREATE TABLE IF NOT EXISTS workspace_local_preferences (
+    owner TEXT NOT NULL, workspace_id TEXT NOT NULL, user_id TEXT NOT NULL,
+    body TEXT NOT NULL, PRIMARY KEY(owner,workspace_id,user_id))''');
+
+  Future<Map<String, dynamic>?> readLocalWorkspacePreferences({
+    required String workspaceId,
+    required String userId,
+  }) async {
+    final rows = await _database.query(
+      'workspace_local_preferences',
+      columns: const ['body'],
+      where: 'owner=? AND workspace_id=? AND user_id=?',
+      whereArgs: [_owner, workspaceId, userId],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    return requireMap(
+      jsonDecode(rows.single['body'] as String),
+      'workspacePreferences',
+    );
+  }
+
+  Future<void> saveLocalWorkspacePreferences({
+    required String workspaceId,
+    required String userId,
+    required Map<String, dynamic> body,
+  }) => _database
+      .insert(
+        'workspace_local_preferences',
+        {
+          'owner': _owner,
+          'workspace_id': workspaceId,
+          'user_id': userId,
+          'body': canonicalJson(body),
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      )
+      .then((_) {});
 
   Future<Map<String, dynamic>> stageOperation(
     String operation,

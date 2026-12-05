@@ -141,6 +141,49 @@ void main() {
   );
 
   test(
+    'S043 field denial operation logs omit protected field and patch values',
+    () async {
+      const protectedFieldValue = 'S043-PROTECTED-FIELD-OPERATION-SENTINEL';
+      const rawPatchValue = 'S043-RAW-PATCH-OPERATION-SENTINEL';
+      final observedFailure = await _captureFailure(() async {
+        final failure = const ExtensionStoreException(
+          'LOCAL_FIELD_PERMISSION_DENIED',
+          'Denied $protectedFieldValue with raw patch $rawPatchValue',
+        );
+        await recordLocalDiagnosticFailure(
+          source: diagnosticsStore,
+          operation: LocalDiagnosticOperation.recordWrite,
+          failure: failure,
+          stackTrace: StackTrace.fromString(
+            '#0 LocalRecordRepository.updateRecord ('
+            '$protectedFieldValue, $rawPatchValue)',
+          ),
+        );
+        Error.throwWithStackTrace(failure, StackTrace.current);
+      });
+
+      expect(
+        (observedFailure.error as ExtensionStoreException).code,
+        'LOCAL_FIELD_PERMISSION_DENIED',
+      );
+      final event = (await diagnosticsStore.recent()).single;
+      expect(event.code, 'LOCAL_FIELD_PERMISSION_DENIED');
+      expect(event.component, 'local.runtime.record');
+      expect(event.safeExplanation, isNot(contains(protectedFieldValue)));
+      expect(event.safeExplanation, isNot(contains(rawPatchValue)));
+      expect(
+        event.protectedFailureSource,
+        'LocalRecordRepository.updateRecord',
+      );
+
+      final exported = await diagnosticsStore.exportJson();
+      expect(exported, contains('LOCAL_FIELD_PERMISSION_DENIED'));
+      expect(exported, isNot(contains(protectedFieldValue)));
+      expect(exported, isNot(contains(rawPatchValue)));
+    },
+  );
+
+  test(
     'local workspace SQLite failures are captured without exposing owner input',
     () async {
       await _rejectLocalWorkspaceInsert(

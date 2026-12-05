@@ -4,6 +4,7 @@ import 'package:ventio_core/ventio_core.dart';
 import '../identity/local_identity_repository.dart';
 import '../local_data/local_store_contracts.dart';
 import 'local_record_models.dart';
+import 'local_record_permissions_repository.dart';
 import 'local_relationship_models.dart';
 import '../schema/schema_models.dart';
 
@@ -15,6 +16,7 @@ class LocalRelationshipRepository implements LocalRelationshipPort {
     required this._identity,
     required this._schema,
     required this._records,
+    this._permissions,
     required this._clock,
   });
 
@@ -22,6 +24,10 @@ class LocalRelationshipRepository implements LocalRelationshipPort {
   final LocalOperationAuthorizationPort _identity;
   final LocalSchemaReadPort _schema;
   final LocalRecordDataPort _records;
+
+  /// Null is reserved for the focused S041 repository-only test harness;
+  /// LocalExtensionStore production composition always provides this gate.
+  final LocalRecordPermissionsRepository? _permissions;
   final DateTime Function() _clock;
 
   @override
@@ -145,6 +151,7 @@ class LocalRelationshipRepository implements LocalRelationshipPort {
         docType: sourceDocType,
         recordId: sourceRecordId,
         scope: scope,
+        operation: 'read',
       );
       if (source == null) {
         throw const ExtensionStoreException(
@@ -257,6 +264,7 @@ class LocalRelationshipRepository implements LocalRelationshipPort {
         docType: sourceDocType,
         recordId: sourceRecordId,
         scope: scope,
+        operation: 'update',
       );
       final target = await _relationshipEndpoint(
         transaction,
@@ -264,6 +272,7 @@ class LocalRelationshipRepository implements LocalRelationshipPort {
         docType: relationship.targetDocType,
         recordId: targetRecordId,
         scope: scope,
+        operation: 'update',
       );
       if (source == null || target == null) {
         throw const ExtensionStoreException(
@@ -361,6 +370,7 @@ class LocalRelationshipRepository implements LocalRelationshipPort {
         docType: sourceDocType,
         recordId: sourceRecordId,
         scope: scope,
+        operation: 'update',
       );
       final target = await _relationshipEndpoint(
         transaction,
@@ -368,6 +378,7 @@ class LocalRelationshipRepository implements LocalRelationshipPort {
         docType: relationship.targetDocType,
         recordId: targetRecordId,
         scope: scope,
+        operation: 'update',
       );
       if (source == null || target == null) {
         throw const ExtensionStoreException(
@@ -401,10 +412,10 @@ class LocalRelationshipRepository implements LocalRelationshipPort {
     required String docType,
     required String recordId,
     required RecordScope scope,
+    required String operation,
   }) async {
     final rows = await executor.query(
       localRecordsTableName,
-      columns: const ['record_id'],
       where: '''record_id = ? AND module_id = ? AND doctype_name = ?
         AND organization_id = ? AND company_id = ? AND branch_id = ?
         AND is_deleted = 0 AND authority_state = 'LOCAL_ONLY'
@@ -419,7 +430,21 @@ class LocalRelationshipRepository implements LocalRelationshipPort {
       ],
       limit: 1,
     );
-    return rows.isEmpty ? null : rows.single;
+    if (rows.isEmpty) return null;
+    final record = LocalExtensionRecord.fromRow(rows.single);
+    try {
+      await _permissions?.requireRowAccess(
+        executor,
+        moduleId: moduleId,
+        docTypeName: docType,
+        operation: operation,
+        values: record.values,
+      );
+    } on ExtensionStoreException catch (error) {
+      if (error.code == 'LOCAL_RECORD_PERMISSION_DENIED') return null;
+      rethrow;
+    }
+    return rows.single;
   }
 
   @override
@@ -467,6 +492,32 @@ class LocalRelationshipRepository implements LocalRelationshipPort {
           ],
         );
         if (rows.isEmpty) continue;
+        for (final link in rows) {
+          final sourceRecordId = link['source_record_id']! as String;
+          final targetRecordId = link['target_record_id']! as String;
+          final authorizedSource = await _relationshipEndpoint(
+            transaction,
+            moduleId: moduleId,
+            docType: sourceType,
+            recordId: sourceRecordId,
+            scope: scope,
+            operation: 'update',
+          );
+          final authorizedTarget = await _relationshipEndpoint(
+            transaction,
+            moduleId: moduleId,
+            docType: relationship.targetDocType,
+            recordId: targetRecordId,
+            scope: scope,
+            operation: 'update',
+          );
+          if (authorizedSource == null || authorizedTarget == null) {
+            throw const ExtensionStoreException(
+              'LOCAL_RECORD_PERMISSION_DENIED',
+              'The relationship is not available.',
+            );
+          }
+        }
         if (relationship.onDelete == 'restrict') {
           throw const ExtensionStoreException(
             'RELATIONSHIP_IN_USE',
