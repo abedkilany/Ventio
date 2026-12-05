@@ -1087,3 +1087,8 @@ Independent reviews passed the S071 RUNUI04 denial/no-mutation case and S072 EVA
 ## S072 Native contract proposal assignment — 2026-12-05T20:03:54+02:00
 
 W02-S072-NATIVE-CONTRACT-PROPOSAL/1 started in a clean isolated worktree at candidate `6f648a761f23b73214e48826c20ebbf29822da7f` / `acc15648850f6c7d2e1d55e6abe5486674212cf5`. It writes a source-only contract proposal and links the S072 trace; no product changes/checks. Requested gpt-6-luna/high; effective identity UNVERIFIED.
+
+
+## S072 message/event seam preflight assignment — 2026-12-05T20:07:54+02:00
+
+W02-S072-MESSAGE-EVENT-SEAM-PREFLIGHT/1 started read-only in `/workspace/Ventio-wave02-s072-message-event-seam`, pinned to `6f648a761f23b73214e48826c20ebbf29822da7f` / `acc15648850f6c7d2e1d55e6abe5486674212cf5`. It checks available message localization/allowlist and S073 trigger/idempotency seams; no edits/checks.

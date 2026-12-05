@@ -1,6 +1,6 @@
 # Task queue — VADS-WAVE-02
 
-## Latest coordinated checkpoint — 2026-12-05T20:03:54+02:00
+## Latest coordinated checkpoint — 2026-12-05T20:07:54+02:00
 
 Report head before this checkpoint: `91639d7`. Candidate `d48bc7627fb7815dcf55f940349ec9a0e3194c7e` / tree `9d156dd886709d3f344ca3b392c32bbc6b2a32d5`; canonical main state `9ca61ae73f24489a2a9806d3ad4dfa933c0ec5db`, registry revision/event 17, expected 70/99, accepted 55/99. Reviewed S071 manual runner page and S073 Core event contract/correction are integrated as partial source slices. S071 route source passed independent review and is integrated in candidate `ee08a0cc2293023953d24fd17d190d15e3796d39` / tree `3abc565659a70b357f2bdac5d7d94c47254b9974`. ROUTE01–05 remain NOT_RUN. S072 gap mapping is complete; a pure Core evaluator is active in an isolated worktree based on d48. Native effects remain gated on S071. S071 RUNUI01–03/ROUTE01–05, S073 CORE01–05, and six S072 authoring/draft cases remain NOT_RUN. Inventory is 185 unique partial identities. D-W02-003 holds all product checks; disclosed reviewer and historical check deviations remain recorded. No main merge/release; automatic dashboard projector remains the only dashboard publisher.
 Candidate `ae5fc1a8b63125d71dcc950d5a9d44b3f7116367` / tree `cdafedd02fd4c9603539430cb355705d62e0687f`; canonical main registry `de38bb9b56026fa73fdeafadf3502869bfad2a8b`, revision/event 17, expected delivery 70/99, accepted 55/99. S070 is repaired and re-delivered as event 17; all affected cases remain NOT_RUN. S071 Native evaluator is active (start 17:33:25+02); S072 Core graph is assigned with start UNKNOWN. No tests/checks; partial inventory remains 137.
@@ -710,3 +710,8 @@ W02-S072-EVALUATOR-COVERAGE-FIX/1 started with `/root/s063_preflight` in fresh `
 ## S072 Native contract proposal assignment — 2026-12-05T20:03:54+02:00
 
 W02-S072-NATIVE-CONTRACT-PROPOSAL/1 started with `/root/s064_calendar` in fresh `/workspace/Ventio-wave02-s072-native-contract` / `worker/vads-wave-02-s072-native-contract`, pinned to candidate `6f648a761f23b73214e48826c20ebbf29822da7f` / tree `acc15648850f6c7d2e1d55e6abe5486674212cf5`. Documentation-only proposal resolves action aliases, create/update scope and revisions, snapshot/order semantics, committed results/messages, authorization and rollback, and trigger idempotency boundary with S073. Production source and S071 paths excluded; no checks.
+
+
+## S072 message/event seam preflight assignment — 2026-12-05T20:07:54+02:00
+
+W02-S072-MESSAGE-EVENT-SEAM-PREFLIGHT/1 started with `/root/s063_preflight` in fresh detached `/workspace/Ventio-wave02-s072-message-event-seam`, pinned to candidate `6f648a761f23b73214e48826c20ebbf29822da7f` / tree `acc15648850f6c7d2e1d55e6abe5486674212cf5`. It reads current showMessage key support and S073 trigger idempotency scope to distinguish manual from automatic execution. No edits/checks; candidate unchanged.
