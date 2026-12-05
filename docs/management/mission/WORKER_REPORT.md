@@ -851,3 +851,8 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 
 - W02-S072-DRAFT-REPLACEMENT-REVIEW/1 started at 18:48:38+02 with `/root/s070_preflight`, requested `gpt-6-luna/high`, in fresh isolated `/workspace/Ventio-wave02-s072-draft-replacement-review` / `worker/vads-wave-02-s072-draft-replacement-review`. The clean checkout is pinned to `eb1bf8bda0994ed48da1e71797df3bec3b9e4e5e` / tree `23f083b308674cac81923deedecf42d4cc3783c6`.
 - Review scope is source-only: recovery-copy and identity safety; DRAFT03 reaching install rename failure after nonempty temp and checking recovery; DRAFT02 cross-account delete assertion; trace alignment and platform limits. No edits or product checks (including diff checks) are authorized. All six S072 identities remain NOT_RUN; integration awaits review.
+
+## S072 replacement correction independent review finding — 2026-12-05T18:50:17+02:00
+
+- W02-S072-DRAFT-REPLACEMENT-REVIEW/1 completed at 18:49:29+02, read-only, on clean `/workspace/Ventio-wave02-s072-draft-replacement-review` / `worker/vads-wave-02-s072-draft-replacement-review`, pinned to `eb1bf8bda0994ed48da1e71797df3bec3b9e4e5e` / tree `23f083b308674cac81923deedecf42d4cc3783c6`. Effective model identity remains UNVERIFIED. No checks ran.
+- Reviewer confirmed recovery-copy/key safety, direct cross-account deletion coverage, injection after nonempty temporary data, and trace/platform boundary alignment. One coverage gap remains: DRAFT03 saves and attempts the same graph, so it cannot prove the prior version was restored. Integration is held. Required source-only correction: attempt a distinct valid graph and assert that failure recovery returns the original graph. All S072 cases remain NOT_RUN.
