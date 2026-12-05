@@ -1102,3 +1102,8 @@ The documentation worker disclosed accidentally running prohibited `git diff --c
 ## S072 message/S073 trigger seam findings and proposal review — 2026-12-05T20:10:15+02:00
 
 Preflight found no graph-connected installed message-key allowlist and no Native durable S073 trigger/outbox/receipt/dispatcher/recovery. S073 provides a typed Core `(logicalEventId, triggerId)` key only. Graphs must remain inert until reviewed manual authorization/data rechecks exist; automatic lifecycle invocation waits on Native S073 durable/idempotent delivery. The S072 contract proposal is docs-only and under independent review. No edits or checks in the preflight.
+
+
+## S072 Native contract review and message semantics follow-up — 2026-12-05T20:12:53+02:00
+
+Independent review passed contract consistency but requests an explicit post-commit message delivery rule. Manual runs will return receipt-stable message keys, with no exactly-once UI display guarantee; automatic trigger graphs must prohibit showMessage until there is a durable notification sink/ack. A docs-only refinement is active; activation/receipt storage, allowlist and update target policy remain open. No product checks.
