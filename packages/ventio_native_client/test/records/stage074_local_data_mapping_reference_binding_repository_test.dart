@@ -109,6 +109,7 @@ class _Identity implements LocalOperationAuthorizationPort {
   _Identity(this.session);
   LocalWorkspaceSession session;
   void Function()? afterPermission;
+  final Set<String> revokedPermissions = {};
 
   @override
   LocalWorkspaceSession? get authenticatedLocalSession => session;
@@ -120,7 +121,8 @@ class _Identity implements LocalOperationAuthorizationPort {
   ) async {
     await executor.rawQuery('SELECT 1');
     afterPermission?.call();
-    if (!session.permissions.contains(permission)) {
+    if (revokedPermissions.contains(permission) ||
+        !session.permissions.contains(permission)) {
       throw StateError('permission denied');
     }
   }
@@ -133,6 +135,8 @@ class _Adapter implements LocalDataMappingTransactionPort {
   final Map<String, int> targetRevisions = {};
   final Map<String, Object?> referenceByTarget = {};
   final List<Transaction> transactions = [];
+  int currentSourceSchemaVersion = 4;
+  int currentTargetSchemaVersion = 2;
 
   void putTarget(String targetId, {required int revision, Object? sourceId}) {
     targetRevisions[targetId] = revision;
@@ -183,7 +187,10 @@ class _Adapter implements LocalDataMappingTransactionPort {
           ],
         ),
       ],
-      schemaVersionsByAlias: const {'invoice': 2, 'customer': 4},
+      schemaVersionsByAlias: {
+        'invoice': currentTargetSchemaVersion,
+        'customer': currentSourceSchemaVersion,
+      },
     );
   }
 
@@ -759,6 +766,86 @@ void main() {
         ),
         isEmpty,
       );
+    },
+  );
+
+  test(
+    'S074-NATIVE37 live resolution rejects source schema changed after selection',
+    () async {
+      final fixture = await _openFixture();
+      addTearDown(fixture.close);
+      fixture.adapter.putTarget(
+        'invoice-01',
+        revision: 4,
+        sourceId: 'customer-01',
+      );
+      await fixture.write(
+        (transaction) => fixture.repository.activateWithin(
+          transaction,
+          mapping: _mapping(),
+          scope: _scope,
+        ),
+      );
+      await fixture.write(
+        (transaction) => fixture.repository.recordReferenceSelectionWithin(
+          transaction,
+          scope: _scope,
+          selection: _selection(),
+          sourceSchemaVersion: 4,
+        ),
+      );
+
+      fixture.adapter.currentSourceSchemaVersion = 5;
+      await expectLater(
+        fixture.write(
+          (transaction) => fixture.repository.resolveActiveTargetsWithin(
+            transaction,
+            _sourceChange(sourceSchemaVersion: 4),
+          ),
+        ),
+        throwsA(
+          isA<LocalDataMappingBindingException>().having(
+            (error) => error.code,
+            'code',
+            'DATA_MAPPING_STALE_SOURCE',
+          ),
+        ),
+      );
+    },
+  );
+
+  test(
+    'S074-NATIVE38 revoked read or update permission blocks live refresh reauthorization',
+    () async {
+      final fixture = await _openFixture();
+      addTearDown(fixture.close);
+      final event = _sourceChange(
+        actorUserId: fixture.identity.session.userId,
+      );
+
+      for (final permission in [
+        'platform.records.read',
+        'platform.records.update',
+      ]) {
+        fixture.identity.revokedPermissions
+          ..clear()
+          ..add(permission);
+        await expectLater(
+          fixture.write(
+            (transaction) => fixture.repository.reauthorizeWithin(
+              transaction,
+              event,
+            ),
+          ),
+          throwsA(
+            isA<LocalDataMappingBindingException>().having(
+              (error) => error.code,
+              'code',
+              'DATA_MAPPING_EVENT_UNAUTHORIZED',
+            ),
+          ),
+        );
+      }
     },
   );
 

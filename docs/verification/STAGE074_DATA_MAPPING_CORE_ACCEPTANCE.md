@@ -231,6 +231,11 @@ Authored repository and revision-loop identities, all **NOT_RUN**:
   denied.
 - `S074-NATIVE36` an identity switch during transaction permission checks is
   denied.
+- `S074-NATIVE37` a source schema change after selection makes live target
+  resolution fail with `DATA_MAPPING_STALE_SOURCE`.
+- `S074-NATIVE38` revoked current record-read or record-update permission
+  makes source-change refresh reauthorization fail with
+  `DATA_MAPPING_EVENT_UNAUTHORIZED`.
 
 These repository, router, UI, and form cases are authored source only. They
 remain **NOT_RUN** and do not prove composed store/service behavior or stage
@@ -240,10 +245,13 @@ acceptance.
 
 Roadmap prerequisites S010, S013, S042, S043, and S071 remain the governing
 stage dependencies. This source delivery does not assert that those runtime
-prerequisites are accepted or that S074 is complete. Real adapter composition,
-record-store atomicity, denied read/write behavior, selected-record/missing-row
-integration, source-change/manual refresh across runtime boundaries, and live
-schema/permission-change integration remain pending and must be authored and
-verified in the Native lane before S074 acceptance. No tests, analyzers,
+prerequisites are accepted or that S074 is complete. The binding repository's
+current-schema check and source-change permission reauthorization are present;
+the added NATIVE37/NATIVE38 source cases cover schema drift after selection and
+revoked read/update permission at refresh reauthorization. Real adapter
+composition, record-store atomicity, denied read/write behavior,
+selected-record/missing-row integration, and source-change/manual refresh across
+runtime boundaries remain pending Native integration and verification before
+S074 acceptance. All new identities are NOT_RUN. No tests, analyzers,
 formatter, checks, builds, CI, retries, or Wave01 commands were run for this
 source slice.
