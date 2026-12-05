@@ -193,6 +193,31 @@ class LocalLifecycleAutomationBindingRepository
     return changed == 1;
   }
 
+  /// Clears every previously active scoped binding for one graph before an
+  /// activation replaces its automatic-action set. This also makes an empty
+  /// activation revoke bindings left by an earlier revision or tenant scope.
+  Future<int> removeGraphBindingsWithin(
+    Transaction transaction, {
+    required String workspaceId,
+    required String moduleId,
+    required String docTypeName,
+    required String graphId,
+  }) async {
+    _transactions.ensureOpen();
+    if (!_automationIdentity.hasMatch(workspaceId) ||
+        !isValidModuleId(moduleId) ||
+        !_automationDocType.hasMatch(docTypeName) ||
+        !_automationIdentity.hasMatch(graphId)) {
+      throw _invalidBinding();
+    }
+    return transaction.delete(
+      localLifecycleAutomationBindingsTableName,
+      where: 'workspace_id = ? AND module_id = ? AND doc_type_name = ? '
+          'AND graph_id = ?',
+      whereArgs: [workspaceId, moduleId, docTypeName, graphId],
+    );
+  }
+
   /// Returns the active after-commit trigger IDs for one mutation target and
   /// event kind. Callers enqueue only this result inside the same mutation
   /// transaction. The list is sorted and immutable; empty means there are no

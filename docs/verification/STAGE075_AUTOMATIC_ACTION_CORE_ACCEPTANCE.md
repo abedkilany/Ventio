@@ -79,3 +79,36 @@ enqueue/dispatch, preserve idempotency across duplicate delivery/crash/retry,
 record safe terminal failure status for inspection, and contain failures. The
 minimum roadmap create/update, duplicate delivery, crash-before/after,
 permission-change, and transaction-failure runtime cases remain pending.
+
+## Native source slice (authored, NOT_RUN)
+
+The isolated Native implementation slice adds
+`packages/ventio_native_client/lib/src/events/local_lifecycle_action_executor.dart`
+and a transaction-scoped S072 runner method in
+`packages/ventio_native_client/lib/src/records/local_record_repository.dart`.
+Activation replaces the active graph and its S073 graph bindings in one
+transaction through `LocalLifecycleAutomationBindingRepository`; an empty
+automatic-action list clears the graph's prior bindings. Runtime execution
+rechecks the current event actor and scope, the active graph revision, current
+installed package/schema fingerprints, graph permissions, field access, and
+the unique target alias before applying effects. S072 receipts are keyed by a
+bounded deterministic projection of the complete S075 idempotency key, and
+nested record mutations inherit the trusted S073 delivery ancestry.
+
+| Native requirement | Source anchor | Authored case |
+| --- | --- | --- |
+| Adapt only a current enabled after-commit binding and pass the caller transaction/key | `local_lifecycle_action_executor.dart`; `LocalRecordRepository.executeLocalLifecycleConditionActionWithin` | `S075-NATIVE01` |
+| Stable bounded receipt identity for duplicate deliveries | `LocalLifecycleActionReceiptIdentity.fromKey`; transaction-scoped `findReceipt`/`insertReceipt` | `S075-NATIVE02` |
+| Disabled and mismatched event/trigger/graph bindings fail closed | Executor validation and current active binding checks | `S075-NATIVE03`, `S075-NATIVE05`, `S075-NATIVE06` |
+| Reauthorize event actor and require exact workspace/tenant scope | Executor checks plus `platform.records.read` and per-effect permissions in repository | `S075-NATIVE04` |
+| Atomically clear prior graph bindings, including when the new set is empty | `LocalRecordRepository.activateLocalConditionActionGraph`; `LocalLifecycleAutomationBindingRepository.removeGraphBindingsWithin` | `S075-NATIVE11` exercises the clear API; activation callsite remains source-only |
+| Reject unsafe multi-alias or automatic message behavior | Repository requires exactly one target alias and rejects `ConditionActionShowMessage` | No direct Native runtime case authored in this slice; NOT_RUN gap |
+| Preserve ancestry for nested effects and transaction rollback/idempotency | Scoped repository uses `LocalLifecycleMutationContext.fromDelivery`; effects and receipt use dispatcher transaction | No dispatcher integration/runtime case authored in this slice; NOT_RUN gap |
+
+Native case source:
+`packages/ventio_native_client/test/events/stage075_local_lifecycle_action_executor_test.dart`
+and `packages/ventio_native_client/test/events/stage075_local_lifecycle_binding_replacement_test.dart`.
+`S075-NATIVE01`–`S075-NATIVE06` and `S075-NATIVE11` are authored only and **NOT_RUN**. Runtime
+create/update, duplicate-delivery crash recovery, permission
+revocation, and transaction-failure acceptance remain pending. No claim of
+S075 acceptance is made.
