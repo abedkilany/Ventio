@@ -1,7 +1,7 @@
 name: Dashboard data sync (no product verification)
 on:
   push:
-    branches: [main, 'reports/vads-wave-01', 'reports/vito-timing-history']
+    branches: [main]
     paths:
       - 'docs/management/mission/telemetry.json'
       - 'docs/management/mission/TASK_QUEUE.md'
@@ -31,7 +31,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   sync:
-    if: ${{ github.ref_name == 'main' || github.ref_name == 'reports/vads-wave-01' || github.ref_name == 'reports/vito-timing-history' }}
+    if: ${{ github.ref_name == 'main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
