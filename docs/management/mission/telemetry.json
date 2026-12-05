@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T19:24:40+02:00",
+  "updated_at": "2026-12-05T19:27:04+02:00",
   "candidate": {
-    "sha": "3d2b00dde972a51070c94fd715938f3b7c5fdf38",
-    "tree": "0364fc6fb5c05de29a390033bca7beb394348002"
+    "sha": "d48bc7627fb7815dcf55f940349ec9a0e3194c7e",
+    "tree": "9d156dd886709d3f344ca3b392c32bbc6b2a32d5"
   },
   "runtime": {
-    "as_of": "2026-12-05T19:24:40+02:00",
+    "as_of": "2026-12-05T19:27:04+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,15 +39,15 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T19:24:40+02:00"
+      "observed_at": "2026-12-05T19:27:04+02:00"
     },
     "developers": [],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مراجعة S073 اجتازت تصحيح CORE05. مراجعة S071 لم تجد تجاوزاً للصلاحيات؛ بقي توصيل الصفحة للمسار وملاحظة اختيار صفوف القراءة مع رفض التحديث عند التنفيذ.",
-    "next_step_ar": "تسجيل النتائج ثم إدماج المصدرين المراجعين في المرشح؛ توصيل مسار S071 بمهمة مستقلة."
+    "current_summary_ar": "S071 manual runner وسجل عقد S073 أدمجا في فرع المرشح؛ RUNUI01-03 وCORE01-05 تظل NOT_RUN. مسار S071 والRuntime ما زالا غير مكتملين.",
+    "next_step_ar": "إكمال توصيل مسار S071 ومراجعة حدود الواجهة؛ لا تشغيل منتجات أو دمج main."
   },
   "tasks": [
     {
@@ -5940,17 +5940,17 @@
       "active": 0,
       "not_run": 2
     },
-    "coverage": "S056 Core 5/5, Builder 2/2, Runtime 2/2 PASS across their exact recorded candidate revisions; S060 service 5/5 and page 2/2 PASS; S068 Core 4/4 and Native 3/3 PASS; S064 11/11 canonical identities have PASS evidence across candidate revisions after two scoped widget corrections. No central stage acceptance is claimed. S073-CORE01 through S073-CORE05 are source-only NOT_RUN; no new VITO run occurred. S071-RUNUI01 through S071-RUNUI03 are source-only NOT_RUN; no VITO run."
+    "coverage": "S056 Core 5/5, Builder 2/2, Runtime 2/2 PASS across their exact recorded candidate revisions; S060 service 5/5 and page 2/2 PASS; S068 Core 4/4 and Native 3/3 PASS; S064 11/11 canonical identities have PASS evidence across candidate revisions after two scoped widget corrections. No central stage acceptance is claimed. S073-CORE01 through S073-CORE05 are source-only NOT_RUN; no new VITO run occurred. S071-RUNUI01 through S071-RUNUI03 are source-only NOT_RUN; no VITO run. Candidate source now includes reviewed S071-RUNUI01..03 and S073-CORE01..05; all eight are NOT_RUN."
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S073_CORE_CONTRACT_AND_S071_UI_SOURCE_REVIEWS_PASS_CANDIDATE_INTEGRATION_PENDING_ROUTE_WIRING_REQUIRED",
+    "disposition": "S071_RUN_UI_AND_S073_CORE_CONTRACT_PARTIAL_SOURCE_INTEGRATED_ROUTE_AND_NATIVE_RUNTIME_PENDING",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
     "report_branch": "reports/vads-wave-02",
-    "candidate_sha": "3d2b00dde972a51070c94fd715938f3b7c5fdf38",
-    "candidate_tree": "0364fc6fb5c05de29a390033bca7beb394348002",
+    "candidate_sha": "d48bc7627fb7815dcf55f940349ec9a0e3194c7e",
+    "candidate_tree": "9d156dd886709d3f344ca3b392c32bbc6b2a32d5",
     "assignments": [
       "W02-S057-PREFLIGHT-UPDATE/1",
       "W02-S074-PREFLIGHT/1",
@@ -6030,7 +6030,7 @@
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T19:24:40+02:00"
+    "updated_at": "2026-12-05T19:27:04+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -6921,7 +6921,7 @@
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مراجعة S073 اجتازت تصحيح CORE05. مراجعة S071 لم تجد تجاوزاً للصلاحيات؛ بقي توصيل الصفحة للمسار وملاحظة اختيار صفوف القراءة مع رفض التحديث عند التنفيذ.",
+    "current_summary_ar": "S071 manual runner وسجل عقد S073 أدمجا في فرع المرشح؛ RUNUI01-03 وCORE01-05 تظل NOT_RUN. مسار S071 والRuntime ما زالا غير مكتملين.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -7827,15 +7827,15 @@
         "effective_effort": "UNVERIFIED"
       }
     ],
-    "next_step_ar": "تسجيل النتائج ثم إدماج المصدرين المراجعين في المرشح؛ توصيل مسار S071 بمهمة مستقلة."
+    "next_step_ar": "إكمال توصيل مسار S071 ومراجعة حدود الواجهة؛ لا تشغيل منتجات أو دمج main."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T19:24:40+02:00",
+    "checkpoint_at": "2026-12-05T19:27:04+02:00",
     "same_wave": true,
-    "candidate_sha": "3d2b00dde972a51070c94fd715938f3b7c5fdf38",
-    "candidate_tree": "0364fc6fb5c05de29a390033bca7beb394348002",
+    "candidate_sha": "d48bc7627fb7815dcf55f940349ec9a0e3194c7e",
+    "candidate_tree": "9d156dd886709d3f344ca3b392c32bbc6b2a32d5",
     "queue_rows_unique_for_scope": true,
     "queue_status_vocabulary_valid": true,
     "active_roster_matches_unique_open_attempts": true,
@@ -7845,10 +7845,10 @@
     "timestamps_offset_aware": true,
     "remaining_blockers": [
       "D-W02-003 holds all product checks; all authored identities remain NOT_RUN.",
-      "S071 builder/run page source is reviewed but its route is not yet wired; stage acceptance remains incomplete.",
-      "S072 authoring is a partial source slice; activation/runtime and atomic action execution remain pending S071/S072 integration.",
-      "S073 source is only a Core catalog/contract; Native hooks, durable outbox/dispatcher and restart behavior remain unimplemented.",
-      "S074 remains blocked on full S071 and a frozen fetch mapping contract.",
+      "S071 runner page is in candidate but its ExtensionDetails route remains unwired; no persisted active-rule lifecycle is added.",
+      "S072 graph editor remains a draft-only partial slice with no activation/runtime bridge.",
+      "S073 is only a Core catalog/contract; Native hooks, durable outbox/dispatcher, and restart behavior are unimplemented.",
+      "S074 remains blocked on complete S071 and a frozen fetch mapping contract.",
       "S075 remains blocked on S071-S074 runtime dependencies.",
       "Disclosed reviewer git diff --check and historical S061 whitespace check deviations remain recorded."
     ],
