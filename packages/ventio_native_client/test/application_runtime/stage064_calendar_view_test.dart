@@ -75,6 +75,17 @@ Future<void> _pumpUntilFound(WidgetTester tester, Finder finder) async {
   expect(finder, findsOneWidget);
 }
 
+Future<void> _pumpUntilGone(WidgetTester tester, Finder finder) async {
+  const attempts = 80;
+  const interval = Duration(milliseconds: 25);
+  for (var attempt = 0; attempt < attempts; attempt++) {
+    if (finder.evaluate().isEmpty) return;
+    await tester.runAsync(() => Future<void>.delayed(interval));
+    await tester.pump(const Duration(milliseconds: 25));
+  }
+  expect(finder, findsNothing);
+}
+
 Future<LocalExtensionStore> _openCalendarStore(String path) =>
     LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
@@ -324,7 +335,7 @@ void main() {
 
       await tester.enterText(find.byType(TextFormField).last, 'Created event');
       await tester.runAsync(() => tester.tap(find.text('Save on device')));
-      await _pumpUntilFound(tester, find.byTooltip('Create event'));
+      await _pumpUntilGone(tester, find.byType(DynamicRecordFormPage));
       expect(find.text('Created event'), findsOneWidget);
 
       await tester.tap(find.text('Month'));
@@ -340,7 +351,7 @@ void main() {
       expect(find.byType(DynamicRecordFormPage), findsOneWidget);
       await tester.enterText(find.byType(TextFormField).last, 'Updated event');
       await tester.runAsync(() => tester.tap(find.text('Save changes')));
-      await _pumpUntilFound(tester, find.byTooltip('Create event'));
+      await _pumpUntilGone(tester, find.byType(DynamicRecordFormPage));
       expect(find.text('Updated event'), findsOneWidget);
 
       final records = (await tester.runAsync(
