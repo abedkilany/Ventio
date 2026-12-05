@@ -154,26 +154,40 @@ versioned migration must be frozen by the store owner before implementation.
 
 `installed_bundle_json` is the current install snapshot stored with the
 extension row (`local_extension_store.dart:973-987`), not an active graph
-registry. Before using it as package evidence, Native must parse it and repeat
+registry. Activation and apply must require the extension row to be in active
+local state, have `installation_state = INSTALLED`, and contain a non-null
+stored `installed_bundle_json`. A missing stored snapshot fails closed; do not
+treat `readInstalledBundle`'s draft/legacy fallback to `exportBundle` as
+installed-package evidence. Native must parse the stored snapshot and repeat
 the existing consistency checks against installed version, extension metadata,
 and current DocType rows (`local_extension_store.dart:2099-2144`), then hash its
 canonical representation. It is not sufficient to hash the raw JSON text.
-Activation ownership and the full set of inputs to an active-graph fingerprint
-remain open; candidate inputs include the revalidated install snapshot and
-current effective DocType metadata. Apply-time graph, schema, message-key, and
-permission validation remains mandatory regardless of any stored fingerprint.
+
+At activation, read and validate the stored snapshot, compute the agreed
+fingerprint, and persist the active graph in the same transaction. At apply,
+re-read state, stored snapshot and current DocType metadata, validate and
+recompute the fingerprint in the same write transaction as permission checks
+and effects. Do not call a helper that opens its own transaction and then rely
+on that result for the later mutation transaction; that leaves a time-of-check
+to time-of-use gap. A changed snapshot or fingerprint fails closed pending
+reactivation. Activation ownership and the full set of inputs to an
+active-graph fingerprint remain open; candidate inputs include the revalidated
+install snapshot and current effective DocType metadata. Apply-time graph,
+schema, message-key, and permission validation remains mandatory regardless of
+any stored fingerprint.
 
 Proposed manual-run receipt storage is a new S072-owned additive table and
 repository exposed through `LocalExtensionStore`. A receipt key is the tuple
-of live workspace ID, authenticated user ID, trusted active module ID, and
-opaque execution ID. Workspace/user come from the authenticated session inside
-the transaction; the module comes from the current trusted graph owner. Store a
-canonical request hash plus a bounded versioned result payload (including
-receipt ID, ordered message keys, and ordered effect results). The request hash
-covers the canonical graph payload/identity, scope, and ordered alias bindings
-including record IDs and expected revisions. A repeated key with the same hash
-returns that stored result as a replay; a different hash fails closed. Generate
-the execution ID before entering any retryable write callback. Insert the
+`(workspaceId, userId, moduleId, docType, graphId, graphVersion,
+executionId)`. Workspace/user come from the live authenticated session inside
+the transaction; module, DocType, graph ID and graph version come from the
+current trusted active graph. Store a canonical request hash plus a bounded
+versioned result payload (including receipt ID, ordered message keys, and
+ordered effect results). The request hash covers the canonical graph payload,
+scope, and ordered alias bindings including record IDs and expected revisions.
+A repeated key with the same hash returns that stored result as a replay; the
+same key with a different request hash fails closed with an idempotency-key
+conflict. Generate the execution ID before entering any retryable write callback. Insert the
 success receipt in the same transaction as graph effects, revision history,
 and success audit, so neither effects without a receipt nor a receipt without
 effects can commit. A failure rolls the transaction back and does not create a
@@ -190,9 +204,10 @@ module-uninstall behavior, and backup/restore compatibility remain open and
 must be settled before promising replay protection across those boundaries.
 
 Each explicit manual run carries an opaque execution ID generated once before
-the repository's retryable transaction callback. A durable receipt is unique
-for workspace, authenticated user, activated graph/version, and execution ID;
-its canonical request hash prevents reuse of the key with different bindings.
+the repository's retryable transaction callback. A durable receipt uses the
+exact composite key `(workspaceId, userId, moduleId, docType, graphId,
+graphVersion, executionId)`; its canonical request hash prevents reuse of that
+key with different graph payload, scope, or bindings.
 The successful result receipt and all effects commit atomically. Repeating the
 same key and request returns the prior result without effects; the same key
 with a different request fails with a bounded idempotency-key-reuse error.
@@ -222,17 +237,22 @@ provide the behavior:
 
 - The current device-local graph store is draft-only. The owner of extension
   activation/package persistence must choose the compatible active-graph
-  storage location. The complete graph fingerprint inputs are not frozen;
-  revalidate/canonical-hash the installed bundle snapshot, then agree whether
-  current metadata, custom fields, permissions, and localization catalog version
-  are included. Apply-time revalidation remains mandatory either way.
+  storage location. Require active-local and installed state plus a non-null
+  stored installed bundle snapshot; reject the legacy/draft export fallback as
+  package evidence. Revalidate and canonical-hash that snapshot inside the same
+  transaction as graph activation and again inside the effect transaction to
+  prevent TOCTOU. The complete graph fingerprint inputs are not frozen; agree
+  whether current metadata, custom fields, permissions, and localization
+  catalog version are included. Apply-time revalidation remains mandatory.
 - `LocalExtensionStore` is the version-28 workspace database owner and has an
   existing additive table-registration transaction. Propose a new S072 receipt
-  table/repository there, with the composite live workspace/user/module/
-  execution-ID key and canonical request hash described above. The S071 API
-  has no receipt store. Freeze table migration/version strategy, retention and
-  eviction, uninstall behavior, and backup/restore compatibility before
-  implementation; do not reuse `local_audit_events` for replay state.
+  table/repository there, with the live
+  workspace/user/module/DocType/graph-ID/graph-version/execution-ID key and
+  canonical request hash described above. A hash mismatch for the same key is
+  a conflict. The S071 API has no receipt store. Freeze table
+  migration/version strategy, retention and eviction, uninstall behavior, and
+  backup/restore compatibility before implementation; do not reuse
+  `local_audit_events` for replay state.
 - Core validates message-key syntax, but the inspected Native code has no
   stable key allowlist port. Assign a catalog owner and define localization
   lookup behavior for unknown keys; unknown keys must fail closed before

@@ -77,11 +77,16 @@ a durable notification sink and acknowledgement contract exist. Storage
 preflight identifies `LocalExtensionStore`'s workspace SQLite v28 and its
 existing additive table-registration seam as the proposed owner for an S072
 receipt repository/table; no active-graph registry or execution-receipt table
-currently exists. The installed bundle snapshot must be consistency-checked
-and canonically hashed, and `local_audit_events` is unsuitable for receipts
-because it is pruned and has no request-hash/result payload. Activation
-ownership, fingerprint inputs, receipt retention/eviction, migration/version
-strategy, and backup/restore compatibility remain open. The proposal remains
+currently exists. Only active-local, installed extensions with non-null stored
+`installed_bundle_json` qualify; `readInstalledBundle`'s draft/export fallback
+is not package evidence. Snapshot and fingerprint revalidation must occur in
+the same transaction as activation and effects to prevent a TOCTOU gap.
+`local_audit_events` is unsuitable for receipts because it is pruned and has no
+request-hash/result payload. Receipts use the live
+workspace/user/module/DocType/graph ID/graph version/execution ID tuple; a
+request-hash mismatch for that key is a conflict. Activation ownership, full
+fingerprint inputs, receipt retention/eviction, migration/version strategy,
+and backup/restore compatibility remain open. The proposal remains
 documentation only; no runtime or schema was added.
 
 No product tests, analyzers, formatter, builds, CI, retries, or Wave01 cases
