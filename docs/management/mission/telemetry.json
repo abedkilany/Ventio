@@ -23,7 +23,7 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T22:48:30+02:00",
+  "updated_at": "2026-12-05T22:51:13+02:00",
   "candidate": {
     "sha": "effcb413f4fe63aea685751106108162151f21f7",
     "tree": "45252bb5363914386deefeefd2124a7aca6e3b59"
@@ -10969,7 +10969,7 @@
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T22:48:30+02:00",
+    "checkpoint_at": "2026-12-05T22:51:13+02:00",
     "same_wave": true,
     "candidate_sha": "effcb413f4fe63aea685751106108162151f21f7",
     "candidate_tree": "45252bb5363914386deefeefd2124a7aca6e3b59",
@@ -11006,6 +11006,12 @@
     "revision": 17,
     "event_count": 17,
     "expected_indicator": "70/99",
-    "accepted_indicator": "55/99"
+    "accepted_indicator": "55/99",
+    "observation_branch": "state/vads-wave02-delivery",
+    "observation_branch_commit": "c1d29bc",
+    "observed_candidate_sha": "effcb413f4fe63aea685751106108162151f21f7",
+    "observed_candidate_tree": "45252bb5363914386deefeefd2124a7aca6e3b59",
+    "observation_at": "2026-12-05T22:48:30+02:00",
+    "source_inventory_observed": 249
   }
 }
