@@ -588,6 +588,29 @@ def activate_wave(data, config, ledger):
     return data
 
 
+def pin_archived_dashboard_links(data, manifest):
+    """Resolve old dashboard navigation links, without changing raw report evidence."""
+    tips = {r["branch"]: r["sha"] for r in manifest["branch_tips"]
+            if isinstance(r.get("branch"), str) and SHA.fullmatch(r.get("sha", ""))}
+    def pinned(url):
+        if not isinstance(url, str):
+            return url
+        for branch in sorted(tips, key=len, reverse=True):
+            for kind in ("blob", "tree"):
+                prefix = "https://github.com/abedkilany/Ventio/" + kind + "/"
+                if url.startswith(prefix + branch + "/"):
+                    return prefix + tips[branch] + url[len(prefix + branch):]
+        return url
+    for worker in data.get("workers", {}).values():
+        if isinstance(worker, dict):
+            urls = worker.get("report_urls", {})
+            for key, url in list(urls.items()):
+                urls[key] = pinned(url)
+    for stage in data.get("stages", []):
+        if "assignment_ref" in stage:
+            stage["assignment_ref"] = pinned(stage["assignment_ref"])
+
+
 def main():
     report = sys.argv[1]
     require(SHA.fullmatch(report), "Invalid report ref")
@@ -611,6 +634,9 @@ def main():
     previous_registry = data.get('project_state')
     result = project(data, ledger, queue, report, markdown)
     apply_registry(result, registry, previous_registry)
+    if config.get("ref_mode") == "PINNED_CLOSED_WAVE":
+        manifest = json.loads((ROOT/"docs/archive/branch-manifest.json").read_text(encoding="utf-8"))
+        pin_archived_dashboard_links(result, manifest)
     validate(result)
     result["dashboard_sync"]["source_hashes"] = {name:hashlib.sha256(raw.encode("utf-8")).hexdigest() for name,raw in (("telemetry.json",telemetry_text),("TASK_QUEUE.md",queue),("WORKER_REPORT.md",markdown))}
     write_atomically(DATA, json.dumps(result, ensure_ascii=False, indent=2)+"\n")

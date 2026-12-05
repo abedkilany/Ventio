@@ -1,7 +1,7 @@
 """Synthetic wave-transition tests; never execute product code."""
 import copy
 import unittest
-from sync_report import activate_wave
+from sync_report import activate_wave, pin_archived_dashboard_links
 
 AT="2026-12-05T11:42:08+02:00"
 IDS=[f"{i:03}" for i in range(56,76)]
@@ -46,6 +46,13 @@ class TransitionTests(unittest.TestCase):
         cfg["candidate_branch"]=A
         with self.assertRaises(ValueError):
             activate_wave(data,cfg,ledger)
+    def test_archived_navigation_pins_without_changing_evidence(self):
+        old="https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/report.md"
+        data={"workers":{"w":{"report_urls":{"report":old}}},"stages":[{"assignment_ref":old}],"owner_view":{"telemetry":{"source_ref":old}}}
+        pin_archived_dashboard_links(data,{"branch_tips":[{"branch":"reports/vads-wave-01","sha":A}]})
+        self.assertEqual(data["workers"]["w"]["report_urls"]["report"],old.replace("reports/vads-wave-01",A))
+        self.assertEqual(data["stages"][0]["assignment_ref"],old.replace("reports/vads-wave-01",A))
+        self.assertEqual(data["owner_view"]["telemetry"]["source_ref"],old)
     def test_wrong_wave_rejected(self):
         data,cfg,ledger=fixture()
         ledger["wave_id"]="VADS-WAVE-01"
