@@ -23,29 +23,81 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T14:21:00+02:00",
+  "updated_at": "2026-12-05T14:28:17+02:00",
   "candidate": {
     "sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
     "tree": "99bd7bc8033818a50adaebe56904feb1c7a0140c"
   },
   "runtime": {
-    "as_of": "2026-12-05T14:21:00+02:00",
+    "as_of": "2026-12-05T14:28:17+02:00",
     "manager": {
       "id": "UNVERIFIED",
       "status": "COORDINATING",
-      "task_id": "W02-REPORT-CHECKPOINT",
-      "attempt": 2,
-      "stage": "056/060/064/068",
+      "task_id": "W02-WORKER-ASSIGNMENT-CHECKPOINT",
+      "attempt": 1,
+      "stage": "063/066/069",
       "started_at": null,
-      "task_ar": "تحديث ذري لتقرير الموجة بعد نتائج الاختبارات المركزة؛ لا تشغيل اختبار حالي."
+      "task_ar": "توزيع ثلاث مهام تنفيذ مستقلة، ومسارات العمل مملوكة لكل عامل على حدة."
     },
-    "developers": [],
+    "developers": [
+      {
+        "slot": 1,
+        "id": "/root/s063_kanban_impl",
+        "status": "ACTIVE_IMPLEMENTATION",
+        "stage": "063",
+        "task_id": "W02-S063-KANBAN/1",
+        "started_at": null,
+        "worktree": "/workspace/Ventio-wave02-s063-impl",
+        "branch": "worker/vads-wave-02-s063",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "owned_paths": [
+          "new S063 Kanban runtime and test files"
+        ]
+      },
+      {
+        "slot": 2,
+        "id": "/root/s066_tree_impl",
+        "status": "ACTIVE_IMPLEMENTATION",
+        "stage": "066",
+        "task_id": "W02-S066-TREE/1",
+        "started_at": null,
+        "worktree": "/workspace/Ventio-wave02-s066-impl",
+        "branch": "worker/vads-wave-02-s066",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "owned_paths": [
+          "new S066 tree runtime and test files"
+        ]
+      },
+      {
+        "slot": 3,
+        "id": "/root/s069_export_impl",
+        "status": "ACTIVE_IMPLEMENTATION",
+        "stage": "069",
+        "task_id": "W02-S069-EXPORT/1",
+        "started_at": null,
+        "worktree": "/workspace/Ventio-wave02-s069-impl",
+        "branch": "worker/vads-wave-02-s069",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "owned_paths": [
+          "new S069 export service/runtime and test files"
+        ]
+      }
+    ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "اجتازت S056 Builder/Runtime وS060 Service/Page وS068 Core/Native جميع الحالات المركزة المسجلة. اجتازت S064 الحالات الإحدى عشرة؛ صُحح اختبار العرض لانتظار I/O، وأُخفي إجراء الإنشاء عند الرفض، ويُعاد جلب السجل بصلاحيات الجلسة الحالية قبل التحرير. لا قبول مركزي حتى الآن.",
-    "next_step_ar": "متابعة تنفيذ المراحل المستقلة بعد مراجعة التبعيات؛ إبقاء بوابة الانحدار الشاملة HOLD حتى تفويض مستقل."
+    "current_summary_ar": "ثلاثة عمال قبلوا مهام S063 وS066 وS069 على فروع وعملاء معزولين. وقت البدء والهوية الفعلية للنموذج غير متاحين؛ الاختبارات لم تُشغّل قبل نقطة تحقق التسليم.",
+    "next_step_ar": "انتظار تسليمات التنفيذ والاختبارات المصدرية، ثم مراجعة المسارات ودمجها على المرشح؛ تشغيل المحددات المركزة بعد نقطة تحقق."
   },
   "tasks": [
     {
@@ -325,7 +377,7 @@
       "delivery_ref": null
     },
     {
-      "task_id": "W02-S063-PREFLIGHT",
+      "task_id": "W02-S063-PREFLIGHT-UPDATE",
       "attempt": 1,
       "stage_id": "063",
       "agent_id": "/root/s063_preflight",
@@ -807,7 +859,7 @@
       "integration_at": null,
       "observed_at": "2026-12-05T14:21:00+02:00",
       "candidate_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
-      "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
+      "candidate_tree": "99bd7bc8033818a50adaebe56904feb1c7a0140c",
       "worktree": "/workspace/Ventio-wave02-s064",
       "branch": "worker/vads-wave-02-s064",
       "requested_model": "gpt-6-luna",
@@ -872,7 +924,7 @@
     },
     {
       "task_id": "W02-S064-PREFERENCES",
-      "attempt": 1,
+      "attempt": 2,
       "stage_id": "064",
       "agent_id": "/root/s064_calendar",
       "assignment_at": "2026-12-05T13:40:04+02:00",
@@ -881,7 +933,7 @@
       "integration_at": null,
       "observed_at": "2026-12-05T14:21:00+02:00",
       "candidate_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
-      "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
+      "candidate_tree": "99bd7bc8033818a50adaebe56904feb1c7a0140c",
       "worktree": "/workspace/Ventio-wave02-s064",
       "branch": "worker/vads-wave-02-s064",
       "requested_model": "gpt-6-luna",
@@ -948,7 +1000,7 @@
     },
     {
       "task_id": "W02-S064-PREFERENCES",
-      "attempt": 1,
+      "attempt": 3,
       "stage_id": "064",
       "agent_id": "/root/s064_calendar",
       "assignment_at": "2026-12-05T13:45:45+02:00",
@@ -957,7 +1009,7 @@
       "integration_at": null,
       "observed_at": "2026-12-05T14:21:00+02:00",
       "candidate_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
-      "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
+      "candidate_tree": "99bd7bc8033818a50adaebe56904feb1c7a0140c",
       "worktree": "/workspace/Ventio-wave02-s064",
       "branch": "worker/vads-wave-02-s064",
       "requested_model": "gpt-6-luna",
@@ -1017,7 +1069,80 @@
         "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart"
       ],
       "disposition": "INTEGRATED_SCOPED_FIXES_AND_TESTS_PASS",
-      "delivery_ref": "WORKER_REPORT.md#Coordinator-checkpoint-2026-12-05T14:21:00+02:00"
+      "delivery_ref": "WORKER_REPORT.md#Coordinator-checkpoint-2026-12-05T14:21:00+02:00",
+      "candidate_tree": "99bd7bc8033818a50adaebe56904feb1c7a0140c"
+    },
+    {
+      "task_id": "W02-S063-KANBAN",
+      "attempt": 1,
+      "stage_id": "063",
+      "agent_id": "/root/s063_kanban_impl",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T14:28:17+02:00",
+      "candidate_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+      "candidate_tree": "99bd7bc8033818a50adaebe56904feb1c7a0140c",
+      "worktree": "/workspace/Ventio-wave02-s063-impl",
+      "branch": "worker/vads-wave-02-s063",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "new S063 Kanban runtime and test files"
+      ],
+      "disposition": "ACTIVE_IMPLEMENTATION",
+      "delivery_ref": null
+    },
+    {
+      "task_id": "W02-S066-TREE",
+      "attempt": 1,
+      "stage_id": "066",
+      "agent_id": "/root/s066_tree_impl",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T14:28:17+02:00",
+      "candidate_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+      "candidate_tree": "99bd7bc8033818a50adaebe56904feb1c7a0140c",
+      "worktree": "/workspace/Ventio-wave02-s066-impl",
+      "branch": "worker/vads-wave-02-s066",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "new S066 tree runtime and test files"
+      ],
+      "disposition": "ACTIVE_IMPLEMENTATION",
+      "delivery_ref": null
+    },
+    {
+      "task_id": "W02-S069-EXPORT",
+      "attempt": 1,
+      "stage_id": "069",
+      "agent_id": "/root/s069_export_impl",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T14:28:17+02:00",
+      "candidate_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+      "candidate_tree": "99bd7bc8033818a50adaebe56904feb1c7a0140c",
+      "worktree": "/workspace/Ventio-wave02-s069-impl",
+      "branch": "worker/vads-wave-02-s069",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "new S069 export service/runtime and test files"
+      ],
+      "disposition": "ACTIVE_IMPLEMENTATION",
+      "delivery_ref": null
     }
   ],
   "stage_times": {
@@ -1162,9 +1287,9 @@
     }
   ],
   "coverage": {
-    "task_ledger": "S056/S060/S064/S068 integrated and scoped case results recorded; remaining S057-S075 work follows frozen dependency lanes; no active delegated workers.",
+    "task_ledger": "S056/S060/S064/S068 integrated with scoped case results recorded; W02-S063-KANBAN/1, W02-S066-TREE/1 and W02-S069-EXPORT/1 active on disjoint worktrees; other stages follow dependency lanes.",
     "task_count_known": 41,
-    "task_attempts_known": 41,
+    "task_attempts_known": 44,
     "task_total": null,
     "source_inventory": "partial canonical inventory of 34 distinct new cases across currently inventoried S056/S060/S064/S068 sources; complete=false",
     "known_executable_cases": 34,
@@ -2669,7 +2794,7 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S056_S060_S064_S068_SCOPED_TESTS_RECORDED_REVIEW_PENDING",
+    "disposition": "S056_S060_S064_S068_SCOPED_TESTS_RECORDED; S063_S066_S069_IMPLEMENTATION_ACTIVE",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -2689,16 +2814,20 @@
       "W02-S064-PREFERENCES/1",
       "W02-S056-RUNTIME-TEST-FIX/1",
       "W02-S060-S068-TEST-HAZARD-TRACE/1",
-      "W02-S064-PREFERENCES/1",
+      "W02-S064-PREFERENCES/2",
       "W02-S056-DIALOG-TEST-FIX/1",
       "W02-S060-PAGE-TEST-FIX/1",
-      "W02-S064-PREFERENCES/1",
+      "W02-S064-PREFERENCES/3",
       "W02-S056-FORM-RETURN-TRACE/1",
-      "W02-S064-COORDINATOR-AUTHORIZED-EDIT-REPAIR/1"
+      "W02-S064-COORDINATOR-AUTHORIZED-EDIT-REPAIR/1",
+      "W02-S063-KANBAN/1",
+      "W02-S066-TREE/1",
+      "W02-S069-EXPORT/1",
+      "W02-S063-PREFLIGHT-UPDATE/1"
     ],
     "verification": "SCOPED_CASES_RECORDED; stage central acceptance pending",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T14:21:00+02:00"
+    "updated_at": "2026-12-05T14:28:17+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -3583,18 +3712,70 @@
     ]
   },
   "assignment_slots": {
-    "selected_concurrency": 2,
-    "workers": [],
+    "selected_concurrency": 3,
+    "workers": [
+      {
+        "slot": 1,
+        "id": "/root/s063_kanban_impl",
+        "status": "ACTIVE_IMPLEMENTATION",
+        "stage": "063",
+        "task_id": "W02-S063-KANBAN/1",
+        "started_at": null,
+        "worktree": "/workspace/Ventio-wave02-s063-impl",
+        "branch": "worker/vads-wave-02-s063",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "owned_paths": [
+          "new S063 Kanban runtime and test files"
+        ]
+      },
+      {
+        "slot": 2,
+        "id": "/root/s066_tree_impl",
+        "status": "ACTIVE_IMPLEMENTATION",
+        "stage": "066",
+        "task_id": "W02-S066-TREE/1",
+        "started_at": null,
+        "worktree": "/workspace/Ventio-wave02-s066-impl",
+        "branch": "worker/vads-wave-02-s066",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "owned_paths": [
+          "new S066 tree runtime and test files"
+        ]
+      },
+      {
+        "slot": 3,
+        "id": "/root/s069_export_impl",
+        "status": "ACTIVE_IMPLEMENTATION",
+        "stage": "069",
+        "task_id": "W02-S069-EXPORT/1",
+        "started_at": null,
+        "worktree": "/workspace/Ventio-wave02-s069-impl",
+        "branch": "worker/vads-wave-02-s069",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "owned_paths": [
+          "new S069 export service/runtime and test files"
+        ]
+      }
+    ],
     "owner_attention": {
       "status": "NONE",
-      "message_ar": "لا يوجد طلب قرار للمالك؛ لا يوجد عامل فرعي نشط. اختبارات S064 المركزة اكتملت، والمراجعة المركزية ما زالت مطلوبة."
+      "message_ar": "لا يوجد طلب قرار للمالك؛ ثلاث مهام تنفيذ مستقلة نشطة في مسارات معزولة."
     },
-    "current_summary_ar": "اجتازت S056 Builder/Runtime وS060 Service/Page وS068 Core/Native جميع الحالات المركزة المسجلة. اجتازت S064 الحالات الإحدى عشرة؛ صُحح اختبار العرض لانتظار I/O، وأُخفي إجراء الإنشاء عند الرفض، ويُعاد جلب السجل بصلاحيات الجلسة الحالية قبل التحرير. لا قبول مركزي حتى الآن."
+    "current_summary_ar": "ثلاثة عمال قبلوا مهام S063 وS066 وS069 على فروع وعملاء معزولين. وقت البدء والهوية الفعلية للنموذج غير متاحين؛ الاختبارات لم تُشغّل قبل نقطة تحقق التسليم."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-002",
     "directive_sha": "15cd4d9971de39e6dc51d5f959208bb7f2ef8670",
-    "checkpoint_at": "2026-12-05T14:21:00+02:00",
+    "checkpoint_at": "2026-12-05T14:28:17+02:00",
     "same_wave": true,
     "candidate_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
     "candidate_tree": "99bd7bc8033818a50adaebe56904feb1c7a0140c",
@@ -3607,8 +3788,8 @@
     "timestamps_offset_aware": true,
     "remaining_blockers": [
       "S056, S060, S064 and S068 have focused passing evidence; central Lead review and stage acceptance remain pending.",
-      "S064 widget results include test-only I/O and route assertions corrected during the scoped verification loop; current two widget identities pass on the latest tested S064 candidate.",
-      "S057/S058/S059/S061-S067/S069-S075 remain implementation and/or dependency gated; do not start dependent work until prerequisite review.",
+      "S063, S066 and S069 implementation attempts are active in isolated, non-overlapping worktrees; start times and effective model details are unknown.",
+      "S063 and S067 require S070 lifecycle regression before acceptance; S065 waits on S064; automation stages remain dependency gated.",
       "Wave-wide comprehensive regression, Windows verification, automatic product CI, release, dashboard writes and main merge remain outside this checkpoint; full regression remains HOLD pending separate authorization."
     ],
     "dashboard_or_main_modified": false
