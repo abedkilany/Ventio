@@ -9,6 +9,7 @@ import 'package:ventio_native_client/src/application_manager/local_extension_sto
 import 'package:ventio_native_client/src/application_runtime/dynamic_record_kanban_page.dart';
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
 import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
+import 'package:ventio_native_client/src/records/local_record_models.dart';
 
 const _moduleId = 'com.example.s063_kanban';
 const _scope = RecordScope(
@@ -84,6 +85,7 @@ Future<void> _prepare(LocalExtensionStore store) async {
     username: _owner,
     password: _password,
   );
+  await store.authenticateLocalOwner(username: _owner, password: _password);
   await store.createExtension(
     moduleId: _moduleId,
     displayName: 'S063 Kanban',
@@ -100,6 +102,71 @@ Future<void> _prepare(LocalExtensionStore store) async {
   );
 }
 
+Future<({Directory directory, LocalExtensionStore store})> _openFixture() async {
+  final directory = await Directory.systemTemp.createTemp('s063-kanban-');
+  final store = await _openStore('${directory.path}/kanban.sqlite');
+  await _prepare(store);
+  return (directory: directory, store: store);
+}
+
+Future<void> _closeFixture(
+  WidgetTester tester,
+  ({Directory directory, LocalExtensionStore store}) fixture,
+) async {
+  await tester.runAsync(() async {
+    fixture.store.signOutLocalOwner();
+    await fixture.store.close();
+    await fixture.directory.delete(recursive: true);
+  });
+}
+
+Future<void> _pumpUntilFound(
+  WidgetTester tester,
+  Finder finder, {
+  String reason = 'The Kanban view did not finish loading.',
+}) async {
+  final deadline = Stopwatch()..start();
+  while (finder.evaluate().isEmpty &&
+      deadline.elapsed < const Duration(seconds: 8)) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump(const Duration(milliseconds: 20));
+  }
+  expect(finder, findsOneWidget, reason: reason);
+}
+
+Future<LocalExtensionRecord?> _readRecord(
+  WidgetTester tester,
+  LocalExtensionStore store,
+) =>
+    tester.runAsync(
+      () => LocalApplicationService(store).getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Task',
+        recordId: 'task-1',
+        scope: _scope,
+      ),
+    );
+
+Future<void> _pumpUntilStatus(
+  WidgetTester tester,
+  LocalExtensionStore store,
+  String status,
+) async {
+  final deadline = Stopwatch()..start();
+  LocalExtensionRecord? record;
+  while (deadline.elapsed < const Duration(seconds: 8)) {
+    record = await _readRecord(tester, store);
+    if (record?.values['status'] == status) break;
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump(const Duration(milliseconds: 20));
+  }
+  expect(record?.values['status'], status);
+}
+
 Future<void> _dragCard(WidgetTester tester, String recordId, String value) async {
   final gesture = await tester.startGesture(
     tester.getCenter(find.byKey(ValueKey('kanban-card-$recordId'))),
@@ -110,7 +177,7 @@ Future<void> _dragCard(WidgetTester tester, String recordId, String value) async
   );
   await tester.pump(const Duration(milliseconds: 100));
   await gesture.up();
-  await tester.pumpAndSettle();
+  await tester.pump(const Duration(milliseconds: 20));
 }
 
 void main() {
@@ -118,25 +185,23 @@ void main() {
 
   group('S063 Kanban view', () {
     testWidgets('S063-KANBAN-BOARD01 renders metadata enum columns and projected cards', (tester) async {
-      final temporary = await Directory.systemTemp.createTemp('s063-kanban-');
-      final store = await _openStore('${temporary.path}/kanban.sqlite');
-      addTearDown(() async {
-        await store.close();
-        await temporary.delete(recursive: true);
-      });
-      await _prepare(store);
+      final fixture = (await tester.runAsync(_openFixture))!;
+      addTearDown(() => _closeFixture(tester, fixture));
 
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(
           body: DynamicRecordKanbanPage(
-            store: store,
+            store: fixture.store,
             moduleId: _moduleId,
             definition: DocTypeDefinition.fromJson(_metadata()),
             scope: _scope,
           ),
         ),
       ));
-      await tester.pumpAndSettle();
+      await _pumpUntilFound(
+        tester,
+        find.byKey(const ValueKey('kanban-card-task-1')),
+      );
 
       expect(find.byKey(const ValueKey('kanban-heading-todo')), findsOneWidget);
       expect(find.byKey(const ValueKey('kanban-heading-doing')), findsOneWidget);
@@ -146,33 +211,26 @@ void main() {
     });
 
     testWidgets('S063-KANBAN-MOVE01 persists an allowed drag through local service', (tester) async {
-      final temporary = await Directory.systemTemp.createTemp('s063-kanban-');
-      final store = await _openStore('${temporary.path}/kanban.sqlite');
-      addTearDown(() async {
-        await store.close();
-        await temporary.delete(recursive: true);
-      });
-      await _prepare(store);
+      final fixture = (await tester.runAsync(_openFixture))!;
+      addTearDown(() => _closeFixture(tester, fixture));
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(
           body: DynamicRecordKanbanPage(
-            store: store,
+            store: fixture.store,
             moduleId: _moduleId,
             definition: DocTypeDefinition.fromJson(_metadata()),
             scope: _scope,
           ),
         ),
       ));
-      await tester.pumpAndSettle();
+      await _pumpUntilFound(
+        tester,
+        find.byKey(const ValueKey('kanban-card-task-1')),
+      );
 
       await _dragCard(tester, 'task-1', 'doing');
-
-      final record = await LocalApplicationService(store).getRecord(
-        moduleId: _moduleId,
-        docTypeName: 'Task',
-        recordId: 'task-1',
-        scope: _scope,
-      );
+      await _pumpUntilStatus(tester, fixture.store, 'doing');
+      final record = await _readRecord(tester, fixture.store);
       expect(record?.values['status'], 'doing');
       expect(record?.revision, 2);
       expect(find.byKey(const ValueKey('kanban-card-task-1')), findsOneWidget);
@@ -180,89 +238,98 @@ void main() {
     });
 
     testWidgets('S063-KANBAN-STALE01 rejects stale drag and restores original column', (tester) async {
-      final temporary = await Directory.systemTemp.createTemp('s063-kanban-');
-      final store = await _openStore('${temporary.path}/kanban.sqlite');
-      addTearDown(() async {
-        await store.close();
-        await temporary.delete(recursive: true);
-      });
-      await _prepare(store);
+      final fixture = (await tester.runAsync(_openFixture))!;
+      addTearDown(() => _closeFixture(tester, fixture));
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(
           body: DynamicRecordKanbanPage(
-            store: store,
+            store: fixture.store,
             moduleId: _moduleId,
             definition: DocTypeDefinition.fromJson(_metadata()),
             scope: _scope,
           ),
         ),
       ));
-      await tester.pumpAndSettle();
-      await LocalApplicationService(store).updateRecord(
-        moduleId: _moduleId,
-        docTypeName: 'Task',
-        recordId: 'task-1',
-        scope: _scope,
-        expectedRevision: 1,
-        values: {'title': 'Changed elsewhere'},
+      await _pumpUntilFound(
+        tester,
+        find.byKey(const ValueKey('kanban-card-task-1')),
+      );
+      await tester.runAsync(
+        () => LocalApplicationService(fixture.store).updateRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Task',
+          recordId: 'task-1',
+          scope: _scope,
+          expectedRevision: 1,
+          values: {'title': 'Changed elsewhere'},
+        ),
       );
 
       await _dragCard(tester, 'task-1', 'doing');
 
-      expect(find.byKey(const ValueKey('kanban-move-error')), findsOneWidget);
-      expect(find.byKey(const ValueKey('kanban-card-task-1')), findsOneWidget);
-      final record = await LocalApplicationService(store).getRecord(
-        moduleId: _moduleId,
-        docTypeName: 'Task',
-        recordId: 'task-1',
-        scope: _scope,
+      await _pumpUntilFound(
+        tester,
+        find.byKey(const ValueKey('kanban-move-error')),
+        reason: 'A stale move did not report that the board was refreshed.',
       );
+      expect(find.byKey(const ValueKey('kanban-card-task-1')), findsOneWidget);
+      final record = await _readRecord(tester, fixture.store);
       expect(record?.values['status'], 'todo');
       expect(record?.values['title'], 'Changed elsewhere');
       expect(record?.revision, 2);
     });
 
     testWidgets('S063-KANBAN-STATUS01 hides board when status field is not readable', (tester) async {
-      final temporary = await Directory.systemTemp.createTemp('s063-kanban-');
-      final path = '${temporary.path}/kanban.sqlite';
-      final store = await _openStore(path);
+      final directory = (await tester.runAsync(
+        () => Directory.systemTemp.createTemp('s063-kanban-'),
+      ))!;
+      final store = (await tester.runAsync(
+        () => _openStore('${directory.path}/kanban.sqlite'),
+      ))!;
       addTearDown(() async {
-        await store.close();
-        await temporary.delete(recursive: true);
+        await tester.runAsync(() async {
+          store.signOutLocalOwner();
+          await store.close();
+          await directory.delete(recursive: true);
+        });
       });
-      await _prepare(store);
-      final reader = await store.createLocalUser(
-        username: 's063-kanban-reader',
-        displayName: 'S063 Kanban Reader',
-        password: 'S063-Kanban-Reader-Password-2026!',
-      );
-      final role = await store.createLocalRole(name: 'S063 Kanban Reader');
-      await store.assignLocalRole(userId: reader.userId, roleId: role.roleId);
-      await store.setLocalRolePermission(
-        roleId: role.roleId,
-        permission: 'platform.records.read',
-        effect: LocalPermissionEffect.allow,
-      );
-      final workspace = await store.getLocalWorkspaceInfo();
-      final database = await databaseFactoryFfiNoIsolate.openDatabase(path);
-      await database.insert(
-        localRecordFieldPoliciesTableName,
-        {
-          'workspace_id': workspace!.workspaceId,
-          'role_id': role.roleId,
-          'module_id': _moduleId,
-          'doctype_name': 'Task',
-          'field_path': 'status',
-          'operation': 'read',
-          'effect': 'DENY',
-        },
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
-      await database.close();
-      await store.internalAuthenticateLocalUser(
-        username: 's063-kanban-reader',
-        password: 'S063-Kanban-Reader-Password-2026!',
-      );
+      await tester.runAsync(() async {
+        await _prepare(store);
+        final reader = await store.createLocalUser(
+          username: 's063-kanban-reader',
+          displayName: 'S063 Kanban Reader',
+          password: 'S063-Kanban-Reader-Password-2026!',
+        );
+        final role = await store.createLocalRole(name: 'S063 Kanban Reader');
+        await store.assignLocalRole(userId: reader.userId, roleId: role.roleId);
+        await store.setLocalRolePermission(
+          roleId: role.roleId,
+          permission: 'platform.records.read',
+          effect: LocalPermissionEffect.allow,
+        );
+        final workspace = await store.getLocalWorkspaceInfo();
+        final database = await databaseFactoryFfiNoIsolate.openDatabase(
+          '${directory.path}/kanban.sqlite',
+        );
+        await database.insert(
+          localRecordFieldPoliciesTableName,
+          {
+            'workspace_id': workspace!.workspaceId,
+            'role_id': role.roleId,
+            'module_id': _moduleId,
+            'doctype_name': 'Task',
+            'field_path': 'status',
+            'operation': 'read',
+            'effect': 'DENY',
+          },
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+        await database.close();
+        await store.internalAuthenticateLocalUser(
+          username: 's063-kanban-reader',
+          password: 'S063-Kanban-Reader-Password-2026!',
+        );
+      });
 
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(
@@ -274,9 +341,10 @@ void main() {
           ),
         ),
       ));
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(const Key('kanban-unavailable')), findsOneWidget);
+      await _pumpUntilFound(
+        tester,
+        find.byKey(const Key('kanban-unavailable')),
+      );
       expect(find.byKey(const ValueKey('kanban-card-task-1')), findsNothing);
       expect(find.byKey(const ValueKey('kanban-heading-todo')), findsNothing);
     });
