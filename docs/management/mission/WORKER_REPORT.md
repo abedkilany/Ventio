@@ -686,3 +686,10 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 - S070 repair `5410645827d0fa63ba67dbe420cd0b55cddd8e5c` / tree `cdafedd02fd4c9603539430cb355705d62e0687f` is integrated at candidate `ae5fc1a8b63125d71dcc950d5a9d44b3f7116367 / `cdafedd02fd4c9603539430cb355705d62e0687f. Transition success and revision history now use the existing allowed `record.update` vocabulary; history asserts the lifecycle state before/after values. S070 rollback injection remains authored. The S067 lifecycle regression was narrowly updated to match. All affected cases NOT_RUN.
 - Main registry event 17 re-delivers S070, commit `de38bb9b56026fa73fdeafadf3502869bfad2a8b`, revision 17/events 17, expected programming delivery 70/99, central accepted 55/99. Accepted remains 55.
 - Current assignments: S071 evaluator active; S072 Core graph assignment start UNKNOWN. No product checks ran or are running; D-W02-003 remains binding.
+
+
+## S072 Core graph source integration — 2026-12-05T17:45:01+02:00
+
+- S072 Core commit `3ca5abc1f415bf1d05f5cddac6acb86cb9437ee` / tree `00e4270eb864ebefd53071d21d222feed98e44c9` integrated at candidate `8f711869ffa260d5fa8a7868d33832d24d631850 / `39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1. Added a bounded forward-only graph contract, explicit typed action targets, strict validation, five Core cases and a trace. Cases `S072-CORE01`–`05` remain NOT_RUN.
+- S072 remains a partial implementation phase; the visual authoring UI, persistence/activation, Native branch evaluation, current permission and scope checks, transactional effect rollback and duplicate trigger handling are not yet delivered. These remain dependent on S071 Native.
+- Main state commit `ba9f510cf30de9afe942aee9e6b5b52428d82743` refreshed only candidate observation. Canonical delivery registry remains revision 17/event 17; expected delivery 70/99; accepted baseline 55/99. Inventory is 142 unique partial identities. No product checks ran.
