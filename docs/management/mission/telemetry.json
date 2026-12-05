@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T16:26:11+02:00",
+  "updated_at": "2026-12-05T16:27:23+02:00",
   "candidate": {
     "sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
     "tree": "19d1b26d398bb6eb3056e20090fcc8b435e474ed"
   },
   "runtime": {
-    "as_of": "2026-12-05T16:26:11+02:00",
+    "as_of": "2026-12-05T16:27:23+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -56,14 +56,30 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED"
+      },
+      {
+        "slot": 2,
+        "id": "/root/s056_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S061-IMPLEMENTATION",
+        "attempt": 1,
+        "stage": "061",
+        "assignment_at": "2026-12-05T16:27:23+02:00",
+        "started_at": null,
+        "worktree": "/workspace/Ventio-wave02-s061",
+        "branch": "worker/vads-wave-02-s061",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "S059 نشط في التنفيذ؛ اكتمل فحص S061 للقراءة فقط وحدد مسارات مستقلة لتخصيص المظهر على الجهاز. لم يبدأ تنفيذ S061 بعد، ولا تعمل أوامر تحقق منتج.",
-    "next_step_ar": "نشر نتيجة فحص S061 ثم تعيين تنفيذ المظهر على مسارات مستقلة، مع استمرار S059 دون تغيير ملكية المسارات."
+    "current_summary_ar": "مطوّران نشطان في تنفيذ S059 مساحة العمل وS061 تخصيص المظهر على مسارات منفصلة، بعد فحص S061 الذي أكد الفصل. لا تعمل أوامر تحقق منتج.",
+    "next_step_ar": "استكمال العملين واختباراتهما المصدرية دون تشغيلها، ثم مراجعة المصدر والتكامل وتسجيل الأحداث قبل العمل التابع."
   },
   "tasks": [
     {
@@ -1645,6 +1661,35 @@
       "disposition": "READ_ONLY_PREFLIGHT_DELIVERED_DISJOINT_PATHS_CONFIRMED",
       "delivery_sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
       "delivery_tree": "19d1b26d398bb6eb3056e20090fcc8b435e474ed"
+    },
+    {
+      "task_id": "W02-S061-IMPLEMENTATION",
+      "attempt": 1,
+      "stage_id": "061",
+      "agent_id": "/root/s056_preflight",
+      "assignment_at": "2026-12-05T16:27:23+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T16:27:23+02:00",
+      "candidate_sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
+      "candidate_tree": "19d1b26d398bb6eb3056e20090fcc8b435e474ed",
+      "worktree": "/workspace/Ventio-wave02-s061",
+      "branch": "worker/vads-wave-02-s061",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/platform/appearance/ventio_theme.dart",
+        "packages/ventio_native_client/lib/src/platform/system_settings/system_settings_store.dart",
+        "packages/ventio_native_client/lib/src/platform/system_settings/system_settings_page.dart",
+        "packages/ventio_native_client/lib/main.dart",
+        "one appearance controller/scope under platform/appearance if needed",
+        "S061-only appearance/system settings tests",
+        "docs/verification/STAGE061_APPEARANCE_CUSTOMIZATION_ACCEPTANCE.md"
+      ],
+      "disposition": "IMPLEMENTING_SOURCE_ONLY_NO_PRODUCT_EXECUTION"
     }
   ],
   "stage_times": {
@@ -4118,7 +4163,7 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S059_ACTIVE_S061_PREFLIGHT_COMPLETE_DISJOINT_PATHS_READY",
+    "disposition": "S059_AND_S061_IMPLEMENTATION_ACTIVE_NONOVERLAPPING",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -4165,11 +4210,12 @@
       "W02-S071-RULE-CONTRACT/1",
       "W02-S067-POST-S070-PREFLIGHT/1",
       "W02-S059-IMPLEMENTATION/1",
-      "W02-S061-POST-S058-PREFLIGHT/1"
+      "W02-S061-POST-S058-PREFLIGHT/1",
+      "W02-S061-IMPLEMENTATION/1"
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T16:26:11+02:00"
+    "updated_at": "2026-12-05T16:27:23+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -5071,6 +5117,22 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED"
+      },
+      {
+        "slot": 2,
+        "id": "/root/s056_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S061-IMPLEMENTATION",
+        "attempt": 1,
+        "stage": "061",
+        "assignment_at": "2026-12-05T16:27:23+02:00",
+        "started_at": null,
+        "worktree": "/workspace/Ventio-wave02-s061",
+        "branch": "worker/vads-wave-02-s061",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED"
       }
     ],
     "owner_attention": {
@@ -5215,7 +5277,7 @@
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T16:26:11+02:00",
+    "checkpoint_at": "2026-12-05T16:27:23+02:00",
     "same_wave": true,
     "candidate_sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
     "candidate_tree": "19d1b26d398bb6eb3056e20090fcc8b435e474ed",
@@ -5228,7 +5290,7 @@
     "timestamps_offset_aware": true,
     "remaining_blockers": [
       "D-W02-003 strictly holds product tests, analyzers, builds, CI and retries; no product command is running; all unexecuted cases remain NOT_RUN.",
-      "S059 is active on workspace-local route, navigation, view, store, and shell paths. S061 preflight confirms standalone appearance settings can use disjoint native theme/system-settings paths; no implementation has started yet.",
+      "S059 implementation and S061 appearance implementation are active in separate isolated worktrees with disjoint paths. S061 is device-local and keeps theme-mode changes reserved for S062.",
       "S070 core/UI source is delivered but not integrated; lifecycle bulk-edit regression remains open pending S067. S067 and S071 remain gated by S070 integration/registry delivery.",
       "Windows-native S056/S064/S065 obligations and wave gate remain pending; registry revision 10/ten delivery events; accepted baseline 55/99."
     ],
