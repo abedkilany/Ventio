@@ -15,7 +15,7 @@ import '../application_manager/local_extension_store.dart';
 import '../application_manager/local_application_templates.dart';
 import '../applications/local_application_navigation_catalog.dart';
 import '../platform/applications/local_application_service.dart';
-import '../platform/applications/local_global_search_page.dart';
+import '../application_runtime/local_global_search_page.dart';
 import '../host/host_credentials.dart';
 import '../host/host_diagnostics.dart';
 import '../host/host_device_management.dart';
