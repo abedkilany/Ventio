@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T16:53:33+02:00",
+  "updated_at": "2026-12-05T16:54:15+02:00",
   "candidate": {
     "sha": "dce2efaf2efce8d2e7e8d9bbef899001c5b9b712",
     "tree": "fcbad99c88daf38871e6d872e1152d418ee5132c"
   },
   "runtime": {
-    "as_of": "2026-12-05T16:53:33+02:00",
+    "as_of": "2026-12-05T16:54:15+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -66,22 +66,22 @@
         "attempt": 1,
         "stage": "071",
         "assignment_at": "2026-12-05T16:51:40+02:00",
-        "started_at": null,
+        "started_at": "2026-12-05T16:53:09+02:00",
         "worktree": "/workspace/Ventio-wave02-s071-current-preflight",
         "branch": "worker/vads-wave-02-s071-post-s070-review",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T16:51:40+02:00"
+        "observed_at": "2026-12-05T16:54:15+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "S067 source implementation is active and started at 16:53:04+02; S071 remains on read-only path review with start not yet observed. S070 event 13 unlocks work; bulk-lock regression is assigned to S067. No product checks.",
-    "next_step_ar": "Continue source-only S067 implementation while S071 review freezes non-overlapping write paths; publish heartbeats and keep all test cases NOT_RUN."
+    "current_summary_ar": "S067 implementation started 16:53:04+02; S071 post-S070 path review started 16:53:09+02 on the same clean candidate in a separate worktree. No edits in review lane and no product checks.",
+    "next_step_ar": "Complete read-only S071/S067 path boundary review; continue S067 transaction-bound bulk source work and report actual heartbeats."
   },
   "tasks": [
     {
@@ -1801,10 +1801,10 @@
       "stage_id": "071",
       "agent_id": "/root/s063_kanban_impl",
       "assignment_at": "2026-12-05T16:51:40+02:00",
-      "start_at": null,
+      "start_at": "2026-12-05T16:53:09+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T16:51:40+02:00",
+      "observed_at": "2026-12-05T16:54:15+02:00",
       "candidate_sha": "dce2efaf2efce8d2e7e8d9bbef899001c5b9b712",
       "candidate_tree": "fcbad99c88daf38871e6d872e1152d418ee5132c",
       "worktree": "/workspace/Ventio-wave02-s071-current-preflight",
@@ -1816,7 +1816,8 @@
       "owned_paths": [
         "read-only S071 post-S070 contract and disjoint path review against W02-S067-IMPLEMENTATION"
       ],
-      "disposition": "ASSIGNED_READ_ONLY_REVIEW_NO_PRODUCT_COMMANDS"
+      "disposition": "ASSIGNED_READ_ONLY_REVIEW_NO_PRODUCT_COMMANDS",
+      "latest_status": "Worker acknowledged start at 2026-12-05T14:53:09Z; isolated worktree is clean at exact current candidate dce2efaf/tree fcbad99c. Read-only review in progress; no edits/product checks."
     }
   ],
   "stage_times": {
@@ -4500,7 +4501,7 @@
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T16:53:33+02:00"
+    "updated_at": "2026-12-05T16:54:15+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -5412,7 +5413,7 @@
         "attempt": 1,
         "stage": "071",
         "assignment_at": "2026-12-05T16:51:40+02:00",
-        "started_at": null,
+        "started_at": "2026-12-05T16:53:09+02:00",
         "worktree": "/workspace/Ventio-wave02-s071-current-preflight",
         "branch": "worker/vads-wave-02-s071-post-s070-review",
         "requested_model": "gpt-6-luna",
@@ -5426,7 +5427,7 @@
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "S067 source implementation is active and started at 16:53:04+02; S071 remains on read-only path review with start not yet observed. S070 event 13 unlocks work; bulk-lock regression is assigned to S067. No product checks.",
+    "current_summary_ar": "S067 implementation started 16:53:04+02; S071 post-S070 path review started 16:53:09+02 on the same clean candidate in a separate worktree. No edits in review lane and no product checks.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -5671,7 +5672,7 @@
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T16:53:33+02:00",
+    "checkpoint_at": "2026-12-05T16:54:15+02:00",
     "same_wave": true,
     "candidate_sha": "dce2efaf2efce8d2e7e8d9bbef899001c5b9b712",
     "candidate_tree": "fcbad99c88daf38871e6d872e1152d418ee5132c",

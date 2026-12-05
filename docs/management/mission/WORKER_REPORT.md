@@ -572,3 +572,8 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 ## S067 worker start observed — 2026-12-05T16:53:33+02:00
 
 - `/root/s064_calendar` acknowledged W02-S067-IMPLEMENTATION/1 and observed worker start `2026-12-05T14:53:04Z` (`16:53:04+02`). Worktree `/workspace/Ventio-wave02-s067` / `worker/vads-wave-02-s067` is clean at candidate `dce2efaf2efce8d2e7e8d9bbef899001c5b9b712` / tree `fcbad99c88daf38871e6d872e1152d418ee5132c`. Worker read current D-W02-003/004/005/006 and the S067 roadmap. No product command ran; none will be started. S071 path-review start remains unknown.
+
+
+## S071 path-review start observed — 2026-12-05T16:54:15+02:00
+
+- `/root/s063_kanban_impl` started W02-S071-POST-S070-PATH-REVIEW/1 at `2026-12-05T14:53:09Z` (`16:53:09+02`). Its isolated worktree `/workspace/Ventio-wave02-s071-current-preflight` / `worker/vads-wave-02-s071-post-s070-review` is clean at candidate `dce2efaf2efce8d2e7e8d9bbef899001c5b9b712` / tree `fcbad99c88daf38871e6d872e1152d418ee5132c`. No edits or product checks; review remains active. S067 implementation continues separately.
