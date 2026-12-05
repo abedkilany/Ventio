@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 19,
+  "revision": 20,
   "events": [
     {
       "sequence": 1,
@@ -341,6 +341,25 @@
       ],
       "decision_ref": "https://github.com/abedkilany/Ventio/commit/01eb35707dfc18dbf1745f5e482bca17c410d743",
       "reason": "Coordinator reviewed the record form action and authored S074-FORM05–08 source: manual live refresh is explicit, exact-scope and revision-bound; snapshot/onSourceChange policies, unrelated edits, stale projections and revoked access fail closed. Existing service remains authoritative. S074 source cases remain NOT_RUN under D-W02-003; programming delivery only, no acceptance implied."
+    },
+    {
+      "sequence": 20,
+      "event_id": "W02-R2-S072-DELIVERY-001",
+      "wave_id": "VADS-WAVE-02",
+      "stage_id": "072",
+      "status": "IMPLEMENTATION_DELIVERED",
+      "authority": "COORDINATOR",
+      "recorded_at": "2026-12-05T23:54:00+02:00",
+      "candidate_sha": "5f236d587aee4a860336008c7c19292182b4043a",
+      "candidate_tree": "2141ee6791a1ea125d7a01652d39f444ebac256e",
+      "criteria_ref": "https://github.com/abedkilany/Ventio/blob/5f236d587aee4a860336008c7c19292182b4043a/docs/verification/STAGE072_CONDITIONS_ACTIONS_AUTHORING_ACCEPTANCE.md",
+      "test_source_refs": [
+        "https://github.com/abedkilany/Ventio/blob/5f236d587aee4a860336008c7c19292182b4043a/packages/ventio_core/test/stage072_condition_action_graph_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/5f236d587aee4a860336008c7c19292182b4043a/packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/5f236d587aee4a860336008c7c19292182b4043a/packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart"
+      ],
+      "decision_ref": "https://github.com/abedkilany/Ventio/commit/5f236d587aee4a860336008c7c19292182b4043a",
+      "reason": "Coordinator reviewed the S072 editor-to-service flow and integrated activation/run/event configuration. The editor saves the exact graph before explicit activation, binds only approved catalogued afterCommit events to the graph revision and current scope, and manually runs with current selected IDs/revisions. New UI cases ACTIVATEUI01, EVENTCONFIGUI01, and MANUALRUNUI01 are NOT_RUN under D-W02-003. Programming delivery only; no central acceptance is implied."
     }
   ],
   "candidate_observation": {
