@@ -964,3 +964,13 @@ At coordinator observation 19:14:05+02, the worker reports the Core catalog/cont
 
 - W02-S073-CORE05-ID-SCOPE-COVERAGE-FIX/1 delivered 19:21:56+02 as `7108f09b4f8d0973450532b02a15807298995aba` / tree `bbc655609c01d418345db94ba86abf65d30b293f`, clean in `/workspace/Ventio-wave02-s073-core05-fix` / `worker/vads-wave-02-s073-core05-fix`, based on `b6f39069d4564d473038fec68b7424ec822b833b`.
 - Only `stage073_local_lifecycle_events_test.dart` and the S073 trace changed. CORE05 directly asserts malformed logical event/correlation IDs and empty organization/company/branch IDs; the five identities are unchanged and remain NOT_RUN. No checks. Independent second review pending; no candidate integration.
+
+## S073 CORE05 second review assignment — 2026-12-05T19:23:18+02:00
+
+- W02-S073-CORE05-COVERAGE-REVIEW/1 started 19:23:18+02 with `/root/s063_preflight`, requested `gpt-6-luna/high`, in fresh clean `/workspace/Ventio-wave02-s073-core05-review` / `worker/vads-wave-02-s073-core05-review`, pinned to `7108f09b4f8d0973450532b02a15807298995aba` / tree `bbc655609c01d418345db94ba86abf65d30b293f`. It is a read-only independent check of CORE05 invalid ID/scope assertions and trace alignment. No edits/checks. S071 UI review is active separately; all authored identities remain NOT_RUN.
+
+## S071 UI and S073 CORE05 reviews completed — 2026-12-05T19:24:40+02:00
+
+- W02-S071-BUILDER-RUN-UI-REVIEW/1 completed at 19:23:24+02, read-only on `207d0b7421319986a0cc7011b5714674eebed04e` / tree `34251f107c3b5bc30e42d0e7e76dcf88b4a23d22`. Review confirms typed bounded 2-alias field comparison/assert or setField, current active catalog/schema, S043 read projections/current writable choices, permission-filtered rows, captured revisions and apply-time Native checks. No mutation bypass. It notes readable rows denied update can be selected but rejected at apply, with no direct UI denial case; route wiring remains pending. Three UI cases align and stay NOT_RUN.
+- W02-S073-CORE05-COVERAGE-REVIEW/1 completed at 19:23:52+02, read-only on `7108f09b4f8d0973450532b02a15807298995aba` / `bbc655609c01d418345db94ba86abf65d30b293f`. It confirms CORE05 directly covers malformed logical/correlation IDs and each empty organization/company/branch ID; CORE04 separately covers ancestry. Trace aligns and only test/trace paths changed. Five S073 cases stay NOT_RUN.
+- Both source reviews pass. Candidate integration may proceed for S071/S073 source; S071 route wiring remains a separate Coordinator-owned task. No checks.
