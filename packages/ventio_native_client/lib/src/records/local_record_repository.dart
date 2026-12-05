@@ -7,6 +7,8 @@ import '../audit/local_audit_event_repository.dart';
 import '../identity/local_identity_repository.dart';
 import '../local_data/local_store_contracts.dart';
 import 'local_form_child_identity.dart';
+import 'local_business_rule_models.dart';
+import 'local_business_rule_interpreter.dart';
 import 'local_record_condition.dart';
 import 'local_record_field_permissions_repository.dart';
 import 'local_record_models.dart';
@@ -30,6 +32,18 @@ class _LocalCsvImportAbort implements Exception {
 class _LocalBulkRecordUpdateAbort implements Exception {
   const _LocalBulkRecordUpdateAbort(this.report);
   final LocalBulkRecordUpdateReport report;
+}
+
+class _LocalBusinessRuleBatchAbort implements Exception {
+  const _LocalBusinessRuleBatchAbort(this.report);
+  final LocalBusinessRuleBatchReport report;
+}
+
+class _BusinessRuleResourceIdentity {
+  const _BusinessRuleResourceIdentity(this.moduleId, this.docTypeName);
+
+  final String moduleId;
+  final String docTypeName;
 }
 
 class _LocalAuditDenial {
@@ -199,6 +213,158 @@ String _bulkUpdateErrorCode(Object error) => switch (error) {
   ArgumentError() => 'INVALID_BULK_UPDATE',
   _ => 'BULK_UPDATE_FAILED',
 };
+
+String _businessRuleErrorCode(Object error) => switch (error) {
+  LocalBusinessRuleEvaluationException(:final code) => code,
+  ExtensionStoreException(:final code) => code,
+  ContractError(:final code) => code,
+  FormatException() || ArgumentError() => 'INVALID_BUSINESS_RULE_BATCH',
+  _ => 'BUSINESS_RULE_EXECUTION_FAILED',
+};
+
+LocalBusinessRuleBatchReport _businessRuleFailureReport({
+  required int attempted,
+  required int failedIndex,
+  required String errorCode,
+  required List<LocalBusinessRuleInvocationResult> completed,
+}) {
+  if (attempted == 0) {
+    return const LocalBusinessRuleBatchReport(
+      attempted: 0,
+      succeeded: 0,
+      skipped: 0,
+      failed: 0,
+      committed: false,
+      rows: [],
+    );
+  }
+  final boundedCount = attempted > 100 ? 100 : attempted;
+  final rows = <LocalBusinessRuleInvocationResult>[];
+  var skipped = 0;
+  for (var index = 0; index < boundedCount; index++) {
+    if (index == failedIndex) {
+      rows.add(
+        LocalBusinessRuleInvocationResult(
+          index: index,
+          status: 'FAILED',
+          errorCode: errorCode,
+        ),
+      );
+    } else if (index < completed.length &&
+        completed[index].status == 'CONDITION_FALSE') {
+      rows.add(completed[index]);
+      skipped++;
+    } else {
+      rows.add(
+        LocalBusinessRuleInvocationResult(
+          index: index,
+          status: 'ROLLED_BACK',
+          errorCode: index < failedIndex
+              ? 'BUSINESS_RULE_BATCH_ROLLED_BACK'
+              : 'BUSINESS_RULE_BATCH_ABORTED',
+        ),
+      );
+    }
+  }
+  return LocalBusinessRuleBatchReport(
+    attempted: attempted,
+    succeeded: 0,
+    skipped: skipped,
+    failed: 1,
+    committed: false,
+    rows: rows,
+  );
+}
+
+Map<String, _BusinessRuleResourceIdentity> _businessRuleResourceCatalog(
+  BusinessRuleDefinition definition,
+) {
+  final resources = <String, _BusinessRuleResourceIdentity>{};
+  void addReference(BusinessRuleFieldReference reference) {
+    final identity = _BusinessRuleResourceIdentity(
+      reference.moduleId,
+      reference.docTypeName,
+    );
+    final existing = resources[reference.recordAlias];
+    if (existing != null &&
+        (existing.moduleId != identity.moduleId ||
+            existing.docTypeName != identity.docTypeName)) {
+      throw const ContractError(
+        'INVALID_BUSINESS_RULE',
+        'One record alias cannot identify multiple schemas.',
+      );
+    }
+    resources[reference.recordAlias] = identity;
+  }
+
+  void visit(BusinessRuleExpression expression) {
+    switch (expression) {
+      case BusinessRuleFieldExpression(:final reference):
+        addReference(reference);
+        break;
+      case BusinessRuleCallExpression(:final arguments):
+        for (final argument in arguments) {
+          visit(argument);
+        }
+        break;
+      case BusinessRuleLiteralExpression():
+        break;
+    }
+  }
+
+  visit(definition.condition);
+  for (final operation in definition.operations) {
+    switch (operation) {
+      case BusinessRuleAssertOperation(:final condition):
+        visit(condition);
+        break;
+      case BusinessRuleSetFieldOperation(:final target, :final value):
+        addReference(target);
+        visit(value);
+        break;
+    }
+  }
+  if (resources.isEmpty || resources.length > maxBusinessRuleResources) {
+    throw const ContractError(
+      'INVALID_BUSINESS_RULE',
+      'The rule must bind a bounded set of record aliases.',
+    );
+  }
+  return Map.unmodifiable(resources);
+}
+
+Set<BusinessRuleFieldReference> _businessRuleReadReferences(
+  BusinessRuleDefinition definition,
+) {
+  final references = <BusinessRuleFieldReference>{};
+  void visit(BusinessRuleExpression expression) {
+    switch (expression) {
+      case BusinessRuleFieldExpression(:final reference):
+        references.add(reference);
+        break;
+      case BusinessRuleCallExpression(:final arguments):
+        for (final argument in arguments) {
+          visit(argument);
+        }
+        break;
+      case BusinessRuleLiteralExpression():
+        break;
+    }
+  }
+
+  visit(definition.condition);
+  for (final operation in definition.operations) {
+    switch (operation) {
+      case BusinessRuleAssertOperation(:final condition):
+        visit(condition);
+        break;
+      case BusinessRuleSetFieldOperation(:final value):
+        visit(value);
+        break;
+    }
+  }
+  return Set.unmodifiable(references);
+}
 
 LocalBulkRecordUpdateReport _bulkUpdateFailureReport(
   List<LocalBulkRecordUpdate> rows,
@@ -434,6 +600,29 @@ class LocalRecordRepository
     final deferredAuditDenials = <_LocalAuditDenial>[];
     try {
       final report = await _transactions.runRetryingWrite((transaction) async {
+        Future<void> requireBusinessRulePermission(String permission) async {
+          try {
+            await _identity.requireLocalPermissionWithin(
+              transaction,
+              permission,
+            );
+          } on Object catch (error) {
+            final reason = localAuditDenialReason(error);
+            if (reason != null) {
+              deferredAuditDenials.add(
+                _LocalAuditDenial(
+                  action: 'business_rule.apply',
+                  targetKind: 'business_rule',
+                  targetId: definition.id,
+                  reasonCode: reason,
+                  correlationId: _identityIds.newLocalIdentityId(),
+                ),
+              );
+            }
+            rethrow;
+          }
+        }
+
         final scopedRepository = LocalRecordRepository(
           transactions: _LocalTransactionView(_transactions, transaction),
           identity: _LocalTransactionAuthorizationView(_identity, transaction),
@@ -678,6 +867,311 @@ class LocalRecordRepository
     } on Object catch (error) {
       await _persistDeferredAuditDenials(auditEvents, deferredAuditDenials);
       return _bulkUpdateFailureReport(rows, 0, _bulkUpdateErrorCode(error));
+    }
+  }
+
+  @override
+  Future<LocalBusinessRuleBatchReport> applyBusinessRuleBatch({
+    required LocalBusinessRuleBatchRequest request,
+  }) async {
+    _transactions.ensureOpen();
+    final invocations = request.invocations;
+    final attempted = invocations.length;
+    if (attempted == 0) return _businessRuleFailureReport(
+      attempted: 0,
+      failedIndex: 0,
+      errorCode: 'EMPTY_BUSINESS_RULE_BATCH',
+      completed: const [],
+    );
+    if (attempted > 100) {
+      return LocalBusinessRuleBatchReport(
+        attempted: attempted,
+        succeeded: 0,
+        skipped: 0,
+        failed: attempted,
+        committed: false,
+        rows: [
+          for (var index = 0; index < 100; index++)
+            LocalBusinessRuleInvocationResult(
+              index: index,
+              status: 'FAILED',
+              errorCode: 'BUSINESS_RULE_BATCH_LIMIT',
+            ),
+        ],
+      );
+    }
+
+    final deferredAuditDenials = <_LocalAuditDenial>[];
+    final completed = <LocalBusinessRuleInvocationResult>[];
+    try {
+      request.scope.validate();
+      final definition = BusinessRuleDefinition.fromJson(
+        request.definition.toJson(),
+      );
+      final resourceIdentities = _businessRuleResourceCatalog(definition);
+      final readReferences = _businessRuleReadReferences(definition);
+      final setOperations = definition.operations
+          .whereType<BusinessRuleSetFieldOperation>()
+          .toList(growable: false);
+      final targetAliases = setOperations
+          .map((operation) => operation.target.recordAlias)
+          .toSet();
+      final bindingKeys = resourceIdentities.keys.toSet();
+      final seenTargets = <String>{};
+      final recordIdPattern = RegExp(r'^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$');
+      for (final invocation in invocations) {
+        if (invocation.recordsByAlias.keys.toSet().length != bindingKeys.length ||
+            !invocation.recordsByAlias.keys.toSet().containsAll(bindingKeys)) {
+          throw const ContractError(
+            'INVALID_BUSINESS_RULE_BINDINGS',
+            'Each invocation must bind every rule alias exactly once.',
+          );
+        }
+        final seenInInvocation = <String>{};
+        for (final entry in invocation.recordsByAlias.entries) {
+          final identity = resourceIdentities[entry.key];
+          final binding = entry.value;
+          if (identity == null ||
+              binding.moduleId != identity.moduleId ||
+              binding.docTypeName != identity.docTypeName ||
+              !recordIdPattern.hasMatch(binding.recordId) ||
+              binding.expectedRevision < 1) {
+            throw const ContractError(
+              'INVALID_BUSINESS_RULE_BINDINGS',
+              'A rule record binding is invalid.',
+            );
+          }
+          final physicalId = canonicalJson({
+            'organizationId': request.scope.organizationId,
+            'companyId': request.scope.companyId,
+            'branchId': request.scope.branchId,
+            'moduleId': binding.moduleId,
+            'docTypeName': binding.docTypeName,
+            'recordId': binding.recordId,
+          });
+          if (!seenInInvocation.add(physicalId)) {
+            throw const ContractError(
+              'DUPLICATE_BUSINESS_RULE_BINDING',
+              'Two aliases in one invocation cannot bind the same record.',
+            );
+          }
+          if (targetAliases.contains(entry.key) &&
+              !seenTargets.add(physicalId)) {
+            throw const ContractError(
+              'DUPLICATE_BUSINESS_RULE_TARGET',
+              'A physical record can be targeted only once per batch.',
+            );
+          }
+        }
+      }
+
+      await _captureAuthorizationDenial(
+        () => _identity.requireLocalPermission('platform.records.read'),
+        correlationId: _identityIds.newLocalIdentityId(),
+        targetId: null,
+      );
+      if (setOperations.isNotEmpty) {
+        await _captureAuthorizationDenial(
+          () => _identity.requireLocalPermission('platform.records.update'),
+          correlationId: _identityIds.newLocalIdentityId(),
+          targetId: null,
+        );
+      }
+
+      final report = await _transactions.runRetryingWrite((transaction) async {
+        final scopedRepository = LocalRecordRepository(
+          transactions: _LocalTransactionView(_transactions, transaction),
+          identity: _LocalTransactionAuthorizationView(_identity, transaction),
+          identityIds: _identityIds,
+          schema: _schema,
+          permissions: _permissions,
+          fieldPermissions: fieldPermissions,
+          enforceLocalIdentity: _enforceLocalIdentity,
+          numbering: _numbering,
+          clock: _clock,
+          auditEvents: auditEvents == null
+              ? null
+              : _LocalTransactionAuditView(auditEvents!, deferredAuditDenials),
+          revisionHistory: revisionHistory,
+          sharedOperationPolicy: sharedOperationPolicy,
+        );
+        await requireBusinessRulePermission('platform.records.read');
+        if (setOperations.isNotEmpty) {
+          await requireBusinessRulePermission('platform.records.update');
+        }
+        for (final permission in setOperations.map((item) => item.permission).toSet()) {
+          await requireBusinessRulePermission(permission);
+        }
+
+        final schemas = <String, DocTypeDefinition>{};
+        final resources = <BusinessRuleResourceDefinition>[];
+        for (final entry in resourceIdentities.entries) {
+          final metadata = await _schema.loadActiveDocType(
+            transaction,
+            entry.value.moduleId,
+            entry.value.docTypeName,
+          );
+          final schema = DocTypeDefinition.fromJson(metadata);
+          schemas[entry.key] = schema;
+          resources.add(
+            BusinessRuleResourceDefinition.fromDocType(
+              recordAlias: entry.key,
+              moduleId: entry.value.moduleId,
+              definition: schema,
+            ),
+          );
+        }
+        final plan = BusinessRuleValidator(resources).validate(definition);
+        final readFieldsByAlias = <String, Set<String>>{
+          for (final alias in resourceIdentities.keys) alias: <String>{},
+        };
+        for (final reference in readReferences) {
+          readFieldsByAlias[reference.recordAlias]!.add(reference.fieldName);
+        }
+
+        for (var index = 0; index < invocations.length; index++) {
+          final invocation = invocations[index];
+          try {
+            final recordsByAlias = <String, LocalExtensionRecord>{};
+            final snapshotsByAlias = <String, Map<String, dynamic>>{};
+            for (final alias in resourceIdentities.keys) {
+              final binding = invocation.recordsByAlias[alias]!;
+              final record = await scopedRepository.getRecord(
+                moduleId: binding.moduleId,
+                docTypeName: binding.docTypeName,
+                recordId: binding.recordId,
+                scope: request.scope,
+              );
+              if (record == null) {
+                throw const ExtensionStoreException(
+                  'LOCAL_RECORD_PERMISSION_DENIED',
+                  'A bound record is unavailable in the current scope.',
+                );
+              }
+              if (record.revision != binding.expectedRevision) {
+                throw const ExtensionStoreException(
+                  'REVISION_CONFLICT',
+                  'A bound record revision changed before rule evaluation.',
+                );
+              }
+              for (final fieldName in readFieldsByAlias[alias]!) {
+                final field = schemas[alias]!.fields
+                    .where((candidate) => candidate.name == fieldName)
+                    .firstOrNull;
+                if (field == null ||
+                    !_enforceLocalIdentity && field.readPermission != null ||
+                    (record.readableFields != null &&
+                        !record.readableFields!.contains(fieldName)) ||
+                    !await _allowsField(
+                      transaction,
+                      moduleId: binding.moduleId,
+                      docTypeName: binding.docTypeName,
+                      fieldPath: fieldName,
+                      operation: 'read',
+                    ) ||
+                    !record.values.containsKey(fieldName)) {
+                  throw const ExtensionStoreException(
+                    'LOCAL_FIELD_PERMISSION_DENIED',
+                    'A referenced field is not readable for this record.',
+                  );
+                }
+              }
+              recordsByAlias[alias] = record;
+              snapshotsByAlias[alias] = Map<String, dynamic>.of(record.values);
+            }
+
+            // A write-only target does not require reading its prior value.
+            // The interpreter only needs the key to validate a target's
+            // presence; null keeps an unreadable value out of the snapshot.
+            for (final operation in setOperations) {
+              final alias = operation.target.recordAlias;
+              snapshotsByAlias[alias]!.putIfAbsent(
+                operation.target.fieldName,
+                () => null,
+              );
+            }
+            final evaluation = const LocalBusinessRuleInterpreter().evaluate(
+              plan,
+              snapshotsByAlias,
+            );
+            if (!evaluation.conditionMatched) {
+              completed.add(
+                LocalBusinessRuleInvocationResult(
+                  index: index,
+                  status: 'CONDITION_FALSE',
+                ),
+              );
+              continue;
+            }
+            var changedRecords = 0;
+            for (final entry in evaluation.patchesByAlias.entries) {
+              if (entry.value.isEmpty) continue;
+              final binding = invocation.recordsByAlias[entry.key]!;
+              await scopedRepository.updateRecord(
+                moduleId: binding.moduleId,
+                docTypeName: binding.docTypeName,
+                recordId: binding.recordId,
+                scope: request.scope,
+                expectedRevision: binding.expectedRevision,
+                values: Map<String, dynamic>.of(entry.value),
+              );
+              changedRecords++;
+            }
+            completed.add(
+              LocalBusinessRuleInvocationResult(
+                index: index,
+                status: 'SUCCEEDED',
+                changedRecords: changedRecords,
+              ),
+            );
+          } on Object catch (error) {
+            if (localAuditDenialReason(error) case final reason?) {
+              deferredAuditDenials.add(
+                _LocalAuditDenial(
+                  action: 'business_rule.apply',
+                  targetKind: 'record',
+                  targetId: invocation.recordsByAlias.values
+                      .map((binding) => binding.recordId)
+                      .join(','),
+                  reasonCode: reason,
+                  correlationId: _identityIds.newLocalIdentityId(),
+                ),
+              );
+            }
+            throw _LocalBusinessRuleBatchAbort(
+              _businessRuleFailureReport(
+                attempted: attempted,
+                failedIndex: index,
+                errorCode: _businessRuleErrorCode(error),
+                completed: completed,
+              ),
+            );
+          }
+        }
+        return LocalBusinessRuleBatchReport(
+          attempted: attempted,
+          succeeded: completed.where((row) => row.status == 'SUCCEEDED').length,
+          skipped: completed
+              .where((row) => row.status == 'CONDITION_FALSE')
+              .length,
+          failed: 0,
+          committed: true,
+          rows: List.unmodifiable(completed),
+        );
+      });
+      await _persistDeferredAuditDenials(auditEvents, deferredAuditDenials);
+      return report;
+    } on _LocalBusinessRuleBatchAbort catch (abort) {
+      await _persistDeferredAuditDenials(auditEvents, deferredAuditDenials);
+      return abort.report;
+    } on Object catch (error) {
+      await _persistDeferredAuditDenials(auditEvents, deferredAuditDenials);
+      return _businessRuleFailureReport(
+        attempted: attempted,
+        failedIndex: 0,
+        errorCode: _businessRuleErrorCode(error),
+        completed: completed,
+      );
     }
   }
 

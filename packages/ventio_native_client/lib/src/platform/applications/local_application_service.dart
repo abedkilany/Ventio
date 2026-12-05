@@ -12,6 +12,7 @@ import '../../applications/local_application_navigation_catalog.dart';
 import '../../database/app_database.dart';
 import '../../diagnostics/local_diagnostics.dart';
 import '../../records/local_record_models.dart';
+import '../../records/local_business_rule_models.dart';
 import '../attachments/local_record_attachment_service.dart';
 import '../backup/local_workspace_backup_service.dart';
 import '../backup/local_workspace_restore_service.dart';
@@ -744,6 +745,13 @@ class LocalApplicationService {
       writableFields: writableFields,
       creatableFields: creatableFields,
     ),
+  );
+
+  Future<LocalBusinessRuleBatchReport> applyBusinessRuleBatch({
+    required LocalBusinessRuleBatchRequest request,
+  }) => _observe(
+    LocalDiagnosticOperation.recordWrite,
+    () => _repository.applyBusinessRuleBatch(request: request),
   );
 
   Future<void> deleteLocalRecord({

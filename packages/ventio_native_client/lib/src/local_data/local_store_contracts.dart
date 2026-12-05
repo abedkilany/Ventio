@@ -2,6 +2,7 @@ import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../records/local_record_condition.dart';
+import '../records/local_business_rule_contracts.dart';
 import '../records/local_record_models.dart';
 import '../records/local_relationship_models.dart';
 
@@ -150,7 +151,8 @@ abstract interface class LocalRecordDataPort {
 
 /// Public record use cases with their original authorization and transaction
 /// semantics. Low-level executor-scoped data remains on LocalRecordDataPort.
-abstract interface class LocalRecordOperationsPort {
+abstract interface class LocalRecordOperationsPort
+    extends LocalBusinessRuleExecutionPort {
   Future<CsvImportApplyReport> applyLocalCsvImport({
     required CsvImportPreview preview,
     required RecordScope scope,

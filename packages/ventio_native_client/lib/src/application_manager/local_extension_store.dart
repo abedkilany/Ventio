@@ -23,6 +23,7 @@ import '../schema/schema_models.dart';
 import '../schema/local_schema_repository.dart';
 import '../schema/local_schema_operations_repository.dart';
 import '../records/local_record_models.dart';
+import '../records/local_business_rule_models.dart';
 import '../records/local_record_condition.dart';
 import '../records/local_record_repository.dart';
 import '../records/local_numbering_repository.dart';
@@ -63,6 +64,13 @@ export '../records/local_record_models.dart'
         LocalBulkRecordUpdateRequest,
         LocalBulkRecordUpdateResult,
         LocalBulkRecordUpdateReport;
+export '../records/local_business_rule_models.dart'
+    show
+        LocalBusinessRuleRecordBinding,
+        LocalBusinessRuleInvocation,
+        LocalBusinessRuleBatchRequest,
+        LocalBusinessRuleInvocationResult,
+        LocalBusinessRuleBatchReport;
 import '../platform/backup/local_workspace_backup_service.dart';
 
 part 'parts/extension_store_models.part.dart';
@@ -737,6 +745,10 @@ class LocalExtensionStore
     writableFields: writableFields,
     creatableFields: creatableFields,
   );
+
+  Future<LocalBusinessRuleBatchReport> applyBusinessRuleBatch({
+    required LocalBusinessRuleBatchRequest request,
+  }) => _recordOperations.applyBusinessRuleBatch(request: request);
 
   Future<LocalExtensionRecord> updateRecord({
     required String moduleId,

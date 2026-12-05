@@ -3,9 +3,9 @@
 **Stage:** S071 Business rules engine (LOCAL)  
 **Roadmap reference:** 38  
 **Prerequisites:** S008, S013, S041, S047, S070  
-**Work package:** W02-S071-CORE-CONTRACT/1  
-**Pinned candidate:** `5334cbe93b71ca0e31910b5eb3d37f3b30c8e75d` (tree `816cdefb4046194d3caaecda51b55f09ed387662`)  
-**Status:** Core contract and pure Native evaluator sources authored; all new cases NOT_RUN. This is not complete S071 delivery or acceptance.
+**Work packages:** W02-S071-CORE-CONTRACT/1, W02-S071-NATIVE-EVALUATOR/1, W02-S071-NATIVE-ADAPTER/1  
+**Pinned candidate:** `592e85a523756ca33150639aa58d73379e24ab54` (tree `f3ab87d1d03013594fb998befc67f71141fa0c57`)  
+**Status:** Core contract, pure Native evaluator, and transaction-scoped Native adapter sources authored; all authored cases NOT_RUN. Builder/runtime integration, review, and wave-gate acceptance remain pending.
 
 ## Core contract boundary
 
@@ -26,7 +26,10 @@ Bounds authored in Core: 256 expression nodes per rule; 16 expression levels; 32
 | Enforce expression and operation limits | Depth, node, operation, resource, field and literal bounds; `S071-CORE04` | Source authored; case NOT_RUN. |
 | Interpret a validated typed plan over immutable authorized snapshots | `packages/ventio_native_client/lib/src/records/local_business_rule_interpreter.dart`; `S071-NATIVE-EVAL01`–`S071-NATIVE-EVAL09` | Pure evaluator source authored. Cases NOT_RUN. Does not authorize or load snapshots. |
 | Return deterministic alias patches and fail closed on invalid plan or values | Native interpreter's bounded node/depth/operation checks, runtime scalar validation, ordered assertions, and ordered `setField` composition; `S071-NATIVE-EVAL03`–`S071-NATIVE-EVAL09` | Evaluator source authored. Assertion and invalid snapshot cases return bounded error codes by exception. NOT_RUN. |
-| Authorized transactional effects, audit and atomic multi-record behavior | Must be provided by the Native repository adapter through the Coordinator-frozen transaction/mutation contract | Not part of the pure evaluator; required before S071 delivery or acceptance. |
+| Authorized transactional effects, audit and atomic multi-record behavior | `LocalRecordRepository.applyBusinessRuleBatch` revalidates active schemas, authorizes and loads each scoped binding in one transaction, checks expected revisions and field read rights, evaluates only authorized snapshots, and applies alias patches through transaction-scoped `updateRecord`; `S071-NATIVE-EXEC01`, `02`, `06`, `07`, `10`, `11` | Source authored; cases NOT_RUN. Any invocation failure rolls back prior row changes, revision history, and success audit; false conditions skip without writes. |
+| Bound batch size, bindings and unique targets | Native adapter rejects empty or over-100 batches, requires every rule alias in every invocation, checks alias/schema agreement and record identity syntax, forbids same-record aliases in one invocation and duplicate physical update targets across the batch; `S071-NATIVE-EXEC08`, `12` | Source authored; cases NOT_RUN. Results for a batch over the bound are capped at 100 result rows while attempted/failed retain the submitted count. |
+| Current apply-time authorization and denial audit | Global read/update and each declared operation permission are checked before execution and rechecked within the transaction; transaction-time denials are deferred and recorded after rollback, while row and field checks use the standard repository policy path | Source authored; cases NOT_RUN. No race-injection case is authored; the role denial case covers fail-closed behavior. |
+| False condition, assertion failure and ordered effects | False top-level condition reports `CONDITION_FALSE` and skips its writes; interpreter assertion errors propagate as bounded row codes before later effects; successful alias patches use ordinary update validation/lifecycle policy; `S071-NATIVE-EXEC03`, `07`, `09`, `11` | Source authored; cases NOT_RUN. |
 
 ## Authored test identities
 
@@ -50,9 +53,29 @@ All cases below are source only and **NOT_RUN** under D-W02-003.
 - `packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart::S071-NATIVE-EVAL08 deterministic replay returns immutable patches` — NOT_RUN.
 - `packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart::S071-NATIVE-EVAL09 expression and operation budgets reject forged plans` — NOT_RUN.
 
+### Native repository adapter cases authored in W02-S071-NATIVE-ADAPTER/1
+
+Every case below is source only and **NOT_RUN** under D-W02-003.
+
+- `packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC01 service applies one validated rule atomically` — NOT_RUN.
+- `packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC02 cross-alias invocations use their own snapshots` — NOT_RUN.
+- `packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC03 false condition reports skip without writes` — NOT_RUN.
+- `packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC04 current schema rejects a removed rule field` — NOT_RUN.
+- `packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC05 stale binding revision fails before effect` — NOT_RUN.
+- `packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC06 active role denial prevents rule writes` — NOT_RUN.
+- `packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC07 later lifecycle denial rolls back earlier writes` — NOT_RUN.
+- `packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC08 malformed declarations and duplicate targets fail closed` — NOT_RUN.
+- `packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC09 repeat invocation has stable ordered results` — NOT_RUN.
+- `packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC10 unavailable scoped bindings cannot read out of scope` — NOT_RUN.
+- `packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC11 failed assertion aborts before later effects` — NOT_RUN.
+- `packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC12 batches above the invocation bound fail closed` — NOT_RUN.
+
 ## Remaining S071 obligations
 
-- Integrate the pure Native evaluator with the bounded repository adapter. The adapter must revalidate current schemas, authorize/load records inside the transaction, recheck apply-time field permissions and revisions, and preserve atomic audit/revision-history behavior.
-- Integrate the rule builder and runtime without bypassing ordinary DocType validation or lifecycle locks.
-- Add Native adapter tests for atomic multi-record behavior, permission denial, stale revisions and failure rollback. Evaluator cases above cover correct/incorrect conditions, bounded errors and deterministic replay but remain NOT_RUN. No tests, analyzer, formatter, build or CI command was run for this evaluator source task.
-- This authored Core subset does not make the stage accepted. All authored cases remain NOT_RUN, and central Lead review plus the remaining stage work are pending.
+- Integrate the rule builder and runtime with this repository adapter. The adapter provides only the local execution boundary; it does not add a persisted active-rule registry or user-facing rule builder. Integration must preserve ordinary DocType validation and lifecycle locks.
+- Native adapter and evaluator cases remain NOT_RUN. No tests, analyzer, formatter, build, CI, or verification command was run for these source tasks under D-W02-003.
+- This authored Core and Native subset does not make the stage accepted. All authored cases remain NOT_RUN, and central Lead review plus builder/runtime integration and the remaining stage work are pending.
+
+## Revision history
+
+- Initial Core contract trace recorded against `5334cbe93b71ca0e31910b5eb3d37f3b30c8e75d` (tree `816cdefb4046194d3caaecda51b55f09ed387662`). The current adapter worktree is based on `592e85a523756ca33150639aa58d73379e24ab54` (tree `f3ab87d1d03013594fb998befc67f71141fa0c57`); source changes in this work package remain uncommitted until review.
