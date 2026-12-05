@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T18:27:39+02:00",
+  "updated_at": "2026-12-05T18:31:44+02:00",
   "candidate": {
     "sha": "592e85a523756ca33150639aa58d73379e24ab54",
     "tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
   },
   "runtime": {
-    "as_of": "2026-12-05T18:27:39+02:00",
+    "as_of": "2026-12-05T18:31:44+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,15 +39,50 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T18:27:39+02:00"
+      "observed_at": "2026-12-05T18:31:44+02:00"
     },
-    "developers": [],
+    "developers": [
+      {
+        "slot": 1,
+        "id": "/root/s056_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S072-DRAFT-ISOLATION-FIX",
+        "attempt": 1,
+        "stage": "072",
+        "assignment_at": "2026-12-05T18:27:39+02:00",
+        "started_at": "2026-12-05T18:28:59+02:00",
+        "worktree": null,
+        "branch": null,
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T18:31:44+02:00"
+      },
+      {
+        "slot": 3,
+        "id": "/root/s070_preflight",
+        "status": "REVIEWING",
+        "task_id": "W02-S071-NATIVE-REVIEW2",
+        "attempt": 1,
+        "stage": "071",
+        "assignment_at": "2026-12-05T18:27:39+02:00",
+        "started_at": "2026-12-05T18:27:48+02:00",
+        "worktree": "/workspace/Ventio-wave02-s071-native-review2",
+        "branch": "worker/vads-wave-02-s071-native-review2",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T18:31:44+02:00"
+      }
+    ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "سُلّم تصحيح S071 مع 15 حالة NOT_RUN، ومراجعة S072 أكدت عوائق عزل المسودات بين الحسابات وذرية استبدال الملفات. لا دمج لأي منهما قبل الإصلاح والمراجعة.",
-    "next_step_ar": "مراجعة إصلاح S071 بعد تسليمه؛ وتكليف تصحيح مسودات S072 حسب الحساب مع استبدال آمن؛ لا اختبارات."
+    "current_summary_ar": "مراجعة مستقلة جارية لنسخة S071 المصححة؛ إصلاح مسودات S072 حسب المستخدم/الملف قيد التنفيذ في مسار منفصل. لا فحوص أو دمج حتى المراجعة.",
+    "next_step_ar": "إكمال المراجعة والتصحيح في المسارين المعزولين، ثم دمج فقط بعد تحقق مصدر الشروط؛ جميع الحالات NOT_RUN."
   },
   "tasks": [
     {
@@ -2167,7 +2202,7 @@
       "start_at": "2026-12-05T18:18:25+02:00",
       "delivery_at": "2026-12-05T18:26:18+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-05T18:27:39+02:00",
+      "observed_at": "2026-12-05T18:31:44+02:00",
       "candidate_sha": "a9107e1ffc6b22a823b9a91f87fb89703ad6af03",
       "candidate_tree": "41486e31cafcd7d08d2186a684497e4ba22830b5",
       "worktree": "/workspace/Ventio-wave02-s071-native-audit-fix",
@@ -2209,6 +2244,32 @@
       ],
       "disposition": "INDEPENDENT_SOURCE_REVIEW_DELIVERED_DRAFT_ISOLATION_BLOCKERS",
       "latest_status": "Review passed draft-only and validator-before-save model, but found shared app-support drafts keyed only by module/DocType (cross-account read/delete), unchecked parent symlink/canonical path, fixed temp name and delete-before-rename gap. Coverage misses account isolation/path failures. No edits/checks.",
+      "current_paths": []
+    },
+    {
+      "task_id": "W02-S072-DRAFT-ISOLATION-FIX",
+      "attempt": 1,
+      "stage_id": "072",
+      "agent_id": "/root/s056_preflight",
+      "assignment_at": "2026-12-05T18:27:39+02:00",
+      "start_at": "2026-12-05T18:28:59+02:00",
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T18:31:44+02:00",
+      "candidate_sha": "49198df0b14aaee2b95a037f8bc3adf946835716",
+      "candidate_tree": "db2d2085bff0914a9cb2551bb11f633eb003428a",
+      "worktree": null,
+      "branch": null,
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "S072 draft store/editor identity and safe file replacement only",
+        "S072 source tests/trace; no S071 paths"
+      ],
+      "disposition": "FOCUSED_DRAFT_ISOLATION_FIX_ACTIVE",
+      "latest_status": "Inspecting authenticated session API; must scope drafts by immutable user/workspace identity, reject unsafe parent paths and use collision-safe atomic replacement. Tests/trace source only, NOT_RUN. No checks.",
       "current_paths": []
     }
   ],
@@ -2394,9 +2455,9 @@
     }
   ],
   "coverage": {
-    "task_ledger": "79 unique task IDs / 82 attempts; no active developers at this checkpoint; no product verification under D-W02-003.",
-    "task_count_known": 79,
-    "task_attempts_known": 82,
+    "task_ledger": "81 unique task IDs / 84 attempts; two active isolated developers (S072 draft fix and S071 independent source review); no product verification under D-W02-003.",
+    "task_count_known": 81,
+    "task_attempts_known": 84,
     "task_total": null,
     "source_inventory": "partial canonical inventory of 170 authored/materially updated cases; complete=false",
     "known_executable_cases": 170,
@@ -5398,7 +5459,7 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S071_FIX_DELIVERED_REVIEW_PENDING_S072_DRAFT_ISOLATION_FIX_REQUIRED_S075_BLOCKED",
+    "disposition": "S071_CORRECTED_SOURCE_REVIEW_ACTIVE_S072_DRAFT_ISOLATION_FIX_ACTIVE_S075_BLOCKED",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -5464,11 +5525,13 @@
       "W02-S071-NATIVE-REVIEW/1",
       "W02-S071-NATIVE-SCOPE-FIX/1",
       "W02-S071-NATIVE-AUDIT-FIX/1",
-      "W02-S072-AUTHORING-REVIEW/1"
+      "W02-S072-AUTHORING-REVIEW/1",
+      "W02-S071-NATIVE-REVIEW2/1",
+      "W02-S072-DRAFT-ISOLATION-FIX/1"
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T18:27:39+02:00"
+    "updated_at": "2026-12-05T18:31:44+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -6354,12 +6417,47 @@
   },
   "assignment_slots": {
     "selected_concurrency": 3,
-    "workers": [],
+    "workers": [
+      {
+        "slot": 1,
+        "id": "/root/s056_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S072-DRAFT-ISOLATION-FIX",
+        "attempt": 1,
+        "stage": "072",
+        "assignment_at": "2026-12-05T18:27:39+02:00",
+        "started_at": "2026-12-05T18:28:59+02:00",
+        "worktree": null,
+        "branch": null,
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T18:31:44+02:00"
+      },
+      {
+        "slot": 3,
+        "id": "/root/s070_preflight",
+        "status": "REVIEWING",
+        "task_id": "W02-S071-NATIVE-REVIEW2",
+        "attempt": 1,
+        "stage": "071",
+        "assignment_at": "2026-12-05T18:27:39+02:00",
+        "started_at": "2026-12-05T18:27:48+02:00",
+        "worktree": "/workspace/Ventio-wave02-s071-native-review2",
+        "branch": "worker/vads-wave-02-s071-native-review2",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T18:31:44+02:00"
+      }
+    ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "سُلّم تصحيح S071 مع 15 حالة NOT_RUN، ومراجعة S072 أكدت عوائق عزل المسودات بين الحسابات وذرية استبدال الملفات. لا دمج لأي منهما قبل الإصلاح والمراجعة.",
+    "current_summary_ar": "مراجعة مستقلة جارية لنسخة S071 المصححة؛ إصلاح مسودات S072 حسب المستخدم/الملف قيد التنفيذ في مسار منفصل. لا فحوص أو دمج حتى المراجعة.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -6961,12 +7059,12 @@
         "attempt": 1
       }
     ],
-    "next_step_ar": "مراجعة إصلاح S071 بعد تسليمه؛ وتكليف تصحيح مسودات S072 حسب الحساب مع استبدال آمن؛ لا اختبارات."
+    "next_step_ar": "إكمال المراجعة والتصحيح في المسارين المعزولين، ثم دمج فقط بعد تحقق مصدر الشروط؛ جميع الحالات NOT_RUN."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T18:27:39+02:00",
+    "checkpoint_at": "2026-12-05T18:31:44+02:00",
     "same_wave": true,
     "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
     "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57",
@@ -6979,8 +7077,8 @@
     "timestamps_offset_aware": true,
     "remaining_blockers": [
       "D-W02-003 prohibits product tests, analyzers, formatters, checks, builds, CI and retries; all authored cases remain NOT_RUN.",
-      "S071 corrected source (15 adapter cases) awaits independent review and candidate integration.",
-      "S072 must add per-user/account draft isolation and safe parent/temp/atomic replacement behavior with source coverage before integration.",
+      "S071 corrected source (15 adapter cases) is under independent review before candidate integration.",
+      "S072 draft fix must add immutable user/account partition and safe, collision-resistant replacement/path handling with source cases.",
       "S075 runtime is blocked on S071-S074: no durable local event catalog/outbox, completed S071 executor, S072 activation/runtime or S074 fetch runtime is present.",
       "S061 whitespace-only check deviation remains disclosed."
     ],

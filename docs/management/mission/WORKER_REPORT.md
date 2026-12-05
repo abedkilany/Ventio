@@ -799,3 +799,9 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 
 - S071 fix commit `940ff6084c16929a2a9803286cc9cc624e6be4f7` / tree `5665cfc20dc722a2f2c75ffa78af442756e4e0da` is clean and includes the lexical-scope fix. It aligns deferred denials to the frozen audit vocabulary, prevents duplicated audit events, resets per-attempt result state, counts only revision changes and expands duplicate-alias/no-op/read/update-denial source coverage. All 15 Native execution cases remain NOT_RUN; no checks ran. Awaiting independent review.
 - S072 independent review found shared app-support drafts can cross local accounts and replacement is collision-prone/non-atomic; parent symlink handling also needs correction. Hold integration pending a focused source fix and tests/trace. All four original S072 cases remain NOT_RUN.
+
+
+## S071/S072 focused follow-up lanes — 2026-12-05T18:31:44+02:00
+
+- Independent S071 review restarted against the corrected immutable commit `940ff60` / tree `5665cfc`; stale review pin was corrected before source review continued. No checks.
+- S072 draft isolation correction is active in a fresh isolated worktree, using the authenticated immutable user/workspace identity if available, with path/symlink validation and collision-safe atomic replacement. Source cases/trace only; all NOT_RUN. Worktree path confirmation pending.
