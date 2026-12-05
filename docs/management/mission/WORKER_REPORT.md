@@ -1142,3 +1142,8 @@ W02-S072-STORAGE-CONTRACT-REFINEMENT/1 started in a clean isolated worktree base
 ## S072 storage contract delivery and review — 2026-12-05T20:25:16+02:00
 
 Docs-only refinement 6b002c04a0785f3b33ed046c901bb73127d4eefc proposes LocalExtensionStore-owned receipt persistence in SQLite v28, live workspace/user/module/execution identity, canonical request hash, same-transaction write, and replay authorization; audit is excluded. Activation, fingerprint inputs, retention, migration and restore remain open. Independent review is active; no checks.
+
+
+## S072 storage review findings and clarification — 2026-12-05T20:27:45+02:00
+
+Independent review requested consistent graph/version-scoped receipt uniqueness and an explicit prohibition on treating `readInstalledBundle`'s draft-export fallback as install evidence; revalidate non-null installed snapshot atomically with apply. A docs-only correction is active; no product implementation or checks.

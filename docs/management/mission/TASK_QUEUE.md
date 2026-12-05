@@ -1,6 +1,6 @@
 # Task queue — VADS-WAVE-02
 
-## Latest coordinated checkpoint — 2026-12-05T20:25:16+02:00
+## Latest coordinated checkpoint — 2026-12-05T20:27:45+02:00
 
 Report head before this checkpoint: `d16cda2`. Candidate `cbe85535ea406f2aad9ee256437c75b66569b599` / tree `eeeee1a6646b5d25687f4f42b33fed99e411d6d2`; canonical main state `9ca61ae73f24489a2a9806d3ad4dfa933c0ec5db`, registry revision/event 17, expected 70/99, accepted 55/99. S071 route and RUNUI denial source plus S072 pure Core evaluator/cases are integrated as partial source slices. S071 RUNUI01–04/ROUTE01–05, S072 CORE01–05/EVAL01–05, S073 CORE01–05, and six S072 authoring/draft identities remain NOT_RUN. Inventory is 191 unique partial identities. D-W02-003 holds product checks. One accidental prohibited `git diff --check` in S072 documentation review exited 0 with no file changes; exact time unknown, nearest observation 20:09:04+02. No main merge/release; automatic dashboard projector remains sole dashboard publisher.
 Candidate `ae5fc1a8b63125d71dcc950d5a9d44b3f7116367` / tree `cdafedd02fd4c9603539430cb355705d62e0687f`; canonical main registry `de38bb9b56026fa73fdeafadf3502869bfad2a8b`, revision/event 17, expected delivery 70/99, accepted 55/99. S070 is repaired and re-delivered as event 17; all affected cases remain NOT_RUN. S071 Native evaluator is active (start 17:33:25+02); S072 Core graph is assigned with start UNKNOWN. No tests/checks; partial inventory remains 137.
@@ -12,7 +12,7 @@ Candidate `7894baddc114651503f7073854c5e4313801cba6` / tree `158a115cf400f9839a9
 
 Candidate `7894baddc114651503f7073854c5e4313801cba6` / tree `158a115cf400f9839a90abb9702672fcfa559fb5`; main registry `e88be141e84a728ed2558cccb472b4d508b5c415`, revision/event 15, expected programming delivery 70/99, central accepted 55/99. One source-only read-only reviewer is assigned to W02-S071-NATIVE-PATH-REVIEW/1 in `/workspace/Ventio-wave02-s071-native-plan`, started 17:23:04+02. Review will freeze the Native all-or-nothing cross-record execution boundary and disjoint write paths before coding. No product checks are running or authorized; inventory is 137 unique partial identities.
 
-## Latest coordinated checkpoint — 2026-12-05T20:25:16+02:00
+## Latest coordinated checkpoint — 2026-12-05T20:27:45+02:00
 
 Candidate `7894baddc114651503f7073854c5e4313801cba6` / tree `158a115cf400f9839a90abb9702672fcfa559fb5`; main registry `e88be141e84a728ed2558cccb472b4d508b5c415`, revision/event 15, expected programming delivery 70/99, central accepted 55/99. S062 is integrated and recorded as event 15; S071 Core is integrated as a partial phase and still requires Native execution/effect handling. No workers are active at this checkpoint. Inventory remains 137 distinct, partial identities; current new tests are NOT_RUN. D-W02-003 remains binding; no product commands/checks ran or are running.
 
@@ -764,3 +764,7 @@ W02-S072-STORAGE-CONTRACT-REFINEMENT/1 started with `/root/s064_calendar` in fre
 ## S072 storage contract delivery and review — 2026-12-05T20:25:16+02:00
 
 W02-S072-STORAGE-CONTRACT-REFINEMENT/1 delivered docs-only commit `6b002c04a0785f3b33ed046c901bb73127d4eefc` / tree `d6097a0e2b5e016b4c91f492fec46ddc36d0055d`. Proposal adds LocalExtensionStore SQLite v28 ownership, revalidated installed_bundle_json canonical fingerprint, and additive same-transaction receipt storage keyed by live workspace/user/module/execution ID with request hash and replay authorization; audit events are not receipts. Activation ownership, full fingerprint inputs, version/restore migration strategy, retention/eviction/uninstall remain open. Independent review started at 20:25:16+02; candidate remains cbe. No checks.
+
+## S072 storage review findings and clarification — 2026-12-05T20:27:45+02:00
+
+W02-S072-STORAGE-CONTRACT-REVIEW/1 found the proposed LocalExtensionStore owner/table pattern and audit exclusion plausible, but identified two seams before doc integration: the unique receipt key alternates between module- and graph/version-scoped forms; and `readInstalledBundle` can return a draft export when installed_bundle_json is null. W02-S072-STORE-CONTRACT-CLARIFICATION/1 is active to standardize receipt key `(workspace,user,module,DocType,graphId,graphVersion,executionId)`, hash-mismatch conflict, require installed+active state and non-null stored package snapshot, and require revalidation inside the apply transaction. Proposal/trace only; no checks.
