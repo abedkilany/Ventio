@@ -1,48 +1,23 @@
-name: Dashboard data sync (no product verification)
+name: Request trusted main dashboard sync (reporting only)
 on:
   push:
-    branches: [main, 'reports/vads-wave-01']
+    branches: ['reports/vads-wave-01']
     paths:
       - 'docs/management/mission/telemetry.json'
       - 'docs/management/mission/TASK_QUEUE.md'
+      - 'docs/management/mission/WORKER_REPORT.md'
       - '.github/workflows/dashboard-data-sync.yml'
-      - 'tools/progress/sync_report.py'
-  schedule:
-    - cron: '3,8,13,18,23,28,33,38,43,48,53,58 * * * *'
   workflow_dispatch:
 permissions:
-  contents: write
-concurrency:
-  group: ventio-dashboard-data-sync
-  cancel-in-progress: false
+  contents: read
+  actions: write
 jobs:
-  sync:
+  request:
+    if: ${{ github.ref_name == 'reports/vads-wave-01' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 2
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: main
-          fetch-depth: 1
-      - name: Reconcile report data only
-        shell: bash
-        run: |
-          set -euo pipefail
-          git config user.name "Ventio Dashboard Sync"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for attempt in 1 2 3; do
-            git fetch --no-tags --depth=1 origin refs/heads/main:refs/remotes/origin/main refs/heads/reports/vads-wave-01:refs/remotes/origin/reports/vads-wave-01
-            git reset --hard origin/main
-            report=$(git rev-parse origin/reports/vads-wave-01)
-            python3 tools/progress/sync_report.py "$report"
-            if git diff --quiet -- tools/progress/progress-data.json; then
-              echo "Dashboard already reconciled"
-              exit 0
-            fi
-            git add -- tools/progress/progress-data.json
-            test "$(git diff --cached --name-only)" = "tools/progress/progress-data.json"
-            git commit -m "Dashboard: reconcile authoritative report state"
-            if git push origin HEAD:refs/heads/main; then exit 0; fi
-          done
-          echo "::error::Dashboard publication failed after safe retries"
-          exit 1
+      - name: Dispatch main publisher
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run dashboard-data-sync.yml --repo "$GITHUB_REPOSITORY" --ref main
