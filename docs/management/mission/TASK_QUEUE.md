@@ -879,3 +879,7 @@ The prior `/workspace/Ventio-wave02-s073-native-outbox` worktree already existed
 Auth adapter commit `0c00d75d25da069ceb92ad69368f912ba655ee0f` / tree `554c866d0724f25cc80db373596190dc78544f` is integrated as candidate `92fde429e1932b829ed40cb46b680559e7baa896`. Four identities S073-NATIVE11–14 are inventoried NOT_RUN. It requires the exact authenticated event actor/workspace, checks the current event-kind platform.records permission in the caller transaction, rechecks session identity after permission lookup, and returns no elevated context. Module/DocType binding belongs to the resolver; row/field effects remain executor-owned.
 
 The freed slot is assigned to W02-S073-NATIVE-LEASE-TERMINAL-API/1 (`/root/s056_preflight`) to move lease-token/expiry-guarded terminal state update into the outbox repository and add focused NOT_RUN cases. Worktree confirmation is pending. Other active lanes remain outbox/store mutation hooks and trigger binding resolver. No checks ran.
+
+## S073 mutation hook integration heartbeat — 2026-12-05T21:18:27+02:00
+
+Outbox composition source now registers the table additively and wires create/update/transition plus the actual delete repository hooks in the mutation transaction. Hooks use authenticated actor, metadata-only target, stable mutation correlation ID, and S063's exact-scope trigger-ID lookup. The worker is reviewing composition/retry behavior and writing integration cases. S063 is implementing that exact-scope lookup/resolver API. S056 has a fresh terminal-API worktree based on 92fde42. No checks ran.

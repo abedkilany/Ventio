@@ -1246,3 +1246,7 @@ The mutation hook assignment now covers the repository that actually owns delete
 ## S073 reauthorization adapter integrated — 2026-12-05T21:17:42+02:00
 
 Candidate 92fde42 includes the event actor reauthorization adapter and four inventoried NOT_RUN cases. The worker has moved to encapsulate lease-safe terminal updates in the existing outbox repository; outbox composition and binding resolver remain active on separate paths. No verification commands ran.
+
+### S073 hook composition progress — 2026-12-05T21:18:27+02:00
+
+Additive outbox table registration and success-path hooks for create/update/transition/delete are in source. Events are transaction-scoped and metadata-only with trusted actor/scope. Exact-scope active trigger lookup is being implemented in parallel; outbox terminal lease API task has started on a fresh path. No tests/checks executed.

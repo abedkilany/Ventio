@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T21:17:42+02:00",
+  "updated_at": "2026-12-05T21:18:27+02:00",
   "candidate": {
     "sha": "92fde429e1932b829ed40cb46b680559e7baa896",
     "tree": "554c866d0724f25cc80db373596190dc78544f37"
   },
   "runtime": {
-    "as_of": "2026-12-05T21:17:42+02:00",
+    "as_of": "2026-12-05T21:18:27+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -57,7 +57,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:15:06+02:00",
+        "observed_at": "2026-12-05T21:18:27+02:00",
         "latest_progress": "Assignment expanded to actual deletion owner LocalRecordDeletionRepository. Trigger discovery will call S063 transaction-scoped active binding lookup; do not invent IDs. Additive table + success-only hooks continue."
       },
       {
@@ -75,25 +75,25 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:15:06+02:00",
+        "observed_at": "2026-12-05T21:18:27+02:00",
         "latest_progress": "Implementing current trigger resolver plus listAfterCommitTriggerIdsWithin transaction API for hooks; enabled approved afterCommit only; malformed entries fail closed."
       },
       {
         "slot": 3,
         "id": "/root/s056_preflight",
-        "status": "ASSIGNED_IMPLEMENTING",
+        "status": "IMPLEMENTING",
         "task_id": "W02-S073-NATIVE-LEASE-TERMINAL-API",
         "attempt": 1,
         "stage": "073",
         "assignment_at": "2026-12-05T21:17:42+02:00",
-        "started_at": null,
-        "worktree": "PENDING_FRESH_WORKTREE_CONFIRMATION",
-        "branch": "worker/vads-wave-02-s073-native-lease-terminal-api",
+        "started_at": "2026-12-05T21:18:05+02:00",
+        "worktree": "/workspace/Ventio-wave02-s073-terminal-api",
+        "branch": "worker/vads-wave-02-s073-terminal-api",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:17:42+02:00",
+        "observed_at": "2026-12-05T21:18:27+02:00",
         "latest_progress": "S073 outbox terminal API follow-up assigned; fresh worktree confirmation pending."
       }
     ],
@@ -3582,7 +3582,7 @@
       "start_at": "2026-12-05T21:07:44+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T21:15:06+02:00",
+      "observed_at": "2026-12-05T21:18:27+02:00",
       "candidate_sha": "8d233c0c10869b5a666d87a38fb0a8e369f36ba4",
       "candidate_tree": "b0e2366e62295b6b66382c8b70df45eee08fe71f",
       "worktree": "/workspace/Ventio-wave02-s073-native-automation-resolver",
@@ -3597,7 +3597,7 @@
         "S073 trace"
       ],
       "disposition": "S073_NATIVE_AUTOMATION_RESOLVER_ACTIVE",
-      "latest_status": "Resolver is implementing transaction-scoped binding repository and concrete current automation resolver. Added bounded listAfterCommitTriggerIdsWithin(tx, workspace/module/docType/eventKind) for mutation hooks; only enabled APPROVED afterCommit bindings, malformed entries fail closed. Will author anchored-list identity. No checks."
+      "latest_status": "Implementing bounded exact-scope transaction lookup for enabled APPROVED afterCommit trigger IDs plus current dispatcher resolver; malformed binding rows fail closed. Coordinating signature directly with S064 mutation hooks. No checks."
     },
     {
       "task_id": "W02-S073-NATIVE-EVENT-AUTHORIZATION-ADAPTER",
@@ -3633,7 +3633,7 @@
       "start_at": "2026-12-05T21:11:44+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T21:15:06+02:00",
+      "observed_at": "2026-12-05T21:18:27+02:00",
       "candidate_sha": "8d233c0c10869b5a666d87a38fb0a8e369f36ba4",
       "candidate_tree": "b0e2366e62295b6b66382c8b70df45eee08fe71f",
       "worktree": "/workspace/Ventio-wave02-s073-native-outbox-compose",
@@ -3649,7 +3649,7 @@
         "New S073 Native integration test source"
       ],
       "disposition": "S073_NATIVE_OUTBOX_COMPOSITION_ACTIVE",
-      "latest_status": "Preflight found actual delete owner is LocalRecordDeletionRepository and trigger IDs must come from the active registry; assignment expanded to the delete owner, and S063 is adding bounded transaction-scoped trigger lookup. No synthetic IDs. Continue additive table and success-only metadata enqueue; no checks.",
+      "latest_status": "Source underway in fresh compose worktree: additive outbox table registration and create/update/transition hooks wired; scope expanded to LocalRecordDeletionRepository for delete. Same mutation transaction, authenticated actor, metadata-only target, stable correlation ID, exact-scope trigger lookup. Integration test authoring and retry review next; no checks.",
       "started_at": "2026-12-05T21:12:06+02:00"
     },
     {
@@ -3658,14 +3658,14 @@
       "stage_id": "073",
       "agent_id": "/root/s056_preflight",
       "assignment_at": "2026-12-05T21:17:42+02:00",
-      "start_at": null,
+      "start_at": "2026-12-05T21:18:05+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T21:17:42+02:00",
+      "observed_at": "2026-12-05T21:18:27+02:00",
       "candidate_sha": "92fde429e1932b829ed40cb46b680559e7baa896",
       "candidate_tree": "554c866d0724f25cc80db373596190dc78544f37",
-      "worktree": "PENDING_FRESH_WORKTREE_CONFIRMATION",
-      "branch": "worker/vads-wave-02-s073-native-lease-terminal-api",
+      "worktree": "/workspace/Ventio-wave02-s073-terminal-api",
+      "branch": "worker/vads-wave-02-s073-terminal-api",
       "requested_model": "gpt-6-luna",
       "requested_effort": "high",
       "effective_model": "UNVERIFIED",
@@ -3675,8 +3675,8 @@
         "LocalLifecycleEventDispatcher call site",
         "New focused S073 terminal transition source tests"
       ],
-      "disposition": "S073_NATIVE_LEASE_TERMINAL_API_ASSIGNED",
-      "latest_status": "Encapsulate inline DEAD update as transaction-scoped outbox API requiring current lease token and unexpired lease, bounded failure codes, clear lease fields, and false for stale lease. Add new focused NOT_RUN cases. No composition/resolver/auth/trace paths."
+      "disposition": "S073_NATIVE_LEASE_TERMINAL_API_ACTIVE",
+      "latest_status": "Fresh clean worktree confirmed at candidate 92fde42; terminal repository API/dispatcher refactor with focused NOT_RUN cases is starting. No checks."
     }
   ],
   "stage_times": {
@@ -8575,8 +8575,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:15:06+02:00",
-        "latest_progress": "Assignment expanded to actual deletion owner LocalRecordDeletionRepository. Trigger discovery will call S063 transaction-scoped active binding lookup; do not invent IDs. Additive table + success-only hooks continue."
+        "observed_at": "2026-12-05T21:18:27+02:00",
+        "latest_progress": "Outbox table composed; create/update/transition/delete hooks wired within mutation transaction; exact-scope trigger lookup and metadata-only event. Test authoring/retry review in progress."
       },
       {
         "slot": 2,
@@ -8593,26 +8593,26 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:15:06+02:00",
-        "latest_progress": "Implementing current trigger resolver plus listAfterCommitTriggerIdsWithin transaction API for hooks; enabled approved afterCommit only; malformed entries fail closed."
+        "observed_at": "2026-12-05T21:18:27+02:00",
+        "latest_progress": "Adding exact RecordScope-filtered active afterCommit trigger lookup used by mutation hooks; resolver fail-closed on malformed/unapproved rows."
       },
       {
         "slot": 3,
         "id": "/root/s056_preflight",
-        "status": "ASSIGNED_IMPLEMENTING",
+        "status": "IMPLEMENTING",
         "task_id": "W02-S073-NATIVE-LEASE-TERMINAL-API",
         "attempt": 1,
         "stage": "073",
         "assignment_at": "2026-12-05T21:17:42+02:00",
-        "started_at": null,
-        "worktree": "PENDING_FRESH_WORKTREE_CONFIRMATION",
-        "branch": "worker/vads-wave-02-s073-native-lease-terminal-api",
+        "started_at": "2026-12-05T21:18:05+02:00",
+        "worktree": "/workspace/Ventio-wave02-s073-terminal-api",
+        "branch": "worker/vads-wave-02-s073-terminal-api",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:17:42+02:00",
-        "latest_progress": "S073 outbox terminal API follow-up assigned; fresh worktree confirmation pending."
+        "observed_at": "2026-12-05T21:18:27+02:00",
+        "latest_progress": "Fresh worktree pinned at candidate 92fde42; terminal transition API implementation starts."
       }
     ],
     "owner_attention": {
