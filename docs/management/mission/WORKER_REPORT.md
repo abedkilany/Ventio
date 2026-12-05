@@ -1040,3 +1040,8 @@ Worker reports an installed-active-only S071 runner entry with an authorization 
 
 - W02-S071-PREVIEW-EXCLUSION-FIX/1 delivered `65472e67b50ad85272baa07fb33fe4c553c7343c` / tree `3abc565659a70b357f2bdac5d7d94c47254b9974`, based on `0803eb3a1405080a10871f05dae97772c1337211`. Test/trace only; ROUTE02 installed-disabled remains separate and ROUTE05 proves uninstalled preview-only has no runner entry/page. All route cases NOT_RUN. No checks or candidate integration.
 - W02-S071-PREVIEW-EXCLUSION-REVIEW/1 started read-only in `/workspace/Ventio-wave02-s071-route-preview-review` pinned to the delivery. Candidate remains d48 pending review.
+
+
+## S071 route source integrated after review — 2026-12-05T19:48:22+02:00
+
+Independent review passed the installed-disabled and separate uninstalled-preview cases, route args, permission denial, bundle mismatch, and test/trace-only scope. ROUTE01–05 remain NOT_RUN. Reviewed route source commits are integrated and pushed to `worker/vads-wave-02` at `ee08a0cc2293023953d24fd17d190d15e3796d39` / tree `3abc565659a70b357f2bdac5d7d94c47254b9974`. No product checks, main merge or release. S072 pure Core evaluator remains the sole active implementation task.
