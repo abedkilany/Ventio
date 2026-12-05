@@ -1,0 +1,53 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: Typed child grid edits rows and queues the parent atomically
+
+Warning: A call to tap() with finder "Found 1 widget with type "Checkbox" (ignoring all but first): [
+  Checkbox(dependencies: [InheritedCupertinoTheme, _InheritedTheme, _LocalizationsScope-[GlobalKey#52f87]], state: _CheckboxState#45975(tickers: tracking 4 tickers)),
+]" derived an Offset (Offset(1122.3, 352.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderSemanticsAnnotations#c0060 relayoutBoundary=up2
+The hit test result at that offset is: HitTestResult(_RenderInkFeatures#eb250@Offset(1122.3, 352.0), RenderPhysicalModel#949df@Offset(1122.3, 352.0), RenderSemanticsAnnotations#db91d@Offset(1122.3, 352.0), RenderRepaintBoundary#51ace@Offset(1122.3, 352.0), RenderIgnorePointer#c09da@Offset(1122.3, 352.0), RenderAnimatedOpacity#230f7@Offset(1122.3, 352.0), RenderAnimatedOpacity#859af@Offset(1122.3, 352.0), _RenderColoredBox#490df@Offset(1122.3, 352.0), RenderAnimatedOpacity#44462@Offset(1122.3, 352.0), RenderIgnorePointer#d3a99@Offset(1122.3, 352.0), RenderAnimatedOpacity#3286a@Offset(1122.3, 352.0), RenderRepaintBoundary#9664e@Offset(1122.3, 352.0), RenderSemanticsAnnotations#158f6@Offset(1122.3, 352.0), RenderOffstage#c770d@Offset(1122.3, 352.0), RenderSemanticsAnnotations#2beca@Offset(1122.3, 352.0), _RenderTheater#55b82@Offset(1122.3, 352.0), RenderAbsorbPointer#9b647@Offset(1122.3, 352.0), RenderPointerListener#ba764@Offset(1122.3, 352.0), RenderSemanticsAnnotations#9ba6d@Offset(1122.3, 352.0), RenderCustomPaint#0526c@Offset(1122.3, 352.0), RenderSemanticsAnnotations#158f9@Offset(1122.3, 352.0), RenderSemanticsAnnotations#c7e76@Offset(1122.3, 352.0), RenderSemanticsAnnotations#6c937@Offset(1122.3, 352.0), RenderTapRegionSurface#1225f@Offset(1122.3, 352.0), RenderSemanticsAnnotations#f4439@Offset(1122.3, 352.0), RenderSemanticsAnnotations#dc650@Offset(1122.3, 352.0), HitTestEntry<HitTestTarget>#e63ea(_ReusableRenderView#9c972), HitTestEntry<HitTestTarget>#2addb(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2165:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1947:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1080:7)
+#3      main.<anonymous closure> (file:///C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:928:18)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: false
+  Actual: <null>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:930:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart line 930
+The test description was:
+  Typed child grid edits rows and queues the parent atomically
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:02 +0 -1: Typed child grid edits rows and queues the parent atomically [E]
+  Test failed. See exception logs above.
+  The test description was: Typed child grid edits rows and queues the parent atomically
+  
+00:02 +0 -1: (tearDownAll)
+00:02 +0 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Typed child grid edits rows and queues the parent atomically

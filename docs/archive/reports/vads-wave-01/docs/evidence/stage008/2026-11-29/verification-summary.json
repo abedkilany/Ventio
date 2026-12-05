@@ -1,0 +1,102 @@
+{
+  "stage": "008",
+  "name": "Data validation",
+  "status": "AUTO-VERIFIED",
+  "recorded_at": "2026-11-29T00:52:59+02:00",
+  "acceptance_criteria": {
+    "S008-AC01": "PASS",
+    "S008-AC02": "PASS",
+    "S008-AC03": "PASS",
+    "S008-AC04": "PASS",
+    "S008-AC05": "PASS",
+    "S008-AC06": "PASS"
+  },
+  "automated_checks": [
+    {
+      "name": "Core contracts after peer-bound fix",
+      "command": "dart run test/all_tests.dart",
+      "working_directory": "packages/ventio_core",
+      "exit_code": 0,
+      "passed": 86,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "core-contract-tests-peer-bounds-1.log"
+    },
+    {
+      "name": "Disk-backed direct SQLite partial-update validation",
+      "command": "flutter test --no-pub test/application_manager/extension_store_test.dart --plain-name \"Patterns and cross-field rules reject direct SQLite writes atomically\"",
+      "working_directory": "packages/ventio_native_client",
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "sqlite-peer-bounds-regression-1.log"
+    },
+    {
+      "name": "Complete LocalExtensionStore regression after peer-bound fix",
+      "command": "flutter test --no-pub test/application_manager/extension_store_test.dart",
+      "working_directory": "packages/ventio_native_client",
+      "exit_code": 0,
+      "passed": 52,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "store-regression-peer-bounds-1.log"
+    },
+    {
+      "name": "Complete Extension Studio regression after Core and runtime call-site fixes",
+      "command": "flutter test --no-pub test/application_builder/extension_studio_test.dart",
+      "working_directory": "packages/ventio_native_client",
+      "exit_code": 0,
+      "passed": 44,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "extension-studio-regression-peer-bounds-2.log"
+    },
+    {
+      "name": "Core static analysis",
+      "command": "dart analyze",
+      "working_directory": "packages/ventio_core",
+      "exit_code": 0,
+      "result": "No issues found",
+      "evidence": "core-dart-analyze-peer-bounds-1.log"
+    },
+    {
+      "name": "Native Flutter static analysis",
+      "command": "flutter analyze --no-pub",
+      "working_directory": "packages/ventio_native_client",
+      "exit_code": 0,
+      "result": "No issues found",
+      "evidence": "native-flutter-analyze-peer-bounds-1.log"
+    },
+    {
+      "name": "Final Dart format no-change check",
+      "command": "dart format --output=none --set-exit-if-changed .\\packages\\ventio_core\\lib\\src\\safe_text_pattern.dart .\\packages\\ventio_core\\lib\\src\\extension_bundle.dart .\\packages\\ventio_core\\lib\\src\\metadata.dart .\\packages\\ventio_core\\lib\\ventio_core.dart .\\packages\\ventio_core\\test\\all_tests.dart .\\packages\\ventio_native_client\\lib\\src\\application_builder\\parts\\doctype_builder.part.dart .\\packages\\ventio_native_client\\lib\\src\\application_manager\\local_extension_store.dart .\\packages\\ventio_native_client\\lib\\src\\application_runtime\\parts\\dynamic_record_pages.part.dart .\\packages\\ventio_native_client\\lib\\src\\platform\\localization\\native_english_messages.dart .\\packages\\ventio_native_client\\test\\application_builder\\extension_studio_test.dart .\\packages\\ventio_native_client\\test\\application_manager\\extension_store_test.dart",
+      "working_directory": ".",
+      "exit_code": 0,
+      "files_checked": 11,
+      "files_changed": 0
+    }
+  ],
+  "windows_release_build": "NOT_RUN_PER_OPTIMIZED_POLICY",
+  "full_platform_regression": "NOT_RUN_PER_OPTIMIZED_POLICY",
+  "historical_failures": [
+    {
+      "command": "flutter test --no-pub test/application_builder/extension_studio_test.dart",
+      "exit_code": 1,
+      "passed": 43,
+      "failed": 1,
+      "skipped": 0,
+      "evidence": "extension-studio-regression-1.log",
+      "resolution": "Test now scrolls to the list-columns card heading before locating the lazy CheckboxListTile; focused test passed 1/1 and the complete suite passed 44/44."
+    },
+    {
+      "command": "flutter test --no-pub test/application_builder/extension_studio_test.dart",
+      "exit_code": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "evidence": "extension-studio-regression-peer-bounds-1.log",
+      "resolution": "Updated the live form to pass both FieldDefinitions to CrossFieldValidationRule.fails; Native analysis passed and the complete suite then passed 44/44."
+    }
+  ]
+}

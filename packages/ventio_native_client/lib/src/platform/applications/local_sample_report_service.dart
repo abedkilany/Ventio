@@ -1,7 +1,6 @@
 import 'package:ventio_core/ventio_core.dart';
 
 import '../../application_manager/local_extension_store.dart';
-import '../../records/local_record_models.dart';
 
 /// One grouped row returned by the internal local sample-report boundary.
 class LocalSampleReportGroup {
@@ -85,9 +84,8 @@ class LocalSampleReportService {
 
     final projectedFieldNames = <String>{
       ...report.filterFields,
-      if (report.groupBy case final groupBy?) groupBy,
-      for (final aggregate in report.aggregates)
-        if (aggregate.field case final field?) field,
+      ?report.groupBy,
+      for (final aggregate in report.aggregates) ?aggregate.field,
     };
     if (projectedFieldNames.any((field) => !fields.containsKey(field)) ||
         projectedFieldNames.any((field) => fields[field]!.type == 'table')) {
@@ -99,7 +97,7 @@ class LocalSampleReportService {
     // report input field fail closed under current field policy, even when the
     // current scope contains no visible records.
     for (final field in projectedFieldNames) {
-      await _store.listRecords(
+      await _listRecords(
         moduleId: moduleId,
         docTypeName: report.docType,
         scope: scope,
@@ -108,7 +106,7 @@ class LocalSampleReportService {
         readableFields: {field},
       );
     }
-    final records = await _store.listRecords(
+    final records = await _listRecords(
       moduleId: moduleId,
       docTypeName: report.docType,
       scope: scope,
@@ -119,12 +117,14 @@ class LocalSampleReportService {
     // return potentially truncated totals or aggregates at that boundary.
     if (records.length == _maximumRows) throw _denied();
 
-    final selected = records.where((record) {
-      for (final entry in filters.entries) {
-        if (record.values[entry.key] != entry.value) return false;
-      }
-      return true;
-    }).toList(growable: false);
+    final selected = records
+        .where((record) {
+          for (final entry in filters.entries) {
+            if (record.values[entry.key] != entry.value) return false;
+          }
+          return true;
+        })
+        .toList(growable: false);
     final grouped = <Object?, List<LocalExtensionRecord>>{};
     if (report.groupBy == null) {
       grouped[null] = selected;
@@ -192,14 +192,40 @@ class LocalSampleReportService {
   }
 
   static bool _isUnsupportedFilterValue(Object? value) =>
-      value != null &&
-      value is! String &&
-      value is! num &&
-      value is! bool;
+      value != null && value is! String && value is! num && value is! bool;
 
-  static ExtensionStoreException _denied() =>
-      const ExtensionStoreException(
-        'LOCAL_REPORT_UNAVAILABLE',
-        'The local report is unavailable for the current workspace policy.',
+  Future<List<LocalExtensionRecord>> _listRecords({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    String? sortField,
+    required int limit,
+    required Set<String> readableFields,
+  }) async {
+    try {
+      return await _store.listRecords(
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        scope: scope,
+        sortField: sortField,
+        limit: limit,
+        readableFields: readableFields,
       );
+    } on ArgumentError catch (error) {
+      // The trusted query boundary can reject a scope whose raw candidate
+      // count exceeds its scan bound. A report cannot summarize that partial
+      // input, so normalize this bounded-query failure to the same generic
+      // unavailable result used when the report result cap is reached.
+      if (error.message !=
+          'The query exceeds the supported processing limit.') {
+        rethrow;
+      }
+      throw _denied();
+    }
+  }
+
+  static ExtensionStoreException _denied() => const ExtensionStoreException(
+    'LOCAL_REPORT_UNAVAILABLE',
+    'The local report is unavailable for the current workspace policy.',
+  );
 }

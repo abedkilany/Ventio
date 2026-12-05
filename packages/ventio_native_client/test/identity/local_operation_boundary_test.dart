@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
@@ -132,7 +131,8 @@ Map<String, dynamic> _hierarchyDocType() => {
       'required': true,
       'maxLength': 80,
       'label': 'Title',
-      'labelKey': 'extension.com_example_s041_operation_hierarchy.category.title',
+      'labelKey':
+          'extension.com_example_s041_operation_hierarchy.category.title',
     },
     {
       'name': 'parent',
@@ -140,7 +140,8 @@ Map<String, dynamic> _hierarchyDocType() => {
       'referenceTo': 'Category',
       'required': false,
       'label': 'Parent',
-      'labelKey': 'extension.com_example_s041_operation_hierarchy.category.parent',
+      'labelKey':
+          'extension.com_example_s041_operation_hierarchy.category.parent',
     },
   ],
   'ui': {
@@ -152,13 +153,9 @@ Map<String, dynamic> _hierarchyDocType() => {
 
 class _RevokingOperationIdentity extends LocalIdentityRepository {
   _RevokingOperationIdentity({
-    required LocalStoreTransactionBoundary transactions,
-    required DateTime Function() clock,
-  }) : super(
-         transactions: transactions,
-         enforceIdentity: true,
-         clock: clock,
-       );
+    required super.transactions,
+    required super.clock,
+  }) : super(enforceIdentity: true);
 
   Future<void> Function()? revokeAfterOuterCheck;
 
@@ -192,19 +189,23 @@ void main() {
   late LocalRoleSummary denyRole;
   _RevokingOperationIdentity? revocationIdentity;
 
-  final clock = () => DateTime.utc(2026, 12, 1, 12);
+  DateTime clock() => DateTime.utc(2026, 12, 1, 12);
 
-  Future<void> allow(String key) => ownerIdentity.setLocalRolePermission(
-    roleId: operatorRole.roleId,
-    permission: key,
-    effect: LocalPermissionEffect.allow,
-  ).then((_) {});
+  Future<void> allow(String key) => ownerIdentity
+      .setLocalRolePermission(
+        roleId: operatorRole.roleId,
+        permission: key,
+        effect: LocalPermissionEffect.allow,
+      )
+      .then((_) {});
 
-  Future<void> deny(String key) => ownerIdentity.setLocalRolePermission(
-    roleId: denyRole.roleId,
-    permission: key,
-    effect: LocalPermissionEffect.deny,
-  ).then((_) {});
+  Future<void> deny(String key) => ownerIdentity
+      .setLocalRolePermission(
+        roleId: denyRole.roleId,
+        permission: key,
+        effect: LocalPermissionEffect.deny,
+      )
+      .then((_) {});
 
   Future<void> remove(String roleId, String key) => ownerIdentity
       .removeLocalRolePermission(roleId: roleId, permission: key)
@@ -224,33 +225,40 @@ void main() {
     effect: 'ALLOW',
   );
 
-  Future<int> recordCount() async => (await database.rawQuery(
-    'SELECT COUNT(*) AS row_count FROM local_extension_records WHERE module_id = ?',
-    [_moduleId],
-  )).single['row_count']! as int;
+  Future<int> recordCount() async =>
+      (await database.rawQuery(
+            'SELECT COUNT(*) AS row_count FROM local_extension_records WHERE module_id = ?',
+            [_moduleId],
+          )).single['row_count']!
+          as int;
 
-  Future<int> recordDeletedFlag() async => (await database.query(
-    'local_extension_records',
-    columns: const ['is_deleted'],
-    where: 'record_id = ? AND module_id = ?',
-    whereArgs: ['record-one', _moduleId],
-    limit: 1,
-  )).single['is_deleted']! as int;
+  Future<int> recordDeletedFlag() async =>
+      (await database.query(
+            'local_extension_records',
+            columns: const ['is_deleted'],
+            where: 'record_id = ? AND module_id = ?',
+            whereArgs: ['record-one', _moduleId],
+            limit: 1,
+          )).single['is_deleted']!
+          as int;
 
-  Future<String> extensionState() async => (await database.query(
-    localExtensionsTableName,
-    columns: const ['state'],
-    where: 'module_id = ?',
-    whereArgs: [_moduleId],
-    limit: 1,
-  )).single['state']! as String;
+  Future<String> extensionState() async =>
+      (await database.query(
+            localExtensionsTableName,
+            columns: const ['state'],
+            where: 'module_id = ?',
+            whereArgs: [_moduleId],
+            limit: 1,
+          )).single['state']!
+          as String;
 
   setUpAll(sqfliteFfiInit);
 
   setUp(() async {
     revocationIdentity = null;
     temporary = await Directory.systemTemp.createTemp('ventio_s041_ops_');
-    databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    databasePath =
+        '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
     final setup = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
       path: databasePath,
@@ -290,9 +298,9 @@ void main() {
       scope: _scope,
       values: const {'name': 'Related target'},
     );
-    operationBundle = await setup.exportBundle(_moduleId);
     operationPackage = await setup.exportLocalPackage(_moduleId);
     await setup.saveDocType(_numberedDocType());
+    operationBundle = await setup.exportBundle(_moduleId);
     await setup.createRecord(
       moduleId: _hierarchyModuleId,
       docTypeName: 'Category',
@@ -444,338 +452,364 @@ void main() {
     await temporary.delete(recursive: true);
   });
 
-  test('CRUD service boundaries deny missing grants before side effects', () async {
-    final initialCount = await recordCount();
-    await expectLater(
-      records.getRecord(
+  test(
+    'CRUD service boundaries deny missing grants before side effects',
+    () async {
+      final initialCount = await recordCount();
+      await expectLater(
+        records.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'record-one',
+          scope: _scope,
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
+      );
+      await expectLater(
+        records.listRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          scope: _scope,
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
+      );
+      await expectLater(
+        records.countRecords(_moduleId),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
+      );
+      await expectLater(
+        records.createRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'record-denied',
+          scope: _scope,
+          values: const {'name': 'Must not appear'},
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
+      );
+      await expectLater(
+        records.updateRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'record-one',
+          scope: _scope,
+          expectedRevision: 1,
+          values: const {'name': 'Must not replace'},
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
+      );
+      expect(await recordCount(), initialCount);
+      final unchanged = await database.query(
+        'local_extension_records',
+        columns: const ['data_json', 'revision'],
+        where: 'record_id = ?',
+        whereArgs: ['record-one'],
+        limit: 1,
+      );
+      expect(unchanged.single['revision'], 1);
+      expect(unchanged.single['data_json'], contains('Original'));
+
+      await allow('platform.records.read');
+      final readable = await records.getRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
         recordId: 'record-one',
         scope: _scope,
-      ),
-      throwsA(isA<ExtensionStoreException>().having(
-        (error) => error.code,
-        'code',
-        'LOCAL_PERMISSION_DENIED',
-      )),
-    );
-    await expectLater(
-      records.listRecords(
+      );
+      expect(readable?.values['name'], 'Original');
+      expect(
+        await records.listRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          scope: _scope,
+        ),
+        hasLength(initialCount),
+      );
+      expect(await records.countRecords(_moduleId), initialCount);
+
+      await allow('platform.records.create');
+      await records.createRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
+        recordId: 'record-created-by-grant',
         scope: _scope,
-      ),
-      throwsA(isA<ExtensionStoreException>().having(
-        (error) => error.code,
-        'code',
-        'LOCAL_PERMISSION_DENIED',
-      )),
-    );
-    await expectLater(
-      records.countRecords(_moduleId),
-      throwsA(isA<ExtensionStoreException>().having(
-        (error) => error.code,
-        'code',
-        'LOCAL_PERMISSION_DENIED',
-      )),
-    );
-    await expectLater(
-      records.createRecord(
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        recordId: 'record-denied',
-        scope: _scope,
-        values: const {'name': 'Must not appear'},
-      ),
-      throwsA(isA<ExtensionStoreException>().having(
-        (error) => error.code,
-        'code',
-        'LOCAL_PERMISSION_DENIED',
-      )),
-    );
-    await expectLater(
-      records.updateRecord(
+        values: const {'name': 'Created by grant'},
+      );
+      expect(await recordCount(), initialCount + 1);
+
+      await deny('platform.records.create');
+      await expectLater(
+        records.createRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'record-created-denied',
+          scope: _scope,
+          values: const {'name': 'DENY must override ALLOW'},
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
+      );
+      expect(await recordCount(), initialCount + 1);
+      expect(
+        await database.query(
+          'local_extension_records',
+          where: 'record_id = ? AND module_id = ?',
+          whereArgs: ['record-created-denied', _moduleId],
+        ),
+        isEmpty,
+      );
+      await remove(denyRole.roleId, 'platform.records.create');
+
+      await allow('platform.records.update');
+      final updated = await records.updateRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
         recordId: 'record-one',
         scope: _scope,
         expectedRevision: 1,
-        values: const {'name': 'Must not replace'},
-      ),
-      throwsA(isA<ExtensionStoreException>().having(
-        (error) => error.code,
-        'code',
-        'LOCAL_PERMISSION_DENIED',
-      )),
-    );
-    expect(await recordCount(), initialCount);
-    final unchanged = await database.query(
-      'local_extension_records',
-      columns: const ['data_json', 'revision'],
-      where: 'record_id = ?',
-      whereArgs: ['record-one'],
-      limit: 1,
-    );
-    expect(unchanged.single['revision'], 1);
-    expect(unchanged.single['data_json'], contains('Original'));
+        values: const {'name': 'Updated by grant'},
+      );
+      expect(updated.values['name'], 'Updated by grant');
 
-    await allow('platform.records.read');
-    final readable = await records.getRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      recordId: 'record-one',
-      scope: _scope,
-    );
-    expect(readable?.values['name'], 'Original');
-    expect(
-      await records.listRecords(
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        scope: _scope,
-      ),
-      hasLength(initialCount),
-    );
-    expect(await records.countRecords(_moduleId), initialCount);
-
-    await allow('platform.records.create');
-    await records.createRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      recordId: 'record-created-by-grant',
-      scope: _scope,
-      values: const {'name': 'Created by grant'},
-    );
-    expect(await recordCount(), initialCount + 1);
-
-    await deny('platform.records.create');
-    await expectLater(
-      records.createRecord(
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        recordId: 'record-created-denied',
-        scope: _scope,
-        values: const {'name': 'DENY must override ALLOW'},
-      ),
-      throwsA(isA<ExtensionStoreException>().having(
-        (error) => error.code,
-        'code',
-        'LOCAL_PERMISSION_DENIED',
-      )),
-    );
-    expect(await recordCount(), initialCount + 1);
-    expect(
-      await database.query(
+      await deny('platform.records.update');
+      await expectLater(
+        records.updateRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'record-one',
+          scope: _scope,
+          expectedRevision: 2,
+          values: const {'name': 'DENY must preserve the granted update'},
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
+      );
+      final afterDeniedUpdate = await database.query(
         'local_extension_records',
+        columns: const ['data_json', 'revision'],
         where: 'record_id = ? AND module_id = ?',
-        whereArgs: ['record-created-denied', _moduleId],
-      ),
-      isEmpty,
-    );
-    await remove(denyRole.roleId, 'platform.records.create');
+        whereArgs: ['record-one', _moduleId],
+        limit: 1,
+      );
+      expect(afterDeniedUpdate.single['revision'], 2);
+      expect(
+        afterDeniedUpdate.single['data_json'],
+        contains('Updated by grant'),
+      );
+      await remove(denyRole.roleId, 'platform.records.update');
 
-    await allow('platform.records.update');
-    final updated = await records.updateRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      recordId: 'record-one',
-      scope: _scope,
-      expectedRevision: 1,
-      values: const {'name': 'Updated by grant'},
-    );
-    expect(updated.values['name'], 'Updated by grant');
-
-    await deny('platform.records.update');
-    await expectLater(
-      records.updateRecord(
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        recordId: 'record-one',
-        scope: _scope,
-        expectedRevision: 2,
-        values: const {'name': 'DENY must preserve the granted update'},
-      ),
-      throwsA(isA<ExtensionStoreException>().having(
-        (error) => error.code,
-        'code',
-        'LOCAL_PERMISSION_DENIED',
-      )),
-    );
-    final afterDeniedUpdate = await database.query(
-      'local_extension_records',
-      columns: const ['data_json', 'revision'],
-      where: 'record_id = ? AND module_id = ?',
-      whereArgs: ['record-one', _moduleId],
-      limit: 1,
-    );
-    expect(afterDeniedUpdate.single['revision'], 2);
-    expect(afterDeniedUpdate.single['data_json'], contains('Updated by grant'));
-    await remove(denyRole.roleId, 'platform.records.update');
-
-    await deny('platform.records.read');
-    await expectLater(
-      records.getRecord(
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        recordId: 'record-one',
-        scope: _scope,
-      ),
-      throwsA(isA<ExtensionStoreException>().having(
-        (error) => error.code,
-        'code',
-        'LOCAL_PERMISSION_DENIED',
-      )),
-    );
-    await remove(denyRole.roleId, 'platform.records.read');
-    await remove(operatorRole.roleId, 'platform.records.read');
-    await expectLater(
-      records.getRecord(
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        recordId: 'record-one',
-        scope: _scope,
-      ),
-      throwsA(isA<ExtensionStoreException>()),
-    );
-  });
-
-  test('owner session retains the complete direct repository CRUD matrix', () async {
-    final ownerSchema = LocalSchemaRepository(
-      transactions: transactions,
-      identity: ownerIdentity,
-    );
-    final ownerNumbering = LocalNumberingRepository(
-      transactions: transactions,
-      identity: ownerIdentity,
-      schema: ownerSchema,
-      clock: clock,
-    );
-    final ownerRecords = LocalRecordRepository(
-      transactions: transactions,
-      identity: ownerIdentity,
-      identityIds: ownerIdentity,
-      schema: ownerSchema,
-      fieldPermissions: ownerFieldPermissions,
-      enforceLocalIdentity: true,
-      numbering: ownerNumbering,
-      clock: clock,
-    );
-    final ownerRelationships = LocalRelationshipRepository(
-      transactions: transactions,
-      identity: ownerIdentity,
-      schema: ownerSchema,
-      records: ownerRecords,
-      clock: clock,
-    );
-    final ownerDeletion = LocalRecordDeletionRepository(
-      transactions: transactions,
-      identity: ownerIdentity,
-      schema: ownerSchema,
-      relationships: ownerRelationships,
-      numbering: ownerNumbering,
-      clock: clock,
-    );
-
-    expect(
-      (await ownerRecords.getRecord(
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        recordId: 'record-one',
-        scope: _scope,
-      ))?.values['name'],
-      'Original',
-    );
-    expect(
-      await ownerRecords.listRecords(
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        scope: _scope,
-      ),
-      hasLength(2),
-    );
-    expect(await ownerRecords.countRecords(_moduleId), 2);
-
-    await ownerRecords.createRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      recordId: 'owner-created-record',
-      scope: _scope,
-      values: const {'name': 'Owner created'},
-    );
-    final updated = await ownerRecords.updateRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      recordId: 'owner-created-record',
-      scope: _scope,
-      expectedRevision: 1,
-      values: const {'name': 'Owner updated'},
-    );
-    expect(updated.values['name'], 'Owner updated');
-    await ownerDeletion.deleteLocalRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      recordId: 'owner-created-record',
-      scope: _scope,
-    );
-    expect(
-      (await database.query(
-        'local_extension_records',
-        columns: const ['is_deleted'],
-        where: 'record_id = ? AND module_id = ?',
-        whereArgs: ['owner-created-record', _moduleId],
-      )).single['is_deleted'],
-      1,
-    );
-  });
+      await deny('platform.records.read');
+      await expectLater(
+        records.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'record-one',
+          scope: _scope,
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
+      );
+      await remove(denyRole.roleId, 'platform.records.read');
+      await remove(operatorRole.roleId, 'platform.records.read');
+      await expectLater(
+        records.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'record-one',
+          scope: _scope,
+        ),
+        throwsA(isA<ExtensionStoreException>()),
+      );
+    },
+  );
 
   test(
-    'hierarchy and list queries require the records read grant',
+    'owner session retains the complete direct repository CRUD matrix',
     () async {
-      await expectLater(
-        records.getHierarchyDescendants(
-          moduleId: _hierarchyModuleId,
-          docTypeName: 'Category',
-          recordId: 'category-root',
-          scope: _scope,
-        ),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_PERMISSION_DENIED',
-        )),
+      final ownerSchema = LocalSchemaRepository(
+        transactions: transactions,
+        identity: ownerIdentity,
       );
-      await expectLater(
-        records.listHierarchyParentCandidates(
-          moduleId: _hierarchyModuleId,
-          docTypeName: 'Category',
-          scope: _scope,
-        ),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_PERMISSION_DENIED',
-        )),
+      final ownerNumbering = LocalNumberingRepository(
+        transactions: transactions,
+        identity: ownerIdentity,
+        schema: ownerSchema,
+        clock: clock,
+      );
+      final ownerRecords = LocalRecordRepository(
+        transactions: transactions,
+        identity: ownerIdentity,
+        identityIds: ownerIdentity,
+        schema: ownerSchema,
+        fieldPermissions: ownerFieldPermissions,
+        enforceLocalIdentity: true,
+        numbering: ownerNumbering,
+        clock: clock,
+      );
+      final ownerRelationships = LocalRelationshipRepository(
+        transactions: transactions,
+        identity: ownerIdentity,
+        schema: ownerSchema,
+        records: ownerRecords,
+        clock: clock,
+      );
+      final ownerDeletion = LocalRecordDeletionRepository(
+        transactions: transactions,
+        identity: ownerIdentity,
+        schema: ownerSchema,
+        relationships: ownerRelationships,
+        numbering: ownerNumbering,
+        clock: clock,
       );
 
-      await allow('platform.records.read');
       expect(
-        (await records.getHierarchyDescendants(
-          moduleId: _hierarchyModuleId,
-          docTypeName: 'Category',
-          recordId: 'category-root',
+        (await ownerRecords.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'record-one',
           scope: _scope,
-        )).map((record) => record.recordId),
-        ['category-child'],
+        ))?.values['name'],
+        'Original',
       );
       expect(
-        await records.listHierarchyParentCandidates(
-          moduleId: _hierarchyModuleId,
-          docTypeName: 'Category',
+        await ownerRecords.listRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
           scope: _scope,
         ),
         hasLength(2),
       );
+      expect(await ownerRecords.countRecords(_moduleId), 2);
+
+      await ownerRecords.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'owner-created-record',
+        scope: _scope,
+        values: const {'name': 'Owner created'},
+      );
+      final updated = await ownerRecords.updateRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'owner-created-record',
+        scope: _scope,
+        expectedRevision: 1,
+        values: const {'name': 'Owner updated'},
+      );
+      expect(updated.values['name'], 'Owner updated');
+      await ownerDeletion.deleteLocalRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'owner-created-record',
+        scope: _scope,
+      );
+      expect(
+        (await database.query(
+          'local_extension_records',
+          columns: const ['is_deleted'],
+          where: 'record_id = ? AND module_id = ?',
+          whereArgs: ['owner-created-record', _moduleId],
+        )).single['is_deleted'],
+        1,
+      );
     },
   );
+
+  test('hierarchy and list queries require the records read grant', () async {
+    await expectLater(
+      records.getHierarchyDescendants(
+        moduleId: _hierarchyModuleId,
+        docTypeName: 'Category',
+        recordId: 'category-root',
+        scope: _scope,
+      ),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_PERMISSION_DENIED',
+        ),
+      ),
+    );
+    await expectLater(
+      records.listHierarchyParentCandidates(
+        moduleId: _hierarchyModuleId,
+        docTypeName: 'Category',
+        scope: _scope,
+      ),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_PERMISSION_DENIED',
+        ),
+      ),
+    );
+
+    await allow('platform.records.read');
+    expect(
+      (await records.getHierarchyDescendants(
+        moduleId: _hierarchyModuleId,
+        docTypeName: 'Category',
+        recordId: 'category-root',
+        scope: _scope,
+      )).map((record) => record.recordId),
+      ['category-child'],
+    );
+    expect(
+      await records.listHierarchyParentCandidates(
+        moduleId: _hierarchyModuleId,
+        docTypeName: 'Category',
+        scope: _scope,
+      ),
+      hasLength(2),
+    );
+  });
 
   test(
     'write transactions recheck revocation before record or link effects',
@@ -824,10 +858,8 @@ void main() {
 
       await allow('platform.records.create');
       final originalRecordCount = await recordCount();
-      raceIdentity.revokeAfterOuterCheck = () => remove(
-        operatorRole.roleId,
-        'platform.records.create',
-      );
+      raceIdentity.revokeAfterOuterCheck = () =>
+          remove(operatorRole.roleId, 'platform.records.create');
       await expectLater(
         raceRecords.createRecord(
           moduleId: _moduleId,
@@ -836,11 +868,13 @@ void main() {
           scope: _scope,
           values: const {},
         ),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_PERMISSION_DENIED',
-        )),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
       );
       expect(await recordCount(), originalRecordCount);
       expect(
@@ -853,10 +887,8 @@ void main() {
       );
 
       await allow('platform.records.update');
-      raceIdentity.revokeAfterOuterCheck = () => remove(
-        operatorRole.roleId,
-        'platform.records.update',
-      );
+      raceIdentity.revokeAfterOuterCheck = () =>
+          remove(operatorRole.roleId, 'platform.records.update');
       await expectLater(
         raceRelationships.addRelationshipLink(
           moduleId: _moduleId,
@@ -866,88 +898,104 @@ void main() {
           targetRecordId: 'record-two',
           scope: _scope,
         ),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_PERMISSION_DENIED',
-        )),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
       );
       expect(await database.query('local_relationship_links'), isEmpty);
     },
   );
 
-  test('catalog and lifecycle entry points enforce extensions keys directly', () async {
-    await expectLater(
-      catalog.listExtensions(),
-      throwsA(isA<ExtensionStoreException>().having(
-        (error) => error.code,
-        'code',
-        'LOCAL_PERMISSION_DENIED',
-      )),
-    );
-    await expectLater(
-      catalog.createExtension(
-        moduleId: 'com.example.denied_package',
-        displayName: 'Denied package',
-        description: 'Must not persist without manage.',
-      ),
-      throwsA(isA<ExtensionStoreException>().having(
-        (error) => error.code,
-        'code',
-        'LOCAL_PERMISSION_DENIED',
-      )),
-    );
-    expect(
-      await database.query(
-        localExtensionsTableName,
-        where: 'module_id = ?',
-        whereArgs: ['com.example.denied_package'],
-      ),
-      isEmpty,
-    );
-    await expectLater(
-      lifecycle.disable(_moduleId),
-      throwsA(isA<ExtensionStoreException>().having(
-        (error) => error.code,
-        'code',
-        'LOCAL_PERMISSION_DENIED',
-      )),
-    );
-    expect(await extensionState(), ExtensionState.active.databaseValue);
+  test(
+    'catalog and lifecycle entry points enforce extensions keys directly',
+    () async {
+      await expectLater(
+        catalog.listExtensions(),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
+      );
+      await expectLater(
+        catalog.createExtension(
+          moduleId: 'com.example.denied_package',
+          displayName: 'Denied package',
+          description: 'Must not persist without manage.',
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
+      );
+      expect(
+        await database.query(
+          localExtensionsTableName,
+          where: 'module_id = ?',
+          whereArgs: ['com.example.denied_package'],
+        ),
+        isEmpty,
+      );
+      await expectLater(
+        lifecycle.disable(_moduleId),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
+      );
+      expect(await extensionState(), ExtensionState.active.databaseValue);
 
-    await allow('platform.extensions.read');
-    expect((await catalog.listExtensions()).single.moduleId, _moduleId);
-    await allow('platform.extensions.manage');
-    await catalog.createExtension(
-      moduleId: 'com.example.granted_package',
-      displayName: 'Granted package',
-      description: 'Created through the local catalog service.',
-    );
-    expect(
-      await database.query(
-        localExtensionsTableName,
-        where: 'module_id = ?',
-        whereArgs: ['com.example.granted_package'],
-      ),
-      hasLength(1),
-    );
+      await allow('platform.extensions.read');
+      expect(
+        (await catalog.listExtensions()).map((extension) => extension.moduleId),
+        unorderedEquals([_moduleId, _hierarchyModuleId]),
+      );
+      await allow('platform.extensions.manage');
+      await catalog.createExtension(
+        moduleId: 'com.example.granted_package',
+        displayName: 'Granted package',
+        description: 'Created through the local catalog service.',
+      );
+      expect(
+        await database.query(
+          localExtensionsTableName,
+          where: 'module_id = ?',
+          whereArgs: ['com.example.granted_package'],
+        ),
+        hasLength(1),
+      );
 
-    await lifecycle.disable(_moduleId);
-    expect(await extensionState(), ExtensionState.disabled.databaseValue);
-    await remove(operatorRole.roleId, 'platform.extensions.manage');
-    await expectLater(
-      lifecycle.activate(_moduleId),
-      throwsA(isA<ExtensionStoreException>().having(
-        (error) => error.code,
-        'code',
-        'LOCAL_PERMISSION_DENIED',
-      )),
-    );
-    expect(await extensionState(), ExtensionState.disabled.databaseValue);
-    await allow('platform.extensions.manage');
-    await lifecycle.activate(_moduleId);
-    expect(await extensionState(), ExtensionState.active.databaseValue);
-  });
+      await lifecycle.disable(_moduleId);
+      expect(await extensionState(), ExtensionState.disabled.databaseValue);
+      await remove(operatorRole.roleId, 'platform.extensions.manage');
+      await expectLater(
+        lifecycle.activate(_moduleId),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
+      );
+      expect(await extensionState(), ExtensionState.disabled.databaseValue);
+      await allow('platform.extensions.manage');
+      await lifecycle.activate(_moduleId);
+      expect(await extensionState(), ExtensionState.active.databaseValue);
+    },
+  );
 
   test(
     'package edit, install, update, and uninstall enforce manage grants',
@@ -966,11 +1014,13 @@ void main() {
           description: 'Must remain unchanged.',
           version: '0.1.0',
         ),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_PERMISSION_DENIED',
-        )),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
       );
       final afterDeniedEdit = await database.query(
         localExtensionsTableName,
@@ -990,11 +1040,13 @@ void main() {
           description: 'An explicit DENY overrides another role grant.',
           version: '0.1.0',
         ),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_PERMISSION_DENIED',
-        )),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
       );
       final afterDeniedOverride = await database.query(
         localExtensionsTableName,
@@ -1021,11 +1073,13 @@ void main() {
 
       await expectLater(
         lifecycle.installBundle(operationBundle),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_PERMISSION_DENIED',
-        )),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
       );
       final afterDeniedInstall = await database.query(
         localExtensionsTableName,
@@ -1047,13 +1101,12 @@ void main() {
       );
       expect(reinstalled.single['installation_state'], 'INSTALLED');
 
-      final updatedManifest = Map<String, dynamic>.from(
-        operationBundle.manifestJson,
-      )..addAll({
-        'version': '0.2.0',
-        'displayName': 'Updated Operation Fixture',
-        'description': 'Installed through the member lifecycle boundary.',
-      });
+      final updatedManifest =
+          Map<String, dynamic>.from(operationBundle.manifestJson)..addAll({
+            'version': '0.2.0',
+            'displayName': 'Updated Operation Fixture',
+            'description': 'Installed through the member lifecycle boundary.',
+          });
       final updatedBundle = ExtensionBundle.fromJson({
         ...operationBundle.toJson(),
         'manifest': updatedManifest,
@@ -1073,11 +1126,13 @@ void main() {
       await remove(operatorRole.roleId, 'platform.extensions.manage');
       await expectLater(
         lifecycle.uninstall(_moduleId),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_PERMISSION_DENIED',
-        )),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
       );
       final afterDeniedUninstall = await database.query(
         localExtensionsTableName,
@@ -1135,11 +1190,13 @@ void main() {
           moduleId: _moduleId,
           sourceDocType: 'Asset',
         ),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_PERMISSION_DENIED',
-        )),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
       );
       await expectLater(
         relationships.addRelationshipLink(
@@ -1150,11 +1207,13 @@ void main() {
           targetRecordId: 'record-two',
           scope: _scope,
         ),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_PERMISSION_DENIED',
-        )),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
       );
       await expectLater(
         relationships.removeRelationshipLink(
@@ -1165,22 +1224,26 @@ void main() {
           targetRecordId: 'record-two',
           scope: _scope,
         ),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_PERMISSION_DENIED',
-        )),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
       );
       await expectLater(
         numbering.resetDocumentNumberSequence(
           moduleId: _moduleId,
           docTypeName: 'Asset',
         ),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_PERMISSION_DENIED',
-        )),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
       );
       await expectLater(
         numbering.previewDocumentNumber(
@@ -1188,11 +1251,13 @@ void main() {
           docTypeName: 'Asset',
           scope: _scope,
         ),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_PERMISSION_DENIED',
-        )),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
       );
       await expectLater(
         records.createRecord(
@@ -1202,22 +1267,26 @@ void main() {
           scope: _scope,
           values: const {},
         ),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_PERMISSION_DENIED',
-        )),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
       );
       await expectLater(
         numbering.resetDocumentNumberSequence(
           moduleId: _moduleId,
           docTypeName: 'NumberedAsset',
         ),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_PERMISSION_DENIED',
-        )),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
       );
       await expectLater(
         numbering.previewDocumentNumber(
@@ -1225,11 +1294,13 @@ void main() {
           docTypeName: 'NumberedAsset',
           scope: _scope,
         ),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_PERMISSION_DENIED',
-        )),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
       );
       expect(
         await database.rawQuery(
@@ -1246,6 +1317,7 @@ void main() {
       expect(await recordCount(), 2);
 
       await allow('platform.extensions.read');
+      await allow('platform.records.read');
       expect(
         await numbering.previewDocumentNumber(
           moduleId: _moduleId,
@@ -1382,7 +1454,8 @@ void main() {
       );
       expect(
         await database.rawQuery(
-          'SELECT COUNT(*) AS row_count FROM local_numbering_counters',
+          'SELECT COUNT(*) AS row_count FROM local_numbering_counters WHERE module_id = ? AND doctype_name = ?',
+          [_moduleId, 'Asset'],
         ),
         everyElement(containsPair('row_count', 0)),
       );
@@ -1434,11 +1507,13 @@ void main() {
       ) async {
         await expectLater(
           action(),
-          throwsA(isA<ExtensionStoreException>().having(
-            (error) => error.code,
-            'code',
-            'LOCAL_AUTH_REQUIRED',
-          )),
+          throwsA(
+            isA<ExtensionStoreException>().having(
+              (error) => error.code,
+              'code',
+              'LOCAL_AUTH_REQUIRED',
+            ),
+          ),
         );
       }
 
@@ -1517,112 +1592,127 @@ void main() {
     },
   );
 
-  test('records delete direct store call denies anonymous actor without mutation', () async {
-    final securedStore = await LocalExtensionStore.open(
-      factory: databaseFactoryFfiNoIsolate,
-      path: databasePath,
-      singleInstance: false,
-      enforceLocalIdentity: true,
-    );
-    try {
+  test(
+    'records delete direct store call denies anonymous actor without mutation',
+    () async {
+      final securedStore = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: databasePath,
+        singleInstance: false,
+        enforceLocalIdentity: true,
+      );
+      try {
+        await expectLater(
+          securedStore.deleteLocalRecord(
+            moduleId: _moduleId,
+            docTypeName: 'Asset',
+            recordId: 'record-one',
+            scope: _scope,
+          ),
+          throwsA(
+            isA<ExtensionStoreException>().having(
+              (error) => error.code,
+              'code',
+              'LOCAL_AUTH_REQUIRED',
+            ),
+          ),
+        );
+        expect(await recordDeletedFlag(), 0);
+      } finally {
+        await securedStore.close();
+      }
+
+      final ownerStore = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: databasePath,
+        singleInstance: false,
+        enforceLocalIdentity: true,
+      );
+      try {
+        await ownerStore.authenticateLocalOwner(
+          username: 'workspace-owner',
+          password: _ownerPassword,
+        );
+        await ownerStore.deleteLocalRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'record-one',
+          scope: _scope,
+        );
+        expect(await recordDeletedFlag(), 1);
+      } finally {
+        await ownerStore.close();
+      }
+    },
+  );
+
+  test(
+    'member delete boundary denies missing and explicit DENY grants atomically',
+    () async {
+      final original = await database.query(
+        'local_extension_records',
+        columns: const ['data_json', 'revision', 'updated_at_utc'],
+        where: 'record_id = ? AND module_id = ?',
+        whereArgs: ['record-one', _moduleId],
+        limit: 1,
+      );
       await expectLater(
-        securedStore.deleteLocalRecord(
+        recordDeletion.deleteLocalRecord(
           moduleId: _moduleId,
           docTypeName: 'Asset',
           recordId: 'record-one',
           scope: _scope,
         ),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_AUTH_REQUIRED',
-        )),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
       );
       expect(await recordDeletedFlag(), 0);
-    } finally {
-      await securedStore.close();
-    }
 
-    final ownerStore = await LocalExtensionStore.open(
-      factory: databaseFactoryFfiNoIsolate,
-      path: databasePath,
-      singleInstance: false,
-      enforceLocalIdentity: true,
-    );
-    try {
-      await ownerStore.authenticateLocalOwner(
-        username: 'workspace-owner',
-        password: _ownerPassword,
+      await allow('platform.records.delete');
+      await deny('platform.records.delete');
+      await expectLater(
+        recordDeletion.deleteLocalRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'record-one',
+          scope: _scope,
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
       );
-      await ownerStore.deleteLocalRecord(
+      expect(await recordDeletedFlag(), 0);
+      final unchanged = await database.query(
+        'local_extension_records',
+        columns: const ['data_json', 'revision', 'updated_at_utc'],
+        where: 'record_id = ? AND module_id = ?',
+        whereArgs: ['record-one', _moduleId],
+        limit: 1,
+      );
+      expect(unchanged.single['data_json'], original.single['data_json']);
+      expect(
+        unchanged.single['updated_at_utc'],
+        original.single['updated_at_utc'],
+      );
+      expect(unchanged.single['revision'], 1);
+
+      await remove(denyRole.roleId, 'platform.records.delete');
+      await recordDeletion.deleteLocalRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
         recordId: 'record-one',
         scope: _scope,
       );
       expect(await recordDeletedFlag(), 1);
-    } finally {
-      await ownerStore.close();
-    }
-  });
-
-  test('member delete boundary denies missing and explicit DENY grants atomically', () async {
-    final original = await database.query(
-      'local_extension_records',
-      columns: const ['data_json', 'revision', 'updated_at_utc'],
-      where: 'record_id = ? AND module_id = ?',
-      whereArgs: ['record-one', _moduleId],
-      limit: 1,
-    );
-    await expectLater(
-      recordDeletion.deleteLocalRecord(
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        recordId: 'record-one',
-        scope: _scope,
-      ),
-      throwsA(isA<ExtensionStoreException>().having(
-        (error) => error.code,
-        'code',
-        'LOCAL_PERMISSION_DENIED',
-      )),
-    );
-    expect(await recordDeletedFlag(), 0);
-
-    await allow('platform.records.delete');
-    await deny('platform.records.delete');
-    await expectLater(
-      recordDeletion.deleteLocalRecord(
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        recordId: 'record-one',
-        scope: _scope,
-      ),
-      throwsA(isA<ExtensionStoreException>().having(
-        (error) => error.code,
-        'code',
-        'LOCAL_PERMISSION_DENIED',
-      )),
-    );
-    expect(await recordDeletedFlag(), 0);
-    final unchanged = await database.query(
-      'local_extension_records',
-      columns: const ['data_json', 'revision', 'updated_at_utc'],
-      where: 'record_id = ? AND module_id = ?',
-      whereArgs: ['record-one', _moduleId],
-      limit: 1,
-    );
-    expect(unchanged.single['data_json'], original.single['data_json']);
-    expect(unchanged.single['updated_at_utc'], original.single['updated_at_utc']);
-    expect(unchanged.single['revision'], 1);
-
-    await remove(denyRole.roleId, 'platform.records.delete');
-    await recordDeletion.deleteLocalRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      recordId: 'record-one',
-      scope: _scope,
-    );
-    expect(await recordDeletedFlag(), 1);
-  });
+    },
+  );
 }

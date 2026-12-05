@@ -1,0 +1,66 @@
+00:00 +0: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart
+00:00 +0: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: (setUpAll)
+00:00 +0: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: unique and composite constraints enforce case, null and sanitized failures
+00:00 +1: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:00 +2: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: references enforce target type, exact scope and prevent target deletion
+00:00 +3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: deletion scans references in typed child rows
+00:00 +4: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+00:02 +5: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: schema upgrade with existing collisions rolls back metadata and activation
+00:02 +6: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: invalid unique declarations are rejected before schema mutation
+00:02 +7: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: (tearDownAll)
+00:02 +7: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart
+00:03 +7: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: (setUpAll)
+00:03 +7: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Extension metadata and lifecycle survive database reopen
+00:04 +8: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Supported field values and explicit null survive SQLite reopen
+00:04 +9: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: currentDate defaults are deterministic on record and child creation
+00:04 +10: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Adding a default does not rewrite historical records during reads or edits
+00:04 +11: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Official inventory package stores provisional offline creates and edits across SQLite restart
+00:04 +12: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Saved report definitions persist and export with package labels
+00:04 +13: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Saved print formats persist and export with English package labels
+00:04 +14: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Accepted governed operation receipt reconciles status and official number
+00:04 +15: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Amend stores and reconciles a durable local draft copy
+00:04 +16: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Draft delete tombstones are hidden and rejected pending deletes restore
+00:04 +17: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Module identifiers are validated and duplicate installs fail closed
+00:04 +18: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Long text and table values survive SQLite record restart
+00:04 +19: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Typed child rows validate references and survive SQLite restart
+00:04 +20: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Field defaults persist and read-only fields reject client changes
+00:04 +21: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Naming series drafts use a provisional label without client input
+00:04 +22: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Host scope profile persists across a database reopen
+00:04 +23: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Version-five stores migrate scoped Host record denial state
+00:04 +24: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Host receipts and refreshes preserve provisional offline edits
+00:04 +25: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Host field masks scrub cached values and constrain partial edits
+00:05 +26: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Conflict and rejection receipts preserve the local draft
+00:05 +27: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Conflict can explicitly adopt the latest Host snapshot
+00:05 +28: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Host record imports remain isolated by exact branch scope
+00:05 +29: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: A local extension exports a bounded declarative package
+00:05 +30: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: A declarative package installs atomically and upgrades saved records
+00:05 +31: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: A package requiring a newer platform is rejected before install
+00:05 +32: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Version-one local databases gain an empty dependency manifest
+00:05 +33: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Version-four record data survives the conflict snapshot migration
+00:05 +34: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Dependencies enforce install order and compatible versions
+00:05 +35: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Dependency cycles and missing versions are rejected
+00:05 +36: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Two independent extensions use the same generated data engine
+00:05 +37: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: DocType names are unique within a module and isolated across modules
+00:05 +38: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: An extension cannot declare permissions outside its namespace
+00:05 +39: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Records are scoped by organization, company and branch
+00:05 +40: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Record updates use optimistic revisions and preserve scope
+00:05 +41: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Search filters before paging when a DocType exceeds one thousand rows
+00:07 +42: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Record filters and ordering run in SQLite using declared fields
+00:07 +43: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Search treats user wildcards as literal text
+00:07 +44: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Local record engine enforces each DocType operation declaration
+00:07 +45: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Relationships cannot cross organization, company or branch scope
+00:07 +46: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom fields persist in an owner-bound overlay without rewriting base metadata
+00:07 +47: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom field collisions and invalid overlays roll back atomically
+00:07 +48: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom-field overlay writes require the authenticated local owner
+00:12 +49: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom field order and values survive SQLite reopen
+00:12 +50: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom-field removal permits unused fields and rejects stored keys
+00:12 +51: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Version-fifteen local stores gain the empty custom-field overlay column
+00:12 +52: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Schema upgrades preserve records and reject destructive changes
+00:12 +53: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Reviewed rename and default migrations transform saved records
+00:12 +54: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Data migrations wait for unresolved Host commands
+00:13 +55: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Numeric validation and schema upgrades preserve saved records
+00:13 +56: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Patterns and cross-field rules reject direct SQLite writes atomically
+00:13 +57: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Text length validation blocks destructive schema tightening
+00:13 +58: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Removal refuses to destroy data; disable keeps it readable offline
+00:13 +59: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: (tearDownAll)
+00:13 +59: All tests passed!

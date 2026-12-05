@@ -1,0 +1,1786 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:ventio_core/ventio_core.dart';
+
+import '../application_manager/local_extension_store.dart';
+import '../records/local_record_models.dart';
+import '../platform/applications/local_application_service.dart';
+import '../platform/applications/local_csv_export_service.dart';
+import '../platform/applications/local_ui_action_dispatcher.dart';
+import '../platform/applications/local_grid_preferences_service.dart';
+import '../platform/attachments/local_record_attachment_service.dart';
+import '../platform/localization/app_localization.dart';
+import 'dynamic_record_details_page.dart';
+import 'dynamic_record_form_page.dart';
+import '../records/local_csv_import_dialog.dart';
+
+const _gridPageSize = 50;
+const _gridMaximumRecords = 1000;
+
+/// Internal standalone-local spreadsheet-like record surface. Authorization is
+/// re-evaluated through LocalApplicationService at every read/write boundary.
+class DynamicRecordGridPage extends StatefulWidget {
+  const DynamicRecordGridPage({
+    required this.store,
+    this.applicationService,
+    required this.moduleId,
+    required this.definition,
+    required this.scope,
+    this.attachmentServiceFactory,
+    super.key,
+  });
+
+  final LocalExtensionStore store;
+  final LocalApplicationService? applicationService;
+  final String moduleId;
+  final DocTypeDefinition definition;
+  final RecordScope scope;
+  final LocalRecordAttachmentServiceFactory? attachmentServiceFactory;
+
+  @override
+  State<DynamicRecordGridPage> createState() => _DynamicRecordGridPageState();
+}
+
+class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
+  LocalApplicationService get _applications =>
+      widget.applicationService ?? LocalApplicationService(widget.store);
+  late final LocalGridPreferencesService _preferences =
+      LocalGridPreferencesService(widget.store);
+  final _searchController = TextEditingController();
+  final _filterController = TextEditingController();
+  final _gridVerticalController = ScrollController();
+  final Map<String, FocusNode> _focusNodes = {};
+  List<LocalExtensionRecord> _records = const [];
+  List<LocalGridColumnPreference> _columns = const [];
+  Set<String> _readableFields = const {};
+  Set<String> _writableFields = const {};
+  List<String?> _sortFieldSelections = const [];
+  List<bool> _sortAscending = const [];
+  String? _groupBy;
+  List<LocalRecordGroupCount> _groupCounts = const [];
+  String? _filterField;
+  bool _loading = true;
+  bool _saving = false;
+  bool _hasNextPage = false;
+  bool _limitReached = false;
+  bool _exporting = false;
+  String? _error;
+  int _pageIndex = 0;
+  int _generation = 0;
+  final Map<String, int> _bulkSelectedRevisions = {};
+  String? _selectedRecordId;
+  String? _selectedField;
+  String? _editingRecordId;
+  String? _editingField;
+  String? _editError;
+  TextEditingController? _editController;
+  Map<String, String> _actionLabels = const {};
+
+  List<LocalGridColumnPreference> get _visibleColumns => [
+    for (final column in _columns)
+      if (_readableFields.contains(column.fieldName) &&
+          widget.definition.fields.any(
+            (field) => field.name == column.fieldName,
+          ))
+        column,
+  ];
+
+  List<(String, String)> get _editableCells => [
+    for (final record in _records)
+      for (final column in _visibleColumns)
+        if (_writableFields.contains(column.fieldName) &&
+            _field(column.fieldName).calculation == null &&
+            !_field(column.fieldName).readOnly)
+          (record.recordId, column.fieldName),
+  ];
+
+  List<FieldDefinition> get _readableScalarFields => [
+    for (final field in widget.definition.fields)
+      if (_readableFields.contains(field.name) &&
+          field.childDocType == null &&
+          const {
+            'text',
+            'long_text',
+            'integer',
+            'decimal',
+            'boolean',
+            'date',
+            'datetime',
+            'enum',
+            'reference',
+          }.contains(field.type))
+        field,
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadActionLabels();
+    _loadPage(reset: true);
+  }
+
+  @override
+  void didUpdateWidget(covariant DynamicRecordGridPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.store != widget.store ||
+        oldWidget.moduleId != widget.moduleId ||
+        oldWidget.definition.name != widget.definition.name ||
+        oldWidget.scope != widget.scope) {
+      _pageIndex = 0;
+      _bulkSelectedRevisions.clear();
+      _sortFieldSelections = const [];
+      _sortAscending = const [];
+      _groupBy = null;
+      _groupCounts = const [];
+      _clearEditor();
+      _actionLabels = const {};
+      _loadActionLabels();
+      _loadPage(reset: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _filterController.dispose();
+    _gridVerticalController.dispose();
+    _clearEditor();
+    for (final node in _focusNodes.values) {
+      node.dispose();
+    }
+    super.dispose();
+  }
+
+  FieldDefinition _field(String name) =>
+      widget.definition.fields.firstWhere((field) => field.name == name);
+
+  Future<void> _loadActionLabels() async {
+    if (widget.definition.actions.isEmpty) return;
+    try {
+      final bundle = await widget.store.readInstalledBundle(widget.moduleId);
+      if (!mounted) return;
+      setState(() => _actionLabels = Map.unmodifiable(bundle.englishCatalog));
+    } on Object {
+      if (mounted) setState(() => _actionLabels = const {});
+    }
+  }
+
+  Future<void> _invokeLocalAction(
+    LocalUiActionDefinition action,
+    String placement, {
+    LocalExtensionRecord? record,
+  }) async {
+    final dispatcher = LocalUiActionDispatcher(widget.store, widget.scope);
+    try {
+      await dispatcher.run<void>(
+        moduleId: widget.moduleId,
+        sourceDocType: widget.definition.name,
+        placement: placement,
+        action: action,
+        record: record,
+        perform: (invocation) async {
+          if (!mounted) throw LocalUiActionDispatcher.unavailable;
+          switch (action.kind) {
+            case 'openList':
+              await Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  builder: (context) => DynamicRecordGridPage(
+                    store: widget.store,
+                    applicationService: _applications,
+                    moduleId: widget.moduleId,
+                    definition: invocation.target,
+                    scope: widget.scope,
+                    attachmentServiceFactory: widget.attachmentServiceFactory,
+                  ),
+                ),
+              );
+              return;
+            case 'createRecord':
+              final changed = await Navigator.of(context).push<bool>(
+                MaterialPageRoute<bool>(
+                  builder: (context) => DynamicRecordFormPage(
+                    store: widget.store,
+                    applicationService: _applications,
+                    moduleId: widget.moduleId,
+                    definition: invocation.target,
+                    scope: widget.scope,
+                  ),
+                ),
+              );
+              if (changed == true && mounted) await _loadPage(reset: true);
+              return;
+            case 'openRecord':
+              final targetRecord = invocation.record;
+              if (targetRecord == null) {
+                throw LocalUiActionDispatcher.unavailable;
+              }
+              await Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  builder: (context) => DynamicRecordDetailsPage(
+                    store: widget.store,
+                    applicationService: _applications,
+                    moduleId: widget.moduleId,
+                    definition: invocation.target,
+                    scope: widget.scope,
+                    record: targetRecord,
+                    attachmentServiceFactory: widget.attachmentServiceFactory,
+                  ),
+                ),
+              );
+              if (mounted) await _loadPage();
+              return;
+            case 'editRecord':
+              final targetRecord = invocation.record;
+              if (targetRecord == null) {
+                throw LocalUiActionDispatcher.unavailable;
+              }
+              final changed = await Navigator.of(context).push<bool>(
+                MaterialPageRoute<bool>(
+                  builder: (context) => DynamicRecordFormPage(
+                    store: widget.store,
+                    applicationService: _applications,
+                    moduleId: widget.moduleId,
+                    definition: invocation.target,
+                    scope: widget.scope,
+                    record: targetRecord,
+                  ),
+                ),
+              );
+              if (changed == true && mounted) await _loadPage();
+              return;
+            case 'deleteRecord':
+              final targetRecord = invocation.record;
+              if (targetRecord == null ||
+                  targetRecord.authorityState != 'LOCAL_ONLY' ||
+                  targetRecord.pendingCommandId != null) {
+                throw LocalUiActionDispatcher.unavailable;
+              }
+              final confirmed = await showDialog<bool>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: const Text('Delete record'),
+                  content: const Text('Delete this local record?'),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      child: const Text('Cancel'),
+                    ),
+                    FilledButton(
+                      onPressed: () => Navigator.pop(context, true),
+                      child: const Text('Delete'),
+                    ),
+                  ],
+                ),
+              );
+              if (confirmed != true || !mounted) return;
+              try {
+                await dispatcher.deleteConfirmed(
+                  moduleId: widget.moduleId,
+                  sourceDocType: widget.definition.name,
+                  placement: placement,
+                  action: action,
+                  record: targetRecord,
+                );
+              } on AttachmentCleanupPendingException {
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: VentioText(
+                        'native.ui.local_the_record_was_deleted',
+                      ),
+                    ),
+                  );
+                }
+              }
+              if (mounted) await _loadPage();
+              return;
+          }
+        },
+      );
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(const SnackBar(content: Text('Action unavailable.')));
+      }
+    }
+  }
+
+  void _setSortField(int index, String? fieldName) {
+    final nextFields = List<String?>.of(_sortFieldSelections);
+    final nextDirections = List<bool>.of(_sortAscending);
+    if (fieldName == null) {
+      if (index < nextFields.length) {
+        nextFields.removeAt(index);
+        nextDirections.removeAt(index);
+      }
+    } else {
+      if (nextFields.asMap().entries.any(
+        (entry) => entry.key != index && entry.value == fieldName,
+      )) {
+        return;
+      }
+      if (index < nextFields.length) {
+        nextFields[index] = fieldName;
+      } else {
+        nextFields.add(fieldName);
+        nextDirections.add(true);
+      }
+    }
+    setState(() {
+      _sortFieldSelections = List.unmodifiable(nextFields);
+      _sortAscending = List.unmodifiable(nextDirections);
+      _pageIndex = 0;
+    });
+    _loadPage(reset: true);
+  }
+
+  void _addSortField() {
+    if (_sortFieldSelections.length >= 3) return;
+    setState(() {
+      _sortFieldSelections = List.unmodifiable([..._sortFieldSelections, null]);
+      _sortAscending = List.unmodifiable([..._sortAscending, true]);
+    });
+  }
+
+  void _toggleSortDirection(int index) {
+    if (index >= _sortFieldSelections.length ||
+        _sortFieldSelections[index] == null) {
+      return;
+    }
+    final nextDirections = List<bool>.of(_sortAscending);
+    nextDirections[index] = !nextDirections[index];
+    setState(() {
+      _sortAscending = List.unmodifiable(nextDirections);
+      _pageIndex = 0;
+    });
+    _loadPage(reset: true);
+  }
+
+  void _toggleHeaderSort(String fieldName) {
+    if (!_readableScalarFields.any((field) => field.name == fieldName)) return;
+    final existing = _sortFieldSelections.indexOf(fieldName);
+    if (existing >= 0) {
+      _toggleSortDirection(existing);
+      return;
+    }
+    final nextFields = List<String?>.of(_sortFieldSelections);
+    final nextDirections = List<bool>.of(_sortAscending);
+    final emptySlot = nextFields.indexOf(null);
+    if (emptySlot >= 0) {
+      nextFields[emptySlot] = fieldName;
+      nextDirections[emptySlot] = true;
+    } else if (nextFields.length >= 3) {
+      nextFields[0] = fieldName;
+      nextDirections[0] = true;
+    } else {
+      nextFields.add(fieldName);
+      nextDirections.add(true);
+    }
+    final uniqueFields = <String?>[];
+    final uniqueDirections = <bool>[];
+    final seen = <String>{};
+    for (var index = 0; index < nextFields.length; index++) {
+      final selected = nextFields[index];
+      if (selected == null || seen.add(selected)) {
+        uniqueFields.add(selected);
+        uniqueDirections.add(nextDirections[index]);
+      }
+    }
+    setState(() {
+      _sortFieldSelections = List.unmodifiable(uniqueFields);
+      _sortAscending = List.unmodifiable(uniqueDirections);
+      _pageIndex = 0;
+    });
+    _loadPage(reset: true);
+  }
+
+  Future<void> _loadPage({bool reset = false}) async {
+    if (!widget.definition.operations.contains('read')) {
+      _records = const [];
+      _columns = const [];
+      _readableFields = const {};
+      _writableFields = const {};
+      _groupCounts = const [];
+      _loading = false;
+      return;
+    }
+    if (reset) {
+      _pageIndex = 0;
+      _bulkSelectedRevisions.clear();
+    }
+    if (_pageIndex >= _gridMaximumRecords ~/ _gridPageSize) {
+      _pageIndex = (_gridMaximumRecords ~/ _gridPageSize) - 1;
+    }
+    _clearFocusNodes();
+    final generation = ++_generation;
+    setState(() {
+      _loading = true;
+      _error = null;
+      _hasNextPage = false;
+      _limitReached = false;
+    });
+    try {
+      final readable = await _applications.listReadableLocalFields(
+        moduleId: widget.moduleId,
+        docTypeName: widget.definition.name,
+      );
+      final writable = await widget.store.writableLocalGridFieldNames(
+        moduleId: widget.moduleId,
+        docTypeName: widget.definition.name,
+      );
+      final preferences = await _preferences.read(
+        moduleId: widget.moduleId,
+        docTypeName: widget.definition.name,
+      );
+      final scalarFieldNames = widget.definition.fields
+          .where(
+            (field) =>
+                readable.contains(field.name) &&
+                field.childDocType == null &&
+                const {
+                  'text',
+                  'long_text',
+                  'integer',
+                  'decimal',
+                  'boolean',
+                  'date',
+                  'datetime',
+                  'enum',
+                  'reference',
+                }.contains(field.type),
+          )
+          .map((field) => field.name)
+          .toSet();
+      final effectiveSelections = <String?>[];
+      final effectiveDirections = <bool>[];
+      final seenSortFields = <String>{};
+      for (var index = 0; index < _sortFieldSelections.length; index++) {
+        final fieldName = _sortFieldSelections[index];
+        if (fieldName != null &&
+            scalarFieldNames.contains(fieldName) &&
+            seenSortFields.add(fieldName)) {
+          effectiveSelections.add(fieldName);
+          effectiveDirections.add(
+            index < _sortAscending.length ? _sortAscending[index] : true,
+          );
+        } else if (fieldName == null) {
+          effectiveSelections.add(null);
+          effectiveDirections.add(
+            index < _sortAscending.length ? _sortAscending[index] : true,
+          );
+        }
+      }
+      final filter = _filterField != null && readable.contains(_filterField)
+          ? _filterField
+          : null;
+      if (filter == null) _filterField = null;
+      final group = _groupBy != null && scalarFieldNames.contains(_groupBy)
+          ? _groupBy
+          : null;
+      final sortTerms = <LocalRecordSortTerm>[
+        for (var index = 0; index < effectiveSelections.length; index++)
+          if (effectiveSelections[index] case final fieldName?)
+            LocalRecordSortTerm(
+              fieldName: fieldName,
+              ascending: effectiveDirections[index],
+            ),
+      ];
+      final queryTermsChanged =
+          !_sameSortSelections(effectiveSelections, _sortFieldSelections) ||
+          group != _groupBy;
+      final result = await _applications.queryRecords(
+        moduleId: widget.moduleId,
+        docTypeName: widget.definition.name,
+        scope: widget.scope,
+        search: _searchController.text,
+        filterField: filter,
+        filterContains: _filterController.text,
+        sortTerms: sortTerms,
+        groupBy: group,
+        offset: queryTermsChanged ? 0 : _pageIndex * _gridPageSize,
+        limit: _gridPageSize + 1,
+      );
+      final loaded = result.records;
+      if (!mounted || generation != _generation) return;
+      if (loaded.isEmpty && _pageIndex > 0) {
+        _pageIndex--;
+        await _loadPage();
+        return;
+      }
+      final hasMore = loaded.length > _gridPageSize;
+      final visible = loaded.take(_gridPageSize).toList(growable: false);
+      final canLookAhead =
+          (_pageIndex + 1) * _gridPageSize < _gridMaximumRecords;
+      setState(() {
+        _readableFields = readable;
+        _writableFields = writable.intersection(readable);
+        _sortFieldSelections = List.unmodifiable(effectiveSelections);
+        _sortAscending = List.unmodifiable(effectiveDirections);
+        _groupBy = group;
+        _groupCounts = result.groupCounts;
+        if (queryTermsChanged) _pageIndex = 0;
+        _columns = preferences.columns;
+        _records = visible;
+        _hasNextPage = hasMore && canLookAhead;
+        _limitReached = hasMore && !canLookAhead;
+        _loading = false;
+        _error = null;
+        if (_editingField != null &&
+            (!_readableFields.contains(_editingField) ||
+                !_writableFields.contains(_editingField) ||
+                !_records.any((row) => row.recordId == _editingRecordId))) {
+          _clearEditor();
+        }
+      });
+      _pruneFocusNodes();
+      _reconcileSelection();
+    } on Object {
+      if (!mounted || generation != _generation) return;
+      setState(() {
+        _records = const [];
+        _columns = const [];
+        _readableFields = const {};
+        _writableFields = const {};
+        _filterField = null;
+        _sortFieldSelections = const [];
+        _sortAscending = const [];
+        _groupBy = null;
+        _groupCounts = const [];
+        _selectedField = null;
+        _selectedRecordId = null;
+        _loading = false;
+        _error = 'Records are unavailable for the current session.';
+      });
+      _clearEditor();
+    }
+  }
+
+  bool _sameSortSelections(List<String?> left, List<String?> right) {
+    if (left.length != right.length) return false;
+    for (var index = 0; index < left.length; index++) {
+      if (left[index] != right[index]) return false;
+    }
+    return true;
+  }
+
+  void _reconcileSelection() {
+    final cells = _editableCells;
+    if (cells.isEmpty) {
+      _selectedRecordId = null;
+      _selectedField = null;
+      _clearEditor();
+      return;
+    }
+    if (cells.any(
+      (cell) => cell.$1 == _selectedRecordId && cell.$2 == _selectedField,
+    )) {
+      _focusSelected();
+      return;
+    }
+    _selectedRecordId = cells.first.$1;
+    _selectedField = cells.first.$2;
+    _focusSelected();
+  }
+
+  void _pruneFocusNodes() {
+    final allowed = <String>{
+      for (final record in _records)
+        for (final column in _visibleColumns)
+          _cellKey(record.recordId, column.fieldName),
+    };
+    final stale = _focusNodes.keys
+        .where((key) => !allowed.contains(key))
+        .toList(growable: false);
+    for (final key in stale) {
+      _focusNodes.remove(key)?.dispose();
+    }
+  }
+
+  void _clearFocusNodes() {
+    for (final node in _focusNodes.values) {
+      node.dispose();
+    }
+    _focusNodes.clear();
+  }
+
+  String _cellKey(String recordId, String fieldName) => '$recordId:$fieldName';
+
+  FocusNode _focusNode(String recordId, String fieldName) =>
+      _focusNodes.putIfAbsent(
+        _cellKey(recordId, fieldName),
+        () => FocusNode(debugLabel: 'local-record-grid-cell'),
+      );
+
+  void _focusSelected() {
+    final recordId = _selectedRecordId;
+    final fieldName = _selectedField;
+    if (recordId == null || fieldName == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _editingField != null) return;
+      _focusNode(recordId, fieldName).requestFocus();
+    });
+  }
+
+  void _select(String recordId, String fieldName) {
+    setState(() {
+      _selectedRecordId = recordId;
+      _selectedField = fieldName;
+    });
+    _focusNode(recordId, fieldName).requestFocus();
+  }
+
+  void _moveSelection({required bool backwards}) {
+    final cells = _editableCells;
+    if (cells.isEmpty) return;
+    final index = cells.indexWhere(
+      (cell) => cell.$1 == _selectedRecordId && cell.$2 == _selectedField,
+    );
+    final next = backwards
+        ? (index <= 0 ? cells.length - 1 : index - 1)
+        : (index < 0 || index + 1 == cells.length ? 0 : index + 1);
+    _select(cells[next].$1, cells[next].$2);
+  }
+
+  KeyEventResult _handleCellKey(
+    String recordId,
+    String fieldName,
+    KeyEvent event,
+  ) {
+    if (event is! KeyDownEvent || _editingField != null || _loading) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.logicalKey;
+    final backwards = HardwareKeyboard.instance.isShiftPressed;
+    if (key == LogicalKeyboardKey.tab) {
+      _moveSelection(backwards: backwards);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.f2) {
+      if (_writableFields.contains(fieldName)) {
+        _beginEdit(recordId, fieldName);
+        return KeyEventResult.handled;
+      }
+    }
+    if (key == LogicalKeyboardKey.arrowDown ||
+        key == LogicalKeyboardKey.arrowUp) {
+      final cells = _editableCells;
+      final rowIndex = _records.indexWhere((row) => row.recordId == recordId);
+      final targetRow =
+          rowIndex + (key == LogicalKeyboardKey.arrowDown ? 1 : -1);
+      if (targetRow >= 0 && targetRow < _records.length) {
+        final match = cells.where(
+          (cell) =>
+              cell.$1 == _records[targetRow].recordId && cell.$2 == fieldName,
+        );
+        if (match.isNotEmpty) _select(match.first.$1, match.first.$2);
+      }
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowLeft ||
+        key == LogicalKeyboardKey.arrowRight) {
+      final cells = _editableCells;
+      final index = cells.indexWhere(
+        (cell) => cell.$1 == recordId && cell.$2 == fieldName,
+      );
+      if (index >= 0 && cells.isNotEmpty) {
+        final next = index + (key == LogicalKeyboardKey.arrowRight ? 1 : -1);
+        if (next >= 0 && next < cells.length) {
+          _select(cells[next].$1, cells[next].$2);
+        }
+      }
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  void _beginEdit(String recordId, String fieldName) {
+    final record = _records
+        .where((row) => row.recordId == recordId)
+        .firstOrNull;
+    if (record == null || !_writableFields.contains(fieldName)) return;
+    final value = record.values[fieldName];
+    setState(() {
+      _selectedRecordId = recordId;
+      _selectedField = fieldName;
+      _editingRecordId = recordId;
+      _editingField = fieldName;
+      _editError = null;
+      _editController = TextEditingController(text: value?.toString() ?? '');
+    });
+  }
+
+  void _clearEditor() {
+    _editController?.dispose();
+    _editController = null;
+    _editingRecordId = null;
+    _editingField = null;
+    _editError = null;
+  }
+
+  void _cancelEdit() {
+    setState(_clearEditor);
+    _focusSelected();
+  }
+
+  Object? _parseValue(FieldDefinition field, String raw) {
+    final value = raw.trim();
+    if (value.isEmpty) return null;
+    return switch (field.type) {
+      'integer' => int.tryParse(value),
+      'decimal' => num.tryParse(value),
+      'boolean' =>
+        value == 'true'
+            ? true
+            : value == 'false'
+            ? false
+            : null,
+      _ => raw,
+    };
+  }
+
+  Future<void> _commitEdit() async {
+    final recordId = _editingRecordId;
+    final fieldName = _editingField;
+    final controller = _editController;
+    if (recordId == null ||
+        fieldName == null ||
+        controller == null ||
+        _saving) {
+      return;
+    }
+    final record = _records
+        .where((row) => row.recordId == recordId)
+        .firstOrNull;
+    if (record == null || !_readableFields.contains(fieldName)) {
+      _cancelEdit();
+      return;
+    }
+    final field = _field(fieldName);
+    final value = _parseValue(field, controller.text);
+    if ((controller.text.trim().isNotEmpty && value == null) ||
+        field.validate(value) != null) {
+      setState(() => _editError = 'Enter a valid value.');
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _editError = null;
+    });
+    try {
+      await _applications.updateRecord(
+        moduleId: widget.moduleId,
+        docTypeName: widget.definition.name,
+        recordId: recordId,
+        scope: widget.scope,
+        expectedRevision: record.revision,
+        values: {fieldName: value},
+      );
+      if (!mounted) return;
+      _clearEditor();
+      setState(() => _saving = false);
+      await _loadPage();
+      _focusSelected();
+    } on Object {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _editError = 'The value could not be saved.';
+      });
+    }
+  }
+
+  Future<void> _bulkEditSelected() async {
+    final selected = [
+      for (final record in _records)
+        if (_bulkSelectedRevisions[record.recordId] == record.revision &&
+            record.documentStatus == 0)
+          record,
+    ];
+    if (selected.isEmpty ||
+        selected.length != _bulkSelectedRevisions.length ||
+        !_writableFields.isNotEmpty ||
+        !widget.definition.operations.contains('update')) {
+      return;
+    }
+    final fields = [
+      for (final field in widget.definition.fields)
+        if (_writableFields.contains(field.name) &&
+            field.childDocType == null &&
+            field.calculation == null &&
+            !field.readOnly &&
+            const {
+              'text', 'long_text', 'integer', 'decimal', 'boolean', 'date',
+              'datetime', 'enum', 'reference',
+            }.contains(field.type))
+          field,
+    ];
+    if (fields.isEmpty) return;
+    var fieldName = fields.first.name;
+    final controller = TextEditingController(
+      text: selected.first.values[fieldName]?.toString() ?? '',
+    );
+    final patch = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          final field = fields.firstWhere((item) => item.name == fieldName);
+          final parsed = _parseValue(field, controller.text);
+          final valid =
+              (controller.text.trim().isEmpty || parsed != null) &&
+              field.validate(parsed) == null;
+          return AlertDialog(
+            key: const ValueKey('s067-bulk-update-preview'),
+            title: Text('Bulk edit ${selected.length} records'),
+            content: SizedBox(
+              width: 420,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  DropdownButton<String>(
+                    key: const ValueKey('s067-bulk-update-field'),
+                    value: fieldName,
+                    items: [
+                      for (final item in fields)
+                        DropdownMenuItem(
+                          value: item.name,
+                          child: Text(item.name),
+                        ),
+                    ],
+                    onChanged: (value) {
+                      if (value == null) return;
+                      setDialogState(() {
+                        fieldName = value;
+                        controller.text =
+                            selected.first.values[fieldName]?.toString() ?? '';
+                      });
+                    },
+                  ),
+                  TextField(
+                    key: const ValueKey('s067-bulk-update-value'),
+                    controller: controller,
+                    decoration: InputDecoration(
+                      labelText: 'New ${field.name}',
+                      errorText: valid ? null : 'Enter a valid value.',
+                    ),
+                    onChanged: (_) => setDialogState(() {}),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text('Preview: authorized selected records'),
+                  for (final record in selected.take(12))
+                    Text(
+                      '${record.recordId}: ${_displayValue(record.values[field.name])} → ${_displayValue(parsed)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  if (selected.length > 12)
+                    Text('and ${selected.length - 12} more selected records'),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                key: const ValueKey('s067-bulk-update-apply'),
+                onPressed: valid
+                    ? () => Navigator.pop(context, {fieldName: parsed})
+                    : null,
+                child: const Text('Apply to all'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    controller.dispose();
+    if (patch == null || !mounted) return;
+    setState(() => _saving = true);
+    LocalBulkRecordUpdateReport report;
+    try {
+      report = await _applications.applyBulkRecordUpdate(
+        request: LocalBulkRecordUpdateRequest(
+          moduleId: widget.moduleId,
+          docTypeName: widget.definition.name,
+          scope: widget.scope,
+          records: [
+            for (final record in selected)
+              LocalBulkRecordUpdate(
+                recordId: record.recordId,
+                expectedRevision: record.revision,
+              ),
+          ],
+          values: patch,
+        ),
+      );
+    } on Object {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          key: ValueKey('s067-bulk-update-error'),
+          content: Text('No records were changed. Reload and try again.'),
+        ),
+      );
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _saving = false;
+      if (report.committed) _bulkSelectedRevisions.clear();
+    });
+    if (!report.committed) {
+      final failed = report.rows.where((row) => row.status == 'FAILED').firstOrNull;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          key: const ValueKey('s067-bulk-update-failed'),
+          content: Text(
+            'No records were changed${failed?.errorCode == null ? '.' : ' (${failed!.errorCode}).'}',
+          ),
+        ),
+      );
+    }
+    await _loadPage();
+  }
+
+  String _displayValue(Object? value) => value == null ? '—' : value.toString();
+
+  void _toggleBulkRow(LocalExtensionRecord record, bool selected) {
+    setState(() {
+      if (selected) {
+        _bulkSelectedRevisions[record.recordId] = record.revision;
+      } else {
+        _bulkSelectedRevisions.remove(record.recordId);
+      }
+    });
+  }
+
+  Future<void> _changePage(int delta) async {
+    if (_loading) return;
+    final next = _pageIndex + delta;
+    if (next < 0 || next >= _gridMaximumRecords ~/ _gridPageSize) return;
+    if (delta > 0 && !_hasNextPage) return;
+    _clearEditor();
+    _bulkSelectedRevisions.clear();
+    setState(() => _pageIndex = next);
+    await _loadPage();
+    _reconcileSelection();
+  }
+
+  Future<void> _saveColumnOrder(List<LocalGridColumnPreference> columns) async {
+    try {
+      final saved = await _preferences.save(
+        moduleId: widget.moduleId,
+        docTypeName: widget.definition.name,
+        orderedFieldNames: [for (final column in columns) column.fieldName],
+        widthsByFieldName: {
+          for (final column in columns)
+            column.fieldName: column.widthLogicalPixels,
+        },
+      );
+      if (mounted) setState(() => _columns = saved.columns);
+    } on Object {
+      if (mounted) {
+        setState(() => _error = 'Grid preferences could not be saved.');
+      }
+    }
+  }
+
+  Future<void> _adjustColumn(String name, String action) async {
+    final current = _visibleColumns.toList();
+    final index = current.indexWhere((column) => column.fieldName == name);
+    if (index < 0) return;
+    if (action == 'left' && index > 0) {
+      final item = current.removeAt(index);
+      current.insert(index - 1, item);
+    } else if (action == 'right' && index + 1 < current.length) {
+      final item = current.removeAt(index);
+      current.insert(index + 1, item);
+    } else if (action == 'wider' || action == 'narrower') {
+      final old = current[index];
+      current[index] = LocalGridColumnPreference(
+        fieldName: name,
+        widthLogicalPixels:
+            (old.widthLogicalPixels + (action == 'wider' ? 20 : -20))
+                .clamp(80, 600)
+                .toInt(),
+      );
+    }
+    await _saveColumnOrder(current);
+  }
+
+  Future<void> _openRecord(LocalExtensionRecord record) async {
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (context) => DynamicRecordDetailsPage(
+          store: widget.store,
+          applicationService: _applications,
+          moduleId: widget.moduleId,
+          definition: widget.definition,
+          scope: widget.scope,
+          record: record,
+          attachmentServiceFactory: widget.attachmentServiceFactory,
+        ),
+      ),
+    );
+    if (changed == true) {
+      await _loadPage();
+      while (_records.isEmpty && _pageIndex > 0) {
+        _pageIndex--;
+        await _loadPage();
+      }
+    }
+  }
+
+  Future<void> _createRecord() async {
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (context) => DynamicRecordFormPage(
+          store: widget.store,
+          applicationService: _applications,
+          moduleId: widget.moduleId,
+          definition: widget.definition,
+          scope: widget.scope,
+        ),
+      ),
+    );
+    if (changed == true) await _loadPage(reset: true);
+  }
+
+  Future<void> _importCsv() async {
+    final committed = await showDialog<bool>(
+      context: context,
+      builder: (context) => LocalCsvImportDialog(
+        store: widget.store,
+        moduleId: widget.moduleId,
+        definition: widget.definition,
+        scope: widget.scope,
+        writableFields: Set.unmodifiable(_writableFields),
+      ),
+    );
+    if (committed == true && mounted) await _loadPage(reset: true);
+  }
+
+  Future<File?> _chooseCsvDestination() async {
+    final directory = await getApplicationDocumentsDirectory();
+    if (!mounted) return null;
+    final safeName = widget.definition.name.replaceAll(
+      RegExp(r'[^A-Za-z0-9._-]'),
+      '_',
+    );
+    final controller = TextEditingController(
+      text: p.join(directory.path, '${safeName}_export.csv'),
+    );
+    final formKey = GlobalKey<FormState>();
+    final path = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Export CSV'),
+        content: Form(
+          key: formKey,
+          child: TextFormField(
+            key: const ValueKey('csv-export-destination'),
+            controller: controller,
+            autofocus: true,
+            decoration: const InputDecoration(
+              labelText: 'File path',
+              helperText: 'Choose an absolute path in an existing folder.',
+            ),
+            validator: (value) {
+              final candidate = value?.trim() ?? '';
+              if (candidate.isEmpty || !p.isAbsolute(candidate)) {
+                return 'Enter an absolute file path.';
+              }
+              if (p.extension(candidate).toLowerCase() != '.csv') {
+                return 'Choose a .csv filename.';
+              }
+              return null;
+            },
+            onFieldSubmitted: (_) {
+              if (formKey.currentState?.validate() == true) {
+                Navigator.pop(context, controller.text.trim());
+              }
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            key: const ValueKey('csv-export-confirm'),
+            onPressed: () {
+              if (formKey.currentState?.validate() == true) {
+                Navigator.pop(context, controller.text.trim());
+              }
+            },
+            child: const Text('Export'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (path == null) return null;
+    return File(path);
+  }
+
+  Future<void> _exportCsv() async {
+    if (_exporting || _loading) return;
+    final selectedFields = _visibleColumns
+        .map((column) => column.fieldName)
+        .toList(growable: false);
+    if (selectedFields.isEmpty) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('No readable fields are available.')),
+        );
+      return;
+    }
+    File? destination;
+    try {
+      destination = await _chooseCsvDestination();
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(content: Text('CSV export is unavailable.')),
+          );
+      }
+      return;
+    }
+    final selectedDestination = destination;
+    if (selectedDestination == null || !mounted) return;
+    setState(() => _exporting = true);
+    try {
+      final result =
+          await LocalCsvExportService(
+            LocalApplicationCsvExportSource(_applications),
+          ).export(
+            destination: selectedDestination,
+            moduleId: widget.moduleId,
+            docTypeName: widget.definition.name,
+            scope: widget.scope,
+            selectedFields: selectedFields,
+            search: _searchController.text,
+            filterField: _filterField,
+            filterContains: _filterController.text,
+            sortTerms: [
+              for (var index = 0; index < _sortFieldSelections.length; index++)
+                if (_sortFieldSelections[index] case final fieldName?)
+                  LocalRecordSortTerm(
+                    fieldName: fieldName,
+                    ascending: index < _sortAscending.length
+                        ? _sortAscending[index]
+                        : true,
+                  ),
+            ],
+            isCancelled: () => !mounted,
+          );
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text('Exported ${result.recordCount} records.')),
+          );
+      }
+    } on LocalCsvExportCancelled {
+      // Leaving the page cancels between records and removes the partial file.
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+              content: Text('CSV export failed. No file was published.'),
+            ),
+          );
+      }
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
+
+  Widget _cell(LocalExtensionRecord record, LocalGridColumnPreference column) {
+    final fieldName = column.fieldName;
+    final field = _field(fieldName);
+    final isEditing =
+        _editingRecordId == record.recordId && _editingField == fieldName;
+    final selected =
+        _selectedRecordId == record.recordId && _selectedField == fieldName;
+    final writable = _writableFields.contains(fieldName);
+    final key = ValueKey<String>(
+      's050-grid-cell:${record.recordId}:$fieldName',
+    );
+    return SizedBox(
+      width: column.widthLogicalPixels.toDouble(),
+      child: Focus(
+        key: key,
+        focusNode: _focusNode(record.recordId, fieldName),
+        canRequestFocus: writable,
+        onKeyEvent: (node, event) =>
+            _handleCellKey(record.recordId, fieldName, event),
+        child: InkWell(
+          onTap: () => _select(record.recordId, fieldName),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            alignment: Alignment.centerLeft,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            decoration: BoxDecoration(
+              border: Border.all(
+                color: selected
+                    ? Theme.of(context).colorScheme.primary
+                    : Theme.of(context).dividerColor,
+              ),
+            ),
+            child: isEditing
+                ? Focus(
+                    onKeyEvent: (node, event) {
+                      if (event is KeyDownEvent &&
+                          event.logicalKey == LogicalKeyboardKey.escape) {
+                        _cancelEdit();
+                        return KeyEventResult.handled;
+                      }
+                      if (event is KeyDownEvent &&
+                          event.logicalKey == LogicalKeyboardKey.enter) {
+                        _commitEdit();
+                        return KeyEventResult.handled;
+                      }
+                      return KeyEventResult.ignored;
+                    },
+                    child: TextField(
+                      key: ValueKey<String>(
+                        's050-grid-editor:${record.recordId}:$fieldName',
+                      ),
+                      controller: _editController,
+                      autofocus: true,
+                      enabled: !_saving,
+                      keyboardType:
+                          field.type == 'integer' || field.type == 'decimal'
+                          ? const TextInputType.numberWithOptions(decimal: true)
+                          : TextInputType.text,
+                      textInputAction: TextInputAction.done,
+                      onEditingComplete: () {},
+                      onSubmitted: (_) => _commitEdit(),
+                      decoration: InputDecoration(
+                        isDense: true,
+                        errorText: _editError,
+                        border: InputBorder.none,
+                      ),
+                    ),
+                  )
+                : Text(
+                    _displayValue(record.values[fieldName]),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _displayValue(Object? value) => switch (value) {
+    null => '—',
+    bool value => value ? 'true' : 'false',
+    List() || Map() => '—',
+    _ => value.toString(),
+  };
+
+  String _displayGroupValue(BuildContext context, Object? value) {
+    if (value == null) return context.ventioText('native.ui.none');
+    if (value is String && value.isEmpty) {
+      return context.ventioText('native.ui.empty_text_value');
+    }
+    return value.toString();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final columns = _visibleColumns;
+    final canCreate = widget.definition.operations.contains('create');
+    final canBulkEdit = widget.definition.operations.contains('update') &&
+        _writableFields.isNotEmpty;
+    final canApplyBulkSelection = _bulkSelectedRevisions.isNotEmpty &&
+        _bulkSelectedRevisions.entries.every((entry) {
+          final record = _records
+              .where((item) => item.recordId == entry.key)
+              .firstOrNull;
+          return record != null &&
+              record.revision == entry.value &&
+              record.documentStatus == 0;
+        });
+    final canImport =
+        _writableFields.isNotEmpty &&
+        (widget.definition.operations.contains('create') ||
+            widget.definition.operations.contains('update'));
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.definition.pageTitle),
+        actions: [
+          if (canBulkEdit)
+            TextButton.icon(
+              key: const ValueKey('s067-bulk-update-open'),
+              onPressed: _loading || _saving || !canApplyBulkSelection
+                  ? null
+                  : _bulkEditSelected,
+              icon: const Icon(Icons.edit_note),
+              label: Text(
+                _bulkSelectedRevisions.isEmpty
+                    ? 'Bulk edit'
+                    : 'Bulk edit (${_bulkSelectedRevisions.length})',
+              ),
+            ),
+          for (final action in widget.definition.actions.where(
+            (item) => item.placement == 'listToolbar',
+          ))
+            if (_actionLabels[action.labelKey] case final label?)
+              TextButton.icon(
+                key: ValueKey('s055-action:${action.id}'),
+                onPressed: _loading
+                    ? null
+                    : () => _invokeLocalAction(action, 'listToolbar'),
+                icon: Icon(switch (action.kind) {
+                  'openList' => Icons.list_alt,
+                  _ => Icons.add,
+                }),
+                label: Text(label),
+              ),
+          IconButton(
+            key: const ValueKey('s068-local-csv-import'),
+            tooltip: 'Import CSV',
+            onPressed: _loading || !canImport ? null : _importCsv,
+            icon: const Icon(Icons.file_upload_outlined),
+          ),
+          IconButton(
+            key: const ValueKey('s069-local-csv-export'),
+            tooltip: 'Export CSV',
+            onPressed: _loading || _exporting || _visibleColumns.isEmpty
+                ? null
+                : _exportCsv,
+            icon: const Icon(Icons.file_download_outlined),
+          ),
+          IconButton(
+            tooltip: 'Refresh records',
+            onPressed: _loading ? null : _loadPage,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      floatingActionButton: canCreate
+          ? FloatingActionButton.extended(
+              onPressed: _loading ? null : _createRecord,
+              icon: const Icon(Icons.add),
+              label: const Text('New record'),
+            )
+          : null,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_exporting)
+                const LinearProgressIndicator(
+                  key: ValueKey('s069-local-csv-export-progress'),
+                ),
+              TextField(
+                controller: _searchController,
+                decoration: const InputDecoration(
+                  labelText: 'Search records',
+                  prefixIcon: Icon(Icons.search),
+                ),
+                onChanged: (_) {
+                  if (_pageIndex != 0) setState(() => _pageIndex = 0);
+                },
+                onSubmitted: (_) => _loadPage(reset: true),
+              ),
+              if (!_loading && _readableFields.isNotEmpty)
+                Row(
+                  children: [
+                    DropdownButton<String>(
+                      value: _filterField,
+                      hint: const Text('Filter field'),
+                      items: [
+                        for (final name in _readableFields)
+                          DropdownMenuItem(value: name, child: Text(name)),
+                      ],
+                      onChanged: (value) {
+                        setState(() {
+                          _filterField = value;
+                          _pageIndex = 0;
+                        });
+                        _loadPage(reset: true);
+                      },
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: TextField(
+                        controller: _filterController,
+                        decoration: const InputDecoration(
+                          labelText: 'Filter contains',
+                        ),
+                        onChanged: (_) {
+                          if (_pageIndex != 0) setState(() => _pageIndex = 0);
+                        },
+                        onSubmitted: (_) => _loadPage(reset: true),
+                      ),
+                    ),
+                  ],
+                ),
+              if (!_loading && _readableScalarFields.isNotEmpty)
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    for (
+                      var index = 0;
+                      index <
+                          (_sortFieldSelections.isEmpty
+                              ? 1
+                              : _sortFieldSelections.length);
+                      index++
+                    ) ...[
+                      DropdownButton<String?>(
+                        key: ValueKey('s053-sort-field:$index'),
+                        value: index < _sortFieldSelections.length
+                            ? _sortFieldSelections[index]
+                            : null,
+                        hint: Text(context.ventioText('native.ui.sort_by')),
+                        items: [
+                          DropdownMenuItem<String?>(
+                            value: null,
+                            child: Text(context.ventioText('native.ui.none')),
+                          ),
+                          for (final field in _readableScalarFields)
+                            if (!_sortFieldSelections.asMap().entries.any(
+                              (entry) =>
+                                  entry.key != index &&
+                                  entry.value == field.name,
+                            ))
+                              DropdownMenuItem<String?>(
+                                value: field.name,
+                                child: Text(field.name),
+                              ),
+                        ],
+                        onChanged: (value) => _setSortField(index, value),
+                      ),
+                      if (index < _sortFieldSelections.length &&
+                          _sortFieldSelections[index] != null)
+                        IconButton(
+                          key: ValueKey('s053-sort-direction:$index'),
+                          tooltip: context.ventioText(
+                            _sortAscending[index]
+                                ? 'native.ui.ascending'
+                                : 'native.ui.descending',
+                          ),
+                          onPressed: () => _toggleSortDirection(index),
+                          icon: Icon(
+                            _sortAscending[index]
+                                ? Icons.arrow_upward
+                                : Icons.arrow_downward,
+                          ),
+                        ),
+                    ],
+                    if (_sortFieldSelections.length < 3)
+                      IconButton(
+                        key: const ValueKey('s053-sort-add'),
+                        tooltip: context.ventioText('native.ui.sort_by'),
+                        onPressed: _addSortField,
+                        icon: const Icon(Icons.add),
+                      ),
+                    DropdownButton<String?>(
+                      key: const ValueKey('s053-group-field'),
+                      value: _groupBy,
+                      hint: Text(
+                        context.ventioText('native.ui.group_by_field'),
+                      ),
+                      items: [
+                        DropdownMenuItem<String?>(
+                          value: null,
+                          child: Text(context.ventioText('native.ui.none')),
+                        ),
+                        for (final field in _readableScalarFields)
+                          DropdownMenuItem<String?>(
+                            value: field.name,
+                            child: Text(field.name),
+                          ),
+                      ],
+                      onChanged: (value) {
+                        setState(() {
+                          _groupBy = value;
+                          _pageIndex = 0;
+                        });
+                        _loadPage(reset: true);
+                      },
+                    ),
+                  ],
+                ),
+              if (!_loading && _groupBy != null)
+                SizedBox(
+                  height: 48,
+                  child: ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    key: const ValueKey('s053-group-counts'),
+                    itemCount: _groupCounts.length,
+                    itemBuilder: (context, index) => Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: Chip(
+                        key: ValueKey('s053-group-count:$index'),
+                        label: Text(
+                          '${_displayGroupValue(context, _groupCounts[index].value)} · ${context.ventioText('native.ui.local_record_group_count', params: {'count': _groupCounts[index].count})}',
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 12),
+              if (_error != null)
+                Text(_error!, key: const ValueKey('s050-grid-error')),
+              Expanded(
+                child: _loading
+                    ? const Center(child: CircularProgressIndicator())
+                    : _error != null
+                    ? const SizedBox.shrink()
+                    : _records.isEmpty
+                    ? const Center(child: Text('No records are available.'))
+                    : Scrollbar(
+                        key: const ValueKey('s050-grid-vertical-scrollbar'),
+                        controller: _gridVerticalController,
+                        thumbVisibility: true,
+                        child: SingleChildScrollView(
+                          controller: _gridVerticalController,
+                          primary: false,
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(minWidth: 640),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      const SizedBox(width: 176),
+                                      for (final column in columns)
+                                        SizedBox(
+                                          width: column.widthLogicalPixels
+                                              .toDouble(),
+                                          child: Row(
+                                            children: [
+                                              Expanded(
+                                                child: InkWell(
+                                                  onTap: () =>
+                                                      _toggleHeaderSort(
+                                                        column.fieldName,
+                                                      ),
+                                                  child: Padding(
+                                                    padding:
+                                                        const EdgeInsets.all(8),
+                                                    child: Row(
+                                                      children: [
+                                                        Expanded(
+                                                          child: Text(
+                                                            column.fieldName,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                          ),
+                                                        ),
+                                                        if (_sortFieldSelections
+                                                            .contains(
+                                                              column.fieldName,
+                                                            ))
+                                                          Text(
+                                                            '${_sortFieldSelections.indexOf(column.fieldName) + 1}${_sortAscending[_sortFieldSelections.indexOf(column.fieldName)] ? '↑' : '↓'}',
+                                                          ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                              PopupMenuButton<String>(
+                                                tooltip: 'Column options',
+                                                onSelected: (action) =>
+                                                    _adjustColumn(
+                                                      column.fieldName,
+                                                      action,
+                                                    ),
+                                                itemBuilder: (context) =>
+                                                    const [
+                                                      PopupMenuItem(
+                                                        value: 'left',
+                                                        child: Text(
+                                                          'Move left',
+                                                        ),
+                                                      ),
+                                                      PopupMenuItem(
+                                                        value: 'right',
+                                                        child: Text(
+                                                          'Move right',
+                                                        ),
+                                                      ),
+                                                      PopupMenuItem(
+                                                        value: 'wider',
+                                                        child: Text('Widen'),
+                                                      ),
+                                                      PopupMenuItem(
+                                                        value: 'narrower',
+                                                        child: Text('Narrow'),
+                                                      ),
+                                                    ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                  for (final record in _records)
+                                    Row(
+                                      children: [
+                                        SizedBox(
+                                          width: 176,
+                                          child: Row(
+                                            children: [
+                                              SizedBox(
+                                                width: 44,
+                                                child: Checkbox(
+                                                  key: ValueKey(
+                                                    's067-bulk-select:${record.recordId}',
+                                                  ),
+                                                  value: _bulkSelectedRevisions
+                                                      .containsKey(record.recordId),
+                                                  onChanged:
+                                                      canBulkEdit &&
+                                                          record.documentStatus == 0
+                                                      ? (value) =>
+                                                            _toggleBulkRow(
+                                                              record,
+                                                              value ?? false,
+                                                            )
+                                                      : null,
+                                                ),
+                                              ),
+                                              IconButton(
+                                                key: ValueKey<String>(
+                                                  's050-grid-open-record:${record.recordId}',
+                                                ),
+                                                tooltip: 'Open record',
+                                                onPressed: () =>
+                                                    _openRecord(record),
+                                                icon: const Icon(
+                                                  Icons.open_in_new,
+                                                ),
+                                              ),
+                                              if (widget.definition.actions.any(
+                                                (item) =>
+                                                    item.placement == 'listRow',
+                                              ))
+                                                PopupMenuButton<String>(
+                                                  key: ValueKey(
+                                                    's055-action-menu:${record.recordId}',
+                                                  ),
+                                                  tooltip: 'Record actions',
+                                                  onSelected: (id) {
+                                                    final action = widget
+                                                        .definition
+                                                        .actions
+                                                        .where(
+                                                          (item) =>
+                                                              item.id == id,
+                                                        )
+                                                        .firstOrNull;
+                                                    if (action != null) {
+                                                      _invokeLocalAction(
+                                                        action,
+                                                        'listRow',
+                                                        record: record,
+                                                      );
+                                                    }
+                                                  },
+                                                  itemBuilder: (context) => [
+                                                    for (final action
+                                                        in widget.definition.actions.where(
+                                                          (item) =>
+                                                              item.placement ==
+                                                                  'listRow' &&
+                                                              _actionLabels
+                                                                  .containsKey(
+                                                                    item.labelKey,
+                                                                  ),
+                                                        ))
+                                                      PopupMenuItem<String>(
+                                                        value: action.id,
+                                                        child: Text(
+                                                          _actionLabels[action
+                                                              .labelKey]!,
+                                                        ),
+                                                      ),
+                                                  ],
+                                                ),
+                                            ],
+                                          ),
+                                        ),
+                                        for (final column in columns)
+                                          _cell(record, column),
+                                      ],
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+              ),
+              if (_limitReached)
+                const Padding(
+                  padding: EdgeInsets.all(8),
+                  child: Text(
+                    'Further records are not shown in this grid session.',
+                    key: ValueKey('s050-grid-limit-reached'),
+                  ),
+                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(
+                    key: const ValueKey('s050-grid-page-previous'),
+                    tooltip: 'Previous page',
+                    onPressed: _pageIndex > 0 && !_loading
+                        ? () => _changePage(-1)
+                        : null,
+                    icon: const Icon(
+                      Icons.chevron_left,
+                      semanticLabel: 'Previous page',
+                    ),
+                  ),
+                  Text('Page ${_pageIndex + 1}'),
+                  IconButton(
+                    key: const ValueKey('s050-grid-page-next'),
+                    tooltip: 'Next page',
+                    onPressed: _hasNextPage && !_loading
+                        ? () => _changePage(1)
+                        : null,
+                    icon: const Icon(
+                      Icons.chevron_right,
+                      semanticLabel: 'Next page',
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

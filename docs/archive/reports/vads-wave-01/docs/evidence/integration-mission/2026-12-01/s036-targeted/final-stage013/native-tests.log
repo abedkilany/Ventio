@@ -1,0 +1,27 @@
+Command: C:\flutter\bin\flutter.bat test --no-pub --reporter=json test/application_manager/stage013_calculations_test.dart
+Working directory: C:\Users\User\Desktop\Ventio-S036-Acceptance\packages\ventio_native_client
+Started: 2026-12-01T20:37:36.0675767+02:00
+
+{"protocolVersion":"0.1.1","runnerVersion":null,"pid":17240,"type":"start","time":0}
+{"suite":{"id":0,"platform":"vm","path":"C:/Users/User/Desktop/Ventio-S036-Acceptance/packages/ventio_native_client/test/application_manager/stage013_calculations_test.dart"},"type":"suite","time":0}
+{"test":{"id":1,"name":"loading C:/Users/User/Desktop/Ventio-S036-Acceptance/packages/ventio_native_client/test/application_manager/stage013_calculations_test.dart","suiteID":0,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":1}
+{"count":1,"time":4,"type":"allSuites"}
+{"testID":1,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":2583}
+{"group":{"id":2,"suiteID":0,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":6,"line":null,"column":null,"url":null},"type":"group","time":2585}
+{"test":{"id":3,"name":"(setUpAll)","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":122,"column":3,"url":"file:///C:/Users/User/Desktop/Ventio-S036-Acceptance/packages/ventio_native_client/test/application_manager/stage013_calculations_test.dart"},"type":"testStart","time":2586}
+{"testID":3,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":2627}
+{"test":{"id":4,"name":"exact calculations recompute with inputs and preserve row identity","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":158,"column":3,"url":"file:///C:/Users/User/Desktop/Ventio-S036-Acceptance/packages/ventio_native_client/test/application_manager/stage013_calculations_test.dart"},"type":"testStart","time":2628}
+{"testID":4,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":10968}
+{"test":{"id":5,"name":"schema migration persists recalculated values and child identities","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":219,"column":3,"url":"file:///C:/Users/User/Desktop/Ventio-S036-Acceptance/packages/ventio_native_client/test/application_manager/stage013_calculations_test.dart"},"type":"testStart","time":10968}
+{"testID":5,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":20629}
+{"test":{"id":6,"name":"same-type expression edits require a schema version and preview recomputation","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":291,"column":3,"url":"file:///C:/Users/User/Desktop/Ventio-S036-Acceptance/packages/ventio_native_client/test/application_manager/stage013_calculations_test.dart"},"type":"testStart","time":20629}
+{"testID":6,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":30208}
+{"test":{"id":7,"name":"inexact precision and unsupported formula are rejected atomically","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":385,"column":3,"url":"file:///C:/Users/User/Desktop/Ventio-S036-Acceptance/packages/ventio_native_client/test/application_manager/stage013_calculations_test.dart"},"type":"testStart","time":30208}
+{"testID":7,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":35024}
+{"test":{"id":8,"name":"reordered child rows without identities retain identity by row content","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":421,"column":3,"url":"file:///C:/Users/User/Desktop/Ventio-S036-Acceptance/packages/ventio_native_client/test/application_manager/stage013_calculations_test.dart"},"type":"testStart","time":35025}
+{"testID":8,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":39817}
+{"test":{"id":9,"name":"ambiguous identity-free child update fails without mutation","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":464,"column":3,"url":"file:///C:/Users/User/Desktop/Ventio-S036-Acceptance/packages/ventio_native_client/test/application_manager/stage013_calculations_test.dart"},"type":"testStart","time":39818}
+{"testID":9,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":44633}
+{"test":{"id":10,"name":"(tearDownAll)","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":44633}
+{"testID":10,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":44635}
+{"success":true,"type":"done","time":44663}

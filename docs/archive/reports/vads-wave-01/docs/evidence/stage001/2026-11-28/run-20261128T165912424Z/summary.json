@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "project": "Ventio",
+  "stage": "001",
+  "runId": "20261128T165912424Z",
+  "mode": "full-local-windows-gate",
+  "status": "FAILED",
+  "startedAt": "2026-11-28T18:59:12.4417046+02:00",
+  "updatedAt": "2026-11-28T18:59:16.3846523+02:00",
+  "finishedAt": "2026-11-28T18:59:16.3838868+02:00",
+  "exitCode": 1,
+  "evidenceRoot": "docs/evidence/stage001/2026-11-28/run-20261128T165912424Z",
+  "toolchain": {
+    "flutterVersion": "3.44.1",
+    "flutterChannel": "stable",
+    "dartVersion": "3.12.1",
+    "powerShellVersion": "7.6.9",
+    "architecture": "AMD64",
+    "flutterExecutable": "C:\\flutter\\bin\\flutter.bat",
+    "dartExecutable": "C:\\flutter\\bin\\dart.bat",
+    "windowsDevice": {
+      "name": "Windows",
+      "id": "windows",
+      "isSupported": true,
+      "targetPlatform": "windows-x64",
+      "emulator": false,
+      "sdk": "Microsoft Windows [Version 10.0.26300.9974]",
+      "capabilities": {
+        "hotReload": true,
+        "hotRestart": true,
+        "screenshot": false,
+        "flutterExit": true,
+        "hardwareRendering": false,
+        "startPaused": true
+      }
+    }
+  },
+  "scope": [
+    "ventio_core contract/unit harnesses",
+    "ventio_native_client SQLite, Flutter unit and widget tests",
+    "Windows local SQLite and declarative Builder integration tests",
+    "Windows Release build and read-only payload inspection"
+  ],
+  "excludedScope": [
+    "ventio_host, ventio_host_api and ventio_postgres package suites",
+    "live Host or PostgreSQL service tests",
+    "Android and synchronization integration tests",
+    "installer execution or changes to existing installations"
+  ],
+  "commands": [
+    {
+      "id": "toolchain-preflight",
+      "name": "Pinned Windows toolchain and Windows desktop device preflight",
+      "command": "flutter --version --machine; dart --version; flutter devices --machine",
+      "status": "PASS",
+      "startedAt": "2026-11-28T18:59:12.4417046+02:00",
+      "finishedAt": "2026-11-28T18:59:16.2438887+02:00",
+      "exitCode": 0,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "toolchain": {
+        "flutterVersion": "3.44.1",
+        "flutterChannel": "stable",
+        "dartVersion": "3.12.1",
+        "powerShellVersion": "7.6.9",
+        "architecture": "AMD64",
+        "flutterExecutable": "C:\\flutter\\bin\\flutter.bat",
+        "dartExecutable": "C:\\flutter\\bin\\dart.bat",
+        "windowsDevice": {
+          "name": "Windows",
+          "id": "windows",
+          "isSupported": true,
+          "targetPlatform": "windows-x64",
+          "emulator": false,
+          "sdk": "Microsoft Windows [Version 10.0.26300.9974]",
+          "capabilities": {
+            "hotReload": true,
+            "hotRestart": true,
+            "screenshot": false,
+            "flutterExit": true,
+            "hardwareRendering": false,
+            "startPaused": true
+          }
+        }
+      },
+      "log": null
+    }
+  ],
+  "plan": [
+    {
+      "id": "toolchain-preflight",
+      "name": "Pinned Windows toolchain and Windows desktop device preflight",
+      "status": "PASS",
+      "updatedAt": "2026-11-28T18:59:16.2598078+02:00"
+    },
+    {
+      "id": "dependency-resolution",
+      "name": "Offline lockfile dependency resolution",
+      "status": "NOT-RUN",
+      "updatedAt": "2026-11-28T18:59:16.3271404+02:00"
+    },
+    {
+      "id": "native-format",
+      "name": "Native Client formatter",
+      "status": "NOT-RUN",
+      "updatedAt": "2026-11-28T18:59:16.3325199+02:00"
+    },
+    {
+      "id": "native-analyze",
+      "name": "Native Client analyzer",
+      "status": "NOT-RUN",
+      "updatedAt": "2026-11-28T18:59:16.3376738+02:00"
+    },
+    {
+      "id": "core-format",
+      "name": "Core formatter",
+      "status": "NOT-RUN",
+      "updatedAt": "2026-11-28T18:59:16.3426946+02:00"
+    },
+    {
+      "id": "core-contracts",
+      "name": "Core unit harness",
+      "status": "NOT-RUN",
+      "updatedAt": "2026-11-28T18:59:16.3473665+02:00"
+    },
+    {
+      "id": "core-wave2-contracts",
+      "name": "Core declarative contract harness",
+      "status": "NOT-RUN",
+      "updatedAt": "2026-11-28T18:59:16.3525535+02:00"
+    },
+    {
+      "id": "native-tests",
+      "name": "Native Client unit and widget suite",
+      "status": "NOT-RUN",
+      "updatedAt": "2026-11-28T18:59:16.3578441+02:00"
+    },
+    {
+      "id": "windows-sqlite-integration",
+      "name": "Windows platform SQLite integration",
+      "status": "NOT-RUN",
+      "updatedAt": "2026-11-28T18:59:16.3631801+02:00"
+    },
+    {
+      "id": "windows-builder-integration",
+      "name": "Windows declarative Builder integration",
+      "status": "NOT-RUN",
+      "updatedAt": "2026-11-28T18:59:16.3685191+02:00"
+    },
+    {
+      "id": "windows-release-build",
+      "name": "Windows Release package build",
+      "status": "NOT-RUN",
+      "updatedAt": "2026-11-28T18:59:16.3736091+02:00"
+    },
+    {
+      "id": "windows-release-payload",
+      "name": "Windows Release payload inspection",
+      "status": "NOT-RUN",
+      "updatedAt": "2026-11-28T18:59:16.3785943+02:00"
+    }
+  ],
+  "totals": {
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "total": 0,
+    "artifactChecksPassed": 0,
+    "artifactChecksFailed": 0
+  },
+  "failedTests": [],
+  "skippedTests": [],
+  "unexpectedSkips": [],
+  "tempDataRoot": "C:\\Users\\User\\AppData\\Local\\Temp\\ventio-stage001-20261128T165912424Z",
+  "tempDataRetained": false,
+  "failureProbe": null,
+  "error": "Exception setting \"environmentIsolation\": \"The property 'environmentIsolation' cannot be found on this object. Verify that the property exists and can be set.\""
+}

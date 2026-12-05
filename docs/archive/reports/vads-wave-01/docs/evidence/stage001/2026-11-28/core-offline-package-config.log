@@ -1,0 +1,32 @@
+Create fresh checkout
+$ git worktree add --quiet --detach 'C:\Users\User\AppData\Local\Temp\vwp-core-dfc1e9a6' HEAD
+
+Exit: 0
+
+Prepare Core package configuration offline
+$ dart pub get --offline
+Resolving dependencies...
+Downloading packages...
++ collection 1.19.1
++ crypto 3.0.8
++ cryptography 2.9.0
++ ffi 2.2.0
++ meta 1.19.0
++ typed_data 1.4.0
+Changed 6 dependencies!
+Exit: 0
+
+Format Core after offline setup
+$ dart format --output=none --set-exit-if-changed lib bin test
+Formatted 27 files (0 changed) in 0.26 seconds.
+Exit: 0
+
+Check Core local lock is ignored
+$ git -C 'C:\Users\User\AppData\Local\Temp\vwp-core-dfc1e9a6' check-ignore packages/ventio_core/pubspec.lock
+packages/ventio_core/pubspec.lock
+Exit: 0
+
+Remove fresh checkout
+$ git worktree remove --force -- 'C:\Users\User\AppData\Local\Temp\vwp-core-dfc1e9a6'
+
+Exit: 0

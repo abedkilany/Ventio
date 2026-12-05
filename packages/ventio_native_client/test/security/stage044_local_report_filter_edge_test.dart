@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
 
@@ -25,12 +24,12 @@ Map<String, dynamic> _docType() => {
   'schemaVersion': 1,
   'kind': 'operational',
   'label': 'Asset',
-  'labelKey': 'extension.com_example.s044_filter_edge.asset.name',
+  'labelKey': 'extension.com_example_s044_filter_edge.asset.name',
   'operations': ['read', 'create', 'update'],
   'permissions': {
-    'read': 'extension.com_example.s044_filter_edge.asset.read',
-    'create': 'extension.com_example.s044_filter_edge.asset.create',
-    'update': 'extension.com_example.s044_filter_edge.asset.update',
+    'read': 'extension.com_example_s044_filter_edge.asset.read',
+    'create': 'extension.com_example_s044_filter_edge.asset.create',
+    'update': 'extension.com_example_s044_filter_edge.asset.update',
   },
   'fields': [
     {
@@ -39,14 +38,14 @@ Map<String, dynamic> _docType() => {
       'required': false,
       'maxLength': 100,
       'label': 'Category',
-      'labelKey': 'extension.com_example.s044_filter_edge.asset.field.category',
+      'labelKey': 'extension.com_example_s044_filter_edge.asset.field.category',
     },
     {
       'name': 'amount',
       'type': 'integer',
       'required': true,
       'label': 'Amount',
-      'labelKey': 'extension.com_example.s044_filter_edge.asset.field.amount',
+      'labelKey': 'extension.com_example_s044_filter_edge.asset.field.amount',
     },
     {
       'name': 'secretTag',
@@ -55,17 +54,20 @@ Map<String, dynamic> _docType() => {
       'maxLength': 120,
       'label': 'Secret tag',
       'labelKey':
-          'extension.com_example.s044_filter_edge.asset.field.secret_tag',
+          'extension.com_example_s044_filter_edge.asset.field.secret_tag',
     },
   ],
-  'ui': {'listColumns': ['category', 'amount'], 'formFields': ['category', 'amount']},
+  'ui': {
+    'listColumns': ['category', 'amount'],
+    'formFields': ['category', 'amount', 'secretTag'],
+  },
 };
 
 Map<String, dynamic> _report() => {
   'id': 'category_totals',
   'docType': 'Asset',
   'label': 'Category totals',
-  'labelKey': 'extension.com_example.s044_filter_edge.report.category_totals',
+  'labelKey': 'extension.com_example_s044_filter_edge.report.category_totals',
   'filters': ['category'],
   'groupBy': 'category',
   'sortBy': 'category',
@@ -76,7 +78,7 @@ Map<String, dynamic> _report() => {
       'operation': 'count',
       'label': 'Count',
       'labelKey':
-          'extension.com_example.s044_filter_edge.report.category_totals.count',
+          'extension.com_example_s044_filter_edge.report.category_totals.count',
     },
     {
       'id': 'total',
@@ -84,7 +86,7 @@ Map<String, dynamic> _report() => {
       'field': 'amount',
       'label': 'Total',
       'labelKey':
-          'extension.com_example.s044_filter_edge.report.category_totals.total',
+          'extension.com_example_s044_filter_edge.report.category_totals.total',
     },
   ],
 };
@@ -172,17 +174,14 @@ void main() {
 
       expect(omittedFilters.rowCount, 2);
       expect(emptyFilters.rowCount, 2);
-      expect(
-        emptyFilters.groups.map((group) => group.key),
-        [null, _visibleCategorySentinel],
-      );
-      expect(
-        emptyFilters.groups.map((group) => group.aggregates),
-        [
-          {'count': 1, 'total': 11},
-          {'count': 1, 'total': 19},
-        ],
-      );
+      expect(emptyFilters.groups.map((group) => group.key), [
+        null,
+        _visibleCategorySentinel,
+      ]);
+      expect(emptyFilters.groups.map((group) => group.aggregates), [
+        {'count': 1, 'total': 11},
+        {'count': 1, 'total': 19},
+      ]);
       expect(
         omittedFilters.groups.map((group) => group.aggregates).toList(),
         emptyFilters.groups.map((group) => group.aggregates).toList(),

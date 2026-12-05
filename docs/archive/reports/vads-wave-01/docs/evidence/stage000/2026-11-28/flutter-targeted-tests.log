@@ -1,0 +1,97 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart
+00:00 +0: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: (setUpAll)
+00:00 +0: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: standalone in-memory queue permits a second local SQLite file
+00:00 +1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:02 +2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:03 +3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:03 +4: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:04 +5: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:05 +6: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:06 +7: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:06 +8: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:06 +9: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:07 +10: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:08 +11: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:08 +12: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:09 +13: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:09 +14: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:10 +15: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:10 +16: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:11 +17: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:11 +18: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:11 +19: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Changed Host profile identity stops sync before queue attempts
+00:11 +20: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: cold app creates a local owner without Host or network
+00:12 +21: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: cold app creates a local owner without Host or network
+00:14 +22: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: cold app creates a local owner without Host or network
+00:16 +23: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: cold app creates a local owner without Host or network
+00:17 +24: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: cold app creates a local owner without Host or network
+00:17 +25: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: DocType Builder saves declarative numbering settings
+00:17 +26: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: v14 migration preserves Host-pending data and never opens its queue
+00:17 +27: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: v14 migration preserves Host-pending data and never opens its queue
+error SqfliteFfiException(sqlite_error: 1, , SqliteException(1): while executing, table local_users already exists, SQL logic error (code 1)
+  Causing statement (at position 19):       CREATE TABLE local_users (
+        user_id TEXT PRIMARY KEY NOT NULL,
+        workspace_id TEXT NOT NULL,
+        username TEXT NOT NULL,
+        username_key TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        password_verifier TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role = 'OWNER'),
+        state TEXT NOT NULL CHECK (state IN ('ACTIVE', 'DISABLED')),
+        created_at_utc TEXT NOT NULL,
+        updated_at_utc TEXT NOT NULL,
+        FOREIGN KEY (workspace_id) REFERENCES local_workspace(workspace_id)
+          ON DELETE CASCADE
+      )
+    , parameters: }) DatabaseException(SqliteException(1): while executing, table local_users already exists, SQL logic error (code 1)
+  Causing statement (at position 19):       CREATE TABLE local_users (
+        user_id TEXT PRIMARY KEY NOT NULL,
+        workspace_id TEXT NOT NULL,
+        username TEXT NOT NULL,
+        username_key TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        password_verifier TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role = 'OWNER'),
+        state TEXT NOT NULL CHECK (state IN ('ACTIVE', 'DISABLED')),
+        created_at_utc TEXT NOT NULL,
+        updated_at_utc TEXT NOT NULL,
+        FOREIGN KEY (workspace_id) REFERENCES local_workspace(workspace_id)
+          ON DELETE CASCADE
+      )
+    , parameters: ) sql '      CREATE TABLE local_users (
+        user_id TEXT PRIMARY KEY NOT NULL,
+        workspace_id TEXT NOT NULL,
+        username TEXT NOT NULL,
+        username_key TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        password_verifier TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role = 'OWNER'),
+        state TEXT NOT NULL CHECK (state IN ('ACTIVE', 'DISABLED')),
+        created_at_utc TEXT NOT NULL,
+        updated_at_utc TEXT NOT NULL,
+        FOREIGN KEY (workspace_id) REFERENCES local_workspace(workspace_id)
+          ON DELETE CASCADE
+      )
+    ' {details: {database: {path: C:\Users\User\AppData\Local\Temp\ventio_stage000_d540334f\extensions.sqlite3, id: 11, readOnly: false, singleInstance: true}}} during open, closing...
+00:20 +28: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: v14 migration preserves Host-pending data and never opens its queue
+00:20 +29: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: v14 migration preserves Host-pending data and never opens its queue
+00:21 +30: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: v14 migration preserves Host-pending data and never opens its queue
+00:21 +31: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Offline record saves enqueue a durable Host command
+00:22 +32: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: SQLite transaction rolls back record and schema changes on failure
+00:22 +33: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: SQLite transaction rolls back record and schema changes on failure
+00:22 +34: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: SQLite transaction rolls back record and schema changes on failure
+00:23 +35: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: SQLite transaction rolls back record and schema changes on failure
+00:23 +36: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: SQLite transaction rolls back record and schema changes on failure
+00:25 +37: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: SQLite transaction rolls back record and schema changes on failure
+00:25 +38: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: SQLite transaction rolls back record and schema changes on failure
+00:26 +38: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Printing refreshes an accepted record from its exact Host scope
+Helvetica-Bold has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+00:26 +39: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: SQLite transaction rolls back record and schema changes on failure
+00:26 +40: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: SQLite transaction rolls back record and schema changes on failure
+00:27 +41: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: SQLite transaction rolls back record and schema changes on failure
+00:27 +42: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: SQLite transaction rolls back record and schema changes on failure
+00:27 +43: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: SQLite transaction rolls back record and schema changes on failure
+00:33 +44: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Standalone Extension Builder creates and runs local data with networking disabled
+00:35 +45: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: (tearDownAll)
+00:35 +45: All tests passed!

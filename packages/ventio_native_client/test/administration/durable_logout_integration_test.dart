@@ -6,6 +6,8 @@ import 'package:ventio_native_client/src/administration/account_sign_in.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/host/host_credentials.dart';
 
+import '../support/real_loopback_http.dart';
+
 class MemoryBackend implements HostCredentialBackend {
   final values = <String, String>{};
 
@@ -24,6 +26,7 @@ class MemoryBackend implements HostCredentialBackend {
 }
 
 void main() {
+  useRealLoopbackHttpForSuite();
   final enrollment = 'a' * 43;
   final oldSession = 'b' * 43;
   final newSession = 'c' * 43;

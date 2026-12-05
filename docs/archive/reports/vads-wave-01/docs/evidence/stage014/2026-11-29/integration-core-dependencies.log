@@ -1,0 +1,9 @@
+Resolving dependencies...
+Downloading packages...
++ collection 1.19.1
++ crypto 3.0.8
++ cryptography 2.9.0
++ ffi 2.2.0
++ meta 1.19.0
++ typed_data 1.4.0
+Changed 6 dependencies!

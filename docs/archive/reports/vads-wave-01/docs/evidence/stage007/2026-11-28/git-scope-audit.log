@@ -1,0 +1,72 @@
+COMMAND=git diff --check
+DIFF_CHECK_EXIT=0
+COMMAND=git status --short --untracked-files=all
+ M .gitattributes
+ M .gitignore
+ M Progress.html
+ M packages/ventio_core/lib/src/metadata.dart
+ M packages/ventio_core/test/all_tests.dart
+ M packages/ventio_native_client/lib/src/application_builder/parts/doctype_builder.part.dart
+ M packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart
+ M packages/ventio_native_client/lib/src/application_runtime/parts/dynamic_record_pages.part.dart
+ M packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart
+ M packages/ventio_native_client/test/application_builder/extension_studio_test.dart
+ M packages/ventio_native_client/test/application_manager/extension_store_test.dart
+ M tools/progress/progress-data.json
+?? docs/evidence/stage007/2026-11-28/builder-authoring-isolated-1.log
+?? docs/evidence/stage007/2026-11-28/builder-form-tests-1.log
+?? docs/evidence/stage007/2026-11-28/builder-form-tests-2.log
+?? docs/evidence/stage007/2026-11-28/core-analyze-1.log
+?? docs/evidence/stage007/2026-11-28/core-contract-tests-1.log
+?? docs/evidence/stage007/2026-11-28/flutter-crash-1.log
+?? docs/evidence/stage007/2026-11-28/form-isolated-1.log
+?? docs/evidence/stage007/2026-11-28/form-isolated-2.log
+?? docs/evidence/stage007/2026-11-28/form-isolated-3.log
+?? docs/evidence/stage007/2026-11-28/form-isolated-4.log
+?? docs/evidence/stage007/2026-11-28/format-check-1.log
+?? docs/evidence/stage007/2026-11-28/format-check-2.log
+?? docs/evidence/stage007/2026-11-28/format-check-3.log
+?? docs/evidence/stage007/2026-11-28/git-scope-audit.log
+?? docs/evidence/stage007/2026-11-28/native-analyze-1.log
+?? docs/evidence/stage007/2026-11-28/native-analyze-2.log
+?? docs/evidence/stage007/2026-11-28/store-tests-1.log
+?? docs/evidence/stage007/2026-11-28/store-tests-2.log
+?? docs/verification/STAGE007_DEFAULT_VALUES_ACCEPTANCE.md
+COMMAND=git diff --name-only
+.gitattributes
+.gitignore
+Progress.html
+packages/ventio_core/lib/src/metadata.dart
+packages/ventio_core/test/all_tests.dart
+packages/ventio_native_client/lib/src/application_builder/parts/doctype_builder.part.dart
+packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart
+packages/ventio_native_client/lib/src/application_runtime/parts/dynamic_record_pages.part.dart
+packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart
+packages/ventio_native_client/test/application_builder/extension_studio_test.dart
+packages/ventio_native_client/test/application_manager/extension_store_test.dart
+tools/progress/progress-data.json
+COMMAND=git ls-files --others --exclude-standard
+docs/evidence/stage007/2026-11-28/builder-authoring-isolated-1.log
+docs/evidence/stage007/2026-11-28/builder-form-tests-1.log
+docs/evidence/stage007/2026-11-28/builder-form-tests-2.log
+docs/evidence/stage007/2026-11-28/core-analyze-1.log
+docs/evidence/stage007/2026-11-28/core-contract-tests-1.log
+docs/evidence/stage007/2026-11-28/flutter-crash-1.log
+docs/evidence/stage007/2026-11-28/form-isolated-1.log
+docs/evidence/stage007/2026-11-28/form-isolated-2.log
+docs/evidence/stage007/2026-11-28/form-isolated-3.log
+docs/evidence/stage007/2026-11-28/form-isolated-4.log
+docs/evidence/stage007/2026-11-28/format-check-1.log
+docs/evidence/stage007/2026-11-28/format-check-2.log
+docs/evidence/stage007/2026-11-28/format-check-3.log
+docs/evidence/stage007/2026-11-28/git-scope-audit.log
+docs/evidence/stage007/2026-11-28/native-analyze-1.log
+docs/evidence/stage007/2026-11-28/native-analyze-2.log
+docs/evidence/stage007/2026-11-28/store-tests-1.log
+docs/evidence/stage007/2026-11-28/store-tests-2.log
+docs/verification/STAGE007_DEFAULT_VALUES_ACCEPTANCE.md
+COMMAND=git rev-parse HEAD
+dfa94e9bc477f5069857cd4a3152ef70404dfd7b
+COMMAND=git ls-remote origin feature and main refs
+dfa94e9bc477f5069857cd4a3152ef70404dfd7b	refs/heads/codex/stage000-control-center
+10479eb7b017b91b0952b43dc7a95bd1031457ee	refs/heads/main

@@ -1,0 +1,4 @@
+Command: cd packages/ventio_native_client && flutter test --no-pub test/application_manager/stage009_constraints_test.dart --reporter expanded
+Exit code: nonzero (test failed; the test runner emitted no shell exit value in the retained interactive capture)
+Observed failure: a competing handle raised SqfliteFfiException / SQLite code 5 at BEGIN IMMEDIATE (database is locked), before the uniqueness validator ran.
+Interpretation: not accepted as evidence of duplicate prevention. Added bounded retry for SQLite BUSY/LOCKED; subsequent exact-code race test and three repeated runs all passed.

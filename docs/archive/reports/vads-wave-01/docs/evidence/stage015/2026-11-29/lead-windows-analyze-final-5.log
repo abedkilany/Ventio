@@ -1,0 +1,5 @@
+Analyzing ventio_native_client...                               
+
+   info - The import of 'package:sqflite_common/sqlite_api.dart' is unnecessary because all of the used elements are also provided by the import of 'package:sqflite_common_ffi/sqflite_ffi.dart'. Try removing the import directive - test\platform\attachments\local_record_attachment_service_test.dart:7:8 - unnecessary_import
+
+1 issue found. (ran in 6.3s)

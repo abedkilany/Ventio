@@ -8,6 +8,8 @@ import 'package:ventio_native_client/src/application_manager/local_extension_sto
 import 'package:ventio_native_client/src/host/host_credentials.dart';
 import 'package:ventio_native_client/src/application_manager/host_extension_packages.dart';
 
+import '../support/real_loopback_http.dart';
+
 class _ProtectedBackend implements HostCredentialBackend {
   final values = <String, String>{};
   @override
@@ -24,6 +26,7 @@ class _ProtectedBackend implements HostCredentialBackend {
 }
 
 void main() {
+  useRealLoopbackHttpForSuite();
   const password = 'Offline password phrase 42!';
   late String verifier;
   setUpAll(() async {

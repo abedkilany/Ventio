@@ -1,0 +1,815 @@
+{
+  "run_id": "20261203T065659989Z",
+  "archive_sha256": "541e03b8b24574f0fbe3439256673a10ae7932a66776222640911a0638862e76",
+  "native_log_sha256": "86a3826f13b483f4507ac6800ac093625685b0d679910c48205fd09285aaa669",
+  "source": "Owner reuploaded original archive; exact hash matched. Flutter JSON events: visible testDone, not skipped, result != success. Join by testID to testStart and suite path. Paths relative to packages/ventio_native_client. This is the full original failed-case inventory, not the already reconciled remaining subset.",
+  "count": 161,
+  "files": 54,
+  "cases": [
+    {
+      "id": 124,
+      "path": "test/administration/account_sign_in_test.dart",
+      "selector": "Unified sign-in falls back only when Host is unreachable"
+    },
+    {
+      "id": 125,
+      "path": "test/administration/account_sign_in_test.dart",
+      "selector": "Reachable Host denial clears offline authorization and retains enrolled device proof"
+    },
+    {
+      "id": 18,
+      "path": "test/administration/durable_logout_integration_test.dart",
+      "selector": "Online logout revokes session and preserves enrollment"
+    },
+    {
+      "id": 20,
+      "path": "test/administration/durable_logout_integration_test.dart",
+      "selector": "Retry revokes old session without touching new session"
+    },
+    {
+      "id": 21,
+      "path": "test/administration/durable_logout_integration_test.dart",
+      "selector": "Unconfirmed logout response retains pending revocation"
+    },
+    {
+      "id": 22,
+      "path": "test/administration/durable_logout_integration_test.dart",
+      "selector": "Interrupted logout resumes cleanup"
+    },
+    {
+      "id": 26,
+      "path": "test/administration/durable_logout_integration_test.dart",
+      "selector": "Concurrent revocation flush sends only one request"
+    },
+    {
+      "id": 44,
+      "path": "test/administration/session_race_test.dart",
+      "selector": "Remembered session restores after vault restart without password"
+    },
+    {
+      "id": 45,
+      "path": "test/administration/session_race_test.dart",
+      "selector": "Shorter Host policy bounds remembered and password offline access"
+    },
+    {
+      "id": 46,
+      "path": "test/administration/session_race_test.dart",
+      "selector": "Unremembered session does not restore"
+    },
+    {
+      "id": 47,
+      "path": "test/administration/session_race_test.dart",
+      "selector": "Remembered session respects offline expiry and logout"
+    },
+    {
+      "id": 48,
+      "path": "test/administration/session_race_test.dart",
+      "selector": "Remembered session rejects pending logout and clock rollback"
+    },
+    {
+      "id": 49,
+      "path": "test/administration/session_race_test.dart",
+      "selector": "Login token write failure clears partial session"
+    },
+    {
+      "id": 50,
+      "path": "test/administration/session_race_test.dart",
+      "selector": "Login offline write failure clears partial session"
+    },
+    {
+      "id": 51,
+      "path": "test/administration/session_race_test.dart",
+      "selector": "Failed cleanup leaves durable marker and reopened vault recovers"
+    },
+    {
+      "id": 52,
+      "path": "test/administration/session_race_test.dart",
+      "selector": "Late login cannot restore logged-out session"
+    },
+    {
+      "id": 86,
+      "path": "test/administration/session_race_test.dart",
+      "selector": "Late refresh cannot restore logged-out authorization"
+    },
+    {
+      "id": 114,
+      "path": "test/administration/session_race_test.dart",
+      "selector": "Account invalidation blocks an in-flight refresh"
+    },
+    {
+      "id": 138,
+      "path": "test/administration/session_race_test.dart",
+      "selector": "Valid refresh updates expiry without replacing token"
+    },
+    {
+      "id": 164,
+      "path": "test/application_builder/stage055_custom_actions_builder_test.dart",
+      "selector": "S055-BUILD01 allowed placement and kind matrix has no executable inputs"
+    },
+    {
+      "id": 349,
+      "path": "test/application_builder/stage055_custom_actions_builder_test.dart",
+      "selector": "S055-BUILD02 saves, reopens, exports and installs one same-app action"
+    },
+    {
+      "id": 189,
+      "path": "test/application_manager/extension_store_test.dart",
+      "selector": "Host field masks scrub cached values and constrain partial edits"
+    },
+    {
+      "id": 214,
+      "path": "test/application_manager/extension_store_test.dart",
+      "selector": "Custom fields persist in an owner-bound overlay without rewriting base metadata"
+    },
+    {
+      "id": 225,
+      "path": "test/application_manager/host_extension_packages_test.dart",
+      "selector": "Session verification uses explicit credential without changing vault"
+    },
+    {
+      "id": 226,
+      "path": "test/application_manager/host_extension_packages_test.dart",
+      "selector": "Lists, verifies, and reviews a durable Host candidate"
+    },
+    {
+      "id": 227,
+      "path": "test/application_manager/host_extension_packages_test.dart",
+      "selector": "Discovers the authenticated Host scope without trusting local claims"
+    },
+    {
+      "id": 228,
+      "path": "test/application_manager/host_extension_packages_test.dart",
+      "selector": "Lists Host roles for the requested exact branch"
+    },
+    {
+      "id": 230,
+      "path": "test/application_manager/host_extension_packages_test.dart",
+      "selector": "Sends role changes through the explicit Host routes"
+    },
+    {
+      "id": 231,
+      "path": "test/application_manager/host_extension_packages_test.dart",
+      "selector": "Submits candidates and installs only verified approved packages"
+    },
+    {
+      "id": 232,
+      "path": "test/application_manager/host_extension_packages_test.dart",
+      "selector": "Lists only validated approved package summaries with a bounded cursor"
+    },
+    {
+      "id": 234,
+      "path": "test/application_manager/host_extension_packages_test.dart",
+      "selector": "Rejects a package whose Host digest does not match its metadata"
+    },
+    {
+      "id": 235,
+      "path": "test/application_manager/host_extension_packages_test.dart",
+      "selector": "Queries bounded Host records with explicit filters and paging"
+    },
+    {
+      "id": 236,
+      "path": "test/application_manager/host_extension_packages_test.dart",
+      "selector": "Record query sends an exact Host record selector"
+    },
+    {
+      "id": 237,
+      "path": "test/application_manager/host_extension_packages_test.dart",
+      "selector": "Record query sends a keyset continuation cursor"
+    },
+    {
+      "id": 238,
+      "path": "test/application_manager/host_extension_packages_test.dart",
+      "selector": "Report query sends fixed metadata selectors and parses exact results"
+    },
+    {
+      "id": 253,
+      "path": "test/application_manager/s010_s014_schema_migration_test.dart",
+      "selector": "fresh local store creates the combined v25 schema"
+    },
+    {
+      "id": 254,
+      "path": "test/application_manager/s010_s014_schema_migration_test.dart",
+      "selector": "upgrades v16 to v25 without losing local data"
+    },
+    {
+      "id": 316,
+      "path": "test/application_manager/s010_s014_schema_migration_test.dart",
+      "selector": "upgrades independent S010 v17 to v25 without losing local data"
+    },
+    {
+      "id": 331,
+      "path": "test/application_manager/s010_s014_schema_migration_test.dart",
+      "selector": "upgrades independent S014 v17 to v25 without losing local data"
+    },
+    {
+      "id": 343,
+      "path": "test/application_manager/s010_s014_schema_migration_test.dart",
+      "selector": "upgrades S010-only v18 to v25 without losing local data"
+    },
+    {
+      "id": 353,
+      "path": "test/application_manager/s010_s014_schema_migration_test.dart",
+      "selector": "upgrades v20 to v25 without losing local data"
+    },
+    {
+      "id": 295,
+      "path": "test/application_manager/stage010_relationships_test.dart",
+      "selector": "version sixteen database upgrade creates relationship storage"
+    },
+    {
+      "id": 312,
+      "path": "test/application_manager/stage011_child_tables_test.dart",
+      "selector": "owned child IDs survive reorder, edit, reopen, and parent update"
+    },
+    {
+      "id": 333,
+      "path": "test/application_manager/stage011_child_tables_test.dart",
+      "selector": "field projection hides child identities and a denied nested patch is atomic"
+    },
+    {
+      "id": 348,
+      "path": "test/application_manager/stage011_child_tables_test.dart",
+      "selector": "v19 local child rows receive stable IDs during upgrade"
+    },
+    {
+      "id": 354,
+      "path": "test/application_manager/stage011_child_tables_test.dart",
+      "selector": "child IDs cannot be supplied or transferred across parents"
+    },
+    {
+      "id": 356,
+      "path": "test/application_manager/stage011_child_tables_test.dart",
+      "selector": "empty and maximum bounded child lists persist; oversized input fails"
+    },
+    {
+      "id": 339,
+      "path": "test/application_manager/stage013_calculations_test.dart",
+      "selector": "exact calculations recompute with inputs and preserve row identity"
+    },
+    {
+      "id": 469,
+      "path": "test/application_manager/stage014_numbering_test.dart",
+      "selector": "S014-AC06 monthly period changes and safe explicit reset"
+    },
+    {
+      "id": 488,
+      "path": "test/application_manager/stage014_numbering_test.dart",
+      "selector": "S014-AC07 invalid and changed duplicate configuration is rejected"
+    },
+    {
+      "id": 496,
+      "path": "test/application_manager/stage034_shared_operations_test.dart",
+      "selector": "S034-SVC-02 target field update is one CAS with one audit/history append"
+    },
+    {
+      "id": 572,
+      "path": "test/application_manager/stage034_shared_operations_test.dart",
+      "selector": "S034-SCOPE-01 shared-operation request cannot select source route or scope"
+    },
+    {
+      "id": 621,
+      "path": "test/application_manager/stage034_shared_operations_test.dart",
+      "selector": "S034-UPGRADE-01 incompatible, disabled, and uninstalled targets fail generically after install"
+    },
+    {
+      "id": 499,
+      "path": "test/application_manager/stage047_record_revision_history_test.dart",
+      "selector": "create update no-op delete history is ordered by sequence at equal timestamps"
+    },
+    {
+      "id": 517,
+      "path": "test/application_manager/stage047_record_revision_history_test.dart",
+      "selector": "history append failure rolls back mutation and stale edits add nothing"
+    },
+    {
+      "id": 523,
+      "path": "test/application_manager/stage047_record_revision_history_test.dart",
+      "selector": "concurrent stale updates yield one winner and one history revision"
+    },
+    {
+      "id": 533,
+      "path": "test/application_manager/stage047_record_revision_history_test.dart",
+      "selector": "member history uses live row and field policy with redaction and revocation"
+    },
+    {
+      "id": 538,
+      "path": "test/application_manager/stage047_record_revision_history_test.dart",
+      "selector": "history retention enforces per-record cap and age from the store clock"
+    },
+    {
+      "id": 547,
+      "path": "test/application_manager/stage047_record_revision_history_test.dart",
+      "selector": "workspace retention prunes fixture rows on a real audited mutation"
+    },
+    {
+      "id": 562,
+      "path": "test/application_manager/stage047_record_revision_history_test.dart",
+      "selector": "backup restore preserves history and S020 pending marker after reauthentication"
+    },
+    {
+      "id": 519,
+      "path": "test/application_manager/stage048_navigation_metadata_test.dart",
+      "selector": "route identity is stable across package versions"
+    },
+    {
+      "id": 535,
+      "path": "test/application_manager/stage048_navigation_metadata_test.dart",
+      "selector": "member catalog and direct target require both existing read grants"
+    },
+    {
+      "id": 546,
+      "path": "test/application_manager/stage050_grid_preferences_test.dart",
+      "selector": "S050 read reprojects preferences after live S043 revocation and schema change"
+    },
+    {
+      "id": 550,
+      "path": "test/application_manager/stage054_conditional_visibility_test.dart",
+      "selector": "S054-DECL-03 enforces exact scalar operand types"
+    },
+    {
+      "id": 552,
+      "path": "test/application_manager/stage054_conditional_visibility_test.dart",
+      "selector": "S054-REF-01 preflights all typed scalar references and dependency graph"
+    },
+    {
+      "id": 553,
+      "path": "test/application_manager/stage054_conditional_visibility_test.dart",
+      "selector": "S054-VALID-01 service enforces conditional requiredness atomically"
+    },
+    {
+      "id": 564,
+      "path": "test/application_runtime/dynamic_record_form_page_test.dart",
+      "selector": "record form renders only fields in an authorized projection"
+    },
+    {
+      "id": 565,
+      "path": "test/application_runtime/dynamic_record_form_page_test.dart",
+      "selector": "record form clears values when projection becomes redacted"
+    },
+    {
+      "id": 571,
+      "path": "test/application_runtime/dynamic_record_grid_page_test.dart",
+      "selector": "S050 validates text and numeric edits at the trusted write boundary"
+    },
+    {
+      "id": 604,
+      "path": "test/application_runtime/dynamic_record_grid_page_test.dart",
+      "selector": "S050 keyboard focus traverses cells and Escape cancels editing"
+    },
+    {
+      "id": 616,
+      "path": "test/application_runtime/dynamic_record_grid_page_test.dart",
+      "selector": "S050 member grid omits S043-denied field names and values"
+    },
+    {
+      "id": 680,
+      "path": "test/application_runtime/dynamic_record_grid_page_test.dart",
+      "selector": "S050 child reorder and edits save once through parent aggregate"
+    },
+    {
+      "id": 696,
+      "path": "test/application_runtime/dynamic_record_grid_page_test.dart",
+      "selector": "S050 uses stable ties and stops at 1,000 with generic lookahead"
+    },
+    {
+      "id": 579,
+      "path": "test/application_runtime/dynamic_record_revision_history_page_test.dart",
+      "selector": "owner opens authorized record history from the real details route"
+    },
+    {
+      "id": 600,
+      "path": "test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart",
+      "selector": "S049 persisted rows reload into the reopened local list"
+    },
+    {
+      "id": 658,
+      "path": "test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart",
+      "selector": "S049 member list omits denied rows and fields in rendered semantics"
+    },
+    {
+      "id": 961,
+      "path": "test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart",
+      "selector": "S049 empty and failed queries present safe states"
+    },
+    {
+      "id": 987,
+      "path": "test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart",
+      "selector": "S049 pagination semantics and keyboard actions work both ways"
+    },
+    {
+      "id": 1051,
+      "path": "test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart",
+      "selector": "S049 detail edit returns changed and reloads the retained page"
+    },
+    {
+      "id": 603,
+      "path": "test/application_runtime/stage049_dynamic_record_list_page_test.dart",
+      "selector": "S049 local pages are bounded, deterministic and accessible"
+    },
+    {
+      "id": 620,
+      "path": "test/application_runtime/stage049_dynamic_record_list_page_test.dart",
+      "selector": "S049 detail return keeps page and refresh reconciles delete"
+    },
+    {
+      "id": 619,
+      "path": "test/application_runtime/stage054_conditional_visibility_page_test.dart",
+      "selector": "S054-TOGGLE-01 reevaluates visibility, enabled, and required state"
+    },
+    {
+      "id": 681,
+      "path": "test/application_runtime/stage054_conditional_visibility_page_test.dart",
+      "selector": "S054-NULL-01 missing and null match; empty remains distinct"
+    },
+    {
+      "id": 971,
+      "path": "test/application_runtime/stage054_conditional_visibility_page_test.dart",
+      "selector": "S054-NULL-02 false, zero, and typed scalar values reevaluate at runtime"
+    },
+    {
+      "id": 997,
+      "path": "test/application_runtime/stage054_conditional_visibility_page_test.dart",
+      "selector": "S054-HIDE-01 hidden edit values persist and are not submitted"
+    },
+    {
+      "id": 1054,
+      "path": "test/application_runtime/stage054_conditional_visibility_page_test.dart",
+      "selector": "S054-REQ-01 requiredWhileVisible blocks UI save only while visible"
+    },
+    {
+      "id": 1110,
+      "path": "test/application_runtime/stage054_conditional_visibility_page_test.dart",
+      "selector": "S054-PERM-01 unreadable S043 condition source fails closed"
+    },
+    {
+      "id": 628,
+      "path": "test/application_runtime/stage055_custom_actions_runtime_test.dart",
+      "selector": "S055-RUN01 trusted list action resolves and opens an installed same-app target"
+    },
+    {
+      "id": 648,
+      "path": "test/audit/local_audit_record_noop_test.dart",
+      "selector": "same-value record update is a no-op while a meaningful update audits once"
+    },
+    {
+      "id": 654,
+      "path": "test/audit/local_audit_trail_test.dart",
+      "selector": "real record, identity, role, permission, and package mutations append durable correlated events"
+    },
+    {
+      "id": 655,
+      "path": "test/audit/local_audit_trail_test.dart",
+      "selector": "real package install and update transactions append once while failed and no-op imports append none"
+    },
+    {
+      "id": 695,
+      "path": "test/audit/local_audit_trail_test.dart",
+      "selector": "SQLite writer contention leaves one committed correlated record update"
+    },
+    {
+      "id": 923,
+      "path": "test/audit/local_audit_trail_test.dart",
+      "selector": "backup restore preserves audit identity and Host-pending metadata behind owner reauthentication"
+    },
+    {
+      "id": 693,
+      "path": "test/database/local_transaction_safety_test.dart",
+      "selector": "local connection applies durable SQLite configuration and foreign keys"
+    },
+    {
+      "id": 865,
+      "path": "test/host/host_setup_migration_test.dart",
+      "selector": "Version 13 migration preserves existing Host profile"
+    },
+    {
+      "id": 913,
+      "path": "test/host/host_transport_test.dart",
+      "selector": "Sends the canonical command with bearer auth and parses a receipt"
+    },
+    {
+      "id": 914,
+      "path": "test/host/host_transport_test.dart",
+      "selector": "A valid Host rejection receipt remains a Host response"
+    },
+    {
+      "id": 915,
+      "path": "test/host/host_transport_test.dart",
+      "selector": "Redirect responses are not followed"
+    },
+    {
+      "id": 916,
+      "path": "test/host/host_transport_test.dart",
+      "selector": "Authenticated Host errors retain validated correlation references"
+    },
+    {
+      "id": 962,
+      "path": "test/identity/local_authentication_session_test.dart",
+      "selector": "operation grants are live, deny wins, and unknown keys fail closed"
+    },
+    {
+      "id": 993,
+      "path": "test/identity/local_operation_boundary_test.dart",
+      "selector": "catalog and lifecycle entry points enforce extensions keys directly"
+    },
+    {
+      "id": 1030,
+      "path": "test/identity/local_operation_boundary_test.dart",
+      "selector": "package edit, install, update, and uninstall enforce manage grants"
+    },
+    {
+      "id": 1037,
+      "path": "test/identity/local_operation_boundary_test.dart",
+      "selector": "relationship and numbering variants deny missing grants before writes"
+    },
+    {
+      "id": 973,
+      "path": "test/identity/local_password_protection_test.dart",
+      "selector": "workspace backup excludes owner and recovery verifiers"
+    },
+    {
+      "id": 975,
+      "path": "test/identity/local_password_protection_test.dart",
+      "selector": "upgraded workspace provisions one recovery code under concurrent sign-in sessions"
+    },
+    {
+      "id": 1038,
+      "path": "test/identity/local_password_protection_test.dart",
+      "selector": "owner recovery preserves workspace and rotates single-use material"
+    },
+    {
+      "id": 974,
+      "path": "test/identity/local_role_administration_test.dart",
+      "selector": "v26 migration assigns every existing user and preserves identity data"
+    },
+    {
+      "id": 1040,
+      "path": "test/identity/local_user_administration_test.dart",
+      "selector": "v25 upgrade preserves owner credentials and unrelated Host data"
+    },
+    {
+      "id": 1042,
+      "path": "test/identity/local_user_administration_test.dart",
+      "selector": "failed v25 migration rolls back before a successful retry"
+    },
+    {
+      "id": 1108,
+      "path": "test/platform/backup/local_workspace_restore_service_test.dart",
+      "selector": "restored workspace gate requires setting owner credentials"
+    },
+    {
+      "id": 1085,
+      "path": "test/platform/stage048_navigation_customization_test.dart",
+      "selector": "owner and verified member can enter only current catalog routes"
+    },
+    {
+      "id": 1121,
+      "path": "test/platform/stage048_navigation_customization_test.dart",
+      "selector": "resume after access revocation clears a selected nested route"
+    },
+    {
+      "id": 1184,
+      "path": "test/platform/stage048_navigation_customization_test.dart",
+      "selector": "production Extension Studio opens only a manifest entry point DocType"
+    },
+    {
+      "id": 1190,
+      "path": "test/platform/stage048_navigation_customization_test.dart",
+      "selector": "production direct route rechecks current member records permission"
+    },
+    {
+      "id": 1091,
+      "path": "test/platform/stage048_navigation_lifecycle_test.dart",
+      "selector": "production navigation groups two apps and orders declared pages from metadata"
+    },
+    {
+      "id": 1094,
+      "path": "test/platform/stage048_navigation_lifecycle_test.dart",
+      "selector": "disabled selected application clears nested page and survives store reopen"
+    },
+    {
+      "id": 1100,
+      "path": "test/platform/stage048_navigation_revocation_test.dart",
+      "selector": "production member route clears nested protected state after grant revocation and resume"
+    },
+    {
+      "id": 1107,
+      "path": "test/platform/stage048_navigation_target_security_test.dart",
+      "selector": "direct initial target to a non-entryPoint DocType is rejected"
+    },
+    {
+      "id": 1118,
+      "path": "test/platform/stage048_navigation_target_security_test.dart",
+      "selector": "declared direct target still requires current records-read permission"
+    },
+    {
+      "id": 1120,
+      "path": "test/platform/standalone_foundation_test.dart",
+      "selector": "cold app creates a local owner without Host or network"
+    },
+    {
+      "id": 1165,
+      "path": "test/records/stage052_search_filters_test.dart",
+      "selector": "S052-TYPE-01 typed scalar operators use declared field types"
+    },
+    {
+      "id": 1166,
+      "path": "test/records/stage052_search_filters_test.dart",
+      "selector": "S052-SEM-01 text, empty, null, and global search semantics are explicit"
+    },
+    {
+      "id": 1168,
+      "path": "test/records/stage052_search_filters_test.dart",
+      "selector": "S052-COMPOSE-01 AND/OR groups compose and preflight every branch"
+    },
+    {
+      "id": 1170,
+      "path": "test/records/stage052_search_filters_test.dart",
+      "selector": "S052-FIELD-01 and S052-ROW-01 deny before filter or search evaluation"
+    },
+    {
+      "id": 1174,
+      "path": "test/records/stage052_search_filters_test.dart",
+      "selector": "S052-INJECT-01 treats wildcard and SQL-shaped text as literal values"
+    },
+    {
+      "id": 1177,
+      "path": "test/records/stage052_search_filters_test.dart",
+      "selector": "S052-INVALID-01 rejects malformed trees, unsupported operators and values"
+    },
+    {
+      "id": 1185,
+      "path": "test/records/stage052_search_filters_test.dart",
+      "selector": "S052-BOUNDS-01 bounds full query text, tree shape, and scoped scan"
+    },
+    {
+      "id": 1188,
+      "path": "test/records/stage052_search_filters_test.dart",
+      "selector": "S052-PAGE-01 applies conditions before S049 offset and stable ties"
+    },
+    {
+      "id": 1191,
+      "path": "test/records/stage052_search_filters_test.dart",
+      "selector": "S052-LOCAL-01 uses only standalone local state and preserves legacy listRecords"
+    },
+    {
+      "id": 1182,
+      "path": "test/records/stage053_sorting_grouping_test.dart",
+      "selector": "S053-SORT01 declared scalar fields use typed ascending and descending order"
+    },
+    {
+      "id": 1186,
+      "path": "test/records/stage053_sorting_grouping_test.dart",
+      "selector": "S053-NULL01 null and missing sort last both ways; empty stays distinct"
+    },
+    {
+      "id": 1189,
+      "path": "test/records/stage053_sorting_grouping_test.dart",
+      "selector": "S053-TIE01 up to three sort keys have a stable record ID tie break"
+    },
+    {
+      "id": 1192,
+      "path": "test/records/stage053_sorting_grouping_test.dart",
+      "selector": "S053-PAGE01 concatenated sorted pages have no duplicates or omissions"
+    },
+    {
+      "id": 1200,
+      "path": "test/records/stage053_sorting_grouping_test.dart",
+      "selector": "S053-GROUP01 counts the full authorized filtered set before page slicing"
+    },
+    {
+      "id": 1207,
+      "path": "test/records/stage053_sorting_grouping_test.dart",
+      "selector": "S053-GROUP02 null and missing share a group while empty is separate"
+    },
+    {
+      "id": 1209,
+      "path": "test/records/stage053_sorting_grouping_test.dart",
+      "selector": "S053-PERM01 hidden sort and group keys deny before exposing order or counts"
+    },
+    {
+      "id": 1211,
+      "path": "test/records/stage053_sorting_grouping_test.dart",
+      "selector": "S053-PERM02 group totals exclude S042-denied rows for the current member"
+    },
+    {
+      "id": 1213,
+      "path": "test/records/stage053_sorting_grouping_test.dart",
+      "selector": "S053-PERM03 S041 record-read denial returns no query result"
+    },
+    {
+      "id": 1221,
+      "path": "test/records/stage053_sorting_grouping_test.dart",
+      "selector": "S053-QUERY01 undeclared keys and more than three sort terms fail closed"
+    },
+    {
+      "id": 1222,
+      "path": "test/records/stage053_sorting_grouping_test.dart",
+      "selector": "S053-BOUND01 exactly 10,000 in-scope rows return complete group counts"
+    },
+    {
+      "id": 1229,
+      "path": "test/records/stage053_sorting_grouping_test.dart",
+      "selector": "S053-BOUND02 more than 10,000 in-scope candidates fail closed"
+    },
+    {
+      "id": 1267,
+      "path": "test/security/stage043_field_permissions_test.dart",
+      "selector": "S043-FIELD-QUERY01 search filter and sort reject unreadable-field inference"
+    },
+    {
+      "id": 1206,
+      "path": "test/security/stage044_direct_navigation_permissions_test.dart",
+      "selector": "S044-NAV01 and S044-DEEP01 denied member cannot bypass section or page gates"
+    },
+    {
+      "id": 1245,
+      "path": "test/security/stage044_direct_navigation_permissions_test.dart",
+      "selector": "S044-CACHE01 and S044-REVOKE01 session change clears report and page state"
+    },
+    {
+      "id": 1220,
+      "path": "test/security/stage044_local_report_999_boundary_test.dart",
+      "selector": "S044-REPORT01 999 authorized projected rows return complete count and sum below the fail-closed limit"
+    },
+    {
+      "id": 1228,
+      "path": "test/security/stage044_local_report_bound_authorization_test.dart",
+      "selector": "S044-BOUND01 999 complete authorized rows succeed but the 1000-row boundary returns no partial report"
+    },
+    {
+      "id": 1234,
+      "path": "test/security/stage044_local_report_bound_authorization_test.dart",
+      "selector": "S044-BOUND02 raw scoped overflow is normalized to the same generic unavailable result"
+    },
+    {
+      "id": 1244,
+      "path": "test/security/stage044_local_report_filter_edge_test.dart",
+      "selector": "S044-FILTER01 omitted and empty maps include all rows while null selects only null-valued projected rows"
+    },
+    {
+      "id": 1282,
+      "path": "test/security/stage044_navigation_report_role_matrix_test.dart",
+      "selector": "S044-MAT01 owner reaches Extension Studio and runs the saved report"
+    },
+    {
+      "id": 1284,
+      "path": "test/security/stage044_navigation_report_role_matrix_test.dart",
+      "selector": "S044-MAT01 explicitly granted member reaches Studio and saved report"
+    },
+    {
+      "id": 1323,
+      "path": "test/security/stage044_navigation_report_role_matrix_test.dart",
+      "selector": "S044-MAT01 anonymous and explicit DENY cannot reach Studio or saved report"
+    },
+    {
+      "id": 1368,
+      "path": "test/security/stage044_navigation_report_role_matrix_test.dart",
+      "selector": "S044-MAT01 member operation-grant matrix denies each missing read key"
+    },
+    {
+      "id": 1291,
+      "path": "test/security/stage045_local_clipboard_boundary_test.dart",
+      "selector": "S045-A03/A04 local diagnostics clipboard copies safe denial only"
+    },
+    {
+      "id": 1298,
+      "path": "test/security/stage045_local_report_result_sensitivity_test.dart",
+      "selector": "S045-A02/A04 local report results disclose only authorized projections"
+    },
+    {
+      "id": 1304,
+      "path": "test/security/stage045_log01_observe_redaction_test.dart",
+      "selector": "S043-LOG01 internal member denial stays generic through production observe"
+    },
+    {
+      "id": 1310,
+      "path": "test/security/stage045_revocation_ui_boundary_test.dart",
+      "selector": "S045-A06 revoked member save clears form and stale detail projection"
+    },
+    {
+      "id": 1322,
+      "path": "test/security/stage045_sensitive_copy_boundary_test.dart",
+      "selector": "S045-A03 ordinary detail copy uses the current authorized projection"
+    },
+    {
+      "id": 1335,
+      "path": "test/security/stage045_sensitive_display_test.dart",
+      "selector": "S045-A01 owner detail is exact and member selectable projection omits sentinel"
+    },
+    {
+      "id": 1367,
+      "path": "test/security/stage045_sensitive_display_test.dart",
+      "selector": "S045-A01 local form clears owner state when the real member projection arrives"
+    },
+    {
+      "id": 1341,
+      "path": "test/security/stage054_condition_authorization_refresh_test.dart",
+      "selector": "S054 resume hides revoked conditions and restores only after reauthorization"
+    },
+    {
+      "id": 1342,
+      "path": "test/security/stage054_condition_authorization_refresh_test.dart",
+      "selector": "S054 unchanged widget rebuild revalidates live condition dependencies"
+    }
+  ]
+}

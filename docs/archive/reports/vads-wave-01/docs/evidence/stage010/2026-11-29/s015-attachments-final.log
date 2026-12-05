@@ -1,0 +1,30 @@
+COMMAND: flutter test --no-pub test/platform/attachments --reporter expanded --timeout 240s
+00:00 +0: loading V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart
+00:00 +0: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: (setUpAll)
+00:00 +0: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC01: on-disk upload, metadata and SHA-256 survive reopen
+00:00 +1: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: upgrades version-1 storage without losing existing attachments
+00:00 +2: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC02: rejects traversal, reserved names and invalid Windows names
+00:00 +3: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC02: rejects unsupported types and disguised executable bytes
+00:00 +4: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC02: per-file and aggregate quota include exact boundary and all scopes
+00:00 +5: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC02: concurrent upload cannot oversubscribe committed quota
+00:00 +6: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC03: service authorization fails closed for every operation
+00:00 +7: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC03: identical record IDs cannot cross owner or record scope
+00:00 +8: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC04: rollback and recovery after AttachmentWritePoint.staged
+00:00 +9: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC04: rollback and recovery after AttachmentWritePoint.published
+00:00 +10: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC04: rollback and recovery after AttachmentWritePoint.metadataInserted
+00:01 +11: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC04: real SQLite trigger abort rolls back published attachment
+00:01 +12: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC04: startup removes crash remnants but preserves valid and unknown files
+00:01 +13: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC05: detects missing, truncated, expanded and modified files
+00:01 +14: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC06: remove and record cascade are scoped and persistent
+00:01 +15: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC07: export is explicit, bounded and refuses overwrite/storage
+00:01 +16: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: (tearDownAll)
+00:07 +16: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: (setUpAll)
+00:07 +16: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: service authorization follows the live local owner session
+00:10 +17: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: record deletion removes attachments through a durable cleanup intent
+00:13 +18: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: failed SQLite deletion keeps intent until recovery confirms the record
+00:16 +19: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: recovery preserves active records and cleans deleted records
+00:19 +20: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: local record detail renders attachments for the signed-in owner
+00:23 +21: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: standalone workspace retries attachment cleanup after startup
+00:26 +22: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: (tearDownAll)
+00:26 +22: All tests passed!
+EXIT_CODE=0

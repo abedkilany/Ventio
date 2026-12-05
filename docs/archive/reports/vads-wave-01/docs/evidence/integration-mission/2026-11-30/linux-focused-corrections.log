@@ -1,0 +1,44 @@
+00:00 +0: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage030_removal_data_protection_test.dart
+00:00 +0: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage030_removal_data_protection_test.dart: (setUpAll)
+00:00 +0: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage030_removal_data_protection_test.dart: retention and attachment impact are visible; archive is verified
+00:03 +1: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage030_removal_data_protection_test.dart: purge requires confirmation and failure leaves records intact
+00:06 +2: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage030_removal_data_protection_test.dart: direct persistence purge rejects an unverified archive
+00:09 +3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage030_removal_data_protection_test.dart: purge rejects records changed after archive creation
+00:12 +4: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage030_removal_data_protection_test.dart: dependent applications block destructive data purge
+00:16 +5: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage030_removal_data_protection_test.dart: (tearDownAll)
+00:16 +5: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage012_hierarchy_test.dart
+00:16 +5: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage012_hierarchy_test.dart: (setUpAll)
+00:16 +5: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage012_hierarchy_test.dart: hierarchy metadata survives package export and install
+00:20 +6: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage012_hierarchy_test.dart: declarative hierarchy validates and survives restart
+00:26 +7: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage012_hierarchy_test.dart: moves preserve descendants and reject cycles and depth overflow
+00:29 +8: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage012_hierarchy_test.dart: parent selector excludes self, descendants, and depth overflow
+00:32 +9: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage012_hierarchy_test.dart: missing and cross-scope parents fail; non-leaf deletion is restricted
+00:35 +10: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage012_hierarchy_test.dart: invalid legacy graph cannot activate hierarchy schema partially
+00:38 +11: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage012_hierarchy_test.dart: native parent selector only shows valid hierarchy choices
+00:42 +12: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage012_hierarchy_test.dart: concurrent opposing moves cannot commit a cycle
+00:48 +13: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage012_hierarchy_test.dart: (tearDownAll)
+00:48 +13: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage035_application_templates_test.dart
+00:49 +13: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage035_application_templates_test.dart: (setUpAll)
+00:49 +13: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage035_application_templates_test.dart: template creates editable independent drafts with unique namespaces
+00:49 +14: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage035_application_templates_test.dart: invalid template IDs and application placeholders are rejected
+00:49 +15: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage035_application_templates_test.dart: template creation cannot replace an existing application ID
+00:49 +16: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage035_application_templates_test.dart: exported template instance installs and opens after restart
+00:49 +17: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage035_application_templates_test.dart: (tearDownAll)
+00:49 +17: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage036_application_cloning_test.dart
+00:50 +17: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage036_application_cloning_test.dart: (setUpAll)
+00:50 +17: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage036_application_cloning_test.dart: clone remaps internal identity, retains dependencies and excludes records
+00:50 +18: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage036_application_cloning_test.dart: namespace collisions and invalid clone targets fail before mutation
+00:50 +19: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage036_application_cloning_test.dart: clone persistence rejects an existing identity atomically
+00:50 +20: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage036_application_cloning_test.dart: clone preview reports separately stored customization overlays
+00:50 +21: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage036_application_cloning_test.dart: (tearDownAll)
+00:50 +21: loading /workspace/Ventio/packages/ventio_native_client/test/platform/workspaces/stage027_sandbox_test.dart
+00:51 +21: /workspace/Ventio/packages/ventio_native_client/test/platform/workspaces/stage027_sandbox_test.dart: (setUpAll)
+00:51 +21: /workspace/Ventio/packages/ventio_native_client/test/platform/workspaces/stage027_sandbox_test.dart: sandbox has separate identity, SQLite, queue and files; reset is empty
+01:00 +22: /workspace/Ventio/packages/ventio_native_client/test/platform/workspaces/stage027_sandbox_test.dart: invalid ownership marker blocks sandbox deletion
+01:06 +23: /workspace/Ventio/packages/ventio_native_client/test/platform/workspaces/stage027_sandbox_test.dart: failed startup removes only its incomplete sandbox folder
+01:09 +24: /workspace/Ventio/packages/ventio_native_client/test/platform/workspaces/stage027_sandbox_test.dart: startup removes crash leftovers but preserves active sandboxes
+01:19 +25: /workspace/Ventio/packages/ventio_native_client/test/platform/workspaces/stage027_sandbox_test.dart: Windows exclusive file lock protects an active sandbox
+  Windows exclusive file-lock semantics require Windows.
+01:22 +25 ~1: /workspace/Ventio/packages/ventio_native_client/test/platform/workspaces/stage027_sandbox_test.dart: sandbox Studio hides shared workspace and Host controls
+01:29 +26 ~1: /workspace/Ventio/packages/ventio_native_client/test/platform/workspaces/stage027_sandbox_test.dart: (tearDownAll)
+01:29 +26 ~1: All tests passed!
