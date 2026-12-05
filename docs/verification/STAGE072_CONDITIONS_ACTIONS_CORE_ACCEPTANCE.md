@@ -21,8 +21,14 @@ kinds are rejected. Action nodes carry explicit record/module/DocType targets
 and finite set-field, create-record, update-record, or stable message-key
 payloads. Validation checks condition types, declared resource identity,
 writable field/type compatibility, assignment uniqueness, update ID reference
-type, and permission string shape. It emits a validation-plan wrapper and has
-no evaluator or side effects.
+type, and permission string shape. The pure evaluator in
+`packages/ventio_core/lib/src/condition_action_graph_evaluator.dart` revalidates
+the graph against the supplied resource catalog, accepts bounded typed
+snapshots, follows true/false/null edges with deterministic path and expression
+budgets, and returns only the selected ordered action-node plan. It performs no
+authorization, persistence, messaging, or other side effects.
+Nullable Boolean field values route to `whenNull`; logical `and`/`or`/`not`
+with null operands fail closed, matching the S071 expression evaluator.
 
 The corresponding authored cases are in
 `packages/ventio_core/test/stage072_condition_action_graph_test.dart`:
@@ -37,18 +43,28 @@ The corresponding authored cases are in
 Every case is **NOT_RUN** under D-W02-003. No test, analyzer, formatter,
 build, check, product command, or CI command was run for this delivery.
 
+The pure evaluator cases are in
+`packages/ventio_core/test/stage072_condition_action_graph_evaluator_test.dart`:
+
+- `S072-EVAL01` nested branches return selected action nodes in path order.
+- `S072-EVAL02` true, false, and null values choose their declared edges.
+- `S072-EVAL03` missing, undeclared, and type-invalid snapshot data fails
+  closed.
+
+These three Core evaluator identities are also **NOT_RUN**. Evaluation returns
+an inert action plan; it does not execute any listed action.
+
 ## Deliberately pending Native integration
 
-The Stage 072 roadmap also requires actual branch evaluation and effects. Those
-remain gated on the S071 Native transaction contract and its review. This Core
-slice does not execute true/false/null branches, resolve row scope, authorize a
-user, activate a rule, persist a graph, invoke create/update/message operations,
-deduplicate triggers, or provide rollback. The Native lane must validate the
-full graph before activation, evaluate it with a deterministic visit/action
-budget, and commit all effects atomically under the current principal. Failure
-of a later action must roll back earlier effects. Permission denial, duplicate
-triggers, null-condition execution, action order, and transaction rollback
-therefore still require Native integration tests before acceptance.
+The Stage 072 roadmap still requires execution and effects. The Core evaluator
+does not resolve row scope, authorize a user, activate a rule, persist a graph,
+execute create/update/message operations, deduplicate triggers, or provide
+rollback. The Native lane must validate the full graph before activation,
+reauthorize every read and effect, evaluate only authorized current snapshots,
+and commit all effects atomically under the current principal. Failure of a
+later action must roll back earlier effects. Permission denial, duplicate
+triggers, Native null-condition handling, action order, and transaction
+rollback therefore still require Native integration tests before acceptance.
 
 S071-owned `business_rules.dart`, metadata/package persistence, Native runtime,
 facade, transaction, and repository paths were not changed. The additional
