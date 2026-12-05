@@ -28,6 +28,7 @@ import 'builder_reports_and_widgets.dart'
         builderDependencyVersionRange;
 import 'builder_support.dart';
 import 'condition_action_graph_editor_page.dart';
+import 'local_business_rule_run_page.dart';
 import 'doctype_builder_page.dart' show DocTypeBuilderPage, DynamicDocTypePage;
 import '../application_runtime/dynamic_record_calendar_page.dart';
 import '../application_runtime/dynamic_record_gantt_page.dart';
@@ -494,6 +495,39 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       );
     } on Object catch (error) {
       if (mounted) _message(error.toString());
+    }
+  }
+
+  Future<void> _openBusinessRuleRunner() async {
+    try {
+      await widget.store.requireLocalPermission('platform.extensions.read');
+      final extension = await _applications.getExtension(widget.moduleId);
+      if (extension == null ||
+          !extension.isInstalled ||
+          extension.state != ExtensionState.active) {
+        throw const FormatException('The active application is unavailable.');
+      }
+      final bundle = await widget.store.readInstalledBundle(widget.moduleId);
+      if (bundle.moduleId != widget.moduleId ||
+          bundle.version != extension.version) {
+        throw const FormatException('The active application is unavailable.');
+      }
+      if (!mounted) return;
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (context) => LocalBusinessRuleRunPage(
+            store: widget.store,
+            applicationService: _applications,
+            moduleId: widget.moduleId,
+            scope: widget.scope,
+          ),
+        ),
+      );
+      if (mounted) await _reauthorizeVisibleState();
+    } on Object {
+      if (mounted) {
+        _message(context.ventioText('native.ui.s071_rules_unavailable'));
+      }
     }
   }
 
@@ -1504,12 +1538,21 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                         spacing: 10,
                         children: [
                           FilledButton.icon(
+                            key: const ValueKey('s071-preview-application'),
                             onPressed: _busy ? null : _previewApplication,
                             icon: const Icon(Icons.preview_outlined),
                             label: const VentioText(
                               'native.ui.preview_application',
                             ),
                           ),
+                          if (extension.isInstalled &&
+                              extension.state == ExtensionState.active)
+                            OutlinedButton.icon(
+                              key: const ValueKey('s071-open-runner'),
+                              onPressed: _busy ? null : _openBusinessRuleRunner,
+                              icon: const Icon(Icons.rule_folder_outlined),
+                              label: const VentioText('native.ui.s071_run_rules'),
+                            ),
                           OutlinedButton.icon(
                             onPressed: _busy ? null : _cloneApplication,
                             icon: const Icon(Icons.library_add_outlined),

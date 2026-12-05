@@ -1040,6 +1040,9 @@ const ventioNativeEnglishMessages = <String, String>{
       'Reports are saved as bounded package metadata. Host permissions are checked again for each query.',
   'native.ui.save_report': 'Save report',
   'native.ui.s072_condition_action_graph': 'Conditions and actions',
+  'native.ui.s071_run_rules': 'Run rules manually',
+  'native.ui.s071_rules_unavailable':
+      'Business rules are unavailable for the active local application.',
   'native.ui.s072_draft_only_notice': 'This is a local draft. It does not activate or run actions.',
   'native.ui.s072_save_local_draft': 'Save local draft',
   'native.ui.s072_delete_local_draft': 'Delete local draft',
