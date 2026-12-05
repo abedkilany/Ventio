@@ -29,7 +29,7 @@
     "tree": "9d156dd886709d3f344ca3b392c32bbc6b2a32d5"
   },
   "runtime": {
-    "as_of": "2026-12-05T19:42:48+02:00",
+    "as_of": "2026-12-05T19:45:35+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,50 +39,50 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T19:42:48+02:00"
+      "observed_at": "2026-12-05T19:45:35+02:00"
     },
     "developers": [
       {
         "slot": 1,
-        "id": "/root/s070_preflight",
-        "status": "REVIEWING",
-        "task_id": "W02-S071-ROUTE-COVERAGE-REVIEW",
+        "id": "/root/s056_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S071-PREVIEW-EXCLUSION-FIX",
         "attempt": 1,
         "stage": "071",
-        "assignment_at": "2026-12-05T19:42:48+02:00",
-        "started_at": "2026-12-05T19:42:48+02:00",
-        "worktree": "/workspace/Ventio-wave02-s071-route-coverage-review",
-        "branch": "DETACHED@0803eb3a1405080a10871f05dae97772c1337211",
+        "assignment_at": "2026-12-05T19:45:10+02:00",
+        "started_at": "2026-12-05T19:45:35+02:00",
+        "worktree": "/workspace/Ventio-wave02-s071-route-preview-fix",
+        "branch": "worker/vads-wave-02-s071-route-preview-fix",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T19:42:48+02:00"
+        "observed_at": "2026-12-05T19:45:35+02:00"
       },
       {
         "slot": 2,
         "id": "/root/s063_preflight",
-        "status": "PREFLIGHTING",
-        "task_id": "W02-S072-ACCEPTANCE-GAP-MAP",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S072-CORE-EVALUATOR",
         "attempt": 1,
         "stage": "072",
-        "assignment_at": "2026-12-05T19:41:42+02:00",
-        "started_at": "2026-12-05T19:41:42+02:00",
-        "worktree": "/workspace/Ventio-wave02-s072-gap-map",
-        "branch": "DETACHED@d48bc7627fb7815dcf55f940349ec9a0e3194c7e",
+        "assignment_at": "2026-12-05T19:45:10+02:00",
+        "started_at": "2026-12-05T19:45:10+02:00",
+        "worktree": "/workspace/Ventio-wave02-s072-core-evaluator",
+        "branch": "worker/vads-wave-02-s072-core-evaluator",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T19:41:42+02:00"
+        "observed_at": "2026-12-05T19:45:35+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "تم تسليم تصحيح route S071 بأربع حالات مصدرية غير منفذة؛ المراجعة المستقلة نشطة. خريطة فجوات S072 نشطة بالتوازي. لا فحوص.",
-    "next_step_ar": "إكمال المراجعة ثم دمج المصدر في المرشح عند النجاح؛ مواصلة خريطة اعتماديات S072 دون تجاوز بوابات S071."
+    "current_summary_ar": "مراجعة route طلبت حالة مستقلة للتطبيق preview غير المثبت؛ إصلاحها بدأ. بدأ تنفيذ مقيّم Core نقي لـS072 بالتوازي، بلا آثار جانبية أو فحوص.",
+    "next_step_ar": "مراجعة المصدرين قبل إدماجهما في المرشح؛ إبقاء تنفيذ Native ومعاملاته خلف اعتماد S071."
   },
   "tasks": [
     {
@@ -2763,9 +2763,9 @@
       "agent_id": "/root/s063_preflight",
       "assignment_at": "2026-12-05T19:41:42+02:00",
       "start_at": "2026-12-05T19:41:42+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-05T19:44:23+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-05T19:41:42+02:00",
+      "observed_at": "2026-12-05T19:45:35+02:00",
       "candidate_sha": "d48bc7627fb7815dcf55f940349ec9a0e3194c7e",
       "candidate_tree": "9d156dd886709d3f344ca3b392c32bbc6b2a32d5",
       "worktree": "/workspace/Ventio-wave02-s072-gap-map",
@@ -2777,8 +2777,8 @@
       "owned_paths": [
         "Read-only S072 source/acceptance review; no edits"
       ],
-      "disposition": "S072_ACCEPTANCE_GAP_PREFLIGHT_ACTIVE",
-      "latest_status": "Map remaining S072 acceptance gaps and dependency-safe implementation slices from latest directives and candidate source. Read-only in isolated detached worktree. No checks or Wave01 commands.",
+      "disposition": "S072_GAP_MAP_COMPLETE_READ_ONLY",
+      "latest_status": "Read-only gap map complete. Candidate has schema/editor/drafts only; no evaluator, activation bridge, live row resolution, current permission reauthorization, atomic Native execution/rollback or trigger dedup. Pure Core evaluator can proceed independently; Native effects still depend on reviewed S071 seam. No checks.",
       "current_paths": []
     },
     {
@@ -2788,9 +2788,9 @@
       "agent_id": "/root/s070_preflight",
       "assignment_at": "2026-12-05T19:42:48+02:00",
       "start_at": "2026-12-05T19:42:48+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-05T19:44:18+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-05T19:42:48+02:00",
+      "observed_at": "2026-12-05T19:45:35+02:00",
       "candidate_sha": "0803eb3a1405080a10871f05dae97772c1337211",
       "candidate_tree": "734374e963d5d1c7bac37f6683fa277743779921",
       "worktree": "/workspace/Ventio-wave02-s071-route-coverage-review",
@@ -2802,8 +2802,61 @@
       "owned_paths": [
         "Read-only S071 route source/test/trace review"
       ],
-      "disposition": "S071_ROUTE_COVERAGE_REVIEW_ACTIVE",
-      "latest_status": "Independent source review of route args, installed-disabled, permission-denial and bundle-mismatch cases and trace alignment. No edits or checks. Candidate remains d48 pending review.",
+      "disposition": "REVIEW_PASS_WITH_PREVIEW_CASE_GAP",
+      "latest_status": "Review passed route implementation, direct args, installed-disabled, permission denial and version mismatch. Residual gap: separate uninstalled preview-only fixture does not assert runner exclusion; keep candidate unchanged until a focused separate case is added. All route cases NOT_RUN; no checks.",
+      "current_paths": []
+    },
+    {
+      "task_id": "W02-S071-PREVIEW-EXCLUSION-FIX",
+      "attempt": 1,
+      "stage_id": "071",
+      "agent_id": "/root/s056_preflight",
+      "assignment_at": "2026-12-05T19:45:10+02:00",
+      "start_at": "2026-12-05T19:45:35+02:00",
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T19:45:35+02:00",
+      "candidate_sha": "0803eb3a1405080a10871f05dae97772c1337211",
+      "candidate_tree": "734374e963d5d1c7bac37f6683fa277743779921",
+      "worktree": "/workspace/Ventio-wave02-s071-route-preview-fix",
+      "branch": "worker/vads-wave-02-s071-route-preview-fix",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "S071 route test source only",
+        "S071 acceptance trace only"
+      ],
+      "disposition": "S071_PREVIEW_ONLY_NEGATIVE_CASE_ACTIVE",
+      "latest_status": "Add an explicit uninstalled preview-only fixture asserting no runner entry, preserving installed-disabled ROUTE02. Test/trace only; new identity NOT_RUN if policy permits. No checks or production edits.",
+      "current_paths": []
+    },
+    {
+      "task_id": "W02-S072-CORE-EVALUATOR",
+      "attempt": 1,
+      "stage_id": "072",
+      "agent_id": "/root/s063_preflight",
+      "assignment_at": "2026-12-05T19:45:10+02:00",
+      "start_at": "2026-12-05T19:45:10+02:00",
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T19:45:35+02:00",
+      "candidate_sha": "d48bc7627fb7815dcf55f940349ec9a0e3194c7e",
+      "candidate_tree": "9d156dd886709d3f344ca3b392c32bbc6b2a32d5",
+      "worktree": "/workspace/Ventio-wave02-s072-core-evaluator",
+      "branch": "worker/vads-wave-02-s072-core-evaluator",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "new pure S072 Core evaluator",
+        "new focused Core test source",
+        "S072 Core acceptance trace"
+      ],
+      "disposition": "S072_PURE_CORE_EVALUATOR_SOURCE_ACTIVE",
+      "latest_status": "Implement bounded deterministic true/false/null and nested branch evaluation returning ordered action plan only; no authorization or side effects. Preserve S071 and Native/UI/store boundaries. New identities NOT_RUN. No checks.",
       "current_paths": []
     }
   ],
@@ -3003,9 +3056,9 @@
     }
   ],
   "coverage": {
-    "task_ledger": "99 unique task IDs / 102 attempts; two active isolated workers (S071 route source review, S072 gap preflight); no product verification under D-W02-003.",
-    "task_count_known": 99,
-    "task_attempts_known": 102,
+    "task_ledger": "101 unique task IDs / 104 attempts; two active isolated source workers (S071 preview case, S072 Core evaluator); no product verification under D-W02-003.",
+    "task_count_known": 101,
+    "task_attempts_known": 104,
     "task_total": null,
     "source_inventory": "partial canonical inventory of 184 authored/materially updated cases; complete=false",
     "known_executable_cases": 184,
@@ -6161,7 +6214,7 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S071_ROUTE_COVERAGE_REVIEW_AND_S072_GAP_PREFLIGHT_ACTIVE",
+    "disposition": "S071_PREVIEW_CASE_AND_S072_CORE_EVALUATOR_ACTIVE",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -6248,11 +6301,13 @@
       "W02-S071-RUNNER-ROUTE-REVIEW/1",
       "W02-S071-ROUTE-COVERAGE-FIX/1",
       "W02-S072-ACCEPTANCE-GAP-MAP/1",
-      "W02-S071-ROUTE-COVERAGE-REVIEW/1"
+      "W02-S071-ROUTE-COVERAGE-REVIEW/1",
+      "W02-S071-PREVIEW-EXCLUSION-FIX/1",
+      "W02-S072-CORE-EVALUATOR/1"
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T19:42:48+02:00"
+    "updated_at": "2026-12-05T19:45:35+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -7141,46 +7196,46 @@
     "workers": [
       {
         "slot": 1,
-        "id": "/root/s070_preflight",
-        "status": "REVIEWING",
-        "task_id": "W02-S071-ROUTE-COVERAGE-REVIEW",
+        "id": "/root/s056_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S071-PREVIEW-EXCLUSION-FIX",
         "attempt": 1,
         "stage": "071",
-        "assignment_at": "2026-12-05T19:42:48+02:00",
-        "started_at": "2026-12-05T19:42:48+02:00",
-        "worktree": "/workspace/Ventio-wave02-s071-route-coverage-review",
-        "branch": "DETACHED@0803eb3a1405080a10871f05dae97772c1337211",
+        "assignment_at": "2026-12-05T19:45:10+02:00",
+        "started_at": "2026-12-05T19:45:35+02:00",
+        "worktree": "/workspace/Ventio-wave02-s071-route-preview-fix",
+        "branch": "worker/vads-wave-02-s071-route-preview-fix",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T19:42:48+02:00",
-        "latest_progress": "Reviewing 0803eb3a1405080a10871f05dae97772c1337211 / 734374e963d5d1c7bac37f6683fa277743779921 in fresh detached worktree. Source-only; no checks. Candidate d48 unchanged."
+        "observed_at": "2026-12-05T19:45:35+02:00",
+        "latest_progress": "Fresh clean source-only worktree at 0803eb3a1405080a10871f05dae97772c1337211. Add independent uninstalled preview-only no-runner case; preserve disabled case. No checks."
       },
       {
         "slot": 2,
         "id": "/root/s063_preflight",
-        "status": "PREFLIGHTING",
-        "task_id": "W02-S072-ACCEPTANCE-GAP-MAP",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S072-CORE-EVALUATOR",
         "attempt": 1,
         "stage": "072",
-        "assignment_at": "2026-12-05T19:41:42+02:00",
-        "started_at": "2026-12-05T19:41:42+02:00",
-        "worktree": "/workspace/Ventio-wave02-s072-gap-map",
-        "branch": "DETACHED@d48bc7627fb7815dcf55f940349ec9a0e3194c7e",
+        "assignment_at": "2026-12-05T19:45:10+02:00",
+        "started_at": "2026-12-05T19:45:10+02:00",
+        "worktree": "/workspace/Ventio-wave02-s072-core-evaluator",
+        "branch": "worker/vads-wave-02-s072-core-evaluator",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T19:42:48+02:00",
-        "latest_progress": "Fresh clean detached worktree pinned to candidate d48bc7627fb7815dcf55f940349ec9a0e3194c7e / 9d156dd886709d3f344ca3b392c32bbc6b2a32d5. Read-only S072 acceptance gap/dependency map; no checks."
+        "observed_at": "2026-12-05T19:45:35+02:00",
+        "latest_progress": "Fresh clean worktree at candidate d48bc7627fb7815dcf55f940349ec9a0e3194c7e. Pure bounded Core evaluator and focused NOT_RUN tests only; no Native side effects or checks."
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "تم تسليم تصحيح route S071 بأربع حالات مصدرية غير منفذة؛ المراجعة المستقلة نشطة. خريطة فجوات S072 نشطة بالتوازي. لا فحوص.",
+    "current_summary_ar": "مراجعة route طلبت حالة مستقلة للتطبيق preview غير المثبت؛ إصلاحها بدأ. بدأ تنفيذ مقيّم Core نقي لـS072 بالتوازي، بلا آثار جانبية أو فحوص.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -8148,14 +8203,46 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED"
+      },
+      {
+        "slot": 1,
+        "id": "/root/s056_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S071-PREVIEW-EXCLUSION-FIX",
+        "attempt": 1,
+        "stage": "071",
+        "assignment_at": "2026-12-05T19:45:10+02:00",
+        "started_at": "2026-12-05T19:45:35+02:00",
+        "worktree": "/workspace/Ventio-wave02-s071-route-preview-fix",
+        "branch": "worker/vads-wave-02-s071-route-preview-fix",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED"
+      },
+      {
+        "slot": 2,
+        "id": "/root/s063_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S072-CORE-EVALUATOR",
+        "attempt": 1,
+        "stage": "072",
+        "assignment_at": "2026-12-05T19:45:10+02:00",
+        "started_at": "2026-12-05T19:45:10+02:00",
+        "worktree": "/workspace/Ventio-wave02-s072-core-evaluator",
+        "branch": "worker/vads-wave-02-s072-core-evaluator",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED"
       }
     ],
-    "next_step_ar": "إكمال المراجعة ثم دمج المصدر في المرشح عند النجاح؛ مواصلة خريطة اعتماديات S072 دون تجاوز بوابات S071."
+    "next_step_ar": "مراجعة المصدرين قبل إدماجهما في المرشح؛ إبقاء تنفيذ Native ومعاملاته خلف اعتماد S071."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T19:42:48+02:00",
+    "checkpoint_at": "2026-12-05T19:45:35+02:00",
     "same_wave": true,
     "candidate_sha": "d48bc7627fb7815dcf55f940349ec9a0e3194c7e",
     "candidate_tree": "9d156dd886709d3f344ca3b392c32bbc6b2a32d5",

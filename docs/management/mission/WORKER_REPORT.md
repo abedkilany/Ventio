@@ -1022,3 +1022,15 @@ Worker reports an installed-active-only S071 runner entry with an authorization 
 
 - W02-S071-ROUTE-COVERAGE-FIX/1 delivered at 19:42:16+02 as `0803eb3a1405080a10871f05dae97772c1337211` / tree `734374e963d5d1c7bac37f6683fa277743779921`, clean in `/workspace/Ventio-wave02-s071-route-coverage-fix`, exact base `98f74446021b3b05ddacc7c61f8243c70a3af259` / `36d730233029e127a834488d350765187586adb9`. Only the assigned route test and trace changed. Direct route args, installed-disabled state, extension read denial, and bundle-version mismatch are represented by ROUTE01–04, all NOT_RUN. No tests/checks; no candidate integration.
 - W02-S071-ROUTE-COVERAGE-REVIEW/1 started at 19:42:48+02 with `/root/s070_preflight`, fresh detached review worktree pinned to delivery commit/tree. It checks test/trace alignment and scope read-only. No checks; candidate remains d48.
+
+
+## S071 route review finding and S072 gap map — 2026-12-05T19:45:35+02:00
+
+- S071 route coverage review passed the implementation and added branches but identified one remaining test gap: no separate uninstalled preview-only fixture proves the runner entry is absent. Candidate remains unchanged pending a focused test/trace-only correction; all cases NOT_RUN. No checks.
+- S072 read-only gap map confirms existing Core schema, editor and drafts only. A pure bounded Core evaluator can proceed without the S071 route; activation/Native effects still depend on S071 transaction/security seams. No edits or checks in the preflight.
+
+## S071 preview-only case and S072 Core evaluator assignments — 2026-12-05T19:45:35+02:00
+
+- W02-S071-PREVIEW-EXCLUSION-FIX/1 started in `/workspace/Ventio-wave02-s071-route-preview-fix` at exact base `0803eb3a1405080a10871f05dae97772c1337211` / tree `734374e963d5d1c7bac37f6683fa277743779921`; separate uninstalled preview-only exclusion case, test/trace only.
+- W02-S072-CORE-EVALUATOR/1 started in `/workspace/Ventio-wave02-s072-core-evaluator` at candidate `d48bc7627fb7815dcf55f940349ec9a0e3194c7e` / tree `9d156dd886709d3f344ca3b392c32bbc6b2a32d5`; pure Core evaluator, focused Core tests and trace only, no Native effects.
+- Both use requested gpt-6-luna/high; effective identities UNVERIFIED. No tests/checks/builds/CI/retries/Wave01 ran.
