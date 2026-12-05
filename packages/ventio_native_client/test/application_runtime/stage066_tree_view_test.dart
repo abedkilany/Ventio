@@ -415,4 +415,56 @@ void main() {
       expect(find.text('private-root'), findsNothing);
     },
   );
+
+  testWidgets(
+    'S066-BEHAVIOR-005 preserves the hierarchy after store reopen',
+    (tester) async {
+      final temporary = (await tester.runAsync(
+        () => Directory.systemTemp.createTemp('s066-tree-reopen-'),
+      ))!;
+      final path = '${temporary.path}/tree.sqlite';
+      late LocalExtensionStore store;
+      store = (await tester.runAsync(() => _openTreeStore(path)))!;
+      addTearDown(() async {
+        await tester.runAsync(() async {
+          store.signOutLocalOwner();
+          await store.close();
+          await temporary.delete(recursive: true);
+        });
+      });
+      await tester.runAsync(() async {
+        await _prepareTreeWorkspace(store);
+        await _addTreeRecord(store, id: 'root', title: 'Root');
+        await _addTreeRecord(
+          store,
+          id: 'branch',
+          title: 'Branch',
+          parent: 'root',
+        );
+        await _addTreeRecord(
+          store,
+          id: 'leaf',
+          title: 'Leaf',
+          parent: 'branch',
+        );
+        await store.close();
+      });
+      store = (await tester.runAsync(() => _openTreeStore(path)))!;
+      await tester.runAsync(
+        () => store.authenticateLocalOwner(
+          username: _treeOwner,
+          password: _treePassword,
+        ),
+      );
+
+      await _pumpTree(tester, store);
+      await tester.tap(find.byTooltip('Expand').first);
+      await _pumpUntilFound(tester, find.text('Branch'));
+      await tester.tap(find.byTooltip('Expand').last);
+      await _pumpUntilFound(tester, find.text('Leaf'));
+      expect(find.text('Root'), findsOneWidget);
+      expect(find.text('Branch'), findsOneWidget);
+      expect(find.text('Leaf'), findsOneWidget);
+    },
+  );
 }

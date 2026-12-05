@@ -10,6 +10,7 @@
 | Lazy, bounded traversal with expand/collapse and paging | Tree page loads one branch at a time (50 rows per query) and caps expansion depth at 32 | Integrated; selectors not run |
 | Authorized selection and controlled moves persist; cycles and denied moves fail | Tree page delegates candidates and writes to authorized hierarchy/update services | Integrated; selectors not run |
 | Missing/inaccessible parents do not disclose hidden identifiers | Authorized root/child query; inaccessible parent field fails closed | Integrated; selectors not run |
+| Hierarchy remains navigable after local store restart | Reopen test persists root, child and grandchild records, then expands both levels through the tree page | Authored; NOT_RUN under D-W02-003 |
 | Open tree from an active installed DocType with hierarchy metadata | `packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart` | Integrated; route selector not authored |
 
 ## Authored selectors
@@ -24,5 +25,6 @@
 - `ventio_native_client :: packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart :: S066-BEHAVIOR-002 persists an authorized move and rejects a cycle`
 - `ventio_native_client :: packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart :: S066-BEHAVIOR-003 omits a record with a missing parent without disclosure`
 - `ventio_native_client :: packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart :: S066-BEHAVIOR-004 hides the tree when the parent field is inaccessible`
+- `ventio_native_client :: packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart :: S066-BEHAVIOR-005 preserves the hierarchy after store reopen`
 
-All ten selectors are NOT_RUN under D-W02-003. The report records a complete programming delivery separately from product verification and central acceptance. No central stage acceptance is claimed.
+All eleven selectors are NOT_RUN under D-W02-003. The reopen case is authored source only; no result is inferred. The report records a complete programming delivery separately from product verification and central acceptance. No central stage acceptance is claimed.
