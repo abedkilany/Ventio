@@ -566,3 +566,14 @@ The Core catalog/contract, focused source case and trace drafts are present. Wor
 
 - W02-S071-BUILDER-RUN-UI/1 delivered 19:18:43+02 as `207d0b7421319986a0cc7011b5714674eebed04e` / tree `34251f107c3b5bc30e42d0e7e76dcf88b4a23d22`, clean in `/workspace/Ventio-wave02-s071-builder-run-ui` / `worker/vads-wave-02-s071-builder-run-ui`, based on candidate `3d2b00dde972a51070c94fd715938f3b7c5fdf38` / `0364fc6fb5c05de29a390033bca7beb394348002`. Only the assigned new page, UI test, and S071 trace changed. It provides a typed manual cross-record assert/conditional `setField` run, permission-filtered rows with revisions, and per-row outcomes; no persistence/activation/triggers. Cases S071-RUNUI01–03 are recorded and NOT_RUN. Route wiring remains Coordinator-owned; review pending.
 - W02-S073-CORE-CONTRACT-REVIEW/1 completed 19:17:40+02. Contract semantics align, but CORE05 must directly assert malformed logical/correlation IDs and invalid organization/company/branch IDs; trace claims are broader than assertions. Hold integration until corrected. All five cases NOT_RUN. No checks.
+
+
+## S073 CORE05 repair and S071 UI source review assignments — 2026-12-05T19:21:13+02:00
+
+- W02-S073-CORE05-ID-SCOPE-COVERAGE-FIX/1 started 19:20:50+02 with `/root/s063_kanban_impl`, fresh clean `/workspace/Ventio-wave02-s073-core05-fix` / `worker/vads-wave-02-s073-core05-fix`, pinned to `b6f39069d4564d473038fec68b7424ec822b833b` / tree `0a15b15ddbc69b00f1db303d69358910b8a75ebb`. Test/trace only; add direct invalid logical/correlation and organization/company/branch ID coverage; no checks.
+- W02-S071-BUILDER-RUN-UI-REVIEW/1 started 19:20:55+02 with `/root/s070_preflight`, fresh `/workspace/Ventio-wave02-s071-builder-ui-review` / `worker/vads-wave-02-s071-builder-ui-review`, pinned to `207d0b7421319986a0cc7011b5714674eebed04e` / tree `34251f107c3b5bc30e42d0e7e76dcf88b4a23d22`. Read-only page/security/trace review; no checks. Effective identities UNVERIFIED.
+
+
+## S073 CORE05 coverage correction source delivery — 2026-12-05T19:22:13+02:00
+
+- W02-S073-CORE05-ID-SCOPE-COVERAGE-FIX/1 delivered 19:21:56+02 as `7108f09b4f8d0973450532b02a15807298995aba` / tree `bbc655609c01d418345db94ba86abf65d30b293f`, clean in `/workspace/Ventio-wave02-s073-core05-fix` / `worker/vads-wave-02-s073-core05-fix`, based on `b6f39069d4564d473038fec68b7424ec822b833b`. Only test/trace files changed. CORE05 now directly checks malformed logical/correlation IDs and empty organization/company/branch IDs. Five S073 identities unchanged, all NOT_RUN. No checks; second independent review pending; no candidate integration.
