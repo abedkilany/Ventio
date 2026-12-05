@@ -20,7 +20,8 @@
 - `ventio_native_client :: packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart :: S060-BOUND01 query length and aggregate result count are bounded`
 - `ventio_native_client :: packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart :: S060-NAV01 standalone workspace exposes its guarded global search entry`
 - `ventio_native_client :: packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart :: S060-LINK01 search result opens a current authorized typed record route`
+- `ventio_native_client :: packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart :: S060-REOPEN01 reopened search rebuilds results and rechecks current permissions`
 
 ## Status and outstanding obligations
 
-The reviewed source is integrated on the candidate. No S060 case has run. The implementation intentionally rebuilds a bounded result list from current authorized queries instead of retaining a persistent text index; edits, deletion, revocation and reopening therefore use current data. Full central stage acceptance remains pending.
+Lead D-W02-004 source review recognized S060 programming delivery after the new reopen/current-permissions case was authored. The reviewed source is integrated on the candidate. No S060 case has run. The implementation intentionally rebuilds a bounded result list from current authorized queries instead of retaining a persistent text index; edits, deletion, revocation and reopening therefore use current data. The new case is NOT_RUN under D-W02-003. Full central stage acceptance remains pending.
