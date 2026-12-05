@@ -1,0 +1,215 @@
+"""Only dashboard data projection; no product imports, builds, or tests."""
+import unittest
+from sync_report import runtime_view, stage_rows, normalize_ledger, scoped_result_evidence
+from interruptions import summarize_interruptions
+from project_state import validate_registry, apply_registry
+
+AT="2026-12-02T12:15:16+02:00"
+OLD="2026-12-02T11:43:30+02:00"
+IDS=["044","045","046"]
+AGENTS=["/root/a","/root/b","/root/c"]
+TASKS=["W01-S044-TRACE-LATEST","W01-S045-DETAILS-PROJECTION-FIX","W01-S046-MAP-CURRENT-REFRESH"]
+
+def fixture():
+    tasks=[dict(task_id=tid,agent_id=agent,stage_id=sid,delivery_at=None,integration_at=None,start_at=None) for tid,agent,sid in zip(TASKS,AGENTS,IDS)]
+    return dict(updated_at=AT,tasks=tasks,runtime=dict(as_of=OLD,developers=[]))
+
+def report():
+    return "## Current checkpoint — "+AT+"\n\nActual active roster is 3: "+ "; ".join("`"+a+"` "+t for a,t in zip(AGENTS,TASKS))+".\n"
+
+class DashboardProjectionTests(unittest.TestCase):
+    def test_coordinator_and_attempt_qualified_roster(self):
+        ledger=fixture()
+        ledger["runtime"]={"as_of":AT,"manager":{"status":"COORDINATING"},
+            "developers":[dict(slot=i,id=a,status="ACTIVE_IMPLEMENTATION",stage=s,task_id=t+"/1",started_at=None)
+                          for i,(a,s,t) in enumerate(zip(AGENTS,IDS,TASKS),1)],
+            "owner_attention":{"status":"NONE"}}
+        v=runtime_view(ledger,IDS,"",{},[])
+        self.assertTrue(v["runtime_current"])
+        self.assertEqual(v["manager"]["status"],"ACTIVE")
+        self.assertEqual([w["status"] for w in v["developers"]],["ACTIVE"]*3)
+        ledger["runtime"]["developers"][0]["task_id"]=TASKS[0]+"/2"
+        warnings=[]
+        partial=runtime_view(ledger,IDS,"",{},warnings)
+        # The timestamp is current, but only corroborated slots may be ACTIVE.
+        self.assertTrue(partial["runtime_current"])
+        self.assertEqual([w["status"] for w in partial["developers"]],["UNKNOWN","ACTIVE","ACTIVE"])
+        self.assertTrue(any("slot 1" in w for w in warnings))
+        ledger["runtime"]["developers"]=[]
+        self.assertTrue(all(w["status"]=="UNKNOWN" for w in runtime_view(ledger,IDS,"",{},[])["developers"]))
+
+    def test_immutable_review_document_delivery(self):
+        sha="a"*40
+        root="https://github.com/abedkilany/Ventio/"
+        prefix=root+"blob/"+sha+"/"
+        review=prefix+"docs/evidence/mission/2026-12-05/wave02-r2-s071-source-review.md"
+        event=dict(sequence=1,event_id="R2-S071",wave_id="VADS-WAVE-02",stage_id="071",
+            status="IMPLEMENTATION_DELIVERED",authority="COORDINATOR",recorded_at=AT,
+            candidate_sha=sha,candidate_tree="b"*40,
+            criteria_ref=prefix+"docs/verification/STAGE071_BUSINESS_RULES_ACCEPTANCE.md",
+            test_source_refs=[prefix+"packages/ventio_core/test/stage071_test.dart"],
+            decision_ref=review,reason="Source reviewed; tests NOT_RUN")
+        registry=dict(schema_version=1,revision=1,events=[event])
+        data=dict(owner_view=dict(wave_id="VADS-WAVE-02",stage_ids=["071"]),
+            stages=[dict(id="071",status="IMPLEMENTING")])
+        apply_registry(data,registry)
+        self.assertEqual(data["stages"][0]["implementation_delivery"]["report_commit"],sha)
+        self.assertIn(review,data["stages"][0]["evidence"])
+        self.assertEqual(data["project_state"],registry)
+        for invalid in (review.replace(sha,"b"*40),review.replace(sha,"main"),
+                        prefix+"README.md",root+"commit/invalid"):
+            with self.assertRaises(ValueError):
+                validate_registry(dict(registry,events=[dict(event,decision_ref=invalid)]))
+        validate_registry(dict(registry,events=[dict(event,decision_ref=root+"commit/"+"c"*40)]))
+
+    def test_scoped_evidence_unique_pass_not_compile_or_acceptance(self):
+        c=dict(key="file::name",case_id="S044-CASE01",package="ventio_core",source_path="file",test_name="name",stage_id="044")
+        r=dict(package="ventio_core",path="file",case_id=c["case_id"],full_case_name=c["case_id"]+" name",
+               wave_id="W",candidate_sha="a"*40,run_id="r1",attempt=1,outcome="NOT_RUN_COMPILE_ERROR")
+        ledger={"wave_id":"W","test_source_inventory":{"cases":[c],"known_subtotal":1},
+                "result_ledger":{"case_results":[r,dict(r,run_id="r2",attempt=2,outcome="FAIL_UI"),
+                   dict(r,run_id="r3",attempt=3,outcome="PASS"),dict(r,run_id="r3",attempt=3,outcome="PASS")]}}
+        v=scoped_result_evidence(ledger,[])
+        self.assertEqual((v["executed"],v["pass_evidence"],v["failure_evidence"],v["without_pass_after_failure"]),(1,1,1,0))
+        self.assertFalse(v["complete"])
+        self.assertEqual(v["stages"]["044"]["pass_evidence"],1)
+
+    def test_stale_runtime_uses_explicit_roster_with_map_only_worker(self):
+        warnings=[]
+        v=runtime_view(fixture(),IDS,report(),{},warnings)
+        self.assertTrue(v["runtime_current"])
+        self.assertEqual(v["runtime_source"],"worker_report")
+        self.assertEqual(v["runtime_as_of"],AT)
+        self.assertEqual({x["task_id"] for x in v["developers"]},set(TASKS))
+        self.assertFalse(warnings)
+
+    def test_incomplete_roster_does_not_claim_current_activity(self):
+        ledger=fixture()
+        prior=runtime_view(ledger,IDS,report(),{},[])
+        ledger["tasks"][0]["delivery_at"]=AT
+        warnings=[]
+        result=runtime_view(ledger,IDS,report(),prior,warnings)
+        self.assertFalse(result["runtime_current"])
+        self.assertEqual(result["runtime_source"],"last_observation")
+        self.assertEqual(result["runtime_as_of"],AT)
+        self.assertTrue(warnings)
+
+    def test_explicit_hold_and_paused_roster_is_current(self):
+        ledger = fixture()
+        ledger["runtime"] = dict(as_of=AT, manager={"status":"HOLD","task_ar":"Owner hold"},
+            developers=[dict(slot=i,id=None,status="PAUSED",stage=None,task_id=None,started_at=None) for i in (1,2,3)],
+            owner_attention={"status":"REQUIRED","message_ar":"Verification authorization"})
+        warnings = []
+        result = runtime_view(ledger, IDS, report(), {}, warnings)
+        self.assertTrue(result["runtime_current"])
+        self.assertEqual(result["manager"]["status"], "HOLD")
+        self.assertEqual([x["status"] for x in result["developers"]], ["PAUSED"]*3)
+        self.assertEqual(result["owner_attention"]["status"], "REQUIRED")
+        self.assertFalse(warnings)
+
+    def test_missing_row_timestamp_uses_report_observation(self):
+        line = "| S044 Report | WAVE | IMPLEMENTATION_DELIVERED | "+ "a"*40+" / "+"b"*40+" | trace | proof | detail |"
+        warnings = []
+        rows = stage_rows(line, "WAVE", ["044"], warnings, report_at=AT)
+        self.assertTrue(rows["044"]["delivered"])
+        self.assertEqual(rows["044"]["updated_at"], AT)
+        self.assertTrue(any("report observation" in w for w in warnings))
+        self.assertFalse(stage_rows(line, "WAVE", ["044"], []))
+
+    def test_invalid_stage_does_not_block_valid_stage(self):
+        good="| S044 Report | WAVE | IMPLEMENTING | "+"a"*40+" / "+"b"*40+" | trace | proof | action | "+AT+" |"
+        bad="| S045 Invalid | WAVE | UNKNOWN | invalid | trace | proof | action | "+AT+" |"
+        warnings=[]
+        rows=stage_rows(good+"\n"+bad,"WAVE",IDS,warnings)
+        self.assertEqual(set(rows),{"044"})
+        self.assertEqual(rows["044"]["status"],"IMPLEMENTING")
+        self.assertTrue(any("045" in x for x in warnings))
+        self.assertTrue(any("046" in x for x in warnings))
+        warnings=[]
+        self.assertFalse(stage_rows(good+"\n"+good,"WAVE",["044"],warnings))
+        self.assertTrue(warnings)
+
+    def test_duplicate_tasks_and_inconsistent_inventory_do_not_block(self):
+        ledger=fixture()
+        duplicate=dict(ledger["tasks"][0],disposition="different prose, same attempt")
+        ledger["tasks"].append(duplicate)
+        ledger["test_source_inventory"]={"complete":False,"known_subtotal":4,"total":None,"cases":[{"key":"case A","stage_id":"044","new_or_materially_updated":True,"source_ref":"source"}]}
+        ledger["result_ledger"]={"case_results":[]}
+        warnings=[]
+        result=normalize_ledger(ledger,IDS,warnings)
+        self.assertEqual(len(result["tasks"]),3)
+        self.assertEqual(result["test_source_inventory"]["known_subtotal"],1)
+        self.assertFalse(result["test_source_inventory"]["complete"])
+        self.assertTrue(any("duplicate" in w for w in warnings))
+        self.assertTrue(any("subtotal" in w for w in warnings))
+        self.assertEqual(len(ledger["tasks"]),4)
+
+    def test_explicit_authored_identity_normalizes_without_result_inference(self):
+        ledger=fixture()
+        c=dict(stage_id="044",case_id="S044-CASE01",package="ventio_core",
+               source_path="packages/ventio_core/test/a_test.dart",test_name="actual name",
+               source_sha="a"*40,status="NOT_RUN_COMPILE_BLOCKER")
+        ledger["test_source_inventory"]={"complete":False,"known_subtotal":1,"total":None,"cases":[c]}
+        ledger["result_ledger"]={"case_results":[]}
+        warnings=[]
+        v=normalize_ledger(ledger,IDS,warnings)
+        out=v["test_source_inventory"]["cases"][0]
+        self.assertEqual(out["key"],c["source_path"]+"::actual name")
+        self.assertTrue(out["new_or_materially_updated"])
+        self.assertEqual(out["status"],"NOT_RUN_COMPILE_BLOCKER")
+        self.assertFalse(v["result_ledger"]["case_results"])
+        self.assertFalse(warnings)
+        self.assertNotIn("key",c)
+        c["source_path"]="packages/other/test/a_test.dart"
+        v=normalize_ledger(ledger,IDS,[])
+        self.assertEqual(v["test_source_inventory"]["known_subtotal"],0)
+
+    def test_review_blocked_is_a_real_blocker(self):
+        line="| S044 Report | WAVE | REVIEW_BLOCKED | "+"a"*40+" / "+"b"*40+" | trace | proof | review correction | "+AT+" |"
+        rows=stage_rows(line,"WAVE",["044"],[])
+        self.assertEqual(rows["044"]["status"],"BLOCKED")
+        self.assertFalse(rows["044"]["delivered"])
+
+    def test_conflicting_duplicate_does_not_invent_attempt(self):
+        ledger=fixture()
+        ledger["tasks"].append(dict(ledger["tasks"][0],agent_id="/root/other"))
+        ledger["test_source_inventory"]={"complete":True,"known_subtotal":0,"total":0,"cases":[]}
+        ledger["result_ledger"]={"case_results":[]}
+        warnings=[]
+        result=normalize_ledger(ledger,IDS,warnings)
+        self.assertEqual(len(result["tasks"]),2)
+        self.assertTrue(any("conflicting" in w for w in warnings))
+
+    def test_interruption_evidence_and_overlap(self):
+        evidence="https://github.com/abedkilany/Ventio/blob/"+"a"*40+"/docs/management/mission/"
+        md="## S043 source deliveries integrated; LOG01 decision requested — 2026-12-02T04:58:11+02:00\n## L-017 acknowledged; S043 reconciled and S044/S045 resumed — 2026-12-02T11:31:03+02:00\n"
+        ledger={"wave_id":"W","interruptions":[]}
+        result=summarize_interruptions(ledger,md,{},None,AT,["043","044"],evidence)
+        self.assertEqual(result["count"],1)
+        self.assertEqual(result["stage_seconds"]["043"],23572)
+        self.assertIsNone(result["project_seconds"])
+        event=dict(result["events"][0],id="additional",started_at="2026-12-02T10:00:00+02:00",ended_at="2026-12-02T12:00:00+02:00",observed_at=AT)
+        ledger["interruptions"]=[event,event]
+        result=summarize_interruptions(ledger,"",{},result,AT,["043","044"],evidence)
+        self.assertEqual(result["count"],2)
+        self.assertEqual(result["stage_seconds"]["043"],25309)
+        self.assertEqual(result["categories"][0]["count"],2)
+        self.assertIsNone(result["stage_seconds"]["044"])
+
+    def test_interruption_unknown_time_and_blocked_observation(self):
+        evidence="https://github.com/abedkilany/Ventio/blob/"+"a"*40+"/docs/management/mission/"
+        ledger={"wave_id":"W","interruptions":[]}
+        first=summarize_interruptions(ledger,"",{"044":{"status":"BLOCKED","updated_at":OLD}},None,AT,["044"],evidence)
+        self.assertEqual(first["open_count"],1)
+        self.assertIsNone(first["stage_seconds"]["044"])
+        next=summarize_interruptions(ledger,"",{"044":{"status":"IMPLEMENTING","updated_at":AT}},first,AT,["044"],evidence)
+        self.assertEqual(next["count"],1)
+        self.assertEqual(next["open_count"],0)
+        self.assertIsNone(next["stage_seconds"]["044"])
+        ledger["interruptions"]=[{"id":"bad"}]
+        again=summarize_interruptions(ledger,"",{},next,AT,["044"],evidence)
+        self.assertEqual(again["count"],1)
+        self.assertTrue(again["warnings"])
+
+if __name__=="__main__":
+    unittest.main()

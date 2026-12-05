@@ -20,7 +20,11 @@ class MetadataCustomization {
   /// Layouts adopt the target release and append custom fields. No business
   /// values are rewritten; the existing base-package migration remains owner
   /// of its own fields. Activation is atomic with package approval on Host.
-  MetadataCustomization rebase(ExtensionBundle target, String targetSha256) {
+  MetadataCustomization rebase(
+    ExtensionBundle target,
+    String targetSha256, {
+    bool allowSensitiveDocTypes = false,
+  }) {
     if (target.moduleId != moduleId ||
         compareSemver(target.version, moduleVersion) <= 0) {
       throw const ContractError('INVALID_CUSTOMIZATION_REBASE',
@@ -45,7 +49,11 @@ class MetadataCustomization {
       'baseSha256': targetSha256,
       'ui': ui,
     });
-    next.merge(target, previous: this);
+    next.merge(
+      target,
+      previous: this,
+      allowSensitiveDocTypes: allowSensitiveDocTypes,
+    );
     return next;
   }
 
@@ -177,6 +185,7 @@ class MetadataCustomization {
   ExtensionBundle merge(
     ExtensionBundle base, {
     MetadataCustomization? previous,
+    bool allowSensitiveDocTypes = false,
   }) {
     if (base.moduleId != moduleId || base.version != moduleVersion) {
       throw const ContractError(
@@ -278,14 +287,18 @@ class MetadataCustomization {
         requireList(ui, 'formFields'),
         'ui.formFields',
       ).toSet();
-      final sections = rawSections.whereType<Map>().map((raw) {
-        final section = Map<String, dynamic>.from(raw);
-        section['fields'] = (section['fields'] as List)
-            .whereType<String>()
-            .where(requested.contains)
-            .toList();
-        return section;
-      }).where((section) => (section['fields'] as List).isNotEmpty).toList();
+      final sections = rawSections
+          .whereType<Map>()
+          .map((raw) {
+            final section = Map<String, dynamic>.from(raw);
+            section['fields'] = (section['fields'] as List)
+                .whereType<String>()
+                .where(requested.contains)
+                .toList();
+            return section;
+          })
+          .where((section) => (section['fields'] as List).isNotEmpty)
+          .toList();
       final assigned = sections
           .expand((section) => (section['fields'] as List).cast<String>())
           .toSet();
@@ -298,7 +311,9 @@ class MetadataCustomization {
       }
       if (missing.isNotEmpty) {
         (sections.last['fields'] as List).addAll(
-          (ui['formFields'] as List).whereType<String>().where(missing.contains),
+          (ui['formFields'] as List)
+              .whereType<String>()
+              .where(missing.contains),
         );
       }
       ui['formSections'] = sections;
@@ -313,7 +328,10 @@ class MetadataCustomization {
     source['englishCatalog'] = catalog;
     // Full existing package validation is retained, including namespace,
     // layout, field, report and platform-version compatibility checks.
-    return ExtensionBundle.fromJson(source);
+    return ExtensionBundle.fromJson(
+      source,
+      allowSensitiveDocTypes: allowSensitiveDocTypes,
+    );
   }
 }
 

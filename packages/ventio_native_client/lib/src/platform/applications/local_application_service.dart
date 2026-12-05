@@ -8,13 +8,16 @@ import '../../application_manager/local_application_templates.dart';
 import '../../application_manager/local_application_cloning.dart';
 
 import '../../application_manager/local_extension_store.dart';
+import '../../applications/local_application_navigation_catalog.dart';
 import '../../database/app_database.dart';
 import '../../diagnostics/local_diagnostics.dart';
 import '../../records/local_record_models.dart';
+import '../../records/local_business_rule_models.dart';
 import '../attachments/local_record_attachment_service.dart';
 import '../backup/local_workspace_backup_service.dart';
 import '../backup/local_workspace_restore_service.dart';
 import '../../records/local_record_condition.dart';
+import '../../records/local_data_mapping_executor.dart';
 import 'local_sample_report_service.dart';
 
 class LocalApplicationRemovalPreview {
@@ -51,13 +54,24 @@ class LocalApplicationService {
     this.databaseFactory,
     this.attachmentRoot,
     this.supportDirectory,
-  });
+  }) : _trustedPageRoute = null;
+
+  LocalApplicationService.forTrustedLocalPageRoute(
+    LocalExtensionStore repository, {
+    required LocalTrustedPageRouteContext pageContext,
+    this.diagnosticEventSource,
+  }) : _repository = repository,
+       databaseFactory = null,
+       attachmentRoot = null,
+       supportDirectory = null,
+       _trustedPageRoute = pageContext;
 
   final LocalExtensionStore _repository;
   final DiagnosticEventSource? diagnosticEventSource;
   final DatabaseFactory? databaseFactory;
   final Directory? attachmentRoot;
   final Directory? supportDirectory;
+  final LocalTrustedPageRouteContext? _trustedPageRoute;
 
   Future<LocalRecordAttachmentService> _openAttachmentService() {
     final factory = databaseFactory;
@@ -97,6 +111,18 @@ class LocalApplicationService {
   Future<LocalExtension?> getExtension(String moduleId) => _observe(
     LocalDiagnosticOperation.applicationRead,
     () => _repository.getExtension(moduleId),
+  );
+
+  /// Explicitly recovers a bounded batch of pending local lifecycle events.
+  /// Callers decide when to invoke this; it is never run on store open or by a
+  /// background worker.
+  Future<LocalLifecycleRecoverySummary> recoverPendingLifecycleEvents({
+    required int maxDeliveries,
+  }) => _observe(
+    LocalDiagnosticOperation.recordWrite,
+    () => _repository.recoverPendingLifecycleEvents(
+      maxDeliveries: maxDeliveries,
+    ),
   );
 
   Future<void> createExtension({
@@ -719,11 +745,144 @@ class LocalApplicationService {
     ),
   );
 
+  Future<LocalBulkRecordUpdateReport> applyBulkRecordUpdate({
+    required LocalBulkRecordUpdateRequest request,
+    Iterable<String>? readableFields,
+    Iterable<String>? writableFields,
+    Iterable<String>? creatableFields,
+  }) => _observe(
+    LocalDiagnosticOperation.recordWrite,
+    () => _repository.applyBulkRecordUpdate(
+      request: request,
+      readableFields: readableFields,
+      writableFields: writableFields,
+      creatableFields: creatableFields,
+    ),
+  );
+
+  Future<LocalBusinessRuleBatchReport> applyBusinessRuleBatch({
+    required LocalBusinessRuleBatchRequest request,
+  }) => _observe(
+    LocalDiagnosticOperation.recordWrite,
+    () => _repository.applyBusinessRuleBatch(request: request),
+  );
+
+  /// Observes one atomic S072 graph activation, including any explicitly
+  /// scoped S073 after-commit definitions in the request.
+  Future<void> activateLocalConditionActionGraph({
+    required LocalConditionActionActivationRequest request,
+  }) => _observe(
+    LocalDiagnosticOperation.applicationWrite,
+    () => _repository.activateLocalConditionActionGraph(request: request),
+  );
+
+  Future<LocalConditionActionRunReport> runLocalConditionActionGraph({
+    required LocalConditionActionRunRequest request,
+  }) => _observe(
+    LocalDiagnosticOperation.recordWrite,
+    () => _repository.runLocalConditionActionGraph(request: request),
+  );
+
+  /// Explicitly activates a declarative mapping for the requested local scope.
+  Future<void> activateLocalDataMapping({
+    required DataMappingDefinition mapping,
+    required RecordScope scope,
+  }) => _observe(
+    LocalDiagnosticOperation.applicationWrite,
+    () => _repository.activateLocalDataMapping(
+      mapping: mapping,
+      scope: scope,
+    ),
+  );
+
+  /// Removes the active mapping for one module, DocType, and local scope.
+  Future<void> deactivateLocalDataMapping({
+    required String moduleId,
+    required String docTypeName,
+    required String mappingId,
+    required RecordScope scope,
+  }) => _observe(
+    LocalDiagnosticOperation.applicationWrite,
+    () => _repository.deactivateLocalDataMapping(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      mappingId: mappingId,
+      scope: scope,
+    ),
+  );
+
+  Future<List<DataMappingDefinition>> listActiveLocalDataMappings({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+  }) => _observe(
+    LocalDiagnosticOperation.recordRead,
+    () => _repository.listActiveLocalDataMappings(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      scope: scope,
+    ),
+  );
+
+  /// Selects a reference using a versioned mapping resolved as active by store.
+  /// This API takes identity only; it never reads a local draft file.
+  Future<LocalDataMappingExecutionResult> selectLocalDataMappingReference({
+    required String moduleId,
+    required String docTypeName,
+    required String mappingId,
+    required int mappingVersion,
+    required String targetRecordId,
+    required RecordScope scope,
+    required int expectedTargetRevision,
+    required int expectedSourceRevision,
+    required String selectedReferenceRecordId,
+  }) => _observe(
+    LocalDiagnosticOperation.recordWrite,
+    () => _repository.selectLocalDataMappingReference(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      mappingId: mappingId,
+      mappingVersion: mappingVersion,
+      targetRecordId: targetRecordId,
+      scope: scope,
+      expectedTargetRevision: expectedTargetRevision,
+      expectedSourceRevision: expectedSourceRevision,
+      selectedReferenceRecordId: selectedReferenceRecordId,
+    ),
+  );
+
+  /// Refreshes a versioned active mapping through the authorized local store.
+  Future<LocalDataMappingExecutionResult> refreshLocalDataMapping({
+    required String moduleId,
+    required String docTypeName,
+    required String mappingId,
+    required int mappingVersion,
+    required String targetRecordId,
+    required RecordScope scope,
+    required int expectedTargetRevision,
+    required int expectedSourceRevision,
+    String? selectedReferenceRecordId,
+  }) => _observe(
+    LocalDiagnosticOperation.recordWrite,
+    () => _repository.refreshLocalDataMapping(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      mappingId: mappingId,
+      mappingVersion: mappingVersion,
+      targetRecordId: targetRecordId,
+      scope: scope,
+      expectedTargetRevision: expectedTargetRevision,
+      expectedSourceRevision: expectedSourceRevision,
+      selectedReferenceRecordId: selectedReferenceRecordId,
+    ),
+  );
+
   Future<void> deleteLocalRecord({
     required String moduleId,
     required String docTypeName,
     required String recordId,
     required RecordScope scope,
+    int? expectedRevision,
   }) => _observe(
     LocalDiagnosticOperation.recordWrite,
     () => _repository.deleteLocalRecord(
@@ -731,6 +890,46 @@ class LocalApplicationService {
       docTypeName: docTypeName,
       recordId: recordId,
       scope: scope,
+      expectedRevision: expectedRevision,
     ),
   );
+
+  /// Invokes a target-owned operation using only the source page context
+  /// captured when this internal service was composed. Scope and identity
+  /// cannot be selected by an individual invocation.
+  Future<LocalSharedOperationResult> invokeSharedOperation({
+    required String targetModuleId,
+    required String targetDocTypeName,
+    required String operationId,
+    required int operationVersion,
+    required String recordId,
+    int? expectedRevision,
+    Map<String, dynamic> values = const {},
+  }) {
+    final route = _trustedPageRoute;
+    if (route == null || !route.belongsTo(_repository)) {
+      throw const ExtensionStoreException(
+        'SHARED_OPERATION_UNAVAILABLE',
+        'The local operation is unavailable for the current workspace policy.',
+      );
+    }
+    return _observe(
+      expectedRevision == null
+          ? LocalDiagnosticOperation.recordRead
+          : LocalDiagnosticOperation.recordWrite,
+      () => invokeLocalSharedOperationForTrustedPage(
+        store: _repository,
+        sourceModuleId: route.moduleId,
+        sourceDocTypeName: route.docTypeName,
+        targetModuleId: targetModuleId,
+        targetDocTypeName: targetDocTypeName,
+        operationId: operationId,
+        operationVersion: operationVersion,
+        recordId: recordId,
+        scope: route.scope,
+        expectedRevision: expectedRevision,
+        values: Map<String, dynamic>.unmodifiable(values),
+      ),
+    );
+  }
 }

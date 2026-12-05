@@ -1,0 +1,6 @@
+Command: C:\flutter\bin\flutter.bat build windows --release --no-pub
+Working directory: C:\Users\User\Desktop\Ventio\packages\ventio_native_client
+Started: 2026-11-28T19:39:07.7542212+02:00
+
+Building Windows application...                                    13.6s
+√ Built build\windows\x64\runner\Release\ventio_native_client.exe

@@ -1,4 +1,8 @@
 import 'dart:convert';
+import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
+import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
+import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
+import 'package:ventio_native_client/src/schema/local_schema_repository.dart';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
@@ -6,9 +10,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
-import 'package:ventio_native_client/src/application_builder/doctype_builder_page.dart'
-    show DynamicDocTypePage;
-import 'package:ventio_native_client/src/application_builder/extension_details_page.dart';
 import 'package:ventio_native_client/src/application_builder/extension_studio_page.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/database/local_command_queue.dart';
@@ -33,12 +34,16 @@ Map<String, dynamic> _docType() => {
   'schemaVersion': 1,
   'kind': 'operational',
   'label': 'Protected Dashboard',
-  'labelKey': 'extension.com_example_s048_revocation_application.protected_dashboard.label',
+  'labelKey':
+      'extension.com_example_s048_revocation_application.protected_dashboard.label',
   'operations': ['read', 'create', 'update'],
   'permissions': {
-    'read': 'extension.com_example_s048_revocation_application.protected_dashboard.read',
-    'create': 'extension.com_example_s048_revocation_application.protected_dashboard.create',
-    'update': 'extension.com_example_s048_revocation_application.protected_dashboard.update',
+    'read':
+        'extension.com_example_s048_revocation_application.protected_dashboard.read',
+    'create':
+        'extension.com_example_s048_revocation_application.protected_dashboard.create',
+    'update':
+        'extension.com_example_s048_revocation_application.protected_dashboard.update',
   },
   'fields': [
     {
@@ -47,7 +52,8 @@ Map<String, dynamic> _docType() => {
       'required': true,
       'maxLength': 120,
       'label': 'Title',
-      'labelKey': 'extension.com_example_s048_revocation_application.protected_dashboard.title',
+      'labelKey':
+          'extension.com_example_s048_revocation_application.protected_dashboard.title',
     },
   ],
   'ui': {
@@ -55,7 +61,8 @@ Map<String, dynamic> _docType() => {
     'formFields': ['title'],
     'detailFields': ['title'],
     'pageTitle': 'Member Protected Dashboard',
-    'pageTitleKey': 'extension.com_example_s048_revocation_application.protected_dashboard.page_title',
+    'pageTitleKey':
+        'extension.com_example_s048_revocation_application.protected_dashboard.page_title',
     'pageIcon': 'grid',
     'pageOrder': 0,
   },
@@ -96,23 +103,61 @@ void main() {
     );
   }
 
+  Future<void> waitFor(
+    WidgetTester tester,
+    bool Function() ready,
+    String description,
+  ) async {
+    for (var attempt = 0; attempt < 300; attempt++) {
+      if (ready()) return;
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(ready(), isTrue, reason: description);
+  }
+
   Future<void> openProtectedPage(WidgetTester tester) async {
-    await tester.tap(find.byKey(const ValueKey('workspace-open-navigation')));
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(
-        const ValueKey(
-          'workspace-group-local-application:$_moduleId',
-        ),
+    final navigation = find.byKey(const ValueKey('workspace-open-navigation'));
+    await waitFor(
+      tester,
+      () => navigation.hitTestable().evaluate().length == 1,
+      'Navigation button must be ready',
+    );
+    await tester.tap(navigation.hitTestable());
+    await tester.pump();
+
+    final group = find.byKey(
+      const ValueKey('workspace-group-local-application:$_moduleId'),
+    );
+    await waitFor(
+      tester,
+      () => group.hitTestable().evaluate().length == 1,
+      'Authorized application must be visible',
+    );
+    await tester.tap(group.hitTestable());
+    await tester.pump();
+
+    final page = find.byKey(
+      const ValueKey(
+        'workspace-nav-local-application-page:$_moduleId::$_docTypeName',
       ),
     );
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(
-        const ValueKey(
-          'workspace-nav-local-application-page:$_moduleId::$_docTypeName',
-        ),
-      ),
+    await waitFor(
+      tester,
+      () => page.hitTestable().evaluate().length == 1,
+      'Authorized entry point must be ready',
+    );
+    await tester.tap(page.hitTestable());
+    await tester.pump();
+
+    await waitFor(
+      tester,
+      () =>
+          find.byType(DynamicDocTypePage).evaluate().length == 1 &&
+          find.text(_sentinel).evaluate().isNotEmpty,
+      'Protected page and authorized record must load',
     );
     await tester.pumpAndSettle();
   }
@@ -149,7 +194,6 @@ void main() {
     for (final permission in [
       'platform.extensions.read',
       'platform.records.read',
-      'extension.com_example_s048_revocation_application.protected_dashboard.read',
     ]) {
       await store.setLocalRolePermission(
         roleId: memberRoleId,
@@ -165,9 +209,8 @@ void main() {
     );
     await store.saveDocType(_docType());
     final exported = await store.exportLocalPackage(_moduleId);
-    final manifest = Map<String, dynamic>.from(
-      exported['manifest'] as Map,
-    )..['entryPoints'] = const [_docTypeName];
+    final manifest = Map<String, dynamic>.from(exported['manifest'] as Map)
+      ..['entryPoints'] = const [_docTypeName];
     await store.remove(_moduleId);
     await store.installLocalPackage(_seal({...exported, 'manifest': manifest}));
     await store.activate(_moduleId);
@@ -178,6 +221,57 @@ void main() {
       values: const {'title': _sentinel},
       recordId: 's048-revocation-sentinel-record',
     );
+    await store.setLocalRecordPolicy(
+      roleId: memberRoleId,
+      moduleId: _moduleId,
+      docTypeName: _docTypeName,
+      operation: 'read',
+      effect: 'ALLOW',
+      predicate: const {'op': 'true'},
+    );
+
+    final policyDb = await databaseFactoryFfiNoIsolate.openDatabase(
+      databasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    final transactions = LocalStoreTransactionCoordinator(
+      policyDb,
+      databasePath,
+    );
+    final ownerIdentity = LocalIdentityRepository(
+      transactions: transactions,
+      enforceIdentity: true,
+      clock: DateTime.now,
+    );
+
+    try {
+      await ownerIdentity.authenticateLocalOwner(
+        username: 'workspace-owner',
+        password: _ownerPassword,
+      );
+
+      final fieldPolicies = LocalRecordFieldPermissionsRepository(
+        transactions: transactions,
+        identity: ownerIdentity,
+        schema: LocalSchemaRepository(
+          transactions: transactions,
+          identity: ownerIdentity,
+        ),
+      );
+
+      await fieldPolicies.setPolicy(
+        roleId: memberRoleId,
+        moduleId: _moduleId,
+        docTypeName: _docTypeName,
+        fieldPath: 'title',
+        operation: 'read',
+        effect: 'ALLOW',
+      );
+    } finally {
+      ownerIdentity.signOutLocalOwner();
+      await transactions.close();
+    }
+
     await authenticateMember(store);
   });
 
@@ -200,32 +294,60 @@ void main() {
       await tester.pumpAndSettle();
       await openProtectedPage(tester);
 
-      expect(find.byType(ExtensionDetailsPage), findsOneWidget);
+      expect(
+        find.byType(ExtensionDetailsPage, skipOffstage: false),
+        findsOneWidget,
+      );
       expect(find.byType(DynamicDocTypePage), findsOneWidget);
       expect(find.text('Member Protected Dashboard'), findsWidgets);
       expect(find.text(_sentinel), findsWidgets);
 
-      final ownerStore = await LocalExtensionStore.open(
-        factory: databaseFactoryFfiNoIsolate,
-        path: databasePath,
-      );
-      try {
-        await ownerStore.internalAuthenticateLocalUser(
-          username: 'workspace-owner',
-          password: _ownerPassword,
+      final originalMemberId = store.authenticatedLocalSession?.userId;
+      expect(originalMemberId, isNotNull);
+
+      await tester.runAsync(() async {
+        final ownerStore = await LocalExtensionStore.open(
+          factory: databaseFactoryFfiNoIsolate,
+          path: databasePath,
+          singleInstance: false,
         );
-        await ownerStore.setLocalRolePermission(
-          roleId: memberRoleId,
-          permission: 'platform.records.read',
-          effect: LocalPermissionEffect.deny,
-        );
-        await authenticateMember(store);
-      } finally {
-        ownerStore.signOutLocalOwner();
-        await ownerStore.close();
-      }
+        try {
+          await ownerStore.authenticateLocalOwner(
+            username: 'workspace-owner',
+            password: _ownerPassword,
+          );
+          await ownerStore.setLocalRolePermission(
+            roleId: memberRoleId,
+            permission: 'platform.records.read',
+            effect: LocalPermissionEffect.deny,
+          );
+          await authenticateMember(store);
+        } finally {
+          ownerStore.signOutLocalOwner();
+          await ownerStore.close();
+        }
+      });
+
+      expect(store.authenticatedLocalSession?.userId, originalMemberId);
 
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+
+      await waitFor(
+        tester,
+        () =>
+            find
+                .byType(ExtensionDetailsPage, skipOffstage: false)
+                .evaluate()
+                .isEmpty &&
+            find
+                .byType(DynamicDocTypePage, skipOffstage: false)
+                .evaluate()
+                .isEmpty &&
+            find.text('Your workspace').evaluate().length == 1,
+        'Revocation must clear the protected route stack',
+      );
+
       await tester.pumpAndSettle();
 
       expect(find.byType(ExtensionDetailsPage), findsNothing);

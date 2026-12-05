@@ -1,0 +1,201 @@
+{
+  "candidate": "280907fe26ef944c4406c1ffa8d43c6d78513fb7",
+  "prepared_merge": "7d4a3873e84cba1f7acd137f2ba76542523a4a51",
+  "inventory_blob": "dc4636b4ce13f1d3561e53d21335d53914a04b81",
+  "archive_sha256": "541e03b8b24574f0fbe3439256673a10ae7932a66776222640911a0638862e76",
+  "native_log_sha256": "86a3826f13b483f4507ac6800ac093625685b0d679910c48205fd09285aaa669",
+  "authorization": "Evidence review only. No automatic dispatch. Verify later evidence before any focused run; Windows integration/S020 separately tracked. No comprehensive rerun.",
+  "counts": {
+    "HISTORICAL_EXACT_PASS": 96,
+    "REPAIRED_ORIGINAL_EXACT": 71,
+    "ALIAS_MAPPED_REVIEW_REQUIRED": 48,
+    "RELATED_OR_DUPLICATE_TRACE": 4,
+    "STARTED_NO_FINAL_RESULT": 3,
+    "NO_EXECUTION_EVIDENCE_LOCATED": 23,
+    "HISTORICAL_CORE_PASS": 8
+  },
+  "selectors": [
+    {
+      "stage": "044",
+      "path": "test/security/stage044_direct_navigation_permissions_test.dart",
+      "selector": "S044-REVOKE01 clears an open saved report after same-member records.read revocation on resume",
+      "original_id": 1254,
+      "disposition": "STARTED_NO_FINAL_RESULT"
+    },
+    {
+      "stage": "054",
+      "path": "test/security/stage054_condition_authorization_refresh_test.dart",
+      "selector": "S054 stale condition refresh cannot overwrite a newer store projection",
+      "original_id": 1366,
+      "disposition": "STARTED_NO_FINAL_RESULT"
+    },
+    {
+      "stage": "054",
+      "path": "test/security/stage054_condition_authorization_refresh_test.dart",
+      "selector": "S054 disposed form ignores a pending condition refresh completion",
+      "original_id": null,
+      "disposition": "NO_EXECUTION_EVIDENCE_LOCATED"
+    },
+    {
+      "stage": "054",
+      "path": "test/security/stage054_condition_authorization_refresh_test.dart",
+      "selector": "S054 malformed non-null stored values fail generically for eq and ne",
+      "original_id": null,
+      "disposition": "NO_EXECUTION_EVIDENCE_LOCATED"
+    },
+    {
+      "stage": "054",
+      "path": "test/security/stage054_condition_authorization_refresh_test.dart",
+      "selector": "S054 static-required fields cannot declare conditional visibility",
+      "original_id": null,
+      "disposition": "NO_EXECUTION_EVIDENCE_LOCATED"
+    },
+    {
+      "stage": "054",
+      "path": "test/security/stage054_condition_authorization_refresh_test.dart",
+      "selector": "S054 trusted update preflights every condition expression generically",
+      "original_id": null,
+      "disposition": "NO_EXECUTION_EVIDENCE_LOCATED"
+    },
+    {
+      "stage": "054",
+      "path": "test/security/stage054_condition_authorization_refresh_test.dart",
+      "selector": "S054 malformed stored eq and ne values fail generically at form and trusted write boundaries",
+      "original_id": null,
+      "disposition": "NO_EXECUTION_EVIDENCE_LOCATED"
+    },
+    {
+      "stage": "054",
+      "path": "test/security/stage054_condition_authorization_refresh_test.dart",
+      "selector": "S054 numeric eq and ne dependencies fail before calculated create and update values",
+      "original_id": null,
+      "disposition": "NO_EXECUTION_EVIDENCE_LOCATED"
+    },
+    {
+      "stage": "054",
+      "path": "test/security/stage054_condition_authorization_refresh_test.dart",
+      "selector": "S054 row denial precedes condition-field denial on create and update",
+      "original_id": null,
+      "disposition": "NO_EXECUTION_EVIDENCE_LOCATED"
+    },
+    {
+      "stage": "054",
+      "path": "test/security/stage054_condition_authorization_refresh_test.dart",
+      "selector": "S054 candidate row denial precedes field-write denial on create and update",
+      "original_id": null,
+      "disposition": "NO_EXECUTION_EVIDENCE_LOCATED"
+    },
+    {
+      "stage": "054",
+      "path": "test/security/stage054_condition_authorization_refresh_test.dart",
+      "selector": "S054 later malformed condition precedes missing required value",
+      "original_id": null,
+      "disposition": "NO_EXECUTION_EVIDENCE_LOCATED"
+    },
+    {
+      "stage": "054",
+      "path": "test/security/stage054_condition_authorization_refresh_test.dart",
+      "selector": "S054 L-033 row-policy preflight handles malformed condition candidates safely",
+      "original_id": null,
+      "disposition": "NO_EXECUTION_EVIDENCE_LOCATED"
+    },
+    {
+      "stage": "054",
+      "path": "test/security/stage054_condition_authorization_refresh_test.dart",
+      "selector": "S054 L-033 update preflight denies UNKNOWN before condition authorization",
+      "original_id": null,
+      "disposition": "NO_EXECUTION_EVIDENCE_LOCATED"
+    },
+    {
+      "stage": "054",
+      "path": "test/security/stage054_condition_authorization_refresh_test.dart",
+      "selector": "S054 L-033 update definite row allow reaches generic condition failure",
+      "original_id": null,
+      "disposition": "NO_EXECUTION_EVIDENCE_LOCATED"
+    },
+    {
+      "stage": "054",
+      "path": "test/security/stage054_condition_authorization_refresh_test.dart",
+      "selector": "S054 L-033 create FALSE row denial precedes field-write denial",
+      "original_id": null,
+      "disposition": "NO_EXECUTION_EVIDENCE_LOCATED"
+    },
+    {
+      "stage": "054",
+      "path": "test/security/stage054_condition_authorization_refresh_test.dart",
+      "selector": "S054 L-033 update UNKNOWN row denial precedes field-write denial",
+      "original_id": null,
+      "disposition": "NO_EXECUTION_EVIDENCE_LOCATED"
+    },
+    {
+      "stage": "054",
+      "path": "test/security/stage054_condition_authorization_refresh_test.dart",
+      "selector": "S054 L-033 definite row allow precedes S043 supplied-field write denial",
+      "original_id": null,
+      "disposition": "NO_EXECUTION_EVIDENCE_LOCATED"
+    },
+    {
+      "stage": "054",
+      "path": "test/security/stage054_condition_authorization_refresh_test.dart",
+      "selector": "S054 L-033 create UNKNOWN row denial precedes field-write denial",
+      "original_id": null,
+      "disposition": "NO_EXECUTION_EVIDENCE_LOCATED"
+    },
+    {
+      "stage": "054",
+      "path": "test/security/stage054_condition_authorization_refresh_test.dart",
+      "selector": "S054 L-033 update FALSE row denial precedes field-write denial",
+      "original_id": null,
+      "disposition": "NO_EXECUTION_EVIDENCE_LOCATED"
+    },
+    {
+      "stage": "044",
+      "path": "test/security/stage044_direct_navigation_permissions_test.dart",
+      "selector": "S044-NAV01 unknown or removed section IDs keep the safe route selected",
+      "original_id": null,
+      "disposition": "NO_EXECUTION_EVIDENCE_LOCATED"
+    },
+    {
+      "stage": "044",
+      "path": "test/security/stage044_direct_navigation_permissions_test.dart",
+      "selector": "S044-CACHE01 removing the selected section clears nested report state",
+      "original_id": null,
+      "disposition": "NO_EXECUTION_EVIDENCE_LOCATED"
+    },
+    {
+      "stage": "044",
+      "path": "test/security/stage044_direct_navigation_permissions_test.dart",
+      "selector": "S044-CACHE01 and S044-REVOKE01 logout clears an open report and page",
+      "original_id": null,
+      "disposition": "NO_EXECUTION_EVIDENCE_LOCATED"
+    },
+    {
+      "stage": "044",
+      "path": "test/security/stage044_direct_navigation_permissions_test.dart",
+      "selector": "S044-CACHE01 and S044-REVOKE01 idle expiry clears an open report and page",
+      "original_id": null,
+      "disposition": "NO_EXECUTION_EVIDENCE_LOCATED"
+    },
+    {
+      "stage": "044",
+      "path": "test/security/stage044_direct_navigation_permissions_test.dart",
+      "selector": "S044-CACHE01 and S044-REVOKE01 absolute expiry clears an open report and page",
+      "original_id": null,
+      "disposition": "NO_EXECUTION_EVIDENCE_LOCATED"
+    },
+    {
+      "stage": "044",
+      "path": "test/security/stage044_direct_navigation_permissions_test.dart",
+      "selector": "S044-CACHE01 and S044-REVOKE01 workspace transition clears prior state",
+      "original_id": null,
+      "disposition": "NO_EXECUTION_EVIDENCE_LOCATED"
+    },
+    {
+      "stage": "040",
+      "path": "test/platform/onboarding/local_workspace_gate_page_test.dart",
+      "selector": "migrated owner sees one recovery code once, then later sign-in does not issue another",
+      "original_id": 1074,
+      "disposition": "STARTED_NO_FINAL_RESULT"
+    }
+  ]
+}

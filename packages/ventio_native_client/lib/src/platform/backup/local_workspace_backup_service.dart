@@ -417,8 +417,10 @@ class LocalWorkspaceBackupService {
           ['table', tableName],
         );
         if (table.isNotEmpty &&
-            (await db.query(tableName, columns: const ['workspace_id']))
-                .isNotEmpty) {
+            (await db.query(
+              tableName,
+              columns: const ['workspace_id'],
+            )).isNotEmpty) {
           throw const LocalWorkspaceBackupException(
             'CREDENTIALS_INCLUDED',
             'The backup workspace still contains excluded local security data.',
@@ -556,7 +558,10 @@ class LocalWorkspaceBackupService {
             'An installed package snapshot is malformed.',
           );
         }
-        final bundle = ExtensionBundle.fromJson(decoded);
+        final bundle = ExtensionBundle.fromJson(
+          decoded,
+          allowSensitiveDocTypes: true,
+        );
         if (bundle.moduleId != moduleId || bundle.version != version) {
           throw const LocalWorkspaceBackupException(
             'PACKAGE_IDENTITY_MISMATCH',

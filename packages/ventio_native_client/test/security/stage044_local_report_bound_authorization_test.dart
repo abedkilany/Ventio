@@ -2,9 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
-import 'package:sqflite_common/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/diagnostics/local_diagnostics.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
@@ -37,12 +35,15 @@ Map<String, dynamic> _docType() => {
   'schemaVersion': 1,
   'kind': 'sensitive',
   'label': 'Asset',
-  'labelKey': 'extension.com_example.s044_report_bound.asset.name',
+  'labelKey':
+      'extension.com_example_s044_report_bound_authorization.asset.name',
   'operations': ['read', 'create', 'update'],
   'permissions': {
-    'read': 'extension.com_example.s044_report_bound.asset.read',
-    'create': 'extension.com_example.s044_report_bound.asset.create',
-    'update': 'extension.com_example.s044_report_bound.asset.update',
+    'read': 'extension.com_example_s044_report_bound_authorization.asset.read',
+    'create':
+        'extension.com_example_s044_report_bound_authorization.asset.create',
+    'update':
+        'extension.com_example_s044_report_bound_authorization.asset.update',
   },
   'fields': [
     {
@@ -51,7 +52,8 @@ Map<String, dynamic> _docType() => {
       'required': true,
       'maxLength': 80,
       'label': 'Owner key',
-      'labelKey': 'extension.com_example.s044_report_bound.asset.owner_key',
+      'labelKey':
+          'extension.com_example_s044_report_bound_authorization.asset.owner_key',
     },
     {
       'name': 'category',
@@ -59,14 +61,16 @@ Map<String, dynamic> _docType() => {
       'required': true,
       'maxLength': 80,
       'label': 'Category',
-      'labelKey': 'extension.com_example.s044_report_bound.asset.category',
+      'labelKey':
+          'extension.com_example_s044_report_bound_authorization.asset.category',
     },
     {
       'name': 'amount',
       'type': 'integer',
       'required': true,
       'label': 'Amount',
-      'labelKey': 'extension.com_example.s044_report_bound.asset.amount',
+      'labelKey':
+          'extension.com_example_s044_report_bound_authorization.asset.amount',
     },
     {
       'name': 'secretTag',
@@ -74,12 +78,13 @@ Map<String, dynamic> _docType() => {
       'required': true,
       'maxLength': 120,
       'label': 'Secret tag',
-      'labelKey': 'extension.com_example.s044_report_bound.asset.secret_tag',
+      'labelKey':
+          'extension.com_example_s044_report_bound_authorization.asset.secret_tag',
     },
   ],
   'ui': {
     'listColumns': ['category', 'amount'],
-    'formFields': ['category', 'amount'],
+    'formFields': ['category', 'amount', 'ownerKey', 'secretTag'],
   },
 };
 
@@ -87,7 +92,8 @@ Map<String, dynamic> _report() => {
   'id': 'category_totals',
   'docType': 'Asset',
   'label': 'Category totals',
-  'labelKey': 'extension.com_example.s044_report_bound.report.category_totals',
+  'labelKey':
+      'extension.com_example_s044_report_bound_authorization.report.category_totals',
   'filters': const <String>[],
   'groupBy': 'category',
   'sortBy': 'category',
@@ -98,7 +104,7 @@ Map<String, dynamic> _report() => {
       'operation': 'count',
       'label': 'Count',
       'labelKey':
-          'extension.com_example.s044_report_bound.report.category_totals.count',
+          'extension.com_example_s044_report_bound_authorization.report.category_totals.count',
     },
     {
       'id': 'total',
@@ -106,7 +112,7 @@ Map<String, dynamic> _report() => {
       'field': 'amount',
       'label': 'Total',
       'labelKey':
-          'extension.com_example.s044_report_bound.report.category_totals.total',
+          'extension.com_example_s044_report_bound_authorization.report.category_totals.total',
     },
   ],
 };
@@ -140,7 +146,8 @@ Future<void> _seedRawOverflowRows(String databasePath) async {
     await database.transaction((transaction) async {
       final batch = transaction.batch();
       for (var index = 0; index < 9002; index++) {
-        final recordId = 's044-bound-overflow-${index.toString().padLeft(5, '0')}';
+        final recordId =
+            's044-bound-overflow-${index.toString().padLeft(5, '0')}';
         batch.insert(localRecordsTableName, {
           'record_id': recordId,
           'module_id': _moduleId,
@@ -204,8 +211,10 @@ void main() {
     temporary = await Directory.systemTemp.createTemp(
       'ventio_s044_report_bound_',
     );
-    databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
-    diagnosticsPath = '${temporary.path}${Platform.pathSeparator}diagnostics.sqlite3';
+    databasePath =
+        '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    diagnosticsPath =
+        '${temporary.path}${Platform.pathSeparator}diagnostics.sqlite3';
     store = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
       path: databasePath,
@@ -252,11 +261,7 @@ void main() {
       docTypeName: 'Asset',
       operation: 'read',
       effect: 'ALLOW',
-      predicate: const {
-        'op': 'eq',
-        'field': 'ownerKey',
-        'value': 'member-a',
-      },
+      predicate: const {'op': 'eq', 'field': 'ownerKey', 'value': 'member-a'},
     );
 
     fieldDatabase = await databaseFactoryFfiNoIsolate.openDatabase(
@@ -295,16 +300,44 @@ void main() {
       );
     }
 
-    for (var index = 0; index < 999; index++) {
-      await _createRecord(
-        store,
-        recordId: 'member-row-$index',
-        ownerKey: 'member-a',
-        category: 'all',
-        amount: 1,
-        secretTag: '$_memberSecret-$index',
-      );
-    }
+    await _createRecord(
+      store,
+      recordId: 'member-row-0',
+      ownerKey: 'member-a',
+      category: 'all',
+      amount: 1,
+      secretTag: '$_memberSecret-0',
+    );
+    // The fixture exercises report reads, not bulk record creation. Keep a
+    // real owner-created row and batch the remaining synthetic records.
+    await fieldTransactions.runRetryingWrite((transaction) async {
+      final batch = transaction.batch();
+      for (var index = 1; index < 999; index++) {
+        batch.insert(localRecordsTableName, {
+          'record_id': 'member-row-$index',
+          'module_id': _moduleId,
+          'doctype_name': 'Asset',
+          'organization_id': _scope.organizationId,
+          'company_id': _scope.companyId,
+          'branch_id': _scope.branchId,
+          'data_json': jsonEncode({
+            'ownerKey': 'member-a',
+            'category': 'all',
+            'amount': 1,
+            'secretTag': '$_memberSecret-$index',
+          }),
+          'schema_version': 1,
+          'revision': 1,
+          'sync_state': 'LOCAL_ONLY',
+          'authority_state': 'LOCAL_ONLY',
+          'document_status': 0,
+          'is_deleted': 0,
+          'created_at_utc': '2026-12-02T10:00:00.000Z',
+          'updated_at_utc': '2026-12-02T10:00:00.000Z',
+        });
+      }
+      await batch.commit(noResult: true);
+    });
     await _createRecord(
       store,
       recordId: 'other-owner-row',
@@ -326,8 +359,8 @@ void main() {
   });
 
   tearDown(() async {
-    await store.signOutLocalOwner();
-    await fieldOwnerIdentity.signOutLocalOwner();
+    store.signOutLocalOwner();
+    fieldOwnerIdentity.signOutLocalOwner();
     await fieldTransactions.close();
     await diagnostics.close();
     await store.close();
@@ -389,8 +422,15 @@ void main() {
       expect(recent.single.safeExplanation, isNot(contains(_memberSecret)));
       expect(recent.single.recommendedAction, isNot(contains(_memberSecret)));
       expect(await diagnostics.exportJson(), isNot(contains(_memberSecret)));
-      expect(await diagnostics.exportJson(), isNot(contains(_otherOwnerSecret)));
+      expect(
+        await diagnostics.exportJson(),
+        isNot(contains(_otherOwnerSecret)),
+      );
     },
+    // Two complete policy-projected scans of ~1,000 rows and real password
+    // verification on each of three identity transitions are intentionally
+    // retained; the unit-test default 30s budget is too short on Windows.
+    timeout: const Timeout(Duration(seconds: 90)),
   );
 
   test(

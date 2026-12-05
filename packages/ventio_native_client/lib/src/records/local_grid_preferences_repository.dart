@@ -8,7 +8,6 @@ import '../local_data/local_store_contracts.dart';
 import '../local_data/local_store_transaction.dart';
 import '../schema/local_schema_repository.dart';
 import 'local_record_field_permissions_repository.dart';
-import 'local_record_models.dart';
 
 const localGridPreferencesTableName = 'local_grid_preferences';
 
@@ -33,16 +32,12 @@ final class LocalGridPreferences {
 /// resolved from the active session and live S043 policy on every operation.
 final class LocalGridPreferencesRepository {
   LocalGridPreferencesRepository({
-    required LocalStoreTransactionCoordinator transactions,
-    required LocalIdentityRepository identity,
-    required LocalSchemaRepository schema,
-    required LocalRecordFieldTransactionPermissionPort fieldPermissions,
-    required bool enforceLocalIdentity,
-  }) : _transactions = transactions,
-       _identity = identity,
-       _schema = schema,
-       _fieldPermissions = fieldPermissions,
-       _enforceLocalIdentity = enforceLocalIdentity;
+    required this._transactions,
+    required this._identity,
+    required this._schema,
+    required this._fieldPermissions,
+    required this._enforceLocalIdentity,
+  });
 
   static final Expando<LocalGridPreferencesRepository> _byStore =
       Expando<LocalGridPreferencesRepository>('local-grid-preferences');
@@ -54,7 +49,9 @@ final class LocalGridPreferencesRepository {
 
   static LocalGridPreferencesRepository forStore(Object store) {
     final repository = _byStore[store];
-    if (repository == null) throw StateError('Local grid preferences unavailable.');
+    if (repository == null) {
+      throw StateError('Local grid preferences unavailable.');
+    }
     return repository;
   }
 
@@ -136,6 +133,23 @@ final class LocalGridPreferencesRepository {
           await _schema.loadActiveDocType(transaction, moduleId, docTypeName),
         );
         if (!definition.operations.contains('read')) throw _unavailable();
+        final List<FieldDefinition> schemaFields;
+        if (childTableFieldName == null) {
+          schemaFields = definition.fields;
+        } else {
+          FieldDefinition? tableField;
+          for (final field in definition.fields) {
+            if (field.name == childTableFieldName) tableField = field;
+          }
+          if (tableField?.type != 'table' || tableField?.childDocType == null) {
+            throw _unavailable();
+          }
+          schemaFields = tableField!.childDocType!.fields;
+        }
+        final schemaFieldNames = <String>{
+          for (final field in schemaFields)
+            if (field.type != 'table' && field.childDocType == null) field.name,
+        };
         final fields = await _effectiveFields(
           transaction,
           moduleId: moduleId,
@@ -149,14 +163,29 @@ final class LocalGridPreferencesRepository {
           columns: const ['columns_json'],
           where: '''user_id = ? AND module_id = ? AND doctype_name = ?
             AND child_table_field_name = ?''',
-          whereArgs: [session.userId, moduleId, docTypeName, childTableFieldName ?? ''],
+          whereArgs: [
+            session.userId,
+            moduleId,
+            docTypeName,
+            childTableFieldName ?? '',
+          ],
           limit: 1,
         );
+        final excludedFieldNames = <String>{
+          if (storedRows.isNotEmpty)
+            for (final row in _decodeRows(
+              storedRows.single['columns_json'] as String,
+            ))
+              if (row['excluded'] == true && row['fieldName'] is String)
+                row['fieldName']! as String,
+        }..retainAll(schemaFieldNames);
         List<Map<String, Object?>> candidateRows;
         if (persist) {
           candidateRows = savedColumns ?? const [];
         } else if (storedRows.isNotEmpty) {
-          candidateRows = _decodeRows(storedRows.single['columns_json'] as String);
+          candidateRows = _decodeRows(
+            storedRows.single['columns_json'] as String,
+          );
         } else {
           candidateRows = [
             for (final field in fields)
@@ -168,9 +197,20 @@ final class LocalGridPreferencesRepository {
         final seen = <String>{};
         for (final row in candidateRows) {
           final name = row['fieldName'];
+          if (name is String && row['excluded'] == true) {
+            if (schemaFieldNames.contains(name)) excludedFieldNames.add(name);
+            continue;
+          }
+          if (name is String &&
+              schemaFieldNames.contains(name) &&
+              !byName.containsKey(name)) {
+            excludedFieldNames.add(name);
+            continue;
+          }
           if (name is! String || !byName.containsKey(name) || !seen.add(name)) {
             continue;
           }
+          if (persist) excludedFieldNames.remove(name);
           final width = row['widthLogicalPixels'];
           projected.add(
             LocalGridColumnPreference(
@@ -181,7 +221,8 @@ final class LocalGridPreferencesRepository {
         }
         // New authorized fields enter a saved layout at the end in schema order.
         for (final field in fields) {
-          if (seen.add(field.name)) {
+          if (!excludedFieldNames.contains(field.name) &&
+              seen.add(field.name)) {
             projected.add(
               LocalGridColumnPreference(
                 fieldName: field.name,
@@ -190,12 +231,18 @@ final class LocalGridPreferencesRepository {
             );
           }
         }
+        if (persist) {
+          final included = projected.map((column) => column.fieldName).toSet();
+          excludedFieldNames.addAll(schemaFieldNames.difference(included));
+        }
         final encoded = jsonEncode([
           for (final column in projected)
             {
               'fieldName': column.fieldName,
               'widthLogicalPixels': column.widthLogicalPixels,
             },
+          for (final name in excludedFieldNames)
+            {'fieldName': name, 'excluded': true},
         ]);
         if (persist || storedRows.isNotEmpty) {
           await transaction.insert(
@@ -276,8 +323,7 @@ final class LocalGridPreferencesRepository {
       if (decoded is! List) return const [];
       return [
         for (final item in decoded)
-          if (item is Map)
-            Map<String, Object?>.from(item),
+          if (item is Map) Map<String, Object?>.from(item),
       ];
     } on Object {
       return const [];

@@ -1,0 +1,5 @@
+Analyzing ventio_native_client...                               
+
+warning - Unused import: 'package:ventio_core/ventio_core.dart'. Try removing the import directive - lib\src\platform\attachments\local_record_attachment_service.dart:5:8 - unused_import
+
+1 issue found. (ran in 10.9s)

@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
 
@@ -49,7 +48,10 @@ Map<String, dynamic> _docType() => {
           'extension.com_example_s044_report_edge_cases.asset.field.amount',
     },
   ],
-  'ui': {'listColumns': ['category', 'amount'], 'formFields': ['category', 'amount']},
+  'ui': {
+    'listColumns': ['category', 'amount'],
+    'formFields': ['category', 'amount'],
+  },
 };
 
 Map<String, dynamic> _report() => {
@@ -147,7 +149,11 @@ void main() {
         ),
         throwsA(
           isA<ExtensionStoreException>()
-              .having((failure) => failure.code, 'code', 'LOCAL_REPORT_UNAVAILABLE')
+              .having(
+                (failure) => failure.code,
+                'code',
+                'LOCAL_REPORT_UNAVAILABLE',
+              )
               .having(
                 (failure) => failure.message,
                 'message',
@@ -173,7 +179,7 @@ void main() {
         failure = caught;
       }
 
-      expect(failure!.code, 'LOCAL_REPORT_UNAVAILABLE');
+      expect(failure.code, 'LOCAL_REPORT_UNAVAILABLE');
       expect(
         failure.message,
         'The local report is unavailable for the current workspace policy.',
@@ -188,7 +194,9 @@ void main() {
       final failures = <ExtensionStoreException>[];
       for (final filters in <Map<String, Object?>>[
         const {'amount': 1},
-        const {'category': ['all']},
+        const {
+          'category': ['all'],
+        },
       ]) {
         try {
           await service.runLocalReport(
@@ -208,8 +216,14 @@ void main() {
         'LOCAL_REPORT_UNAVAILABLE',
       });
       expect(failures.map((failure) => failure.message).toSet(), hasLength(1));
-      expect(failures.every((failure) => !failure.message.contains('amount')), isTrue);
-      expect(failures.every((failure) => !failure.message.contains('category')), isTrue);
+      expect(
+        failures.every((failure) => !failure.message.contains('amount')),
+        isTrue,
+      );
+      expect(
+        failures.every((failure) => !failure.message.contains('category')),
+        isTrue,
+      );
     },
   );
 }

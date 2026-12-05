@@ -1,0 +1,18 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/stage028_application_updates_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: preflights and atomically upgrades populated data with a durable recovery point
+00:00 +0 -1: preflights and atomically upgrades populated data with a durable recovery point [E]
+  Expected: an object with length of <1>
+    Actual: []
+     Which: has length of <0>
+  
+  package:matcher                                                        expect
+  package:flutter_test/src/widget_tester.dart 473:18                     expect
+  test\application_manager\stage028_application_updates_test.dart 168:7  main.<fn>
+  
+00:00 +0 -1: (tearDownAll)
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/stage028_application_updates_test.dart: preflights and atomically upgrades populated data with a durable recovery point
+EXIT_CODE=1

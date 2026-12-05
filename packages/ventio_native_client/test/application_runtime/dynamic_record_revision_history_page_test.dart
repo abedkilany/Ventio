@@ -31,13 +31,13 @@ Map<String, dynamic> _docType() => {
   'schemaVersion': 1,
   'kind': 'operational',
   'label': 'History asset',
-  'labelKey': 'extension.s047_history_ui.asset.name',
+  'labelKey': 'extension.com_example_s047_history_ui.asset.name',
   'operations': ['read', 'create', 'update', 'delete'],
   'permissions': {
-    'read': 'extension.s047_history_ui.asset.read',
-    'create': 'extension.s047_history_ui.asset.create',
-    'update': 'extension.s047_history_ui.asset.update',
-    'delete': 'extension.s047_history_ui.asset.delete',
+    'read': 'extension.com_example_s047_history_ui.asset.read',
+    'create': 'extension.com_example_s047_history_ui.asset.create',
+    'update': 'extension.com_example_s047_history_ui.asset.update',
+    'delete': 'extension.com_example_s047_history_ui.asset.delete',
   },
   'fields': [
     {
@@ -46,7 +46,7 @@ Map<String, dynamic> _docType() => {
       'required': true,
       'maxLength': 120,
       'label': 'Title',
-      'labelKey': 'extension.s047_history_ui.asset.title',
+      'labelKey': 'extension.com_example_s047_history_ui.asset.title',
     },
   ],
   'ui': {
@@ -100,9 +100,8 @@ void main() {
     );
     await store.saveDocType(_docType());
     final exported = await store.exportLocalPackage(_moduleId);
-    final manifest = Map<String, dynamic>.from(
-      exported['manifest'] as Map,
-    )..['entryPoints'] = const ['HistoryAsset'];
+    final manifest = Map<String, dynamic>.from(exported['manifest'] as Map)
+      ..['entryPoints'] = const ['HistoryAsset'];
     await store.remove(_moduleId);
     await store.installLocalPackage(_seal({...exported, 'manifest': manifest}));
     await store.activate(_moduleId);
@@ -130,39 +129,65 @@ void main() {
     await temporary.delete(recursive: true);
   });
 
+  Future<void> waitFor(WidgetTester tester, Finder finder) async {
+    final deadline = Stopwatch()..start();
+    while (finder.evaluate().isEmpty &&
+        deadline.elapsed < const Duration(seconds: 8)) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(
+      finder,
+      findsOneWidget,
+      reason:
+          'Visible text: ${tester.widgetList<Text>(find.byType(Text)).map((text) => text.data).whereType<String>().join(' | ')}',
+    );
+  }
+
   testWidgets(
     'owner opens authorized record history from the real details route',
     (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: DynamicRecordDetailsPage(
-            store: store,
-            moduleId: _moduleId,
-            definition: definition,
-            scope: _scope,
-            record: record,
-            attachmentServiceFactory: (_) =>
-                Future<LocalRecordAttachmentService>.error(
-                  StateError('Attachments are outside this UI fixture.'),
-                ),
+      tester.view.physicalSize = const Size(1200, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.runAsync(() async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: DynamicRecordDetailsPage(
+              store: store,
+              moduleId: _moduleId,
+              definition: definition,
+              scope: _scope,
+              record: record,
+              attachmentServiceFactory: (_) =>
+                  Future<LocalRecordAttachmentService>.error(
+                    StateError('Attachments are outside this UI fixture.'),
+                  ),
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+      });
+      await waitFor(tester, find.text(_currentValue));
       expect(find.byType(DynamicRecordDetailsPage), findsOneWidget);
-      expect(find.text(_currentValue), findsOneWidget);
 
-      await tester.tap(
-        find.byKey(const ValueKey('record-revision-history-button')),
+      final historyButton = find.byKey(
+        const ValueKey('record-revision-history-button'),
       );
-      await tester.pumpAndSettle();
-
+      await waitFor(tester, historyButton);
+      expect(historyButton.hitTestable(), findsOneWidget);
+      await tester.runAsync(() => tester.tap(historyButton.hitTestable()));
+      final changeText = find.text(
+        '${jsonEncode(_oldValue)}  →  ${jsonEncode(_currentValue)}',
+      );
+      await waitFor(tester, changeText);
       expect(find.byType(DynamicRecordRevisionHistoryPage), findsOneWidget);
-      expect(find.text(_oldValue), findsOneWidget);
-      expect(find.text(_currentValue), findsWidgets);
+      expect(changeText, findsOneWidget);
       expect(tester.takeException(), isNull);
 
-      await tester.pageBack();
+      await tester.runAsync(() => tester.pageBack());
       await tester.pumpAndSettle();
       expect(find.byType(DynamicRecordRevisionHistoryPage), findsNothing);
       expect(find.byType(DynamicRecordDetailsPage), findsOneWidget);

@@ -1,0 +1,3 @@
+COMMAND: dart format --output=none --set-exit-if-changed lib\src\application_manager\local_extension_store.dart lib\src\application_builder\parts\doctype_builder.part.dart lib\src\application_builder\parts\reports_and_widgets.part.dart lib\src\platform\localization\native_english_messages.dart test\application_manager\extension_store_test.dart test\application_builder\extension_studio_test.dart
+Formatted 6 files (0 changed) in 0.62 seconds.
+EXIT_CODE=0

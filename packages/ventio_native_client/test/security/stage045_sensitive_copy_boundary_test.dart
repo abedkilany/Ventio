@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
@@ -34,9 +33,10 @@ Map<String, dynamic> _sensitiveDocType() => {
   'kind': 'sensitive',
   'label': 'Case',
   'labelKey': 'extension.com_example_s045_sensitive_copy.case.name',
-  'operations': ['read'],
+  'operations': ['read', 'create'],
   'permissions': {
     'read': 'extension.com_example_s045_sensitive_copy.case.read',
+    'create': 'extension.com_example_s045_sensitive_copy.case.create',
   },
   'fields': [
     {
@@ -228,16 +228,18 @@ void main() {
       }
 
       try {
-        await store.authenticateLocalOwner(
-          username: 'copy-owner',
-          password: _ownerPassword,
-        );
-        final ownerRecord = (await service.getRecord(
-          moduleId: _module,
-          docTypeName: 'Case',
-          recordId: 's045-copy-case-1',
-          scope: _scope,
-        ))!;
+        final ownerRecord = (await tester.runAsync(() async {
+          await store.authenticateLocalOwner(
+            username: 'copy-owner',
+            password: _ownerPassword,
+          );
+          return service.getRecord(
+            moduleId: _module,
+            docTypeName: 'Case',
+            recordId: 's045-copy-case-1',
+            scope: _scope,
+          );
+        }))!;
         expect(ownerRecord.values['sensitiveValue'], _sensitiveValue);
         await tester.pumpWidget(details(ownerRecord));
         await tester.pumpAndSettle();
@@ -245,16 +247,18 @@ void main() {
         await copySelectableText(tester, _sensitiveValue);
         expect(clipboardWrites, [_sensitiveValue]);
 
-        await store.internalAuthenticateLocalUser(
-          username: 'copy-member',
-          password: _memberPassword,
-        );
-        final memberRecord = (await service.getRecord(
-          moduleId: _module,
-          docTypeName: 'Case',
-          recordId: 's045-copy-case-1',
-          scope: _scope,
-        ))!;
+        final memberRecord = (await tester.runAsync(() async {
+          await store.internalAuthenticateLocalUser(
+            username: 'copy-member',
+            password: _memberPassword,
+          );
+          return service.getRecord(
+            moduleId: _module,
+            docTypeName: 'Case',
+            recordId: 's045-copy-case-1',
+            scope: _scope,
+          );
+        }))!;
         expect(memberRecord.values, {'title': _authorizedTitle});
         await tester.pumpWidget(
           details(memberRecord, pageKey: const ValueKey('member-copy-page')),

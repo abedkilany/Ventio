@@ -1,0 +1,18 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart
+test/application_builder/extension_studio_test.dart:1442:22: Error: A value of type 'Future<LocalExtensionRecord?>' can't be returned from an async function with return type 'Future<LocalExtensionRecord>'.
+ - 'Future' is from 'dart:async'.
+ - 'LocalExtensionRecord' is from 'package:ventio_native_client/src/application_manager/local_extension_store.dart' ('lib/src/application_manager/local_extension_store.dart').
+        return store.getRecord(
+                     ^
+00:00 +0 -1: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart [E]
+  Failed to load "C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart":
+  Compilation failed for testPath=C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: test/application_builder/extension_studio_test.dart:1442:22: Error: A value of type 'Future<LocalExtensionRecord?>' can't be returned from an async function with return type 'Future<LocalExtensionRecord>'.
+   - 'Future' is from 'dart:async'.
+   - 'LocalExtensionRecord' is from 'package:ventio_native_client/src/application_manager/local_extension_store.dart' ('lib/src/application_manager/local_extension_store.dart').
+          return store.getRecord(
+                       ^
+  .
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart

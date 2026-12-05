@@ -1,0 +1,303 @@
+{
+  "mission": "S036-TARGETED-ACCEPTANCE",
+  "testedCandidateCommit": "17ab557cdad6100708c684333d64ddc3e3b67abe",
+  "testedCandidateTree": "f1b90acb6866c3dd312e6fb0badfe77da6f9f035",
+  "initialCandidateCommit": "62ec72cb852436c2a2bca9db062b285b5db6426e",
+  "initialCandidateTree": "c9e256d514c6ab3878c44ac6aeb1144a0fe8977f",
+  "environment": {
+    "os": "Windows x64",
+    "flutter": "3.44.1 stable",
+    "dart": "3.12.1",
+    "powershell": "7.6.9",
+    "target": "Local Windows worker, HOME computer"
+  },
+  "finalTargetedNative": {
+    "passed": 15.0,
+    "failed": 0.0,
+    "skipped": 0.0,
+    "total": 15.0,
+    "runs": [
+      {
+        "name": "final-stage013",
+        "operation": "test-file",
+        "testPath": "test/application_manager/stage013_calculations_test.dart",
+        "testName": "",
+        "command": "C:\\flutter\\bin\\flutter.bat test --no-pub --reporter=json test/application_manager/stage013_calculations_test.dart",
+        "exitCode": 0,
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "evidencePath": "docs/evidence/integration-mission/2026-12-01/s036-targeted/final-stage013/summary.json"
+      },
+      {
+        "name": "final-runtime-form-retry",
+        "operation": "test-file",
+        "testPath": "test/application_runtime/dynamic_record_form_page_test.dart",
+        "testName": "",
+        "command": "C:\\flutter\\bin\\flutter.bat test --no-pub --reporter=json test/application_runtime/dynamic_record_form_page_test.dart",
+        "exitCode": 0,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "evidencePath": "docs/evidence/integration-mission/2026-12-01/s036-targeted/final-runtime-form-retry/summary.json"
+      },
+      {
+        "name": "final-builder-expression",
+        "operation": "single-test",
+        "testPath": "test/application_builder/extension_studio_test.dart",
+        "testName": "DocType Builder can author an integer expression field",
+        "command": "C:\\flutter\\bin\\flutter.bat test --no-pub --reporter=json --plain-name \"DocType Builder can author an integer expression field\" test/application_builder/extension_studio_test.dart",
+        "exitCode": 0,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "evidencePath": "docs/evidence/integration-mission/2026-12-01/s036-targeted/final-builder-expression/summary.json"
+      },
+      {
+        "name": "final-builder-preview",
+        "operation": "single-test",
+        "testPath": "test/application_builder/extension_studio_test.dart",
+        "testName": "expression schema preview matches saved recomputation",
+        "command": "C:\\flutter\\bin\\flutter.bat test --no-pub --reporter=json --plain-name \"expression schema preview matches saved recomputation\" test/application_builder/extension_studio_test.dart",
+        "exitCode": 0,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "evidencePath": "docs/evidence/integration-mission/2026-12-01/s036-targeted/final-builder-preview/summary.json"
+      },
+      {
+        "name": "final-extension-store-mask",
+        "operation": "single-test",
+        "testPath": "test/application_manager/extension_store_test.dart",
+        "testName": "calculation masks hide outputs or reject missing inputs atomically",
+        "command": "C:\\flutter\\bin\\flutter.bat test --no-pub --reporter=json --plain-name \"calculation masks hide outputs or reject missing inputs atomically\" test/application_manager/extension_store_test.dart",
+        "exitCode": 0,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "evidencePath": "docs/evidence/integration-mission/2026-12-01/s036-targeted/final-extension-store-mask/summary.json"
+      },
+      {
+        "name": "final-stage028",
+        "operation": "single-test",
+        "testPath": "test/application_manager/stage028_application_updates_test.dart",
+        "testName": "unsupported expression metadata in a package update fails before writes",
+        "command": "C:\\flutter\\bin\\flutter.bat test --no-pub --reporter=json --plain-name \"unsupported expression metadata in a package update fails before writes\" test/application_manager/stage028_application_updates_test.dart",
+        "exitCode": 0,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "evidencePath": "docs/evidence/integration-mission/2026-12-01/s036-targeted/final-stage028/summary.json"
+      },
+      {
+        "name": "final-stage029",
+        "operation": "single-test",
+        "testPath": "test/application_manager/stage029_update_rollback_test.dart",
+        "testName": "reversible fixture restores version, schema, records and state",
+        "command": "C:\\flutter\\bin\\flutter.bat test --no-pub --reporter=json --plain-name \"reversible fixture restores version, schema, records and state\" test/application_manager/stage029_update_rollback_test.dart",
+        "exitCode": 0,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "evidencePath": "docs/evidence/integration-mission/2026-12-01/s036-targeted/final-stage029/summary.json"
+      },
+      {
+        "name": "final-stage036-clone-core",
+        "operation": "single-test",
+        "testPath": "test/application_manager/stage036_application_cloning_test.dart",
+        "testName": "clone remaps internal identity, retains dependencies and excludes records",
+        "command": "C:\\flutter\\bin\\flutter.bat test --no-pub --reporter=json --plain-name \"clone remaps internal identity, retains dependencies and excludes records\" test/application_manager/stage036_application_cloning_test.dart",
+        "exitCode": 0,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "evidencePath": "docs/evidence/integration-mission/2026-12-01/s036-targeted/final-stage036-clone-core/summary.json"
+      },
+      {
+        "name": "final-stage036-clone-ui",
+        "operation": "single-test",
+        "testPath": "test/application_manager/stage036_application_cloning_test.dart",
+        "testName": "Extension Details reviews clone identity and creates an empty draft",
+        "command": "C:\\flutter\\bin\\flutter.bat test --no-pub --reporter=json --plain-name \"Extension Details reviews clone identity and creates an empty draft\" test/application_manager/stage036_application_cloning_test.dart",
+        "exitCode": 0,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "evidencePath": "docs/evidence/integration-mission/2026-12-01/s036-targeted/final-stage036-clone-ui/summary.json"
+      }
+    ]
+  },
+  "finalCoreHarness": {
+    "command": "dart --packages=..\\ventio_native_client\\.dart_tool\\package_config.json test\\all_tests.dart",
+    "exitCode": 0,
+    "passed": 91,
+    "failed": 0,
+    "skipped": 0,
+    "evidencePath": "docs\\evidence\\integration-mission\\2026-12-01\\s036-targeted/core-all-tests-final.log"
+  },
+  "staticChecks": {
+    "nativeAnalyze": {
+      "command": "pwsh -NoLogo -NoProfile -File .\\tools\\verification\\Invoke-LocalWindowsVerification.ps1 -Operation analyze",
+      "exitCode": 0,
+      "result": "No issues found",
+      "evidencePath": "docs\\evidence\\integration-mission\\2026-12-01\\s036-targeted/native-analyze-retest/summary.json"
+    },
+    "coreAnalyze": {
+      "command": "dart analyze .",
+      "exitCode": 0,
+      "result": "No issues found",
+      "evidencePath": "docs\\evidence\\integration-mission\\2026-12-01\\s036-targeted/core-analyze.log"
+    },
+    "nativeFormat": {
+      "command": "dart format --output=none --set-exit-if-changed <12 affected Native files>",
+      "exitCode": 0,
+      "files": 12,
+      "evidencePath": "docs\\evidence\\integration-mission\\2026-12-01\\s036-targeted/native-format.log"
+    },
+    "coreFormat": {
+      "command": "dart format --output=none --set-exit-if-changed <4 affected Core files>",
+      "exitCode": 0,
+      "files": 4,
+      "evidencePath": "docs\\evidence\\integration-mission\\2026-12-01\\s036-targeted/core-format.log"
+    },
+    "gitDiffCheck": {
+      "command": "git diff --check",
+      "exitCode": 0,
+      "evidencePath": "docs\\evidence\\integration-mission\\2026-12-01\\s036-targeted/git-diff-check.log"
+    }
+  },
+  "preservedFailedAttempts": [
+    {
+      "name": "builder-expression-authoring",
+      "status": "FAILED",
+      "exitCode": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "error": null,
+      "evidencePath": "C:/Users/User/Desktop/Ventio-S036-Acceptance/docs/evidence/integration-mission/2026-12-01/s036-targeted/builder-expression-authoring/summary.json"
+    },
+    {
+      "name": "builder-expression-authoring-retest",
+      "status": "FAILED",
+      "exitCode": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "error": null,
+      "evidencePath": "C:/Users/User/Desktop/Ventio-S036-Acceptance/docs/evidence/integration-mission/2026-12-01/s036-targeted/builder-expression-authoring-retest/summary.json"
+    },
+    {
+      "name": "builder-expression-authoring-retest2",
+      "status": "FAILED",
+      "exitCode": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "error": null,
+      "evidencePath": "C:/Users/User/Desktop/Ventio-S036-Acceptance/docs/evidence/integration-mission/2026-12-01/s036-targeted/builder-expression-authoring-retest2/summary.json"
+    },
+    {
+      "name": "builder-preview-parity",
+      "status": "FAILED",
+      "exitCode": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "error": null,
+      "evidencePath": "C:/Users/User/Desktop/Ventio-S036-Acceptance/docs/evidence/integration-mission/2026-12-01/s036-targeted/builder-preview-parity/summary.json"
+    },
+    {
+      "name": "builder-preview-parity-retest",
+      "status": "FAILED",
+      "exitCode": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "error": null,
+      "evidencePath": "C:/Users/User/Desktop/Ventio-S036-Acceptance/docs/evidence/integration-mission/2026-12-01/s036-targeted/builder-preview-parity-retest/summary.json"
+    },
+    {
+      "name": "final-runtime-form",
+      "status": "FAILED",
+      "exitCode": 1,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "error": "Run-scoped temporary path already exists: C:\\Users\\User\\AppData\\Local\\Temp\\ventio-stage001-20261201T183727360Z",
+      "evidencePath": "C:/Users/User/Desktop/Ventio-S036-Acceptance/docs/evidence/integration-mission/2026-12-01/s036-targeted/final-runtime-form/summary.json"
+    },
+    {
+      "name": "native-analyze",
+      "status": "FAILED",
+      "exitCode": 1,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "error": null,
+      "evidencePath": "C:/Users/User/Desktop/Ventio-S036-Acceptance/docs/evidence/integration-mission/2026-12-01/s036-targeted/native-analyze/summary.json"
+    },
+    {
+      "name": "runtime-child-retest",
+      "status": "FAILED",
+      "exitCode": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "error": null,
+      "evidencePath": "C:/Users/User/Desktop/Ventio-S036-Acceptance/docs/evidence/integration-mission/2026-12-01/s036-targeted/runtime-child-retest/summary.json"
+    },
+    {
+      "name": "runtime-form",
+      "status": "FAILED",
+      "exitCode": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "error": null,
+      "evidencePath": "C:/Users/User/Desktop/Ventio-S036-Acceptance/docs/evidence/integration-mission/2026-12-01/s036-targeted/runtime-form/summary.json"
+    },
+    {
+      "name": "runtime-form-retest",
+      "status": "FAILED",
+      "exitCode": 1,
+      "passed": 1,
+      "failed": 1,
+      "skipped": 0,
+      "error": null,
+      "evidencePath": "C:/Users/User/Desktop/Ventio-S036-Acceptance/docs/evidence/integration-mission/2026-12-01/s036-targeted/runtime-form-retest/summary.json"
+    },
+    {
+      "name": "stage013-calculations",
+      "status": "FAILED",
+      "exitCode": 1,
+      "passed": 5,
+      "failed": 1,
+      "skipped": 0,
+      "error": null,
+      "evidencePath": "C:/Users/User/Desktop/Ventio-S036-Acceptance/docs/evidence/integration-mission/2026-12-01/s036-targeted/stage013-calculations/summary.json"
+    },
+    {
+      "name": "stage028-expression-rejection",
+      "status": "FAILED",
+      "exitCode": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "error": null,
+      "evidencePath": "C:/Users/User/Desktop/Ventio-S036-Acceptance/docs/evidence/integration-mission/2026-12-01/s036-targeted/stage028-expression-rejection/summary.json"
+    }
+  ],
+  "releaseBuild": "NOT_RUN, deferred",
+  "fullRegression": "NOT_RUN, mission prohibited",
+  "status": "TARGETED_BATCH_PASS_WITH_HISTORICAL_OBLIGATIONS"
+}

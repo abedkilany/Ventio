@@ -46,6 +46,6 @@ class LocalPackageMetadataRepository {
         );
       }
     }
-    return ExtensionBundle.fromJson(payload);
+    return ExtensionBundle.fromJson(payload, allowSensitiveDocTypes: true);
   }
 }
