@@ -68,7 +68,8 @@ class LocalDataMappingProjection {
 
 /// Adapter for the existing authorized local record and schema use cases.
 /// Implementations receive the caller's executor and must not open another DB,
-/// query raw record tables, retain the executor, or broaden the requested mask.
+/// issue unscoped/raw table reads, bypass repository authorization, retain the
+/// executor, or broaden the requested field mask.
 abstract interface class LocalDataMappingTransactionPort {
   Future<LocalDataMappingAuthorizedCatalog> loadCurrentCatalog(
     Transaction transaction,
@@ -304,7 +305,10 @@ class LocalDataMappingExecutor {
           : referenceRecordId,
       copiedValues: Map.unmodifiable(copiedValues),
     );
-    if (revision == null || revision <= request.expectedTargetRevision) {
+    // The ordinary record-update path suppresses audit/history/revision for a
+    // semantic no-op. Preserve that behavior while rejecting a missing or
+    // regressing target revision.
+    if (revision == null || revision < request.expectedTargetRevision) {
       throw _staleTarget();
     }
     return LocalDataMappingExecutionResult(

@@ -23,6 +23,8 @@ import 'local_record_field_permissions_repository.dart';
 import 'local_record_models.dart';
 import 'local_record_permissions_repository.dart';
 import 'local_record_revision_history_repository.dart';
+import 'local_data_mapping_executor.dart';
+import 'local_data_mapping_live_source_refresh.dart';
 import '../schema/schema_models.dart';
 
 import '../platform/localization/native_english_messages.dart';
@@ -1034,8 +1036,9 @@ class LocalRecordRepository
     implements
         LocalRecordDataPort,
         LocalRecordOperationsPort,
-        LocalLifecycleConditionActionRunnerPort {
-  const LocalRecordRepository({
+        LocalLifecycleConditionActionRunnerPort,
+        LocalDataMappingTransactionPort {
+  LocalRecordRepository({
     required LocalStoreTransactionBoundary transactions,
     required LocalOperationAuthorizationPort identity,
     required LocalIdentityGenerationPort identityIds,
@@ -1052,6 +1055,7 @@ class LocalRecordRepository
     this.lifecycleOutbox,
     this.lifecycleBindings,
     this.lifecycleMutationContext,
+    LocalDataMappingLiveSourceRefresh? dataMappingLiveSourceRefresh,
   }) : _transactions = transactions,
        _identity = identity,
        _identityIds = identityIds,
@@ -1059,7 +1063,8 @@ class LocalRecordRepository
        _permissions = permissions,
        _enforceLocalIdentity = enforceLocalIdentity,
        _numbering = numbering,
-       _clock = clock;
+       _clock = clock,
+       _dataMappingLiveSourceRefresh = dataMappingLiveSourceRefresh;
 
   final LocalStoreTransactionBoundary _transactions;
   final LocalOperationAuthorizationPort _identity;
@@ -1082,7 +1087,17 @@ class LocalRecordRepository
   final LocalLifecycleEventOutboxRepository? lifecycleOutbox;
   final LocalLifecycleAutomationBindingRepository? lifecycleBindings;
   final LocalLifecycleMutationContext? lifecycleMutationContext;
+  LocalDataMappingLiveSourceRefresh? _dataMappingLiveSourceRefresh;
   final bool _enforceLocalIdentity;
+
+  void attachDataMappingLiveSourceRefresh(
+    LocalDataMappingLiveSourceRefresh liveSourceRefresh,
+  ) {
+    if (_dataMappingLiveSourceRefresh != null) {
+      throw StateError('The local data mapping refresh router is already attached.');
+    }
+    _dataMappingLiveSourceRefresh = liveSourceRefresh;
+  }
 
   Future<void> _enqueueLifecycleEventsWithin(
     Transaction transaction, {
@@ -1219,6 +1234,257 @@ class LocalRecordRepository
   }
 
   @override
+  Future<LocalDataMappingAuthorizedCatalog> loadCurrentCatalog(
+    Transaction transaction,
+    DataMappingDefinition mapping,
+  ) async {
+    _transactions.ensureOpen();
+    if (!_enforceLocalIdentity || _identity.authenticatedLocalSession == null) {
+      throw const LocalDataMappingException(
+        'DATA_MAPPING_UNAVAILABLE',
+        'Current local identity is unavailable for data mapping.',
+      );
+    }
+    await _identity.requireLocalPermissionWithin(
+      transaction,
+      'platform.records.read',
+    );
+    final identities = <String, (String, String)>{};
+    for (final rule in mapping.rules) {
+      for (final reference in [rule.reference, rule.source, rule.target]) {
+        final key = reference.recordAlias;
+        final identity = (reference.moduleId, reference.docTypeName);
+        final previous = identities[key];
+        if (previous != null && previous != identity) {
+          throw const LocalDataMappingException(
+            'DATA_MAPPING_UNAVAILABLE',
+            'Current mapping metadata is unavailable.',
+          );
+        }
+        identities[key] = identity;
+      }
+    }
+    final resources = <DataMappingResourceDefinition>[];
+    final versions = <String, int>{};
+    for (final entry in identities.entries) {
+      final (moduleId, docTypeName) = entry.value;
+      final definition = DocTypeDefinition.fromJson(
+        await _schema.loadActiveDocType(transaction, moduleId, docTypeName),
+      );
+      final isTarget = mapping.rules.any(
+        (rule) => rule.target.recordAlias == entry.key,
+      );
+      _schema.requireOperation(definition, 'read');
+      if (isTarget) _schema.requireOperation(definition, 'update');
+      final fields = <DataMappingFieldDefinition>[];
+      for (final field in definition.fields) {
+        if (BusinessRuleValueType.fromFieldType(field.type) == null) continue;
+        fields.add(
+          DataMappingFieldDefinition(
+            name: field.name,
+            type: field.type,
+            readable: await _allowsField(
+              transaction,
+              moduleId: moduleId,
+              docTypeName: docTypeName,
+              fieldPath: field.name,
+              operation: 'read',
+            ),
+            writable:
+                isTarget &&
+                !field.readOnly &&
+                field.calculation == null &&
+                await _allowsField(
+                  transaction,
+                  moduleId: moduleId,
+                  docTypeName: docTypeName,
+                  fieldPath: field.name,
+                  operation: 'update',
+                ),
+            relatedModuleId: field.referenceModuleId,
+            relatedDocTypeName: field.referenceTo,
+            enumValues: field.enumValues,
+          ),
+        );
+      }
+      resources.add(
+        DataMappingResourceDefinition(
+          recordAlias: entry.key,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          fields: fields,
+        ),
+      );
+      versions[entry.key] = definition.schemaVersion;
+    }
+    return LocalDataMappingAuthorizedCatalog(
+      resources: resources,
+      schemaVersionsByAlias: versions,
+    );
+  }
+
+  @override
+  Future<LocalDataMappingProjection?> readAuthorizedProjection(
+    Transaction transaction, {
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+    required Set<String> fieldNames,
+  }) async {
+    _transactions.ensureOpen();
+    scope.validate();
+    if (!_enforceLocalIdentity || _identity.authenticatedLocalSession == null) {
+      throw const LocalDataMappingException(
+        'DATA_MAPPING_UNAVAILABLE',
+        'Current local identity is unavailable for data mapping.',
+      );
+    }
+    await _identity.requireLocalPermissionWithin(
+      transaction,
+      'platform.records.read',
+    );
+    final definition = DocTypeDefinition.fromJson(
+      await _schema.loadActiveDocType(transaction, moduleId, docTypeName),
+    );
+    _schema.requireOperation(definition, 'read');
+    final rows = await transaction.query(
+      _recordsTable,
+      where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+        AND organization_id = ? AND company_id = ? AND branch_id = ?
+        AND is_deleted = 0 AND authority_state = 'LOCAL_ONLY'
+        AND pending_command_id IS NULL''',
+      whereArgs: [
+        recordId,
+        moduleId,
+        docTypeName,
+        scope.organizationId,
+        scope.companyId,
+        scope.branchId,
+      ],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    final record = decodeRecordRow(rows.single);
+    if (record.schemaVersion != definition.schemaVersion) return null;
+    try {
+      await _requireRowAccess(
+        transaction,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        operation: 'read',
+        values: record.values,
+      );
+    } on ExtensionStoreException catch (error) {
+      if (error.code == 'LOCAL_RECORD_PERMISSION_DENIED') return null;
+      rethrow;
+    }
+    final projected = <String, Object?>{};
+    for (final name in fieldNames) {
+      final matches = definition.fields.where((field) => field.name == name);
+      if (matches.length != 1 || !record.values.containsKey(name)) return null;
+      if (!await _allowsField(
+        transaction,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        fieldPath: name,
+        operation: 'read',
+      )) {
+        return null;
+      }
+      projected[name] = record.values[name];
+    }
+    return LocalDataMappingProjection(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      recordId: record.recordId,
+      scope: record.scope,
+      schemaVersion: definition.schemaVersion,
+      revision: record.revision,
+      values: projected,
+    );
+  }
+
+  @override
+  Future<int?> applyAuthorizedUpdate(
+    Transaction transaction, {
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+    required int schemaVersion,
+    required int expectedRevision,
+    required String referenceFieldName,
+    required String? referenceRecordIdToWrite,
+    required String? expectedReferenceRecordId,
+    required Map<String, Object?> copiedValues,
+  }) async {
+    _transactions.ensureOpen();
+    scope.validate();
+    if (!_enforceLocalIdentity || _identity.authenticatedLocalSession == null) {
+      throw const LocalDataMappingException(
+        'DATA_MAPPING_UNAVAILABLE',
+        'Current local identity is unavailable for data mapping.',
+      );
+    }
+    await _identity.requireLocalPermissionWithin(
+      transaction,
+      'platform.records.update',
+    );
+    final definition = DocTypeDefinition.fromJson(
+      await _schema.loadActiveDocType(transaction, moduleId, docTypeName),
+    );
+    if (definition.schemaVersion != schemaVersion) return null;
+    final rows = await transaction.query(
+      _recordsTable,
+      where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+        AND organization_id = ? AND company_id = ? AND branch_id = ?
+        AND is_deleted = 0 AND authority_state = 'LOCAL_ONLY'
+        AND pending_command_id IS NULL AND revision = ?''',
+      whereArgs: [
+        recordId,
+        moduleId,
+        docTypeName,
+        scope.organizationId,
+        scope.companyId,
+        scope.branchId,
+        expectedRevision,
+      ],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    final current = decodeRecordRow(rows.single);
+    if (current.revision != expectedRevision ||
+        (expectedReferenceRecordId != null &&
+            current.values[referenceFieldName] != expectedReferenceRecordId)) {
+      return null;
+    }
+    final patch = <String, dynamic>{
+      ...copiedValues,
+      if (referenceRecordIdToWrite != null)
+        referenceFieldName: referenceRecordIdToWrite,
+    };
+    if (patch.isEmpty || copiedValues.containsKey(referenceFieldName)) {
+      return null;
+    }
+    final updated = await _updateRecordWithin(
+      transaction,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      recordId: recordId,
+      scope: scope,
+      expectedRevision: expectedRevision,
+      values: patch,
+      correlationId: _identityIds.newLocalIdentityId(),
+      // S074 mappings are deliberately single-hop; a mapped target update
+      // cannot recursively emit another source-change refresh.
+      suppressDataMappingSourceChange: true,
+    );
+    if (updated.schemaVersion != schemaVersion) return null;
+    return updated.revision;
+  }
+
+  @override
   Future<CsvImportApplyReport> applyLocalCsvImport({
     required CsvImportPreview preview,
     required RecordScope scope,
@@ -1260,6 +1526,7 @@ class LocalRecordRepository
           lifecycleOutbox: lifecycleOutbox,
           lifecycleBindings: lifecycleBindings,
           lifecycleMutationContext: lifecycleMutationContext,
+          dataMappingLiveSourceRefresh: _dataMappingLiveSourceRefresh,
         );
         final metadata = await _schema.loadActiveDocType(
           transaction,
@@ -1445,6 +1712,7 @@ class LocalRecordRepository
           lifecycleOutbox: lifecycleOutbox,
           lifecycleBindings: lifecycleBindings,
           lifecycleMutationContext: lifecycleMutationContext,
+          dataMappingLiveSourceRefresh: _dataMappingLiveSourceRefresh,
         );
         final result = <LocalExtensionRecord>[];
         for (var index = 0; index < rows.length; index++) {
@@ -1651,6 +1919,7 @@ class LocalRecordRepository
           lifecycleOutbox: lifecycleOutbox,
           lifecycleBindings: lifecycleBindings,
           lifecycleMutationContext: lifecycleMutationContext,
+          dataMappingLiveSourceRefresh: _dataMappingLiveSourceRefresh,
         );
         await requireBusinessRulePermission('platform.records.read');
         if (setOperations.isNotEmpty) {
@@ -2122,6 +2391,7 @@ class LocalRecordRepository
       lifecycleMutationContext: LocalLifecycleMutationContext.fromDelivery(
         delivery,
       ),
+      dataMappingLiveSourceRefresh: _dataMappingLiveSourceRefresh,
     );
     final targetRecord = await scopedRepository.getRecord(
       moduleId: target.moduleId,
@@ -2773,6 +3043,7 @@ class LocalRecordRepository
           lifecycleOutbox: lifecycleOutbox,
           lifecycleBindings: lifecycleBindings,
           lifecycleMutationContext: lifecycleMutationContext,
+          dataMappingLiveSourceRefresh: _dataMappingLiveSourceRefresh,
         );
 
         final priorReceipt = await repository.findReceipt(
@@ -4224,403 +4495,473 @@ class LocalRecordRepository
     scope.validate();
     if (expectedRevision < 1) throw ArgumentError.value(expectedRevision);
     return _captureAuthorizationDenial(
-      () => _transactions.runRetryingWrite((transaction) async {
-        await _identity.requireLocalPermissionWithin(
-          transaction,
-          'platform.records.update',
-        );
-        final definition = DocTypeDefinition.fromJson(
-          await _schema.loadActiveDocType(transaction, moduleId, docTypeName),
-        );
-        _schema.requireOperation(definition, 'update');
-        final rows = await transaction.query(
-          _recordsTable,
-          where: '''record_id = ? AND module_id = ? AND doctype_name = ?
-          AND organization_id = ? AND company_id = ?
-          AND branch_id = ? AND is_deleted = 0''',
-          whereArgs: [
-            recordId,
-            moduleId,
-            docTypeName,
-            scope.organizationId,
-            scope.companyId,
-            scope.branchId,
-          ],
-          limit: 1,
-        );
-        if (rows.isEmpty) {
-          if (_permissions != null) {
-            throw const ExtensionStoreException(
-              'LOCAL_RECORD_PERMISSION_DENIED',
-              'The record is not available.',
-            );
-          }
-          throw StateError('Record is not available in this scope.');
-        }
-        final current = decodeRecordRow(rows.single);
-        await _requireRowAccess(
+      () => _transactions.runRetryingWrite(
+        (transaction) => _updateRecordWithin(
           transaction,
           moduleId: moduleId,
           docTypeName: docTypeName,
-          operation: 'update',
-          values: current.values,
-        );
-        if (current.pendingCommandId != null) {
-          throw const ExtensionStoreException(
-            'RECORD_COMMAND_PENDING',
-            'Wait for the current Host command to resolve before editing this record again.',
-          );
-        }
-        if (current.documentStatus != 0) {
-          throw const ExtensionStoreException(
-            'DOCUMENT_NOT_DRAFT',
-            'Only draft documents can be edited.',
-          );
-        }
-        final lifecycle = definition.documentLifecycle;
-        if (lifecycle != null) {
-          final currentStateId = current.values[lifecycle.stateField];
-          final currentState = lifecycle.state(
-            currentStateId is String ? currentStateId : null,
-          );
-          if (currentState == null) {
-            throw const ExtensionStoreException(
-              'DOCUMENT_LIFECYCLE_INVALID',
-              'The stored document lifecycle state is unavailable.',
-            );
-          }
-          if (!currentState.mutable) {
-            throw const ExtensionStoreException(
-              'DOCUMENT_NOT_MUTABLE',
-              'The current document lifecycle state does not permit edits.',
-            );
-          }
-          if (values.containsKey(lifecycle.stateField)) {
-            throw const ExtensionStoreException(
-              'DOCUMENT_TRANSITION_REQUIRED',
-              'Document state can change only through a declared transition.',
-            );
-          }
-        }
-        if (current.authorityState == 'CONFLICT' &&
-            (current.conflictValues == null ||
-                current.conflictRevision == null ||
-                current.conflictRevision != current.hostRevision)) {
-          throw const ExtensionStoreException(
-            'CONFLICT_SNAPSHOT_REQUIRED',
-            'Fetch the latest Host version before editing a conflicted record.',
-          );
-        }
-        if (current.revision != expectedRevision) {
-          throw ExtensionStoreException(
-            'REVISION_CONFLICT',
-            'The record is at revision ${current.revision}; reload before saving.',
-          );
-        }
-        if (_enforceLocalIdentity) {
-          values = assignChildRowIdentities(
-            definition,
-            values,
-            existingValues: current.values,
-          );
-        }
-        if (definition.fields.any(
-          (field) =>
-              field.readOnly &&
-              field.calculation == null &&
-              values.containsKey(field.name) &&
-              values[field.name] != current.values[field.name],
-        )) {
-          throw const ExtensionStoreException(
-            'READ_ONLY_FIELD',
-            'A read-only field cannot be changed after record creation.',
-          );
-        }
-        final effectiveReadMask = readableFields == null
-            ? current.readableFields
-            : Set<String>.of(readableFields);
-        final effectiveWriteMask = writableFields == null
-            ? current.writableFields
-            : Set<String>.of(writableFields);
-        final effectiveCreateMask = creatableFields == null
-            ? current.creatableFields
-            : Set<String>.of(creatableFields);
-        _requireCalculatedReadDependencies(definition, effectiveReadMask);
-        if (effectiveWriteMask != null &&
-            (fieldPermissions == null ||
-                current.authorityState != 'LOCAL_ONLY')) {
-          if (values.keys.any((field) => !effectiveWriteMask.contains(field))) {
-            throw const ExtensionStoreException(
-              'PERMISSION_DENIED',
-              'This record contains fields that the current Host policy does not allow you to change.',
-            );
-          }
-        }
-        final mergedValues = fieldPermissions == null
-            ? (Map<String, dynamic>.of(current.values)..addAll(values))
-            : await _mergeFieldPolicyPatch(
-                transaction,
-                definition,
-                current.values,
-                values,
-                moduleId: moduleId,
-                docTypeName: docTypeName,
-                prefix: '',
-              );
-        final malformedConditionSources = _malformedConditionalDependencyNames(
-          definition,
-          mergedValues,
-        );
-        if (malformedConditionSources.isNotEmpty) {
-          final unknownFields = _conditionAuthorizationUnknownFields(
-            definition,
-            malformedConditionSources,
-          );
-          final rowCandidate = _buildUnknownConditionRowCandidate(
-            definition,
-            mergedValues,
-            unknownFields,
-            applyDefaults: false,
-          );
-          await _requireRowAccessWithUnknownFields(
-            transaction,
-            moduleId: moduleId,
-            docTypeName: docTypeName,
-            operation: 'update',
-            values: rowCandidate,
-            unknownFields: unknownFields,
-          );
-          if (fieldPermissions != null) {
-            await _requireSuppliedFieldRights(
-              transaction,
-              definition,
-              values,
-              operation: 'update',
-              moduleId: moduleId,
-              docTypeName: docTypeName,
-            );
-          }
-          await _requireReadableConditionDependencies(
-            transaction,
-            definition,
-            moduleId: moduleId,
-            docTypeName: docTypeName,
-          );
-          throw const ExtensionStoreException(
-            'LOCAL_CONDITION_UNAVAILABLE',
-            'A conditional field could not be evaluated.',
-          );
-        }
-        // A partial update may omit persisted operands of a parent
-        // expression. Evaluate those expressions against the merged record,
-        // never against the patch alone. Keep the early validation scoped
-        // to supplied fields and authoritative derived values; the complete
-        // record is validated after the existing row and field gates.
-        final hasParentExpression = definition.fields.any(
-          (field) => field.calculation?.type == 'expression',
-        );
-        if (!hasParentExpression) {
-          _schema.validatePayload(definition, values, partial: true);
-        }
-        final completeCandidate = definition.calculateValues(
-          mergedValues,
-          applyDefaults: false,
-        );
-        if (hasParentExpression) {
-          final normalizedPatch = <String, dynamic>{
-            for (final key in values.keys) key: completeCandidate[key],
-            for (final field in definition.fields)
-              if (field.calculation != null &&
-                  completeCandidate.containsKey(field.name))
-                field.name: completeCandidate[field.name],
-          };
-          final issues = definition.validatePayload(
-            normalizedPatch,
-            partial: true,
-          );
-          if (issues.isNotEmpty) {
-            throw ExtensionStoreException('INVALID_RECORD', issues.join(', '));
-          }
-        }
-        await _requireRowAccess(
-          transaction,
-          moduleId: moduleId,
-          docTypeName: docTypeName,
-          operation: 'update',
-          values: completeCandidate,
-        );
-        if (fieldPermissions != null) {
-          await _requireSuppliedFieldRights(
-            transaction,
-            definition,
-            values,
-            operation: 'update',
-            moduleId: moduleId,
-            docTypeName: docTypeName,
-          );
-        }
-        await _validateConditionalRequiredFields(
-          transaction,
-          definition,
-          completeCandidate,
-          moduleId: moduleId,
-          docTypeName: docTypeName,
-        );
-        // Cross-field rules must see the full persisted record before a read
-        // mask removes values the caller is not allowed to inspect.
-        _schema.validatePayload(definition, completeCandidate, partial: true);
-        await _validateHierarchyCandidate(
-          transaction,
-          definition,
           recordId: recordId,
           scope: scope,
-          values: completeCandidate,
-        );
-        if (fieldPermissions == null) {
-          if (effectiveReadMask case final readMask?) {
-            mergedValues.removeWhere((field, _) => !readMask.contains(field));
-          }
-        }
-        final calculatedValues = Map<String, dynamic>.of(
-          definition.calculateValues(mergedValues, applyDefaults: false),
-        );
-        if (fieldPermissions == null) {
-          if (effectiveReadMask case final readMask?) {
-            calculatedValues.removeWhere(
-              (field, _) => !readMask.contains(field),
-            );
-          }
-        }
-        _schema.validatePayload(definition, calculatedValues, partial: true);
-        await validateReferences(transaction, definition, values, scope);
-        await _validateUniqueConstraints(
-          transaction,
-          definition,
-          calculatedValues,
-          scope,
-          excludingRecordId: recordId,
-        );
-        final currentValuesJson = canonicalJson(current.values);
-        final nextValuesJson = canonicalJson(calculatedValues);
-        if (currentValuesJson == nextValuesJson &&
-            current.schemaVersion == definition.schemaVersion &&
-            _sameNullableStringSet(current.readableFields, effectiveReadMask) &&
-            _sameNullableStringSet(
-              current.writableFields,
-              effectiveWriteMask,
-            ) &&
-            _sameNullableStringSet(
-              current.creatableFields,
-              effectiveCreateMask,
-            )) {
-          // A semantic no-op must not advance revision/time, transition record
-          // authority state, or append an S046 record.update event. Still
-          // return a fresh current-policy projection from this transaction.
-          return _projectRecord(
-            transaction,
-            current,
-            definition,
-            additionalReadMask: effectiveReadMask,
-          );
-        }
-        final nextRevision = current.revision + 1;
-        final now = _clock().toUtc().toIso8601String();
-        final changed = await transaction.update(
-          _recordsTable,
-          {
-            'data_json': canonicalJson(calculatedValues),
-            'schema_version': definition.schemaVersion,
-            'revision': nextRevision,
-            'pending_command_id': null,
-            'authority_state': 'LOCAL_ONLY',
-            'conflict_revision': null,
-            'conflict_data_json': null,
-            if (effectiveReadMask != null)
-              'readable_fields_json': canonicalJson(
-                effectiveReadMask.toList()..sort(),
-              ),
-            if (effectiveWriteMask != null)
-              'writable_fields_json': canonicalJson(
-                effectiveWriteMask.toList()..sort(),
-              ),
-            if (effectiveCreateMask != null)
-              'creatable_fields_json': canonicalJson(
-                effectiveCreateMask.toList()..sort(),
-              ),
-            'updated_at_utc': now,
-          },
-          where: '''record_id = ? AND organization_id = ? AND company_id = ?
-          AND branch_id = ? AND revision = ?''',
-          whereArgs: [
-            recordId,
-            scope.organizationId,
-            scope.companyId,
-            scope.branchId,
-            expectedRevision,
-          ],
-        );
-        if (changed != 1) {
-          throw const ExtensionStoreException(
-            'REVISION_CONFLICT',
-            'The record changed while it was being saved.',
-          );
-        }
-        await auditEvents?.appendSuccess(
-          transaction,
-          action: 'record.update',
-          targetKind: 'record',
-          targetId: recordId,
+          expectedRevision: expectedRevision,
+          values: values,
+          readableFields: readableFields,
+          writableFields: writableFields,
+          creatableFields: creatableFields,
           correlationId: correlationId,
-        );
-        await revisionHistory?.appendRevision(
-          transaction,
-          moduleId: moduleId,
-          docTypeName: docTypeName,
-          recordId: recordId,
-          reason: 'record.update',
-          previousRevision: current.revision,
-          currentRevision: nextRevision,
-          beforeValues: current.values,
-          afterValues: calculatedValues,
-          definition: definition,
-          revisionId: _identityIds.newLocalIdentityId(),
-          occurredAtUtc: DateTime.parse(now).toUtc(),
-        );
-        await _enqueueLifecycleEventsWithin(
-          transaction,
-          correlationId: correlationId,
-          moduleId: moduleId,
-          docTypeName: docTypeName,
-          scope: scope,
-          recordId: recordId,
-          kind: LocalLifecycleEventKind.recordUpdated,
-        );
-        final updated = LocalExtensionRecord(
-          recordId: recordId,
-          moduleId: current.moduleId,
-          docTypeName: current.docTypeName,
-          scope: scope,
-          schemaVersion: definition.schemaVersion,
-          revision: nextRevision,
-          values: Map.unmodifiable(
-            jsonDecode(canonicalJson(calculatedValues)) as Map<String, dynamic>,
-          ),
-          updatedAtUtc: DateTime.parse(now),
-          hostRevision: current.hostRevision,
-          authorityState: 'LOCAL_ONLY',
-          readableFields: effectiveReadMask,
-          writableFields: effectiveWriteMask,
-          creatableFields: effectiveCreateMask,
-        );
-        return _projectRecord(
-          transaction,
-          updated,
-          definition,
-          additionalReadMask: effectiveReadMask,
-        );
-      }),
+        ),
+      ),
       correlationId: correlationId,
       targetId: recordId,
+    );
+  }
+
+
+  Future<LocalExtensionRecord> _updateRecordWithin(
+    Transaction transaction, {
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+    required int expectedRevision,
+    required Map<String, dynamic> values,
+    Iterable<String>? readableFields,
+    Iterable<String>? writableFields,
+    Iterable<String>? creatableFields,
+    required String correlationId,
+    // Executor-owned writes use the same authorized update path but stop the
+    // source-change callback to keep the v1 mapping graph non-recursive.
+    bool suppressDataMappingSourceChange = false,
+  }) async {
+    await _identity.requireLocalPermissionWithin(
+      transaction,
+      'platform.records.update',
+    );
+    final definition = DocTypeDefinition.fromJson(
+      await _schema.loadActiveDocType(transaction, moduleId, docTypeName),
+    );
+    _schema.requireOperation(definition, 'update');
+    final rows = await transaction.query(
+      _recordsTable,
+      where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+      AND organization_id = ? AND company_id = ?
+      AND branch_id = ? AND is_deleted = 0''',
+      whereArgs: [
+        recordId,
+        moduleId,
+        docTypeName,
+        scope.organizationId,
+        scope.companyId,
+        scope.branchId,
+      ],
+      limit: 1,
+    );
+    if (rows.isEmpty) {
+      if (_permissions != null) {
+        throw const ExtensionStoreException(
+          'LOCAL_RECORD_PERMISSION_DENIED',
+          'The record is not available.',
+        );
+      }
+      throw StateError('Record is not available in this scope.');
+    }
+    final current = decodeRecordRow(rows.single);
+    await _requireRowAccess(
+      transaction,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      operation: 'update',
+      values: current.values,
+    );
+    if (current.pendingCommandId != null) {
+      throw const ExtensionStoreException(
+        'RECORD_COMMAND_PENDING',
+        'Wait for the current Host command to resolve before editing this record again.',
+      );
+    }
+    if (current.documentStatus != 0) {
+      throw const ExtensionStoreException(
+        'DOCUMENT_NOT_DRAFT',
+        'Only draft documents can be edited.',
+      );
+    }
+    final lifecycle = definition.documentLifecycle;
+    if (lifecycle != null) {
+      final currentStateId = current.values[lifecycle.stateField];
+      final currentState = lifecycle.state(
+        currentStateId is String ? currentStateId : null,
+      );
+      if (currentState == null) {
+        throw const ExtensionStoreException(
+          'DOCUMENT_LIFECYCLE_INVALID',
+          'The stored document lifecycle state is unavailable.',
+        );
+      }
+      if (!currentState.mutable) {
+        throw const ExtensionStoreException(
+          'DOCUMENT_NOT_MUTABLE',
+          'The current document lifecycle state does not permit edits.',
+        );
+      }
+      if (values.containsKey(lifecycle.stateField)) {
+        throw const ExtensionStoreException(
+          'DOCUMENT_TRANSITION_REQUIRED',
+          'Document state can change only through a declared transition.',
+        );
+      }
+    }
+    if (current.authorityState == 'CONFLICT' &&
+        (current.conflictValues == null ||
+            current.conflictRevision == null ||
+            current.conflictRevision != current.hostRevision)) {
+      throw const ExtensionStoreException(
+        'CONFLICT_SNAPSHOT_REQUIRED',
+        'Fetch the latest Host version before editing a conflicted record.',
+      );
+    }
+    if (current.revision != expectedRevision) {
+      throw ExtensionStoreException(
+        'REVISION_CONFLICT',
+        'The record is at revision ${current.revision}; reload before saving.',
+      );
+    }
+    if (_enforceLocalIdentity) {
+      values = assignChildRowIdentities(
+        definition,
+        values,
+        existingValues: current.values,
+      );
+    }
+    if (definition.fields.any(
+      (field) =>
+          field.readOnly &&
+          field.calculation == null &&
+          values.containsKey(field.name) &&
+          values[field.name] != current.values[field.name],
+    )) {
+      throw const ExtensionStoreException(
+        'READ_ONLY_FIELD',
+        'A read-only field cannot be changed after record creation.',
+      );
+    }
+    final effectiveReadMask = readableFields == null
+        ? current.readableFields
+        : Set<String>.of(readableFields);
+    final effectiveWriteMask = writableFields == null
+        ? current.writableFields
+        : Set<String>.of(writableFields);
+    final effectiveCreateMask = creatableFields == null
+        ? current.creatableFields
+        : Set<String>.of(creatableFields);
+    _requireCalculatedReadDependencies(definition, effectiveReadMask);
+    if (effectiveWriteMask != null &&
+        (fieldPermissions == null ||
+            current.authorityState != 'LOCAL_ONLY')) {
+      if (values.keys.any((field) => !effectiveWriteMask.contains(field))) {
+        throw const ExtensionStoreException(
+          'PERMISSION_DENIED',
+          'This record contains fields that the current Host policy does not allow you to change.',
+        );
+      }
+    }
+    final mergedValues = fieldPermissions == null
+        ? (Map<String, dynamic>.of(current.values)..addAll(values))
+        : await _mergeFieldPolicyPatch(
+            transaction,
+            definition,
+            current.values,
+            values,
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+            prefix: '',
+          );
+    final malformedConditionSources = _malformedConditionalDependencyNames(
+      definition,
+      mergedValues,
+    );
+    if (malformedConditionSources.isNotEmpty) {
+      final unknownFields = _conditionAuthorizationUnknownFields(
+        definition,
+        malformedConditionSources,
+      );
+      final rowCandidate = _buildUnknownConditionRowCandidate(
+        definition,
+        mergedValues,
+        unknownFields,
+        applyDefaults: false,
+      );
+      await _requireRowAccessWithUnknownFields(
+        transaction,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        operation: 'update',
+        values: rowCandidate,
+        unknownFields: unknownFields,
+      );
+      if (fieldPermissions != null) {
+        await _requireSuppliedFieldRights(
+          transaction,
+          definition,
+          values,
+          operation: 'update',
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+        );
+      }
+      await _requireReadableConditionDependencies(
+        transaction,
+        definition,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+      );
+      throw const ExtensionStoreException(
+        'LOCAL_CONDITION_UNAVAILABLE',
+        'A conditional field could not be evaluated.',
+      );
+    }
+    // A partial update may omit persisted operands of a parent
+    // expression. Evaluate those expressions against the merged record,
+    // never against the patch alone. Keep the early validation scoped
+    // to supplied fields and authoritative derived values; the complete
+    // record is validated after the existing row and field gates.
+    final hasParentExpression = definition.fields.any(
+      (field) => field.calculation?.type == 'expression',
+    );
+    if (!hasParentExpression) {
+      _schema.validatePayload(definition, values, partial: true);
+    }
+    final completeCandidate = definition.calculateValues(
+      mergedValues,
+      applyDefaults: false,
+    );
+    if (hasParentExpression) {
+      final normalizedPatch = <String, dynamic>{
+        for (final key in values.keys) key: completeCandidate[key],
+        for (final field in definition.fields)
+          if (field.calculation != null &&
+              completeCandidate.containsKey(field.name))
+            field.name: completeCandidate[field.name],
+      };
+      final issues = definition.validatePayload(
+        normalizedPatch,
+        partial: true,
+      );
+      if (issues.isNotEmpty) {
+        throw ExtensionStoreException('INVALID_RECORD', issues.join(', '));
+      }
+    }
+    await _requireRowAccess(
+      transaction,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      operation: 'update',
+      values: completeCandidate,
+    );
+    if (fieldPermissions != null) {
+      await _requireSuppliedFieldRights(
+        transaction,
+        definition,
+        values,
+        operation: 'update',
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+      );
+    }
+    await _validateConditionalRequiredFields(
+      transaction,
+      definition,
+      completeCandidate,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+    );
+    // Cross-field rules must see the full persisted record before a read
+    // mask removes values the caller is not allowed to inspect.
+    _schema.validatePayload(definition, completeCandidate, partial: true);
+    await _validateHierarchyCandidate(
+      transaction,
+      definition,
+      recordId: recordId,
+      scope: scope,
+      values: completeCandidate,
+    );
+    if (fieldPermissions == null) {
+      if (effectiveReadMask case final readMask?) {
+        mergedValues.removeWhere((field, _) => !readMask.contains(field));
+      }
+    }
+    final calculatedValues = Map<String, dynamic>.of(
+      definition.calculateValues(mergedValues, applyDefaults: false),
+    );
+    if (fieldPermissions == null) {
+      if (effectiveReadMask case final readMask?) {
+        calculatedValues.removeWhere(
+          (field, _) => !readMask.contains(field),
+        );
+      }
+    }
+    _schema.validatePayload(definition, calculatedValues, partial: true);
+    await validateReferences(transaction, definition, values, scope);
+    await _validateUniqueConstraints(
+      transaction,
+      definition,
+      calculatedValues,
+      scope,
+      excludingRecordId: recordId,
+    );
+    final currentValuesJson = canonicalJson(current.values);
+    final nextValuesJson = canonicalJson(calculatedValues);
+    final changedFieldNames = <String>[
+      for (final field in definition.fields)
+        if (canonicalJson(current.values[field.name]) !=
+            canonicalJson(calculatedValues[field.name]))
+          field.name,
+    ];
+    if (currentValuesJson == nextValuesJson &&
+        current.schemaVersion == definition.schemaVersion &&
+        _sameNullableStringSet(current.readableFields, effectiveReadMask) &&
+        _sameNullableStringSet(
+          current.writableFields,
+          effectiveWriteMask,
+        ) &&
+        _sameNullableStringSet(
+          current.creatableFields,
+          effectiveCreateMask,
+        )) {
+      // A semantic no-op must not advance revision/time, transition record
+      // authority state, or append an S046 record.update event. Still
+      // return a fresh current-policy projection from this transaction.
+      return _projectRecord(
+        transaction,
+        current,
+        definition,
+        additionalReadMask: effectiveReadMask,
+      );
+    }
+    final nextRevision = current.revision + 1;
+    final now = _clock().toUtc().toIso8601String();
+    final changed = await transaction.update(
+      _recordsTable,
+      {
+        'data_json': canonicalJson(calculatedValues),
+        'schema_version': definition.schemaVersion,
+        'revision': nextRevision,
+        'pending_command_id': null,
+        'authority_state': 'LOCAL_ONLY',
+        'conflict_revision': null,
+        'conflict_data_json': null,
+        if (effectiveReadMask != null)
+          'readable_fields_json': canonicalJson(
+            effectiveReadMask.toList()..sort(),
+          ),
+        if (effectiveWriteMask != null)
+          'writable_fields_json': canonicalJson(
+            effectiveWriteMask.toList()..sort(),
+          ),
+        if (effectiveCreateMask != null)
+          'creatable_fields_json': canonicalJson(
+            effectiveCreateMask.toList()..sort(),
+          ),
+        'updated_at_utc': now,
+      },
+      where: '''record_id = ? AND organization_id = ? AND company_id = ?
+      AND branch_id = ? AND revision = ?''',
+      whereArgs: [
+        recordId,
+        scope.organizationId,
+        scope.companyId,
+        scope.branchId,
+        expectedRevision,
+      ],
+    );
+    if (changed != 1) {
+      throw const ExtensionStoreException(
+        'REVISION_CONFLICT',
+        'The record changed while it was being saved.',
+      );
+    }
+    await auditEvents?.appendSuccess(
+      transaction,
+      action: 'record.update',
+      targetKind: 'record',
+      targetId: recordId,
+      correlationId: correlationId,
+    );
+    await revisionHistory?.appendRevision(
+      transaction,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      recordId: recordId,
+      reason: 'record.update',
+      previousRevision: current.revision,
+      currentRevision: nextRevision,
+      beforeValues: current.values,
+      afterValues: calculatedValues,
+      definition: definition,
+      revisionId: _identityIds.newLocalIdentityId(),
+      occurredAtUtc: DateTime.parse(now).toUtc(),
+    );
+    await _enqueueLifecycleEventsWithin(
+      transaction,
+      correlationId: correlationId,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      scope: scope,
+      recordId: recordId,
+      kind: LocalLifecycleEventKind.recordUpdated,
+    );
+    final liveSourceRefresh = _dataMappingLiveSourceRefresh;
+    if (!suppressDataMappingSourceChange &&
+        changedFieldNames.isNotEmpty &&
+        liveSourceRefresh != null) {
+      final session = _identity.authenticatedLocalSession;
+      if (session == null) {
+        throw const ExtensionStoreException(
+          'LOCAL_AUTH_REQUIRED',
+          'An authenticated local actor is required for data mapping.',
+        );
+      }
+      final sourceChange = LocalDataMappingSourceChangeEvent(
+        event: LocalLifecycleEventEnvelope(
+          logicalEventId: correlationId,
+          correlationId: correlationId,
+          kind: LocalLifecycleEventKind.recordUpdated,
+          actorUserId: session.userId,
+          target: LocalLifecycleEventTarget(
+            organizationId: scope.organizationId,
+            companyId: scope.companyId,
+            branchId: scope.branchId,
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+            recordId: recordId,
+          ),
+        ),
+        sourceSchemaVersion: definition.schemaVersion,
+        sourceRevision: nextRevision,
+        changedFieldNames: changedFieldNames,
+      );
+      await liveSourceRefresh.refreshWithin(transaction, sourceChange);
+    }
+    final updated = LocalExtensionRecord(
+      recordId: recordId,
+      moduleId: current.moduleId,
+      docTypeName: current.docTypeName,
+      scope: scope,
+      schemaVersion: definition.schemaVersion,
+      revision: nextRevision,
+      values: Map.unmodifiable(
+        jsonDecode(canonicalJson(calculatedValues)) as Map<String, dynamic>,
+      ),
+      updatedAtUtc: DateTime.parse(now),
+      hostRevision: current.hostRevision,
+      authorityState: 'LOCAL_ONLY',
+      readableFields: effectiveReadMask,
+      writableFields: effectiveWriteMask,
+      creatableFields: effectiveCreateMask,
+    );
+    return _projectRecord(
+      transaction,
+      updated,
+      definition,
+      additionalReadMask: effectiveReadMask,
     );
   }
 

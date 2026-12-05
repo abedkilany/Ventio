@@ -31,6 +31,9 @@ import '../records/local_record_deletion_repository.dart';
 import '../records/local_record_permissions_repository.dart';
 import '../records/local_record_field_permissions_repository.dart';
 import '../records/local_record_revision_history_repository.dart';
+import '../records/local_data_mapping_executor.dart';
+import '../records/local_data_mapping_live_source_refresh.dart';
+import '../records/local_data_mapping_reference_binding_repository.dart';
 import '../records/local_grid_preferences_repository.dart';
 import '../records/local_calendar_preferences_repository.dart';
 import '../records/local_condition_action_models.dart';
@@ -375,6 +378,26 @@ class LocalExtensionStore
     );
     _recordData = recordRepository;
     _recordOperations = recordRepository;
+    _recordRepository = recordRepository;
+    _localDataMappingExecutor = LocalDataMappingExecutor(
+      transactions: _transactions,
+      adapter: recordRepository,
+    );
+    _localDataMappingBindings = LocalDataMappingReferenceBindingRepository(
+      transactions: _transactions,
+      identity: _identity,
+      adapter: recordRepository,
+    );
+    if (enforceLocalIdentity) {
+      recordRepository.attachDataMappingLiveSourceRefresh(
+        LocalDataMappingLiveSourceRefresh(
+          executor: _localDataMappingExecutor,
+          resolver: _localDataMappingBindings,
+          authorization: _localDataMappingBindings,
+          bindingRevision: _localDataMappingBindings,
+        ),
+      );
+    }
     if (enforceLocalIdentity) {
       final dispatcher = LocalLifecycleEventDispatcher(
         transactions: _transactions,
@@ -458,6 +481,9 @@ class LocalExtensionStore
   late final LocalNumberingPort _numbering;
   late final LocalRecordDataPort _recordData;
   late final LocalRecordOperationsPort _recordOperations;
+  late final LocalRecordRepository _recordRepository;
+  late final LocalDataMappingExecutor _localDataMappingExecutor;
+  late final LocalDataMappingReferenceBindingRepository _localDataMappingBindings;
   late final LocalRecordDeletionRepository _recordDeletion;
   late final LocalRelationshipPort _relationships;
   final LocalPackageMetadataRepository _packageMetadata =
@@ -798,6 +824,196 @@ class LocalExtensionStore
   Future<LocalBusinessRuleBatchReport> applyBusinessRuleBatch({
     required LocalBusinessRuleBatchRequest request,
   }) => _recordOperations.applyBusinessRuleBatch(request: request);
+
+  /// Activates an explicitly selected mapping against current local schema and
+  /// permissions. Draft saves never activate or execute mappings.
+  Future<void> activateLocalDataMapping({
+    required DataMappingDefinition mapping,
+    required RecordScope scope,
+  }) => _transactions.runRetryingWrite(
+    (transaction) => _localDataMappingBindings.activateWithin(
+      transaction,
+      mapping: mapping,
+      scope: scope,
+    ),
+  );
+
+  /// Deactivates one exact-scope mapping and removes its saved target bindings.
+  Future<void> deactivateLocalDataMapping({
+    required String moduleId,
+    required String docTypeName,
+    required String mappingId,
+    required RecordScope scope,
+  }) => _transactions.runRetryingWrite((transaction) async {
+    await _localDataMappingBindings.deactivateWithin(
+      transaction,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      mappingId: mappingId,
+      scope: scope,
+    );
+  });
+
+  /// Lists only explicitly activated mappings for this exact target scope.
+  /// Draft definitions are never loaded by this runtime discovery API.
+  Future<List<DataMappingDefinition>> listActiveLocalDataMappings({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+  }) => _transactions.runReadTransaction((transaction) async {
+    final definitions = await _localDataMappingBindings.listActiveWithin(
+      transaction,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      scope: scope,
+    );
+    return List.unmodifiable(definitions);
+  });
+
+  /// Explicitly selects a referenced record for an active mapping. The active
+  /// definition lookup, record update, and target binding share one transaction.
+  Future<LocalDataMappingExecutionResult> selectLocalDataMappingReference({
+    required String moduleId,
+    required String docTypeName,
+    required String mappingId,
+    required int mappingVersion,
+    required String targetRecordId,
+    required RecordScope scope,
+    required int expectedTargetRevision,
+    required int expectedSourceRevision,
+    required String selectedReferenceRecordId,
+  }) {
+    _requireSupportedDataMappingVersion(mappingVersion);
+    return _transactions.runRetryingWrite((transaction) async {
+      final mapping = await _localDataMappingBindings.activeMappingWithin(
+        transaction,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        mappingId: mappingId,
+        scope: scope,
+      );
+      _requireActiveMappingTarget(
+        mapping,
+        mappingId: mappingId,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+      );
+      final result = await _localDataMappingExecutor.executeWithin(
+        transaction,
+        LocalDataMappingExecutionRequest(
+          mapping: mapping,
+          targetRecordId: targetRecordId,
+          scope: scope,
+          expectedTargetRevision: expectedTargetRevision,
+          expectedSourceRevision: expectedSourceRevision,
+          trigger: LocalDataMappingRefreshTrigger.referenceSelection,
+          selectedReferenceRecordId: selectedReferenceRecordId,
+        ),
+      );
+      final sourceSchemaVersion = await _mappingSourceSchemaVersion(
+        transaction,
+        mapping,
+      );
+      await _localDataMappingBindings.recordReferenceSelectionWithin(
+        transaction,
+        scope: scope,
+        selection: result,
+        sourceSchemaVersion: sourceSchemaVersion,
+      );
+      return result;
+    });
+  }
+
+  /// Explicitly refreshes copied values from the currently selected reference.
+  /// This is a user action; the method does not register or dispatch triggers.
+  Future<LocalDataMappingExecutionResult> refreshLocalDataMapping({
+    required String moduleId,
+    required String docTypeName,
+    required String mappingId,
+    required int mappingVersion,
+    required String targetRecordId,
+    required RecordScope scope,
+    required int expectedTargetRevision,
+    required int expectedSourceRevision,
+    required String? selectedReferenceRecordId,
+  }) {
+    _requireSupportedDataMappingVersion(mappingVersion);
+    return _transactions.runRetryingWrite((transaction) async {
+      final mapping = await _localDataMappingBindings.activeMappingWithin(
+        transaction,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        mappingId: mappingId,
+        scope: scope,
+      );
+      _requireActiveMappingTarget(
+        mapping,
+        mappingId: mappingId,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+      );
+      final result = await _localDataMappingExecutor.executeWithin(
+        transaction,
+        LocalDataMappingExecutionRequest(
+          mapping: mapping,
+          targetRecordId: targetRecordId,
+          scope: scope,
+          expectedTargetRevision: expectedTargetRevision,
+          expectedSourceRevision: expectedSourceRevision,
+          trigger: LocalDataMappingRefreshTrigger.manualRefresh,
+          selectedReferenceRecordId: selectedReferenceRecordId,
+        ),
+      );
+      return result;
+    });
+  }
+
+  void _requireSupportedDataMappingVersion(int mappingVersion) {
+    if (mappingVersion != 1) {
+      throw const LocalDataMappingException(
+        'DATA_MAPPING_UNAVAILABLE',
+        'The requested mapping version is unavailable.',
+      );
+    }
+  }
+
+  void _requireActiveMappingTarget(
+    DataMappingDefinition mapping, {
+    required String mappingId,
+    required String moduleId,
+    required String docTypeName,
+  }) {
+    if (mapping.id != mappingId ||
+        mapping.rules.any(
+          (rule) =>
+              rule.target.moduleId != moduleId ||
+              rule.target.docTypeName != docTypeName,
+        )) {
+      throw const LocalDataMappingException(
+        'DATA_MAPPING_UNAVAILABLE',
+        'The active mapping is unavailable for this record type.',
+      );
+    }
+  }
+
+  Future<int> _mappingSourceSchemaVersion(
+    Transaction transaction,
+    DataMappingDefinition mapping,
+  ) async {
+    final catalog = await _recordRepository.loadCurrentCatalog(
+      transaction,
+      mapping,
+    );
+    final alias = mapping.rules.first.source.recordAlias;
+    final version = catalog.schemaVersionsByAlias[alias];
+    if (version == null) {
+      throw const LocalDataMappingException(
+        'DATA_MAPPING_UNAVAILABLE',
+        'Current mapping metadata is unavailable.',
+      );
+    }
+    return version;
+  }
 
   Future<void> activateLocalConditionActionGraph({
     required LocalConditionActionActivationRequest request,
@@ -1440,6 +1656,7 @@ class LocalExtensionStore
       await LocalConditionActionRepository.createTables(transaction);
       await LocalLifecycleEventOutboxRepository.createTable(transaction);
       await LocalLifecycleAutomationBindingRepository.createTables(transaction);
+      await LocalDataMappingReferenceBindingRepository.createTables(transaction);
     });
     return LocalExtensionStore._(
       database,
