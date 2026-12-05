@@ -90,13 +90,17 @@ permission, active schema, current row/field policy, revision, lifecycle
 mutability, pending-command/conflict state, references, and all ordinary update
 validation through `updateRecord`.
 
-**showMessage.** Only the existing stable message-key shape is accepted;
-arbitrary text is not. The complete graph must be checked against an explicit
-application localization allowlist before activation and again before
-execution. Native collects keys in action order but does not display them while
-effects are uncommitted. The inspected Core contract checks a finite key
-pattern, but this review found no Native allowlist API; defining and owning
-that catalog is an implementation prerequisite, not an existing guarantee.
+**showMessage.** For manual runs, this action contributes its stable message
+key to ordered response data; it does not directly display or dispatch UI. The
+complete graph must be checked against an explicit application localization
+allowlist before activation and again before execution. The inspected Core
+contract checks a finite key pattern, but this review found no Native allowlist
+API; defining and owning that catalog is an implementation prerequisite, not
+an existing guarantee. This proposal permits `showMessage` only on manual
+runs; all automatic graphs reject it. In particular, automatic after-commit
+graphs must reject it until a durable notification sink and acknowledgement
+contract exist. Automatic execution does not interpret the key as a manual
+response or directly display UI.
 
 ## Authorization, transaction, and result semantics
 
@@ -112,8 +116,9 @@ validation remain authoritative.
 The whole submitted invocation batch is one atomic unit. False and null branch
 values select their explicit graph edges; they do not imply a failed
 condition. A path with no action nodes reports `NO_ACTIONS`. A path containing
-only `showMessage` actions is a successful invocation whose keys are emitted
-after the write transaction commits. Other valid invocations may commit. Any
+only `showMessage` actions is a successful manual invocation whose ordered keys
+are included in the response after the transaction commits. Other valid
+invocations may commit. Any
 malformed graph/binding, permission or projection denial, stale revision,
 invalid target/value, lifecycle denial, or effect failure aborts the
 transaction. Earlier effects and success audit/history roll back, the failing
@@ -122,14 +127,19 @@ back, and later invocations report not run. Deferred authorization-denial audit
 events may be persisted only after rollback using the frozen approved denial
 vocabulary and a safe opaque/null target ID.
 
-On commit, the bounded result preserves invocation and action order and includes
-statuses, stable error codes where applicable, revision/change metadata,
-created-record result IDs, and ordered stable message keys. It never includes
-record field values. Only after commit may the UI resolve and display the
-allowlisted message keys. If any action fails, message keys and created-record
-results from the rolled-back transaction are discarded. A retry after a
-commit-but-lost-response must return the prior committed result, not repeat
-effects; the idempotency section defines the required receipt seam.
+On commit, the bounded manual-run result preserves invocation and action order
+and includes statuses, stable error codes where applicable, revision/change
+metadata, created-record result IDs, and ordered stable message keys. Message
+ordinals are contiguous across the receipt, ordered first by invocation order
+and then by action path order. It never
+includes record field values. The UI may resolve and display allowlisted keys
+only from a committed result. If any action fails, message keys and
+created-record results from the rolled-back transaction are discarded. A
+retry after a commit-but-lost-response returns the prior committed result with
+the same keys and receipt ID, without repeating effects. UI display is not
+exactly once: clients should deduplicate each key using `(receiptId,
+messageOrdinal)` where possible, but the contract does not promise that display
+and receipt acknowledgement are atomic.
 
 ## Activation and idempotency
 
@@ -152,12 +162,15 @@ same key and request returns the prior result without effects; the same key
 with a different request fails with a bounded idempotency-key-reuse error.
 Receipt persistence must be owned and reviewed with the Native store/schema
 owner before runtime work; it is not present in the S071 batch contract.
-The stored response marks replay explicitly so the UI can show the prior
-outcome without emitting its post-commit message keys a second time.
+The stored response marks replay explicitly and returns the same message keys.
+The client may suppress a repeat display by deduplicating `(receiptId,
+messageOrdinal)`; absent that client behavior, duplicate display is possible.
 
 S072 does not subscribe to or dispatch automatic record triggers. Automatic
 before/after-commit behavior remains gated on S073 Native event hooks, outbox,
-and recovery. When enabled later, S073's trusted delivery supplies
+and recovery. Automatic after-commit graphs reject `showMessage` until a
+durable notification sink and acknowledgement contract exist. When enabled
+later, S073's trusted delivery supplies
 `(logicalEventId, triggerId)` as the idempotency key; the handler receipt and
 rule effects must be atomic with one another, use the authenticated event
 actor, honor the frozen event scope, and enforce S073's ancestry/cycle bounds.
@@ -182,6 +195,12 @@ provide the behavior:
   stable key allowlist port. Assign a catalog owner and define localization
   lookup behavior for unknown keys; unknown keys must fail closed before
   activation and execution.
+- Manual response delivery cannot guarantee exactly-once UI display across a
+  lost reply or process restart. The response carries receipt ID and contiguous
+  message ordinals; the client should deduplicate by `(receiptId,
+  messageOrdinal)` where possible. Automatic `showMessage` actions remain
+  disallowed until a durable notification sink and acknowledgement contract
+  exists.
 - The existing update action permits a typed reference expression, while this
   proposal requires it to equal a prebound alias ID. Review whether that
   intentionally narrow v1 target rule meets the S072 authoring goal; broader
@@ -199,9 +218,12 @@ for input alias/schema/scope/revision binding; permitted projection and field
 denial; true, false, null, nested branches and deterministic action order;
 create result generation and the absence of created-record references in v1;
 update ID-to-binding mismatch; lifecycle and permission denial; duplicate
-manual execution ID; duplicate S073 delivery-key replay when that integration
-exists; later-action rollback of writes, revisions, success audit and messages;
-and stale schema/permission rejection before activation and at apply time.
+manual execution ID returning the same ordered message keys without repeating
+effects; client message-key deduplication by receipt and ordinal; rejection of
+`showMessage` in automatic after-commit mode until a durable sink/ack exists;
+duplicate S073 delivery-key replay when that integration exists; later-action
+rollback of writes, revisions, success audit and message results; and stale
+schema/permission rejection before activation and at apply time.
 No source case is considered executed by this proposal.
 
 ## Source references

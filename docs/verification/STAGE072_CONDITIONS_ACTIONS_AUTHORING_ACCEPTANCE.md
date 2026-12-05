@@ -68,7 +68,12 @@ for validation, not runtime authorization grants.
 binding, snapshot, action, transaction, result, activation, and idempotency
 semantics for review. It is source documentation only; it is not a frozen
 contract or runtime implementation. Automatic trigger execution remains gated
-on S073 Native event and durable delivery work.
+on S073 Native event and durable delivery work. Under the proposal,
+`showMessage` is ordered response data for manual runs, and receipt replay
+returns the same keys without guaranteeing exactly-once display. Clients
+should deduplicate by receipt ID and message ordinal where possible. Automatic
+after-commit graphs must reject `showMessage` until a durable notification sink
+and acknowledgement contract exist.
 
 No product tests, analyzers, formatter, builds, CI, retries, or Wave01 cases
 were run for this slice. An accidental `git diff --check` was invoked during
