@@ -1,0 +1,34 @@
+COMMAND: flutter test --no-pub test/application_manager/stage010_relationships_test.dart --reporter expanded --timeout 240s
+00:00 +0: loading V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: many-to-many CRUD persists stable target IDs across reopen
+00:00 +1: S010-RC01: package export and import preserve relationship metadata
+00:00 +2: S010-RC02: relationship IDs are scoped by source DocType
+00:00 +3: S010-RC04: schema changes ignore links owned by another source DocType
+00:00 +4: S010-RC03: unlink authorizes both live local endpoints
+00:01 +5: version sixteen database upgrade creates relationship storage
+00:01 +5 -1: version sixteen database upgrade creates relationship storage [E]
+  Expected: <18>
+    Actual: <19>
+
+  package:matcher                                                  expect
+  package:flutter_test/src/widget_tester.dart 473:18               expect
+  test\application_manager\stage010_relationships_test.dart 469:7  main.<fn>
+
+00:01 +5 -1: version seventeen links migrate with source DocType identity
+00:01 +6 -1: one-to-one and one-to-many enforce bounded endpoint cardinality
+00:01 +7 -1: restrict and configured cascade are atomic on endpoint deletion
+00:01 +8 -1: relationship rollback preserves attachments and successful cascade cleans both
+00:06 +9 -1: wrong-type, missing, deleted and cross-scope targets are rejected
+00:06 +10 -1: cross-scope reads cannot reveal relationship targets
+00:06 +11 -1: concurrent one-to-one writers cannot both commit
+00:11 +12 -1: native relationship selector displays and links local targets
+00:14 +13 -1: DocType Builder authors and persists a named relationship
+00:17 +14 -1: saved links prevent relationship removal or structural changes
+00:17 +15 -1: malformed declarations and cross-extension targets fail closed
+00:17 +16 -1: (tearDownAll)
+00:17 +16 -1: Some tests failed.
+
+Failing tests:
+  V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart: version sixteen database upgrade creates relationship storage
+EXIT_CODE=1

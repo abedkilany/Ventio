@@ -1,0 +1,43 @@
+S033 focused verification; commands executed from packages/ventio_native_client
+
+1. /workspace/.tools/flutter/bin/flutter test test/application_manager/stage033_customization_inheritance_test.dart --reporter expanded
+Exit: 0
+00:00 +4: All tests passed!
+Counts: 4 passed, 0 failed, 0 skipped.
+
+2. /workspace/.tools/flutter/bin/flutter test test/application_manager/stage032_customization_package_test.dart --reporter expanded
+Exit: 0
+00:00 +3: All tests passed!
+Counts: 3 passed, 0 failed, 0 skipped.
+
+3. /workspace/.tools/flutter/bin/flutter test test/application_manager/stage031_application_removal_test.dart --reporter expanded
+Exit: 0
+00:09 +2: All tests passed!
+Counts: 2 passed, 0 failed, 0 skipped.
+
+4. /workspace/.tools/flutter/bin/flutter test test/application_manager/stage022_application_versions_test.dart --plain-name 'schema v21 upgrades to current schema without data loss' --reporter expanded
+Exit: 0
+00:00 +1: All tests passed!
+Counts: 1 passed, 0 failed, 0 skipped. user_version 25.
+
+5. /workspace/.tools/flutter/bin/flutter test test/platform/backup/local_workspace_restore_service_test.dart --reporter expanded
+Exit: 0
+00:25 +4: All tests passed!
+Counts: 4 passed, 0 failed, 0 skipped.
+
+6. /workspace/.tools/flutter/bin/flutter test test/application_builder/extension_studio_test.dart --plain-name 'Removal is blocked by unresolved extension commands' --reporter expanded
+Exit: 0
+00:01 +1: All tests passed!
+Counts: 1 passed, 0 failed, 0 skipped.
+
+7. /workspace/.tools/flutter/bin/flutter analyze --no-pub
+Exit: 0
+No issues found. (ran in 3.7s)
+
+8. /workspace/.tools/flutter/bin/dart format --output=none --set-exit-if-changed lib/src/application_manager/local_customization_package.dart lib/src/application_manager/local_extension_store.dart lib/src/application_manager/parts/extension_store_models.part.dart lib/src/platform/applications/local_application_service.dart lib/src/platform/backup/local_workspace_restore_service.dart lib/src/application_builder/parts/extension_details.part.dart test/application_manager/stage022_application_versions_test.dart test/application_manager/stage033_customization_inheritance_test.dart
+Exit: 0
+Formatted 8 files (0 changed).
+
+9. git diff --check
+Exit: 0
+Clean.

@@ -1,0 +1,9 @@
+dart format --output=none --set-exit-if-changed <4 affected Core Dart files>
+Changed lib/src/exact_decimal.dart
+Changed lib/src/host.dart
+Changed lib/src/metadata.dart
+Changed test/all_tests.dart
+Formatted 4 files (4 changed) in 0.07 seconds.
+FORMAT_EXIT=1
+Formatted 4 files (0 changed) in 0.07 seconds.
+FINAL_FORMAT_EXIT=0

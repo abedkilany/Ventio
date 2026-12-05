@@ -4,7 +4,9 @@ import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../identity/local_identity_repository.dart';
+import '../audit/local_audit_event_repository.dart';
 import '../local_data/local_store_contracts.dart';
+import '../schema/schema_models.dart';
 import 'local_extension.dart';
 
 Map<String, String> normalizeLocalDependencies(
@@ -75,16 +77,248 @@ bool sameLocalDependencies(
 /// Owns local extension catalog SQL and dependency consistency rules.
 /// It shares the one transaction boundary and delegates authorization to the
 /// identity capability; it never imports or calls the facade.
-class LocalApplicationCatalogRepository {
+class LocalApplicationCatalogRepository
+    implements LocalSharedOperationPolicyPort {
   LocalApplicationCatalogRepository({
     required this._transactions,
     required this._identity,
     required this._clock,
+    this.auditEvents,
   });
 
   final LocalStoreTransactionBoundary _transactions;
   final LocalOperationAuthorizationPort _identity;
   final DateTime Function() _clock;
+  final LocalAuditEventPort? auditEvents;
+
+  @override
+  Future<DocTypeDefinition> resolveQualifiedReferenceTarget({
+    required DatabaseExecutor executor,
+    required String sourceModuleId,
+    required String sourceDocTypeName,
+    required String targetModuleId,
+    required String targetDocTypeName,
+  }) async {
+    final sourceBundle = await _requireActiveInstalledBundle(
+      executor,
+      sourceModuleId,
+    );
+    final targetBundle = await _requireActiveInstalledBundle(
+      executor,
+      targetModuleId,
+    );
+    final sourceType = sourceBundle.docTypes
+        .where((type) => type.name == sourceDocTypeName)
+        .firstOrNull;
+    final targetType = targetBundle.docTypes
+        .where((type) => type.name == targetDocTypeName)
+        .firstOrNull;
+    final minimum = sourceBundle.dependencyVersions[targetModuleId];
+    if (sourceType == null ||
+        targetType == null ||
+        minimum == null ||
+        !localVersionSatisfies(targetBundle.version, minimum)) {
+      throw _sharedOperationUnavailable();
+    }
+    return targetType;
+  }
+
+  Future<void> validateQualifiedReferenceTargets(
+    DatabaseExecutor executor,
+    String sourceModuleId,
+  ) async {
+    final localTypes = await executor.query(
+      localDocTypesTableName,
+      columns: const ['metadata_json'],
+      where: 'module_id = ?',
+      whereArgs: [sourceModuleId],
+    );
+    final hasQualifiedReferences = localTypes.any((row) {
+      final definition = DocTypeDefinition.fromJson(
+        _decodeStoredMap(row['metadata_json']),
+      );
+      return definition.fields.any((field) => field.referenceModuleId != null);
+    });
+    if (!hasQualifiedReferences) return;
+    final sourceBundle = await _requireActiveInstalledBundle(
+      executor,
+      sourceModuleId,
+      requireActive: false,
+    );
+    for (final sourceType in sourceBundle.docTypes) {
+      for (final field in sourceType.fields) {
+        final targetModuleId = field.referenceModuleId;
+        if (targetModuleId == null) continue;
+        final minimum = sourceBundle.dependencyVersions[targetModuleId];
+        final targetBundle = await _requireActiveInstalledBundle(
+          executor,
+          targetModuleId,
+        );
+        final targetExists = targetBundle.docTypes.any(
+          (type) => type.name == field.referenceTo,
+        );
+        if (minimum == null ||
+            !targetExists ||
+            !localVersionSatisfies(targetBundle.version, minimum)) {
+          throw _sharedOperationUnavailable();
+        }
+      }
+    }
+  }
+
+  @override
+  Future<DocTypeDefinition> requireSharedOperation({
+    required DatabaseExecutor executor,
+    required String sourceModuleId,
+    required String sourceDocTypeName,
+    required String targetModuleId,
+    required String targetDocTypeName,
+    required String operationId,
+    required int operationVersion,
+    required String operationKind,
+  }) async {
+    final sourceBundle = await _requireActiveInstalledBundle(
+      executor,
+      sourceModuleId,
+    );
+    final targetBundle = await _requireActiveInstalledBundle(
+      executor,
+      targetModuleId,
+    );
+    final sourceType = sourceBundle.docTypes
+        .where((type) => type.name == sourceDocTypeName)
+        .firstOrNull;
+    final minimum = sourceBundle.dependencyVersions[targetModuleId];
+    if (sourceType == null ||
+        !sourceBundle.manifest.entryPoints.contains(sourceDocTypeName) ||
+        minimum == null ||
+        !localVersionSatisfies(targetBundle.version, minimum)) {
+      throw _sharedOperationUnavailable();
+    }
+    final targetType = targetBundle.docTypes
+        .where((type) => type.name == targetDocTypeName)
+        .firstOrNull;
+    if (targetType == null ||
+        !targetType.sharedOperations.any(
+          (operation) =>
+              operation.id == operationId &&
+              operation.version == operationVersion &&
+              operation.kind == operationKind,
+        )) {
+      throw _sharedOperationUnavailable();
+    }
+    return targetType;
+  }
+
+  Future<ExtensionBundle> _requireActiveInstalledBundle(
+    DatabaseExecutor executor,
+    String moduleId, {
+    bool requireActive = true,
+  }) async {
+    final rows = await executor.query(
+      localExtensionsTableName,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+      limit: 1,
+    );
+    if (rows.isEmpty) throw _sharedOperationUnavailable();
+    late final LocalExtension local;
+    try {
+      local = LocalExtension.fromRow(rows.single);
+    } on Object {
+      throw _sharedOperationUnavailable();
+    }
+    if ((requireActive && local.state != ExtensionState.active) ||
+        !local.isInstalled) {
+      throw _sharedOperationUnavailable();
+    }
+    final raw = rows.single['installed_bundle_json'] as String?;
+    if (raw == null) throw _sharedOperationUnavailable();
+    late final ExtensionBundle bundle;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map || decoded.keys.any((key) => key is! String)) {
+        throw const FormatException('Invalid installed package snapshot.');
+      }
+      bundle = ExtensionBundle.fromJson(
+        decoded.cast<String, dynamic>(),
+        allowSensitiveDocTypes: true,
+      );
+    } on Object {
+      throw _sharedOperationUnavailable();
+    }
+    final types = await executor.query(
+      localDocTypesTableName,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+    );
+    try {
+      final expected = {
+        for (final type in bundle.docTypeJson) type['name'] as String: type,
+      };
+      final valid =
+          bundle.moduleId == moduleId &&
+          bundle.version == local.version &&
+          bundle.manifest.displayName == local.displayName &&
+          (bundle.manifestJson['description'] as String? ?? '') ==
+              local.description &&
+          canonicalJson(bundle.dependencyVersions) ==
+              canonicalJson(local.dependencies) &&
+          canonicalJson(bundle.reportJson) ==
+              canonicalJson(local.reportDefinitions) &&
+          canonicalJson(bundle.printFormatJson) ==
+              canonicalJson(local.printFormatDefinitions) &&
+          types.length == expected.length &&
+          types.every((row) {
+            final type = expected[row['doctype_name']];
+            return type != null &&
+                row['schema_version'] == type['schemaVersion'] &&
+                canonicalJson(_decodeStoredMap(row['metadata_json'])) ==
+                    canonicalJson(type);
+          });
+      if (!valid) throw _sharedOperationUnavailable();
+    } on ExtensionStoreException {
+      rethrow;
+    } on Object {
+      throw _sharedOperationUnavailable();
+    }
+    return bundle;
+  }
+
+  Map<String, dynamic> _decodeStoredMap(Object? raw) {
+    if (raw is! String) throw const FormatException('Invalid stored map.');
+    final decoded = jsonDecode(raw);
+    if (decoded is! Map || decoded.keys.any((key) => key is! String)) {
+      throw const FormatException('Invalid stored map.');
+    }
+    return decoded.cast<String, dynamic>();
+  }
+
+  ExtensionStoreException _sharedOperationUnavailable() =>
+      const ExtensionStoreException(
+        'SHARED_OPERATION_UNAVAILABLE',
+        'The local operation is unavailable for the current workspace policy.',
+      );
+
+  Future<T> _captureAuthorizationDenial<T>(
+    Future<T> Function() action, {
+    required String correlationId,
+  }) async {
+    try {
+      return await action();
+    } on Object catch (error) {
+      final reason = localAuditDenialReason(error);
+      if (reason != null) {
+        await recordLocalAuditDenialBestEffort(
+          auditEvents,
+          targetKind: 'package',
+          reasonCode: reason,
+          correlationId: correlationId,
+        );
+      }
+      rethrow;
+    }
+  }
 
   Future<void> createExtension({
     required String moduleId,
@@ -94,7 +328,11 @@ class LocalApplicationCatalogRepository {
     Map<String, String> dependencies = const {},
   }) async {
     _transactions.ensureOpen();
-    await _identity.requireLocalPermission('platform.extensions.manage');
+    final correlationId = generateLocalIdentityId();
+    await _captureAuthorizationDenial(
+      () => _identity.requireLocalPermission('platform.extensions.manage'),
+      correlationId: correlationId,
+    );
     final id = moduleId.trim();
     final name = displayName.trim();
     final summary = description.trim();
@@ -122,30 +360,33 @@ class LocalApplicationCatalogRepository {
     final normalizedDependencies = normalizeLocalDependencies(id, dependencies);
     final now = _clock().toUtc().toIso8601String();
     try {
-      await _transactions.runRetryingWrite((transaction) async {
-        await _identity.requireLocalPermissionWithin(
-          transaction,
-          'platform.extensions.manage',
-        );
-        await validateDependencyGraph(
-          transaction,
-          moduleId: id,
-          dependencies: normalizedDependencies,
-        );
-        await validateDependencyTargets(transaction, normalizedDependencies);
-        await transaction.insert(localExtensionsTableName, {
-          'module_id': id,
-          'display_name': name,
-          'description': summary,
-          'version': version,
-          'dependencies_json': canonicalJson(normalizedDependencies),
-          'reports_json': '[]',
-          'print_formats_json': '[]',
-          'state': ExtensionState.draft.databaseValue,
-          'created_at_utc': now,
-          'updated_at_utc': now,
-        }, conflictAlgorithm: ConflictAlgorithm.abort);
-      });
+      await _captureAuthorizationDenial(
+        () => _transactions.runRetryingWrite((transaction) async {
+          await _identity.requireLocalPermissionWithin(
+            transaction,
+            'platform.extensions.manage',
+          );
+          await validateDependencyGraph(
+            transaction,
+            moduleId: id,
+            dependencies: normalizedDependencies,
+          );
+          await validateDependencyTargets(transaction, normalizedDependencies);
+          await transaction.insert(localExtensionsTableName, {
+            'module_id': id,
+            'display_name': name,
+            'description': summary,
+            'version': version,
+            'dependencies_json': canonicalJson(normalizedDependencies),
+            'reports_json': '[]',
+            'print_formats_json': '[]',
+            'state': ExtensionState.draft.databaseValue,
+            'created_at_utc': now,
+            'updated_at_utc': now,
+          }, conflictAlgorithm: ConflictAlgorithm.abort);
+        }),
+        correlationId: correlationId,
+      );
     } on DatabaseException catch (error) {
       if (error.isUniqueConstraintError()) {
         throw const ExtensionStoreException(
@@ -204,8 +445,12 @@ class LocalApplicationCatalogRepository {
     required String version,
     Map<String, String>? dependencies,
   }) async {
+    final correlationId = generateLocalIdentityId();
     _transactions.ensureOpen();
-    await _identity.requireLocalPermission('platform.extensions.manage');
+    await _captureAuthorizationDenial(
+      () => _identity.requireLocalPermission('platform.extensions.manage'),
+      correlationId: correlationId,
+    );
     final name = displayName.trim();
     final summary = description.trim();
     semverParts(version);
@@ -215,56 +460,71 @@ class LocalApplicationCatalogRepository {
         'Enter a name up to 120 characters and a description up to 2,000 characters.',
       );
     }
-    await _transactions.runRetryingWrite((transaction) async {
-      await _identity.requireLocalPermissionWithin(
-        transaction,
-        'platform.extensions.manage',
-      );
-      final rows = await transaction.query(
-        localExtensionsTableName,
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-        limit: 1,
-      );
-      if (rows.isEmpty) throw StateError('Unknown extension: $moduleId');
-      final existing = LocalExtension.fromRow(rows.single);
-      if (compareSemver(version, existing.version) < 0) {
-        throw const ExtensionStoreException(
-          'VERSION_DOWNGRADE',
-          'Extension versions cannot move backwards.',
+    await _captureAuthorizationDenial(
+      () => _transactions.runRetryingWrite((transaction) async {
+        await _identity.requireLocalPermissionWithin(
+          transaction,
+          'platform.extensions.manage',
         );
-      }
-      final nextDependencies = normalizeLocalDependencies(
-        moduleId,
-        dependencies ?? existing.dependencies,
-      );
-      if (existing.state == ExtensionState.active &&
-          !sameLocalDependencies(existing.dependencies, nextDependencies)) {
-        throw const ExtensionStoreException(
-          'DISABLE_BEFORE_DEPENDENCY_CHANGE',
-          'Disable the extension before changing its dependencies.',
+        final rows = await transaction.query(
+          localExtensionsTableName,
+          where: 'module_id = ?',
+          whereArgs: [moduleId],
+          limit: 1,
         );
-      }
-      await validateDependencyGraph(
-        transaction,
-        moduleId: moduleId,
-        dependencies: nextDependencies,
-      );
-      await validateDependencyTargets(transaction, nextDependencies);
-      await validateDependentsForVersion(transaction, moduleId, version);
-      await transaction.update(
-        localExtensionsTableName,
-        {
-          'display_name': name,
-          'description': summary,
-          'version': version,
-          'dependencies_json': canonicalJson(nextDependencies),
-          'updated_at_utc': _clock().toUtc().toIso8601String(),
-        },
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-      );
-    });
+        if (rows.isEmpty) throw StateError('Unknown extension: $moduleId');
+        final existing = LocalExtension.fromRow(rows.single);
+        if (compareSemver(version, existing.version) < 0) {
+          throw const ExtensionStoreException(
+            'VERSION_DOWNGRADE',
+            'Extension versions cannot move backwards.',
+          );
+        }
+        final nextDependencies = normalizeLocalDependencies(
+          moduleId,
+          dependencies ?? existing.dependencies,
+        );
+        if (existing.displayName == name &&
+            existing.description == summary &&
+            existing.version == version &&
+            sameLocalDependencies(existing.dependencies, nextDependencies)) {
+          return;
+        }
+        if (existing.state == ExtensionState.active &&
+            !sameLocalDependencies(existing.dependencies, nextDependencies)) {
+          throw const ExtensionStoreException(
+            'DISABLE_BEFORE_DEPENDENCY_CHANGE',
+            'Disable the extension before changing its dependencies.',
+          );
+        }
+        await validateDependencyGraph(
+          transaction,
+          moduleId: moduleId,
+          dependencies: nextDependencies,
+        );
+        await validateDependencyTargets(transaction, nextDependencies);
+        await validateDependentsForVersion(transaction, moduleId, version);
+        await transaction.update(
+          localExtensionsTableName,
+          {
+            'display_name': name,
+            'description': summary,
+            'version': version,
+            'dependencies_json': canonicalJson(nextDependencies),
+            'updated_at_utc': _clock().toUtc().toIso8601String(),
+          },
+          where: 'module_id = ?',
+          whereArgs: [moduleId],
+        );
+        await auditEvents?.appendSuccess(
+          transaction,
+          action: 'package.update',
+          targetKind: 'package',
+          correlationId: correlationId,
+        );
+      }),
+      correlationId: correlationId,
+    );
   }
 
   Future<void> validateDependencyTargets(

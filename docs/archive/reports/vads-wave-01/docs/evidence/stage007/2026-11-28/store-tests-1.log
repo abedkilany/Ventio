@@ -1,0 +1,55 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: Extension metadata and lifecycle survive database reopen
+00:00 +1: Supported field values and explicit null survive SQLite reopen
+00:00 +2: currentDate defaults are deterministic on record and child creation
+00:00 +3: Adding a default does not rewrite historical records during reads or edits
+00:00 +4: Official inventory package stores provisional offline creates and edits across SQLite restart
+00:00 +5: Saved report definitions persist and export with package labels
+00:00 +6: Saved print formats persist and export with English package labels
+00:00 +7: Accepted governed operation receipt reconciles status and official number
+00:00 +8: Amend stores and reconciles a durable local draft copy
+00:00 +9: Draft delete tombstones are hidden and rejected pending deletes restore
+00:01 +10: Module identifiers are validated and duplicate installs fail closed
+00:01 +11: Long text and table values survive SQLite record restart
+00:01 +12: Typed child rows validate references and survive SQLite restart
+00:01 +13: Field defaults persist and read-only fields reject client changes
+00:01 +14: Naming series drafts use a provisional label without client input
+00:01 +15: Host scope profile persists across a database reopen
+00:01 +16: Version-five stores migrate scoped Host record denial state
+00:01 +17: Host receipts and refreshes preserve provisional offline edits
+00:01 +18: Host field masks scrub cached values and constrain partial edits
+00:01 +19: Conflict and rejection receipts preserve the local draft
+00:01 +20: Conflict can explicitly adopt the latest Host snapshot
+00:01 +21: Host record imports remain isolated by exact branch scope
+00:01 +22: A local extension exports a bounded declarative package
+00:01 +23: A declarative package installs atomically and upgrades saved records
+00:01 +24: A package requiring a newer platform is rejected before install
+00:01 +25: Version-one local databases gain an empty dependency manifest
+00:01 +26: Version-four record data survives the conflict snapshot migration
+00:02 +27: Dependencies enforce install order and compatible versions
+00:02 +28: Dependency cycles and missing versions are rejected
+00:02 +29: Two independent extensions use the same generated data engine
+00:02 +30: DocType names are unique within a module and isolated across modules
+00:02 +31: An extension cannot declare permissions outside its namespace
+00:02 +32: Records are scoped by organization, company and branch
+00:02 +33: Record updates use optimistic revisions and preserve scope
+00:02 +34: Search filters before paging when a DocType exceeds one thousand rows
+00:04 +35: Record filters and ordering run in SQLite using declared fields
+00:04 +36: Search treats user wildcards as literal text
+00:04 +37: Local record engine enforces each DocType operation declaration
+00:04 +38: Relationships cannot cross organization, company or branch scope
+00:04 +39: Custom fields persist in an owner-bound overlay without rewriting base metadata
+00:05 +40: Custom field collisions and invalid overlays roll back atomically
+00:05 +41: Custom-field overlay writes require the authenticated local owner
+00:11 +42: Custom field order and values survive SQLite reopen
+00:11 +43: Custom-field removal permits unused fields and rejects stored keys
+00:11 +44: Version-fifteen local stores gain the empty custom-field overlay column
+00:12 +45: Schema upgrades preserve records and reject destructive changes
+00:12 +46: Reviewed rename and default migrations transform saved records
+00:12 +47: Data migrations wait for unresolved Host commands
+00:12 +48: Numeric validation and schema upgrades preserve saved records
+00:12 +49: Text length validation blocks destructive schema tightening
+00:12 +50: Removal refuses to destroy data; disable keeps it readable offline
+00:12 +51: (tearDownAll)
+00:12 +51: All tests passed!

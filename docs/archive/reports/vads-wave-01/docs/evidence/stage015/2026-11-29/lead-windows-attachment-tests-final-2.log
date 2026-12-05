@@ -1,0 +1,26 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart
+00:00 +0: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: (setUpAll)
+00:00 +0: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC01: on-disk upload, metadata and SHA-256 survive reopen
+00:00 +1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: upgrades version-1 storage without losing existing attachments
+00:00 +2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC02: rejects traversal, reserved names and invalid Windows names
+00:00 +3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC02: rejects unsupported types and disguised executable bytes
+00:00 +4: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC02: per-file and aggregate quota include exact boundary and all scopes
+00:00 +5: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC02: concurrent upload cannot oversubscribe committed quota
+00:00 +6: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC03: service authorization fails closed for every operation
+00:00 +7: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: (setUpAll)
+00:00 +7: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC03: identical record IDs cannot cross owner or record scope
+00:00 +8: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: service authorization follows the live local owner session
+00:01 +9: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: service authorization follows the live local owner session
+00:01 +10: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: service authorization follows the live local owner session
+00:01 +11: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: service authorization follows the live local owner session
+00:01 +12: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: service authorization follows the live local owner session
+00:01 +13: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: service authorization follows the live local owner session
+00:01 +14: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: service authorization follows the live local owner session
+00:01 +15: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: service authorization follows the live local owner session
+00:01 +16: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: service authorization follows the live local owner session
+00:05 +17: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: record deletion removes attachments through a durable cleanup intent
+00:10 +18: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: recovery preserves active records and cleans deleted records
+00:15 +19: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: local record detail renders attachments for the signed-in owner
+00:22 +20: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: standalone workspace retries attachment cleanup after startup
+00:27 +21: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: (tearDownAll)
+00:27 +21: All tests passed!

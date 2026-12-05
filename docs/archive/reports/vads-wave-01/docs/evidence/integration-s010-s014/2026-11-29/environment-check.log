@@ -1,0 +1,129 @@
+Loaded V:\Tools\VentioEnv.ps1; repository=V:\Projects\Ventio-integration-s010-s014
+COMMAND: flutter --version --machine
+{
+  "frameworkVersion": "3.44.1",
+  "channel": "stable",
+  "repositoryUrl": "https://github.com/flutter/flutter.git",
+  "frameworkRevision": "924134a44c189315be2148659913dda1671cbe99",
+  "frameworkCommitDate": "2026-05-29 12:13:22 -0400",
+  "engineRevision": "c416acfeb8126e097f758c664aaa3da929e27da0",
+  "engineCommitDate": "2026-05-27 20:19:31.000Z",
+  "engineContentHash": "39b1f7043775b9578bbb26a1676e79c4e31c8b5e",
+  "engineBuildDate": "2026-05-27 23:50:43.210",
+  "dartSdkVersion": "3.12.1",
+  "devToolsVersion": "2.57.0",
+  "flutterVersion": "3.44.1",
+  "flutterRoot": "V:\\SDKs\\flutter"
+}
+COMMAND: dart --version
+Dart SDK version: 3.12.1 (stable) (Tue May 26 01:02:21 2026 -0700) on "windows_x64"
+COMMAND: python --version
+Python 3.12.14
+COMMAND: vswhere -latest -products * -requires Microsoft.Component.MSBuild -property installationPath
+C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools
+ENVIRONMENT PATHS
+PUB_CACHE=V:\Cache\Pub
+TEMP=V:\Temp
+TMP=V:\Temp
+VENTIO_TEST_DATA=
+SDK BRANCH / UPSTREAM / SHA
+stable
+origin/stable
+https://github.com/flutter/flutter.git
+924134a44c189315be2148659913dda1671cbe99
+COMMAND: git ls-remote https://github.com/flutter/flutter.git refs/tags/3.44.1 refs/tags/3.44.1^{}
+924134a44c189315be2148659913dda1671cbe99	refs/tags/3.44.1
+GIT IDENTITY
+abedkilany
+abedkilany@gmail.com
+DELIVERY BRANCH / REMOTE / TRACKED BRANCHES
+codex/integration-s010-s014
+origin	https://github.com/abedkilany/Ventio.git (fetch)
+origin	https://github.com/abedkilany/Ventio.git (push)
+* codex/integration-s010-s014                         95ae38c merge(stage010): integrate corrected relationships delivery
++ codex/stage000-control-center                       734fb7a (V:/Projects/Ventio) [origin/codex/stage000-control-center: behind 2] docs(progress): record corrected S010 and S014 deliveries and integration gates
+  main                                                10479eb [origin/main] Adopt Ventio 122-stage development roadmap
+  remotes/origin/HEAD                                 -> origin/main
+  remotes/origin/codex/chatgpt-s015-local-attachments 1790de1 docs(s015): record passed focused tests and pending lead integration
+  remotes/origin/codex/cloud-s018-system-settings     c1505d5 Complete Linux acceptance for stage 018
+  remotes/origin/codex/cloud1-s009-constraints        3ae66d5 docs(stage009): record owner Windows focused verification
+  remotes/origin/codex/cloud1-s010-relationships      45562ec Fix S010 relationship review findings
+  remotes/origin/codex/cloud2-s014-numbering          302b382 fix(stage014): close numbering review gaps
+  remotes/origin/codex/stage000-control-center        63ad0fb docs(progress): record office environment readiness and integration preflight
+  remotes/origin/main                                 10479eb Adopt Ventio 122-stage development roadmap
+OFFLINE DEPENDENCY EVIDENCE: flutter pub get --offline => docs/evidence/stage014/2026-11-29/integration-native-dependencies.log; dart pub get --offline => docs/evidence/stage014/2026-11-29/integration-core-dependencies.log
+TEST_DATA_ROOT=V:\TestData (directory exists; VentioEnv.ps1 does not define VENTIO_TEST_DATA)
+COMMAND: git status --short --branch
+## codex/integration-s010-s014
+A  docs/evidence/stage014/2026-11-29/acceptance-tests.log
+A  docs/evidence/stage014/2026-11-29/core-analyze.log
+A  docs/evidence/stage014/2026-11-29/core-contract-regression.log
+A  docs/evidence/stage014/2026-11-29/core-dependencies.log
+A  docs/evidence/stage014/2026-11-29/evidence-json-check.log
+A  docs/evidence/stage014/2026-11-29/flutter-analyze.log
+A  docs/evidence/stage014/2026-11-29/formatter-check.log
+A  docs/evidence/stage014/2026-11-29/git-diff-check.log
+A  docs/evidence/stage014/2026-11-29/initial-review-failures.md
+A  docs/evidence/stage014/2026-11-29/native-dependencies.log
+A  docs/evidence/stage014/2026-11-29/record-store-regression.log
+A  docs/evidence/stage014/2026-11-29/review-corrections/acceptance-final.log
+A  docs/evidence/stage014/2026-11-29/review-corrections/acceptance.log
+A  docs/evidence/stage014/2026-11-29/review-corrections/builder-config.log
+A  docs/evidence/stage014/2026-11-29/review-corrections/builder-host.log
+A  docs/evidence/stage014/2026-11-29/review-corrections/builder-preview.log
+A  docs/evidence/stage014/2026-11-29/review-corrections/builder-standalone-retry.log
+A  docs/evidence/stage014/2026-11-29/review-corrections/builder-standalone-retry2.log
+A  docs/evidence/stage014/2026-11-29/review-corrections/builder-standalone-retry3.log
+A  docs/evidence/stage014/2026-11-29/review-corrections/builder-standalone.log
+A  docs/evidence/stage014/2026-11-29/review-corrections/core-analyze.log
+A  docs/evidence/stage014/2026-11-29/review-corrections/core-contracts.log
+A  docs/evidence/stage014/2026-11-29/review-corrections/diff-check.log
+A  docs/evidence/stage014/2026-11-29/review-corrections/extension-store-regression.log
+A  docs/evidence/stage014/2026-11-29/review-corrections/flutter-analyze.log
+A  docs/evidence/stage014/2026-11-29/review-corrections/formatter.log
+A  docs/evidence/stage014/2026-11-29/review-corrections/s003-regression.log
+A  docs/evidence/stage014/2026-11-29/review-corrections/s009-regression.log
+A  docs/evidence/stage014/2026-11-29/review-corrections/verification-summary.json
+A  docs/evidence/stage014/2026-11-29/s003-transaction-regression.log
+A  docs/evidence/stage014/2026-11-29/s009-uniqueness-regression.log
+A  docs/evidence/stage014/2026-11-29/verification-summary.json
+A  docs/evidence/stage014/builder-config-regression.log
+A  docs/evidence/stage014/builder-form-preview-regression.log
+A  docs/evidence/stage014/builder-host-regression.log
+A  docs/evidence/stage014/builder-regression.log
+A  docs/evidence/stage014/builder-standalone-regression.log
+A  docs/evidence/stage014/core-analyze.log
+A  docs/evidence/stage014/flutter-analyze.log
+A  docs/evidence/stage014/formatter-check.log
+A  docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md
+M  packages/ventio_core/lib/src/metadata.dart
+M  packages/ventio_native_client/lib/src/application_builder/parts/doctype_builder.part.dart
+MM packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart
+M  packages/ventio_native_client/lib/src/application_manager/parts/extension_store_relationships.part.dart
+A  packages/ventio_native_client/lib/src/application_manager/parts/local_numbering.part.dart
+M  packages/ventio_native_client/lib/src/application_runtime/parts/dynamic_record_pages.part.dart
+M  packages/ventio_native_client/lib/src/platform/applications/local_application_service.dart
+M  packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart
+M  packages/ventio_native_client/test/application_builder/extension_studio_test.dart
+ M packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart
+A  packages/ventio_native_client/test/application_manager/stage014_numbering_test.dart
+MM packages/ventio_native_client/test/database/local_transaction_safety_test.dart
+?? docs/evidence/stage010/2026-11-29/integrated-schema-migration-final.log
+?? docs/evidence/stage010/2026-11-29/s003-transactions-final.log
+?? docs/evidence/stage010/2026-11-29/s003-transactions.log
+?? docs/evidence/stage010/2026-11-29/s004-scalar-reference-final.log
+?? docs/evidence/stage010/2026-11-29/s004-scalar-reference.log
+?? docs/evidence/stage010/2026-11-29/s009-regressions-final.log
+?? docs/evidence/stage010/2026-11-29/s009-regressions.log
+?? docs/evidence/stage010/2026-11-29/s010-acceptance-final.log
+?? docs/evidence/stage010/2026-11-29/s010-acceptance.log
+?? docs/evidence/stage010/2026-11-29/s014-acceptance.log
+?? docs/evidence/stage010/2026-11-29/s014-builder-preview-host-config.log
+?? docs/evidence/stage010/2026-11-29/s015-attachments-final.log
+?? docs/evidence/stage010/2026-11-29/s015-attachments.log
+?? packages/ventio_native_client/integration_test/application_builder/s010_s014_authenticated_numbering_windows_test.dart
+?? packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart
+COMMAND: git rev-parse HEAD; git rev-parse MERGE_HEAD; git rev-parse origin/codex/stage000-control-center
+95ae38cef2a48823c3b444fe82b070f0b1a12d1e
+302b382d2bf56568e7a1cb84b061aee886ec977d
+63ad0fbc5b07f3cbc0df65b598970988a8f52301

@@ -1,6 +1,9 @@
 import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
+import '../records/local_record_condition.dart';
+import '../records/local_business_rule_contracts.dart';
+import '../records/local_condition_action_contracts.dart';
 import '../records/local_record_models.dart';
 import '../records/local_relationship_models.dart';
 
@@ -18,11 +21,25 @@ abstract interface class LocalStoreTransactionBoundary {
     Future<T> Function(Transaction transaction) action,
   );
 
+  /// Opens one consistent SQLite read snapshot. The callback cannot escape
+  /// the executor and must not perform mutation writes.
+  Future<T> runReadTransaction<T>(
+    Future<T> Function(Transaction transaction) action,
+  );
+
   Future<T> withWriteQueue<T>(String databaseKey, Future<T> Function() action);
 
   String get databasePath;
   String get writeQueueKey;
   Future<void> close();
+}
+
+/// Store-owned current identity used by the internal audit repository. Actor
+/// identity is resolved from the verified live session, never supplied by a
+/// mutation caller.
+abstract interface class LocalAuditIdentityPort {
+  String? get localAuditActorUserId;
+  Future<void> requireLocalOwnerAuthority();
 }
 
 /// Resolves the effective active DocType metadata using the caller's executor.
@@ -46,6 +63,30 @@ abstract interface class LocalSchemaReadPort {
     DocTypeDefinition definition, {
     required int fromVersion,
     required int toVersion,
+  });
+}
+
+/// Re-resolves a target-owned shared operation against the current installed
+/// package graph inside the caller's executor. This is internal local policy,
+/// not a Host capability or a public operation registry.
+abstract interface class LocalSharedOperationPolicyPort {
+  Future<DocTypeDefinition> resolveQualifiedReferenceTarget({
+    required DatabaseExecutor executor,
+    required String sourceModuleId,
+    required String sourceDocTypeName,
+    required String targetModuleId,
+    required String targetDocTypeName,
+  });
+
+  Future<DocTypeDefinition> requireSharedOperation({
+    required DatabaseExecutor executor,
+    required String sourceModuleId,
+    required String sourceDocTypeName,
+    required String targetModuleId,
+    required String targetDocTypeName,
+    required String operationId,
+    required int operationVersion,
+    required String operationKind,
   });
 }
 
@@ -111,7 +152,25 @@ abstract interface class LocalRecordDataPort {
 
 /// Public record use cases with their original authorization and transaction
 /// semantics. Low-level executor-scoped data remains on LocalRecordDataPort.
-abstract interface class LocalRecordOperationsPort {
+abstract interface class LocalRecordOperationsPort
+    extends
+        LocalBusinessRuleExecutionPort,
+        LocalConditionActionExecutionPort {
+  Future<CsvImportApplyReport> applyLocalCsvImport({
+    required CsvImportPreview preview,
+    required RecordScope scope,
+  });
+
+  /// Applies one bounded, revision-checked update batch for one DocType.
+  /// Implementations must authorize and validate every row in one write
+  /// transaction and must never report partial success.
+  Future<LocalBulkRecordUpdateReport> applyBulkRecordUpdate({
+    required LocalBulkRecordUpdateRequest request,
+    Iterable<String>? readableFields,
+    Iterable<String>? writableFields,
+    Iterable<String>? creatableFields,
+  });
+
   Future<LocalExtensionRecord> createRecord({
     required String moduleId,
     required String docTypeName,
@@ -133,6 +192,28 @@ abstract interface class LocalRecordOperationsPort {
     Iterable<String>? readableFields,
     Iterable<String>? writableFields,
     Iterable<String>? creatableFields,
+  });
+
+  Future<LocalExtensionRecord> transitionDocument({
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+    required String transitionId,
+    required int expectedRevision,
+  });
+
+  Future<LocalSharedOperationResult> invokeSharedOperation({
+    required String sourceModuleId,
+    required String sourceDocTypeName,
+    required String targetModuleId,
+    required String targetDocTypeName,
+    required String operationId,
+    required int operationVersion,
+    required String recordId,
+    required RecordScope scope,
+    int? expectedRevision,
+    Map<String, dynamic> values = const {},
   });
 
   Future<List<LocalExtensionRecord>> getHierarchyDescendants({
@@ -159,8 +240,25 @@ abstract interface class LocalRecordOperationsPort {
     String filterContains = '',
     String? sortField,
     bool ascending = true,
+    int offset = 0,
     int limit = 200,
     Set<String>? readableFields,
+    LocalRecordCondition? condition,
+  });
+
+  Future<LocalRecordQueryResult> queryRecords({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    String search = '',
+    String? filterField,
+    String filterContains = '',
+    List<LocalRecordSortTerm> sortTerms = const [],
+    String? groupBy,
+    int offset = 0,
+    int limit = 200,
+    Set<String>? readableFields,
+    LocalRecordCondition? condition,
   });
 }
 

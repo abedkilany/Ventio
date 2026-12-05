@@ -1,9 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
@@ -103,7 +101,8 @@ Map<String, dynamic> _aggregateReport() => {
   'id': 'category_totals',
   'docType': 'Asset',
   'label': 'Category totals',
-  'labelKey': 'extension.com_example_s044_report_projection.report.category_totals',
+  'labelKey':
+      'extension.com_example_s044_report_projection.report.category_totals',
   'filters': ['category'],
   'groupBy': 'category',
   'sortBy': 'category',
@@ -139,8 +138,8 @@ Map<String, dynamic> _fieldReport({
   'label': 'Restricted field report',
   'labelKey': 'extension.com_example_s044_report_projection.report.$id',
   'filters': filters,
-  if (groupBy != null) 'groupBy': groupBy,
-  if (sortBy != null) 'sortBy': sortBy,
+  ...?groupBy == null ? null : {'groupBy': groupBy},
+  ...?sortBy == null ? null : {'sortBy': sortBy},
   'descending': false,
   'aggregates': [
     if (sumPrivateAmount)
@@ -191,7 +190,7 @@ void main() {
     );
   }
 
-  Future<void> _createRecord({
+  Future<void> createRecord({
     required String recordId,
     required String ownerKey,
     required String category,
@@ -257,19 +256,13 @@ void main() {
     await store.saveDocType(_docType());
     for (final report in [
       _aggregateReport(),
-      _fieldReport(
-        id: 'secret_filter',
-        filters: const ['secretTag'],
-      ),
+      _fieldReport(id: 'secret_filter', filters: const ['secretTag']),
       _fieldReport(
         id: 'secret_group_sort',
         groupBy: 'secretTag',
         sortBy: 'secretTag',
       ),
-      _fieldReport(
-        id: 'private_sum',
-        sumPrivateAmount: true,
-      ),
+      _fieldReport(id: 'private_sum', sumPrivateAmount: true),
     ]) {
       await store.saveReportDefinition(moduleId: _moduleId, metadata: report);
     }
@@ -280,11 +273,7 @@ void main() {
       docTypeName: 'Asset',
       operation: 'read',
       effect: 'ALLOW',
-      predicate: const {
-        'op': 'eq',
-        'field': 'ownerKey',
-        'value': 'member-a',
-      },
+      predicate: const {'op': 'eq', 'field': 'ownerKey', 'value': 'member-a'},
     );
 
     fieldDatabase = await databaseFactoryFfiNoIsolate.openDatabase(
@@ -298,6 +287,7 @@ void main() {
     fieldOwnerIdentity = LocalIdentityRepository(
       transactions: fieldTransactions,
       enforceIdentity: true,
+      clock: () => DateTime.utc(2026, 12, 2, 10),
     );
     final fieldSchema = LocalSchemaRepository(
       transactions: fieldTransactions,
@@ -332,7 +322,7 @@ void main() {
       } else {
         betaRows++;
       }
-      await _createRecord(
+      await createRecord(
         recordId: 'member-row-$index',
         ownerKey: 'member-a',
         category: category,
@@ -342,14 +332,14 @@ void main() {
     }
     // Sentinels that must not affect report counts or sums: one fails S042 row
     // policy and one lies outside the exact RecordScope.
-    await _createRecord(
+    await createRecord(
       recordId: 'other-member-row',
       ownerKey: 'member-b',
       category: 'A',
       amount: 900000,
       secretTag: 'S044-OTHER-MEMBER-SECRET',
     );
-    await _createRecord(
+    await createRecord(
       recordId: 'other-scope-row',
       ownerKey: 'member-a',
       category: 'A',
@@ -387,8 +377,10 @@ void main() {
       expect(page, hasLength(5));
       expect(
         page.every(
-          (record) =>
-              record.values.keys.toSet().difference({'category', 'amount'}).isEmpty,
+          (record) => record.values.keys.toSet().difference({
+            'category',
+            'amount',
+          }).isEmpty,
         ),
         isTrue,
       );
@@ -419,14 +411,14 @@ void main() {
 
       expect(allRows.rowCount, 205);
       expect(allRows.groups.map((group) => group.key), ['A', 'B']);
-      expect(
-        allRows.groups.map((group) => group.aggregates['count']),
-        [103, 102],
-      );
-      expect(
-        allRows.groups.map((group) => group.aggregates['total']),
-        [103, 102],
-      );
+      expect(allRows.groups.map((group) => group.aggregates['count']), [
+        103,
+        102,
+      ]);
+      expect(allRows.groups.map((group) => group.aggregates['total']), [
+        103,
+        102,
+      ]);
       expect(filtered.rowCount, 103);
       expect(filtered.groups, hasLength(1));
       expect(filtered.groups.single.key, 'A');
@@ -498,10 +490,7 @@ void main() {
       expect(failures.map((failure) => failure.code).toSet(), {
         'LOCAL_FIELD_PERMISSION_DENIED',
       });
-      expect(
-        failures.map((failure) => failure.message).toSet(),
-        hasLength(1),
-      );
+      expect(failures.map((failure) => failure.message).toSet(), hasLength(1));
       for (final failure in failures) {
         expect(failure.message, isNot(contains('secretTag')));
         expect(failure.message, isNot(contains('privateAmount')));
