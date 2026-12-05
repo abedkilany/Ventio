@@ -4,7 +4,7 @@
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
   "snapshot_label": "Wave01 CLOSED — reconciled standalone evidence; VITO engineering trial retained",
-  "updated_at": "2026-12-05T21:02:37+02:00",
+  "updated_at": "2026-12-05T21:03:09+02:00",
   "active_stage": "071",
   "active_task": "S072 Native، S074 Native، وS073 manual dispatcher قيد التنفيذ في مسارات منفصلة. S075 Core مدمجة جزئياً. الاختبارات مؤلفة فقط وNOT_RUN.",
   "next_action": "تنفيذ مكونات Native المتوازية مع احترام واجهة LocalExtensionStore التي يملكها S072؛ دمج dispatcher عند اكتمال الواجهة، دون تشغيل أي تحقق محظور.",
@@ -9649,19 +9649,19 @@
       "status": "ACTIVE",
       "current_task": "S072 Native، S074 Native، وS073 manual dispatcher قيد التنفيذ في مسارات منفصلة. S075 Core مدمجة جزئياً. الاختبارات مؤلفة فقط وNOT_RUN.",
       "commit": "b0705f8deaea10241a1030685d981e6caec64614",
-      "last_activity": "2026-12-05T21:02:37+02:00",
-      "report_commit": "c162b2da5e16feee1cb48d702d180bbf308226b1",
-      "report_observed_at": "2026-12-05T21:02:37+02:00",
-      "report_worker_updated_at": "2026-12-05T21:02:37+02:00",
+      "last_activity": "2026-12-05T21:03:09+02:00",
+      "report_commit": "bbb50a4ba5902078d388a6a429008366fd965223",
+      "report_observed_at": "2026-12-05T21:03:09+02:00",
+      "report_worker_updated_at": "2026-12-05T21:03:09+02:00",
       "report_status": "S072 Native، S074 Native، وS073 manual dispatcher قيد التنفيذ في مسارات منفصلة. S075 Core مدمجة جزئياً. الاختبارات مؤلفة فقط وNOT_RUN.",
       "report_open_issues": "See current stage ledger",
       "report_resolved_issues": "See current report",
       "directive_id": null,
       "directive_ack": "See current report",
       "report_urls": {
-        "report": "https://github.com/abedkilany/Ventio/blob/c162b2da5e16feee1cb48d702d180bbf308226b1/docs/management/mission/WORKER_REPORT.md",
-        "queue": "https://github.com/abedkilany/Ventio/blob/c162b2da5e16feee1cb48d702d180bbf308226b1/docs/management/mission/TASK_QUEUE.md",
-        "decisions": "https://github.com/abedkilany/Ventio/blob/c162b2da5e16feee1cb48d702d180bbf308226b1/docs/management/mission/DECISION_LOG.md"
+        "report": "https://github.com/abedkilany/Ventio/blob/bbb50a4ba5902078d388a6a429008366fd965223/docs/management/mission/WORKER_REPORT.md",
+        "queue": "https://github.com/abedkilany/Ventio/blob/bbb50a4ba5902078d388a6a429008366fd965223/docs/management/mission/TASK_QUEUE.md",
+        "decisions": "https://github.com/abedkilany/Ventio/blob/bbb50a4ba5902078d388a6a429008366fd965223/docs/management/mission/DECISION_LOG.md"
       }
     }
   },
@@ -9746,8 +9746,8 @@
       "074": "جلب البيانات تلقائياً",
       "075": "الإجراءات التلقائية"
     },
-    "as_of": "2026-12-05T21:02:37+02:00",
-    "report_commit": "c162b2da5e16feee1cb48d702d180bbf308226b1",
+    "as_of": "2026-12-05T21:03:09+02:00",
+    "report_commit": "bbb50a4ba5902078d388a6a429008366fd965223",
     "report_branch": "reports/vads-wave-02",
     "candidate_branch": "worker/vads-wave-02",
     "goal_ar": "إنجاز النسخة المستقلة من Ventio: منصة لإنشاء التطبيقات وإدارة البيانات والصلاحيات محلياً، عبر استكمال 99 مرحلة وظيفية.",
@@ -9781,7 +9781,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T20:54:02+02:00",
+        "observed_at": "2026-12-05T21:03:09+02:00",
         "task_ar": "تنفيذ برمجي"
       },
       {
@@ -9830,10 +9830,10 @@
       "written_cases": null,
       "known_written_cases": 209,
       "inventory_complete": false,
-      "counted_at": "2026-12-05T21:02:37+02:00",
+      "counted_at": "2026-12-05T21:03:09+02:00",
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/blob/c162b2da5e16feee1cb48d702d180bbf308226b1/docs/management/mission/telemetry.json",
-        "https://github.com/abedkilany/Ventio/blob/c162b2da5e16feee1cb48d702d180bbf308226b1/docs/management/mission/TASK_QUEUE.md"
+        "https://github.com/abedkilany/Ventio/blob/bbb50a4ba5902078d388a6a429008366fd965223/docs/management/mission/telemetry.json",
+        "https://github.com/abedkilany/Ventio/blob/bbb50a4ba5902078d388a6a429008366fd965223/docs/management/mission/TASK_QUEUE.md"
       ],
       "workflow_runs": {
         "success": 2,
@@ -9965,152 +9965,152 @@
         "started_at": "2026-12-05T12:03:55+02:00",
         "completed_at": "2026-12-05T15:11:37+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/c162b2da5e16feee1cb48d702d180bbf308226b1/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/bbb50a4ba5902078d388a6a429008366fd965223/docs/management/mission/telemetry.json"
         ]
       },
       "057": {
         "started_at": null,
         "completed_at": "2026-12-05T15:16:27+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/c162b2da5e16feee1cb48d702d180bbf308226b1/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/bbb50a4ba5902078d388a6a429008366fd965223/docs/management/mission/telemetry.json"
         ]
       },
       "058": {
         "started_at": null,
         "completed_at": "2026-12-05T16:15:47+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/c162b2da5e16feee1cb48d702d180bbf308226b1/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/bbb50a4ba5902078d388a6a429008366fd965223/docs/management/mission/telemetry.json"
         ]
       },
       "059": {
         "started_at": null,
         "completed_at": "2026-12-05T17:16:09+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/c162b2da5e16feee1cb48d702d180bbf308226b1/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/bbb50a4ba5902078d388a6a429008366fd965223/docs/management/mission/telemetry.json"
         ]
       },
       "060": {
         "started_at": "2026-12-05T12:07:58+02:00",
         "completed_at": "2026-12-05T15:11:37+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/c162b2da5e16feee1cb48d702d180bbf308226b1/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/bbb50a4ba5902078d388a6a429008366fd965223/docs/management/mission/telemetry.json"
         ]
       },
       "061": {
         "started_at": null,
         "completed_at": "2026-12-05T17:16:09+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/c162b2da5e16feee1cb48d702d180bbf308226b1/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/bbb50a4ba5902078d388a6a429008366fd965223/docs/management/mission/telemetry.json"
         ]
       },
       "062": {
         "started_at": "2026-12-05T17:04:19+02:00",
         "completed_at": "2026-12-05T17:20:48+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/c162b2da5e16feee1cb48d702d180bbf308226b1/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/bbb50a4ba5902078d388a6a429008366fd965223/docs/management/mission/telemetry.json"
         ]
       },
       "063": {
         "started_at": null,
         "completed_at": "2026-12-05T15:45:30+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/c162b2da5e16feee1cb48d702d180bbf308226b1/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/bbb50a4ba5902078d388a6a429008366fd965223/docs/management/mission/telemetry.json"
         ]
       },
       "064": {
         "started_at": "2026-12-05T13:15:49+02:00",
         "completed_at": "2026-12-05T15:11:37+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/c162b2da5e16feee1cb48d702d180bbf308226b1/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/bbb50a4ba5902078d388a6a429008366fd965223/docs/management/mission/telemetry.json"
         ]
       },
       "065": {
         "started_at": "2026-12-05T15:11:40+02:00",
         "completed_at": "2026-12-05T15:28:19+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/c162b2da5e16feee1cb48d702d180bbf308226b1/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/bbb50a4ba5902078d388a6a429008366fd965223/docs/management/mission/telemetry.json"
         ]
       },
       "066": {
         "started_at": null,
         "completed_at": "2026-12-05T15:30:21+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/c162b2da5e16feee1cb48d702d180bbf308226b1/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/bbb50a4ba5902078d388a6a429008366fd965223/docs/management/mission/telemetry.json"
         ]
       },
       "067": {
         "started_at": "2026-12-05T16:53:04+02:00",
         "completed_at": "2026-12-05T17:12:06+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/c162b2da5e16feee1cb48d702d180bbf308226b1/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/bbb50a4ba5902078d388a6a429008366fd965223/docs/management/mission/telemetry.json"
         ]
       },
       "068": {
         "started_at": "2026-12-05T12:18:11+02:00",
         "completed_at": "2026-12-05T15:11:37+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/c162b2da5e16feee1cb48d702d180bbf308226b1/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/bbb50a4ba5902078d388a6a429008366fd965223/docs/management/mission/telemetry.json"
         ]
       },
       "069": {
         "started_at": null,
         "completed_at": "2026-12-05T15:45:30+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/c162b2da5e16feee1cb48d702d180bbf308226b1/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/bbb50a4ba5902078d388a6a429008366fd965223/docs/management/mission/telemetry.json"
         ]
       },
       "070": {
         "started_at": "2026-12-05T15:22:06+02:00",
         "completed_at": "2026-12-05T17:41:40+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/c162b2da5e16feee1cb48d702d180bbf308226b1/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/bbb50a4ba5902078d388a6a429008366fd965223/docs/management/mission/telemetry.json"
         ]
       },
       "071": {
         "started_at": "2026-12-05T17:04:16+02:00",
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/c162b2da5e16feee1cb48d702d180bbf308226b1/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/bbb50a4ba5902078d388a6a429008366fd965223/docs/management/mission/telemetry.json"
         ]
       },
       "072": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/c162b2da5e16feee1cb48d702d180bbf308226b1/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/bbb50a4ba5902078d388a6a429008366fd965223/docs/management/mission/telemetry.json"
         ]
       },
       "073": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/c162b2da5e16feee1cb48d702d180bbf308226b1/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/bbb50a4ba5902078d388a6a429008366fd965223/docs/management/mission/telemetry.json"
         ]
       },
       "074": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/c162b2da5e16feee1cb48d702d180bbf308226b1/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/bbb50a4ba5902078d388a6a429008366fd965223/docs/management/mission/telemetry.json"
         ]
       },
       "075": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/c162b2da5e16feee1cb48d702d180bbf308226b1/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/bbb50a4ba5902078d388a6a429008366fd965223/docs/management/mission/telemetry.json"
         ]
       }
     },
     "task_history": [],
     "runtime_current": true,
-    "runtime_as_of": "2026-12-05T21:02:37+02:00",
+    "runtime_as_of": "2026-12-05T21:03:09+02:00",
     "runtime_source": "telemetry",
     "notes_ar": "جرد الاختبارات من سجل المدير؛ لا يُستنتج نجاح أو تنفيذ من كتابة الاختبار.",
     "telemetry": {
       "version": 1,
-      "report_commit": "c162b2da5e16feee1cb48d702d180bbf308226b1",
-      "source_ref": "https://github.com/abedkilany/Ventio/blob/c162b2da5e16feee1cb48d702d180bbf308226b1/docs/management/mission/telemetry.json",
+      "report_commit": "bbb50a4ba5902078d388a6a429008366fd965223",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/bbb50a4ba5902078d388a6a429008366fd965223/docs/management/mission/telemetry.json",
       "ledger": {
         "schema_version": 1,
         "wave_id": "VADS-WAVE-02",
@@ -10136,13 +10136,13 @@
           "074",
           "075"
         ],
-        "updated_at": "2026-12-05T21:02:37+02:00",
+        "updated_at": "2026-12-05T21:03:09+02:00",
         "candidate": {
           "sha": "b0705f8deaea10241a1030685d981e6caec64614",
           "tree": "f19be29046f1c3cbd0e8fa467f9a807cac1c9516"
         },
         "runtime": {
-          "as_of": "2026-12-05T21:02:37+02:00",
+          "as_of": "2026-12-05T21:03:09+02:00",
           "manager": {
             "id": "/root",
             "status": "COORDINATING",
@@ -10170,7 +10170,7 @@
               "requested_effort": "high",
               "effective_model": "UNVERIFIED",
               "effective_effort": "UNVERIFIED",
-              "observed_at": "2026-12-05T20:54:02+02:00"
+              "observed_at": "2026-12-05T21:03:09+02:00"
             },
             {
               "slot": 2,
@@ -13427,7 +13427,7 @@
             "agent_id": "/root/s064_calendar",
             "assignment_at": "2026-12-05T20:35:10+02:00",
             "start_at": "2026-12-05T20:35:10+02:00",
-            "observed_at": "2026-12-05T20:58:51+02:00",
+            "observed_at": "2026-12-05T21:03:09+02:00",
             "worktree": "/workspace/Ventio-wave02-s072-native-manual",
             "branch": "worker/vads-wave-02-s072-native-manual",
             "owned_paths": [
@@ -13436,7 +13436,7 @@
               "S072 Native source tests and trace"
             ],
             "disposition": "S072_MANUAL_NATIVE_EXECUTION_ACTIVE",
-            "latest_status": "Native execution source and test file are in progress. Implements stored installed snapshot/fingerprint revalidation, session/permission/field checks, revision-bound ordered create/update, invocation-message ordinals, post-commit receipt/replay/hash conflict, and deferred denial audit. Authored S072-NATIVE-EXEC01..03; NOT_RUN. Trace/review of source pending."
+            "latest_status": "Follow-up: persisted receipt hash now includes canonical graph plus scope/bindings; replay skips stale expected-revision comparison only after full live graph/package/schema/session/permission/binding reauthorization. Receipt-wide message ordinals; failure discards tentative effects, marks prior rows ROLLED_BACK and later NOT_RUN. Added S072-NATIVE-EXEC04 duplicate physical update targets. Four test identities NOT_RUN; source review/commit prep; no checks."
           },
           {
             "candidate_sha": "1cb8f1610a59489f98a8f71e1831bde33d78a2f8",
@@ -18281,8 +18281,8 @@
               "requested_effort": "high",
               "effective_model": "UNVERIFIED",
               "effective_effort": "UNVERIFIED",
-              "observed_at": "2026-12-05T20:58:51+02:00",
-              "latest_progress": "Transaction-backed activation/manual executor and test source in progress; three authored NOT_RUN cases; trace/source review remains."
+              "observed_at": "2026-12-05T21:03:09+02:00",
+              "latest_progress": "Receipt hash includes canonical graph and scope/bindings; full reauthorization precedes replay; message ordinal and rollback semantics tightened. Added duplicate physical target case EXEC04; source review/commit prep."
             },
             {
               "slot": 2,
@@ -19846,7 +19846,7 @@
     "interruptions": {
       "version": 1,
       "wave_id": "VADS-WAVE-02",
-      "as_of": "2026-12-05T21:02:37+02:00",
+      "as_of": "2026-12-05T21:03:09+02:00",
       "coverage": "PARTIAL",
       "count": 3,
       "open_count": 0,
@@ -19986,16 +19986,16 @@
         "075"
       ],
       "roster_current": true,
-      "report_checkpoint": "2026-12-05T21:02:37+02:00",
-      "telemetry_checkpoint": "2026-12-05T21:02:37+02:00",
+      "report_checkpoint": "2026-12-05T21:03:09+02:00",
+      "telemetry_checkpoint": "2026-12-05T21:03:09+02:00",
       "mission_candidate": "1b7fbfe446fcf7fa82c1ef24d01c2fe5b6c3d99e"
     }
   },
   "dashboard_sync": {
     "version": 11,
-    "source_report": "c162b2da5e16feee1cb48d702d180bbf308226b1",
-    "source_at": "2026-12-05T21:02:37+02:00",
-    "telemetry_at": "2026-12-05T21:02:37+02:00",
+    "source_report": "bbb50a4ba5902078d388a6a429008366fd965223",
+    "source_at": "2026-12-05T21:03:09+02:00",
+    "telemetry_at": "2026-12-05T21:03:09+02:00",
     "worker_report_at": "2026-12-05T20:59:00+02:00",
     "warnings": [
       "task: malformed record excluded",
@@ -20019,9 +20019,9 @@
     "historical_advanced_fields": true,
     "source_branch": "reports/vads-wave-02",
     "source_hashes": {
-      "telemetry.json": "3ccbdd99acac4c0eedf79dbd2e595d41f19caeca0fe30679461c78faf14fe16d",
-      "TASK_QUEUE.md": "a14c574b9579b251324bb6d2295591972b99311fac2f15f4fe55e5591ceb3ef2",
-      "WORKER_REPORT.md": "cc1eb549290497da6deebdcacce461ce8474727e00ddeaa5ba4a2fc67ac0a69b"
+      "telemetry.json": "bf13a8c7f7750eaa73b20f202e783edfd47e49afa11b7ebd90db153617fcb8b6",
+      "TASK_QUEUE.md": "2ee8086d1d4e363d16e7374a71d7e041884ce162922f9acdce56b3e132fd4abf",
+      "WORKER_REPORT.md": "bf0120cebb1b843a979bf6ae34681c6e09ccc6af2f5d8fe96446ceaca34122c2"
     }
   },
   "vims": {
@@ -22206,7 +22206,7 @@
         "known_repeated_tasks": 3,
         "known_repeat_attempts": 3,
         "coverage": "partial; normalized source with quarantined records",
-        "report_commit": "c162b2da5e16feee1cb48d702d180bbf308226b1",
+        "report_commit": "bbb50a4ba5902078d388a6a429008366fd965223",
         "wave_id": "VADS-WAVE-02",
         "phase_intervals": {
           "assignment_wait": {
@@ -22796,7 +22796,7 @@
       },
       "VADS-WAVE-02": {
         "wave_id": "VADS-WAVE-02",
-        "report_commit": "c162b2da5e16feee1cb48d702d180bbf308226b1",
+        "report_commit": "bbb50a4ba5902078d388a6a429008366fd965223",
         "measured_revision": "9ca61ae73f24489aee9806d3ad4dfa933c0ec5db",
         "measured_at": "2026-12-05T16:35:20.624913+00:00",
         "accepted_count": 55,
@@ -22848,7 +22848,7 @@
           "known_repeated_tasks": 3,
           "known_repeat_attempts": 3,
           "coverage": "partial; normalized source with quarantined records",
-          "report_commit": "c162b2da5e16feee1cb48d702d180bbf308226b1",
+          "report_commit": "bbb50a4ba5902078d388a6a429008366fd965223",
           "wave_id": "VADS-WAVE-02",
           "phase_intervals": {
             "assignment_wait": {
