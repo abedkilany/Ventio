@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 21,
+  "revision": 22,
   "events": [
     {
       "sequence": 1,
@@ -382,6 +382,27 @@
       ],
       "decision_ref": "https://github.com/abedkilany/Ventio/commit/5f236d587aee4a860336008c7c19292182b4043a",
       "reason": "Coordinator reviewed the phase-aware handler and integrated Native transaction hooks, exact-scope activation/resolution, current-actor reauthorization, and durable afterCommit outbox/recovery path. beforeCommit failure rolls back source/effects; delete bindings are beforeCommit-only because afterCommit target reads fail closed. Authored NATIVE39–44 are NOT_RUN; NATIVE24 source was corrected to remove the unsupported afterCommit delete fixture. Programming delivery only; no central acceptance is implied."
+    },
+    {
+      "sequence": 22,
+      "event_id": "W02-R2-S075-DELIVERY-001",
+      "wave_id": "VADS-WAVE-02",
+      "stage_id": "075",
+      "status": "IMPLEMENTATION_DELIVERED",
+      "authority": "COORDINATOR",
+      "recorded_at": "2026-12-05T23:57:21+02:00",
+      "candidate_sha": "d8f453279f5f3a1c6a4298789a48021997e4834c",
+      "candidate_tree": "c992b179469359f86d52e1c97eaf8e1759574c57",
+      "criteria_ref": "https://github.com/abedkilany/Ventio/blob/d8f453279f5f3a1c6a4298789a48021997e4834c/docs/verification/STAGE075_AUTOMATIC_ACTION_CORE_ACCEPTANCE.md",
+      "test_source_refs": [
+        "https://github.com/abedkilany/Ventio/blob/d8f453279f5f3a1c6a4298789a48021997e4834c/packages/ventio_core/test/stage075_automatic_action_identity_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/d8f453279f5f3a1c6a4298789a48021997e4834c/packages/ventio_native_client/test/records/stage075_automatic_binding_activation_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/d8f453279f5f3a1c6a4298789a48021997e4834c/packages/ventio_native_client/test/events/stage075_local_lifecycle_action_executor_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/d8f453279f5f3a1c6a4298789a48021997e4834c/packages/ventio_native_client/test/events/stage075_native_execution_safety_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/d8f453279f5f3a1c6a4298789a48021997e4834c/packages/ventio_native_client/test/application_builder/stage075_lifecycle_recovery_action_test.dart"
+      ],
+      "decision_ref": "https://github.com/abedkilany/Ventio/commit/d8f453279f5f3a1c6a4298789a48021997e4834c",
+      "reason": "Coordinator source review confirms the S072 editor configures only approved catalogued afterCommit bindings for the exact graph revision/scope; S073 commits event metadata and provides explicit bounded recovery; S075 executes through the current event actor and reports bounded outcomes at an installed active app entry. Authored Core/Native/app cases remain NOT_RUN under D-W02-003. Programming delivery only; central acceptance remains 55/99."
     }
   ],
   "candidate_observation": {
