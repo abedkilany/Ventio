@@ -3,9 +3,9 @@
 **Stage:** S071 Business rules engine (LOCAL)  
 **Roadmap reference:** 38  
 **Prerequisites:** S008, S013, S041, S047, S070  
-**Work packages:** W02-S071-CORE-CONTRACT/1, W02-S071-NATIVE-EVALUATOR/1, W02-S071-NATIVE-ADAPTER/1  
+**Work packages:** W02-S071-CORE-CONTRACT/1, W02-S071-NATIVE-EVALUATOR/1, W02-S071-NATIVE-ADAPTER/1, W02-S071-BUILDER-RUN-UI/1  
 **Pinned candidate:** `592e85a523756ca33150639aa58d73379e24ab54` (tree `f3ab87d1d03013594fb998befc67f71141fa0c57`)  
-**Status:** Core contract, pure Native evaluator, and transaction-scoped Native adapter sources authored; all authored cases NOT_RUN. Builder/runtime integration, review, and wave-gate acceptance remain pending.
+**Status:** Core contract, pure Native evaluator, transaction-scoped Native adapter, and ephemeral manual builder/run UI sources authored; all authored cases NOT_RUN. Coordinator-owned route wiring, review, and wave-gate acceptance remain pending.
 
 ## Core contract boundary
 
@@ -30,6 +30,8 @@ Bounds authored in Core: 256 expression nodes per rule; 16 expression levels; 32
 | Bound batch size, bindings and unique targets | Native adapter rejects empty or over-100 batches, requires every rule alias in every invocation, checks alias/schema agreement and record identity syntax, forbids same-record aliases in one invocation and duplicate physical update targets across the batch; `S071-NATIVE-EXEC08`, `12` | Source authored; cases NOT_RUN. Results for a batch over the bound are capped at 100 result rows while attempted/failed retain the submitted count. EXEC08 covers both duplicate aliases in one invocation and duplicate targets across invocations. |
 | Current apply-time authorization and denial audit | Global read/update and each declared operation permission are checked before execution and rechecked within the transaction; transaction-time denial events use the frozen `authorization.denied` action and `record` target kind, with a null target ID, approved reason and correlation ID; events are persisted after rollback. Nested ordinary update denials use the same redacted record form, without duplicate adapter-level events. | Source authored; cases NOT_RUN. EXEC14 asserts a transaction-time read denial and EXEC15 a nested update denial both persist approved redacted fields. |
 | False condition, assertion failure, retries and ordered effects | False top-level condition reports `CONDITION_FALSE` and skips its writes; interpreter assertion errors propagate as bounded row codes before later effects; per-attempt completion rows reset when a write callback is retried; `changedRecords` counts only records whose revision changed; successful alias patches use ordinary update validation/lifecycle policy; `S071-NATIVE-EXEC03`, `07`, `09`, `11`, `13` | Source authored; cases NOT_RUN. EXEC13 covers a semantic no-op patch. Retry reset remains source-reviewed only. |
+| Manual no-code rule definition and run | `packages/ventio_native_client/lib/src/application_builder/local_business_rule_run_page.dart` builds typed Core expressions/operations only, from active installed bundle entry points, current DocType metadata, S043-readable fields, locally writable field choices, permission-filtered record pages and current record revisions; execution calls `LocalApplicationService.applyBusinessRuleBatch` | Source authored; UI cases NOT_RUN. Rules are ephemeral and not activated, stored, scheduled, or executed automatically. Coordinator-owned route wiring is pending; no shared service/repository/contract or ExtensionDetails route was edited here. |
+| Visible invocation result and stale-binding behavior | Page displays committed summary and ordered per-invocation status, error code and changed-record count returned by the atomic Native adapter; selection uses record IDs/revisions from the filtered local record page | `S071-RUNUI01`–`03` source authored, NOT_RUN. Adapter apply-time schema, permission and expected-revision checks remain authoritative. |
 
 ## Authored test identities
 
@@ -73,12 +75,21 @@ Every case below is source only and **NOT_RUN** under D-W02-003.
 - `packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC14 transaction denial persists a redacted audit event` — NOT_RUN.
 - `packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC15 update denial sanitizes nested audit targets` — NOT_RUN.
 
+### Manual builder/run UI cases authored in W02-S071-BUILDER-RUN-UI/1
+
+All UI cases below are source only and **NOT_RUN** under D-W02-003.
+
+- `packages/ventio_native_client/test/application_builder/stage071_business_rule_run_page_test.dart::S071-RUNUI01 builds a cross-record validation from current fields` — NOT_RUN.
+- `packages/ventio_native_client/test/application_builder/stage071_business_rule_run_page_test.dart::S071-RUNUI02 applies a typed setField rule and shows changed outcome` — NOT_RUN.
+- `packages/ventio_native_client/test/application_builder/stage071_business_rule_run_page_test.dart::S071-RUNUI03 stale UI revisions surface the apply-time conflict` — NOT_RUN.
+
 ## Remaining S071 obligations
 
-- Integrate the rule builder and runtime with this repository adapter. The adapter provides only the local execution boundary; it does not add a persisted active-rule registry or user-facing rule builder. Integration must preserve ordinary DocType validation and lifecycle locks.
-- Native adapter and evaluator cases remain NOT_RUN. No tests, analyzer, formatter, build, CI, or verification command was run for these source tasks under D-W02-003.
+- Coordinator-owned route wiring remains pending. The ephemeral page does not add a persisted active-rule registry, activation, scheduled/automatic triggers, or S072 graph format. Integration must preserve ordinary DocType validation and lifecycle locks.
+- Native evaluator, adapter, and builder/run UI cases remain NOT_RUN. No tests, analyzer, formatter, build, CI, or verification command was run for these source tasks under D-W02-003.
 - This authored Core and Native subset does not make the stage accepted. All authored cases remain NOT_RUN, and central Lead review plus builder/runtime integration and the remaining stage work are pending.
 
 ## Revision history
 
 - Initial Core contract trace recorded against `5334cbe93b71ca0e31910b5eb3d37f3b30c8e75d` (tree `816cdefb4046194d3caaecda51b55f09ed387662`). The Native adapter was authored from `592e85a523756ca33150639aa58d73379e24ab54` (tree `f3ab87d1d03013594fb998befc67f71141fa0c57`), then corrected for helper lexical scope in `a9107e1ffc6b22a823b9a91f87fb89703ad6af03` (tree `41486e31cafcd7d08d2186a684497e4ba22830b5`). This audit-fix work adds the frozen denial event fields, retry-safe result accumulation, duplicate-alias and semantic-no-op coverage; all cases remain NOT_RUN.
+- W02-S071-BUILDER-RUN-UI/1 is authored from candidate `3d2b00dde972a51070c94fd715938f3b7c5fdf38` (tree `0364fc6fb5c05de29a390033bca7beb394348002`). The page/test source adds temporary typed definition and apply flows; Coordinator route wiring remains separate and pending. All three UI identities are NOT_RUN.

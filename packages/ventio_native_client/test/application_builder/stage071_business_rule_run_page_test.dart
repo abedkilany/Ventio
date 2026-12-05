@@ -1,0 +1,203 @@
+// S071 manual rule UI source cases. Authored only; NOT_RUN under D-W02-003.
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:ventio_core/ventio_core.dart';
+import 'package:ventio_native_client/src/application_builder/local_business_rule_run_page.dart';
+import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
+
+const _moduleId = 'com.example.s071_manual_rules';
+const _username = 's071_manual_rule_owner';
+const _password = 'S071-manual-rule-owner-password';
+const _scope = RecordScope(
+  organizationId: 's071-manual-org',
+  companyId: 's071-manual-company',
+  branchId: 's071-manual-branch',
+);
+
+Map<String, dynamic> _assetDefinition() => {
+  'name': 'Asset',
+  'moduleId': _moduleId,
+  'schemaVersion': 1,
+  'kind': 'operational',
+  'label': 'Asset',
+  'labelKey': 'extension.com_example_s071_manual_rules.asset.title',
+  'operations': ['read', 'create', 'update', 'delete'],
+  'permissions': {
+    'read': 'extension.com_example_s071_manual_rules.asset.read',
+    'create': 'extension.com_example_s071_manual_rules.asset.create',
+    'update': 'extension.com_example_s071_manual_rules.asset.update',
+    'delete': 'extension.com_example_s071_manual_rules.asset.delete',
+  },
+  'fields': [
+    {
+      'name': 'name',
+      'type': 'text',
+      'required': true,
+      'maxLength': 120,
+      'label': 'Name',
+      'labelKey': 'extension.com_example_s071_manual_rules.asset.name',
+    },
+    {
+      'name': 'amount',
+      'type': 'integer',
+      'required': true,
+      'label': 'Amount',
+      'labelKey': 'extension.com_example_s071_manual_rules.asset.amount',
+    },
+  ],
+  'ui': {
+    'listColumns': ['name', 'amount'],
+    'formFields': ['name', 'amount'],
+    'detailFields': ['name', 'amount'],
+  },
+};
+
+class _Fixture {
+  const _Fixture(this.directory, this.store);
+
+  final Directory directory;
+  final LocalExtensionStore store;
+}
+
+Future<_Fixture> _openFixture() async {
+  final directory = await Directory.systemTemp.createTemp('s071_rule_ui_');
+  final store = await LocalExtensionStore.open(
+    factory: databaseFactoryFfiNoIsolate,
+    path: '${directory.path}${Platform.pathSeparator}workspace.sqlite3',
+    enforceLocalIdentity: true,
+    singleInstance: false,
+  );
+  await store.createLocalWorkspace(
+    workspaceName: 'S071 manual rule workspace',
+    ownerDisplayName: 'S071 Owner',
+    username: _username,
+    password: _password,
+  );
+  await store.authenticateLocalOwner(username: _username, password: _password);
+  await store.createExtension(
+    moduleId: _moduleId,
+    displayName: 'S071 manual rules',
+    description: 'Synthetic UI rule catalog.',
+  );
+  await store.saveDocType(_assetDefinition());
+  await store.activate(_moduleId);
+  await store.createRecord(
+    moduleId: _moduleId,
+    docTypeName: 'Asset',
+    scope: _scope,
+    recordId: 'asset-a',
+    values: const {'name': 'Shared', 'amount': 7},
+  );
+  await store.createRecord(
+    moduleId: _moduleId,
+    docTypeName: 'Asset',
+    scope: _scope,
+    recordId: 'asset-b',
+    values: const {'name': 'Shared', 'amount': 7},
+  );
+  return _Fixture(directory, store);
+}
+
+Future<void> _closeFixture(_Fixture fixture) async {
+  fixture.store.signOutLocalOwner();
+  await fixture.store.close();
+  await fixture.directory.delete(recursive: true);
+}
+
+Widget _page(_Fixture fixture) => MaterialApp(
+  home: LocalBusinessRuleRunPage(
+    store: fixture.store,
+    applicationService: LocalApplicationService(fixture.store),
+    moduleId: _moduleId,
+    scope: _scope,
+  ),
+);
+
+void main() {
+  setUpAll(sqfliteFfiInit);
+
+  testWidgets(
+    'S071-RUNUI01 builds a cross-record validation from current fields',
+    (tester) async {
+      final fixture = await _openFixture();
+      addTearDown(() => _closeFixture(fixture));
+      await tester.pumpWidget(_page(fixture));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('s071_rule_add_binding')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('s071_rule_run_submit')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('Invocation 1: SUCCEEDED'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Committed: yes'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'S071-RUNUI02 applies a typed setField rule and shows changed outcome',
+    (tester) async {
+      final fixture = await _openFixture();
+      addTearDown(() => _closeFixture(fixture));
+      await tester.pumpWidget(_page(fixture));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('s071_rule_add_binding')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('s071_rule_mode_update')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('s071_rule_target_field')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('name').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('s071_rule_literal_value')),
+        'Updated from manual rule',
+      );
+      await tester.tap(find.byKey(const ValueKey('s071_rule_run_submit')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('Invocation 1: SUCCEEDED'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Changed records: 1'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'S071-RUNUI03 stale UI revisions surface the apply-time conflict',
+    (tester) async {
+      final fixture = await _openFixture();
+      addTearDown(() => _closeFixture(fixture));
+      await tester.pumpWidget(_page(fixture));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('s071_rule_add_binding')));
+      await tester.pumpAndSettle();
+      for (final recordId in const ['asset-a', 'asset-b']) {
+        await fixture.store.updateRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: recordId,
+          scope: _scope,
+          expectedRevision: 1,
+          values: const {'amount': 8},
+        );
+      }
+      await tester.tap(find.byKey(const ValueKey('s071_rule_run_submit')));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Code: REVISION_CONFLICT'), findsOneWidget);
+      expect(
+        find.textContaining('The rule batch was rejected; no changes were committed.'),
+        findsOneWidget,
+      );
+    },
+  );
+}
