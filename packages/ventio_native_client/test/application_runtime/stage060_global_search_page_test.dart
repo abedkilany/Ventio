@@ -15,6 +15,7 @@ import 'package:ventio_native_client/src/platform/applications/local_application
 
 const _moduleId = 'com.example.s060_search_page';
 const _ownerPassword = 'S060-Search-Page-Owner-Password-2026!';
+const _memberPassword = 'S060-Search-Page-Member-Password-2026!';
 const _scope = RecordScope(
   organizationId: 's060-page-org',
   companyId: 's060-page-company',
@@ -70,14 +71,17 @@ void main() {
   setUpAll(sqfliteFfiInit);
 
   late Directory temporary;
+  late String databasePath;
   late LocalExtensionStore store;
   late LocalCommandQueue queue;
 
   setUp(() async {
     temporary = await Directory.systemTemp.createTemp('ventio_s060_page_');
+    databasePath =
+        '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
     store = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
-      path: '${temporary.path}${Platform.pathSeparator}workspace.sqlite3',
+      path: databasePath,
       enforceLocalIdentity: true,
       singleInstance: false,
     );
@@ -250,6 +254,87 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(DynamicRecordDetailsPage), findsOneWidget);
       expect(find.text('Typed search result'), findsWidgets);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'S060-REOPEN01 reopened search rebuilds results and rechecks current permissions',
+    (tester) async {
+      final member = await store.createLocalUser(
+        username: 's060-page-member',
+        displayName: 'S060 Search Page Member',
+        password: _memberPassword,
+      );
+      final role = await store.createLocalRole(name: 'S060 Page Search Reader');
+      await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
+      await store.setLocalRolePermission(
+        roleId: role.roleId,
+        permission: 'platform.extensions.read',
+        effect: LocalPermissionEffect.allow,
+      );
+
+      store.signOutLocalOwner();
+      await store.close();
+      store = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: databasePath,
+        enforceLocalIdentity: true,
+        singleInstance: false,
+      );
+      await store.authenticateLocalOwner(
+        username: 'workspace-owner',
+        password: _ownerPassword,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: LocalGlobalSearchPage(
+            store: store,
+            applicationService: LocalApplicationService(store),
+            scope: _scope,
+            attachmentServiceFactory: (_) async {
+              throw StateError('Attachments are outside this route test.');
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final query = find.byKey(const ValueKey('s060-global-search-query'));
+      await tester.enterText(query, 'typed search');
+      await tester.tap(
+        find.byKey(const ValueKey('s060-global-search-submit')),
+      );
+      final result = find.byKey(
+        const ValueKey(
+          's060-search-result:$_moduleId::Item::needle-item',
+        ),
+      );
+      await pumpUntilFound(
+        tester,
+        result,
+        phase: 'S060-REOPEN01 reopened search',
+        terminalError: find.byKey(const ValueKey('s060-search-error')),
+      );
+      await tester.pumpAndSettle();
+      expect(result, findsOneWidget);
+
+      store.signOutLocalOwner();
+      await store.internalAuthenticateLocalUser(
+        username: 's060-page-member',
+        password: _memberPassword,
+      );
+      await tester.tap(result);
+      const revokedMessage =
+          'The result is no longer available under the current policy.';
+      await pumpUntilFound(
+        tester,
+        find.text(revokedMessage),
+        phase: 'S060-REOPEN01 revoked result open',
+      );
+      expect(find.byType(DynamicRecordDetailsPage), findsNothing);
+      expect(find.text(revokedMessage), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
