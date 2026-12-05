@@ -693,3 +693,10 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 - S072 Core commit `3ca5abc1f415bf1d05f5cddac6acb86cb9437ee` / tree `00e4270eb864ebefd53071d21d222feed98e44c9` integrated at candidate `8f711869ffa260d5fa8a7868d33832d24d631850 / `39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1. Added a bounded forward-only graph contract, explicit typed action targets, strict validation, five Core cases and a trace. Cases `S072-CORE01`–`05` remain NOT_RUN.
 - S072 remains a partial implementation phase; the visual authoring UI, persistence/activation, Native branch evaluation, current permission and scope checks, transactional effect rollback and duplicate trigger handling are not yet delivered. These remain dependent on S071 Native.
 - Main state commit `ba9f510cf30de9afe942aee9e6b5b52428d82743` refreshed only candidate observation. Canonical delivery registry remains revision 17/event 17; expected delivery 70/99; accepted baseline 55/99. Inventory is 142 unique partial identities. No product checks ran.
+
+
+## S071 Native evaluator integration checkpoint — 2026-12-05T17:51:18+02:00
+
+- Worker `/root/s064_calendar` delivered commit `8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4` / tree `71ca24a906592f53231826b092edc93efe2010d8` at 17:46:38+02; source was integrated at candidate `592e85a523756ca33150639aa58d73379e24ab54` / tree `f3ab87d1d03013594fbf9dfb3c90abe0ca16bfa6b1` at 17:47:20+02. The pure evaluator and nine exact case identities are recorded; all nine remain NOT_RUN. No checks or tests ran.
+- Main canonical state observation was advanced by `2f82f40` after rebasing over concurrent main/projector commit `7841685`; canonical delivery revision/event remains 17, expected indicator 70/99 and accepted 55/99. Main change modifies only `tools/progress/project-state.json` candidate observation. Automatic dashboard projection remains the sole publisher.
+- Current active developer count is zero at this checkpoint. D-W02-003 remains binding. Next dependency: implement the coordinator-owned S071 Native transaction adapter in shared request/port/repository/facade paths; S072 authoring/runtime work must respect its frozen contract.

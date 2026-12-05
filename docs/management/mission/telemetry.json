@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T17:45:01+02:00",
+  "updated_at": "2026-12-05T17:51:18+02:00",
   "candidate": {
-    "sha": "8f711869ffa260d5fa8a7868d33832d24d631850",
-    "tree": "39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1"
+    "sha": "592e85a523756ca33150639aa58d73379e24ab54",
+    "tree": "f3ab87d1d03013594fbf9dfb3c90abe0ca16bfa6b1"
   },
   "runtime": {
-    "as_of": "2026-12-05T17:45:01+02:00",
+    "as_of": "2026-12-05T17:51:18+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,33 +39,15 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T17:45:01+02:00"
+      "observed_at": "2026-12-05T17:51:18+02:00"
     },
-    "developers": [
-      {
-        "slot": 1,
-        "id": "/root/s064_calendar",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S071-NATIVE-EVALUATOR",
-        "attempt": 1,
-        "stage": "071",
-        "assignment_at": "2026-12-05T17:34:11+02:00",
-        "started_at": "2026-12-05T17:33:25+02:00",
-        "worktree": "/workspace/Ventio-wave02-s071-native-eval",
-        "branch": "worker/vads-wave-02-s071-native-eval",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T17:43:17+02:00"
-      }
-    ],
+    "developers": [],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "أُدمجت شريحة Core لعقد S072؛ خمس حالات NOT_RUN، وتبقى واجهة المؤلف والتشغيل الذري مشروطة بواجهة S071 Native. مفسر S071 الأصلي لا يزال نشطاً.",
-    "next_step_ar": "مراجعة مفسر S071 ودمجه ثم استكمال adapter المعاملة المشترك وترايس S072؛ لا فحوص منتج."
+    "current_summary_ar": "أُدمج مفسّر S071 Native النقي مع تسع حالات مصدرية NOT_RUN؛ بقي مسار المعاملة والتفويض في المستودع المشترك. لا فحوص منتج.",
+    "next_step_ar": "تسجيل نقطة الحالة ثم إسناد adapter المعاملة بمسارات معزولة؛ لا فحوص أو تشغيل منتج دون تفويض المالك."
   },
   "tasks": [
     {
@@ -1939,11 +1921,11 @@
       "agent_id": "/root/s064_calendar",
       "assignment_at": "2026-12-05T17:34:11+02:00",
       "start_at": "2026-12-05T17:33:25+02:00",
-      "delivery_at": null,
-      "integration_at": null,
-      "observed_at": "2026-12-05T17:45:01+02:00",
-      "candidate_sha": "8f711869ffa260d5fa8a7868d33832d24d631850",
-      "candidate_tree": "39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1",
+      "delivery_at": "2026-12-05T17:46:38+02:00",
+      "integration_at": "2026-12-05T17:47:20+02:00",
+      "observed_at": "2026-12-05T17:51:18+02:00",
+      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
+      "candidate_tree": "f3ab87d1d03013594fbf9dfb3c90abe0ca16bfa6b1",
       "worktree": "/workspace/Ventio-wave02-s071-native-eval",
       "branch": "worker/vads-wave-02-s071-native-eval",
       "requested_model": "gpt-6-luna",
@@ -1955,9 +1937,11 @@
         "new S071 Native interpreter test file",
         "S071 acceptance trace only"
       ],
-      "disposition": "ASSIGNED_SOURCE_ONLY_NO_PRODUCT_CHECKS",
-      "latest_status": "Heartbeat 17:43:17+02: pure evaluator, nine authored case identities and S071 trace drafted in assigned paths. No commit/checks yet.",
-      "current_paths": []
+      "disposition": "PURE_EVALUATOR_SOURCE_DELIVERED_INTEGRATED_ADAPTER_PENDING_D003_HOLD",
+      "latest_status": "Worker commit 8af1164 delivered and integrated at 592e85a. Pure evaluator plus nine named Native cases and trace; all cases NOT_RUN. No checks. Coordinator owns transaction adapter.",
+      "current_paths": [],
+      "branch_head": "8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4",
+      "branch_tree": "71ca24a906592f53231826b092edc93efe2010d8"
     },
     {
       "task_id": "W02-S072-CORE-GRAPH",
@@ -1966,11 +1950,11 @@
       "agent_id": "/root/s056_preflight",
       "assignment_at": "2026-12-05T17:34:11+02:00",
       "start_at": "2026-12-05T17:38:18+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-05T17:42:46+02:00",
       "integration_at": "2026-12-05T17:44:09+02:00",
-      "observed_at": "2026-12-05T17:45:01+02:00",
-      "candidate_sha": "8f711869ffa260d5fa8a7868d33832d24d631850",
-      "candidate_tree": "39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1",
+      "observed_at": "2026-12-05T17:51:18+02:00",
+      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
+      "candidate_tree": "f3ab87d1d03013594fbf9dfb3c90abe0ca16bfa6b1",
       "worktree": "/workspace/Ventio-wave02-s072-core",
       "branch": "worker/vads-wave-02-s072-core",
       "requested_model": "gpt-6-luna",
@@ -2046,122 +2030,122 @@
     "056": {
       "started_at": "2026-12-05T12:03:55+02:00",
       "completed_at": null,
-      "candidate_sha": "8f711869ffa260d5fa8a7868d33832d24d631850",
-      "candidate_tree": "39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1"
+      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
+      "candidate_tree": "f3ab87d1d03013594fbf9dfb3c90abe0ca16bfa6b1"
     },
     "057": {
       "started_at": null,
       "completed_at": "2026-12-05T15:16:27+02:00",
-      "candidate_sha": "8f711869ffa260d5fa8a7868d33832d24d631850",
-      "candidate_tree": "39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1"
+      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
+      "candidate_tree": "f3ab87d1d03013594fbf9dfb3c90abe0ca16bfa6b1"
     },
     "058": {
       "started_at": null,
       "completed_at": null,
-      "candidate_sha": "8f711869ffa260d5fa8a7868d33832d24d631850",
-      "candidate_tree": "39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1"
+      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
+      "candidate_tree": "f3ab87d1d03013594fbf9dfb3c90abe0ca16bfa6b1"
     },
     "059": {
       "started_at": null,
       "completed_at": null,
-      "candidate_sha": "8f711869ffa260d5fa8a7868d33832d24d631850",
-      "candidate_tree": "39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1"
+      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
+      "candidate_tree": "f3ab87d1d03013594fbf9dfb3c90abe0ca16bfa6b1"
     },
     "060": {
       "started_at": "2026-12-05T12:07:58+02:00",
       "completed_at": null,
-      "candidate_sha": "8f711869ffa260d5fa8a7868d33832d24d631850",
-      "candidate_tree": "39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1"
+      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
+      "candidate_tree": "f3ab87d1d03013594fbf9dfb3c90abe0ca16bfa6b1"
     },
     "061": {
       "started_at": null,
       "completed_at": null,
-      "candidate_sha": "8f711869ffa260d5fa8a7868d33832d24d631850",
-      "candidate_tree": "39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1"
+      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
+      "candidate_tree": "f3ab87d1d03013594fbf9dfb3c90abe0ca16bfa6b1"
     },
     "062": {
       "started_at": "2026-12-05T17:04:19+02:00",
       "completed_at": null,
-      "candidate_sha": "8f711869ffa260d5fa8a7868d33832d24d631850",
-      "candidate_tree": "39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1"
+      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
+      "candidate_tree": "f3ab87d1d03013594fbf9dfb3c90abe0ca16bfa6b1"
     },
     "063": {
       "started_at": null,
       "completed_at": null,
-      "candidate_sha": "8f711869ffa260d5fa8a7868d33832d24d631850",
-      "candidate_tree": "39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1"
+      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
+      "candidate_tree": "f3ab87d1d03013594fbf9dfb3c90abe0ca16bfa6b1"
     },
     "064": {
       "started_at": "2026-12-05T13:15:49+02:00",
       "completed_at": null,
-      "candidate_sha": "8f711869ffa260d5fa8a7868d33832d24d631850",
-      "candidate_tree": "39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1"
+      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
+      "candidate_tree": "f3ab87d1d03013594fbf9dfb3c90abe0ca16bfa6b1"
     },
     "065": {
       "started_at": "2026-12-05T15:11:40+02:00",
       "completed_at": "2026-12-05T15:28:19+02:00",
-      "candidate_sha": "8f711869ffa260d5fa8a7868d33832d24d631850",
-      "candidate_tree": "39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1"
+      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
+      "candidate_tree": "f3ab87d1d03013594fbf9dfb3c90abe0ca16bfa6b1"
     },
     "066": {
       "started_at": null,
       "completed_at": "2026-12-05T15:30:21+02:00",
-      "candidate_sha": "8f711869ffa260d5fa8a7868d33832d24d631850",
-      "candidate_tree": "39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1"
+      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
+      "candidate_tree": "f3ab87d1d03013594fbf9dfb3c90abe0ca16bfa6b1"
     },
     "067": {
       "started_at": "2026-12-05T16:53:04+02:00",
       "completed_at": "2026-12-05T17:12:06+02:00",
-      "candidate_sha": "8f711869ffa260d5fa8a7868d33832d24d631850",
-      "candidate_tree": "39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1"
+      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
+      "candidate_tree": "f3ab87d1d03013594fbf9dfb3c90abe0ca16bfa6b1"
     },
     "068": {
       "started_at": "2026-12-05T12:18:11+02:00",
       "completed_at": null,
-      "candidate_sha": "8f711869ffa260d5fa8a7868d33832d24d631850",
-      "candidate_tree": "39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1"
+      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
+      "candidate_tree": "f3ab87d1d03013594fbf9dfb3c90abe0ca16bfa6b1"
     },
     "069": {
       "started_at": null,
       "completed_at": null,
-      "candidate_sha": "8f711869ffa260d5fa8a7868d33832d24d631850",
-      "candidate_tree": "39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1"
+      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
+      "candidate_tree": "f3ab87d1d03013594fbf9dfb3c90abe0ca16bfa6b1"
     },
     "070": {
       "started_at": "2026-12-05T15:22:06+02:00",
       "completed_at": "2026-12-05T17:41:40+02:00",
-      "candidate_sha": "8f711869ffa260d5fa8a7868d33832d24d631850",
-      "candidate_tree": "39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1"
+      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
+      "candidate_tree": "f3ab87d1d03013594fbf9dfb3c90abe0ca16bfa6b1"
     },
     "071": {
       "started_at": "2026-12-05T17:04:16+02:00",
       "completed_at": null,
-      "candidate_sha": "8f711869ffa260d5fa8a7868d33832d24d631850",
-      "candidate_tree": "39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1"
+      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
+      "candidate_tree": "f3ab87d1d03013594fbf9dfb3c90abe0ca16bfa6b1"
     },
     "072": {
       "started_at": null,
       "completed_at": null,
-      "candidate_sha": "8f711869ffa260d5fa8a7868d33832d24d631850",
-      "candidate_tree": "39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1"
+      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
+      "candidate_tree": "f3ab87d1d03013594fbf9dfb3c90abe0ca16bfa6b1"
     },
     "073": {
       "started_at": null,
       "completed_at": null,
-      "candidate_sha": "8f711869ffa260d5fa8a7868d33832d24d631850",
-      "candidate_tree": "39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1"
+      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
+      "candidate_tree": "f3ab87d1d03013594fbf9dfb3c90abe0ca16bfa6b1"
     },
     "074": {
       "started_at": null,
       "completed_at": null,
-      "candidate_sha": "8f711869ffa260d5fa8a7868d33832d24d631850",
-      "candidate_tree": "39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1"
+      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
+      "candidate_tree": "f3ab87d1d03013594fbf9dfb3c90abe0ca16bfa6b1"
     },
     "075": {
       "started_at": null,
       "completed_at": null,
-      "candidate_sha": "8f711869ffa260d5fa8a7868d33832d24d631850",
-      "candidate_tree": "39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1"
+      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
+      "candidate_tree": "f3ab87d1d03013594fbf9dfb3c90abe0ca16bfa6b1"
     }
   },
   "interruptions": [
@@ -2224,14 +2208,14 @@
     }
   ],
   "coverage": {
-    "task_ledger": "72 unique task IDs / 75 attempts; one active source-only developer; no product verification under D-W02-003.",
+    "task_ledger": "72 unique task IDs / 75 attempts; no active developers at this checkpoint; no product verification under D-W02-003.",
     "task_count_known": 72,
     "task_attempts_known": 75,
     "task_total": null,
-    "source_inventory": "partial canonical inventory of 142 authored/materially updated cases; complete=false",
-    "known_executable_cases": 142,
+    "source_inventory": "partial canonical inventory of 151 authored/materially updated cases; complete=false",
+    "known_executable_cases": 151,
     "source_inventory_total": null,
-    "test_source_inventory": "partial canonical inventory of 142 authored/materially updated identities; complete=false"
+    "test_source_inventory": "partial canonical inventory of 151 authored/materially updated identities; complete=false"
   },
   "test_source_inventory": {
     "cases": [
@@ -3796,9 +3780,108 @@
         "source_ref": "https://github.com/abedkilany/Ventio/blob/3ca5abc1f415bf1d05f5cddac6acb86cb9437ee/packages/ventio_core/test/stage072_condition_action_graph_test.dart",
         "case_id": "S072-CORE05",
         "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart::S071-NATIVE-EVAL01 evaluates typed boolean logic and scalar operators",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
+        "test_name": "S071-NATIVE-EVAL01 evaluates typed boolean logic and scalar operators",
+        "source_sha": "8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4/packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
+        "case_id": "S071-NATIVE-EVAL01",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart::S071-NATIVE-EVAL02 false top-level condition skips every effect",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
+        "test_name": "S071-NATIVE-EVAL02 false top-level condition skips every effect",
+        "source_sha": "8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4/packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
+        "case_id": "S071-NATIVE-EVAL02",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart::S071-NATIVE-EVAL03 ordered assertions and setField compose deterministically",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
+        "test_name": "S071-NATIVE-EVAL03 ordered assertions and setField compose deterministically",
+        "source_sha": "8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4/packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
+        "case_id": "S071-NATIVE-EVAL03",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart::S071-NATIVE-EVAL04 failed assertion exposes code and no patch result",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
+        "test_name": "S071-NATIVE-EVAL04 failed assertion exposes code and no patch result",
+        "source_sha": "8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4/packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
+        "case_id": "S071-NATIVE-EVAL04",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart::S071-NATIVE-EVAL05 isNull and nullable equality are deterministic",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
+        "test_name": "S071-NATIVE-EVAL05 isNull and nullable equality are deterministic",
+        "source_sha": "8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4/packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
+        "case_id": "S071-NATIVE-EVAL05",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart::S071-NATIVE-EVAL06 missing and type-invalid snapshots fail closed",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
+        "test_name": "S071-NATIVE-EVAL06 missing and type-invalid snapshots fail closed",
+        "source_sha": "8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4/packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
+        "case_id": "S071-NATIVE-EVAL06",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart::S071-NATIVE-EVAL07 datetime comparisons use equivalent instants",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
+        "test_name": "S071-NATIVE-EVAL07 datetime comparisons use equivalent instants",
+        "source_sha": "8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4/packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
+        "case_id": "S071-NATIVE-EVAL07",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart::S071-NATIVE-EVAL08 deterministic replay returns immutable patches",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
+        "test_name": "S071-NATIVE-EVAL08 deterministic replay returns immutable patches",
+        "source_sha": "8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4/packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
+        "case_id": "S071-NATIVE-EVAL08",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart::S071-NATIVE-EVAL09 expression and operation budgets reject forged plans",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
+        "test_name": "S071-NATIVE-EVAL09 expression and operation budgets reject forged plans",
+        "source_sha": "8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4/packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
+        "case_id": "S071-NATIVE-EVAL09",
+        "new_or_materially_updated": true
       }
     ],
-    "known_subtotal": 142,
+    "known_subtotal": 151,
     "complete": false,
     "total": null,
     "scope": "S056/S057/S060/S063/S064/S065/S066/S068/S069/S070 only; partial inventory pending remaining S057-S075 source checkpoints"
@@ -4920,13 +5003,13 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S070_REDELIVERED_S072_CORE_INTEGRATED_S071_NATIVE_EVALUATOR_ACTIVE",
+    "disposition": "S070_REDELIVERED_S072_CORE_INTEGRATED_S071_NATIVE_EVALUATOR_INTEGRATED_ADAPTER_PENDING",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
     "report_branch": "reports/vads-wave-02",
-    "candidate_sha": "8f711869ffa260d5fa8a7868d33832d24d631850",
-    "candidate_tree": "39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1",
+    "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
+    "candidate_tree": "f3ab87d1d03013594fbf9dfb3c90abe0ca16bfa6b1",
     "assignments": [
       "W02-S057-PREFLIGHT-UPDATE/1",
       "W02-S074-PREFLIGHT/1",
@@ -4983,19 +5066,19 @@
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T17:45:01+02:00"
+    "updated_at": "2026-12-05T17:51:18+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
     "attempt": 36,
     "wave_id": "VADS-WAVE-02",
     "executor": "Coordinator / local Linux",
-    "candidate_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
-    "candidate_tree": "99bd7bc8033818a50adaebe56904feb1c7a0140c",
+    "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
+    "candidate_tree": "f3ab87d1d03013594fbf9dfb3c90abe0ca16bfa6b1",
     "planned_at": "2026-12-05T13:03:31+02:00",
     "start_at": "2026-12-05T14:12:05+02:00",
     "end_at": "2026-12-05T14:12:23+02:00",
-    "status": "SCOPED_SELECTOR_RESULTS_RECORDED",
+    "status": "NOT_STARTED",
     "environment": "Linux x86_64; Flutter 3.44.1 / Dart 3.12.1; archive SHA-256 287937458126a53284ed112c8c7dbc647bea2d09ab65d46e2d5cf94e901aac69",
     "toolchain_path": "/workspace/.toolchains/flutter-3.44.1",
     "logs_root": "/tmp/vads-wave-02-linux-attempt03",
@@ -5869,30 +5952,12 @@
   },
   "assignment_slots": {
     "selected_concurrency": 3,
-    "workers": [
-      {
-        "slot": 1,
-        "id": "/root/s064_calendar",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S071-NATIVE-EVALUATOR",
-        "attempt": 1,
-        "stage": "071",
-        "assignment_at": "2026-12-05T17:34:11+02:00",
-        "started_at": "2026-12-05T17:33:25+02:00",
-        "worktree": "/workspace/Ventio-wave02-s071-native-eval",
-        "branch": "worker/vads-wave-02-s071-native-eval",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T17:43:17+02:00"
-      }
-    ],
+    "workers": [],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "أُدمجت شريحة Core لعقد S072؛ خمس حالات NOT_RUN، وتبقى واجهة المؤلف والتشغيل الذري مشروطة بواجهة S071 Native. مفسر S071 الأصلي لا يزال نشطاً.",
+    "current_summary_ar": "أُدمج مفسّر S071 Native النقي مع تسع حالات مصدرية NOT_RUN؛ بقي مسار المعاملة والتفويض في المستودع المشترك. لا فحوص منتج.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -6366,33 +6431,33 @@
         "delivery_sha": "5410645827d0fa63ba67dbe420cd0b55cddd8e5c"
       }
     ],
-    "next_step_ar": "مراجعة مفسر S071 ودمجه ثم استكمال adapter المعاملة المشترك وترايس S072؛ لا فحوص منتج."
+    "next_step_ar": "تسجيل نقطة الحالة ثم إسناد adapter المعاملة بمسارات معزولة؛ لا فحوص أو تشغيل منتج دون تفويض المالك."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T17:45:01+02:00",
+    "checkpoint_at": "2026-12-05T17:51:18+02:00",
     "same_wave": true,
-    "candidate_sha": "8f711869ffa260d5fa8a7868d33832d24d631850",
-    "candidate_tree": "39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1",
+    "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
+    "candidate_tree": "f3ab87d1d03013594fbf9dfb3c90abe0ca16bfa6b1",
     "queue_rows_unique_for_scope": true,
     "queue_status_vocabulary_valid": true,
     "active_roster_matches_unique_open_attempts": true,
     "inventory_keys_unique": true,
-    "inventory_known_subtotal": 142,
+    "inventory_known_subtotal": 151,
     "inventory_complete": false,
     "timestamps_offset_aware": true,
     "remaining_blockers": [
-      "D-W02-003 prohibits product checks; all new S072/S071 identities remain NOT_RUN.",
-      "S071 Native DB/facade adapter is Coordinator-owned and pending; current work is pure evaluator only.",
-      "S072 visual composer, activation, branch runtime, permissions and atomic effect integration remain pending S071 Native contract implementation.",
+      "D-W02-003 prohibits product tests, analyzers, formatters, checks, builds, CI and retries; new authored cases remain NOT_RUN.",
+      "S071 Native transaction adapter in shared repository/facade paths remains pending.",
+      "S072 visual composer, activation, Native branch evaluation, permission checks and atomic effect integration remain pending.",
       "S061 whitespace-only check deviation remains disclosed."
     ],
     "dashboard_or_main_modified": true,
-    "main_change": "Main commit ba9f510cf30de9afe942aee9e6b5b52428d82743 refreshes candidate_observation in tools/progress/project-state.json only; no delivery event or dashboard changes."
+    "main_change": "Main commit 2f82f40 changes only tools/progress/project-state.json candidate_observation; registry revision/event remain 17 and dashboard projector commit is separate."
   },
   "programming_delivery_registry": {
-    "main_commit": "ba9f510cf30de9afe942aee9e6b5b52428d82743",
+    "main_commit": "2f82f40",
     "revision": 17,
     "event_count": 17,
     "expected_indicator": "70/99",
