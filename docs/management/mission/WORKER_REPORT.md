@@ -1122,3 +1122,8 @@ Independent review passed the message contract semantics but found the trace say
 ## S072 contract proposal and message semantics integrated — 2026-12-05T20:17:17+02:00
 
 Independent review passed after aligning trace language with the proposal. Reviewed docs are integrated in candidate `cbe85535ea406f2aad9ee256437c75b66569b599` / tree `eeeee1a6646b5d25687f4f42b33fed99e411d6d2`. They define manual messages as response data, stable receipt replay without exactly-once UI display, and prohibit automatic graph messages until durable sink/ack. The proposal remains non-frozen and non-runtime; activation, receipt persistence, message allowlist, update target, and S073 durable event work remain blockers. No checks or tests.
+
+
+## S072 activation and receipt storage preflight assignment — 2026-12-05T20:18:44+02:00
+
+W02-S072-ACTIVATION-RECEIPT-STORE-PREFLIGHT/1 started read-only on candidate cbe8553 to map active bundle persistence/fingerprint, transaction/migration owner and durable manual receipt storage. No edits or checks. Effective identity UNVERIFIED.

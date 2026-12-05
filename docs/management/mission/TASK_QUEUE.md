@@ -1,6 +1,6 @@
 # Task queue — VADS-WAVE-02
 
-## Latest coordinated checkpoint — 2026-12-05T20:17:17+02:00
+## Latest coordinated checkpoint — 2026-12-05T20:18:44+02:00
 
 Report head before this checkpoint: `088dbd0`. Candidate `cbe85535ea406f2aad9ee256437c75b66569b599` / tree `eeeee1a6646b5d25687f4f42b33fed99e411d6d2`; canonical main state `9ca61ae73f24489a2a9806d3ad4dfa933c0ec5db`, registry revision/event 17, expected 70/99, accepted 55/99. S071 route and RUNUI denial source plus S072 pure Core evaluator/cases are integrated as partial source slices. S071 RUNUI01–04/ROUTE01–05, S072 CORE01–05/EVAL01–05, S073 CORE01–05, and six S072 authoring/draft identities remain NOT_RUN. Inventory is 191 unique partial identities. D-W02-003 holds product checks. One accidental prohibited `git diff --check` in S072 documentation review exited 0 with no file changes; exact time unknown, nearest observation 20:09:04+02. No main merge/release; automatic dashboard projector remains sole dashboard publisher.
 Candidate `ae5fc1a8b63125d71dcc950d5a9d44b3f7116367` / tree `cdafedd02fd4c9603539430cb355705d62e0687f`; canonical main registry `de38bb9b56026fa73fdeafadf3502869bfad2a8b`, revision/event 17, expected delivery 70/99, accepted 55/99. S070 is repaired and re-delivered as event 17; all affected cases remain NOT_RUN. S071 Native evaluator is active (start 17:33:25+02); S072 Core graph is assigned with start UNKNOWN. No tests/checks; partial inventory remains 137.
@@ -746,3 +746,8 @@ W02-S072-MESSAGE-SEMANTICS-REVIEW/1 passed the proposal: manual messages are ord
 ## S072 contract proposal and message semantics integrated — 2026-12-05T20:17:17+02:00
 
 The documentation proposal and trace wording correction passed independent review and were integrated on candidate `cbe85535ea406f2aad9ee256437c75b66569b599` / tree `eeeee1a6646b5d25687f4f42b33fed99e411d6d2` (pushed `worker/vads-wave-02`). `showMessage` is manual ordered response data with stable receipt replay but no exactly-once UI-display guarantee; automatic graphs reject it until durable notification sink/ack exists. The trace now matches. Proposal remains explicitly non-frozen/no runtime. Open seams: activation persistence owner, receipt durability/replay retention, message catalog allowlist, prebound-only update policy and future created-record refs. Automatic S073 work still needs Native outbox/dispatcher/recovery. No product checks/tests; all cases NOT_RUN.
+
+
+## S072 activation and receipt storage preflight assignment — 2026-12-05T20:18:44+02:00
+
+W02-S072-ACTIVATION-RECEIPT-STORE-PREFLIGHT/1 started with `/root/s063_preflight` in fresh detached `/workspace/Ventio-wave02-s072-activation-store-review`, pinned to candidate `cbe85535ea406f2aad9ee256437c75b66569b599` / tree `eeeee1a6646b5d25687f4f42b33fed99e411d6d2`. Read-only map of current active bundle persistence/fingerprint, transaction/migration owner and durable receipt options. No edits/checks; candidate unchanged.
