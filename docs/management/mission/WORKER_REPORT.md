@@ -1137,3 +1137,8 @@ Read-only map found existing package state in workspace SQLite v28 under `LocalE
 ## S072 storage contract refinement assignment — 2026-12-05T20:22:42+02:00
 
 W02-S072-STORAGE-CONTRACT-REFINEMENT/1 started in a clean isolated worktree based on cbe8553. It updates the docs-only S072 contract proposal with LocalExtensionStore and workspace SQLite ownership facts; it does not implement persistence. No checks.
+
+
+## S072 storage contract delivery and review — 2026-12-05T20:25:16+02:00
+
+Docs-only refinement 6b002c04a0785f3b33ed046c901bb73127d4eefc proposes LocalExtensionStore-owned receipt persistence in SQLite v28, live workspace/user/module/execution identity, canonical request hash, same-transaction write, and replay authorization; audit is excluded. Activation, fingerprint inputs, retention, migration and restore remain open. Independent review is active; no checks.
