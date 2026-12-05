@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 13,
+  "revision": 14,
   "events": [
     {
       "sequence": 1,
@@ -231,25 +231,42 @@
       ],
       "decision_ref": "https://github.com/abedkilany/Ventio/commit/dce2efaf2efce8d2e7e8d9bbef899001c5b9b712",
       "reason": "Coordinator ported and source-reviewed only the S070 core and detail-UI commits onto the current S058-integrated candidate; the older 167fec-based branch was not merged wholesale. Twelve authored cases remain NOT_RUN under D-W02-003. Required bulk-edit lifecycle regression is explicitly pending the S067 implementation; this is programming delivery only, not full S070 acceptance or verification."
+    },
+    {
+      "sequence": 14,
+      "event_id": "W02-S067-DELIVERY-001",
+      "wave_id": "VADS-WAVE-02",
+      "stage_id": "067",
+      "status": "IMPLEMENTATION_DELIVERED",
+      "authority": "COORDINATOR",
+      "recorded_at": "2026-12-05T17:12:57+02:00",
+      "candidate_sha": "f86ec99655d2e794a7bf182bed134d5ed9df1301",
+      "candidate_tree": "b552deb7fc194716ba0ea5438497f34b62a14bad",
+      "criteria_ref": "https://github.com/abedkilany/Ventio/blob/f86ec99655d2e794a7bf182bed134d5ed9df1301/docs/verification/STAGE067_BULK_UPDATE_ACCEPTANCE.md",
+      "test_source_refs": [
+        "https://github.com/abedkilany/Ventio/blob/f86ec99655d2e794a7bf182bed134d5ed9df1301/packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart"
+      ],
+      "decision_ref": "https://github.com/abedkilany/Ventio/commit/f86ec99655d2e794a7bf182bed134d5ed9df1301",
+      "reason": "Coordinator source-reviewed the typed max-100 same-DocType batch, single-transaction reauthorization/revision/lifecycle/field/schema checks, atomic audit/history and rollback, plus grid selection and typed preview. Ten authored identities remain NOT_RUN under D-W02-003; includes S067-S070-LIFECYCLE01 for the S070 bulk regression. Programming delivery only; no verification or central acceptance."
     }
   ],
   "candidate_observation": {
     "schema": 1,
     "wave_id": "VADS-WAVE-02",
-    "candidate_sha": "f6bc019bb2386c9321e2a30b228b4dde8cb8a7e1",
-    "candidate_tree": "5f99a29c6f5350e15a8d8dc030cd5988d68d2a84",
-    "commit_at": "2026-12-05T17:09:09+02:00",
-    "source_ref": "https://github.com/abedkilany/Ventio/compare/cd63ad7cde254cd5bc9b426726a176ac9eab16c7...f6bc019bb2386c9321e2a30b228b4dde8cb8a7e1",
+    "candidate_sha": "f86ec99655d2e794a7bf182bed134d5ed9df1301",
+    "candidate_tree": "b552deb7fc194716ba0ea5438497f34b62a14bad",
+    "commit_at": "2026-12-05T17:12:22+02:00",
+    "source_ref": "https://github.com/abedkilany/Ventio/compare/cd63ad7cde254cd5bc9b426726a176ac9eab16c7...f86ec99655d2e794a7bf182bed134d5ed9df1301",
     "baseline_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "git_delta": {
       "product": {
         "files": 35,
-        "added": 9539,
-        "deleted": 112
+        "added": 9764,
+        "deleted": 115
       },
       "tests": {
-        "files": 21,
-        "added": 7635,
+        "files": 22,
+        "added": 8245,
         "deleted": 0
       }
     },
@@ -803,9 +820,109 @@
         "source_sha": "21015315ec74c5b5c417c95ca22dc980054454db",
         "source_ref": "https://github.com/abedkilany/Ventio/blob/21015315ec74c5b5c417c95ca22dc980054454db/packages/ventio_native_client/test/platform/system_settings/stage061_appearance_settings_test.dart",
         "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "067",
+        "source_path": "packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart",
+        "case_id": "S067-BULK-VALID01",
+        "test_name": "S067-BULK-VALID01 applies selected common patch atomically",
+        "key": "packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart::S067-BULK-VALID01 applies selected common patch atomically",
+        "source_sha": "f86ec99655d2e794a7bf182bed134d5ed9df1301",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/f86ec99655d2e794a7bf182bed134d5ed9df1301/packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "067",
+        "source_path": "packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart",
+        "case_id": "S067-BULK-ROLLBACK01",
+        "test_name": "S067-BULK-ROLLBACK01 invalid row leaves earlier row unchanged",
+        "key": "packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart::S067-BULK-ROLLBACK01 invalid row leaves earlier row unchanged",
+        "source_sha": "f86ec99655d2e794a7bf182bed134d5ed9df1301",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/f86ec99655d2e794a7bf182bed134d5ed9df1301/packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "067",
+        "source_path": "packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart",
+        "case_id": "S067-BULK-STALE01",
+        "test_name": "S067-BULK-STALE01 rejects stale revision before any commit",
+        "key": "packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart::S067-BULK-STALE01 rejects stale revision before any commit",
+        "source_sha": "f86ec99655d2e794a7bf182bed134d5ed9df1301",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/f86ec99655d2e794a7bf182bed134d5ed9df1301/packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "067",
+        "source_path": "packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart",
+        "case_id": "S067-BULK-AUTH01",
+        "test_name": "S067-BULK-AUTH01 rechecks the active user permission at apply",
+        "key": "packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart::S067-BULK-AUTH01 rechecks the active user permission at apply",
+        "source_sha": "f86ec99655d2e794a7bf182bed134d5ed9df1301",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/f86ec99655d2e794a7bf182bed134d5ed9df1301/packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "067",
+        "source_path": "packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart",
+        "case_id": "S067-BULK-PROTECTED01",
+        "test_name": "S067-BULK-PROTECTED01 standard field policy rejects protected patch",
+        "key": "packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart::S067-BULK-PROTECTED01 standard field policy rejects protected patch",
+        "source_sha": "f86ec99655d2e794a7bf182bed134d5ed9df1301",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/f86ec99655d2e794a7bf182bed134d5ed9df1301/packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "067",
+        "source_path": "packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart",
+        "case_id": "S067-BULK-SELECTION01",
+        "test_name": "S067-BULK-SELECTION01 duplicate or tampered selection fails closed",
+        "key": "packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart::S067-BULK-SELECTION01 duplicate or tampered selection fails closed",
+        "source_sha": "f86ec99655d2e794a7bf182bed134d5ed9df1301",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/f86ec99655d2e794a7bf182bed134d5ed9df1301/packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "067",
+        "source_path": "packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart",
+        "case_id": "S067-BULK-AUDIT01",
+        "test_name": "S067-BULK-AUDIT01 success writes each update history with batch commit",
+        "key": "packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart::S067-BULK-AUDIT01 success writes each update history with batch commit",
+        "source_sha": "f86ec99655d2e794a7bf182bed134d5ed9df1301",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/f86ec99655d2e794a7bf182bed134d5ed9df1301/packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "067",
+        "source_path": "packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart",
+        "case_id": "S067-BULK-INTERRUPTION01",
+        "test_name": "S067-BULK-INTERRUPTION01 closed store cannot partially apply batch",
+        "key": "packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart::S067-BULK-INTERRUPTION01 closed store cannot partially apply batch",
+        "source_sha": "f86ec99655d2e794a7bf182bed134d5ed9df1301",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/f86ec99655d2e794a7bf182bed134d5ed9df1301/packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "067",
+        "source_path": "packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart",
+        "case_id": "S067-S070-LIFECYCLE01",
+        "test_name": "S067-S070-LIFECYCLE01 submitted row rolls back whole bulk batch",
+        "key": "packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart::S067-S070-LIFECYCLE01 submitted row rolls back whole bulk batch",
+        "source_sha": "f86ec99655d2e794a7bf182bed134d5ed9df1301",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/f86ec99655d2e794a7bf182bed134d5ed9df1301/packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "067",
+        "source_path": "packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart",
+        "case_id": "S067-BULK-UI01",
+        "test_name": "S067-BULK-UI01 update role selects row and previews typed patch",
+        "key": "packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart::S067-BULK-UI01 update role selects row and previews typed patch",
+        "source_sha": "f86ec99655d2e794a7bf182bed134d5ed9df1301",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/f86ec99655d2e794a7bf182bed134d5ed9df1301/packages/ventio_native_client/test/records/stage067_bulk_record_update_test.dart",
+        "new_or_materially_updated": true
       }
     ],
-    "latest_commit_summary": "S067 transaction-bound batch API and exported typed request/report; source-only implementation in progress",
+    "latest_commit_summary": "S067 bulk update implementation integrated; S070 bulk lifecycle regression authored",
     "source_only_stage_ids": [
       "056",
       "057",
