@@ -10,6 +10,7 @@ import '../application_manager/local_extension_store.dart';
 import '../application_runtime/dynamic_record_details_page.dart';
 import '../application_runtime/dynamic_record_form_page.dart';
 import '../application_runtime/dynamic_record_grid_page.dart';
+import '../application_runtime/page_layout_renderer.dart';
 import '../database/local_command_queue.dart';
 import '../database/queued_record_reconciliation.dart';
 import '../host/host_credentials.dart';
@@ -84,6 +85,10 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   final List<Map<String, dynamic>> _formSections = [];
   final List<Map<String, dynamic>> _formFieldConditions = [];
   final List<Map<String, dynamic>> _localActions = [];
+  final List<Map<String, dynamic>> _pageLayoutChildren = [];
+  bool _pageLayoutEnabled = false;
+  String _pageLayoutDirection = 'column';
+  int _pageLayoutNodeSequence = 0;
   final _actionIdController = TextEditingController();
   final _actionLabelController = TextEditingController();
   List<String> _actionTargetDocTypes = const [];
@@ -124,6 +129,23 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
             (action) => Map<String, dynamic>.from(action),
           ),
         );
+      }
+      final rawPageLayout = ui is Map ? ui['pageLayout'] : null;
+      if (rawPageLayout is Map && rawPageLayout['root'] is Map) {
+        final root = rawPageLayout['root'] as Map;
+        _pageLayoutEnabled = true;
+        _pageLayoutDirection = root['direction'] == 'row' ? 'row' : 'column';
+        final rawChildren = root['children'];
+        if (rawChildren is List) {
+          _pageLayoutChildren.addAll(
+            rawChildren.whereType<Map>().map(
+              (node) => Map<String, dynamic>.from(
+                jsonDecode(jsonEncode(node)) as Map,
+              ),
+            ),
+          );
+          _pageLayoutNodeSequence = _pageLayoutChildren.length;
+        }
       }
       _pageTitleController.text = ui is Map && ui['pageTitle'] is String
           ? ui['pageTitle'] as String
@@ -1183,6 +1205,267 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     }
   }
 
+  String _nextPageLayoutId(String type) {
+    String candidate;
+    do {
+      _pageLayoutNodeSequence++;
+      candidate = 's056-$type-${_pageLayoutNodeSequence.toString()}';
+    } while (_pageLayoutChildren.any(
+      (node) => _containsPageLayoutId(node, candidate),
+    ));
+    return candidate;
+  }
+
+  bool _containsPageLayoutId(Map<String, dynamic> node, String id) {
+    if (node['id'] == id) return true;
+    final children = node['children'];
+    return children is List &&
+        children.whereType<Map>().any(
+          (child) =>
+              _containsPageLayoutId(Map<String, dynamic>.from(child), id),
+        );
+  }
+
+  int _pageLayoutNodeCount(Map<String, dynamic> node) {
+    final children = node['children'];
+    if (children is! List) return 1;
+    return 1 + children.whereType<Map>().fold<int>(
+      0,
+      (total, child) =>
+          total + _pageLayoutNodeCount(Map<String, dynamic>.from(child)),
+    );
+  }
+
+  int get _pageLayoutComponentCount => _pageLayoutChildren.fold<int>(
+    0,
+    (total, child) => total + _pageLayoutNodeCount(child),
+  );
+
+  bool _pageLayoutHasRoom() {
+    if (_pageLayoutComponentCount < PageLayoutDefinition.maxNodes - 1) {
+      return true;
+    }
+    _message('A page layout can contain at most 100 nodes.');
+    return false;
+  }
+
+  Future<void> _addPageLayoutText() async {
+    if (!_pageLayoutHasRoom()) return;
+    final controller = TextEditingController();
+    final value = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Add page text'),
+        content: TextField(
+          key: const ValueKey('s056-text-value'),
+          controller: controller,
+          maxLength: PageLayoutDefinition.maxTextLength,
+          maxLines: 4,
+          decoration: const InputDecoration(labelText: 'Text'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text),
+            child: const Text('Add'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (value == null || value.length > PageLayoutDefinition.maxTextLength) {
+      return;
+    }
+    setState(() {
+      _pageLayoutEnabled = true;
+      _pageLayoutChildren.add({
+        'id': _nextPageLayoutId('text'),
+        'type': 'text',
+        'value': value,
+      });
+    });
+  }
+
+  void _addPageLayoutComponent(String type) {
+    if (!_pageLayoutHasRoom()) return;
+    if (type == 'text') {
+      _addPageLayoutText();
+      return;
+    }
+    if (type == 'action') {
+      if (_localActions.isEmpty) {
+        _message('Configure a local action before adding an action component.');
+        return;
+      }
+      setState(() {
+        _pageLayoutEnabled = true;
+        _pageLayoutChildren.add({
+          'id': _nextPageLayoutId('action'),
+          'type': 'action',
+          'actionId': _localActions.first['id'],
+        });
+      });
+      return;
+    }
+    final name = _nameController.text.trim();
+    if (name.isEmpty) {
+      _message('Enter the DocType ID before adding a bound component.');
+      return;
+    }
+    setState(() {
+      _pageLayoutEnabled = true;
+      _pageLayoutChildren.add({
+        'id': _nextPageLayoutId(type),
+        'type': type,
+        'binding': {'moduleId': widget.moduleId, 'docType': name},
+      });
+    });
+  }
+
+  Map<String, dynamic> _pageLayoutJson() => {
+    'version': PageLayoutDefinition.currentVersion,
+    'root': {
+      'id': 'root',
+      'type': 'container',
+      'direction': _pageLayoutDirection,
+      'children': _pageLayoutChildren
+          .map((node) => Map<String, dynamic>.from(node))
+          .toList(growable: false),
+    },
+  };
+
+  Future<void> _previewPageLayout() async {
+    if (_pageLayoutChildren.isEmpty) {
+      _message('Add a page component before previewing the layout.');
+      return;
+    }
+    final name = _nameController.text.trim();
+    final actions = _localActions
+        .map(LocalUiActionDefinition.fromJson)
+        .toList(growable: false);
+    try {
+      final pageLayout = PageLayoutDefinition.fromJson(
+        _pageLayoutJson(),
+        actions: actions,
+      );
+      final label = _labelController.text.trim().isEmpty
+          ? name
+          : _labelController.text.trim();
+      final namespace = builderMessageNamespace(widget.moduleId);
+      final previewDefinition = DocTypeDefinition(
+        name: name,
+        moduleId: widget.moduleId,
+        schemaVersion: 1,
+        kind: 'operational',
+        label: label,
+        labelKey: '$namespace.preview.label',
+        operations: const ['read', 'create'],
+        permissions: const {
+          'read': 'platform.records.read',
+          'create': 'platform.records.create',
+        },
+        fields: const [],
+        listColumns: const [],
+        formFields: const [],
+        detailFields: const [],
+        actions: actions,
+        pageLayout: pageLayout,
+      );
+      if (!mounted) return;
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (context) => PageLayoutRenderer(
+            store: widget.store,
+            applicationService: _applications,
+            moduleId: widget.moduleId,
+            definition: previewDefinition,
+            scope: widget.scope,
+            previewOnly: true,
+          ),
+        ),
+      );
+    } on ContractError catch (error) {
+      _message(error.message);
+    }
+  }
+
+  Widget _pageLayoutEditor() => Card(
+    key: const ValueKey('s056-page-layout-editor'),
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Declarative page layout'),
+          const SizedBox(height: 4),
+          const Text(
+            'Compose a native page from validated components and local bindings.',
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('s056-page-layout-direction'),
+            initialValue: _pageLayoutDirection,
+            decoration: const InputDecoration(labelText: 'Root direction'),
+            items: const [
+              DropdownMenuItem(value: 'column', child: Text('Column')),
+              DropdownMenuItem(value: 'row', child: Text('Row')),
+            ],
+            onChanged: (value) => setState(
+              () => _pageLayoutDirection = value ?? 'column',
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final component in const ['list', 'form', 'text', 'action'])
+                OutlinedButton(
+                  key: ValueKey('s056-add-$component'),
+                  onPressed: () => _addPageLayoutComponent(component),
+                  child: Text('Add $component'),
+                ),
+              OutlinedButton.icon(
+                key: const ValueKey('s056-preview-layout'),
+                onPressed: _previewPageLayout,
+                icon: const Icon(Icons.preview_outlined),
+                label: const Text('Preview layout'),
+              ),
+            ],
+          ),
+          for (final node in _pageLayoutChildren)
+            ListTile(
+              key: ValueKey('s056-node:${node['id']}'),
+              leading: Icon(switch (node['type']) {
+                'list' => Icons.list_alt,
+                'form' => Icons.edit_note,
+                'text' => Icons.text_fields,
+                _ => Icons.bolt_outlined,
+              }),
+              title: Text('${node['type']} · ${node['id']}'),
+              subtitle: Text(switch (node['type']) {
+                'text' => node['value'] as String? ?? '',
+                'action' => node['actionId'] as String? ?? '',
+                _ => '${(node['binding'] as Map?)?['moduleId']}::${(node['binding'] as Map?)?['docType']}',
+              }),
+              trailing: IconButton(
+                key: ValueKey('s056-remove:${node['id']}'),
+                tooltip: 'Remove component',
+                onPressed: () => setState(() {
+                  _pageLayoutChildren.remove(node);
+                  if (_pageLayoutChildren.isEmpty) _pageLayoutEnabled = false;
+                }),
+                icon: const Icon(Icons.delete_outline),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+
   Widget _localActionEditor() => Card(
     key: const ValueKey('s055-actions-editor'),
     child: Padding(
@@ -1821,6 +2104,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         'pageTitleKey': pageTitleKey,
         'pageIcon': _pageIcon,
         'pageOrder': pageOrder,
+        if (_pageLayoutEnabled) 'pageLayout': _pageLayoutJson(),
       },
       'label': label,
       'labelKey': labelKey,
@@ -2494,6 +2778,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                 ),
                 const SizedBox(height: 12),
                 _localActionEditor(),
+                const SizedBox(height: 12),
+                _pageLayoutEditor(),
                 const SizedBox(height: 12),
                 _formSectionEditor(),
                 const SizedBox(height: 12),
@@ -5368,6 +5654,17 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.definition.pageLayout != null && widget.hostProfile == null) {
+      return PageLayoutRenderer(
+        store: widget.store,
+        applicationService: _applications,
+        moduleId: widget.moduleId,
+        definition: widget.definition,
+        scope: widget.scope,
+        previewOnly: widget.previewOnly,
+        previewValues: widget.previewValues,
+      );
+    }
     if (widget.hostProfile == null && !widget.previewOnly) {
       return DynamicRecordGridPage(
         store: widget.store,
