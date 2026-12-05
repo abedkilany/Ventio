@@ -663,3 +663,11 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 - S071 reviewer found S067's one-DocType/common-patch API cannot satisfy per-invocation cross-record effects. Coordinator owns shared adapter/facade/repository paths. The new pure Native evaluator can be developed separately; repository integration remains Coordinator-owned.
 - Main state commit `ce5952bb4ca499d1c1c11bc8dc1965ba490e2121` refreshes candidate observation only. Revision/event remains 15; delivery indicator 70/99, accepted 55/99. No dashboard edits or product checks.
 - Completed preflights remain valuable: S072 graph/runtime is gated on this Native boundary; S074 safe field-copy fetching also needs current authorized projection, revision/cycle bounds, explicit refresh and snapshot/live semantics.
+
+
+## S071/S072 implementation and S073 preflight checkpoint — 2026-12-05T17:34:11+02:00
+
+- W02-S071-NATIVE-EVALUATOR/1 started 17:33:25+02 in isolated `/workspace/Ventio-wave02-s071-native-eval` / `worker/vads-wave-02-s071-native-eval`, exact base `54a551b7af598a1f85cc61e3a322860995f68bd4 / `d3f57f0b7545479837fab123c33630af18df4d6f`. New pure evaluator/test paths only; Coordinator owns the shared transaction/facade/repository API.
+- W02-S072-CORE-GRAPH/1 assigned in isolated `/workspace/Ventio-wave02-s072-core` / `worker/vads-wave-02-s072-core` on the same candidate; start time UNKNOWN. Its scope is a bounded pure Core graph contract and tests. Runtime and activation remain gated on S071 Native.
+- W02-S073-PREFLIGHT/1 assigned read-only in isolated `/workspace/Ventio-wave02-s073-preflight` / `worker/vads-wave-02-s073-preflight`; start time UNKNOWN.
+- Requested profiles are Luna/High; effective model identity is UNVERIFIED. No product checks ran or are running. D-W02-003 remains binding and all new cases remain NOT_RUN.
