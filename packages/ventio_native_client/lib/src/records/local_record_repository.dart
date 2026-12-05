@@ -488,7 +488,7 @@ class LocalRecordRepository
                     scope: scope,
                     values: Map<String, dynamic>.of(row.patchValues),
                     recordId: row.recordId,
-                    _defaultTimeOverride: preview.defaultTimeUtc,
+                    defaultTimeOverride: preview.defaultTimeUtc,
                   );
                   break;
                 case CsvImportOperation.update:
@@ -1283,7 +1283,7 @@ class LocalRecordRepository
     required RecordScope scope,
     required Map<String, dynamic> values,
     required String recordId,
-    DateTime? _defaultTimeOverride,
+    DateTime? defaultTimeOverride,
     Iterable<String>? readableFields,
     Iterable<String>? writableFields,
     Iterable<String>? creatableFields,
@@ -1309,7 +1309,7 @@ class LocalRecordRepository
         );
         final definition = DocTypeDefinition.fromJson(metadata);
         _schema.requireOperation(definition, 'create');
-        final creationTime = _defaultTimeOverride ?? _clock();
+        final creationTime = defaultTimeOverride ?? _clock();
         final malformedConditionSources = _malformedConditionalDependencyNames(
           definition,
           values,

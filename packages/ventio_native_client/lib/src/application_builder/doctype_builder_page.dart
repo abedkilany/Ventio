@@ -1382,13 +1382,17 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
             applicationService: _applications,
             moduleId: widget.moduleId,
             definition: previewDefinition,
-            scope: widget.scope,
+            scope: const RecordScope(
+              organizationId: 'preview-organization',
+              companyId: 'preview-company',
+              branchId: 'preview-branch',
+            ),
             previewOnly: true,
           ),
         ),
       );
     } on ContractError catch (error) {
-      _message(error.message);
+      _message(error.details);
     }
   }
 
@@ -5659,7 +5663,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
         store: widget.store,
         applicationService: _applications,
         moduleId: widget.moduleId,
-        definition: widget.definition,
+        definition: _definition,
         scope: widget.scope,
         previewOnly: widget.previewOnly,
         previewValues: widget.previewValues,
