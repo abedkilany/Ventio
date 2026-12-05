@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T20:55:33+02:00",
+  "updated_at": "2026-12-05T20:56:33+02:00",
   "candidate": {
     "sha": "b0705f8deaea10241a1030685d981e6caec64614",
     "tree": "f19be29046f1c3cbd0e8fa467f9a807cac1c9516"
   },
   "runtime": {
-    "as_of": "2026-12-05T20:55:33+02:00",
+    "as_of": "2026-12-05T20:56:33+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -79,27 +79,27 @@
       {
         "slot": 3,
         "id": "/root/s056_preflight",
-        "status": "COMPLETED_SOURCE_ONLY_INTEGRATED",
-        "task_id": "W02-S075-CORE-EXECUTION-IDENTITY-RETRY",
+        "status": "ASSIGNED_IMPLEMENTING",
+        "task_id": "W02-S073-NATIVE-DISPATCH-RECOVERY",
         "attempt": 1,
-        "stage": "075",
-        "assignment_at": "2026-12-05T20:49:48+02:00",
-        "started_at": "2026-12-05T20:49:48+02:00",
-        "worktree": "/workspace/Ventio-wave02-s075-core-identity",
-        "branch": "worker/vads-wave-02-s075-core-identity",
+        "stage": "073",
+        "assignment_at": "2026-12-05T20:56:33+02:00",
+        "started_at": null,
+        "worktree": "PENDING_FRESH_WORKTREE_CONFIRMATION",
+        "branch": "PENDING_FRESH_BRANCH_CONFIRMATION",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T20:55:33+02:00"
+        "observed_at": "2026-12-05T20:56:33+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "S073 outbox foundation وS074 Core وS075 Core identity/retry مدمجة جزئياً على المرشح b0705f8؛ S072 Native وS074 Native قيد التنفيذ. لم تُشغّل الاختبارات.",
-    "next_step_ar": "إكمال S072 Native وS074 Native بالتوازي؛ تحديد دمج S073 outbox مع LocalExtensionStore بعد حفظ واجهة الملكية؛ لا تشغيل لأي تحقق محظور."
+    "current_summary_ar": "S073 outbox foundation وS074 Core وS075 Core مدمجة جزئياً؛ ثلاث مسارات نشطة الآن: S072 Native، S074 Native، وS073 Native dispatcher/recovery. جميع الاختبارات NOT_RUN.",
+    "next_step_ar": "تنفيذ مكونات Native المتوازية مع احترام واجهة LocalExtensionStore التي يملكها S072؛ دمج dispatcher عند اكتمال الواجهة، دون تشغيل أي تحقق محظور."
   },
   "tasks": [
     {
@@ -3542,6 +3542,32 @@
       ],
       "disposition": "S075_CORE_IDENTITY_RETRY_INTEGRATED_PARTIAL",
       "latest_status": "Integrated source-only commit ee768b0d684a3ac702e3e2734160987fe67d2b91 at candidate b0705f8. Added pure event binding/idempotency/retry/failure contract, six authored S075-CORE01..06 identities and trace. All NOT_RUN; dispatch/outbox/Native runtime remains pending; no checks run."
+    },
+    {
+      "task_id": "W02-S073-NATIVE-DISPATCH-RECOVERY",
+      "attempt": 1,
+      "stage_id": "073",
+      "agent_id": "/root/s056_preflight",
+      "assignment_at": "2026-12-05T20:56:33+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T20:56:33+02:00",
+      "candidate_sha": "b0705f8deaea10241a1030685d981e6caec64614",
+      "candidate_tree": "f19be29046f1c3cbd0e8fa467f9a807cac1c9516",
+      "worktree": "PENDING_FRESH_WORKTREE_CONFIRMATION",
+      "branch": "PENDING_FRESH_BRANCH_CONFIRMATION",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "New S073 Native dispatcher and explicit recovery components",
+        "New S073 Native focused source tests",
+        "S073 acceptance trace"
+      ],
+      "disposition": "S073_NATIVE_DISPATCH_RECOVERY_ASSIGNED",
+      "latest_status": "S075 complete; attempt 1 assigned to isolated S073 dispatcher/recovery work. Consume outbox repository through explicit transaction/auth ports; manually invoked only, reauthorize event actor/scope before effects, no overlapping S072 shared store/service/repository or S074 paths. Test source only NOT_RUN; no checks."
     }
   ],
   "stage_times": {
@@ -8224,20 +8250,20 @@
       {
         "slot": 3,
         "id": "/root/s056_preflight",
-        "status": "COMPLETED_SOURCE_ONLY_INTEGRATED",
-        "task_id": "W02-S075-CORE-EXECUTION-IDENTITY-RETRY",
+        "status": "ASSIGNED_IMPLEMENTING",
+        "task_id": "W02-S073-NATIVE-DISPATCH-RECOVERY",
         "attempt": 1,
-        "stage": "075",
-        "assignment_at": "2026-12-05T20:49:48+02:00",
-        "started_at": "2026-12-05T20:49:48+02:00",
-        "worktree": "/workspace/Ventio-wave02-s075-core-identity",
-        "branch": "worker/vads-wave-02-s075-core-identity",
+        "stage": "073",
+        "assignment_at": "2026-12-05T20:56:33+02:00",
+        "started_at": null,
+        "worktree": "PENDING_FRESH_WORKTREE_CONFIRMATION",
+        "branch": "PENDING_FRESH_BRANCH_CONFIRMATION",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T20:55:33+02:00",
-        "latest_progress": "S075 committed ee768b0 and integrated as b0705f8; six Core identities NOT_RUN; Native dispatch/outbox execution remains pending."
+        "observed_at": "2026-12-05T20:56:33+02:00",
+        "latest_progress": "Implement isolated S073 Native manual dispatcher/recovery via explicit transaction and authorization ports; no shared S072 store/service/repository paths, no S074 paths, no checks."
       }
     ],
     "owner_attention": {
@@ -9703,6 +9729,21 @@
         "started_at": "2026-12-05T20:49:48+02:00",
         "worktree": "/workspace/Ventio-wave02-s075-core-identity",
         "branch": "worker/vads-wave-02-s075-core-identity",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED"
+      },
+      {
+        "slot": 3,
+        "id": "/root/s056_preflight",
+        "status": "ASSIGNED_IMPLEMENTING",
+        "stage": "073",
+        "task_id": "W02-S073-NATIVE-DISPATCH-RECOVERY",
+        "attempt": 1,
+        "started_at": "2026-12-05T20:56:33+02:00",
+        "worktree": "PENDING_FRESH_WORKTREE_CONFIRMATION",
+        "branch": "PENDING_FRESH_BRANCH_CONFIRMATION",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",

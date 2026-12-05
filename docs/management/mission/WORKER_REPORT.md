@@ -1194,3 +1194,7 @@ Candidate is `1b7fbfe446fcf7fa82c1ef24d01c2fe5b6c3d99e` / `bc67864c309eb0d97b7aa
 ## S075 Core delivery checkpoint — 2026-12-05T20:54:56+02:00
 
 S075 Core source was integrated as `b0705f8deaea10241a1030685d981e6caec64614` (tree `f19be29046f1c3cbd0e8fa467f9a807cac1c9516`). Six authored cases S075-CORE01–06 remain NOT_RUN. The contract bounds graph/event binding, idempotency identity, actor scope, retry/backoff, disabled rules and safe failure. Runtime dispatch and durable Native execution remain pending. S072 Native and S074 Native continue on separate implementation worktrees. No tests/checks/build/analyzers/CI were run.
+
+## S073 dispatcher/recovery reassignment — 2026-12-05T20:56:00+02:00
+
+The completed S075 worker has begun S073 Native dispatcher/recovery implementation in a fresh isolated worktree. Assignment targets new non-overlapping paths and explicit transaction/authorization ports, with manual invocation, current event-actor/scope reauthorization, lease-safe completion and authored NOT_RUN cases. S072 owns LocalExtensionStore integration; S074 owns its Native executor. Worktree/branch are pending the worker's start acknowledgement. No tests or checks run.
