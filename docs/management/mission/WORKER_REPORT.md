@@ -1402,3 +1402,8 @@ Same-transaction live source refresh is now authored in the normal local record 
 ### S074 binding and source callback checkpoint — 2026-12-05T22:34:09+02:00
 
 S064 now has S063 activation/service APIs in its isolated branch and is completing the active mapping repository/editor activation path. S070's live update callback is authored and waits for the repository ports. S063 form action source has been delivered separately. All source cases remain NOT_RUN.
+
+ 
+## S074 active repository integrated — 2026-12-05T22:35:20+02:00
+
+Candidate 991d42e77bf8dcb219023cf52d7d6ba8f51c6616 / e018a7bc91dd670a6bb7d888bdea9d31fb111aba now includes the explicit active mapping/binding repository and live-refresh revision/auth port. Source identities remain NOT_RUN. LocalRecordRepository/Store source callback and explicit editor activation UI remain under implementation; no product checks ran.
