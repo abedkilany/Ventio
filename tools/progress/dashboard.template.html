@@ -148,7 +148,15 @@ function renderVims(){
  note.textContent='القياس من Git عند '+c.revision.slice(0,12)+' · '+ownerTime(c.measured_at)+' · أسطر الكود تقدير نصي لا تحليل نحوي. البيانات غير المقاسة ليست صفراً.'+(c.unreadable_text_paths.length?' · '+c.unreadable_text_paths.length+' ملف غير قابل للقراءة؛ العد جزئي.':'');
 }
 
-function devSlotsClosed(dev){return Array.isArray(dev)&&dev.length===3&&dev.every(p=>p.status==='DONE');}
+function devSlotsClosed(dev){return Array.isArray(dev)&&dev.length===3&&[1,2,3].every(slot=>dev.some(p=>p.slot===slot&&p.status==='DONE'));}
+function waveClosed(v,wave){
+ const closure=v.telemetry?.ledger?.mission_activity?.final_closure, ids=closure?.stage_ids;
+ return wave.length>0&&wave.every(verified)&&closure?.status==='CENTRAL_ACCEPTANCE_AUTHORIZED'&&Array.isArray(ids)&&ids.length===wave.length&&new Set(ids).size===wave.length&&wave.every(s=>ids.includes(s.id))&&v.manager?.status==='DONE'&&devSlotsClosed(v.developers);
+}
+function projectAcceptedCounts(t){
+ if(!t||!['passed','failed','skipped','total'].every(k=>Number.isInteger(t[k])&&t[k]>=0)||t.passed+t.failed+t.skipped!==t.total)return null;
+ return {passed:t.passed,failed:t.failed,skipped:t.skipped,total:t.total};
+}
 function renderOwner(){
  renderVims();
  const v=data.owner_view||{},local=data.stages.filter(s=>s.scope==='Local'),accepted=local.filter(verified).length,done=local.filter(ownerComplete).length;
@@ -169,7 +177,7 @@ function renderOwner(){
  $('owner-kpis').innerHTML=[['المراحل المعتمدة',accepted,'accepted','اجتازت التحقق والقبول الهندسي'],['المراحل المنجزة برمجياً',done,'delivery','تشمل المراحل المعتمدة والمنفذة بانتظار التحقق']].map(([label,n,style,note])=>`<div class="owner-kpi ${style}"><div class="muted">${esc(label)}</div><div class="big">${n} <small>/ ${local.length}</small></div><div class="rate">${exactPct(n,local.length)}%</div>${bar(n,local.length)}<div class="small muted">${esc(note)} · المتبقي ${local.length-n}</div></div>`).join('');
  const ids=Array.isArray(v.stage_ids)?v.stage_ids.filter((id,i,a)=>a.indexOf(id)===i&&local.some(s=>s.id===id)):[];const wave=local.filter(s=>ids.includes(s.id)),n=wave.filter(ownerComplete).length;
  $('owner-wave').innerHTML=wave.length?`<div class="row"><b>الدفعة الحالية</b><b dir="ltr">${n} / ${wave.length}</b></div>${bar(n,wave.length)}<div class="small muted">${esc(v.wave_id)} · ${wave.length-n} مراحل متبقية برمجياً</div>`:'<b>الدفعة الحالية</b><div class="small muted">نطاق الدفعة غير مسجل.</div>';
- const closed=wave.length>0&&wave.every(verified)&&v.manager?.status==='DONE'&&devSlotsClosed(v.developers);
+ const closed=waveClosed(v,wave);
  const decision=renderDecision(v,fresh);
  if(closed&&!decision.required&&v.owner_attention?.status==='NONE'){
   const panel=$('owner-attention');panel.className='owner-attention clear';panel.innerHTML='<div class="owner-decision-content"><b>الموجة السابقة مغلقة</b><p>لا طلب قرار نشط في سجل الإغلاق. الموجة التالية غير مفعّلة.</p></div>';panel.dataset.rendered=panel.innerHTML;
@@ -201,14 +209,14 @@ function renderOwner(){
 
  const metricCard=([label,n,note])=>`<div class="owner-stat"><span class="small muted">${esc(label)}</span><b class="n ${n==='غير متوفر'?'unknown':''}">${esc(n)}</b><span class="small muted">${esc(note)}</span></div>`;
  const acceptedTests=data.tests||{};
- const validCounts=['passed','failed','skipped','total'].every(k=>Number.isInteger(acceptedTests[k])&&acceptedTests[k]>=0)&&acceptedTests.passed+acceptedTests.failed+acceptedTests.skipped===acceptedTests.total;
+ const validCounts=projectAcceptedCounts(acceptedTests)!==null;
  const projectCells=[['حالات التحقق الفريدة',validCounts?acceptedTests.total:'غير متوفر','نطاق الأدلة المعتمدة؛ ليس جرد كل الاختبارات المكتوبة'],['ناجحة',validCounts?acceptedTests.passed:'غير متوفر','حسب الأدلة المعتمدة'],['فشل غير محلول',validCounts?acceptedTests.failed:'غير متوفر','ليس عدد حالات الفشل التاريخية'],['متخطاة',validCounts?acceptedTests.skipped:'غير متوفر','لا تُحتسب ناجحة']];
  $('owner-metrics').innerHTML=projectCells.map(metricCard).join('');
  $('owner-metrics-secondary').innerHTML=cells.map(metricCard).join('');
  $('owner-metric-note').textContent=(acceptedTests.run_id||'لا يوجد مرجع تحقق معتمد')+' · نتائج المشروع مستقلة عن سجل الموجة الجزئي بتاريخ '+ownerTime(m.counted_at)+'؛ عدد المحاولات الإجمالي غير مقاس.';
  renderInterruptions(v);
  const open=(v.interruptions?.events||[]).filter(e=>e.status==='OPEN'),blocked=wave.filter(x=>x.status==='BLOCKED');
- $('owner-current-blockers').innerHTML=open.length||blocked.length?`<div class="owner-stat"><b>عقبات لم يُسجل إغلاقها</b><div class="small muted">${esc(open.length+' حادثة مفتوحة · '+blocked.length+' مرحلة بحالة متوقفة')}</div>${open.slice(0,2).map(e=>'<div class="small">'+esc(e.stage_ids.map(x=>'S'+x).join('، ')+' · '+e.reason_ar)+'</div>').join('')}</div>`:'';
+ $('owner-current-blockers').innerHTML=open.length||blocked.length?`<div class="owner-stat"><b>${closed?'حوادث تاريخية لم يسجل إغلاقها':'عقبات لم يُسجل إغلاقها'}</b><div class="small muted">${esc(open.length+' حادثة مفتوحة · '+blocked.length+' مرحلة بحالة متوقفة')}</div>${open.slice(0,2).map(e=>'<div class="small">'+esc(e.stage_ids.map(x=>'S'+x).join('، ')+' · '+e.reason_ar)+'</div>').join('')}</div>`:'';
  const timingRow=x=>{const isDone=ownerComplete(x.s),running=['IMPLEMENTING','AUDITING','TESTING','BLOCKED','FAILED'].includes(x.s.status)&&!isDone,ms=x.ms;const value=ms!==null?ownerDurationText(ms):running&&Number.isFinite(x.start)&&Number.isFinite(Date.parse(asof))&&Date.parse(asof)>=x.start?ownerDurationText(Date.parse(asof)-x.start)+' (جارية)':isDone?'غير مسجلة':running?'قيد التنفيذ':'لم يبدأ';return `<div class="owner-duration-row"><b class="mono">S${esc(x.s.id)}</b><div class="owner-duration-label">${esc(title(x.s.id))}${ms!==null?`<div class="bar"><span style="width:${100*ms/max}%"></span></div>`:''}</div><div class="owner-duration-value">${esc(value)}${Number.isFinite(v.interruptions?.stage_seconds?.[x.s.id])?`<div class="small muted" style="color:var(--amber)">تعطّل: ${esc(ownerDurationText(v.interruptions.stage_seconds[x.s.id]*1000))}</div>`:""}</div></div>`};
  const recent=durations.filter(x=>ownerComplete(x.s)||['IMPLEMENTING','AUDITING','TESTING','BLOCKED','FAILED'].includes(x.s.status)).slice(-8);$('owner-duration').innerHTML=recent.length?recent.map(timingRow).join(''):'<p class="muted small">لا توجد مدد موثقة.</p>';$('owner-duration-all').innerHTML=durations.map(timingRow).join('');
  $('owner-footer').textContent=(closed?'آخر موجة مغلقة · التقرير: '+ownerTime(asof):fresh?'آخر تقرير: '+ownerTime(asof):'الحالة غير مؤكدة · آخر تقرير فريق: '+ownerTime(teamAt))+(onlineMode?' · محاولة جلب كل 30 ثانية':' · لقطة محلية؛ حدّث الملف من Git');
@@ -277,7 +285,7 @@ async function refreshLive(){
   syncState='unchecked'; sourceAt=null;directAttention=null;
   // Publish/render independently from the optional verification of all three raw source files.
   const files=['telemetry.json','TASK_QUEUE.md','WORKER_REPORT.md'];
-  try{const texts=await Promise.all(files.map(async name=>{const u=new URL(source);u.pathname=u.pathname.replace(/telemetry\.json$/,name);const r=await fetch(u,opts);if(!r.ok)throw Error('HTTP '+r.status);const raw=await r.text();if(name==='telemetry.json'){try{const report=JSON.parse(raw);if(report.wave_id===next.owner_view.wave_id&&report.schema_version===1)directAttention=readDecision(report.runtime,report.updated_at);}catch(_){directAttention=null;}}return raw;}));const report=JSON.parse(texts[0]);sourceAt=report.updated_at;const hashes=next.dashboard_sync?.source_hashes;if(hashes&&crypto.subtle){const observed=await Promise.all(texts.map(fingerprint));syncState=files.every((name,i)=>hashes[name]===observed[i])?'current':'pending';}else if(report.wave_id===next.owner_view.wave_id){syncState=canonicalReport(report)===canonicalReport(next.owner_view.telemetry?.ledger)?'current':'pending';}}catch(_){syncState='unchecked';}
+  try{const texts=await Promise.all(files.map(async name=>{const u=new URL(source);u.pathname=u.pathname.replace(/telemetry\.json$/,name);const r=await fetch(u,opts);if(!r.ok)throw Error('HTTP '+r.status);const raw=await r.text();return raw;}));const report=JSON.parse(texts[0]);sourceAt=report.updated_at;const hashes=next.dashboard_sync?.source_hashes;if(hashes&&crypto.subtle){const observed=await Promise.all(texts.map(fingerprint));syncState=files.every((name,i)=>hashes[name]===observed[i])?'current':'pending';}else if(report.wave_id===next.owner_view.wave_id){syncState=canonicalReport(report)===canonicalReport(next.owner_view.telemetry?.ledger)?'current':'pending';}if(syncState==='current'&&report.wave_id===next.owner_view.wave_id&&report.schema_version===1)directAttention=readDecision(report.runtime,report.updated_at);}catch(_){syncState='unchecked';directAttention=null;}
   if(Date.parse(next.owner_view.as_of)<Date.parse(data.owner_view.as_of)|| (data.vims?.current?.measured_at&&(!next.vims?.current?.measured_at||Date.parse(next.vims.current.measured_at)<Date.parse(data.vims.current.measured_at))))throw Error('وصلت لقطة أقدم من المعروضة');
   const prior=data;
   connectionFailed=false;
