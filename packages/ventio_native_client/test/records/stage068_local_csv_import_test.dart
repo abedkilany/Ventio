@@ -6,7 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/platform/audit/local_audit_trail_service.dart';
 import 'package:ventio_native_client/src/records/local_csv_import_dialog.dart';
+import 'package:ventio_native_client/src/platform/records/local_record_revision_history_service.dart';
 
 const _moduleId = 'com.example.s068_import';
 const _scope = RecordScope(
@@ -14,6 +16,8 @@ const _scope = RecordScope(
   companyId: 'company-import',
   branchId: 'branch-import',
 );
+const _ownerUsername = 's068_owner';
+const _ownerPassword = 'S068-local-import-owner-password';
 
 Map<String, dynamic> _docType({bool uniqueName = false}) => {
   'name': 'Asset',
@@ -74,6 +78,16 @@ void main() {
       path: '${directory.path}${Platform.pathSeparator}workspace.sqlite3',
       enforceLocalIdentity: false,
       clock: () => DateTime.utc(2026, 12, 5),
+    );
+    await store.createLocalWorkspace(
+      workspaceName: 'S068 local import workspace',
+      ownerDisplayName: 'S068 Owner',
+      username: _ownerUsername,
+      password: _ownerPassword,
+    );
+    await store.authenticateLocalOwner(
+      username: _ownerUsername,
+      password: _ownerPassword,
     );
     await store.createExtension(
       moduleId: _moduleId,
@@ -144,6 +158,28 @@ void main() {
     expect(created?.values, {'name': 'New', 'amount': 2});
     expect(updated?.revision, 2);
     expect(updated?.values, {'name': 'After', 'amount': 3});
+    final createdHistory = await LocalRecordRevisionHistoryService(
+      store,
+    ).readHistory(moduleId: _moduleId, docTypeName: 'Asset', recordId: 'new-asset');
+    final updatedHistory = await LocalRecordRevisionHistoryService(
+      store,
+    ).readHistory(moduleId: _moduleId, docTypeName: 'Asset', recordId: 'existing');
+    expect(createdHistory.map((entry) => entry.reason), ['record.create']);
+    expect(updatedHistory.map((entry) => entry.reason), [
+      'record.update',
+      'record.create',
+    ]);
+    final auditEvents = await LocalAuditTrailService(store).readRecent(
+      limit: 100,
+    );
+    expect(
+      auditEvents.where((event) => event.targetId == 'new-asset').map((event) => event.action),
+      ['record.create'],
+    );
+    expect(
+      auditEvents.where((event) => event.targetId == 'existing').map((event) => event.action),
+      ['record.update', 'record.create'],
+    );
   });
 
   test('S068-NATIVE-02 a changed revision invalidates preview before writes', () async {

@@ -135,8 +135,23 @@ class StructuredCsv {
     List<int> source, {
     required CsvImportDelimiter delimiter,
   }) {
+    if (source.length > maxBytes) {
+      throw const ContractError(
+        'CSV_TOO_LARGE',
+        'CSV exceeds the import bound.',
+      );
+    }
+    final bytes = source.length >= 3 &&
+            source[0] == 0xef &&
+            source[1] == 0xbb &&
+            source[2] == 0xbf
+        ? source.sublist(3)
+        : source;
     try {
-      return decode(utf8.decode(source, allowMalformed: false), delimiter: delimiter.value);
+      return decode(
+        utf8.decode(bytes, allowMalformed: false),
+        delimiter: delimiter.value,
+      );
     } on FormatException {
       throw const ContractError('INVALID_UTF8', 'CSV must be valid UTF-8.');
     }

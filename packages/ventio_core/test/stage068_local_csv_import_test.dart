@@ -18,7 +18,7 @@ Future<void> main() async {
     'Strict UTF-8 bytes support BOM and selected delimiters',
     () {
       final rows = StructuredCsv.decodeUtf8Bytes(
-        utf8.encode('\uFEFFid;Name\r\na;"Comma, value"'),
+        [0xef, 0xbb, 0xbf, ...utf8.encode('id;Name\r\na;"Comma, value"')],
         delimiter: CsvImportDelimiter.semicolon,
       );
       w2Equal(rows, [

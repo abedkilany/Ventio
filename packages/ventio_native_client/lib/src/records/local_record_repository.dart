@@ -27,6 +27,96 @@ class _LocalCsvImportAbort implements Exception {
   final CsvImportApplyReport report;
 }
 
+class _LocalAuditDenial {
+  const _LocalAuditDenial({
+    required this.action,
+    required this.targetKind,
+    required this.targetId,
+    required this.reasonCode,
+    required this.correlationId,
+  });
+
+  final String action;
+  final String targetKind;
+  final String? targetId;
+  final String reasonCode;
+  final String correlationId;
+}
+
+/// Keeps successful audit appends in the import transaction and defers
+/// denial events until that transaction has rolled back.
+class _LocalTransactionAuditView implements LocalAuditEventPort {
+  const _LocalTransactionAuditView(
+    this._parent,
+    this._denials,
+  );
+
+  final LocalAuditEventPort _parent;
+  final List<_LocalAuditDenial> _denials;
+
+  @override
+  Future<void> appendSuccess(
+    DatabaseExecutor transaction, {
+    required String action,
+    required String targetKind,
+    String? targetId,
+    required String correlationId,
+  }) =>
+      _parent.appendSuccess(
+        transaction,
+        action: action,
+        targetKind: targetKind,
+        targetId: targetId,
+        correlationId: correlationId,
+      );
+
+  @override
+  Future<void> recordDenied({
+    required String action,
+    required String targetKind,
+    String? targetId,
+    required String reasonCode,
+    required String correlationId,
+  }) async {
+    _denials.add(
+      _LocalAuditDenial(
+        action: action,
+        targetKind: targetKind,
+        targetId: targetId,
+        reasonCode: reasonCode,
+        correlationId: correlationId,
+      ),
+    );
+  }
+
+  @override
+  Future<List<LocalAuditEvent>> readRecent({
+    int limit = 100,
+    int? beforeSequence,
+  }) =>
+      _parent.readRecent(limit: limit, beforeSequence: beforeSequence);
+}
+
+Future<void> _persistDeferredAuditDenials(
+  LocalAuditEventPort? auditEvents,
+  Iterable<_LocalAuditDenial> denials,
+) async {
+  if (auditEvents == null) return;
+  for (final denial in denials) {
+    try {
+      await auditEvents.recordDenied(
+        action: denial.action,
+      targetKind: denial.targetKind,
+      targetId: denial.targetId,
+      reasonCode: denial.reasonCode,
+      correlationId: denial.correlationId,
+    );
+    } on Object {
+      // Denial events remain best effort after the import transaction rolls back.
+    }
+  }
+}
+
 /// A repository view which binds its nested create/update use cases to the
 /// import's already-open transaction. It never opens or closes a connection.
 class _LocalTransactionView implements LocalStoreTransactionBoundary {
@@ -301,8 +391,9 @@ class LocalRecordRepository
         rows: const [],
       );
     }
+    final deferredAuditDenials = <_LocalAuditDenial>[];
     try {
-      return await _transactions.runRetryingWrite((transaction) async {
+      final report = await _transactions.runRetryingWrite((transaction) async {
         final scopedRepository = LocalRecordRepository(
           transactions: _LocalTransactionView(_transactions, transaction),
           identity: _LocalTransactionAuthorizationView(_identity, transaction),
@@ -313,10 +404,11 @@ class LocalRecordRepository
           enforceLocalIdentity: _enforceLocalIdentity,
           numbering: _numbering,
           clock: _clock,
-          // Denial auditing starts a separate transaction by design. The
-          // import remains atomic and reports the denial; it must not attempt
-          // a nested writer while this transaction is open.
-          auditEvents: null,
+          // Successful appends use the active transaction. Denials are held
+          // until the outer transaction rolls back, then persisted separately.
+          auditEvents: auditEvents == null
+              ? null
+              : _LocalTransactionAuditView(auditEvents!, deferredAuditDenials),
           revisionHistory: revisionHistory,
           sharedOperationPolicy: sharedOperationPolicy,
         );
@@ -446,9 +538,13 @@ class LocalRecordRepository
           );
         }
       });
+      await _persistDeferredAuditDenials(auditEvents, deferredAuditDenials);
+      return report;
     } on _LocalCsvImportAbort catch (abort) {
+      await _persistDeferredAuditDenials(auditEvents, deferredAuditDenials);
       return abort.report;
     } on Object catch (error) {
+      await _persistDeferredAuditDenials(auditEvents, deferredAuditDenials);
       return _csvImportFailureReport(preview.rows, _csvImportErrorCode(error));
     }
   }
