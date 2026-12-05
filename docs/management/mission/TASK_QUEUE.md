@@ -850,3 +850,9 @@ S072 now hashes the canonical graph together with scope/bindings in persisted re
 ## S074 Native executor delivered and integrated — 2026-12-05T21:06:13+02:00
 
 Commit `f0318fa5b974c07960c09aa25047efdef6890ed8` / tree `959ba9e763e3604dd8c403e194afc6e4380330ab` is integrated source-only as candidate `92bcb50283f251dc7219b3599176e945cab0317c` / tree `c6f88df551fb1c142f9c4a74b3f2826088990e27`. New Native executor and explicit transaction-bound adapter port cover scoped projections, current permission/schema checks, atomic reference+copy update with expected revision, snapshot/live explicit refresh and fail-closed values. S074-NATIVE01–05 remain NOT_RUN. Runtime adapter composition into actual record/catalog services, persistence and event delivery remain pending, so S074 is partial, not accepted. No checks ran.
+
+## S073 dispatcher delivered; resolver lane opened — 2026-12-05T21:07:56+02:00
+
+S073 Native dispatcher commit `385c7180dd53070c4aead48568146a04ca1f13b6` / tree `d79a6af9191a378fd0b7ca819586cd0e87dc6d96` is integrated at candidate `05723272807bdcb0e68e15ee9c70b8e314867dbc` / tree `89ce8073c35c2a480a0dd33c52669b688625dc90`. Five authored cases S073-NATIVE06–10 are recorded NOT_RUN. Concrete current automation resolver, authorization/action adapters and store composition remain pending.
+
+`/root/s063_preflight` now owns W02-S073-NATIVE-AUTOMATION-RESOLVER/1 in `/workspace/Ventio-wave02-s073-native-automation-resolver`, branch `worker/vads-wave-02-s073-native-automation-resolver`, based on candidate 0572327. It is implementing a transaction-scoped current binding/approved graph resolver and trigger registry in new paths only. S072 remains concurrently active with six Native identities and final source review/commit preparation. No checks ran.

@@ -1226,3 +1226,7 @@ Receipt replay now binds the canonical graph and scope/bindings and is preceded 
 ## S074 Native source integration — 2026-12-05T21:06:13+02:00
 
 The isolated Native executor was integrated at candidate 92bcb50 with five test identities recorded in the source inventory, all NOT_RUN. The port contract keeps adapters transaction-bound and requires current permission/schema/field rechecks. Runtime composition into Native services, durable mapping state and automatic event delivery remain pending. No product checks ran.
+
+## S073 dispatcher source integrated — 2026-12-05T21:07:56+02:00
+
+Candidate 0572327 includes the manual dispatcher with five authored NOT_RUN identities. It revalidates current automation/graph, event actor and target scope, executes local effects with lease-guarded completion transactionally, and uses bounded retry/dead-letter handling. Concrete resolver/authorization/executor adapters and store composition remain partial. A fresh resolver implementation lane is active in an isolated worktree.
