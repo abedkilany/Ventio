@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 import 'package:ventio_core/ventio_core.dart';
 
@@ -13,20 +14,40 @@ class LocalConditionActionGraphDraftStore {
     required Directory directory,
     required this.workspaceId,
     required this.userId,
-  }) : _directory = directory;
+    @visibleForTesting
+    Future<File> Function(File source, String destination)? renameFile,
+  }) : _directory = directory,
+       _renameFile =
+           renameFile ?? ((source, destination) => source.rename(destination));
 
   static const maxDraftBytes = 256 * 1024;
 
   final Directory _directory;
   final String workspaceId;
   final String userId;
+  final Future<File> Function(File source, String destination) _renameFile;
 
   Future<ConditionActionGraph?> load({
     required String moduleId,
     required String docTypeName,
   }) async {
-    final file = File(await _safeTargetPath(moduleId, docTypeName));
-    final type = await FileSystemEntity.type(file.path, followLinks: false);
+    final targetPath = await _safeTargetPath(moduleId, docTypeName);
+    final target = File(targetPath);
+    var file = target;
+    var type = await FileSystemEntity.type(file.path, followLinks: false);
+    final backup = File(_backupPath(targetPath));
+    final backupType = await FileSystemEntity.type(
+      backup.path,
+      followLinks: false,
+    );
+    if (backupType == FileSystemEntityType.file) {
+      // The backup remains authoritative until a replacement has completed
+      // and its recovery copy has been removed.
+      file = backup;
+      type = backupType;
+    } else if (type == FileSystemEntityType.notFound) {
+      type = backupType;
+    }
     if (type == FileSystemEntityType.notFound) return null;
     if (type != FileSystemEntityType.file ||
         await file.length() > maxDraftBytes) {
@@ -103,6 +124,25 @@ class LocalConditionActionGraphDraftStore {
         targetType != FileSystemEntityType.file) {
       throw _invalidPath();
     }
+    final backup = File(_backupPath(target.path));
+    var backupType = await FileSystemEntity.type(
+      backup.path,
+      followLinks: false,
+    );
+    if (backupType != FileSystemEntityType.notFound &&
+        backupType != FileSystemEntityType.file) {
+      throw _invalidPath();
+    }
+    if (backupType == FileSystemEntityType.file) {
+      if (targetType == FileSystemEntityType.file) {
+        // The backup is authoritative after an interrupted/failed install.
+        // Keep it until it has been moved back to the target path.
+        await target.delete();
+      } else if (targetType != FileSystemEntityType.notFound) {
+        throw _invalidPath();
+      }
+      await _renameFile(backup, target.path);
+    }
 
     File? temporary;
     RandomAccessFile? handle;
@@ -132,6 +172,7 @@ class LocalConditionActionGraphDraftStore {
         'A unique temporary graph draft could not be created.',
       );
     }
+    var hasBackup = false;
     try {
       await handle.writeString(encoded);
       await handle.flush();
@@ -148,8 +189,49 @@ class LocalConditionActionGraphDraftStore {
           checkedType != FileSystemEntityType.file) {
         throw _invalidPath();
       }
-      await temporary.rename(target.path);
+      if (checkedType == FileSystemEntityType.file) {
+        final checkedBackupType = await FileSystemEntity.type(
+          backup.path,
+          followLinks: false,
+        );
+        if (checkedBackupType != FileSystemEntityType.notFound) {
+          throw _invalidPath();
+        }
+        // Move the last good draft aside before installing the new file.
+        // Dart's rename API removes an existing destination first, so never
+        // rename the new temp directly over the only copy of the old draft.
+        await _renameFile(target, backup.path);
+        hasBackup = true;
+      }
+      await _renameFile(temporary, target.path);
       temporary = null;
+      if (hasBackup &&
+          await FileSystemEntity.type(backup.path, followLinks: false) ==
+              FileSystemEntityType.file) {
+        await backup.delete();
+      }
+    } on Object {
+      if (hasBackup &&
+          await FileSystemEntity.type(backup.path, followLinks: false) ==
+              FileSystemEntityType.file) {
+        // Best-effort restoration; if it fails, load() recovers from the
+        // retained backup path rather than losing the last good draft.
+        try {
+          final currentTargetType = await FileSystemEntity.type(
+            target.path,
+            followLinks: false,
+          );
+          if (currentTargetType == FileSystemEntityType.file) {
+            await target.delete();
+          } else if (currentTargetType != FileSystemEntityType.notFound) {
+            throw _invalidPath();
+          }
+          await _renameFile(backup, target.path);
+        } on Object {
+          // Keep the backup in place for load() recovery.
+        }
+      }
+      rethrow;
     } finally {
       await handle?.close();
       if (temporary != null &&
@@ -168,6 +250,11 @@ class LocalConditionActionGraphDraftStore {
     if (await FileSystemEntity.type(file.path, followLinks: false) ==
         FileSystemEntityType.file) {
       await file.delete();
+    }
+    final backup = File(_backupPath(file.path));
+    if (await FileSystemEntity.type(backup.path, followLinks: false) ==
+        FileSystemEntityType.file) {
+      await backup.delete();
     }
   }
 
@@ -229,4 +316,6 @@ class LocalConditionActionGraphDraftStore {
     'INVALID_CONDITION_ACTION_DRAFT',
     'The local graph draft path is unavailable or unsafe.',
   );
+
+  String _backupPath(String targetPath) => '$targetPath.previous';
 }

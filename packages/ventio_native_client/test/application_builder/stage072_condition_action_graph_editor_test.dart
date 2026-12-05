@@ -12,10 +12,12 @@ LocalConditionActionGraphDraftStore _draftStore(
   Directory directory, {
   String workspaceId = 'workspace_s072',
   String userId = 'user_s072_owner',
+  Future<File> Function(File source, String destination)? renameFile,
 }) => LocalConditionActionGraphDraftStore(
   directory: directory,
   workspaceId: workspaceId,
   userId: userId,
+  renameFile: renameFile,
 );
 
 ConditionActionEditorResource _resource() => ConditionActionEditorResource(
@@ -264,6 +266,7 @@ void main() {
         ),
         isNull,
       );
+      await otherUserDrafts.delete(moduleId: _module, docTypeName: 'Invoice');
       expect(
         (await ownerDrafts.load(
           moduleId: _module,
@@ -275,7 +278,7 @@ void main() {
   );
 
   test(
-    'S072-DRAFT03 rejects symlinked parent and preserves draft after rejected replacement',
+    'S072-DRAFT03 rejects symlinked parents and restores a draft after failed replacement',
     () async {
       final root = await Directory.systemTemp.createTemp('s072_draft_paths_');
       final safeDirectory = Directory('${root.path}/safe');
@@ -286,24 +289,37 @@ void main() {
         await root.delete(recursive: true);
       });
 
-      final drafts = _draftStore(safeDirectory);
+      var shouldFailInstallRename = false;
+      var installRenameFailed = false;
+      final drafts = _draftStore(
+        safeDirectory,
+        renameFile: (source, destination) async {
+          if (shouldFailInstallRename && source.path.endsWith('.tmp')) {
+            installRenameFailed = true;
+            expect(await source.length(), greaterThan(0));
+            throw FileSystemException(
+              'Simulated replacement failure after temp write',
+              destination,
+            );
+          }
+          return source.rename(destination);
+        },
+      );
       await drafts.save(
         moduleId: _module,
         docTypeName: 'Invoice',
         graph: _graph(),
       );
-      try {
-        await drafts.save(
+      shouldFailInstallRename = true;
+      await expectLater(
+        drafts.save(
           moduleId: _module,
           docTypeName: 'Invoice',
-          graph: ConditionActionGraph.fromJson({'version': 999}),
-        );
-        fail(
-          'Invalid replacement should be rejected before touching the old draft.',
-        );
-      } on ContractError {
-        // The prior complete draft must remain readable after rejected input.
-      }
+          graph: _graph(),
+        ),
+        throwsA(isA<FileSystemException>()),
+      );
+      expect(installRenameFailed, isTrue);
       expect(
         (await drafts.load(moduleId: _module, docTypeName: 'Invoice'))?.toJson(),
         _graph().toJson(),

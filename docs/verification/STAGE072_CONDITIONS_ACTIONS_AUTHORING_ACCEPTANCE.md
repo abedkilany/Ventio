@@ -25,12 +25,18 @@ Local drafts are stored separately from DocType/package metadata by
 The device-local JSON file is identity-scoped by authenticated workspace ID,
 immutable local user ID, module, and DocType; entry fails closed when no
 authenticated local session is available. Draft paths reject symlinked parent
-components. Saves use exclusive unique temporary files in the same directory
-and rename without deleting the previous target first, so validation or write
-failure leaves the prior draft intact. Files are capped at 256 KiB, parsed
-again through the closed Core graph parser on load, and never activated or
-executed. The editor visibly states that it is draft-only and exposes no
-activation or run action. English labels are in
+components. Saves use exclusive unique temporary files in the same directory.
+The pinned Dart SDK's `File.rename` API documentation says an existing target
+file or link is removed first and does not promise atomic replacement
+(`/workspace/.toolchains/flutter-3.44.1/bin/cache/dart-sdk/lib/io/file.dart:281-284`, the SDK source inspected for this task).
+The store therefore moves the last good draft to a `.previous` recovery path
+before installing a new file, restores it when installation fails, and reads
+the recovery copy if restoration cannot complete. The prior draft remains
+available through the backup during replacement; this does not claim
+cross-platform atomic visibility or power-loss durability. Files are capped at
+256 KiB, parsed again through the closed Core graph parser on load, and never
+activated or executed. The editor visibly states that it is draft-only and
+exposes no activation or run action. English labels are in
 `packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart`.
 
 Authored widget/store cases in
@@ -40,8 +46,8 @@ Authored widget/store cases in
 - `S072-AUTHOR02` explicit create-record target and declared create permission.
 - `S072-AUTHOR03` invalid typed condition value is not saved.
 - `S072-DRAFT01` local draft round-trip and delete.
-- `S072-DRAFT02` same module/DocType drafts remain isolated across authenticated workspace and user IDs.
-- `S072-DRAFT03` symlinked parent rejection and preservation of an existing draft after a rejected replacement.
+- `S072-DRAFT02` same module/DocType drafts remain isolated across authenticated workspace and user IDs; a different user's delete leaves the owner draft readable.
+- `S072-DRAFT03` symlinked parent rejection and recovery of the old draft after an injected install-rename failure that occurs after the temp has been written.
 
 All six are **NOT_RUN**. The existing Core identities `S072-CORE01` through
 `S072-CORE05` remain separately NOT_RUN.
