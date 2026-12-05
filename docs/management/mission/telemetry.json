@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T19:28:41+02:00",
+  "updated_at": "2026-12-05T19:31:24+02:00",
   "candidate": {
     "sha": "d48bc7627fb7815dcf55f940349ec9a0e3194c7e",
     "tree": "9d156dd886709d3f344ca3b392c32bbc6b2a32d5"
   },
   "runtime": {
-    "as_of": "2026-12-05T19:28:41+02:00",
+    "as_of": "2026-12-05T19:31:24+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,7 +39,7 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T19:28:41+02:00"
+      "observed_at": "2026-12-05T19:31:24+02:00"
     },
     "developers": [
       {
@@ -57,15 +57,15 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T19:28:41+02:00"
+        "observed_at": "2026-12-05T19:31:24+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "توصيل صفحة تشغيل S071 اليدوي بدأ على مرشح d48؛ يقتصر التغيير على مدخل ExtensionDetails واللغة واختبار جديد والأثر الكتابي. لا فحوص.",
-    "next_step_ar": "إتمام طريق التشغيل ثم مراجعة مصدرية مستقلة؛ لا دمج قبل المراجعة."
+    "current_summary_ar": "S071 runner entry والlabel الإنجليزية قيد التعديل في المسارات المخصصة؛ اختبار الطريق والأثر الكتابي لم يكتملَا. لا فحوص.",
+    "next_step_ar": "استكمال route test وtrace ثم تسليم للمراجعة المصدرية."
   },
   "tasks": [
     {
@@ -2660,7 +2660,7 @@
       "start_at": "2026-12-05T19:28:32+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T19:28:41+02:00",
+      "observed_at": "2026-12-05T19:31:24+02:00",
       "candidate_sha": "d48bc7627fb7815dcf55f940349ec9a0e3194c7e",
       "candidate_tree": "9d156dd886709d3f344ca3b392c32bbc6b2a32d5",
       "worktree": "/workspace/Ventio-wave02-s071-runner-route",
@@ -2676,8 +2676,11 @@
         "S071 acceptance trace"
       ],
       "disposition": "S071_ROUTE_WIRING_SOURCE_IMPLEMENTATION_ACTIVE",
-      "latest_status": "Add visible runner entry only for installed active extensions; route to reviewed LocalBusinessRuleRunPage using current store/service/module/scope. Add label, focused route identity NOT_RUN, update S071 trace. Do not touch shared execution API or rule page. No checks; no candidate integration before review.",
-      "current_paths": []
+      "latest_status": "Coordinator observed the assigned ExtensionDetails route entry and Native English message files modified. New focused route test source and S071 trace update remain pending. No checks or integration.",
+      "current_paths": [
+        "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
+        "packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart"
+      ]
     }
   ],
   "stage_times": {
@@ -6979,15 +6982,19 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T19:28:41+02:00",
-        "latest_progress": "Pinned fresh clean worktree to candidate d48bc7627fb7815dcf55f940349ec9a0e3194c7e / 9d156dd886709d3f344ca3b392c32bbc6b2a32d5; route wiring S071 runner active in assigned paths only; no edits/checks at pin."
+        "observed_at": "2026-12-05T19:31:24+02:00",
+        "latest_progress": "Coordinator observed assigned ExtensionDetails route and English localization files modified; new route case and trace remain pending. No checks.",
+        "current_paths": [
+          "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
+          "packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart"
+        ]
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "توصيل صفحة تشغيل S071 اليدوي بدأ على مرشح d48؛ يقتصر التغيير على مدخل ExtensionDetails واللغة واختبار جديد والأثر الكتابي. لا فحوص.",
+    "current_summary_ar": "S071 runner entry والlabel الإنجليزية قيد التعديل في المسارات المخصصة؛ اختبار الطريق والأثر الكتابي لم يكتملَا. لا فحوص.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -7893,12 +7900,12 @@
         "effective_effort": "UNVERIFIED"
       }
     ],
-    "next_step_ar": "إتمام طريق التشغيل ثم مراجعة مصدرية مستقلة؛ لا دمج قبل المراجعة."
+    "next_step_ar": "استكمال route test وtrace ثم تسليم للمراجعة المصدرية."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T19:28:41+02:00",
+    "checkpoint_at": "2026-12-05T19:31:24+02:00",
     "same_wave": true,
     "candidate_sha": "d48bc7627fb7815dcf55f940349ec9a0e3194c7e",
     "candidate_tree": "9d156dd886709d3f344ca3b392c32bbc6b2a32d5",
