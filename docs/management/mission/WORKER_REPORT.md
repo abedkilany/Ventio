@@ -1011,3 +1011,14 @@ Worker reports an installed-active-only S071 runner entry with an authorization 
 
 - W02-S071-ROUTE-COVERAGE-FIX/1 started 19:37:53+02 with `/root/s056_preflight`, fresh clean `/workspace/Ventio-wave02-s071-route-coverage-fix` / `worker/vads-wave-02-s071-route-coverage-fix`, pinned to `98f74446021b3b05ddacc7c61f8243c70a3af259` / tree `36d730233029e127a834488d350765187586adb9`.
 - Scope is test/trace only: assert passed module/service/store/scope, cover installed-but-inactive separately from preview, add direct permission-denial and bundle-version-mismatch identities if existing fixtures support them. If fixtures cannot express, report exact blocker without widening production scope. All route identities remain NOT_RUN. No checks; candidate integration remains held.
+
+
+## S072 acceptance gap preflight assignment — 2026-12-05T19:41:42+02:00
+
+- W02-S072-ACCEPTANCE-GAP-MAP/1 started at 17:41:42Z (19:41:42+02) with `/root/s063_preflight` in `/workspace/Ventio-wave02-s072-gap-map`, detached at `d48bc7627fb7815dcf55f940349ec9a0e3194c7e` / tree `9d156dd886709d3f344ca3b392c32bbc6b2a32d5`. Scope is read-only: map remaining acceptance gaps, dependencies and implementation slices that can proceed without skipping S071 integration gates. No edits/checks; effective identity UNVERIFIED.
+
+
+## S071 route coverage source delivery and independent review — 2026-12-05T19:42:48+02:00
+
+- W02-S071-ROUTE-COVERAGE-FIX/1 delivered at 19:42:16+02 as `0803eb3a1405080a10871f05dae97772c1337211` / tree `734374e963d5d1c7bac37f6683fa277743779921`, clean in `/workspace/Ventio-wave02-s071-route-coverage-fix`, exact base `98f74446021b3b05ddacc7c61f8243c70a3af259` / `36d730233029e127a834488d350765187586adb9`. Only the assigned route test and trace changed. Direct route args, installed-disabled state, extension read denial, and bundle-version mismatch are represented by ROUTE01–04, all NOT_RUN. No tests/checks; no candidate integration.
+- W02-S071-ROUTE-COVERAGE-REVIEW/1 started at 19:42:48+02 with `/root/s070_preflight`, fresh detached review worktree pinned to delivery commit/tree. It checks test/trace alignment and scope read-only. No checks; candidate remains d48.
