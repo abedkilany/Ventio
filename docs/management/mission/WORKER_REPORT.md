@@ -1198,3 +1198,7 @@ S075 Core source was integrated as `b0705f8deaea10241a1030685d981e6caec64614` (t
 ## S073 dispatcher/recovery reassignment — 2026-12-05T20:56:00+02:00
 
 The completed S075 worker has begun S073 Native dispatcher/recovery implementation in a fresh isolated worktree. Assignment targets new non-overlapping paths and explicit transaction/authorization ports, with manual invocation, current event-actor/scope reauthorization, lease-safe completion and authored NOT_RUN cases. S072 owns LocalExtensionStore integration; S074 owns its Native executor. Worktree/branch are pending the worker's start acknowledgement. No tests or checks run.
+
+### S073 dispatcher worktree established — 2026-12-05T20:57:32+02:00
+
+Slot 3 is active on a fresh clean branch/worktree at candidate b0705f8: `/workspace/Ventio-wave02-s073-native-dispatch` / `worker/vads-wave-02-s073-native-dispatch`. Implementation proceeds through new paths with explicit invocation and reauthorization. No checks or tests have run.

@@ -820,3 +820,7 @@ S075 delivered `ee768b0d684a3ac702e3e2734160987fe67d2b91` / tree `142ab2958c7bfd
 ## Third slot reassigned to S073 Native dispatch/recovery — 2026-12-05T20:56:00+02:00
 
 S075 is source-only complete and integrated. Slot 3 (`/root/s056_preflight`, requested Luna/High) is reassigned to `W02-S073-NATIVE-DISPATCH-RECOVERY/1` on a fresh worktree based on candidate `b0705f8deaea10241a1030685d981e6caec64614` / tree `f19be29046f1c3cbd0e8fa467f9a807cac1c9516`. It owns new dispatcher/recovery/authorization-port paths, focused source tests and the S073 trace only; it must not touch S072 shared store/service/repository paths or S074 files. Execution remains explicit/manual with current actor/scope reauthorization before effects. All authored tests remain NOT_RUN; no product checks or CI run.
+
+### S073 dispatcher worktree checkpoint — 2026-12-05T20:57:32+02:00
+
+`/root/s056_preflight` confirmed fresh clean worktree `/workspace/Ventio-wave02-s073-native-dispatch`, branch `worker/vads-wave-02-s073-native-dispatch`, based on candidate `b0705f8deaea10241a1030685d981e6caec64614` / tree `f19be29046f1c3cbd0e8fa467f9a807cac1c9516`. The worker is implementing new-path explicit/manual dispatch and recovery with reauthorization; no S072 shared paths or S074 files. No tests/checks have run.

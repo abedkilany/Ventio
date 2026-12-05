@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T20:56:33+02:00",
+  "updated_at": "2026-12-05T20:57:32+02:00",
   "candidate": {
     "sha": "b0705f8deaea10241a1030685d981e6caec64614",
     "tree": "f19be29046f1c3cbd0e8fa467f9a807cac1c9516"
   },
   "runtime": {
-    "as_of": "2026-12-05T20:56:33+02:00",
+    "as_of": "2026-12-05T20:57:32+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -79,19 +79,19 @@
       {
         "slot": 3,
         "id": "/root/s056_preflight",
-        "status": "ASSIGNED_IMPLEMENTING",
+        "status": "IMPLEMENTING",
         "task_id": "W02-S073-NATIVE-DISPATCH-RECOVERY",
         "attempt": 1,
         "stage": "073",
         "assignment_at": "2026-12-05T20:56:33+02:00",
-        "started_at": null,
-        "worktree": "PENDING_FRESH_WORKTREE_CONFIRMATION",
-        "branch": "PENDING_FRESH_BRANCH_CONFIRMATION",
+        "started_at": "2026-12-05T20:57:32+02:00",
+        "worktree": "/workspace/Ventio-wave02-s073-native-dispatch",
+        "branch": "worker/vads-wave-02-s073-native-dispatch",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T20:56:33+02:00"
+        "observed_at": "2026-12-05T20:57:32+02:00"
       }
     ],
     "owner_attention": {
@@ -3552,11 +3552,11 @@
       "start_at": null,
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T20:56:33+02:00",
+      "observed_at": "2026-12-05T20:57:32+02:00",
       "candidate_sha": "b0705f8deaea10241a1030685d981e6caec64614",
       "candidate_tree": "f19be29046f1c3cbd0e8fa467f9a807cac1c9516",
-      "worktree": "PENDING_FRESH_WORKTREE_CONFIRMATION",
-      "branch": "PENDING_FRESH_BRANCH_CONFIRMATION",
+      "worktree": "/workspace/Ventio-wave02-s073-native-dispatch",
+      "branch": "worker/vads-wave-02-s073-native-dispatch",
       "requested_model": "gpt-6-luna",
       "requested_effort": "high",
       "effective_model": "UNVERIFIED",
@@ -3566,8 +3566,9 @@
         "New S073 Native focused source tests",
         "S073 acceptance trace"
       ],
-      "disposition": "S073_NATIVE_DISPATCH_RECOVERY_ASSIGNED",
-      "latest_status": "S075 complete; attempt 1 assigned to isolated S073 dispatcher/recovery work. Consume outbox repository through explicit transaction/auth ports; manually invoked only, reauthorize event actor/scope before effects, no overlapping S072 shared store/service/repository or S074 paths. Test source only NOT_RUN; no checks."
+      "disposition": "S073_NATIVE_DISPATCH_RECOVERY_ACTIVE",
+      "latest_status": "Fresh isolated worktree/branch confirmed clean at candidate b0705f8. Source-only implementation starts; no tests/checks.",
+      "started_at": "2026-12-05T20:57:32+02:00"
     }
   ],
   "stage_times": {
@@ -8250,20 +8251,20 @@
       {
         "slot": 3,
         "id": "/root/s056_preflight",
-        "status": "ASSIGNED_IMPLEMENTING",
+        "status": "IMPLEMENTING",
         "task_id": "W02-S073-NATIVE-DISPATCH-RECOVERY",
         "attempt": 1,
         "stage": "073",
         "assignment_at": "2026-12-05T20:56:33+02:00",
-        "started_at": null,
-        "worktree": "PENDING_FRESH_WORKTREE_CONFIRMATION",
-        "branch": "PENDING_FRESH_BRANCH_CONFIRMATION",
+        "started_at": "2026-12-05T20:57:32+02:00",
+        "worktree": "/workspace/Ventio-wave02-s073-native-dispatch",
+        "branch": "worker/vads-wave-02-s073-native-dispatch",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T20:56:33+02:00",
-        "latest_progress": "Implement isolated S073 Native manual dispatcher/recovery via explicit transaction and authorization ports; no shared S072 store/service/repository paths, no S074 paths, no checks."
+        "observed_at": "2026-12-05T20:57:32+02:00",
+        "latest_progress": "Fresh isolated worktree confirmed clean at candidate b0705f8. Implement manual dispatcher/recovery and reauthorization in new paths; no checks."
       }
     ],
     "owner_attention": {
@@ -9741,13 +9742,14 @@
         "stage": "073",
         "task_id": "W02-S073-NATIVE-DISPATCH-RECOVERY",
         "attempt": 1,
-        "started_at": "2026-12-05T20:56:33+02:00",
-        "worktree": "PENDING_FRESH_WORKTREE_CONFIRMATION",
-        "branch": "PENDING_FRESH_BRANCH_CONFIRMATION",
+        "started_at": "2026-12-05T20:57:32+02:00",
+        "worktree": "/workspace/Ventio-wave02-s073-native-dispatch",
+        "branch": "worker/vads-wave-02-s073-native-dispatch",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED"
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T20:57:32+02:00"
       }
     ],
     "next_step_ar": "إكمال S072/S074 Native execution وS075 contract؛ دمج outbox composition بعد حسم ملكية LocalExtensionStore مع S072."
