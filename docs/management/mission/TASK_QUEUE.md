@@ -1,6 +1,6 @@
 # Task queue — VADS-WAVE-02
 
-Coordinator checkpoint 2026-12-05T12:19:52+02:00. S056, S060 and S068 implementations are observed active under frozen contracts and non-overlapping owned paths. S068 attempt 1 stopped before edits at the atomic facade boundary; attempt 2 has the needed facade/port ownership. Candidate remains at the exact baseline. No tests or product commands ran. Next: review implementation checkpoints, then schedule only new scoped Linux selectors.
+Coordinator checkpoint 2026-12-05T12:26:42+02:00. S060 was source-reviewed and integrated to candidate commit `32d40184fa32afa8c9dfbd119ddfee2c36de6a6e` (tree `387320c0ae817107316dc5e8ceed04b4c9d81099`). S056 source review found an inline form save that pops the enclosing page; a narrow fix is active on its worker branch. S068 attempt 1 stopped before edits; attempt 2 is active. No tests or product commands ran.
 
 ## Completed assignments (read-only preflight)
 
