@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T21:11:44+02:00",
+  "updated_at": "2026-12-05T21:12:06+02:00",
   "candidate": {
     "sha": "8d233c0c10869b5a666d87a38fb0a8e369f36ba4",
     "tree": "b0e2366e62295b6b66382c8b70df45eee08fe71f"
   },
   "runtime": {
-    "as_of": "2026-12-05T21:11:44+02:00",
+    "as_of": "2026-12-05T21:12:06+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -50,15 +50,15 @@
         "attempt": 1,
         "stage": "073",
         "assignment_at": "2026-12-05T21:11:44+02:00",
-        "started_at": null,
-        "worktree": "/workspace/Ventio-wave02-s073-native-outbox",
-        "branch": "worker/vads-wave-02-s073-native-outbox",
+        "started_at": "2026-12-05T21:12:06+02:00",
+        "worktree": "/workspace/Ventio-wave02-s073-native-outbox-compose",
+        "branch": "worker/vads-wave-02-s073-native-outbox-compose",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:11:44+02:00",
-        "latest_progress": "Starting table composition and success-only metadata outbox hooks in S072-owned shared storage paths; all test source only NOT_RUN."
+        "observed_at": "2026-12-05T21:12:06+02:00",
+        "latest_progress": "Fresh isolated compose worktree confirmed; will add table composition/hooks in owned shared storage paths; no tests/checks."
       },
       {
         "slot": 2,
@@ -3633,11 +3633,11 @@
       "start_at": "2026-12-05T21:11:44+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T21:11:44+02:00",
+      "observed_at": "2026-12-05T21:12:06+02:00",
       "candidate_sha": "8d233c0c10869b5a666d87a38fb0a8e369f36ba4",
       "candidate_tree": "b0e2366e62295b6b66382c8b70df45eee08fe71f",
-      "worktree": "/workspace/Ventio-wave02-s073-native-outbox",
-      "branch": "worker/vads-wave-02-s073-native-outbox",
+      "worktree": "/workspace/Ventio-wave02-s073-native-outbox-compose",
+      "branch": "worker/vads-wave-02-s073-native-outbox-compose",
       "requested_model": "gpt-6-luna",
       "requested_effort": "high",
       "effective_model": "UNVERIFIED",
@@ -3648,7 +3648,8 @@
         "New focused S073 mutation-outbox test source"
       ],
       "disposition": "S073_NATIVE_OUTBOX_COMPOSITION_ACTIVE",
-      "latest_status": "Fresh isolated worktree based on candidate 8d233c0. Compose existing outbox table and enqueue metadata-only events inside successful create/update/delete/transition transactions; no events on rollback/denial, no record values, one transition event, no shared new-port/dispatcher paths. Tests NOT_RUN."
+      "latest_status": "Fresh separate worktree confirmed at exact candidate base; the pre-existing S073 outbox worktree at 0aedc03 is untouched. Composition source work is starting.",
+      "started_at": "2026-12-05T21:12:06+02:00"
     }
   ],
   "stage_times": {
@@ -8492,15 +8493,15 @@
         "attempt": 1,
         "stage": "073",
         "assignment_at": "2026-12-05T21:11:44+02:00",
-        "started_at": null,
-        "worktree": "/workspace/Ventio-wave02-s073-native-outbox",
-        "branch": "worker/vads-wave-02-s073-native-outbox",
+        "started_at": "2026-12-05T21:12:06+02:00",
+        "worktree": "/workspace/Ventio-wave02-s073-native-outbox-compose",
+        "branch": "worker/vads-wave-02-s073-native-outbox-compose",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:11:44+02:00",
-        "latest_progress": "Starting table composition and success-only metadata outbox hooks in S072-owned shared storage paths; all test source only NOT_RUN."
+        "observed_at": "2026-12-05T21:12:06+02:00",
+        "latest_progress": "Fresh isolated compose worktree confirmed; will add table composition/hooks in owned shared storage paths; no tests/checks."
       },
       {
         "slot": 2,
@@ -10060,13 +10061,14 @@
         "stage": "073",
         "task_id": "W02-S073-NATIVE-OUTBOX-COMPOSITION",
         "attempt": 1,
-        "started_at": "2026-12-05T21:11:44+02:00",
-        "worktree": "/workspace/Ventio-wave02-s073-native-outbox",
-        "branch": "worker/vads-wave-02-s073-native-outbox",
+        "started_at": "2026-12-05T21:12:06+02:00",
+        "worktree": "/workspace/Ventio-wave02-s073-native-outbox-compose",
+        "branch": "worker/vads-wave-02-s073-native-outbox-compose",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED"
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T21:12:06+02:00"
       }
     ],
     "next_step_ar": "إكمال S072/S074 Native execution وS075 contract؛ دمج outbox composition بعد حسم ملكية LocalExtensionStore مع S072."

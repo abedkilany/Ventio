@@ -1234,3 +1234,7 @@ Candidate 0572327 includes the manual dispatcher with five authored NOT_RUN iden
 ## Three S073 implementation lanes — 2026-12-05T21:11:44+02:00
 
 S072 manual Native source is integrated at candidate 8d233c0 with six authored NOT_RUN identities. Three fresh isolated S073 tasks now advance outbox composition/hooks, current trigger/approved graph resolution, and event actor/session/permission reauthorization in parallel with non-overlapping paths. S073 dispatcher source is already integrated, but concrete integration and S075 automatic runtime execution remain partial. No verification commands were run.
+
+### S073 composition worktree correction — 2026-12-05T21:12:06+02:00
+
+The existing outbox foundation worktree was not reused. Composition now proceeds in the fresh `...-native-outbox-compose` worktree/branch pinned to candidate 8d233c0. No checks run.
