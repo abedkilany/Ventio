@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 12,
+  "revision": 13,
   "events": [
     {
       "sequence": 1,
@@ -213,25 +213,43 @@
       ],
       "decision_ref": "https://github.com/abedkilany/Ventio/commit/21015315ec74c5b5c417c95ca22dc980054454db",
       "reason": "Coordinator source-reviewed finite native appearance tokens, persistence/reset, contrast checks, and root theme updates on the integrated candidate. Eight authored cases remain NOT_RUN under D-W02-003. A worker disclosed one prohibited whitespace-only check that emitted no diagnostics; the deviation is recorded in the trace and mission report. Programming delivery only; no verification or central acceptance."
+    },
+    {
+      "sequence": 13,
+      "event_id": "W02-S070-DELIVERY-001",
+      "wave_id": "VADS-WAVE-02",
+      "stage_id": "070",
+      "status": "IMPLEMENTATION_DELIVERED",
+      "authority": "COORDINATOR",
+      "recorded_at": "2026-12-05T16:49:07+02:00",
+      "candidate_sha": "dce2efaf2efce8d2e7e8d9bbef899001c5b9b712",
+      "candidate_tree": "fcbad99c88daf38871e6d872e1152d418ee5132c",
+      "criteria_ref": "https://github.com/abedkilany/Ventio/blob/dce2efaf2efce8d2e7e8d9bbef899001c5b9b712/docs/verification/STAGE070_DOCUMENT_LIFECYCLE_ACCEPTANCE.md",
+      "test_source_refs": [
+        "https://github.com/abedkilany/Ventio/blob/dce2efaf2efce8d2e7e8d9bbef899001c5b9b712/packages/ventio_core/test/stage070_document_lifecycle_contract_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/dce2efaf2efce8d2e7e8d9bbef899001c5b9b712/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart"
+      ],
+      "decision_ref": "https://github.com/abedkilany/Ventio/commit/dce2efaf2efce8d2e7e8d9bbef899001c5b9b712",
+      "reason": "Coordinator ported and source-reviewed only the S070 core and detail-UI commits onto the current S058-integrated candidate; the older 167fec-based branch was not merged wholesale. Twelve authored cases remain NOT_RUN under D-W02-003. Required bulk-edit lifecycle regression is explicitly pending the S067 implementation; this is programming delivery only, not full S070 acceptance or verification."
     }
   ],
   "candidate_observation": {
     "schema": 1,
     "wave_id": "VADS-WAVE-02",
-    "candidate_sha": "21015315ec74c5b5c417c95ca22dc980054454db",
-    "candidate_tree": "33c816fed98381d1181bcd9a35c762503e77990b",
-    "commit_at": "2026-12-05T16:42:54+02:00",
-    "source_ref": "https://github.com/abedkilany/Ventio/compare/cd63ad7cde254cd5bc9b426726a176ac9eab16c7...21015315ec74c5b5c417c95ca22dc980054454db",
+    "candidate_sha": "dce2efaf2efce8d2e7e8d9bbef899001c5b9b712",
+    "candidate_tree": "fcbad99c88daf38871e6d872e1152d418ee5132c",
+    "commit_at": "2026-12-05T16:48:51+02:00",
+    "source_ref": "https://github.com/abedkilany/Ventio/compare/cd63ad7cde254cd5bc9b426726a176ac9eab16c7...dce2efaf2efce8d2e7e8d9bbef899001c5b9b712",
     "baseline_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "git_delta": {
       "product": {
-        "files": 29,
-        "added": 8540,
-        "deleted": 107
+        "files": 33,
+        "added": 9307,
+        "deleted": 111
       },
       "tests": {
-        "files": 20,
-        "added": 6961,
+        "files": 21,
+        "added": 7635,
         "deleted": 0
       }
     },
@@ -402,8 +420,8 @@
         "case_id": "S070-RECORD-LOCK01",
         "test_name": "S070-RECORD-LOCK01 trusted update rejects locked documents after reopen",
         "key": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart::S070-RECORD-LOCK01 trusted update rejects locked documents after reopen",
-        "source_sha": "167fec05d98f9ce6bde5693206536fc7bade7390",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/167fec05d98f9ce6bde5693206536fc7bade7390/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "source_sha": "dce2efaf2efce8d2e7e8d9bbef899001c5b9b712",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/dce2efaf2efce8d2e7e8d9bbef899001c5b9b712/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -412,8 +430,8 @@
         "case_id": "S070-DELETE-LOCK01",
         "test_name": "S070-DELETE-LOCK01 direct delete cannot bypass a submitted lifecycle lock",
         "key": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart::S070-DELETE-LOCK01 direct delete cannot bypass a submitted lifecycle lock",
-        "source_sha": "167fec05d98f9ce6bde5693206536fc7bade7390",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/167fec05d98f9ce6bde5693206536fc7bade7390/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "source_sha": "dce2efaf2efce8d2e7e8d9bbef899001c5b9b712",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/dce2efaf2efce8d2e7e8d9bbef899001c5b9b712/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -422,8 +440,8 @@
         "case_id": "S070-KANBAN-LOCK01",
         "test_name": "S070-KANBAN-LOCK01 Kanban restores a card when lifecycle blocks its move",
         "key": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart::S070-KANBAN-LOCK01 Kanban restores a card when lifecycle blocks its move",
-        "source_sha": "167fec05d98f9ce6bde5693206536fc7bade7390",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/167fec05d98f9ce6bde5693206536fc7bade7390/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "source_sha": "dce2efaf2efce8d2e7e8d9bbef899001c5b9b712",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/dce2efaf2efce8d2e7e8d9bbef899001c5b9b712/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -432,8 +450,8 @@
         "case_id": "S070-IMPORT-LOCK01",
         "test_name": "S070-IMPORT-LOCK01 CSV lifecycle failure rolls back the entire batch",
         "key": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart::S070-IMPORT-LOCK01 CSV lifecycle failure rolls back the entire batch",
-        "source_sha": "167fec05d98f9ce6bde5693206536fc7bade7390",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/167fec05d98f9ce6bde5693206536fc7bade7390/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "source_sha": "dce2efaf2efce8d2e7e8d9bbef899001c5b9b712",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/dce2efaf2efce8d2e7e8d9bbef899001c5b9b712/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -787,7 +805,7 @@
         "new_or_materially_updated": true
       }
     ],
-    "latest_commit_summary": "S059 workspace builder and S061 appearance customization integrated",
+    "latest_commit_summary": "S070 document lifecycle core and detail actions integrated with regression dependency noted",
     "source_only_stage_ids": [
       "056",
       "057",
