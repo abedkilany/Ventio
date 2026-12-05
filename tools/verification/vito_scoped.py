@@ -143,7 +143,7 @@ def promote_timing(baseline, candidate):
     for f, row in candidate["files"].items():
         if row.get("source_run") != run_id or row.get("source_commit") != commit:
             continue
-        if not re.fullmatch(r"test/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+_test\\.dart", f):
+        if not re.fullmatch(r"test/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+_test\.dart", f):
             raise ValueError("Invalid archived test path")
         old = result["files"].get(f, {})
         old_run = old.get("source_run", 0)
