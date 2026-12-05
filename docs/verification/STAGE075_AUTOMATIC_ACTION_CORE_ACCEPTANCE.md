@@ -120,3 +120,26 @@ denial, and no duplicate execution on a subsequent recovery call. Broader
 crash/restart duplicate-delivery, permission-revocation, and transaction-failure
 acceptance beyond these source assertions remain pending. No claim of S075
 acceptance is made.
+
+## Reachable app dispatch and outcome visibility (R2, authored NOT_RUN)
+
+`ExtensionDetailsPage` now exposes the explicit, bounded “Process pending
+automations” action only for an installed active local application. It calls
+`LocalApplicationService.recoverPendingLifecycleEvents(maxDeliveries: 25)`;
+the existing outbox dispatcher still claims and reauthorizes each event and
+keeps effects, receipt, and acknowledgement in its transaction. This is an
+on-demand app caller for the durable recovery path; it adds no timer, background
+worker, scheduler, or elevated identity.
+
+The page reports only aggregate completed, disabled, retry-scheduled, and
+dead-lettered counts. If the local identity is unavailable or recovery fails,
+the page shows a bounded localized message and does not expose exception text,
+event payloads, or record values. `S075-APP01` covers the reachable bounded
+caller and empty-queue result; `S075-APP02` covers identity-loss handling and
+safe failure visibility. Both are in
+`packages/ventio_native_client/test/application_builder/stage075_lifecycle_recovery_action_test.dart`
+and remain **NOT_RUN** under D-W02-003.
+
+The approved graph/event binding UI and lifecycle transaction integration are
+being completed in S072/S073. S075 source delivery remains contingent on those
+integrated prerequisites and the final source review.

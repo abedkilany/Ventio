@@ -1043,7 +1043,8 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.s071_run_rules': 'Run rules manually',
   'native.ui.s071_rules_unavailable':
       'Business rules are unavailable for the active local application.',
-  'native.ui.s072_draft_only_notice': 'This is a local draft. It does not activate or run actions.',
+  'native.ui.s072_draft_only_notice':
+      'This graph stays a local draft until you activate it. You can run it manually or configure approved after-commit event bindings.',
   'native.ui.s072_save_local_draft': 'Save local draft',
   'native.ui.s072_delete_local_draft': 'Delete local draft',
   'native.ui.s072_draft_saved': 'Condition/action draft saved on this device.',
@@ -1081,6 +1082,12 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.s074_mapping_deactivated': 'Mapping deactivated for this scope.',
   'native.ui.s074_apply_mapping': 'Apply data mapping',
   'native.ui.s074_refresh_mapping': 'Refresh mapped fields',
+  'native.ui.s075_process_pending': 'Process pending automations',
+  'native.ui.s075_no_pending': 'No pending automations were available.',
+  'native.ui.s075_recovery_summary':
+      '{value1} completed · {value2} disabled · {value3} retries scheduled · {value4} failed',
+  'native.ui.s075_recovery_unavailable':
+      'Pending automations could not be processed. Sign in again or review local access.',
   'native.ui.s074_mapping_applied': 'Data mapping applied.',
   'native.ui.s074_mapping_unavailable':
       'No active data mapping is available for this record.',

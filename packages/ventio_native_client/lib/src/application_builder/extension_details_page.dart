@@ -1722,6 +1722,38 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     }
   }
 
+  Future<void> _recoverPendingLifecycleEvents() async {
+    setState(() => _busy = true);
+    try {
+      final summary = await _applications.recoverPendingLifecycleEvents(
+        maxDeliveries: 25,
+      );
+      if (!mounted) return;
+      if (summary.dispatchCalls == 1 &&
+          summary.stopReason == LocalLifecycleRecoveryStopReason.noWork) {
+        _message(context.ventioText('native.ui.s075_no_pending'));
+        return;
+      }
+      _message(
+        context.ventioText(
+          'native.ui.s075_recovery_summary',
+          params: {
+            'value1': summary.completedCount,
+            'value2': summary.disabledCount,
+            'value3': summary.retryScheduledCount,
+            'value4': summary.deadLetteredCount,
+          },
+        ),
+      );
+    } on Object {
+      if (mounted) {
+        _message(context.ventioText('native.ui.s075_recovery_unavailable'));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   void _message(String value) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -1827,6 +1859,18 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                               onPressed: _busy ? null : _openBusinessRuleRunner,
                               icon: const Icon(Icons.rule_folder_outlined),
                               label: const VentioText('native.ui.s071_run_rules'),
+                            ),
+                          if (extension.isInstalled &&
+                              extension.state == ExtensionState.active)
+                            OutlinedButton.icon(
+                              key: const ValueKey('s075-process-pending'),
+                              onPressed: _busy
+                                  ? null
+                                  : _recoverPendingLifecycleEvents,
+                              icon: const Icon(Icons.play_circle_outline),
+                              label: const VentioText(
+                                'native.ui.s075_process_pending',
+                              ),
                             ),
                           OutlinedButton.icon(
                             onPressed: _busy ? null : _cloneApplication,
