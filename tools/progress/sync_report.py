@@ -20,7 +20,7 @@ URL = "https://github.com/abedkilany/Ventio/blob/"
 SHA = re.compile(r"^[0-9a-f]{40}$")
 CENTRAL = {"AUTO-VERIFIED", "HUMAN-ACCEPTED"}
 TEAM = {"ACTIVE", "WAITING", "BLOCKED", "DONE", "UNKNOWN", "HOLD", "PAUSED"}
-PROJECTION_VERSION = 12
+PROJECTION_VERSION = 13
 
 
 def require(condition, message):
@@ -540,8 +540,18 @@ def activate_wave(data, config, ledger):
     """Explicit owner-authorized boundary; never infer launch from a worker report."""
     wave, ids = config["wave_id"], config["stage_ids"]
     require(config["schema"] == 1 and re.fullmatch(r"VADS-WAVE-\d{2}", wave), "Invalid active wave configuration")
-    require(config["report_branch"] == "reports/vads-wave-"+wave[-2:] and
-            config["candidate_branch"] == "worker/vads-wave-"+wave[-2:], "Wrong configured branch")
+    pinned = config.get("ref_mode") == "PINNED_CLOSED_WAVE"
+    if pinned:
+        closure = ledger.get("mission_activity", {}).get("final_closure", {})
+        require(SHA.fullmatch(config["report_branch"]) and SHA.fullmatch(config["candidate_branch"]), "Invalid pinned refs")
+        require(data["owner_view"]["wave_id"] == wave, "Pinned closure cannot launch a wave")
+        require(closure.get("status") == "PROGRAMMING_CLOSED_VERIFICATION_DEFERRED" and
+                set(closure.get("stage_ids", [])) == set(ids) and
+                closure.get("candidate_sha") == config["candidate_branch"] and
+                ledger.get("candidate", {}).get("sha") == config["candidate_branch"], "Pinned report does not match closed wave")
+    else:
+        require(config["report_branch"] == "reports/vads-wave-"+wave[-2:] and
+                config["candidate_branch"] == "worker/vads-wave-"+wave[-2:], "Wrong configured branch")
     require(ledger["wave_id"] == wave and ledger.get("stage_ids", ids) == ids, "Wrong report wave or stage IDs")
     require(ledger.get("mission_activity",{}).get("base_sha") == config["base_sha"] and
             ledger.get("mission_activity",{}).get("base_tree") == config["base_tree"], "Wrong mission baseline")
@@ -549,6 +559,10 @@ def activate_wave(data, config, ledger):
     if owner["wave_id"] == wave:
         require(owner["stage_ids"] == ids, "Existing wave scope differs")
         owner.update(report_branch=config["report_branch"],candidate_branch=config["candidate_branch"])
+        if pinned:
+            owner["ref_mode"] = "PINNED_CLOSED_WAVE"
+        else:
+            owner.pop("ref_mode", None)
         return data
     require(owner["wave_id"] == config["previous_wave_id"], "Refusing unapproved wave transition")
     closure = owner.get("telemetry",{}).get("ledger",{}).get("mission_activity",{}).get("final_closure",{})
@@ -579,6 +593,8 @@ def main():
     require(SHA.fullmatch(report), "Invalid report ref")
     data = json.loads(DATA.read_text(encoding="utf-8"))
     config = json.loads((ROOT/"tools/progress/active-wave.json").read_text(encoding="utf-8"))
+    if config.get("ref_mode") == "PINNED_CLOSED_WAVE":
+        require(report == config["report_branch"], "Report ref differs from pinned closure")
     registry = json.loads((ROOT/"tools/progress/project-state.json").read_text(encoding="utf-8"))
     validate_registry(registry, data.get("project_state"))
     if (data.get("project_state") == registry

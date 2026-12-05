@@ -46,12 +46,15 @@
     "074": "جلب البيانات تلقائياً",
     "075": "الإجراءات التلقائية"
   },
-  "report_branch": "reports/vads-wave-02",
-  "candidate_branch": "worker/vads-wave-02",
+  "report_branch": "b3f93dfef2a5009191c8d6c39211c36060c13a07",
+  "candidate_branch": "d8f453279f5f3a1c6a4298789a48021997e4834c",
   "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
   "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
   "authorized_at": "2026-12-05T11:42:08+02:00",
   "accepted_baseline": 55,
   "initial_report": "37c1e6bbc21e59f0482590351943ae3c1e3c6807",
-  "authorization": "Owner authorized launch 2026-12-05; full regression remains HOLD"
+  "authorization": "Owner D-W02-010: Wave02 programming closed; product verification deferred until 99/99; no new wave launched",
+  "ref_mode": "PINNED_CLOSED_WAVE",
+  "archived_report_path": "docs/archive/reports/vads-wave-02/docs/management/mission",
+  "archive_ref_mode": "MAIN"
 }

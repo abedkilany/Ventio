@@ -32,6 +32,20 @@ class TransitionTests(unittest.TestCase):
         after=copy.deepcopy(data)
         activate_wave(data,cfg,ledger)
         self.assertEqual(data,after)
+    def test_pinned_closed_wave_preserves_acceptance(self):
+        data,cfg,ledger=fixture()
+        activate_wave(data,cfg,ledger)
+        before=copy.deepcopy(data["stages"])
+        cfg.update(ref_mode="PINNED_CLOSED_WAVE",report_branch=A,candidate_branch=B)
+        ledger["candidate"]={"sha":B}
+        ledger["mission_activity"]["final_closure"]={"status":"PROGRAMMING_CLOSED_VERIFICATION_DEFERRED","stage_ids":IDS,"candidate_sha":B}
+        activate_wave(data,cfg,ledger)
+        self.assertEqual(data["owner_view"]["report_branch"],A)
+        self.assertEqual(data["owner_view"]["ref_mode"],"PINNED_CLOSED_WAVE")
+        self.assertEqual(data["stages"],before)
+        cfg["candidate_branch"]=A
+        with self.assertRaises(ValueError):
+            activate_wave(data,cfg,ledger)
     def test_wrong_wave_rejected(self):
         data,cfg,ledger=fixture()
         ledger["wave_id"]="VADS-WAVE-01"

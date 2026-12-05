@@ -52,13 +52,11 @@ jobs:
           git config user.name "Ventio Dashboard Sync"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for attempt in 1 2 3 4 5; do
-            git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main +refs/heads/reports/vito-timing-history:refs/remotes/origin/reports/vito-timing-history
+            git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
             git reset --hard origin/main
-            report_branch=$(python3 -c 'import json,re; b=json.load(open("tools/progress/active-wave.json"))["report_branch"]; assert re.fullmatch(r"reports/vads-wave-[0-9]{2}",b); print(b)')
-            git fetch --no-tags --depth=1 origin "+refs/heads/$report_branch:refs/remotes/origin/$report_branch"
-            report=$(git rev-parse "refs/remotes/origin/$report_branch")
-            candidate_branch=$(python3 -c 'import json,re; b=json.load(open("tools/progress/active-wave.json"))["candidate_branch"]; assert re.fullmatch(r"worker/vads-wave-[0-9]{2}",b); print(b)')
-            git fetch --no-tags --depth=1 origin "+refs/heads/$candidate_branch:refs/remotes/origin/$candidate_branch"
+            report=$(python3 -c 'import json,re; c=json.load(open("tools/progress/active-wave.json")); assert c["ref_mode"]=="PINNED_CLOSED_WAVE"; b=c["report_branch"]; assert re.fullmatch(r"[0-9a-f]{40}",b); print(b)')
+            candidate=$(python3 -c 'import json,re; c=json.load(open("tools/progress/active-wave.json")); assert c["ref_mode"]=="PINNED_CLOSED_WAVE"; b=c["candidate_branch"]; assert re.fullmatch(r"[0-9a-f]{40}",b); print(b)')
+            git fetch --no-tags --depth=1 origin "$report" "$candidate"
             python3 tools/progress/test_sync_report.py
             python3 tools/progress/test_wave_transition.py
             python3 tools/progress/sync_report.py "$report"
@@ -67,7 +65,7 @@ jobs:
             python3 tools/progress/test_metrics_evidence.py
             python3 tools/verification/test_vito_metrics_record.py
             python3 tools/progress/test_dashboard_truth.py
-            python3 tools/progress/vims.py --archive-ref refs/remotes/origin/reports/vito-timing-history --candidate-ref "refs/remotes/origin/$candidate_branch"
+            python3 tools/progress/vims.py --archive-ref HEAD --candidate-ref "$candidate"
             python3 tools/progress/build_dashboard.py
             if git diff --quiet -- tools/progress/progress-data.json Progress.html; then
               echo "Dashboard already reconciled"
@@ -83,32 +81,3 @@ jobs:
           echo "::error::Dashboard publication failed after safe retries"
           exit 1
 
-  validate-vims:
-    if: ${{ github.event_name == 'workflow_dispatch' && github.ref_name != 'main' && github.ref_name != 'reports/vads-wave-01' && github.ref_name != 'reports/vito-timing-history' }}
-    permissions:
-      contents: read
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 1
-          persist-credentials: true
-      - name: Fetch immutable pre-Wave02 baseline
-        run: |
-          git fetch --no-tags --depth=1 origin ff05f26016d56b379de7cc1f6c048ce4f78a8a9e
-          git fetch --no-tags --depth=1 origin +refs/heads/reports/vito-timing-history:refs/remotes/origin/reports/vito-timing-history
-      - name: Verify VIMS and render dashboard snapshot without product tests
-        run: |
-          python3 tools/progress/test_vims.py
-          python3 tools/progress/test_metrics_evidence.py
-          python3 tools/verification/test_vito_metrics_record.py
-          python3 tools/progress/test_dashboard_truth.py
-          python3 tools/progress/vims.py --archive-ref refs/remotes/origin/reports/vito-timing-history --output /tmp/vims/progress-data.json
-          PYTHONPATH=tools/progress python3 -c 'import pathlib, build_dashboard as b; pathlib.Path("/tmp/vims/Progress.html").write_text(b.render(pathlib.Path("/tmp/vims/progress-data.json")),encoding="utf-8")'
-      - uses: actions/upload-artifact@v4
-        with:
-          name: vims-baseline
-          path: /tmp/vims/
-          if-no-files-found: error

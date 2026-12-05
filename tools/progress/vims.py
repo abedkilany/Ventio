@@ -42,6 +42,9 @@ def classify(path):
     p = pathlib.PurePosixPath(path)
     parts = [s.lower() for s in p.parts]
     name, ext = p.name.lower(), p.suffix.lower()
+    # Archived copies are immutable historical evidence, not active source.
+    if parts[:2] == ["docs", "archive"]:
+        return None
     if name in {"progress.html", "progress-data.json", "vito-history.json"}:
         return None
     if any(s in {"vendor","node_modules","build",".dart_tool","obj","__pycache__",
