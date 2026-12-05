@@ -1,0 +1,152 @@
+// S056 installed-page rendering assertions. Source only; execution is NOT_RUN.
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:ventio_core/ventio_core.dart';
+import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/application_runtime/page_layout_renderer.dart';
+import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
+
+const _moduleId = 'com.example.s056_runtime';
+const _namespace = 'extension.com_example_s056_runtime';
+const _scope = RecordScope(
+  organizationId: 's056-org',
+  companyId: 's056-company',
+  branchId: 's056-branch',
+);
+
+Map<String, dynamic> _docType() => {
+  'name': 'Order',
+  'moduleId': _moduleId,
+  'schemaVersion': 1,
+  'kind': 'operational',
+  'label': 'Order',
+  'labelKey': '$_namespace.order.label',
+  'operations': ['read', 'create', 'update', 'delete'],
+  'permissions': {
+    'read': '$_namespace.order.read',
+    'create': '$_namespace.order.create',
+    'update': '$_namespace.order.update',
+    'delete': '$_namespace.order.delete',
+  },
+  'fields': [
+    {
+      'name': 'title',
+      'type': 'text',
+      'required': true,
+      'maxLength': 80,
+      'label': 'Title',
+      'labelKey': '$_namespace.order.title',
+    },
+  ],
+  'ui': {
+    'listColumns': ['title'],
+    'formFields': ['title'],
+    'detailFields': ['title'],
+    'actions': {
+      'version': 1,
+      'items': [
+        {
+          'id': 'create-order',
+          'labelKey': '$_namespace.order.actions.label_4e6577206f72646572',
+          'placement': 'listToolbar',
+          'kind': 'createRecord',
+          'targetDocType': 'Order',
+        },
+      ],
+    },
+    'pageLayout': {
+      'version': 1,
+      'root': {
+        'id': 'root',
+        'type': 'container',
+        'direction': 'row',
+        'children': [
+          {
+            'id': 'orders',
+            'type': 'list',
+            'binding': {'moduleId': _moduleId, 'docType': 'Order'},
+          },
+          {
+            'id': 'create-form',
+            'type': 'form',
+            'binding': {'moduleId': _moduleId, 'docType': 'Order'},
+          },
+          {'id': 'caption', 'type': 'text', 'value': 'Installed orders'},
+          {'id': 'create-action', 'type': 'action', 'actionId': 'create-order'},
+        ],
+      },
+    },
+  },
+};
+
+Future<({Directory directory, LocalExtensionStore store, DocTypeDefinition definition})>
+_openInstalledPage() async {
+  final directory = await Directory.systemTemp.createTemp('s056-runtime-');
+  final store = await LocalExtensionStore.open(
+    factory: databaseFactoryFfiNoIsolate,
+    path: '${directory.path}${Platform.pathSeparator}workspace.sqlite3',
+    enforceLocalIdentity: false,
+  );
+  await store.createExtension(
+    moduleId: _moduleId,
+    displayName: 'S056 runtime',
+    description: 'Disposable page runtime fixture.',
+  );
+  await store.saveDocType(_docType());
+  final package = await store.exportLocalPackage(_moduleId);
+  await store.remove(_moduleId);
+  await store.installLocalPackage(package);
+  await store.activate(_moduleId);
+  final bundle = await store.readInstalledBundle(_moduleId);
+  return (
+    directory: directory,
+    store: store,
+    definition: bundle.docTypes.single,
+  );
+}
+
+void main() {
+  setUpAll(sqfliteFfiInit);
+
+  testWidgets(
+    'S056-RUNTIME01 installed layout responds to resizing and dispatches trusted actions',
+    (tester) async {
+      final fixture = await _openInstalledPage();
+      addTearDown(() async {
+        await fixture.store.close();
+        await fixture.directory.delete(recursive: true);
+      });
+      tester.view.physicalSize = const Size(1280, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: PageLayoutRenderer(
+            store: fixture.store,
+            applicationService: LocalApplicationService(fixture.store),
+            moduleId: _moduleId,
+            definition: fixture.definition,
+            scope: _scope,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Installed orders'), findsOneWidget);
+      expect(find.text('Order'), findsWidgets);
+      expect(find.byKey(const ValueKey('s056-action:create-action')), findsOneWidget);
+      tester.view.physicalSize = const Size(480, 900);
+      await tester.pumpAndSettle();
+      expect(find.text('Installed orders'), findsOneWidget);
+      expect(find.byKey(const ValueKey('s056-action:create-action')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('s056-action:create-action')));
+      await tester.pumpAndSettle();
+      expect(find.text('Title'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+}
