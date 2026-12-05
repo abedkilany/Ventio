@@ -1043,3 +1043,8 @@ Source identity inventory is disjoint: S074 record integration NATIVE10–15 and
 ## S074 onSourceChange transaction integration assigned — 2026-12-05T22:27:13+02:00
 
 The S070 task now includes invoking the live mapping coordinator before the ordinary source-update transaction commits, using trusted current actor and exact scope/source schema+revision/changed-field metadata. A mapping denial/stale result rolls the source write and outbox back with target writes; no-op updates do not emit a source change, and mapped target updates suppress recursive re-entry in bounded v1. S064's repository is adding same-transaction actor/session reauthorization and binding revision advancement. New source case ranges: S070 NATIVE31–34; S064 NATIVE35–36 if not already covered. No automated checks ran.
+
+ 
+## Execution deviation disclosed — 2026-12-05T22:28:25+02:00
+
+S063 disclosed an accidental git diff --check during source review in /workspace/Ventio-wave02-s074-application-service-api. It produced no output; exact timestamp and numeric exit status were not retained, and the command was not rerun. No product test or file mutation was reported. The worker was instructed to continue source-only work and run no further checks. All authored tests remain NOT_RUN.

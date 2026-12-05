@@ -1382,3 +1382,8 @@ Native identity ranges are coordinated and non-overlapping across the three impl
 ## S074 same-transaction source-change hookup — 2026-12-05T22:27:13+02:00
 
 The runtime record-integration lane now owns calling live refresh from ordinary successful source updates within the same SQLite transaction. Actor, scope, schema/revision, and changed fields come from the trusted mutation path. S064's binding resolver/reauthorizer advances revisions and validates current actor; mapped target re-entry remains suppressed to bound v1. All source identities remain NOT_RUN; no checks ran.
+
+ 
+## Source-check deviation disclosed — 2026-12-05T22:28:25+02:00
+
+One accidental git diff --check was reported from the S074 form-action worktree. It produced no output; exact time and numeric status are unknown and it was not rerun. No product tests ran. The worker remains under the source-only hold.

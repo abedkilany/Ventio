@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T22:27:13+02:00",
+  "updated_at": "2026-12-05T22:28:25+02:00",
   "candidate": {
     "sha": "74047c2797364659956f066569d84ca77342944d",
     "tree": "9ebad32a16e062f455bcd3a174740ce6eac072e7"
   },
   "runtime": {
-    "as_of": "2026-12-05T22:27:13+02:00",
+    "as_of": "2026-12-05T22:28:25+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -93,8 +93,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T22:27:13+02:00",
-        "latest_progress": "Service wrapper cases NATIVE21–25 are authored; explicit record-form action and active-list API wiring in progress. FORM01–04 reserved; no checks."
+        "observed_at": "2026-12-05T22:28:25+02:00",
+        "latest_progress": "FORM01–04 source cases and active-list wrapper authored; DynamicRecordFormPage action in progress. One accidental git diff --check during review produced no output; exact timestamp/numeric status unavailable. No further checks."
       }
     ],
     "owner_attention": {
@@ -3926,7 +3926,7 @@
       "start_at": "2026-12-05T22:17:38+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T22:27:13+02:00",
+      "observed_at": "2026-12-05T22:28:25+02:00",
       "candidate_sha": "74047c2797364659956f066569d84ca77342944d",
       "candidate_tree": "9ebad32a16e062f455bcd3a174740ce6eac072e7",
       "worktree": "/workspace/Ventio-wave02-s074-application-service-api",
@@ -3941,7 +3941,7 @@
         "LocalApplicationService active-list wrapper only if needed"
       ],
       "disposition": "S074_RECORD_FORM_ACTION_ASSIGNED",
-      "latest_status": "DynamicRecordFormPage and active list wrapper edits in progress; service cases NATIVE21–25 remain NOT_RUN. Manual action only for active exact-scope mappings; FORM01–04 reserved."
+      "latest_status": "FORM01–04 source identities and active-list service wrapper authored; UI integration continues. Worker disclosed one accidental git diff --check with no output; exact timestamp and exit status unknown; not rerun. No tests ran."
     }
   ],
   "stage_times": {
@@ -10782,7 +10782,7 @@
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T22:27:13+02:00",
+    "checkpoint_at": "2026-12-05T22:28:25+02:00",
     "same_wave": true,
     "candidate_sha": "74047c2797364659956f066569d84ca77342944d",
     "candidate_tree": "9ebad32a16e062f455bcd3a174740ce6eac072e7",
@@ -10801,7 +10801,19 @@
       "No release or merge to main authorized; dashboard remains automatic-projector-only."
     ],
     "dashboard_or_main_modified": true,
-    "main_change": "Main commit 9ca61ae73f24489aee9806d3ad4dfa933c0ec5db changes only tools/progress/project-state.json candidate_observation/test_source_additions. Registry revision/event remain 17; no dashboard files were edited."
+    "main_change": "Main commit 9ca61ae73f24489aee9806d3ad4dfa933c0ec5db changes only tools/progress/project-state.json candidate_observation/test_source_additions. Registry revision/event remain 17; no dashboard files were edited.",
+    "execution_deviations": [
+      {
+        "command": "git diff --check",
+        "worker": "/root/s063_preflight",
+        "worktree": "/workspace/Ventio-wave02-s074-application-service-api",
+        "output": "No output",
+        "exact_timestamp": "UNKNOWN",
+        "nearest_observation": "2026-12-05T22:28:25+02:00",
+        "exit_status": "UNKNOWN",
+        "classification": "Prohibited source check; no product test or file mutation reported; not rerun."
+      }
+    ]
   },
   "programming_delivery_registry": {
     "main_commit": "9ca61ae73f24489aee9806d3ad4dfa933c0ec5db",
