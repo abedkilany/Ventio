@@ -9,6 +9,50 @@ import 'support/wave2_fixtures.dart';
 DocTypeDefinition _definition() =>
     ExtensionBundle.fromJson(w2BundleJson()).docTypes.single;
 
+DocTypeDefinition _typedDefinition() {
+  final source = w2BundleJson();
+  final docType = (source['docTypes'] as List).single as Map<String, dynamic>;
+  docType['fields'] = [
+    {
+      'name': 'name',
+      'type': 'text',
+      'required': true,
+      'maxLength': 120,
+      'label': 'Name',
+      'labelKey': '$w2Label.name',
+    },
+    {
+      'name': 'amount',
+      'type': 'decimal',
+      'precision': 2,
+      'required': false,
+      'label': 'Amount',
+      'labelKey': '$w2Label.amount',
+    },
+    {
+      'name': 'effectiveDate',
+      'type': 'date',
+      'required': false,
+      'label': 'Effective date',
+      'labelKey': '$w2Label.effective_date',
+    },
+    {
+      'name': 'notes',
+      'type': 'text',
+      'required': false,
+      'maxLength': 120,
+      'label': 'Notes',
+      'labelKey': '$w2Label.notes',
+    },
+  ];
+  docType['ui'] = {
+    'listColumns': ['name'],
+    'formFields': ['name', 'amount', 'effectiveDate', 'notes'],
+    'detailFields': ['name', 'amount', 'effectiveDate', 'notes'],
+  };
+  return DocTypeDefinition.fromJson(docType);
+}
+
 Future<void> main() async {
   final cases = W2Cases();
 
@@ -184,6 +228,152 @@ Future<void> main() async {
           existingRecords: const {},
         ),
         code: 'IMPORT_FIELD_DENIED',
+      );
+    },
+  );
+
+  await cases.run(
+    'S068-CORE-05',
+    'S068',
+    'Local import preserves non-ASCII text and quoted delimiters',
+    () {
+      final preview = previewLocalCsvImport(
+        sourceBytes: utf8.encode('id,Name\nasset-unicode,"Zażółć, 東京"'),
+        delimiter: CsvImportDelimiter.comma,
+        definition: _definition(),
+        mapping: const {'Name': 'name'},
+        recordIdHeader: 'id',
+        matchMode: CsvImportMatchMode.createOnly,
+        scopeIdentity: 'scope',
+        writableFields: const {'name'},
+        existingRecords: const {},
+      );
+      w2Expect(preview.canApply, 'Unicode row was rejected');
+      w2Equal(
+        preview.rows.single.patchValues['name'],
+        'Zażółć, 東京',
+        'Unicode or quoted comma was changed',
+      );
+    },
+  );
+
+  await cases.run(
+    'S068-CORE-06',
+    'S068',
+    'Local import reports malformed rows and rejects malformed CSV quoting',
+    () {
+      final mismatch = previewLocalCsvImport(
+        sourceBytes: utf8.encode('id,Name\nasset-1,Valid\nasset-2'),
+        delimiter: CsvImportDelimiter.comma,
+        definition: _definition(),
+        mapping: const {'Name': 'name'},
+        recordIdHeader: 'id',
+        matchMode: CsvImportMatchMode.createOnly,
+        scopeIdentity: 'scope',
+        writableFields: const {'name'},
+        existingRecords: const {},
+      );
+      w2Expect(!mismatch.canApply, 'A short row was applyable');
+      w2Equal(mismatch.rows.last.sourceRow, 3, 'Source row number changed');
+      w2Expect(
+        mismatch.rows.last.errors.contains('COLUMN_COUNT_MISMATCH'),
+        'Short row error was not reported',
+      );
+      w2Contract(
+        () => previewLocalCsvImport(
+          sourceBytes: utf8.encode('id,Name\nasset-1,"unterminated'),
+          delimiter: CsvImportDelimiter.comma,
+          definition: _definition(),
+          mapping: const {'Name': 'name'},
+          recordIdHeader: 'id',
+          matchMode: CsvImportMatchMode.createOnly,
+          scopeIdentity: 'scope',
+          writableFields: const {'name'},
+          existingRecords: const {},
+        ),
+        code: 'INVALID_CSV',
+      );
+    },
+  );
+
+  await cases.run(
+    'S068-CORE-07',
+    'S068',
+    'Local import parses decimal and date values and retains null cells',
+    () {
+      final preview = previewLocalCsvImport(
+        sourceBytes: utf8.encode(
+          'id,Name,Amount,Effective date,Notes\n'
+          'asset-typed,Crème,1234.50,2026-12-05,',
+        ),
+        delimiter: CsvImportDelimiter.comma,
+        definition: _typedDefinition(),
+        mapping: const {
+          'Name': 'name',
+          'Amount': 'amount',
+          'Effective date': 'effectiveDate',
+          'Notes': 'notes',
+        },
+        recordIdHeader: 'id',
+        matchMode: CsvImportMatchMode.createOnly,
+        scopeIdentity: 'scope',
+        defaultTimeUtc: DateTime.utc(2026, 12, 5),
+        writableFields: const {'name', 'amount', 'effectiveDate', 'notes'},
+        existingRecords: const {},
+      );
+      w2Expect(preview.canApply, 'Valid typed row was rejected');
+      w2Equal(preview.rows.single.patchValues['name'], 'Crème', 'Unicode changed');
+      w2Equal(preview.rows.single.patchValues['amount'], 1234.5, 'Decimal changed');
+      w2Equal(
+        preview.rows.single.patchValues['effectiveDate'],
+        '2026-12-05',
+        'Date text changed',
+      );
+      w2Expect(
+        preview.rows.single.patchValues.containsKey('notes') &&
+            preview.rows.single.patchValues['notes'] == null,
+        'An empty cell did not remain null',
+      );
+    },
+  );
+
+  await cases.run(
+    'S068-CORE-08',
+    'S068',
+    'Local import accepts the bounded fixture and rejects one row over the limit',
+    () {
+      String sourceWithRows(int rowCount) {
+        final source = StringBuffer('id,Name\n');
+        for (var index = 0; index < rowCount; index++) {
+          source.writeln('asset-$index,Name $index');
+        }
+        return source.toString();
+      }
+
+      CsvImportPreview preview(int rowCount) => previewLocalCsvImport(
+        sourceBytes: utf8.encode(sourceWithRows(rowCount)),
+        delimiter: CsvImportDelimiter.comma,
+        definition: _definition(),
+        mapping: const {'Name': 'name'},
+        recordIdHeader: 'id',
+        matchMode: CsvImportMatchMode.createOnly,
+        scopeIdentity: 'scope',
+        defaultTimeUtc: DateTime.utc(2026, 12, 5),
+        writableFields: const {'name'},
+        existingRecords: const {},
+      );
+
+      final maximum = preview(StructuredCsv.maxRows);
+      w2Expect(maximum.canApply, 'The supported row limit was rejected');
+      w2Equal(maximum.rows.length, StructuredCsv.maxRows, 'Rows were dropped');
+      w2Equal(
+        maximum.rows.last.recordId,
+        'asset-${StructuredCsv.maxRows - 1}',
+        'Final bounded row was changed',
+      );
+      w2Contract(
+        () => preview(StructuredCsv.maxRows + 1),
+        code: 'CSV_LIMIT',
       );
     },
   );

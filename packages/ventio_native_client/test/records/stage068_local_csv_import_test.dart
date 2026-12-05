@@ -20,8 +20,9 @@ const _ownerUsername = 's068_owner';
 const _ownerPassword = 'S068-local-import-owner-password';
 const _newAssetId = '11111111-1111-4111-8111-111111111111';
 const _existingAssetId = '22222222-2222-4222-8222-222222222222';
+const _referenceTargetId = '33333333-3333-4333-8333-333333333333';
 
-Map<String, dynamic> _docType({bool uniqueName = false}) => {
+Map<String, dynamic> _docType({bool uniqueName = false, bool reference = false}) => {
   'name': 'Asset',
   'moduleId': _moduleId,
   'schemaVersion': 1,
@@ -43,6 +44,15 @@ Map<String, dynamic> _docType({bool uniqueName = false}) => {
       'label': 'Amount',
       'labelKey': 'extension.com_example_s068_import.asset.amount',
     },
+    if (reference)
+      {
+        'name': 'parent',
+        'type': 'reference',
+        'referenceTo': 'Asset',
+        'required': false,
+        'label': 'Parent',
+        'labelKey': 'extension.com_example_s068_import.asset.parent',
+      },
   ],
   if (uniqueName)
     'uniqueConstraints': [
@@ -61,8 +71,8 @@ Map<String, dynamic> _docType({bool uniqueName = false}) => {
   },
   'ui': {
     'listColumns': ['name'],
-    'formFields': ['name', 'amount'],
-    'detailFields': ['name', 'amount'],
+    'formFields': ['name', 'amount', if (reference) 'parent'],
+    'detailFields': ['name', 'amount', if (reference) 'parent'],
   },
   'label': 'Asset',
   'labelKey': 'extension.com_example_s068_import.asset.title',
@@ -74,7 +84,7 @@ void main() {
 
   setUpAll(sqfliteFfiInit);
 
-  Future<void> openStore({bool uniqueName = false}) async {
+  Future<void> openStore({bool uniqueName = false, bool reference = false}) async {
     store = await LocalExtensionStore.open(
       factory: databaseFactoryFfi,
       path: '${directory.path}${Platform.pathSeparator}workspace.sqlite3',
@@ -96,7 +106,9 @@ void main() {
       displayName: 'S068 local import',
       description: 'Synthetic S068 fixture.',
     );
-    await store.saveDocType(_docType(uniqueName: uniqueName));
+    await store.saveDocType(
+      _docType(uniqueName: uniqueName, reference: reference),
+    );
     await store.activate(_moduleId);
   }
 
@@ -267,4 +279,83 @@ void main() {
       isNull,
     );
   });
+
+  test(
+    'S068-NATIVE-04 reference errors roll back and a corrected import can retry',
+    () async {
+      await openStore(reference: true);
+      final definition = DocTypeDefinition.fromJson(
+        _docType(reference: true),
+      );
+      const source = 'id,Name,Parent\n$_newAssetId,Imported,missing-parent';
+
+      final invalidPreview = await LocalCsvImportService.preview(
+        store: store,
+        moduleId: _moduleId,
+        definition: definition,
+        scope: _scope,
+        sourceBytes: utf8.encode(source),
+        delimiter: CsvImportDelimiter.comma,
+        recordIdHeader: 'id',
+        mapping: const {'Name': 'name', 'Parent': 'parent'},
+        matchMode: CsvImportMatchMode.createOnly,
+        writableFields: const {'name', 'parent'},
+      );
+      expect(invalidPreview.canApply, isTrue);
+      final rejected = await store.applyLocalCsvImport(
+        preview: invalidPreview,
+        scope: _scope,
+      );
+      expect(rejected.committed, isFalse);
+      expect(rejected.attempted, 1);
+      expect(rejected.failed, 1);
+      expect(rejected.rows.single.errorCode, 'INVALID_REFERENCE');
+      expect(
+        await store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: _newAssetId,
+          scope: _scope,
+        ),
+        isNull,
+      );
+
+      await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        recordId: _referenceTargetId,
+        values: const {'name': 'Parent'},
+      );
+      final retryPreview = await LocalCsvImportService.preview(
+        store: store,
+        moduleId: _moduleId,
+        definition: definition,
+        scope: _scope,
+        sourceBytes: utf8.encode(
+          'id,Name,Parent\n$_newAssetId,Imported,$_referenceTargetId',
+        ),
+        delimiter: CsvImportDelimiter.comma,
+        recordIdHeader: 'id',
+        mapping: const {'Name': 'name', 'Parent': 'parent'},
+        matchMode: CsvImportMatchMode.createOnly,
+        writableFields: const {'name', 'parent'},
+      );
+      final retried = await store.applyLocalCsvImport(
+        preview: retryPreview,
+        scope: _scope,
+      );
+      expect(retried.committed, isTrue);
+      expect(retried.succeeded, 1);
+      expect(retried.failed, 0);
+      final imported = await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: _newAssetId,
+        scope: _scope,
+      );
+      expect(imported?.values['name'], 'Imported');
+      expect(imported?.values['parent'], _referenceTargetId);
+    },
+  );
 }
