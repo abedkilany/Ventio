@@ -701,6 +701,14 @@ class LocalExtensionStore
     creatableFields: creatableFields,
   );
 
+  Future<CsvImportApplyReport> applyLocalCsvImport({
+    required CsvImportPreview preview,
+    required RecordScope scope,
+  }) => _recordOperations.applyLocalCsvImport(
+    preview: preview,
+    scope: scope,
+  );
+
   Future<LocalExtensionRecord> updateRecord({
     required String moduleId,
     required String docTypeName,

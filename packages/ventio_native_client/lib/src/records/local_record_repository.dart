@@ -22,25 +22,165 @@ bool _sameNullableStringSet(Set<String>? left, Set<String>? right) {
   return left.length == right.length && left.containsAll(right);
 }
 
+class _LocalCsvImportAbort implements Exception {
+  const _LocalCsvImportAbort(this.report);
+  final CsvImportApplyReport report;
+}
+
+/// A repository view which binds its nested create/update use cases to the
+/// import's already-open transaction. It never opens or closes a connection.
+class _LocalTransactionView implements LocalStoreTransactionBoundary {
+  const _LocalTransactionView(this._parent, this._transaction);
+
+  final LocalStoreTransactionBoundary _parent;
+  final Transaction _transaction;
+
+  @override
+  String get databasePath => _parent.databasePath;
+  @override
+  String get writeQueueKey => _parent.writeQueueKey;
+  @override
+  void ensureOpen() => _parent.ensureOpen();
+  @override
+  Future<T> withDatabaseExecutor<T>(
+    Future<T> Function(DatabaseExecutor executor) action,
+  ) => action(_transaction);
+  @override
+  Future<T> runRetryingWrite<T>(
+    Future<T> Function(Transaction transaction) action,
+  ) => action(_transaction);
+  @override
+  Future<T> runReadTransaction<T>(
+    Future<T> Function(Transaction transaction) action,
+  ) => action(_transaction);
+  @override
+  Future<T> withWriteQueue<T>(String databaseKey, Future<T> Function() action) =>
+      action();
+  @override
+  Future<void> close() async {}
+}
+
+/// Re-resolves permission checks against the active import transaction.
+/// Record mutation use cases call the non-executor authorization method first;
+/// routing it to the transaction avoids querying the same SQLite handle from
+/// outside its open transaction.
+class _LocalTransactionAuthorizationView
+    implements LocalOperationAuthorizationPort {
+  const _LocalTransactionAuthorizationView(this._parent, this._transaction);
+
+  final LocalOperationAuthorizationPort _parent;
+  final Transaction _transaction;
+
+  @override
+  LocalWorkspaceSession? get authenticatedLocalSession =>
+      _parent.authenticatedLocalSession;
+
+  @override
+  Future<void> requireLocalPermission(String permission) =>
+      _parent.requireLocalPermissionWithin(_transaction, permission);
+
+  @override
+  Future<void> requireLocalPermissionWithin(
+    DatabaseExecutor executor,
+    String permission,
+  ) =>
+      _parent.requireLocalPermissionWithin(executor, permission);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+String _csvImportErrorCode(Object error) => switch (error) {
+  ExtensionStoreException(:final code) => code,
+  ContractError(:final code) => code,
+  FormatException() => 'INVALID_CSV',
+  _ => 'IMPORT_FAILED',
+};
+
+String _csvImportScopeIdentity(RecordScope scope) => canonicalJson({
+  'organizationId': scope.organizationId,
+  'companyId': scope.companyId,
+  'branchId': scope.branchId,
+});
+
+CsvImportApplyReport _csvImportFailureReport(
+  Iterable<CsvImportPreviewRow> sourceRows,
+  String errorCode,
+) {
+  final rows = sourceRows.toList(growable: false);
+  return CsvImportApplyReport(
+    attempted: rows.length,
+    succeeded: 0,
+    failed: rows.length,
+    committed: false,
+    rows: [
+      for (final row in rows)
+        CsvImportRowResult(
+          sourceRow: row.sourceRow,
+          recordId: row.recordId,
+          operation: row.operation,
+          status: 'FAILED',
+          errorCode: row.errors.isEmpty ? errorCode : row.errors.first,
+        ),
+    ],
+  );
+}
+
+CsvImportApplyReport _csvImportApplyFailureReport(
+  List<CsvImportPreviewRow> sourceRows,
+  int failedSourceRow,
+  String errorCode,
+) => CsvImportApplyReport(
+  attempted: sourceRows.length,
+  succeeded: 0,
+  failed: sourceRows.length,
+  committed: false,
+  rows: [
+    for (final row in sourceRows)
+      CsvImportRowResult(
+        sourceRow: row.sourceRow,
+        recordId: row.recordId,
+        operation: row.operation,
+        status: row.sourceRow == failedSourceRow
+            ? 'FAILED'
+            : row.sourceRow < failedSourceRow
+            ? 'ROLLED_BACK'
+            : 'NOT_ATTEMPTED',
+        errorCode: row.sourceRow == failedSourceRow
+            ? errorCode
+            : row.sourceRow < failedSourceRow
+            ? 'IMPORT_ROLLED_BACK'
+            : 'IMPORT_ABORTED',
+      ),
+  ],
+);
+
 /// Owns local record persistence use cases and executor-scoped record data.
 /// Transaction and authorization boundaries remain those of the original
 /// public operations.
 class LocalRecordRepository
     implements LocalRecordDataPort, LocalRecordOperationsPort {
   const LocalRecordRepository({
-    required this._transactions,
-    required this._identity,
-    required this._identityIds,
-    required this._schema,
-    this._permissions,
+    required LocalStoreTransactionBoundary transactions,
+    required LocalOperationAuthorizationPort identity,
+    required LocalIdentityGenerationPort identityIds,
+    required LocalSchemaReadPort schema,
+    LocalRecordPermissionsRepository? permissions,
     this.fieldPermissions,
-    required this._enforceLocalIdentity,
-    required this._numbering,
-    required this._clock,
+    required bool enforceLocalIdentity,
+    required LocalNumberingPort numbering,
+    required DateTime Function() clock,
     this.auditEvents,
     this.revisionHistory,
     this.sharedOperationPolicy,
-  });
+  }) : _transactions = transactions,
+       _identity = identity,
+       _identityIds = identityIds,
+       _schema = schema,
+       _permissions = permissions,
+       _enforceLocalIdentity = enforceLocalIdentity,
+       _numbering = numbering,
+       _clock = clock;
 
   final LocalStoreTransactionBoundary _transactions;
   final LocalOperationAuthorizationPort _identity;
@@ -140,6 +280,177 @@ class LocalRecordRepository
         formSession: formSession,
       );
     });
+  }
+
+  @override
+  Future<CsvImportApplyReport> applyLocalCsvImport({
+    required CsvImportPreview preview,
+    required RecordScope scope,
+  }) async {
+    _transactions.ensureOpen();
+    scope.validate();
+    if (!preview.canApply) {
+      return _csvImportFailureReport(preview.rows, 'INVALID_IMPORT_PREVIEW');
+    }
+    if (preview.rows.isEmpty) {
+      return CsvImportApplyReport(
+        attempted: 0,
+        succeeded: 0,
+        failed: 0,
+        committed: false,
+        rows: const [],
+      );
+    }
+    try {
+      return await _transactions.runRetryingWrite((transaction) async {
+        final scopedRepository = LocalRecordRepository(
+          transactions: _LocalTransactionView(_transactions, transaction),
+          identity: _LocalTransactionAuthorizationView(_identity, transaction),
+          identityIds: _identityIds,
+          schema: _schema,
+          permissions: _permissions,
+          fieldPermissions: fieldPermissions,
+          enforceLocalIdentity: _enforceLocalIdentity,
+          numbering: _numbering,
+          clock: _clock,
+          // Denial auditing starts a separate transaction by design. The
+          // import remains atomic and reports the denial; it must not attempt
+          // a nested writer while this transaction is open.
+          auditEvents: null,
+          revisionHistory: revisionHistory,
+          sharedOperationPolicy: sharedOperationPolicy,
+        );
+        final metadata = await _schema.loadActiveDocType(
+          transaction,
+          preview.moduleId,
+          preview.docTypeName,
+        );
+        final definition = DocTypeDefinition.fromJson(metadata);
+        if (definition.schemaVersion != preview.schemaVersion) {
+          throw _LocalCsvImportAbort(
+            _csvImportFailureReport(preview.rows, 'SCHEMA_CHANGED'),
+          );
+        }
+
+        Map<String, CsvImportExistingRecord> existing = {};
+        try {
+          final parsed = StructuredCsv.decodeUtf8Bytes(
+            preview.sourceBytes,
+            delimiter: preview.delimiter,
+          );
+          final headers = parsed.first;
+          final idIndex = headers.indexOf(preview.recordIdHeader);
+          if (idIndex < 0) {
+            throw const ContractError(
+              'INVALID_IMPORT_MAPPING',
+              'The record ID column is unavailable.',
+            );
+          }
+          final recordIds = <String>{
+            for (final row in parsed.skip(1))
+              if (row.length == headers.length &&
+                  RegExp(r'^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$').hasMatch(
+                    row[idIndex],
+                  ))
+                row[idIndex],
+          };
+          for (final recordId in recordIds) {
+            final record = await scopedRepository.getRecord(
+              moduleId: preview.moduleId,
+              docTypeName: preview.docTypeName,
+              recordId: recordId,
+              scope: scope,
+            );
+            if (record != null) {
+              existing[recordId] = CsvImportExistingRecord(
+                recordId: record.recordId,
+                revision: record.revision,
+                values: record.values,
+              );
+            }
+          }
+          final refreshed = previewLocalCsvImport(
+            sourceBytes: preview.sourceBytes,
+            delimiter: preview.delimiter,
+            definition: definition,
+            mapping: preview.mapping,
+            recordIdHeader: preview.recordIdHeader,
+            matchMode: preview.matchMode,
+            scopeIdentity: _csvImportScopeIdentity(scope),
+            defaultTimeUtc: preview.defaultTimeUtc,
+            writableFields: preview.writableFields,
+            existingRecords: existing,
+          );
+          if (!refreshed.canApply || !preview.equivalentTo(refreshed)) {
+            throw _LocalCsvImportAbort(
+              _csvImportFailureReport(preview.rows, 'PREVIEW_STALE'),
+            );
+          }
+          for (final row in refreshed.rows) {
+            try {
+              switch (row.operation) {
+                case CsvImportOperation.create:
+                  await scopedRepository.createRecord(
+                    moduleId: preview.moduleId,
+                    docTypeName: preview.docTypeName,
+                    scope: scope,
+                    values: Map<String, dynamic>.of(row.patchValues),
+                    recordId: row.recordId,
+                    _defaultTimeOverride: preview.defaultTimeUtc,
+                  );
+                  break;
+                case CsvImportOperation.update:
+                  await scopedRepository.updateRecord(
+                    moduleId: preview.moduleId,
+                    docTypeName: preview.docTypeName,
+                    recordId: row.recordId,
+                    scope: scope,
+                    expectedRevision: row.expectedRevision!,
+                    values: Map<String, dynamic>.of(row.patchValues),
+                  );
+                  break;
+                case CsvImportOperation.none:
+                  throw const ContractError(
+                    'INVALID_IMPORT_PREVIEW',
+                    'A preview row has no import operation.',
+                  );
+              }
+            } on _LocalCsvImportAbort {
+              rethrow;
+            } on Object catch (error) {
+              throw _LocalCsvImportAbort(
+                _csvImportApplyFailureReport(refreshed.rows, row.sourceRow, _csvImportErrorCode(error)),
+              );
+            }
+          }
+          return CsvImportApplyReport(
+            attempted: refreshed.rows.length,
+            succeeded: refreshed.rows.length,
+            failed: 0,
+            committed: true,
+            rows: [
+              for (final row in refreshed.rows)
+                CsvImportRowResult(
+                  sourceRow: row.sourceRow,
+                  recordId: row.recordId,
+                  operation: row.operation,
+                  status: 'SUCCEEDED',
+                ),
+            ],
+          );
+        } on _LocalCsvImportAbort {
+          rethrow;
+        } on Object catch (error) {
+          throw _LocalCsvImportAbort(
+            _csvImportFailureReport(preview.rows, _csvImportErrorCode(error)),
+          );
+        }
+      });
+    } on _LocalCsvImportAbort catch (abort) {
+      return abort.report;
+    } on Object catch (error) {
+      return _csvImportFailureReport(preview.rows, _csvImportErrorCode(error));
+    }
   }
 
   @override
@@ -876,6 +1187,7 @@ class LocalRecordRepository
     required RecordScope scope,
     required Map<String, dynamic> values,
     required String recordId,
+    DateTime? _defaultTimeOverride,
     Iterable<String>? readableFields,
     Iterable<String>? writableFields,
     Iterable<String>? creatableFields,
@@ -901,7 +1213,7 @@ class LocalRecordRepository
         );
         final definition = DocTypeDefinition.fromJson(metadata);
         _schema.requireOperation(definition, 'create');
-        final creationTime = _clock();
+        final creationTime = _defaultTimeOverride ?? _clock();
         final malformedConditionSources = _malformedConditionalDependencyNames(
           definition,
           values,

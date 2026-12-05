@@ -1,0 +1,232 @@
+// S068 source-only native local-import tests. NOT_RUN pending Coordinator authorization.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:ventio_core/ventio_core.dart';
+import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/records/local_csv_import_dialog.dart';
+
+const _moduleId = 'com.example.s068_import';
+const _scope = RecordScope(
+  organizationId: 'org-import',
+  companyId: 'company-import',
+  branchId: 'branch-import',
+);
+
+Map<String, dynamic> _docType({bool uniqueName = false}) => {
+  'name': 'Asset',
+  'moduleId': _moduleId,
+  'schemaVersion': 1,
+  'kind': 'operational',
+  'operations': ['read', 'create', 'update', 'delete'],
+  'fields': [
+    {
+      'name': 'name',
+      'type': 'text',
+      'required': true,
+      'maxLength': 120,
+      'label': 'Name',
+      'labelKey': 'extension.com_example_s068_import.asset.name',
+    },
+    {
+      'name': 'amount',
+      'type': 'integer',
+      'required': false,
+      'label': 'Amount',
+      'labelKey': 'extension.com_example_s068_import.asset.amount',
+    },
+  ],
+  if (uniqueName)
+    'uniqueConstraints': [
+      {
+        'id': 'unique-name',
+        'fields': ['name'],
+        'collation': 'binary',
+        'nullsDistinct': true,
+      },
+    ],
+  'permissions': {
+    'read': 'extension.com_example_s068_import.asset.read',
+    'create': 'extension.com_example_s068_import.asset.create',
+    'update': 'extension.com_example_s068_import.asset.update',
+    'delete': 'extension.com_example_s068_import.asset.delete',
+  },
+  'ui': {
+    'listColumns': ['name'],
+    'formFields': ['name', 'amount'],
+    'detailFields': ['name', 'amount'],
+  },
+  'label': 'Asset',
+  'labelKey': 'extension.com_example_s068_import.asset.title',
+};
+
+void main() {
+  late Directory directory;
+  late LocalExtensionStore store;
+
+  setUpAll(sqfliteFfiInit);
+
+  Future<void> openStore({bool uniqueName = false}) async {
+    store = await LocalExtensionStore.open(
+      factory: databaseFactoryFfi,
+      path: '${directory.path}${Platform.pathSeparator}workspace.sqlite3',
+      enforceLocalIdentity: false,
+      clock: () => DateTime.utc(2026, 12, 5),
+    );
+    await store.createExtension(
+      moduleId: _moduleId,
+      displayName: 'S068 local import',
+      description: 'Synthetic S068 fixture.',
+    );
+    await store.saveDocType(_docType(uniqueName: uniqueName));
+    await store.activate(_moduleId);
+  }
+
+  setUp(() async {
+    directory = await Directory.systemTemp.createTemp('ventio_s068_import_');
+  });
+
+  tearDown(() async {
+    await store.close();
+    await directory.delete(recursive: true);
+  });
+
+  test('S068-NATIVE-01 local import atomically creates and updates exact IDs', () async {
+    await openStore();
+    await store.createRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      scope: _scope,
+      recordId: 'existing',
+      values: const {'name': 'Before', 'amount': 1},
+    );
+    final preview = await LocalCsvImportService.preview(
+      store: store,
+      moduleId: _moduleId,
+      definition: DocTypeDefinition.fromJson(_docType()),
+      scope: _scope,
+      sourceBytes: utf8.encode('id,Name,Amount\nnew-asset,New,2\nexisting,After,3'),
+      delimiter: CsvImportDelimiter.comma,
+      recordIdHeader: 'id',
+      mapping: const {'Name': 'name', 'Amount': 'amount'},
+      matchMode: CsvImportMatchMode.createOrUpdateByRecordId,
+      writableFields: const {'name', 'amount'},
+    );
+    expect(preview.canApply, isTrue);
+    expect(preview.rows.map((row) => row.operation), [
+      CsvImportOperation.create,
+      CsvImportOperation.update,
+    ]);
+    expect(preview.rows.last.expectedRevision, 1);
+
+    final report = await store.applyLocalCsvImport(
+      preview: preview,
+      scope: _scope,
+    );
+    expect(report.committed, isTrue);
+    expect(report.attempted, 2);
+    expect(report.succeeded, 2);
+    expect(report.failed, 0);
+    final created = await store.getRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: 'new-asset',
+      scope: _scope,
+    );
+    final updated = await store.getRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: 'existing',
+      scope: _scope,
+    );
+    expect(created?.values, {'name': 'New', 'amount': 2});
+    expect(updated?.revision, 2);
+    expect(updated?.values, {'name': 'After', 'amount': 3});
+  });
+
+  test('S068-NATIVE-02 a changed revision invalidates preview before writes', () async {
+    await openStore();
+    final original = await store.createRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      scope: _scope,
+      recordId: 'existing',
+      values: const {'name': 'Before'},
+    );
+    final preview = await LocalCsvImportService.preview(
+      store: store,
+      moduleId: _moduleId,
+      definition: DocTypeDefinition.fromJson(_docType()),
+      scope: _scope,
+      sourceBytes: utf8.encode('id,Name\nnew-asset,New\nexisting,After'),
+      delimiter: CsvImportDelimiter.comma,
+      recordIdHeader: 'id',
+      mapping: const {'Name': 'name'},
+      matchMode: CsvImportMatchMode.createOrUpdateByRecordId,
+      writableFields: const {'name'},
+    );
+    await store.updateRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: original.recordId,
+      scope: _scope,
+      expectedRevision: 1,
+      values: const {'name': 'Concurrent edit'},
+    );
+
+    final report = await store.applyLocalCsvImport(
+      preview: preview,
+      scope: _scope,
+    );
+    expect(report.committed, isFalse);
+    expect(report.succeeded, 0);
+    expect(report.failed, 2);
+    expect(report.rows.map((row) => row.errorCode), everyElement('PREVIEW_STALE'));
+    expect(
+      await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'new-asset',
+        scope: _scope,
+      ),
+      isNull,
+    );
+  });
+
+  test('S068-NATIVE-03 a later unique conflict rolls back all imported rows', () async {
+    await openStore(uniqueName: true);
+    final preview = await LocalCsvImportService.preview(
+      store: store,
+      moduleId: _moduleId,
+      definition: DocTypeDefinition.fromJson(_docType(uniqueName: true)),
+      scope: _scope,
+      sourceBytes: utf8.encode('id,Name\nfirst,Same\nsecond,Same'),
+      delimiter: CsvImportDelimiter.comma,
+      recordIdHeader: 'id',
+      mapping: const {'Name': 'name'},
+      matchMode: CsvImportMatchMode.createOnly,
+      writableFields: const {'name'},
+    );
+    expect(preview.canApply, isTrue);
+    final report = await store.applyLocalCsvImport(
+      preview: preview,
+      scope: _scope,
+    );
+    expect(report.committed, isFalse);
+    expect(report.attempted, 2);
+    expect(report.succeeded, 0);
+    expect(report.failed, 2);
+    expect(report.rows.map((row) => row.status), ['ROLLED_BACK', 'FAILED']);
+    expect(
+      await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'first',
+        scope: _scope,
+      ),
+      isNull,
+    );
+  });
+}

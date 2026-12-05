@@ -11,6 +11,7 @@ import '../platform/attachments/local_record_attachment_service.dart';
 import '../platform/localization/app_localization.dart';
 import 'dynamic_record_details_page.dart';
 import 'dynamic_record_form_page.dart';
+import '../records/local_csv_import_dialog.dart';
 
 const _gridPageSize = 50;
 const _gridMaximumRecords = 1000;
@@ -873,6 +874,20 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     if (changed == true) await _loadPage(reset: true);
   }
 
+  Future<void> _importCsv() async {
+    final committed = await showDialog<bool>(
+      context: context,
+      builder: (context) => LocalCsvImportDialog(
+        store: widget.store,
+        moduleId: widget.moduleId,
+        definition: widget.definition,
+        scope: widget.scope,
+        writableFields: Set.unmodifiable(_writableFields),
+      ),
+    );
+    if (committed == true && mounted) await _loadPage(reset: true);
+  }
+
   Widget _cell(LocalExtensionRecord record, LocalGridColumnPreference column) {
     final fieldName = column.fieldName;
     final field = _field(fieldName);
@@ -971,6 +986,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   Widget build(BuildContext context) {
     final columns = _visibleColumns;
     final canCreate = widget.definition.operations.contains('create');
+    final canImport = _writableFields.isNotEmpty &&
+        (widget.definition.operations.contains('create') ||
+            widget.definition.operations.contains('update'));
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.definition.pageTitle),
@@ -990,6 +1008,12 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                 }),
                 label: Text(label),
               ),
+          IconButton(
+            key: const ValueKey('s068-local-csv-import'),
+            tooltip: 'Import CSV',
+            onPressed: _loading || !canImport ? null : _importCsv,
+            icon: const Icon(Icons.file_upload_outlined),
+          ),
           IconButton(
             tooltip: 'Refresh records',
             onPressed: _loading ? null : _loadPage,

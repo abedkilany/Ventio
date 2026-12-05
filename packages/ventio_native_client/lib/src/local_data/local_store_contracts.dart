@@ -151,6 +151,11 @@ abstract interface class LocalRecordDataPort {
 /// Public record use cases with their original authorization and transaction
 /// semantics. Low-level executor-scoped data remains on LocalRecordDataPort.
 abstract interface class LocalRecordOperationsPort {
+  Future<CsvImportApplyReport> applyLocalCsvImport({
+    required CsvImportPreview preview,
+    required RecordScope scope,
+  });
+
   Future<LocalExtensionRecord> createRecord({
     required String moduleId,
     required String docTypeName,
