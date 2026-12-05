@@ -19,7 +19,7 @@ URL = "https://github.com/abedkilany/Ventio/blob/"
 SHA = re.compile(r"^[0-9a-f]{40}$")
 CENTRAL = {"AUTO-VERIFIED", "HUMAN-ACCEPTED"}
 TEAM = {"ACTIVE", "WAITING", "BLOCKED", "DONE", "UNKNOWN", "HOLD", "PAUSED"}
-PROJECTION_VERSION = 8
+PROJECTION_VERSION = 9
 
 
 def require(condition, message):
@@ -138,14 +138,15 @@ def task_label(task):
 
 
 def runtime_view(ledger, wave_ids, markdown, previous, warnings):
-    r = ledger.get("runtime") or {}
+    r = copy.deepcopy(ledger.get("runtime") or {})
     report_at, section = last_checkpoint(markdown)
     at = max((x for x in (ledger["updated_at"], report_at) if x), key=stamp)
     tasks = ledger.get("tasks", [])
     old = previous.get("developers", [])
     unknown = {"status":"UNKNOWN","message_ar":"لا توجد حالة تدخل مؤكدة."}
     def open_task(t):
-        return not t.get("delivery_at") and not t.get("integration_at")
+        state=t.get("disposition") or ""
+        return not t.get("delivery_at") and not t.get("integration_at") and not any(x in state for x in ("DELIVERED","INTEGRATED","RESOLVED","FAILED","CLOSED"))
     def valid_worker(w):
         if w.get("status") not in TEAM or w.get("slot") not in (1,2,3):
             return False
@@ -153,9 +154,31 @@ def runtime_view(ledger, wave_ids, markdown, previous, warnings):
             return True
         return any(t.get("task_id")==w.get("task_id") and t.get("agent_id")==w.get("id")
                    and t.get("stage_id")==w.get("stage") and t.get("stage_id") in wave_ids
-                   and open_task(t) for t in tasks)
-    # Primary: fresh structured observation. Validate the roster without blocking other metrics.
+                   and t.get("attempt",1)==w.get("attempt",1) and open_task(t) for t in tasks)
+    # Normalize the actual coordinator vocabulary, not arbitrary statuses.
+    manager = r.get("manager") or {}
+    if manager.get("status") == "COORDINATING":
+        manager["status"] = "ACTIVE"
+    r["manager"] = manager
     dev = r.get("developers") or []
+    for w in dev:
+        if w.get("status") == "ACTIVE_IMPLEMENTATION":
+            w["status"] = "ACTIVE"
+        tid = w.get("task_id")
+        if isinstance(tid,str):
+            m = re.fullmatch(r"(.+)/(\d+)",tid)
+            if m:
+                w["task_id"], w["attempt"] = m[1], int(m[2])
+        if w.get("status") == "ACTIVE":
+            matches = [t for t in tasks if t.get("task_id")==w.get("task_id")
+                       and t.get("attempt",1)==w.get("attempt",1) and t.get("agent_id")==w.get("id")
+                       and t.get("stage_id")==w.get("stage") and open_task(t)]
+            if len(matches)==1:
+                w.setdefault("task_ar",task_label(matches[0]))
+    # An empty roster is not evidence of active workers; preserve unknown slots.
+    if r.get("developers") == [] and manager.get("status") in TEAM and r.get("as_of") and stamp(r["as_of"]) == stamp(at):
+        dev = [dict(slot=i,id=None,status="UNKNOWN",stage=None,task_ar="لا تكليف نشط مثبت في هذا التقرير",started_at=None) for i in (1,2,3)]
+    # Primary: fresh structured observation. Validate the roster without blocking other metrics.
     if (r.get("as_of") and stamp(r["as_of"]) == stamp(at) and len(dev)==3
             and {w.get("slot") for w in dev}=={1,2,3} and all(valid_worker(w) for w in dev)
             and len({w["id"] for w in dev if w["status"]=="ACTIVE"})==sum(w["status"]=="ACTIVE" for w in dev)
@@ -298,6 +321,64 @@ def normalize_ledger(raw, wave_ids, warnings):
     ledger["result_ledger"]=results
     return ledger
 
+def scoped_result_evidence(ledger, warnings):
+    """Unique observed case evidence, not final-candidate or central acceptance."""
+    inv=ledger["test_source_inventory"]
+    by_identity={}
+    for c in inv["cases"]:
+        if all(isinstance(c.get(k),str) and c[k] for k in ("case_id","package","source_path","test_name")):
+            k=(c["package"],c["source_path"],c["case_id"])
+            by_identity.setdefault(k,[]).append(c)
+    rows=ledger["result_ledger"].get("case_results",[])
+    attempts={}
+    rejected=0
+    for r in rows:
+        if not isinstance(r,dict):
+            rejected+=1
+            continue
+        cs=by_identity.get((r.get("package"),r.get("path"),r.get("case_id")),[])
+        sha=r.get("candidate_sha")
+        run=r.get("run_id")
+        n=r.get("attempt")
+        outcome=r.get("outcome")
+        if (len(cs)!=1 or r.get("wave_id")!=ledger["wave_id"] or not isinstance(sha,str)
+                or not SHA.fullmatch(sha) or not isinstance(run,str) or not run.strip()
+                or type(n) is not int or n<1 or not isinstance(outcome,str)):
+            rejected+=1
+            continue
+        c=cs[0]
+        if r.get("full_case_name") not in (c["test_name"],c["case_id"]+" "+c["test_name"]):
+            rejected+=1
+            continue
+        key=(run,n,c["key"])
+        attempts.setdefault(key,set()).add((sha,outcome))
+    passed,executed,failed,skipped=set(),set(),set(),set()
+    for (_,_,case),values in attempts.items():
+        if len(values)!=1:
+            rejected+=1
+            continue
+        _,outcome=next(iter(values))
+        if outcome=="PASS":
+            passed.add(case); executed.add(case)
+        elif outcome=="SKIP":
+            skipped.add(case)
+        elif outcome=="FAIL" or outcome.startswith(("FAIL_","FAILED_TEST_","TIMEOUT_")):
+            failed.add(case); executed.add(case)
+        # Compile errors, setup errors and NOT_RUN are not executed assertions.
+    if rejected:
+        warnings.append("scoped results: "+str(rejected)+" records not matched to canonical identities or conflicting; excluded")
+    stages={}
+    for c in inv["cases"]:
+        s=stages.setdefault(c["stage_id"],dict(written=0,pass_evidence=0,executed=0))
+        s["written"]+=1
+        s["pass_evidence"]+=int(c["key"] in passed)
+        s["executed"]+=int(c["key"] in executed)
+    return dict(known_written=inv["known_subtotal"],pass_evidence=len(passed),executed=len(executed),
+                failure_evidence=len(failed),without_pass_after_failure=len(failed-passed),skip_evidence=len(skipped),
+                stages=stages,coverage="partial; observed distinct case evidence across recorded revisions, not final candidate acceptance",
+                rejected=rejected,observed=bool(rows),complete=False)
+
+
 def project(data, ledger, queue, report, markdown):
     before = copy.deepcopy(data)
     owner = data["owner_view"]
@@ -410,6 +491,7 @@ def project(data, ledger, queue, report, markdown):
                    inventory_complete=inventory["complete"], counted_at=ledger_at,
                    evidence_refs=[evidence+"telemetry.json",evidence+"TASK_QUEUE.md"],
                    workflow_runs={k:runs.get(k) for k in ("success","failed","cancelled","active")})
+    metrics["scoped_evidence"] = scoped_result_evidence(ledger,warnings)
     for k in ("executed_cases","passed_cases","failed_cases","skipped_cases"):
         metrics[k] = None
     data.update(updated_at=at, active_stage=active, active_task=owner["current_summary_ar"],
