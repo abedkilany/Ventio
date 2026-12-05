@@ -221,7 +221,9 @@ void main() {
     testWidgets('role denial hides calendar records and event details', (
       tester,
     ) async {
-      final temporary = await Directory.systemTemp.createTemp('s064-calendar-');
+      final temporary = (await tester.runAsync(
+        () => Directory.systemTemp.createTemp('s064-calendar-'),
+      ))!;
       final store = (await tester.runAsync(
         () => LocalExtensionStore.open(
           factory: databaseFactoryFfiNoIsolate,
@@ -262,7 +264,9 @@ void main() {
     testWidgets('create and update event use the validated record form', (
       tester,
     ) async {
-      final temporary = await Directory.systemTemp.createTemp('s064-calendar-');
+      final temporary = (await tester.runAsync(
+        () => Directory.systemTemp.createTemp('s064-calendar-'),
+      ))!;
       final store = (await tester.runAsync(
         () => LocalExtensionStore.open(
           factory: databaseFactoryFfiNoIsolate,
