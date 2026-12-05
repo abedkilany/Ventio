@@ -939,3 +939,9 @@ S064 has drafted the S072 activation request contract: at most 64 automatic defi
 S064's activation request/API source is drafted: immutable automatic action list capped at 64, exact scope required iff nonempty, unique trigger and automation versions, enabled afterCommit only, exact active graph identity, and Core validation. The S072 trace records atomic S072/S073 persistence.
 
 S063 has started `local_lifecycle_action_executor.dart`. It is adding a separate transaction-bound S072 graph execution path because the public manual runner owns its own retryable transaction, which cannot be nested under dispatcher acknowledgement. No blocker reported; ETA about 20 minutes through authored tests/trace/commit. S056 is authoring the separate activation binding test source. All tests remain NOT_RUN.
+
+## S072/S073 activation API integrated; S074 authoring lane assigned — 2026-12-05T21:42:27+02:00
+
+Candidate `ce520daae32aa1ff7a5ad38f476c0ae265ce2486` integrates the atomic activation request/API commit `671f10c`. It snapshots at most 64 definitions, requires exact `automaticActionScope` iff nonempty, and validates uniqueness, enabled afterCommit phase, graph revision and Core contract. S056 has authored four S075-NATIVE07–10 cases in a new test file; all NOT_RUN.
+
+The completed API worker `/root/s064_calendar` is now assigned W02-S074-MAPPING-AUTHORING/1 on a fresh isolated worktree (confirmation pending): build the mapping editor, identity-scoped bounded draft store, authoring entry, and focused source tests; saving drafts must not activate or execute. S063 continues the S075 transaction-bound automatic action executor. S056 continues binding activation tests. Three worker slots are active on non-overlapping paths; no checks run.

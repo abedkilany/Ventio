@@ -1290,3 +1290,7 @@ The activation request contract and focused test matrix are aligned across the t
 ### S075 execution path started — 2026-12-05T21:40:01+02:00
 
 A new Native executor file is now present. The implementation will share the dispatch transaction with action effects and acknowledgement rather than nesting the manual runner transaction. The activation API request/trace is drafted, and four focused binding tests are being authored. No automated check ran.
+
+## S074 mapping authoring added to parallel roster — 2026-12-05T21:42:27+02:00
+
+The S072/S073 activation request API is integrated on candidate ce520da. S075 executor and binding tests continue; a third independent lane now builds S074's user-facing mapping editor and bounded identity-scoped local drafts with source tests, without executing or activating drafts. All authored tests remain NOT_RUN.
