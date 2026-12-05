@@ -1058,6 +1058,38 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.s072_nested_group': 'Nested condition group',
   'native.ui.s072_nest_condition': 'Nest with another condition',
   'native.ui.s072_existing_condition': 'Existing condition expression',
+  'native.ui.s074_open_mapping': 'Data mappings',
+  'native.ui.s074_data_mapping_editor': 'Data mapping draft',
+  'native.ui.s074_mapping_draft_only': 'Local draft only',
+  'native.ui.s074_mapping_draft_only_body':
+      'This mapping is saved only as a user draft. It does not activate, execute, or change the installed package.',
+  'native.ui.s074_mapping_id': 'Mapping ID',
+  'native.ui.s074_reference_field': 'Reference field',
+  'native.ui.s074_source_field': 'Readable source field',
+  'native.ui.s074_target_field': 'Writable target field',
+  'native.ui.s074_semantics': 'Value behavior',
+  'native.ui.s074_snapshot': 'Snapshot on reference selection',
+  'native.ui.s074_live': 'Live value',
+  'native.ui.s074_refresh_policy': 'Live refresh policy',
+  'native.ui.s074_manual_refresh': 'Manual refresh',
+  'native.ui.s074_on_source_change': 'On source change',
+  'native.ui.s074_live_mapping_authoring_notice':
+      'Source-change delivery is an authoring policy; automatic refresh remains pending.',
+  'native.ui.s074_add_copy_rule': 'Add field copy',
+  'native.ui.s074_copy_rules': 'Field copy rules',
+  'native.ui.s074_no_copy_rules': 'No fields are mapped yet.',
+  'native.ui.s074_save_draft': 'Save mapping draft',
+  'native.ui.s074_delete_draft': 'Delete mapping draft',
+  'native.ui.s074_mapping_draft_saved': 'Data mapping draft saved on this device.',
+  'native.ui.s074_mapping_draft_deleted': 'Data mapping draft deleted.',
+  'native.ui.s074_mapping_catalog_unavailable':
+      'The active schema or current field permissions are unavailable.',
+  'native.ui.s074_mapping_catalog_changed':
+      'The current schema or field permissions changed. Refresh the authoring catalog before saving.',
+  'native.ui.s074_mapping_rule_limit_or_duplicate':
+      'Each target field can be mapped once, up to the supported rule limit.',
+  'native.ui.s074_no_authorized_reference_fields':
+      'No current writable reference field with readable source fields is available.',
   'native.ui.s072_field': 'Field',
   'native.ui.s072_operator': 'Operator',
   'native.ui.s072_value': 'Value',

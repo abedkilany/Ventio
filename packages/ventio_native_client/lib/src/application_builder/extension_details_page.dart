@@ -28,6 +28,7 @@ import 'builder_reports_and_widgets.dart'
         builderDependencyVersionRange;
 import 'builder_support.dart';
 import 'condition_action_graph_editor_page.dart';
+import 'data_mapping_editor_page.dart';
 import 'local_business_rule_run_page.dart';
 import 'doctype_builder_page.dart' show DocTypeBuilderPage, DynamicDocTypePage;
 import '../application_runtime/dynamic_record_calendar_page.dart';
@@ -493,6 +494,262 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         workspaceId: session.workspaceId,
         userId: session.userId,
       );
+    } on Object catch (error) {
+      if (mounted) _message(error.toString());
+    }
+  }
+
+  String _mappingRecordAlias(String prefix, String moduleId, String docType) =>
+      '${prefix}_${sha256.convert(utf8.encode('$moduleId/$docType')).toString().substring(0, 12)}';
+
+  DataMappingEditorResource _mappingEditorResource({
+    required DocTypeDefinition definition,
+    required String recordAlias,
+    required Set<String> readableFields,
+    required Set<String> writableFields,
+  }) {
+    final fields = <DataMappingFieldDefinition>[];
+    final labels = <String, String>{};
+    for (final field in definition.fields) {
+      if (BusinessRuleValueType.fromFieldType(field.type) == null) continue;
+      final referenceModuleId = field.type == 'reference'
+          ? field.referenceModuleId ?? definition.moduleId
+          : null;
+      final referenceDocType = field.type == 'reference'
+          ? field.referenceTo
+          : null;
+      if (field.type == 'reference' &&
+          (referenceModuleId == null || referenceDocType == null)) {
+        continue;
+      }
+      fields.add(
+        DataMappingFieldDefinition(
+          name: field.name,
+          type: field.type,
+          readable:
+              field.readPermission == null && readableFields.contains(field.name),
+          writable: field.writePermission == null &&
+              !field.readOnly &&
+              field.calculation == null &&
+              writableFields.contains(field.name),
+          relatedModuleId: referenceModuleId,
+          relatedDocTypeName: referenceDocType,
+          enumValues: field.enumValues,
+        ),
+      );
+      labels[field.name] = field.label;
+    }
+    if (fields.isEmpty) {
+      throw const ContractError(
+        'DATA_MAPPING_UNAVAILABLE',
+        'The current DocType has no supported scalar or reference fields.',
+      );
+    }
+    return DataMappingEditorResource(
+      definition: DataMappingResourceDefinition(
+        recordAlias: recordAlias,
+        moduleId: definition.moduleId,
+        docTypeName: definition.name,
+        fields: fields,
+      ),
+      label: definition.label,
+      fieldLabels: labels,
+    );
+  }
+
+  Future<DataMappingEditorCatalog> _loadDataMappingCatalog(
+    String targetDocTypeName, {
+    required String workspaceId,
+    required String userId,
+  ) async {
+    final session = widget.store.authenticatedLocalSession;
+    if (session == null ||
+        session.workspaceId != workspaceId ||
+        session.userId != userId) {
+      throw const ContractError(
+        'DATA_MAPPING_DRAFT_AUTH_REQUIRED',
+        'The authenticated local user changed while authoring the mapping.',
+      );
+    }
+    await widget.store.requireLocalPermission('platform.extensions.read');
+    await widget.store.requireLocalPermission('platform.extensions.manage');
+    await widget.store.requireLocalPermission('platform.records.read');
+    await widget.store.requireLocalPermission('platform.records.update');
+
+    Future<ExtensionBundle> requireActiveBundle(String moduleId) async {
+      final extension = await _applications.getExtension(moduleId);
+      if (extension == null ||
+          !extension.isInstalled ||
+          extension.state != ExtensionState.active) {
+        throw const ContractError(
+          'DATA_MAPPING_UNAVAILABLE',
+          'A source or target application is not currently active.',
+        );
+      }
+      final bundle = await widget.store.readInstalledBundle(moduleId);
+      if (bundle.moduleId != moduleId || bundle.version != extension.version) {
+        throw const ContractError(
+          'DATA_MAPPING_UNAVAILABLE',
+          'A source or target installed package is unavailable.',
+        );
+      }
+      return bundle;
+    }
+
+    final targetBundle = await requireActiveBundle(widget.moduleId);
+    final targetMetadata = await _applications.getDocType(
+      widget.moduleId,
+      targetDocTypeName,
+    );
+    if (targetMetadata == null ||
+        !targetBundle.docTypeJson.any(
+          (item) => item['name'] == targetDocTypeName,
+        )) {
+      throw const ContractError(
+        'DATA_MAPPING_UNAVAILABLE',
+        'The target DocType is not in the active installed package.',
+      );
+    }
+    final targetDefinition = DocTypeDefinition.fromJson(targetMetadata);
+    if (!targetDefinition.operations.contains('read') ||
+        !targetDefinition.operations.contains('update')) {
+      throw const ContractError(
+        'DATA_MAPPING_UNAVAILABLE',
+        'The target DocType does not allow current read and update operations.',
+      );
+    }
+    final targetReadable = await widget.store.readableLocalFieldNames(
+      moduleId: widget.moduleId,
+      docTypeName: targetDocTypeName,
+    );
+    final targetWritable = await widget.store.writableLocalGridFieldNames(
+      moduleId: widget.moduleId,
+      docTypeName: targetDocTypeName,
+    );
+    final targetAlias = _mappingRecordAlias(
+      'target',
+      widget.moduleId,
+      targetDocTypeName,
+    );
+    final targetResource = _mappingEditorResource(
+      definition: targetDefinition,
+      recordAlias: targetAlias,
+      readableFields: targetReadable,
+      writableFields: targetWritable,
+    );
+
+    final references = <DataMappingEditorReferenceChoice>[];
+    for (final field in targetDefinition.fields.where(
+      (item) => item.type == 'reference',
+    )) {
+      final relatedDocType = field.referenceTo;
+      final relatedModule = field.referenceModuleId ?? widget.moduleId;
+      if (relatedDocType == null ||
+          !targetReadable.contains(field.name) ||
+          field.readOnly ||
+          field.calculation != null ||
+          field.writePermission != null ||
+          !targetWritable.contains(field.name)) {
+        continue;
+      }
+      try {
+        final sourceBundle = await requireActiveBundle(relatedModule);
+        final sourceMetadata = await _applications.getDocType(
+          relatedModule,
+          relatedDocType,
+        );
+        if (sourceMetadata == null ||
+            !sourceBundle.docTypeJson.any(
+              (item) => item['name'] == relatedDocType,
+            )) {
+          continue;
+        }
+        final sourceDefinition = DocTypeDefinition.fromJson(sourceMetadata);
+        if (!sourceDefinition.operations.contains('read')) continue;
+        final sourceReadable = await widget.store.readableLocalFieldNames(
+          moduleId: relatedModule,
+          docTypeName: relatedDocType,
+        );
+        final sourceAlias = _mappingRecordAlias(
+          'source',
+          relatedModule,
+          relatedDocType,
+        );
+        final sourceResource = _mappingEditorResource(
+          definition: sourceDefinition,
+          recordAlias: sourceAlias,
+          readableFields: sourceReadable,
+          writableFields: const {},
+        );
+        if (!sourceResource.definition.fields.any(
+          (candidate) =>
+              candidate.type != 'reference' && candidate.readable,
+        )) {
+          continue;
+        }
+        references.add(
+          DataMappingEditorReferenceChoice(
+            reference: BusinessRuleFieldReference(
+              recordAlias: targetAlias,
+              moduleId: widget.moduleId,
+              docTypeName: targetDocTypeName,
+              fieldName: field.name,
+            ),
+            label: '${targetDefinition.label} · ${field.label} → ${sourceDefinition.label}',
+            source: sourceResource,
+          ),
+        );
+      } on ExtensionStoreException {
+        // A source permission or package failure hides the choice entirely.
+        continue;
+      } on ContractError {
+        continue;
+      }
+    }
+    if (references.length > maxDataMappingResources) {
+      throw const ContractError(
+        'DATA_MAPPING_UNAVAILABLE',
+        'The current reference catalog exceeds the local bound.',
+      );
+    }
+    return DataMappingEditorCatalog(
+      target: targetResource,
+      references: references,
+    );
+  }
+
+  Future<void> _openDataMappingEditor(Map<String, dynamic> metadata) async {
+    try {
+      await widget.store.requireLocalPermission('platform.extensions.manage');
+      final targetDocTypeName = metadata['name'];
+      if (targetDocTypeName is! String) {
+        throw const ContractError(
+          'DATA_MAPPING_UNAVAILABLE',
+          'The target DocType is unavailable.',
+        );
+      }
+      final session = widget.store.authenticatedLocalSession;
+      if (session == null ||
+          session.workspaceId.isEmpty ||
+          session.userId.isEmpty) {
+        throw const ContractError(
+          'DATA_MAPPING_DRAFT_AUTH_REQUIRED',
+          'Sign in to a local workspace before authoring a mapping draft.',
+        );
+      }
+      await DataMappingEditorPage.open(
+        context: context,
+        moduleId: widget.moduleId,
+        docTypeName: targetDocTypeName,
+        loadCatalog: () => _loadDataMappingCatalog(
+          targetDocTypeName,
+          workspaceId: session.workspaceId,
+          userId: session.userId,
+        ),
+        workspaceId: session.workspaceId,
+        userId: session.userId,
+      );
+      if (mounted) await _reauthorizeVisibleState();
     } on Object catch (error) {
       if (mounted) _message(error.toString());
     }
@@ -1629,6 +1886,18 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                                   ),
                                   if (extension.isInstalled &&
                                       extension.state == ExtensionState.active) ...[
+                                  TextButton.icon(
+                                    key: ValueKey(
+                                      's074-open-mapping-${metadata['name']}',
+                                    ),
+                                    onPressed: _busy
+                                        ? null
+                                        : () => _openDataMappingEditor(metadata),
+                                    icon: const Icon(Icons.compare_arrows),
+                                    label: const VentioText(
+                                      'native.ui.s074_open_mapping',
+                                    ),
+                                  ),
                                   if (metadata['fields'] is List &&
                                       (metadata['fields'] as List)
                                           .whereType<Map>()

@@ -122,6 +122,48 @@ Authored Native identities in
 All five identities are **NOT_RUN**; test cases use an adapter fake and do not
 substitute for integration evidence with the actual local record service.
 
+## Native mapping authoring source
+
+`packages/ventio_native_client/lib/src/application_builder/data_mapping_editor_page.dart`
+adds a local draft-only editor reachable from each active, installed DocType
+card in Extension Details. The editor exposes the selected target's supported
+reference fields and a bounded current source/target scalar field catalog. The
+Extension Details loader requires the authenticated workspace/user to remain
+unchanged, current extension read/manage and record read/update permissions,
+active installed source/target packages, current DocType membership, and the
+current S043 field projections. Fields with additional schema read/write
+permission requirements are excluded because this editor does not resolve
+those custom permissions. A changed or unavailable catalog fails closed; it
+does not trust a previously displayed field list for save or rule addition.
+
+`LocalDataMappingDraftStore` stores only Core v1 mapping JSON in a bounded
+device-local file keyed by workspace, user, module and target DocType. It
+validates the Core definition on load and save, isolates users/workspaces,
+rejects malformed/oversized/symlinked file paths, and keeps a recoverable
+previous draft during replacement. Saving or deleting a draft does not
+activate or execute a mapping and does not edit installed package metadata.
+Snapshot mappings use reference-selection refresh. Live mappings require an
+explicit manual or source-change refresh policy; the UI states that automatic
+source-change delivery remains pending. Runtime execution, durable active
+mapping state, and source-change subscription remain outside this authoring
+slice.
+
+Authored editor/draft source identities in
+`packages/ventio_native_client/test/application_builder/stage074_data_mapping_editor_test.dart`:
+
+- `S074-EDITOR01` authorized scalar selection and draft-only snapshot save.
+- `S074-EDITOR02` live mapping requires an explicit refresh policy and labels
+  automatic source-change delivery as pending.
+- `S074-EDITOR03` current catalog is reloaded before save and a revoked source
+  field prevents persistence.
+- `S074-EDITOR04` workspace/user isolation and malformed/oversized draft
+  rejection.
+- `S074-EDITOR05` failed replacement preserves the last good draft.
+
+All five editor identities are **NOT_RUN**. They are authored source only and
+do not establish UI execution, persistence acceptance, or S074 acceptance.
+The existing Core and Native executor identities above remain **NOT_RUN**.
+
 ## Prerequisites and pending Native work
 
 Roadmap prerequisites S010, S013, S042, S043, and S071 remain the governing
