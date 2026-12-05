@@ -8,6 +8,7 @@ import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_builder/extension_details_page.dart';
 import 'package:ventio_native_client/src/application_builder/local_business_rule_run_page.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
 
 const _moduleId = 'com.example.s071_rule_route';
 const _username = 's071_rule_route_owner';
@@ -55,7 +56,10 @@ class _Fixture {
   final LocalExtensionStore store;
 }
 
-Future<_Fixture> _openFixture({required bool activate}) async {
+Future<_Fixture> _openFixture({
+  required bool activate,
+  bool disableAfterActivation = false,
+}) async {
   final directory = await Directory.systemTemp.createTemp('s071_route_');
   final store = await LocalExtensionStore.open(
     factory: databaseFactoryFfiNoIsolate,
@@ -76,7 +80,10 @@ Future<_Fixture> _openFixture({required bool activate}) async {
     description: 'Synthetic route fixture.',
   );
   await store.saveDocType(_assetDefinition());
-  if (activate) await store.activate(_moduleId);
+  if (activate) {
+    await store.activate(_moduleId);
+    if (disableAfterActivation) await store.disable(_moduleId);
+  }
   return _Fixture(directory, store);
 }
 
@@ -105,10 +112,15 @@ void main() {
     (tester) async {
       final fixture = await _openFixture(activate: true);
       addTearDown(() => _closeFixture(fixture));
+      final service = LocalApplicationService(fixture.store);
+      final extension = await fixture.store.getExtension(_moduleId);
+      expect(extension?.isInstalled, isTrue);
+      expect(extension?.state, ExtensionState.active);
       await tester.pumpWidget(
         MaterialApp(
           home: ExtensionDetailsPage(
             store: fixture.store,
+            applicationService: service,
             moduleId: _moduleId,
             scope: _scope,
           ),
@@ -121,15 +133,27 @@ void main() {
       await tester.tap(entry);
       await tester.pumpAndSettle();
 
-      expect(find.byType(LocalBusinessRuleRunPage), findsOneWidget);
+      final runPage = tester.widget<LocalBusinessRuleRunPage>(
+        find.byType(LocalBusinessRuleRunPage),
+      );
+      expect(identical(runPage.store, fixture.store), isTrue);
+      expect(identical(runPage.applicationService, service), isTrue);
+      expect(runPage.moduleId, _moduleId);
+      expect(runPage.scope, _scope);
     },
   );
 
   testWidgets(
-    'S071-ROUTE02 inactive and preview-only applications have no run entry',
+    'S071-ROUTE02 installed but disabled and preview-only applications have no run entry',
     (tester) async {
-      final fixture = await _openFixture(activate: false);
+      final fixture = await _openFixture(
+        activate: true,
+        disableAfterActivation: true,
+      );
       addTearDown(() => _closeFixture(fixture));
+      final extension = await fixture.store.getExtension(_moduleId);
+      expect(extension?.isInstalled, isTrue);
+      expect(extension?.state, ExtensionState.disabled);
       await tester.pumpWidget(
         MaterialApp(
           home: ExtensionDetailsPage(
@@ -152,6 +176,105 @@ void main() {
       expect(find.byType(LocalApplicationPreviewPage), findsOneWidget);
       expect(entry, findsNothing);
       expect(find.byType(LocalBusinessRuleRunPage), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'S071-ROUTE03 extension read denial blocks a stale runner entry',
+    (tester) async {
+      final fixture = await _openFixture(activate: true);
+      addTearDown(() => _closeFixture(fixture));
+      final memberRole = (await fixture.store.listLocalRoles()).singleWhere(
+        (role) => role.isDefaultMemberRole,
+      );
+      await fixture.store.setLocalRolePermission(
+        roleId: memberRole.roleId,
+        permission: 'platform.extensions.read',
+        effect: LocalPermissionEffect.deny,
+      );
+      final memberUser = await fixture.store.createLocalUser(
+        username: 's071_rule_route_member',
+        displayName: 'S071 Restricted Member',
+        password: 'S071-rule-route-member-password',
+      );
+      final memberPermissions = await fixture.store.resolveLocalUserPermissions(
+        userId: memberUser.userId,
+      );
+      expect(
+        memberPermissions.allows('platform.extensions.read'),
+        isFalse,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ExtensionDetailsPage(
+            store: fixture.store,
+            moduleId: _moduleId,
+            scope: _scope,
+          ),
+        ),
+      );
+      final entry = find.byKey(const ValueKey('s071-open-runner'));
+      await _waitFor(tester, entry);
+      fixture.store.signOutLocalOwner();
+      final member = await fixture.store.authenticateLocalUser(
+        username: 's071_rule_route_member',
+        password: 'S071-rule-route-member-password',
+      );
+      expect(member, isNotNull);
+      await tester.ensureVisible(entry);
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LocalBusinessRuleRunPage), findsNothing);
+      expect(
+        find.text(
+          'Business rules are unavailable for the active local application.',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'S071-ROUTE04 installed bundle version mismatch blocks runner navigation',
+    (tester) async {
+      final fixture = await _openFixture(activate: true);
+      addTearDown(() => _closeFixture(fixture));
+      await fixture.store.updateExtensionDetails(
+        moduleId: _moduleId,
+        displayName: 'S071 route application',
+        description: 'Synthetic route fixture.',
+        version: '0.2.0',
+      );
+      final extension = await fixture.store.getExtension(_moduleId);
+      final bundle = await fixture.store.readInstalledBundle(_moduleId);
+      expect(extension?.isInstalled, isTrue);
+      expect(extension?.state, ExtensionState.active);
+      expect(bundle.version, isNot(extension?.version));
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ExtensionDetailsPage(
+            store: fixture.store,
+            moduleId: _moduleId,
+            scope: _scope,
+          ),
+        ),
+      );
+      final entry = find.byKey(const ValueKey('s071-open-runner'));
+      await _waitFor(tester, entry);
+      await tester.ensureVisible(entry);
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LocalBusinessRuleRunPage), findsNothing);
+      expect(
+        find.text(
+          'Business rules are unavailable for the active local application.',
+        ),
+        findsOneWidget,
+      );
     },
   );
 }
