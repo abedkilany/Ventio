@@ -1117,3 +1117,8 @@ The docs-only update defines manual message keys as ordered response data, stabl
 ## S072 message semantics review and trace correction — 2026-12-05T20:16:12+02:00
 
 Independent review passed the message contract semantics but found the trace says only afterCommit graphs while the proposal covers all automatic graphs. A trace-only wording correction is active before documentation integration; no checks.
+
+
+## S072 contract proposal and message semantics integrated — 2026-12-05T20:17:17+02:00
+
+Independent review passed after aligning trace language with the proposal. Reviewed docs are integrated in candidate `cbe85535ea406f2aad9ee256437c75b66569b599` / tree `eeeee1a6646b5d25687f4f42b33fed99e411d6d2`. They define manual messages as response data, stable receipt replay without exactly-once UI display, and prohibit automatic graph messages until durable sink/ack. The proposal remains non-frozen and non-runtime; activation, receipt persistence, message allowlist, update target, and S073 durable event work remain blockers. No checks or tests.

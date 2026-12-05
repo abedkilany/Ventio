@@ -29,7 +29,7 @@
     "tree": "9d156dd886709d3f344ca3b392c32bbc6b2a32d5"
   },
   "runtime": {
-    "as_of": "2026-12-05T20:16:12+02:00",
+    "as_of": "2026-12-05T20:17:17+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,33 +39,15 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T20:16:12+02:00"
+      "observed_at": "2026-12-05T20:17:17+02:00"
     },
-    "developers": [
-      {
-        "slot": 1,
-        "id": "/root/s064_calendar",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S072-MESSAGE-TRACE-WORDING-FIX",
-        "attempt": 1,
-        "stage": "072",
-        "assignment_at": "2026-12-05T20:16:12+02:00",
-        "started_at": "2026-12-05T20:16:12+02:00",
-        "worktree": "/workspace/Ventio-wave02-s072-message-wording-fix",
-        "branch": "worker/vads-wave-02-s072-message-wording-fix",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T20:16:12+02:00"
-      }
-    ],
+    "developers": [],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مراجعة دلالات الرسائل نجحت مع تصحيح صغير في trace: حظر الرسائل يجب أن يشمل كل graph آلي. إصلاح وثائقي فقط.",
-    "next_step_ar": "تصحيح trace ثم مراجعة سريعة ودمج وثائق العقد دون ادعاء تنفيذ أو قبول."
+    "current_summary_ar": "مقترح Native لـS072 ودلالات الرسائل دُمجت بعد المراجعة بوصفها وثائق غير مجمدة؛ التنفيذ غير موجود. المرشح cbe8553، والحالات NOT_RUN.",
+    "next_step_ar": "متابعة بوابة عقد التفعيل/الإيصالات/allowlist وسياسة update prebound؛ لا تشغيل تلقائي قبل Native S073 الدائم."
   },
   "tasks": [
     {
@@ -3027,8 +3009,8 @@
       "assignment_at": "2026-12-05T20:03:54+02:00",
       "start_at": "2026-12-05T20:03:54+02:00",
       "delivery_at": null,
-      "integration_at": null,
-      "observed_at": "2026-12-05T20:09:04+02:00",
+      "integration_at": "2026-12-05T20:16:31+02:00",
+      "observed_at": "2026-12-05T20:17:17+02:00",
       "candidate_sha": "6f648a761f23b73214e48826c20ebbf29822da7f",
       "candidate_tree": "acc15648850f6c7d2e1d55e6abe5486674212cf5",
       "worktree": "/workspace/Ventio-wave02-s072-native-contract",
@@ -3041,8 +3023,8 @@
         "New S072 Native execution contract proposal document",
         "S072 authoring acceptance trace link only"
       ],
-      "disposition": "S072_NATIVE_CONTRACT_PROPOSAL_ACTIVE",
-      "latest_status": "Document a reviewed proposal for aliases, create/update target and revision binding, snapshot/order, results/messages, permissions, rollback, and S073 idempotency boundary. Documentation only; no production code/checks; source remains partial. Worker disclosed accidental prohibited `git diff --check` during review; exited 0, no file changes/product tests, exact command time unknown (nearest observation 20:09:04+02). Worker stopped check commands and continues only authorized docs edits.",
+      "disposition": "S072_NATIVE_CONTRACT_PROPOSAL_INTEGRATED_DOCS_ONLY",
+      "latest_status": "Reviewed docs-only proposal integrated: aliases/snapshots/action order, authorized atomic outcomes, manual receipts, post-commit response data, and S073 gating. Proposal remains explicitly non-frozen and non-runtime; open activation/receipt/allowlist/update-target semantics remain.",
       "current_paths": []
     },
     {
@@ -3079,7 +3061,7 @@
       "start_at": "2026-12-05T20:10:15+02:00",
       "delivery_at": "2026-12-05T18:12:00Z",
       "integration_at": null,
-      "observed_at": "2026-12-05T20:12:53+02:00",
+      "observed_at": "2026-12-05T20:17:17+02:00",
       "candidate_sha": "d8e0f79307d5190abac76c391ed64c0fabf385e6",
       "candidate_tree": "ad2786ea1effd0c35ac8b5961f907a1ced2f7100",
       "worktree": "/workspace/Ventio-wave02-s072-native-contract-review",
@@ -3091,8 +3073,8 @@
       "owned_paths": [
         "Read-only S072 Native contract proposal and trace review"
       ],
-      "disposition": "REVIEW_PASS_WITH_MESSAGE_DELIVERY_SEAM",
-      "latest_status": "Review finds alias/snapshot/action order/auth/rollback and S073 gates consistent; proposal/trace are explicit no-runtime. Remaining seam: manual post-commit message results lack defined retry/display guarantee; automatic S073 path has no live UI. Focused docs refinement active; no checks.",
+      "disposition": "REVIEW_PASS_MESSAGE_REFINEMENT_AND_TRACE_FIX",
+      "latest_status": "Review passed with message delivery seam; refinement now explicitly states stable manual response keys with no exactly-once UI promise, blocks all automatic graph messages pending sink/ack. Trace wording aligned. Proposal remains non-frozen docs only.",
       "current_paths": []
     },
     {
@@ -3103,8 +3085,8 @@
       "assignment_at": "2026-12-05T20:12:53+02:00",
       "start_at": "2026-12-05T20:12:53+02:00",
       "delivery_at": "2026-12-05T18:15:07Z",
-      "integration_at": null,
-      "observed_at": "2026-12-05T20:15:07+02:00",
+      "integration_at": "2026-12-05T20:16:31+02:00",
+      "observed_at": "2026-12-05T20:17:17+02:00",
       "candidate_sha": "d8e0f79307d5190abac76c391ed64c0fabf385e6",
       "candidate_tree": "ad2786ea1effd0c35ac8b5961f907a1ced2f7100",
       "worktree": "/workspace/Ventio-wave02-s072-message-semantics",
@@ -3117,8 +3099,8 @@
         "S072 Native contract proposal document only",
         "S072 authoring acceptance trace link/status only"
       ],
-      "disposition": "S072_MESSAGE_SEMANTICS_DOC_DELIVERED_REVIEW_PENDING",
-      "latest_status": "Delivered c25b42af3e83fba0d007284b2b699ae7207a0e1c / tree 086fe8b9cfad976d4073d83a1fb065dbfe11dc91. Manual showMessage is ordered response data; receipt replay stable but no exactly-once UI guarantee; client dedupe by receiptId/messageOrdinal. Automatic graphs reject message until durable sink/ack. Only proposal/trace docs changed; no checks.",
+      "disposition": "S072_MESSAGE_SEMANTICS_INTEGRATED_DOCS_ONLY",
+      "latest_status": "Reviewed docs-only semantics integrated: stable replay keys/receipt, no exactly-once UI guarantee, clients dedupe by receipt+ordinal; all automatic graphs reject showMessage until durable sink/ack. No runtime claim.",
       "current_paths": []
     },
     {
@@ -3130,7 +3112,7 @@
       "start_at": "2026-12-05T20:15:07+02:00",
       "delivery_at": "2026-12-05T18:15:47Z",
       "integration_at": null,
-      "observed_at": "2026-12-05T20:16:12+02:00",
+      "observed_at": "2026-12-05T20:17:17+02:00",
       "candidate_sha": "c25b42af3e83fba0d007284b2b699ae7207a0e1c",
       "candidate_tree": "086fe8b9cfad976d4073d83a1fb065dbfe11dc91",
       "worktree": "/workspace/Ventio-wave02-s072-message-semantics-review",
@@ -3142,8 +3124,8 @@
       "owned_paths": [
         "Read-only S072 message semantics proposal and trace review"
       ],
-      "disposition": "REVIEW_PASS_TRACE_WORDING_FIX_REQUIRED",
-      "latest_status": "Proposal semantics are clear and no runtime overclaim; trace wording says automatic afterCommit only while proposal says all automatic graphs. Align trace to all automatic graphs before integration.",
+      "disposition": "REVIEW_PASS_TRACE_WORDING_FIXED",
+      "latest_status": "Review passed message semantics; found proposal/trace mismatch and requested all-automatic-graph wording. Trace-only fix 614ee49 applied and independently verified before integration.",
       "current_paths": []
     },
     {
@@ -3153,9 +3135,9 @@
       "agent_id": "/root/s064_calendar",
       "assignment_at": "2026-12-05T20:16:12+02:00",
       "start_at": "2026-12-05T20:16:12+02:00",
-      "delivery_at": null,
-      "integration_at": null,
-      "observed_at": "2026-12-05T20:16:12+02:00",
+      "delivery_at": "2026-12-05T18:16:55Z",
+      "integration_at": "2026-12-05T20:16:31+02:00",
+      "observed_at": "2026-12-05T20:17:17+02:00",
       "candidate_sha": "c25b42af3e83fba0d007284b2b699ae7207a0e1c",
       "candidate_tree": "086fe8b9cfad976d4073d83a1fb065dbfe11dc91",
       "worktree": "/workspace/Ventio-wave02-s072-message-wording-fix",
@@ -3167,8 +3149,8 @@
       "owned_paths": [
         "S072 authoring acceptance trace wording only"
       ],
-      "disposition": "S072_MESSAGE_TRACE_SCOPE_ALIGN_ACTIVE",
-      "latest_status": "Align trace with proposal: all automatic graphs, not only afterCommit graphs, reject showMessage until durable notification sink/ack. Trace-only; no checks.",
+      "disposition": "S072_TRACE_WORDING_FIXED_INTEGRATED",
+      "latest_status": "Delivered trace-only cbe85535ea406f2aad9ee256437c75b66569b599 / tree eeeee1a6646b5d25687f4f42b33fed99e411d6d2; all automatic graphs reject showMessage pending durable sink/ack. Integrated into candidate.",
       "current_paths": []
     }
   ],
@@ -3368,7 +3350,7 @@
     }
   ],
   "coverage": {
-    "task_ledger": "114 unique task IDs / 117 attempts; one active isolated documentation worker (S072 trace wording); no product verification under D-W02-003.",
+    "task_ledger": "114 unique task IDs / 117 attempts; no active workers; no product verification under D-W02-003.",
     "task_count_known": 114,
     "task_attempts_known": 117,
     "task_total": null,
@@ -6603,13 +6585,13 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S072_TRACE_WORDING_FIX_ACTIVE",
+    "disposition": "S072_NATIVE_CONTRACT_PROPOSAL_INTEGRATED_NOT_FROZEN",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
     "report_branch": "reports/vads-wave-02",
-    "candidate_sha": "6f648a761f23b73214e48826c20ebbf29822da7f",
-    "candidate_tree": "acc15648850f6c7d2e1d55e6abe5486674212cf5",
+    "candidate_sha": "cbe85535ea406f2aad9ee256437c75b66569b599",
+    "candidate_tree": "eeeee1a6646b5d25687f4f42b33fed99e411d6d2",
     "assignments": [
       "W02-S057-PREFLIGHT-UPDATE/1",
       "W02-S074-PREFLIGHT/1",
@@ -6710,7 +6692,7 @@
     ],
     "verification": "HOLD by D-W02-003; no product tests/analyzers/builds/CI/retries. All product identities remain NOT_RUN. One prohibited governance whitespace check (`git diff --check`) was disclosed in S072 documentation review; exit 0, no file change, exact invocation time unknown, nearest observation 20:09:04+02. No further checks are running.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T20:16:12+02:00"
+    "updated_at": "2026-12-05T20:17:17+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -7596,31 +7578,12 @@
   },
   "assignment_slots": {
     "selected_concurrency": 3,
-    "workers": [
-      {
-        "slot": 1,
-        "id": "/root/s064_calendar",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S072-MESSAGE-TRACE-WORDING-FIX",
-        "attempt": 1,
-        "stage": "072",
-        "assignment_at": "2026-12-05T20:16:12+02:00",
-        "started_at": "2026-12-05T20:16:12+02:00",
-        "worktree": "/workspace/Ventio-wave02-s072-message-wording-fix",
-        "branch": "worker/vads-wave-02-s072-message-wording-fix",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T20:16:12+02:00",
-        "latest_progress": "Changing only the S072 authoring trace to say all automatic graphs reject showMessage pending durable sink/ack."
-      }
-    ],
+    "workers": [],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مراجعة دلالات الرسائل نجحت مع تصحيح صغير في trace: حظر الرسائل يجب أن يشمل كل graph آلي. إصلاح وثائقي فقط.",
+    "current_summary_ar": "مقترح Native لـS072 ودلالات الرسائل دُمجت بعد المراجعة بوصفها وثائق غير مجمدة؛ التنفيذ غير موجود. المرشح cbe8553، والحالات NOT_RUN.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -8878,15 +8841,15 @@
         "effective_effort": "UNVERIFIED"
       }
     ],
-    "next_step_ar": "تصحيح trace ثم مراجعة سريعة ودمج وثائق العقد دون ادعاء تنفيذ أو قبول."
+    "next_step_ar": "متابعة بوابة عقد التفعيل/الإيصالات/allowlist وسياسة update prebound؛ لا تشغيل تلقائي قبل Native S073 الدائم."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T20:16:12+02:00",
+    "checkpoint_at": "2026-12-05T20:17:17+02:00",
     "same_wave": true,
-    "candidate_sha": "6f648a761f23b73214e48826c20ebbf29822da7f",
-    "candidate_tree": "acc15648850f6c7d2e1d55e6abe5486674212cf5",
+    "candidate_sha": "cbe85535ea406f2aad9ee256437c75b66569b599",
+    "candidate_tree": "eeeee1a6646b5d25687f4f42b33fed99e411d6d2",
     "queue_rows_unique_for_scope": true,
     "queue_status_vocabulary_valid": true,
     "active_roster_matches_unique_open_attempts": true,
