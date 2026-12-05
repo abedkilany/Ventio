@@ -111,15 +111,13 @@ nested record mutations inherit the trusted S073 delivery ancestry.
 Native case source:
 `packages/ventio_native_client/test/events/stage075_local_lifecycle_action_executor_test.dart`
 `packages/ventio_native_client/test/events/stage075_local_lifecycle_binding_replacement_test.dart`,
-and `packages/ventio_native_client/test/events/stage075_native_execution_safety_test.dart`.
-`S075-NATIVE01`–`S075-NATIVE06`, `S075-NATIVE11`, and `S075-NATIVE12`–
-`S075-NATIVE15` are authored only and **NOT_RUN**. The new safety cases cover
+`packages/ventio_native_client/test/events/stage075_native_execution_safety_test.dart`,
+and
+`packages/ventio_native_client/test/records/stage075_automatic_binding_activation_test.dart`.
+`S075-NATIVE01`–`S075-NATIVE15` are authored only and **NOT_RUN**. The new safety cases cover
 terminal classification, dead-letter containment for multi-alias/message
 graphs, nested trigger ancestry, transaction rollback after a later field
-denial, and no duplicate execution on a subsequent recovery call. Broader
-crash/restart duplicate-delivery, permission-revocation, and transaction-failure
-acceptance beyond these source assertions remain pending. No claim of S075
-acceptance is made.
+denial, and no duplicate execution on a subsequent recovery call.
 
 ## Reachable app dispatch and outcome visibility (R2, authored NOT_RUN)
 
@@ -141,5 +139,23 @@ safe failure visibility. Both are in
 and remain **NOT_RUN** under D-W02-003.
 
 The approved graph/event binding UI and lifecycle transaction integration are
-being completed in S072/S073. S075 source delivery remains contingent on those
-integrated prerequisites and the final source review.
+integrated in the R2 candidate through S072/S073. S075 programming delivery is
+complete on this source candidate; central acceptance and product verification
+remain pending.
+
+## Closure coverage map (all source only, NOT_RUN)
+
+The integrated source suite has authored coverage for the closure matrix:
+
+| Obligation | Source cases |
+| --- | --- |
+| Duplicate logical delivery and stable execution receipt | `S073-NATIVE01`, `S073-NATIVE02`, `S075-NATIVE02`, `S075-NATIVE14` |
+| Durable outbox recovery after store reopen | `S073-NATIVE04`, `S073-NATIVE35`, `S075-NATIVE14` |
+| Bounded retry and retry exhaustion | `S073-NATIVE05`, `S073-NATIVE10`, `S075-CORE03`, `S075-CORE05` |
+| Disabled/revoked binding and current actor reauthorization | `S073-NATIVE07`, `S073-NATIVE19`, `S075-NATIVE03`, `S075-NATIVE04`, `S075-NATIVE09`, `S075-NATIVE11` |
+| Transaction rollback, no partial effects, and failure visibility | `S073-NATIVE03`, `S073-NATIVE25`, `S073-NATIVE44`, `S075-NATIVE13`, `S075-NATIVE15`, `S075-APP02` |
+| Explicit reachable dispatch with bounded status output | `S075-APP01`, `S075-APP02` |
+
+These tests are authored source, not execution evidence. All listed cases remain
+**NOT_RUN** under D-W02-003. The final candidate remains on HOLD for Lead review;
+no central acceptance or Owner verification is claimed.
