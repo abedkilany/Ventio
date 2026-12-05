@@ -594,3 +594,11 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 - `/root/s063_kanban_impl` started W02-S071-CORE-CONTRACT/1 at `2026-12-05T15:04:16Z` (`17:04:16+02`) in clean `/workspace/Ventio-wave02-s071-core` / `worker/vads-wave-02-s071-core`, candidate `5334cbe93b71ca0e31910b5eb3d37f3b30c8e75d` / tree `816cdefb4046194d3caaecda51b55f09ed387662`. Worker will edit only assigned Core contract/export/test/trace files and run no checks.
 - `/root/s070_preflight` started W02-S062-IMPLEMENTATION/1 at `2026-12-05T15:04:19Z` (`17:04:19+02`) in clean `/workspace/Ventio-wave02-s062` / `worker/vads-wave-02-s062`, same candidate/tree. Worker read the latest available directives and acknowledged D-W02-003/004/005/006; no product verification will run.
 - All three slots are now active: S067 atomic bulk update, S071 Core-only bounded contract, S062 persisted theme mode. Their write paths are disjoint. D-W02-003 remains binding.
+
+
+## S067/S062 implementation heartbeats — 2026-12-05T17:07:27+02:00
+
+- S067 heartbeat `2026-12-05T15:06:33Z` (`17:06:33+02`): branch `worker/vads-wave-02-s067` remains at `7bd213f1f10cb447820d4cb44ed867d463e3d69b` / tree `816cdefb4046194d3caaecda51b55f09ed387662`. Changed paths are `local_record_repository.dart`, `dynamic_record_grid_page.dart`, and new `stage067_bulk_record_update_test.dart`. Grid selection/preview/apply and eight authored case identities are in progress; trace pending. No blockers or product commands/checks. Exact identities/source refs stay out of inventory until immutable delivery SHA.
+- S062 heartbeat `2026-12-05T15:06:38Z` (`17:06:38+02`): branch remains clean at candidate `5334cbe93b71ca0e31910b5eb3d37f3b30c8e75d` / tree `816cdefb4046194d3caaecda51b55f09ed387662`. Worker is reviewing existing settings persistence, root theme wiring, S061 tokens and print renderer; no code, tests or trace changes yet. No checks/product commands.
+- S071 Core contract task began 17:04:16+02 on the same candidate in its separate worktree. No heartbeat or changed paths observed since start.
+- Candidate is `5334cbe93b71ca0e31910b5eb3d37f3b30c8e75d` / `816cdefb4046194d3caaecda51b55f09ed387662`; main registry revision/events 13/13, expected delivery 68/99, accepted 55/99.
