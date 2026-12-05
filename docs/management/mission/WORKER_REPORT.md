@@ -679,3 +679,10 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 - Candidate trace documents the blocker at `86da0490e8988686a2646e1afdafe326b3d73e93`; canonical registry event 16 reopens S070 in main commit `c66987f4f518694e911aab92a9067495bc1b52e3`. Revision/event 16; expected programming delivery 69/99; accepted remains 55/99. Only `tools/progress/project-state.json` changed on main.
 - Assigned W02-S070-AUDIT-REPAIR/2 to `/root/s070_preflight` in clean isolated `/workspace/Ventio-wave02-s070-audit-repair` / `worker/vads-wave-02-s070-audit-repair`, base candidate `86da0490e8988686a2646e1afdafe326b3d73e93 / `d9bf5d1d75b14aab43a095d3af827b344517a47d. Start UNKNOWN; focused repair and test-source edits only.
 - S071 Native evaluator remains active; S072 Core graph remains assigned, start UNKNOWN; S073 preflight is complete. No tests, analyzers, formatters, checks, builds, CI or retries ran. D-W02-003 remains binding.
+
+
+## S070 re-delivery checkpoint — 2026-12-05T17:42:30+02:00
+
+- S070 repair `5410645827d0fa63ba67dbe420cd0b55cddd8e5c` / tree `cdafedd02fd4c9603539430cb355705d62e0687f` is integrated at candidate `ae5fc1a8b63125d71dcc950d5a9d44b3f7116367 / `cdafedd02fd4c9603539430cb355705d62e0687f. Transition success and revision history now use the existing allowed `record.update` vocabulary; history asserts the lifecycle state before/after values. S070 rollback injection remains authored. The S067 lifecycle regression was narrowly updated to match. All affected cases NOT_RUN.
+- Main registry event 17 re-delivers S070, commit `de38bb9b56026fa73fdeafadf3502869bfad2a8b`, revision 17/events 17, expected programming delivery 70/99, central accepted 55/99. Accepted remains 55.
+- Current assignments: S071 evaluator active; S072 Core graph assignment start UNKNOWN. No product checks ran or are running; D-W02-003 remains binding.
