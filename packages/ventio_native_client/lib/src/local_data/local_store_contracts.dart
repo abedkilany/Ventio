@@ -156,6 +156,16 @@ abstract interface class LocalRecordOperationsPort {
     required RecordScope scope,
   });
 
+  /// Applies one bounded, revision-checked update batch for one DocType.
+  /// Implementations must authorize and validate every row in one write
+  /// transaction and must never report partial success.
+  Future<LocalBulkRecordUpdateReport> applyBulkRecordUpdate({
+    required LocalBulkRecordUpdateRequest request,
+    Iterable<String>? readableFields,
+    Iterable<String>? writableFields,
+    Iterable<String>? creatableFields,
+  });
+
   Future<LocalExtensionRecord> createRecord({
     required String moduleId,
     required String docTypeName,

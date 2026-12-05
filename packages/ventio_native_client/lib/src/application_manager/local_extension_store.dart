@@ -719,6 +719,18 @@ class LocalExtensionStore
     required RecordScope scope,
   }) => _recordOperations.applyLocalCsvImport(preview: preview, scope: scope);
 
+  Future<LocalBulkRecordUpdateReport> applyBulkRecordUpdate({
+    required LocalBulkRecordUpdateRequest request,
+    Iterable<String>? readableFields,
+    Iterable<String>? writableFields,
+    Iterable<String>? creatableFields,
+  }) => _recordOperations.applyBulkRecordUpdate(
+    request: request,
+    readableFields: readableFields,
+    writableFields: writableFields,
+    creatableFields: creatableFields,
+  );
+
   Future<LocalExtensionRecord> updateRecord({
     required String moduleId,
     required String docTypeName,

@@ -731,6 +731,21 @@ class LocalApplicationService {
     ),
   );
 
+  Future<LocalBulkRecordUpdateReport> applyBulkRecordUpdate({
+    required LocalBulkRecordUpdateRequest request,
+    Iterable<String>? readableFields,
+    Iterable<String>? writableFields,
+    Iterable<String>? creatableFields,
+  }) => _observe(
+    LocalDiagnosticOperation.recordWrite,
+    () => _repository.applyBulkRecordUpdate(
+      request: request,
+      readableFields: readableFields,
+      writableFields: writableFields,
+      creatableFields: creatableFields,
+    ),
+  );
+
   Future<void> deleteLocalRecord({
     required String moduleId,
     required String docTypeName,
