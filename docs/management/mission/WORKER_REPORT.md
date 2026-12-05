@@ -861,3 +861,8 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 
 - W02-S072-DRAFT03-DISTINCT-GRAPH-FIX/1 started at 18:51:16+02 with `/root/s056_preflight`, requested `gpt-6-luna/high`, in fresh clean `/workspace/Ventio-wave02-s072-draft-distinct-fix` / `worker/vads-wave-02-s072-draft-distinct-fix`, based on `eb1bf8bda0994ed48da1e71797df3bec3b9e4e5e` / tree `23f083b308674cac81923deedecf42d4cc3783c6`.
 - DRAFT03 will retain its post-temp injected install failure but save distinct valid graph A and attempt graph B, then assert recovery returns A rather than B. Source-only. No tests, analyzers, formatter, checks, builds, CI or retries; all S072 identities remain NOT_RUN. Candidate integration is held pending correction and independent review.
+
+## S072 DRAFT03 distinct-graph correction source delivery — 2026-12-05T18:52:21+02:00
+
+- W02-S072-DRAFT03-DISTINCT-GRAPH-FIX/1 delivered at 18:52:03+02 as `15588f79abd4c6576d901a9edd101f0555a9f849` / tree `c9a114f20a2a4502002aed934542b0e8907ba3b2`, clean in `/workspace/Ventio-wave02-s072-draft-distinct-fix` / `worker/vads-wave-02-s072-draft-distinct-fix`, based on `eb1bf8bda0994ed48da1e71797df3bec3b9e4e5e` / tree `23f083b308674cac81923deedecf42d4cc3783c6`.
+- Only the S072 editor test and trace changed. DRAFT03 saves valid graph A, attempts distinct valid graph B, injects install rename failure after confirming nonempty temp, and asserts the recovered graph equals A and differs from B. All six S072 identities remain NOT_RUN; no checks ran. Independent review and candidate integration remain pending.
