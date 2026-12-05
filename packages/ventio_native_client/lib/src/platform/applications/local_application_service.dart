@@ -799,6 +799,19 @@ class LocalApplicationService {
     ),
   );
 
+  Future<List<DataMappingDefinition>> listActiveLocalDataMappings({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+  }) => _observe(
+    LocalDiagnosticOperation.recordRead,
+    () => _repository.listActiveLocalDataMappings(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      scope: scope,
+    ),
+  );
+
   /// Selects a reference using a versioned mapping resolved as active by store.
   /// This API takes identity only; it never reads a local draft file.
   Future<LocalDataMappingExecutionResult> selectLocalDataMappingReference({
