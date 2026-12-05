@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T18:26:10+02:00",
+  "updated_at": "2026-12-05T18:27:39+02:00",
   "candidate": {
     "sha": "592e85a523756ca33150639aa58d73379e24ab54",
     "tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
   },
   "runtime": {
-    "as_of": "2026-12-05T18:26:10+02:00",
+    "as_of": "2026-12-05T18:27:39+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,33 +39,15 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T18:26:10+02:00"
+      "observed_at": "2026-12-05T18:27:39+02:00"
     },
-    "developers": [
-      {
-        "slot": 1,
-        "id": "/root/s064_calendar",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S071-NATIVE-AUDIT-FIX",
-        "attempt": 1,
-        "stage": "071",
-        "assignment_at": "2026-12-05T18:17:37+02:00",
-        "started_at": "2026-12-05T18:18:25+02:00",
-        "worktree": "/workspace/Ventio-wave02-s071-native-audit-fix",
-        "branch": "worker/vads-wave-02-s071-native-audit-fix",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:26:10+02:00"
-      }
-    ],
+    "developers": [],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مراجعة S072 حددت خطر مشاركة المسودات بين الحسابات وذرة استبدال الملفات؛ يحتاج مسار المسودات إصلاحاً قبل الدمج. إصلاح S071 وصل إلى 15 هوية حالة ومراجعته جارية. لا فحوص.",
-    "next_step_ar": "عزل ملفات S072 حسب المستخدم وتحسين الاستبدال، مع إكمال مراجعة S071. لا دمج حتى حل العوائق، ولا اختبارات."
+    "current_summary_ar": "سُلّم تصحيح S071 مع 15 حالة NOT_RUN، ومراجعة S072 أكدت عوائق عزل المسودات بين الحسابات وذرية استبدال الملفات. لا دمج لأي منهما قبل الإصلاح والمراجعة.",
+    "next_step_ar": "مراجعة إصلاح S071 بعد تسليمه؛ وتكليف تصحيح مسودات S072 حسب الحساب مع استبدال آمن؛ لا اختبارات."
   },
   "tasks": [
     {
@@ -2183,9 +2165,9 @@
       "agent_id": "/root/s064_calendar",
       "assignment_at": "2026-12-05T18:17:37+02:00",
       "start_at": "2026-12-05T18:18:25+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-05T18:26:18+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-05T18:26:10+02:00",
+      "observed_at": "2026-12-05T18:27:39+02:00",
       "candidate_sha": "a9107e1ffc6b22a823b9a91f87fb89703ad6af03",
       "candidate_tree": "41486e31cafcd7d08d2186a684497e4ba22830b5",
       "worktree": "/workspace/Ventio-wave02-s071-native-audit-fix",
@@ -2198,13 +2180,11 @@
         "S071 deferred audit persistence and LocalRecordRepository result semantics only",
         "S071 execution test/trace alignment: retry-local result state, same-record alias binding, semantic no-op changedRecords"
       ],
-      "disposition": "ASSIGNED_FOCUSED_SOURCE_FIX_AWAITING_WORKTREE_CONFIRMATION",
-      "latest_status": "Heartbeat 18:25:53+02: denial audits normalized to authorization.denied/record/null with dedupe across nested policy path; retry result state reset inside callback; changedRecords counts revision deltas; EXEC08 same-record alias coverage; EXEC13-15 cover no-op count, read-denial audit and nested update audit. Trace updated. All cases NOT_RUN; no checks.",
-      "current_paths": [
-        "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
-        "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
-        "docs/verification/STAGE071_BUSINESS_RULES_ACCEPTANCE.md"
-      ]
+      "disposition": "SOURCE_FIX_DELIVERED_REVIEW_PENDING_D003_HOLD",
+      "latest_status": "Commit 940ff60/tree 5665cfc delivered clean atop a9107e1. Deferred audit uses allowed authorization.denied/record/null fields with dedupe; result list resets on each retry; changedRecords uses revision delta. EXEC08 covers within-invocation alias collision; EXEC13–15 cover no-op, redacted read denial and nested update denial. Trace updated; all 15 NOT_RUN; no checks.",
+      "current_paths": [],
+      "branch_head": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+      "branch_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
     },
     {
       "task_id": "W02-S072-AUTHORING-REVIEW",
@@ -2228,7 +2208,7 @@
         "READ_ONLY S072 editor, draft-store, route, tests and trace review; no edits/checks"
       ],
       "disposition": "INDEPENDENT_SOURCE_REVIEW_DELIVERED_DRAFT_ISOLATION_BLOCKERS",
-      "latest_status": "Reviewer confirms Core validation-before-save and bounded draft JSON. Blockers: drafts keyed only module/DocType (cross-account disclosure/delete risk on shared app-support); parent path symlink/canonical path unvalidated; fixed .tmp and delete-before-rename replacement allows collisions/data-loss gap; coverage lacks account, corrupt/oversized, symlink and failed/concurrent replacement. Activation/runtime rightly pending S071-S074. No checks.",
+      "latest_status": "Review passed draft-only and validator-before-save model, but found shared app-support drafts keyed only by module/DocType (cross-account read/delete), unchecked parent symlink/canonical path, fixed temp name and delete-before-rename gap. Coverage misses account isolation/path failures. No edits/checks.",
       "current_paths": []
     }
   ],
@@ -2414,14 +2394,14 @@
     }
   ],
   "coverage": {
-    "task_ledger": "79 unique task IDs / 82 attempts; two active isolated developers (S071 focused fix and S072 independent source review); no product verification under D-W02-003.",
+    "task_ledger": "79 unique task IDs / 82 attempts; no active developers at this checkpoint; no product verification under D-W02-003.",
     "task_count_known": 79,
     "task_attempts_known": 82,
     "task_total": null,
-    "source_inventory": "partial canonical inventory of 167 authored/materially updated cases; complete=false",
-    "known_executable_cases": 167,
+    "source_inventory": "partial canonical inventory of 170 authored/materially updated cases; complete=false",
+    "known_executable_cases": 170,
     "source_inventory_total": null,
-    "test_source_inventory": "partial canonical inventory of 167 authored/materially updated identities; complete=false"
+    "test_source_inventory": "partial canonical inventory of 170 authored/materially updated identities; complete=false"
   },
   "test_source_inventory": {
     "cases": [
@@ -4169,8 +4149,8 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
         "test_name": "S071-NATIVE-EXEC08 malformed declarations and duplicate targets fail closed",
-        "source_sha": "be069b451abe8ed5164e87e5f54d7052272527a8",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/be069b451abe8ed5164e87e5f54d7052272527a8/packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "source_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/940ff6084c16929a2a9803286cc9cc624e6be4f7/packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
         "case_id": "S071-NATIVE-EXEC08",
         "new_or_materially_updated": true
       },
@@ -4261,9 +4241,42 @@
         "source_ref": "https://github.com/abedkilany/Ventio/blob/49198df0b14aaee2b95a037f8bc3adf946835716/packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
         "case_id": "S072-DRAFT01",
         "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC13 unchanged patches report no changed records",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "test_name": "S071-NATIVE-EXEC13 unchanged patches report no changed records",
+        "source_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/940ff6084c16929a2a9803286cc9cc624e6be4f7/packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "case_id": "S071-NATIVE-EXEC13",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC14 transaction denial persists a redacted audit event",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "test_name": "S071-NATIVE-EXEC14 transaction denial persists a redacted audit event",
+        "source_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/940ff6084c16929a2a9803286cc9cc624e6be4f7/packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "case_id": "S071-NATIVE-EXEC14",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC15 update denial sanitizes nested audit targets",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "test_name": "S071-NATIVE-EXEC15 update denial sanitizes nested audit targets",
+        "source_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/940ff6084c16929a2a9803286cc9cc624e6be4f7/packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "case_id": "S071-NATIVE-EXEC15",
+        "new_or_materially_updated": true
       }
     ],
-    "known_subtotal": 167,
+    "known_subtotal": 170,
     "complete": false,
     "total": null,
     "scope": "S056/S057/S060/S063/S064/S065/S066/S068/S069/S070 only; partial inventory pending remaining S057-S075 source checkpoints"
@@ -5385,7 +5398,7 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S072_DRAFT_ISOLATION_REVIEW_BLOCKED_S071_FIX_15_CASES_IN_PROGRESS_S075_BLOCKED",
+    "disposition": "S071_FIX_DELIVERED_REVIEW_PENDING_S072_DRAFT_ISOLATION_FIX_REQUIRED_S075_BLOCKED",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -5455,7 +5468,7 @@
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T18:26:10+02:00"
+    "updated_at": "2026-12-05T18:27:39+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -6341,30 +6354,12 @@
   },
   "assignment_slots": {
     "selected_concurrency": 3,
-    "workers": [
-      {
-        "slot": 1,
-        "id": "/root/s064_calendar",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S071-NATIVE-AUDIT-FIX",
-        "attempt": 1,
-        "stage": "071",
-        "assignment_at": "2026-12-05T18:17:37+02:00",
-        "started_at": "2026-12-05T18:18:25+02:00",
-        "worktree": "/workspace/Ventio-wave02-s071-native-audit-fix",
-        "branch": "worker/vads-wave-02-s071-native-audit-fix",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:26:10+02:00"
-      }
-    ],
+    "workers": [],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مراجعة S072 حددت خطر مشاركة المسودات بين الحسابات وذرة استبدال الملفات؛ يحتاج مسار المسودات إصلاحاً قبل الدمج. إصلاح S071 وصل إلى 15 هوية حالة ومراجعته جارية. لا فحوص.",
+    "current_summary_ar": "سُلّم تصحيح S071 مع 15 حالة NOT_RUN، ومراجعة S072 أكدت عوائق عزل المسودات بين الحسابات وذرية استبدال الملفات. لا دمج لأي منهما قبل الإصلاح والمراجعة.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -6932,14 +6927,46 @@
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
         "attempt": 1
+      },
+      {
+        "slot": 1,
+        "id": "/root/s064_calendar",
+        "status": "COMPLETED_FOCUSED_SOURCE_CORRECTION",
+        "stage": "071",
+        "task_id": "W02-S071-NATIVE-AUDIT-FIX/1",
+        "started_at": "2026-12-05T18:18:25+02:00",
+        "delivered_at": "2026-12-05T18:26:18+02:00",
+        "worktree": "/workspace/Ventio-wave02-s071-native-audit-fix",
+        "branch": "worker/vads-wave-02-s071-native-audit-fix",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "attempt": 1
+      },
+      {
+        "slot": 3,
+        "id": "/root/s070_preflight",
+        "status": "COMPLETED_SOURCE_REVIEW_WITH_BLOCKERS",
+        "stage": "072",
+        "task_id": "W02-S072-AUTHORING-REVIEW/1",
+        "started_at": "2026-12-05T18:23:41+02:00",
+        "delivered_at": "2026-12-05T18:25:30+02:00",
+        "worktree": "/workspace/Ventio-wave02-s072-authoring-review",
+        "branch": "worker/vads-wave-02-s072-authoring-review",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "attempt": 1
       }
     ],
-    "next_step_ar": "عزل ملفات S072 حسب المستخدم وتحسين الاستبدال، مع إكمال مراجعة S071. لا دمج حتى حل العوائق، ولا اختبارات."
+    "next_step_ar": "مراجعة إصلاح S071 بعد تسليمه؛ وتكليف تصحيح مسودات S072 حسب الحساب مع استبدال آمن؛ لا اختبارات."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T18:26:10+02:00",
+    "checkpoint_at": "2026-12-05T18:27:39+02:00",
     "same_wave": true,
     "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
     "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57",
@@ -6947,14 +6974,14 @@
     "queue_status_vocabulary_valid": true,
     "active_roster_matches_unique_open_attempts": true,
     "inventory_keys_unique": true,
-    "inventory_known_subtotal": 167,
+    "inventory_known_subtotal": 170,
     "inventory_complete": false,
     "timestamps_offset_aware": true,
     "remaining_blockers": [
       "D-W02-003 prohibits product tests, analyzers, formatters, checks, builds, CI and retries; all authored cases remain NOT_RUN.",
-      "S071 source correction is in progress: align denial audit, retry results, duplicate aliases and no-op counts; 15 source cases now authored, still NOT_RUN.",
-      "S072 draft storage is not yet safe to integrate: draft identity lacks local user/account partition and replacement is not collision-safe or atomic; fix and source review pending.",
-      "S075 runtime is blocked on S071-S074: no durable local event catalog/outbox, S071 transactional executor, S072 activation/runtime or S074 fetch runtime is present.",
+      "S071 corrected source (15 adapter cases) awaits independent review and candidate integration.",
+      "S072 must add per-user/account draft isolation and safe parent/temp/atomic replacement behavior with source coverage before integration.",
+      "S075 runtime is blocked on S071-S074: no durable local event catalog/outbox, completed S071 executor, S072 activation/runtime or S074 fetch runtime is present.",
       "S061 whitespace-only check deviation remains disclosed."
     ],
     "dashboard_or_main_modified": true,

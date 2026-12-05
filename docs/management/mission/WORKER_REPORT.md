@@ -793,3 +793,9 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 
 - S072 reviewer confirms the editor validates graphs before saving and bounds drafts, but found account-sharing risk (module/DocType-only draft key), unchecked parent symlink/canonical path, and fixed-temp/delete-before-rename replacement gaps. Hold source integration pending per-user storage identity, parent path handling and collision-safe atomic replacement with authored source coverage.
 - S071 fixer reports the denial audit vocabulary/dedupe, retry-local completed results, revision-delta changed count, duplicate alias case, and EXEC13–15 (no-op and denial audits) are now addressed in source; trace updated. All 15 cases remain NOT_RUN. Independent follow-up review is still needed after delivery; no checks ran.
+
+
+## S071 audit/retry correction delivered; S072 storage correction pending — 2026-12-05T18:27:39+02:00
+
+- S071 fix commit `940ff6084c16929a2a9803286cc9cc624e6be4f7` / tree `5665cfc20dc722a2f2c75ffa78af442756e4e0da` is clean and includes the lexical-scope fix. It aligns deferred denials to the frozen audit vocabulary, prevents duplicated audit events, resets per-attempt result state, counts only revision changes and expands duplicate-alias/no-op/read/update-denial source coverage. All 15 Native execution cases remain NOT_RUN; no checks ran. Awaiting independent review.
+- S072 independent review found shared app-support drafts can cross local accounts and replacement is collision-prone/non-atomic; parent symlink handling also needs correction. Hold integration pending a focused source fix and tests/trace. All four original S072 cases remain NOT_RUN.
