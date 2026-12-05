@@ -986,3 +986,10 @@ S064 reports new S074 editor and bounded local draft-store files plus English la
 S063 reports LocalExtensionStore dispatcher/recovery composition complete in its owned source path: current identity reauthorization, active binding resolver, transaction-bound S075 executor, and explicit bounded 1–100 recovery requiring a signed-in enforced identity. Store open does not dispatch. New cases S073-NATIVE32–35 are authored NOT_RUN; trace/source review pending.
 
 S070 reports the S074 live source-change component and four identities S074-NATIVE06–09, all NOT_RUN; it routes trusted exact-scope updates through the existing executor in the caller transaction. S064 has wired the editor into Extension Details and reloads current schema/S043 field permissions on resume and save. S074 authoring cases/trace remain pending. No checks ran.
+
+ 
+## S074 authoring integrated; runtime adapter started — 2026-12-05T22:03:15+02:00
+
+S064 authoring commit 3802078 is integrated as candidate 74047c2797364659956f066569d84ca77342944d / tree 9ebad32a16e062f455bcd3a174740ce6eac072e7. The draft-only editor, user/workspace/module/DocType-scoped bounded store, Extension Details entry, refreshed S043/schema catalog, localization and five source cases S074-EDITOR01–05 are present; all five remain NOT_RUN.
+
+S070 started W02-S074-NATIVE-RECORD-INTEGRATION/1 at 20:01:51Z in fresh /workspace/Ventio-wave02-s074-native-record-integration from exact candidate ddcdd5c. It owns the concrete LocalRecordRepository transaction-bound adapter, explicit LocalExtensionStore reference-selection/manual-refresh APIs and new focused source tests NATIVE10–15. It must preserve current authorization, ordinary update validation/lifecycle/audit/history/outbox and keep draft saves inert. No checks ran.

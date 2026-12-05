@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T21:58:28+02:00",
+  "updated_at": "2026-12-05T22:03:15+02:00",
   "candidate": {
-    "sha": "73358df678d45ead2de1a07ee3238ca4f5b80031",
-    "tree": "8ea8a49bebe5a381208081fb9e3a5ac74b99ce41"
+    "sha": "74047c2797364659956f066569d84ca77342944d",
+    "tree": "9ebad32a16e062f455bcd3a174740ce6eac072e7"
   },
   "runtime": {
-    "as_of": "2026-12-05T21:58:28+02:00",
+    "as_of": "2026-12-05T22:03:15+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -44,66 +44,30 @@
     "developers": [
       {
         "slot": 1,
-        "id": "/root/s063_preflight",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S073-STORE-DISPATCH-COMPOSITION",
-        "attempt": 1,
-        "stage": "073",
-        "assignment_at": "2026-12-05T21:53:02+02:00",
-        "started_at": "2026-12-05T21:53:02+02:00",
-        "worktree": "/workspace/Ventio-wave02-s073-store-dispatch-composition",
-        "branch": "worker/vads-wave-02-s073-store-dispatch-composition",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:58:28+02:00",
-        "latest_progress": "Store dispatcher/recovery is wired to current identity authorization, active bindings, LocalRecordRepository executor and shared transaction. Explicit bounded 1–100 API requires enforced identity and signed-in session; no open-time dispatch. Cases NATIVE32–35 NOT_RUN; trace/source review underway."
-      },
-      {
-        "slot": 2,
-        "id": "/root/s064_calendar",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S074-MAPPING-AUTHORING",
-        "attempt": 1,
-        "stage": "074",
-        "assignment_at": "2026-12-05T21:42:27+02:00",
-        "started_at": "2026-12-05T21:42:28+02:00",
-        "worktree": "/workspace/Ventio-wave02-s074-mapping-authoring",
-        "branch": "worker/vads-wave-02-s074-mapping-authoring",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:58:28+02:00",
-        "latest_progress": "New editor/draft store, localization and Extension Details wiring in progress. Draft-only save revalidates fresh current schema/S043 field catalog; tests/trace pending."
-      },
-      {
-        "slot": 3,
         "id": "/root/s070_preflight",
         "status": "IMPLEMENTING",
-        "task_id": "W02-S074-LIVE-SOURCE-REFRESH",
+        "task_id": "W02-S074-NATIVE-RECORD-INTEGRATION",
         "attempt": 1,
         "stage": "074",
-        "assignment_at": "2026-12-05T21:49:07+02:00",
-        "started_at": null,
-        "worktree": "/workspace/Ventio-wave02-s074-live-source-refresh",
-        "branch": "worker/vads-wave-02-s074-live-source-refresh",
+        "assignment_at": "2026-12-05T22:01:47+02:00",
+        "started_at": "2026-12-05T22:01:51+02:00",
+        "worktree": "/workspace/Ventio-wave02-s074-native-record-integration",
+        "branch": "worker/vads-wave-02-s074-native-record-integration",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:58:28+02:00",
-        "latest_progress": "S074 live source refresh coordinator and four source cases NATIVE06–09 authored, all NOT_RUN. Exact scope/source revision/actor checks route bounded updates within caller transaction. Manual review/commit pending; no checks."
+        "observed_at": "2026-12-05T22:03:15+02:00",
+        "latest_progress": "Fresh worktree confirmed at candidate ddcdd5c. Implementing transaction-bound authorized record mapping adapter and explicit store selection/manual-refresh APIs; IDs NATIVE10–15 reserved. No checks."
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "تسليم S075 المصدرية مدمج. ثلاثة مسارات نشطة: تركيب موزّع S073 اليدوي، محرر ومسودات S074، وتحديث S074 عند تغيّر المصدر.",
-    "next_step_ar": "إكمال مسارات S073 وS074 المصدرية، ومزامنة كل تسليم مع فرعي المرشح والمرصد دون تشغيل الاختبارات أو أدوات التحقق.",
-    "selected_concurrency": 3
+    "current_summary_ar": "S073 الموزّع اليدوي وS074 المصدر الحي ومحرر المسودات مدمجة كمصدر. تكامل القراءة والكتابة المصرّح بهما داخل معاملة S074 قيد التنفيذ.",
+    "next_step_ar": "إكمال ربط S074 بخدمات السجل المحلية مع إعادة استخدام مسار التحديث المعتاد، ثم توصيل واجهة التحرير.",
+    "selected_concurrency": 1
   },
   "tasks": [
     {
@@ -3815,11 +3779,11 @@
       "agent_id": "/root/s064_calendar",
       "assignment_at": "2026-12-05T21:42:27+02:00",
       "start_at": "2026-12-05T21:42:28+02:00",
-      "delivery_at": null,
-      "integration_at": null,
-      "observed_at": "2026-12-05T21:58:28+02:00",
-      "candidate_sha": "fc3eb632dad41a97a1a1246e45269a46155050db",
-      "candidate_tree": "92c8b918cd1a76ce790cdff6552cd1cbc84e6b36",
+      "delivery_at": "2026-12-05T22:03:15+02:00",
+      "integration_at": "2026-12-05T22:03:15+02:00",
+      "observed_at": "2026-12-05T22:03:15+02:00",
+      "candidate_sha": "74047c2797364659956f066569d84ca77342944d",
+      "candidate_tree": "9ebad32a16e062f455bcd3a174740ce6eac072e7",
       "worktree": "/workspace/Ventio-wave02-s074-mapping-authoring",
       "branch": "worker/vads-wave-02-s074-mapping-authoring",
       "requested_model": "gpt-6-luna",
@@ -3833,8 +3797,8 @@
         "New focused S074 editor/draft source tests",
         "S074 trace"
       ],
-      "disposition": "S074_MAPPING_AUTHORING_ACTIVE",
-      "latest_status": "Editor/draft store and Extension Details wiring are active; fresh current schema/S043 field catalog is loaded on resume and before save. Focused tests/trace pending; no checks."
+      "disposition": "S074_MAPPING_AUTHORING_INTEGRATED_PARTIAL",
+      "latest_status": "Commit 3802078 integrated as candidate 74047c2. Draft-only editor/store, identity scoped to workspace/user/module/DocType, fresh schema/S043 field catalog on resume/add/save, Extension Details entry, English labels. Five cases S074-EDITOR01–05 NOT_RUN. Runtime selection/refresh integration remains active; no checks."
     },
     {
       "task_id": "W02-S074-LIVE-SOURCE-REFRESH",
@@ -3843,11 +3807,11 @@
       "agent_id": "/root/s070_preflight",
       "assignment_at": "2026-12-05T21:49:07+02:00",
       "start_at": null,
-      "delivery_at": null,
-      "integration_at": null,
-      "observed_at": "2026-12-05T21:58:28+02:00",
-      "candidate_sha": "fc3eb632dad41a97a1a1246e45269a46155050db",
-      "candidate_tree": "92c8b918cd1a76ce790cdff6552cd1cbc84e6b36",
+      "delivery_at": "2026-12-05T22:01:47+02:00",
+      "integration_at": "2026-12-05T22:01:47+02:00",
+      "observed_at": "2026-12-05T22:03:15+02:00",
+      "candidate_sha": "ddcdd5cf3cf5458e1aed6cac2c21083bac5772e3",
+      "candidate_tree": "017154cff312f80ef4492884c8304df34e784b3a",
       "worktree": "/workspace/Ventio-wave02-s074-live-source-refresh",
       "branch": "worker/vads-wave-02-s074-live-source-refresh",
       "requested_model": "gpt-6-luna",
@@ -3859,8 +3823,8 @@
         "New focused S074 Native source test file",
         "No edits to LocalRecordRepository, LocalExtensionStore, editor/Studio paths, or S074 trace"
       ],
-      "disposition": "S074_LIVE_SOURCE_REFRESH_ACTIVE",
-      "latest_status": "Coordinator and four source cases S074-NATIVE06–09 authored, all NOT_RUN. Exact-scope trusted event, bounded targets and caller-transaction executor route are present. Resolver/auth adapters remain injected composition seams; source review/commit pending."
+      "disposition": "S074_LIVE_SOURCE_REFRESH_INTEGRATED_PARTIAL",
+      "latest_status": "Commit 733264d integrated at candidate ddcdd5c; exact-scope caller-transaction live source-refresh coordinator with injected resolver/auth ports. Four cases NATIVE06–09 NOT_RUN."
     }
   ],
   "stage_times": {
@@ -10701,10 +10665,10 @@
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T21:58:28+02:00",
+    "checkpoint_at": "2026-12-05T22:03:15+02:00",
     "same_wave": true,
-    "candidate_sha": "73358df678d45ead2de1a07ee3238ca4f5b80031",
-    "candidate_tree": "8ea8a49bebe5a381208081fb9e3a5ac74b99ce41",
+    "candidate_sha": "74047c2797364659956f066569d84ca77342944d",
+    "candidate_tree": "9ebad32a16e062f455bcd3a174740ce6eac072e7",
     "queue_rows_unique_for_scope": true,
     "queue_status_vocabulary_valid": true,
     "active_roster_matches_unique_open_attempts": true,
@@ -10714,10 +10678,10 @@
     "timestamps_offset_aware": true,
     "remaining_blockers": [
       "D-W02-003 prohibits product verification; all authored identities remain NOT_RUN.",
-      "S073 still requires LocalExtensionStore composition and source integration evidence.",
-      "S074 editor/draft authoring, live source-change coordination, and actual adapter composition into record runtime remain in progress.",
-      "S075 transaction-bound automatic execution is integrated source only; S071–S074 prerequisites and runtime acceptance remain pending.",
-      "No release or merge to main authorized; dashboard publishing remains automatic-projector-only."
+      "S074 authorized record adapter/store selection and manual-refresh composition remains in progress; drafts remain non-executing.",
+      "S074 live refresh active target resolver/reauthorization composition remains pending.",
+      "S075 source depends on S071–S074 acceptance prerequisites and runtime proof.",
+      "No release or merge to main authorized; dashboard remains automatic-projector-only."
     ],
     "dashboard_or_main_modified": true,
     "main_change": "Main commit 9ca61ae73f24489aee9806d3ad4dfa933c0ec5db changes only tools/progress/project-state.json candidate_observation/test_source_additions. Registry revision/event remain 17; no dashboard files were edited."

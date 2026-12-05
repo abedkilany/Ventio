@@ -1327,3 +1327,8 @@ The editor/draft store and localization are authored in the S064 worktree; exact
 ### S073/S074 implementation heartbeat — 2026-12-05T21:58:28+02:00
 
 S073 now has explicit store-level bounded manual recovery source with no open-time dispatch and four new source cases. S074 live refresh has a transaction-bound coordinator and four source cases; editor entry is being wired to fresh schema and S043 permissions. All new cases remain NOT_RUN. No product checks ran.
+
+ 
+## S074 authoring integrated and runtime adapter started — 2026-12-05T22:03:15+02:00
+
+Candidate 74047c2797364659956f066569d84ca77342944d / 9ebad32a16e062f455bcd3a174740ce6eac072e7 now includes S074 draft authoring. Five editor identities remain NOT_RUN. S070 is implementing the authorized transaction-bound record adapter and explicit store APIs in a fresh isolated worktree; no checks ran.
