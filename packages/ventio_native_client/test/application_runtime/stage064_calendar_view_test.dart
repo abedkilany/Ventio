@@ -264,6 +264,10 @@ void main() {
     testWidgets('create and update event use the validated record form', (
       tester,
     ) async {
+      tester.view.physicalSize = const Size(1280, 1500);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
       final temporary = (await tester.runAsync(
         () => Directory.systemTemp.createTemp('s064-calendar-'),
       ))!;
@@ -320,22 +324,24 @@ void main() {
 
       await tester.enterText(find.byType(TextFormField).last, 'Created event');
       await tester.tap(find.text('Save on device'));
-      await _pumpUntilFound(tester, find.text('Created event'));
+      await _pumpUntilFound(tester, find.byTooltip('Create event'));
+      expect(find.text('Created event'), findsOneWidget);
 
       await tester.tap(find.text('Month'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Day').last);
-      await _pumpUntilFound(tester, find.text('Created event'));
       final eventTile = find.ancestor(
         of: find.text('Created event'),
         matching: find.byType(ListTile),
       );
+      await _pumpUntilFound(tester, eventTile);
       await tester.tap(eventTile.first);
       await _pumpUntilFound(tester, find.byType(DynamicRecordFormPage));
       expect(find.byType(DynamicRecordFormPage), findsOneWidget);
       await tester.enterText(find.byType(TextFormField).last, 'Updated event');
       await tester.tap(find.text('Save changes'));
-      await _pumpUntilFound(tester, find.text('Updated event'));
+      await _pumpUntilFound(tester, find.byTooltip('Create event'));
+      expect(find.text('Updated event'), findsOneWidget);
 
       final records = (await tester.runAsync(
         () => LocalApplicationService(store).listRecords(
