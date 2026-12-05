@@ -4,7 +4,7 @@
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
   "snapshot_label": "Wave01 CLOSED — reconciled standalone evidence; VITO engineering trial retained",
-  "updated_at": "2026-12-05T13:45:45+02:00",
+  "updated_at": "2026-12-05T14:21:00+02:00",
   "active_stage": "056",
   "active_task": "المرحلة الحالية: بناء الصفحات — TESTING",
   "next_action": "متابعة المتطلبات المسجلة في تقرير المرحلة.",
@@ -2820,7 +2820,7 @@
       "group": 4,
       "order": 56,
       "status": "TESTING",
-      "evidence": "Runtime test-only runAsync corrections integrated; Builder dialog/controller and visibility fixes active; rerun only affected new cases after delivery.",
+      "evidence": "Lead review and criteria reconciliation pending; keep dependent S057–S059/S061–S062 gated.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -2830,7 +2830,7 @@
       "obligations": [],
       "next_action": "TESTING",
       "result_ref": "",
-      "updated_at": "2026-12-05T13:45:45+02:00"
+      "updated_at": "2026-12-05T14:21:00+02:00"
     },
     {
       "id": "057",
@@ -2851,7 +2851,7 @@
       "obligations": [],
       "next_action": "NOT_STARTED",
       "result_ref": "",
-      "updated_at": "2026-12-05T13:45:45+02:00"
+      "updated_at": "2026-12-05T14:21:00+02:00"
     },
     {
       "id": "058",
@@ -2872,7 +2872,7 @@
       "obligations": [],
       "next_action": "NOT_STARTED",
       "result_ref": "",
-      "updated_at": "2026-12-05T13:45:45+02:00"
+      "updated_at": "2026-12-05T14:21:00+02:00"
     },
     {
       "id": "059",
@@ -2893,7 +2893,7 @@
       "obligations": [],
       "next_action": "NOT_STARTED",
       "result_ref": "",
-      "updated_at": "2026-12-05T13:45:45+02:00"
+      "updated_at": "2026-12-05T14:21:00+02:00"
     },
     {
       "id": "060",
@@ -2904,7 +2904,7 @@
       "group": 4,
       "order": 60,
       "status": "TESTING",
-      "evidence": "Run only the two new S060 source files on attempt 3; do not repeat existing tests.",
+      "evidence": "Lead review and criteria reconciliation pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -2914,7 +2914,7 @@
       "obligations": [],
       "next_action": "TESTING",
       "result_ref": "",
-      "updated_at": "2026-12-05T13:45:45+02:00"
+      "updated_at": "2026-12-05T14:21:00+02:00"
     },
     {
       "id": "061",
@@ -2935,7 +2935,7 @@
       "obligations": [],
       "next_action": "NOT_STARTED",
       "result_ref": "",
-      "updated_at": "2026-12-05T13:45:45+02:00"
+      "updated_at": "2026-12-05T14:21:00+02:00"
     },
     {
       "id": "062",
@@ -2956,7 +2956,7 @@
       "obligations": [],
       "next_action": "NOT_STARTED",
       "result_ref": "",
-      "updated_at": "2026-12-05T13:45:45+02:00"
+      "updated_at": "2026-12-05T14:21:00+02:00"
     },
     {
       "id": "063",
@@ -2977,7 +2977,7 @@
       "obligations": [],
       "next_action": "NOT_STARTED",
       "result_ref": "",
-      "updated_at": "2026-12-05T13:45:45+02:00"
+      "updated_at": "2026-12-05T14:21:00+02:00"
     },
     {
       "id": "064",
@@ -2987,8 +2987,8 @@
       "classification": "Optional",
       "group": 4,
       "order": 64,
-      "status": "BLOCKED",
-      "evidence": "Resolve suitable local settings persistence without shared schema overlap; review and test only after delivery checkpoint.",
+      "status": "TESTING",
+      "evidence": "Lead review of criteria/source and exact cross-revision evidence pending; S065 waits for S064 review.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -2996,9 +2996,9 @@
       "checks": [],
       "limitations": [],
       "obligations": [],
-      "next_action": "BLOCKED",
+      "next_action": "TESTING",
       "result_ref": "",
-      "updated_at": "2026-12-05T13:45:45+02:00"
+      "updated_at": "2026-12-05T14:21:00+02:00"
     },
     {
       "id": "065",
@@ -3019,7 +3019,7 @@
       "obligations": [],
       "next_action": "NOT_STARTED",
       "result_ref": "",
-      "updated_at": "2026-12-05T13:45:45+02:00"
+      "updated_at": "2026-12-05T14:21:00+02:00"
     },
     {
       "id": "066",
@@ -3040,7 +3040,7 @@
       "obligations": [],
       "next_action": "NOT_STARTED",
       "result_ref": "",
-      "updated_at": "2026-12-05T13:45:45+02:00"
+      "updated_at": "2026-12-05T14:21:00+02:00"
     },
     {
       "id": "067",
@@ -3061,7 +3061,7 @@
       "obligations": [],
       "next_action": "NOT_STARTED",
       "result_ref": "",
-      "updated_at": "2026-12-05T13:45:45+02:00"
+      "updated_at": "2026-12-05T14:21:00+02:00"
     },
     {
       "id": "068",
@@ -3072,7 +3072,7 @@
       "group": 4,
       "order": 68,
       "status": "TESTING",
-      "evidence": "Run only the new S068 Native selector after S056 timeout trace/code compile gates clear.",
+      "evidence": "Lead review and criteria reconciliation pending; S070 lifecycle follows S068 dependency review.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -3082,7 +3082,7 @@
       "obligations": [],
       "next_action": "TESTING",
       "result_ref": "",
-      "updated_at": "2026-12-05T13:45:45+02:00"
+      "updated_at": "2026-12-05T14:21:00+02:00"
     },
     {
       "id": "069",
@@ -3103,7 +3103,7 @@
       "obligations": [],
       "next_action": "NOT_STARTED",
       "result_ref": "",
-      "updated_at": "2026-12-05T13:45:45+02:00"
+      "updated_at": "2026-12-05T14:21:00+02:00"
     },
     {
       "id": "070",
@@ -3124,7 +3124,7 @@
       "obligations": [],
       "next_action": "NOT_STARTED",
       "result_ref": "",
-      "updated_at": "2026-12-05T13:45:45+02:00"
+      "updated_at": "2026-12-05T14:21:00+02:00"
     },
     {
       "id": "071",
@@ -3145,7 +3145,7 @@
       "obligations": [],
       "next_action": "NOT_STARTED",
       "result_ref": "",
-      "updated_at": "2026-12-05T13:45:45+02:00"
+      "updated_at": "2026-12-05T14:21:00+02:00"
     },
     {
       "id": "072",
@@ -3166,7 +3166,7 @@
       "obligations": [],
       "next_action": "NOT_STARTED",
       "result_ref": "",
-      "updated_at": "2026-12-05T13:45:45+02:00"
+      "updated_at": "2026-12-05T14:21:00+02:00"
     },
     {
       "id": "073",
@@ -3187,7 +3187,7 @@
       "obligations": [],
       "next_action": "NOT_STARTED",
       "result_ref": "",
-      "updated_at": "2026-12-05T13:45:45+02:00"
+      "updated_at": "2026-12-05T14:21:00+02:00"
     },
     {
       "id": "074",
@@ -3208,7 +3208,7 @@
       "obligations": [],
       "next_action": "NOT_STARTED",
       "result_ref": "",
-      "updated_at": "2026-12-05T13:45:45+02:00"
+      "updated_at": "2026-12-05T14:21:00+02:00"
     },
     {
       "id": "075",
@@ -3229,7 +3229,7 @@
       "obligations": [],
       "next_action": "NOT_STARTED",
       "result_ref": "",
-      "updated_at": "2026-12-05T13:45:45+02:00"
+      "updated_at": "2026-12-05T14:21:00+02:00"
     },
     {
       "id": "076",
@@ -9444,20 +9444,20 @@
       "stage": "056",
       "status": "ACTIVE",
       "current_task": "المرحلة الحالية: بناء الصفحات — TESTING",
-      "commit": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
-      "last_activity": "2026-12-05T13:45:45+02:00",
-      "report_commit": "548fdfa2b6825a3254586731e9e8661d1d6b3283",
-      "report_observed_at": "2026-12-05T13:45:45+02:00",
-      "report_worker_updated_at": "2026-12-05T13:45:45+02:00",
+      "commit": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+      "last_activity": "2026-12-05T14:21:00+02:00",
+      "report_commit": "b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09",
+      "report_observed_at": "2026-12-05T14:21:00+02:00",
+      "report_worker_updated_at": "2026-12-05T14:21:00+02:00",
       "report_status": "المرحلة الحالية: بناء الصفحات — TESTING",
       "report_open_issues": "See current stage ledger",
       "report_resolved_issues": "See current report",
       "directive_id": null,
       "directive_ack": "See current report",
       "report_urls": {
-        "report": "https://github.com/abedkilany/Ventio/blob/548fdfa2b6825a3254586731e9e8661d1d6b3283/docs/management/mission/WORKER_REPORT.md",
-        "queue": "https://github.com/abedkilany/Ventio/blob/548fdfa2b6825a3254586731e9e8661d1d6b3283/docs/management/mission/TASK_QUEUE.md",
-        "decisions": "https://github.com/abedkilany/Ventio/blob/548fdfa2b6825a3254586731e9e8661d1d6b3283/docs/management/mission/DECISION_LOG.md"
+        "report": "https://github.com/abedkilany/Ventio/blob/b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09/docs/management/mission/WORKER_REPORT.md",
+        "queue": "https://github.com/abedkilany/Ventio/blob/b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09/docs/management/mission/TASK_QUEUE.md",
+        "decisions": "https://github.com/abedkilany/Ventio/blob/b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09/docs/management/mission/DECISION_LOG.md"
       }
     }
   },
@@ -9542,8 +9542,8 @@
       "074": "جلب البيانات تلقائياً",
       "075": "الإجراءات التلقائية"
     },
-    "as_of": "2026-12-05T13:45:45+02:00",
-    "report_commit": "548fdfa2b6825a3254586731e9e8661d1d6b3283",
+    "as_of": "2026-12-05T14:21:00+02:00",
+    "report_commit": "b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09",
     "report_branch": "reports/vads-wave-02",
     "candidate_branch": "worker/vads-wave-02",
     "goal_ar": "إنجاز النسخة المستقلة من Ventio: منصة لإنشاء التطبيقات وإدارة البيانات والصلاحيات محلياً، عبر استكمال 99 مرحلة وظيفية.",
@@ -9591,12 +9591,12 @@
     "metrics": {
       "scope": "VADS-WAVE-02",
       "written_cases": null,
-      "known_written_cases": 23,
+      "known_written_cases": 34,
       "inventory_complete": false,
-      "counted_at": "2026-12-05T13:45:45+02:00",
+      "counted_at": "2026-12-05T14:21:00+02:00",
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/blob/548fdfa2b6825a3254586731e9e8661d1d6b3283/docs/management/mission/telemetry.json",
-        "https://github.com/abedkilany/Ventio/blob/548fdfa2b6825a3254586731e9e8661d1d6b3283/docs/management/mission/TASK_QUEUE.md"
+        "https://github.com/abedkilany/Ventio/blob/b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09/docs/management/mission/telemetry.json",
+        "https://github.com/abedkilany/Ventio/blob/b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09/docs/management/mission/TASK_QUEUE.md"
       ],
       "workflow_runs": {
         "success": 2,
@@ -9614,140 +9614,140 @@
         "started_at": "2026-12-05T12:03:55+02:00",
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/548fdfa2b6825a3254586731e9e8661d1d6b3283/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09/docs/management/mission/telemetry.json"
         ]
       },
       "057": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/548fdfa2b6825a3254586731e9e8661d1d6b3283/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09/docs/management/mission/telemetry.json"
         ]
       },
       "058": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/548fdfa2b6825a3254586731e9e8661d1d6b3283/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09/docs/management/mission/telemetry.json"
         ]
       },
       "059": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/548fdfa2b6825a3254586731e9e8661d1d6b3283/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09/docs/management/mission/telemetry.json"
         ]
       },
       "060": {
         "started_at": "2026-12-05T12:07:58+02:00",
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/548fdfa2b6825a3254586731e9e8661d1d6b3283/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09/docs/management/mission/telemetry.json"
         ]
       },
       "061": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/548fdfa2b6825a3254586731e9e8661d1d6b3283/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09/docs/management/mission/telemetry.json"
         ]
       },
       "062": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/548fdfa2b6825a3254586731e9e8661d1d6b3283/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09/docs/management/mission/telemetry.json"
         ]
       },
       "063": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/548fdfa2b6825a3254586731e9e8661d1d6b3283/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09/docs/management/mission/telemetry.json"
         ]
       },
       "064": {
         "started_at": "2026-12-05T13:15:49+02:00",
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/548fdfa2b6825a3254586731e9e8661d1d6b3283/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09/docs/management/mission/telemetry.json"
         ]
       },
       "065": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/548fdfa2b6825a3254586731e9e8661d1d6b3283/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09/docs/management/mission/telemetry.json"
         ]
       },
       "066": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/548fdfa2b6825a3254586731e9e8661d1d6b3283/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09/docs/management/mission/telemetry.json"
         ]
       },
       "067": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/548fdfa2b6825a3254586731e9e8661d1d6b3283/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09/docs/management/mission/telemetry.json"
         ]
       },
       "068": {
         "started_at": "2026-12-05T12:18:11+02:00",
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/548fdfa2b6825a3254586731e9e8661d1d6b3283/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09/docs/management/mission/telemetry.json"
         ]
       },
       "069": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/548fdfa2b6825a3254586731e9e8661d1d6b3283/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09/docs/management/mission/telemetry.json"
         ]
       },
       "070": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/548fdfa2b6825a3254586731e9e8661d1d6b3283/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09/docs/management/mission/telemetry.json"
         ]
       },
       "071": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/548fdfa2b6825a3254586731e9e8661d1d6b3283/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09/docs/management/mission/telemetry.json"
         ]
       },
       "072": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/548fdfa2b6825a3254586731e9e8661d1d6b3283/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09/docs/management/mission/telemetry.json"
         ]
       },
       "073": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/548fdfa2b6825a3254586731e9e8661d1d6b3283/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09/docs/management/mission/telemetry.json"
         ]
       },
       "074": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/548fdfa2b6825a3254586731e9e8661d1d6b3283/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09/docs/management/mission/telemetry.json"
         ]
       },
       "075": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/548fdfa2b6825a3254586731e9e8661d1d6b3283/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09/docs/management/mission/telemetry.json"
         ]
       }
     },
@@ -9758,8 +9758,8 @@
     "notes_ar": "جرد الاختبارات من سجل المدير؛ لا يُستنتج نجاح أو تنفيذ من كتابة الاختبار.",
     "telemetry": {
       "version": 1,
-      "report_commit": "548fdfa2b6825a3254586731e9e8661d1d6b3283",
-      "source_ref": "https://github.com/abedkilany/Ventio/blob/548fdfa2b6825a3254586731e9e8661d1d6b3283/docs/management/mission/telemetry.json",
+      "report_commit": "b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09/docs/management/mission/telemetry.json",
       "ledger": {
         "schema_version": 1,
         "wave_id": "VADS-WAVE-02",
@@ -9785,65 +9785,29 @@
           "074",
           "075"
         ],
-        "updated_at": "2026-12-05T13:45:45+02:00",
+        "updated_at": "2026-12-05T14:21:00+02:00",
         "candidate": {
-          "sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
-          "tree": "b70f740c8c2cc17067e8dbb189764f787729318b"
+          "sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+          "tree": "99bd7bc8033818a50adaebe56904feb1c7a0140c"
         },
         "runtime": {
-          "as_of": "2026-12-05T13:45:45+02:00",
+          "as_of": "2026-12-05T14:21:00+02:00",
           "manager": {
             "id": "UNVERIFIED",
             "status": "COORDINATING",
             "task_id": "W02-REPORT-CHECKPOINT",
-            "attempt": 1,
-            "stage": "056/060/068",
+            "attempt": 2,
+            "stage": "056/060/064/068",
             "started_at": null,
-            "task_ar": "مزامنة التقرير والتحقق من سجلات التنفيذ؛ لا يوجد تشغيل اختبار حالي."
+            "task_ar": "تحديث ذري لتقرير الموجة بعد نتائج الاختبارات المركزة؛ لا تشغيل اختبار حالي."
           },
-          "developers": [
-            {
-              "slot": 1,
-              "id": "/root/s064_calendar",
-              "status": "ACTIVE_IMPLEMENTATION",
-              "stage": "064",
-              "task_id": "W02-S064-PREFERENCES/1",
-              "started_at": null,
-              "worktree": "/workspace/Ventio-wave02-s064",
-              "branch": "worker/vads-wave-02-s064",
-              "requested_model": "gpt-6-luna",
-              "requested_effort": "high",
-              "effective_model": "UNVERIFIED",
-              "effective_effort": "UNVERIFIED",
-              "owned_paths": [
-                "new calendar preferences repository/service",
-                "local_extension_store.dart narrow hook",
-                "ExtensionDetailsPage/calendar wiring",
-                "S064 tests"
-              ]
-            },
-            {
-              "slot": 2,
-              "id": "/root/s056_preflight",
-              "status": "ACTIVE_READ_ONLY_FORM_RETURN_TRACE",
-              "stage": "056",
-              "task_id": "W02-S056-FORM-RETURN-TRACE/1",
-              "started_at": null,
-              "worktree": "/workspace/Ventio-wave02-s056-formtrace",
-              "branch": "worker/vads-wave-02-s056-formtrace",
-              "requested_model": "gpt-6-luna",
-              "requested_effort": "high",
-              "effective_model": "UNVERIFIED",
-              "effective_effort": "UNVERIFIED",
-              "owned_paths": []
-            }
-          ],
+          "developers": [],
           "owner_attention": {
             "status": "NONE",
-            "message_ar": "لا يوجد طلب قرار للمالك؛ لا اختبارات حالياً."
+            "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
           },
-          "current_summary_ar": "S056 runtime01 עבר. FORM01 عاد للنموذج ثم فشل شرط ظهور السجل بعد إغلاقه؛ التتبع الحالي يميز عيب الحفظ/العرض عن خطأ الاختبار. S064 مستمر في ربط تفضيلات محفوظة.",
-          "next_step_ar": "تحديد سبب غياب السجل من صفحة القائمة قبل إعادة FORM01؛ تشغيل S060/S068 selectors بعد تسجيل checkpoint."
+          "current_summary_ar": "اجتازت S056 Builder/Runtime وS060 Service/Page وS068 Core/Native جميع الحالات المركزة المسجلة. اجتازت S064 الحالات الإحدى عشرة؛ صُحح اختبار العرض لانتظار I/O، وأُخفي إجراء الإنشاء عند الرفض، ويُعاد جلب السجل بصلاحيات الجلسة الحالية قبل التحرير. لا قبول مركزي حتى الآن.",
+          "next_step_ar": "متابعة تنفيذ المراحل المستقلة بعد مراجعة التبعيات؛ إبقاء بوابة الانحدار الشاملة HOLD حتى تفويض مستقل."
         },
         "tasks": [
           {
@@ -10353,8 +10317,8 @@
             "start_at": null,
             "delivery_at": null,
             "integration_at": null,
-            "observed_at": "2026-12-05T13:03:31+02:00",
-            "candidate_sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
+            "observed_at": "2026-12-05T14:21:00+02:00",
+            "candidate_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
             "candidate_tree": "7439f641fa2678f0068429fd878f5bd5e02ca739",
             "worktree": "/workspace/Ventio-wave02-s068",
             "branch": "worker/vads-wave-02-s068-local-import",
@@ -10363,7 +10327,7 @@
             "effective_model": "UNVERIFIED",
             "effective_effort": "UNVERIFIED",
             "owned_paths": [],
-            "disposition": "ACTIVE_READ_ONLY_PREFLIGHT",
+            "disposition": "READ_ONLY_PREFLIGHT_DELIVERED_TIME_UNKNOWN",
             "delivery_ref": null
           },
           {
@@ -10375,8 +10339,8 @@
             "start_at": null,
             "delivery_at": null,
             "integration_at": null,
-            "observed_at": "2026-12-05T13:03:31+02:00",
-            "candidate_sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
+            "observed_at": "2026-12-05T14:21:00+02:00",
+            "candidate_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
             "candidate_tree": "7439f641fa2678f0068429fd878f5bd5e02ca739",
             "worktree": "/workspace/Ventio-wave02-s056",
             "branch": "worker/vads-wave-02-s056",
@@ -10385,7 +10349,7 @@
             "effective_model": "UNVERIFIED",
             "effective_effort": "UNVERIFIED",
             "owned_paths": [],
-            "disposition": "ACTIVE_READ_ONLY_PREFLIGHT",
+            "disposition": "READ_ONLY_PREFLIGHT_DELIVERED_TIME_UNKNOWN",
             "delivery_ref": null
           },
           {
@@ -10397,8 +10361,8 @@
             "start_at": null,
             "delivery_at": null,
             "integration_at": null,
-            "observed_at": "2026-12-05T13:03:31+02:00",
-            "candidate_sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
+            "observed_at": "2026-12-05T14:21:00+02:00",
+            "candidate_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
             "candidate_tree": "7439f641fa2678f0068429fd878f5bd5e02ca739",
             "worktree": "/workspace/Ventio-wave02-s060",
             "branch": "worker/vads-wave-02-s060",
@@ -10407,7 +10371,7 @@
             "effective_model": "UNVERIFIED",
             "effective_effort": "UNVERIFIED",
             "owned_paths": [],
-            "disposition": "ACTIVE_READ_ONLY_PREFLIGHT",
+            "disposition": "READ_ONLY_PREFLIGHT_DELIVERED_TIME_UNKNOWN",
             "delivery_ref": null
           },
           {
@@ -10656,8 +10620,8 @@
             "start_at": null,
             "delivery_at": null,
             "integration_at": null,
-            "observed_at": "2026-12-05T13:45:45+02:00",
-            "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
+            "observed_at": "2026-12-05T14:21:00+02:00",
+            "candidate_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
             "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
             "worktree": "/workspace/Ventio-wave02-s056-formtrace",
             "branch": "worker/vads-wave-02-s056-formtrace",
@@ -10666,8 +10630,32 @@
             "effective_model": "UNVERIFIED",
             "effective_effort": "UNVERIFIED",
             "owned_paths": [],
-            "disposition": "ACTIVE_READ_ONLY_FORM_RETURN_TRACE",
+            "disposition": "READ_ONLY_TRACE_DELIVERED_TIME_UNKNOWN",
             "delivery_ref": null
+          },
+          {
+            "task_id": "W02-S064-COORDINATOR-AUTHORIZED-EDIT-REPAIR",
+            "attempt": 1,
+            "stage_id": "064",
+            "agent_id": "/root",
+            "assignment_at": null,
+            "start_at": null,
+            "delivery_at": null,
+            "integration_at": null,
+            "observed_at": "2026-12-05T14:21:00+02:00",
+            "candidate_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+            "worktree": "/workspace/Ventio-wave02-candidate",
+            "branch": "worker/vads-wave-02",
+            "requested_model": "UNVERIFIED",
+            "requested_effort": "UNVERIFIED",
+            "effective_model": "UNVERIFIED",
+            "effective_effort": "UNVERIFIED",
+            "owned_paths": [
+              "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_calendar_page.dart",
+              "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart"
+            ],
+            "disposition": "INTEGRATED_SCOPED_FIXES_AND_TESTS_PASS",
+            "delivery_ref": "WORKER_REPORT.md#Coordinator-checkpoint-2026-12-05T14:21:00+02:00"
           }
         ],
         "stage_times": {
@@ -10813,11 +10801,11 @@
         ],
         "coverage": {
           "task_ledger": "partial; normalized source with quarantined records",
-          "task_count_known": 34,
-          "task_attempts_known": 35,
+          "task_count_known": 35,
+          "task_attempts_known": 36,
           "task_total": null,
-          "source_inventory": "partial canonical inventory of 23 distinct new cases for S056/S060/S068; complete=false",
-          "known_executable_cases": 23,
+          "source_inventory": "partial canonical inventory of 34 distinct new cases across currently inventoried S056/S060/S064/S068 sources; complete=false",
+          "known_executable_cases": 34,
           "source_inventory_total": null
         },
         "test_source_inventory": {
@@ -10828,8 +10816,8 @@
               "package": "ventio_core",
               "source_path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
               "test_name": "Versioned layout parses and serializes deterministically",
-              "source_sha": "be2b8f7e4738364b5bdacaa110e8aa55f9073138",
-              "source_ref": "https://github.com/abedkilany/Ventio/blob/be2b8f7e4738364b5bdacaa110e8aa55f9073138/packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_core/test/stage056_page_layout_contract_test.dart",
               "case_id": "S056-CONTRACT01",
               "new_or_materially_updated": true
             },
@@ -10839,8 +10827,8 @@
               "package": "ventio_core",
               "source_path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
               "test_name": "Unknown component types and executable keys are rejected",
-              "source_sha": "be2b8f7e4738364b5bdacaa110e8aa55f9073138",
-              "source_ref": "https://github.com/abedkilany/Ventio/blob/be2b8f7e4738364b5bdacaa110e8aa55f9073138/packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_core/test/stage056_page_layout_contract_test.dart",
               "case_id": "S056-CONTRACT02",
               "new_or_materially_updated": true
             },
@@ -10850,8 +10838,8 @@
               "package": "ventio_core",
               "source_path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
               "test_name": "Unique IDs and depth, node and text bounds are enforced",
-              "source_sha": "60dcc9df0abf05803acce8de3fd349777524c51b",
-              "source_ref": "https://github.com/abedkilany/Ventio/blob/60dcc9df0abf05803acce8de3fd349777524c51b/packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_core/test/stage056_page_layout_contract_test.dart",
               "case_id": "S056-CONTRACT03",
               "new_or_materially_updated": true
             },
@@ -10861,8 +10849,8 @@
               "package": "ventio_core",
               "source_path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
               "test_name": "Bindings must target package DocTypes or declared dependencies",
-              "source_sha": "be2b8f7e4738364b5bdacaa110e8aa55f9073138",
-              "source_ref": "https://github.com/abedkilany/Ventio/blob/be2b8f7e4738364b5bdacaa110e8aa55f9073138/packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_core/test/stage056_page_layout_contract_test.dart",
               "case_id": "S056-CONTRACT04",
               "new_or_materially_updated": true
             },
@@ -10872,8 +10860,8 @@
               "package": "ventio_core",
               "source_path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
               "test_name": "Actions must resolve to declared local actions",
-              "source_sha": "be2b8f7e4738364b5bdacaa110e8aa55f9073138",
-              "source_ref": "https://github.com/abedkilany/Ventio/blob/be2b8f7e4738364b5bdacaa110e8aa55f9073138/packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_core/test/stage056_page_layout_contract_test.dart",
               "case_id": "S056-CONTRACT05",
               "new_or_materially_updated": true
             },
@@ -10883,8 +10871,8 @@
               "package": "ventio_native_client",
               "source_path": "packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart",
               "test_name": "S056-BUILDER01 composes previews saves reopens and packages supported components",
-              "source_sha": "be2b8f7e4738364b5bdacaa110e8aa55f9073138",
-              "source_ref": "https://github.com/abedkilany/Ventio/blob/be2b8f7e4738364b5bdacaa110e8aa55f9073138/packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart",
               "case_id": "S056-BUILDER01",
               "new_or_materially_updated": true
             },
@@ -10894,8 +10882,8 @@
               "package": "ventio_native_client",
               "source_path": "packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart",
               "test_name": "S056-BUILDER02 legacy metadata remains without implicit page layout",
-              "source_sha": "be2b8f7e4738364b5bdacaa110e8aa55f9073138",
-              "source_ref": "https://github.com/abedkilany/Ventio/blob/be2b8f7e4738364b5bdacaa110e8aa55f9073138/packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart",
               "case_id": "S056-BUILDER02",
               "new_or_materially_updated": true
             },
@@ -10905,8 +10893,8 @@
               "package": "ventio_native_client",
               "source_path": "packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart",
               "test_name": "S056-RUNTIME01 installed layout responds to resizing and dispatches trusted actions",
-              "source_sha": "be2b8f7e4738364b5bdacaa110e8aa55f9073138",
-              "source_ref": "https://github.com/abedkilany/Ventio/blob/be2b8f7e4738364b5bdacaa110e8aa55f9073138/packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart",
               "case_id": "S056-RUNTIME01",
               "new_or_materially_updated": true
             },
@@ -10916,8 +10904,8 @@
               "package": "ventio_native_client",
               "source_path": "packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart",
               "test_name": "S056-FORM01 declarative form save returns to the page and refreshes its list",
-              "source_sha": "a04853fea1f4f661a5b4d9e9fc2c1d8cd69b89a9",
-              "source_ref": "https://github.com/abedkilany/Ventio/blob/a04853fea1f4f661a5b4d9e9fc2c1d8cd69b89a9/packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart",
               "case_id": "S056-FORM01",
               "new_or_materially_updated": true
             },
@@ -10927,8 +10915,8 @@
               "package": "ventio_native_client",
               "source_path": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
               "test_name": "S060-CROSS01 searches multiple installed apps and returns stable typed identities",
-              "source_sha": "ce39d690aaf3366130f1d8cff5feb02843d990f3",
-              "source_ref": "https://github.com/abedkilany/Ventio/blob/ce39d690aaf3366130f1d8cff5feb02843d990f3/packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
               "case_id": "S060-CROSS01",
               "new_or_materially_updated": true
             },
@@ -10938,8 +10926,8 @@
               "package": "ventio_native_client",
               "source_path": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
               "test_name": "S060-UPDATE01 current requests reflect edit and delete without a stored index",
-              "source_sha": "ce39d690aaf3366130f1d8cff5feb02843d990f3",
-              "source_ref": "https://github.com/abedkilany/Ventio/blob/ce39d690aaf3366130f1d8cff5feb02843d990f3/packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
               "case_id": "S060-UPDATE01",
               "new_or_materially_updated": true
             },
@@ -10949,8 +10937,8 @@
               "package": "ventio_native_client",
               "source_path": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
               "test_name": "S060-SEC01 field-denied values cannot produce a global search match",
-              "source_sha": "ce39d690aaf3366130f1d8cff5feb02843d990f3",
-              "source_ref": "https://github.com/abedkilany/Ventio/blob/ce39d690aaf3366130f1d8cff5feb02843d990f3/packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
               "case_id": "S060-SEC01",
               "new_or_materially_updated": true
             },
@@ -10960,8 +10948,8 @@
               "package": "ventio_native_client",
               "source_path": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
               "test_name": "S060-ROLE01 current role without records-read permission cannot search pages",
-              "source_sha": "ce39d690aaf3366130f1d8cff5feb02843d990f3",
-              "source_ref": "https://github.com/abedkilany/Ventio/blob/ce39d690aaf3366130f1d8cff5feb02843d990f3/packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
               "case_id": "S060-ROLE01",
               "new_or_materially_updated": true
             },
@@ -10971,8 +10959,8 @@
               "package": "ventio_native_client",
               "source_path": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
               "test_name": "S060-BOUND01 query length and aggregate result count are bounded",
-              "source_sha": "ce39d690aaf3366130f1d8cff5feb02843d990f3",
-              "source_ref": "https://github.com/abedkilany/Ventio/blob/ce39d690aaf3366130f1d8cff5feb02843d990f3/packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
               "case_id": "S060-BOUND01",
               "new_or_materially_updated": true
             },
@@ -10982,8 +10970,8 @@
               "package": "ventio_native_client",
               "source_path": "packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart",
               "test_name": "S060-NAV01 standalone workspace exposes its guarded global search entry",
-              "source_sha": "ce39d690aaf3366130f1d8cff5feb02843d990f3",
-              "source_ref": "https://github.com/abedkilany/Ventio/blob/ce39d690aaf3366130f1d8cff5feb02843d990f3/packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart",
               "case_id": "S060-NAV01",
               "new_or_materially_updated": true
             },
@@ -10993,8 +10981,8 @@
               "package": "ventio_native_client",
               "source_path": "packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart",
               "test_name": "S060-LINK01 search result opens a current authorized typed record route",
-              "source_sha": "ce39d690aaf3366130f1d8cff5feb02843d990f3",
-              "source_ref": "https://github.com/abedkilany/Ventio/blob/ce39d690aaf3366130f1d8cff5feb02843d990f3/packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart",
               "case_id": "S060-LINK01",
               "new_or_materially_updated": true
             },
@@ -11004,8 +10992,8 @@
               "package": "ventio_core",
               "source_path": "packages/ventio_core/test/stage068_local_csv_import_test.dart",
               "test_name": "Strict UTF-8 bytes support BOM and selected delimiters",
-              "source_sha": "026bd41622f70714d6c2b721276302ebb2e6942f",
-              "source_ref": "https://github.com/abedkilany/Ventio/blob/026bd41622f70714d6c2b721276302ebb2e6942f/packages/ventio_core/test/stage068_local_csv_import_test.dart",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_core/test/stage068_local_csv_import_test.dart",
               "case_id": "S068-CORE-01",
               "new_or_materially_updated": true
             },
@@ -11015,8 +11003,8 @@
               "package": "ventio_core",
               "source_path": "packages/ventio_core/test/stage068_local_csv_import_test.dart",
               "test_name": "Preview maps typed rows to deterministic create and update operations",
-              "source_sha": "026bd41622f70714d6c2b721276302ebb2e6942f",
-              "source_ref": "https://github.com/abedkilany/Ventio/blob/026bd41622f70714d6c2b721276302ebb2e6942f/packages/ventio_core/test/stage068_local_csv_import_test.dart",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_core/test/stage068_local_csv_import_test.dart",
               "case_id": "S068-CORE-02",
               "new_or_materially_updated": true
             },
@@ -11026,8 +11014,8 @@
               "package": "ventio_core",
               "source_path": "packages/ventio_core/test/stage068_local_csv_import_test.dart",
               "test_name": "Duplicate IDs and invalid match outcomes reject every affected row",
-              "source_sha": "026bd41622f70714d6c2b721276302ebb2e6942f",
-              "source_ref": "https://github.com/abedkilany/Ventio/blob/026bd41622f70714d6c2b721276302ebb2e6942f/packages/ventio_core/test/stage068_local_csv_import_test.dart",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_core/test/stage068_local_csv_import_test.dart",
               "case_id": "S068-CORE-03",
               "new_or_materially_updated": true
             },
@@ -11037,8 +11025,8 @@
               "package": "ventio_core",
               "source_path": "packages/ventio_core/test/stage068_local_csv_import_test.dart",
               "test_name": "Create-only matching rejects existing IDs and unauthorized mappings",
-              "source_sha": "026bd41622f70714d6c2b721276302ebb2e6942f",
-              "source_ref": "https://github.com/abedkilany/Ventio/blob/026bd41622f70714d6c2b721276302ebb2e6942f/packages/ventio_core/test/stage068_local_csv_import_test.dart",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_core/test/stage068_local_csv_import_test.dart",
               "case_id": "S068-CORE-04",
               "new_or_materially_updated": true
             },
@@ -11048,8 +11036,8 @@
               "package": "ventio_native_client",
               "source_path": "packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
               "test_name": "S068-NATIVE-01 local import atomically creates and updates exact IDs",
-              "source_sha": "026bd41622f70714d6c2b721276302ebb2e6942f",
-              "source_ref": "https://github.com/abedkilany/Ventio/blob/026bd41622f70714d6c2b721276302ebb2e6942f/packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
               "case_id": "S068-NATIVE-01",
               "new_or_materially_updated": true
             },
@@ -11059,8 +11047,8 @@
               "package": "ventio_native_client",
               "source_path": "packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
               "test_name": "S068-NATIVE-02 a changed revision invalidates preview before writes",
-              "source_sha": "026bd41622f70714d6c2b721276302ebb2e6942f",
-              "source_ref": "https://github.com/abedkilany/Ventio/blob/026bd41622f70714d6c2b721276302ebb2e6942f/packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
               "case_id": "S068-NATIVE-02",
               "new_or_materially_updated": true
             },
@@ -11070,13 +11058,134 @@
               "package": "ventio_native_client",
               "source_path": "packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
               "test_name": "S068-NATIVE-03 a later unique conflict rolls back all imported rows",
-              "source_sha": "026bd41622f70714d6c2b721276302ebb2e6942f",
-              "source_ref": "https://github.com/abedkilany/Ventio/blob/026bd41622f70714d6c2b721276302ebb2e6942f/packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
               "case_id": "S068-NATIVE-03",
+              "new_or_materially_updated": true
+            },
+            {
+              "key": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart::S064 calendar view date-only timezone boundaries preserve civil dates",
+              "stage_id": "064",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "test_name": "S064 calendar view date-only timezone boundaries preserve civil dates",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR01",
+              "new_or_materially_updated": true
+            },
+            {
+              "key": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart::S064 calendar view date-time instants are shown on the device-local date",
+              "stage_id": "064",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "test_name": "S064 calendar view date-time instants are shown on the device-local date",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR02",
+              "new_or_materially_updated": true
+            },
+            {
+              "key": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart::S064 calendar view local civil-day boundaries remain adjacent across DST",
+              "stage_id": "064",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "test_name": "S064 calendar view local civil-day boundaries remain adjacent across DST",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR03",
+              "new_or_materially_updated": true
+            },
+            {
+              "key": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart::S064 calendar view multi-day events appear on each inclusive calendar day",
+              "stage_id": "064",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "test_name": "S064 calendar view multi-day events appear on each inclusive calendar day",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR04",
+              "new_or_materially_updated": true
+            },
+            {
+              "key": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart::S064 calendar view empty calendar dates do not match an event interval",
+              "stage_id": "064",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "test_name": "S064 calendar view empty calendar dates do not match an event interval",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR05",
+              "new_or_materially_updated": true
+            },
+            {
+              "key": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart::S064 calendar view calendar date parsing rejects unsupported field types",
+              "stage_id": "064",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "test_name": "S064 calendar view calendar date parsing rejects unsupported field types",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR06",
+              "new_or_materially_updated": true
+            },
+            {
+              "key": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart::S064 calendar view role denial hides calendar records and event details",
+              "stage_id": "064",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "test_name": "S064 calendar view role denial hides calendar records and event details",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR07",
+              "new_or_materially_updated": true
+            },
+            {
+              "key": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart::S064 calendar view create and update event use the validated record form",
+              "stage_id": "064",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "test_name": "S064 calendar view create and update event use the validated record form",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR08",
+              "new_or_materially_updated": true
+            },
+            {
+              "key": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart::S064 calendar view calendar view settings survive authenticated store reopen",
+              "stage_id": "064",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "test_name": "S064 calendar view calendar view settings survive authenticated store reopen",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR09",
+              "new_or_materially_updated": true
+            },
+            {
+              "key": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart::S064 calendar view calendar view settings are isolated by local user",
+              "stage_id": "064",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "test_name": "S064 calendar view calendar view settings are isolated by local user",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR10",
+              "new_or_materially_updated": true
+            },
+            {
+              "key": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart::S064 calendar view malformed or revoked calendar preference fields fail closed",
+              "stage_id": "064",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "test_name": "S064 calendar view malformed or revoked calendar preference fields fail closed",
+              "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR11",
               "new_or_materially_updated": true
             }
           ],
-          "known_subtotal": 23,
+          "known_subtotal": 34,
           "complete": false,
           "total": null,
           "scope": "S056/S060/S068 only; partial inventory pending remaining S057-S075 source checkpoints"
@@ -11617,6 +11726,574 @@
               "full_case_name": "S056-FORM01 declarative form save returns to the page and refreshes its list",
               "outcome": "FAIL_SAVED_TEXT_NOT_VISIBLE_AFTER_RETURN",
               "note": "Helper now confirms route closed; expected saved record text remains absent."
+            },
+            {
+              "run_id": "W02-LINUX-S056-RUNTIME-ATTEMPT21-20261205T1353+0200",
+              "attempt": 21,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "6ef72506bcb81ab160f40283802d5397ddf72abd",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart",
+              "case_id": "S056-RUNTIME01",
+              "full_case_name": "S056-RUNTIME01 installed layout responds to resizing and dispatches trusted actions",
+              "outcome": "PASS",
+              "note": "Console output from the tool command session is the evidence; no tee log or exact start timestamp was captured."
+            },
+            {
+              "run_id": "W02-LINUX-S056-RUNTIME-ATTEMPT21-20261205T1353+0200",
+              "attempt": 21,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "6ef72506bcb81ab160f40283802d5397ddf72abd",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart",
+              "case_id": "S056-FORM01",
+              "full_case_name": "S056-FORM01 declarative form save returns to the page and refreshes its list",
+              "outcome": "PASS",
+              "note": "Console output from the tool command session is the evidence; no tee log or exact start timestamp was captured."
+            },
+            {
+              "run_id": "W02-LINUX-S060-PAGE-ATTEMPT23-20261205T135411+0200",
+              "attempt": 23,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "6ef72506bcb81ab160f40283802d5397ddf72abd",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart",
+              "case_id": "S060-NAV01",
+              "full_case_name": "S060-NAV01 standalone workspace exposes its guarded global search entry",
+              "outcome": "PASS"
+            },
+            {
+              "run_id": "W02-LINUX-S060-PAGE-ATTEMPT23-20261205T135411+0200",
+              "attempt": 23,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "6ef72506bcb81ab160f40283802d5397ddf72abd",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart",
+              "case_id": "S060-LINK01",
+              "full_case_name": "S060-LINK01 search result opens a current authorized typed record route",
+              "outcome": "PASS"
+            },
+            {
+              "run_id": "W02-LINUX-S068-NATIVE-ATTEMPT24-20261205T135443+0200",
+              "attempt": 24,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "6ef72506bcb81ab160f40283802d5397ddf72abd",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
+              "case_id": "S068-NATIVE-01",
+              "full_case_name": "S068-NATIVE-01 local import atomically creates and updates exact IDs",
+              "outcome": "PASS"
+            },
+            {
+              "run_id": "W02-LINUX-S068-NATIVE-ATTEMPT24-20261205T135443+0200",
+              "attempt": 24,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "6ef72506bcb81ab160f40283802d5397ddf72abd",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
+              "case_id": "S068-NATIVE-02",
+              "full_case_name": "S068-NATIVE-02 a changed revision invalidates preview before writes",
+              "outcome": "PASS"
+            },
+            {
+              "run_id": "W02-LINUX-S068-NATIVE-ATTEMPT24-20261205T135443+0200",
+              "attempt": 24,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "6ef72506bcb81ab160f40283802d5397ddf72abd",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
+              "case_id": "S068-NATIVE-03",
+              "full_case_name": "S068-NATIVE-03 a later unique conflict rolls back all imported rows",
+              "outcome": "PASS"
+            },
+            {
+              "run_id": "W02-LINUX-S064-ATTEMPT25-20261205T135624+0200",
+              "attempt": 25,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "136eea3b8ce459d52dac8960ca18841454933640",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR01",
+              "full_case_name": "S064 calendar view date-only timezone boundaries preserve civil dates",
+              "outcome": "NOT_RUN_COMPILE_ERROR",
+              "note": "Fixture used a nonexistent DocTypeDefinition.toJson method; corrected to retain and save the metadata map."
+            },
+            {
+              "run_id": "W02-LINUX-S064-ATTEMPT25-20261205T135624+0200",
+              "attempt": 25,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "136eea3b8ce459d52dac8960ca18841454933640",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR02",
+              "full_case_name": "S064 calendar view date-time instants are shown on the device-local date",
+              "outcome": "NOT_RUN_COMPILE_ERROR",
+              "note": "Fixture used a nonexistent DocTypeDefinition.toJson method; corrected to retain and save the metadata map."
+            },
+            {
+              "run_id": "W02-LINUX-S064-ATTEMPT25-20261205T135624+0200",
+              "attempt": 25,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "136eea3b8ce459d52dac8960ca18841454933640",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR03",
+              "full_case_name": "S064 calendar view local civil-day boundaries remain adjacent across DST",
+              "outcome": "NOT_RUN_COMPILE_ERROR",
+              "note": "Fixture used a nonexistent DocTypeDefinition.toJson method; corrected to retain and save the metadata map."
+            },
+            {
+              "run_id": "W02-LINUX-S064-ATTEMPT25-20261205T135624+0200",
+              "attempt": 25,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "136eea3b8ce459d52dac8960ca18841454933640",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR04",
+              "full_case_name": "S064 calendar view multi-day events appear on each inclusive calendar day",
+              "outcome": "NOT_RUN_COMPILE_ERROR",
+              "note": "Fixture used a nonexistent DocTypeDefinition.toJson method; corrected to retain and save the metadata map."
+            },
+            {
+              "run_id": "W02-LINUX-S064-ATTEMPT25-20261205T135624+0200",
+              "attempt": 25,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "136eea3b8ce459d52dac8960ca18841454933640",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR05",
+              "full_case_name": "S064 calendar view empty calendar dates do not match an event interval",
+              "outcome": "NOT_RUN_COMPILE_ERROR",
+              "note": "Fixture used a nonexistent DocTypeDefinition.toJson method; corrected to retain and save the metadata map."
+            },
+            {
+              "run_id": "W02-LINUX-S064-ATTEMPT25-20261205T135624+0200",
+              "attempt": 25,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "136eea3b8ce459d52dac8960ca18841454933640",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR06",
+              "full_case_name": "S064 calendar view calendar date parsing rejects unsupported field types",
+              "outcome": "NOT_RUN_COMPILE_ERROR",
+              "note": "Fixture used a nonexistent DocTypeDefinition.toJson method; corrected to retain and save the metadata map."
+            },
+            {
+              "run_id": "W02-LINUX-S064-ATTEMPT25-20261205T135624+0200",
+              "attempt": 25,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "136eea3b8ce459d52dac8960ca18841454933640",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR07",
+              "full_case_name": "S064 calendar view role denial hides calendar records and event details",
+              "outcome": "NOT_RUN_COMPILE_ERROR",
+              "note": "Fixture used a nonexistent DocTypeDefinition.toJson method; corrected to retain and save the metadata map."
+            },
+            {
+              "run_id": "W02-LINUX-S064-ATTEMPT25-20261205T135624+0200",
+              "attempt": 25,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "136eea3b8ce459d52dac8960ca18841454933640",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR08",
+              "full_case_name": "S064 calendar view create and update event use the validated record form",
+              "outcome": "NOT_RUN_COMPILE_ERROR",
+              "note": "Fixture used a nonexistent DocTypeDefinition.toJson method; corrected to retain and save the metadata map."
+            },
+            {
+              "run_id": "W02-LINUX-S064-ATTEMPT25-20261205T135624+0200",
+              "attempt": 25,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "136eea3b8ce459d52dac8960ca18841454933640",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR09",
+              "full_case_name": "S064 calendar view calendar view settings survive authenticated store reopen",
+              "outcome": "NOT_RUN_COMPILE_ERROR",
+              "note": "Fixture used a nonexistent DocTypeDefinition.toJson method; corrected to retain and save the metadata map."
+            },
+            {
+              "run_id": "W02-LINUX-S064-ATTEMPT25-20261205T135624+0200",
+              "attempt": 25,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "136eea3b8ce459d52dac8960ca18841454933640",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR10",
+              "full_case_name": "S064 calendar view calendar view settings are isolated by local user",
+              "outcome": "NOT_RUN_COMPILE_ERROR",
+              "note": "Fixture used a nonexistent DocTypeDefinition.toJson method; corrected to retain and save the metadata map."
+            },
+            {
+              "run_id": "W02-LINUX-S064-ATTEMPT25-20261205T135624+0200",
+              "attempt": 25,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "136eea3b8ce459d52dac8960ca18841454933640",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR11",
+              "full_case_name": "S064 calendar view malformed or revoked calendar preference fields fail closed",
+              "outcome": "NOT_RUN_COMPILE_ERROR",
+              "note": "Fixture used a nonexistent DocTypeDefinition.toJson method; corrected to retain and save the metadata map."
+            },
+            {
+              "run_id": "W02-LINUX-S064-ATTEMPT26-20261205T135652+0200",
+              "attempt": 26,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "ef5f7c0edcc2338d318bc1ca0ba5c698b579ab88",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR01",
+              "full_case_name": "S064 calendar view date-only timezone boundaries preserve civil dates",
+              "outcome": "PASS",
+              "note": "Six date/time cases and three persisted preference cases passed. The two widget cases timed out while fixtures awaited I/O in fake-async tests."
+            },
+            {
+              "run_id": "W02-LINUX-S064-ATTEMPT26-20261205T135652+0200",
+              "attempt": 26,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "ef5f7c0edcc2338d318bc1ca0ba5c698b579ab88",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR02",
+              "full_case_name": "S064 calendar view date-time instants are shown on the device-local date",
+              "outcome": "PASS",
+              "note": "Six date/time cases and three persisted preference cases passed. The two widget cases timed out while fixtures awaited I/O in fake-async tests."
+            },
+            {
+              "run_id": "W02-LINUX-S064-ATTEMPT26-20261205T135652+0200",
+              "attempt": 26,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "ef5f7c0edcc2338d318bc1ca0ba5c698b579ab88",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR03",
+              "full_case_name": "S064 calendar view local civil-day boundaries remain adjacent across DST",
+              "outcome": "PASS",
+              "note": "Six date/time cases and three persisted preference cases passed. The two widget cases timed out while fixtures awaited I/O in fake-async tests."
+            },
+            {
+              "run_id": "W02-LINUX-S064-ATTEMPT26-20261205T135652+0200",
+              "attempt": 26,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "ef5f7c0edcc2338d318bc1ca0ba5c698b579ab88",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR04",
+              "full_case_name": "S064 calendar view multi-day events appear on each inclusive calendar day",
+              "outcome": "PASS",
+              "note": "Six date/time cases and three persisted preference cases passed. The two widget cases timed out while fixtures awaited I/O in fake-async tests."
+            },
+            {
+              "run_id": "W02-LINUX-S064-ATTEMPT26-20261205T135652+0200",
+              "attempt": 26,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "ef5f7c0edcc2338d318bc1ca0ba5c698b579ab88",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR05",
+              "full_case_name": "S064 calendar view empty calendar dates do not match an event interval",
+              "outcome": "PASS",
+              "note": "Six date/time cases and three persisted preference cases passed. The two widget cases timed out while fixtures awaited I/O in fake-async tests."
+            },
+            {
+              "run_id": "W02-LINUX-S064-ATTEMPT26-20261205T135652+0200",
+              "attempt": 26,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "ef5f7c0edcc2338d318bc1ca0ba5c698b579ab88",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR06",
+              "full_case_name": "S064 calendar view calendar date parsing rejects unsupported field types",
+              "outcome": "PASS",
+              "note": "Six date/time cases and three persisted preference cases passed. The two widget cases timed out while fixtures awaited I/O in fake-async tests."
+            },
+            {
+              "run_id": "W02-LINUX-S064-ATTEMPT26-20261205T135652+0200",
+              "attempt": 26,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "ef5f7c0edcc2338d318bc1ca0ba5c698b579ab88",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR09",
+              "full_case_name": "S064 calendar view calendar view settings survive authenticated store reopen",
+              "outcome": "PASS",
+              "note": "Six date/time cases and three persisted preference cases passed. The two widget cases timed out while fixtures awaited I/O in fake-async tests."
+            },
+            {
+              "run_id": "W02-LINUX-S064-ATTEMPT26-20261205T135652+0200",
+              "attempt": 26,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "ef5f7c0edcc2338d318bc1ca0ba5c698b579ab88",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR10",
+              "full_case_name": "S064 calendar view calendar view settings are isolated by local user",
+              "outcome": "PASS",
+              "note": "Six date/time cases and three persisted preference cases passed. The two widget cases timed out while fixtures awaited I/O in fake-async tests."
+            },
+            {
+              "run_id": "W02-LINUX-S064-ATTEMPT26-20261205T135652+0200",
+              "attempt": 26,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "ef5f7c0edcc2338d318bc1ca0ba5c698b579ab88",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR11",
+              "full_case_name": "S064 calendar view malformed or revoked calendar preference fields fail closed",
+              "outcome": "PASS",
+              "note": "Six date/time cases and three persisted preference cases passed. The two widget cases timed out while fixtures awaited I/O in fake-async tests."
+            },
+            {
+              "run_id": "W02-LINUX-S064-ATTEMPT26-20261205T135652+0200",
+              "attempt": 26,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "ef5f7c0edcc2338d318bc1ca0ba5c698b579ab88",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR07",
+              "full_case_name": "S064 calendar view role denial hides calendar records and event details",
+              "outcome": "TIMEOUT_60S",
+              "note": "Six date/time cases and three persisted preference cases passed. The two widget cases timed out while fixtures awaited I/O in fake-async tests."
+            },
+            {
+              "run_id": "W02-LINUX-S064-ATTEMPT26-20261205T135652+0200",
+              "attempt": 26,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "ef5f7c0edcc2338d318bc1ca0ba5c698b579ab88",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR08",
+              "full_case_name": "S064 calendar view create and update event use the validated record form",
+              "outcome": "TIMEOUT_60S",
+              "note": "Six date/time cases and three persisted preference cases passed. The two widget cases timed out while fixtures awaited I/O in fake-async tests."
+            },
+            {
+              "run_id": "W02-LINUX-S064-ROLE-ATTEMPT27-20261205T140101+0200",
+              "attempt": 27,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "c64a77aed4853097f792a7e65d58d7be6b61c863",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR07",
+              "full_case_name": "S064 calendar view role denial hides calendar records and event details",
+              "outcome": "TIMEOUT_60S"
+            },
+            {
+              "run_id": "W02-LINUX-S064-ROLE-ATTEMPT28-20261205T140317+0200",
+              "attempt": 28,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "72fc34fd1f9967d512d6bcf9a0d70d97470cae53",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR07",
+              "full_case_name": "S064 calendar view role denial hides calendar records and event details",
+              "outcome": "TIMEOUT_60S"
+            },
+            {
+              "run_id": "W02-LINUX-S064-ROLE-ATTEMPT29-20261205T140450+0200",
+              "attempt": 29,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "3de84beab9fd41cc6e8f981a2cc82a3aebdf5435",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR07",
+              "full_case_name": "S064 calendar view role denial hides calendar records and event details",
+              "outcome": "FAIL_UNAUTHORIZED_CREATE_ACTION_VISIBLE"
+            },
+            {
+              "run_id": "W02-LINUX-S064-ROLE-ATTEMPT30-20261205T140518+0200",
+              "attempt": 30,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "94e4df22da63f40990c5b01d743e4c0b0a71fc06",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR07",
+              "full_case_name": "S064 calendar view role denial hides calendar records and event details",
+              "outcome": "PASS"
+            },
+            {
+              "run_id": "W02-LINUX-S064-FORM-ATTEMPT31-20261205T140533+0200",
+              "attempt": 31,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "94e4df22da63f40990c5b01d743e4c0b0a71fc06",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR08",
+              "full_case_name": "S064 calendar view create and update event use the validated record form",
+              "outcome": "FAIL_OFFSCREEN_TAP"
+            },
+            {
+              "run_id": "W02-LINUX-S064-FORM-ATTEMPT32-20261205T140633+0200",
+              "attempt": 32,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "1610b9591dcad02765619b7222170724f7835a46",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR08",
+              "full_case_name": "S064 calendar view create and update event use the validated record form",
+              "outcome": "FAIL_WIDGET_ROUTE_NOT_CLOSED"
+            },
+            {
+              "run_id": "W02-LINUX-S064-FORM-ATTEMPT33-20261205T140736+0200",
+              "attempt": 33,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "fb084c4eac67a476fe982e7ad8e79e0c77dac336",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR08",
+              "full_case_name": "S064 calendar view create and update event use the validated record form",
+              "outcome": "FAIL_EDIT_FORM_FIELD_LOOKUP"
+            },
+            {
+              "run_id": "W02-LINUX-S064-FORM-ATTEMPT34-20261205T140839+0200",
+              "attempt": 34,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "3e5d608b6571ef96cc439114a4a46f83f951a4db",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR08",
+              "full_case_name": "S064 calendar view create and update event use the validated record form",
+              "outcome": "FAIL_EDIT_FORM_FIELD_LOOKUP"
+            },
+            {
+              "run_id": "W02-LINUX-S064-FORM-ATTEMPT35-20261205T140946+0200",
+              "attempt": 35,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "d6ee5e23cd228963ebbc17fca27678828d53d07a",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR08",
+              "full_case_name": "S064 calendar view create and update event use the validated record form",
+              "outcome": "FAIL_NO_EDIT_FORM_FIELDS"
+            },
+            {
+              "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
+              "attempt": 36,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_id": "S064-CALENDAR08",
+              "full_case_name": "S064 calendar view create and update event use the validated record form",
+              "outcome": "PASS"
+            },
+            {
+              "run_id": "W02-LINUX-S060-SERVICE-ATTEMPT17-20261205T134710+0200",
+              "attempt": 17,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "120ba64ff16631bc533d9f59899ecfa510cca698",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+              "case_id": "S060-CROSS01",
+              "full_case_name": "S060-CROSS01 searches multiple installed apps and returns stable typed identities",
+              "outcome": "PASS"
+            },
+            {
+              "run_id": "W02-LINUX-S060-SERVICE-ATTEMPT17-20261205T134710+0200",
+              "attempt": 17,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "120ba64ff16631bc533d9f59899ecfa510cca698",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+              "case_id": "S060-UPDATE01",
+              "full_case_name": "S060-UPDATE01 current requests reflect edit and delete without a stored index",
+              "outcome": "PASS"
+            },
+            {
+              "run_id": "W02-LINUX-S060-SERVICE-ATTEMPT17-20261205T134710+0200",
+              "attempt": 17,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "120ba64ff16631bc533d9f59899ecfa510cca698",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+              "case_id": "S060-SEC01",
+              "full_case_name": "S060-SEC01 field-denied values cannot produce a global search match",
+              "outcome": "PASS"
+            },
+            {
+              "run_id": "W02-LINUX-S060-SERVICE-ATTEMPT17-20261205T134710+0200",
+              "attempt": 17,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "120ba64ff16631bc533d9f59899ecfa510cca698",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+              "case_id": "S060-ROLE01",
+              "full_case_name": "S060-ROLE01 current role without records-read permission cannot search pages",
+              "outcome": "PASS"
+            },
+            {
+              "run_id": "W02-LINUX-S060-SERVICE-ATTEMPT17-20261205T134710+0200",
+              "attempt": 17,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "120ba64ff16631bc533d9f59899ecfa510cca698",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+              "case_id": "S060-BOUND01",
+              "full_case_name": "S060-BOUND01 query length and aggregate result count are bounded",
+              "outcome": "PASS"
+            },
+            {
+              "run_id": "W02-LINUX-S060-PAGE-ATTEMPT18-20261205TUNKNOWN",
+              "attempt": 18,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "120ba64ff16631bc533d9f59899ecfa510cca698",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart",
+              "case_id": "S060-NAV01",
+              "full_case_name": "S060-NAV01 standalone workspace exposes its guarded global search entry",
+              "outcome": "NOT_RUN_COMPILE_ERROR",
+              "note": "Wrong relative import path for LocalGlobalSearchPage; corrected before attempt23. Exact start/end were not captured."
+            },
+            {
+              "run_id": "W02-LINUX-S060-PAGE-ATTEMPT18-20261205TUNKNOWN",
+              "attempt": 18,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "120ba64ff16631bc533d9f59899ecfa510cca698",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart",
+              "case_id": "S060-LINK01",
+              "full_case_name": "S060-LINK01 search result opens a current authorized typed record route",
+              "outcome": "NOT_RUN_COMPILE_ERROR",
+              "note": "Wrong relative import path for LocalGlobalSearchPage; corrected before attempt23. Exact start/end were not captured."
+            },
+            {
+              "run_id": "W02-LINUX-S068-NATIVE-ATTEMPT20-20261205T134933+0200",
+              "attempt": 20,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "93e8ac7a4486b17ee70e1dc04889fd12d72eba58",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
+              "case_id": "S068-NATIVE-01",
+              "full_case_name": "S068-NATIVE-01 local import atomically creates and updates exact IDs",
+              "outcome": "FAIL_EXPECTED_TARGET_ID_REDACTED",
+              "note": "Assertion used non-opaque record IDs. Corrected test IDs to opaque UUID-shaped values; audit redaction behavior was preserved and attempt24 passed."
+            },
+            {
+              "run_id": "W02-LINUX-S068-NATIVE-ATTEMPT20-20261205T134933+0200",
+              "attempt": 20,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "93e8ac7a4486b17ee70e1dc04889fd12d72eba58",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
+              "case_id": "S068-NATIVE-02",
+              "full_case_name": "S068-NATIVE-02 a changed revision invalidates preview before writes",
+              "outcome": "PASS",
+              "note": "Assertion used non-opaque record IDs. Corrected test IDs to opaque UUID-shaped values; audit redaction behavior was preserved and attempt24 passed."
+            },
+            {
+              "run_id": "W02-LINUX-S068-NATIVE-ATTEMPT20-20261205T134933+0200",
+              "attempt": 20,
+              "wave_id": "VADS-WAVE-02",
+              "candidate_sha": "93e8ac7a4486b17ee70e1dc04889fd12d72eba58",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
+              "case_id": "S068-NATIVE-03",
+              "full_case_name": "S068-NATIVE-03 a later unique conflict rolls back all imported rows",
+              "outcome": "PASS",
+              "note": "Assertion used non-opaque record IDs. Corrected test IDs to opaque UUID-shaped values; audit redaction behavior was preserved and attempt24 passed."
             }
           ],
           "workflow_totals_last_recorded": {
@@ -11626,17 +12303,17 @@
             "active": 0,
             "not_run": 2
           },
-          "coverage": "Two Core S056 assertions passed on attempt 2; one test fixture error, two assertions not reached. All other inventoried cases have not run."
+          "coverage": "S056 Core 5/5, Builder 2/2, Runtime 2/2 PASS across their exact recorded candidate revisions; S060 service 5/5 and page 2/2 PASS; S068 Core 4/4 and Native 3/3 PASS; S064 11/11 canonical identities have PASS evidence across candidate revisions after two scoped widget corrections. No central stage acceptance is claimed."
         },
         "mission_activity": {
           "mission_id": "VADS-WAVE-02",
-          "disposition": "S056_S060_S068_INTEGRATED_TESTING_PRECHECKPOINT",
+          "disposition": "S056_S060_S064_S068_SCOPED_TESTS_RECORDED_REVIEW_PENDING",
           "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
           "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
           "coordinator_branch": "worker/vads-wave-02",
           "report_branch": "reports/vads-wave-02",
-          "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
-          "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
+          "candidate_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+          "candidate_tree": "99bd7bc8033818a50adaebe56904feb1c7a0140c",
           "assignments": [
             "W02-S057-PREFLIGHT-UPDATE/1",
             "W02-S074-PREFLIGHT/1",
@@ -11654,23 +12331,24 @@
             "W02-S056-DIALOG-TEST-FIX/1",
             "W02-S060-PAGE-TEST-FIX/1",
             "W02-S064-PREFERENCES/1",
-            "W02-S056-FORM-RETURN-TRACE/1"
+            "W02-S056-FORM-RETURN-TRACE/1",
+            "W02-S064-COORDINATOR-AUTHORIZED-EDIT-REPAIR/1"
           ],
-          "verification": "ATTEMPT03_CHECKPOINTED_NOT_STARTED",
+          "verification": "SCOPED_CASES_RECORDED; stage central acceptance pending",
           "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-          "updated_at": "2026-12-05T13:45:45+02:00"
+          "updated_at": "2026-12-05T14:21:00+02:00"
         },
         "verification_plan": {
-          "run_id": "W02-LINUX-S056-RUNTIME-ATTEMPT16-20261205T134435+0200",
-          "attempt": 16,
+          "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
+          "attempt": 36,
           "wave_id": "VADS-WAVE-02",
           "executor": "Coordinator / local Linux",
-          "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
-          "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
+          "candidate_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+          "candidate_tree": "99bd7bc8033818a50adaebe56904feb1c7a0140c",
           "planned_at": "2026-12-05T13:03:31+02:00",
-          "start_at": "2026-12-05T13:44:35+02:00",
-          "end_at": "2026-12-05T13:44:52+02:00",
-          "status": "PARTIAL_RUNTIME_FORM_RETURN_FAILURE",
+          "start_at": "2026-12-05T14:12:05+02:00",
+          "end_at": "2026-12-05T14:12:23+02:00",
+          "status": "SCOPED_SELECTOR_RESULTS_RECORDED",
           "environment": "Linux x86_64; Flutter 3.44.1 / Dart 3.12.1; archive SHA-256 287937458126a53284ed112c8c7dbc647bea2d09ab65d46e2d5cf94e901aac69",
           "toolchain_path": "/workspace/.toolchains/flutter-3.44.1",
           "logs_root": "/tmp/vads-wave-02-linux-attempt03",
@@ -11746,6 +12424,24 @@
                 "S068-NATIVE-03"
               ],
               "command": "flutter test --no-pub test/records/stage068_local_csv_import_test.dart"
+            },
+            {
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "case_ids": [
+                "S064-CALENDAR01",
+                "S064-CALENDAR02",
+                "S064-CALENDAR03",
+                "S064-CALENDAR04",
+                "S064-CALENDAR05",
+                "S064-CALENDAR06",
+                "S064-CALENDAR07",
+                "S064-CALENDAR08",
+                "S064-CALENDAR09",
+                "S064-CALENDAR10",
+                "S064-CALENDAR11"
+              ],
+              "command": "flutter test --no-pub test/application_runtime/stage064_calendar_view_test.dart; rerun only failed identities with --plain-name"
             }
           ],
           "attempt_history": [
@@ -12135,6 +12831,383 @@
                 "S056-RUNTIME01": "PASS",
                 "S056-FORM01": "FAIL_SAVED_TEXT_NOT_VISIBLE_AFTER_RETURN"
               }
+            },
+            {
+              "run_id": "W02-LINUX-S060-SERVICE-ATTEMPT17-20261205T134710+0200",
+              "attempt": 17,
+              "candidate_sha": "120ba64ff16631bc533d9f59899ecfa510cca698",
+              "candidate_tree": "b85fa306bf538182a87fe9d787664e12142c9eb4",
+              "start_at": "2026-12-05T13:47:10+02:00",
+              "end_at": "2026-12-05T13:48:12+02:00",
+              "duration_seconds": 62,
+              "exit_code": 0,
+              "outcome": "ALL_S060_SERVICE_CASES_PASS",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+              "command": "flutter test --no-pub test/platform/stage060_global_search_service_test.dart",
+              "log_path": "/tmp/vads-wave-02-S060-service-run17.log",
+              "case_outcomes": {
+                "S060-CROSS01": "PASS",
+                "S060-UPDATE01": "PASS",
+                "S060-SEC01": "PASS",
+                "S060-ROLE01": "PASS",
+                "S060-BOUND01": "PASS"
+              }
+            },
+            {
+              "run_id": "W02-LINUX-S060-PAGE-ATTEMPT18-20261205TUNKNOWN",
+              "attempt": 18,
+              "candidate_sha": "120ba64ff16631bc533d9f59899ecfa510cca698",
+              "candidate_tree": "b85fa306bf538182a87fe9d787664e12142c9eb4",
+              "start_at": null,
+              "end_at": null,
+              "duration_seconds": null,
+              "exit_code": 1,
+              "outcome": "FAILED_PACKAGE_COMPILE_NO_ASSERTIONS",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart",
+              "command": "flutter test --no-pub test/application_runtime/stage060_global_search_page_test.dart",
+              "log_path": "/tmp/vads-wave-02-S060-page-run18.log",
+              "case_outcomes": {
+                "S060-NAV01": "NOT_RUN_COMPILE_ERROR",
+                "S060-LINK01": "NOT_RUN_COMPILE_ERROR"
+              },
+              "note": "Wrong relative import path for LocalGlobalSearchPage; corrected before attempt23. Exact start/end were not captured."
+            },
+            {
+              "run_id": "W02-LINUX-S068-NATIVE-ATTEMPT20-20261205T134933+0200",
+              "attempt": 20,
+              "candidate_sha": "93e8ac7a4486b17ee70e1dc04889fd12d72eba58",
+              "candidate_tree": "0f296d26f06ba5e12aa41b3684f395d4b86293f1",
+              "start_at": "2026-12-05T13:49:33+02:00",
+              "end_at": "2026-12-05T13:50:06+02:00",
+              "duration_seconds": 33,
+              "exit_code": 1,
+              "outcome": "NATIVE01_AUDIT_TARGET_ASSERTION_FAILED_NATIVES02_03_PASS",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
+              "command": "flutter test --no-pub test/records/stage068_local_csv_import_test.dart",
+              "log_path": "/tmp/vads-wave-02-S068-native-run20.log",
+              "case_outcomes": {
+                "S068-NATIVE-01": "FAIL_EXPECTED_TARGET_ID_REDACTED",
+                "S068-NATIVE-02": "PASS",
+                "S068-NATIVE-03": "PASS"
+              },
+              "note": "Assertion used non-opaque record IDs. Corrected test IDs to opaque UUID-shaped values; audit redaction behavior was preserved and attempt24 passed."
+            },
+            {
+              "run_id": "W02-LINUX-S056-RUNTIME-ATTEMPT21-20261205T1353+0200",
+              "attempt": 21,
+              "candidate_sha": "6ef72506bcb81ab160f40283802d5397ddf72abd",
+              "candidate_tree": "ca57b02d4d66e8972639caca6c55229cb25215bc",
+              "start_at": null,
+              "end_at": "2026-12-05T13:53:36+02:00",
+              "duration_seconds": null,
+              "exit_code": 0,
+              "outcome": "ALL_RUNTIME_CASES_PASS_START_TIME_UNKNOWN",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart",
+              "command": "flutter test --no-pub test/application_runtime/stage056_page_runtime_test.dart",
+              "log_path": null,
+              "case_outcomes": {
+                "S056-RUNTIME01": "PASS",
+                "S056-FORM01": "PASS"
+              },
+              "note": "Console output from the tool command session is the evidence; no tee log or exact start timestamp was captured."
+            },
+            {
+              "run_id": "W02-LINUX-S060-PAGE-COMMAND-ERROR-20261205T135359+0200",
+              "attempt": 22,
+              "candidate_sha": "6ef72506bcb81ab160f40283802d5397ddf72abd",
+              "candidate_tree": "ca57b02d4d66e8972639caca6c55229cb25215bc",
+              "start_at": "2026-12-05T13:53:59+02:00",
+              "end_at": "2026-12-05T13:54:00+02:00",
+              "duration_seconds": 1,
+              "exit_code": 1,
+              "outcome": "COMMAND_PATH_NOT_FOUND_NO_TESTS",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_builder/stage060_global_search_page_test.dart",
+              "command": "flutter test --no-pub test/application_builder/stage060_global_search_page_test.dart",
+              "log_path": null,
+              "case_outcomes": {},
+              "note": "The selector path was wrong; runner reported the file did not exist before loading tests. Correct source path was then run as attempt 23."
+            },
+            {
+              "run_id": "W02-LINUX-S060-PAGE-ATTEMPT23-20261205T135411+0200",
+              "attempt": 23,
+              "candidate_sha": "6ef72506bcb81ab160f40283802d5397ddf72abd",
+              "candidate_tree": "ca57b02d4d66e8972639caca6c55229cb25215bc",
+              "start_at": "2026-12-05T13:54:11+02:00",
+              "end_at": "2026-12-05T13:54:34+02:00",
+              "duration_seconds": 23,
+              "exit_code": 0,
+              "outcome": "ALL_S060_PAGE_CASES_PASS",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart",
+              "command": "flutter test --no-pub test/application_runtime/stage060_global_search_page_test.dart",
+              "log_path": "/tmp/vads-wave-02-S060-page-run22.log",
+              "case_outcomes": {
+                "S060-NAV01": "PASS",
+                "S060-LINK01": "PASS"
+              }
+            },
+            {
+              "run_id": "W02-LINUX-S068-NATIVE-ATTEMPT24-20261205T135443+0200",
+              "attempt": 24,
+              "candidate_sha": "6ef72506bcb81ab160f40283802d5397ddf72abd",
+              "candidate_tree": "ca57b02d4d66e8972639caca6c55229cb25215bc",
+              "start_at": "2026-12-05T13:54:43+02:00",
+              "end_at": "2026-12-05T13:55:16+02:00",
+              "duration_seconds": 33,
+              "exit_code": 0,
+              "outcome": "ALL_S068_NATIVE_CASES_PASS",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
+              "command": "flutter test --no-pub test/records/stage068_local_csv_import_test.dart",
+              "log_path": "/tmp/vads-wave-02-S068-native-run23.log",
+              "case_outcomes": {
+                "S068-NATIVE-01": "PASS",
+                "S068-NATIVE-02": "PASS",
+                "S068-NATIVE-03": "PASS"
+              }
+            },
+            {
+              "run_id": "W02-LINUX-S064-ATTEMPT25-20261205T135624+0200",
+              "attempt": 25,
+              "candidate_sha": "136eea3b8ce459d52dac8960ca18841454933640",
+              "candidate_tree": "1c93c8b105f00fe42ea979d83a7a36d0c29af01c",
+              "start_at": "2026-12-05T13:56:24+02:00",
+              "end_at": "2026-12-05T13:56:30+02:00",
+              "duration_seconds": 6,
+              "exit_code": 1,
+              "outcome": "FAILED_TEST_COMPILE_NO_ASSERTIONS",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "command": "flutter test --no-pub test/application_runtime/stage064_calendar_view_test.dart",
+              "log_path": "/tmp/vads-wave-02-S064-calendar-run24.log",
+              "case_outcomes": {
+                "S064-CALENDAR01": "NOT_RUN_COMPILE_ERROR",
+                "S064-CALENDAR02": "NOT_RUN_COMPILE_ERROR",
+                "S064-CALENDAR03": "NOT_RUN_COMPILE_ERROR",
+                "S064-CALENDAR04": "NOT_RUN_COMPILE_ERROR",
+                "S064-CALENDAR05": "NOT_RUN_COMPILE_ERROR",
+                "S064-CALENDAR06": "NOT_RUN_COMPILE_ERROR",
+                "S064-CALENDAR07": "NOT_RUN_COMPILE_ERROR",
+                "S064-CALENDAR08": "NOT_RUN_COMPILE_ERROR",
+                "S064-CALENDAR09": "NOT_RUN_COMPILE_ERROR",
+                "S064-CALENDAR10": "NOT_RUN_COMPILE_ERROR",
+                "S064-CALENDAR11": "NOT_RUN_COMPILE_ERROR"
+              },
+              "note": "Fixture used a nonexistent DocTypeDefinition.toJson method; corrected to retain and save the metadata map."
+            },
+            {
+              "run_id": "W02-LINUX-S064-ATTEMPT26-20261205T135652+0200",
+              "attempt": 26,
+              "candidate_sha": "ef5f7c0edcc2338d318bc1ca0ba5c698b579ab88",
+              "candidate_tree": "b6d8d3d2ebbfd6d90b32d719bcc74fb295c8989b",
+              "start_at": "2026-12-05T13:56:52+02:00",
+              "end_at": "2026-12-05T13:59:39+02:00",
+              "duration_seconds": 167,
+              "exit_code": 1,
+              "outcome": "PARTIAL_PASS_TWO_WIDGET_TIMEOUTS",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "command": "flutter test --no-pub test/application_runtime/stage064_calendar_view_test.dart",
+              "log_path": "/tmp/vads-wave-02-S064-calendar-run25.log",
+              "case_outcomes": {
+                "S064-CALENDAR01": "PASS",
+                "S064-CALENDAR02": "PASS",
+                "S064-CALENDAR03": "PASS",
+                "S064-CALENDAR04": "PASS",
+                "S064-CALENDAR05": "PASS",
+                "S064-CALENDAR06": "PASS",
+                "S064-CALENDAR09": "PASS",
+                "S064-CALENDAR10": "PASS",
+                "S064-CALENDAR11": "PASS",
+                "S064-CALENDAR07": "TIMEOUT_60S",
+                "S064-CALENDAR08": "TIMEOUT_60S"
+              },
+              "note": "Six date/time cases and three persisted preference cases passed. The two widget cases timed out while fixtures awaited I/O in fake-async tests."
+            },
+            {
+              "run_id": "W02-LINUX-S064-ROLE-ATTEMPT27-20261205T140101+0200",
+              "attempt": 27,
+              "candidate_sha": "c64a77aed4853097f792a7e65d58d7be6b61c863",
+              "candidate_tree": "5f7dd4abadb69f3f6e41930b15aebd8d9bf7e4b4",
+              "start_at": "2026-12-05T14:01:01+02:00",
+              "end_at": "2026-12-05T14:02:08+02:00",
+              "duration_seconds": 67,
+              "exit_code": 1,
+              "outcome": "ROLE_WIDGET_TIMEOUT_60S",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "command": "flutter test --no-pub --plain-name 'role denial hides calendar records and event details' test/application_runtime/stage064_calendar_view_test.dart",
+              "log_path": "/tmp/vads-wave-02-S064-role-run26.log",
+              "case_outcomes": {
+                "S064-CALENDAR07": "TIMEOUT_60S"
+              }
+            },
+            {
+              "run_id": "W02-LINUX-S064-ROLE-ATTEMPT28-20261205T140317+0200",
+              "attempt": 28,
+              "candidate_sha": "72fc34fd1f9967d512d6bcf9a0d70d97470cae53",
+              "candidate_tree": "9c6b5a9be0543ffb063eb0b75965c0dc85620d86",
+              "start_at": "2026-12-05T14:03:17+02:00",
+              "end_at": "2026-12-05T14:04:23+02:00",
+              "duration_seconds": 66,
+              "exit_code": 1,
+              "outcome": "ROLE_WIDGET_TIMEOUT_60S",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "command": "flutter test --no-pub --plain-name 'role denial hides calendar records and event details' test/application_runtime/stage064_calendar_view_test.dart",
+              "log_path": "/tmp/vads-wave-02-S064-role-run27.log",
+              "case_outcomes": {
+                "S064-CALENDAR07": "TIMEOUT_60S"
+              }
+            },
+            {
+              "run_id": "W02-LINUX-S064-ROLE-ATTEMPT29-20261205T140450+0200",
+              "attempt": 29,
+              "candidate_sha": "3de84beab9fd41cc6e8f981a2cc82a3aebdf5435",
+              "candidate_tree": "b015543575222ba235f71757297ab9f558f1222d",
+              "start_at": "2026-12-05T14:04:50+02:00",
+              "end_at": "2026-12-05T14:04:57+02:00",
+              "duration_seconds": 7,
+              "exit_code": 1,
+              "outcome": "ROLE_WIDGET_ASSERTION_FAILED_CREATE_ACTION_VISIBLE",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "command": "flutter test --no-pub --plain-name 'role denial hides calendar records and event details' test/application_runtime/stage064_calendar_view_test.dart",
+              "log_path": "/tmp/vads-wave-02-S064-role-run28.log",
+              "case_outcomes": {
+                "S064-CALENDAR07": "FAIL_UNAUTHORIZED_CREATE_ACTION_VISIBLE"
+              }
+            },
+            {
+              "run_id": "W02-LINUX-S064-ROLE-ATTEMPT30-20261205T140518+0200",
+              "attempt": 30,
+              "candidate_sha": "94e4df22da63f40990c5b01d743e4c0b0a71fc06",
+              "candidate_tree": "3b3448936d084db4a56ee5545aeaef8f0d7c58d6",
+              "start_at": "2026-12-05T14:05:18+02:00",
+              "end_at": "2026-12-05T14:05:25+02:00",
+              "duration_seconds": 7,
+              "exit_code": 0,
+              "outcome": "ROLE_WIDGET_PASS",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "command": "flutter test --no-pub --plain-name 'role denial hides calendar records and event details' test/application_runtime/stage064_calendar_view_test.dart",
+              "log_path": "/tmp/vads-wave-02-S064-role-run29.log",
+              "case_outcomes": {
+                "S064-CALENDAR07": "PASS"
+              }
+            },
+            {
+              "run_id": "W02-LINUX-S064-FORM-ATTEMPT31-20261205T140533+0200",
+              "attempt": 31,
+              "candidate_sha": "94e4df22da63f40990c5b01d743e4c0b0a71fc06",
+              "candidate_tree": "3b3448936d084db4a56ee5545aeaef8f0d7c58d6",
+              "start_at": "2026-12-05T14:05:33+02:00",
+              "end_at": "2026-12-05T14:05:50+02:00",
+              "duration_seconds": 17,
+              "exit_code": 1,
+              "outcome": "CREATE_UPDATE_WIDGET_FAILED_OFFSCREEN_TAPS",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "command": "flutter test --no-pub --plain-name 'create and update event use the validated record form' test/application_runtime/stage064_calendar_view_test.dart",
+              "log_path": "/tmp/vads-wave-02-S064-create-update-run30.log",
+              "case_outcomes": {
+                "S064-CALENDAR08": "FAIL_OFFSCREEN_TAP"
+              }
+            },
+            {
+              "run_id": "W02-LINUX-S064-FORM-ATTEMPT32-20261205T140633+0200",
+              "attempt": 32,
+              "candidate_sha": "1610b9591dcad02765619b7222170724f7835a46",
+              "candidate_tree": "5230724f544b9db87d3553d6960e237e8cfe7e6d",
+              "start_at": "2026-12-05T14:06:33+02:00",
+              "end_at": "2026-12-05T14:06:51+02:00",
+              "duration_seconds": 18,
+              "exit_code": 1,
+              "outcome": "CREATE_UPDATE_WIDGET_FAILED_ROUTE_WAIT",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "command": "flutter test --no-pub --plain-name 'create and update event use the validated record form' test/application_runtime/stage064_calendar_view_test.dart",
+              "log_path": "/tmp/vads-wave-02-S064-create-update-run31.log",
+              "case_outcomes": {
+                "S064-CALENDAR08": "FAIL_WIDGET_ROUTE_NOT_CLOSED"
+              }
+            },
+            {
+              "run_id": "W02-LINUX-S064-FORM-ATTEMPT33-20261205T140736+0200",
+              "attempt": 33,
+              "candidate_sha": "fb084c4eac67a476fe982e7ad8e79e0c77dac336",
+              "candidate_tree": "7486148171e5699adda360215eef3ab168cd279f",
+              "start_at": "2026-12-05T14:07:36+02:00",
+              "end_at": "2026-12-05T14:07:53+02:00",
+              "duration_seconds": 17,
+              "exit_code": 1,
+              "outcome": "CREATE_UPDATE_WIDGET_FAILED_EDIT_FIELD_LOOKUP",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "command": "flutter test --no-pub --plain-name 'create and update event use the validated record form' test/application_runtime/stage064_calendar_view_test.dart",
+              "log_path": "/tmp/vads-wave-02-S064-create-update-run32.log",
+              "case_outcomes": {
+                "S064-CALENDAR08": "FAIL_EDIT_FORM_FIELD_LOOKUP"
+              }
+            },
+            {
+              "run_id": "W02-LINUX-S064-FORM-ATTEMPT34-20261205T140839+0200",
+              "attempt": 34,
+              "candidate_sha": "3e5d608b6571ef96cc439114a4a46f83f951a4db",
+              "candidate_tree": "757d3e4e5aef0c84d741794b65cc1a52564f397a",
+              "start_at": "2026-12-05T14:08:39+02:00",
+              "end_at": "2026-12-05T14:08:57+02:00",
+              "duration_seconds": 18,
+              "exit_code": 1,
+              "outcome": "CREATE_UPDATE_WIDGET_FAILED_EDIT_FIELD_LOOKUP",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "command": "flutter test --no-pub --plain-name 'create and update event use the validated record form' test/application_runtime/stage064_calendar_view_test.dart",
+              "log_path": "/tmp/vads-wave-02-S064-create-update-run33.log",
+              "case_outcomes": {
+                "S064-CALENDAR08": "FAIL_EDIT_FORM_FIELD_LOOKUP"
+              }
+            },
+            {
+              "run_id": "W02-LINUX-S064-FORM-ATTEMPT35-20261205T140946+0200",
+              "attempt": 35,
+              "candidate_sha": "d6ee5e23cd228963ebbc17fca27678828d53d07a",
+              "candidate_tree": "e59569bd946aa826b39c0ebdbaf7849e7e98a7e6",
+              "start_at": "2026-12-05T14:09:46+02:00",
+              "end_at": "2026-12-05T14:10:06+02:00",
+              "duration_seconds": 20,
+              "exit_code": 1,
+              "outcome": "CREATE_UPDATE_WIDGET_NO_EDIT_FORM_FIELDS",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "command": "flutter test --no-pub --plain-name 'create and update event use the validated record form' test/application_runtime/stage064_calendar_view_test.dart",
+              "log_path": "/tmp/vads-wave-02-S064-create-update-run34.log",
+              "case_outcomes": {
+                "S064-CALENDAR08": "FAIL_NO_EDIT_FORM_FIELDS"
+              }
+            },
+            {
+              "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
+              "attempt": 36,
+              "candidate_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+              "candidate_tree": "99bd7bc8033818a50adaebe56904feb1c7a0140c",
+              "start_at": "2026-12-05T14:12:05+02:00",
+              "end_at": "2026-12-05T14:12:23+02:00",
+              "duration_seconds": 18,
+              "exit_code": 0,
+              "outcome": "CREATE_UPDATE_WIDGET_PASS",
+              "package": "ventio_native_client",
+              "path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+              "command": "flutter test --no-pub --plain-name 'create and update event use the validated record form' test/application_runtime/stage064_calendar_view_test.dart",
+              "log_path": "/tmp/vads-wave-02-S064-create-update-run35.log",
+              "case_outcomes": {
+                "S064-CALENDAR08": "PASS"
+              }
             }
           ],
           "exclusions": [
@@ -12149,50 +13222,32 @@
         },
         "assignment_slots": {
           "selected_concurrency": 2,
-          "workers": [
-            {
-              "slot": 1,
-              "id": "/root/s064_calendar",
-              "status": "ACTIVE_IMPLEMENTATION",
-              "stage": "064",
-              "task_id": "W02-S064-PREFERENCES/1",
-              "started_at": null
-            },
-            {
-              "slot": 2,
-              "id": "/root/s056_preflight",
-              "status": "ACTIVE_READ_ONLY_FORM_RETURN_TRACE",
-              "stage": "056",
-              "task_id": "W02-S056-FORM-RETURN-TRACE/1",
-              "started_at": null
-            }
-          ],
+          "workers": [],
           "owner_attention": {
             "status": "NONE",
-            "message_ar": "لا يوجد طلب قرار للمالك. تتبع FORM01 للقراءة فقط؛ تفضيلات S064 قيد التنفيذ."
+            "message_ar": "لا يوجد طلب قرار للمالك؛ لا يوجد عامل فرعي نشط. اختبارات S064 المركزة اكتملت، والمراجعة المركزية ما زالت مطلوبة."
           },
-          "current_summary_ar": "S056 runtime01 עבר. FORM01 عاد للنموذج ثم فشل شرط ظهور السجل بعد إغلاقه؛ التتبع الحالي يميز عيب الحفظ/العرض عن خطأ الاختبار. S064 مستمر في ربط تفضيلات محفوظة."
+          "current_summary_ar": "اجتازت S056 Builder/Runtime وS060 Service/Page وS068 Core/Native جميع الحالات المركزة المسجلة. اجتازت S064 الحالات الإحدى عشرة؛ صُحح اختبار العرض لانتظار I/O، وأُخفي إجراء الإنشاء عند الرفض، ويُعاد جلب السجل بصلاحيات الجلسة الحالية قبل التحرير. لا قبول مركزي حتى الآن."
         },
         "reporting_integrity": {
           "directive_ack": "D-W02-002",
           "directive_sha": "15cd4d9971de39e6dc51d5f959208bb7f2ef8670",
-          "checkpoint_at": "2026-12-05T13:45:45+02:00",
+          "checkpoint_at": "2026-12-05T14:21:00+02:00",
           "same_wave": true,
-          "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
-          "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
+          "candidate_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+          "candidate_tree": "99bd7bc8033818a50adaebe56904feb1c7a0140c",
           "queue_rows_unique_for_scope": true,
           "queue_status_vocabulary_valid": true,
           "active_roster_matches_unique_open_attempts": true,
-          "inventory_keys_unique": 23,
-          "inventory_known_subtotal": 23,
+          "inventory_keys_unique": true,
+          "inventory_known_subtotal": 34,
           "inventory_complete": false,
           "timestamps_offset_aware": true,
           "remaining_blockers": [
-            "S056-FORM01 still fails after confirmed return to page: saved text not displayed; read-only source trace is active.",
-            "S056 Builder01/02 pass and RUNTIME01 pass; central acceptance still pending FORM01 and other evidence.",
-            "S060 service/page and S068 Native selectors remain pending; S060 page async correction integrated.",
-            "S064 restart-persisted preferences implementation active; no delivery yet.",
-            "S071 waits for S070; S074 waits for S071; S057 waits for S056 central acceptance."
+            "S056, S060, S064 and S068 have focused passing evidence; central Lead review and stage acceptance remain pending.",
+            "S064 widget results include test-only I/O and route assertions corrected during the scoped verification loop; current two widget identities pass on the latest tested S064 candidate.",
+            "S057/S058/S059/S061-S067/S069-S075 remain implementation and/or dependency gated; do not start dependent work until prerequisite review.",
+            "Wave-wide comprehensive regression, Windows verification, automatic product CI, release, dashboard writes and main merge remain outside this checkpoint; full regression remains HOLD pending separate authorization."
           ],
           "dashboard_or_main_modified": false
         }
@@ -12202,10 +13257,10 @@
     "interruptions": {
       "version": 1,
       "wave_id": "VADS-WAVE-02",
-      "as_of": "2026-12-05T13:45:45+02:00",
+      "as_of": "2026-12-05T14:21:00+02:00",
       "coverage": "PARTIAL",
       "count": 2,
-      "open_count": 1,
+      "open_count": 0,
       "known_duration_count": 0,
       "project_seconds": null,
       "stage_seconds": {
@@ -12238,7 +13293,7 @@
           "count": 2,
           "known_duration_count": 0,
           "seconds": null,
-          "open_count": 1
+          "open_count": 0
         }
       ],
       "events": [
@@ -12252,14 +13307,15 @@
           "reason_ar": "حالة متوقفة موثقة في سجل المرحلة؛ السبب والمدة الفعلية غير مصنفين.",
           "prevention_ar": "تحديد السبب ووقت البداية والنهاية في سجل العمل.",
           "started_at": null,
-          "ended_at": null,
-          "observed_at": "2026-12-05T13:27:22+02:00",
+          "ended_at": "2026-12-05T14:21:00+02:00",
+          "observed_at": "2026-12-05T14:21:00+02:00",
           "basis": "STATUS_OBSERVATION",
           "evidence_refs": [
-            "https://github.com/abedkilany/Ventio/blob/fd16ca73b3cfebd285556dc7a5ed84195e7b6803/docs/management/mission/TASK_QUEUE.md"
+            "https://github.com/abedkilany/Ventio/blob/fd16ca73b3cfebd285556dc7a5ed84195e7b6803/docs/management/mission/TASK_QUEUE.md",
+            "https://github.com/abedkilany/Ventio/blob/b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09/docs/management/mission/TASK_QUEUE.md"
           ],
           "duration_seconds": null,
-          "status": "OPEN"
+          "status": "CLOSED"
         },
         {
           "id": "OBSERVED-BLOCKED-S068:20261205T124326p0200",
@@ -12297,17 +13353,17 @@
       ],
       "stale_stage_rows": [],
       "roster_current": false,
-      "report_checkpoint": "2026-12-05T13:45:45+02:00",
-      "telemetry_checkpoint": "2026-12-05T13:45:45+02:00",
-      "mission_candidate": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19"
+      "report_checkpoint": "2026-12-05T14:21:00+02:00",
+      "telemetry_checkpoint": "2026-12-05T14:21:00+02:00",
+      "mission_candidate": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13"
     }
   },
   "dashboard_sync": {
     "version": 8,
-    "source_report": "548fdfa2b6825a3254586731e9e8661d1d6b3283",
-    "source_at": "2026-12-05T13:45:45+02:00",
-    "telemetry_at": "2026-12-05T13:45:45+02:00",
-    "worker_report_at": "2026-12-05T13:45:45+02:00",
+    "source_report": "b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09",
+    "source_at": "2026-12-05T14:21:00+02:00",
+    "telemetry_at": "2026-12-05T14:21:00+02:00",
+    "worker_report_at": "2026-12-05T14:21:00+02:00",
     "warnings": [
       "task ('W02-S063-PREFLIGHT', 1): conflicting duplicate excluded",
       "task ('W02-S064-PREFERENCES', 1): conflicting duplicate excluded",
@@ -12317,9 +13373,9 @@
     "historical_advanced_fields": true,
     "source_branch": "reports/vads-wave-02",
     "source_hashes": {
-      "telemetry.json": "d426d42b7cec1130799e7a0f46ca525f4a618527cdb79e39b7f91480dac9c0a6",
-      "TASK_QUEUE.md": "f12ea91262d97f98d36c62991f985b07fa2b524e95ee92b556c2ff0bea852ac6",
-      "WORKER_REPORT.md": "79844caa10a6d82420e4cc7b4b3ebc50b846ccdbb5355616e728f8d00c674fcd"
+      "telemetry.json": "1fa0649d8eb5329f8515188d1db8810fe2ce777049262005cdc63be70e3e360b",
+      "TASK_QUEUE.md": "6d1b53f03d23ba3bb7827fa95576fa255cc4af9f0779dae2d603476189038c60",
+      "WORKER_REPORT.md": "7a3c1320d18735728f8d70cb0d5504c7e4d6f68b10d3004b477ccff401e84612"
     }
   },
   "vims": {
@@ -13303,7 +14359,7 @@
         "unique_total": 934,
         "source": "RECONCILED: 47402237032 + 47407288944 + 47409494176 (not single-run PASS)",
         "wave_written": null,
-        "wave_known_written": 23,
+        "wave_known_written": 34,
         "wave_inventory_complete": false,
         "wave_executed": null,
         "execution_attempts": null,
@@ -13629,38 +14685,38 @@
     "evidence_accounting": {
       "schema": 1,
       "tasks": {
-        "known_tasks": 34,
-        "known_attempts": 35,
+        "known_tasks": 35,
+        "known_attempts": 36,
         "delivered_observations": 10,
         "reviewed_observations": 0,
         "integrated_observations": 9,
         "known_repeated_tasks": 1,
         "known_repeat_attempts": 1,
         "coverage": "partial; normalized source with quarantined records",
-        "report_commit": "548fdfa2b6825a3254586731e9e8661d1d6b3283",
+        "report_commit": "b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09",
         "wave_id": "VADS-WAVE-02",
         "phase_intervals": {
           "assignment_wait": {
             "known": 2,
-            "eligible": 35,
+            "eligible": 36,
             "total_seconds": 0.0,
             "mean_seconds": 0.0
           },
           "implementation": {
             "known": 1,
-            "eligible": 35,
+            "eligible": 36,
             "total_seconds": 1.0,
             "mean_seconds": 1.0
           },
           "review_wait": {
             "known": 0,
-            "eligible": 35,
+            "eligible": 36,
             "total_seconds": null,
             "mean_seconds": null
           },
           "integration_wait": {
             "known": 0,
-            "eligible": 35,
+            "eligible": 36,
             "total_seconds": null,
             "mean_seconds": null
           }
@@ -13702,8 +14758,8 @@
           },
           {
             "agent_id": "/root",
-            "known_tasks": 1,
-            "known_attempts": 1,
+            "known_tasks": 2,
+            "known_attempts": 2,
             "delivered_observations": 1,
             "reviewed_observations": 0,
             "integrated_observations": 0
@@ -14203,7 +15259,7 @@
       },
       "VADS-WAVE-02": {
         "wave_id": "VADS-WAVE-02",
-        "report_commit": "548fdfa2b6825a3254586731e9e8661d1d6b3283",
+        "report_commit": "b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09",
         "measured_revision": "6c9c346e0078328644021e6680b72d70d2bc5556",
         "measured_at": "2026-12-05T10:47:21.702715+00:00",
         "accepted_count": 55,
@@ -14247,38 +15303,38 @@
           "code_lines_estimate": 106847
         },
         "task_accounting": {
-          "known_tasks": 34,
-          "known_attempts": 35,
+          "known_tasks": 35,
+          "known_attempts": 36,
           "delivered_observations": 10,
           "reviewed_observations": 0,
           "integrated_observations": 9,
           "known_repeated_tasks": 1,
           "known_repeat_attempts": 1,
           "coverage": "partial; normalized source with quarantined records",
-          "report_commit": "548fdfa2b6825a3254586731e9e8661d1d6b3283",
+          "report_commit": "b28ec7d9ccf56b056ab23bfc2f4f97ed08980a09",
           "wave_id": "VADS-WAVE-02",
           "phase_intervals": {
             "assignment_wait": {
               "known": 2,
-              "eligible": 35,
+              "eligible": 36,
               "total_seconds": 0.0,
               "mean_seconds": 0.0
             },
             "implementation": {
               "known": 1,
-              "eligible": 35,
+              "eligible": 36,
               "total_seconds": 1.0,
               "mean_seconds": 1.0
             },
             "review_wait": {
               "known": 0,
-              "eligible": 35,
+              "eligible": 36,
               "total_seconds": null,
               "mean_seconds": null
             },
             "integration_wait": {
               "known": 0,
-              "eligible": 35,
+              "eligible": 36,
               "total_seconds": null,
               "mean_seconds": null
             }
@@ -14320,8 +15376,8 @@
             },
             {
               "agent_id": "/root",
-              "known_tasks": 1,
-              "known_attempts": 1,
+              "known_tasks": 2,
+              "known_attempts": 2,
               "delivered_observations": 1,
               "reviewed_observations": 0,
               "integrated_observations": 0
