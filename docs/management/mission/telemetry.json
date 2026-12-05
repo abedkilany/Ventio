@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T18:24:10+02:00",
+  "updated_at": "2026-12-05T18:26:10+02:00",
   "candidate": {
     "sha": "592e85a523756ca33150639aa58d73379e24ab54",
     "tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
   },
   "runtime": {
-    "as_of": "2026-12-05T18:24:10+02:00",
+    "as_of": "2026-12-05T18:26:10+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,7 +39,7 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T18:24:10+02:00"
+      "observed_at": "2026-12-05T18:26:10+02:00"
     },
     "developers": [
       {
@@ -57,32 +57,15 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:24:10+02:00"
-      },
-      {
-        "slot": 3,
-        "id": "/root/s070_preflight",
-        "status": "REVIEWING",
-        "task_id": "W02-S072-AUTHORING-REVIEW",
-        "attempt": 1,
-        "stage": "072",
-        "assignment_at": "2026-12-05T18:23:20+02:00",
-        "started_at": "2026-12-05T18:23:41+02:00",
-        "worktree": "/workspace/Ventio-wave02-s072-authoring-review",
-        "branch": "worker/vads-wave-02-s072-authoring-review",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:24:10+02:00"
+        "observed_at": "2026-12-05T18:26:10+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مراجعة مصدر S072 جارية بالتوازي مع إصلاح S071. إصلاح S071 يعالج قائمة التدقيق وإعادة المحاولة ونتائج no-op والـalias المكرر، مع حالتين إضافيتين. لا فحوص.",
-    "next_step_ar": "استكمال تصحيح S071 ومراجعة S072، ثم الدمج المنفصل عند خلو المصدر من العوائق؛ لا اختبارات قبل تفويض المالك."
+    "current_summary_ar": "مراجعة S072 حددت خطر مشاركة المسودات بين الحسابات وذرة استبدال الملفات؛ يحتاج مسار المسودات إصلاحاً قبل الدمج. إصلاح S071 وصل إلى 15 هوية حالة ومراجعته جارية. لا فحوص.",
+    "next_step_ar": "عزل ملفات S072 حسب المستخدم وتحسين الاستبدال، مع إكمال مراجعة S071. لا دمج حتى حل العوائق، ولا اختبارات."
   },
   "tasks": [
     {
@@ -2202,7 +2185,7 @@
       "start_at": "2026-12-05T18:18:25+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T18:24:10+02:00",
+      "observed_at": "2026-12-05T18:26:10+02:00",
       "candidate_sha": "a9107e1ffc6b22a823b9a91f87fb89703ad6af03",
       "candidate_tree": "41486e31cafcd7d08d2186a684497e4ba22830b5",
       "worktree": "/workspace/Ventio-wave02-s071-native-audit-fix",
@@ -2216,10 +2199,11 @@
         "S071 execution test/trace alignment: retry-local result state, same-record alias binding, semantic no-op changedRecords"
       ],
       "disposition": "ASSIGNED_FOCUSED_SOURCE_FIX_AWAITING_WORKTREE_CONFIRMATION",
-      "latest_status": "Heartbeat 18:21:20+02: denial events now use authorization.denied/record/null target, retry completion is per callback, changedRecords counts revision advances, and EXEC08 now covers same-record aliases. EXEC13 no-op and EXEC14 persisted denial authored, trace pending. No checks.",
+      "latest_status": "Heartbeat 18:25:53+02: denial audits normalized to authorization.denied/record/null with dedupe across nested policy path; retry result state reset inside callback; changedRecords counts revision deltas; EXEC08 same-record alias coverage; EXEC13-15 cover no-op count, read-denial audit and nested update audit. Trace updated. All cases NOT_RUN; no checks.",
       "current_paths": [
         "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
-        "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart"
+        "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "docs/verification/STAGE071_BUSINESS_RULES_ACCEPTANCE.md"
       ]
     },
     {
@@ -2229,9 +2213,9 @@
       "agent_id": "/root/s070_preflight",
       "assignment_at": "2026-12-05T18:23:20+02:00",
       "start_at": "2026-12-05T18:23:41+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-05T18:25:30+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-05T18:24:10+02:00",
+      "observed_at": "2026-12-05T18:26:10+02:00",
       "candidate_sha": "49198df0b14aaee2b95a037f8bc3adf946835716",
       "candidate_tree": "db2d2085bff0914a9cb2551bb11f633eb003428a",
       "worktree": "/workspace/Ventio-wave02-s072-authoring-review",
@@ -2243,8 +2227,8 @@
       "owned_paths": [
         "READ_ONLY S072 editor, draft-store, route, tests and trace review; no edits/checks"
       ],
-      "disposition": "INDEPENDENT_SOURCE_REVIEW_ACTIVE",
-      "latest_status": "Reviewing editor validation-before-save, local draft bounds/path, account isolation, route eligibility and source case/trace alignment. No product commands/checks.",
+      "disposition": "INDEPENDENT_SOURCE_REVIEW_DELIVERED_DRAFT_ISOLATION_BLOCKERS",
+      "latest_status": "Reviewer confirms Core validation-before-save and bounded draft JSON. Blockers: drafts keyed only module/DocType (cross-account disclosure/delete risk on shared app-support); parent path symlink/canonical path unvalidated; fixed .tmp and delete-before-rename replacement allows collisions/data-loss gap; coverage lacks account, corrupt/oversized, symlink and failed/concurrent replacement. Activation/runtime rightly pending S071-S074. No checks.",
       "current_paths": []
     }
   ],
@@ -5401,7 +5385,7 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S072_SOURCE_DELIVERED_REVIEW_ACTIVE_S071_SOURCE_FIX_ACTIVE_S075_BLOCKED",
+    "disposition": "S072_DRAFT_ISOLATION_REVIEW_BLOCKED_S071_FIX_15_CASES_IN_PROGRESS_S075_BLOCKED",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -5471,7 +5455,7 @@
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T18:24:10+02:00"
+    "updated_at": "2026-12-05T18:26:10+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -6373,31 +6357,14 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:24:10+02:00"
-      },
-      {
-        "slot": 3,
-        "id": "/root/s070_preflight",
-        "status": "REVIEWING",
-        "task_id": "W02-S072-AUTHORING-REVIEW",
-        "attempt": 1,
-        "stage": "072",
-        "assignment_at": "2026-12-05T18:23:20+02:00",
-        "started_at": "2026-12-05T18:23:41+02:00",
-        "worktree": "/workspace/Ventio-wave02-s072-authoring-review",
-        "branch": "worker/vads-wave-02-s072-authoring-review",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:24:10+02:00"
+        "observed_at": "2026-12-05T18:26:10+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مراجعة مصدر S072 جارية بالتوازي مع إصلاح S071. إصلاح S071 يعالج قائمة التدقيق وإعادة المحاولة ونتائج no-op والـalias المكرر، مع حالتين إضافيتين. لا فحوص.",
+    "current_summary_ar": "مراجعة S072 حددت خطر مشاركة المسودات بين الحسابات وذرة استبدال الملفات؛ يحتاج مسار المسودات إصلاحاً قبل الدمج. إصلاح S071 وصل إلى 15 هوية حالة ومراجعته جارية. لا فحوص.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -6949,14 +6916,30 @@
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
         "attempt": 1
+      },
+      {
+        "slot": 3,
+        "id": "/root/s070_preflight",
+        "status": "COMPLETED_SOURCE_REVIEW_WITH_DRAFT_ISOLATION_BLOCKERS",
+        "stage": "072",
+        "task_id": "W02-S072-AUTHORING-REVIEW/1",
+        "started_at": "2026-12-05T18:23:41+02:00",
+        "delivered_at": "2026-12-05T18:25:30+02:00",
+        "worktree": "/workspace/Ventio-wave02-s072-authoring-review",
+        "branch": "worker/vads-wave-02-s072-authoring-review",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "attempt": 1
       }
     ],
-    "next_step_ar": "استكمال تصحيح S071 ومراجعة S072، ثم الدمج المنفصل عند خلو المصدر من العوائق؛ لا اختبارات قبل تفويض المالك."
+    "next_step_ar": "عزل ملفات S072 حسب المستخدم وتحسين الاستبدال، مع إكمال مراجعة S071. لا دمج حتى حل العوائق، ولا اختبارات."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T18:24:10+02:00",
+    "checkpoint_at": "2026-12-05T18:26:10+02:00",
     "same_wave": true,
     "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
     "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57",
@@ -6969,8 +6952,8 @@
     "timestamps_offset_aware": true,
     "remaining_blockers": [
       "D-W02-003 prohibits product tests, analyzers, formatters, checks, builds, CI and retries; all authored cases remain NOT_RUN.",
-      "S071 follow-up must fix denial audit allowlist, retry-local result state, duplicate physical alias coverage, and semantic no-op changedRecords before review/integration.",
-      "S072 authoring source delivered; coordinator/independent source review and candidate integration pending. Activation/runtime remain gated on S071 Native.",
+      "S071 source correction is in progress: align denial audit, retry results, duplicate aliases and no-op counts; 15 source cases now authored, still NOT_RUN.",
+      "S072 draft storage is not yet safe to integrate: draft identity lacks local user/account partition and replacement is not collision-safe or atomic; fix and source review pending.",
       "S075 runtime is blocked on S071-S074: no durable local event catalog/outbox, S071 transactional executor, S072 activation/runtime or S074 fetch runtime is present.",
       "S061 whitespace-only check deviation remains disclosed."
     ],

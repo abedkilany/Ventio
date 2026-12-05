@@ -787,3 +787,9 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 
 - S071 focused correction is active in a fresh isolated worktree, with allowlisted deferred denials, retry-local result state, revision-based changed record counts, same-record alias coverage, and NOT_RUN no-op/denial cases. Trace update remains pending; no checks.
 - S072 independent source review started on clean worker delivery `49198df`; reviewer will examine editor/draft behavior, local-user isolation, path safety/atomic replacement, route and source-case alignment. No edits/checks.
+
+
+## S072 draft isolation review and S071 follow-up heartbeat — 2026-12-05T18:26:10+02:00
+
+- S072 reviewer confirms the editor validates graphs before saving and bounds drafts, but found account-sharing risk (module/DocType-only draft key), unchecked parent symlink/canonical path, and fixed-temp/delete-before-rename replacement gaps. Hold source integration pending per-user storage identity, parent path handling and collision-safe atomic replacement with authored source coverage.
+- S071 fixer reports the denial audit vocabulary/dedupe, retry-local completed results, revision-delta changed count, duplicate alias case, and EXEC13–15 (no-op and denial audits) are now addressed in source; trace updated. All 15 cases remain NOT_RUN. Independent follow-up review is still needed after delivery; no checks ran.

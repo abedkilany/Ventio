@@ -390,3 +390,9 @@ Six programming deliveries remain recognized: S056, S060, S064 and S068 recogniz
 - W02-S071-NATIVE-AUDIT-FIX/1 started 18:18:25+02 in fresh `/workspace/Ventio-wave02-s071-native-audit-fix` / `worker/vads-wave-02-s071-native-audit-fix`, based on scope fix `a9107e1`. Heartbeat reports allowed `authorization.denied`/`record` audit fields, retry-local completion state, revision-based changedRecords, same-record alias coverage, and new NOT_RUN EXEC13 no-op and EXEC14 persisted-denial cases. Trace is pending.
 - W02-S072-AUTHORING-REVIEW/1 started 18:23:41+02 in `/workspace/Ventio-wave02-s072-authoring-review` / `worker/vads-wave-02-s072-authoring-review`, reviewing S072 delivery `49198df`. Review includes local-user isolation, app-support path safety and atomic replacement. No checks or edits.
 - Current candidate remains `592e85a...`; S071 follow-up and S072 review are source-only. D-W02-003 remains binding.
+
+## S072 draft isolation review blockers — 2026-12-05T18:26:10+02:00
+
+- Independent review completed at 18:25:30+02. Core validation-before-save and size-bounded draft JSON are present, but the draft key only includes module/DocType; because all accounts use one shared app-support directory, another account can load/delete the same draft. The app-support parent is not canonicalized or checked for symlinks. Save uses a fixed `.tmp`, deletes the target before rename, and leaves a collision/data-loss gap. Coverage lacks account isolation, corrupt/oversized input, symlinks and failed/concurrent replacement.
+- Hold S072 authoring integration pending user-scoped storage identity, safe parent handling and atomic collision-safe replacement with source coverage.
+- S071 follow-up heartbeat 18:25:53+02 reports denial audit normalization/deduplication, retry-local state, revision-delta counts, duplicate alias coverage and EXEC13–15 for no-op/denial cases. Trace updated; 15 identities, all NOT_RUN. No checks ran.
