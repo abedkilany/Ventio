@@ -589,6 +589,7 @@ class LocalRecordRepository
     }
   }
 
+  @override
   Future<LocalBulkRecordUpdateReport> applyBulkRecordUpdate({
     required LocalBulkRecordUpdateRequest request,
     Iterable<String>? readableFields,
@@ -607,7 +608,11 @@ class LocalRecordRepository
           rows.map((row) => row.recordId).toSet().length != rows.length) {
         throw const FormatException('Bulk record selection is invalid.');
       }
-      await _identity.requireLocalPermission('platform.records.update');
+      await _captureAuthorizationDenial(
+        () => _identity.requireLocalPermission('platform.records.update'),
+        correlationId: _identityIds.newLocalIdentityId(),
+        targetId: null,
+      );
       final updated = await _transactions.runRetryingWrite((transaction) async {
         await _identity.requireLocalPermissionWithin(
           transaction,

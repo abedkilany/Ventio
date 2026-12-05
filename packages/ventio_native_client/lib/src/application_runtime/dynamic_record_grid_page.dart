@@ -71,6 +71,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   String? _error;
   int _pageIndex = 0;
   int _generation = 0;
+  final Map<String, int> _bulkSelectedRevisions = {};
   String? _selectedRecordId;
   String? _selectedField;
   String? _editingRecordId;
@@ -130,6 +131,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         oldWidget.definition.name != widget.definition.name ||
         oldWidget.scope != widget.scope) {
       _pageIndex = 0;
+      _bulkSelectedRevisions.clear();
       _sortFieldSelections = const [];
       _sortAscending = const [];
       _groupBy = null;
@@ -407,7 +409,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       _loading = false;
       return;
     }
-    if (reset) _pageIndex = 0;
+    if (reset) {
+      _pageIndex = 0;
+      _bulkSelectedRevisions.clear();
+    }
     if (_pageIndex >= _gridMaximumRecords ~/ _gridPageSize) {
       _pageIndex = (_gridMaximumRecords ~/ _gridPageSize) - 1;
     }
@@ -789,12 +794,181 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     }
   }
 
+  Future<void> _bulkEditSelected() async {
+    final selected = [
+      for (final record in _records)
+        if (_bulkSelectedRevisions[record.recordId] == record.revision &&
+            record.documentStatus == 0)
+          record,
+    ];
+    if (selected.isEmpty ||
+        selected.length != _bulkSelectedRevisions.length ||
+        !_writableFields.isNotEmpty ||
+        !widget.definition.operations.contains('update')) {
+      return;
+    }
+    final fields = [
+      for (final field in widget.definition.fields)
+        if (_writableFields.contains(field.name) &&
+            field.childDocType == null &&
+            field.calculation == null &&
+            !field.readOnly &&
+            const {
+              'text', 'long_text', 'integer', 'decimal', 'boolean', 'date',
+              'datetime', 'enum', 'reference',
+            }.contains(field.type))
+          field,
+    ];
+    if (fields.isEmpty) return;
+    var fieldName = fields.first.name;
+    final controller = TextEditingController(
+      text: selected.first.values[fieldName]?.toString() ?? '',
+    );
+    final patch = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          final field = fields.firstWhere((item) => item.name == fieldName);
+          final parsed = _parseValue(field, controller.text);
+          final valid =
+              (controller.text.trim().isEmpty || parsed != null) &&
+              field.validate(parsed) == null;
+          return AlertDialog(
+            key: const ValueKey('s067-bulk-update-preview'),
+            title: Text('Bulk edit ${selected.length} records'),
+            content: SizedBox(
+              width: 420,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  DropdownButton<String>(
+                    key: const ValueKey('s067-bulk-update-field'),
+                    value: fieldName,
+                    items: [
+                      for (final item in fields)
+                        DropdownMenuItem(
+                          value: item.name,
+                          child: Text(item.name),
+                        ),
+                    ],
+                    onChanged: (value) {
+                      if (value == null) return;
+                      setDialogState(() {
+                        fieldName = value;
+                        controller.text =
+                            selected.first.values[fieldName]?.toString() ?? '';
+                      });
+                    },
+                  ),
+                  TextField(
+                    key: const ValueKey('s067-bulk-update-value'),
+                    controller: controller,
+                    decoration: InputDecoration(
+                      labelText: 'New ${field.name}',
+                      errorText: valid ? null : 'Enter a valid value.',
+                    ),
+                    onChanged: (_) => setDialogState(() {}),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text('Preview: authorized selected records'),
+                  for (final record in selected.take(12))
+                    Text(
+                      '${record.recordId}: ${_displayValue(record.values[field.name])} → ${_displayValue(parsed)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  if (selected.length > 12)
+                    Text('and ${selected.length - 12} more selected records'),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                key: const ValueKey('s067-bulk-update-apply'),
+                onPressed: valid
+                    ? () => Navigator.pop(context, {fieldName: parsed})
+                    : null,
+                child: const Text('Apply to all'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    controller.dispose();
+    if (patch == null || !mounted) return;
+    setState(() => _saving = true);
+    LocalBulkRecordUpdateReport report;
+    try {
+      report = await _applications.applyBulkRecordUpdate(
+        request: LocalBulkRecordUpdateRequest(
+          moduleId: widget.moduleId,
+          docTypeName: widget.definition.name,
+          scope: widget.scope,
+          records: [
+            for (final record in selected)
+              LocalBulkRecordUpdate(
+                recordId: record.recordId,
+                expectedRevision: record.revision,
+              ),
+          ],
+          values: patch,
+        ),
+      );
+    } on Object {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          key: ValueKey('s067-bulk-update-error'),
+          content: Text('No records were changed. Reload and try again.'),
+        ),
+      );
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _saving = false;
+      if (report.committed) _bulkSelectedRevisions.clear();
+    });
+    if (!report.committed) {
+      final failed = report.rows.where((row) => row.status == 'FAILED').firstOrNull;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          key: const ValueKey('s067-bulk-update-failed'),
+          content: Text(
+            'No records were changed${failed?.errorCode == null ? '.' : ' (${failed!.errorCode}).'}',
+          ),
+        ),
+      );
+    }
+    await _loadPage();
+  }
+
+  String _displayValue(Object? value) => value == null ? '—' : value.toString();
+
+  void _toggleBulkRow(LocalExtensionRecord record, bool selected) {
+    setState(() {
+      if (selected) {
+        _bulkSelectedRevisions[record.recordId] = record.revision;
+      } else {
+        _bulkSelectedRevisions.remove(record.recordId);
+      }
+    });
+  }
+
   Future<void> _changePage(int delta) async {
     if (_loading) return;
     final next = _pageIndex + delta;
     if (next < 0 || next >= _gridMaximumRecords ~/ _gridPageSize) return;
     if (delta > 0 && !_hasNextPage) return;
     _clearEditor();
+    _bulkSelectedRevisions.clear();
     setState(() => _pageIndex = next);
     await _loadPage();
     _reconcileSelection();
@@ -1134,6 +1308,17 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   Widget build(BuildContext context) {
     final columns = _visibleColumns;
     final canCreate = widget.definition.operations.contains('create');
+    final canBulkEdit = widget.definition.operations.contains('update') &&
+        _writableFields.isNotEmpty;
+    final canApplyBulkSelection = _bulkSelectedRevisions.isNotEmpty &&
+        _bulkSelectedRevisions.entries.every((entry) {
+          final record = _records
+              .where((item) => item.recordId == entry.key)
+              .firstOrNull;
+          return record != null &&
+              record.revision == entry.value &&
+              record.documentStatus == 0;
+        });
     final canImport =
         _writableFields.isNotEmpty &&
         (widget.definition.operations.contains('create') ||
@@ -1142,6 +1327,19 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       appBar: AppBar(
         title: Text(widget.definition.pageTitle),
         actions: [
+          if (canBulkEdit)
+            TextButton.icon(
+              key: const ValueKey('s067-bulk-update-open'),
+              onPressed: _loading || _saving || !canApplyBulkSelection
+                  ? null
+                  : _bulkEditSelected,
+              icon: const Icon(Icons.edit_note),
+              label: Text(
+                _bulkSelectedRevisions.isEmpty
+                    ? 'Bulk edit'
+                    : 'Bulk edit (${_bulkSelectedRevisions.length})',
+              ),
+            ),
           for (final action in widget.definition.actions.where(
             (item) => item.placement == 'listToolbar',
           ))
@@ -1372,7 +1570,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                 children: [
                                   Row(
                                     children: [
-                                      const SizedBox(width: 128),
+                                      const SizedBox(width: 176),
                                       for (final column in columns)
                                         SizedBox(
                                           width: column.widthLogicalPixels
@@ -1450,9 +1648,28 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                     Row(
                                       children: [
                                         SizedBox(
-                                          width: 128,
+                                          width: 176,
                                           child: Row(
                                             children: [
+                                              SizedBox(
+                                                width: 44,
+                                                child: Checkbox(
+                                                  key: ValueKey(
+                                                    's067-bulk-select:${record.recordId}',
+                                                  ),
+                                                  value: _bulkSelectedRevisions
+                                                      .containsKey(record.recordId),
+                                                  onChanged:
+                                                      canBulkEdit &&
+                                                          record.documentStatus == 0
+                                                      ? (value) =>
+                                                            _toggleBulkRow(
+                                                              record,
+                                                              value ?? false,
+                                                            )
+                                                      : null,
+                                                ),
+                                              ),
                                               IconButton(
                                                 key: ValueKey<String>(
                                                   's050-grid-open-record:${record.recordId}',
