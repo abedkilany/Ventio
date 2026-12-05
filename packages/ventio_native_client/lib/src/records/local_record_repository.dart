@@ -600,29 +600,6 @@ class LocalRecordRepository
     final deferredAuditDenials = <_LocalAuditDenial>[];
     try {
       final report = await _transactions.runRetryingWrite((transaction) async {
-        Future<void> requireBusinessRulePermission(String permission) async {
-          try {
-            await _identity.requireLocalPermissionWithin(
-              transaction,
-              permission,
-            );
-          } on Object catch (error) {
-            final reason = localAuditDenialReason(error);
-            if (reason != null) {
-              deferredAuditDenials.add(
-                _LocalAuditDenial(
-                  action: 'business_rule.apply',
-                  targetKind: 'business_rule',
-                  targetId: definition.id,
-                  reasonCode: reason,
-                  correlationId: _identityIds.newLocalIdentityId(),
-                ),
-              );
-            }
-            rethrow;
-          }
-        }
-
         final scopedRepository = LocalRecordRepository(
           transactions: _LocalTransactionView(_transactions, transaction),
           identity: _LocalTransactionAuthorizationView(_identity, transaction),
@@ -979,6 +956,29 @@ class LocalRecordRepository
       }
 
       final report = await _transactions.runRetryingWrite((transaction) async {
+        Future<void> requireBusinessRulePermission(String permission) async {
+          try {
+            await _identity.requireLocalPermissionWithin(
+              transaction,
+              permission,
+            );
+          } on Object catch (error) {
+            final reason = localAuditDenialReason(error);
+            if (reason != null) {
+              deferredAuditDenials.add(
+                _LocalAuditDenial(
+                  action: 'business_rule.apply',
+                  targetKind: 'business_rule',
+                  targetId: definition.id,
+                  reasonCode: reason,
+                  correlationId: _identityIds.newLocalIdentityId(),
+                ),
+              );
+            }
+            rethrow;
+          }
+        }
+
         final scopedRepository = LocalRecordRepository(
           transactions: _LocalTransactionView(_transactions, transaction),
           identity: _LocalTransactionAuthorizationView(_identity, transaction),
