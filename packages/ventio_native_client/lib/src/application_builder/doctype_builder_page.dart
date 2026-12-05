@@ -34,6 +34,26 @@ import 'builder_reports_and_widgets.dart'
         builderMessageNamespace;
 import 'builder_support.dart';
 
+class _BuilderLayoutSnapshot {
+  const _BuilderLayoutSnapshot({
+    required this.pageChildren,
+    required this.pageDirection,
+    required this.pageEnabled,
+    required this.listColumns,
+    required this.formFields,
+    required this.formSections,
+    required this.detailFields,
+  });
+
+  final List<Map<String, dynamic>> pageChildren;
+  final String pageDirection;
+  final bool pageEnabled;
+  final List<String> listColumns;
+  final List<String> formFields;
+  final List<Map<String, dynamic>> formSections;
+  final List<String> detailFields;
+}
+
 class DocTypeBuilderPage extends StatefulWidget {
   const DocTypeBuilderPage({
     required this.store,
@@ -86,6 +106,14 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   final List<Map<String, dynamic>> _formFieldConditions = [];
   final List<Map<String, dynamic>> _localActions = [];
   final List<Map<String, dynamic>> _pageLayoutChildren = [];
+  final List<_BuilderLayoutSnapshot> _layoutUndoStack = [];
+  final List<Map<String, dynamic>> _initialPageLayoutChildren = [];
+  final List<String> _initialListColumns = [];
+  final List<String> _initialFormFields = [];
+  final List<Map<String, dynamic>> _initialFormSections = [];
+  final List<String> _initialDetailFields = [];
+  bool _initialPageLayoutEnabled = false;
+  String _initialPageLayoutDirection = 'column';
   bool _pageLayoutEnabled = false;
   String _pageLayoutDirection = 'column';
   int _pageLayoutNodeSequence = 0;
@@ -138,11 +166,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         final rawChildren = root['children'];
         if (rawChildren is List) {
           _pageLayoutChildren.addAll(
-            rawChildren.whereType<Map>().map(
-              (node) => Map<String, dynamic>.from(
-                jsonDecode(jsonEncode(node)) as Map,
-              ),
-            ),
+            rawChildren.whereType<Map>().map(_copyPageLayoutNode),
           );
           _pageLayoutNodeSequence = _pageLayoutChildren.length;
         }
@@ -290,6 +314,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       _pageOrderController.text = '0';
       _operations.addAll(const ['read', 'create', 'update']);
     }
+    _captureInitialBuilderLayout();
     _loadActionTargetDocTypes();
   }
 
@@ -701,6 +726,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   void _moveLayoutField(List<String> selected, int index, int delta) {
     final destination = index + delta;
     if (destination < 0 || destination >= selected.length) return;
+    _recordLayoutUndo();
     setState(() {
       final field = selected.removeAt(index);
       selected.insert(destination, field);
@@ -727,6 +753,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       _message(context.ventioText('native.ui.invalid_section_id_or_label'));
       return;
     }
+    _recordLayoutUndo();
     setState(() {
       if (_formSections.isEmpty && _formFields.isNotEmpty) {
         _formSections.add({
@@ -748,6 +775,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   }
 
   void _toggleSectionField(Map<String, dynamic> section, String fieldName) {
+    _recordLayoutUndo();
     setState(() {
       final sectionFields = section['fields'] as List<String>;
       if (sectionFields.contains(fieldName)) {
@@ -770,6 +798,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     final index = _formSections.indexOf(section);
     final destination = index + delta;
     if (destination < 0 || destination >= _formSections.length) return;
+    _recordLayoutUndo();
     setState(() {
       _formSections.removeAt(index);
       _formSections.insert(destination, section);
@@ -782,6 +811,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   }
 
   void _removeFormSection(Map<String, dynamic> section) {
+    _recordLayoutUndo();
     setState(() {
       final index = _formSections.indexOf(section);
       final fields = List<String>.of(section['fields'] as List<String>);
@@ -807,6 +837,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     final fields = section['fields'] as List<String>;
     final destination = index + delta;
     if (destination < 0 || destination >= fields.length) return;
+    _recordLayoutUndo();
     setState(() {
       final field = fields.removeAt(index);
       fields.insert(destination, field);
@@ -816,6 +847,191 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
           _formSections.expand((item) => item['fields'] as List<String>),
         );
     });
+  }
+
+  void _moveSectionFieldTo(
+    Map<String, dynamic> targetSection,
+    String fieldName,
+    int targetIndex,
+  ) {
+    if (!_canMoveSectionFieldTo(targetSection, fieldName, targetIndex)) {
+      return;
+    }
+    final targetFields = targetSection['fields'] as List<String>;
+    Map<String, dynamic>? sourceSection;
+    var sourceIndex = -1;
+    for (final section in _formSections) {
+      final fields = section['fields'] as List<String>;
+      final index = fields.indexOf(fieldName);
+      if (index >= 0) {
+        sourceSection = section;
+        sourceIndex = index;
+        break;
+      }
+    }
+    if (sourceSection == null) return;
+    final sourceFields = sourceSection['fields'] as List<String>;
+    if (identical(sourceSection, targetSection) &&
+        (sourceIndex == targetIndex || sourceIndex + 1 == targetIndex)) {
+      return;
+    }
+    _recordLayoutUndo();
+    setState(() {
+      sourceFields.removeAt(sourceIndex);
+      var destination = targetIndex;
+      if (identical(sourceSection, targetSection) && sourceIndex < targetIndex) {
+        destination--;
+      }
+      targetFields.insert(destination, fieldName);
+      _formFields
+        ..clear()
+        ..addAll(
+          _formSections.expand((section) => section['fields'] as List<String>),
+        );
+    });
+  }
+
+  bool _canMoveSectionFieldTo(
+    Map<String, dynamic> targetSection,
+    String fieldName,
+    int targetIndex,
+  ) {
+    final targetFields = targetSection['fields'] as List<String>;
+    if (!_formFields.contains(fieldName) ||
+        targetIndex < 0 ||
+        targetIndex > targetFields.length) {
+      return false;
+    }
+    Map<String, dynamic>? sourceSection;
+    for (final section in _formSections) {
+      if ((section['fields'] as List<String>).contains(fieldName)) {
+        sourceSection = section;
+        break;
+      }
+    }
+    if (sourceSection == null) return false;
+    final sourceFields = sourceSection['fields'] as List<String>;
+    if (!identical(sourceSection, targetSection) && sourceFields.length == 1) {
+      return false;
+    }
+    if (identical(sourceSection, targetSection)) {
+      final sourceIndex = sourceFields.indexOf(fieldName);
+      final adjusted = targetIndex - (sourceIndex < targetIndex ? 1 : 0);
+      if (sourceIndex == adjusted) return false;
+    }
+    return true;
+  }
+
+  Widget _sectionFieldDropTarget(
+    Map<String, dynamic> section,
+    Map<String, dynamic> field,
+    int index,
+  ) {
+    final names = section['fields'] as List<String>;
+    final fieldName = field['name']! as String;
+    return DragTarget<String>(
+      key: ValueKey('s057-field-drop:${section['id']}:$fieldName'),
+      onWillAcceptWithDetails: (details) => details.data != fieldName &&
+          _canMoveSectionFieldTo(section, details.data, index),
+      onAcceptWithDetails: (details) =>
+          _moveSectionFieldTo(section, details.data, index),
+      builder: (context, candidates, rejected) => LongPressDraggable<String>(
+        data: fieldName,
+        maxSimultaneousDrags: names.contains(fieldName) ? 1 : 0,
+        feedback: Material(
+          elevation: 6,
+          child: SizedBox(
+            width: 300,
+            child: ListTile(title: Text(field['label']! as String)),
+          ),
+        ),
+        childWhenDragging: Opacity(
+          opacity: 0.35,
+          child: _sectionFieldTile(section, field, index),
+        ),
+        child: DecoratedBox(
+          decoration: candidates.isEmpty
+              ? const BoxDecoration()
+              : BoxDecoration(
+                  color: Theme.of(context).colorScheme.primaryContainer,
+                ),
+          child: _sectionFieldTile(section, field, index),
+        ),
+      ),
+    );
+  }
+
+  Widget _sectionFieldTile(
+    Map<String, dynamic> section,
+    Map<String, dynamic> field,
+    int index,
+  ) {
+    final names = section['fields'] as List<String>;
+    final name = field['name']! as String;
+    return CheckboxListTile(
+      key: ValueKey('s051-section-field:${section['id']}:$name'),
+      contentPadding: EdgeInsets.zero,
+      title: Text(field['label']! as String),
+      subtitle: Text(name),
+      value: index >= 0,
+      secondary: index < 0
+          ? null
+          : Wrap(
+              children: [
+                IconButton(
+                  key: ValueKey('s051-section-field-move-up:${section['id']}:$name'),
+                  tooltip: context.ventioText(
+                    'native.ui.move_field_up',
+                    params: {'label': field['label']},
+                  ),
+                  onPressed: index == 0
+                      ? null
+                      : () => _moveSectionField(section, index, -1),
+                  icon: const Icon(Icons.arrow_upward),
+                ),
+                IconButton(
+                  key: ValueKey('s051-section-field-move-down:${section['id']}:$name'),
+                  tooltip: context.ventioText(
+                    'native.ui.move_field_down',
+                    params: {'label': field['label']},
+                  ),
+                  onPressed: index == names.length - 1
+                      ? null
+                      : () => _moveSectionField(section, index, 1),
+                  icon: const Icon(Icons.arrow_downward),
+                ),
+              PopupMenuButton<String>(
+                key: ValueKey('s057-field-move-to:$name'),
+                tooltip: 'Move field to another section',
+                onSelected: (sectionId) {
+                  final destination = _formSections.firstWhere(
+                    (item) => item['id'] == sectionId,
+                  );
+                  _moveSectionFieldTo(
+                    destination,
+                    name,
+                    (destination['fields'] as List<String>).length,
+                  );
+                },
+                itemBuilder: (context) => [
+                  for (final destination in _formSections)
+                    if (!identical(destination, section) &&
+                        _canMoveSectionFieldTo(
+                          destination,
+                          name,
+                          (destination['fields'] as List<String>).length,
+                        ))
+                      PopupMenuItem<String>(
+                        value: destination['id']! as String,
+                        child: Text(destination['label']! as String),
+                      ),
+                ],
+                icon: const Icon(Icons.drive_file_move_outline),
+              ),
+              ],
+            ),
+      onChanged: (_) => _toggleSectionField(section, name),
+    );
   }
 
   bool _conditionReferences(Object? node, String fieldName) {
@@ -1205,6 +1421,121 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     }
   }
 
+  Map<String, dynamic> _copyPageLayoutNode(Map node) {
+    final copy = Map<String, dynamic>.from(
+      jsonDecode(jsonEncode(node)) as Map,
+    );
+    final children = copy['children'];
+    if (children is List) {
+      copy['children'] = children
+          .whereType<Map>()
+          .map(_copyPageLayoutNode)
+          .toList(growable: true);
+    }
+    return copy;
+  }
+
+  List<Map<String, dynamic>> _copyPageLayoutChildren(
+    Iterable<Map<String, dynamic>> nodes,
+  ) =>
+      nodes.map(_copyPageLayoutNode).toList(growable: true);
+
+  List<Map<String, dynamic>> _copyFormSections(
+    Iterable<Map<String, dynamic>> sections,
+  ) =>
+      sections
+          .map(
+            (section) => <String, dynamic>{
+              'id': section['id'],
+              'label': section['label'],
+              'labelKey': section['labelKey'],
+              'fields': List<String>.of(section['fields'] as List<String>),
+            },
+          )
+          .toList(growable: true);
+
+  void _captureInitialBuilderLayout() {
+    _initialPageLayoutChildren
+      ..clear()
+      ..addAll(_copyPageLayoutChildren(_pageLayoutChildren));
+    _initialPageLayoutDirection = _pageLayoutDirection;
+    _initialPageLayoutEnabled = _pageLayoutEnabled;
+    _initialListColumns
+      ..clear()
+      ..addAll(_listColumns);
+    _initialFormFields
+      ..clear()
+      ..addAll(_formFields);
+    _initialFormSections
+      ..clear()
+      ..addAll(_copyFormSections(_formSections));
+    _initialDetailFields
+      ..clear()
+      ..addAll(_detailFields);
+  }
+
+  void _recordLayoutUndo() {
+    _layoutUndoStack.add(
+      _BuilderLayoutSnapshot(
+        pageChildren: _copyPageLayoutChildren(_pageLayoutChildren),
+        pageDirection: _pageLayoutDirection,
+        pageEnabled: _pageLayoutEnabled,
+        listColumns: List<String>.of(_listColumns),
+        formFields: List<String>.of(_formFields),
+        formSections: _copyFormSections(_formSections),
+        detailFields: List<String>.of(_detailFields),
+      ),
+    );
+    if (_layoutUndoStack.length > 100) _layoutUndoStack.removeAt(0);
+  }
+
+  void _undoBuilderLayout() {
+    if (_layoutUndoStack.isEmpty) return;
+    final previous = _layoutUndoStack.removeLast();
+    setState(() {
+      _pageLayoutChildren
+        ..clear()
+        ..addAll(_copyPageLayoutChildren(previous.pageChildren));
+      _pageLayoutDirection = previous.pageDirection;
+      _pageLayoutEnabled = previous.pageEnabled;
+      _listColumns
+        ..clear()
+        ..addAll(previous.listColumns);
+      _formFields
+        ..clear()
+        ..addAll(previous.formFields);
+      _formSections
+        ..clear()
+        ..addAll(_copyFormSections(previous.formSections));
+      _detailFields
+        ..clear()
+        ..addAll(previous.detailFields);
+    });
+  }
+
+  void _cancelBuilderLayoutChanges() {
+    setState(() {
+      _layoutUndoStack.clear();
+      _pageLayoutChildren
+        ..clear()
+        ..addAll(_copyPageLayoutChildren(_initialPageLayoutChildren));
+      _pageLayoutDirection = _initialPageLayoutDirection;
+      _pageLayoutEnabled = _initialPageLayoutEnabled;
+      _listColumns
+        ..clear()
+        ..addAll(_initialListColumns);
+      _formFields
+        ..clear()
+        ..addAll(_initialFormFields);
+      _formSections
+        ..clear()
+        ..addAll(_copyFormSections(_initialFormSections));
+      _detailFields
+        ..clear()
+        ..addAll(_initialDetailFields);
+    });
+  }
+
   String _nextPageLayoutId(String type) {
     String candidate;
     do {
@@ -1224,6 +1555,161 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
           (child) =>
               _containsPageLayoutId(Map<String, dynamic>.from(child), id),
         );
+  }
+
+  ({
+    Map<String, dynamic> node,
+    List<Map<String, dynamic>> siblings,
+    int depth,
+    String parentId,
+  })?
+  _findPageLayoutNode(
+    String id,
+    List<Map<String, dynamic>> siblings, {
+    int depth = 2,
+    String parentId = 'root',
+  }) {
+    for (final node in siblings) {
+      if (node['id'] == id) {
+        return (
+          node: node,
+          siblings: siblings,
+          depth: depth,
+          parentId: parentId,
+        );
+      }
+      final rawChildren = node['children'];
+      if (rawChildren is List) {
+        final children = rawChildren.cast<Map<String, dynamic>>();
+        final found = _findPageLayoutNode(
+          id,
+          children,
+          depth: depth + 1,
+          parentId: node['id']! as String,
+        );
+        if (found != null) return found;
+      }
+    }
+    return null;
+  }
+
+  List<Map<String, dynamic>>? _pageLayoutChildrenOf(String containerId) {
+    if (containerId == 'root') return _pageLayoutChildren;
+    final found = _findPageLayoutNode(containerId, _pageLayoutChildren);
+    if (found == null || found.node['type'] != 'container') return null;
+    final rawChildren = found.node['children'];
+    if (rawChildren is! List) return null;
+    return rawChildren.cast<Map<String, dynamic>>();
+  }
+
+  List<String> _pageLayoutContainerIds() {
+    final ids = <String>['root'];
+    void collect(Iterable<Map<String, dynamic>> nodes) {
+      for (final node in nodes) {
+        if (node['type'] != 'container') continue;
+        ids.add(node['id']! as String);
+        final children = node['children'];
+        if (children is List) {
+          collect(children.cast<Map<String, dynamic>>());
+        }
+      }
+    }
+
+    collect(_pageLayoutChildren);
+    return ids;
+  }
+
+  int _pageLayoutNodeHeight(Map<String, dynamic> node) {
+    final children = node['children'];
+    if (children is! List || children.isEmpty) return 1;
+    return 1 + children
+        .whereType<Map>()
+        .map((child) => _pageLayoutNodeHeight(Map<String, dynamic>.from(child)))
+        .fold<int>(0, (height, childHeight) => height > childHeight ? height : childHeight);
+  }
+
+  bool _canMovePageLayoutNode(
+    String nodeId,
+    String targetContainerId,
+    int targetIndex,
+  ) {
+    final source = _findPageLayoutNode(nodeId, _pageLayoutChildren);
+    final targetChildren = _pageLayoutChildrenOf(targetContainerId);
+    if (source == null || targetChildren == null ||
+        source.node['id'] == targetContainerId ||
+        _containsPageLayoutId(source.node, targetContainerId)) {
+      return false;
+    }
+    if (source.parentId != targetContainerId &&
+        source.siblings.length == 1 &&
+        source.depth > 2) {
+      return false;
+    }
+    final targetDepth = targetContainerId == 'root'
+        ? 1
+        : _findPageLayoutNode(targetContainerId, _pageLayoutChildren)!.depth;
+    if (targetDepth + _pageLayoutNodeHeight(source.node) >
+        PageLayoutDefinition.maxDepth) {
+      return false;
+    }
+    if (source.parentId == targetContainerId) {
+      final sourceIndex = source.siblings.indexOf(source.node);
+      final adjustedIndex = targetIndex - (sourceIndex < targetIndex ? 1 : 0);
+      if (sourceIndex == adjustedIndex) return false;
+    }
+    return targetIndex >= 0 && targetIndex <= targetChildren.length;
+  }
+
+  void _movePageLayoutNode(
+    String nodeId,
+    String targetContainerId,
+    int targetIndex,
+  ) {
+    if (!_canMovePageLayoutNode(nodeId, targetContainerId, targetIndex)) {
+      return;
+    }
+    final source = _findPageLayoutNode(nodeId, _pageLayoutChildren)!;
+    final targetChildren = _pageLayoutChildrenOf(targetContainerId)!;
+    _recordLayoutUndo();
+    setState(() {
+      final sourceIndex = source.siblings.indexOf(source.node);
+      source.siblings.removeAt(sourceIndex);
+      var destination = targetIndex;
+      if (source.parentId == targetContainerId && sourceIndex < targetIndex) {
+        destination--;
+      }
+      if (destination < 0) destination = 0;
+      if (destination > targetChildren.length) destination = targetChildren.length;
+      targetChildren.insert(destination, source.node);
+    });
+  }
+
+  void _addPageLayoutContainer(String direction) {
+    if (!_pageLayoutHasRoom()) return;
+    _recordLayoutUndo();
+    setState(() {
+      _pageLayoutEnabled = true;
+      _pageLayoutChildren.add({
+        'id': _nextPageLayoutId('container'),
+        'type': 'container',
+        'direction': direction,
+        'children': <Map<String, dynamic>>[],
+      });
+    });
+  }
+
+  void _removePageLayoutNode(String nodeId) {
+    final found = _findPageLayoutNode(nodeId, _pageLayoutChildren);
+    if (found == null) return;
+    if (found.parentId != 'root' && found.siblings.length == 1) {
+      _message('A nested container must keep at least one component.');
+      return;
+    }
+    _recordLayoutUndo();
+    setState(() {
+      found.siblings.remove(found.node);
+      if (_pageLayoutChildren.isEmpty) _pageLayoutEnabled = false;
+    });
   }
 
   int _pageLayoutNodeCount(Map<String, dynamic> node) {
@@ -1278,6 +1764,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     if (value == null || value.length > PageLayoutDefinition.maxTextLength) {
       return;
     }
+    _recordLayoutUndo();
     setState(() {
       _pageLayoutEnabled = true;
       _pageLayoutChildren.add({
@@ -1299,6 +1786,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         _message('Configure a local action before adding an action component.');
         return;
       }
+      _recordLayoutUndo();
       setState(() {
         _pageLayoutEnabled = true;
         _pageLayoutChildren.add({
@@ -1314,6 +1802,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       _message('Enter the DocType ID before adding a bound component.');
       return;
     }
+    _recordLayoutUndo();
     setState(() {
       _pageLayoutEnabled = true;
       _pageLayoutChildren.add({
@@ -1330,11 +1819,209 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       'id': 'root',
       'type': 'container',
       'direction': _pageLayoutDirection,
-      'children': _pageLayoutChildren
-          .map((node) => Map<String, dynamic>.from(node))
-          .toList(growable: false),
+      'children': _copyPageLayoutChildren(_pageLayoutChildren),
     },
   };
+
+  Widget _pageLayoutNodeListEditor(String containerId, int depth) {
+    final nodes = _pageLayoutChildrenOf(containerId) ?? const [];
+    return Column(
+      key: ValueKey('s057-node-list:$containerId'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var index = 0; index < nodes.length; index++) ...[
+          DragTarget<String>(
+            key: ValueKey('s057-drop-before:$containerId:$index'),
+            onWillAcceptWithDetails: (details) => _canMovePageLayoutNode(
+              details.data,
+              containerId,
+              index,
+            ),
+            onAcceptWithDetails: (details) => _movePageLayoutNode(
+              details.data,
+              containerId,
+              index,
+            ),
+            builder: (context, candidates, rejected) => Container(
+              height: candidates.isEmpty ? 6 : 18,
+              color: candidates.isEmpty
+                  ? Colors.transparent
+                  : Theme.of(context).colorScheme.primaryContainer,
+            ),
+          ),
+          _pageLayoutDraggableNode(nodes[index], containerId, index, depth),
+        ],
+        DragTarget<String>(
+          key: ValueKey('s057-drop-end:$containerId'),
+          onWillAcceptWithDetails: (details) => _canMovePageLayoutNode(
+            details.data,
+            containerId,
+            nodes.length,
+          ),
+          onAcceptWithDetails: (details) => _movePageLayoutNode(
+            details.data,
+            containerId,
+            nodes.length,
+          ),
+          builder: (context, candidates, rejected) => Container(
+            constraints: BoxConstraints(minHeight: candidates.isEmpty ? 20 : 48),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: candidates.isEmpty
+                  ? Colors.transparent
+                  : Theme.of(context).colorScheme.primaryContainer,
+              border: Border.all(
+                color: candidates.isEmpty
+                    ? Theme.of(context).dividerColor
+                    : Theme.of(context).colorScheme.primary,
+              ),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(candidates.isEmpty ? 'Drop component here' : 'Move here'),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _pageLayoutDraggableNode(
+    Map<String, dynamic> node,
+    String parentId,
+    int index,
+    int depth,
+  ) {
+    final id = node['id']! as String;
+    final type = node['type']! as String;
+    final isContainer = type == 'container';
+    final direction = node['direction'] as String? ?? 'column';
+    final subtitle = switch (type) {
+      'text' => node['value'] as String? ?? '',
+      'action' => node['actionId'] as String? ?? '',
+      'container' => '${direction == 'row' ? 'Row' : 'Column'} container',
+      _ => '${(node['binding'] as Map?)?['moduleId']}::${(node['binding'] as Map?)?['docType']}',
+    };
+    return LongPressDraggable<String>(
+      key: ValueKey('s057-drag:$id'),
+      data: id,
+      feedback: Material(
+        elevation: 6,
+        child: SizedBox(
+          width: 320,
+          child: ListTile(title: Text('$type · $id'), subtitle: Text(subtitle)),
+        ),
+      ),
+      childWhenDragging: Opacity(
+        opacity: 0.35,
+        child: _pageLayoutNodeCard(
+          node,
+          parentId,
+          index,
+          depth,
+          subtitle,
+          isContainer,
+        ),
+      ),
+      child: _pageLayoutNodeCard(
+        node,
+        parentId,
+        index,
+        depth,
+        subtitle,
+        isContainer,
+      ),
+    );
+  }
+
+  Widget _pageLayoutNodeCard(
+    Map<String, dynamic> node,
+    String parentId,
+    int index,
+    int depth,
+    String subtitle,
+    bool isContainer,
+  ) {
+    final id = node['id']! as String;
+    final type = node['type']! as String;
+    return Card(
+      margin: EdgeInsets.only(left: (depth - 1) * 16.0, top: 2, bottom: 2),
+      child: Column(
+        children: [
+          ListTile(
+            key: ValueKey('s056-node:$id'),
+            leading: Icon(switch (type) {
+              'list' => Icons.list_alt,
+              'form' => Icons.edit_note,
+              'text' => Icons.text_fields,
+              'container' => Icons.view_column_outlined,
+              _ => Icons.bolt_outlined,
+            }),
+            title: Text('$type · $id'),
+            subtitle: Text(subtitle),
+            trailing: Wrap(
+              spacing: 0,
+              children: [
+                IconButton(
+                  key: ValueKey('s057-move-up:$id'),
+                  tooltip: 'Move component up',
+                  onPressed: index == 0
+                      ? null
+                      : () => _movePageLayoutNode(id, parentId, index - 1),
+                  icon: const Icon(Icons.arrow_upward),
+                ),
+                IconButton(
+                  key: ValueKey('s057-move-down:$id'),
+                  tooltip: 'Move component down',
+                  onPressed: index ==
+                          (_pageLayoutChildrenOf(parentId)?.length ?? 0) - 1
+                      ? null
+                      : () => _movePageLayoutNode(id, parentId, index + 2),
+                  icon: const Icon(Icons.arrow_downward),
+                ),
+                PopupMenuButton<String>(
+                  key: ValueKey('s057-move-to:$id'),
+                  tooltip: 'Move component to container',
+                  onSelected: (targetContainerId) {
+                    final targets = _pageLayoutChildrenOf(targetContainerId);
+                    if (targets != null) {
+                      _movePageLayoutNode(id, targetContainerId, targets.length);
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    for (final targetContainerId in _pageLayoutContainerIds())
+                      if (_canMovePageLayoutNode(
+                        id,
+                        targetContainerId,
+                        (_pageLayoutChildrenOf(targetContainerId)?.length ?? 0),
+                      ))
+                        PopupMenuItem<String>(
+                          value: targetContainerId,
+                          child: Text(
+                            targetContainerId == 'root'
+                                ? 'Root container'
+                                : 'Container $targetContainerId',
+                          ),
+                        ),
+                  ],
+                  icon: const Icon(Icons.drive_file_move_outline),
+                ),
+                IconButton(
+                  key: ValueKey('s056-remove:$id'),
+                  tooltip: 'Remove component',
+                  onPressed: () => _removePageLayoutNode(id),
+                  icon: const Icon(Icons.delete_outline),
+                ),
+              ],
+            ),
+          ),
+          if (isContainer)
+            Padding(
+              padding: const EdgeInsets.only(left: 12, right: 12, bottom: 12),
+              child: _pageLayoutNodeListEditor(id, depth + 1),
+            ),
+        ],
+      ),
+    );
+  }
 
   Future<void> _previewPageLayout() async {
     if (_pageLayoutChildren.isEmpty) {
@@ -1416,9 +2103,12 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
               DropdownMenuItem(value: 'column', child: Text('Column')),
               DropdownMenuItem(value: 'row', child: Text('Row')),
             ],
-            onChanged: (value) => setState(
-              () => _pageLayoutDirection = value ?? 'column',
-            ),
+            onChanged: (value) {
+              final next = value ?? 'column';
+              if (next == _pageLayoutDirection) return;
+              _recordLayoutUndo();
+              setState(() => _pageLayoutDirection = next);
+            },
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -1431,39 +2121,33 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                   onPressed: () => _addPageLayoutComponent(component),
                   child: Text('Add $component'),
                 ),
+              for (final direction in const ['row', 'column'])
+                OutlinedButton(
+                  key: ValueKey('s057-add-container-$direction'),
+                  onPressed: () => _addPageLayoutContainer(direction),
+                  child: Text('Add $direction container'),
+                ),
               OutlinedButton.icon(
                 key: const ValueKey('s056-preview-layout'),
                 onPressed: _previewPageLayout,
                 icon: const Icon(Icons.preview_outlined),
                 label: const Text('Preview layout'),
               ),
+              OutlinedButton.icon(
+                key: const ValueKey('s057-layout-undo'),
+                onPressed: _layoutUndoStack.isEmpty ? null : _undoBuilderLayout,
+                icon: const Icon(Icons.undo),
+                label: const Text('Undo layout change'),
+              ),
+              OutlinedButton.icon(
+                key: const ValueKey('s057-layout-cancel'),
+                onPressed: _cancelBuilderLayoutChanges,
+                icon: const Icon(Icons.cancel_outlined),
+                label: const Text('Cancel layout changes'),
+              ),
             ],
           ),
-          for (final node in _pageLayoutChildren)
-            ListTile(
-              key: ValueKey('s056-node:${node['id']}'),
-              leading: Icon(switch (node['type']) {
-                'list' => Icons.list_alt,
-                'form' => Icons.edit_note,
-                'text' => Icons.text_fields,
-                _ => Icons.bolt_outlined,
-              }),
-              title: Text('${node['type']} · ${node['id']}'),
-              subtitle: Text(switch (node['type']) {
-                'text' => node['value'] as String? ?? '',
-                'action' => node['actionId'] as String? ?? '',
-                _ => '${(node['binding'] as Map?)?['moduleId']}::${(node['binding'] as Map?)?['docType']}',
-              }),
-              trailing: IconButton(
-                key: ValueKey('s056-remove:${node['id']}'),
-                tooltip: 'Remove component',
-                onPressed: () => setState(() {
-                  _pageLayoutChildren.remove(node);
-                  if (_pageLayoutChildren.isEmpty) _pageLayoutEnabled = false;
-                }),
-                icon: const Icon(Icons.delete_outline),
-              ),
-            ),
+          _pageLayoutNodeListEditor('root', 1),
         ],
       ),
     ),
@@ -1660,52 +2344,36 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
               Builder(
                 builder: (context) {
                   final names = section['fields'] as List<String>;
-                  final name = field['name']! as String;
-                  final index = names.indexOf(name);
-                  return CheckboxListTile(
-                    key: ValueKey('s051-section-field:${section['id']}:$name'),
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(field['label']! as String),
-                    subtitle: Text(name),
-                    value: index >= 0,
-                    secondary: index < 0
-                        ? null
-                        : Wrap(
-                            children: [
-                              IconButton(
-                                key: ValueKey(
-                                  's051-section-field-move-up:${section['id']}:$name',
-                                ),
-                                tooltip: context.ventioText(
-                                  'native.ui.move_field_up',
-                                  params: {'label': field['label']},
-                                ),
-                                onPressed: index == 0
-                                    ? null
-                                    : () =>
-                                          _moveSectionField(section, index, -1),
-                                icon: const Icon(Icons.arrow_upward),
-                              ),
-                              IconButton(
-                                key: ValueKey(
-                                  's051-section-field-move-down:${section['id']}:$name',
-                                ),
-                                tooltip: context.ventioText(
-                                  'native.ui.move_field_down',
-                                  params: {'label': field['label']},
-                                ),
-                                onPressed: index == names.length - 1
-                                    ? null
-                                    : () =>
-                                          _moveSectionField(section, index, 1),
-                                icon: const Icon(Icons.arrow_downward),
-                              ),
-                            ],
-                          ),
-                    onChanged: (_) => _toggleSectionField(section, name),
+                  final fieldName = field['name']! as String;
+                  return _sectionFieldDropTarget(
+                    section,
+                    field,
+                    names.indexOf(fieldName),
                   );
                 },
               ),
+            DragTarget<String>(
+              key: ValueKey('s057-field-drop-end:${section['id']}'),
+              onWillAcceptWithDetails: (details) =>
+                  _canMoveSectionFieldTo(
+                    section,
+                    details.data,
+                    (section['fields'] as List<String>).length,
+                  ),
+              onAcceptWithDetails: (details) => _moveSectionFieldTo(
+                section,
+                details.data,
+                (section['fields'] as List<String>).length,
+              ),
+              builder: (context, candidates, rejected) => Container(
+                constraints: const BoxConstraints(minHeight: 20),
+                alignment: Alignment.center,
+                color: candidates.isEmpty
+                    ? Colors.transparent
+                    : Theme.of(context).colorScheme.primaryContainer,
+                child: const Text('Drop field here'),
+              ),
+            ),
           ],
         ],
       ),
