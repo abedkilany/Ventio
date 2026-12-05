@@ -21,7 +21,11 @@ const _scope = RecordScope(
 const _owner = 's074-form-owner';
 const _password = 'S074-Form-Owner-Password-2026!';
 
-DataMappingDefinition _mapping({String id = 'copy_supplier'}) =>
+DataMappingDefinition _mapping({
+  String id = 'copy_supplier',
+  DataMappingSemantics semantics = DataMappingSemantics.snapshot,
+  DataMappingRefresh refresh = DataMappingRefresh.onReferenceSelection,
+}) =>
     DataMappingDefinition.fromJson({
       'id': id,
       'version': 1,
@@ -47,8 +51,8 @@ DataMappingDefinition _mapping({String id = 'copy_supplier'}) =>
             'field': 'supplierName',
           },
           'cardinality': 'one',
-          'semantics': 'snapshot',
-          'refresh': 'onReferenceSelection',
+          'semantics': semantics.wireName,
+          'refresh': refresh.wireName,
         },
       ],
     });
@@ -102,8 +106,12 @@ class _Applications extends LocalApplicationService {
   final LocalExtensionRecord target;
   final LocalExtensionRecord source;
   final List<DataMappingDefinition> mappings;
+  LocalExtensionRecord? currentTargetOverride;
   int selectionCalls = 0;
   final List<Object?> selectionArguments = [];
+  int refreshCalls = 0;
+  final List<Object?> refreshArguments = [];
+  Object? refreshError;
 
   @override
   Future<List<DataMappingDefinition>> listActiveLocalDataMappings({
@@ -134,7 +142,7 @@ class _Applications extends LocalApplicationService {
     required String docTypeName,
     required String recordId,
     required RecordScope scope,
-  }) async => target;
+  }) async => currentTargetOverride ?? target;
 
   @override
   Future<LocalDataMappingExecutionResult> selectLocalDataMappingReference({
@@ -171,6 +179,43 @@ class _Applications extends LocalApplicationService {
       trigger: LocalDataMappingRefreshTrigger.referenceSelection,
     );
   }
+
+  @override
+  Future<LocalDataMappingExecutionResult> refreshLocalDataMapping({
+    required String moduleId,
+    required String docTypeName,
+    required String mappingId,
+    required int mappingVersion,
+    required String targetRecordId,
+    required RecordScope scope,
+    required int expectedTargetRevision,
+    required int expectedSourceRevision,
+    String? selectedReferenceRecordId,
+  }) async {
+    refreshCalls++;
+    refreshArguments.addAll([
+      moduleId,
+      docTypeName,
+      mappingId,
+      mappingVersion,
+      targetRecordId,
+      scope,
+      expectedTargetRevision,
+      expectedSourceRevision,
+      selectedReferenceRecordId,
+    ]);
+    if (refreshError case final error?) throw error;
+    return LocalDataMappingExecutionResult(
+      mappingId: mappingId,
+      targetModuleId: moduleId,
+      targetDocTypeName: docTypeName,
+      targetRecordId: targetRecordId,
+      targetRevision: expectedTargetRevision + 1,
+      referenceRecordId: selectedReferenceRecordId!,
+      copiedFieldNames: const ['supplierName'],
+      trigger: LocalDataMappingRefreshTrigger.manualRefresh,
+    );
+  }
 }
 
 LocalExtensionRecord _record({
@@ -179,6 +224,8 @@ LocalExtensionRecord _record({
   required String docType,
   required Map<String, dynamic> values,
   required int revision,
+  Set<String> readableFields = const {'supplier', 'supplierName', 'note'},
+  Set<String> writableFields = const {'supplier', 'supplierName', 'note'},
 }) => LocalExtensionRecord(
   recordId: id,
   moduleId: _moduleId,
@@ -190,8 +237,8 @@ LocalExtensionRecord _record({
   updatedAtUtc: DateTime.utc(2026, 12, 5),
   localFormPermissionSession: session,
   localFormPermissions: LocalRecordFieldPermissions(
-    readableFields: const {'supplier', 'supplierName', 'note'},
-    writableFields: const {'supplier', 'supplierName', 'note'},
+    readableFields: readableFields,
+    writableFields: writableFields,
     creatableFields: const {},
   ),
 );
@@ -261,6 +308,8 @@ void main() {
       docType: 'Supplier',
       values: const {'displayName': 'Northwind'},
       revision: 9,
+      readableFields: const {'displayName'},
+      writableFields: const {'displayName'},
     );
   });
 
@@ -380,4 +429,221 @@ void main() {
     expect(find.byKey(const ValueKey('s074-apply-mapping-supplier')), findsNothing);
     expect(applications.selectionCalls, 0);
   });
+
+  testWidgets(
+    'S074-FORM05 manual live mapping refresh is explicit and uses current scoped revisions',
+    (tester) async {
+      target = _record(
+        session: store.authenticatedLocalSession!,
+        id: 'order-1',
+        docType: 'Order',
+        values: const {
+          'supplier': 'supplier-1',
+          'supplierName': 'Old name',
+          'note': null,
+        },
+        revision: 4,
+      );
+      final applications = _Applications(
+        store: store,
+        target: target,
+        source: source,
+        mappings: [
+          _mapping(
+            semantics: DataMappingSemantics.live,
+            refresh: DataMappingRefresh.manual,
+          ),
+        ],
+      );
+      await tester.pumpWidget(_host(store, applications, target));
+      await tester.tap(find.text('Open form'));
+      await tester.pumpAndSettle();
+      final action = find.byKey(
+        const ValueKey('s074-refresh-mapping-supplier'),
+      );
+      expect(action, findsOneWidget);
+      expect(applications.refreshCalls, 0);
+      await tester.tap(action);
+      await tester.pumpAndSettle();
+
+      expect(applications.refreshCalls, 1);
+      expect(applications.refreshArguments, [
+        _moduleId,
+        'Order',
+        'copy_supplier',
+        1,
+        'order-1',
+        _scope,
+        4,
+        9,
+        'supplier-1',
+      ]);
+      expect(find.byType(DynamicRecordFormPage), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'S074-FORM06 snapshot and source-change policies never show manual refresh',
+    (tester) async {
+      target = _record(
+        session: store.authenticatedLocalSession!,
+        id: 'order-1',
+        docType: 'Order',
+        values: const {'supplier': 'supplier-1', 'supplierName': null, 'note': null},
+        revision: 4,
+      );
+      final policies = [
+        _mapping(),
+        _mapping(
+          semantics: DataMappingSemantics.live,
+          refresh: DataMappingRefresh.onSourceChange,
+        ),
+      ];
+      for (final mapping in policies) {
+        final applications = _Applications(
+          store: store,
+          target: target,
+          source: source,
+          mappings: [mapping],
+        );
+        await tester.pumpWidget(_host(store, applications, target));
+        await tester.tap(find.text('Open form'));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('s074-refresh-mapping-supplier')),
+          findsNothing,
+        );
+        expect(applications.refreshCalls, 0);
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    },
+  );
+
+  testWidgets(
+    'S074-FORM07 unrelated unsaved edits disable manual refresh',
+    (tester) async {
+      target = _record(
+        session: store.authenticatedLocalSession!,
+        id: 'order-1',
+        docType: 'Order',
+        values: const {'supplier': 'supplier-1', 'supplierName': null, 'note': null},
+        revision: 4,
+      );
+      final applications = _Applications(
+        store: store,
+        target: target,
+        source: source,
+        mappings: [
+          _mapping(
+            semantics: DataMappingSemantics.live,
+            refresh: DataMappingRefresh.manual,
+          ),
+        ],
+      );
+      await tester.pumpWidget(_host(store, applications, target));
+      await tester.tap(find.text('Open form'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextFormField, 'Note'), 'unsaved');
+      await tester.pumpAndSettle();
+
+      final action = find.byKey(
+        const ValueKey('s074-refresh-mapping-supplier'),
+      );
+      expect(action, findsOneWidget);
+      expect(tester.widget<TextButton>(action).onPressed, isNull);
+      expect(applications.refreshCalls, 0);
+    },
+  );
+
+  testWidgets(
+    'S074-FORM08 stale or revoked manual refresh fails closed in the form',
+    (tester) async {
+      target = _record(
+        session: store.authenticatedLocalSession!,
+        id: 'order-1',
+        docType: 'Order',
+        values: const {'supplier': 'supplier-1', 'supplierName': null, 'note': null},
+        revision: 4,
+      );
+      final applications = _Applications(
+        store: store,
+        target: target,
+        source: source,
+        mappings: [
+          _mapping(
+            semantics: DataMappingSemantics.live,
+            refresh: DataMappingRefresh.manual,
+          ),
+        ],
+      );
+      applications.currentTargetOverride = _record(
+        session: store.authenticatedLocalSession!,
+        id: 'order-1',
+        docType: 'Order',
+        values: const {'supplier': 'supplier-1', 'supplierName': null, 'note': null},
+        revision: 5,
+      );
+      await tester.pumpWidget(_host(store, applications, target));
+      await tester.tap(find.text('Open form'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('s074-refresh-mapping-supplier')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(applications.refreshCalls, 0);
+      expect(find.byType(DynamicRecordFormPage), findsOneWidget);
+      expect(
+        find.text('No active data mapping is available for this record.'),
+        findsOneWidget,
+      );
+
+      final staleApplications = _Applications(
+        store: store,
+        target: target,
+        source: source,
+        mappings: [
+          _mapping(
+            semantics: DataMappingSemantics.live,
+            refresh: DataMappingRefresh.manual,
+          ),
+        ],
+      )..refreshError = const LocalDataMappingException(
+        'DATA_MAPPING_STALE_SOURCE',
+        'The current source revision is unavailable.',
+      );
+      await tester.pumpWidget(_host(store, staleApplications, target));
+      await tester.tap(find.text('Open form'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('s074-refresh-mapping-supplier')),
+      );
+      await tester.pumpAndSettle();
+      expect(staleApplications.refreshCalls, 1);
+      expect(find.byType(DynamicRecordFormPage), findsOneWidget);
+
+      final revokedApplications = _Applications(
+        store: store,
+        target: target,
+        source: source,
+        mappings: [
+          _mapping(
+            semantics: DataMappingSemantics.live,
+            refresh: DataMappingRefresh.manual,
+          ),
+        ],
+      )..refreshError = const ExtensionStoreException(
+        'LOCAL_PERMISSION_DENIED',
+        'Current record access was revoked.',
+      );
+      await tester.pumpWidget(_host(store, revokedApplications, target));
+      await tester.tap(find.text('Open form'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('s074-refresh-mapping-supplier')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(DynamicRecordFormPage), findsNothing);
+    },
+  );
 }

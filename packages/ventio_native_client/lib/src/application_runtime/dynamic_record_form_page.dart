@@ -730,9 +730,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
   Widget _mappingActionForField(FieldDefinition field) {
     final selectedReference = _selections[field.name];
     final mappings = _mappingsForReferenceField(field);
-    if (!_canUseLocalMappingAction ||
-        !_isEditable(field) ||
-        _selectedMappingReferenceField != field.name ||
+    if (!_canUseLocalMappingAction || !_isEditable(field) ||
         selectedReference == null) {
       return const SizedBox.shrink();
     }
@@ -745,22 +743,64 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
         ),
       );
     }
-    final hasUnrelatedChanges = _hasUnrelatedFormChanges(field.name);
+    final mapping = mappings.single;
+    final hasManualRefresh = mapping.rules.isNotEmpty &&
+        mapping.rules.every(
+          (rule) =>
+              rule.semantics == DataMappingSemantics.live &&
+              rule.refresh == DataMappingRefresh.manual,
+        );
+    final selectionAction = _selectedMappingReferenceField == field.name
+        ? _mappingButton(
+            field: field,
+            keyName: 's074-apply-mapping-${field.name}',
+            labelKey: 'native.ui.s074_apply_mapping',
+            icon: Icons.input_outlined,
+            onPressed: () => _applyLocalMapping(field, mapping),
+          )
+        : const SizedBox.shrink();
+    final persistedReference = _initialControlValues[field.name];
+    final referenceIsCurrent = canonicalJson(persistedReference) ==
+        canonicalJson(selectedReference);
+    final refreshAction = hasManualRefresh && referenceIsCurrent
+        ? _mappingButton(
+            field: field,
+            keyName: 's074-refresh-mapping-${field.name}',
+            labelKey: 'native.ui.s074_refresh_mapping',
+            icon: Icons.refresh,
+            onPressed: () => _refreshLocalMapping(field, mapping),
+          )
+        : const SizedBox.shrink();
+    if (selectionAction is SizedBox && refreshAction is SizedBox) {
+      return const SizedBox.shrink();
+    }
     return Align(
       alignment: AlignmentDirectional.centerEnd,
-      child: TextButton.icon(
-        key: ValueKey('s074-apply-mapping-${field.name}'),
-        onPressed: _loadingActiveDataMappings ||
-                _activeDataMappingsUnavailable ||
-                hasUnrelatedChanges ||
-                _saving
-            ? null
-            : () => _applyLocalMapping(field, mappings.single),
-        icon: const Icon(Icons.input_outlined),
-        label: Text(
-          context.ventioText('native.ui.s074_apply_mapping'),
-        ),
+      child: Wrap(
+        spacing: 8,
+        children: [selectionAction, refreshAction],
       ),
+    );
+  }
+
+  Widget _mappingButton({
+    required FieldDefinition field,
+    required String keyName,
+    required String labelKey,
+    required IconData icon,
+    required VoidCallback onPressed,
+  }) {
+    final hasUnrelatedChanges = _hasUnrelatedFormChanges(field.name);
+    return TextButton.icon(
+      key: ValueKey(keyName),
+      onPressed: _loadingActiveDataMappings ||
+              _activeDataMappingsUnavailable ||
+              hasUnrelatedChanges ||
+              _saving
+          ? null
+          : onPressed,
+      icon: Icon(icon),
+      label: Text(context.ventioText(labelKey)),
     );
   }
 
@@ -821,6 +861,103 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
         return;
       }
       await _applications.selectLocalDataMappingReference(
+        moduleId: widget.moduleId,
+        docTypeName: widget.definition.name,
+        mappingId: mapping.id,
+        mappingVersion: 1,
+        targetRecordId: record.recordId,
+        scope: widget.scope,
+        expectedTargetRevision: currentTarget.revision,
+        expectedSourceRevision: selectedSource.revision,
+        selectedReferenceRecordId: selectedReferenceId,
+      );
+      if (!mounted || generation != _projectionGeneration) return;
+      Navigator.pop(context, true);
+    } on Object catch (error) {
+      if (!mounted || generation != _projectionGeneration) return;
+      if (_isLocalAuthorizationFailure(error)) {
+        _clearAuthorizationProjection();
+        Navigator.pop(context, false);
+        return;
+      }
+      _message('native.ui.s074_mapping_unavailable');
+    } finally {
+      if (mounted && generation == _projectionGeneration) {
+        setState(() => _saving = false);
+      }
+    }
+  }
+
+  Future<void> _refreshLocalMapping(
+    FieldDefinition field,
+    DataMappingDefinition mapping,
+  ) async {
+    final record = widget.record;
+    final selectedReferenceId = _selections[field.name];
+    final source = _references[field.name]
+        ?.where((candidate) => candidate.recordId == selectedReferenceId)
+        .toList(growable: false);
+    if (!_canUseLocalMappingAction ||
+        record == null ||
+        selectedReferenceId == null ||
+        canonicalJson(_initialControlValues[field.name]) !=
+            canonicalJson(selectedReferenceId) ||
+        source == null ||
+        source.length != 1 ||
+        _hasUnrelatedFormChanges(field.name)) {
+      _message('native.ui.s074_mapping_unavailable');
+      return;
+    }
+    final selectedSource = source.single;
+    final currentSession = widget.store.authenticatedLocalSession;
+    if (selectedSource.isDeleted ||
+        selectedSource.authorityState != 'LOCAL_ONLY' ||
+        !identical(selectedSource.localFormPermissionSession, currentSession) ||
+        selectedSource.moduleId != (field.referenceModuleId ?? widget.moduleId) ||
+        selectedSource.docTypeName != field.referenceTo ||
+        !mapping.rules.every(
+          (rule) =>
+              selectedSource.localFormPermissions?.readableFields.contains(
+                rule.source.fieldName,
+              ) ??
+              false,
+        ) ||
+        !_sameScope(selectedSource.scope, widget.scope)) {
+      _message('native.ui.s074_mapping_unavailable');
+      return;
+    }
+    final generation = _projectionGeneration;
+    setState(() => _saving = true);
+    try {
+      final currentTarget = await _applications.getRecord(
+        moduleId: widget.moduleId,
+        docTypeName: widget.definition.name,
+        recordId: record.recordId,
+        scope: widget.scope,
+      );
+      if (!mounted || generation != _projectionGeneration) return;
+      if (currentTarget == null ||
+          currentTarget.isDeleted ||
+          currentTarget.authorityState != 'LOCAL_ONLY' ||
+          currentTarget.recordId != record.recordId ||
+          !identical(
+            currentTarget.localFormPermissionSession,
+            widget.store.authenticatedLocalSession,
+          ) ||
+          !mapping.rules.every(
+            (rule) =>
+                currentTarget.localFormPermissions?.writableFields.contains(
+                  rule.target.fieldName,
+                ) ??
+                false,
+          ) ||
+          !_sameScope(currentTarget.scope, widget.scope) ||
+          currentTarget.revision != record.revision ||
+          currentTarget.values[field.name] != selectedReferenceId) {
+        _message('native.ui.s074_mapping_unavailable');
+        return;
+      }
+      await _applications.refreshLocalDataMapping(
         moduleId: widget.moduleId,
         docTypeName: widget.definition.name,
         mappingId: mapping.id,
