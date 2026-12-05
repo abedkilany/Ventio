@@ -1,31 +1,10 @@
-# Worker report
+# Historical document — archived
 
-- Mission ID / worker: <assigned>
-- Last update: <ISO 8601>
-- Status: NOT_STARTED | ACTIVE | BLOCKED | PAUSED | DELIVERED
-- Current unit / next action: <actual>
-- Baseline / work branch / local SHA / remote SHA: <actual or unknown>
-- Latest report head observed: <SHA or unknown>
-- Verification: NOT_RUN unless actual authorized evidence exists
+This document is no longer an active instruction, assignment or current status source.
 
-## Units
-| Unit | Status | Evidence / local or pushed |
-| --- | --- | --- |
+- Reason: Old duplicate report template; telemetry is now the checkpoint.
+- [Full archived original](https://github.com/abedkilany/Ventio/blob/main/docs/archive/2026-12-06-retired-documents/docs/management/templates/WORKER_REPORT.md)
+- [Immutable original revision, including original relative-link context](https://github.com/abedkilany/Ventio/blob/ce7db36385fc3d342bca9e6097a10bbd39743d77/docs/management/templates/WORKER_REPORT.md)
+- Current operating authority: [AGENTS.md](https://github.com/abedkilany/Ventio/blob/main/AGENTS.md).
 
-## Directive acknowledgements (append)
-| ID | Observed SHA | Time | ACKNOWLEDGED/APPLIED/BLOCKED | Effect |
-| --- | --- | --- | --- | --- |
-
-## Issues and resolutions (append events; stable issue IDs)
-| Time | Issue ID | Open/resolved | Description, effect, remedy and evidence |
-| --- | --- | --- | --- |
-
-## Activity history (append)
-| Time | Event | Result / next action |
-| --- | --- | --- |
-
-## Delivery
-Work commit/links, changed paths, remaining obligations, actual verification evidence or NOT_RUN, limitations and unresolved directives.
-
-## Wave verification and handoff (VADS 2.0 only)
-Task queue link, exact candidate tree, criteria-to-evidence mapping, GitHub run IDs/URLs and exact tested revisions, selector, runner/SDK, exits/counts/artifacts, failed assertion and repair/retest history, DEFERRED_TO_WAVE_GATE obligations and dependency restrictions, internal dispositions, Lead review findings, final gate readiness and safe resume checkpoint. Internal delivery is not central acceptance.
+No original content was discarded; the archive uses the exact original Git blob. Do not execute historical instructions or treat old status as current.

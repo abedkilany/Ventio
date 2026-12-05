@@ -1,10 +1,10 @@
-# Lead decisions — VADS-WAVE-02
+# Historical document — archived
 
-- L-W02-001 (2026-12-05T11:42:08+02:00): Owner approved launch of standalone stages S056–S075. Scope/acceptance boundary fixed; 55/99 baseline retained. Full comprehensive gate remains HOLD; separate Owner authorization required.
-- L-W02-002 (2026-12-05T11:42:08+02:00): Projector exclusively publishes the dashboard from the dedicated current-wave report. Historical Wave01 report and VIMS snapshots remain archived. A run without an observed worker is not ACTIVE.
-- L-W02-003 (2026-12-05T11:42:08+02:00): VITO/VIMS evidence accounting mandatory. Record unique case and attempt identities, exact tested SHA, command durations, actual work timestamps, partial completeness, and failure history. Candidate archive promotion remains a Lead review obligation. No test solely to populate statistics.
+This document is no longer an active instruction, assignment or current status source.
 
-- L-W02-004 (2026-12-05): Replacement-team closure-only R2 prepared under D-W02-008. Previous team remains PAUSED. Stop evidence d42e39cd7d96e54ca85be57ad49eec98c942c0c8; candidate b7da680b952015b4b880723fceb61ad529810b0d; incomplete WIP 39769e037c706ccd66407b6170f6bf5df55b022d. No acceptance or new delivery granted. Explicit new Coordinator assignment required before launch.
-- D-W02-008 (2026-12-05): Replacement Coordinator acknowledges the closure-only directive and completes programming delivery for S071–S075 on the existing candidate line. Final candidate `d8f453279f5f3a1c6a4298789a48021997e4834c` is published; Wave 02 programming delivery is 20/20, total programming delivery 75/99, central acceptance remains 55/99. All source additions remain NOT_RUN. HOLD pending Lead review; verification remains subject to D-W02-003 and separate authorization.
+- Reason: Closed Wave02 decisions; immutable archived copy already exists.
+- [Full archived original](https://github.com/abedkilany/Ventio/blob/main/docs/archive/2026-12-06-retired-documents/docs/management/mission/DECISION_LOG.md)
+- [Immutable original revision, including original relative-link context](https://github.com/abedkilany/Ventio/blob/ce7db36385fc3d342bca9e6097a10bbd39743d77/docs/management/mission/DECISION_LOG.md)
+- Current operating authority: [AGENTS.md](https://github.com/abedkilany/Ventio/blob/main/AGENTS.md).
 
-- L-W02-005 (2026-12-06T00:09:43+02:00): Lead records programming-only closure of Wave02 at registry revision 22, candidate d8f453279f5f3a1c6a4298789a48021997e4834c / c992b179469359f86d52e1c97eaf8e1759574c57, after bounded source review. 75/99 programming, 55/99 central acceptance. Owner D-W02-010 defers verification until 99/99; no product merge, build, release or next wave launch authorized. Final UI/dispatch/runtime coverage obligations remain explicit. Roster reconciled from the published 2026-12-06T00:03:36+02:00 terminal report, not inferred live activity.
+No original content was discarded; the archive uses the exact original Git blob. Do not execute historical instructions or treat old status as current.

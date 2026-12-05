@@ -1,53 +1,10 @@
-# R006 — Refactoring acceptance batch
+# Historical document — archived
 
-**Status:** PREPARED — NOT_RUN; explicit Project Owner authorization required before any execution.  
-**Prepared:** 2026-12-01T01:49:00+02:00.  
-**Implementation checkpoint:** `4247e059ebccf02144b6aed5e00e88aca5862dae` (R005 integrated source, including targeted source compatibility corrections).  
-**Candidate:** immutable branch `lead/refactoring-r006-candidate` to be created after documentation-only reconciliation; record its exact SHA before execution. Its Native/Core source and test inputs must equal the implementation checkpoint. No merge to main.
+This document is no longer an active instruction, assignment or current status source.
 
-## 1. Scope and source review
+- Reason: Old NOT_RUN preparation, superseded by R006 acceptance evidence.
+- [Full archived original](https://github.com/abedkilany/Ventio/blob/main/docs/archive/2026-12-06-retired-documents/docs/architecture/R006_ACCEPTANCE_BATCH.md)
+- [Immutable original revision, including original relative-link context](https://github.com/abedkilany/Ventio/blob/ce7db36385fc3d342bca9e6097a10bbd39743d77/docs/architecture/R006_ACCEPTANCE_BATCH.md)
+- Current operating authority: [AGENTS.md](https://github.com/abedkilany/Ventio/blob/main/AGENTS.md).
 
-R003 transaction, identity/catalog, schema/lifecycle, records/numbering/relationships and nonvisual startup; R004 independent Builder and Runtime libraries, typed attachment and workspace recovery seams; integrated R005 compatibility. See `04_FILE_MIGRATION_MAP.md` §7 and the R003 source maps. Source inspection of the changed-path inventory, library/part/export boundaries, facade method names, public page constructors, transaction/authorization/snapshot and startup sequencing was performed. Lead repaired concrete missing imports, cross-library private helper references, invalid part ordering, missing public instance members and orphaned method bodies. Source review was targeted, not an exhaustive line-by-line equivalence or compiler proof. No test, analyzer, formatter check, Debug/Release build or workflow ran for this candidate.
-
-No change to Core serialized shape, package versions/dependencies, deferred Host/Postgres/Wave 2 services, schema/migration version, localization catalog, installer, production data or OS settings is authorized. Preserve historic evidence separately. No new feature scope. S013 calculation scope, S016/S017 lifecycle and evidence/prerequisite issues, local record deletion, S020 executable/lock and other roadmap obligations remain open where applicable; no roadmap credit from R005.
-
-## 2. Initial batch (single authorized gate, deduplicated)
-
-Target: actual Windows x64, pinned Flutter 3.44.1 / Dart 3.12.1, exact candidate SHA, disposable worktree, synthetic SQLite/workspace/attachment fixtures, isolated APPDATA/LOCALAPPDATA/TEMP/TMP/support paths according to existing runner controls, no live Host/PostgreSQL, credentials or production installs. Prefer existing manual workflow `windows-cloud-verification.yml` on candidate ref; local Windows runner is an equivalent alternative, not a second run. Confirm exact checkout and capture toolchain/isolation and evidence. Dependency resolution is a prerequisite, not a test pass.
-
-| Batch item | Existing selector / command | Evidence and status |
-|---|---|---|
-| B1 | Manual workflow operation `full-regression` on frozen candidate ref (equivalent repo-root PowerShell: `./tools/verification/Invoke-LocalWindowsVerification.ps1 -Operation full-regression -EvidenceRoot <isolated-evidence-root>`; **omit IncludeRelease**) | Runner performs pinned dependency resolution, Native formatter/analyzer, Core format and existing custom Core/Wave2 declarative contract harnesses, Native full `flutter test --no-pub --reporter=json test`, actual Windows SQLite and Builder integration. Full Native suite replaces all overlapping focused unit/widget selectors; Core contract consumers are included by existing runner as a single compatibility check, not live distributed platform testing. NOT_RUN. |
-| B2 | Same workflow operation `test-file`, `test_path=integration_test/platform/record_attachments_windows_test.dart` (or runner `-Operation test-file -TestPath integration_test/platform/record_attachments_windows_test.dart`) | Actual Windows attachment/record lifecycle; additional to B1, not included in B1. NOT_RUN. |
-| B3 | Same workflow operation `test-file`, `test_path=integration_test/application_builder/s010_s014_authenticated_numbering_windows_test.dart` (or runner equivalent) | Real Windows authenticated relationships/numbering UI and persistence. NOT_RUN. |
-| B4 | Actual Windows executable restore/lock procedure below | S020 executable and live-process proof; not covered by B1–B3. NOT_RUN; suitable Windows executable/UI/process environment and fixture execution remain to be established. |
-
-The workflow and script are already manual-only; B1–B3 are parts of one gate, not three owner approval cycles. B2/B3 may execute independently if B1 fails provided their prerequisites are available and same source checkpoint is tested. For direct local runner, prepare Windows platform and pinned lockfile dependencies as in the workflow before using its offline resolver. Do not duplicate a successful B1 with stage-specific tests or call `full-regression` with `IncludeRelease`. Record every actual command, tested revision, exits, logs and per-suite pass/fail/skip counts; existing explicitly allowed Host/Postgres skips stay out of scope and are not passes. No intermediate Release, installer, live Host/Postgres, unrelated platform integration or new feature verification.
-
-### Assertion trace
-
-- Transaction/rollback/retry/DB schema and standalone composition: Native database and standalone tests, app_composition_test.dart, Windows platform DB and Builder integration. V3, V15–V16 covered by existing and added mapped assertions; the speculative V15/V16 filenames in the earlier plan are not actual selectors.
-- Identity/auth/session/diagnostics: Native platform/administration/diagnostics, store and direct authorization tests; current-record and negative access tests. Preserve account reauthentication and local/Host separation.
-- Catalog/lifecycle/metadata/migration/constraints/relationships/numbering/child data: Native application_manager suites and exact numbered stage assertions, Core harness, B3. Preserve migration history, SQL transaction and rollback, old package formats, dependency/permission errors and record IDs; S013 full roadmap scope is not implemented by this refactor.
-- Builder/Runtime: Native application_builder/application_runtime suites, architecture/runtime_library_compatibility_test.dart, application_builder/builder_import_compatibility_test.dart, B1 Windows Builder integration and B3; legacy imports, public constructors, defaults, typed forms, child rows, preview, report/print, conflict and deletion behavior. Existing deletion uncertainty must be reproduced/triaged; no skip for mandatory local failure.
-- Attachment/backup/restore: Native attachment/backup/purge tests and B2/B4. Preserve record scope, file hashes/quotas, journal recovery, outer workspace/inner attachment lock, restore-before-open and retained rollback copy. Do not claim atomic SQLite/filesystem commit.
-- Source inspection V18 already performed in targeted reviews; R006 static analysis/format and acceptance output are separate evidence, not implied by source inspection.
-
-## 3. B4 actual S020 Windows smoke
-
-Authoritative source: issue #13 and `docs/verification/STAGE020_LOCAL_RESTORE_ACCEPTANCE.md`, plus prior integrated evidence. Historical seven passing unit cases do not satisfy this step. Execute in a disposable actual Windows x64 desktop/process environment. Use an executable built from the exact candidate; reuse suitable candidate Debug artifact if available, otherwise only now (after authorization) build `flutter build windows --debug --no-pub` from Native package; no Release. Verify executable provenance and log its SHA256. The existing manual hosted workflow has no dedicated executable/UI smoke selector: do not claim it runs B4. Assign the Windows-capable operator/worker under the same gate; if environment unavailable, record B4 BLOCKED, preserve S020 open and do not claim full R006 acceptance.
-
-Prepare a new synthetic source support directory and distinct disposable target support directory, a backup destination outside either, and an isolated evidence directory. With the candidate executable and source-only `VENTIO_APP_SUPPORT_DIRECTORY`, create local owner, install two synthetic declarative packages, create records and an attachment, and create verified backup using existing backup action. For pending-marker and durable Host queue preservation use the existing S020 restore test fixture semantics on disposable SQLite only, without real Host or credentials. Save fixture recipe, exact IDs/expected values, manifest hashes, attachment hashes and pre-restore queue hash; no production data or secret contents in evidence. Close only fixture processes. Record exact absolute fixture paths and executable launch command; from executable directory:
-
-```powershell
-$env:VENTIO_APP_SUPPORT_DIRECTORY = $targetSupport
-& $candidateExe --restore-local-backup $backupFolder
-```
-
-Assert actual Windows available-space path (GetDiskFreeSpaceEx, corroborate real Windows preflight and actual outcome), exclusive lock acquisition before workspace opens, restored package/record/schema/attachment equivalence, original workspace/owner IDs and owner credential reconfiguration gate, pending markers unchanged, durable Host queue untouched, no Host transmission/queue replay, no journal/staging/rollback residue after successful restore. Use read-only SQLite/file/hash inspection of closed disposable workspace, sanitized UI/process evidence and exact paths. For interrupted restore use existing disposable journal/rollback fixture (preserve baseline digests) and run actual startup to recover before DB open; verify prior data restored or committed cleanup as applicable. For two-process lock proof, keep first candidate executable open against target; launch a separate process with same target and restore argument; record refusal/exit and unchanged target hashes/data, then close fixture processes. Never terminate an unrelated process or use real support folders. If any expected evidence cannot be obtained, record exact gap; S020 remains open.
-
-## 4. Failure handling and final acceptance
-
-One explicit authorization covers B1–B4, root-cause focused repairs and retests, and final consolidated rerun of the approved batch when necessary. Group compile/import, analyzer, format, runtime, environment and fixture failures separately. Do not rerun unaffected passing suites after each correction. Use existing manual `single-test` / `test-file` / `test-directory` / analyze / format-check as smallest affected retest. Formatting corrections are authorized only in this acceptance phase, preserve behavior. Keep exact source/repair commits and logs; if initial batch passes without relevant changes it is final (no ceremonial rerun). If changes affect tested inputs, run approved consolidated final batch once when stable; return to focused correction only for actual new failures. Maintain frozen candidate/repair history, no force-push and no main merge without applicable evidence and engineering acceptance. R006 does not itself close all historical roadmap requirements; reconcile outstanding prerequisites and explicitly report limitations. Owner alone gives final human acceptance.
-
-**Authorization status: NOT_AUTHORIZED. All batch items NOT_RUN.**
+No original content was discarded; the archive uses the exact original Git blob. Do not execute historical instructions or treat old status as current.

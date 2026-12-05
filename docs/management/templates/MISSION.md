@@ -1,21 +1,10 @@
-# Mission assignment
+# Historical document — archived
 
-- Mission ID: <assigned>
-- Worker: <assigned>
-- Issued at: <ISO 8601>
-- Work baseline SHA: <exact SHA>
-- Work branch: <assigned>
-- Report branch: <assigned>
-- Objective and deliverables: <specific>
-- Allowed paths / forbidden and shared paths: <specific>
-- Dependencies, order and checkpoints: <specific>
-- Mission type: <VADS 2.0 wave | other explicitly scoped assignment>
-- Wave ordered local capability IDs (20 target, smaller tail/justified boundary): <explicit IDs or N/A>
-- Exact candidate tree / designated candidate branch: <assigned>
-- Owner authorization reference: <wave scope, cost, surgical GitHub-only checks, repairs, reviewed comprehensive gate and deferred checks; or NOT_RUN>
-- GitHub dispatch/status/evidence access and allowed selectors: <confirm at launch; no credentials>
-- Deferred checks and hard prerequisites / exclusions: <criterion, reason, environment, gate>
-- Verification authorization: NOT_RUN unless explicitly authorized per policy
-- Completion criteria and delivery instructions: <specific>
+This document is no longer an active instruction, assignment or current status source.
 
-Read remote LEAD_DIRECTIVES.md and DECISION_LOG.md before work. Follow WRMP and AGENTS.md.
+- Reason: Old remote branch and wave verification template.
+- [Full archived original](https://github.com/abedkilany/Ventio/blob/main/docs/archive/2026-12-06-retired-documents/docs/management/templates/MISSION.md)
+- [Immutable original revision, including original relative-link context](https://github.com/abedkilany/Ventio/blob/ce7db36385fc3d342bca9e6097a10bbd39743d77/docs/management/templates/MISSION.md)
+- Current operating authority: [AGENTS.md](https://github.com/abedkilany/Ventio/blob/main/AGENTS.md).
+
+No original content was discarded; the archive uses the exact original Git blob. Do not execute historical instructions or treat old status as current.

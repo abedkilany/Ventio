@@ -1,22 +1,10 @@
-# Wave task queue (Coordinator-owned template)
+# Historical document — archived
 
-- Wave / ordered IDs / Owner authorization: <actual>
-- Exact baseline/tree and designated candidate branch: <actual>
-- Current candidate SHA/tree: <actual>
-- Last remote directives / resume checkpoint / next ready task: <actual>
-- GitHub dispatch, status/log/artifact access: <verified or exact blocker; no credentials>
+This document is no longer an active instruction, assignment or current status source.
 
-## Tasks
-| Task / stage / criterion | Dependencies / priority | Agent ID / requested model / effective evidence | Owned paths / branch / worktree | Base / delivery SHA / candidate SHA/tree | Status / blocker | Next action |
-| --- | --- | --- | --- | --- | --- | --- |
+- Reason: Old prose queue and per-wave verification template.
+- [Full archived original](https://github.com/abedkilany/Ventio/blob/main/docs/archive/2026-12-06-retired-documents/docs/management/templates/TASK_QUEUE.md)
+- [Immutable original revision, including original relative-link context](https://github.com/abedkilany/Ventio/blob/ce7db36385fc3d342bca9e6097a10bbd39743d77/docs/management/templates/TASK_QUEUE.md)
+- Current operating authority: [AGENTS.md](https://github.com/abedkilany/Ventio/blob/main/AGENTS.md).
 
-## Verification ledger (append run and correction history)
-| Task / criterion | Exact SHA/tree | Selector / command / OS / SDK | GitHub run ID / URL / artifacts | Status / exit / pass-fail-skip | Root cause / fix SHA / affected retest |
-| --- | --- | --- | --- | --- | --- |
-
-## Deferred-to-wave-gate ledger
-| Criterion / test | Why hosted Actions cannot establish evidence | Required environment / command | Hard prerequisite / dependency restrictions | Owner / disposition / final evidence |
-| --- | --- | --- | --- | --- |
-
-## Delivery and closure readiness
-Exact integrated SHA/tree, per-stage criteria trace, evidence retained/new/missing, changed paths, unresolved issues and next safe action. Internal task states: READY, IMPLEMENTING, DELIVERED_NOT_RUN, TESTING, REPAIR, INTERNAL_PASS, DEFERRED_TO_WAVE_GATE, BLOCKED. No central AUTO-VERIFIED from these states. Lead review and final comprehensive gate separately recorded. No local execution mid-wave.
+No original content was discarded; the archive uses the exact original Git blob. Do not execute historical instructions or treat old status as current.
