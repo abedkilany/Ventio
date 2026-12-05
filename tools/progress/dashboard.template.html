@@ -217,6 +217,13 @@ function projectAcceptedCounts(t){
  if(!t||!['passed','failed','skipped','total'].every(k=>Number.isInteger(t[k])&&t[k]>=0)||t.passed+t.failed+t.skipped!==t.total)return null;
  return {passed:t.passed,failed:t.failed,skipped:t.skipped,total:t.total};
 }
+function selectRuntime(snapshot){
+ const v=snapshot.owner_view||{},p=Number.isFinite(Date.parse(v.runtime_as_of))?{as_of:v.runtime_as_of,manager:v.manager,developers:v.developers}:null;
+ const live=snapshot.direct_runtime;
+ // Never let a cached observation from an earlier checkpoint override a newer roster.
+ if(live&&Number.isFinite(Date.parse(live.as_of))&&(!p||Date.parse(live.as_of)>=Date.parse(p.as_of)))return live;
+ return p;
+}
 function renderOwner(){
  renderVims();renderCandidateData();
  const v=data.owner_view||{},local=data.stages.filter(s=>s.scope==='Local'),accepted=local.filter(verified).length,done=local.filter(ownerComplete).length;
@@ -254,7 +261,7 @@ function renderOwner(){
   const panel=$('owner-attention');panel.className='owner-attention clear';panel.innerHTML='<div class="owner-decision-content"><b>الموجة السابقة مغلقة</b><p>لا طلب قرار نشط في سجل الإغلاق. الموجة التالية غير مفعّلة.</p></div>';panel.dataset.rendered=panel.innerHTML;
  }
  if(closed){$('owner-stage').textContent='لا توجد موجة قيد التنفيذ';$('owner-task').textContent='أُغلقت '+v.wave_id+'؛ لا تكليف جديد في السجل.';$('owner-next').textContent='بانتظار تكليف معتمد للموجة التالية';$('owner-stage-status').textContent='الموجة مغلقة';$('owner-stage-status').className='status good';$('owner-wave').innerHTML=`<div class="row"><b>آخر موجة مغلقة</b><b dir="ltr">${n} / ${wave.length}</b></div>${bar(n,wave.length)}<div class="small muted">${esc(v.wave_id)} · لا موجة جديدة مفعّلة</div>`;}
- const live=data.direct_runtime,teamFresh=live&&Date.now()-Date.parse(live.as_of)>=-5*60000&&Date.now()-Date.parse(live.as_of)<30*60000&&!connectionFailed,manager=live?.manager||v.manager;const dev=live?.developers||(Array.isArray(v.developers)?v.developers:[]);const people=[{label:'المدير السحابي',symbol:'M',status:manager?.status||'UNKNOWN',task_ar:manager?.task_ar},...[1,2,3].map(i=>{const p=dev.find(x=>x.slot===i)||{};return {...p,label:'العامل '+['الأول','الثاني','الثالث'][i-1],symbol:String(i),status:p.status||'UNKNOWN'}})];
+ const live=selectRuntime(data),teamFresh=Boolean(live&&onlineMode&&!connectionFailed&&Date.now()-Date.parse(live.as_of)>=-5*60000&&Date.now()-Date.parse(live.as_of)<30*60000&&(live===data.direct_runtime||v.runtime_current===true)),manager=live?.manager||v.manager;const dev=live?.developers||(Array.isArray(v.developers)?v.developers:[]);const people=[{label:'المدير السحابي',symbol:'M',status:manager?.status||'UNKNOWN',task_ar:manager?.task_ar},...[1,2,3].map(i=>{const p=dev.find(x=>x.slot===i)||{};return {...p,label:'العامل '+['الأول','الثاني','الثالث'][i-1],symbol:String(i),status:p.status||'UNKNOWN'}})];
  const activeCount=dev.filter(x=>x.status==='ACTIVE').length;
  $('owner-team-count').textContent=closed?'لا تكليف نشط · 3 خانات عمال':(teamFresh||fresh)?activeCount+' / 3 نشطين موثقين':'النشاط الحالي غير مؤكد · آخر تقرير: '+ownerTime(live?.as_of||teamAt);
  $('owner-team').innerHTML=people.map(p=>{
