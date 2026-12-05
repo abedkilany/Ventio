@@ -382,7 +382,7 @@ class _DynamicRecordCalendarPageState extends State<DynamicRecordCalendarPage>
             onPressed: _loading ? null : () => _move(1),
             icon: const Icon(Icons.chevron_right),
           ),
-          if (canCreate)
+          if (canCreate && !_loading && _error == null)
             IconButton(
               tooltip: 'Create event',
               onPressed: _loading ? null : _create,
