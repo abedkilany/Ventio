@@ -12,6 +12,7 @@ export 'src/document_lifecycle.dart';
 export 'src/business_rules.dart';
 export 'src/condition_action_graph.dart';
 export 'src/condition_action_graph_evaluator.dart';
+export 'src/data_mapping.dart';
 export 'src/extension_bundle.dart';
 export 'src/extension_commands.dart';
 export 'src/modules.dart';
