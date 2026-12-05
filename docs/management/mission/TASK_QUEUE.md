@@ -1148,3 +1148,15 @@ S072 source implementation is present on candidate; its source identities remain
 - Candidate: `b7da680b952015b4b880723fceb61ad529810b0d` / `00096364aacfcad2fa87712d1e0f4f3be4b90535`. Report and telemetry pointers match this candidate.
 - Preserved worker refs: WIP S073 `worker/vads-wave-02-s073-before-commit` at `39769e037c706ccd66407b6170f6bf5df55b022d`; paused clean S072/S074 branches at b7da680; Coordinator source branch `worker/vads-wave-02-coordinator-s075-before-commit` at `4829ee2244780b929a536b155fceba88ac440cd0`. Completed worker source commits are integrated in candidate.
 - Current runtime report records 268 candidate test identities, all latest additions NOT_RUN, plus three unintegrated S073 cases with selector collisions. Main registry remains revision/event 17 (15/20 distinct stage deliveries), expected 70/99, accepted 55/99.
+
+## R2 final integrated delivery — 2026-12-06T00:00:26+02:00
+
+- Published final candidate `d8f453279f5f3a1c6a4298789a48021997e4834c` / tree `c992b179469359f86d52e1c97eaf8e1759574c57` to `worker/vads-wave-02`; it descends from resume candidate `b7da680b952015b4b880723fceb61ad529810b0d`.
+- S071–S075 source delivery is complete (Wave 02 20/20; total programming 75/99). Canonical main registry commit `895d46b24bef331298911ca50401e1705c10b6d6` is revision/event 22, expected 75/99, central acceptance 55/99.
+- Fresh isolated assignments completed: `/root/r2_s072` — S072 UI delivery; `/root/r2_s073` — S073 phase integration; `/root/r2_s074` — S074 manual refresh. Coordinator personally completed S071 bounded source review and S075 app recovery composition. Effective models/effort remain UNVERIFIED; assignment/start times remain unknown.
+- Inventory is 283 known identities and remains partial. New/updated cases remain NOT_RUN. No tests, analyzers, formatters, builds, or CI were run by the R2 Coordinator.
+- Disposition: HOLD pending Lead review. Verification remains HOLD under D-W02-003 pending separate authorization. Previous-team WIP branch is preserved.
+
+### D-W02-009 synchronized final roster — 2026-12-06T00:03:36+02:00
+
+The three R2 workers are delivered/idle: `/root/r2_s072` on S072 attempt 1, `/root/r2_s073` on S073 attempt 1, and `/root/r2_s074` on S074 attempt 1. Coordinator `/root` completed S071 source review and S075 app composition, then entered HOLD. Task IDs and worktree/branch refs are recorded in telemetry; unavailable timestamps/effective model facts remain null/UNVERIFIED. Candidate d8f453279f5f3a1c6a4298789a48021997e4834c remains published; Wave 02 20/20, total programming 75/99, central acceptance 55/99. HOLD pending Lead review; verification not authorized.
