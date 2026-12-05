@@ -834,3 +834,15 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 ## S072 filesystem replacement correction active
 
 - Source-only fix started at 18:40:16+02 in `/workspace/Ventio-wave02-s072-draft-replace-fix`. It must make DRAFT03 fail during filesystem replacement after temp creation, assert preservation of the old draft, cover cross-account deletion directly, and establish safe replacement semantics across supported platforms. No checks/tests ran; D-W02-003 remains binding.
+
+## S072 replacement correction implementation heartbeat — 2026-12-05T18:44:41+02:00
+
+- `/root/s056_preflight` reports edits underway in isolated `/workspace/Ventio-wave02-s072-draft-replace-fix` / `worker/vads-wave-02-s072-draft-replace-fix`, based on `dbc93996aa575a6b176275c3835fd4714341f715` / tree `c9612ab79bdc3fc964be4e82beead56f4a1de5b2`. At this observation the worktree was still clean at that base; delivery has not occurred.
+- Worker inspected the pinned Dart SDK API documentation at `/workspace/.toolchains/flutter-3.44.1/bin/cache/dart-sdk/lib/io/file.dart:281-284`: `File.rename` removes an existing target first and makes no atomic-replacement promise. The worker is implementing a recovery-copy replacement path, a deterministic injected failure after temp creation that proves the old draft remains, a direct cross-account delete assertion, and corrected trace wording.
+- ETA reported as 5–7 minutes, not treated as a delivery commitment. All S072 cases remain NOT_RUN. No tests, analyzers, formatter, checks, builds, CI or retries ran; D-W02-003 remains binding. Candidate remains `940ff6084c16929a2a9803286cc9cc624e6be4f7` / `5665cfc20dc722a2f2c75ffa78af442756e4e0da`; S072 correction is not integrated.
+
+## S072 replacement correction source delivery — 2026-12-05T18:47:33+02:00
+
+- W02-S072-DRAFT-REPLACEMENT-FIX/1 delivered at 18:47:06+02 as `eb1bf8bda0994ed48da1e71797df3bec3b9e4e5e` / tree `23f083b308674cac81923deedecf42d4cc3783c6`, clean in `/workspace/Ventio-wave02-s072-draft-replace-fix` / `worker/vads-wave-02-s072-draft-replace-fix`, based on `dbc93996aa575a6b176275c3835fd4714341f715` / tree `c9612ab79bdc3fc964be4e82beead56f4a1de5b2`.
+- Only the assigned draft store, S072 editor test source, and acceptance trace changed. The store keeps `.previous` as the last-good recovery copy, restores it on install failure, and loads from it if restoration cannot complete. `S072-DRAFT03` injects install rename failure only after verifying nonempty temp content and checks recovery. `S072-DRAFT02` attempts delete from another user scope and checks that the owner draft remains readable. Trace cites the pinned SDK rename semantics and disclaims cross-platform atomic visibility and power-loss durability.
+- All six S072 authored identities remain NOT_RUN. Worker confirms no tests/analyzers/formatter/checks/builds/CI/retries/Wave01 ran; no push. Candidate `940ff6084c16929a2a9803286cc9cc624e6be4f7` remains unchanged. Source review is pending; do not integrate before it completes.
