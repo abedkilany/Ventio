@@ -1,6 +1,6 @@
 # Task queue — VADS-WAVE-02
 
-Lead initialization only, 2026-12-05T11:42:08+02:00. All stages NOT_STARTED. No actual assignment. Coordinator owns subsequent updates, records prerequisites, criterion IDs, exact paths and test identities, actual slot/agent and attempt, and preserves the eight-column stage table.
+Coordinator checkpoint 2026-12-05T11:50:22+02:00. Environment running/connected; candidate branch and exact baseline/tree verified. Latest directive D-W02-001 acknowledged. No worker request or assignment has yet been observed; all stages remain NOT_STARTED. Selected concurrency: two slots by default; third only after two useful independent assignments and frozen contracts are established. Coordinator effective model/effort UNVERIFIED. No Wave02 test identity exists and no product test ran. Next action: map the ordered S056–S075 dependency graph against existing code/tests, freeze shared contracts, and define disjoint ownership before worker launch. Update this ledger with actual agent IDs, task IDs, branches/worktrees, exact paths, attempts, deliveries and verification evidence; preserve the eight-column stage table.
 
 | Stage | Wave | Status | Candidate SHA / tree | Criteria trace | Evidence | Next action | Updated at |
 |---|---|---|---|---|---|---|---|
