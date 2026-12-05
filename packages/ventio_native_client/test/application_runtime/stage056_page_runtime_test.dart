@@ -112,12 +112,14 @@ Future<void> _pumpUntilFound(
   WidgetTester tester,
   Finder finder, {
   Finder? alsoFind,
+  Finder? mustNotFind,
   required String reason,
 }) async {
   final deadline = Stopwatch()..start();
   bool found() =>
       finder.evaluate().isNotEmpty &&
-      (alsoFind == null || alsoFind.evaluate().isNotEmpty);
+      (alsoFind == null || alsoFind.evaluate().isNotEmpty) &&
+      (mustNotFind == null || mustNotFind.evaluate().isEmpty);
   while (!found() && deadline.elapsed < const Duration(seconds: 8)) {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 20)),
@@ -126,6 +128,7 @@ Future<void> _pumpUntilFound(
   }
   expect(finder, findsWidgets, reason: reason);
   if (alsoFind != null) expect(alsoFind, findsWidgets, reason: reason);
+  if (mustNotFind != null) expect(mustNotFind, findsNothing, reason: reason);
 }
 
 void main() {
@@ -238,7 +241,10 @@ void main() {
       await _pumpUntilFound(
         tester,
         find.text('Saved from page'),
-        alsoFind: find.text('Installed orders'),
+        alsoFind: find.byKey(
+          const ValueKey('s056-form-open:create-form'),
+        ),
+        mustNotFind: find.byType(TextFormField),
         reason: 'The page did not return with the newly saved record.',
       );
       await tester.pumpAndSettle();
