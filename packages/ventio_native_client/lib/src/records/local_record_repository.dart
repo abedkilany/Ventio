@@ -8,6 +8,7 @@ import 'package:ventio_core/ventio_core.dart';
 import '../audit/local_audit_event_repository.dart';
 import '../events/local_lifecycle_automation_binding_repository.dart';
 import '../events/local_lifecycle_action_executor.dart';
+import '../events/local_lifecycle_before_commit_handler.dart';
 import '../events/local_lifecycle_event_dispatcher.dart';
 import '../events/local_lifecycle_event_outbox_repository.dart';
 import '../identity/local_identity_repository.dart';
@@ -77,6 +78,20 @@ class LocalLifecycleMutationContext {
       throw const ContractError(
         'INVALID_LOCAL_LIFECYCLE_EVENT_CHAIN',
         'The lifecycle delivery ancestry does not include its current trigger.',
+      );
+    }
+    return LocalLifecycleMutationContext._(chain.triggerIds);
+  }
+
+  factory LocalLifecycleMutationContext.fromAncestry(
+    Iterable<String> ancestry, {
+    required String triggerId,
+  }) {
+    final chain = LocalLifecycleEventChain(ancestry);
+    if (chain.depth == 0 || chain.triggerIds.last != triggerId) {
+      throw const ContractError(
+        'INVALID_LOCAL_LIFECYCLE_EVENT_CHAIN',
+        'The lifecycle mutation ancestry does not include its current trigger.',
       );
     }
     return LocalLifecycleMutationContext._(chain.triggerIds);
@@ -1037,6 +1052,7 @@ class LocalRecordRepository
         LocalRecordDataPort,
         LocalRecordOperationsPort,
         LocalLifecycleConditionActionRunnerPort,
+        LocalLifecycleBeforeCommitConditionActionRunnerPort,
         LocalDataMappingTransactionPort {
   LocalRecordRepository({
     required LocalStoreTransactionBoundary transactions,
@@ -1055,6 +1071,7 @@ class LocalRecordRepository
     this.lifecycleOutbox,
     this.lifecycleBindings,
     this.lifecycleMutationContext,
+    LocalLifecycleBeforeCommitHandler? beforeCommitLifecycleHandler,
     LocalDataMappingLiveSourceRefresh? dataMappingLiveSourceRefresh,
   }) : _transactions = transactions,
        _identity = identity,
@@ -1064,6 +1081,7 @@ class LocalRecordRepository
        _enforceLocalIdentity = enforceLocalIdentity,
        _numbering = numbering,
        _clock = clock,
+       _beforeCommitLifecycleHandler = beforeCommitLifecycleHandler,
        _dataMappingLiveSourceRefresh = dataMappingLiveSourceRefresh;
 
   final LocalStoreTransactionBoundary _transactions;
@@ -1087,6 +1105,7 @@ class LocalRecordRepository
   final LocalLifecycleEventOutboxRepository? lifecycleOutbox;
   final LocalLifecycleAutomationBindingRepository? lifecycleBindings;
   final LocalLifecycleMutationContext? lifecycleMutationContext;
+  LocalLifecycleBeforeCommitHandler? _beforeCommitLifecycleHandler;
   LocalDataMappingLiveSourceRefresh? _dataMappingLiveSourceRefresh;
   final bool _enforceLocalIdentity;
 
@@ -1097,6 +1116,17 @@ class LocalRecordRepository
       throw StateError('The local data mapping refresh router is already attached.');
     }
     _dataMappingLiveSourceRefresh = liveSourceRefresh;
+  }
+
+  void attachBeforeCommitLifecycleHandler(
+    LocalLifecycleBeforeCommitHandler handler,
+  ) {
+    if (_beforeCommitLifecycleHandler != null) {
+      throw StateError(
+        'The local before-commit lifecycle handler is already attached.',
+      );
+    }
+    _beforeCommitLifecycleHandler = handler;
   }
 
   Future<void> _enqueueLifecycleEventsWithin(
@@ -1112,7 +1142,7 @@ class LocalRecordRepository
     final bindings = lifecycleBindings;
     // The explicit legacy compatibility mode has no authenticated identity
     // from which trigger bindings or an actor can safely be resolved.
-    if (!_enforceLocalIdentity || outbox == null || bindings == null) return;
+    if (!_enforceLocalIdentity || bindings == null) return;
     final session = _identity.authenticatedLocalSession;
     if (session == null) {
       throw const ContractError(
@@ -1120,15 +1150,6 @@ class LocalRecordRepository
         'An authenticated local actor is required for lifecycle events.',
       );
     }
-    final triggerIds = await bindings.listAfterCommitTriggerIdsWithin(
-      transaction,
-      workspaceId: session.workspaceId,
-      moduleId: moduleId,
-      docTypeName: docTypeName,
-      scope: scope,
-      eventKind: kind,
-    );
-    if (triggerIds.isEmpty) return;
     final target = LocalLifecycleEventTarget(
       organizationId: scope.organizationId,
       companyId: scope.companyId,
@@ -1136,6 +1157,32 @@ class LocalRecordRepository
       moduleId: moduleId,
       docTypeName: docTypeName,
       recordId: recordId,
+    );
+    final beforeCommitHandler = _beforeCommitLifecycleHandler;
+    if (beforeCommitHandler != null) {
+      await beforeCommitHandler.runWithin(
+        transaction,
+        LocalLifecycleBeforeCommitRequest(
+          workspaceId: session.workspaceId,
+          event: LocalLifecycleEventEnvelope(
+            logicalEventId: correlationId,
+            correlationId: correlationId,
+            kind: kind,
+            actorUserId: session.userId,
+            target: target,
+          ),
+          ancestry: lifecycleMutationContext?.ancestry ?? const [],
+        ),
+      );
+    }
+    if (outbox == null) return;
+    final triggerIds = await bindings.listAfterCommitTriggerIdsWithin(
+      transaction,
+      workspaceId: session.workspaceId,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      scope: scope,
+      eventKind: kind,
     );
     for (final triggerId in triggerIds) {
       await outbox.enqueueAfterCommit(
@@ -1526,6 +1573,7 @@ class LocalRecordRepository
           lifecycleOutbox: lifecycleOutbox,
           lifecycleBindings: lifecycleBindings,
           lifecycleMutationContext: lifecycleMutationContext,
+          beforeCommitLifecycleHandler: _beforeCommitLifecycleHandler,
           dataMappingLiveSourceRefresh: _dataMappingLiveSourceRefresh,
         );
         final metadata = await _schema.loadActiveDocType(
@@ -1712,6 +1760,7 @@ class LocalRecordRepository
           lifecycleOutbox: lifecycleOutbox,
           lifecycleBindings: lifecycleBindings,
           lifecycleMutationContext: lifecycleMutationContext,
+          beforeCommitLifecycleHandler: _beforeCommitLifecycleHandler,
           dataMappingLiveSourceRefresh: _dataMappingLiveSourceRefresh,
         );
         final result = <LocalExtensionRecord>[];
@@ -1919,6 +1968,7 @@ class LocalRecordRepository
           lifecycleOutbox: lifecycleOutbox,
           lifecycleBindings: lifecycleBindings,
           lifecycleMutationContext: lifecycleMutationContext,
+          beforeCommitLifecycleHandler: _beforeCommitLifecycleHandler,
           dataMappingLiveSourceRefresh: _dataMappingLiveSourceRefresh,
         );
         await requireBusinessRulePermission('platform.records.read');
@@ -2128,13 +2178,54 @@ class LocalRecordRepository
     }
   }
 
-  /// Executes one after-commit S073 automation inside the dispatcher's active
+  /// Executes one after-commit S073 automation inside the dispatcher’s active
   /// transaction. This deliberately does not call the public manual runner,
   /// which owns a separate retryable transaction.
   @override
   Future<void> executeLocalLifecycleConditionActionWithin(
     Transaction transaction, {
     required LocalLifecycleOutboxDelivery delivery,
+    required LocalLifecycleActiveAutomation automation,
+    required LocalLifecycleAuthorizedExecution authorization,
+    required AutomaticActionIdempotencyKey idempotencyKey,
+  }) => _executeLifecycleConditionActionWithin(
+    transaction,
+    event: delivery.event,
+    workspaceId: delivery.workspaceId,
+    triggerId: delivery.key.triggerId,
+    phase: LocalLifecycleEventPhase.afterCommit,
+    ancestry: delivery.chain.triggerIds,
+    automation: automation,
+    authorization: authorization,
+    idempotencyKey: idempotencyKey,
+  );
+
+  @override
+  Future<void> executeLocalLifecycleBeforeCommitConditionActionWithin(
+    Transaction transaction,
+    LocalLifecycleBeforeCommitRequest request, {
+    required LocalLifecycleActiveAutomation automation,
+    required LocalLifecycleAuthorizedExecution authorization,
+    required AutomaticActionIdempotencyKey idempotencyKey,
+  }) => _executeLifecycleConditionActionWithin(
+    transaction,
+    event: request.event,
+    workspaceId: request.workspaceId,
+    triggerId: idempotencyKey.triggerId,
+    phase: LocalLifecycleEventPhase.beforeCommit,
+    ancestry: request.ancestry.triggerIds,
+    automation: automation,
+    authorization: authorization,
+    idempotencyKey: idempotencyKey,
+  );
+
+  Future<void> _executeLifecycleConditionActionWithin(
+    Transaction transaction, {
+    required LocalLifecycleEventEnvelope event,
+    required String workspaceId,
+    required String triggerId,
+    required LocalLifecycleEventPhase phase,
+    required Iterable<String> ancestry,
     required LocalLifecycleActiveAutomation automation,
     required LocalLifecycleAuthorizedExecution authorization,
     required AutomaticActionIdempotencyKey idempotencyKey,
@@ -2149,20 +2240,19 @@ class LocalRecordRepository
     }
     final session = _identity.authenticatedLocalSession;
     final definition = automation.definition;
-    final event = delivery.event;
     final target = event.target;
     if (session == null ||
         session.userId != event.actorUserId ||
         session.userId != authorization.actorUserId ||
-        session.workspaceId != delivery.workspaceId ||
+        session.workspaceId != workspaceId ||
         session.workspaceId != authorization.workspaceId ||
-        definition.phase != LocalLifecycleEventPhase.afterCommit ||
+        definition.phase != phase ||
         definition.eventKind != event.kind ||
-        definition.triggerId != delivery.key.triggerId ||
+        definition.triggerId != triggerId ||
         !definition.enabled ||
         definition.graph != automation.approvedGraph ||
-        idempotencyKey.logicalEventId != delivery.key.logicalEventId ||
-        idempotencyKey.triggerId != delivery.key.triggerId ||
+        idempotencyKey.logicalEventId != event.logicalEventId ||
+        idempotencyKey.triggerId != triggerId ||
         idempotencyKey.automationId != definition.id ||
         idempotencyKey.automationVersion != definition.version ||
         idempotencyKey.graph != definition.graph ||
@@ -2189,7 +2279,7 @@ class LocalRecordRepository
     }
     if (validatedAutomation.keyFor(
           event: event,
-          phase: LocalLifecycleEventPhase.afterCommit,
+          phase: phase,
         ) !=
         idempotencyKey) {
       throw const ExtensionStoreException(
@@ -2388,9 +2478,11 @@ class LocalRecordRepository
       conditionActions: conditionActions,
       lifecycleOutbox: lifecycleOutbox,
       lifecycleBindings: lifecycleBindings,
-      lifecycleMutationContext: LocalLifecycleMutationContext.fromDelivery(
-        delivery,
+      lifecycleMutationContext: LocalLifecycleMutationContext.fromAncestry(
+        ancestry,
+        triggerId: triggerId,
       ),
+      beforeCommitLifecycleHandler: _beforeCommitLifecycleHandler,
       dataMappingLiveSourceRefresh: _dataMappingLiveSourceRefresh,
     );
     final targetRecord = await scopedRepository.getRecord(
@@ -3043,6 +3135,7 @@ class LocalRecordRepository
           lifecycleOutbox: lifecycleOutbox,
           lifecycleBindings: lifecycleBindings,
           lifecycleMutationContext: lifecycleMutationContext,
+          beforeCommitLifecycleHandler: _beforeCommitLifecycleHandler,
           dataMappingLiveSourceRefresh: _dataMappingLiveSourceRefresh,
         );
 

@@ -5,6 +5,7 @@ import 'package:ventio_core/ventio_core.dart';
 
 import '../local_data/local_store_contracts.dart';
 import '../records/local_record_models.dart';
+import 'local_lifecycle_before_commit_handler.dart';
 import 'local_lifecycle_event_dispatcher.dart';
 import 'local_lifecycle_event_outbox_repository.dart';
 
@@ -24,7 +25,9 @@ final _automationTriggerId = RegExp(r'^[a-z][a-z0-9_-]{0,63}$');
 /// after validating the installed S072 graph and approval in that transaction.
 /// This repository does not create a dispatcher, timer, or event hook.
 class LocalLifecycleAutomationBindingRepository
-    implements LocalLifecycleAutomationResolverPort {
+    implements
+        LocalLifecycleAutomationResolverPort,
+        LocalLifecycleBeforeCommitAutomationPort {
   LocalLifecycleAutomationBindingRepository({
     required LocalStoreTransactionBoundary transactions,
   }) : _transactions = transactions;
@@ -95,7 +98,6 @@ class LocalLifecycleAutomationBindingRepository
         !isValidModuleId(moduleId) ||
         !_automationDocType.hasMatch(docTypeName) ||
         !definition.enabled ||
-        definition.phase != LocalLifecycleEventPhase.afterCommit ||
         definition.graph != approvedGraph ||
         definition.graph.id.isEmpty ||
         definition.graph.version < 1) {
@@ -230,6 +232,42 @@ class LocalLifecycleAutomationBindingRepository
     required String docTypeName,
     required RecordScope scope,
     required LocalLifecycleEventKind eventKind,
+  }) => _listTriggerIdsWithin(
+    transaction,
+    workspaceId: workspaceId,
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    scope: scope,
+    eventKind: eventKind,
+    phase: LocalLifecycleEventPhase.afterCommit,
+  );
+
+  @override
+  Future<List<String>> listBeforeCommitTriggerIdsWithin(
+    Transaction transaction,
+    LocalLifecycleBeforeCommitRequest request,
+  ) => _listTriggerIdsWithin(
+    transaction,
+    workspaceId: request.workspaceId,
+    moduleId: request.event.target.moduleId,
+    docTypeName: request.event.target.docTypeName,
+    scope: RecordScope(
+      organizationId: request.event.target.organizationId,
+      companyId: request.event.target.companyId,
+      branchId: request.event.target.branchId,
+    ),
+    eventKind: request.event.kind,
+    phase: LocalLifecycleEventPhase.beforeCommit,
+  );
+
+  Future<List<String>> _listTriggerIdsWithin(
+    Transaction transaction, {
+    required String workspaceId,
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    required LocalLifecycleEventKind eventKind,
+    required LocalLifecycleEventPhase phase,
   }) async {
     _transactions.ensureOpen();
     scope.validate();
@@ -266,7 +304,7 @@ class LocalLifecycleAutomationBindingRepository
         scope.companyId,
         scope.branchId,
         eventKind.wireName,
-        LocalLifecycleEventPhase.afterCommit.wireName,
+        phase.wireName,
         'APPROVED',
       ],
       orderBy: 'trigger_id ASC',
@@ -310,7 +348,7 @@ class LocalLifecycleAutomationBindingRepository
             !definition.enabled ||
             definition.triggerId != triggerId ||
             definition.eventKind != eventKind ||
-            definition.phase != LocalLifecycleEventPhase.afterCommit ||
+            definition.phase != phase ||
             definition.graph != approvedGraph) {
           throw _invalidBinding();
         }
@@ -336,9 +374,36 @@ class LocalLifecycleAutomationBindingRepository
   Future<LocalLifecycleActiveAutomation?> resolveCurrentWithin(
     Transaction transaction,
     LocalLifecycleOutboxDelivery delivery,
-  ) async {
+  ) => _resolveCurrentWithin(
+    transaction,
+    workspaceId: delivery.workspaceId,
+    event: delivery.event,
+    triggerId: delivery.key.triggerId,
+    phase: LocalLifecycleEventPhase.afterCommit,
+  );
+
+  @override
+  Future<LocalLifecycleActiveAutomation?> resolveBeforeCommitWithin(
+    Transaction transaction,
+    LocalLifecycleBeforeCommitRequest request, {
+    required String triggerId,
+  }) => _resolveCurrentWithin(
+    transaction,
+    workspaceId: request.workspaceId,
+    event: request.event,
+    triggerId: triggerId,
+    phase: LocalLifecycleEventPhase.beforeCommit,
+  );
+
+  Future<LocalLifecycleActiveAutomation?> _resolveCurrentWithin(
+    Transaction transaction, {
+    required String workspaceId,
+    required LocalLifecycleEventEnvelope event,
+    required String triggerId,
+    required LocalLifecycleEventPhase phase,
+  }) async {
     _transactions.ensureOpen();
-    final target = delivery.event.target;
+    final target = event.target;
     final rows = await transaction.query(
       localLifecycleAutomationBindingsTableName,
       where: 'workspace_id = ? AND trigger_id = ? AND event_kind = ? '
@@ -346,10 +411,10 @@ class LocalLifecycleAutomationBindingRepository
           'AND module_id = ? AND doc_type_name = ? '
           'AND organization_id = ? AND company_id = ? AND branch_id = ?',
       whereArgs: [
-        delivery.workspaceId,
-        delivery.key.triggerId,
-        delivery.event.kind.wireName,
-        LocalLifecycleEventPhase.afterCommit.wireName,
+        workspaceId,
+        triggerId,
+        event.kind.wireName,
+        phase.wireName,
         'APPROVED',
         target.moduleId,
         target.docTypeName,
@@ -384,10 +449,10 @@ class LocalLifecycleAutomationBindingRepository
         companyId: row['company_id']! as String,
         branchId: row['branch_id']! as String,
       )..validate();
-      if (row['workspace_id'] != delivery.workspaceId ||
+      if (row['workspace_id'] != workspaceId ||
           row['module_id'] != target.moduleId ||
           row['doc_type_name'] != target.docTypeName ||
-          row['trigger_id'] != delivery.key.triggerId ||
+          row['trigger_id'] != triggerId ||
           row['automation_id'] != definition.id ||
           row['automation_version'] != definition.version ||
           row['event_kind'] != definition.eventKind.wireName ||
@@ -395,9 +460,9 @@ class LocalLifecycleAutomationBindingRepository
           row['enabled'] != 1 ||
           row['approval_state'] != 'APPROVED' ||
           !definition.enabled ||
-          definition.triggerId != delivery.key.triggerId ||
-          definition.eventKind != delivery.event.kind ||
-          definition.phase != LocalLifecycleEventPhase.afterCommit ||
+          definition.triggerId != triggerId ||
+          definition.eventKind != event.kind ||
+          definition.phase != phase ||
           definition.graph != approvedGraph) {
         return null;
       }

@@ -3,6 +3,7 @@ import 'package:ventio_core/ventio_core.dart';
 
 import '../identity/local_identity_repository.dart';
 import '../records/local_record_models.dart';
+import 'local_lifecycle_before_commit_handler.dart';
 import 'local_lifecycle_event_dispatcher.dart';
 import 'local_lifecycle_event_outbox_repository.dart';
 
@@ -11,7 +12,9 @@ import 'local_lifecycle_event_outbox_repository.dart';
 /// local identity; it never substitutes an owner/system identity. Record row
 /// and field-level write authorization remains the action executor's duty.
 class LocalLifecycleEventReauthorizationAdapter
-    implements LocalLifecycleEventReauthorizationPort {
+    implements
+        LocalLifecycleEventReauthorizationPort,
+        LocalLifecycleBeforeCommitAuthorizationPort {
   const LocalLifecycleEventReauthorizationAdapter(this._identity);
 
   final LocalOperationAuthorizationPort _identity;
@@ -68,6 +71,62 @@ class LocalLifecycleEventReauthorizationAdapter
       );
     }
 
+    return LocalLifecycleAuthorizedExecution(
+      actorUserId: currentSession!.userId,
+      workspaceId: currentSession.workspaceId,
+      scope: automation.scope,
+    );
+  }
+
+  @override
+  Future<LocalLifecycleAuthorizedExecution> reauthorizeBeforeCommitWithin(
+    Transaction transaction,
+    LocalLifecycleBeforeCommitRequest request, {
+    required LocalLifecycleActiveAutomation automation,
+  }) async {
+    final event = request.event;
+    final definition = automation.definition;
+    if (!definition.enabled ||
+        definition.eventKind != event.kind ||
+        definition.phase != LocalLifecycleEventPhase.beforeCommit ||
+        definition.executionIdentity !=
+            AutomaticActionExecutionIdentity.eventActor ||
+        definition.graph != automation.approvedGraph ||
+        automation.moduleId != event.target.moduleId ||
+        automation.docTypeName != event.target.docTypeName ||
+        !_sameScope(automation.scope, event.target)) {
+      throw const LocalLifecycleDispatchFailure(
+        'TRIGGER_SCOPE_MISMATCH',
+        retryable: false,
+      );
+    }
+    final session = _identity.authenticatedLocalSession;
+    if (session == null) {
+      throw const LocalLifecycleDispatchFailure(
+        'LOCAL_AUTH_REQUIRED',
+        retryable: false,
+      );
+    }
+    if (session.userId != event.actorUserId ||
+        session.workspaceId != request.workspaceId) {
+      throw const LocalLifecycleDispatchFailure(
+        'EVENT_ACTOR_SCOPE_DENIED',
+        retryable: false,
+      );
+    }
+    await _identity.requireLocalPermissionWithin(
+      transaction,
+      _permissionFor(event.kind),
+    );
+    final currentSession = _identity.authenticatedLocalSession;
+    if (!identical(currentSession, session) ||
+        currentSession?.userId != event.actorUserId ||
+        currentSession?.workspaceId != request.workspaceId) {
+      throw const LocalLifecycleDispatchFailure(
+        'EVENT_ACTOR_SESSION_CHANGED',
+        retryable: false,
+      );
+    }
     return LocalLifecycleAuthorizedExecution(
       actorUserId: currentSession!.userId,
       workspaceId: currentSession.workspaceId,

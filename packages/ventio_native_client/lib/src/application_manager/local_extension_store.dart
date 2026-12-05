@@ -41,6 +41,7 @@ import '../records/local_condition_action_repository.dart';
 import '../events/local_lifecycle_event_outbox_repository.dart';
 import '../events/local_lifecycle_automation_binding_repository.dart';
 import '../events/local_lifecycle_action_executor.dart';
+import '../events/local_lifecycle_before_commit_handler.dart';
 import '../events/local_lifecycle_event_dispatcher.dart';
 import '../events/local_lifecycle_event_reauthorization.dart';
 import '../events/local_lifecycle_event_recovery.dart';
@@ -388,6 +389,22 @@ class LocalExtensionStore
       identity: _identity,
       adapter: recordRepository,
     );
+    final lifecycleAuthorization =
+        LocalLifecycleEventReauthorizationAdapter(_identity);
+    final lifecycleActionExecutor =
+        LocalLifecycleActionExecutor(runner: recordRepository);
+    final beforeCommitLifecycleHandler = enforceLocalIdentity
+        ? LocalLifecycleBeforeCommitHandler(
+            automations: _lifecycleBindings,
+            authorization: lifecycleAuthorization,
+            actions: lifecycleActionExecutor,
+          )
+        : null;
+    if (beforeCommitLifecycleHandler != null) {
+      recordRepository.attachBeforeCommitLifecycleHandler(
+        beforeCommitLifecycleHandler,
+      );
+    }
     if (enforceLocalIdentity) {
       recordRepository.attachDataMappingLiveSourceRefresh(
         LocalDataMappingLiveSourceRefresh(
@@ -403,8 +420,8 @@ class LocalExtensionStore
         transactions: _transactions,
         outbox: _lifecycleOutbox,
         automationResolver: _lifecycleBindings,
-        authorization: LocalLifecycleEventReauthorizationAdapter(_identity),
-        executor: LocalLifecycleActionExecutor(runner: recordRepository),
+        authorization: lifecycleAuthorization,
+        executor: lifecycleActionExecutor,
         clock: clock,
       );
       _lifecycleEventRecovery = LocalLifecycleEventRecovery(dispatcher);
@@ -431,6 +448,7 @@ class LocalExtensionStore
       revisionHistory: _recordRevisionHistory,
       lifecycleOutbox: enforceLocalIdentity ? _lifecycleOutbox : null,
       lifecycleBindings: enforceLocalIdentity ? _lifecycleBindings : null,
+      beforeCommitLifecycleHandler: beforeCommitLifecycleHandler,
     );
     _lifecycle = LocalApplicationLifecycleRepository(
       transactions: _transactions,

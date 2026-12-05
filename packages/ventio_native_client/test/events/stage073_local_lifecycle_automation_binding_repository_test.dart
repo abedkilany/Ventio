@@ -5,9 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/events/local_lifecycle_automation_binding_repository.dart';
+import 'package:ventio_native_client/src/events/local_lifecycle_before_commit_handler.dart';
 import 'package:ventio_native_client/src/events/local_lifecycle_event_dispatcher.dart';
 import 'package:ventio_native_client/src/events/local_lifecycle_event_outbox_repository.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
+import 'package:ventio_native_client/src/records/local_condition_action_models.dart';
 import 'package:ventio_native_client/src/records/local_record_models.dart';
 
 const _moduleId = 'com.example.s073_automation';
@@ -34,7 +36,11 @@ AutomaticActionDefinition _definition({
   'event': {'kind': eventKind, 'phase': phase},
   'executionIdentity': 'eventActor',
   'enabled': enabled,
-  'retry': {'maxAttempts': 3, 'initialDelaySeconds': 1, 'maxDelaySeconds': 4},
+  'retry': {
+    'maxAttempts': phase == 'beforeCommit' ? 1 : 3,
+    'initialDelaySeconds': 1,
+    'maxDelaySeconds': 4,
+  },
 });
 
 ConditionActionGraph _graph() => ConditionActionGraph.fromJson({
@@ -176,10 +182,6 @@ void main() {
       });
       await expectLater(
         _activate(fixture, definition: _definition(enabled: false)),
-        throwsA(isA<ContractError>()),
-      );
-      await expectLater(
-        _activate(fixture, definition: _definition(phase: 'beforeCommit')),
         throwsA(isA<ContractError>()),
       );
       await _activate(fixture);
@@ -395,6 +397,50 @@ void main() {
         ),
         throwsA(isA<ContractError>()),
       );
+    },
+  );
+
+  test(
+    'S073-NATIVE42 before-commit activation and lookup stay exact to event scope',
+    () async {
+      final fixture = await _openFixture();
+      addTearDown(() async {
+        await fixture.transactions.close();
+        await fixture.directory.delete(recursive: true);
+      });
+      final definition = _definition(phase: 'beforeCommit');
+      final activation = LocalConditionActionActivationRequest(
+        moduleId: _moduleId,
+        docTypeName: 'Invoice',
+        graphId: 'approve_invoice',
+        graphVersion: 1,
+        graph: _graph(),
+        automaticActions: [definition],
+        automaticActionScope: _scope,
+      );
+      activation.validate();
+      await _activate(fixture, definition: definition);
+      final request = LocalLifecycleBeforeCommitRequest(
+        workspaceId: _workspaceId,
+        event: _event(),
+        ancestry: const [],
+      );
+      final triggerIds = await fixture.transactions.runReadTransaction(
+        (transaction) => fixture.repository.listBeforeCommitTriggerIdsWithin(
+          transaction,
+          request,
+        ),
+      );
+      final resolved = await fixture.transactions.runReadTransaction(
+        (transaction) => fixture.repository.resolveBeforeCommitWithin(
+          transaction,
+          request,
+          triggerId: 'invoice_approval',
+        ),
+      );
+      expect(triggerIds, ['invoice_approval']);
+      expect(resolved?.definition.phase, LocalLifecycleEventPhase.beforeCommit);
+      expect(resolved?.scope.organizationId, _scope.organizationId);
     },
   );
 }
