@@ -15,6 +15,7 @@ import '../application_manager/local_extension_store.dart';
 import '../application_manager/local_application_templates.dart';
 import '../applications/local_application_navigation_catalog.dart';
 import '../platform/applications/local_application_service.dart';
+import '../platform/applications/local_global_search_page.dart';
 import '../host/host_credentials.dart';
 import '../host/host_diagnostics.dart';
 import '../host/host_device_management.dart';
@@ -478,6 +479,12 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
             await _loadNavigationEntriesForDisplay(),
           );
         }
+      } else if (widget.standaloneMode && sectionId == 'global-search') {
+        await widget.store.requireLocalPermission('platform.extensions.read');
+        await widget.store.requireLocalPermission('platform.records.read');
+        _setApplicationNavigationEntries(
+          await _loadNavigationEntriesForDisplay(),
+        );
       }
     } on Object catch (error) {
       if (error is! ExtensionStoreException ||
@@ -2435,6 +2442,17 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
           icon: Icons.home_outlined,
           builder: _workspaceHome,
         ),
+        if (widget.standaloneMode && !widget.sandboxMode)
+          VentioWorkspaceSection(
+            id: 'global-search',
+            label: 'Global search',
+            icon: Icons.search,
+            builder: (_) => LocalGlobalSearchPage(
+              store: widget.store,
+              applicationService: _applications,
+              scope: widget.scope,
+            ),
+          ),
         VentioWorkspaceSection(
           id: 'applications',
           label: 'Applications',
