@@ -3376,8 +3376,8 @@
       "classification": "Essential",
       "group": 5,
       "order": 72,
-      "status": "IMPLEMENTING",
-      "evidence": "Resolve phase mismatch across S072 API and S073 binding repository, then complete integrated source obligations. PAUSED; no tests.",
+      "status": "TESTING",
+      "evidence": "Coordinator reviewed the S072 editor-to-service flow and integrated activation/run/event configuration. The editor saves the exact graph before explicit activation, binds only approved catalogued afterCommit events to the graph revision and current scope, and manually runs with current selected IDs/revisions. New UI cases ACTIVATEUI01, EVENTCONFIGUI01, and MANUALRUNUI01 are NOT_RUN under D-W02-003. Programming delivery only; no central acceptance is implied. https://github.com/abedkilany/Ventio/commit/5f236d587aee4a860336008c7c19292182b4043a",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -3387,7 +3387,22 @@
       "obligations": [],
       "next_action": "IMPLEMENTING",
       "result_ref": "",
-      "updated_at": "2026-12-05T23:09:13+02:00"
+      "updated_at": "2026-12-05T23:54:00+02:00",
+      "implementation_delivery": {
+        "status": "IMPLEMENTATION_DELIVERED",
+        "wave_id": "VADS-WAVE-02",
+        "candidate_sha": "5f236d587aee4a860336008c7c19292182b4043a",
+        "candidate_tree": "2141ee6791a1ea125d7a01652d39f444ebac256e",
+        "report_commit": "5f236d587aee4a860336008c7c19292182b4043a",
+        "criteria_ref": "https://github.com/abedkilany/Ventio/blob/5f236d587aee4a860336008c7c19292182b4043a/docs/verification/STAGE072_CONDITIONS_ACTIONS_AUTHORING_ACCEPTANCE.md",
+        "test_source_refs": [
+          "https://github.com/abedkilany/Ventio/blob/5f236d587aee4a860336008c7c19292182b4043a/packages/ventio_core/test/stage072_condition_action_graph_test.dart",
+          "https://github.com/abedkilany/Ventio/blob/5f236d587aee4a860336008c7c19292182b4043a/packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+          "https://github.com/abedkilany/Ventio/blob/5f236d587aee4a860336008c7c19292182b4043a/packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart"
+        ],
+        "unresolved_delivery_items": [],
+        "updated_at": "2026-12-05T23:54:00+02:00"
+      }
     },
     {
       "id": "073",
@@ -21894,10 +21909,10 @@
       }
     },
     "current": {
-      "revision": "990f35bb719726877fb7bfd1016fa3473c4a6b7b",
+      "revision": "5dd3b136fcfa396ea94bf6c7293feaceae315622",
       "fingerprint": "db38e8152bbdc5bf9eed4af2a232f1c7ee9558383d51fdae7649d364e2818cb0",
       "tracked_regular_files": 2413,
-      "tracked_bytes": 32343397,
+      "tracked_bytes": 32345137,
       "categories": {
         "documentation": {
           "files": 251,
@@ -22298,8 +22313,8 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "repo_content": "3c9ffee6331cf774d230fd805a63c8bc1535d7875838c87c361e5ad5abe2b03f",
-      "measured_at": "2026-12-05T21:51:21.658598+00:00",
+      "repo_content": "7e1b655bd3d7ab55ad9f623a13cce0fd101896d1560239774653e6c95d5de821",
+      "measured_at": "2026-12-05T21:54:37.496756+00:00",
       "delta": {
         "documentation": {
           "modified_files": 1,
@@ -22474,6 +22489,7 @@
         "069",
         "070",
         "071",
+        "072",
         "074"
       ],
       "wave_id": "VADS-WAVE-02",
@@ -23832,6 +23848,181 @@
           }
         },
         "measured_at": "2026-12-05T21:51:21.658598+00:00"
+      },
+      {
+        "revision": "5dd3b136fcfa396ea94bf6c7293feaceae315622",
+        "fingerprint": "db38e8152bbdc5bf9eed4af2a232f1c7ee9558383d51fdae7649d364e2818cb0",
+        "progress": {
+          "wave_id": "VADS-WAVE-02",
+          "accepted": [
+            "001",
+            "002",
+            "003",
+            "004",
+            "005",
+            "006",
+            "007",
+            "008",
+            "009",
+            "010",
+            "011",
+            "012",
+            "013",
+            "014",
+            "015",
+            "016",
+            "017",
+            "018",
+            "019",
+            "020",
+            "021",
+            "022",
+            "023",
+            "024",
+            "025",
+            "026",
+            "027",
+            "028",
+            "029",
+            "030",
+            "031",
+            "032",
+            "033",
+            "034",
+            "035",
+            "036",
+            "037",
+            "038",
+            "039",
+            "040",
+            "041",
+            "042",
+            "043",
+            "044",
+            "045",
+            "046",
+            "047",
+            "048",
+            "049",
+            "050",
+            "051",
+            "052",
+            "053",
+            "054",
+            "055"
+          ],
+          "delivered": [
+            "001",
+            "002",
+            "003",
+            "004",
+            "005",
+            "006",
+            "007",
+            "008",
+            "009",
+            "010",
+            "011",
+            "012",
+            "013",
+            "014",
+            "015",
+            "016",
+            "017",
+            "018",
+            "019",
+            "020",
+            "021",
+            "022",
+            "023",
+            "024",
+            "025",
+            "026",
+            "027",
+            "028",
+            "029",
+            "030",
+            "031",
+            "032",
+            "033",
+            "034",
+            "035",
+            "036",
+            "037",
+            "038",
+            "039",
+            "040",
+            "041",
+            "042",
+            "043",
+            "044",
+            "045",
+            "046",
+            "047",
+            "048",
+            "049",
+            "050",
+            "051",
+            "052",
+            "053",
+            "054",
+            "055",
+            "056",
+            "057",
+            "058",
+            "059",
+            "060",
+            "061",
+            "062",
+            "063",
+            "064",
+            "065",
+            "066",
+            "067",
+            "068",
+            "069",
+            "070",
+            "071",
+            "072",
+            "074"
+          ]
+        },
+        "categories": {
+          "documentation": {
+            "files": 251,
+            "bytes": 3271052,
+            "physical_lines": 26356
+          },
+          "manifest": {
+            "files": 9,
+            "bytes": 4704
+          },
+          "tests": {
+            "files": 225,
+            "bytes": 3871734,
+            "physical_lines": 112574,
+            "blank_lines": 5012,
+            "comment_only_lines_estimate": 638,
+            "code_lines_estimate": 106924
+          },
+          "product": {
+            "files": 288,
+            "bytes": 4317400,
+            "physical_lines": 111260,
+            "blank_lines": 4796,
+            "comment_only_lines_estimate": 1725,
+            "code_lines_estimate": 104739
+          },
+          "tools": {
+            "files": 124,
+            "bytes": 1198459,
+            "physical_lines": 20048,
+            "blank_lines": 1145,
+            "comment_only_lines_estimate": 243,
+            "code_lines_estimate": 18660
+          }
+        },
+        "measured_at": "2026-12-05T21:54:37.496756+00:00"
       }
     ],
     "evidence_accounting": {
@@ -24436,10 +24627,10 @@
       "VADS-WAVE-02": {
         "wave_id": "VADS-WAVE-02",
         "report_commit": "89f7f99ea145665fea6c1d29c4988fda0ca9b923",
-        "measured_revision": "990f35bb719726877fb7bfd1016fa3473c4a6b7b",
-        "measured_at": "2026-12-05T21:51:21.658598+00:00",
+        "measured_revision": "5dd3b136fcfa396ea94bf6c7293feaceae315622",
+        "measured_at": "2026-12-05T21:54:37.496756+00:00",
         "accepted_count": 55,
-        "delivered_count": 72,
+        "delivered_count": 73,
         "stage_ids": [
           "056",
           "057",
@@ -25006,7 +25197,7 @@
   },
   "project_state": {
     "schema_version": 1,
-    "revision": 19,
+    "revision": 20,
     "events": [
       {
         "sequence": 1,
@@ -25347,6 +25538,25 @@
         ],
         "decision_ref": "https://github.com/abedkilany/Ventio/commit/01eb35707dfc18dbf1745f5e482bca17c410d743",
         "reason": "Coordinator reviewed the record form action and authored S074-FORM05–08 source: manual live refresh is explicit, exact-scope and revision-bound; snapshot/onSourceChange policies, unrelated edits, stale projections and revoked access fail closed. Existing service remains authoritative. S074 source cases remain NOT_RUN under D-W02-003; programming delivery only, no acceptance implied."
+      },
+      {
+        "sequence": 20,
+        "event_id": "W02-R2-S072-DELIVERY-001",
+        "wave_id": "VADS-WAVE-02",
+        "stage_id": "072",
+        "status": "IMPLEMENTATION_DELIVERED",
+        "authority": "COORDINATOR",
+        "recorded_at": "2026-12-05T23:54:00+02:00",
+        "candidate_sha": "5f236d587aee4a860336008c7c19292182b4043a",
+        "candidate_tree": "2141ee6791a1ea125d7a01652d39f444ebac256e",
+        "criteria_ref": "https://github.com/abedkilany/Ventio/blob/5f236d587aee4a860336008c7c19292182b4043a/docs/verification/STAGE072_CONDITIONS_ACTIONS_AUTHORING_ACCEPTANCE.md",
+        "test_source_refs": [
+          "https://github.com/abedkilany/Ventio/blob/5f236d587aee4a860336008c7c19292182b4043a/packages/ventio_core/test/stage072_condition_action_graph_test.dart",
+          "https://github.com/abedkilany/Ventio/blob/5f236d587aee4a860336008c7c19292182b4043a/packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+          "https://github.com/abedkilany/Ventio/blob/5f236d587aee4a860336008c7c19292182b4043a/packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart"
+        ],
+        "decision_ref": "https://github.com/abedkilany/Ventio/commit/5f236d587aee4a860336008c7c19292182b4043a",
+        "reason": "Coordinator reviewed the S072 editor-to-service flow and integrated activation/run/event configuration. The editor saves the exact graph before explicit activation, binds only approved catalogued afterCommit events to the graph revision and current scope, and manually runs with current selected IDs/revisions. New UI cases ACTIVATEUI01, EVENTCONFIGUI01, and MANUALRUNUI01 are NOT_RUN under D-W02-003. Programming delivery only; no central acceptance is implied."
       }
     ],
     "candidate_observation": {
