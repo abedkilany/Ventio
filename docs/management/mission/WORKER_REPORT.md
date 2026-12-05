@@ -920,3 +920,7 @@ All are source/roadmap analysis only with non-overlapping stage scopes. No edits
 ### S071 builder/run design heartbeat — 2026-12-05T19:09:20+02:00
 
 The worker reports no blocker after reviewing the current API and frozen contract. The planned page derives available resources from the active installed bundle/current DocType metadata, applies S043 readable-field projection and current writable-field choices, selects records through permission-filtered local pages, constructs only typed Core assertions/`setField`, then invokes `applyBusinessRuleBatch` with current record revisions. ETA is about 15 minutes. At this observation the worktree remained clean; no checks ran.
+
+### S073 Core contract implementation heartbeat — 2026-12-05T19:11:18+02:00
+
+At 19:11:07+02, `/root/s063_kanban_impl` reported the new Core catalog/envelope/idempotency/chain contract drafted in its assigned file. Focused S073 Core cases and trace remain pending; ETA is about four minutes; no blocker and no checks ran.
