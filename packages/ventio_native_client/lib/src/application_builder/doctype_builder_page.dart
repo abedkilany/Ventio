@@ -1251,14 +1251,14 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
 
   Future<void> _addPageLayoutText() async {
     if (!_pageLayoutHasRoom()) return;
-    final controller = TextEditingController();
+    var enteredText = '';
     final value = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Add page text'),
         content: TextField(
           key: const ValueKey('s056-text-value'),
-          controller: controller,
+          onChanged: (text) => enteredText = text,
           maxLength: PageLayoutDefinition.maxTextLength,
           maxLines: 4,
           decoration: const InputDecoration(labelText: 'Text'),
@@ -1269,13 +1269,12 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
             child: const Text('Cancel'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text),
+            onPressed: () => Navigator.pop(context, enteredText),
             child: const Text('Add'),
           ),
         ],
       ),
     );
-    controller.dispose();
     if (value == null || value.length > PageLayoutDefinition.maxTextLength) {
       return;
     }

@@ -81,6 +81,9 @@ Future<void> _show(WidgetTester tester, Finder control) async {
     scrollable: scrollable,
     maxScrolls: 40,
   );
+  await Scrollable.ensureVisible(tester.element(control), alignment: 0.5);
+  await tester.pumpAndSettle();
+  expect(control.hitTestable(), findsOneWidget);
 }
 
 Future<Map<String, dynamic>> _waitForSavedLayout(

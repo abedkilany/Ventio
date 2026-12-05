@@ -128,6 +128,30 @@ void main() {
     expect(header.hitTestable(), findsOneWidget);
   }
 
+  Future<void> pumpUntilFound(
+    WidgetTester tester,
+    Finder expected, {
+    required String phase,
+    Finder? terminalError,
+  }) async {
+    const attempts = 40;
+    const interval = Duration(milliseconds: 25);
+    for (var attempt = 0; attempt < attempts; attempt++) {
+      await tester.runAsync(() => Future<void>.delayed(interval));
+      await tester.pump();
+      if (expected.evaluate().isNotEmpty) return;
+      if (terminalError?.evaluate().isNotEmpty ?? false) {
+        fail(
+          '$phase stopped at its terminal error before the expected widget appeared.',
+        );
+      }
+    }
+    fail(
+      '$phase did not show the expected widget within '
+      '${attempts * interval.inMilliseconds} ms.',
+    );
+  }
+
   testWidgets(
     'S060-NAV01 standalone workspace exposes its guarded global search entry',
     (tester) async {
@@ -164,13 +188,18 @@ void main() {
       await tester.tap(
         find.byKey(const ValueKey('s060-global-search-submit')),
       );
-      await tester.pumpAndSettle();
-
       final result = find.byKey(
         const ValueKey(
           's060-search-result:$_moduleId::Item::needle-item',
         ),
       );
+      await pumpUntilFound(
+        tester,
+        result,
+        phase: 'S060-NAV01 search',
+        terminalError: find.byKey(const ValueKey('s060-search-error')),
+      );
+      await tester.pumpAndSettle();
       expect(result, findsOneWidget);
       expect(find.text('Typed search result'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -199,14 +228,25 @@ void main() {
       await tester.tap(
         find.byKey(const ValueKey('s060-global-search-submit')),
       );
-      await tester.pumpAndSettle();
       final result = find.byKey(
         const ValueKey(
           's060-search-result:$_moduleId::Item::needle-item',
         ),
       );
+      await pumpUntilFound(
+        tester,
+        result,
+        phase: 'S060-LINK01 search',
+        terminalError: find.byKey(const ValueKey('s060-search-error')),
+      );
+      await tester.pumpAndSettle();
       expect(result, findsOneWidget);
       await tester.tap(result);
+      await pumpUntilFound(
+        tester,
+        find.byType(DynamicRecordDetailsPage),
+        phase: 'S060-LINK01 open result',
+      );
       await tester.pumpAndSettle();
       expect(find.byType(DynamicRecordDetailsPage), findsOneWidget);
       expect(find.text('Typed search result'), findsWidgets);
