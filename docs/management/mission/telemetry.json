@@ -23,31 +23,31 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T17:27:21+02:00",
+  "updated_at": "2026-12-05T17:31:32+02:00",
   "candidate": {
-    "sha": "7894baddc114651503f7073854c5e4313801cba6",
-    "tree": "158a115cf400f9839a90abb9702672fcfa559fb5"
+    "sha": "54a551b7af598a1f85cc61e3a322860995f68bd4",
+    "tree": "d3f57f0b7545479837fab123c33630af18df4d6f"
   },
   "runtime": {
-    "as_of": "2026-12-05T17:27:21+02:00",
+    "as_of": "2026-12-05T17:31:32+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
-      "task_id": "W02-COORDINATOR-STATUS-CHECKPOINT",
+      "task_id": "W02-COORDINATOR-CONTRACT-FREEZE",
       "attempt": 1,
-      "stage": "056-075",
+      "stage": "071",
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T17:25:08+02:00"
+      "observed_at": "2026-12-05T17:31:32+02:00"
     },
     "developers": [],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "اكتملت مراجعات S071 Native وS072 وS074 للقراءة فقط. لا توجد مهام نشطة؛ حد S071 الحالي غير كافٍ للتأثيرات الذرية متعددة الأنواع ويحتاج عقداً منسقاً.",
-    "next_step_ar": "تجميد عقد Native S071 للمراجعة/التنفيذ، ثم إسناد التنفيذ بعد تثبيت ملكية مسارات الواجهة والمعاملة."
+    "current_summary_ar": "تم تجميد عقد Native S071 لدفعة ذرية متعددة السجلات في ملفات جديدة؛ مخطط الطلب والنتائج وحدود التنفيذ وثيقة القبول موجودة على المرشح. لم يبدأ التنفيذ.",
+    "next_step_ar": "إسناد مفسر Native واختباراته في ملفات جديدة، بالتوازي مع عقد S072 Core مستقل؛ التنفيذ المشترك للمعاملة يبقى للمنسق."
   },
   "tasks": [
     {
@@ -643,9 +643,9 @@
       "start_at": "2026-12-05T17:24:37+02:00",
       "delivery_at": "2026-12-05T17:27:18+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-05T17:27:21+02:00",
-      "candidate_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
-      "candidate_tree": "7439f641fa2678f0068429fd878f5bd5e02ca739",
+      "observed_at": "2026-12-05T17:31:32+02:00",
+      "candidate_sha": "54a551b7af598a1f85cc61e3a322860995f68bd4",
+      "candidate_tree": "d3f57f0b7545479837fab123c33630af18df4d6f",
       "worktree": "/workspace/Ventio-wave02-s060",
       "branch": "worker/vads-wave-02-s060",
       "requested_model": "gpt-6-luna",
@@ -1873,9 +1873,9 @@
       "start_at": "2026-12-05T17:23:04+02:00",
       "delivery_at": "2026-12-05T17:25:20+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-05T17:27:21+02:00",
-      "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
-      "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5",
+      "observed_at": "2026-12-05T17:31:32+02:00",
+      "candidate_sha": "54a551b7af598a1f85cc61e3a322860995f68bd4",
+      "candidate_tree": "d3f57f0b7545479837fab123c33630af18df4d6f",
       "worktree": "/workspace/Ventio-wave02-s071-native-plan",
       "branch": "worker/vads-wave-02-s071-native-plan",
       "requested_model": "gpt-6-luna",
@@ -1898,9 +1898,9 @@
       "start_at": "2026-12-05T17:25:47+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T17:27:21+02:00",
-      "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
-      "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5",
+      "observed_at": "2026-12-05T17:31:32+02:00",
+      "candidate_sha": "54a551b7af598a1f85cc61e3a322860995f68bd4",
+      "candidate_tree": "d3f57f0b7545479837fab123c33630af18df4d6f",
       "worktree": "/workspace/Ventio-wave02-s072-preflight",
       "branch": "worker/vads-wave-02-s072-preflight",
       "requested_model": "gpt-6-luna",
@@ -1919,122 +1919,122 @@
     "056": {
       "started_at": "2026-12-05T12:03:55+02:00",
       "completed_at": null,
-      "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
-      "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5"
+      "candidate_sha": "54a551b7af598a1f85cc61e3a322860995f68bd4",
+      "candidate_tree": "d3f57f0b7545479837fab123c33630af18df4d6f"
     },
     "057": {
       "started_at": null,
       "completed_at": "2026-12-05T15:16:27+02:00",
-      "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
-      "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5"
+      "candidate_sha": "54a551b7af598a1f85cc61e3a322860995f68bd4",
+      "candidate_tree": "d3f57f0b7545479837fab123c33630af18df4d6f"
     },
     "058": {
       "started_at": null,
       "completed_at": null,
-      "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
-      "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5"
+      "candidate_sha": "54a551b7af598a1f85cc61e3a322860995f68bd4",
+      "candidate_tree": "d3f57f0b7545479837fab123c33630af18df4d6f"
     },
     "059": {
       "started_at": null,
       "completed_at": null,
-      "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
-      "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5"
+      "candidate_sha": "54a551b7af598a1f85cc61e3a322860995f68bd4",
+      "candidate_tree": "d3f57f0b7545479837fab123c33630af18df4d6f"
     },
     "060": {
       "started_at": "2026-12-05T12:07:58+02:00",
       "completed_at": null,
-      "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
-      "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5"
+      "candidate_sha": "54a551b7af598a1f85cc61e3a322860995f68bd4",
+      "candidate_tree": "d3f57f0b7545479837fab123c33630af18df4d6f"
     },
     "061": {
       "started_at": null,
       "completed_at": null,
-      "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
-      "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5"
+      "candidate_sha": "54a551b7af598a1f85cc61e3a322860995f68bd4",
+      "candidate_tree": "d3f57f0b7545479837fab123c33630af18df4d6f"
     },
     "062": {
       "started_at": "2026-12-05T17:04:19+02:00",
       "completed_at": null,
-      "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
-      "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5"
+      "candidate_sha": "54a551b7af598a1f85cc61e3a322860995f68bd4",
+      "candidate_tree": "d3f57f0b7545479837fab123c33630af18df4d6f"
     },
     "063": {
       "started_at": null,
       "completed_at": null,
-      "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
-      "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5"
+      "candidate_sha": "54a551b7af598a1f85cc61e3a322860995f68bd4",
+      "candidate_tree": "d3f57f0b7545479837fab123c33630af18df4d6f"
     },
     "064": {
       "started_at": "2026-12-05T13:15:49+02:00",
       "completed_at": null,
-      "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
-      "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5"
+      "candidate_sha": "54a551b7af598a1f85cc61e3a322860995f68bd4",
+      "candidate_tree": "d3f57f0b7545479837fab123c33630af18df4d6f"
     },
     "065": {
       "started_at": "2026-12-05T15:11:40+02:00",
       "completed_at": "2026-12-05T15:28:19+02:00",
-      "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
-      "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5"
+      "candidate_sha": "54a551b7af598a1f85cc61e3a322860995f68bd4",
+      "candidate_tree": "d3f57f0b7545479837fab123c33630af18df4d6f"
     },
     "066": {
       "started_at": null,
       "completed_at": "2026-12-05T15:30:21+02:00",
-      "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
-      "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5"
+      "candidate_sha": "54a551b7af598a1f85cc61e3a322860995f68bd4",
+      "candidate_tree": "d3f57f0b7545479837fab123c33630af18df4d6f"
     },
     "067": {
       "started_at": "2026-12-05T16:53:04+02:00",
       "completed_at": "2026-12-05T17:12:06+02:00",
-      "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
-      "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5"
+      "candidate_sha": "54a551b7af598a1f85cc61e3a322860995f68bd4",
+      "candidate_tree": "d3f57f0b7545479837fab123c33630af18df4d6f"
     },
     "068": {
       "started_at": "2026-12-05T12:18:11+02:00",
       "completed_at": null,
-      "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
-      "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5"
+      "candidate_sha": "54a551b7af598a1f85cc61e3a322860995f68bd4",
+      "candidate_tree": "d3f57f0b7545479837fab123c33630af18df4d6f"
     },
     "069": {
       "started_at": null,
       "completed_at": null,
-      "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
-      "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5"
+      "candidate_sha": "54a551b7af598a1f85cc61e3a322860995f68bd4",
+      "candidate_tree": "d3f57f0b7545479837fab123c33630af18df4d6f"
     },
     "070": {
       "started_at": "2026-12-05T15:22:06+02:00",
       "completed_at": null,
-      "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
-      "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5"
+      "candidate_sha": "54a551b7af598a1f85cc61e3a322860995f68bd4",
+      "candidate_tree": "d3f57f0b7545479837fab123c33630af18df4d6f"
     },
     "071": {
       "started_at": "2026-12-05T17:04:16+02:00",
       "completed_at": null,
-      "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
-      "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5"
+      "candidate_sha": "54a551b7af598a1f85cc61e3a322860995f68bd4",
+      "candidate_tree": "d3f57f0b7545479837fab123c33630af18df4d6f"
     },
     "072": {
       "started_at": null,
       "completed_at": null,
-      "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
-      "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5"
+      "candidate_sha": "54a551b7af598a1f85cc61e3a322860995f68bd4",
+      "candidate_tree": "d3f57f0b7545479837fab123c33630af18df4d6f"
     },
     "073": {
       "started_at": null,
       "completed_at": null,
-      "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
-      "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5"
+      "candidate_sha": "54a551b7af598a1f85cc61e3a322860995f68bd4",
+      "candidate_tree": "d3f57f0b7545479837fab123c33630af18df4d6f"
     },
     "074": {
       "started_at": null,
       "completed_at": null,
-      "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
-      "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5"
+      "candidate_sha": "54a551b7af598a1f85cc61e3a322860995f68bd4",
+      "candidate_tree": "d3f57f0b7545479837fab123c33630af18df4d6f"
     },
     "075": {
       "started_at": null,
       "completed_at": null,
-      "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
-      "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5"
+      "candidate_sha": "54a551b7af598a1f85cc61e3a322860995f68bd4",
+      "candidate_tree": "d3f57f0b7545479837fab123c33630af18df4d6f"
     }
   },
   "interruptions": [
@@ -4738,13 +4738,13 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S071_NATIVE_CONTRACT_REQUIRED_S072_S074_PREFLIGHTED",
+    "disposition": "S071_NATIVE_CONTRACT_FROZEN_S072_S074_PREFLIGHTED",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
     "report_branch": "reports/vads-wave-02",
-    "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
-    "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5",
+    "candidate_sha": "54a551b7af598a1f85cc61e3a322860995f68bd4",
+    "candidate_tree": "d3f57f0b7545479837fab123c33630af18df4d6f",
     "assignments": [
       "W02-S057-PREFLIGHT-UPDATE/1",
       "W02-S074-PREFLIGHT/1",
@@ -4798,7 +4798,7 @@
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T17:27:21+02:00"
+    "updated_at": "2026-12-05T17:31:32+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -5689,7 +5689,7 @@
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "اكتملت مراجعات S071 Native وS072 وS074 للقراءة فقط. لا توجد مهام نشطة؛ حد S071 الحالي غير كافٍ للتأثيرات الذرية متعددة الأنواع ويحتاج عقداً منسقاً.",
+    "current_summary_ar": "تم تجميد عقد Native S071 لدفعة ذرية متعددة السجلات في ملفات جديدة؛ مخطط الطلب والنتائج وحدود التنفيذ وثيقة القبول موجودة على المرشح. لم يبدأ التنفيذ.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -6084,15 +6084,15 @@
         "observed_at": "2026-12-05T17:27:21+02:00"
       }
     ],
-    "next_step_ar": "تجميد عقد Native S071 للمراجعة/التنفيذ، ثم إسناد التنفيذ بعد تثبيت ملكية مسارات الواجهة والمعاملة."
+    "next_step_ar": "إسناد مفسر Native واختباراته في ملفات جديدة، بالتوازي مع عقد S072 Core مستقل؛ التنفيذ المشترك للمعاملة يبقى للمنسق."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T17:27:21+02:00",
+    "checkpoint_at": "2026-12-05T17:31:32+02:00",
     "same_wave": true,
-    "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
-    "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5",
+    "candidate_sha": "54a551b7af598a1f85cc61e3a322860995f68bd4",
+    "candidate_tree": "d3f57f0b7545479837fab123c33630af18df4d6f",
     "queue_rows_unique_for_scope": true,
     "queue_status_vocabulary_valid": true,
     "active_roster_matches_unique_open_attempts": true,
@@ -6101,16 +6101,16 @@
     "inventory_complete": false,
     "timestamps_offset_aware": true,
     "remaining_blockers": [
-      "D-W02-003 prohibits all product checks; S062/S067/S071 authored cases remain NOT_RUN. No product command is running.",
-      "Current S067 batch API cannot express cross-DocType alias snapshots or per-invocation field patches; S071 Native needs a typed single-transaction API and Coordinator-owned shared-path edits before implementation.",
-      "S072 graph runtime and S074 fetch/apply semantics remain dependent on the frozen S071 Native execution boundary.",
+      "D-W02-003 prohibits product checks; authored S062/S067/S071 cases remain NOT_RUN. No product command is running.",
+      "S071 Native implementation is pending; the request/report contract and atomic semantics are frozen. Coordinator owns repository/facade integration files.",
+      "S072 action graph runtime and S074 fetch/apply remain gated by S071 Native execution.",
       "S061 whitespace-only check deviation remains disclosed."
     ],
     "dashboard_or_main_modified": true,
-    "main_change": "Main commit e88be141e84a728ed2558cccb472b4d508b5c415 appends only tools/progress/project-state.json for registry event 15; generated dashboard files unchanged."
+    "main_change": "Main commit ce5952bb4ca499d1c1c11bc8dc1965ba490e2121 changes only tools/progress/project-state.json to refresh the candidate observation. Generated dashboard files unchanged."
   },
   "programming_delivery_registry": {
-    "main_commit": "e88be141e84a728ed2558cccb472b4d508b5c415",
+    "main_commit": "ce5952bb4ca499d1c1c11bc8dc1965ba490e2121",
     "revision": 15,
     "event_count": 15,
     "expected_indicator": "70/99",
