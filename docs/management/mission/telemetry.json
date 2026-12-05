@@ -23,37 +23,107 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-06T00:03:36+02:00",
+  "updated_at": "2026-12-06T00:09:43+02:00",
   "candidate": {
     "sha": "d8f453279f5f3a1c6a4298789a48021997e4834c",
     "tree": "c992b179469359f86d52e1c97eaf8e1759574c57"
   },
   "runtime": {
-    "as_of": "2026-12-06T00:03:36+02:00",
+    "as_of": "2026-12-06T00:09:43+02:00",
     "manager": {
       "id": "/root",
-      "status": "HOLD",
-      "task_id": "W02-R2-CLOSURE/1",
+      "status": "DONE",
+      "task_id": "W02-R2-CLOSURE",
       "attempt": 1,
-      "stage": "071-075",
+      "stage": "075",
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
       "observed_at": "2026-12-06T00:03:36+02:00",
-      "latest_progress": "Integrated S071-S075 source delivery and published candidate d8f453279f5f3a1c6a4298789a48021997e4834c. All source tests remain NOT_RUN; HOLD pending Lead review."
+      "latest_progress": "Final source delivery and terminal HOLD documented; no further work assigned.",
+      "task_ar": "أنهى مهمة Wave 02؛ التحقق مؤجل"
     },
-    "developers": [],
+    "developers": [
+      {
+        "slot": 1,
+        "id": "/root/r2_s072",
+        "status": "DONE",
+        "task_id": "W02-R2-S072-AUTHOR-ACTIVATE-RUN",
+        "attempt": 1,
+        "stage": "072",
+        "assignment_at": null,
+        "started_at": null,
+        "delivered_at": null,
+        "observed_at": "2026-12-06T00:03:36+02:00",
+        "worktree": "/workspace/Ventio-R2-S072",
+        "branch": "worker/vads-wave-02-r2-s072",
+        "worktree_head": "b71062c0498c452531ba262b3315ac0accfad45f",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "task_ar": "أنهى تسليم المرحلة S072 برمجياً",
+        "latest_progress": "UI activation, event configuration, and manual run delivery; three new cases NOT_RUN. Integrated in final candidate d8f453279f5f3a1c6a4298789a48021997e4834c. Effective worker model/effort unverified; assignment/start times not exposed.",
+        "evidence_ref": "https://github.com/abedkilany/Ventio/blob/02b4225a559e3b9252bfd9fd4a0a6554343ee1c5/docs/management/mission/WORKER_REPORT.md"
+      },
+      {
+        "slot": 2,
+        "id": "/root/r2_s073",
+        "status": "DONE",
+        "task_id": "W02-R2-S073-PHASE-INTEGRATION",
+        "attempt": 1,
+        "stage": "073",
+        "assignment_at": null,
+        "started_at": null,
+        "delivered_at": null,
+        "observed_at": "2026-12-06T00:03:36+02:00",
+        "worktree": "/workspace/Ventio-R2-S073",
+        "branch": "worker/vads-wave-02-r2-s073",
+        "worktree_head": "19ccc0fd6c631452bf4ef396f3a7758ec6c59e24",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "task_ar": "أنهى تسليم المرحلة S073 برمجياً",
+        "latest_progress": "Lifecycle phase execution, delete fail-closed rule, composed hooks; six new cases NOT_RUN. Integrated in final candidate d8f453279f5f3a1c6a4298789a48021997e4834c. Effective worker model/effort unverified; assignment/start times not exposed.",
+        "evidence_ref": "https://github.com/abedkilany/Ventio/blob/02b4225a559e3b9252bfd9fd4a0a6554343ee1c5/docs/management/mission/WORKER_REPORT.md"
+      },
+      {
+        "slot": 3,
+        "id": "/root/r2_s074",
+        "status": "DONE",
+        "task_id": "W02-R2-S074-MANUAL-REFRESH",
+        "attempt": 1,
+        "stage": "074",
+        "assignment_at": null,
+        "started_at": null,
+        "delivered_at": null,
+        "observed_at": "2026-12-06T00:03:36+02:00",
+        "worktree": "/workspace/Ventio-R2-S074",
+        "branch": "worker/vads-wave-02-r2-s074",
+        "worktree_head": "8af5f35d447c49e040d141c26cfa85e61e575d1a",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "task_ar": "أنهى تسليم المرحلة S074 برمجياً",
+        "latest_progress": "Explicit manual live mapping refresh and four new cases NOT_RUN. Integrated in final candidate d8f453279f5f3a1c6a4298789a48021997e4834c. Effective worker model/effort unverified; assignment/start times not exposed.",
+        "evidence_ref": "https://github.com/abedkilany/Ventio/blob/02b4225a559e3b9252bfd9fd4a0a6554343ee1c5/docs/management/mission/WORKER_REPORT.md"
+      }
+    ],
     "owner_attention": {
-      "status": "HOLD",
-      "message_ar": "توقف المالك نافذ. لا يستأنف أي عامل أو المنسق حتى تفويض صريح من القائد.",
-      "message_en": "Wave 02 programming delivery is complete at 75/99. Candidate and closure report are published; await Lead review before verification or central acceptance.",
-      "observed_at": "2026-12-06T00:03:36+02:00"
+      "status": "NONE",
+      "message_ar": "تم إغلاق التسليم البرمجي؛ لا قرار تشغيلي معلق.",
+      "observed_at": "2026-12-06T00:09:43+02:00"
     },
-    "current_summary_ar": "PAUSED BY OWNER ORDER. Candidate, WIP branch and isolated worktrees preserved; no verification run.",
-    "next_step_ar": "انتظار تفويض صريح من القائد قبل أي استئناف.",
+    "current_summary_ar": "اكتمل التسليم البرمجي للموجة الثانية 20/20 (75/99 إجمالاً). المدير والعمال أنهوا مهامهم.",
+    "next_step_ar": "التحقق مؤجل حتى إكمال 99/99 مرحلة محلية؛ انتظار تكليف الموجة التالية.",
     "selected_concurrency": 3,
-    "current_summary_en": "Wave 02 programming delivery 20/20; total programming delivery 75/99; central acceptance 55/99. Candidate published; HOLD pending Lead review.",
-    "next_step_en": "Lead review of integrated candidate and closure report; verification remains on HOLD pending separate authorization."
+    "current_summary_en": "Wave 02 programming closed, verification deferred until 99 local deliveries.",
+    "next_step_en": "Await next wave assignment; no product verification.",
+    "observation_kind": "LEAD_RECONCILIATION_OF_TERMINAL_REPORT",
+    "source_observed_at": "2026-12-06T00:03:36+02:00",
+    "source_ref": "https://github.com/abedkilany/Ventio/blob/02b4225a559e3b9252bfd9fd4a0a6554343ee1c5/docs/management/mission/WORKER_REPORT.md"
   },
   "tasks": [
     {
@@ -8767,9 +8837,9 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "HOLD_PENDING_LEAD_REVIEW",
-    "base_sha": "b7da680b952015b4b880723fceb61ad529810b0d",
-    "base_tree": "00096364aacfcad2fa87712d1e0f4f3be4b90535",
+    "disposition": "PROGRAMMING_CLOSED_VERIFICATION_DEFERRED",
+    "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
+    "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
     "report_branch": "reports/vads-wave-02",
     "candidate_sha": "d8f453279f5f3a1c6a4298789a48021997e4834c",
@@ -8897,12 +8967,48 @@
       "W02-R2-S074-MANUAL-REFRESH/1",
       "W02-R2-S075-APP-COMPOSITION/1"
     ],
-    "verification": "HOLD by D-W02-003; no tests, analyzers, formatters, builds, or CI were run by the R2 Coordinator. All newly authored source cases remain NOT_RUN. Lead source review and separate authorization for verification/central acceptance remain pending.",
-    "full_regression": "HOLD_PENDING_LEAD_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-06T00:03:36+02:00",
+    "verification": "D-W02-010: Owner authorizes programming-only wave closure and defers all product verification until all 99 Local capabilities are implemented. Author and preserve mandatory test source and exact historical evidence; no product tests, analyzer, formatter, builds, product CI, or verification retries during remaining development. After 99/99, freeze the integrated candidate and obtain explicit Owner authorization for a complete standalone verification gate covering all applicable criteria, portable Linux and required real Windows evidence without needless duplicate executions. Fix failures surgically and retain results. Only then central acceptance and authorization to build the new version; no release or main product merge implied. Remaining 24 local stages are not launched by this directive.",
+    "full_regression": "DEFERRED_UNTIL_99_LOCAL_IMPLEMENTATION_DELIVERIES",
+    "updated_at": "2026-12-06T00:09:43+02:00",
     "stop_order_at": null,
     "paused_status_observed_at": "2026-12-05T23:06:05+02:00",
-    "stop_order_received_at": "UNKNOWN (inbound message timestamp not exposed)"
+    "stop_order_received_at": "UNKNOWN (inbound message timestamp not exposed)",
+    "r2_resume_sha": "b7da680b952015b4b880723fceb61ad529810b0d",
+    "r2_resume_tree": "00096364aacfcad2fa87712d1e0f4f3be4b90535",
+    "final_closure": {
+      "status": "PROGRAMMING_CLOSED_VERIFICATION_DEFERRED",
+      "stage_ids": [
+        "056",
+        "057",
+        "058",
+        "059",
+        "060",
+        "061",
+        "062",
+        "063",
+        "064",
+        "065",
+        "066",
+        "067",
+        "068",
+        "069",
+        "070",
+        "071",
+        "072",
+        "073",
+        "074",
+        "075"
+      ],
+      "candidate_sha": "d8f453279f5f3a1c6a4298789a48021997e4834c",
+      "candidate_tree": "c992b179469359f86d52e1c97eaf8e1759574c57",
+      "registry_revision": 22,
+      "recorded_at": "2026-12-06T00:09:43+02:00",
+      "accepted_count": 55,
+      "programming_delivered_count": 75,
+      "verification": "DEFERRED_UNTIL_99_LOCAL_IMPLEMENTATION_DELIVERIES",
+      "source_review_scope": "BOUNDED_SOURCE_REVIEW_ONLY",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/02b4225a559e3b9252bfd9fd4a0a6554343ee1c5/docs/management/mission/WORKER_REPORT.md"
+    }
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -8914,7 +9020,7 @@
     "planned_at": "2026-12-05T13:03:31+02:00",
     "start_at": "2026-12-05T14:12:05+02:00",
     "end_at": "2026-12-05T14:12:23+02:00",
-    "status": "NOT_STARTED",
+    "status": "DEFERRED_UNTIL_99_LOCAL_IMPLEMENTATION_DELIVERIES",
     "environment": "Linux x86_64; Flutter 3.44.1 / Dart 3.12.1; archive SHA-256 287937458126a53284ed112c8c7dbc647bea2d09ab65d46e2d5cf94e901aac69",
     "toolchain_path": "/workspace/.toolchains/flutter-3.44.1",
     "logs_root": "/tmp/vads-wave-02-linux-attempt03",
@@ -9784,17 +9890,85 @@
       "Windows selectors",
       "release",
       "main merge"
-    ]
+    ],
+    "owner_policy": "D-W02-010"
   },
   "assignment_slots": {
     "selected_concurrency": 3,
-    "workers": [],
+    "workers": [
+      {
+        "slot": 1,
+        "id": "/root/r2_s072",
+        "status": "DONE",
+        "task_id": "W02-R2-S072-AUTHOR-ACTIVATE-RUN",
+        "attempt": 1,
+        "stage": "072",
+        "assignment_at": null,
+        "started_at": null,
+        "delivered_at": null,
+        "observed_at": "2026-12-06T00:03:36+02:00",
+        "worktree": "/workspace/Ventio-R2-S072",
+        "branch": "worker/vads-wave-02-r2-s072",
+        "worktree_head": "b71062c0498c452531ba262b3315ac0accfad45f",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "task_ar": "أنهى تسليم المرحلة S072 برمجياً",
+        "latest_progress": "UI activation, event configuration, and manual run delivery; three new cases NOT_RUN. Integrated in final candidate d8f453279f5f3a1c6a4298789a48021997e4834c. Effective worker model/effort unverified; assignment/start times not exposed.",
+        "evidence_ref": "https://github.com/abedkilany/Ventio/blob/02b4225a559e3b9252bfd9fd4a0a6554343ee1c5/docs/management/mission/WORKER_REPORT.md"
+      },
+      {
+        "slot": 2,
+        "id": "/root/r2_s073",
+        "status": "DONE",
+        "task_id": "W02-R2-S073-PHASE-INTEGRATION",
+        "attempt": 1,
+        "stage": "073",
+        "assignment_at": null,
+        "started_at": null,
+        "delivered_at": null,
+        "observed_at": "2026-12-06T00:03:36+02:00",
+        "worktree": "/workspace/Ventio-R2-S073",
+        "branch": "worker/vads-wave-02-r2-s073",
+        "worktree_head": "19ccc0fd6c631452bf4ef396f3a7758ec6c59e24",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "task_ar": "أنهى تسليم المرحلة S073 برمجياً",
+        "latest_progress": "Lifecycle phase execution, delete fail-closed rule, composed hooks; six new cases NOT_RUN. Integrated in final candidate d8f453279f5f3a1c6a4298789a48021997e4834c. Effective worker model/effort unverified; assignment/start times not exposed.",
+        "evidence_ref": "https://github.com/abedkilany/Ventio/blob/02b4225a559e3b9252bfd9fd4a0a6554343ee1c5/docs/management/mission/WORKER_REPORT.md"
+      },
+      {
+        "slot": 3,
+        "id": "/root/r2_s074",
+        "status": "DONE",
+        "task_id": "W02-R2-S074-MANUAL-REFRESH",
+        "attempt": 1,
+        "stage": "074",
+        "assignment_at": null,
+        "started_at": null,
+        "delivered_at": null,
+        "observed_at": "2026-12-06T00:03:36+02:00",
+        "worktree": "/workspace/Ventio-R2-S074",
+        "branch": "worker/vads-wave-02-r2-s074",
+        "worktree_head": "8af5f35d447c49e040d141c26cfa85e61e575d1a",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "task_ar": "أنهى تسليم المرحلة S074 برمجياً",
+        "latest_progress": "Explicit manual live mapping refresh and four new cases NOT_RUN. Integrated in final candidate d8f453279f5f3a1c6a4298789a48021997e4834c. Effective worker model/effort unverified; assignment/start times not exposed.",
+        "evidence_ref": "https://github.com/abedkilany/Ventio/blob/02b4225a559e3b9252bfd9fd4a0a6554343ee1c5/docs/management/mission/WORKER_REPORT.md"
+      }
+    ],
     "owner_attention": {
-      "status": "HOLD",
-      "message_ar": "توقف المالك نافذ. لا يستأنف أي عامل أو المنسق حتى تفويض صريح من القائد.",
-      "message_en": "Wave 02 candidate is published for Lead review. No active workers; verification remains on HOLD."
+      "status": "NONE",
+      "message_ar": "تم إغلاق التسليم البرمجي؛ لا قرار تشغيلي معلق.",
+      "observed_at": "2026-12-06T00:09:43+02:00"
     },
-    "current_summary_ar": "PAUSED BY OWNER ORDER. Candidate, WIP branch and isolated worktrees preserved; no verification run.",
+    "current_summary_ar": "اكتمل التسليم البرمجي للموجة الثانية 20/20 (75/99 إجمالاً). المدير والعمال أنهوا مهامهم.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -11436,13 +11610,13 @@
       }
     ],
     "next_step_ar": "انتظار تفويض صريح من القائد قبل أي استئناف.",
-    "current_summary_en": "Wave 02 programming delivery complete (20/20); HOLD pending Lead review.",
+    "current_summary_en": "Wave 02 programming closed, verification deferred until 99 local deliveries.",
     "next_step_en": "Await Lead review; no verification until separately authorized."
   },
   "reporting_integrity": {
-    "directive_ack": "D-W02-008 / D-W02-009",
+    "directive_ack": "D-W02-008 / D-W02-009; Lead records D-W02-010",
     "directive_sha": "917718d5b39df0aaf37dc9120d5c4d6358ff702e",
-    "checkpoint_at": "2026-12-06T00:03:36+02:00",
+    "checkpoint_at": "2026-12-06T00:09:43+02:00",
     "same_wave": true,
     "candidate_sha": "d8f453279f5f3a1c6a4298789a48021997e4834c",
     "candidate_tree": "c992b179469359f86d52e1c97eaf8e1759574c57",
@@ -11453,10 +11627,7 @@
     "inventory_known_subtotal": 283,
     "inventory_complete": false,
     "timestamps_offset_aware": true,
-    "remaining_blockers": [
-      "Lead review of final integrated candidate and closure report is pending.",
-      "All authored source cases remain NOT_RUN; verification remains HOLD under D-W02-003 pending separate authorization."
-    ],
+    "remaining_blockers": [],
     "dashboard_or_main_modified": true,
     "main_change": "Main registry commit 895d46b24bef331298911ca50401e1705c10b6d6 records Wave 02 source deliveries through S075; revision/event 22, expected 75/99 and central acceptance 55/99. Dashboard files were not manually edited.",
     "execution_deviations": [
@@ -11470,7 +11641,13 @@
         "exit_status": "UNKNOWN",
         "classification": "Prohibited source check; no product test or file mutation reported; not rerun."
       }
-    ]
+    ],
+    "deferred_verification_obligations": [
+      "D-W02-010: Owner authorizes programming-only wave closure and defers all product verification until all 99 Local capabilities are implemented. Author and preserve mandatory test source and exact historical evidence; no product tests, analyzer, formatter, builds, product CI, or verification retries during remaining development. After 99/99, freeze the integrated candidate and obtain explicit Owner authorization for a complete standalone verification gate covering all applicable criteria, portable Linux and required real Windows evidence without needless duplicate executions. Fix failures surgically and retain results. Only then central acceptance and authorization to build the new version; no release or main product merge implied. Remaining 24 local stages are not launched by this directive.",
+      "S072 phase configuration and S075 explicit recovery boundary require final roadmap review; no runtime pass inferred."
+    ],
+    "source_review_scope": "bounded source review only",
+    "runtime_reconciliation_source": "https://github.com/abedkilany/Ventio/blob/02b4225a559e3b9252bfd9fd4a0a6554343ee1c5/docs/management/mission/WORKER_REPORT.md"
   },
   "programming_delivery_registry": {
     "main_commit": "895d46b24bef331298911ca50401e1705c10b6d6",
