@@ -35,6 +35,8 @@ import '../records/local_grid_preferences_repository.dart';
 import '../records/local_calendar_preferences_repository.dart';
 import '../records/local_condition_action_models.dart';
 import '../records/local_condition_action_repository.dart';
+import '../events/local_lifecycle_event_outbox_repository.dart';
+import '../events/local_lifecycle_automation_binding_repository.dart';
 import '../records/local_relationship_repository.dart';
 import '../records/local_relationship_models.dart';
 export '../records/local_relationship_models.dart'
@@ -276,6 +278,15 @@ class LocalExtensionStore
     );
     _identity.attachAuditEventPort(_auditEvents);
     LocalAuditEventRepository.registerForStore(this, _auditEvents);
+    _lifecycleBindings = LocalLifecycleAutomationBindingRepository(
+      transactions: _transactions,
+    );
+    _lifecycleOutbox = LocalLifecycleEventOutboxRepository(
+      transactions: _transactions,
+      identity: _identity,
+      identityIds: _identity,
+      clock: clock,
+    );
     _catalog = LocalApplicationCatalogRepository(
       transactions: _transactions,
       identity: _identity,
@@ -353,6 +364,8 @@ class LocalExtensionStore
       revisionHistory: _recordRevisionHistory,
       sharedOperationPolicy: _catalog,
       conditionActions: _conditionActions,
+      lifecycleOutbox: enforceLocalIdentity ? _lifecycleOutbox : null,
+      lifecycleBindings: enforceLocalIdentity ? _lifecycleBindings : null,
     );
     _recordData = recordRepository;
     _recordOperations = recordRepository;
@@ -374,6 +387,8 @@ class LocalExtensionStore
       clock: clock,
       auditEvents: _auditEvents,
       revisionHistory: _recordRevisionHistory,
+      lifecycleOutbox: enforceLocalIdentity ? _lifecycleOutbox : null,
+      lifecycleBindings: enforceLocalIdentity ? _lifecycleBindings : null,
     );
     _lifecycle = LocalApplicationLifecycleRepository(
       transactions: _transactions,
@@ -407,6 +422,8 @@ class LocalExtensionStore
   final bool enforceLocalIdentity;
   late final LocalIdentityRepository _identity;
   late final LocalAuditEventRepository _auditEvents;
+  late final LocalLifecycleEventOutboxRepository _lifecycleOutbox;
+  late final LocalLifecycleAutomationBindingRepository _lifecycleBindings;
   late final LocalApplicationCatalogRepository _catalog;
   late final LocalApplicationLifecycleRepository _lifecycle;
   late final LocalSchemaOperationsRepository _schemaOperations;
@@ -1385,6 +1402,8 @@ class LocalExtensionStore
       await LocalGridPreferencesRepository.createTable(transaction);
       await LocalCalendarPreferencesRepository.createTable(transaction);
       await LocalConditionActionRepository.createTables(transaction);
+      await LocalLifecycleEventOutboxRepository.createTable(transaction);
+      await LocalLifecycleAutomationBindingRepository.createTables(transaction);
     });
     return LocalExtensionStore._(
       database,

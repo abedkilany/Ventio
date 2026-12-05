@@ -4,12 +4,15 @@ import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../identity/local_identity_repository.dart';
+import '../events/local_lifecycle_automation_binding_repository.dart';
+import '../events/local_lifecycle_event_outbox_repository.dart';
 import '../audit/local_audit_event_repository.dart';
 import '../local_data/local_store_contracts.dart';
 import '../schema/schema_models.dart';
 import 'local_record_models.dart';
 import 'local_record_permissions_repository.dart';
 import 'local_record_revision_history_repository.dart';
+import 'local_record_repository.dart' show LocalLifecycleMutationContext;
 
 /// Performs the existing atomic local-record deletion operation.
 ///
@@ -27,6 +30,9 @@ class LocalRecordDeletionRepository {
     required this._clock,
     this.auditEvents,
     this.revisionHistory,
+    this.lifecycleOutbox,
+    this.lifecycleBindings,
+    this.lifecycleMutationContext,
   });
 
   static const _recordsTable = localRecordsTableName;
@@ -44,6 +50,59 @@ class LocalRecordDeletionRepository {
   final DateTime Function() _clock;
   final LocalAuditEventPort? auditEvents;
   final LocalRecordRevisionHistoryPort? revisionHistory;
+  final LocalLifecycleEventOutboxRepository? lifecycleOutbox;
+  final LocalLifecycleAutomationBindingRepository? lifecycleBindings;
+  final LocalLifecycleMutationContext? lifecycleMutationContext;
+
+  Future<void> _enqueueDeletedEventWithin(
+    Transaction transaction, {
+    required String correlationId,
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+  }) async {
+    final outbox = lifecycleOutbox;
+    final bindings = lifecycleBindings;
+    if (outbox == null || bindings == null) return;
+    final session = _identity.authenticatedLocalSession;
+    if (session == null) {
+      throw const ContractError(
+        'LOCAL_LIFECYCLE_ACTOR_REQUIRED',
+        'An authenticated local actor is required for lifecycle events.',
+      );
+    }
+    final triggerIds = await bindings.listAfterCommitTriggerIdsWithin(
+      transaction,
+      workspaceId: session.workspaceId,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      scope: scope,
+      eventKind: LocalLifecycleEventKind.recordDeleted,
+    );
+    if (triggerIds.isEmpty) return;
+    final target = LocalLifecycleEventTarget(
+      organizationId: scope.organizationId,
+      companyId: scope.companyId,
+      branchId: scope.branchId,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      recordId: recordId,
+    );
+    for (final triggerId in triggerIds) {
+      await outbox.enqueueAfterCommit(
+        transaction,
+        LocalLifecycleEventOutboxRequest(
+          logicalEventId: correlationId,
+          correlationId: correlationId,
+          kind: LocalLifecycleEventKind.recordDeleted,
+          target: target,
+          triggerId: triggerId,
+          ancestry: lifecycleMutationContext?.ancestry ?? const [],
+        ),
+      );
+    }
+  }
 
   Future<T> _captureAuthorizationDenial<T>(
     Future<T> Function() action, {
@@ -242,6 +301,14 @@ class LocalRecordDeletionRepository {
             occurredAtUtc: DateTime.parse(deletedAt).toUtc(),
           );
         }
+        await _enqueueDeletedEventWithin(
+          transaction,
+          correlationId: correlationId,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          recordId: recordId,
+          scope: scope,
+        );
       }),
       correlationId: correlationId,
       targetId: recordId,

@@ -6,6 +6,8 @@ import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../audit/local_audit_event_repository.dart';
+import '../events/local_lifecycle_automation_binding_repository.dart';
+import '../events/local_lifecycle_event_outbox_repository.dart';
 import '../identity/local_identity_repository.dart';
 import '../applications/local_extension.dart';
 import '../local_data/local_store_contracts.dart';
@@ -44,6 +46,28 @@ class _LocalBulkRecordUpdateAbort implements Exception {
 class _LocalBusinessRuleBatchAbort implements Exception {
   const _LocalBusinessRuleBatchAbort(this.report);
   final LocalBusinessRuleBatchReport report;
+}
+
+/// Trusted ancestry context for a mutation performed by a Native S073
+/// after-commit executor. Ordinary user operations leave this absent and
+/// therefore begin a new, empty trigger chain.
+class LocalLifecycleMutationContext {
+  factory LocalLifecycleMutationContext.fromDelivery(
+    LocalLifecycleOutboxDelivery delivery,
+  ) {
+    final chain = LocalLifecycleEventChain(delivery.chain.triggerIds);
+    if (chain.depth == 0 || chain.triggerIds.last != delivery.key.triggerId) {
+      throw const ContractError(
+        'INVALID_LOCAL_LIFECYCLE_EVENT_CHAIN',
+        'The lifecycle delivery ancestry does not include its current trigger.',
+      );
+    }
+    return LocalLifecycleMutationContext._(chain.triggerIds);
+  }
+
+  const LocalLifecycleMutationContext._(this.ancestry);
+
+  final List<String> ancestry;
 }
 
 class _BusinessRuleResourceIdentity {
@@ -1007,6 +1031,9 @@ class LocalRecordRepository
     this.revisionHistory,
     this.sharedOperationPolicy,
     this.conditionActions,
+    this.lifecycleOutbox,
+    this.lifecycleBindings,
+    this.lifecycleMutationContext,
   }) : _transactions = transactions,
        _identity = identity,
        _identityIds = identityIds,
@@ -1034,7 +1061,63 @@ class LocalRecordRepository
   final LocalRecordRevisionHistoryPort? revisionHistory;
   final LocalSharedOperationPolicyPort? sharedOperationPolicy;
   final LocalConditionActionRepository? conditionActions;
+  final LocalLifecycleEventOutboxRepository? lifecycleOutbox;
+  final LocalLifecycleAutomationBindingRepository? lifecycleBindings;
+  final LocalLifecycleMutationContext? lifecycleMutationContext;
   final bool _enforceLocalIdentity;
+
+  Future<void> _enqueueLifecycleEventsWithin(
+    Transaction transaction, {
+    required String correlationId,
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    required String recordId,
+    required LocalLifecycleEventKind kind,
+  }) async {
+    final outbox = lifecycleOutbox;
+    final bindings = lifecycleBindings;
+    // The explicit legacy compatibility mode has no authenticated identity
+    // from which trigger bindings or an actor can safely be resolved.
+    if (!_enforceLocalIdentity || outbox == null || bindings == null) return;
+    final session = _identity.authenticatedLocalSession;
+    if (session == null) {
+      throw const ContractError(
+        'LOCAL_LIFECYCLE_ACTOR_REQUIRED',
+        'An authenticated local actor is required for lifecycle events.',
+      );
+    }
+    final triggerIds = await bindings.listAfterCommitTriggerIdsWithin(
+      transaction,
+      workspaceId: session.workspaceId,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      scope: scope,
+      eventKind: kind,
+    );
+    if (triggerIds.isEmpty) return;
+    final target = LocalLifecycleEventTarget(
+      organizationId: scope.organizationId,
+      companyId: scope.companyId,
+      branchId: scope.branchId,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      recordId: recordId,
+    );
+    for (final triggerId in triggerIds) {
+      await outbox.enqueueAfterCommit(
+        transaction,
+        LocalLifecycleEventOutboxRequest(
+          logicalEventId: correlationId,
+          correlationId: correlationId,
+          kind: kind,
+          target: target,
+          triggerId: triggerId,
+          ancestry: lifecycleMutationContext?.ancestry ?? const [],
+        ),
+      );
+    }
+  }
 
   Future<T> _captureAuthorizationDenial<T>(
     Future<T> Function() action, {
@@ -1156,6 +1239,9 @@ class LocalRecordRepository
               : _LocalTransactionAuditView(auditEvents!, deferredAuditDenials),
           revisionHistory: revisionHistory,
           sharedOperationPolicy: sharedOperationPolicy,
+          lifecycleOutbox: lifecycleOutbox,
+          lifecycleBindings: lifecycleBindings,
+          lifecycleMutationContext: lifecycleMutationContext,
         );
         final metadata = await _schema.loadActiveDocType(
           transaction,
@@ -1338,6 +1424,9 @@ class LocalRecordRepository
               : _LocalTransactionAuditView(auditEvents!, deferredAuditDenials),
           revisionHistory: revisionHistory,
           sharedOperationPolicy: sharedOperationPolicy,
+          lifecycleOutbox: lifecycleOutbox,
+          lifecycleBindings: lifecycleBindings,
+          lifecycleMutationContext: lifecycleMutationContext,
         );
         final result = <LocalExtensionRecord>[];
         for (var index = 0; index < rows.length; index++) {
@@ -1541,6 +1630,9 @@ class LocalRecordRepository
                 ),
           revisionHistory: revisionHistory,
           sharedOperationPolicy: sharedOperationPolicy,
+          lifecycleOutbox: lifecycleOutbox,
+          lifecycleBindings: lifecycleBindings,
+          lifecycleMutationContext: lifecycleMutationContext,
         );
         await requireBusinessRulePermission('platform.records.read');
         if (setOperations.isNotEmpty) {
@@ -2076,6 +2168,9 @@ class LocalRecordRepository
           revisionHistory: revisionHistory,
           sharedOperationPolicy: sharedOperationPolicy,
           conditionActions: conditionActions,
+          lifecycleOutbox: lifecycleOutbox,
+          lifecycleBindings: lifecycleBindings,
+          lifecycleMutationContext: lifecycleMutationContext,
         );
 
         final priorReceipt = await repository.findReceipt(
@@ -3469,6 +3564,15 @@ class LocalRecordRepository
           revisionId: _identityIds.newLocalIdentityId(),
           occurredAtUtc: DateTime.parse(now).toUtc(),
         );
+        await _enqueueLifecycleEventsWithin(
+          transaction,
+          correlationId: correlationId,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          scope: scope,
+          recordId: recordId,
+          kind: LocalLifecycleEventKind.recordCreated,
+        );
         final created = LocalExtensionRecord(
           recordId: recordId,
           moduleId: moduleId,
@@ -3880,6 +3984,15 @@ class LocalRecordRepository
           revisionId: _identityIds.newLocalIdentityId(),
           occurredAtUtc: DateTime.parse(now).toUtc(),
         );
+        await _enqueueLifecycleEventsWithin(
+          transaction,
+          correlationId: correlationId,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          scope: scope,
+          recordId: recordId,
+          kind: LocalLifecycleEventKind.recordUpdated,
+        );
         final updated = LocalExtensionRecord(
           recordId: recordId,
           moduleId: current.moduleId,
@@ -4100,6 +4213,15 @@ class LocalRecordRepository
           definition: definition,
           revisionId: _identityIds.newLocalIdentityId(),
           occurredAtUtc: DateTime.parse(now).toUtc(),
+        );
+        await _enqueueLifecycleEventsWithin(
+          transaction,
+          correlationId: correlationId,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          scope: scope,
+          recordId: recordId,
+          kind: LocalLifecycleEventKind.recordTransitioned,
         );
         final transitioned = LocalExtensionRecord(
           recordId: recordId,
