@@ -59,6 +59,7 @@ class _Fixture {
 Future<_Fixture> _openFixture({
   required bool activate,
   bool disableAfterActivation = false,
+  bool uninstallAfterSetup = false,
 }) async {
   final directory = await Directory.systemTemp.createTemp('s071_route_');
   final store = await LocalExtensionStore.open(
@@ -84,6 +85,7 @@ Future<_Fixture> _openFixture({
     await store.activate(_moduleId);
     if (disableAfterActivation) await store.disable(_moduleId);
   }
+  if (uninstallAfterSetup) await store.uninstall(_moduleId);
   return _Fixture(directory, store);
 }
 
@@ -275,6 +277,41 @@ void main() {
         ),
         findsOneWidget,
       );
+    },
+  );
+
+  testWidgets(
+    'S071-ROUTE05 uninstalled application preview has no runner entry',
+    (tester) async {
+      final fixture = await _openFixture(
+        activate: true,
+        uninstallAfterSetup: true,
+      );
+      addTearDown(() => _closeFixture(fixture));
+      final extension = await fixture.store.getExtension(_moduleId);
+      expect(extension?.isInstalled, isFalse);
+      expect(extension?.state, ExtensionState.disabled);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ExtensionDetailsPage(
+            store: fixture.store,
+            moduleId: _moduleId,
+            scope: _scope,
+          ),
+        ),
+      );
+
+      final entry = find.byKey(const ValueKey('s071-open-runner'));
+      final preview = find.byKey(const ValueKey('s071-preview-application'));
+      await _waitFor(tester, preview);
+      expect(entry, findsNothing);
+      await tester.ensureVisible(preview);
+      await tester.tap(preview);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LocalApplicationPreviewPage), findsOneWidget);
+      expect(entry, findsNothing);
+      expect(find.byType(LocalBusinessRuleRunPage), findsNothing);
     },
   );
 }
