@@ -842,3 +842,7 @@ The new dispatcher source is underway. Its current design uses a bounded explici
 ## S074 Native executor security refinement — 2026-12-05T21:02:37+02:00
 
 Multi-rule mapping/reference contract validation now compares structures rather than object identity. The adapter contract requires current field-level write rechecks for the reference field and copied targets; S074-NATIVE03 covers a protected copied-target denial. The trace explicitly leaves event delivery/persistence pending. Final source/trace review then commit, ETA about five minutes; all five Native identities remain NOT_RUN. No checks ran.
+
+## S072 receipt and rollback security checkpoint — 2026-12-05T21:03:09+02:00
+
+S072 now hashes the canonical graph together with scope/bindings in persisted receipts. Replay skips stale expected-revision comparison only after live graph/package/schema/session/permission/binding reauthorization. Message ordinals are receipt-wide; on failure, tentative effects are discarded, prior action rows are marked ROLLED_BACK, and later rows NOT_RUN. Added S072-NATIVE-EXEC04 for duplicate physical update targets. Four authored Native identities remain NOT_RUN; final source review/commit preparation continues.

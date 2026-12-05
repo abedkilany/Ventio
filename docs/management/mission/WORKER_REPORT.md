@@ -1218,3 +1218,7 @@ Implementation is active in the new isolated path. Inline coordinator review req
 ### S074 Native mapping refinement — 2026-12-05T21:02:37+02:00
 
 Security tightening added explicit write rechecks for all target fields and a protected copied-target case. Multi-rule contracts compare structurally. Native delivery/event persistence remains pending by design. Source/trace review is finishing; no tests or checks ran.
+
+### S072 replay/rollback refinement — 2026-12-05T21:03:09+02:00
+
+Receipt replay now binds the canonical graph and scope/bindings and is preceded by full current authorization/fingerprint checks. Failure behavior records rolled back versus not-run action rows, and duplicate physical update targets have a dedicated authored case. All four cases remain NOT_RUN.
