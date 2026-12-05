@@ -7,6 +7,8 @@ import html
 import json
 import os
 import pathlib
+import re
+from datetime import datetime
 import tempfile
 
 
@@ -74,9 +76,160 @@ def validate(data: dict) -> None:
                 or not stage.get("updated_at")
             ):
                 raise ValueError("Verified stage missing passing criteria, result reference or timestamp: " + stage["id"])
+        internal = stage.get("internal_acceptance")
+        if internal is not None:
+            if not isinstance(internal, dict):
+                raise ValueError("Invalid internal acceptance record: " + stage["id"])
+            if (
+                stage["scope"] != "Local"
+                or stage["status"] != "TESTING"
+                or internal.get("status") != "INTERNAL_PASS"
+            ):
+                raise ValueError("Internal acceptance requires a noncentral local TESTING stage: " + stage["id"])
+            for field in ("wave_id", "criteria_ref"):
+                if not isinstance(internal.get(field), str) or not internal[field].strip():
+                    raise ValueError("Missing internal acceptance " + field + ": " + stage["id"])
+            for field in ("candidate_sha", "candidate_tree", "report_commit"):
+                if not isinstance(internal.get(field), str) or not re.fullmatch(r"[0-9a-f]{40}", internal[field]):
+                    raise ValueError("Invalid internal acceptance " + field + ": " + stage["id"])
+            refs = internal.get("evidence_refs")
+            if not isinstance(refs, list) or not refs or any(not isinstance(x, str) or not x.strip() for x in refs):
+                raise ValueError("Missing internal acceptance evidence: " + stage["id"])
+            if internal.get("unresolved_mandatory_checks") != []:
+                raise ValueError("Internal acceptance has unresolved mandatory checks: " + stage["id"])
+            try:
+                stamp = datetime.fromisoformat(internal.get("updated_at", "").replace("Z", "+00:00"))
+                if stamp.tzinfo is None or stamp.utcoffset() is None:
+                    raise ValueError("Missing UTC offset")
+            except (ValueError, TypeError, AttributeError) as exc:
+                raise ValueError("Invalid internal acceptance timestamp: " + stage["id"]) from exc
+
+        delivery = stage.get("implementation_delivery")
+        if delivery is not None:
+            if not isinstance(delivery, dict) or stage["scope"] != "Local" or stage["status"] != "TESTING" or delivery.get("status") != "IMPLEMENTATION_DELIVERED":
+                raise ValueError("Invalid implementation delivery: " + stage["id"])
+            for field in ("wave_id", "criteria_ref"):
+                if not isinstance(delivery.get(field), str) or not delivery[field].strip():
+                    raise ValueError("Missing implementation delivery " + field + ": " + stage["id"])
+            for field in ("candidate_sha", "candidate_tree", "report_commit"):
+                if not isinstance(delivery.get(field), str) or not re.fullmatch(r"[0-9a-f]{40}", delivery[field]):
+                    raise ValueError("Invalid implementation delivery " + field + ": " + stage["id"])
+            refs = delivery.get("test_source_refs")
+            if not isinstance(refs, list) or not refs or any(not isinstance(x, str) or not x.strip() for x in refs):
+                raise ValueError("Missing implementation test source: " + stage["id"])
+            if delivery.get("unresolved_delivery_items") != []:
+                raise ValueError("Implementation delivery has unresolved items: " + stage["id"])
+            try:
+                stamp = datetime.fromisoformat(delivery.get("updated_at", "").replace("Z", "+00:00"))
+                if stamp.tzinfo is None or stamp.utcoffset() is None:
+                    raise ValueError("Missing UTC offset")
+            except (ValueError, TypeError, AttributeError) as exc:
+                raise ValueError("Invalid implementation delivery timestamp: " + stage["id"]) from exc
+
         score = stage.get("score")
         if score is not None and (type(score) is not int or not 0 <= score <= 10):
             raise ValueError("Invalid readiness score")
+
+    owner = data.get("owner_view")
+    if owner is not None:
+        def stamp(value):
+            if value is None:
+                return None
+            if not isinstance(value, str):
+                raise ValueError("Invalid owner dashboard timestamp")
+            parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            if parsed.utcoffset() is None:
+                raise ValueError("Owner dashboard timestamps need UTC offset")
+            return parsed
+
+        if not isinstance(owner, dict) or owner.get("version") != 1:
+            raise ValueError("Unsupported owner dashboard record")
+        stamp(owner.get("as_of"))
+        wave_ids = owner.get("stage_ids", [])
+        local_ids = {s["id"] for s in local}
+        if not isinstance(wave_ids, list) or len(wave_ids) != len(set(wave_ids)) or not set(wave_ids) <= local_ids:
+            raise ValueError("Invalid owner wave scope")
+        if owner.get("current_stage") not in STAGE_IDS:
+            raise ValueError("Invalid owner active stage")
+        allowed = {"ACTIVE", "WAITING", "BLOCKED", "DONE", "UNKNOWN", "HOLD", "PAUSED"}
+        if owner.get("manager", {}).get("status") not in allowed:
+            raise ValueError("Invalid manager status")
+        developers = owner.get("developers", [])
+        if not isinstance(developers, list) or sorted(d.get("slot") for d in developers) != [1, 2, 3]:
+            raise ValueError("Owner dashboard requires three developer slots")
+        for developer in developers:
+            if developer.get("status") not in allowed or (developer.get("stage") is not None and developer["stage"] not in local_ids):
+                raise ValueError("Invalid developer status/stage")
+            if developer.get("status") == "ACTIVE" and not developer.get("id"):
+                raise ValueError("Active developer lacks runtime identifier")
+            stamp(developer.get("started_at"))
+        active_ids = [d["id"] for d in developers if d["status"] == "ACTIVE"]
+        if len(active_ids) != len(set(active_ids)):
+            raise ValueError("Duplicate active developer")
+        if owner.get("owner_attention", {}).get("status") not in {"NONE", "REQUIRED", "UNKNOWN"}:
+            raise ValueError("Invalid owner attention status")
+        metrics = owner.get("metrics", {})
+        stamp(metrics.get("counted_at"))
+        for key in ("written_cases", "executed_cases", "passed_cases", "failed_cases", "skipped_cases"):
+            number = metrics.get(key)
+            if number is not None and (type(number) is not int or number < 0):
+                raise ValueError("Invalid owner test count")
+        for number in metrics.get("workflow_runs", {}).values():
+            if number is not None and (type(number) is not int or number < 0):
+                raise ValueError("Invalid owner workflow count")
+        telemetry = owner.get("telemetry")
+        if telemetry is not None:
+            if not isinstance(telemetry, dict) or telemetry.get("version") != 1:
+                raise ValueError("Unsupported telemetry envelope")
+            report_commit = telemetry.get("report_commit")
+            if not isinstance(report_commit, str) or not re.fullmatch(r"[0-9a-f]{40}", report_commit):
+                raise ValueError("Telemetry requires an immutable report commit")
+            expected_ref = "https://github.com/abedkilany/Ventio/blob/" + report_commit + "/docs/management/mission/telemetry.json"
+            if telemetry.get("source_ref") != expected_ref:
+                raise ValueError("Telemetry reference must match the report commit")
+            ledger = telemetry.get("ledger")
+            if not isinstance(ledger, dict) or ledger.get("schema_version") != 1 or ledger.get("wave_id") != owner.get("wave_id"):
+                raise ValueError("Invalid telemetry ledger or wave")
+            if stamp(ledger.get("updated_at")) is None:
+                raise ValueError("Telemetry requires a checkpoint timestamp")
+            task_keys = set()
+            for task in ledger["tasks"]:
+                if not isinstance(task.get("task_id"), str) or not task["task_id"].strip() or task.get("stage_id") not in wave_ids:
+                    raise ValueError("Invalid telemetry task identity")
+                attempt = task.get("attempt", 1)
+                if type(attempt) is not int or attempt < 1:
+                    raise ValueError("Invalid telemetry attempt")
+                key = (task["task_id"], attempt)
+                if key in task_keys:
+                    raise ValueError("Duplicate telemetry task attempt")
+                task_keys.add(key)
+                for field in ("assignment_at", "start_at", "delivery_at", "review_at", "integration_at"):
+                    stamp(task.get(field))
+            inventory = ledger["test_source_inventory"]
+            if type(inventory.get("complete")) is not bool:
+                raise ValueError("Inventory completeness must be explicit")
+            case_keys = set()
+            for case in inventory["cases"]:
+                key = case.get("key")
+                if not isinstance(key, str) or not key.strip() or key in case_keys or case.get("new_or_materially_updated") is not True:
+                    raise ValueError("Invalid or duplicate telemetry case")
+                if case.get("stage_id") not in wave_ids or not case.get("source_ref"):
+                    raise ValueError("Telemetry case missing scope or evidence")
+                case_keys.add(key)
+            if inventory.get("known_subtotal") != len(case_keys) or inventory.get("total") != (len(case_keys) if inventory["complete"] else None):
+                raise ValueError("Inconsistent telemetry inventory")
+            if not isinstance(ledger["result_ledger"].get("case_results"), list):
+                raise ValueError("Invalid telemetry result ledger")
+        for stage_id, timing in owner.get("stage_times", {}).items():
+            if stage_id not in local_ids or not isinstance(timing, dict):
+                raise ValueError("Invalid owner timing stage")
+            start, end = stamp(timing.get("started_at")), stamp(timing.get("completed_at"))
+            if start and end and end < start:
+                raise ValueError("Owner stage completion precedes start")
+        for task in owner.get("task_history", []):
+            start, end = stamp(task.get("started_at")), stamp(task.get("completed_at"))
+            if start and end and end < start:
+                raise ValueError("Owner task completion precedes start")
 
     tests = data["tests"]
     counts = [tests.get(key) for key in ("passed", "failed", "skipped")]

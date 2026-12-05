@@ -1,0 +1,12 @@
+Ventio Stage 006 remote checkpoint verification — 2026-11-28
+COMMAND: git rev-parse HEAD
+OUTPUT: 8571bed25ae0d05df48ea37cba2fa30b1621db51
+COMMAND: git ls-remote origin refs/heads/codex/stage000-control-center
+OUTPUT: 8571bed25ae0d05df48ea37cba2fa30b1621db51	refs/heads/codex/stage000-control-center
+COMMAND: git ls-remote origin refs/heads/main
+OUTPUT: 10479eb7b017b91b0952b43dc7a95bd1031457ee	refs/heads/main
+COMMAND: git merge-base --is-ancestor 8298ec97fed28cf338cfc8002d8dedb5e8af97c0 8571bed25ae0d05df48ea37cba2fa30b1621db51
+EXIT_CODE: 0
+CHECK: stage commit is present in pushed branch head — True
+CHECK: local HEAD equals remote branch head — True
+CHECK: main unchanged at 10479eb7b017b91b0952b43dc7a95bd1031457ee — True

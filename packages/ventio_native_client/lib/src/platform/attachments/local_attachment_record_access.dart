@@ -133,6 +133,7 @@ final class LocalStoreAttachmentRecordAccess
     docTypeName: record.docTypeName,
     recordId: record.recordId,
     scope: scope,
+    expectedRevision: record.revision,
   );
 
   @override

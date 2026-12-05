@@ -60,7 +60,7 @@ Map<String, dynamic> _report() => {
   'docType': 'Asset',
   'label': 'Asset count by category',
   'labelKey':
-      'extension.com_example.s044_report_availability.report.asset_count',
+      'extension.com_example_s044_report_availability.report.asset_count',
   'filters': const <String>[],
   'groupBy': 'category',
   'sortBy': 'category',
@@ -71,7 +71,7 @@ Map<String, dynamic> _report() => {
       'operation': 'count',
       'label': 'Count',
       'labelKey':
-          'extension.com_example.s044_report_availability.report.asset_count.count',
+          'extension.com_example_s044_report_availability.report.asset_count.count',
     },
   ],
 };
@@ -93,11 +93,6 @@ void main() {
   late LocalExtensionStore store;
   late LocalApplicationService service;
   late String memberRoleId;
-
-  Future<void> authenticateOwner() => store.internalAuthenticateLocalUser(
-    username: 'workspace-owner',
-    password: _ownerPassword,
-  );
 
   Future<void> authenticateMember() => store.internalAuthenticateLocalUser(
     username: 'S044.Report.Availability.Member',
@@ -152,10 +147,7 @@ void main() {
       description: 'Synthetic report package availability boundary.',
     );
     await store.saveDocType(_assetDocType());
-    await store.saveReportDefinition(
-      moduleId: _moduleId,
-      metadata: _report(),
-    );
+    await store.saveReportDefinition(moduleId: _moduleId, metadata: _report());
     final package = await store.exportLocalPackage(_moduleId);
     await store.remove(_moduleId);
     await store.installLocalPackage(package);

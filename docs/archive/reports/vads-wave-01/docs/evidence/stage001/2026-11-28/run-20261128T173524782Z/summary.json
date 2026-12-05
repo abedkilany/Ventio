@@ -1,0 +1,509 @@
+{
+  "schemaVersion": 1,
+  "project": "Ventio",
+  "stage": "001",
+  "runId": "20261128T173524782Z",
+  "mode": "full-local-windows-gate",
+  "status": "PASS_WITH_ALLOWED_SKIPS",
+  "startedAt": "2026-11-28T19:35:24.7960049+02:00",
+  "updatedAt": "2026-11-28T19:39:23.1349473+02:00",
+  "finishedAt": "2026-11-28T19:39:23.1348888+02:00",
+  "exitCode": 0,
+  "evidenceRoot": "docs/evidence/stage001/2026-11-28/run-20261128T173524782Z",
+  "toolchain": {
+    "flutterVersion": "3.44.1",
+    "flutterChannel": "stable",
+    "dartVersion": "3.12.1",
+    "powerShellVersion": "7.6.9",
+    "architecture": "AMD64",
+    "flutterExecutable": "C:\\flutter\\bin\\flutter.bat",
+    "dartExecutable": "C:\\flutter\\bin\\dart.bat",
+    "windowsDevice": {
+      "name": "Windows",
+      "id": "windows",
+      "isSupported": true,
+      "targetPlatform": "windows-x64",
+      "emulator": false,
+      "sdk": "Microsoft Windows [Version 10.0.26300.9974]",
+      "capabilities": {
+        "hotReload": true,
+        "hotRestart": true,
+        "screenshot": false,
+        "flutterExit": true,
+        "hardwareRendering": false,
+        "startPaused": true
+      }
+    }
+  },
+  "scope": [
+    "ventio_core contract/unit harnesses",
+    "ventio_native_client SQLite, Flutter unit and widget tests",
+    "Windows local SQLite and declarative Builder integration tests",
+    "Windows Release build and read-only payload inspection"
+  ],
+  "excludedScope": [
+    "ventio_host, ventio_host_api and ventio_postgres package suites",
+    "live Host or PostgreSQL service tests",
+    "Android and synchronization integration tests",
+    "installer execution or changes to existing installations"
+  ],
+  "commands": [
+    {
+      "id": "toolchain-preflight",
+      "name": "Pinned Windows toolchain and Windows desktop device preflight",
+      "command": "flutter --version --machine; dart --version; flutter devices --machine",
+      "status": "PASS",
+      "startedAt": "2026-11-28T19:35:24.7960049+02:00",
+      "finishedAt": "2026-11-28T19:35:28.5826050+02:00",
+      "exitCode": 0,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "toolchain": {
+        "flutterVersion": "3.44.1",
+        "flutterChannel": "stable",
+        "dartVersion": "3.12.1",
+        "powerShellVersion": "7.6.9",
+        "architecture": "AMD64",
+        "flutterExecutable": "C:\\flutter\\bin\\flutter.bat",
+        "dartExecutable": "C:\\flutter\\bin\\dart.bat",
+        "windowsDevice": {
+          "name": "Windows",
+          "id": "windows",
+          "isSupported": true,
+          "targetPlatform": "windows-x64",
+          "emulator": false,
+          "sdk": "Microsoft Windows [Version 10.0.26300.9974]",
+          "capabilities": {
+            "hotReload": true,
+            "hotRestart": true,
+            "screenshot": false,
+            "flutterExit": true,
+            "hardwareRendering": false,
+            "startPaused": true
+          }
+        }
+      },
+      "log": null
+    },
+    {
+      "id": "dependency-resolution",
+      "name": "Resolve the pinned dependency lockfile offline",
+      "command": "C:\\flutter\\bin\\flutter.bat pub get --enforce-lockfile --offline",
+      "workingDirectory": "packages/ventio_native_client",
+      "status": "PASS",
+      "startedAt": "2026-11-28T19:35:28.6843221+02:00",
+      "finishedAt": "2026-11-28T19:35:34.9986403+02:00",
+      "exitCode": 0,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "total": null,
+      "log": "docs/evidence/stage001/2026-11-28/run-20261128T173524782Z/dependency-resolution.log",
+      "failureDetails": [],
+      "skipDetails": [],
+      "artifactDetails": [],
+      "error": null
+    },
+    {
+      "id": "native-format",
+      "name": "Format check for Native Client",
+      "command": "C:\\flutter\\bin\\dart.bat format --output=none --set-exit-if-changed lib test integration_test",
+      "workingDirectory": "packages/ventio_native_client",
+      "status": "PASS",
+      "startedAt": "2026-11-28T19:35:35.0194209+02:00",
+      "finishedAt": "2026-11-28T19:35:38.0252290+02:00",
+      "exitCode": 0,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "total": null,
+      "log": "docs/evidence/stage001/2026-11-28/run-20261128T173524782Z/native-format.log",
+      "failureDetails": [],
+      "skipDetails": [],
+      "artifactDetails": [],
+      "error": null
+    },
+    {
+      "id": "native-analyze",
+      "name": "Flutter static analysis for Native Client",
+      "command": "C:\\flutter\\bin\\flutter.bat analyze --no-pub",
+      "workingDirectory": "packages/ventio_native_client",
+      "status": "PASS",
+      "startedAt": "2026-11-28T19:35:38.0375273+02:00",
+      "finishedAt": "2026-11-28T19:35:44.7574078+02:00",
+      "exitCode": 0,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "total": null,
+      "log": "docs/evidence/stage001/2026-11-28/run-20261128T173524782Z/native-analyze.log",
+      "failureDetails": [],
+      "skipDetails": [],
+      "artifactDetails": [],
+      "error": null
+    },
+    {
+      "id": "core-dependency-resolution",
+      "name": "Prepare the Core formatter package configuration offline",
+      "command": "C:\\flutter\\bin\\dart.bat pub get --offline",
+      "workingDirectory": "packages/ventio_core",
+      "status": "PASS",
+      "startedAt": "2026-11-28T19:35:44.7702278+02:00",
+      "finishedAt": "2026-11-28T19:35:46.2449831+02:00",
+      "exitCode": 0,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "total": null,
+      "log": "docs/evidence/stage001/2026-11-28/run-20261128T173524782Z/core-dependency-resolution.log",
+      "failureDetails": [],
+      "skipDetails": [],
+      "artifactDetails": [],
+      "error": null
+    },
+    {
+      "id": "core-format",
+      "name": "Format check for Core",
+      "command": "C:\\flutter\\bin\\dart.bat format --output=none --set-exit-if-changed lib bin test",
+      "workingDirectory": "packages/ventio_core",
+      "status": "PASS",
+      "startedAt": "2026-11-28T19:35:46.2597046+02:00",
+      "finishedAt": "2026-11-28T19:35:47.7615767+02:00",
+      "exitCode": 0,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "total": null,
+      "log": "docs/evidence/stage001/2026-11-28/run-20261128T173524782Z/core-format.log",
+      "failureDetails": [],
+      "skipDetails": [],
+      "artifactDetails": [],
+      "error": null
+    },
+    {
+      "id": "core-contracts",
+      "name": "Core unit harness",
+      "command": "C:\\flutter\\bin\\dart.bat --packages=C:\\Users\\User\\Desktop\\Ventio\\packages\\ventio_native_client\\.dart_tool\\package_config.json test/all_tests.dart",
+      "workingDirectory": "packages/ventio_core",
+      "status": "PASS",
+      "startedAt": "2026-11-28T19:35:47.7774904+02:00",
+      "finishedAt": "2026-11-28T19:35:50.3609338+02:00",
+      "exitCode": 0,
+      "passed": 81,
+      "failed": 0,
+      "skipped": 0,
+      "total": 81,
+      "log": "docs/evidence/stage001/2026-11-28/run-20261128T173524782Z/core-contracts.log",
+      "failureDetails": [],
+      "skipDetails": [],
+      "artifactDetails": [],
+      "error": null
+    },
+    {
+      "id": "core-wave2-contracts",
+      "name": "Core declarative contract harness",
+      "command": "C:\\flutter\\bin\\dart.bat --packages=C:\\Users\\User\\Desktop\\Ventio\\packages\\ventio_native_client\\.dart_tool\\package_config.json test/wave2_contracts_test.dart",
+      "workingDirectory": "packages/ventio_core",
+      "status": "PASS",
+      "startedAt": "2026-11-28T19:35:50.3970019+02:00",
+      "finishedAt": "2026-11-28T19:35:52.8733504+02:00",
+      "exitCode": 0,
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "total": 31,
+      "log": "docs/evidence/stage001/2026-11-28/run-20261128T173524782Z/core-wave2-contracts.log",
+      "failureDetails": [],
+      "skipDetails": [],
+      "artifactDetails": [],
+      "error": null
+    },
+    {
+      "id": "native-tests",
+      "name": "Native Client unit and widget suite",
+      "command": "C:\\flutter\\bin\\flutter.bat test --no-pub --reporter=json test",
+      "workingDirectory": "packages/ventio_native_client",
+      "status": "PASS_WITH_ALLOWED_SKIPS",
+      "startedAt": "2026-11-28T19:35:52.8962396+02:00",
+      "finishedAt": "2026-11-28T19:37:18.0001800+02:00",
+      "exitCode": 0,
+      "passed": 325,
+      "failed": 0,
+      "skipped": 2,
+      "total": 327,
+      "log": "docs/evidence/stage001/2026-11-28/run-20261128T173524782Z/native-tests.log",
+      "failureDetails": [],
+      "skipDetails": [
+        {
+          "name": "real Host accepts offline client writes and serves the upgraded package to another device",
+          "path": "test/application_runtime/host_backed_extension_flow_test.dart",
+          "reason": "Requires the real Windows Host process integration runner.",
+          "allowedOutOfScope": true
+        },
+        {
+          "name": "Ventio Inventory Operations reconciles durable Windows SQLite commands with PostgreSQL Host receipts",
+          "path": "test/database/official_inventory_host_sqlite_integration_test.dart",
+          "reason": "Requires the explicitly enabled disposable loopback PostgreSQL test database.",
+          "allowedOutOfScope": true
+        }
+      ],
+      "artifactDetails": [],
+      "error": null
+    },
+    {
+      "id": "windows-sqlite-integration",
+      "name": "Windows platform SQLite integration",
+      "command": "C:\\flutter\\bin\\flutter.bat test --no-pub --reporter=json -d windows integration_test/database/app_database_platform_test.dart",
+      "workingDirectory": "packages/ventio_native_client",
+      "status": "PASS",
+      "startedAt": "2026-11-28T19:37:18.1657941+02:00",
+      "finishedAt": "2026-11-28T19:37:50.1309641+02:00",
+      "exitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "total": 1,
+      "log": "docs/evidence/stage001/2026-11-28/run-20261128T173524782Z/windows-sqlite-integration.log",
+      "failureDetails": [],
+      "skipDetails": [],
+      "artifactDetails": [],
+      "error": null
+    },
+    {
+      "id": "windows-builder-integration",
+      "name": "Windows declarative Builder integration",
+      "command": "C:\\flutter\\bin\\flutter.bat test --no-pub --reporter=json -d windows integration_test/application_builder/extension_builder_app_test.dart",
+      "workingDirectory": "packages/ventio_native_client",
+      "status": "PASS",
+      "startedAt": "2026-11-28T19:37:50.1592655+02:00",
+      "finishedAt": "2026-11-28T19:39:07.7312853+02:00",
+      "exitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "total": 1,
+      "log": "docs/evidence/stage001/2026-11-28/run-20261128T173524782Z/windows-builder-integration.log",
+      "failureDetails": [],
+      "skipDetails": [],
+      "artifactDetails": [],
+      "error": null
+    },
+    {
+      "id": "windows-release-build",
+      "name": "Build standalone Windows Release package",
+      "command": "C:\\flutter\\bin\\flutter.bat build windows --release --no-pub",
+      "workingDirectory": "packages/ventio_native_client",
+      "status": "PASS",
+      "startedAt": "2026-11-28T19:39:07.7542212+02:00",
+      "finishedAt": "2026-11-28T19:39:23.0604140+02:00",
+      "exitCode": 0,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "total": null,
+      "log": "docs/evidence/stage001/2026-11-28/run-20261128T173524782Z/windows-release-build.log",
+      "failureDetails": [],
+      "skipDetails": [],
+      "artifactDetails": [],
+      "error": null
+    },
+    {
+      "id": "windows-release-payload",
+      "name": "Windows Release payload inspection",
+      "command": "Read-only existence and nonzero-size checks under build/windows/x64/runner/Release",
+      "workingDirectory": "packages/ventio_native_client",
+      "status": "PASS",
+      "startedAt": "2026-11-28T19:39:23.0902159+02:00",
+      "finishedAt": "2026-11-28T19:39:23.0902468+02:00",
+      "exitCode": 0,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "total": null,
+      "log": null,
+      "failureDetails": [],
+      "skipDetails": [],
+      "artifactDetails": [
+        {
+          "path": "packages/ventio_native_client/build/windows/x64/runner/Release/ventio_native_client.exe",
+          "exists": true,
+          "bytes": 109056
+        },
+        {
+          "path": "packages/ventio_native_client/build/windows/x64/runner/Release/flutter_windows.dll",
+          "exists": true,
+          "bytes": 21284352
+        },
+        {
+          "path": "packages/ventio_native_client/build/windows/x64/runner/Release/sqlite3.dll",
+          "exists": true,
+          "bytes": 1709056
+        },
+        {
+          "path": "packages/ventio_native_client/build/windows/x64/runner/Release/pdfium.dll",
+          "exists": true,
+          "bytes": 4749824
+        },
+        {
+          "path": "packages/ventio_native_client/build/windows/x64/runner/Release/printing_plugin.dll",
+          "exists": true,
+          "bytes": 141824
+        },
+        {
+          "path": "packages/ventio_native_client/build/windows/x64/runner/Release/flutter_secure_storage_windows_plugin.dll",
+          "exists": true,
+          "bytes": 158720
+        },
+        {
+          "path": "packages/ventio_native_client/build/windows/x64/runner/Release/data/icudtl.dat",
+          "exists": true,
+          "bytes": 862304
+        },
+        {
+          "path": "packages/ventio_native_client/build/windows/x64/runner/Release/data/flutter_assets/AssetManifest.bin",
+          "exists": true,
+          "bytes": 83
+        }
+      ],
+      "error": null
+    }
+  ],
+  "plan": [
+    {
+      "id": "toolchain-preflight",
+      "name": "Pinned Windows toolchain and Windows desktop device preflight",
+      "status": "PASS",
+      "updatedAt": "2026-11-28T19:35:28.5899526+02:00"
+    },
+    {
+      "id": "dependency-resolution",
+      "name": "Offline lockfile dependency resolution",
+      "status": "PASS",
+      "updatedAt": "2026-11-28T19:35:35.0019108+02:00"
+    },
+    {
+      "id": "native-format",
+      "name": "Native Client formatter",
+      "status": "PASS",
+      "updatedAt": "2026-11-28T19:35:38.0256419+02:00"
+    },
+    {
+      "id": "native-analyze",
+      "name": "Native Client analyzer",
+      "status": "PASS",
+      "updatedAt": "2026-11-28T19:35:44.7577661+02:00"
+    },
+    {
+      "id": "core-dependency-resolution",
+      "name": "Prepare Core formatter package metadata offline",
+      "status": "PASS",
+      "updatedAt": "2026-11-28T19:35:46.2453449+02:00"
+    },
+    {
+      "id": "core-format",
+      "name": "Core formatter",
+      "status": "PASS",
+      "updatedAt": "2026-11-28T19:35:47.7618984+02:00"
+    },
+    {
+      "id": "core-contracts",
+      "name": "Core unit harness",
+      "status": "PASS",
+      "updatedAt": "2026-11-28T19:35:50.3845547+02:00"
+    },
+    {
+      "id": "core-wave2-contracts",
+      "name": "Core declarative contract harness",
+      "status": "PASS",
+      "updatedAt": "2026-11-28T19:35:52.8832577+02:00"
+    },
+    {
+      "id": "native-tests",
+      "name": "Native Client unit and widget suite",
+      "status": "PASS_WITH_ALLOWED_SKIPS",
+      "updatedAt": "2026-11-28T19:37:18.1505264+02:00"
+    },
+    {
+      "id": "windows-sqlite-integration",
+      "name": "Windows platform SQLite integration",
+      "status": "PASS",
+      "updatedAt": "2026-11-28T19:37:50.1444186+02:00"
+    },
+    {
+      "id": "windows-builder-integration",
+      "name": "Windows declarative Builder integration",
+      "status": "PASS",
+      "updatedAt": "2026-11-28T19:39:07.7404361+02:00"
+    },
+    {
+      "id": "windows-release-build",
+      "name": "Windows Release package build",
+      "status": "PASS",
+      "updatedAt": "2026-11-28T19:39:23.0607783+02:00"
+    },
+    {
+      "id": "windows-release-payload",
+      "name": "Windows Release payload inspection",
+      "status": "PASS",
+      "updatedAt": "2026-11-28T19:39:23.0907230+02:00"
+    }
+  ],
+  "totals": {
+    "passed": 439,
+    "failed": 0,
+    "skipped": 2,
+    "total": 441,
+    "artifactChecksPassed": 8,
+    "artifactChecksFailed": 0
+  },
+  "failedTests": [],
+  "skippedTests": [
+    {
+      "name": "real Host accepts offline client writes and serves the upgraded package to another device",
+      "path": "test/application_runtime/host_backed_extension_flow_test.dart",
+      "reason": "Requires the real Windows Host process integration runner.",
+      "allowedOutOfScope": true
+    },
+    {
+      "name": "Ventio Inventory Operations reconciles durable Windows SQLite commands with PostgreSQL Host receipts",
+      "path": "test/database/official_inventory_host_sqlite_integration_test.dart",
+      "reason": "Requires the explicitly enabled disposable loopback PostgreSQL test database.",
+      "allowedOutOfScope": true
+    }
+  ],
+  "unexpectedSkips": [],
+  "tempDataRoot": "C:\\Users\\User\\AppData\\Local\\Temp\\ventio-stage001-20261128T173524782Z",
+  "tempDataRetained": false,
+  "tempDataCleanup": "removed after successful run",
+  "environmentIsolation": {
+    "redirectedTempVariables": [
+      "TEMP",
+      "TMP"
+    ],
+    "clearedOptInAndServiceVariables": [
+      "VENTIO_ALLOW_DATABASE_TESTS",
+      "VENTIO_TEST_DATABASE_URL",
+      "VENTIO_TEST_RUNTIME_DATABASE_URL",
+      "VENTIO_TEST_ADMIN_DATABASE_URL",
+      "VENTIO_TEST_API_ADMIN_DATABASE_URL",
+      "VENTIO_CLIENT_HOST_ENDPOINT",
+      "VENTIO_CLIENT_HOST_WRITER_TOKEN",
+      "VENTIO_CLIENT_HOST_READER_TOKEN",
+      "VENTIO_CLIENT_HOST_TENANT",
+      "VENTIO_CLIENT_HOST_COMPANY",
+      "VENTIO_CLIENT_HOST_BRANCH",
+      "VENTIO_CLIENT_HOST_TRUSTED_CERTIFICATE",
+      "VENTIO_DIAGNOSTICS_ENDPOINT",
+      "VENTIO_DIAGNOSTICS_TOKEN",
+      "VENTIO_DIAGNOSTICS_TENANT",
+      "VENTIO_DIAGNOSTICS_COMPANY",
+      "VENTIO_DIAGNOSTICS_BRANCH",
+      "VENTIO_DIAGNOSTICS_EXPECTED_CORRELATION",
+      "VENTIO_APP_SUPPORT_DIRECTORY"
+    ],
+    "valuesRecorded": false
+  },
+  "failureProbe": null,
+  "error": null
+}

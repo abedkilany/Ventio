@@ -1,0 +1,18 @@
+S035 focused evidence; commands executed from packages/ventio_native_client
+
+1. /workspace/.tools/flutter/bin/flutter test test/application_manager/stage035_application_templates_test.dart --reporter expanded
+Exit: 0
+00:00 +3: All tests passed!
+Counts: 3 passed, 0 failed, 0 skipped.
+
+2. /workspace/.tools/flutter/bin/flutter analyze --no-pub
+Exit: 0
+No issues found. (ran in 1.6s)
+
+3. /workspace/.tools/flutter/bin/dart format --output=none --set-exit-if-changed lib/src/application_manager/local_application_templates.dart lib/src/platform/applications/local_application_service.dart lib/src/application_builder/extension_studio_page.dart lib/src/application_builder/parts/studio_shell.part.dart test/application_manager/stage035_application_templates_test.dart
+Exit: 0
+Formatted 5 files (0 changed).
+
+4. git diff --check
+Exit: 0
+Clean.

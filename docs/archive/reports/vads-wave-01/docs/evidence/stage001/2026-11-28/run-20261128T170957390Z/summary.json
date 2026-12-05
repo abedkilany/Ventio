@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "project": "Ventio",
+  "stage": "001",
+  "runId": "20261128T170957390Z",
+  "mode": "failure-propagation-probe",
+  "status": "FAILED",
+  "startedAt": "2026-11-28T19:09:57.4074629+02:00",
+  "updatedAt": "2026-11-28T19:10:01.981878+02:00",
+  "finishedAt": "2026-11-28T19:10:01.9817099+02:00",
+  "exitCode": 1,
+  "evidenceRoot": "docs/evidence/stage001/2026-11-28/run-20261128T170957390Z",
+  "toolchain": null,
+  "scope": [
+    "ventio_core contract/unit harnesses",
+    "ventio_native_client SQLite, Flutter unit and widget tests",
+    "Windows local SQLite and declarative Builder integration tests",
+    "Windows Release build and read-only payload inspection"
+  ],
+  "excludedScope": [
+    "ventio_host, ventio_host_api and ventio_postgres package suites",
+    "live Host or PostgreSQL service tests",
+    "Android and synchronization integration tests",
+    "installer execution or changes to existing installations"
+  ],
+  "commands": [],
+  "plan": [
+    {
+      "id": "failure-propagation-probe",
+      "name": "Disposable worktree failure-propagation self-test",
+      "status": "FAILED",
+      "updatedAt": "2026-11-28T19:10:00.6604559+02:00"
+    }
+  ],
+  "totals": {
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "total": 0,
+    "artifactChecksPassed": 0,
+    "artifactChecksFailed": 0
+  },
+  "failedTests": [],
+  "skippedTests": [],
+  "unexpectedSkips": [],
+  "tempDataRoot": null,
+  "tempDataRetained": false,
+  "tempDataCleanup": null,
+  "environmentIsolation": null,
+  "failureProbe": {
+    "disposableWorktree": "C:\\Users\\User\\AppData\\Local\\Temp\\ventio-stage001-probe-20261128T170957390Z",
+    "baseCommit": "30a9c5bdda6c01d5353cad873e364bf59cf8bdba",
+    "injectedTest": "packages/ventio_native_client/test/stage001_failure_propagation_probe_test.dart",
+    "childEvidence": "docs/evidence/stage001/2026-11-28/run-20261128T170957390Z/failure-probe-child",
+    "childExitCode": null,
+    "expectedFailureObserved": false,
+    "sourceCheckoutUntouched": null,
+    "worktreeRemoved": null,
+    "probeStarted": false,
+    "outcome": "Worktree checkout failed on Windows path length before the test was injected; source status and worktree cleanup outcome were not recorded by that runner revision."
+  },
+  "error": "git worktree add failed with exit 128."
+}

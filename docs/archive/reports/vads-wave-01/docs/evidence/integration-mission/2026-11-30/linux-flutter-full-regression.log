@@ -1,0 +1,982 @@
+00:00 +0: loading /workspace/Ventio/packages/ventio_native_client/test/administration/account_gate_test.dart
+00:00 +0: /workspace/Ventio/packages/ventio_native_client/test/administration/account_gate_test.dart: (setUpAll)
+00:00 +0: /workspace/Ventio/packages/ventio_native_client/test/administration/account_gate_test.dart: A retained profile opens at sign-in and keeps queued SQLite work intact
+00:01 +1: /workspace/Ventio/packages/ventio_native_client/test/administration/account_gate_test.dart: (tearDownAll)
+00:01 +1: loading /workspace/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart
+00:01 +1: /workspace/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:04 +1: /workspace/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:10 +2: /workspace/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Offline sign-in binds tenant, actor, device, username, expiry and clock high-water
+00:13 +3: /workspace/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Unified sign-in falls back only when Host is unreachable
+00:16 +4: /workspace/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Reachable Host denial clears offline authorization and retains enrolled device proof
+00:16 +5: /workspace/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (tearDownAll)
+00:16 +5: loading /workspace/Ventio/packages/ventio_native_client/test/administration/durable_logout_integration_test.dart
+00:17 +5: /workspace/Ventio/packages/ventio_native_client/test/administration/durable_logout_integration_test.dart: Online logout revokes session and preserves enrollment
+00:17 +6: /workspace/Ventio/packages/ventio_native_client/test/administration/durable_logout_integration_test.dart: Offline logout retains revocation after restart
+00:17 +7: /workspace/Ventio/packages/ventio_native_client/test/administration/durable_logout_integration_test.dart: Retry revokes old session without touching new session
+00:17 +8: /workspace/Ventio/packages/ventio_native_client/test/administration/durable_logout_integration_test.dart: Unconfirmed logout response retains pending revocation
+00:17 +9: /workspace/Ventio/packages/ventio_native_client/test/administration/durable_logout_integration_test.dart: Interrupted logout resumes cleanup
+00:17 +10: /workspace/Ventio/packages/ventio_native_client/test/administration/durable_logout_integration_test.dart: Pending cleanup blocks online and offline sign-in
+00:17 +11: /workspace/Ventio/packages/ventio_native_client/test/administration/durable_logout_integration_test.dart: Concurrent revocation flush sends only one request
+00:17 +12: loading /workspace/Ventio/packages/ventio_native_client/test/administration/durable_logout_storage_test.dart
+00:17 +12: /workspace/Ventio/packages/ventio_native_client/test/administration/durable_logout_storage_test.dart: Session cleanup preserves enrollment and TLS certificate
+00:17 +13: /workspace/Ventio/packages/ventio_native_client/test/administration/durable_logout_storage_test.dart: Pending revocations survive vault recreation
+00:17 +14: /workspace/Ventio/packages/ventio_native_client/test/administration/durable_logout_storage_test.dart: Concurrent queue changes preserve pending sessions
+00:17 +15: /workspace/Ventio/packages/ventio_native_client/test/administration/durable_logout_storage_test.dart: Logout pending marker survives vault recreation
+00:17 +16: /workspace/Ventio/packages/ventio_native_client/test/administration/durable_logout_storage_test.dart: Storage failure preserves logout pending marker
+00:17 +17: loading /workspace/Ventio/packages/ventio_native_client/test/administration/maintenance_request_page_test.dart
+00:18 +17: /workspace/Ventio/packages/ventio_native_client/test/administration/maintenance_request_page_test.dart: (setUpAll)
+00:18 +17: /workspace/Ventio/packages/ventio_native_client/test/administration/maintenance_request_page_test.dart: Maintenance form saves a visibly pending local request
+00:20 +18: /workspace/Ventio/packages/ventio_native_client/test/administration/maintenance_request_page_test.dart: (tearDownAll)
+00:20 +18: loading /workspace/Ventio/packages/ventio_native_client/test/administration/role_administration_page_test.dart
+00:20 +18: /workspace/Ventio/packages/ventio_native_client/test/administration/role_administration_page_test.dart: Creates roles, grants permissions and assigns branch users
+00:22 +19: loading /workspace/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart
+00:23 +19: /workspace/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session restores after vault restart without password
+00:26 +20: /workspace/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Shorter Host policy bounds remembered and password offline access
+00:32 +21: /workspace/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:34 +22: /workspace/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:37 +23: /workspace/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session rejects pending logout and clock rollback
+00:40 +24: /workspace/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Login token write failure clears partial session
+00:43 +25: /workspace/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Login offline write failure clears partial session
+00:46 +26: /workspace/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Failed cleanup leaves durable marker and reopened vault recovers
+00:49 +27: /workspace/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Late login cannot restore logged-out session
+00:53 +28: /workspace/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Late refresh cannot restore logged-out authorization
+00:53 +29: /workspace/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Account invalidation blocks an in-flight refresh
+00:53 +30: /workspace/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Account invalidation notifies UI even if secure storage fails
+00:53 +31: /workspace/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Valid refresh updates expiry without replacing token
+00:53 +32: loading /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart
+00:54 +32: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: (setUpAll)
+00:54 +32: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:56 +33: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Removal is blocked by unresolved extension commands
+00:56 +34: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Extension Studio builds and exports a bounded report
+00:57 +35: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Extension Studio builds and exports a declarative print format
+00:58 +36: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated form round-trips long text and table rows
+00:58 +37: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Typed child grid edits rows and queues the parent atomically
+00:59 +38: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated forms preview numbers without standalone identity enforcement
+01:00 +39: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Host-backed generated forms show provisional document names
+01:00 +40: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated form applies defaults and enforces field precision
+01:00 +41: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated forms display creation defaults and preserve historical omissions
+01:00 +42: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated typed form preserves optional boolean states and explicit null defaults
+01:01 +43: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder requires and saves decimal precision for new fields
+01:03 +44: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder adds and reorders optional custom fields used by generated records
+01:04 +45: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder verifies Host and saves an exact granted scope
+01:04 +46: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Users administration entry depends on the Host user permission, not device mode
+01:05 +47: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Host overview and role admin entries require exact scoped permissions
+01:05 +48: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Host device entry follows scoped user permissions, independent of device role
+01:06 +49: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: local diagnostics and Host settings are available before authentication
+01:06 +50: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Host Settings binds a legacy profile to the authenticated admin device
+01:06 +51: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Host Settings rejects a mismatched saved device identity
+01:07 +52: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Client enrollment entry is available without deriving permissions from device role
+01:07 +53: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: durable synchronization queue is available in the integrated app
+01:07 +54: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Changed Host profile identity stops sync before queue attempts
+01:07 +55: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder browses scoped approved packages and installs a draft
+01:08 +56: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder creates, previews, activates and runs a generated DocType
+01:11 +57: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Field editor configures Host-granted field permissions
+01:12 +58: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: DocType Builder authors a validated migration step
+01:12 +59: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: DocType Builder saves declarative numbering settings
+01:13 +60: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Governed operation commands persist and recover from the local queue
+01:13 +61: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: DocType Builder authors a typed child DocType
+01:15 +62: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Conflict review seeds a merge from the selected Host values
+01:15 +63: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Dynamic records read from Host and stay branch scoped
+01:16 +64: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Offline record saves enqueue a durable Host command
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+The finder "Found 0 widgets with text "Open records" (considering only hit-testable widgets with a
+RenderBox): []" (used in a call to "tap()") could not find any matching widgets.
+
+When the exception was thrown, this was the stack:
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2095:7)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1947:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1080:7)
+#3      main.<anonymous closure> (file:///workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:4185:18)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  Offline record saves enqueue a durable Host command
+════════════════════════════════════════════════════════════════════════════════════════════════════
+01:17 +64 -1: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Offline record saves enqueue a durable Host command [E]
+  Test failed. See exception logs above.
+  The test description was: Offline record saves enqueue a durable Host command
+  
+01:17 +64 -1: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Host read denial hides cached records until an authorized refresh succeeds
+01:18 +65 -1: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Host field masks hide details and persist per identity
+01:18 +66 -1: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Startup recovers a saved record missing its queued command
+01:18 +67 -1: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder saves an explicitly selected extension dependency
+01:19 +68 -1: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder saves configured list columns and form order
+01:21 +69 -1: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated details follow the configured detail fields
+01:21 +70 -1: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Printing refreshes an accepted record from its exact Host scope
+Helvetica-Bold has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+01:21 +71 -1: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Amend queues a local draft copy for a cancelled document
+01:21 +72 -1: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: The full builder setup flow fits a phone-sized viewport
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: null
+  Actual: FlutterError:<A RenderFlex overflowed by 98 pixels on the right.>
+after opening DocType editor
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:5493:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart line 5493
+The test description was:
+  The full builder setup flow fits a phone-sized viewport
+════════════════════════════════════════════════════════════════════════════════════════════════════
+01:23 +72 -2: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: The full builder setup flow fits a phone-sized viewport [E]
+  Test failed. See exception logs above.
+  The test description was: The full builder setup flow fits a phone-sized viewport
+  
+01:23 +72 -2: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated record list and form fit a phone-sized viewport
+01:23 +73 -2: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated forms follow configured order and preserve hidden values
+01:23 +74 -2: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Standalone Extension Builder creates and runs local data with networking disabled
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+The finder "Found 0 widgets with text "Updated desk lamp" (ignoring all but first) (considering only
+hit-testable widgets with a RenderBox): []" (used in a call to "tap()") could not find any matching
+widgets.
+
+When the exception was thrown, this was the stack:
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2095:7)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1947:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1080:7)
+#3      main.<anonymous closure> (file:///workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:6028:20)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  Standalone Extension Builder creates and runs local data with networking disabled
+════════════════════════════════════════════════════════════════════════════════════════════════════
+01:31 +74 -3: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Standalone Extension Builder creates and runs local data with networking disabled [E]
+  Test failed. See exception logs above.
+  The test description was: Standalone Extension Builder creates and runs local data with networking disabled
+  
+01:31 +74 -3: /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: (tearDownAll)
+01:31 +74 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_builder/stage026_application_preview_test.dart
+01:32 +74 -3: /workspace/Ventio/packages/ventio_native_client/test/application_builder/stage026_application_preview_test.dart: (setUpAll)
+01:32 +74 -3: /workspace/Ventio/packages/ventio_native_client/test/application_builder/stage026_application_preview_test.dart: application preview edits only synthetic form state and exits without writes
+01:34 +75 -3: /workspace/Ventio/packages/ventio_native_client/test/application_builder/stage026_application_preview_test.dart: (tearDownAll)
+01:34 +75 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_builder/stage025_application_installation_ui_test.dart
+01:35 +75 -3: /workspace/Ventio/packages/ventio_native_client/test/application_builder/stage025_application_installation_ui_test.dart: (setUpAll)
+01:35 +75 -3: /workspace/Ventio/packages/ventio_native_client/test/application_builder/stage025_application_installation_ui_test.dart: valid local package installs as a visible draft app
+01:38 +76 -3: /workspace/Ventio/packages/ventio_native_client/test/application_builder/stage025_application_installation_ui_test.dart: (tearDownAll)
+01:38 +76 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_builder/stage022_version_history_test.dart
+01:39 +76 -3: /workspace/Ventio/packages/ventio_native_client/test/application_builder/stage022_version_history_test.dart: (setUpAll)
+01:39 +76 -3: /workspace/Ventio/packages/ventio_native_client/test/application_builder/stage022_version_history_test.dart: Extension Studio releases and labels a local draft version
+01:40 +77 -3: /workspace/Ventio/packages/ventio_native_client/test/application_builder/stage022_version_history_test.dart: (tearDownAll)
+01:40 +77 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_builder/stage023_dependency_package_preview_test.dart
+01:41 +77 -3: /workspace/Ventio/packages/ventio_native_client/test/application_builder/stage023_dependency_package_preview_test.dart: (setUpAll)
+01:41 +77 -3: /workspace/Ventio/packages/ventio_native_client/test/application_builder/stage023_dependency_package_preview_test.dart: package review shows actionable missing dependency without network
+01:43 +78 -3: /workspace/Ventio/packages/ventio_native_client/test/application_builder/stage023_dependency_package_preview_test.dart: package review shows platform requirement and blocks incompatible install
+01:44 +79 -3: /workspace/Ventio/packages/ventio_native_client/test/application_builder/stage023_dependency_package_preview_test.dart: (tearDownAll)
+01:44 +79 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart
+01:44 +79 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: (setUpAll)
+01:44 +79 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Extension metadata and lifecycle survive database reopen
+01:44 +80 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Supported field values and explicit null survive SQLite reopen
+01:45 +81 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: currentDate defaults are deterministic on record and child creation
+01:45 +82 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Adding a default does not rewrite historical records during reads or edits
+01:45 +83 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Official inventory package stores provisional offline creates and edits across SQLite restart
+01:45 +84 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Saved report definitions persist and export with package labels
+01:45 +85 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Saved print formats persist and export with English package labels
+01:45 +86 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Accepted governed operation receipt reconciles status and official number
+01:45 +87 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Amend stores and reconciles a durable local draft copy
+01:45 +88 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Draft delete tombstones are hidden and rejected pending deletes restore
+01:45 +89 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Module identifiers are validated and duplicate installs fail closed
+01:45 +90 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Long text and table values survive SQLite record restart
+01:45 +91 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Typed child rows validate references and survive SQLite restart
+01:45 +92 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Field defaults persist and read-only fields reject client changes
+01:45 +93 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Naming series drafts use a provisional label without client input
+01:45 +94 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Host scope profile persists across a database reopen
+01:45 +95 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Version-five stores migrate scoped Host record denial state
+01:46 +96 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Host receipts and refreshes preserve provisional offline edits
+01:46 +97 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Host field masks scrub cached values and constrain partial edits
+01:46 +98 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Conflict and rejection receipts preserve the local draft
+01:46 +99 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Conflict can explicitly adopt the latest Host snapshot
+01:46 +100 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Host record imports remain isolated by exact branch scope
+01:46 +101 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: A local extension exports a bounded declarative package
+01:46 +102 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: A declarative package installs atomically and upgrades saved records
+01:46 +103 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: A package requiring a newer platform is rejected before install
+01:46 +104 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Version-one local databases gain an empty dependency manifest
+01:46 +105 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Version-four record data survives the conflict snapshot migration
+01:46 +106 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Dependencies enforce install order and compatible versions
+01:46 +107 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Dependency cycles and missing versions are rejected
+01:46 +108 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Two independent extensions use the same generated data engine
+01:46 +109 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: DocType names are unique within a module and isolated across modules
+01:46 +110 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: An extension cannot declare permissions outside its namespace
+01:46 +111 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Records are scoped by organization, company and branch
+01:46 +112 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Record updates use optimistic revisions and preserve scope
+01:46 +113 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Search filters before paging when a DocType exceeds one thousand rows
+01:48 +114 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Record filters and ordering run in SQLite using declared fields
+01:49 +115 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Search treats user wildcards as literal text
+01:49 +116 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Local record engine enforces each DocType operation declaration
+01:49 +117 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Relationships cannot cross organization, company or branch scope
+01:49 +118 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom fields persist in an owner-bound overlay without rewriting base metadata
+01:49 +119 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom field collisions and invalid overlays roll back atomically
+01:49 +120 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom-field overlay writes require the authenticated local owner
+01:54 +121 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom field order and values survive SQLite reopen
+01:54 +122 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom-field removal permits unused fields and rejects stored keys
+01:55 +123 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Version-fifteen local stores gain the empty custom-field overlay column
+01:55 +124 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Schema upgrades preserve records and reject destructive changes
+01:55 +125 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Reviewed rename and default migrations transform saved records
+01:55 +126 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Schema preview reports record impact and blockers before applying
+01:55 +127 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Interrupted schema migration rolls back all records and metadata
+01:55 +128 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Reference target change is previewed and rejected without data loss
+01:55 +129 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Migration history is checksummed, durable, and not replayed
+01:55 +130 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Data migrations wait for unresolved Host commands
+01:55 +131 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Numeric validation and schema upgrades preserve saved records
+01:55 +132 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Patterns and cross-field rules reject direct SQLite writes atomically
+01:55 +133 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Text length validation blocks destructive schema tightening
+01:55 +134 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Removal refuses to destroy data; disable keeps it readable offline
+01:55 +135 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: (tearDownAll)
+01:55 +135 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/host_extension_packages_test.dart
+01:56 +135 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/host_extension_packages_test.dart: Session verification uses explicit credential without changing vault
+01:56 +136 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/host_extension_packages_test.dart: Lists, verifies, and reviews a durable Host candidate
+01:56 +137 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/host_extension_packages_test.dart: Discovers the authenticated Host scope without trusting local claims
+01:56 +138 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/host_extension_packages_test.dart: Lists Host roles for the requested exact branch
+01:56 +139 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/host_extension_packages_test.dart: Rejects a role snapshot returned for another branch
+01:56 +140 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/host_extension_packages_test.dart: Sends role changes through the explicit Host routes
+01:56 +141 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/host_extension_packages_test.dart: Submits candidates and installs only verified approved packages
+01:56 +142 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/host_extension_packages_test.dart: Lists only validated approved package summaries with a bounded cursor
+01:56 +143 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/host_extension_packages_test.dart: Rejects malformed approved registry summaries
+01:56 +144 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/host_extension_packages_test.dart: Rejects a package whose Host digest does not match its metadata
+01:56 +145 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/host_extension_packages_test.dart: Queries bounded Host records with explicit filters and paging
+01:56 +146 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/host_extension_packages_test.dart: Record query sends an exact Host record selector
+01:56 +147 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/host_extension_packages_test.dart: Record query sends a keyset continuation cursor
+01:56 +148 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/host_extension_packages_test.dart: Report query sends fixed metadata selectors and parses exact results
+01:56 +149 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/host_extension_review_page_test.dart
+01:57 +149 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/host_extension_review_page_test.dart: Authorized Host operator reviews and approves a candidate
+01:58 +150 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/host_extension_review_page_test.dart: Candidate submitter cannot approve from the review UI
+01:58 +151 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/host_extension_review_page_test.dart: Organization Owner can review their own submitted module
+01:58 +152 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage023_extension_dependencies_test.dart
+01:59 +152 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage023_extension_dependencies_test.dart: (setUpAll)
+01:59 +152 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage023_extension_dependencies_test.dart: chain and diamond resolve to one deterministic activation order
+01:59 +153 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage023_extension_dependencies_test.dart: candidate preview reports missing, incompatible and malformed requirements offline
+01:59 +154 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage023_extension_dependencies_test.dart: candidate graph cycles are reported with the dependency path
+01:59 +155 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage023_extension_dependencies_test.dart: (tearDownAll)
+01:59 +155 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage030_removal_data_protection_test.dart
+02:00 +155 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage030_removal_data_protection_test.dart: (setUpAll)
+02:00 +155 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage030_removal_data_protection_test.dart: retention and attachment impact are visible; archive is verified
+02:03 +156 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage030_removal_data_protection_test.dart: purge requires confirmation and failure leaves records intact
+02:06 +157 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage030_removal_data_protection_test.dart: direct persistence purge rejects an unverified archive
+02:09 +158 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage030_removal_data_protection_test.dart: purge rejects records changed after archive creation
+02:12 +159 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage030_removal_data_protection_test.dart: dependent applications block destructive data purge
+02:15 +160 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage030_removal_data_protection_test.dart: (tearDownAll)
+02:15 +160 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage036_application_cloning_test.dart
+02:16 +160 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage036_application_cloning_test.dart: (setUpAll)
+02:16 +160 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage036_application_cloning_test.dart: clone remaps internal identity, retains dependencies and excludes records
+02:16 +161 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage036_application_cloning_test.dart: namespace collisions and invalid clone targets fail before mutation
+02:16 +162 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage036_application_cloning_test.dart: clone persistence rejects an existing identity atomically
+02:16 +163 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage036_application_cloning_test.dart: clone preview reports separately stored customization overlays
+02:16 +164 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage036_application_cloning_test.dart: (tearDownAll)
+02:16 +164 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage014_numbering_test.dart
+02:17 +164 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage014_numbering_test.dart: (setUpAll)
+02:17 +164 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage014_numbering_test.dart: S014-AC01 prefix padding and optional date formatting
+02:20 +165 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage014_numbering_test.dart: S014-AC02 scopes isolate branch application DocType and workspace
+02:29 +166 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage014_numbering_test.dart: S014-AC03 concurrent allocations are unique
+02:35 +167 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage014_numbering_test.dart: S014-AC04 counters persist after reopening SQLite
+02:41 +168 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage014_numbering_test.dart: S014-AC05 failed record transaction rolls counter back
+02:44 +169 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage014_numbering_test.dart: S014-AC06 monthly period changes and safe explicit reset
+02:47 +170 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage014_numbering_test.dart: S014-AC07 invalid and changed duplicate configuration is rejected
+02:50 +171 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage014_numbering_test.dart: S014-AC08 sequence exhaustion does not wrap
+02:53 +172 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage014_numbering_test.dart: S014-AC09 assigned numbers are immutable on update
+02:56 +173 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage014_numbering_test.dart: S014-AC10 preview does not consume the production sequence
+02:59 +174 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage014_numbering_test.dart: preview and allocation agree when the next candidate is occupied
+03:02 +175 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage014_numbering_test.dart: S014-AC13 reset periods require distinguishing date components
+03:05 +176 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage014_numbering_test.dart: S014-AC14 series ID cannot bypass allocation history
+03:08 +177 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage014_numbering_test.dart: S014-AC15 reuse_latest checks the entire organization scope
+03:11 +178 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage014_numbering_test.dart: S014-AC16 schema upgrades reject legacy collisions atomically
+03:13 +179 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage014_numbering_test.dart: S014-AC17 legacy provisional names do not consume display numbers
+03:16 +180 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage014_numbering_test.dart: S014-AC12 reuse_latest only reclaims the latest deleted value
+03:19 +181 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage014_numbering_test.dart: (tearDownAll)
+03:19 +181 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage029_update_rollback_test.dart
+03:20 +181 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage029_update_rollback_test.dart: (setUpAll)
+03:20 +181 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage029_update_rollback_test.dart: reversible fixture restores version, schema, records and state
+03:20 +182 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage029_update_rollback_test.dart: post-update writes block rollback and remain intact
+03:20 +183 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage029_update_rollback_test.dart: details UI explains and confirms the safe loss window
+03:22 +184 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage029_update_rollback_test.dart: missing and corrupt recovery points fail closed
+03:22 +185 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage029_update_rollback_test.dart: interrupted rollback is atomic and can be retried
+03:22 +186 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage029_update_rollback_test.dart: (tearDownAll)
+03:22 +186 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage022_application_versions_test.dart
+03:23 +186 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage022_application_versions_test.dart: (setUpAll)
+03:23 +186 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage022_application_versions_test.dart: versions sort numerically and invalid semantic versions fail closed
+03:23 +187 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage022_application_versions_test.dart: canonical release digest is stable and release rows are immutable
+03:23 +188 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage022_application_versions_test.dart: draft edits preserve released identity and higher versions append
+03:23 +189 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage022_application_versions_test.dart: release history and immutable snapshot survive database reopen
+03:23 +190 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage022_application_versions_test.dart: schema v21 upgrades to current schema without data loss
+03:23 +191 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage022_application_versions_test.dart: (tearDownAll)
+03:23 +191 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage013_calculations_test.dart
+03:24 +191 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage013_calculations_test.dart: (setUpAll)
+03:24 +191 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage013_calculations_test.dart: exact calculations recompute with inputs and preserve row identity
+03:30 +192 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage013_calculations_test.dart: inexact precision and unsupported formula are rejected atomically
+03:33 +193 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage013_calculations_test.dart: reordered child rows without identities retain identity by row content
+03:36 +194 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage013_calculations_test.dart: ambiguous identity-free child update fails without mutation
+03:39 +195 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage013_calculations_test.dart: (tearDownAll)
+03:39 +195 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage035_application_templates_test.dart
+03:40 +195 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage035_application_templates_test.dart: (setUpAll)
+03:40 +195 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage035_application_templates_test.dart: template creates editable independent drafts with unique namespaces
+03:40 +196 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage035_application_templates_test.dart: invalid template IDs and application placeholders are rejected
+03:40 +197 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage035_application_templates_test.dart: template creation cannot replace an existing application ID
+03:40 +198 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage035_application_templates_test.dart: exported template instance installs and opens after restart
+03:40 +199 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage035_application_templates_test.dart: (tearDownAll)
+03:40 +199 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart
+03:41 +199 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: (setUpAll)
+03:41 +199 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: fresh local store creates the combined v25 schema
+03:41 +200 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+03:50 +201 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades independent S010 v17 to v25 without losing local data
+03:59 +202 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades independent S014 v17 to v25 without losing local data
+04:08 +203 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades S010-only v18 to v25 without losing local data
+04:17 +204 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v20 to v25 without losing local data
+04:25 +205 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: (tearDownAll)
+04:25 +205 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage012_hierarchy_test.dart
+04:26 +205 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage012_hierarchy_test.dart: (setUpAll)
+04:26 +205 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage012_hierarchy_test.dart: hierarchy metadata survives package export and install
+04:29 +206 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage012_hierarchy_test.dart: declarative hierarchy validates and survives restart
+04:35 +207 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage012_hierarchy_test.dart: moves preserve descendants and reject cycles and depth overflow
+04:39 +208 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage012_hierarchy_test.dart: parent selector excludes self, descendants, and depth overflow
+04:42 +209 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage012_hierarchy_test.dart: missing and cross-scope parents fail; non-leaf deletion is restricted
+04:44 +210 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage012_hierarchy_test.dart: invalid legacy graph cannot activate hierarchy schema partially
+04:47 +211 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage012_hierarchy_test.dart: native parent selector only shows valid hierarchy choices
+04:52 +212 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage012_hierarchy_test.dart: concurrent opposing moves cannot commit a cycle
+04:57 +213 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage012_hierarchy_test.dart: (tearDownAll)
+04:57 +213 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart
+04:58 +213 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: (setUpAll)
+04:58 +213 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: unique and composite constraints enforce case, null and sanitized failures
+04:58 +214 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+04:59 +215 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: references enforce target type, exact scope and prevent target deletion
+04:59 +216 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: deletion scans references in typed child rows
+04:59 +217 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: application service route cannot bypass standalone unique checks
+05:02 +218 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: schema upgrade with existing collisions rolls back metadata and activation
+05:02 +219 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: invalid unique declarations are rejected before schema mutation
+05:02 +220 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: (tearDownAll)
+05:02 +220 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage011_child_tables_test.dart
+05:02 +220 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage011_child_tables_test.dart: (setUpAll)
+05:02 +220 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage011_child_tables_test.dart: owned child IDs survive reorder, edit, reopen, and parent update
+05:08 +221 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage011_child_tables_test.dart: invalid child update rolls back parent and child values
+05:11 +222 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage011_child_tables_test.dart: v19 local child rows receive stable IDs during upgrade
+05:20 +223 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage011_child_tables_test.dart: child IDs cannot be supplied or transferred across parents
+05:23 +224 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage011_child_tables_test.dart: empty and maximum bounded child lists persist; oversized input fails
+05:26 +225 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage011_child_tables_test.dart: parent soft deletion keeps child ownership inside the parent record
+05:29 +226 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage011_child_tables_test.dart: (tearDownAll)
+05:29 +226 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage028_application_updates_test.dart
+05:30 +226 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage028_application_updates_test.dart: (setUpAll)
+05:30 +226 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage028_application_updates_test.dart: preflights and atomically upgrades populated data with a durable recovery point
+05:30 +227 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage028_application_updates_test.dart: failed migration rolls back version, records and recovery point
+05:30 +228 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage028_application_updates_test.dart: activation failure rolls back package, migration and recovery point
+05:30 +229 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage028_application_updates_test.dart: rejects tampered, incompatible and repeated-content versions safely
+05:30 +230 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage028_application_updates_test.dart: (tearDownAll)
+05:30 +230 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage024_version_compatibility_test.dart
+05:31 +230 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage024_version_compatibility_test.dart: (setUpAll)
+05:31 +230 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage024_version_compatibility_test.dart: accepts boundary and older supported platform API requirements
+05:31 +231 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage024_version_compatibility_test.dart: rejects newer API requirement before changing an installed package
+05:31 +232 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage024_version_compatibility_test.dart: fails closed for future formats, unknown capabilities and malformed packages
+05:31 +233 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage024_version_compatibility_test.dart: (tearDownAll)
+05:31 +233 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage032_customization_package_test.dart
+05:32 +233 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage032_customization_package_test.dart: (setUpAll)
+05:32 +233 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage032_customization_package_test.dart: canonical overlay package round-trips and applies without changing base
+05:32 +234 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage032_customization_package_test.dart: field ID conflict fails before base or local metadata changes
+05:32 +235 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage032_customization_package_test.dart: rejects tampering and incompatible base digest
+05:32 +236 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage032_customization_package_test.dart: (tearDownAll)
+05:32 +236 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage021_application_creation_test.dart
+05:33 +236 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage021_application_creation_test.dart: (setUpAll)
+05:33 +236 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage021_application_creation_test.dart: create and edit a local draft with owned DocTypes across reopen
+05:33 +237 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage021_application_creation_test.dart: duplicate and reserved platform IDs are rejected
+05:33 +238 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage021_application_creation_test.dart: manifest rejects malformed declarative entry points
+05:33 +239 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage021_application_creation_test.dart: (tearDownAll)
+05:33 +239 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage031_application_removal_test.dart
+05:34 +239 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage031_application_removal_test.dart: (setUpAll)
+05:34 +239 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage031_application_removal_test.dart: uninstall hides runtime catalog and compatible package reinstalls retained data
+05:40 +240 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage031_application_removal_test.dart: dependent application blocks uninstall and remains unaffected
+05:43 +241 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage031_application_removal_test.dart: (tearDownAll)
+05:43 +241 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage025_application_installation_test.dart
+05:44 +241 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage025_application_installation_test.dart: (setUpAll)
+05:44 +241 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage025_application_installation_test.dart: exports, imports, installs, opens and activates after restart
+05:44 +242 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage025_application_installation_test.dart: tampering is rejected and leaves an existing install unchanged
+05:44 +243 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage025_application_installation_test.dart: removing checksum cannot silently downgrade a current package
+05:44 +244 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage025_application_installation_test.dart: same version content conflicts and missing dependencies do not install
+05:44 +245 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage025_application_installation_test.dart: failed activation rolls back and keeps package as a draft
+05:44 +246 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage025_application_installation_test.dart: (tearDownAll)
+05:44 +246 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart
+05:45 +246 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart: (setUpAll)
+05:45 +246 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart: many-to-many CRUD persists stable target IDs across reopen
+05:45 +247 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart: S010-RC01: package export and import preserve relationship metadata
+05:46 +248 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart: S010-RC02: relationship IDs are scoped by source DocType
+05:46 +249 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart: S010-RC04: schema changes ignore links owned by another source DocType
+05:46 +250 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart: S010-RC03: unlink authorizes both live local endpoints
+05:46 +251 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart: version sixteen database upgrade creates relationship storage
+05:46 +252 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart: version seventeen links migrate with source DocType identity
+05:46 +253 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart: one-to-one and one-to-many enforce bounded endpoint cardinality
+05:46 +254 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart: restrict and configured cascade are atomic on endpoint deletion
+05:46 +255 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart: relationship rollback preserves attachments and successful cascade cleans both
+05:49 +256 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart: wrong-type, missing, deleted and cross-scope targets are rejected
+05:49 +257 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart: cross-scope reads cannot reveal relationship targets
+05:49 +258 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart: concurrent one-to-one writers cannot both commit
+05:49 +259 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart: native relationship selector displays and links local targets
+05:51 +260 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart: DocType Builder authors and persists a named relationship
+05:53 +261 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart: saved links prevent relationship removal or structural changes
+05:53 +262 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart: malformed declarations and cross-extension targets fail closed
+05:53 +263 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart: (tearDownAll)
+05:53 +263 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage033_customization_inheritance_test.dart
+05:54 +263 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage033_customization_inheritance_test.dart: (setUpAll)
+05:54 +263 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage033_customization_inheritance_test.dart: two overlays compose and disabling one restores only its base behavior
+05:54 +264 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage033_customization_inheritance_test.dart: competing field IDs are reported and failed import is atomic
+05:54 +265 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage033_customization_inheritance_test.dart: active overlays block unsafe upstream version updates
+05:54 +266 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage033_customization_inheritance_test.dart: security metadata overrides are rejected
+05:54 +267 -3: /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage033_customization_inheritance_test.dart: (tearDownAll)
+05:54 +267 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_runtime/host_backed_extension_flow_test.dart
+05:55 +267 -3: /workspace/Ventio/packages/ventio_native_client/test/application_runtime/host_backed_extension_flow_test.dart: (setUpAll)
+05:55 +267 -3: /workspace/Ventio/packages/ventio_native_client/test/application_runtime/host_backed_extension_flow_test.dart: real Host accepts offline client writes and serves the upgraded package to another device
+  Skip: Requires the real Windows Host process integration runner.
+05:55 +267 ~1 -3: /workspace/Ventio/packages/ventio_native_client/test/application_runtime/host_backed_extension_flow_test.dart: (tearDownAll)
+05:55 +267 ~1 -3: loading /workspace/Ventio/packages/ventio_native_client/test/application_runtime/print_format_renderer_test.dart
+05:55 +267 ~1 -3: /workspace/Ventio/packages/ventio_native_client/test/application_runtime/print_format_renderer_test.dart: PDF renderer creates a printable document from validated plain values
+Helvetica-Bold has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Unable to find a font to draw "ا" (U+627) try to provide a TextStyle.fontFallback
+Unable to find a font to draw "ل" (U+644) try to provide a TextStyle.fontFallback
+Unable to find a font to draw "ع" (U+639) try to provide a TextStyle.fontFallback
+Unable to find a font to draw "ر" (U+631) try to provide a TextStyle.fontFallback
+Unable to find a font to draw "ب" (U+628) try to provide a TextStyle.fontFallback
+Unable to find a font to draw "ي" (U+64a) try to provide a TextStyle.fontFallback
+Unable to find a font to draw "ة" (U+629) try to provide a TextStyle.fontFallback
+Unable to find a font to draw "ا" (U+627) try to provide a TextStyle.fontFallback
+Unable to find a font to draw "ل" (U+644) try to provide a TextStyle.fontFallback
+Unable to find a font to draw "ع" (U+639) try to provide a TextStyle.fontFallback
+Unable to find a font to draw "ر" (U+631) try to provide a TextStyle.fontFallback
+Unable to find a font to draw "ب" (U+628) try to provide a TextStyle.fontFallback
+Unable to find a font to draw "ي" (U+64a) try to provide a TextStyle.fontFallback
+Unable to find a font to draw "ة" (U+629) try to provide a TextStyle.fontFallback
+05:56 +268 ~1 -3: /workspace/Ventio/packages/ventio_native_client/test/application_runtime/print_format_renderer_test.dart: PDF renderer prints bounded child rows as a fixed table
+Helvetica-Bold has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+05:56 +269 ~1 -3: /workspace/Ventio/packages/ventio_native_client/test/application_runtime/print_format_renderer_test.dart: Host print snapshot must match exact record, revision and approved package
+05:56 +270 ~1 -3: loading /workspace/Ventio/packages/ventio_native_client/test/database/app_database_test.dart
+05:56 +270 ~1 -3: /workspace/Ventio/packages/ventio_native_client/test/database/app_database_test.dart: local database backend selection uses SQLite FFI for Windows and additional desktop platforms
+05:56 +271 ~1 -3: /workspace/Ventio/packages/ventio_native_client/test/database/app_database_test.dart: local database backend selection uses platform SQLite on Android and iOS
+05:56 +272 ~1 -3: /workspace/Ventio/packages/ventio_native_client/test/database/app_database_test.dart: local database backend selection fails closed for targets without a supported SQLite backend
+05:56 +273 ~1 -3: loading /workspace/Ventio/packages/ventio_native_client/test/database/local_command_queue_test.dart
+05:57 +273 ~1 -3: /workspace/Ventio/packages/ventio_native_client/test/database/local_command_queue_test.dart: (setUpAll)
+05:57 +273 ~1 -3: /workspace/Ventio/packages/ventio_native_client/test/database/local_command_queue_test.dart: Core command and Host receipt examples remain wire-compatible
+05:57 +274 ~1 -3: /workspace/Ventio/packages/ventio_native_client/test/database/local_command_queue_test.dart: Original envelope, ID, and pending state survive close and reopen
+05:57 +275 ~1 -3: /workspace/Ventio/packages/ventio_native_client/test/database/local_command_queue_test.dart: Generic delete intent survives queue restart as a provisional command
+05:57 +276 ~1 -3: /workspace/Ventio/packages/ventio_native_client/test/database/local_command_queue_test.dart: Child rows stay inside the parent command after queue restart
+05:57 +277 ~1 -3: /workspace/Ventio/packages/ventio_native_client/test/database/local_command_queue_test.dart: Duplicate command IDs cannot overwrite the original intent
+05:57 +278 ~1 -3: /workspace/Ventio/packages/ventio_native_client/test/database/local_command_queue_test.dart: Unresolved extension commands block removal of their module
+05:57 +279 ~1 -3: /workspace/Ventio/packages/ventio_native_client/test/database/local_command_queue_test.dart: Restart after an interrupted send keeps the command pending
+05:57 +280 ~1 -3: /workspace/Ventio/packages/ventio_native_client/test/database/local_command_queue_test.dart: Abrupt child-process exit preserves the pending command for recovery
+05:57 +280 ~1 -4: /workspace/Ventio/packages/ventio_native_client/test/database/local_command_queue_test.dart: Abrupt child-process exit preserves the pending command for recovery [E]
+  ProcessException: No such file or directory
+    Command: dart run test/support/crash_after_attempt.dart /tmp/ventio_queue_test_EMBQMN/client.sqlite3 1e1440d9-72aa-4b84-8c53-bb5856c675a5
+  dart:io                                             Process.run
+  test/database/local_command_queue_test.dart 232:35  main.<fn>
+  ===== asynchronous gap ===========================
+  dart:io                                             Process.run
+  test/database/local_command_queue_test.dart 232:35  main.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                          _CustomZone.registerUnaryCallback
+  test/database/local_command_queue_test.dart 229:24  main.<fn>
+  
+05:57 +280 ~1 -4: /workspace/Ventio/packages/ventio_native_client/test/database/local_command_queue_test.dart: Fixture receipt persists separately and never confirms Host acceptance
+05:57 +281 ~1 -4: /workspace/Ventio/packages/ventio_native_client/test/database/local_command_queue_test.dart: A fixture receipt for another command ID is rejected
+05:57 +282 ~1 -4: /workspace/Ventio/packages/ventio_native_client/test/database/local_command_queue_test.dart: Only a Host response can resolve queue status
+05:57 +283 ~1 -4: /workspace/Ventio/packages/ventio_native_client/test/database/local_command_queue_test.dart: Host receipts resolve commands idempotently
+05:57 +284 ~1 -4: /workspace/Ventio/packages/ventio_native_client/test/database/local_command_queue_test.dart: RETRY_LATER receipts keep the same command eligible for retry
+05:57 +285 ~1 -4: /workspace/Ventio/packages/ventio_native_client/test/database/local_command_queue_test.dart: A different Host identity or scope cannot attempt queued work
+05:57 +286 ~1 -4: /workspace/Ventio/packages/ventio_native_client/test/database/local_command_queue_test.dart: (tearDownAll)
+05:57 +286 ~1 -4: loading /workspace/Ventio/packages/ventio_native_client/test/database/official_inventory_host_sqlite_integration_test.dart
+05:59 +286 ~1 -4: /workspace/Ventio/packages/ventio_native_client/test/database/official_inventory_host_sqlite_integration_test.dart: (setUpAll)
+05:59 +286 ~1 -4: /workspace/Ventio/packages/ventio_native_client/test/database/official_inventory_host_sqlite_integration_test.dart: Ventio Inventory Operations reconciles durable Windows SQLite commands with PostgreSQL Host receipts
+  Skip: Requires the explicitly enabled disposable loopback PostgreSQL test database.
+05:59 +286 ~2 -4: /workspace/Ventio/packages/ventio_native_client/test/database/official_inventory_host_sqlite_integration_test.dart: (tearDownAll)
+05:59 +286 ~2 -4: loading /workspace/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart
+05:59 +286 ~2 -4: /workspace/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: (setUpAll)
+05:59 +286 ~2 -4: /workspace/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S001 [C09,D09] unbound profiles cannot open the workspace
+05:59 +287 ~2 -4: /workspace/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S002 [K09,C09] offline draft body and stable request survive reopening
+05:59 +288 ~2 -4: /workspace/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S003 [K09,C09] a newer Host definition marks conflict without replacing local intent
+05:59 +289 ~2 -4: /workspace/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S004 [K09] unchanged base revision does not overwrite a dirty local edit
+05:59 +290 ~2 -4: /workspace/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S005 [K09] replayed matching publication can acknowledge a lost response
+06:00 +291 ~2 -4: /workspace/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S006 [K09] stale acknowledgement cannot mark an intervening edit synced
+06:00 +292 ~2 -4: /workspace/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S007 [K09] explicit rebase preserves chosen content and creates new CAS intent
+06:00 +293 ~2 -4: /workspace/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S008 [B09,C08,K09] authoritative retirement removes synced metadata and preserves drafts/conflicts
+06:00 +294 ~2 -4: /workspace/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S009 [B09,C08,C09] owner isolation covers endpoint tenant company branch and actor
+06:00 +295 ~2 -4: /workspace/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S010 [C08,F05] cached package stays owner-isolated metadata and retains its original digest inputs
+06:00 +296 ~2 -4: /workspace/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S011 [J03,K09] import command IDs and sparse source rows persist before dispatch
+06:00 +297 ~2 -4: /workspace/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S012 [J03] invalid later batch rolls back all staged jobs atomically
+06:00 +298 ~2 -4: /workspace/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S013 [J03] missing source-row mapping and oversized batch leave no retry intent
+06:00 +299 ~2 -4: /workspace/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S014 [J03,C09] another owner cannot acknowledge pending import intent
+06:00 +300 ~2 -4: /workspace/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S015 [M05,M09] operation retry IDs persist and the twenty-pending bound fails closed
+06:00 +301 ~2 -4: /workspace/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S016 [M05,M09] discarding a local retry cannot discard another owner operation
+06:00 +302 ~2 -4: /workspace/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S017 [K09,J03,C09] workspace v1 to v3 preserves pending commands and dirty CAS drafts
+06:00 +303 ~2 -4: /workspace/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S018 [J03,C09] workspace v2 to v3 preserves import correlation and commands exactly
+06:00 +304 ~2 -4: /workspace/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S019 [C09,K09] real workspace connection uses WAL FULL and foreign-key enforcement
+06:00 +305 ~2 -4: /workspace/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S020 [B09,C09,C12] invalid authoritative receive is atomic and cannot erase valid local definitions
+06:00 +306 ~2 -4: /workspace/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S021 [C08,F05,B09] imported package identity survives reopen without draft catalog normalization
+06:00 +307 ~2 -4: /workspace/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S022 [C08,F05,B09] same-version catalog substitution is rejected and preserves installed identity
+06:00 +308 ~2 -4: /workspace/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S023 [C08,F05,B09] additive v12 upgrade preserves metadata and projected tampering fails closed
+06:00 +308 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S023 [C08,F05,B09] additive v12 upgrade preserves metadata and projected tampering fails closed [E]
+  Expected: [
+              {
+                'module_id': 'com.example.wave2',
+                'doctype_name': 'Asset',
+                'schema_version': 1,
+                'metadata_json': '{"fields":[{"label":"Name","labelKey":"extension.com_example_wave2.name","maxLength":120,"name":"name","required":true,"type":"text"},{"label":"Secret","labelKey":"extension.com_example_wave2.secret","maxLength":120,"name":"secret","readPermission":"extension.com_example_wave2.asset.secret_read","required":false,"type":"text","writePermission":"extension.com_example_wave2.asset.secret_write"}],"kind":"operational","label":"Asset","labelKey":"extension.com_example_wave2.asset","moduleId":"com.example.wave2","name":"Asset","operations":["read","create","update","delete"],"permissions":{"create":"extension.com_example_wave2.asset.create","delete":"extension.com_example_wave2.asset.delete","read":"extension.com_example_wave2.asset.read","update":"extension.com_example_wave2.asset.update"},"schemaVersion":1,"ui":{"detailFields":["name","secret"],"formFields":["name","secret"],"listColumns":["name"]}}'
+              }
+            ]
+    Actual: [
+              {
+                'module_id': 'com.example.wave2',
+                'doctype_name': 'Asset',
+                'schema_version': 1,
+                'metadata_json': '{"fields":[{"label":"Name","labelKey":"extension.com_example_wave2.name","maxLength":120,"name":"name","required":true,"type":"text"},{"label":"Secret","labelKey":"extension.com_example_wave2.secret","maxLength":120,"name":"secret","readPermission":"extension.com_example_wave2.asset.secret_read","required":false,"type":"text","writePermission":"extension.com_example_wave2.asset.secret_write"}],"kind":"operational","label":"Asset","labelKey":"extension.com_example_wave2.asset","moduleId":"com.example.wave2","name":"Asset","operations":["read","create","update","delete"],"permissions":{"create":"extension.com_example_wave2.asset.create","delete":"extension.com_example_wave2.asset.delete","read":"extension.com_example_wave2.asset.read","update":"extension.com_example_wave2.asset.update"},"schemaVersion":1,"ui":{"detailFields":["name","secret"],"formFields":["name","secret"],"listColumns":["name"]}}',
+                'custom_fields_json': '[]'
+              }
+            ]
+     Which: at location [0] is {
+              'module_id': 'com.example.wave2',
+              'doctype_name': 'Asset',
+              'schema_version': 1,
+              'metadata_json': '{"fields":[{"label":"Name","labelKey":"extension.com_example_wave2.name","maxLength":120,"name":"name","required":true,"type":"text"},{"label":"Secret","labelKey":"extension.com_example_wave2.secret","maxLength":120,"name":"secret","readPermission":"extension.com_example_wave2.asset.secret_read","required":false,"type":"text","writePermission":"extension.com_example_wave2.asset.secret_write"}],"kind":"operational","label":"Asset","labelKey":"extension.com_example_wave2.asset","moduleId":"com.example.wave2","name":"Asset","operations":["read","create","update","delete"],"permissions":{"create":"extension.com_example_wave2.asset.create","delete":"extension.com_example_wave2.asset.delete","read":"extension.com_example_wave2.asset.read","update":"extension.com_example_wave2.asset.update"},"schemaVersion":1,"ui":{"detailFields":["name","secret"],"formFields":["name","secret"],"listColumns":["name"]}}',
+              'custom_fields_json': '[]'
+            } which has different length and has extra map key 'custom_fields_json'
+  
+  package:matcher                                      expect
+  package:flutter_test/src/widget_tester.dart 473:18   expect
+  test/database/wave2_workspace_store_test.dart 592:7  main.<fn>
+  
+06:00 +308 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: (tearDownAll)
+06:00 +308 ~2 -5: loading /workspace/Ventio/packages/ventio_native_client/test/database/local_transaction_safety_test.dart
+06:01 +308 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/database/local_transaction_safety_test.dart: (setUpAll)
+06:01 +308 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/database/local_transaction_safety_test.dart: local connection applies durable SQLite configuration and foreign keys
+06:01 +309 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/database/local_transaction_safety_test.dart: workspace and owner writes roll back after each constituent insert
+06:07 +310 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/database/local_transaction_safety_test.dart: package install rolls back after extension and each DocType write
+06:07 +311 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/database/local_transaction_safety_test.dart: bound SQL values remain literal and invalid metadata leaves rows intact
+06:07 +312 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/database/local_transaction_safety_test.dart: independent writers preserve definitions and reject stale record revisions
+06:08 +313 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/database/local_transaction_safety_test.dart: (tearDownAll)
+06:08 +313 ~2 -5: loading /workspace/Ventio/packages/ventio_native_client/test/diagnostics/local_diagnostics_test.dart
+06:08 +313 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/diagnostics/local_diagnostics_test.dart: (setUpAll)
+06:08 +313 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/diagnostics/local_diagnostics_test.dart: persists safe structured events across a local database reopen
+06:08 +314 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/diagnostics/local_diagnostics_test.dart: persists pairing reconciliation identity without a pairing secret
+06:08 +315 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/diagnostics/local_diagnostics_test.dart: sanitizes credential formats and private paths in stored export
+06:08 +316 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/diagnostics/local_diagnostics_test.dart: persists protected failure context locally and excludes it from export
+06:08 +317 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/diagnostics/local_diagnostics_test.dart: limits retained exception context to type and symbol
+06:08 +318 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/diagnostics/local_diagnostics_test.dart: upgrades the existing version 1 diagnostics database safely
+06:08 +319 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/diagnostics/local_diagnostics_test.dart: persists and exports every stable diagnostic category
+06:09 +320 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/diagnostics/local_diagnostics_test.dart: retention and UTF-8 event and export limits are enforced
+06:10 +321 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/diagnostics/local_diagnostics_test.dart: failed retention pruning rolls its inserted event back atomically
+06:11 +322 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/diagnostics/local_diagnostics_test.dart: diagnostics center loads and exports without Host credentials
+06:12 +323 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/diagnostics/local_diagnostics_test.dart: offline diagnostics center displays and exports a SQLite event
+06:12 +324 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/diagnostics/local_diagnostics_test.dart: (tearDownAll)
+06:12 +324 ~2 -5: loading /workspace/Ventio/packages/ventio_native_client/test/diagnostics/local_operation_diagnostics_test.dart
+06:13 +324 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/diagnostics/local_operation_diagnostics_test.dart: (setUpAll)
+06:13 +324 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/diagnostics/local_operation_diagnostics_test.dart: local SQLite failures persist a correlated safe event without committing app data
+06:13 +325 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/diagnostics/local_operation_diagnostics_test.dart: local workspace SQLite failures are captured without exposing owner input
+06:16 +326 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/diagnostics/local_operation_diagnostics_test.dart: runtime and declarative package failures have separate safe categories
+06:16 +327 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/diagnostics/local_operation_diagnostics_test.dart: diagnostic storage failure does not mask or alter a failed write
+06:16 +328 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/diagnostics/local_operation_diagnostics_test.dart: (tearDownAll)
+06:16 +328 ~2 -5: loading /workspace/Ventio/packages/ventio_native_client/test/host/client_credential_reissue_test.dart
+06:17 +328 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/client_credential_reissue_test.dart: (setUpAll)
+06:17 +328 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/client_credential_reissue_test.dart: stages first, retries acknowledgment, and preserves device identity
+06:17 +329 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/client_credential_reissue_test.dart: does not stage a replacement for a different device identity
+06:17 +330 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/client_credential_reissue_test.dart: a Host rejection clears only the staged credential
+06:17 +331 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/client_credential_reissue_test.dart: retains staged token and old token when secure activation fails
+06:17 +332 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/client_credential_reissue_test.dart: Client restarts across reissue preserve the original pending SQLite command
+06:17 +333 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/client_credential_reissue_test.dart: (tearDownAll)
+06:17 +333 ~2 -5: loading /workspace/Ventio/packages/ventio_native_client/test/host/host_credentials_test.dart
+06:18 +333 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/host_credentials_test.dart: Credentials are keyed by normalized Host origin and can be removed
+06:18 +334 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/host_credentials_test.dart: Activated renewal replaces enrollment proof, clears offline authorization and requests sign-in
+06:18 +335 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/host_credentials_test.dart: Plain HTTP is limited to exact loopback origins
+06:18 +336 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/host_credentials_test.dart: Endpoint paths, user info and query strings are rejected
+06:18 +337 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/host_credentials_test.dart: Only opaque token-shaped credentials are stored
+06:18 +338 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/host_credentials_test.dart: Staged replacements leave the active credential intact and survive expiry
+06:18 +339 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/host_credentials_test.dart: Pending operator operation reference stores no credential material
+06:18 +340 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/host_credentials_test.dart: TLS certificate pins are keyed by origin and integrity checked
+06:18 +341 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/host_credentials_test.dart: corrupt TLS pin fails closed instead of using system roots
+06:18 +342 ~2 -5: loading /workspace/Ventio/packages/ventio_native_client/test/host/host_device_management_test.dart
+06:19 +342 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/host_device_management_test.dart: HostDeviceManagementClient loads scoped inventory and reports unknown activity as null
+06:19 +343 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/host_device_management_test.dart: HostDeviceManagementClient preserves rotated credential state from Host inventory
+06:19 +344 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/host_device_management_test.dart: HostDeviceManagementClient creates a one-time Client code and revokes through Host routes
+06:19 +345 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/host_device_management_test.dart: HostDeviceManagementClient reports a Host that predates the safe pairing request route
+06:19 +346 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/host_device_management_test.dart: HostDeviceManagementClient preserves definite pre-mutation pairing failure categories
+06:19 +347 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/host_device_management_test.dart: HostDeviceManagementClient classifies a slow pairing response as an unknown outcome
+06:19 +348 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/host_device_management_test.dart: HostDeviceManagementClient rotates credentials through the authorized Host route
+06:19 +349 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/host_device_management_test.dart: HostDeviceManagementClient denies by exact user permission before network access
+06:19 +350 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/host_device_management_test.dart: HostDeviceManagementClient does not accept inventory fields that could expose secret material
+06:19 +351 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/host_device_management_test.dart: HostDeviceManagementClient preserves the Host correlation ID on errors without exposing details
+06:19 +352 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/host_device_management_test.dart: device page displays inventory and one-time pairing code
+06:20 +353 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/host_device_management_test.dart: unknown pairing outcome keeps the same durable request and target for retry
+06:21 +354 ~2 -5: /workspace/Ventio/packages/ventio_native_client/test/host/host_device_management_test.dart: device page confirms and displays a rotated credential once
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following StateError was thrown running a test:
+Bad state: Too many elements
+
+When the exception was thrown, this was the stack:
+#0      Iterable.single (dart:core/iterable.dart:696:24)
+#1      WidgetController.widget (package:flutter_test/src/controller.dart:828:30)
+#2      WidgetController.scrollUntilVisible.<anonymous closure> (package:flutter_test/src/controller.dart:2429:15)
+#5      TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#6      WidgetController.scrollUntilVisible (package:flutter_test/src/controller.dart:2427:27)
+#7      main.<anonymous closure> (file:///workspace/Ventio/packages/ventio_native_client/test/host/host_device_management_test.dart:694:18)
+<asynchronous suspension>
+#8      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#9      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The test description was:
+  device page confirms and displays a rotated credential once
+════════════════════════════════════════════════════════════════════════════════════════════════════
+06:22 +354 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_device_management_test.dart: device page confirms and displays a rotated credential once [E]
+  Test failed. See exception logs above.
+  The test description was: device page confirms and displays a rotated credential once
+  
+06:22 +354 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_device_management_test.dart: device page shows authenticated activity as a timestamp
+06:22 +355 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_device_management_test.dart: pairing can target an active Host user from its scoped list
+06:22 +356 ~2 -6: loading /workspace/Ventio/packages/ventio_native_client/test/host/host_diagnostics_test.dart
+06:23 +356 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_diagnostics_test.dart: requests recent events through the exact scoped Host API
+06:23 +357 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_diagnostics_test.dart: local permission gate rejects unauthorized users before networking
+06:23 +358 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_diagnostics_test.dart: server failure retains only stable code and correlation
+06:23 +359 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_diagnostics_test.dart: rejects an unsafe or malformed Host event response
+06:23 +360 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_diagnostics_test.dart: Diagnostics Center displays authorized Host events
+06:24 +361 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_diagnostics_test.dart: manual diagnostics refresh recovers in the same Flutter session
+06:24 +362 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_diagnostics_test.dart: Diagnostics Center runs the scoped Host readiness check
+06:25 +363 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_diagnostics_test.dart: readiness action is unavailable without scoped status grant
+06:25 +364 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_diagnostics_test.dart: readiness failure keeps a safe explanation and reference
+06:25 +365 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_diagnostics_test.dart: Host diagnostics failure shows and exports its correlation ID
+06:25 +366 ~2 -6: loading /workspace/Ventio/packages/ventio_native_client/test/host/host_organization_initializer_test.dart
+06:26 +366 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_organization_initializer_test.dart: Initializes all three display names
+06:26 +367 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_organization_initializer_test.dart: Repeated initialization does not duplicate changes
+06:26 +368 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_organization_initializer_test.dart: Existing custom names cannot be overwritten
+06:26 +369 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_organization_initializer_test.dart: Interrupted initialization resumes without duplicate changes
+06:26 +370 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_organization_initializer_test.dart: Archived organization cannot be modified
+06:26 +371 ~2 -6: loading /workspace/Ventio/packages/ventio_native_client/test/host/host_readiness_test.dart
+06:26 +371 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_readiness_test.dart: HostReadinessClient sends the authenticated exact-scope versioned readiness request
+06:27 +372 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_readiness_test.dart: HostReadinessClient uses exact host.status.read scope, independent of device role
+06:27 +373 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_readiness_test.dart: HostReadinessClient retains safe correlation on Host errors without showing raw details
+06:27 +374 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_readiness_test.dart: HostReadinessClient rejects a snapshot missing a required readiness component
+06:27 +375 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_readiness_test.dart: HostOverviewPage shows loading until Host readiness returns
+06:28 +376 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_readiness_test.dart: HostOverviewPage shows readiness states and explains where device inventory is managed
+06:28 +377 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_readiness_test.dart: HostOverviewPage does not call readiness without exact-scope status permission
+06:28 +378 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_readiness_test.dart: HostOverviewPage shows a failed readiness correlation reference
+06:28 +379 ~2 -6: loading /workspace/Ventio/packages/ventio_native_client/test/host/host_settings_page_test.dart
+06:29 +379 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_settings_page_test.dart: updates only the endpoint trust after fingerprint validation
+06:30 +380 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_settings_page_test.dart: keeps existing trust unchanged when certificate check fails
+06:30 +381 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_settings_page_test.dart: shows only permissions for the selected exact Host scope
+06:30 +382 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_settings_page_test.dart: offers local setup when no Host profile exists
+06:30 +383 ~2 -6: loading /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_draft_test.dart
+06:31 +383 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_draft_test.dart: (setUpAll)
+06:31 +383 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_draft_test.dart: Generated Host identifiers are valid and unique
+06:31 +384 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_draft_test.dart: Host setup draft survives SQLite restart
+06:31 +385 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_draft_test.dart: (tearDownAll)
+06:31 +385 ~2 -6: loading /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_migration_test.dart
+06:32 +385 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_migration_test.dart: (setUpAll)
+06:32 +385 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_migration_test.dart: Version 13 migration preserves existing Host profile
+06:32 +386 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_migration_test.dart: (tearDownAll)
+06:32 +386 ~2 -6: loading /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart
+06:33 +386 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: HostSetupOperationStatus JSON accepts the current camelCase status contract
+06:33 +387 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: HostSetupOperationStatus JSON accepts legacy PascalCase status records
+06:33 +388 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: HostSetupOperationStatus JSON rejects unknown or duplicate semantic status fields
+06:33 +389 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: Host session profile binding uses the device identity returned by the authenticated Host
+06:33 +390 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: Host session profile binding rejects a mismatched registered device identity
+06:33 +391 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: Host session profile binding rejects a non-administrator session for Host setup
+06:33 +392 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: Host session profile binding rejects a session bound to another actor or tenant
+06:33 +393 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: Local Host setup credential verification (setUpAll)
+06:33 +393 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: Local Host setup credential verification Late bootstrap verification cannot restore revoked credentials
+06:33 +394 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: Local Host setup credential verification preserves a safe Host authentication error code
+06:33 +395 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: Local Host setup credential verification preserves the Host response when bootstrap session validation fails
+06:33 +396 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: Local Host setup credential verification (tearDownAll)
+06:33 +396 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: HostSetupCoordinator verifies the persistent administrator session before consuming handoff
+06:33 +397 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: HostSetupCoordinator does not continue when UAC is cancelled
+06:33 +398 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: HostSetupCoordinator does not relaunch an older pending operation without its status record
+06:33 +399 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: HostSetupCoordinator does not relaunch a pending operation with a different scope
+06:33 +400 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: HostSetupCoordinator refuses to provision when the Flutter app is elevated
+06:33 +401 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: HostSetupCoordinator stops waiting when the broker never publishes a start status
+06:33 +402 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: HostSetupCoordinator preserves the protected result when secure persistence fails
+06:33 +403 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: HostSetupCoordinator refuses an existing service instead of provisioning over it
+06:33 +404 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: HostSetupCoordinator does not relaunch stale provisioning after an interruption
+06:33 +405 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: HostSetupCoordinator resumes a completed helper operation without launching it again
+06:33 +406 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: HostSetupCoordinator retries a confirmed PostgreSQL port collision with a new operation
+06:33 +407 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: HostSetupCoordinator binds a legacy saved profile to the verified Host device
+06:33 +408 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: HostSetupCoordinator rejects a saved profile registered to a different device
+06:33 +409 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: HostSetupCoordinator preserves the administrator handoff when Host readiness times out
+06:33 +410 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: Host setup wizard persists the scope before completion
+06:35 +411 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: Host setup failure shows a reference and exports only safe diagnostics
+06:36 +412 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: explains that LAN setup requires a trusted Windows network profile
+06:36 +413 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: exports a safe setup summary when local diagnostic storage is unavailable
+06:37 +414 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_test.dart: waits for pending scope restoration and locks its fields
+06:37 +415 ~2 -6: loading /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_windows_status_test.dart
+06:38 +415 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_setup_windows_status_test.dart: Windows can query Ventio service status without elevation
+06:38 +416 ~2 -6: loading /workspace/Ventio/packages/ventio_native_client/test/host/host_tls_probe_test.dart
+06:38 +416 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_tls_probe_test.dart: real TLS pin probes reject wrong trust and release both socket halves
+06:39 +417 ~2 -6: loading /workspace/Ventio/packages/ventio_native_client/test/host/host_transport_test.dart
+06:40 +417 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_transport_test.dart: Sends the canonical command with bearer auth and parses a receipt
+06:40 +418 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_transport_test.dart: A valid Host rejection receipt remains a Host response
+06:40 +419 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_transport_test.dart: Redirect responses are not followed
+06:40 +420 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_transport_test.dart: Authenticated Host errors retain validated correlation references
+06:40 +421 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_transport_test.dart: Mismatched Host correlation references invalidate the response
+06:40 +422 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_transport_test.dart: Remote cleartext endpoints are rejected before a request
+06:40 +423 ~2 -6: loading /workspace/Ventio/packages/ventio_native_client/test/host/host_user_management_test.dart
+06:41 +423 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_user_management_test.dart: HostUserManagementClient uses versioned routes and exact scope for user operations
+06:41 +424 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_user_management_test.dart: HostUserManagementClient accepts only a Host-generated opaque user ID on create
+06:41 +425 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_user_management_test.dart: HostUserManagementClient requires persistent exact-scope identity.users.manage grant
+06:41 +426 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_user_management_test.dart: HostUserManagementClient blocks direct management permission grants and revocations
+06:41 +427 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_user_management_test.dart: HostUserManagementClient rejects another branch and retains its correlation reference
+06:41 +428 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_user_management_test.dart: HostUserManagementClient rejects audit detail fields and preserves correlation only
+06:41 +429 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_user_management_test.dart: HostUserManagementClient accepts only the Host safe audit redaction labels
+06:41 +430 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_user_management_test.dart: HostUserManagementClient returns a safe error code and Host correlation reference
+06:41 +431 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_user_management_test.dart: UsersPermissionsPage disables actions without the exact Host grant
+06:42 +432 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_user_management_test.dart: UsersPermissionsPage creates an unprivileged user and manages scoped permissions
+06:43 +433 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_user_management_test.dart: UsersPermissionsPage keeps a confirmed grant when refresh fails and retries only the read
+06:43 +434 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_user_management_test.dart: UsersPermissionsPage does not confirm a denied grant or replace it with a list error
+06:44 +435 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_user_management_test.dart: UsersPermissionsPage preserves a created user ID across failed refresh without replaying create
+06:44 +436 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_user_management_test.dart: UsersPermissionsPage uses neutral read failure wording before any mutation
+06:44 +437 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_user_management_test.dart: UsersPermissionsPage confirms both disabling and enabling a user
+06:44 +438 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_user_management_test.dart: UsersPermissionsPage shows only allowlisted audit fields and UTC time
+06:45 +439 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/host/host_user_management_test.dart: UsersPermissionsPage masks legacy identifiers that may contain private data
+06:45 +440 ~2 -6: loading /workspace/Ventio/packages/ventio_native_client/test/platform/app_localization_test.dart
+06:45 +440 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/app_localization_test.dart: pseudo locale rebuilds UI and removal restores English
+06:46 +441 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/app_localization_test.dart: test RTL locale changes layout direction only
+06:46 +442 ~2 -6: loading /workspace/Ventio/packages/ventio_native_client/test/platform/first_run_setup_page_test.dart
+06:46 +442 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/first_run_setup_page_test.dart: Select host and continue
+06:47 +443 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/first_run_setup_page_test.dart: Select client and continue
+06:47 +444 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/first_run_setup_page_test.dart: Owner recovery remains available
+06:47 +445 ~2 -6: loading /workspace/Ventio/packages/ventio_native_client/test/platform/unified_workspace_shell_test.dart
+06:48 +445 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/unified_workspace_shell_test.dart: desktop auto-hide, pin, permission removal and sign out
+06:49 +446 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/unified_workspace_shell_test.dart: narrow window navigates using drawer without overflow
+06:50 +447 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/unified_workspace_shell_test.dart: detail stays in shell and section switching asks before leaving
+06:50 +448 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/unified_workspace_shell_test.dart: removing an administration section closes its nested page
+06:50 +449 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/unified_workspace_shell_test.dart: groups collapse, shortcuts open within shell and resize preserves route
+06:50 +450 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/unified_workspace_shell_test.dart: hover reveals overlay without resizing content and hides on exit
+06:51 +451 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/unified_workspace_shell_test.dart: pin preference is scoped and restored; keyboard opens and closes overlay
+06:51 +452 ~2 -6: loading /workspace/Ventio/packages/ventio_native_client/test/platform/workspaces/metadata_customization_editor_test.dart
+06:52 +452 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/workspaces/metadata_customization_editor_test.dart: Valid empty Host layout opens, edits and preserves package and field authority
+06:54 +453 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/workspaces/metadata_customization_editor_test.dart: Valid partial Host layout opens, edits and preserves package and field authority
+06:54 +454 ~2 -6: loading /workspace/Ventio/packages/ventio_native_client/test/platform/workspaces/stage027_sandbox_test.dart
+06:55 +454 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/workspaces/stage027_sandbox_test.dart: (setUpAll)
+06:55 +454 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/workspaces/stage027_sandbox_test.dart: sandbox has separate identity, SQLite, queue and files; reset is empty
+07:04 +455 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/workspaces/stage027_sandbox_test.dart: invalid ownership marker blocks sandbox deletion
+07:10 +456 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/workspaces/stage027_sandbox_test.dart: failed startup removes only its incomplete sandbox folder
+07:13 +457 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/workspaces/stage027_sandbox_test.dart: startup removes crash leftovers but preserves active sandboxes
+07:22 +458 ~2 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/workspaces/stage027_sandbox_test.dart: Windows exclusive file lock protects an active sandbox
+  Windows exclusive file-lock semantics require Windows.
+07:25 +458 ~3 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/workspaces/stage027_sandbox_test.dart: sandbox Studio hides shared workspace and Host controls
+07:32 +459 ~3 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/workspaces/stage027_sandbox_test.dart: (tearDownAll)
+07:32 +459 ~3 -6: loading /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart
+07:32 +459 ~3 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: (setUpAll)
+07:32 +459 ~3 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC01: on-disk upload, metadata and SHA-256 survive reopen
+07:33 +460 ~3 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: upgrades version-1 storage without losing existing attachments
+07:33 +461 ~3 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC02: rejects traversal, reserved names and invalid Windows names
+07:33 +462 ~3 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC02: rejects unsupported types and disguised executable bytes
+07:33 +463 ~3 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC02: per-file and aggregate quota include exact boundary and all scopes
+07:33 +464 ~3 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC02: concurrent upload cannot oversubscribe committed quota
+07:33 +465 ~3 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC03: service authorization fails closed for every operation
+07:33 +466 ~3 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC03: identical record IDs cannot cross owner or record scope
+07:33 +467 ~3 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC04: rollback and recovery after AttachmentWritePoint.staged
+07:33 +468 ~3 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC04: rollback and recovery after AttachmentWritePoint.published
+07:33 +469 ~3 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC04: rollback and recovery after AttachmentWritePoint.metadataInserted
+07:33 +470 ~3 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC04: real SQLite trigger abort rolls back published attachment
+07:33 +471 ~3 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC04: startup removes crash remnants but preserves valid and unknown files
+07:33 +472 ~3 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC05: detects missing, truncated, expanded and modified files
+07:33 +473 ~3 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC06: remove and record cascade are scoped and persistent
+07:33 +474 ~3 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: AC07: export is explicit, bounded and refuses overwrite/storage
+07:33 +475 ~3 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart: (tearDownAll)
+07:33 +475 ~3 -6: loading /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart
+07:34 +475 ~3 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: (setUpAll)
+07:34 +475 ~3 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: service authorization follows the live local owner session
+07:37 +476 ~3 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: record deletion removes attachments through a durable cleanup intent
+07:41 +477 ~3 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: failed SQLite deletion keeps intent until recovery confirms the record
+07:44 +478 ~3 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: recovery preserves active records and cleans deleted records
+07:47 +479 ~3 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: local record detail renders attachments for the signed-in owner
+07:52 +480 ~3 -6: /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: standalone workspace retries attachment cleanup after startup
+
+Warning: A call to tap() with finder "Found 1 widget with text "Retry cleanup": [
+  Text("Retry cleanup", dependencies: [DefaultSelectionStyle, DefaultTextStyle, MediaQuery]),
+]" derived an Offset (Offset(181.7, 703.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+Indeed, Offset(181.7, 703.0) is outside the bounds of the root of the render tree, Size(800.0, 600.0).
+The finder corresponds to this RenderBox: RenderParagraph#b31a1 relayoutBoundary=up29
+The hit test result at that offset is: HitTestResult(HitTestEntry<HitTestTarget>#03232(_ReusableRenderView#52c36), HitTestEntry<HitTestTarget>#f8c58(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2165:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1947:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1080:7)
+#3      main.<anonymous closure> (file:///workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart:408:18)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: <2>
+  Actual: <1>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart:410:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart line 410
+The test description was:
+  standalone workspace retries attachment cleanup after startup
+════════════════════════════════════════════════════════════════════════════════════════════════════
+07:56 +480 ~3 -7: /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: standalone workspace retries attachment cleanup after startup [E]
+  Test failed. See exception logs above.
+  The test description was: standalone workspace retries attachment cleanup after startup
+  
+07:56 +480 ~3 -7: /workspace/Ventio/packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart: (tearDownAll)
+07:56 +480 ~3 -7: loading /workspace/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart
+07:57 +480 ~3 -7: /workspace/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: (setUpAll)
+07:57 +480 ~3 -7: /workspace/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: standalone in-memory queue permits a second local SQLite file
+07:57 +481 ~3 -7: /workspace/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+08:06 +482 ~3 -7: /workspace/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: cold app creates a local owner without Host or network
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "Create your local workspace": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///workspace/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart:259:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///workspace/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart line 259
+The test description was:
+  cold app creates a local owner without Host or network
+════════════════════════════════════════════════════════════════════════════════════════════════════
+08:07 +482 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: cold app creates a local owner without Host or network [E]
+  Test failed. See exception logs above.
+  The test description was: cold app creates a local owner without Host or network
+  
+08:07 +482 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: v14 migration preserves Host-pending data and never opens its queue
+error SqfliteFfiException(sqlite_error: 1, , SqliteException(1): while executing, table local_users already exists, SQL logic error (code 1)
+  Causing statement (at position 19):       CREATE TABLE local_users (
+        user_id TEXT PRIMARY KEY NOT NULL,
+        workspace_id TEXT NOT NULL,
+        username TEXT NOT NULL,
+        username_key TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        password_verifier TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role = 'OWNER'),
+        state TEXT NOT NULL CHECK (state IN ('ACTIVE', 'DISABLED')),
+        created_at_utc TEXT NOT NULL,
+        updated_at_utc TEXT NOT NULL,
+        FOREIGN KEY (workspace_id) REFERENCES local_workspace(workspace_id)
+          ON DELETE CASCADE
+      )
+    , parameters: }) DatabaseException(SqliteException(1): while executing, table local_users already exists, SQL logic error (code 1)
+  Causing statement (at position 19):       CREATE TABLE local_users (
+        user_id TEXT PRIMARY KEY NOT NULL,
+        workspace_id TEXT NOT NULL,
+        username TEXT NOT NULL,
+        username_key TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        password_verifier TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role = 'OWNER'),
+        state TEXT NOT NULL CHECK (state IN ('ACTIVE', 'DISABLED')),
+        created_at_utc TEXT NOT NULL,
+        updated_at_utc TEXT NOT NULL,
+        FOREIGN KEY (workspace_id) REFERENCES local_workspace(workspace_id)
+          ON DELETE CASCADE
+      )
+    , parameters: ) sql '      CREATE TABLE local_users (
+        user_id TEXT PRIMARY KEY NOT NULL,
+        workspace_id TEXT NOT NULL,
+        username TEXT NOT NULL,
+        username_key TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        password_verifier TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role = 'OWNER'),
+        state TEXT NOT NULL CHECK (state IN ('ACTIVE', 'DISABLED')),
+        created_at_utc TEXT NOT NULL,
+        updated_at_utc TEXT NOT NULL,
+        FOREIGN KEY (workspace_id) REFERENCES local_workspace(workspace_id)
+          ON DELETE CASCADE
+      )
+    ' {details: {database: {path: /tmp/ventio_stage000_FODDGH/extensions.sqlite3, id: 11, readOnly: false, singleInstance: true}}} during open, closing...
+08:10 +483 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: SQLite transaction rolls back record and schema changes on failure
+08:19 +484 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: (tearDownAll)
+08:19 +484 ~3 -8: loading /workspace/Ventio/packages/ventio_native_client/test/platform/system_settings/system_settings_test.dart
+08:19 +484 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/platform/system_settings/system_settings_test.dart: defaults and committed setting survive an on-disk reopen
+08:20 +485 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/platform/system_settings/system_settings_test.dart: invalid values leave committed settings unchanged; reset is explicit
+08:20 +486 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/platform/system_settings/system_settings_test.dart: missing version and unsupported version fail closed
+08:20 +487 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/platform/system_settings/system_settings_test.dart: corrupt SQLite storage is rejected
+08:20 +488 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/platform/system_settings/system_settings_test.dart: reset preserves credentials outside settings storage and history has no values
+08:20 +489 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/platform/system_settings/system_settings_test.dart: settings page works offline and confirms reset explicitly
+08:21 +490 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/platform/system_settings/system_settings_test.dart: protected settings deny unauthorized reads and writes
+08:21 +491 ~3 -8: loading /workspace/Ventio/packages/ventio_native_client/test/platform/backup/local_workspace_restore_service_test.dart
+08:22 +491 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/platform/backup/local_workspace_restore_service_test.dart: (setUpAll)
+08:22 +491 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/platform/backup/local_workspace_restore_service_test.dart: round-trips packages, records, attachments, pending markers and owner setup
+08:31 +492 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/platform/backup/local_workspace_restore_service_test.dart: preflight rejects tampering, incompatible schema, unsafe and inaccessible paths
+08:35 +493 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/platform/backup/local_workspace_restore_service_test.dart: interrupted replacement recovers original databases and attachments
+08:41 +494 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/platform/backup/local_workspace_restore_service_test.dart: staged restore files are rechecked against the backup manifest
+08:44 +495 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/platform/backup/local_workspace_restore_service_test.dart: restore cleanup interruption keeps committed state recoverable
+08:47 +496 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/platform/backup/local_workspace_restore_service_test.dart: recovery validates every rollback file before changing live files
+08:50 +497 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/platform/backup/local_workspace_restore_service_test.dart: restored workspace gate requires setting owner credentials
+08:58 +498 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/platform/backup/local_workspace_restore_service_test.dart: (tearDownAll)
+08:58 +498 ~3 -8: loading /workspace/Ventio/packages/ventio_native_client/test/platform/backup/local_workspace_backup_service_test.dart
+08:58 +498 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/platform/backup/local_workspace_backup_service_test.dart: (setUpAll)
+08:58 +498 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/platform/backup/local_workspace_backup_service_test.dart: backs up active writes as a verified package, record and attachment snapshot
+09:02 +499 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/platform/backup/local_workspace_backup_service_test.dart: cancellation, disk failure and unsafe destination never report success
+09:05 +500 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/platform/backup/local_workspace_backup_service_test.dart: backup snapshot cannot recover excluded owner verifier from free pages
+09:08 +501 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/platform/backup/local_workspace_backup_service_test.dart: (tearDownAll)
+09:08 +501 ~3 -8: loading /workspace/Ventio/packages/ventio_native_client/test/synchronization/client_pairing_test.dart
+09:08 +501 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/synchronization/client_pairing_test.dart: (setUpAll)
+09:08 +501 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/synchronization/client_pairing_test.dart: redeems exact v1 route without bearer auth and saves one Host scope
+09:09 +502 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/synchronization/client_pairing_test.dart: late pairing response cannot restore a logged-out session
+09:09 +503 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/synchronization/client_pairing_test.dart: failed pairing commit restores exact prior credentials
+09:09 +504 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/synchronization/client_pairing_test.dart: rejects HTTP even for loopback endpoints
+09:09 +505 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/synchronization/client_pairing_test.dart: invalid or expired pairing code exposes safe code and correlation only
+09:09 +506 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/synchronization/client_pairing_test.dart: validates version, CLIENT role, exact-scope shape, and credential before saving
+09:09 +507 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/synchronization/client_pairing_test.dart: success UI never displays or exports pairing code or credential
+09:10 +508 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/synchronization/client_pairing_test.dart: expired token error is useful and records redacted local diagnostics
+09:10 +509 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/synchronization/client_pairing_test.dart: (tearDownAll)
+09:10 +509 ~3 -8: loading /workspace/Ventio/packages/ventio_native_client/test/synchronization/synchronization_page_test.dart
+09:11 +509 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/synchronization/synchronization_page_test.dart: (setUpAll)
+09:11 +509 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/synchronization/synchronization_page_test.dart: Local fixture is never presented as Host confirmation
+09:12 +510 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/synchronization/synchronization_page_test.dart: Only a stored Host receipt increments confirmed count
+09:12 +511 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/synchronization/synchronization_page_test.dart: Host rejections and revision conflicts stay visible
+09:12 +512 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/synchronization/synchronization_page_test.dart: Retry failure shows safe code and correlation reference
+09:13 +513 ~3 -8: /workspace/Ventio/packages/ventio_native_client/test/synchronization/synchronization_page_test.dart: (tearDownAll)
+09:13 +513 ~3 -8: Some tests failed.
+
+Failing tests:
+  /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Offline record saves enqueue a durable Host command
+  /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Standalone Extension Builder creates and runs local data with networking disabled
+  /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: The full builder setup flow fits a phone-sized viewport
+  /workspace/Ventio/packages/ventio_native_client/test/database/local_command_queue_test.dart: Abrupt child-process exit preserves the pending command for recovery
+  ... and 4 more

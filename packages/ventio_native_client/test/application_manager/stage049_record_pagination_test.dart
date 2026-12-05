@@ -1,9 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
@@ -79,11 +77,10 @@ void main() {
   late Directory temporary;
   late String databasePath;
   late LocalExtensionStore store;
-  late String memberRoleId;
   late LocalIdentityRepository policyOwnerIdentity;
   late LocalStoreTransactionCoordinator policyTransactions;
 
-  final ownerClock = () => DateTime.utc(2026, 12, 2, 10);
+  DateTime ownerClock() => DateTime.utc(2026, 12, 2, 10);
 
   setUp(() async {
     temporary = await Directory.systemTemp.createTemp('ventio_s049_pages_');
@@ -115,7 +112,6 @@ void main() {
       password: _memberPassword,
     );
     final role = await store.createLocalRole(name: 'S049 Record Reader');
-    memberRoleId = role.roleId;
     await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
     await store.setLocalRolePermission(
       roleId: role.roleId,
@@ -128,11 +124,7 @@ void main() {
       docTypeName: 'Item',
       operation: 'read',
       effect: 'ALLOW',
-      predicate: {
-        'op': 'eq',
-        'field': 'visibility',
-        'value': 'visible',
-      },
+      predicate: {'op': 'eq', 'field': 'visibility', 'value': 'visible'},
     );
 
     for (var index = 0; index < 8; index++) {
@@ -185,7 +177,7 @@ void main() {
       operation: 'read',
       effect: 'ALLOW',
     );
-    await policyOwnerIdentity.signOutLocalOwner();
+    policyOwnerIdentity.signOutLocalOwner();
     await policyTransactions.close();
 
     await store.internalAuthenticateLocalUser(
@@ -195,52 +187,55 @@ void main() {
   });
 
   tearDown(() async {
-    await store.signOutLocalOwner();
+    store.signOutLocalOwner();
     await store.close();
     await temporary.delete(recursive: true);
   });
 
-  test('S049 offset follows row filtering, safe projection and stable tie order', () async {
-    final rows = await LocalApplicationService(store).listRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      sortField: 'name',
-      ascending: true,
-      offset: 1,
-      limit: 2,
-    );
-
-    expect(rows.map((row) => row.recordId), ['visible-04', 'visible-02']);
-    expect(rows, hasLength(2));
-    for (final row in rows) {
-      expect(row.values.keys.toSet(), {'name'});
-      expect(row.values.toString(), isNot(contains('S049-PRIVATE-SENTINEL')));
-      expect(row.values['name'], startsWith('Group '));
-    }
-    final descendingRows = await LocalApplicationService(store).listRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      sortField: 'name',
-      ascending: false,
-      offset: 1,
-      limit: 2,
-    );
-    expect(
-      descendingRows.map((row) => row.recordId),
-      ['visible-06', 'visible-00'],
-    );
-    await expectLater(
-      LocalApplicationService(store).listRecords(
+  test(
+    'S049 offset follows row filtering, safe projection and stable tie order',
+    () async {
+      final rows = await LocalApplicationService(store).listRecords(
         moduleId: _moduleId,
         docTypeName: 'Item',
         scope: _scope,
-        offset: -1,
-      ),
-      throwsArgumentError,
-    );
-  });
+        sortField: 'name',
+        ascending: true,
+        offset: 1,
+        limit: 2,
+      );
+
+      expect(rows.map((row) => row.recordId), ['visible-04', 'visible-02']);
+      expect(rows, hasLength(2));
+      for (final row in rows) {
+        expect(row.values.keys.toSet(), {'name'});
+        expect(row.values.toString(), isNot(contains('S049-PRIVATE-SENTINEL')));
+        expect(row.values['name'], startsWith('Group '));
+      }
+      final descendingRows = await LocalApplicationService(store).listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+        sortField: 'name',
+        ascending: false,
+        offset: 1,
+        limit: 2,
+      );
+      expect(descendingRows.map((row) => row.recordId), [
+        'visible-06',
+        'visible-00',
+      ]);
+      await expectLater(
+        LocalApplicationService(store).listRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Item',
+          scope: _scope,
+          offset: -1,
+        ),
+        throwsArgumentError,
+      );
+    },
+  );
 
   test('S049 search and query fields cannot observe denied values', () async {
     final service = LocalApplicationService(store);

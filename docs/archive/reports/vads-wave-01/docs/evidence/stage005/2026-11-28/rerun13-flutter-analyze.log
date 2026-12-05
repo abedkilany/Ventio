@@ -1,0 +1,7 @@
+Analyzing ventio_native_client...                               
+
+warning - The receiver can't be null, so the null-aware operator '?.' is unnecessary. Try replacing the operator '?.' with '.' - test\application_builder\extension_studio_test.dart:1388:30 - invalid_null_aware_operator
+warning - The receiver can't be null, so the null-aware operator '?.' is unnecessary. Try replacing the operator '?.' with '.' - test\application_builder\extension_studio_test.dart:1397:30 - invalid_null_aware_operator
+warning - The receiver can't be null, so the null-aware operator '?.' is unnecessary. Try replacing the operator '?.' with '.' - test\application_builder\extension_studio_test.dart:1542:28 - invalid_null_aware_operator
+
+3 issues found. (ran in 6.4s)

@@ -2,6 +2,7 @@ import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../identity/local_identity_repository.dart';
+import '../local_data/local_store_contracts.dart';
 import '../local_data/local_store_transaction.dart';
 import '../schema/local_schema_repository.dart';
 
@@ -34,12 +35,10 @@ abstract interface class LocalRecordFieldTransactionPermissionPort
 final class LocalRecordFieldPermissionsRepository
     implements LocalRecordFieldTransactionPermissionPort {
   const LocalRecordFieldPermissionsRepository({
-    required LocalStoreTransactionCoordinator transactions,
-    required LocalIdentityRepository identity,
-    required LocalSchemaRepository schema,
-  }) : _transactions = transactions,
-       _identity = identity,
-       _schema = schema;
+    required this._transactions,
+    required this._identity,
+    required this._schema,
+  });
 
   static const operations = {'read', 'create', 'update'};
   static const effects = {'ALLOW', 'DENY'};
@@ -102,8 +101,11 @@ final class LocalRecordFieldPermissionsRepository
   }) async {
     _transactions.ensureOpen();
     await _identity.requireLocalOwnerAuthority();
-    if (roleId.isEmpty || moduleId.isEmpty || docTypeName.isEmpty ||
-        fieldPath.isEmpty || !operations.contains(operation)) {
+    if (roleId.isEmpty ||
+        moduleId.isEmpty ||
+        docTypeName.isEmpty ||
+        fieldPath.isEmpty ||
+        !operations.contains(operation)) {
       throw _invalidPolicy();
     }
     await _transactions.runRetryingWrite((transaction) async {
@@ -252,21 +254,22 @@ final class LocalRecordFieldPermissionsRepository
     required String operation,
     required String effect,
   }) {
-    if (roleId.isEmpty || moduleId.isEmpty || docTypeName.isEmpty ||
-        fieldPath.isEmpty || !operations.contains(operation) ||
+    if (roleId.isEmpty ||
+        moduleId.isEmpty ||
+        docTypeName.isEmpty ||
+        fieldPath.isEmpty ||
+        !operations.contains(operation) ||
         !effects.contains(effect)) {
       throw _invalidPolicy();
     }
   }
 
-  static bool _isCanonicalFieldPath(
-    DocTypeDefinition definition,
-    String path,
-  ) {
+  static bool _isCanonicalFieldPath(DocTypeDefinition definition, String path) {
     final segments = path.split('.');
     if (segments.isEmpty ||
-        segments.any((segment) =>
-            segment.isEmpty || segment == childRowIdentityKey)) {
+        segments.any(
+          (segment) => segment.isEmpty || segment == childRowIdentityKey,
+        )) {
       return false;
     }
     Iterable<FieldDefinition> fields = definition.fields;
@@ -317,8 +320,10 @@ final class LocalRecordFieldPermissionsRepository
       whereArgs: [session.workspaceId, session.userId],
       limit: 1,
     );
-    if (workspace.isEmpty || workspace.single['owner_user_id'] != session.userId ||
-        users.isEmpty || users.single['state'] != 'ACTIVE') {
+    if (workspace.isEmpty ||
+        workspace.single['owner_user_id'] != session.userId ||
+        users.isEmpty ||
+        users.single['state'] != 'ACTIVE') {
       throw _invalidPolicy();
     }
   }
@@ -329,4 +334,3 @@ final class LocalRecordFieldPermissionsRepository
         'The requested local field operation is unavailable.',
       );
 }
-

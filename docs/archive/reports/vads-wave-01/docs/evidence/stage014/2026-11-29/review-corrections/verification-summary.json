@@ -1,0 +1,21 @@
+{
+  "base_commit": "60c9e630c2d8320132d48712513aafbaa9be9aae",
+  "branch": "codex/cloud2-s014-numbering",
+  "environment": "Linux; Flutter 3.44.1; Dart 3.12.1",
+  "results": [
+    {"command": "cd packages/ventio_native_client && flutter test test/application_manager/stage014_numbering_test.dart --reporter expanded", "exit_code": 0, "passed": 16, "failed": 0, "skipped": 0, "transcript": "acceptance-final.log"},
+    {"command": "cd packages/ventio_native_client && flutter test test/database/local_transaction_safety_test.dart --reporter expanded", "exit_code": 0, "passed": 5, "failed": 0, "skipped": 0, "transcript": "s003-regression.log"},
+    {"command": "cd packages/ventio_native_client && flutter test test/application_manager/stage009_constraints_test.dart --reporter expanded", "exit_code": 0, "passed": 7, "failed": 0, "skipped": 0, "transcript": "s009-regression.log"},
+    {"command": "cd packages/ventio_native_client && flutter test test/application_manager/extension_store_test.dart --reporter expanded", "exit_code": 0, "passed": 52, "failed": 0, "skipped": 0, "transcript": "extension-store-regression.log"},
+    {"command": "cd packages/ventio_native_client && flutter test test/application_builder/extension_studio_test.dart --plain-name 'Generated forms preview numbers without standalone identity enforcement' --reporter expanded", "exit_code": 0, "passed": 1, "failed": 0, "skipped": 0, "transcript": "builder-preview.log"},
+    {"command": "cd packages/ventio_native_client && flutter test test/application_builder/extension_studio_test.dart --plain-name 'Host-backed generated forms show provisional document names' --reporter expanded", "exit_code": 0, "passed": 1, "failed": 0, "skipped": 0, "transcript": "builder-host.log"},
+    {"command": "cd packages/ventio_native_client && flutter test test/application_builder/extension_studio_test.dart --plain-name 'DocType Builder saves declarative numbering settings' --reporter expanded", "exit_code": 0, "passed": 1, "failed": 0, "skipped": 0, "transcript": "builder-config.log"},
+    {"command": "cd packages/ventio_native_client && flutter analyze --no-pub", "exit_code": 0, "issues": 0, "transcript": "flutter-analyze.log"},
+    {"command": "cd packages/ventio_core && dart run test/all_tests.dart", "exit_code": 0, "passed": 86, "failed": 0, "transcript": "core-contracts.log"},
+    {"command": "cd packages/ventio_core && dart analyze", "exit_code": 0, "issues": 0, "transcript": "core-analyze.log"},
+    {"command": "dart format --output=none --set-exit-if-changed <seven changed Dart files>", "exit_code": 0, "formatted_files": 7, "changed_files": 0, "transcript": "formatter.log"},
+    {"command": "git diff --check", "exit_code": 0, "transcript": "diff-check.log"}
+  ],
+  "totals": {"passed": 169, "failed": 0, "skipped": 0},
+  "windows_verification": "not run; required commands are in docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md"
+}

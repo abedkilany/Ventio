@@ -1,0 +1,495 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart
+00:00 +0: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: (setUpAll)
+00:00 +0: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:00 +1: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:03 +1: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/stage023_dependency_package_preview_test.dart: package review shows actionable missing dependency without network
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _WidgetPredicateWidgetFinder:<Found 0 widgets with widget matching predicate: []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/stage023_dependency_package_preview_test.dart:166:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/stage023_dependency_package_preview_test.dart line 166
+The test description was:
+  package review shows actionable missing dependency without network
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:03 +1 -1: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:03 +1 -1: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/stage023_dependency_package_preview_test.dart: package review shows actionable missing dependency without network [E]
+  Test failed. See exception logs above.
+  The test description was: package review shows actionable missing dependency without network
+  
+00:04 +2 -1: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "com.example.package_source · 0.1.0": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:414:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart line 414
+The test description was:
+  Builder exports, reviews and installs a declarative package locally
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:04 +2 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:04 +2 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally [E]
+  Test failed. See exception logs above.
+  The test description was: Builder exports, reviews and installs a declarative package locally
+  
+00:07 +3 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:09 +4 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:09 +5 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:09 +6 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:09 +7 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:09 +8 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:09 +9 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:09 +10 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:09 +11 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:09 +12 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:09 +13 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:09 +14 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:09 +15 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:09 +16 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:10 +17 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:10 +18 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:10 +19 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:10 +20 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:10 +21 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:10 +22 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:10 +23 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:10 +24 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:10 +25 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:10 +26 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:10 +27 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:10 +28 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:10 +29 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:10 +30 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:10 +30 -2: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/stage023_dependency_package_preview_test.dart: package review shows platform requirement and blocks incompatible install
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "Review extension package": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/stage023_dependency_package_preview_test.dart:226:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/stage023_dependency_package_preview_test.dart line 226
+The test description was:
+  package review shows platform requirement and blocks incompatible install
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:10 +30 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:10 +30 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/stage023_dependency_package_preview_test.dart: package review shows platform requirement and blocks incompatible install [E]
+  Test failed. See exception logs above.
+  The test description was: package review shows platform requirement and blocks incompatible install
+  
+00:10 +30 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:10 +31 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:10 +32 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:10 +33 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:10 +34 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:10 +35 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:11 +36 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:11 +37 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:11 +38 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:11 +39 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:11 +40 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:11 +41 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:11 +42 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:11 +43 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:11 +44 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:11 +45 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:11 +46 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:11 +47 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:11 +48 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:11 +49 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:12 +50 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:12 +51 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:12 +52 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:12 +53 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:12 +54 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:12 +55 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:12 +56 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:12 +57 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:12 +58 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:12 +59 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:12 +60 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:12 +61 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:12 +62 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:12 +63 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:12 +64 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:12 +65 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:12 +66 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:12 +67 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:12 +68 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:12 +69 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:12 +70 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:12 +71 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:13 +72 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:13 +73 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:13 +74 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:13 +75 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:13 +76 -3: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:13 +76 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:13 +76 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S023 [C08,F05,B09] additive v12 upgrade preserves metadata and projected tampering fails closed [E]
+  Expected: [
+              {
+                'module_id': 'com.example.wave2',
+                'doctype_name': 'Asset',
+                'schema_version': 1,
+                'metadata_json': '{"fields":[{"label":"Name","labelKey":"extension.com_example_wave2.name","maxLength":120,"name":"name","required":true,"type":"text"},{"label":"Secret","labelKey":"extension.com_example_wave2.secret","maxLength":120,"name":"secret","readPermission":"extension.com_example_wave2.asset.secret_read","required":false,"type":"text","writePermission":"extension.com_example_wave2.asset.secret_write"}],"kind":"operational","label":"Asset","labelKey":"extension.com_example_wave2.asset","moduleId":"com.example.wave2","name":"Asset","operations":["read","create","update","delete"],"permissions":{"create":"extension.com_example_wave2.asset.create","delete":"extension.com_example_wave2.asset.delete","read":"extension.com_example_wave2.asset.read","update":"extension.com_example_wave2.asset.update"},"schemaVersion":1,"ui":{"detailFields":["name","secret"],"formFields":["name","secret"],"listColumns":["name"]}}'
+              }
+            ]
+    Actual: [
+              {
+                'module_id': 'com.example.wave2',
+                'doctype_name': 'Asset',
+                'schema_version': 1,
+                'metadata_json': '{"fields":[{"label":"Name","labelKey":"extension.com_example_wave2.name","maxLength":120,"name":"name","required":true,"type":"text"},{"label":"Secret","labelKey":"extension.com_example_wave2.secret","maxLength":120,"name":"secret","readPermission":"extension.com_example_wave2.asset.secret_read","required":false,"type":"text","writePermission":"extension.com_example_wave2.asset.secret_write"}],"kind":"operational","label":"Asset","labelKey":"extension.com_example_wave2.asset","moduleId":"com.example.wave2","name":"Asset","operations":["read","create","update","delete"],"permissions":{"create":"extension.com_example_wave2.asset.create","delete":"extension.com_example_wave2.asset.delete","read":"extension.com_example_wave2.asset.read","update":"extension.com_example_wave2.asset.update"},"schemaVersion":1,"ui":{"detailFields":["name","secret"],"formFields":["name","secret"],"listColumns":["name"]}}',
+                'custom_fields_json': '[]'
+              }
+            ]
+     Which: at location [0] is {
+              'module_id': 'com.example.wave2',
+              'doctype_name': 'Asset',
+              'schema_version': 1,
+              'metadata_json': '{"fields":[{"label":"Name","labelKey":"extension.com_example_wave2.name","maxLength":120,"name":"name","required":true,"type":"text"},{"label":"Secret","labelKey":"extension.com_example_wave2.secret","maxLength":120,"name":"secret","readPermission":"extension.com_example_wave2.asset.secret_read","required":false,"type":"text","writePermission":"extension.com_example_wave2.asset.secret_write"}],"kind":"operational","label":"Asset","labelKey":"extension.com_example_wave2.asset","moduleId":"com.example.wave2","name":"Asset","operations":["read","create","update","delete"],"permissions":{"create":"extension.com_example_wave2.asset.create","delete":"extension.com_example_wave2.asset.delete","read":"extension.com_example_wave2.asset.read","update":"extension.com_example_wave2.asset.update"},"schemaVersion":1,"ui":{"detailFields":["name","secret"],"formFields":["name","secret"],"listColumns":["name"]}}',
+              'custom_fields_json': '[]'
+            } which has different length and has extra map key 'custom_fields_json'
+  
+  package:matcher                                      expect
+  package:flutter_test/src/widget_tester.dart 473:18   expect
+  test\database\wave2_workspace_store_test.dart 592:7  main.<fn>
+  
+00:13 +76 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:13 +76 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S023 [C08,F05,B09] additive v12 upgrade preserves metadata and projected tampering fails closed [E]
+  PathAccessException: Deletion failed, path = 'C:\Users\User\AppData\Local\Temp\ventio-wave2-sqlite-e9f16c9e' (OS Error: The process cannot access the file because it is being used by another process, errno = 32)
+  dart:io                                              FileSystemEntity.delete
+  test\database\wave2_workspace_store_test.dart 54:16  main.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                           _CustomZone.registerUnaryCallback
+  test\database\wave2_workspace_store_test.dart 52:5   main.<fn>
+  
+00:13 +76 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:14 +77 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:14 +78 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:14 +79 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:14 +80 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:14 +81 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:14 +82 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:14 +83 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:14 +84 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:15 +85 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:15 +86 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:15 +87 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:15 +88 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:15 +89 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:15 +90 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:15 +91 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:15 +92 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:15 +93 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:15 +94 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:16 +95 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:17 +96 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v16 to v25 without losing local data
+00:17 +97 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/database/local_transaction_safety_test.dart: workspace and owner writes roll back after each constituent insert
+00:18 +98 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/database/local_transaction_safety_test.dart: workspace and owner writes roll back after each constituent insert
+00:18 +99 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/database/local_transaction_safety_test.dart: workspace and owner writes roll back after each constituent insert
+00:19 +100 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/database/local_transaction_safety_test.dart: workspace and owner writes roll back after each constituent insert
+00:19 +101 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/database/local_transaction_safety_test.dart: workspace and owner writes roll back after each constituent insert
+00:19 +102 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom-field overlay writes require the authenticated local owner
+00:19 +103 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom-field overlay writes require the authenticated local owner
+00:19 +104 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom-field overlay writes require the authenticated local owner
+00:19 +105 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom-field overlay writes require the authenticated local owner
+00:20 +106 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom-field overlay writes require the authenticated local owner
+00:20 +107 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom-field overlay writes require the authenticated local owner
+00:21 +108 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom-field overlay writes require the authenticated local owner
+00:21 +109 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom-field overlay writes require the authenticated local owner
+00:22 +110 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom-field overlay writes require the authenticated local owner
+00:22 +111 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom-field overlay writes require the authenticated local owner
+00:22 +112 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:22 +113 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:22 +114 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:23 +115 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:23 +116 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:23 +117 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:23 +118 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:23 +119 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:23 +120 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:23 +121 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:23 +122 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:23 +123 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:23 +124 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:23 +125 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:23 +126 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:23 +127 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:23 +128 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:23 +129 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:24 +130 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:24 +131 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:24 +132 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:26 +133 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades independent S010 v17 to v25 without losing local data
+00:27 +133 -4: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: cold app creates a local owner without Host or network
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "Create your local workspace": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart:259:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart line 259
+The test description was:
+  cold app creates a local owner without Host or network
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:27 +133 -5: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades independent S010 v17 to v25 without losing local data
+00:27 +133 -5: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: cold app creates a local owner without Host or network [E]
+  Test failed. See exception logs above.
+  The test description was: cold app creates a local owner without Host or network
+  
+00:27 +133 -5: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: v14 migration preserves Host-pending data and never opens its queue
+error SqfliteFfiException(sqlite_error: 1, , SqliteException(1): while executing, table local_users already exists, SQL logic error (code 1)
+  Causing statement (at position 19):       CREATE TABLE local_users (
+        user_id TEXT PRIMARY KEY NOT NULL,
+        workspace_id TEXT NOT NULL,
+        username TEXT NOT NULL,
+        username_key TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        password_verifier TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role = 'OWNER'),
+        state TEXT NOT NULL CHECK (state IN ('ACTIVE', 'DISABLED')),
+        created_at_utc TEXT NOT NULL,
+        updated_at_utc TEXT NOT NULL,
+        FOREIGN KEY (workspace_id) REFERENCES local_workspace(workspace_id)
+          ON DELETE CASCADE
+      )
+    , parameters: }) DatabaseException(SqliteException(1): while executing, table local_users already exists, SQL logic error (code 1)
+  Causing statement (at position 19):       CREATE TABLE local_users (
+        user_id TEXT PRIMARY KEY NOT NULL,
+        workspace_id TEXT NOT NULL,
+        username TEXT NOT NULL,
+        username_key TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        password_verifier TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role = 'OWNER'),
+        state TEXT NOT NULL CHECK (state IN ('ACTIVE', 'DISABLED')),
+        created_at_utc TEXT NOT NULL,
+        updated_at_utc TEXT NOT NULL,
+        FOREIGN KEY (workspace_id) REFERENCES local_workspace(workspace_id)
+          ON DELETE CASCADE
+      )
+    , parameters: ) sql '      CREATE TABLE local_users (
+        user_id TEXT PRIMARY KEY NOT NULL,
+        workspace_id TEXT NOT NULL,
+        username TEXT NOT NULL,
+        username_key TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        password_verifier TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role = 'OWNER'),
+        state TEXT NOT NULL CHECK (state IN ('ACTIVE', 'DISABLED')),
+        created_at_utc TEXT NOT NULL,
+        updated_at_utc TEXT NOT NULL,
+        FOREIGN KEY (workspace_id) REFERENCES local_workspace(workspace_id)
+          ON DELETE CASCADE
+      )
+    ' {details: {database: {path: C:\Users\User\AppData\Local\Temp\ventio_stage000_5d2d38c8\extensions.sqlite3, id: 11, readOnly: false, singleInstance: true}}} during open, closing...
+00:27 +134 -5: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder creates, previews, activates and runs a generated DocType
+00:28 +135 -5: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: v14 migration preserves Host-pending data and never opens its queue
+00:29 +136 -5: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: v14 migration preserves Host-pending data and never opens its queue
+00:29 +137 -5: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: v14 migration preserves Host-pending data and never opens its queue
+00:30 +138 -5: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: v14 migration preserves Host-pending data and never opens its queue
+00:30 +139 -5: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: v14 migration preserves Host-pending data and never opens its queue
+00:30 +140 -5: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades independent S014 v17 to v25 without losing local data
+00:32 +141 -5: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades independent S014 v17 to v25 without losing local data
+00:32 +142 -5: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades independent S014 v17 to v25 without losing local data
+00:34 +142 -5: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Dynamic records read from Host and stay branch scoped
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following StateError was thrown running a test:
+Bad state: No element
+
+When the exception was thrown, this was the stack:
+#0      Iterable.single (dart:core/iterable.dart:694:25)
+#1      WidgetController.element (package:flutter_test/src/controller.dart:888:30)
+#2      WidgetController.ensureVisible (package:flutter_test/src/controller.dart:2389:32)
+#3      main.<anonymous closure> (file:///C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:4001:18)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  Dynamic records read from Host and stay branch scoped
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:34 +142 -6: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades independent S014 v17 to v25 without losing local data
+00:34 +142 -6: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Dynamic records read from Host and stay branch scoped [E]
+  Test failed. See exception logs above.
+  The test description was: Dynamic records read from Host and stay branch scoped
+  
+00:35 +142 -6: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Offline record saves enqueue a durable Host command
+
+Warning: A call to tap() with finder "Found 1 widget with text "Open records": [
+  Text("Open records", dependencies: [DefaultSelectionStyle, DefaultTextStyle, MediaQuery, _ScrollableScope]),
+]" derived an Offset (Offset(349.3, 1395.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+Indeed, Offset(349.3, 1395.0) is outside the bounds of the root of the render tree, Size(1100.0, 1300.0).
+The finder corresponds to this RenderBox: RenderParagraph#0603c relayoutBoundary=up27
+The hit test result at that offset is: HitTestResult(HitTestEntry<HitTestTarget>#08ed9(_ReusableRenderView#9b694), HitTestEntry<HitTestTarget>#707bb(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2165:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1947:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1080:7)
+#3      main.<anonymous closure> (file:///C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:4142:18)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following StateError was thrown running a test:
+Bad state: No element
+
+When the exception was thrown, this was the stack:
+#0      Iterable.single (dart:core/iterable.dart:694:25)
+#1      WidgetController.element (package:flutter_test/src/controller.dart:888:30)
+#2      WidgetController.ensureVisible (package:flutter_test/src/controller.dart:2389:32)
+#3      main.<anonymous closure> (file:///C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:4144:18)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  Offline record saves enqueue a durable Host command
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:35 +142 -7: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades independent S014 v17 to v25 without losing local data
+00:35 +142 -7: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Offline record saves enqueue a durable Host command [E]
+  Test failed. See exception logs above.
+  The test description was: Offline record saves enqueue a durable Host command
+  
+00:35 +143 -7: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades independent S014 v17 to v25 without losing local data
+00:36 +144 -7: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades independent S014 v17 to v25 without losing local data
+00:36 +145 -7: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades independent S014 v17 to v25 without losing local data
+00:36 +146 -7: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades independent S014 v17 to v25 without losing local data
+00:37 +147 -7: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: SQLite transaction rolls back record and schema changes on failure
+00:38 +148 -7: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: SQLite transaction rolls back record and schema changes on failure
+00:38 +149 -7: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: SQLite transaction rolls back record and schema changes on failure
+00:39 +149 -7: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Printing refreshes an accepted record from its exact Host scope
+Helvetica-Bold has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+00:39 +150 -7: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: SQLite transaction rolls back record and schema changes on failure
+00:39 +151 -7: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: SQLite transaction rolls back record and schema changes on failure
+00:40 +152 -7: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades S010-only v18 to v25 without losing local data
+00:40 +152 -7: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: The full builder setup flow fits a phone-sized viewport
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: null
+  Actual: FlutterError:<A RenderFlex overflowed by 98 pixels on the right.>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:5469:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart line 5469
+The test description was:
+  The full builder setup flow fits a phone-sized viewport
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:40 +152 -8: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades S010-only v18 to v25 without losing local data
+00:40 +152 -8: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: The full builder setup flow fits a phone-sized viewport [E]
+  Test failed. See exception logs above.
+  The test description was: The full builder setup flow fits a phone-sized viewport
+  
+00:41 +153 -8: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades S010-only v18 to v25 without losing local data
+00:41 +154 -8: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades S010-only v18 to v25 without losing local data
+00:47 +155 -8: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Standalone Extension Builder creates and runs local data with networking disabled
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+pumpAndSettle timed out
+
+When the exception was thrown, this was the stack:
+#0      WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:717:11)
+<asynchronous suspension>
+#1      TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+<asynchronous suspension>
+#2      _openWorkspaceSection (file:///C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:279:3)
+<asynchronous suspension>
+#3      main.<anonymous closure> (file:///C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:5726:7)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  Standalone Extension Builder creates and runs local data with networking disabled
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:49 +155 -9: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v20 to v25 without losing local data
+00:49 +155 -9: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Standalone Extension Builder creates and runs local data with networking disabled [E]
+  Test failed. See exception logs above.
+  The test description was: Standalone Extension Builder creates and runs local data with networking disabled
+  
+00:49 +155 -9: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: upgrades v20 to v25 without losing local data
+00:56 +156 -9: C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart: (tearDownAll)
+00:56 +156 -9: Some tests failed.
+
+Failing tests:
+  C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+  C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Dynamic records read from Host and stay branch scoped
+  C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Offline record saves enqueue a durable Host command
+  C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Standalone Extension Builder creates and runs local data with networking disabled
+  ... and 5 more
+EXIT_CODE=1

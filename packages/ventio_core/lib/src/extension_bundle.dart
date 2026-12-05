@@ -41,7 +41,12 @@ class ExtensionBundle {
   String get moduleId => manifest.moduleId;
   String get version => manifest.version;
 
-  factory ExtensionBundle.fromJson(Map<String, dynamic> source) {
+  /// Sensitive metadata is opt-in for the standalone local package engine.
+  /// The default retains the operational-only Host package boundary.
+  factory ExtensionBundle.fromJson(
+    Map<String, dynamic> source, {
+    bool allowSensitiveDocTypes = false,
+  }) {
     _validateJsonTree(source);
     _checkKeys(
         source,
@@ -151,6 +156,7 @@ class ExtensionBundle {
             'fields',
             'naming',
             'businessOperations',
+            'sharedOperations',
             'crossFieldValidations',
             'uniqueConstraints',
             'relationships',
@@ -175,11 +181,13 @@ class ExtensionBundle {
             'formFields',
             'formSections',
             'formFieldConditions',
+            'actions',
             'detailFields',
             'pageTitle',
             'pageTitleKey',
             'pageIcon',
             'pageOrder',
+            'pageLayout',
           },
           'ui');
       final fields = requireList(json, 'fields');
@@ -210,6 +218,7 @@ class ExtensionBundle {
               'enumValues',
               'enumLabels',
               'referenceTo',
+              'referenceModuleId',
               'description',
               'descriptionKey',
               'readPermission',
@@ -341,6 +350,20 @@ class ExtensionBundle {
     }
     final docTypes =
         docTypeJson.map(DocTypeDefinition.fromJson).toList(growable: false);
+    if (docTypes.any(
+      (type) => type.actions.any(
+        (action) =>
+            !docTypeNames.contains(action.targetDocType) ||
+            (const {'openRecord', 'editRecord', 'deleteRecord'}
+                    .contains(action.kind) &&
+                action.targetDocType != type.name),
+      ),
+    )) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'Local UI actions require a same-package target; record actions require the source DocType.',
+      );
+    }
     final rawReports = source['reports'] ?? const <Object>[];
     if (rawReports is! List ||
         rawReports.length > ReportDefinition.maxReportsPerBundle) {
@@ -429,11 +452,13 @@ class ExtensionBundle {
         !names.containsAll(manifest.docTypes) ||
         docTypes.any(
           (type) =>
-              type.moduleId != manifest.moduleId || type.kind != 'operational',
+              type.moduleId != manifest.moduleId ||
+              (type.kind != 'operational' &&
+                  !(allowSensitiveDocTypes && type.kind == 'sensitive')),
         )) {
       throw const ContractError(
         'INVALID_EXTENSION_BUNDLE',
-        'DocTypes must uniquely match the package manifest and remain operational.',
+        'DocTypes must uniquely match the package manifest and use supported kinds.',
       );
     }
 
@@ -441,6 +466,7 @@ class ExtensionBundle {
     for (final type in docTypes) {
       for (final field in type.allFields) {
         if (field.type == 'reference' &&
+            field.referenceModuleId == null &&
             !doctypeNames.contains(field.referenceTo)) {
           throw ContractError(
             'UNKNOWN_RELATION_TARGET',
@@ -607,7 +633,8 @@ class ExtensionBundle {
       final minimum = entry.value as String;
       if (!_moduleId.hasMatch(id) ||
           id.length > 128 ||
-          id == manifest.moduleId) {
+          id == manifest.moduleId ||
+          isReservedModuleId(id)) {
         throw const ContractError(
           'INVALID_DEPENDENCY',
           'Invalid dependency ID.',
@@ -615,6 +642,29 @@ class ExtensionBundle {
       }
       semverParts(minimum);
       dependencyVersions[id] = minimum;
+    }
+    if (docTypes.any((type) {
+      final layout = type.pageLayout;
+      if (layout == null) return false;
+      return _pageLayoutNodes(layout.root).any((node) {
+        final binding = node.binding;
+        if (binding == null) return false;
+        if (binding.moduleId == manifest.moduleId) {
+          final matching = docTypes.where(
+            (candidate) => candidate.name == binding.docType,
+          );
+          if (matching.isEmpty) return true;
+          final target = matching.first;
+          return (node.type == 'list' && !target.operations.contains('read')) ||
+              (node.type == 'form' && !target.operations.contains('create'));
+        }
+        return !dependencyVersions.containsKey(binding.moduleId);
+      });
+    })) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'Page layout bindings must target a packaged DocType or declared dependency.',
+      );
     }
     if (dependencyVersions.keys
             .toSet()
@@ -628,6 +678,20 @@ class ExtensionBundle {
         'INVALID_DEPENDENCY',
         'Every dependency needs one minimum compatible version.',
       );
+    }
+    for (final type in docTypes) {
+      for (final field in type.fields) {
+        final targetModule = field.referenceModuleId;
+        if (targetModule == null) continue;
+        if (targetModule == manifest.moduleId ||
+            isReservedModuleId(targetModule) ||
+            !dependencyVersions.containsKey(targetModule)) {
+          throw const ContractError(
+            'INVALID_DEPENDENCY',
+            'A qualified reference must target a declared compatible dependency.',
+          );
+        }
+      }
     }
 
     final rawCatalog = requireMap(source['englishCatalog'], 'englishCatalog');
@@ -651,6 +715,10 @@ class ExtensionBundle {
       final type = DocTypeDefinition.fromJson(raw);
       requiredLabels.add(type.labelKey);
       requiredLabels.add(type.pageTitleKey);
+      for (final action in type.actions) {
+        _requireNamespace(action.labelKey, messageNamespace);
+        requiredLabels.add(action.labelKey);
+      }
       for (final section in type.formSections) {
         _requireNamespace(section.labelKey, messageNamespace);
         requiredLabels.add(section.labelKey);
@@ -753,6 +821,13 @@ class ExtensionBundle {
         'dependencyVersions': dependencyVersions,
         'englishCatalog': englishCatalog,
       };
+}
+
+Iterable<PageLayoutNode> _pageLayoutNodes(PageLayoutNode root) sync* {
+  yield root;
+  for (final child in root.children) {
+    yield* _pageLayoutNodes(child);
+  }
 }
 
 final RegExp _moduleId = RegExp(r'^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$');

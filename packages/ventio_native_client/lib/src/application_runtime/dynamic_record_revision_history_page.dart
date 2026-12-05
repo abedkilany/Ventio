@@ -29,7 +29,8 @@ final class DynamicRecordRevisionHistoryPage extends StatefulWidget {
 }
 
 final class _DynamicRecordRevisionHistoryPageState
-    extends State<DynamicRecordRevisionHistoryPage> with WidgetsBindingObserver {
+    extends State<DynamicRecordRevisionHistoryPage>
+    with WidgetsBindingObserver {
   late Future<List<LocalRecordRevisionHistoryEntry>> _history;
 
   @override
@@ -76,10 +77,10 @@ final class _DynamicRecordRevisionHistoryPageState
       );
     }
     return LocalRecordRevisionHistoryService(widget.store).readHistory(
-        moduleId: widget.moduleId,
-        docTypeName: widget.docTypeName,
-        recordId: widget.recordId,
-      );
+      moduleId: widget.moduleId,
+      docTypeName: widget.docTypeName,
+      recordId: widget.recordId,
+    );
   }
 
   void _reload() => setState(() => _history = _requestHistory());

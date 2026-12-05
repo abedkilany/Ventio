@@ -1,0 +1,10 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/stage025_application_installation_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: exports, imports, installs, opens and activates after restart
+00:00 +1: tampering is rejected and leaves an existing install unchanged
+00:00 +2: removing checksum cannot silently downgrade a current package
+00:00 +3: same version content conflicts and missing dependencies do not install
+00:00 +4: failed activation rolls back and keeps package as a draft
+00:00 +5: (tearDownAll)
+00:00 +5: All tests passed!
+EXIT_CODE=0

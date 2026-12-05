@@ -196,6 +196,7 @@ class LocalSchemaRepository implements LocalSchemaReadPort {
     }
     return ExtensionBundle.fromJson(
       decodeStoredMap(rows.single['installed_bundle_json']),
+      allowSensitiveDocTypes: true,
     );
   }
 
@@ -254,7 +255,10 @@ class LocalSchemaRepository implements LocalSchemaReadPort {
             );
           }
         }
-        effective = package.overlay.merge(effective);
+        effective = package.overlay.merge(
+          effective,
+          allowSensitiveDocTypes: true,
+        );
       } on ContractError catch (error) {
         throw ExtensionStoreException(
           'CUSTOMIZATION_CONFLICT',
@@ -505,15 +509,19 @@ class LocalSchemaRepository implements LocalSchemaReadPort {
     }
     final rawSections = ui['formSections'];
     if (rawSections is List) {
-      final sections = rawSections.whereType<Map>().map((raw) {
-        final section = Map<String, dynamic>.from(raw);
-        final fields = (section['fields'] as List? ?? const [])
-            .whereType<String>()
-            .where((name) => !customNames.contains(name))
-            .toList(growable: false);
-        section['fields'] = fields;
-        return section;
-      }).where((section) => (section['fields'] as List).isNotEmpty).toList();
+      final sections = rawSections
+          .whereType<Map>()
+          .map((raw) {
+            final section = Map<String, dynamic>.from(raw);
+            final fields = (section['fields'] as List? ?? const [])
+                .whereType<String>()
+                .where((name) => !customNames.contains(name))
+                .toList(growable: false);
+            section['fields'] = fields;
+            return section;
+          })
+          .where((section) => (section['fields'] as List).isNotEmpty)
+          .toList();
       if (sections.isEmpty) {
         ui.remove('formSections');
       } else {
