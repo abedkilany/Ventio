@@ -307,3 +307,37 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 - All three worktrees start at candidate `c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13` / tree `99bd7bc8033818a50adaebe56904feb1c7a0140c`. Assignment timestamps and start/delivery times not observed remain null. Workers were directed to author tests but not run tests/analyzers until the next implementation checkpoint. No product test was started as part of assignment.
 - Dependency notes: S063 uses the frozen standalone page/record APIs and must receive S070 lifecycle regression before acceptance; S065 remains gated on S064. S066 and S069 prerequisites are in the accepted baseline.
 - Integrity: candidate SHA/tree, exact eight-column rows, stage vocabulary, offset-aware checkpoint timestamps and report telemetry agree; three unique open task attempts match the active runtime slots. Inventory remains 34 known/partial. No main/dashboard paths were modified.
+
+
+## Coordinator delivery checkpoint — 2026-12-05T14:34:17+02:00
+
+- Candidate remains `c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13` / `99bd7bc8033818a50adaebe56904feb1c7a0140c`; the three worker branches are delivered but not integrated. No S063/S066/S069 tests or analyzers have run. Source inventory increased from 34 to 52 canonical identities, with immutable refs to each worker branch commit; known subtotal 52, complete false, total null.
+- S063 W02-S063-KANBAN/1 delivered commit `d26413a1671dff55b1fcc451876eb12e6b047414` / tree `328aa364cd249a48ac5935215b8128d37556a513`. Four widget identities cover board columns/cards, valid move, stale restoration and unreadable status. Exact delivery time is unknown. Follow-up `/root/s063_kanban_impl` owns W02-S063-KANBAN-TEST-FIX/1 to authenticate the test owner and move SQLite/temp-file work into `runAsync`; start time unknown.
+- S066 W02-S066-TREE/1 delivered final commit `59de5f0d6adfffbecdc2345271242d69a66e3918` / tree `e7c3730d421fdb67343070f3074b53680e00ed73`; first delivery observation `14:28:49+02:00`, final follow-up correction time unknown. Six source-string checks are recorded, but they do not establish behavior. Follow-up `/root/s066_tree_impl` owns W02-S066-TREE-BEHAVIOR-TESTS/1 for synthetic widget tests.
+- S069 W02-S069-EXPORT/1 delivered commit `772f5ce4e36fffd49ebf280aa42629fecbb8fa61` / tree `073b61fcec5ad9d8181b670a40bc701c7225e3a9` at `14:30:03+02:00`. Eight service tests cover CSV escaping, formula mitigation, paging/filter/sort, field denial, cancellation cleanup, bounds, existing-destination preservation, and OS write failure. The service requires an existing parent and refuses existing destinations. UI action and destination/path selection remain coordinator-owned.
+- Requested developer model/effort for all three original tasks: gpt-6-luna/high; effective runtime identity remains UNVERIFIED. Follow-up repair tasks keep the first two slots active; S069 developer slot is closed.
+- Worker formatter attempts used bare `dart` and were unavailable in those task shells; Coordinator has a pinned Flutter/Dart toolchain and will format during review. No product tests were executed for these deliveries.
+- Integrity: all 20 stage rows remain eight columns and share this offset-aware timestamp plus the candidate SHA/tree. Telemetry counts 52 unique source identities; active test-repair attempts match two developer slots. No dashboard or main changes occurred.
+
+
+## S063 test-fixture delivery checkpoint — 2026-12-05T14:34:17+02:00
+
+- `/root/s063_kanban_impl` delivered a test-only correction on `worker/vads-wave-02-s063`: commit `9a1c0b0fdb223c6cf34a38c3482e16ceec7a3cc5` / tree `4e2119ba38c4aeba3feef8ceb096411f39053234`, `14:33:36+02:00`. It authenticates the local owner, wraps file/SQLite setup/cleanup in `WidgetTester.runAsync`, and uses bounded polling. Four test identities are unchanged. No tests/analyzers run.
+- S063 implementation commit remains `d26413a1671dff55b1fcc451876eb12e6b047414` / tree `328aa364cd249a48ac5935215b8128d37556a513`; updated test source ref now points to the fixture-fix commit. Branch remains unintegrated.
+- `/root/s066_tree_impl` remains active on W02-S066-TREE-BEHAVIOR-TESTS/1. `/root/s069_export_impl` is complete; shared grid UI integration remains coordinator-owned. Current delegated concurrency is one active slot, and active task attempts match telemetry.
+- Reporting source inventory remains partial at 52 unique cases. The checkpoint SHA/tree still refer to candidate `c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13` / `99bd7bc8033818a50adaebe56904feb1c7a0140c`; no worker branch was merged and no test command ran.
+
+
+## S066 behavioral-test delivery checkpoint — 2026-12-05T14:36:25+02:00
+
+- `/root/s066_tree_impl` completed W02-S066-TREE-BEHAVIOR-TESTS/1 with test-only commit `729307c7906d8c96705befd3868f54beb44bcc29` / tree `98b1b0534204d3919b3a314983640fa025b6ef9a`. Added four synthetic widget/service tests for multi-depth lazy expansion/collapse, authorized persisted moves plus cycle rejection, missing-parent omission without identifier disclosure, and generic denial for an unreadable parent field. Existing six identity tests are preserved; all ten canonical S066 cases now reference this test source commit. No tests/analyzers were run. Start/duration unknown.
+- S063 fixture fix remains delivered at `9a1c0b0fdb223c6cf34a38c3482e16ceec7a3cc5` / tree `4e2119ba38c4aeba3feef8ceb096411f39053234`, `14:33:36+02:00`. No test/analyzer ran.
+- S063, S066 and S069 branches remain unintegrated; S069 service UI wiring remains Coordinator-owned. Active worker roster is empty. Candidate stays `c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13` / `99bd7bc8033818a50adaebe56904feb1c7a0140c`. Inventory is 56 distinct identities, partial; no S063/S066/S069 results are recorded.
+- Reporting integrity: 20 unique stage rows carry the current candidate SHA/tree and checkpoint time; queue status vocabulary is valid, task IDs/attempts are unique, inventory keys are unique, and no active developer tasks remain. Dashboard/main paths are untouched.
+
+
+## Coordinator report publication checkpoint — 2026-12-05T14:39:26+02:00
+
+- Reconciled source delivery timestamps from the worker commit metadata: S063 fixture-complete delivery at `14:33:36+02:00`; S066 behavior-test delivery at `14:35:45+02:00`. The S069 delivery remains `14:30:03+02:00`.
+- Corrected the queue summary to show S069 as `IMPLEMENTATION_DELIVERED` and the selector ledger to show 56 unique source identities. Telemetry now reports 43 unique task IDs across 46 attempts, zero active developers, 56 unique inventory identities, and no S063/S066/S069 test results.
+- The only candidate reference remains `c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13` / `99bd7bc8033818a50adaebe56904feb1c7a0140c`; the three delivered worker branches remain unintegrated. No product tests or analyzers ran during this report repair.
