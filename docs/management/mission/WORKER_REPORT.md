@@ -1286,3 +1286,7 @@ The atomic activation API now has an explicit exact `automaticActionScope`, mand
 ### S072/S073 atomic binding API heartbeat — 2026-12-05T21:39:19+02:00
 
 The activation request contract and focused test matrix are aligned across the three assignments. Automatic definitions require the same approved graph version and an explicit exact tenant scope; missing/malformed scope fails closed. S063 owns transaction-bound runtime persistence/execution, S064 owns the API surface, and S056 owns tests only.
+
+### S075 execution path started — 2026-12-05T21:40:01+02:00
+
+A new Native executor file is now present. The implementation will share the dispatch transaction with action effects and acknowledgement rather than nesting the manual runner transaction. The activation API request/trace is drafted, and four focused binding tests are being authored. No automated check ran.

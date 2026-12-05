@@ -933,3 +933,9 @@ S072 graph activation accepts optional `automaticActionScope`; it is required an
 ## Automatic binding activation API/source heartbeat — 2026-12-05T21:39:19+02:00
 
 S064 has drafted the S072 activation request contract: at most 64 automatic definitions; each is unique, enabled, afterCommit-only and bound to the activated graph ID/version. `automaticActionScope` is explicit, required iff definitions are present, validated and exact; no scope inference/wildcard. The repository worker will persist graph+scoped bindings in one transaction. S056 is authoring four source-only tests S075-NATIVE07–10 for atomic commit/rollback, invalid/duplicate/disabled bindings and exact scope. S063 owns the transaction-bound action executor/repository path; substantive source change requested. All test execution remains prohibited.
+
+## S075 Native executor and activation API source heartbeat — 2026-12-05T21:40:01+02:00
+
+S064's activation request/API source is drafted: immutable automatic action list capped at 64, exact scope required iff nonempty, unique trigger and automation versions, enabled afterCommit only, exact active graph identity, and Core validation. The S072 trace records atomic S072/S073 persistence.
+
+S063 has started `local_lifecycle_action_executor.dart`. It is adding a separate transaction-bound S072 graph execution path because the public manual runner owns its own retryable transaction, which cannot be nested under dispatcher acknowledgement. No blocker reported; ETA about 20 minutes through authored tests/trace/commit. S056 is authoring the separate activation binding test source. All tests remain NOT_RUN.
