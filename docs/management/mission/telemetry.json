@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T18:10:24+02:00",
+  "updated_at": "2026-12-05T18:11:56+02:00",
   "candidate": {
     "sha": "592e85a523756ca33150639aa58d73379e24ab54",
     "tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
   },
   "runtime": {
-    "as_of": "2026-12-05T18:10:24+02:00",
+    "as_of": "2026-12-05T18:11:56+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,26 +39,9 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T18:10:24+02:00"
+      "observed_at": "2026-12-05T18:11:56+02:00"
     },
     "developers": [
-      {
-        "slot": 1,
-        "id": "/root/s064_calendar",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S071-NATIVE-ADAPTER",
-        "attempt": 1,
-        "stage": "071",
-        "assignment_at": "2026-12-05T17:52:30+02:00",
-        "started_at": "2026-12-05T17:52:57+02:00",
-        "worktree": "/workspace/Ventio-wave02-s071-native-adapter",
-        "branch": "worker/vads-wave-02-s071-native-adapter",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:10:24+02:00"
-      },
       {
         "slot": 2,
         "id": "/root/s056_preflight",
@@ -81,8 +64,8 @@
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "اكتملت معالجة تدقيق رفض الصلاحيات داخل معاملة S071؛ أصبحت تغطية مصدر التنفيذ 12 حالة وتشمل فشل التأكيد وحد الطلبات، والمراجعة المصدرية جارية. مسار S072 يواصل محرر المسودات. لا فحوص منتج.",
-    "next_step_ar": "استكمال مصدر S071/S072 ومعالجة مراجعة تدقيق الرفض؛ لا تشغيل اختبارات قبل تفويض المالك."
+    "current_summary_ar": "سُلّم adapter معاملات S071 مع 12 حالة مصدرية NOT_RUN؛ مراجعة المستودع/التفويض/التراجع جارية. مؤلف S072 نشط. لا فحوص منتج.",
+    "next_step_ar": "مراجعة adapter S071 وتكامل المصدر إذا اجتاز المراجعة؛ مواصلة واجهة S072 دون تفعيل. لا فحوص دون تفويض المالك."
   },
   "tasks": [
     {
@@ -2067,9 +2050,9 @@
       "agent_id": "/root/s064_calendar",
       "assignment_at": "2026-12-05T17:52:30+02:00",
       "start_at": "2026-12-05T17:52:57+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-05T18:11:16+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-05T18:10:24+02:00",
+      "observed_at": "2026-12-05T18:11:56+02:00",
       "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
       "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57",
       "worktree": "/workspace/Ventio-wave02-s071-native-adapter",
@@ -2082,16 +2065,11 @@
         "S071 Native request/model/interface/repository/extension-store/application-service transaction adapter",
         "S071 Native integration test source and acceptance trace; no evaluator files"
       ],
-      "disposition": "ASSIGNED_SOURCE_ONLY_D003_HOLD",
-      "latest_status": "Deferred audit review item resolved in source: transaction-time global read/update and setField permission denials queue business_rule.apply denial for persistence after rollback. Two more authored cases EXEC11 assertion aborts later effect and EXEC12 over-bound invocation count (101). Trace now documents deferred audit, overflow semantics and all 12 adapter identities; builder/runtime integration remains pending. Manual source/path review in progress. No checks.",
-      "current_paths": [
-        "packages/ventio_native_client/lib/src/local_data/local_store_contracts.dart",
-        "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
-        "packages/ventio_native_client/lib/src/platform/applications/local_application_service.dart",
-        "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
-        "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
-        "docs/verification/STAGE071_NATIVE_EXECUTION_CONTRACT.md"
-      ]
+      "disposition": "SOURCE_DELIVERED_PENDING_COORDINATOR_REVIEW_D003_HOLD",
+      "latest_status": "Worker commit be069b4 delivered, clean isolated branch. Native batch adapter, 12 authored execution cases and updated acceptance trace. All 12 NOT_RUN; no checks. Manual coordinator review pending.",
+      "current_paths": [],
+      "branch_head": "be069b451abe8ed5164e87e5f54d7052272527a8",
+      "branch_tree": "7c806cf637f762cb52b99befd06c9723f9e4474c"
     },
     {
       "task_id": "W02-S072-AUTHORING",
@@ -2332,14 +2310,14 @@
     }
   ],
   "coverage": {
-    "task_ledger": "75 unique task IDs / 78 attempts; three active isolated developers; no product verification under D-W02-003.",
+    "task_ledger": "75 unique task IDs / 78 attempts; one active isolated developer; no product verification under D-W02-003.",
     "task_count_known": 75,
     "task_attempts_known": 78,
     "task_total": null,
-    "source_inventory": "partial canonical inventory of 151 authored/materially updated cases; complete=false",
-    "known_executable_cases": 151,
+    "source_inventory": "partial canonical inventory of 163 authored/materially updated cases; complete=false",
+    "known_executable_cases": 163,
     "source_inventory_total": null,
-    "test_source_inventory": "partial canonical inventory of 151 authored/materially updated identities; complete=false"
+    "test_source_inventory": "partial canonical inventory of 163 authored/materially updated identities; complete=false"
   },
   "test_source_inventory": {
     "cases": [
@@ -4003,9 +3981,141 @@
         "source_ref": "https://github.com/abedkilany/Ventio/blob/8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4/packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
         "case_id": "S071-NATIVE-EVAL09",
         "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC01 service applies one validated rule atomically",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "test_name": "S071-NATIVE-EXEC01 service applies one validated rule atomically",
+        "source_sha": "be069b451abe8ed5164e87e5f54d7052272527a8",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/be069b451abe8ed5164e87e5f54d7052272527a8/packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "case_id": "S071-NATIVE-EXEC01",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC02 cross-alias invocations use their own snapshots",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "test_name": "S071-NATIVE-EXEC02 cross-alias invocations use their own snapshots",
+        "source_sha": "be069b451abe8ed5164e87e5f54d7052272527a8",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/be069b451abe8ed5164e87e5f54d7052272527a8/packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "case_id": "S071-NATIVE-EXEC02",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC03 false condition reports skip without writes",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "test_name": "S071-NATIVE-EXEC03 false condition reports skip without writes",
+        "source_sha": "be069b451abe8ed5164e87e5f54d7052272527a8",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/be069b451abe8ed5164e87e5f54d7052272527a8/packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "case_id": "S071-NATIVE-EXEC03",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC04 current schema rejects a removed rule field",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "test_name": "S071-NATIVE-EXEC04 current schema rejects a removed rule field",
+        "source_sha": "be069b451abe8ed5164e87e5f54d7052272527a8",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/be069b451abe8ed5164e87e5f54d7052272527a8/packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "case_id": "S071-NATIVE-EXEC04",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC05 stale binding revision fails before effect",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "test_name": "S071-NATIVE-EXEC05 stale binding revision fails before effect",
+        "source_sha": "be069b451abe8ed5164e87e5f54d7052272527a8",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/be069b451abe8ed5164e87e5f54d7052272527a8/packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "case_id": "S071-NATIVE-EXEC05",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC06 active role denial prevents rule writes",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "test_name": "S071-NATIVE-EXEC06 active role denial prevents rule writes",
+        "source_sha": "be069b451abe8ed5164e87e5f54d7052272527a8",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/be069b451abe8ed5164e87e5f54d7052272527a8/packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "case_id": "S071-NATIVE-EXEC06",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC07 later lifecycle denial rolls back earlier writes",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "test_name": "S071-NATIVE-EXEC07 later lifecycle denial rolls back earlier writes",
+        "source_sha": "be069b451abe8ed5164e87e5f54d7052272527a8",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/be069b451abe8ed5164e87e5f54d7052272527a8/packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "case_id": "S071-NATIVE-EXEC07",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC08 malformed declarations and duplicate targets fail closed",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "test_name": "S071-NATIVE-EXEC08 malformed declarations and duplicate targets fail closed",
+        "source_sha": "be069b451abe8ed5164e87e5f54d7052272527a8",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/be069b451abe8ed5164e87e5f54d7052272527a8/packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "case_id": "S071-NATIVE-EXEC08",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC09 repeat invocation has stable ordered results",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "test_name": "S071-NATIVE-EXEC09 repeat invocation has stable ordered results",
+        "source_sha": "be069b451abe8ed5164e87e5f54d7052272527a8",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/be069b451abe8ed5164e87e5f54d7052272527a8/packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "case_id": "S071-NATIVE-EXEC09",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC10 unavailable scoped bindings cannot read out of scope",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "test_name": "S071-NATIVE-EXEC10 unavailable scoped bindings cannot read out of scope",
+        "source_sha": "be069b451abe8ed5164e87e5f54d7052272527a8",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/be069b451abe8ed5164e87e5f54d7052272527a8/packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "case_id": "S071-NATIVE-EXEC10",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC11 failed assertion aborts before later effects",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "test_name": "S071-NATIVE-EXEC11 failed assertion aborts before later effects",
+        "source_sha": "be069b451abe8ed5164e87e5f54d7052272527a8",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/be069b451abe8ed5164e87e5f54d7052272527a8/packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "case_id": "S071-NATIVE-EXEC11",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart::S071-NATIVE-EXEC12 batches above the invocation bound fail closed",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "test_name": "S071-NATIVE-EXEC12 batches above the invocation bound fail closed",
+        "source_sha": "be069b451abe8ed5164e87e5f54d7052272527a8",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/be069b451abe8ed5164e87e5f54d7052272527a8/packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "case_id": "S071-NATIVE-EXEC12",
+        "new_or_materially_updated": true
       }
     ],
-    "known_subtotal": 151,
+    "known_subtotal": 163,
     "complete": false,
     "total": null,
     "scope": "S056/S057/S060/S063/S064/S065/S066/S068/S069/S070 only; partial inventory pending remaining S057-S075 source checkpoints"
@@ -5127,7 +5237,7 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S071_ADAPTER_IN_PROGRESS_S072_DRAFT_STORE_IN_PROGRESS_S075_BLOCKED_ON_PREREQUISITES",
+    "disposition": "S071_ADAPTER_SOURCE_DELIVERED_REVIEW_PENDING_S072_AUTHORING_ACTIVE_S075_BLOCKED",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -5193,7 +5303,7 @@
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T18:00:21+02:00"
+    "updated_at": "2026-12-05T18:11:56+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -6081,23 +6191,6 @@
     "selected_concurrency": 3,
     "workers": [
       {
-        "slot": 1,
-        "id": "/root/s064_calendar",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S071-NATIVE-ADAPTER",
-        "attempt": 1,
-        "stage": "071",
-        "assignment_at": "2026-12-05T17:52:30+02:00",
-        "started_at": "2026-12-05T17:52:57+02:00",
-        "worktree": "/workspace/Ventio-wave02-s071-native-adapter",
-        "branch": "worker/vads-wave-02-s071-native-adapter",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:10:24+02:00"
-      },
-      {
         "slot": 2,
         "id": "/root/s056_preflight",
         "status": "IMPLEMENTING",
@@ -6119,7 +6212,7 @@
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "اكتملت معالجة تدقيق رفض الصلاحيات داخل معاملة S071؛ أصبحت تغطية مصدر التنفيذ 12 حالة وتشمل فشل التأكيد وحد الطلبات، والمراجعة المصدرية جارية. مسار S072 يواصل محرر المسودات. لا فحوص منتج.",
+    "current_summary_ar": "سُلّم adapter معاملات S071 مع 12 حالة مصدرية NOT_RUN؛ مراجعة المستودع/التفويض/التراجع جارية. مؤلف S072 نشط. لا فحوص منتج.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -6607,14 +6700,30 @@
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
         "attempt": 1
+      },
+      {
+        "slot": 1,
+        "id": "/root/s064_calendar",
+        "status": "COMPLETED_SOURCE_DELIVERY_REVIEW_PENDING",
+        "stage": "071",
+        "task_id": "W02-S071-NATIVE-ADAPTER/1",
+        "started_at": "2026-12-05T17:52:57+02:00",
+        "delivered_at": "2026-12-05T18:11:16+02:00",
+        "worktree": "/workspace/Ventio-wave02-s071-native-adapter",
+        "branch": "worker/vads-wave-02-s071-native-adapter",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "attempt": 1
       }
     ],
-    "next_step_ar": "استكمال مصدر S071/S072 ومعالجة مراجعة تدقيق الرفض؛ لا تشغيل اختبارات قبل تفويض المالك."
+    "next_step_ar": "مراجعة adapter S071 وتكامل المصدر إذا اجتاز المراجعة؛ مواصلة واجهة S072 دون تفعيل. لا فحوص دون تفويض المالك."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T18:10:24+02:00",
+    "checkpoint_at": "2026-12-05T18:11:56+02:00",
     "same_wave": true,
     "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
     "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57",
@@ -6622,13 +6731,13 @@
     "queue_status_vocabulary_valid": true,
     "active_roster_matches_unique_open_attempts": true,
     "inventory_keys_unique": true,
-    "inventory_known_subtotal": 151,
+    "inventory_known_subtotal": 163,
     "inventory_complete": false,
     "timestamps_offset_aware": true,
     "remaining_blockers": [
       "D-W02-003 prohibits product tests, analyzers, formatters, checks, builds, CI and retries; all authored cases remain NOT_RUN.",
-      "S071 Native adapter is in final manual source/path review; builder/runtime integration remains pending.",
-      "S072 visual authoring UI, route, tests and trace remain in progress; activation/runtime depend on S071 Native.",
+      "S071 Native adapter source delivered; coordinator review and candidate integration pending.",
+      "S072 visual authoring UI, tests and trace remain in progress; activation/runtime depend on S071 Native.",
       "S075 runtime is blocked on S071-S074: no durable local event catalog/outbox, S071 transactional executor, S072 activation/runtime or S074 fetch runtime is present.",
       "S061 whitespace-only check deviation remains disclosed."
     ],

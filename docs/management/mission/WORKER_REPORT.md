@@ -745,3 +745,9 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 
 - The S071 worker reports transaction-time read/update/setField permission failures are routed to deferred `business_rule.apply` denial persistence after rollback, resolving the earlier source-review item. The trace covers this behavior and overflow outcomes.
 - Added two authored identities: EXEC11 assertion-failure abort and EXEC12 the 101-invocation bound. Twelve execution cases are source-authored, not yet committed, and NOT_RUN. Builder/runtime integration is still pending. Final manual source/path review is underway; no checks ran.
+
+
+## S071 Native adapter source delivery — 2026-12-05T18:11:56+02:00
+
+- Worker commit `be069b451abe8ed5164e87e5f54d7052272527a8` / tree `7c806cf637f762cb52b99befd06c9723f9e4474c` was delivered from clean `/workspace/Ventio-wave02-s071-native-adapter` / `worker/vads-wave-02-s071-native-adapter` at 18:11:16+02. Changes span the Native operation port, extension-store/application-service forwarding, atomic repository executor, 12-case test source and updated trace.
+- All 12 new execution identities are recorded and NOT_RUN. Source claims one transaction, current schema/permission/revision checks, scoped authorized snapshots, ordinary updates, deferred denial audit and rollback. Coordinator source review is pending. No tests or product checks ran; no central acceptance is implied.

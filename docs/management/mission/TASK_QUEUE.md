@@ -350,3 +350,9 @@ Six programming deliveries remain recognized: S056, S060, S064 and S068 recogniz
 
 - S071 worker reports transaction-time global read/update and setField permission failures now queue a `business_rule.apply` denial for persistence after outer rollback. The trace documents this deferred-audit behavior and overflow result semantics.
 - Two more source identities are authored: `S071-NATIVE-EXEC11` assertion failure aborts later effects and `EXEC12` rejects 101 invocations. Total adapter identities now 12, all still uncommitted and NOT_RUN. Builder/runtime integration remains pending; worker is performing final manual source/path review. No product command ran.
+
+## S071 Native adapter source delivery — 2026-12-05T18:11:56+02:00
+
+- Worker `/root/s064_calendar` delivered commit `be069b451abe8ed5164e87e5f54d7052272527a8` / tree `7c806cf637f762cb52b99befd06c9723f9e4474c` at 18:11:16+02; isolated worktree is clean. Six scoped files changed: Native execution port/facade/repository paths, a new execution test file and the S071 acceptance trace.
+- Twelve identities `S071-NATIVE-EXEC01`–`EXEC12` are in the canonical source inventory; all remain NOT_RUN. Coverage includes atomic apply, cross-alias snapshots, false condition, schema and revision revalidation, authorization/scope denials, lifecycle rollback, malformed/duplicate targets, ordered replay, assertion abort and the 100-invocation bound.
+- Worker reports transaction-time read/update denials are deferred-audited after rollback. Coordinator source review is now pending. Candidate remains `592e85a523756ca33150639aa58d73379e24ab54`; this is source delivery, not central acceptance. No product checks ran.
