@@ -1,0 +1,7 @@
+COMMAND: flutter analyze --no-pub
+Analyzing ventio_native_client...                               
+
+  error - The method 'whereType' isn't defined for the type 'Object'. Try correcting the name to the name of an existing method, or defining a method named 'whereType' - test\application_manager\extension_store_test.dart:91:14 - undefined_method
+
+1 issue found. (ran in 4.1s)
+EXIT_CODE=1

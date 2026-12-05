@@ -1,0 +1,3 @@
+# D-024 — S054 contract-only PASS
+
+Owner transcript confirms detached HEAD `ba62709904dfaea3c9917f12ffd15a038aae1ec0`. Focused regex `^S054 (malformed non-null|static-required)` selected exactly two tests. Both passed at 00:00, with no reported failure. The contract-only tests no longer trigger the database fixture. No separate exit code, SDK or cleanliness capture. This confirms contract test isolation, not yet the database template fixture. Prior eight PASS retained; 10/26 gap selectors confirmed, 16 remaining. Next isolate one database-only selector before further batch. No full regression or main merge.

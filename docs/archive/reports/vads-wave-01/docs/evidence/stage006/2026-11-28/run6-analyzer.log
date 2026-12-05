@@ -1,0 +1,4 @@
+COMMAND: flutter analyze --no-pub
+Analyzing ventio_native_client...                               
+No issues found! (ran in 3.9s)
+EXIT_CODE=0

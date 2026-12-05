@@ -1,0 +1,502 @@
+Command: flutter test --no-pub --reporter expanded --timeout=300s
+Started: 2026-11-28T18:29:04.5264410+02:00
+00:00 +0: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_gate_test.dart
+00:00 +0: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_gate_test.dart: (setUpAll)
+00:00 +0: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_gate_test.dart: A retained profile opens at sign-in and keeps queued SQLite work intact
+00:00 +1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_gate_test.dart: A retained profile opens at sign-in and keeps queued SQLite work intact
+00:01 +2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_gate_test.dart: A retained profile opens at sign-in and keeps queued SQLite work intact
+00:01 +3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_gate_test.dart: A retained profile opens at sign-in and keeps queued SQLite work intact
+00:01 +4: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_gate_test.dart: A retained profile opens at sign-in and keeps queued SQLite work intact
+00:01 +5: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_gate_test.dart: A retained profile opens at sign-in and keeps queued SQLite work intact
+00:01 +6: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_gate_test.dart: A retained profile opens at sign-in and keeps queued SQLite work intact
+00:02 +7: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:02 +8: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:02 +9: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:03 +10: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:03 +11: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:03 +12: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:03 +13: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:04 +14: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:04 +15: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:05 +16: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:05 +17: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:05 +18: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:05 +19: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:05 +20: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:05 +21: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:05 +22: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:05 +23: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:06 +24: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:06 +25: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:06 +26: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:06 +27: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:06 +28: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:06 +29: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:06 +30: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:06 +31: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:06 +32: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:06 +33: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:06 +34: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:06 +35: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:06 +36: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:06 +37: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:06 +38: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:06 +39: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:06 +40: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:06 +41: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:06 +42: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:06 +43: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:06 +44: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:06 +45: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:06 +46: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:06 +47: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:06 +48: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:06 +49: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:06 +50: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:07 +51: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:07 +52: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:07 +53: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:07 +54: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:07 +55: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:07 +56: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:07 +57: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:07 +58: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:07 +59: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: (setUpAll)
+00:08 +59: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session restores after vault restart without password
+00:08 +59: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_runtime/host_backed_extension_flow_test.dart: real Host accepts offline client writes and serves the upgraded package to another device
+  Skip: Requires the real Windows Host process integration runner.
+00:08 +59 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session restores after vault restart without password
+00:08 +60 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session restores after vault restart without password
+00:09 +61 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session restores after vault restart without password
+00:09 +62 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session restores after vault restart without password
+00:09 +63 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session restores after vault restart without password
+00:09 +64 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session restores after vault restart without password
+00:09 +65 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session restores after vault restart without password
+00:09 +66 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session restores after vault restart without password
+00:10 +67 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session restores after vault restart without password
+00:10 +68 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session restores after vault restart without password
+00:11 +69 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Search filters before paging when a DocType exceeds one thousand rows
+00:11 +70 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Search filters before paging when a DocType exceeds one thousand rows
+00:11 +71 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Search filters before paging when a DocType exceeds one thousand rows
+00:11 +72 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Search filters before paging when a DocType exceeds one thousand rows
+00:11 +73 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Search filters before paging when a DocType exceeds one thousand rows
+00:11 +74 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:11 +75 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:11 +76 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:11 +77 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:11 +78 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:11 +79 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:11 +80 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:11 +81 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:11 +82 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:11 +83 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:12 +84 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:12 +85 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:12 +86 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:12 +87 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:12 +88 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:12 +89 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:12 +90 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:12 +91 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:12 +92 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:13 +92 ~1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/database/official_inventory_host_sqlite_integration_test.dart: Ventio Inventory Operations reconciles durable Windows SQLite commands with PostgreSQL Host receipts
+  Skip: Requires the explicitly enabled disposable loopback PostgreSQL test database.
+00:13 +92 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:13 +93 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:13 +94 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:13 +95 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:14 +96 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:14 +97 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:14 +98 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:14 +99 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:14 +100 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:14 +101 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:14 +102 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:14 +103 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:14 +104 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:14 +105 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:14 +106 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:14 +107 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:14 +108 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:14 +109 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:14 +110 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:14 +111 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:14 +112 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:14 +113 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:14 +114 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:14 +115 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:15 +116 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:15 +117 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:15 +118 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:15 +119 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:15 +120 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:15 +121 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:15 +122 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:15 +123 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:15 +123 ~2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S023 [C08,F05,B09] additive v12 upgrade preserves metadata and projected tampering fails closed
+error SqfliteFfiException(sqlite_error: 1, , SqliteException(1): while executing, table local_workspace already exists, SQL logic error (code 1)
+  Causing statement (at position 19):       CREATE TABLE local_workspace (
+        singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+        workspace_id TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        owner_user_id TEXT NOT NULL,
+        created_at_utc TEXT NOT NULL
+      )
+    , parameters: }) DatabaseException(SqliteException(1): while executing, table local_workspace already exists, SQL logic error (code 1)
+  Causing statement (at position 19):       CREATE TABLE local_workspace (
+        singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+        workspace_id TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        owner_user_id TEXT NOT NULL,
+        created_at_utc TEXT NOT NULL
+      )
+    , parameters: ) sql '      CREATE TABLE local_workspace (
+        singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+        workspace_id TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        owner_user_id TEXT NOT NULL,
+        created_at_utc TEXT NOT NULL
+      )
+    ' {details: {database: {path: C:\Users\User\AppData\Local\Temp\ventio-wave2-sqlite-d7df5fbb\legacy-installed.sqlite, id: 51, readOnly: false, singleInstance: true}}} during open, closing...
+00:15 +123 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:15 +123 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S023 [C08,F05,B09] additive v12 upgrade preserves metadata and projected tampering fails closed [E]
+  SqfliteFfiException(sqlite_error: 1, , SqliteException(1): while executing, table local_workspace already exists, SQL logic error (code 1)
+    Causing statement (at position 19):       CREATE TABLE local_workspace (
+          singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+          workspace_id TEXT NOT NULL UNIQUE,
+          display_name TEXT NOT NULL,
+          owner_user_id TEXT NOT NULL,
+          created_at_utc TEXT NOT NULL
+        )
+      , parameters: }) DatabaseException(SqliteException(1): while executing, table local_workspace already exists, SQL logic error (code 1)
+    Causing statement (at position 19):       CREATE TABLE local_workspace (
+          singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+          workspace_id TEXT NOT NULL UNIQUE,
+          display_name TEXT NOT NULL,
+          owner_user_id TEXT NOT NULL,
+          created_at_utc TEXT NOT NULL
+        )
+      , parameters: ) sql '      CREATE TABLE local_workspace (
+          singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+          workspace_id TEXT NOT NULL UNIQUE,
+          display_name TEXT NOT NULL,
+          owner_user_id TEXT NOT NULL,
+          created_at_utc TEXT NOT NULL
+        )
+      ' {details: {database: {path: C:\Users\User\AppData\Local\Temp\ventio-wave2-sqlite-d7df5fbb\legacy-installed.sqlite, id: 51, readOnly: false, singleInstance: true}}}
+  package:sqflite_common_ffi/src/method_call.dart 126:9  responseToResultOrThrow
+  package:sqflite_common_ffi/src/isolate_io.dart 84:12   SqfliteIsolate.handle
+
+00:15 +123 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:15 +124 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:15 +125 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:16 +126 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:16 +127 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:16 +128 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:16 +129 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:16 +130 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:17 +131 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:17 +132 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:18 +133 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:18 +134 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:18 +135 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:18 +136 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:18 +137 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:18 +138 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:18 +139 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:18 +140 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:18 +141 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:18 +142 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:19 +143 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:19 +144 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:19 +145 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:19 +146 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:19 +147 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:19 +148 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:19 +149 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:19 +150 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:19 +151 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:19 +152 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:19 +153 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:20 +154 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:20 +155 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:20 +156 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:20 +157 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:20 +158 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:21 +159 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:22 +160 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:22 +161 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:22 +162 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:23 +163 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:23 +164 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:23 +165 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:24 +166 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:24 +167 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:25 +168 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:25 +169 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:25 +170 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:25 +171 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Password verifier is salted, slow, versioned and rejects wrong password
+00:25 +172 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Shorter Host policy bounds remembered and password offline access
+00:25 +173 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Shorter Host policy bounds remembered and password offline access
+00:25 +174 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Shorter Host policy bounds remembered and password offline access
+00:26 +175 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Shorter Host policy bounds remembered and password offline access
+00:26 +176 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Shorter Host policy bounds remembered and password offline access
+00:27 +177 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Shorter Host policy bounds remembered and password offline access
+00:27 +178 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Shorter Host policy bounds remembered and password offline access
+00:27 +179 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Shorter Host policy bounds remembered and password offline access
+00:27 +180 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Shorter Host policy bounds remembered and password offline access
+00:27 +181 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Shorter Host policy bounds remembered and password offline access
+00:27 +182 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Shorter Host policy bounds remembered and password offline access
+00:27 +183 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Shorter Host policy bounds remembered and password offline access
+00:28 +184 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Shorter Host policy bounds remembered and password offline access
+00:28 +185 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Shorter Host policy bounds remembered and password offline access
+00:28 +186 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Shorter Host policy bounds remembered and password offline access
+00:28 +187 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Shorter Host policy bounds remembered and password offline access
+00:28 +188 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Shorter Host policy bounds remembered and password offline access
+00:28 +189 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Shorter Host policy bounds remembered and password offline access
+00:28 +190 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Shorter Host policy bounds remembered and password offline access
+00:28 +191 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Shorter Host policy bounds remembered and password offline access
+00:28 +192 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Shorter Host policy bounds remembered and password offline access
+00:29 +193 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Shorter Host policy bounds remembered and password offline access
+00:29 +194 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Shorter Host policy bounds remembered and password offline access
+00:30 +195 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Shorter Host policy bounds remembered and password offline access
+00:31 +196 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Shorter Host policy bounds remembered and password offline access
+00:31 +197 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Shorter Host policy bounds remembered and password offline access
+00:31 +198 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Offline sign-in binds tenant, actor, device, username, expiry and clock high-water
+00:31 +199 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Offline sign-in binds tenant, actor, device, username, expiry and clock high-water
+00:31 +200 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Offline sign-in binds tenant, actor, device, username, expiry and clock high-water
+00:31 +201 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Offline sign-in binds tenant, actor, device, username, expiry and clock high-water
+00:32 +202 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Offline sign-in binds tenant, actor, device, username, expiry and clock high-water
+00:32 +202 ~2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/host/host_setup_migration_test.dart: Version 13 migration preserves existing Host profile
+error SqfliteFfiException(sqlite_error: 1, , SqliteException(1): while executing, table local_workspace already exists, SQL logic error (code 1)
+  Causing statement (at position 19):       CREATE TABLE local_workspace (
+        singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+        workspace_id TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        owner_user_id TEXT NOT NULL,
+        created_at_utc TEXT NOT NULL
+      )
+    , parameters: }) DatabaseException(SqliteException(1): while executing, table local_workspace already exists, SQL logic error (code 1)
+  Causing statement (at position 19):       CREATE TABLE local_workspace (
+        singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+        workspace_id TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        owner_user_id TEXT NOT NULL,
+        created_at_utc TEXT NOT NULL
+      )
+    , parameters: ) sql '      CREATE TABLE local_workspace (
+        singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+        workspace_id TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        owner_user_id TEXT NOT NULL,
+        created_at_utc TEXT NOT NULL
+      )
+    ' {details: {database: {path: C:\Users\User\AppData\Local\Temp\ventio_migration_test_2d195c9e\migration.sqlite3, id: 3, readOnly: false, singleInstance: true}}} during open, closing...
+00:32 +202 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Offline sign-in binds tenant, actor, device, username, expiry and clock high-water
+00:32 +202 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/host/host_setup_migration_test.dart: Version 13 migration preserves existing Host profile [E]
+  SqfliteFfiException(sqlite_error: 1, , SqliteException(1): while executing, table local_workspace already exists, SQL logic error (code 1)
+    Causing statement (at position 19):       CREATE TABLE local_workspace (
+          singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+          workspace_id TEXT NOT NULL UNIQUE,
+          display_name TEXT NOT NULL,
+          owner_user_id TEXT NOT NULL,
+          created_at_utc TEXT NOT NULL
+        )
+      , parameters: }) DatabaseException(SqliteException(1): while executing, table local_workspace already exists, SQL logic error (code 1)
+    Causing statement (at position 19):       CREATE TABLE local_workspace (
+          singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+          workspace_id TEXT NOT NULL UNIQUE,
+          display_name TEXT NOT NULL,
+          owner_user_id TEXT NOT NULL,
+          created_at_utc TEXT NOT NULL
+        )
+      , parameters: ) sql '      CREATE TABLE local_workspace (
+          singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+          workspace_id TEXT NOT NULL UNIQUE,
+          display_name TEXT NOT NULL,
+          owner_user_id TEXT NOT NULL,
+          created_at_utc TEXT NOT NULL
+        )
+      ' {details: {database: {path: C:\Users\User\AppData\Local\Temp\ventio_migration_test_2d195c9e\migration.sqlite3, id: 3, readOnly: false, singleInstance: true}}}
+  package:sqflite_common_ffi/src/method_call.dart 126:9  responseToResultOrThrow
+  package:sqflite_common_ffi/src/isolate_io.dart 84:12   SqfliteIsolate.handle
+
+00:32 +202 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Offline sign-in binds tenant, actor, device, username, expiry and clock high-water
+00:32 +203 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Offline sign-in binds tenant, actor, device, username, expiry and clock high-water
+00:32 +204 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Offline sign-in binds tenant, actor, device, username, expiry and clock high-water
+00:33 +205 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Offline sign-in binds tenant, actor, device, username, expiry and clock high-water
+00:33 +206 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Offline sign-in binds tenant, actor, device, username, expiry and clock high-water
+00:33 +207 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Offline sign-in binds tenant, actor, device, username, expiry and clock high-water
+00:33 +208 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Offline sign-in binds tenant, actor, device, username, expiry and clock high-water
+00:33 +209 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Offline sign-in binds tenant, actor, device, username, expiry and clock high-water
+00:33 +210 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Offline sign-in binds tenant, actor, device, username, expiry and clock high-water
+00:33 +211 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Offline sign-in binds tenant, actor, device, username, expiry and clock high-water
+00:34 +212 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Offline sign-in binds tenant, actor, device, username, expiry and clock high-water
+00:34 +213 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Offline sign-in binds tenant, actor, device, username, expiry and clock high-water
+00:34 +214 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Offline sign-in binds tenant, actor, device, username, expiry and clock high-water
+00:34 +215 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Offline sign-in binds tenant, actor, device, username, expiry and clock high-water
+00:34 +216 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Offline sign-in binds tenant, actor, device, username, expiry and clock high-water
+00:34 +217 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Offline sign-in binds tenant, actor, device, username, expiry and clock high-water
+00:34 +218 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Offline sign-in binds tenant, actor, device, username, expiry and clock high-water
+00:34 +219 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Offline sign-in binds tenant, actor, device, username, expiry and clock high-water
+00:34 +220 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Offline sign-in binds tenant, actor, device, username, expiry and clock high-water
+00:34 +221 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Offline sign-in binds tenant, actor, device, username, expiry and clock high-water
+00:34 +222 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:34 +223 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:34 +224 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:34 +225 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:34 +226 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:34 +227 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:34 +228 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:34 +229 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:34 +230 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:34 +231 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:34 +232 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:35 +233 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:35 +234 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:35 +235 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:35 +236 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:35 +237 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:35 +238 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:35 +239 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:35 +240 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:36 +241 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:37 +242 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:37 +243 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:37 +244 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:37 +245 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:37 +246 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:37 +247 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:37 +248 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:37 +249 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:38 +250 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:38 +251 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:39 +252 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:39 +253 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:39 +254 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Unremembered session does not restore
+00:39 +255 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Unified sign-in falls back only when Host is unreachable
+00:39 +256 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Unified sign-in falls back only when Host is unreachable
+00:40 +257 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Unified sign-in falls back only when Host is unreachable
+00:40 +258 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Unified sign-in falls back only when Host is unreachable
+00:40 +259 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Unified sign-in falls back only when Host is unreachable
+00:40 +260 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Unified sign-in falls back only when Host is unreachable
+00:41 +261 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Unified sign-in falls back only when Host is unreachable
+00:41 +262 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Unified sign-in falls back only when Host is unreachable
+00:41 +263 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Unified sign-in falls back only when Host is unreachable
+00:41 +264 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Unified sign-in falls back only when Host is unreachable
+00:41 +265 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Unified sign-in falls back only when Host is unreachable
+00:42 +266 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Unified sign-in falls back only when Host is unreachable
+00:42 +267 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Unified sign-in falls back only when Host is unreachable
+00:42 +268 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Unified sign-in falls back only when Host is unreachable
+00:42 +269 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Unified sign-in falls back only when Host is unreachable
+00:42 +270 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Unified sign-in falls back only when Host is unreachable
+00:42 +271 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Unified sign-in falls back only when Host is unreachable
+00:42 +272 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Unified sign-in falls back only when Host is unreachable
+00:42 +273 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Unified sign-in falls back only when Host is unreachable
+00:42 +274 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Unified sign-in falls back only when Host is unreachable
+00:43 +275 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Unified sign-in falls back only when Host is unreachable
+00:43 +276 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Unified sign-in falls back only when Host is unreachable
+00:43 +277 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Unified sign-in falls back only when Host is unreachable
+00:43 +278 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/account_sign_in_test.dart: Unified sign-in falls back only when Host is unreachable
+00:44 +279 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:44 +280 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:46 +281 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:46 +282 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:46 +283 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:46 +284 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:46 +285 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:46 +286 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:46 +287 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:46 +288 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:46 +289 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:46 +290 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:46 +290 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Printing refreshes an accepted record from its exact Host scope
+Helvetica-Bold has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+00:46 +291 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:46 +292 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:46 +293 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:47 +294 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:47 +295 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:47 +296 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:47 +297 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:48 +298 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:48 +299 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:48 +300 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:48 +301 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:48 +302 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:48 +303 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:49 +304 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:50 +305 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:50 +306 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:50 +307 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:50 +308 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Remembered session respects offline expiry and logout
+00:53 +309 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:58 +310 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: local application service enforces owner authorization and records survive restart
+00:59 +311 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Standalone Extension Builder creates and runs local data with networking disabled
+00:59 +312 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Login token write failure clears partial session
+01:03 +313 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: cold app creates a local owner without Host or network
+01:05 +314 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Login offline write failure clears partial session
+01:06 +314 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: v14 migration preserves Host-pending data and never opens its queue
+error SqfliteFfiException(sqlite_error: 1, , SqliteException(1): while executing, table local_users already exists, SQL logic error (code 1)
+  Causing statement (at position 19):       CREATE TABLE local_users (
+        user_id TEXT PRIMARY KEY NOT NULL,
+        workspace_id TEXT NOT NULL,
+        username TEXT NOT NULL,
+        username_key TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        password_verifier TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role = 'OWNER'),
+        state TEXT NOT NULL CHECK (state IN ('ACTIVE', 'DISABLED')),
+        created_at_utc TEXT NOT NULL,
+        updated_at_utc TEXT NOT NULL,
+        FOREIGN KEY (workspace_id) REFERENCES local_workspace(workspace_id)
+          ON DELETE CASCADE
+      )
+    , parameters: }) DatabaseException(SqliteException(1): while executing, table local_users already exists, SQL logic error (code 1)
+  Causing statement (at position 19):       CREATE TABLE local_users (
+        user_id TEXT PRIMARY KEY NOT NULL,
+        workspace_id TEXT NOT NULL,
+        username TEXT NOT NULL,
+        username_key TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        password_verifier TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role = 'OWNER'),
+        state TEXT NOT NULL CHECK (state IN ('ACTIVE', 'DISABLED')),
+        created_at_utc TEXT NOT NULL,
+        updated_at_utc TEXT NOT NULL,
+        FOREIGN KEY (workspace_id) REFERENCES local_workspace(workspace_id)
+          ON DELETE CASCADE
+      )
+    , parameters: ) sql '      CREATE TABLE local_users (
+        user_id TEXT PRIMARY KEY NOT NULL,
+        workspace_id TEXT NOT NULL,
+        username TEXT NOT NULL,
+        username_key TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        password_verifier TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role = 'OWNER'),
+        state TEXT NOT NULL CHECK (state IN ('ACTIVE', 'DISABLED')),
+        created_at_utc TEXT NOT NULL,
+        updated_at_utc TEXT NOT NULL,
+        FOREIGN KEY (workspace_id) REFERENCES local_workspace(workspace_id)
+          ON DELETE CASCADE
+      )
+    ' {details: {database: {path: C:\Users\User\AppData\Local\Temp\ventio_stage000_3da6acc0\extensions.sqlite3, id: 11, readOnly: false, singleInstance: true}}} during open, closing...
+01:08 +315 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: v14 migration preserves Host-pending data and never opens its queue
+01:10 +316 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/administration/session_race_test.dart: Failed cleanup leaves durable marker and reopened vault recovers
+01:13 +317 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: SQLite transaction rolls back record and schema changes on failure
+01:18 +318 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: SQLite transaction rolls back record and schema changes on failure
+01:18 +319 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: SQLite transaction rolls back record and schema changes on failure
+01:18 +320 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: SQLite transaction rolls back record and schema changes on failure
+01:18 +321 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: SQLite transaction rolls back record and schema changes on failure
+01:18 +322 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: SQLite transaction rolls back record and schema changes on failure
+01:25 +323 ~2 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart: (tearDownAll)
+01:25 +323 ~2 -2: Some tests failed.
+
+Failing tests:
+  C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S023 [C08,F05,B09] additive v12 upgrade preserves metadata and projected tampering fails closed
+  C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/host/host_setup_migration_test.dart: Version 13 migration preserves existing Host profile
+
+Exit: 1
+Finished: 2026-11-28T18:30:37.4447138+02:00

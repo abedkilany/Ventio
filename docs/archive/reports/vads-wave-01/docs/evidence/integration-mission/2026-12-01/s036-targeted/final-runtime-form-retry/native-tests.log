@@ -1,0 +1,19 @@
+Command: C:\flutter\bin\flutter.bat test --no-pub --reporter=json test/application_runtime/dynamic_record_form_page_test.dart
+Working directory: C:\Users\User\Desktop\Ventio-S036-Acceptance\packages\ventio_native_client
+Started: 2026-12-01T20:38:41.0327428+02:00
+
+{"protocolVersion":"0.1.1","runnerVersion":null,"pid":3332,"type":"start","time":0}
+{"suite":{"id":0,"platform":"vm","path":"C:/Users/User/Desktop/Ventio-S036-Acceptance/packages/ventio_native_client/test/application_runtime/dynamic_record_form_page_test.dart"},"type":"suite","time":0}
+{"test":{"id":1,"name":"loading C:/Users/User/Desktop/Ventio-S036-Acceptance/packages/ventio_native_client/test/application_runtime/dynamic_record_form_page_test.dart","suiteID":0,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":1}
+{"count":1,"time":4,"type":"allSuites"}
+{"testID":1,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":4734}
+{"group":{"id":2,"suiteID":0,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":2,"line":null,"column":null,"url":null},"type":"group","time":4736}
+{"test":{"id":3,"name":"(setUpAll)","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":72,"column":3,"url":"file:///C:/Users/User/Desktop/Ventio-S036-Acceptance/packages/ventio_native_client/test/application_runtime/dynamic_record_form_page_test.dart"},"type":"testStart","time":4736}
+{"testID":3,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":4777}
+{"test":{"id":4,"name":"editing a source refreshes top-level expression fields","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":87,"root_column":3,"root_url":"file:///C:/Users/User/Desktop/Ventio-S036-Acceptance/packages/ventio_native_client/test/application_runtime/dynamic_record_form_page_test.dart"},"type":"testStart","time":4777}
+{"testID":4,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":5838}
+{"test":{"id":5,"name":"child edits recompute all row formulas and parent aggregates","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":122,"root_column":3,"root_url":"file:///C:/Users/User/Desktop/Ventio-S036-Acceptance/packages/ventio_native_client/test/application_runtime/dynamic_record_form_page_test.dart"},"type":"testStart","time":5838}
+{"testID":5,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6183}
+{"test":{"id":6,"name":"(tearDownAll)","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":6184}
+{"testID":6,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":6186}
+{"success":true,"type":"done","time":6225}

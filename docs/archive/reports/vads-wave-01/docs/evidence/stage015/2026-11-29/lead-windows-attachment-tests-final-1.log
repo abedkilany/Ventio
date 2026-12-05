@@ -1,0 +1,19 @@
+00:00 +0: loading C:/Users/User/.codex/worktrees/s015-verify/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: AC01: on-disk upload, metadata and SHA-256 survive reopen
+00:00 +1: AC02: rejects traversal, reserved names and invalid Windows names
+00:00 +2: AC02: rejects unsupported types and disguised executable bytes
+00:00 +3: AC02: per-file and aggregate quota include exact boundary and all scopes
+00:00 +4: AC02: concurrent upload cannot oversubscribe committed quota
+00:00 +5: AC03: service authorization fails closed for every operation
+00:00 +6: AC03: identical record IDs cannot cross owner or record scope
+00:00 +7: AC04: rollback and recovery after AttachmentWritePoint.staged
+00:00 +8: AC04: rollback and recovery after AttachmentWritePoint.published
+00:00 +9: AC04: rollback and recovery after AttachmentWritePoint.metadataInserted
+00:00 +10: AC04: real SQLite trigger abort rolls back published attachment
+00:00 +11: AC04: startup removes crash remnants but preserves valid and unknown files
+00:00 +12: AC05: detects missing, truncated, expanded and modified files
+00:00 +13: AC06: remove and record cascade are scoped and persistent
+00:00 +14: AC07: export is explicit, bounded and refuses overwrite/storage
+00:01 +15: (tearDownAll)
+00:01 +15: All tests passed!

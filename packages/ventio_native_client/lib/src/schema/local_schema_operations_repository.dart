@@ -91,28 +91,26 @@ class LocalSchemaOperationsRepository implements LocalSchemaOperationsPort {
       }
     }
     final definition = DocTypeDefinition.fromJson(input);
-    if (definition.kind != 'operational') {
+    if (!const {'operational', 'sensitive'}.contains(definition.kind)) {
       throw const ExtensionStoreException(
         'UNSUPPORTED_DOCTYPE_KIND',
-        'Only operational DocTypes are supported by the local data engine.',
+        'Only operational and sensitive DocTypes are supported by the local data engine.',
       );
     }
     _schema.validateDefinition(definition);
     final now = _clock().toUtc().toIso8601String();
-    await _transactions.runRetryingWrite(
-      (transaction) async {
-        await _identity.requireLocalPermissionWithin(
-          transaction,
-          'platform.extensions.manage',
-        );
-        await _saveDocTypeInTransaction(
-          transaction,
-          input: input,
-          definition: definition,
-          now: now,
-        );
-      },
-    );
+    await _transactions.runRetryingWrite((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.extensions.manage',
+      );
+      await _saveDocTypeInTransaction(
+        transaction,
+        input: input,
+        definition: definition,
+        now: now,
+      );
+    });
   }
 
   Future<void> _saveDocTypeInTransaction(
@@ -165,7 +163,7 @@ class LocalSchemaOperationsRepository implements LocalSchemaOperationsPort {
           ..add(definition.name);
     _relationships.validateRelationshipDeclarations(input, knownNames);
     for (final field in definition.allFields.where(
-      (item) => item.type == 'reference',
+      (item) => item.type == 'reference' && item.referenceModuleId == null,
     )) {
       if (!knownNames.contains(field.referenceTo)) {
         throw ExtensionStoreException(
@@ -269,13 +267,21 @@ class LocalSchemaOperationsRepository implements LocalSchemaOperationsPort {
       nextFields: customFields,
     );
 
-    final sameBase =
+    final sameSchema =
         previousBaseJson != null &&
         _schema.validateSameBaseExceptGeneratedVersion(
           previousBaseJson,
           baseMetadata,
         );
-    final nextBaseJson = sameBase ? previousBaseJson : baseMetadata;
+    final nextBaseJson = sameSchema
+        ? <String, dynamic>{
+            for (final entry in baseMetadata.entries)
+              if (entry.key != 'migrations') entry.key: entry.value,
+            'schemaVersion': previousBaseJson['schemaVersion'],
+            if (previousBaseJson.containsKey('migrations'))
+              'migrations': previousBaseJson['migrations'],
+          }
+        : baseMetadata;
     final nextBase = DocTypeDefinition.fromJson(nextBaseJson);
     final baseChanged =
         previousBaseJson != null &&
@@ -323,63 +329,70 @@ class LocalSchemaOperationsRepository implements LocalSchemaOperationsPort {
     if (oldRows.isNotEmpty) {
       final previousBase = DocTypeDefinition.fromJson(previousBaseJson!);
       if (baseChanged) {
-        if (nextBase.schemaVersion <= previousBase.schemaVersion) {
-          throw const ExtensionStoreException(
-            'SCHEMA_VERSION_REQUIRED',
-            'A saved DocType update must increase its schema version.',
+        if (!sameSchema) {
+          if (nextBase.schemaVersion <= previousBase.schemaVersion) {
+            throw const ExtensionStoreException(
+              'SCHEMA_VERSION_REQUIRED',
+              'A saved DocType update must increase its schema version.',
+            );
+          }
+          final retainedPrevious = _schema.effectiveDocTypeMetadata(
+            previousBaseJson,
+            previousCustomFields
+                .where((field) => customNames.contains(field['name']))
+                .toList(growable: false),
+          );
+          final previousForUpgrade = DocTypeDefinition.fromJson(
+            retainedPrevious,
+          );
+          _schema.validateNonDestructiveUpgrade(
+            previousForUpgrade,
+            nextDefinition,
+          );
+          final migrationPath = _schema.migrationPath(
+            nextDefinition,
+            fromVersion: previousForUpgrade.schemaVersion,
+            toVersion: nextDefinition.schemaVersion,
+          );
+          await _schema.validateMigrationHistory(
+            transaction,
+            definition: nextDefinition,
+            installedVersion: previousForUpgrade.schemaVersion,
+            targetVersion: nextDefinition.schemaVersion,
+          );
+          final migratedCounts = await _records.migrateLocalRecords(
+            transaction,
+            previousDefinition: previousForUpgrade,
+            nextDefinition: nextDefinition,
+            now: now,
+          );
+          await _schema.recordSchemaMigrations(
+            transaction,
+            moduleId: moduleId,
+            docTypeName: definition.name,
+            path: migrationPath,
+            migratedCounts: migratedCounts,
+            appliedAtUtc: now,
+          );
+          await _records.validateStoredHierarchyGraph(
+            transaction,
+            nextDefinition,
+          );
+          await _records.validateExistingUniqueConstraints(
+            transaction,
+            nextDefinition,
+          );
+          final module = LocalExtension.fromRow(extensions.single);
+          await transaction.update(
+            localExtensionsTableName,
+            {
+              'version': _nextSchemaPatch(module.version),
+              'updated_at_utc': now,
+            },
+            where: 'module_id = ?',
+            whereArgs: [moduleId],
           );
         }
-        final retainedPrevious = _schema.effectiveDocTypeMetadata(
-          previousBaseJson,
-          previousCustomFields
-              .where((field) => customNames.contains(field['name']))
-              .toList(growable: false),
-        );
-        final previousForUpgrade = DocTypeDefinition.fromJson(retainedPrevious);
-        _schema.validateNonDestructiveUpgrade(
-          previousForUpgrade,
-          nextDefinition,
-        );
-        final migrationPath = _schema.migrationPath(
-          nextDefinition,
-          fromVersion: previousForUpgrade.schemaVersion,
-          toVersion: nextDefinition.schemaVersion,
-        );
-        await _schema.validateMigrationHistory(
-          transaction,
-          definition: nextDefinition,
-          installedVersion: previousForUpgrade.schemaVersion,
-          targetVersion: nextDefinition.schemaVersion,
-        );
-        final migratedCounts = await _records.migrateLocalRecords(
-          transaction,
-          previousDefinition: previousForUpgrade,
-          nextDefinition: nextDefinition,
-          now: now,
-        );
-        await _schema.recordSchemaMigrations(
-          transaction,
-          moduleId: moduleId,
-          docTypeName: definition.name,
-          path: migrationPath,
-          migratedCounts: migratedCounts,
-          appliedAtUtc: now,
-        );
-        await _records.validateStoredHierarchyGraph(
-          transaction,
-          nextDefinition,
-        );
-        await _records.validateExistingUniqueConstraints(
-          transaction,
-          nextDefinition,
-        );
-        final module = LocalExtension.fromRow(extensions.single);
-        await transaction.update(
-          localExtensionsTableName,
-          {'version': _nextSchemaPatch(module.version), 'updated_at_utc': now},
-          where: 'module_id = ?',
-          whereArgs: [moduleId],
-        );
         await transaction.update(
           localDocTypesTableName,
           {

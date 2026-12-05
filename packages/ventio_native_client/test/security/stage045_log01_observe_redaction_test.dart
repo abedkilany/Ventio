@@ -1,9 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/diagnostics/local_diagnostics.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
@@ -30,10 +28,11 @@ Map<String, dynamic> _sensitiveDocType() => {
   'schemaVersion': 1,
   'kind': 'sensitive',
   'label': 'Case',
-  'labelKey': 'extension.com_example_s045_log01.case.name',
-  'operations': ['read'],
+  'labelKey': 'extension.com_example_s045_log01_observe.case.name',
+  'operations': ['read', 'create'],
   'permissions': {
-    'read': 'extension.com_example_s045_log01.case.read',
+    'read': 'extension.com_example_s045_log01_observe.case.read',
+    'create': 'extension.com_example_s045_log01_observe.case.create',
   },
   'fields': [
     {
@@ -42,7 +41,7 @@ Map<String, dynamic> _sensitiveDocType() => {
       'required': true,
       'maxLength': 80,
       'label': 'Title',
-      'labelKey': 'extension.com_example_s045_log01.case.title',
+      'labelKey': 'extension.com_example_s045_log01_observe.case.title',
     },
     {
       'name': 'sensitiveValue',
@@ -50,7 +49,7 @@ Map<String, dynamic> _sensitiveDocType() => {
       'required': true,
       'maxLength': 120,
       'label': 'Sensitive value',
-      'labelKey': 'extension.com_example_s045_log01.case.secret',
+      'labelKey': 'extension.com_example_s045_log01_observe.case.secret',
     },
   ],
 };
@@ -68,7 +67,8 @@ void main() {
     temporary = await Directory.systemTemp.createTemp(
       'ventio_s045_log01_observe_',
     );
-    workspacePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    workspacePath =
+        '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
     diagnosticsPath =
         '${temporary.path}${Platform.pathSeparator}diagnostics.sqlite3';
 
@@ -229,11 +229,12 @@ void main() {
         surfaced = error;
       }
       expect(surfaced, isA<ExtensionStoreException>());
-      final failure = surfaced! as ExtensionStoreException;
+      final failure = surfaced as ExtensionStoreException;
       expect(failure.code, 'LOCAL_FIELD_PERMISSION_DENIED');
-      expect(failure.toString(), contains(
-        'The requested local field operation is unavailable.',
-      ));
+      expect(
+        failure.toString(),
+        contains('The requested local field operation is unavailable.'),
+      );
       expect(failure.toString(), isNot(contains(_sentinel)));
 
       final recent = await diagnostics.recent();
@@ -251,10 +252,7 @@ void main() {
           'local_diagnostic_events',
         );
         expect(persisted, hasLength(1));
-        expect(
-          persisted.single.values.join(' '),
-          isNot(contains(_sentinel)),
-        );
+        expect(persisted.single.values.join(' '), isNot(contains(_sentinel)));
       } finally {
         await diagnosticsDatabase.close();
       }

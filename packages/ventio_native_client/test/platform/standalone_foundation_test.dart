@@ -11,7 +11,6 @@ import 'package:ventio_native_client/main.dart' as app;
 import 'package:ventio_native_client/src/database/app_database.dart';
 import 'package:ventio_native_client/src/database/local_command_queue.dart';
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
-import 'package:ventio_native_client/src/platform/workspaces/local_workspace_service.dart';
 
 const _moduleId = 'com.example.standalone_records';
 const _scope = RecordScope(
@@ -274,69 +273,112 @@ void main() {
   testWidgets('cold app creates a local owner without Host or network', (
     tester,
   ) async {
-    await tester.runAsync(() async {
-      queue = await openStandaloneCommandQueue();
-      store = await openStore();
-    });
     final noNetwork = _NoNetworkHttpOverrides();
     final previousOverrides = HttpOverrides.current;
     HttpOverrides.global = noNetwork;
     addTearDown(() => HttpOverrides.global = previousOverrides);
+
     tester.view.physicalSize = const Size(1100, 1500);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(
-      app.VentioClientApp(
-        queue: queue!,
-        extensionStore: store!,
-        standaloneMode: true,
-      ),
-    );
-    await tester.runAsync(() => LocalWorkspaceService(store!).loadWorkspace());
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 100)),
-    );
-    await tester.pump();
-    for (
-      var frame = 0;
-      frame < 40 && find.text('Create your local workspace').evaluate().isEmpty;
-      frame++
-    ) {
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-    expect(find.text('Create your local workspace'), findsOneWidget);
-    expect(find.text('Configure Host connection'), findsNothing);
-    expect(find.byType(TextFormField), findsNWidgets(5));
-    expect(noNetwork.clientCreations, 0);
-
-    final fields = find.byType(TextFormField);
-    await tester.enterText(fields.at(0), 'UI-created workspace');
-    await tester.enterText(fields.at(1), 'Local owner');
-    await tester.enterText(fields.at(2), 'owner');
-    await tester.enterText(fields.at(3), _ownerPassword);
-    await tester.enterText(fields.at(4), _ownerPassword);
-    final createButton = tester.widget<FilledButton>(
-      find.ancestor(
-        of: find.text('Create workspace'),
-        matching: find.byType(FilledButton),
-      ),
-    );
-    expect(createButton.onPressed, isNotNull);
     await tester.runAsync(() async {
-      final result = Function.apply(createButton.onPressed!, const []);
-      if (result is Future) await result;
+      queue = await openStandaloneCommandQueue();
+      store = await openStore();
+
+      Future<void> waitFor(bool Function() ready, String description) async {
+        final deadline = DateTime.now().add(const Duration(seconds: 15));
+        while (!ready() && DateTime.now().isBefore(deadline)) {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+          await tester.pump(const Duration(milliseconds: 20));
+        }
+        expect(ready(), isTrue, reason: description);
+      }
+
+      try {
+        await tester.pumpWidget(
+          app.VentioClientApp(
+            queue: queue!,
+            extensionStore: store!,
+            standaloneMode: true,
+          ),
+        );
+
+        final setupTitle = find.text('Create your local workspace');
+
+        await waitFor(
+          () => setupTitle.evaluate().length == 1,
+          'Local workspace setup must load',
+        );
+
+        expect(setupTitle, findsOneWidget);
+        expect(find.text('Configure Host connection'), findsNothing);
+        expect(find.byType(TextFormField), findsNWidgets(5));
+        expect(noNetwork.clientCreations, 0);
+        expect(store!.authenticatedLocalSession, isNull);
+
+        final fields = find.byType(TextFormField);
+
+        await tester.enterText(fields.at(0), 'UI-created workspace');
+        await tester.enterText(fields.at(1), 'Local owner');
+        await tester.enterText(fields.at(2), 'owner');
+        await tester.enterText(fields.at(3), _ownerPassword);
+        await tester.enterText(fields.at(4), _ownerPassword);
+
+        final createButton = find.ancestor(
+          of: find.text('Create workspace'),
+          matching: find.byType(FilledButton),
+        );
+
+        expect(tester.widget<FilledButton>(createButton).onPressed, isNotNull);
+
+        await tester.ensureVisible(createButton);
+        await tester.pumpAndSettle();
+        await tester.tap(createButton.hitTestable());
+        await tester.pump();
+
+        final recoveryDialog = find.text('Save your owner recovery code');
+
+        await waitFor(
+          () => recoveryDialog.evaluate().length == 1,
+          'Owner recovery dialog must appear',
+        );
+
+        expect(recoveryDialog, findsOneWidget);
+        expect(noNetwork.clientCreations, 0);
+
+        await tester.pumpAndSettle();
+
+        final acknowledge = find.text('I saved it');
+        expect(acknowledge, findsOneWidget);
+
+        await tester.tap(acknowledge.hitTestable());
+
+        await waitFor(
+          () =>
+              setupTitle.evaluate().isEmpty &&
+              recoveryDialog.evaluate().isEmpty,
+          'Workspace setup must complete after recovery acknowledgement',
+        );
+
+        await tester.pumpAndSettle();
+
+        expect(setupTitle, findsNothing);
+        expect(recoveryDialog, findsNothing);
+        expect(find.text('Configure Host connection'), findsNothing);
+
+        final workspace = await store!.getLocalWorkspaceInfo();
+
+        expect(workspace?.workspaceName, 'UI-created workspace');
+        expect(workspace?.ownerUsername, 'owner');
+        expect(store!.authenticatedLocalSession, isNotNull);
+        expect(noNetwork.clientCreations, 0);
+        expect(tester.takeException(), isNull);
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
     });
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Create your local workspace'), findsNothing);
-    expect(find.text('Configure Host connection'), findsNothing);
-    final workspace = await tester.runAsync(
-      () => store!.getLocalWorkspaceInfo(),
-    );
-    expect(workspace?.workspaceName, 'UI-created workspace');
-    expect(workspace?.ownerUsername, 'owner');
-    expect(noNetwork.clientCreations, 0);
   });
 
   test(

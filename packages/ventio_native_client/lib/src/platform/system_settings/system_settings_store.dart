@@ -6,6 +6,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../appearance/appearance_tokens.dart';
+
 enum SettingScope { device, workspace }
 
 enum SettingsAction { read, write, reset }
@@ -60,7 +62,14 @@ class SystemSettingsStore implements SystemSettingsRepository {
   final void Function(SettingsHistoryEvent event)? onCommitted;
 
   static const defaults = <SettingScope, Map<String, Object>>{
-    SettingScope.device: {'theme': 'system', 'language': 'en'},
+    SettingScope.device: {
+      'theme': 'system',
+      'language': 'en',
+      'accent': 'blue',
+      'typographyScale': 'standard',
+      'density': 'comfortable',
+      'componentStyle': 'standard',
+    },
     SettingScope.workspace: {
       'displayName': 'My workspace',
       'idleLockMinutes': 15,
@@ -210,6 +219,12 @@ class SystemSettingsStore implements SystemSettingsRepository {
     }
     final valid = switch (key) {
       'theme' => value is String && {'system', 'light', 'dark'}.contains(value),
+      'accent' => value is String && AppearanceTokens.accents.contains(value),
+      'typographyScale' =>
+          value is String && AppearanceTokens.typographyScales.contains(value),
+      'density' => value is String && AppearanceTokens.densities.contains(value),
+      'componentStyle' =>
+          value is String && AppearanceTokens.componentStyles.contains(value),
       'language' => value == 'en',
       'displayName' =>
         value is String && value.trim().isNotEmpty && value.length <= 80,

@@ -21,6 +21,14 @@ Future<void> _scrollTo(
     (widget) =>
         widget is Scrollable && widget.axisDirection == AxisDirection.down,
   );
+  // A page widget may mount before its asynchronous repository load finishes.
+  // Wait for either the target or a usable scrolling surface on that page.
+  final deadline = DateTime.now().add(const Duration(seconds: 25));
+  while (target.evaluate().isEmpty &&
+      verticalScrollables.evaluate().isEmpty &&
+      DateTime.now().isBefore(deadline)) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
   final targetCount = target.evaluate().length;
   if (targetCount == 1) {
     await Scrollable.ensureVisible(tester.element(target), alignment: 0.5);
@@ -43,8 +51,20 @@ Future<void> _scrollTo(
     of: activePage,
     matching: verticalScrollables,
   );
+  while (target.evaluate().isEmpty &&
+      pageScrollables.evaluate().isEmpty &&
+      DateTime.now().isBefore(deadline)) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  if (target.evaluate().length == 1) {
+    await tester.ensureVisible(target);
+    await tester.pumpAndSettle();
+    return;
+  }
   if (pageScrollables.evaluate().isEmpty) {
-    throw TestFailure('The active Builder page has no vertical scrollable.');
+    throw TestFailure(
+      'No scrollable for $target. Visible text: ${_visibleText()}',
+    );
   }
   Finder? scrollable;
   var maxScrollExtent = 0.0;
@@ -60,7 +80,7 @@ Future<void> _scrollTo(
   }
   if (scrollable == null) {
     throw TestFailure(
-      'Could not find the target on the active screen, and it cannot scroll.',
+      'Cannot scroll to $target. Visible text: ${_visibleText()}',
     );
   }
   final position = tester.state<ScrollableState>(scrollable).position;
@@ -81,19 +101,75 @@ Future<void> _finishTextEntry(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+const _ownerUsername = 'builder-owner';
+const _ownerPassword = 'Builder-Integration-Owner-2026!';
+const _scope = RecordScope(
+  organizationId: 'local-organization',
+  companyId: 'local-company',
+  branchId: 'local-branch',
+);
+
+String _visibleText() => find
+    .byType(Text)
+    .evaluate()
+    .map((element) {
+      final text = element.widget as Text;
+      return text.data ?? text.textSpan?.toPlainText() ?? '';
+    })
+    .where((value) => value.isNotEmpty)
+    .join(' | ');
+
 Future<void> _waitForWidget(WidgetTester tester, Finder target) async {
-  for (var attempt = 0; attempt < 60; attempt++) {
+  for (var attempt = 0; attempt < 300; attempt++) {
     if (target.evaluate().isNotEmpty) return;
     await tester.pump(const Duration(milliseconds: 100));
   }
-  expect(target, findsOneWidget);
+  throw TestFailure(
+    'Timed out waiting for $target. Visible text: ${_visibleText()}',
+  );
+}
+
+Future<void> _openAuthenticatedApp(
+  WidgetTester tester,
+  LocalCommandQueue queue,
+  LocalExtensionStore store,
+) async {
+  await tester.pumpWidget(
+    VentioClientApp(queue: queue, extensionStore: store, standaloneMode: true),
+  );
+  await _waitForWidget(tester, find.text('Sign in to Ventio'));
+  final fields = find.byType(TextFormField);
+  expect(fields, findsNWidgets(2));
+  await tester.enterText(fields.at(0), _ownerUsername);
+  await tester.enterText(fields.at(1), _ownerPassword);
+  final signIn = find.widgetWithText(FilledButton, 'Sign in');
+  await tester.ensureVisible(signIn);
+  await tester.tap(signIn);
+  await tester.pump();
+  await _waitForWidget(tester, find.byType(ExtensionStudioPage));
+  expect(store.authenticatedLocalSession, isNotNull);
+  await tester.pumpAndSettle();
 }
 
 Future<void> _openExtensionStudio(WidgetTester tester) async {
-  await tester.tap(find.byKey(const ValueKey('workspace-open-navigation')));
+  final studio = find.byKey(const ValueKey('workspace-nav-studio'));
+  if (studio.hitTestable().evaluate().isEmpty) {
+    final menu = find.byKey(const ValueKey('workspace-open-navigation'));
+    await tester.tap(menu);
+    await tester.pumpAndSettle();
+  }
+  final group = find.byKey(const ValueKey('workspace-group-applications'));
+  await _waitForWidget(tester, group);
+  await tester.ensureVisible(group);
+  if (tester.widget<IconButton>(group).tooltip?.startsWith('Expand ') == true) {
+    await tester.tap(group);
+    await tester.pumpAndSettle();
+  }
+  await _waitForWidget(tester, studio);
+  await tester.ensureVisible(studio);
+  await tester.tap(studio.hitTestable());
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Extension Studio'));
-  await tester.pumpAndSettle();
+  await _waitForWidget(tester, find.text('New extension'));
 }
 
 Future<void> _scrollToTop(WidgetTester tester) async {
@@ -147,19 +223,27 @@ void main() {
     final tempRoot = Platform.isAndroid
         ? await getTemporaryDirectory()
         : Directory.systemTemp;
-    testRootPath = p.normalize(tempRoot.path);
+    testRootPath = p.normalize(p.absolute(tempRoot.path));
+    final support = Platform.environment['VENTIO_APP_SUPPORT_DIRECTORY'] ?? '';
+    final supportPath = p.normalize(p.absolute(support));
+    if (support.isEmpty ||
+        !p.isAbsolute(support) ||
+        !p.isWithin(testRootPath, supportPath) ||
+        !p.basename(supportPath).startsWith('ventio-builder-ui-') ||
+        await Directory(supportPath).exists()) {
+      throw StateError(
+        'Builder integration requires a fresh isolated app support directory.',
+      );
+    }
     testDirectory = await tempRoot.createTemp('ventio_extension_builder_');
     await openClientData();
-    // The native app opens first-run setup without a selected Host profile.
-    // This test exercises the Builder after that routing choice is complete.
-    await store.saveHostProfile(
-      const HostConnectionProfile(
-        endpoint: 'https://fixture.example.test',
-        tenantId: 'fixture-tenant',
-        companyId: 'fixture-company',
-        branchId: 'fixture-branch',
-      ),
+    await store.createLocalWorkspaceWithRecovery(
+      workspaceName: 'Builder integration workspace',
+      ownerDisplayName: 'Builder Owner',
+      username: _ownerUsername,
+      password: _ownerPassword,
     );
+    store.signOutLocalOwner();
   });
 
   tearDown(() async {
@@ -177,11 +261,9 @@ void main() {
   testWidgets(
     'Native Builder creates, configures, activates, runs and persists extensions',
     (tester) async {
-      await tester.pumpWidget(
-        VentioClientApp(queue: queue, extensionStore: store),
-      );
-      await tester.pumpAndSettle();
+      await _openAuthenticatedApp(tester, queue, store);
       expect(find.byType(ExtensionStudioPage), findsOneWidget);
+      expect(await store.listExtensions(), isEmpty);
 
       await _openExtensionStudio(tester);
       await _waitForWidget(tester, find.text('Create your first extension'));
@@ -244,7 +326,13 @@ void main() {
       );
       await tester.enterText(fieldInput('Field ID'), 'quantity');
       await tester.enterText(fieldInput('Label'), 'Quantity');
-      await tester.tap(find.byType(DropdownButtonFormField<String>).last);
+      final dataType = find.byWidgetPredicate(
+        (widget) =>
+            widget is DropdownButtonFormField<String> &&
+            widget.decoration.labelText == 'Data type',
+      );
+      await tester.ensureVisible(dataType);
+      await tester.tap(dataType);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Whole number').last);
       await tester.pumpAndSettle();
@@ -263,6 +351,7 @@ void main() {
         of: detailsCard,
         matching: find.widgetWithText(CheckboxListTile, 'Quantity'),
       );
+      await tester.ensureVisible(hideQuantityFromDetails);
       await tester.tap(hideQuantityFromDetails);
       await tester.pumpAndSettle();
       await _scrollTo(tester, find.text('Save DocType'), delta: 300);
@@ -321,10 +410,25 @@ void main() {
       await _scrollTo(tester, find.text('Save on device'));
       await tester.tap(find.text('Save on device'));
       await tester.pumpAndSettle();
+      await _waitForWidget(tester, find.text('Windows device'));
       expect(find.text('Windows device'), findsOneWidget);
-      await _scrollTo(tester, find.text('Windows device'));
-      await tester.tap(find.text('Windows device'));
+      final scrollbar = find.byKey(
+        const ValueKey('s050-grid-vertical-scrollbar'),
+      );
+      expect(scrollbar, findsOneWidget);
+      final controller = tester.widget<Scrollbar>(scrollbar).controller;
+      expect(controller, isNotNull);
+      expect(controller!.positions, hasLength(1));
+      expect(tester.takeException(), isNull);
+      // Standalone records now use the S050 grid. The cell selects a value;
+      // the row's Open record action opens the actual details route.
+      final openRecord = find.byTooltip('Open record');
+      await _waitForWidget(tester, openRecord);
+      expect(openRecord, findsOneWidget);
+      await tester.ensureVisible(openRecord);
+      await tester.tap(openRecord);
       await tester.pumpAndSettle();
+      await _waitForWidget(tester, find.byType(DynamicRecordDetailsPage));
       expect(find.byType(DynamicRecordDetailsPage), findsOneWidget);
       expect(find.text('Name'), findsOneWidget);
       expect(find.text('Windows device'), findsOneWidget);
@@ -372,17 +476,17 @@ void main() {
       final retainedFirstRecords = await store.listRecords(
         moduleId: 'com.example.windows_acceptance',
         docTypeName: 'Asset',
-        scope: const RecordScope(
-          organizationId: 'fixture-tenant',
-          companyId: 'fixture-company',
-          branchId: 'fixture-branch',
-        ),
+        scope: _scope,
       );
       expect(retainedFirstRecords.single.values['name'], 'Windows device');
       expect(retainedFirstRecords.single.values['quantity'], 4);
 
       await tester.pageBack();
       await tester.pumpAndSettle();
+      // Authorization/navigation revisions may reset the shell to Home.
+      await _openExtensionStudio(tester);
+      await _waitForWidget(tester, find.text('New extension'));
+      await tester.ensureVisible(find.text('New extension'));
       await tester.tap(find.text('New extension'));
       await tester.pumpAndSettle();
       fields = find.byType(TextFormField);
@@ -449,6 +553,7 @@ void main() {
       await _scrollTo(tester, find.text('Save on device'));
       await tester.tap(find.text('Save on device'));
       await tester.pumpAndSettle();
+      await _waitForWidget(tester, find.text('NORTH-01'));
       expect(find.text('NORTH-01'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());
@@ -456,6 +561,8 @@ void main() {
       await store.close();
 
       await openClientData();
+      expect(store.authenticatedLocalSession, isNull);
+      await _openAuthenticatedApp(tester, queue, store);
       final extension = await store.getExtension(
         'com.example.windows_acceptance',
       );
@@ -468,11 +575,7 @@ void main() {
       final records = await store.listRecords(
         moduleId: 'com.example.windows_acceptance',
         docTypeName: 'Asset',
-        scope: const RecordScope(
-          organizationId: 'fixture-tenant',
-          companyId: 'fixture-company',
-          branchId: 'fixture-branch',
-        ),
+        scope: _scope,
       );
       expect(records, hasLength(1));
       expect(records.single.values['name'], 'Windows device');
@@ -488,18 +591,10 @@ void main() {
       final secondRecords = await store.listRecords(
         moduleId: 'com.example.location_catalog',
         docTypeName: 'Site',
-        scope: const RecordScope(
-          organizationId: 'fixture-tenant',
-          companyId: 'fixture-company',
-          branchId: 'fixture-branch',
-        ),
+        scope: _scope,
       );
       expect(secondRecords.single.values['code'], 'NORTH-01');
 
-      await tester.pumpWidget(
-        VentioClientApp(queue: queue, extensionStore: store),
-      );
-      await tester.pumpAndSettle();
       await _openExtensionStudio(tester);
       await _waitForWidget(tester, find.text('Windows Acceptance'));
       await tester.tap(find.text('Windows Acceptance'));
@@ -509,6 +604,7 @@ void main() {
       expect(find.text('Asset · operational DocType'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
+      await _openExtensionStudio(tester);
       await _waitForWidget(tester, find.text('Location Catalog'));
       await tester.tap(find.text('Location Catalog'));
       await tester.pumpAndSettle();

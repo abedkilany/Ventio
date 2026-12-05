@@ -24,6 +24,7 @@ class LocalRelationshipRepository implements LocalRelationshipPort {
   final LocalOperationAuthorizationPort _identity;
   final LocalSchemaReadPort _schema;
   final LocalRecordDataPort _records;
+
   /// Null is reserved for the focused S041 repository-only test harness;
   /// LocalExtensionStore production composition always provides this gate.
   final LocalRecordPermissionsRepository? _permissions;
@@ -433,12 +434,12 @@ class LocalRelationshipRepository implements LocalRelationshipPort {
     final record = LocalExtensionRecord.fromRow(rows.single);
     try {
       await _permissions?.requireRowAccess(
-            executor,
-            moduleId: moduleId,
-            docTypeName: docType,
-            operation: operation,
-            values: record.values,
-          );
+        executor,
+        moduleId: moduleId,
+        docTypeName: docType,
+        operation: operation,
+        values: record.values,
+      );
     } on ExtensionStoreException catch (error) {
       if (error.code == 'LOCAL_RECORD_PERMISSION_DENIED') return null;
       rethrow;
