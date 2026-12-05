@@ -1,4 +1,5 @@
-// S070 lifecycle integration coverage for S063 Kanban and S068 CSV import.
+// S070 lifecycle integration coverage for local detail actions, S063 Kanban,
+// and S068 CSV import.
 // Authored source only; NOT_RUN under D-W02-003.
 import 'dart:convert';
 import 'dart:io';
@@ -8,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/application_runtime/dynamic_record_details_page.dart';
 import 'package:ventio_native_client/src/application_runtime/dynamic_record_kanban_page.dart';
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
 import 'package:ventio_native_client/src/platform/audit/local_audit_trail_service.dart';
@@ -279,6 +281,26 @@ Future<void> _dragTask(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 100));
   await gesture.up();
   await tester.pump(const Duration(milliseconds: 20));
+}
+
+Future<void> _pumpDetailsPage(
+  WidgetTester tester,
+  _Fixture fixture,
+  LocalExtensionRecord record,
+) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      home: DynamicRecordDetailsPage(
+        store: fixture.store,
+        moduleId: _moduleId,
+        definition: DocTypeDefinition.fromJson(_taskDefinition()),
+        scope: _scope,
+        record: record,
+        attachmentServiceFactory: (_) async =>
+            throw StateError('Attachments are outside this lifecycle test.'),
+      ),
+    ),
+  );
 }
 
 void main() {
@@ -604,6 +626,179 @@ void main() {
       } finally {
         await _closeFixture(fixture);
       }
+    },
+  );
+
+  testWidgets(
+    'S070-UI01 detail action applies an allowed local transition and refreshes',
+    (tester) async {
+      final fixture = (await tester.runAsync(_openFixture))!;
+      addTearDown(() => tester.runAsync(() => _closeFixture(fixture)));
+      final record = (await tester.runAsync(
+        () => fixture.store.createRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Task',
+          scope: _scope,
+          recordId: 'task-ui-transition',
+          values: const {'title': 'UI transition', 'status': 'todo'},
+        ),
+      ))!;
+
+      await _pumpDetailsPage(tester, fixture, record);
+      final submit = find.byKey(
+        const ValueKey('document-lifecycle-transition:submit'),
+      );
+      await _pumpUntilFound(tester, submit);
+      await tester.tap(submit);
+      final cancel = find.byKey(
+        const ValueKey('document-lifecycle-transition:cancel'),
+      );
+      await _pumpUntilFound(tester, cancel);
+
+      final latest = await tester.runAsync(
+        () => fixture.store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Task',
+          recordId: record.recordId,
+          scope: _scope,
+        ),
+      );
+      expect(latest?.values['documentState'], 'submitted');
+      expect(latest?.revision, record.revision + 1);
+      expect(submit, findsNothing);
+      expect(cancel, findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'S070-UI02 detail actions hide transitions without edge permission',
+    (tester) async {
+      final fixture = (await tester.runAsync(_openFixture))!;
+      addTearDown(() => tester.runAsync(() => _closeFixture(fixture)));
+      final record = (await tester.runAsync(
+        () => fixture.store.createRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Task',
+          scope: _scope,
+          recordId: 'task-ui-permission',
+          values: const {'title': 'UI permission', 'status': 'todo'},
+        ),
+      ))!;
+      final member = await tester.runAsync(
+        () => fixture.store.createLocalUser(
+          username: 's070_ui_member',
+          displayName: 'S070 UI Member',
+          password: 'S070-UI-member-password',
+        ),
+      );
+      final role = await tester.runAsync(
+        () => fixture.store.createLocalRole(name: 'S070 UI Reader Updater'),
+      );
+      final memberUser = member!;
+      final memberRole = role!;
+      await tester.runAsync(() async {
+        await fixture.store.assignLocalRole(
+          userId: memberUser.userId,
+          roleId: memberRole.roleId,
+        );
+        await fixture.store.setLocalRolePermission(
+          roleId: memberRole.roleId,
+          permission: 'platform.records.read',
+          effect: LocalPermissionEffect.allow,
+        );
+        await fixture.store.setLocalRolePermission(
+          roleId: memberRole.roleId,
+          permission: 'platform.records.update',
+          effect: LocalPermissionEffect.allow,
+        );
+        for (final operation in ['read', 'update']) {
+          await fixture.store.setLocalRecordPolicy(
+            roleId: memberRole.roleId,
+            moduleId: _moduleId,
+            docTypeName: 'Task',
+            operation: operation,
+            effect: 'ALLOW',
+            predicate: const {'op': 'true'},
+          );
+        }
+        fixture.store.signOutLocalOwner();
+        await fixture.store.internalAuthenticateLocalUser(
+          username: 's070_ui_member',
+          password: 'S070-UI-member-password',
+        );
+      });
+
+      await _pumpDetailsPage(tester, fixture, record);
+      await _pumpUntilFound(tester, find.text('UI permission'));
+      expect(
+        find.byKey(
+          const ValueKey('document-lifecycle-transition:submit'),
+        ),
+        findsNothing,
+      );
+      final latest = await tester.runAsync(
+        () => fixture.store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Task',
+          recordId: record.recordId,
+          scope: _scope,
+        ),
+      );
+      expect(latest?.values['documentState'], 'draft');
+      expect(latest?.revision, record.revision);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'S070-UI03 stale detail transition reloads current state safely',
+    (tester) async {
+      final fixture = (await tester.runAsync(_openFixture))!;
+      addTearDown(() => tester.runAsync(() => _closeFixture(fixture)));
+      final record = (await tester.runAsync(
+        () => fixture.store.createRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Task',
+          scope: _scope,
+          recordId: 'task-ui-stale',
+          values: const {'title': 'UI stale transition', 'status': 'todo'},
+        ),
+      ))!;
+      await _pumpDetailsPage(tester, fixture, record);
+      final submit = find.byKey(
+        const ValueKey('document-lifecycle-transition:submit'),
+      );
+      await _pumpUntilFound(tester, submit);
+
+      await tester.runAsync(
+        () => _submitDocument(
+          fixture.store,
+          docTypeName: 'Task',
+          recordId: record.recordId,
+          expectedRevision: record.revision,
+        ),
+      );
+      await tester.tap(submit);
+      final cancel = find.byKey(
+        const ValueKey('document-lifecycle-transition:cancel'),
+      );
+      await _pumpUntilFound(tester, cancel);
+      await _pumpUntilFound(tester, find.textContaining('record changed'));
+
+      final latest = await tester.runAsync(
+        () => fixture.store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Task',
+          recordId: record.recordId,
+          scope: _scope,
+        ),
+      );
+      expect(latest?.values['documentState'], 'submitted');
+      expect(latest?.revision, record.revision + 1);
+      expect(submit, findsNothing);
+      expect(cancel, findsOneWidget);
+      expect(tester.takeException(), isNull);
     },
   );
 
