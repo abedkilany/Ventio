@@ -1080,6 +1080,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.s074_mapping_activated': 'Mapping activated for this scope.',
   'native.ui.s074_mapping_deactivated': 'Mapping deactivated for this scope.',
   'native.ui.s074_apply_mapping': 'Apply data mapping',
+  'native.ui.s074_refresh_mapping': 'Refresh mapped fields',
   'native.ui.s074_mapping_applied': 'Data mapping applied.',
   'native.ui.s074_mapping_unavailable':
       'No active data mapping is available for this record.',

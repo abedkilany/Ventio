@@ -199,16 +199,30 @@ binding update aborts the caller's write. The repository also reauthorizes the
 source-change actor against the current identity and read/update permissions
 inside that transaction.
 
-The record-form action lane is separate from the draft editor and is manual
-only; it does not execute on form save and only uses explicitly active
-definitions. S063 delivered that source lane in separate commit
-`e0d8d2c5908fe439af37d8853e334cd265ec2677`; it is still pending candidate
-integration in this worktree. Its four identities are `S074-FORM01` exact
-active mapping, `S074-FORM02` preview exclusion, `S074-FORM03` preserving
-unrelated unsaved values, and `S074-FORM04` ambiguous mapping denial. They are
-authored **NOT_RUN**. No automatic/background subscription is introduced here.
-The live refresh router runs only from a trusted mutation caller explicitly
-invoking it inside its transaction.
+The record-form action lane is separate from the draft editor and only uses
+explicitly active definitions. Reference selection and manual live refresh are
+explicit form actions; neither runs on ordinary form save. Refresh is offered
+only for one active mapping whose rules all declare live/manual semantics, and
+only when the selected reference matches the persisted target reference. It
+reads the current scoped target and source projections, checks current local
+session and mapped field access, passes both current revisions to the existing
+scoped service, and lets that service reauthorize and apply the refresh. Other
+unsaved field edits disable the action. Snapshot and onSourceChange mappings do
+not expose manual refresh. Authorization failures clear the form's protected
+projection; stale or unsupported requests fail closed. No
+automatic/background subscription is introduced here. The live refresh router
+runs only from a trusted mutation caller explicitly invoking it inside its
+transaction.
+
+The four original form identities, `S074-FORM01` exact active mapping,
+`S074-FORM02` preview exclusion, `S074-FORM03` preserving unrelated unsaved
+values, and `S074-FORM04` ambiguous mapping denial, remain authored
+**NOT_RUN**. The R2 manual refresh UI adds `S074-FORM05` current scoped
+revisions, `S074-FORM06` refresh-policy exclusion, `S074-FORM07` unrelated
+unsaved edit protection, and `S074-FORM08` stale source/target and revoked
+permission failure handling. All eight cases are in
+`packages/ventio_native_client/test/application_runtime/s074_dynamic_record_form_mapping_action_test.dart`
+and are authored **NOT_RUN**.
 
 Authored repository, revision-loop, and record-integration identities, all
 **NOT_RUN**:
@@ -259,7 +273,8 @@ current-schema check and source-change permission reauthorization are present;
 NATIVE37/NATIVE38 cover schema drift after selection and revoked read/update
 permission at refresh reauthorization. The record-store integration cases
 NATIVE39–NATIVE41 cover selected-record/missing-row failure and distinguish
-manual from source-change refresh across actual store calls. All new identities
+manual from source-change refresh across actual store calls. FORM05–FORM08
+connect the existing manual refresh service to the form. All new identities
 are authored source and NOT_RUN. Real adapter composition review, transaction
 atomicity evidence, denied read/write integration, and verified runtime
 acceptance remain pending. No tests, analyzers,
