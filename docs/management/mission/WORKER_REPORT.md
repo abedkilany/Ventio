@@ -671,3 +671,11 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 - W02-S072-CORE-GRAPH/1 assigned in isolated `/workspace/Ventio-wave02-s072-core` / `worker/vads-wave-02-s072-core` on the same candidate; start time UNKNOWN. Its scope is a bounded pure Core graph contract and tests. Runtime and activation remain gated on S071 Native.
 - W02-S073-PREFLIGHT/1 assigned read-only in isolated `/workspace/Ventio-wave02-s073-preflight` / `worker/vads-wave-02-s073-preflight`; start time UNKNOWN.
 - Requested profiles are Luna/High; effective model identity is UNVERIFIED. No product checks ran or are running. D-W02-003 remains binding and all new cases remain NOT_RUN.
+
+
+## S070 reopened after source review — 2026-12-05T17:38:22+02:00
+
+- S073 preflight found a structural audit/history incompatibility: `transitionDocument` emits `record.lifecycle.transition`, while the audit/revision allowlists and table CHECK constraints permit only `record.create`, `record.update`, and `record.delete`. The append rejects the transition before commit. No runtime test was run; existing S070 and S067 lifecycle cases remain NOT_RUN.
+- Candidate trace documents the blocker at `86da0490e8988686a2646e1afdafe326b3d73e93`; canonical registry event 16 reopens S070 in main commit `c66987f4f518694e911aab92a9067495bc1b52e3`. Revision/event 16; expected programming delivery 69/99; accepted remains 55/99. Only `tools/progress/project-state.json` changed on main.
+- Assigned W02-S070-AUDIT-REPAIR/2 to `/root/s070_preflight` in clean isolated `/workspace/Ventio-wave02-s070-audit-repair` / `worker/vads-wave-02-s070-audit-repair`, base candidate `86da0490e8988686a2646e1afdafe326b3d73e93 / `d9bf5d1d75b14aab43a095d3af827b344517a47d. Start UNKNOWN; focused repair and test-source edits only.
+- S071 Native evaluator remains active; S072 Core graph remains assigned, start UNKNOWN; S073 preflight is complete. No tests, analyzers, formatters, checks, builds, CI or retries ran. D-W02-003 remains binding.
