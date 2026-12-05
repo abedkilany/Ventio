@@ -186,8 +186,9 @@ versioned result payload (including receipt ID, ordered message keys, and
 ordered effect results). The request hash covers the canonical graph payload,
 scope, and ordered alias bindings including record IDs and expected revisions.
 A repeated key with the same hash returns that stored result as a replay; the
-same key with a different request hash fails closed with an idempotency-key
-conflict. Generate the execution ID before entering any retryable write callback. Insert the
+same key with a different request hash fails closed with
+`IDEMPOTENCY_KEY_CONFLICT`. Generate the execution ID before entering any
+retryable write callback. Insert the
 success receipt in the same transaction as graph effects, revision history,
 and success audit, so neither effects without a receipt nor a receipt without
 effects can commit. A failure rolls the transaction back and does not create a
@@ -210,7 +211,8 @@ graphVersion, executionId)`; its canonical request hash prevents reuse of that
 key with different graph payload, scope, or bindings.
 The successful result receipt and all effects commit atomically. Repeating the
 same key and request returns the prior result without effects; the same key
-with a different request fails with a bounded idempotency-key-reuse error.
+with a different request hash fails with bounded code
+`IDEMPOTENCY_KEY_CONFLICT`.
 Receipt persistence must be owned and reviewed with the Native store/schema
 owner before runtime work; it is not present in the S071 batch contract.
 The stored response marks replay explicitly and returns the same message keys.
@@ -248,8 +250,8 @@ provide the behavior:
   existing additive table-registration transaction. Propose a new S072 receipt
   table/repository there, with the live
   workspace/user/module/DocType/graph-ID/graph-version/execution-ID key and
-  canonical request hash described above. A hash mismatch for the same key is
-  a conflict. The S071 API has no receipt store. Freeze table
+  canonical request hash described above. A hash mismatch for the same key
+  returns `IDEMPOTENCY_KEY_CONFLICT`. The S071 API has no receipt store. Freeze table
   migration/version strategy, retention and eviction, uninstall behavior, and
   backup/restore compatibility before implementation; do not reuse
   `local_audit_events` for replay state.

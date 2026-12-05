@@ -84,9 +84,9 @@ the same transaction as activation and effects to prevent a TOCTOU gap.
 `local_audit_events` is unsuitable for receipts because it is pruned and has no
 request-hash/result payload. Receipts use the live
 workspace/user/module/DocType/graph ID/graph version/execution ID tuple; a
-request-hash mismatch for that key is a conflict. Activation ownership, full
-fingerprint inputs, receipt retention/eviction, migration/version strategy,
-and backup/restore compatibility remain open. The proposal remains
+request-hash mismatch for that key returns `IDEMPOTENCY_KEY_CONFLICT`.
+Activation ownership, full fingerprint inputs, receipt retention/eviction,
+migration/version strategy, and backup/restore compatibility remain open. The proposal remains
 documentation only; no runtime or schema was added.
 
 No product tests, analyzers, formatter, builds, CI, retries, or Wave01 cases
