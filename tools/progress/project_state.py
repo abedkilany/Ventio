@@ -15,6 +15,18 @@ def _stamp(value):
     return t
 
 
+def decision_commit(ref, candidate_sha):
+    """Accept only immutable commits or source-review documents pinned to this candidate."""
+    if not isinstance(ref, str):
+        raise ValueError("Invalid decision reference")
+    if re.fullmatch(re.escape(ROOT) + r"commit/[0-9a-f]{40}", ref):
+        return ref.rsplit("/", 1)[-1]
+    prefix = ROOT + "blob/" + candidate_sha + "/"
+    if re.fullmatch(re.escape(prefix) + r"docs/evidence/mission/[0-9]{4}-[0-9]{2}-[0-9]{2}/[A-Za-z0-9_-]+\.md", ref):
+        return candidate_sha
+    raise ValueError("Invalid decision reference")
+
+
 def validate_registry(registry, previous=None):
     events = registry.get("events")
     if registry.get("schema_version") != 1 or not isinstance(events, list) or registry.get("revision") != len(events):
@@ -34,9 +46,9 @@ def validate_registry(registry, previous=None):
                 or not re.fullmatch(re.escape(prefix) + r"docs/verification/STAGE" + sid + r"_[A-Z0-9_]+\.md", e["criteria_ref"])
                 or not isinstance(e["test_source_refs"], list) or not e["test_source_refs"]
                 or any(not x.startswith(prefix + "packages/") or "/test/" not in x for x in e["test_source_refs"])
-                or not re.fullmatch(re.escape(ROOT) + r"commit/[0-9a-f]{40}", e["decision_ref"])
                 or not e["reason"]):
             raise ValueError("Invalid project state event " + str(index))
+        decision_commit(e["decision_ref"], sha)
         _stamp(e["recorded_at"])
         ids.add(e["event_id"])
     return events
@@ -66,7 +78,7 @@ def apply_registry(data, registry, previous=None):
             s["status"] = "TESTING"
             s["implementation_delivery"] = dict(
                 status=e["status"], wave_id=wave, candidate_sha=e["candidate_sha"],
-                candidate_tree=e["candidate_tree"], report_commit=e["decision_ref"].rsplit("/",1)[-1],
+                candidate_tree=e["candidate_tree"], report_commit=decision_commit(e["decision_ref"], e["candidate_sha"]),
                 criteria_ref=e["criteria_ref"], test_source_refs=e["test_source_refs"],
                 unresolved_delivery_items=[], updated_at=e["recorded_at"])
         s["evidence"] = e["reason"] + " " + e["decision_ref"]
