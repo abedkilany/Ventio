@@ -6,8 +6,8 @@
   "snapshot_label": "Wave01 CLOSED — reconciled standalone evidence; VITO engineering trial retained",
   "updated_at": "2026-12-05T14:28:17+02:00",
   "active_stage": "056",
-  "active_task": "المرحلة الحالية: بناء الصفحات — TESTING",
-  "next_action": "متابعة المتطلبات المسجلة في تقرير المرحلة.",
+  "active_task": "ثلاثة عمال قبلوا مهام S063 وS066 وS069 على فروع وعملاء معزولين. وقت البدء والهوية الفعلية للنموذج غير متاحين؛ الاختبارات لم تُشغّل قبل نقطة تحقق التسليم.",
+  "next_action": "انتظار تسليمات التنفيذ والاختبارات المصدرية، ثم مراجعة المسارات ودمجها على المرشح؛ تشغيل المحددات المركزة بعد نقطة تحقق.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -9443,13 +9443,13 @@
       "status_tone": "info",
       "stage": "056",
       "status": "ACTIVE",
-      "current_task": "المرحلة الحالية: بناء الصفحات — TESTING",
+      "current_task": "ثلاثة عمال قبلوا مهام S063 وS066 وS069 على فروع وعملاء معزولين. وقت البدء والهوية الفعلية للنموذج غير متاحين؛ الاختبارات لم تُشغّل قبل نقطة تحقق التسليم.",
       "commit": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
       "last_activity": "2026-12-05T14:28:17+02:00",
       "report_commit": "8a1d30507708bfd1229cf98ff6137fc851ee6e78",
       "report_observed_at": "2026-12-05T14:28:17+02:00",
       "report_worker_updated_at": "2026-12-05T14:28:17+02:00",
-      "report_status": "المرحلة الحالية: بناء الصفحات — TESTING",
+      "report_status": "ثلاثة عمال قبلوا مهام S063 وS066 وS069 على فروع وعملاء معزولين. وقت البدء والهوية الفعلية للنموذج غير متاحين؛ الاختبارات لم تُشغّل قبل نقطة تحقق التسليم.",
       "report_open_issues": "See current stage ledger",
       "report_resolved_issues": "See current report",
       "directive_id": null,
@@ -9548,45 +9548,79 @@
     "candidate_branch": "worker/vads-wave-02",
     "goal_ar": "إنجاز النسخة المستقلة من Ventio: منصة لإنشاء التطبيقات وإدارة البيانات والصلاحيات محلياً، عبر استكمال 99 مرحلة وظيفية.",
     "current_stage": "056",
-    "current_summary_ar": "المرحلة الحالية: بناء الصفحات — TESTING",
-    "next_step_ar": "متابعة المتطلبات المسجلة في تقرير المرحلة.",
+    "current_summary_ar": "ثلاثة عمال قبلوا مهام S063 وS066 وS069 على فروع وعملاء معزولين. وقت البدء والهوية الفعلية للنموذج غير متاحين؛ الاختبارات لم تُشغّل قبل نقطة تحقق التسليم.",
+    "next_step_ar": "انتظار تسليمات التنفيذ والاختبارات المصدرية، ثم مراجعة المسارات ودمجها على المرشح؛ تشغيل المحددات المركزة بعد نقطة تحقق.",
     "manager": {
-      "id": null,
+      "id": "UNVERIFIED",
       "status": "ACTIVE",
-      "task_ar": "تنسيق ثلاثة مسارات تنفيذ مستقلة؛ أُضيف منفذ ذري S068 بعد توقف المحاولة الأولى قبل التعديل."
+      "task_id": "W02-WORKER-ASSIGNMENT-CHECKPOINT",
+      "attempt": 1,
+      "stage": "063/066/069",
+      "started_at": null,
+      "task_ar": "توزيع ثلاث مهام تنفيذ مستقلة، ومسارات العمل مملوكة لكل عامل على حدة."
     },
     "developers": [
       {
         "slot": 1,
-        "id": "/root/s056_preflight",
+        "id": "/root/s063_kanban_impl",
         "status": "ACTIVE",
-        "stage": "056",
-        "task_id": "W02-S056-IMPLEMENTATION",
-        "task_ar": "تنفيذ S056 وفق عقد pageLayout v1؛ لا تشغيل للاختبارات قبل تحقق المنسق.",
-        "started_at": null
+        "stage": "063",
+        "task_id": "W02-S063-KANBAN",
+        "started_at": null,
+        "worktree": "/workspace/Ventio-wave02-s063-impl",
+        "branch": "worker/vads-wave-02-s063",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "owned_paths": [
+          "new S063 Kanban runtime and test files"
+        ],
+        "attempt": 1,
+        "task_ar": "تنفيذ المهمة المسجلة · W02-S063-KANBAN"
       },
       {
         "slot": 2,
-        "id": "/root/s063_preflight",
+        "id": "/root/s066_tree_impl",
         "status": "ACTIVE",
-        "stage": "060",
-        "task_id": "W02-S060-IMPLEMENTATION",
-        "task_ar": "تنفيذ البحث العام S060 عبر واجهات محلية مصرح بها.",
-        "started_at": null
+        "stage": "066",
+        "task_id": "W02-S066-TREE",
+        "started_at": null,
+        "worktree": "/workspace/Ventio-wave02-s066-impl",
+        "branch": "worker/vads-wave-02-s066",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "owned_paths": [
+          "new S066 tree runtime and test files"
+        ],
+        "attempt": 1,
+        "task_ar": "تنفيذ المهمة المسجلة · W02-S066-TREE"
       },
       {
         "slot": 3,
-        "id": "/root/s070_preflight",
+        "id": "/root/s069_export_impl",
         "status": "ACTIVE",
-        "stage": "068",
-        "task_id": "W02-S068-IMPLEMENTATION",
-        "task_ar": "إعادة تنفيذ S068 بعد تجميد منفذ محلي ذري؛ المحاولة الأولى توقفت قبل التعديل.",
-        "started_at": null
+        "stage": "069",
+        "task_id": "W02-S069-EXPORT",
+        "started_at": null,
+        "worktree": "/workspace/Ventio-wave02-s069-impl",
+        "branch": "worker/vads-wave-02-s069",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "owned_paths": [
+          "new S069 export service/runtime and test files"
+        ],
+        "attempt": 1,
+        "task_ar": "تنفيذ المهمة المسجلة · W02-S069-EXPORT"
       }
     ],
     "owner_attention": {
-      "status": "UNKNOWN",
-      "message_ar": "لا توجد حالة تدخل مؤكدة."
+      "status": "NONE",
+      "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
     "metrics": {
       "scope": "VADS-WAVE-02",
@@ -9607,7 +9641,41 @@
       "executed_cases": null,
       "passed_cases": null,
       "failed_cases": null,
-      "skipped_cases": null
+      "skipped_cases": null,
+      "scoped_evidence": {
+        "known_written": 34,
+        "pass_evidence": 34,
+        "executed": 34,
+        "failure_evidence": 6,
+        "without_pass_after_failure": 0,
+        "skip_evidence": 0,
+        "stages": {
+          "056": {
+            "written": 9,
+            "pass_evidence": 9,
+            "executed": 9
+          },
+          "060": {
+            "written": 7,
+            "pass_evidence": 7,
+            "executed": 7
+          },
+          "068": {
+            "written": 7,
+            "pass_evidence": 7,
+            "executed": 7
+          },
+          "064": {
+            "written": 11,
+            "pass_evidence": 11,
+            "executed": 11
+          }
+        },
+        "coverage": "partial; observed distinct case evidence across recorded revisions, not final candidate acceptance",
+        "rejected": 0,
+        "observed": true,
+        "complete": false
+      }
     },
     "stage_times": {
       "056": {
@@ -9752,9 +9820,9 @@
       }
     },
     "task_history": [],
-    "runtime_current": false,
-    "runtime_as_of": "2026-12-05T12:19:52+02:00",
-    "runtime_source": "last_observation",
+    "runtime_current": true,
+    "runtime_as_of": "2026-12-05T14:28:17+02:00",
+    "runtime_source": "telemetry",
     "notes_ar": "جرد الاختبارات من سجل المدير؛ لا يُستنتج نجاح أو تنفيذ من كتابة الاختبار.",
     "telemetry": {
       "version": 1,
@@ -13657,21 +13725,19 @@
         "068"
       ],
       "stale_stage_rows": [],
-      "roster_current": false,
+      "roster_current": true,
       "report_checkpoint": "2026-12-05T14:28:17+02:00",
       "telemetry_checkpoint": "2026-12-05T14:28:17+02:00",
       "mission_candidate": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13"
     }
   },
   "dashboard_sync": {
-    "version": 8,
+    "version": 9,
     "source_report": "8a1d30507708bfd1229cf98ff6137fc851ee6e78",
     "source_at": "2026-12-05T14:28:17+02:00",
     "telemetry_at": "2026-12-05T14:28:17+02:00",
     "worker_report_at": "2026-12-05T14:28:17+02:00",
-    "warnings": [
-      "runtime: no complete current roster; retain last evidenced observation"
-    ],
+    "warnings": [],
     "mode": "automatic",
     "historical_advanced_fields": true,
     "source_branch": "reports/vads-wave-02",
@@ -14088,10 +14154,10 @@
       }
     },
     "current": {
-      "revision": "6c9c346e0078328644021e6680b72d70d2bc5556",
-      "fingerprint": "ee285aaf4e3b4755829e6da50ecbdf0ad6d94fad4086888d459c857416a78fa6",
+      "revision": "9fd19d655f00a3db20eb8c2a0077e0dcdd351330",
+      "fingerprint": "bf2dfe3388184bf193bdcd833670d4c447a2639c8850b9d0df5e47c97a24cc94",
       "tracked_regular_files": 2410,
-      "tracked_bytes": 32217252,
+      "tracked_bytes": 32224533,
       "categories": {
         "documentation": {
           "files": 250,
@@ -14104,11 +14170,11 @@
         },
         "tests": {
           "files": 225,
-          "bytes": 3866204,
-          "physical_lines": 112492,
-          "blank_lines": 5008,
+          "bytes": 3868145,
+          "physical_lines": 112519,
+          "blank_lines": 5010,
           "comment_only_lines_estimate": 637,
-          "code_lines_estimate": 106847
+          "code_lines_estimate": 106872
         },
         "product": {
           "files": 288,
@@ -14120,11 +14186,11 @@
         },
         "tools": {
           "files": 123,
-          "bytes": 1174596,
-          "physical_lines": 19745,
-          "blank_lines": 1131,
-          "comment_only_lines_estimate": 239,
-          "code_lines_estimate": 18375
+          "bytes": 1179936,
+          "physical_lines": 19832,
+          "blank_lines": 1133,
+          "comment_only_lines_estimate": 242,
+          "code_lines_estimate": 18457
         }
       },
       "languages": {
@@ -14162,11 +14228,11 @@
         },
         "HTML": {
           "files": 1,
-          "bytes": 87929,
-          "physical_lines": 370,
+          "bytes": 88956,
+          "physical_lines": 375,
           "blank_lines": 18,
           "comment_only_lines_estimate": 0,
-          "code_lines_estimate": 352
+          "code_lines_estimate": 357
         },
         "Inno Setup": {
           "files": 6,
@@ -14194,11 +14260,11 @@
         },
         "Python": {
           "files": 36,
-          "bytes": 284514,
-          "physical_lines": 5384,
-          "blank_lines": 511,
-          "comment_only_lines_estimate": 89,
-          "code_lines_estimate": 4784
+          "bytes": 290768,
+          "physical_lines": 5493,
+          "blank_lines": 515,
+          "comment_only_lines_estimate": 92,
+          "code_lines_estimate": 4886
         },
         "SQL": {
           "files": 64,
@@ -14492,8 +14558,8 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "repo_content": "3d2222b195d2e474e0902e663a804e82ea2c9680924175fa6068eab5edf422c7",
-      "measured_at": "2026-12-05T10:47:21.702715+00:00",
+      "repo_content": "d0d09aed2c88700db203de8177bd1d4e56b8b95fe7cebcd75c4c8630c6dc78d5",
+      "measured_at": "2026-12-05T12:31:25.127727+00:00",
       "delta": {
         "documentation": {
           "modified_files": 1,
@@ -14514,8 +14580,8 @@
         "tests": {
           "added_files": 5,
           "modified_files": 1,
-          "added_lines": 338,
-          "deleted_lines": 0,
+          "added_lines": 366,
+          "deleted_lines": 1,
           "deleted_files": 0,
           "binary_changes": 0
         },
@@ -14530,8 +14596,8 @@
         "tools": {
           "modified_files": 3,
           "added_files": 3,
-          "added_lines": 931,
-          "deleted_lines": 33,
+          "added_lines": 1022,
+          "deleted_lines": 37,
           "deleted_files": 0,
           "binary_changes": 0
         }
@@ -15587,8 +15653,8 @@
       "VADS-WAVE-02": {
         "wave_id": "VADS-WAVE-02",
         "report_commit": "8a1d30507708bfd1229cf98ff6137fc851ee6e78",
-        "measured_revision": "6c9c346e0078328644021e6680b72d70d2bc5556",
-        "measured_at": "2026-12-05T10:47:21.702715+00:00",
+        "measured_revision": "9fd19d655f00a3db20eb8c2a0077e0dcdd351330",
+        "measured_at": "2026-12-05T12:31:25.127727+00:00",
         "accepted_count": 55,
         "delivered_count": 55,
         "stage_ids": [
@@ -15623,11 +15689,11 @@
         },
         "tests": {
           "files": 225,
-          "bytes": 3866204,
-          "physical_lines": 112492,
-          "blank_lines": 5008,
+          "bytes": 3868145,
+          "physical_lines": 112519,
+          "blank_lines": 5010,
           "comment_only_lines_estimate": 637,
-          "code_lines_estimate": 106847
+          "code_lines_estimate": 106872
         },
         "task_accounting": {
           "known_tasks": 41,
