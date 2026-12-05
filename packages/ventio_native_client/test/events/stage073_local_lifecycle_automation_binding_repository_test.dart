@@ -144,7 +144,7 @@ void main() {
   setUpAll(sqfliteFfiInit);
 
   test(
-    'S073-NATIVE11 resolves the enabled approved binding for the exact event and target scope',
+    'S073-NATIVE18 resolves the enabled approved binding for the exact event and target scope',
     () async {
       final fixture = await _openFixture();
       addTearDown(() async {
@@ -167,7 +167,7 @@ void main() {
   );
 
   test(
-    'S073-NATIVE12 disabled, missing, wrong-event, wrong-workspace, and wrong-scope bindings fail closed',
+    'S073-NATIVE19 disabled, missing, wrong-event, wrong-workspace, and wrong-scope bindings fail closed',
     () async {
       final fixture = await _openFixture();
       addTearDown(() async {
@@ -220,7 +220,7 @@ void main() {
   );
 
   test(
-    'S073-NATIVE13 graph approval mismatch and malformed persisted rows do not resolve',
+    'S073-NATIVE20 graph approval mismatch and malformed persisted rows do not resolve',
     () async {
       final fixture = await _openFixture();
       addTearDown(() async {
@@ -257,7 +257,7 @@ void main() {
   );
 
   test(
-    'S073-NATIVE14 activation is transaction scoped and rolls back atomically',
+    'S073-NATIVE21 activation is transaction scoped and rolls back atomically',
     () async {
       final fixture = await _openFixture();
       addTearDown(() async {
@@ -294,7 +294,7 @@ void main() {
   );
 
   test(
-    'S073-NATIVE15 lists only immutable active triggers for the current scope and event kind',
+    'S073-NATIVE22 lists only immutable active triggers for the current scope and event kind',
     () async {
       final fixture = await _openFixture();
       addTearDown(() async {
@@ -354,7 +354,7 @@ void main() {
   );
 
   test(
-    'S073-NATIVE16 trigger lookup rejects an active binding count above its fixed bound',
+    'S073-NATIVE23 trigger lookup rejects an active binding count above its fixed bound',
     () async {
       final fixture = await _openFixture();
       addTearDown(() async {
