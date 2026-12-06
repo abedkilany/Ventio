@@ -50,11 +50,20 @@ def summarize_interruptions(ledger,markdown,rows,previous,as_of,wave_ids,evidenc
         if not isinstance(raw,dict) or not isinstance(raw.get("id"),str) or not ID.fullmatch(raw["id"]):
             raise ValueError("invalid incident identity")
         scope=raw.get("scope")
+        # Preserve the explicitly timed stage incident in a legacy producer format.
+        if (isinstance(scope,list) and scope and all(isinstance(s,str) and s in wave_ids for s in scope)
+                and raw.get("category")=="WORKTREE_ISOLATION"
+                and isinstance(raw.get("reason"),str) and raw["reason"].strip()
+                and isinstance(raw.get("evidence"),str) and raw["evidence"].strip()):
+            raw=dict(raw,scope="STAGE",stage_ids=scope,category="INFRASTRUCTURE",
+                     reason_ar=raw["reason"],prevention_ar=raw["evidence"],
+                     evidence_refs=[evidence+source_name])
+            scope=raw["scope"]
         stages=raw.get("stage_ids")
-        if scope not in SCOPES or not isinstance(stages,list) or any(x not in wave_ids for x in stages) or len(set(stages))!=len(stages) or (scope=="STAGE" and not stages):
+        if not isinstance(scope,str) or scope not in SCOPES or not isinstance(stages,list) or any(x not in wave_ids for x in stages) or len(set(stages))!=len(stages) or (scope=="STAGE" and not stages):
             raise ValueError("invalid scope")
         category=raw.get("category")
-        if category not in CATEGORIES:
+        if not isinstance(category,str) or category not in CATEGORIES:
             raise ValueError("invalid cause category")
         reason=raw.get("reason_ar")
         if not isinstance(reason,str) or not reason.strip():
