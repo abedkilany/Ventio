@@ -11,7 +11,7 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T02:42:31+02:00",
+  "updated_at": "2026-12-06T02:44:02+02:00",
   "candidate": {
     "sha": "1d0c61fb6398385060b0bef7212369d95b2e7e9e",
     "tree": "e2a3ff89b868a0b252b6fa2119527c0dad648978"
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T02:42:31+02:00",
+    "as_of": "2026-12-06T02:44:02+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,7 +36,7 @@
       "started_at": "2026-12-06T02:23:58+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T02:42:31+02:00",
+      "observed_at": "2026-12-06T02:44:02+02:00",
       "latest_progress": "D-PAR-001 acknowledged; connected cloud runtime, GitHub read/write and main fetch proven. Three fresh agents returned preflight; local isolated worktrees created from 2c20c035. S095/S098 implementation can start in reserved new files; their existing integration paths are held pending Wave03 ownership clarification. Report track stage-specific work is dependency-gated.",
       "task_ar": "أدير موجة Wave04؛ خصصت ملفات جديدة معزولة للمرحلتين S095 وS098، والتكامل القائم ينتظر توضيح ملكية Wave03."
     },
@@ -107,11 +107,11 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T02:42:31+02:00",
+        "observed_at": "2026-12-06T02:44:02+02:00",
         "worktree": "/workspace/Ventio-W04-s088-s089",
         "branch": "wave04-s088-s089",
-        "task_ar": "سلّم مصدر واختبارات S089 محلياً؛ المراجعة والتبعيات ما زالت معلقة.",
-        "latest_progress": "Delivered S089 CSV serializer and test source locally in commit 64a2ce8325cc0125fb1276841315f898bf89d8bf; no remote push/check execution. Coordinator review pending.",
+        "task_ar": "اجتازت وحدة CSV المعزولة مراجعة المصدر؛ وجهة الملف والتكامل ينتظران التبعيات والملكية.",
+        "latest_progress": "Coordinator reviewed local S089 serializer/test source at 64a2ce83: bounded deterministic CSV, grouped/ungrouped shape validation, formula-safe text and strict scalar output. No source defects found in isolated serializer; destination writing and integration remain deferred.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
           "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
@@ -125,8 +125,8 @@
       "requested_at": "2026-12-06T02:32:19+02:00",
       "stage_id": "084"
     },
-    "current_summary_ar": "سلّم العامل 3 وحدة CSV واختبارات S089 في فرع محلي؛ لم تُشغّل. مراجعة Wave04 ومهام S095/S098 وS086/S087 مستمرة.",
-    "next_step_ar": "مراجعة مصدر S089 ثم إبقاء التكامل حتى اكتمال S084/S085 والحصول على ملكية مسار واجهة التقرير.",
+    "current_summary_ar": "اجتازت مسودة مصدّر S089 المعزولة مراجعة المصدر؛ لم تُدمج ولم تُشغّل اختبارات. يعمل عاملان على S095/S098 وS086/S087.",
+    "next_step_ar": "مراجعة تسليمات S095/S098 وS086/S087 فور اكتمالها، ومتابعة متطلبات S083 والملكية قبل تكامل التقارير.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -141,7 +141,7 @@
         "disposition": "ACKNOWLEDGED_AND_EXECUTING"
       }
     ],
-    "observation_kind": "COORDINATOR_ASSIGNMENT_HEARTBEAT",
+    "observation_kind": "COORDINATOR_SOURCE_REVIEW_HEARTBEAT",
     "selected_concurrency": 4,
     "observed_at": "2026-12-06T02:32:52+02:00"
   },
@@ -179,8 +179,8 @@
     {
       "stage_id": "089",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T02:42:31+02:00",
-      "detail": "Source/tests delivered in isolated local commit 64a2ce8; coordinator review pending; S084/S085 prerequisites and existing UI/service ownership still block integration/delivery credit."
+      "updated_at": "2026-12-06T02:44:02+02:00",
+      "detail": "Coordinator source review passed for isolated CSV serializer/test commit 64a2ce8. No product checks run. Integration still waits for S084/S085, authorization boundary and existing UI/service ownership."
     },
     {
       "stage_id": "095",
@@ -399,9 +399,9 @@
       "assignment_at": "2026-12-06T02:35:38+02:00",
       "start_at": "2026-12-06T02:38:25+02:00",
       "delivery_at": null,
-      "review_at": null,
+      "review_at": "2026-12-06T02:44:02+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T02:42:31+02:00",
+      "observed_at": "2026-12-06T02:44:02+02:00",
       "base_sha": "d92be2cfb28c9c44d792c237cd7f074b8bdca2ef",
       "worktree": "/workspace/Ventio-W04-s088-s089",
       "branch": "wave04-s088-s089",
@@ -409,9 +409,12 @@
         "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
         "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
       ],
-      "disposition": "SOURCE_DELIVERED_LOCAL_REVIEW_PENDING",
+      "disposition": "ISOLATED_SOURCE_REVIEW_PASSED_STAGE_DELIVERY_BLOCKED",
       "delivery_sha": "64a2ce8325cc0125fb1276841315f898bf89d8bf",
-      "delivery_tree": "b14a72b812098a652e2bb47cf4da0028cf0a4ce6"
+      "delivery_tree": "b14a72b812098a652e2bb47cf4da0028cf0a4ce6",
+      "review_decision": "PASS_ISOLATED_SERIALIZER; DEFER_STAGE_CREDIT_AND_INTEGRATION",
+      "test_source_sha": "9600332fa58895f16539e1fae0d7045b8712c1c8",
+      "test_source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
     }
   ],
   "stage_times": {},
