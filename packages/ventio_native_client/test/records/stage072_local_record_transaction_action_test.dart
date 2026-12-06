@@ -307,6 +307,11 @@ Future<_Fixture> _prepareFixture() async {
       permission: 'platform.records.read',
       effect: LocalPermissionEffect.deny,
     );
+    await store.setLocalRolePermission(
+      roleId: deniedRole.roleId,
+      permission: 'platform.extensions.manage',
+      effect: LocalPermissionEffect.allow,
+    );
     final writer = await store.createLocalUser(
       username: 's072_workflow_writer',
       displayName: 'Workflow action writer',
@@ -776,12 +781,17 @@ void main() {
       final actionFixture = await _openActionRepository(fixture);
       final repository = actionFixture.repository;
       try {
-        await actionFixture.transactions.runRetryingWrite((transaction) =>
-            repository.requireConditionOnlyGraphProfileWithin(
-              transaction,
-              graphId: 'workflow_condition_true',
-              graphVersion: 1,
-            ));
+        await actionFixture.transactions.runRetryingWrite((transaction) async {
+          await actionFixture.identity.requireLocalPermissionWithin(
+            transaction,
+            'platform.extensions.manage',
+          );
+          await repository.requireConditionOnlyGraphProfileWithin(
+            transaction,
+            graphId: 'workflow_condition_true',
+            graphVersion: 1,
+          );
+        });
         final unchanged = await repository.getRecord(
           moduleId: _module,
           docTypeName: 'Asset',
@@ -1035,21 +1045,23 @@ void main() {
   );
 
   test(
-    'S072-WORKFLOW-COND-05 current identity denial blocks condition field reads',
+    'S072-WORKFLOW-COND-05 publisher profile ignores record access while runtime denies it',
     () async {
       final fixture = await _prepareFixture();
       final actionFixture = await _openActionRepository(fixture, member: true);
       final repository = actionFixture.repository;
       try {
-        await expectLater(
-          actionFixture.transactions.runRetryingWrite((transaction) =>
-              repository.requireConditionOnlyGraphProfileWithin(
-                transaction,
-                graphId: 'workflow_condition_true',
-                graphVersion: 1,
-              )),
-          throwsA(isA<ExtensionStoreException>()),
-        );
+        await actionFixture.transactions.runRetryingWrite((transaction) async {
+          await actionFixture.identity.requireLocalPermissionWithin(
+            transaction,
+            'platform.extensions.manage',
+          );
+          await repository.requireConditionOnlyGraphProfileWithin(
+            transaction,
+            graphId: 'workflow_condition_true',
+            graphVersion: 1,
+          );
+        });
         await expectLater(
           actionFixture.transactions.runRetryingWrite(
             (transaction) =>

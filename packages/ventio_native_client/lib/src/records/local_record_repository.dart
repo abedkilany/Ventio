@@ -3201,10 +3201,10 @@ class LocalRecordRepository
     return report;
   }
 
-  /// Resolves and authorizes the pinned workflow condition profile using the
-  /// workflow caller's open transaction. The profile admits exactly the
-  /// case-sensitive `true` and `false` terminals and no executable actions.
-  /// Evaluation is deliberately read-only; every other shape fails closed.
+  /// Validates the pinned graph's publish profile in the publisher's open
+  /// transaction. The caller must already have authorized the publisher with
+  /// `platform.extensions.manage`. This method checks local identity and the
+  /// active graph/package/schema but does not read or authorize a record.
   @override
   Future<void> requireConditionOnlyGraphProfileWithin(
     DatabaseExecutor transaction, {
@@ -3212,7 +3212,12 @@ class LocalRecordRepository
     required int graphVersion,
   }) async {
     _transactions.ensureOpen();
-    _requireWorkflowTransactionAuthorizationBoundary();
+    if (!_enforceLocalIdentity) {
+      throw const ExtensionStoreException(
+        'LOCAL_IDENTITY_REQUIRED',
+        'Condition profile validation requires an authenticated local workspace.',
+      );
+    }
     await _resolveWorkflowConditionGraphProfileWithin(
       transaction,
       graphId: graphId,
@@ -3246,6 +3251,25 @@ class LocalRecordRepository
         'The workflow condition graph is not pinned to the current state.',
       );
     }
+    final runtimeSession = _identity.authenticatedLocalSession;
+    if (runtimeSession == null) {
+      throw const ExtensionStoreException(
+        'LOCAL_IDENTITY_REQUIRED',
+        'Sign in to evaluate a local workflow condition.',
+      );
+    }
+    final denials = <_LocalAuditDenial>[];
+    await _requireConditionActionPermission(
+      transaction,
+      'platform.records.read',
+      denials,
+    );
+    if (!identical(runtimeSession, _identity.authenticatedLocalSession)) {
+      throw const ExtensionStoreException(
+        'LOCAL_SESSION_CHANGED',
+        'The authenticated local session changed during evaluation.',
+      );
+    }
     final profile = await _resolveWorkflowConditionGraphProfileWithin(
       transaction,
       graphId: graphId,
@@ -3253,11 +3277,16 @@ class LocalRecordRepository
       expectedModuleId: target.moduleId,
       expectedDocTypeName: target.docTypeName,
     );
+    if (!identical(runtimeSession, _identity.authenticatedLocalSession)) {
+      throw const ExtensionStoreException(
+        'LOCAL_SESSION_CHANGED',
+        'The authenticated local session changed during evaluation.',
+      );
+    }
     final session = profile.session;
     final targetAlias = profile.targetAlias;
     final definition = profile.definition;
     final resources = profile.resources;
-    final denials = <_LocalAuditDenial>[];
     final scope = RecordScope(
       organizationId: target.organizationId,
       companyId: target.companyId,
@@ -3372,18 +3401,6 @@ class LocalRecordRepository
       throw const ExtensionStoreException(
         'LOCAL_IDENTITY_REQUIRED',
         'Sign in to evaluate a local workflow condition.',
-      );
-    }
-    final denials = <_LocalAuditDenial>[];
-    await _requireConditionActionPermission(
-      transaction,
-      'platform.records.read',
-      denials,
-    );
-    if (!identical(session, _identity.authenticatedLocalSession)) {
-      throw const ExtensionStoreException(
-        'LOCAL_SESSION_CHANGED',
-        'The authenticated local session changed during evaluation.',
       );
     }
     final repository = conditionActions;
@@ -3507,24 +3524,10 @@ class LocalRecordRepository
       final field = definition.fields
           .where((candidate) => candidate.name == fieldName)
           .firstOrNull;
-      if (field == null ||
-          !await _allowsField(
-            transaction,
-            moduleId: moduleId,
-            docTypeName: docTypeName,
-            fieldPath: fieldName,
-            operation: 'read',
-          )) {
+      if (field == null) {
         throw const ExtensionStoreException(
-          'LOCAL_FIELD_PERMISSION_DENIED',
-          'A workflow condition references an unreadable field.',
-        );
-      }
-      if (field.readPermission != null) {
-        await _requireConditionActionPermission(
-          transaction,
-          field.readPermission!,
-          denials,
+          'INVALID_WORKFLOW_CONDITION_FIELD',
+          'A workflow condition references a field outside its pinned schema.',
         );
       }
     }
