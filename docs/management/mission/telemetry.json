@@ -11,10 +11,10 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T09:15:04+02:00",
+  "updated_at": "2026-12-06T09:34:06+02:00",
   "candidate": {
-    "sha": "bed1062caab7a35b3fb9a1de0df75d590b8da318",
-    "tree": "c50192e8488830a73d5a98b5b259925f0cf70471"
+    "sha": "4c0e8d850b57c0d781e40cc98f3803b1beba7aed",
+    "tree": "3e46627b43e7c5e493aff74b0451bca5e4904a9f"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
@@ -26,24 +26,26 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T09:15:04+02:00",
+    "as_of": "2026-12-06T09:34:06+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
-      "task_id": "W03-S077-TRUSTED-RESOLVER-072",
+      "task_id": "W03-S076-S077-NATIVE-CANDIDATE-078",
       "attempt": 1,
-      "stage": "077",
+      "stage": "076",
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T09:15:04+02:00",
-      "latest_progress": "ACKed Lead dashboard reporting correction in #41 comment 7453484893 and chose explicit expectedRecordRevision for S072 in comment 7453487088. Candidate SHA/tree in telemetry are full 40-char values. Root owns native S077 pinned resolver and S076 source hardening on exact claims; S076 condition-graph API expansion escalated to Lead (comment 7453414703). A reviewed five S076 blockers; B recovered S078/S079 source subset fa4ae6f, and C review found authorization gaps; source auth correction is being assigned on fresh main. Handler boundary lacking event-bound S075 dispatch was escalated to Lead (comment 7453524672). All checks/tests NOT_RUN.",
-      "task_ar": "إصلاح projection للحقول المعلنة ومطابقة appliedFilters، وإضافة حالات انحدار للمسارات المحجوزة؛ فحص إعادة حل read mask بعد الحوار. دون تشغيل.",
+      "observed_at": "2026-12-06T09:34:06+02:00",
+      "latest_progress": "Fresh main 4c0e8d850b57c0d781e40cc98f3803b1beba7aed contains integrated S076/S077 source+authored tests in a83ef8940a2f7db86323e8f3be6e796f4d7c18c0 (tree 327964e4233a2631542a8bfd50c281326024b0e6); C final review passed at 09:31:27 Beirut, no additional blocker beyond the approved S072 ports. Queue/scheduler exact-tree review passed at 09:29:31. S075 event-bound API is defined and its exact four paths are reserved in this checkpoint; B is waiting for start acknowledgment. A genuine condition-result semantics decision remains escalated to Lead (#41 comment 7453753846). Product tests NOT_RUN.",
+      "task_ar": "أوصل مساري S076/S077 إلى واجهات S072 المعتمدة، وأراجع العقد الشرطي؛ الاختبارات غير مشغلة.",
       "owned_paths": [
-        "packages/ventio_native_client/lib/src/tasks/local_task_models.dart",
-        "packages/ventio_native_client/lib/src/tasks/local_task_repository.dart",
-        "packages/ventio_native_client/lib/src/tasks/local_task_service.dart",
-        "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart"
+        "packages/ventio_native_client/lib/src/workflows/local_workflow_repository.dart",
+        "packages/ventio_native_client/lib/src/workflows/local_workflow_session_access.dart",
+        "packages/ventio_native_client/lib/src/workflows/local_workflow_builder_page.dart",
+        "packages/ventio_native_client/lib/src/workflows/local_workflow_approval_repository.dart",
+        "packages/ventio_native_client/test/workflows/stage076_workflow_runtime_test.dart",
+        "packages/ventio_native_client/test/workflows/stage077_workflow_approvals_test.dart"
       ],
       "assignment_at": "2026-12-06T09:01:20+02:00"
     },
@@ -60,20 +62,20 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T09:15:04+02:00",
-        "task_ar": "إضافة allowRequesterDecision إلى transition metadata/serialization والتحقق، legacy false، واختبارات مصدرية.",
+        "observed_at": "2026-12-06T09:34:06+02:00",
+        "task_ar": "مراجعة S076 مكتملة؛ بانتظار مهمة مستقلة جديدة.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "Completed S076 source review 09:00:24–09:03:08 (164 s); five findings recorded. No edits.",
+        "latest_progress": "Read-only S076 review completed 09:00:24–09:03:08 Beirut; no code edits. Waiting for a fresh disjoint assignment.",
         "owned_paths": [],
-        "delivery_at": "2026-12-06T07:32:19+02:00",
-        "delivery_sha": "82c8cebd8a71ae7e8eeb35ab04ab657a8491d4b7"
+        "delivery_at": null,
+        "delivery_sha": null
       },
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
         "status": "WAITING",
-        "task_id": "W03-S078-QUEUE-AUTH-CURRENT-075",
+        "task_id": "W03-S078-S075-EVENT-BOUND-HANDLER-076",
         "attempt": 1,
         "stage": "078",
         "started_at": null,
@@ -81,49 +83,51 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T09:15:04+02:00",
-        "task_ar": "إضافة تفويض إلزامي لجميع عمليات queue/scheduler التي تقرأ أو تكتسب lease أو تستعيد/تصرف jobs، واختبارات مصدرية للتغيير والجلسات.",
-        "latest_progress": "Recovered nine S078/S079 source files at fa4ae6f (08:59:40–09:08:31, 531 s); no handler/runner. C review found mandatory auth gaps; assigned correction on exact queue/scheduler paths, awaiting fresh-task acknowledgement.",
+        "observed_at": "2026-12-06T09:34:06+02:00",
+        "task_ar": "تنفيذ حد S075 المرتبط بحدث محدد على المسارات المحجوزة؛ اختبارات مصدرية فقط.",
+        "latest_progress": "S078/S079 queue/scheduler review passed on exact fa4ae6f/tree 6cd78473. Event-bound API was agreed in #41; four exact source/test paths are reserved by this checkpoint. Waiting for start acknowledgement.",
         "owned_paths": [
-          "packages/ventio_core/test/stage077_approval_policy_test.dart"
+          "packages/ventio_native_client/lib/src/events/local_lifecycle_event_outbox_repository.dart",
+          "packages/ventio_native_client/lib/src/events/local_lifecycle_event_dispatcher.dart",
+          "packages/ventio_native_client/test/events/stage078_local_lifecycle_event_outbox_test.dart",
+          "packages/ventio_native_client/test/events/stage078_local_lifecycle_event_dispatcher_test.dart"
         ],
-        "delivery_at": "2026-12-06T07:31:09+02:00",
-        "delivery_sha": "review-only"
+        "delivery_at": null,
+        "delivery_sha": null,
+        "assignment_at": "2026-12-06T09:34:06+02:00"
       },
       {
         "slot": 3,
         "id": "/root/wave03_preflight_c",
         "status": "WAITING",
-        "task_id": "W03-S078-QUEUE-AUTH-REVIEW-068",
+        "task_id": "W03-S076-S077-NATIVE-FINAL-REVIEW-081",
         "attempt": 1,
-        "stage": "078",
-        "started_at": "2026-12-06T09:09:29+02:00",
+        "stage": "076",
+        "started_at": "2026-12-06T09:30:52+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T09:15:04+02:00",
-        "latest_progress": "Completed independent S078/S079 review 09:09:29–09:11:47 (138 s); found optional authorization/read gaps, idempotency fingerprint omission, no current-main integration APIs. No edits/checks.",
-        "task_ar": "معالجة سباق تبديل الجلسة في adapter S080 وإضافة انحدار مصدرية، دون تعديل خارج المسارين المحجوزين.",
+        "observed_at": "2026-12-06T09:34:06+02:00",
+        "latest_progress": "Final source review passed 09:30:52–09:31:27 Beirut against integrated a83ef8940a2f7db86323e8f3be6e796f4d7c18c0 vs 1739f72b93630d0d6516583a0675b26f9a041162; no blocker beyond authorized S072 handoff.",
+        "task_ar": "مراجعة S076/S077 النهائية مكتملة؛ بانتظار تعيين جديد.",
         "worktree": "/workspace/w03-s080-s081",
         "branch": "wave03-s080-s081",
-        "delivery_at": "2026-12-06T06:47:58+02:00",
+        "delivery_at": null,
         "delivery_sha": null,
-        "owned_paths": [
-          "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
-          "packages/ventio_native_client/test/application_manager/stage080_local_task_target_access_integration_test.dart"
-        ]
+        "owned_paths": [],
+        "assignment_at": "2026-12-06T09:30:18+02:00"
       }
     ],
     "owner_attention": {
       "status": "REQUIRED",
-      "stage_id": "083",
-      "request_ar": "W03-DASHBOARD-REGISTRY-VALIDATION-001",
-      "requested_at": "2026-12-06T08:07:51+02:00",
-      "message_ar": "D-PAR-006 أجّل عائق dashboard/registry validator للنقاش المنفصل؛ ممنوع تعديل validator أو لوحة البيانات أو أحداث registry. قرارات S076/S077/S078 حُسمت ونُفذت مهامها."
+      "stage_id": "076",
+      "request_ar": "W04-S072-CONDITION-RESULT-SEMANTICS-001",
+      "requested_at": null,
+      "message_ar": "قرار Lead مطلوب لتحديد mapping آمن لنتيجة condition-only؛ المراجع الحالي لا يحتوي boolean outcome صريحاً. Escalation #41 comment 7453753846. قرار dashboard نفسه أُزيل وحُفظ تاريخ حوادث التقارير."
     },
-    "current_summary_ar": "ACK D-PAR-006 نُشر في #41 عند 08:43:03+02 على SHA 1c5cad10. قرارات S076/S077/S078 حُسمت: Wave03 ينسق handoff transaction-scoped مع Wave04، ويثبت allowRequesterDecision في transition metadata، ويبني handler فعلياً لـS075 action. العامل A لسياق S077، B لـS078 auth/handler، C لمتابعة S080. لوحة الحالة مؤجلة رسمياً.",
-    "next_step_ar": "إرسال signature وcontext handoff لـS072 إلى Wave04 فوراً؛ تكليف A بمساري Core S077؛ متابعة B وC؛ إكمال S076 transaction wiring والـS077 production resolver. الاختبارات NOT_RUN؛ لا Wave05.",
+    "current_summary_ar": "التقرير الجديد يستخدم SHA/tree كاملين. D-PAR-007 مُقرّ؛ أُزيل بند dashboard من owner_attention، وحُفظت فجوات النشر كحوادث REPORTING. S076/S077 مصدرهما واختباراتهما على main ومراجعة C النهائية ناجحة؛ التوصيل الإنتاجي ينتظر منفذي S072 المعتمدين. مراجعة queue/scheduler لـS078/S079 ناجحة، وحد S075 event-bound ومساراته الأربعة حُجزت للعامل B. قرار دلالة نتائج condition-only ما زال مصعّداً إلى Lead. الإنجاز 77/99 والقبول 55/99؛ لا اختبارات أو بناء.",
+    "next_step_ar": "استئناف S076/S077 بعد حسم دلالة شرط graph ومراجعة تسليم Wave04؛ بدء B على مسارات S075 المحجوزة؛ متابعة بقية S078/S079 ثم S080/S081 حسب التبعيات. لا تشغيل للاختبارات أو البناء؛ لا Wave05.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -166,26 +170,32 @@
         "observed_sha": "1c5cad10aa717ecdb5d8603f09462932a10a0722",
         "observed_at": "2026-12-06T08:43:03+02:00",
         "disposition": "ACKNOWLEDGED_AND_EXECUTING"
+      },
+      {
+        "directive_id": "D-PAR-007",
+        "observed_sha": "de808bdb370c2bba656fde282cd108066763b39a",
+        "observed_at": "2026-12-06T09:22:34+02:00",
+        "disposition": "ACKNOWLEDGED_AND_EXECUTING"
       }
     ],
     "observation_kind": "COORDINATOR_CROSS_TEAM_PATH_CLAIMS",
     "mission_activity": {
       "disposition": "IMPLEMENTATION_ACTIVE",
-      "latest_main": "81963101ebf39065207b5882838bcfc524c4ce2e",
-      "candidate_sha": "bed1062caab7a35b3fb9a1de0df75d590b8da318",
-      "published_issue_comment": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453226116",
+      "latest_main": "4c0e8d850b57c0d781e40cc98f3803b1beba7aed",
+      "candidate_sha": "4c0e8d850b57c0d781e40cc98f3803b1beba7aed",
+      "published_issue_comment": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453763574",
       "central_progress": "77/99",
       "accepted": "55/99",
-      "candidate_tree": "c50192e8488830a73d5a98b5b259925f0cf70471"
+      "candidate_tree": "3e46627b43e7c5e493aff74b0451bca5e4904a9f"
     },
     "selected_concurrency": 4,
     "candidate": {
-      "sha": "e4affd621edc3d6ac7b37ea53635c4f755b05216",
-      "tree": "74b14459eb6bca99869fe95eb22ae405145d9195"
+      "sha": "4c0e8d850b57c0d781e40cc98f3803b1beba7aed",
+      "tree": "3e46627b43e7c5e493aff74b0451bca5e4904a9f"
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T09:15:04+02:00",
+      "checked_at": "2026-12-06T09:34:06+02:00",
       "open_requests": [
         {
           "id": "W03-S084-PROJECTION-SIGNATURE-040",
@@ -226,15 +236,15 @@
           "id": "W03-S076-W04-S072-TX-PORT-026",
           "from": "Wave03",
           "to": "Lead",
-          "status": "ACTION_METHOD_AUTHORIZED_W04_PATH_RESERVED_WAITING_RECORD_REVISION_CONTEXT",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453487088"
+          "status": "ACTION_PORT_CONFIRMED_W04; IMPLEMENTATION_PENDING",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453648467"
         },
         {
           "id": "W03-S078-JOB-HANDLER-SCOPE-001",
           "from": "Wave03",
           "to": "Lead",
           "status": "DECIDED_IMPLEMENTATION_PENDING",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453160954"
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453621285"
         },
         {
           "id": "W03-S077-TRUSTED-POLICY-SOURCE-001",
@@ -262,18 +272,32 @@
           "id": "W03-S076-CONDITION-GRAPH-EVALUATION-001",
           "from": "Wave03",
           "to": "Lead",
-          "status": "ESCALATED_DECISION_PENDING",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453414703"
+          "status": "PORT_AUTHORIZED_RESULT_SEMANTICS_ESCALATED",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453753846"
         },
         {
           "id": "W03-S078-S075-JOB-BOUNDARY-001",
           "from": "Wave03",
           "to": "Lead",
+          "status": "DECIDED; EVENT_BOUND_API_PATHS_RESERVED",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453763574"
+        },
+        {
+          "id": "W03-S078-S075-EVENT-BOUND-HANDLER-076",
+          "from": "Wave03",
+          "to": "Wave04",
+          "status": "API_CONFIRMED_PATHS_RESERVED_START_ACK_PENDING",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453763574"
+        },
+        {
+          "id": "W04-S072-CONDITION-RESULT-SEMANTICS-001",
+          "from": "Wave04",
+          "to": "Lead",
           "status": "ESCALATED_DECISION_PENDING",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453524672"
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453753846"
         }
       ],
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453171809"
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453763574"
     },
     "interruptions": [
       {
@@ -506,7 +530,7 @@
         "state": "ACTIVE"
       }
     ],
-    "observed_at": "2026-12-06T06:12:17+02:00",
+    "observed_at": "2026-12-06T09:34:06+02:00",
     "tasks": [
       {
         "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
@@ -800,12 +824,12 @@
     ],
     "decision_requests": [
       {
-        "id": "W03-S078-JOB-HANDLER-SCOPE-001",
+        "id": "W04-S072-CONDITION-RESULT-SEMANTICS-001",
         "status": "REQUIRED",
-        "stage_id": "078",
-        "issue_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451452796",
-        "requested_at": "2026-12-06T05:32:41+02:00",
-        "summary_ar": "ما زال قرار Lead مطلوباً: قبول handler-injection العامة أو تحديد نوع job محلي وآثاره؛ لا consumer حقيقي في main."
+        "stage_id": "076",
+        "issue_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453753846",
+        "requested_at": null,
+        "summary_ar": "تحديد mapping fail-closed لنتيجة ConditionActionEndNode في منفذ condition-only؛ اقتراح true/false terminal IDs بلا action nodes، بانتظار قرار Lead."
       }
     ]
   },
@@ -813,20 +837,20 @@
     {
       "stage_id": "076",
       "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T09:13:34+02:00",
-      "detail": "A source review of candidate ca718512 found five security/integration blockers; root is correcting implementation. Condition-graph S072 evaluator expansion was raised to Lead via #41 comment 7453414703; transition must fail closed until approved API is available. No S076 delivery; tests NOT_RUN."
+      "updated_at": "2026-12-06T09:18:51+02:00",
+      "detail": "Root native candidate 50392c45/tree 376ffb4b is source-complete for five reviewed gaps and awaits C review. It adds mandatory condition-graph evaluator and eventId propagation. The graph evaluator API and S072 row-revision method are pending Lead/Wave04; fail closed until wired. No stage delivery."
     },
     {
       "stage_id": "077",
       "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T09:13:34+02:00",
-      "detail": "Core transition metadata and CORE07–09 source regressions integrated at bed1062c. Root now implements the trusted native resolver in the released approval repository/test paths. Stage remains pending resolver, composition and transaction regressions; tests NOT_RUN."
+      "updated_at": "2026-12-06T09:18:51+02:00",
+      "detail": "Core policy metadata/CORE07-09 integrated; root native approval candidate 50392c45 reloads pinned transition in same transaction with live roles and no external policy injection. Awaiting independent source review and production composition. No S077 delivery."
     },
     {
       "stage_id": "078",
       "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T09:13:34+02:00",
-      "detail": "Selective S078/S079 jobs source recovery fa4ae6f is under independent review and not integrated. C review found optional auth and unguarded queue/scheduler reads/dispatch; B assigned fresh-main correction. Separate event-bound S075 job handler seam is missing and escalated to Lead (#41 comment 7453524672). No handler/runner until durable binding/effect/auth works; NOT_RUN."
+      "updated_at": "2026-12-06T09:18:51+02:00",
+      "detail": "S078/S079 source-recovery candidate fa4ae6f/tree 6cd78473 was reviewed; C found optional authorization and unguarded reads/dispatch plus idempotency hash omissions. B is assigned to fix on fresh main, awaiting start confirmation. Event-bound S075 job API is missing and escalated to Lead at #41 comment 7453524672. No integration/handler/runner."
     },
     {
       "stage_id": "079",
@@ -2795,7 +2819,7 @@
       "integration_at": "2026-12-06T08:48:20+02:00",
       "observed_at": "2026-12-06T08:48:20+02:00",
       "base_sha": "373e3e34192bfa4853f8b690d9b13762efdc8339",
-      "candidate_sha": "45fcbc7a",
+      "candidate_sha": "45fcbc7aa22032efaf493b0adef2e5113e24f52c",
       "candidate_tree": "d2a1e39fe13b4e5f3854f1b09bd4020cba36f42f",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/tasks/local_task_target_access_adapter.dart",
@@ -2835,7 +2859,7 @@
       "delivery_at": "2026-12-06T09:11:47+02:00",
       "review_at": "2026-12-06T09:11:47+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T09:15:04+02:00",
+      "observed_at": "2026-12-06T09:18:51+02:00",
       "base_sha": "4e648525e6045284d7a9b1011db459eb773207a2",
       "candidate_sha": "c01862a62b325d33eaae3de532553bef34017199",
       "candidate_tree": "4cbcd410bdada2183584c43afdf2b28f4ca2c935",
@@ -2967,9 +2991,9 @@
       "assignment_at": "2026-12-06T09:13:34+02:00",
       "start_at": null,
       "delivery_at": null,
-      "review_at": null,
+      "review_at": "2026-12-06T09:29:31+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T09:15:04+02:00",
+      "observed_at": "2026-12-06T09:34:06+02:00",
       "base_sha": "ca0383bec39c083a042bc56a1296031316e948f1",
       "candidate_sha": "fa4ae6f83817dbfa12034f8626f18d7a26e08ad4",
       "candidate_tree": "6cd7847360ca6bd96bb8e1b0476b7ac30d76198a",
@@ -2980,11 +3004,144 @@
         "packages/ventio_native_client/test/jobs/stage079_local_job_scheduler_test.dart"
       ],
       "parent_claim_id": "W03-S078-S079-MAIN-INTEGRATION-011",
-      "disposition": "ASSIGNED_PENDING_B_ACK_APPLY_MANDATORY_AUTH_FIX_NOT_RUN",
-      "evidence": "Apply mandatory fail-closed authorization to recovered fresh-main source across all reads, claims, lease recovery, runDue, mutators and caller-owned transaction enqueue; correct idempotency comparison for maxAttempts/availableAtUtc. Add source regressions for missing authorizer, stale identity, read/dispatch denial and idempotency conflicts. Do not integrate until C re-review. No checks/tests."
+      "disposition": "QUEUE_SCHEDULER_REVIEW_PASS_NO_CHANGES_NEEDED",
+      "evidence": "C exact-tree re-review found default-deny authors and authorization before protected row access; no product tests/checks run."
+    },
+    {
+      "task_id": "W03-S076-S077-NATIVE-CANDIDATE-078",
+      "attempt": 1,
+      "stage_id": "076",
+      "agent_id": "/root",
+      "assignment_at": "2026-12-06T09:01:20+02:00",
+      "start_at": null,
+      "delivery_at": "2026-12-06T09:25:39+02:00",
+      "review_at": "2026-12-06T09:31:27+02:00",
+      "integration_at": "2026-12-06T09:25:39+02:00",
+      "observed_at": "2026-12-06T09:34:06+02:00",
+      "base_sha": "9b664d10604f57804b67a82105f8416d666150c6",
+      "candidate_sha": "a83ef8940a2f7db86323e8f3be6e796f4d7c18c0",
+      "candidate_tree": "327964e4233a2631542a8bfd50c281326024b0e6",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/workflows/local_workflow_repository.dart",
+        "packages/ventio_native_client/lib/src/workflows/local_workflow_session_access.dart",
+        "packages/ventio_native_client/lib/src/workflows/local_workflow_builder_page.dart",
+        "packages/ventio_native_client/lib/src/workflows/local_workflow_approval_repository.dart",
+        "packages/ventio_native_client/test/workflows/stage076_workflow_runtime_test.dart",
+        "packages/ventio_native_client/test/workflows/stage077_workflow_approvals_test.dart"
+      ],
+      "parent_claim_id": "W03-S076-001",
+      "disposition": "INTEGRATED_MAIN_REVIEWED_PORT_WIRING_PENDING",
+      "evidence": "C final review passed; the S077 invalid event ID/non-UTC timestamp and cancellation target permission findings are fixed in the integrated source. Authored tests NOT_RUN. Production S072 action/evaluator wiring remains pending."
+    },
+    {
+      "task_id": "W03-S076-S077-NATIVE-REVIEW-079",
+      "attempt": 1,
+      "stage_id": "076",
+      "agent_id": "/root/wave03_preflight_c",
+      "assignment_at": null,
+      "start_at": "2026-12-06T09:21:55+02:00",
+      "delivery_at": "2026-12-06T09:23:31+02:00",
+      "review_at": "2026-12-06T09:23:31+02:00",
+      "integration_at": null,
+      "observed_at": "2026-12-06T09:34:06+02:00",
+      "base_sha": "f44ba942c777dc239e23fa84d7f7a3f492fbe298",
+      "candidate_sha": "50392c454855ddd2cad4634b6192dd620a285a46",
+      "candidate_tree": "376ffb4b609e900484287763fed1423861775118",
+      "owned_paths": [
+        "read-only review of exact six paths in candidate 50392c45"
+      ],
+      "disposition": "REVIEW_CORRECTION_REQUIRED_FIXED_IN_MAIN_FOLLOWUP",
+      "evidence": "C found missing decision eventId/non-UTC validation and missing target update permission on cancellation; root fixed both before main integration."
+    },
+    {
+      "task_id": "W03-S076-S077-NATIVE-FINAL-REVIEW-081",
+      "attempt": 1,
+      "stage_id": "076",
+      "agent_id": "/root/wave03_preflight_c",
+      "assignment_at": "2026-12-06T09:30:18+02:00",
+      "start_at": "2026-12-06T09:30:52+02:00",
+      "delivery_at": "2026-12-06T09:31:27+02:00",
+      "review_at": "2026-12-06T09:31:27+02:00",
+      "integration_at": null,
+      "observed_at": "2026-12-06T09:30:18+02:00",
+      "base_sha": "1739f72b93630d0d6516583a0675b26f9a041162",
+      "candidate_sha": "a83ef8940a2f7db86323e8f3be6e796f4d7c18c0",
+      "candidate_tree": "327964e4233a2631542a8bfd50c281326024b0e6",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/workflows/local_workflow_repository.dart",
+        "packages/ventio_native_client/lib/src/workflows/local_workflow_session_access.dart",
+        "packages/ventio_native_client/lib/src/workflows/local_workflow_builder_page.dart",
+        "packages/ventio_native_client/lib/src/workflows/local_workflow_approval_repository.dart",
+        "packages/ventio_native_client/test/workflows/stage076_workflow_runtime_test.dart",
+        "packages/ventio_native_client/test/workflows/stage077_workflow_approvals_test.dart"
+      ],
+      "disposition": "FINAL_REVIEW_PASS",
+      "evidence": "Read-only review assignment. Explicitly verify new S077 event/timestamp validation and target permission on cancel. No tests or checks."
+    },
+    {
+      "task_id": "W03-S078-S075-EVENT-BOUND-HANDLER-076",
+      "attempt": 1,
+      "stage_id": "078",
+      "agent_id": "/root/wave03_preflight_b",
+      "assignment_at": "2026-12-06T09:34:06+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T09:34:06+02:00",
+      "base_sha": "4c0e8d850b57c0d781e40cc98f3803b1beba7aed",
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/events/local_lifecycle_event_outbox_repository.dart",
+        "packages/ventio_native_client/lib/src/events/local_lifecycle_event_dispatcher.dart",
+        "packages/ventio_native_client/test/events/stage078_local_lifecycle_event_outbox_test.dart",
+        "packages/ventio_native_client/test/events/stage078_local_lifecycle_event_dispatcher_test.dart"
+      ],
+      "disposition": "RESERVED_WAITING_FOR_START_ACK",
+      "evidence": "Exact eventId/triggerId S075 boundary approved by Lead and coordinated in #41 comment 7453763574; reserve made after fresh main plus both team claims showed no conflict. Worker has not yet acknowledged start."
     }
   ],
-  "stage_times": {},
+  "stage_times": {
+    "076": {
+      "started_at": null,
+      "programming_delivery_completed_at": null
+    },
+    "077": {
+      "started_at": null,
+      "programming_delivery_completed_at": null
+    },
+    "078": {
+      "started_at": null,
+      "programming_delivery_completed_at": null
+    },
+    "079": {
+      "started_at": null,
+      "programming_delivery_completed_at": null
+    },
+    "080": {
+      "started_at": null,
+      "programming_delivery_completed_at": null
+    },
+    "081": {
+      "started_at": null,
+      "programming_delivery_completed_at": null
+    },
+    "082": {
+      "started_at": null,
+      "programming_delivery_completed_at": "2026-12-06T04:45:24+02:00",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/blob/4c0e8d850b57c0d781e40cc98f3803b1beba7aed/tools/progress/project-state.json"
+      ]
+    },
+    "083": {
+      "started_at": null,
+      "programming_delivery_completed_at": "2026-12-06T06:15:01+02:00",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/blob/4c0e8d850b57c0d781e40cc98f3803b1beba7aed/tools/progress/project-state.json"
+      ]
+    }
+  },
   "interruptions": [
     {
       "id": "W03-I001",
@@ -3180,6 +3337,36 @@
       "observed_at": "2026-12-06T08:12:43+02:00",
       "duration_seconds": 273,
       "evidence": "Fresh main 25207bad, AGENTS.md, MISSION.md, LEAD_DIRECTIVES.md, Wave04 telemetry and issue #41 comments read; new Wave04 request acknowledged at comment 7452816468; no product checks run."
+    },
+    {
+      "id": "W03-I017",
+      "scope": "REPORTING",
+      "stage_ids": [],
+      "category": "CHECKPOINT_GAP",
+      "reason_ar": "تجاوزت دورة تحديث التقرير حد 180 ثانية أثناء مراجعة تسليم S076/S077 وتنسيق حد S075؛ لا يوجد دليل على توقف البرمجة.",
+      "started_at": "2026-12-06T09:21:52+02:00",
+      "ended_at": "2026-12-06T09:30:18+02:00",
+      "observed_at": "2026-12-06T09:30:18+02:00",
+      "basis": "آخر checkpoint كان 09:18:51؛ تجاوز الحد عند 09:21:52. استمر العمل، ثم نُشرت تعليقات تنسيق دون checkpoint حتى وقت الرصد الحالي.",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453657632",
+        "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453709269"
+      ]
+    },
+    {
+      "id": "W03-I018",
+      "scope": "REPORTING",
+      "stage_ids": [],
+      "category": "CHECKPOINT_GAP",
+      "reason_ar": "تجاوزت دورة checkpoint حد 180 ثانية أثناء تنسيق واجهات S072/S075 وتسجيل مراجعات المصادر؛ لا يوجد دليل على توقف البرمجة.",
+      "started_at": "2026-12-06T09:33:19+02:00",
+      "ended_at": "2026-12-06T09:34:06+02:00",
+      "observed_at": "2026-12-06T09:34:06+02:00",
+      "basis": "آخر telemetry كان 09:30:18؛ تجاوز الحد عند 09:33:19، واستمر التنسيق البرمجي عبر issue #41.",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453753846",
+        "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453763574"
+      ]
     }
   ],
   "test_source_inventory": {
@@ -4380,12 +4567,24 @@
         "packages/ventio_native_client/test/jobs/stage079_local_job_scheduler_test.dart"
       ],
       "state": "ACTIVE"
+    },
+    {
+      "task_id": "W03-S078-S075-EVENT-BOUND-HANDLER-076",
+      "stage_id": "078",
+      "paths": [
+        "packages/ventio_native_client/lib/src/events/local_lifecycle_event_outbox_repository.dart",
+        "packages/ventio_native_client/lib/src/events/local_lifecycle_event_dispatcher.dart",
+        "packages/ventio_native_client/test/events/stage078_local_lifecycle_event_outbox_test.dart",
+        "packages/ventio_native_client/test/events/stage078_local_lifecycle_event_dispatcher_test.dart"
+      ],
+      "state": "ACTIVE",
+      "reason": "Lead approved the exact event-bound S075 transaction-scoped API; fresh Wave03/Wave04 claims show no path conflict. Reserve only dispatcher/outbox implementation and dedicated regression paths; no composition paths included."
     }
   ],
   "test_inventory_summary": {
     "known_subtotal": 45,
     "complete": false
   },
-  "current_summary_ar": "ACK تصحيح Lead في #41، وcandidate.sha/tree أصبحا SHA كاملين. S077 Core مدمجة؛ native resolver قيد التنفيذ. S076 source review كشف خمس مسائل، وشرط graph S072 بحاجة قرار؛ رفعنا القرار. Wave04 أقر منفذ S072 لكنه طلب expectedRecordRevision منفصل، ووافقت على تمريره صراحة. مرشح S078/S079 fa4ae6f قيد التصحيح: C وجد تفويضاً اختيارياً/قراءات غير محمية؛ B مكلّف إصلاحاً. handler S075 event-bound API غير موجود ورفعته للـLead. S081 محجوبة. الإجمالي 77/99 والمعتمد 55/99؛ كل الفحوص NOT_RUN.",
-  "next_step_ar": "أكمل S077 resolver وS076 التفويض/الجلسة/eventId مع فشل مغلق لشروط S072؛ انتظر قرارات الـLead المحددة فقط. B يصلح mandatory queue/scheduler auth ثم مراجعة C. Wave04 ينفذ method S072 مع expectedRecordRevision. لا تفعّل handler/runner أو S079/S080/S081 قبل وصول APIs/بواباتها. heartbeat ≤180 ثانية؛ tests NOT_RUN؛ Wave05 HOLD."
+  "current_summary_ar": "الـcheckpoint الآن عند main 21596eda وcandidate SHA/tree كاملين. S077 core مدمجة؛ root native candidate 50392c45 قيد مراجعة C، يغلق خمس ثغرات ويعيد سياسة القرار من النسخة المثبتة. شرط S072 graph وواجهة job-event S075 بانتظار قرارات Lead؛ الفشل مغلق حتى الموافقة. B لم يدمج jobs: مراجعة C كشفت authorizer اختياري وثغرات reads. إجمالي 77/99، المعتمد 55/99؛ كل الاختبارات NOT_RUN.",
+  "next_step_ar": "انتظار مراجعة C لمرشح S076/S077 وإصلاحه قبل إعادة الأساس على main؛ إكمال resolver وwire production؛ B يصحح mandatory auth في queue/scheduler ويستكمل event-bound job بعد API القرار؛ Wave04 يضيف S072 action port مع expectedRecordRevision. استمرار S079/S080/S081 وفق بواباتها؛ heartbeat ≤180 ثانية؛ no Wave05."
 }
