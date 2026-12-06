@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T10:15:50+02:00",
+  "updated_at": "2026-12-06T10:17:19+02:00",
   "candidate": {
-    "sha": "897f914b722e08bf62eeb860aba353636bb28462",
-    "tree": "775bdef874a29971bbd8d69df08f751ec243d5d2"
+    "sha": "261a1a67f5a11cd1156c9f878c675601106695e2",
+    "tree": "440497b725194cfb4d40b53091be415e2ba9b6d3"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "897f914b722e08bf62eeb860aba353636bb28462",
-    "candidate_tree": "775bdef874a29971bbd8d69df08f751ec243d5d2",
+    "candidate_sha": "261a1a67f5a11cd1156c9f878c675601106695e2",
+    "candidate_tree": "440497b725194cfb4d40b53091be415e2ba9b6d3",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T10:15:50+02:00",
+    "as_of": "2026-12-06T10:17:19+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T10:15:50+02:00",
-      "latest_progress": "Root is implementing BOOLEAN_CONDITION_ONLY graph profile metadata and same-transaction workflow reference resolution in an isolated worktree based on fresh main source. A S080 adapter and C S078/S079 regressions have both acknowledged starts; B reports handler allowlist in progress on exact reserved paths. S081 paths transferred to A but gated on prerequisite events. No checks run.",
+      "observed_at": "2026-12-06T10:17:19+02:00",
+      "latest_progress": "Fresh-read main 261a1a67/440497b7, D-PAR-001..009, both team checkpoints and project-state registry. No new directive/registry event found. Root authored S076 condition-profile metadata/validation and S080 same-transaction current workflow reference resolver plus source regressions; source is still uncommitted in a detached fresh-main integration worktree. A and C started; B is active. S085 adapter decision posted #41 comment 7454182476. No checks.",
       "task_ar": "أوصل مساري S076/S077 إلى واجهات S072 المعتمدة، وأراجع العقد الشرطي؛ الاختبارات غير مشغلة.",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/workflows/local_workflow_repository.dart",
@@ -149,8 +149,8 @@
       "requested_at": null,
       "message_ar": null
     },
-    "current_summary_ar": "يجري root تنفيذ metadata الشرط boolean-only وresolver لسير العمل في نسخة مبنية على مصدر main حديث. بدأ A وC مهام S080 وS078/S079؛ B يربط المعالج على المسارات المحجوزة. مسارات S081 لدى A لكن التسليم ينتظر prereqs. main 897f914b؛ 77/99 و55/99، بلا تشغيل.",
-    "next_step_ar": "إكمال marker والتحقق ضمن transaction وresolver؛ استلام مراجعات A/B/C وتدقيقها؛ دمج المصدر على main وإلحاق أحداث registry عند استيفاء prerequisites. لا اختبارات/بناء ولا Wave05.",
+    "current_summary_ar": "قُرئت التوجيهات والتقريران والسجل من main 261a1a67. root أضاف marker BOOLEAN_CONDITION_ONLY والتحقق داخل transaction وresolver مرجع سير العمل الحالي، مع regressions مكتوبة غير مشغلة. بدأ A وC، وB يواصل S078. قرار S085 واضح في #41. الإنجاز 77/99 والقبول 55/99؛ لا تشغيل.",
+    "next_step_ar": "مراجعة source يدويًا دون تشغيل، إضافة الحقول/tests المتوافقة، استلام وتسليم A/B/C، ثم rebase على أحدث main ومراجعة/دمج المسارات فقط، وكتابة أحداث registry عند التسليم. لا Wave05.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -216,12 +216,12 @@
     "observation_kind": "COORDINATOR_CROSS_TEAM_PATH_CLAIMS",
     "mission_activity": {
       "disposition": "IMPLEMENTATION_ACTIVE",
-      "latest_main": "897f914b722e08bf62eeb860aba353636bb28462",
-      "candidate_sha": "897f914b722e08bf62eeb860aba353636bb28462",
+      "latest_main": "261a1a67f5a11cd1156c9f878c675601106695e2",
+      "candidate_sha": "261a1a67f5a11cd1156c9f878c675601106695e2",
       "published_issue_comment": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7454072407",
       "central_progress": "77/99",
       "accepted": "55/99",
-      "candidate_tree": "775bdef874a29971bbd8d69df08f751ec243d5d2"
+      "candidate_tree": "440497b725194cfb4d40b53091be415e2ba9b6d3"
     },
     "selected_concurrency": 4,
     "candidate": {
@@ -230,7 +230,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T10:15:50+02:00",
+      "checked_at": "2026-12-06T10:17:19+02:00",
       "open_requests": [
         {
           "id": "W03-S084-PROJECTION-SIGNATURE-040",
@@ -356,8 +356,8 @@
           "id": "W04-S085-CROSS-APP-AGGREGATE-ADAPTER-001",
           "from": "Wave04",
           "to": "Wave03",
-          "status": "W03_DECISION_READY_POSTING",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7454033030"
+          "status": "DECIDED_W03_ROOT_OWNS_LOCAL_DATA_AGGREGATION_SERVICE; B_OWNS_EXTENSION_STORE",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7454182476"
         }
       ],
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7454072407"
@@ -607,7 +607,7 @@
         "state": "ACTIVE"
       }
     ],
-    "observed_at": "2026-12-06T10:15:50+02:00",
+    "observed_at": "2026-12-06T10:17:19+02:00",
     "tasks": [
       {
         "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
