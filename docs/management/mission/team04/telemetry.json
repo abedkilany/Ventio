@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T06:36:16+02:00",
+  "updated_at": "2026-12-06T06:36:59+02:00",
   "candidate": {
-    "sha": "886f1a6a088bb468eb66c0b3898271787ed1a4fc",
-    "tree": "3efe84f4f06ba6149349cd207b99b5328186f175"
+    "sha": "be45cd9febdede3cb6df5e97b287fcb1bfc2ea20",
+    "tree": "c28b4a34b7ad89cc5725d821d5826d07a90cb108"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "886f1a6a088bb468eb66c0b3898271787ed1a4fc",
-    "candidate_tree": "3efe84f4f06ba6149349cd207b99b5328186f175",
+    "candidate_sha": "be45cd9febdede3cb6df5e97b287fcb1bfc2ea20",
+    "candidate_tree": "c28b4a34b7ad89cc5725d821d5826d07a90cb108",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T06:36:16+02:00",
+    "as_of": "2026-12-06T06:36:59+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,7 +36,7 @@
       "started_at": "2026-12-06T06:27:26+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T06:36:16+02:00",
+      "observed_at": "2026-12-06T06:36:59+02:00",
       "latest_progress": "Main 886f1a6 is freshly read; directive blob remains a8983386 and issue #41 has no newer comment. S095 worker reports fresh worktree at d0dd3bbc and local changes limited to reserved paths: deletedAtUtc reads, fail-closed actor/update checks, direct-ID denial, archived-record reopen, and UTF-8 boundary coverage; no checks run, and the W03-owned store/current-session adapter remains untouched. S098 worker is tightening write authority and authored grant boundary coverage on five reserved paths; no checks run. S084 worker is aligning to S083 detail/summary result contract. No new code is integrated yet; workers are active.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
       "assignment_at": "2026-12-06T06:27:26+02:00"
@@ -194,7 +194,7 @@
     ],
     "observation_kind": "COORDINATOR_HEARTBEAT_AND_INBOX_REVIEW",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T06:36:16+02:00",
+    "observed_at": "2026-12-06T06:36:59+02:00",
     "coordination": {
       "issue_number": 41,
       "checked_at": "2026-12-06T06:36:16+02:00",
