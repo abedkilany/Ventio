@@ -279,7 +279,9 @@ function renderSecondaryTeam(){
  $('owner-stage-status').textContent=firstClosed&&closed?'الفريقان مغلقان برمجياً':'فرق متوازية · '+(Number(!firstClosed)+Number(!closed))+' غير مغلقة';
  $('owner-stage-status').className='status '+(firstClosed&&closed?'good':'info');
  if(firstClosed&&!closed){const panel=$('owner-attention');if(first.owner_attention?.status==='NONE'){panel.innerHTML='<div class="owner-decision-content"><b>الفريق الأول مغلق</b><p>الفريق الثاني مستمر؛ راجع طلبه المستقل.</p></div>';panel.dataset.rendered=panel.innerHTML;}}
- $('owner-team-count').textContent=activeManagers+' / 2 مديرين نشطين · '+(activeWorkers(firstRuntime,hb1)+activeWorkers(r,heartbeat))+' / 6 عمال نشطين موثقين';
+ const confirmedTeams=[hb1,heartbeat].filter(h=>h.status==='CURRENT'||h.status==='CLOSED').length;
+ const confirmedWorkers=activeWorkers(firstRuntime,hb1)+activeWorkers(r,heartbeat);
+ $('owner-team-count').textContent=confirmedTeams===2?('المديرون النشطون: '+activeManagers+' من 2 · العمال النشطون: '+confirmedWorkers+' من 6'):('الحالة الحالية مؤكدة لـ '+confirmedTeams+' من فريقين · '+(confirmedTeams?('النشطون المؤكدون: '+activeManagers+' مدير، '+confirmedWorkers+' عامل · '):'')+'بقية الحالات غير مؤكدة');
  $('owner-team-count').style.color=hb1.status==='INTERRUPTED'||heartbeat.status==='INTERRUPTED'?'var(--bad)':hb1.status==='UNKNOWN'||heartbeat.status==='UNKNOWN'?'var(--warn)':'';
  $('owner-updated').textContent+=' · تقرير الفريق الثاني: '+ownerTime(v.as_of);
  $('owner-metrics-primary-heading').innerHTML='<h3>Wave '+esc(first.wave_id.slice(-2))+' — الفريق الأول</h3>';
