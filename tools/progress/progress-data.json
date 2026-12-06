@@ -3693,8 +3693,8 @@
       "classification": "Essential",
       "group": 6,
       "order": 84,
-      "status": "AUDITING",
-      "evidence": "S084 draft remains isolated at 08ab215e. S083 is still not a registry delivery. A read-only contract audit began 03:56:32 to identify exact dependency/handoff gaps.",
+      "status": "BLOCKED",
+      "evidence": "Audit found reportType/columns are rejected by shared ReportDefinition, detail emits no aggregates while parser requires 1–8, and S083 returns groups only. Exact handoff sent to Wave03 in issue #41 comment 7449609396; awaiting shared interface response.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -3702,9 +3702,9 @@
       "checks": [],
       "limitations": [],
       "obligations": [],
-      "next_action": "AUDITING",
+      "next_action": "BLOCKED",
       "result_ref": "",
-      "updated_at": "2026-12-06T03:56:52+02:00"
+      "updated_at": "2026-12-06T04:00:31+02:00"
     },
     {
       "id": "085",
@@ -9781,21 +9781,21 @@
       "status_tone": "info",
       "stage": "084",
       "status": "ACTIVE",
-      "current_task": "تسليم S089 المحلي اكتمل ويخضع للمراجعة؛ S084/S085 وS095/S098 ما زالت محكومة بتبعياتها.",
+      "current_task": "مراجعة S084 كشفت فجوات عقد وتكامل؛ طلب handoff محدد لدى Wave03. لا اعتماد مرحلي جديد.",
       "commit": "f554493488208876fca1b679c52287ade26f6aea",
-      "last_activity": "2026-12-06T03:59:19+02:00",
-      "report_commit": "8398bc8c4d1700e20f86dd68d39ec505cf2f5081",
-      "report_observed_at": "2026-12-06T03:59:19+02:00",
-      "report_worker_updated_at": "2026-12-06T03:59:19+02:00",
-      "report_status": "تسليم S089 المحلي اكتمل ويخضع للمراجعة؛ S084/S085 وS095/S098 ما زالت محكومة بتبعياتها.",
+      "last_activity": "2026-12-06T04:00:31+02:00",
+      "report_commit": "8b05766b68ee476373a59ba0d520952272610a29",
+      "report_observed_at": "2026-12-06T04:00:31+02:00",
+      "report_worker_updated_at": "2026-12-06T04:00:31+02:00",
+      "report_status": "مراجعة S084 كشفت فجوات عقد وتكامل؛ طلب handoff محدد لدى Wave03. لا اعتماد مرحلي جديد.",
       "report_open_issues": "See current stage ledger",
       "report_resolved_issues": "See current report",
       "directive_id": null,
       "directive_ack": "See current report",
       "report_urls": {
-        "report": "https://github.com/abedkilany/Ventio/blob/8398bc8c4d1700e20f86dd68d39ec505cf2f5081/docs/management/mission/team04/telemetry.json",
-        "queue": "https://github.com/abedkilany/Ventio/blob/8398bc8c4d1700e20f86dd68d39ec505cf2f5081/docs/management/mission/team04/telemetry.json",
-        "decisions": "https://github.com/abedkilany/Ventio/blob/8398bc8c4d1700e20f86dd68d39ec505cf2f5081/docs/management/mission/LEAD_DIRECTIVES.md"
+        "report": "https://github.com/abedkilany/Ventio/blob/8b05766b68ee476373a59ba0d520952272610a29/docs/management/mission/team04/telemetry.json",
+        "queue": "https://github.com/abedkilany/Ventio/blob/8b05766b68ee476373a59ba0d520952272610a29/docs/management/mission/team04/telemetry.json",
+        "decisions": "https://github.com/abedkilany/Ventio/blob/8b05766b68ee476373a59ba0d520952272610a29/docs/management/mission/LEAD_DIRECTIVES.md"
       }
     }
   },
@@ -12158,10 +12158,10 @@
       }
     },
     "current": {
-      "revision": "af9f4eec01f507ccd05686a71b15a1251c8a600c",
+      "revision": "8b05766b68ee476373a59ba0d520952272610a29",
       "fingerprint": "f393bcc2dbba23d920bd40317f24e9dd513f58526039ee4aa9cdba978a5bfcd6",
       "tracked_regular_files": 3333,
-      "tracked_bytes": 43778453,
+      "tracked_bytes": 43780438,
       "categories": {
         "documentation": {
           "files": 281,
@@ -12562,8 +12562,8 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "repo_content": "2986d0b95ee422536929ec605a8cb52f6f6f7d9aff6ac474f521ed1fbf012113",
-      "measured_at": "2026-12-06T02:00:48.155121+00:00",
+      "repo_content": "71b2ad5cd26dc1bc105028852d607b7be43fcac094ddc5e8ae1a2185194f8914",
+      "measured_at": "2026-12-06T02:01:53.959049+00:00",
       "delta": {
         "documentation": {
           "modified_files": 24,
@@ -14894,7 +14894,7 @@
       "quality_diagnostic": null,
       "execution": {
         "historical_profile": {
-          "archive_revision": "af9f4eec01f507ccd05686a71b15a1251c8a600c",
+          "archive_revision": "8b05766b68ee476373a59ba0d520952272610a29",
           "files": 128,
           "case_samples": 802,
           "timed_case_samples": 802,
@@ -14938,38 +14938,38 @@
       },
       "archive_status": "verified",
       "secondary_team_tasks": {
-        "known_tasks": 26,
-        "known_attempts": 26,
-        "delivered_observations": 15,
+        "known_tasks": 28,
+        "known_attempts": 28,
+        "delivered_observations": 16,
         "reviewed_observations": 9,
         "integrated_observations": 0,
         "known_repeated_tasks": 0,
         "known_repeat_attempts": 0,
         "coverage": "unknown",
-        "report_commit": "8398bc8c4d1700e20f86dd68d39ec505cf2f5081",
+        "report_commit": "8b05766b68ee476373a59ba0d520952272610a29",
         "wave_id": "VADS-WAVE-04",
         "phase_intervals": {
           "assignment_wait": {
             "known": 9,
-            "eligible": 26,
+            "eligible": 28,
             "total_seconds": 1562.0,
             "mean_seconds": 173.556
           },
           "implementation": {
-            "known": 14,
-            "eligible": 26,
-            "total_seconds": 5773.0,
-            "mean_seconds": 412.357
+            "known": 15,
+            "eligible": 28,
+            "total_seconds": 5936.0,
+            "mean_seconds": 395.733
           },
           "review_wait": {
             "known": 9,
-            "eligible": 26,
+            "eligible": 28,
             "total_seconds": 4570.0,
             "mean_seconds": 507.778
           },
           "integration_wait": {
             "known": 0,
-            "eligible": 26,
+            "eligible": 28,
             "total_seconds": null,
             "mean_seconds": null
           }
@@ -14982,14 +14982,14 @@
         },
         "incident_duration_coverage": {
           "known": 0,
-          "recorded": 0
+          "recorded": 1
         },
         "agents": [
           {
             "agent_id": "/root/w04_preflight_s098",
-            "known_tasks": 10,
-            "known_attempts": 10,
-            "delivered_observations": 7,
+            "known_tasks": 12,
+            "known_attempts": 12,
+            "delivered_observations": 8,
             "reviewed_observations": 4,
             "integrated_observations": 0
           },
@@ -15645,8 +15645,8 @@
       "VADS-WAVE-03": {
         "wave_id": "VADS-WAVE-03",
         "report_commit": "af9f4eec01f507ccd05686a71b15a1251c8a600c",
-        "measured_revision": "af9f4eec01f507ccd05686a71b15a1251c8a600c",
-        "measured_at": "2026-12-06T02:00:48.155121+00:00",
+        "measured_revision": "8b05766b68ee476373a59ba0d520952272610a29",
+        "measured_at": "2026-12-06T02:01:53.959049+00:00",
         "accepted_count": 55,
         "delivered_count": 75,
         "stage_ids": [
@@ -15762,9 +15762,9 @@
       },
       "VADS-WAVE-04": {
         "wave_id": "VADS-WAVE-04",
-        "report_commit": "8398bc8c4d1700e20f86dd68d39ec505cf2f5081",
-        "measured_revision": "af9f4eec01f507ccd05686a71b15a1251c8a600c",
-        "measured_at": "2026-12-06T02:00:48.155121+00:00",
+        "report_commit": "8b05766b68ee476373a59ba0d520952272610a29",
+        "measured_revision": "8b05766b68ee476373a59ba0d520952272610a29",
+        "measured_at": "2026-12-06T02:01:53.959049+00:00",
         "accepted_count": 55,
         "delivered_count": 75,
         "stage_ids": [
@@ -15794,38 +15794,38 @@
           "code_lines_estimate": 129421
         },
         "task_accounting": {
-          "known_tasks": 26,
-          "known_attempts": 26,
-          "delivered_observations": 15,
+          "known_tasks": 28,
+          "known_attempts": 28,
+          "delivered_observations": 16,
           "reviewed_observations": 9,
           "integrated_observations": 0,
           "known_repeated_tasks": 0,
           "known_repeat_attempts": 0,
           "coverage": "unknown",
-          "report_commit": "8398bc8c4d1700e20f86dd68d39ec505cf2f5081",
+          "report_commit": "8b05766b68ee476373a59ba0d520952272610a29",
           "wave_id": "VADS-WAVE-04",
           "phase_intervals": {
             "assignment_wait": {
               "known": 9,
-              "eligible": 26,
+              "eligible": 28,
               "total_seconds": 1562.0,
               "mean_seconds": 173.556
             },
             "implementation": {
-              "known": 14,
-              "eligible": 26,
-              "total_seconds": 5773.0,
-              "mean_seconds": 412.357
+              "known": 15,
+              "eligible": 28,
+              "total_seconds": 5936.0,
+              "mean_seconds": 395.733
             },
             "review_wait": {
               "known": 9,
-              "eligible": 26,
+              "eligible": 28,
               "total_seconds": 4570.0,
               "mean_seconds": 507.778
             },
             "integration_wait": {
               "known": 0,
-              "eligible": 26,
+              "eligible": 28,
               "total_seconds": null,
               "mean_seconds": null
             }
@@ -15838,14 +15838,14 @@
           },
           "incident_duration_coverage": {
             "known": 0,
-            "recorded": 0
+            "recorded": 1
           },
           "agents": [
             {
               "agent_id": "/root/w04_preflight_s098",
-              "known_tasks": 10,
-              "known_attempts": 10,
-              "delivered_observations": 7,
+              "known_tasks": 12,
+              "known_attempts": 12,
+              "delivered_observations": 8,
               "reviewed_observations": 4,
               "integrated_observations": 0
             },
@@ -15880,10 +15880,10 @@
       }
     },
     "candidate": {
-      "revision": "af9f4eec01f507ccd05686a71b15a1251c8a600c",
+      "revision": "8b05766b68ee476373a59ba0d520952272610a29",
       "fingerprint": "f393bcc2dbba23d920bd40317f24e9dd513f58526039ee4aa9cdba978a5bfcd6",
       "tracked_regular_files": 3333,
-      "tracked_bytes": 43778453,
+      "tracked_bytes": 43780438,
       "categories": {
         "documentation": {
           "files": 281,
@@ -16284,7 +16284,7 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "measured_at": "2026-12-06T02:00:48.552181+00:00"
+      "measured_at": "2026-12-06T02:01:54.327270+00:00"
     }
   },
   "project_state": {
@@ -17679,8 +17679,8 @@
       "095": "تعليقات السجلات",
       "098": "مشاركة المستندات"
     },
-    "as_of": "2026-12-06T03:59:19+02:00",
-    "report_commit": "8398bc8c4d1700e20f86dd68d39ec505cf2f5081",
+    "as_of": "2026-12-06T04:00:31+02:00",
+    "report_commit": "8b05766b68ee476373a59ba0d520952272610a29",
     "report_branch": "main",
     "candidate_branch": "main",
     "ref_mode": "MAIN_ACTIVE",
@@ -17695,9 +17695,9 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T03:59:19+02:00",
-      "latest_progress": "Fresh main f554493, issue #41, current commands/checkpoints and registry reviewed. Worker completed S089 emitted-cell UTF-8 byte cap fix and boundary-test source in the two reserved paths (local commit f99fc00a, 2m25s); source review pending. S084 contract audit remains active. S098 source review remains pending. No product checks run.",
-      "task_ar": "وصل إصلاح حد CSV مع اختبارات حدّية؛ أراجعه وأتابع تدقيق عقد S084 وS098.",
+      "observed_at": "2026-12-06T04:00:31+02:00",
+      "latest_progress": "Fresh main f554493, both current checkpoints, directives, registry rev22 and issue #41 polled. S084 read-only audit completed: draft detail fields/kind conflict with shared ReportDefinition, and S083 returns groups only; exact shared handoff sent to Wave03 (issue comment 7449609396). S089 local cap fix delivered and source review remains. S086 and S095 audits are scheduled. No checks run.",
+      "task_ar": "أرسلت إلى Wave03 فجوات عقد التقرير المحلية؛ أراجع S089 وأدير مراجعات S086 وS095 بالتوازي.",
       "assignment_at": null
     },
     "developers": [
@@ -17727,44 +17727,40 @@
       {
         "slot": 2,
         "id": "/root/w04_preflight_reports",
-        "status": "DONE",
-        "task_id": "W04-S098-GRANT-AUTH-003",
+        "status": "UNKNOWN",
+        "task_id": "W04-S086-REPORT-BINDING-AUDIT-004",
         "attempt": 1,
-        "stage": "098",
-        "assignment_at": null,
-        "started_at": "2026-12-06T03:33:07+02:00",
+        "stage": "086",
+        "assignment_at": "2026-12-06T04:00:31+02:00",
+        "started_at": "2026-12-06T04:00:17+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:56:52+02:00",
+        "observed_at": "2026-12-06T04:00:31+02:00",
         "worktree": "/workspace/Ventio-W04-s086-s087",
         "branch": "wave04-s086-s087",
-        "task_ar": "سلّم مسودة صلاحيات S098 محلياً؛ المراجعة وربط Wave03 ما زالا مطلوبين.",
-        "latest_progress": "Local S098 authorization draft committed at 75629bd8/tree d59144bc in the three reserved paths; source review and W03 store/identity handoff remain. No product checks run.",
-        "owned_paths": [
-          "packages/ventio_native_client/lib/src/records/local_record_permissions_repository.dart",
-          "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
-          "packages/ventio_native_client/test/records/stage098_record_sharing_authorization_integration_test.dart"
-        ],
+        "task_ar": "حالة العامل أو تكليفه غير مؤكد",
+        "latest_progress": "Started read-only S086 binding audit at 04:00:17 Beirut; no checks.",
+        "owned_paths": [],
         "delivery_at": "2026-12-06T03:52:23+02:00"
       },
       {
         "slot": 3,
         "id": "/root/w04_preflight_s098",
-        "status": "ACTIVE",
-        "task_id": "W04-S084-CONTRACT-AUDIT-003",
+        "status": "WAITING",
+        "task_id": "W04-S095-UI-SOURCE-AUDIT-004",
         "attempt": 1,
-        "stage": "084",
-        "assignment_at": "2026-12-06T03:56:52+02:00",
-        "started_at": "2026-12-06T03:56:32+02:00",
+        "stage": "095",
+        "assignment_at": "2026-12-06T04:00:31+02:00",
+        "started_at": null,
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:56:52+02:00",
+        "observed_at": "2026-12-06T04:00:31+02:00",
         "worktree": "/workspace/Ventio-W04-s088-s089",
         "branch": "wave04-s088-s089",
-        "task_ar": "يدقق عقد تقرير S084 مع نتيجة S083 وواجهة S085 قراءة فقط.",
-        "latest_progress": "Started read-only audit of the isolated S084 report draft against S083/S085 contracts; no edits or checks.",
+        "task_ar": "مراجعة S095 قراءة فقط بعد تدقيق S086؛ لا تعديل ولا أدوات.",
+        "latest_progress": "Completed S084 contract audit in 2m43s; exact dependency handoff sent to Wave03. Queued for S095 UI/API source audit after S086.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T03:09:19+02:00",
         "delivery_sha": "64a2ce8325cc0125fb1276841315f898bf89d8bf",
@@ -17782,9 +17778,9 @@
       "written_cases": null,
       "known_written_cases": 8,
       "inventory_complete": false,
-      "counted_at": "2026-12-06T03:59:19+02:00",
+      "counted_at": "2026-12-06T04:00:31+02:00",
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/blob/8398bc8c4d1700e20f86dd68d39ec505cf2f5081/docs/management/mission/team04/telemetry.json"
+        "https://github.com/abedkilany/Ventio/blob/8b05766b68ee476373a59ba0d520952272610a29/docs/management/mission/team04/telemetry.json"
       ],
       "workflow_runs": {
         "success": null,
@@ -17879,19 +17875,19 @@
       "integrated_task_stage_ids": [],
       "stale_stage_rows": [],
       "roster_current": true,
-      "report_checkpoint": "2026-12-06T03:59:19+02:00",
-      "telemetry_checkpoint": "2026-12-06T03:59:19+02:00",
+      "report_checkpoint": "2026-12-06T04:00:31+02:00",
+      "telemetry_checkpoint": "2026-12-06T04:00:31+02:00",
       "mission_candidate": "f554493488208876fca1b679c52287ade26f6aea"
     },
-    "current_summary_ar": "تسليم S089 المحلي اكتمل ويخضع للمراجعة؛ S084/S085 وS095/S098 ما زالت محكومة بتبعياتها.",
-    "next_step_ar": "مراجعة S089 ثم S098؛ استلام تدقيق عقد S084، وتحديث النبضة التالية ضمن 180 ثانية.",
-    "runtime_as_of": "2026-12-06T03:59:19+02:00",
+    "current_summary_ar": "مراجعة S084 كشفت فجوات عقد وتكامل؛ طلب handoff محدد لدى Wave03. لا اعتماد مرحلي جديد.",
+    "next_step_ar": "تدقيق S089 وS098، واستلام مراجعات S086/S095؛ مواصلة اختبار عقد S085.",
+    "runtime_as_of": "2026-12-06T04:00:31+02:00",
     "runtime_source": "telemetry",
     "notes_ar": "جرد الاختبارات من سجل المدير؛ لا يُستنتج نجاح أو تنفيذ من كتابة الاختبار.",
     "telemetry": {
       "version": 1,
-      "report_commit": "8398bc8c4d1700e20f86dd68d39ec505cf2f5081",
-      "source_ref": "https://github.com/abedkilany/Ventio/blob/8398bc8c4d1700e20f86dd68d39ec505cf2f5081/docs/management/mission/team04/telemetry.json",
+      "report_commit": "8b05766b68ee476373a59ba0d520952272610a29",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/8b05766b68ee476373a59ba0d520952272610a29/docs/management/mission/team04/telemetry.json",
       "ledger": {
         "schema_version": 1,
         "wave_id": "VADS-WAVE-04",
@@ -17905,7 +17901,7 @@
           "095",
           "098"
         ],
-        "updated_at": "2026-12-06T03:59:19+02:00",
+        "updated_at": "2026-12-06T04:00:31+02:00",
         "candidate": {
           "sha": "f554493488208876fca1b679c52287ade26f6aea",
           "tree": "1cff50c3648863ad53acefeb78e38258e79cf37d"
@@ -17920,7 +17916,7 @@
           "authorization": "D-PAR-001"
         },
         "runtime": {
-          "as_of": "2026-12-06T03:59:19+02:00",
+          "as_of": "2026-12-06T04:00:31+02:00",
           "manager": {
             "id": "/root",
             "status": "ACTIVE",
@@ -17930,9 +17926,9 @@
             "started_at": null,
             "effective_model": "UNVERIFIED",
             "effective_effort": "UNVERIFIED",
-            "observed_at": "2026-12-06T03:59:19+02:00",
-            "latest_progress": "Fresh main f554493, issue #41, current commands/checkpoints and registry reviewed. Worker completed S089 emitted-cell UTF-8 byte cap fix and boundary-test source in the two reserved paths (local commit f99fc00a, 2m25s); source review pending. S084 contract audit remains active. S098 source review remains pending. No product checks run.",
-            "task_ar": "وصل إصلاح حد CSV مع اختبارات حدّية؛ أراجعه وأتابع تدقيق عقد S084 وS098.",
+            "observed_at": "2026-12-06T04:00:31+02:00",
+            "latest_progress": "Fresh main f554493, both current checkpoints, directives, registry rev22 and issue #41 polled. S084 read-only audit completed: draft detail fields/kind conflict with shared ReportDefinition, and S083 returns groups only; exact shared handoff sent to Wave03 (issue comment 7449609396). S089 local cap fix delivered and source review remains. S086 and S095 audits are scheduled. No checks run.",
+            "task_ar": "أرسلت إلى Wave03 فجوات عقد التقرير المحلية؛ أراجع S089 وأدير مراجعات S086 وS095 بالتوازي.",
             "assignment_at": null
           },
           "developers": [
@@ -17962,44 +17958,40 @@
             {
               "slot": 2,
               "id": "/root/w04_preflight_reports",
-              "status": "DONE",
-              "task_id": "W04-S098-GRANT-AUTH-003",
+              "status": "ACTIVE",
+              "task_id": "W04-S086-REPORT-BINDING-AUDIT-004",
               "attempt": 1,
-              "stage": "098",
-              "assignment_at": null,
-              "started_at": "2026-12-06T03:33:07+02:00",
+              "stage": "086",
+              "assignment_at": "2026-12-06T04:00:31+02:00",
+              "started_at": "2026-12-06T04:00:17+02:00",
               "requested_model": "UNVERIFIED",
               "effective_model": "UNVERIFIED",
               "effective_effort": "UNVERIFIED",
-              "observed_at": "2026-12-06T03:56:52+02:00",
+              "observed_at": "2026-12-06T04:00:31+02:00",
               "worktree": "/workspace/Ventio-W04-s086-s087",
               "branch": "wave04-s086-s087",
-              "task_ar": "سلّم مسودة صلاحيات S098 محلياً؛ المراجعة وربط Wave03 ما زالا مطلوبين.",
-              "latest_progress": "Local S098 authorization draft committed at 75629bd8/tree d59144bc in the three reserved paths; source review and W03 store/identity handoff remain. No product checks run.",
-              "owned_paths": [
-                "packages/ventio_native_client/lib/src/records/local_record_permissions_repository.dart",
-                "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
-                "packages/ventio_native_client/test/records/stage098_record_sharing_authorization_integration_test.dart"
-              ],
+              "task_ar": "يدقق ربط المخطط بهوية التقرير والعقد المسموح دون تعديل.",
+              "latest_progress": "Started read-only S086 binding audit at 04:00:17 Beirut; no checks.",
+              "owned_paths": [],
               "delivery_at": "2026-12-06T03:52:23+02:00"
             },
             {
               "slot": 3,
               "id": "/root/w04_preflight_s098",
-              "status": "ACTIVE",
-              "task_id": "W04-S084-CONTRACT-AUDIT-003",
+              "status": "WAITING",
+              "task_id": "W04-S095-UI-SOURCE-AUDIT-004",
               "attempt": 1,
-              "stage": "084",
-              "assignment_at": "2026-12-06T03:56:52+02:00",
-              "started_at": "2026-12-06T03:56:32+02:00",
+              "stage": "095",
+              "assignment_at": "2026-12-06T04:00:31+02:00",
+              "started_at": null,
               "requested_model": "UNVERIFIED",
               "effective_model": "UNVERIFIED",
               "effective_effort": "UNVERIFIED",
-              "observed_at": "2026-12-06T03:56:52+02:00",
+              "observed_at": "2026-12-06T04:00:31+02:00",
               "worktree": "/workspace/Ventio-W04-s088-s089",
               "branch": "wave04-s088-s089",
-              "task_ar": "يدقق عقد تقرير S084 مع نتيجة S083 وواجهة S085 قراءة فقط.",
-              "latest_progress": "Started read-only audit of the isolated S084 report draft against S083/S085 contracts; no edits or checks.",
+              "task_ar": "مراجعة S095 قراءة فقط بعد تدقيق S086؛ لا تعديل ولا أدوات.",
+              "latest_progress": "Completed S084 contract audit in 2m43s; exact dependency handoff sent to Wave03. Queued for S095 UI/API source audit after S086.",
               "owned_paths": [],
               "delivery_at": "2026-12-06T03:09:19+02:00",
               "delivery_sha": "64a2ce8325cc0125fb1276841315f898bf89d8bf",
@@ -18013,8 +18005,8 @@
             "requested_at": null,
             "stage_id": null
           },
-          "current_summary_ar": "تسليم S089 المحلي اكتمل ويخضع للمراجعة؛ S084/S085 وS095/S098 ما زالت محكومة بتبعياتها.",
-          "next_step_ar": "مراجعة S089 ثم S098؛ استلام تدقيق عقد S084، وتحديث النبضة التالية ضمن 180 ثانية.",
+          "current_summary_ar": "مراجعة S084 كشفت فجوات عقد وتكامل؛ طلب handoff محدد لدى Wave03. لا اعتماد مرحلي جديد.",
+          "next_step_ar": "تدقيق S089 وS098، واستلام مراجعات S086/S095؛ مواصلة اختبار عقد S085.",
           "directive_acks": [
             {
               "directive_id": "D-W03-001",
@@ -18065,11 +18057,11 @@
           ],
           "observation_kind": "COORDINATOR_DELIVERY_REVIEW_HEARTBEAT",
           "selected_concurrency": 4,
-          "observed_at": "2026-12-06T03:59:19+02:00",
+          "observed_at": "2026-12-06T04:00:31+02:00",
           "coordination": {
             "issue_number": 41,
-            "checked_at": "2026-12-06T03:59:19+02:00",
-            "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449554054",
+            "checked_at": "2026-12-06T04:00:31+02:00",
+            "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449609396",
             "open_requests": [
               {
                 "id": "W04-S095-S098-STORE-001",
@@ -18086,6 +18078,14 @@
                 "status": "ACKNOWLEDGED",
                 "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449339355",
                 "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449367197"
+              },
+              {
+                "id": "W04-S084-S085-REPORT-HANDOFF-001",
+                "from": "Wave04",
+                "to": "Wave03",
+                "status": "OPEN",
+                "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449609396",
+                "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449609396"
               }
             ]
           },
@@ -18094,9 +18094,9 @@
         "stage_status": [
           {
             "stage_id": "084",
-            "status": "AUDITING",
-            "updated_at": "2026-12-06T03:56:52+02:00",
-            "detail": "S084 draft remains isolated at 08ab215e. S083 is still not a registry delivery. A read-only contract audit began 03:56:32 to identify exact dependency/handoff gaps."
+            "status": "BLOCKED",
+            "updated_at": "2026-12-06T04:00:31+02:00",
+            "detail": "Audit found reportType/columns are rejected by shared ReportDefinition, detail emits no aggregates while parser requires 1–8, and S083 returns groups only. Exact handoff sent to Wave03 in issue #41 comment 7449609396; awaiting shared interface response."
           },
           {
             "stage_id": "085",
@@ -18685,18 +18685,55 @@
             "attempt": 1,
             "review_at": null,
             "integration_at": null,
-            "observed_at": "2026-12-06T03:56:52+02:00",
+            "observed_at": "2026-12-06T04:00:31+02:00",
             "task_id": "W04-S084-CONTRACT-AUDIT-003",
             "stage_id": "084",
             "agent_id": "/root/w04_preflight_s098",
             "assignment_at": "2026-12-06T03:56:52+02:00",
             "start_at": "2026-12-06T03:56:32+02:00",
-            "delivery_at": null,
+            "delivery_at": "2026-12-06T03:59:15+02:00",
             "base_sha": "a669c7509861457012790d1909b69c3e1c86cb61",
             "worktree": "/workspace/Ventio-W04-s088-s089",
             "owned_paths": [],
+            "disposition": "READ_ONLY_AUDIT_COMPLETE_HANDOFF_SENT",
+            "detail": "One shared ReportDefinition is the correct S085 foundation, but S084 fields are rejected, details violate aggregate minimum, S083 emits groups only, and filter values are not supplied. Minimal schema/result/integration handoff sent to Wave03.",
+            "delivery_sha": "08ab215e2b5e13329ecd4ae310898af173cb00f2",
+            "source_path": "packages/ventio_native_client/lib/src/application_builder/builder_reports_and_widgets.dart",
+            "source_sha": "c7e8afc69bd681cfa31305b140b9c45ef70fd71d",
+            "test_source_path": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+            "test_source_sha": "a0531c7bdded8cf3e24d57fc45bd366b2e3d1f85"
+          },
+          {
+            "task_id": "W04-S086-REPORT-BINDING-AUDIT-004",
+            "stage_id": "086",
+            "start_at": "2026-12-06T04:00:17+02:00",
             "disposition": "READ_ONLY_AUDIT_ACTIVE",
-            "detail": "Audit isolated S084 draft against S083/S085 as one shared contract; no edits/checks."
+            "detail": "Audit identity/aggregate binding of S086 source/test to S084; no edits/checks.",
+            "attempt": 1,
+            "agent_id": "/root/w04_preflight_s098",
+            "assignment_at": "2026-12-06T04:00:31+02:00",
+            "delivery_at": null,
+            "review_at": null,
+            "integration_at": null,
+            "observed_at": "2026-12-06T04:00:31+02:00",
+            "base_sha": "f554493488208876fca1b679c52287ade26f6aea",
+            "owned_paths": []
+          },
+          {
+            "task_id": "W04-S095-UI-SOURCE-AUDIT-004",
+            "stage_id": "095",
+            "start_at": null,
+            "disposition": "WAITING_FOR_PRIOR_AUDIT",
+            "detail": "After S086 audit, inspect S095 panel/page/tests against confirmed Wave03 service API and placement; read-only.",
+            "attempt": 1,
+            "agent_id": "/root/w04_preflight_s098",
+            "assignment_at": "2026-12-06T04:00:31+02:00",
+            "delivery_at": null,
+            "review_at": null,
+            "integration_at": null,
+            "observed_at": "2026-12-06T04:00:31+02:00",
+            "base_sha": "f554493488208876fca1b679c52287ade26f6aea",
+            "owned_paths": []
           }
         ],
         "stage_times": {
@@ -19103,10 +19140,10 @@
     "interruptions": {
       "version": 1,
       "wave_id": "VADS-WAVE-04",
-      "as_of": "2026-12-06T03:59:19+02:00",
+      "as_of": "2026-12-06T04:00:31+02:00",
       "coverage": "PARTIAL",
-      "count": 0,
-      "open_count": 0,
+      "count": 1,
+      "open_count": 1,
       "known_duration_count": 0,
       "project_seconds": null,
       "stage_seconds": {
@@ -19120,15 +19157,46 @@
         "098": null
       },
       "reporting_seconds": null,
-      "categories": [],
-      "events": [],
+      "categories": [
+        {
+          "category": "OTHER",
+          "label_ar": "سبب آخر أو غير محدد",
+          "count": 1,
+          "known_duration_count": 0,
+          "seconds": null,
+          "open_count": 1
+        }
+      ],
+      "events": [
+        {
+          "id": "OBSERVED-BLOCKED-S084:20261206T040031p0200",
+          "scope": "STAGE",
+          "stage_ids": [
+            "084"
+          ],
+          "category": "OTHER",
+          "reason_ar": "حالة متوقفة موثقة في سجل المرحلة؛ السبب والمدة الفعلية غير مصنفين.",
+          "prevention_ar": "تحديد السبب ووقت البداية والنهاية في سجل العمل.",
+          "started_at": null,
+          "ended_at": null,
+          "observed_at": "2026-12-06T04:00:31+02:00",
+          "basis": "STATUS_OBSERVATION",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/8b05766b68ee476373a59ba0d520952272610a29/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": null,
+          "status": "OPEN"
+        }
+      ],
       "warnings": [
         "interruption excluded: invalid scope",
         "interruption excluded: invalid scope",
         "interruption excluded: invalid scope"
       ]
     },
-    "projection_warnings": []
+    "projection_warnings": [
+      "runtime: invalid worker observation in slot 2"
+    ]
   },
   "concurrent_directive": "D-PAR-005"
 }
