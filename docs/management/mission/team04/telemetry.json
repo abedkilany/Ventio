@@ -11,7 +11,7 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T07:11:31+02:00",
+  "updated_at": "2026-12-06T07:12:47+02:00",
   "candidate": {
     "sha": "1ee24c6efa123b8b77a630572bfdb1f45f238d4b",
     "tree": "2906b38c4429c786705e83608adb0e4062dc102d"
@@ -26,43 +26,40 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:11:31+02:00",
+    "as_of": "2026-12-06T07:12:47+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
-      "task_id": "W04-S084-PROJECTION-HANDOFF-028",
+      "task_id": "W04-S095-098-LOCAL-REVIEW-032",
       "attempt": 1,
-      "stage": "084",
-      "started_at": "2026-12-06T07:10:35+02:00",
+      "stage": "095",
+      "started_at": "2026-12-06T07:12:47+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:11:31+02:00",
-      "latest_progress": "Replied to Wave03 request 7451844711 with exact S084 BuilderReportResultProjection.project inputs/output, ReportDefinition.parse contract, LocalApplicationService.listReadableLocalFields and runLocalReport signatures at #7452081679. Wave03 page writer has precise source API; tests NOT_RUN, no stage delivery.",
+      "observed_at": "2026-12-06T07:12:47+02:00",
+      "latest_progress": "Fresh main f514b87, both team checkpoints, directives and registry 24 re-read; polled issue #41. Wave03 acknowledged API handoff at #7452094065. Assigned three read-only cross-reviews of S095, S098 and S084 source refs; no product checks.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
-      "assignment_at": "2026-12-06T07:10:35+02:00"
+      "assignment_at": "2026-12-06T07:12:47+02:00"
     },
     "developers": [
       {
         "slot": 1,
         "id": "/root/w04_preflight_s095",
-        "status": "DONE",
-        "task_id": "W04-S095-SAFE-TEXT-024",
+        "status": "WAITING",
+        "task_id": "W04-S098-REVIEW-S095-029",
         "attempt": 1,
-        "stage": "095",
-        "assignment_at": "2026-12-06T07:03:46+02:00",
+        "stage": "098",
+        "assignment_at": "2026-12-06T07:12:47+02:00",
         "started_at": null,
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:06:23+02:00",
+        "observed_at": "2026-12-06T07:12:47+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
-        "task_ar": "أضف تغطية تعرض وسوم HTML كنص خامل ولا تنفذها في تعليقات S095؛ لا تشغّل الاختبارات.",
-        "latest_progress": "Edit-path hostile text regression delivered; source review passed; NOT_RUN.",
-        "owned_paths": [
-          "packages/ventio_native_client/lib/src/application_runtime/local_record_comments_panel.dart",
-          "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
-        ],
+        "task_ar": "Review S098 grant repository/schema, transaction boundaries, unique audit index, and NOT_RUN tests read-only. Return source gaps/integration blockers; no edits/checks.",
+        "latest_progress": "Read-only review reserved; waiting for actual worker start.",
+        "owned_paths": [],
         "delivery_at": "2026-12-06T07:05:25+02:00",
         "delivery_sha": "1617ef77d5a988a5dd0ef6a33779c482b9237986",
         "delivery_tree": "f5741bbcbf6612e86826085fcb79d3d5c0068940"
@@ -70,24 +67,21 @@
       {
         "slot": 2,
         "id": "/root/w04_preflight_s098",
-        "status": "DONE",
-        "task_id": "W04-S098-SCHEMA-023",
+        "status": "WAITING",
+        "task_id": "W04-S095-REVIEW-098-030",
         "attempt": 1,
-        "stage": "098",
-        "assignment_at": "2026-12-06T07:00:08+02:00",
-        "started_at": "2026-12-06T07:01:06+02:00",
+        "stage": "095",
+        "assignment_at": "2026-12-06T07:12:47+02:00",
+        "started_at": null,
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:06:23+02:00",
+        "observed_at": "2026-12-06T07:12:47+02:00",
         "worktree": "/workspace/Ventio-W04-s098-grant-boundaries",
         "branch": "wave04-s098-grant-boundaries",
-        "task_ar": "أضف منشئ مخطط idempotent قابل للاستدعاء ضمن DatabaseExecutor واختبارات مصدرية للحفظ/الاستعادة؛ لا تلمس واجهة الهوية أو المخزن.",
-        "latest_progress": "Idempotent schema/audit persistence coverage delivered; source review passed; one whitespace-only diff check, no product tests.",
-        "owned_paths": [
-          "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
-          "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart"
-        ],
+        "task_ar": "Review S095 model/repository/panel/page/test source refs read-only; focus record scope, actor/current-session checks, safe rendering, archive/store integration gaps. No edits/checks.",
+        "latest_progress": "Read-only review reserved; waiting for actual worker start.",
+        "owned_paths": [],
         "delivery_at": "2026-12-06T07:04:35+02:00",
         "delivery_sha": "445efbe0cf77a6ae458475c081f6ea356e4061a9",
         "delivery_tree": "91af20fb1d50328dc6a0e1c8fe6205ef962104b1"
@@ -95,29 +89,21 @@
       {
         "slot": 3,
         "id": "/root/w04_preflight_reports",
-        "status": "DONE",
-        "task_id": "W04-S089-CROSSPLATFORM-NOREPLACE-023",
+        "status": "WAITING",
+        "task_id": "W04-S084-API-REVIEW-031",
         "attempt": 1,
-        "stage": "089",
-        "assignment_at": "2026-12-06T07:00:08+02:00",
-        "started_at": "2026-12-06T07:01:13+02:00",
+        "stage": "084",
+        "assignment_at": "2026-12-06T07:12:47+02:00",
+        "started_at": null,
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:09:35+02:00",
+        "observed_at": "2026-12-06T07:12:47+02:00",
         "worktree": "/workspace/Ventio-W04-s089-atomic",
         "branch": "wave04-s089-atomic-publish",
-        "task_ar": "أكمل النشر الذري دون استبدال على المنصات غير Windows مع معالجة تضارب الوجهة وتنظيف الملف المؤقت واختبارات مصدرية؛ لا تشغّل أي فحص.",
-        "latest_progress": "POSIX hard-link no-replace plus Windows MoveFileW draft delivered; source review pass with hard-link/runtime limitation; tests NOT_RUN.",
-        "owned_paths": [
-          "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
-          "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
-          "packages/ventio_native_client/windows/runner/flutter_window.cpp",
-          "packages/ventio_native_client/windows/runner/flutter_window.h",
-          "packages/ventio_native_client/windows/runner/CMakeLists.txt",
-          "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.cpp",
-          "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.h"
-        ],
+        "task_ar": "Independently review S084 projection API and page handoff against S083 contract, filters and current readable fields; source-only, no edits/checks.",
+        "latest_progress": "Read-only review reserved; waiting for actual worker start.",
+        "owned_paths": [],
         "delivery_at": "2026-12-06T07:06:43+02:00",
         "delivery_sha": "c5d50e2668959d9b306085b5d6d098d6073c1a8d",
         "delivery_tree": "6f9ef7e291b55dd6dd5a95f47de1dd715d5e57f6"
@@ -130,8 +116,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "زوّدت Wave03 بتواقيع إسقاط S084 وواجهات الحقول المسموح بها في التعليق 7452081679؛ طلبهم مؤكد.",
-    "next_step_ar": "متابعة صفحة معاينة S084 بعد استلام Wave03 للتواقيع، ومواصلة مراجعة وحدات S095/S098 وتكامل S089 عند استيفاء التبعيات.",
+    "current_summary_ar": "أقرّت Wave03 بتواقيع S084 وبدأت تطبيق إحالة الصفحة؛ عيّنت ثلاث مراجعات مصدرية متبادلة لوحدات S095 وS098 وS084.",
+    "next_step_ar": "مراجعة نتائج التدقيق المتبادل ثم دمج المسارات المستقلة فقط على main؛ لا تسليم مرحلة قبل اكتمال المتطلبات والإلحاق بالسجل.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -198,8 +184,8 @@
     "observed_at": "2026-12-06T06:49:32+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T07:11:31+02:00",
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452081679",
+      "checked_at": "2026-12-06T07:12:47+02:00",
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452094065",
       "open_requests": [
         {
           "id": "W04-S095-S098-STORE-001",
@@ -294,7 +280,7 @@
           "from": "Wave03",
           "to": "Wave04",
           "status": "ACKNOWLEDGED_AND_ANSWERED",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452081679"
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452094065"
         }
       ]
     },
@@ -1848,6 +1834,69 @@
       "base_sha": "e6259d28bcd923cf4074bd8d796efdcc17d17d8d",
       "owned_paths": [],
       "disposition": "SOURCE_API_CONTRACT_SENT_TO_W03"
+    },
+    {
+      "task_id": "W04-S098-REVIEW-S095-029",
+      "attempt": 1,
+      "stage_id": "098",
+      "agent_id": "/root/w04_preflight_s095",
+      "assignment_at": "2026-12-06T07:12:47+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:12:47+02:00",
+      "base_sha": "f514b87dcc247f39e7d9679a358ca3a5edb044ca",
+      "owned_paths": [],
+      "source_ref": "git:445efbe0cf77a6ae458475c081f6ea356e4061a9",
+      "disposition": "READ_ONLY_SOURCE_REVIEW_RESERVED_WAITING"
+    },
+    {
+      "task_id": "W04-S095-REVIEW-098-030",
+      "attempt": 1,
+      "stage_id": "095",
+      "agent_id": "/root/w04_preflight_s098",
+      "assignment_at": "2026-12-06T07:12:47+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:12:47+02:00",
+      "base_sha": "f514b87dcc247f39e7d9679a358ca3a5edb044ca",
+      "owned_paths": [],
+      "source_ref": "git:1617ef77d5a988a5dd0ef6a33779c482b9237986",
+      "disposition": "READ_ONLY_SOURCE_REVIEW_RESERVED_WAITING"
+    },
+    {
+      "task_id": "W04-S084-API-REVIEW-031",
+      "attempt": 1,
+      "stage_id": "084",
+      "agent_id": "/root/w04_preflight_reports",
+      "assignment_at": "2026-12-06T07:12:47+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:12:47+02:00",
+      "base_sha": "f514b87dcc247f39e7d9679a358ca3a5edb044ca",
+      "owned_paths": [],
+      "source_ref": "git:5cd3b1a20919faf47ec1d2b0adefa203f6b8da5b",
+      "disposition": "READ_ONLY_SOURCE_REVIEW_RESERVED_WAITING"
+    },
+    {
+      "task_id": "W04-S095-098-LOCAL-REVIEW-032",
+      "attempt": 1,
+      "stage_id": "095",
+      "agent_id": "/root",
+      "assignment_at": "2026-12-06T07:12:47+02:00",
+      "start_at": "2026-12-06T07:12:47+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:12:47+02:00",
+      "base_sha": "f514b87dcc247f39e7d9679a358ca3a5edb044ca",
+      "owned_paths": [],
+      "disposition": "SOURCE_REVIEW_AND_INTEGRATION_PLANNING"
     }
   ],
   "stage_times": {
