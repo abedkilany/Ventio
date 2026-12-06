@@ -4,10 +4,10 @@
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
   "snapshot_label": "Wave01 CLOSED — reconciled standalone evidence; VITO engineering trial retained",
-  "updated_at": "2026-12-06T04:38:22+02:00",
+  "updated_at": "2026-12-06T04:44:09+02:00",
   "active_stage": "076",
-  "active_task": "حُجزت مسارات S082 الدقيقة على main بعد مراجعة المصدر، تمهيداً لدمجها. نتائج S083 ما زالت تمنع دمج المهايئ منفرداً.",
-  "next_action": "دمج تغييرات Core والعملات والخدمة ومهايئ المتجر لـS082، ثم مراجعة المرشح وإلحاق حدث التسليم قبل أي عمل تابع.",
+  "active_task": "دُمجت شيفرة واختبارات S082 على main؛ لم يُسجل التسليم بعد في السجل الرسمي. أُبقيت الاختبارات دون تشغيل.",
+  "next_action": "إلحاق حدث S082 بالسجل على main الآن، ثم فتح خطوة S083 بعد مراجعة واعتماد التبعية المسجلة.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -9755,21 +9755,21 @@
       "status_tone": "info",
       "stage": "076",
       "status": "ACTIVE",
-      "current_task": "حُجزت مسارات S082 الدقيقة على main بعد مراجعة المصدر، تمهيداً لدمجها. نتائج S083 ما زالت تمنع دمج المهايئ منفرداً.",
-      "commit": "9dca43f7ea00453b704142dfdfea951b218d8e5c",
-      "last_activity": "2026-12-06T04:38:22+02:00",
-      "report_commit": "5b69988c88566b6bba31e0a43fa6c7b9c61c1a61",
-      "report_observed_at": "2026-12-06T04:38:22+02:00",
-      "report_worker_updated_at": "2026-12-06T04:38:22+02:00",
-      "report_status": "حُجزت مسارات S082 الدقيقة على main بعد مراجعة المصدر، تمهيداً لدمجها. نتائج S083 ما زالت تمنع دمج المهايئ منفرداً.",
+      "current_task": "دُمجت شيفرة واختبارات S082 على main؛ لم يُسجل التسليم بعد في السجل الرسمي. أُبقيت الاختبارات دون تشغيل.",
+      "commit": "e4affd621edc3d6ac7b37ea53635c4f755b05216",
+      "last_activity": "2026-12-06T04:44:09+02:00",
+      "report_commit": "a0c7db322c0b002279e1d99c9f1f0ed0b69c91a0",
+      "report_observed_at": "2026-12-06T04:44:09+02:00",
+      "report_worker_updated_at": "2026-12-06T04:44:09+02:00",
+      "report_status": "دُمجت شيفرة واختبارات S082 على main؛ لم يُسجل التسليم بعد في السجل الرسمي. أُبقيت الاختبارات دون تشغيل.",
       "report_open_issues": "See current stage ledger",
       "report_resolved_issues": "See current report",
       "directive_id": null,
       "directive_ack": "See current report",
       "report_urls": {
-        "report": "https://github.com/abedkilany/Ventio/blob/5b69988c88566b6bba31e0a43fa6c7b9c61c1a61/docs/management/mission/telemetry.json",
-        "queue": "https://github.com/abedkilany/Ventio/blob/5b69988c88566b6bba31e0a43fa6c7b9c61c1a61/docs/management/mission/telemetry.json",
-        "decisions": "https://github.com/abedkilany/Ventio/blob/5b69988c88566b6bba31e0a43fa6c7b9c61c1a61/docs/management/mission/LEAD_DIRECTIVES.md"
+        "report": "https://github.com/abedkilany/Ventio/blob/a0c7db322c0b002279e1d99c9f1f0ed0b69c91a0/docs/management/mission/telemetry.json",
+        "queue": "https://github.com/abedkilany/Ventio/blob/a0c7db322c0b002279e1d99c9f1f0ed0b69c91a0/docs/management/mission/telemetry.json",
+        "decisions": "https://github.com/abedkilany/Ventio/blob/a0c7db322c0b002279e1d99c9f1f0ed0b69c91a0/docs/management/mission/LEAD_DIRECTIVES.md"
       }
     },
     "wave04_coordinator": {
@@ -9856,14 +9856,14 @@
       "082": "تعدد العملات",
       "083": "تجميع البيانات وتحليلها"
     },
-    "as_of": "2026-12-06T04:38:22+02:00",
-    "report_commit": "5b69988c88566b6bba31e0a43fa6c7b9c61c1a61",
+    "as_of": "2026-12-06T04:44:09+02:00",
+    "report_commit": "a0c7db322c0b002279e1d99c9f1f0ed0b69c91a0",
     "report_branch": "main",
     "candidate_branch": "main",
     "goal_ar": "إنجاز النسخة المستقلة من Ventio: منصة لإنشاء التطبيقات وإدارة البيانات والصلاحيات محلياً، عبر استكمال 99 مرحلة وظيفية.",
     "current_stage": "076",
-    "current_summary_ar": "حُجزت مسارات S082 الدقيقة على main بعد مراجعة المصدر، تمهيداً لدمجها. نتائج S083 ما زالت تمنع دمج المهايئ منفرداً.",
-    "next_step_ar": "دمج تغييرات Core والعملات والخدمة ومهايئ المتجر لـS082، ثم مراجعة المرشح وإلحاق حدث التسليم قبل أي عمل تابع.",
+    "current_summary_ar": "دُمجت شيفرة واختبارات S082 على main؛ لم يُسجل التسليم بعد في السجل الرسمي. أُبقيت الاختبارات دون تشغيل.",
+    "next_step_ar": "إلحاق حدث S082 بالسجل على main الآن، ثم فتح خطوة S083 بعد مراجعة واعتماد التبعية المسجلة.",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -9873,9 +9873,9 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:38:22+02:00",
-      "latest_progress": "Fresh main, both team checkpoints, directives, registry revision 22 and issue #41 re-read. S082 source audit has no blockers; reserved exact S082 Core/native/store paths for integration. S083 waits on combined ancestry and Core target-table validation fix. S076 Lead allocation remains REQUIRED.",
-      "task_ar": "دمج S082 على main بعد التدقيق المصدري وتسجيل التسليم قبل البدء بالمرحلة التابعة.",
+      "observed_at": "2026-12-06T04:44:09+02:00",
+      "latest_progress": "Integrated reviewed S082 currency source and authored tests at e4affd62 on main; registry event not yet appended. Tests/build/analyzers remain NOT_RUN. Worker A source audit ready; B identified S083 combined ancestry and Core target-table validation blocker. W03 missed its 180-second checkpoint window while completing integration; interruption recorded. S076 Lead decision remains REQUIRED.",
+      "task_ar": "أدمج S082 على main وأوثّق التسليم؛ أتابع عائق S076.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
         "packages/ventio_core/test/stage076_workflow_contract_test.dart",
@@ -9920,7 +9920,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:38:22+02:00",
+        "observed_at": "2026-12-06T04:44:09+02:00",
         "task_ar": "مراجعة مصدر S082 فقط: دقة تحويل العملة وترتيب سعر الصرف واختباراته؛ دون تشغيل أو تعديل.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
@@ -9941,7 +9941,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:38:22+02:00",
+        "observed_at": "2026-12-06T04:44:09+02:00",
         "task_ar": "مراجعة عقد Core ومهايئ metadata لربط تقارير S083، دون تعديل أو تشغيل الاختبارات.",
         "latest_progress": "Completed read-only S083 audit 04:33:07–04:37:10+02. Integration blocker: adapter commit 5a2cb8e lacks Core 24e873a and service f15b1165 in ancestry; Core synthetic target schema validation gap identified. No edits/checks.",
         "owned_paths": [],
@@ -9960,7 +9960,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:38:22+02:00",
+        "observed_at": "2026-12-06T04:44:09+02:00",
         "latest_progress": "S080 review completed with nonblocking coverage gap in production target adapter; S081 remains blocked until registry delivery events for S079 and S080.",
         "task_ar": "اكتملت مراجعة S080؛ أنتظر تسليم S079/S080 الرسمي لبدء تنفيذ S081.",
         "worktree": "/workspace/w03-s080-s081",
@@ -9986,9 +9986,9 @@
       "written_cases": null,
       "known_written_cases": 18,
       "inventory_complete": false,
-      "counted_at": "2026-12-06T04:38:22+02:00",
+      "counted_at": "2026-12-06T04:44:09+02:00",
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/blob/5b69988c88566b6bba31e0a43fa6c7b9c61c1a61/docs/management/mission/telemetry.json"
+        "https://github.com/abedkilany/Ventio/blob/a0c7db322c0b002279e1d99c9f1f0ed0b69c91a0/docs/management/mission/telemetry.json"
       ],
       "workflow_runs": {
         "success": null,
@@ -10084,17 +10084,17 @@
       "integrated_task_stage_ids": [],
       "stale_stage_rows": [],
       "roster_current": true,
-      "report_checkpoint": "2026-12-06T04:38:22+02:00",
-      "telemetry_checkpoint": "2026-12-06T04:38:22+02:00",
-      "mission_candidate": "9dca43f7ea00453b704142dfdfea951b218d8e5c"
+      "report_checkpoint": "2026-12-06T04:44:09+02:00",
+      "telemetry_checkpoint": "2026-12-06T04:44:09+02:00",
+      "mission_candidate": "e4affd621edc3d6ac7b37ea53635c4f755b05216"
     },
-    "runtime_as_of": "2026-12-06T04:38:22+02:00",
+    "runtime_as_of": "2026-12-06T04:44:09+02:00",
     "runtime_source": "telemetry",
     "notes_ar": "جرد الاختبارات من سجل المدير؛ لا يُستنتج نجاح أو تنفيذ من كتابة الاختبار.",
     "telemetry": {
       "version": 1,
-      "report_commit": "5b69988c88566b6bba31e0a43fa6c7b9c61c1a61",
-      "source_ref": "https://github.com/abedkilany/Ventio/blob/5b69988c88566b6bba31e0a43fa6c7b9c61c1a61/docs/management/mission/telemetry.json",
+      "report_commit": "a0c7db322c0b002279e1d99c9f1f0ed0b69c91a0",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/a0c7db322c0b002279e1d99c9f1f0ed0b69c91a0/docs/management/mission/telemetry.json",
       "ledger": {
         "schema_version": 1,
         "wave_id": "VADS-WAVE-03",
@@ -10108,22 +10108,22 @@
           "082",
           "083"
         ],
-        "updated_at": "2026-12-06T04:38:22+02:00",
+        "updated_at": "2026-12-06T04:44:09+02:00",
         "candidate": {
-          "sha": "9dca43f7ea00453b704142dfdfea951b218d8e5c",
-          "tree": "57d10724465e5519db218b0a983df50d99fb961e"
+          "sha": "e4affd621edc3d6ac7b37ea53635c4f755b05216",
+          "tree": "74b14459eb6bca99869fe95eb22ae405145d9195"
         },
         "mission_activity": {
           "mission_id": "VADS-WAVE-03",
           "disposition": "IMPLEMENTATION_ACTIVE",
           "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
           "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-          "candidate_sha": "9dca43f7ea00453b704142dfdfea951b218d8e5c",
-          "candidate_tree": "57d10724465e5519db218b0a983df50d99fb961e",
+          "candidate_sha": "e4affd621edc3d6ac7b37ea53635c4f755b05216",
+          "candidate_tree": "74b14459eb6bca99869fe95eb22ae405145d9195",
           "authorization": "D-W03-001"
         },
         "runtime": {
-          "as_of": "2026-12-06T04:38:22+02:00",
+          "as_of": "2026-12-06T04:44:09+02:00",
           "manager": {
             "id": "/root",
             "status": "ACTIVE",
@@ -10133,9 +10133,9 @@
             "started_at": "2026-12-06T02:38:00+02:00",
             "effective_model": "UNVERIFIED",
             "effective_effort": "UNVERIFIED",
-            "observed_at": "2026-12-06T04:38:22+02:00",
-            "latest_progress": "Fresh main, both team checkpoints, directives, registry revision 22 and issue #41 re-read. S082 source audit has no blockers; reserved exact S082 Core/native/store paths for integration. S083 waits on combined ancestry and Core target-table validation fix. S076 Lead allocation remains REQUIRED.",
-            "task_ar": "دمج S082 على main بعد التدقيق المصدري وتسجيل التسليم قبل البدء بالمرحلة التابعة.",
+            "observed_at": "2026-12-06T04:44:09+02:00",
+            "latest_progress": "Integrated reviewed S082 currency source and authored tests at e4affd62 on main; registry event not yet appended. Tests/build/analyzers remain NOT_RUN. Worker A source audit ready; B identified S083 combined ancestry and Core target-table validation blocker. W03 missed its 180-second checkpoint window while completing integration; interruption recorded. S076 Lead decision remains REQUIRED.",
+            "task_ar": "أدمج S082 على main وأوثّق التسليم؛ أتابع عائق S076.",
             "owned_paths": [
               "packages/ventio_core/lib/src/workflows.dart",
               "packages/ventio_core/test/stage076_workflow_contract_test.dart",
@@ -10180,7 +10180,7 @@
               "requested_effort": "high",
               "effective_model": "UNVERIFIED",
               "effective_effort": "UNVERIFIED",
-              "observed_at": "2026-12-06T04:38:22+02:00",
+              "observed_at": "2026-12-06T04:44:09+02:00",
               "task_ar": "مراجعة مصدر S082 فقط: دقة تحويل العملة وترتيب سعر الصرف واختباراته؛ دون تشغيل أو تعديل.",
               "worktree": "/workspace/w03-s078-s079",
               "branch": "wave03-s078-s079-local",
@@ -10201,7 +10201,7 @@
               "requested_effort": "high",
               "effective_model": "UNVERIFIED",
               "effective_effort": "UNVERIFIED",
-              "observed_at": "2026-12-06T04:38:22+02:00",
+              "observed_at": "2026-12-06T04:44:09+02:00",
               "task_ar": "مراجعة عقد Core ومهايئ metadata لربط تقارير S083، دون تعديل أو تشغيل الاختبارات.",
               "latest_progress": "Completed read-only S083 audit 04:33:07–04:37:10+02. Integration blocker: adapter commit 5a2cb8e lacks Core 24e873a and service f15b1165 in ancestry; Core synthetic target schema validation gap identified. No edits/checks.",
               "owned_paths": [],
@@ -10220,7 +10220,7 @@
               "requested_effort": "high",
               "effective_model": "UNVERIFIED",
               "effective_effort": "UNVERIFIED",
-              "observed_at": "2026-12-06T04:38:22+02:00",
+              "observed_at": "2026-12-06T04:44:09+02:00",
               "latest_progress": "S080 review completed with nonblocking coverage gap in production target adapter; S081 remains blocked until registry delivery events for S079 and S080.",
               "task_ar": "اكتملت مراجعة S080؛ أنتظر تسليم S079/S080 الرسمي لبدء تنفيذ S081.",
               "worktree": "/workspace/w03-s080-s081",
@@ -10241,8 +10241,8 @@
             "requested_at": "2026-12-06T04:12:14+02:00",
             "message_ar": "قرار Lead مطلوب لتخصيص واجهة تنفيذ S072 داخل transaction لأن Wave04 تملك local_record_repository.dart ضمن S098. لم يصل قرار عند قراءة issue #41 في 04:29:22+02؛ يستمر العمل المستقل."
           },
-          "current_summary_ar": "حُجزت مسارات S082 الدقيقة على main بعد مراجعة المصدر، تمهيداً لدمجها. نتائج S083 ما زالت تمنع دمج المهايئ منفرداً.",
-          "next_step_ar": "دمج تغييرات Core والعملات والخدمة ومهايئ المتجر لـS082، ثم مراجعة المرشح وإلحاق حدث التسليم قبل أي عمل تابع.",
+          "current_summary_ar": "دُمجت شيفرة واختبارات S082 على main؛ لم يُسجل التسليم بعد في السجل الرسمي. أُبقيت الاختبارات دون تشغيل.",
+          "next_step_ar": "إلحاق حدث S082 بالسجل على main الآن، ثم فتح خطوة S083 بعد مراجعة واعتماد التبعية المسجلة.",
           "directive_acks": [
             {
               "directive_id": "D-W03-001",
@@ -10285,12 +10285,12 @@
           "mission_activity": {},
           "selected_concurrency": 4,
           "candidate": {
-            "sha": "9dca43f7ea00453b704142dfdfea951b218d8e5c",
-            "tree": "57d10724465e5519db218b0a983df50d99fb961e"
+            "sha": "e4affd621edc3d6ac7b37ea53635c4f755b05216",
+            "tree": "74b14459eb6bca99869fe95eb22ae405145d9195"
           },
           "coordination": {
             "issue_number": 41,
-            "checked_at": "2026-12-06T04:38:22+02:00",
+            "checked_at": "2026-12-06T04:44:09+02:00",
             "open_requests": [
               {
                 "id": "W04-S083-001",
@@ -10375,6 +10375,15 @@
               "cause": "Coordinator exceeded the 180-second command/inbox/checkpoint cycle while checking the committed local integration bundle and refreshing main.",
               "work_stopped": false,
               "remediation": "Fetched fresh main/directives/issue #41 and published this checkpoint; cadence re-armed."
+            },
+            {
+              "id": "W03-I008",
+              "started_at": "2026-12-06T04:41:22+02:00",
+              "ended_at": "2026-12-06T04:44:09+02:00",
+              "duration_seconds": 167,
+              "cause": "Coordinator exceeded the 180-second checkpoint interval while reviewing and integrating the reserved S082 delivery on fresh main.",
+              "work_stopped": false,
+              "remediation": "Re-read directives, both checkpoints, registry and issue #41; record S082 source integration and publish checkpoint; resume 180-second cadence."
             }
           ],
           "path_claims": [
@@ -10467,11 +10476,11 @@
               "agent_id": "/root",
               "assignment_at": "2026-12-06T04:38:22+02:00",
               "start_at": null,
-              "delivery_at": null,
-              "review_at": null,
+              "delivery_at": "2026-12-06T04:44:09+02:00",
+              "review_at": "2026-12-06T04:44:09+02:00",
               "integration_at": null,
-              "evidence": null,
-              "disposition": "RESERVED_MAIN_INTEGRATION"
+              "evidence": "e4affd621edc3d6ac7b37ea53635c4f755b05216",
+              "disposition": "SOURCE_INTEGRATED_AWAITING_REGISTRY"
             }
           ],
           "stage_status": [
@@ -12011,7 +12020,7 @@
     "interruptions": {
       "version": 1,
       "wave_id": "VADS-WAVE-03",
-      "as_of": "2026-12-06T04:38:22+02:00",
+      "as_of": "2026-12-06T04:44:09+02:00",
       "coverage": "PARTIAL",
       "count": 5,
       "open_count": 3,
@@ -12138,7 +12147,7 @@
           "observed_at": "2026-12-06T02:24:56+02:00",
           "basis": "REPORTED",
           "evidence_refs": [
-            "https://github.com/abedkilany/Ventio/blob/5b69988c88566b6bba31e0a43fa6c7b9c61c1a61/docs/management/mission/telemetry.json"
+            "https://github.com/abedkilany/Ventio/blob/a0c7db322c0b002279e1d99c9f1f0ed0b69c91a0/docs/management/mission/telemetry.json"
           ],
           "duration_seconds": 59,
           "status": "CLOSED"
@@ -12151,16 +12160,16 @@
   },
   "dashboard_sync": {
     "version": 14,
-    "source_report": "5b69988c88566b6bba31e0a43fa6c7b9c61c1a61",
-    "source_at": "2026-12-06T04:38:22+02:00",
-    "telemetry_at": "2026-12-06T04:38:22+02:00",
+    "source_report": "a0c7db322c0b002279e1d99c9f1f0ed0b69c91a0",
+    "source_at": "2026-12-06T04:44:09+02:00",
+    "telemetry_at": "2026-12-06T04:44:09+02:00",
     "worker_report_at": null,
     "warnings": [],
     "mode": "automatic",
     "historical_advanced_fields": true,
     "source_branch": "main",
     "source_hashes": {
-      "telemetry.json": "6910e3e79bd250948bcd96f4ffa37dea5ca49241d9d013ab5021ca7aba020ff1"
+      "telemetry.json": "383ee70f218cf2627f6897e69a6979b80a17d7dd57079c046e7fd61c0d0da3d5"
     }
   },
   "vims": {
@@ -12570,10 +12579,10 @@
       }
     },
     "current": {
-      "revision": "e4affd621edc3d6ac7b37ea53635c4f755b05216",
+      "revision": "a0c7db322c0b002279e1d99c9f1f0ed0b69c91a0",
       "fingerprint": "4dee0aacecd99bd1eb286d61d8db8e009e19b4af97b8e0d13f9eea70f4506ca7",
       "tracked_regular_files": 3336,
-      "tracked_bytes": 43867571,
+      "tracked_bytes": 43868174,
       "categories": {
         "documentation": {
           "files": 281,
@@ -12974,8 +12983,8 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "repo_content": "cf1cb8cedea0fe5f677ebfa0883aebb049201879bafc72258a0e9f13a3bef77c",
-      "measured_at": "2026-12-06T02:44:14.233935+00:00",
+      "repo_content": "c3d629652640541720ffbfb49b51ac5edeb92af011f7e98f9601a8ca16ff205c",
+      "measured_at": "2026-12-06T02:45:25.135972+00:00",
       "delta": {
         "documentation": {
           "modified_files": 24,
@@ -15229,7 +15238,7 @@
         "known_repeated_tasks": 1,
         "known_repeat_attempts": 0,
         "coverage": "unknown",
-        "report_commit": "5b69988c88566b6bba31e0a43fa6c7b9c61c1a61",
+        "report_commit": "a0c7db322c0b002279e1d99c9f1f0ed0b69c91a0",
         "wave_id": "VADS-WAVE-03",
         "phase_intervals": {
           "assignment_wait": {
@@ -15306,7 +15315,7 @@
       "quality_diagnostic": null,
       "execution": {
         "historical_profile": {
-          "archive_revision": "e4affd621edc3d6ac7b37ea53635c4f755b05216",
+          "archive_revision": "a0c7db322c0b002279e1d99c9f1f0ed0b69c91a0",
           "files": 128,
           "case_samples": 802,
           "timed_case_samples": 802,
@@ -16056,9 +16065,9 @@
       },
       "VADS-WAVE-03": {
         "wave_id": "VADS-WAVE-03",
-        "report_commit": "5b69988c88566b6bba31e0a43fa6c7b9c61c1a61",
-        "measured_revision": "e4affd621edc3d6ac7b37ea53635c4f755b05216",
-        "measured_at": "2026-12-06T02:44:14.233935+00:00",
+        "report_commit": "a0c7db322c0b002279e1d99c9f1f0ed0b69c91a0",
+        "measured_revision": "a0c7db322c0b002279e1d99c9f1f0ed0b69c91a0",
+        "measured_at": "2026-12-06T02:45:25.135972+00:00",
         "accepted_count": 55,
         "delivered_count": 75,
         "stage_ids": [
@@ -16096,7 +16105,7 @@
           "known_repeated_tasks": 1,
           "known_repeat_attempts": 0,
           "coverage": "unknown",
-          "report_commit": "5b69988c88566b6bba31e0a43fa6c7b9c61c1a61",
+          "report_commit": "a0c7db322c0b002279e1d99c9f1f0ed0b69c91a0",
           "wave_id": "VADS-WAVE-03",
           "phase_intervals": {
             "assignment_wait": {
@@ -16175,8 +16184,8 @@
       "VADS-WAVE-04": {
         "wave_id": "VADS-WAVE-04",
         "report_commit": "2938ca57967de16fa61cc854f462cf11e8359d46",
-        "measured_revision": "e4affd621edc3d6ac7b37ea53635c4f755b05216",
-        "measured_at": "2026-12-06T02:44:14.233935+00:00",
+        "measured_revision": "a0c7db322c0b002279e1d99c9f1f0ed0b69c91a0",
+        "measured_at": "2026-12-06T02:45:25.135972+00:00",
         "accepted_count": 55,
         "delivered_count": 75,
         "stage_ids": [
@@ -16292,10 +16301,10 @@
       }
     },
     "candidate": {
-      "revision": "e4affd621edc3d6ac7b37ea53635c4f755b05216",
+      "revision": "a0c7db322c0b002279e1d99c9f1f0ed0b69c91a0",
       "fingerprint": "4dee0aacecd99bd1eb286d61d8db8e009e19b4af97b8e0d13f9eea70f4506ca7",
       "tracked_regular_files": 3336,
-      "tracked_bytes": 43867571,
+      "tracked_bytes": 43868174,
       "categories": {
         "documentation": {
           "files": 281,
@@ -16696,7 +16705,7 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "measured_at": "2026-12-06T02:44:14.615990+00:00"
+      "measured_at": "2026-12-06T02:45:25.363065+00:00"
     }
   },
   "project_state": {
