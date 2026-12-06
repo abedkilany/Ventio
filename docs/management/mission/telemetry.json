@@ -11,34 +11,34 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T05:36:59+02:00",
+  "updated_at": "2026-12-06T05:40:26+02:00",
   "candidate": {
-    "sha": "64be306ceb31bc04b0b86eccb6461ea221777ce9",
-    "tree": "8a618638ba803911502b9bc265550df2b600eaf5"
+    "sha": "c7b140e744dbaac716586d6da203980c96f2b7ec",
+    "tree": "38b73094b87f8bcea565b24f0fe53270cc9f7d1c"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "64be306ceb31bc04b0b86eccb6461ea221777ce9",
-    "candidate_tree": "8a618638ba803911502b9bc265550df2b600eaf5",
+    "candidate_sha": "c7b140e744dbaac716586d6da203980c96f2b7ec",
+    "candidate_tree": "38b73094b87f8bcea565b24f0fe53270cc9f7d1c",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T05:36:59+02:00",
+    "as_of": "2026-12-06T05:40:26+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
-      "task_id": "W03-S078-S079-MAIN-INTEGRATION-011",
+      "task_id": "W03-S083-METADATA-REPORT-INTEGRATION-012",
       "attempt": 1,
-      "stage": "078",
+      "stage": "083",
       "started_at": "2026-12-06T04:55:12+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T05:36:59+02:00",
-      "latest_progress": "B سلّم executeReportDetails المرتبط بـReportDefinition في commit c875e943 على worktree معزول (05:28:14–05:35:30+02، 436s)، وأضاف SVC06–08؛ NOT_RUN. راجع المنسق حقن A registry؛ normal main ما زال فارغاً. بدأ المنسق تعديل LocalSampleReportService لاستخدام Core typed plans والـdetail result، وكتب joins metadata-backed في LocalExtensionStore؛ الشفرة لم ترفع بعد.",
-      "task_ar": "دمج الوظائف والجدولة على main مع callbacks ومعالجة الجلسة واستئناف المهام؛ لا تشغيل.",
+      "observed_at": "2026-12-06T05:40:26+02:00",
+      "latest_progress": "استوعب المنسق تسليم B c875e943 واختبر المصدر بالقراءة فقط؛ يربط الآن ReportDefinition بـLocalSampleReportService للـsummary/detail، ويعتمد joins على referenceTo المثبتة ضمن bundle. كل التغييرات محلية، دون تشغيل.",
+      "task_ar": "ربط LocalSampleReportService بالمحرك typed والموديل المحفوظ؛ تفعيل joins من metadata المثبتة؛ لا تشغيل.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
         "packages/ventio_core/test/stage076_workflow_contract_test.dart",
@@ -144,8 +144,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "قرار Lead مطلوب لتخصيص واجهة تنفيذ S072 داخل transaction لأن Wave04 تملك local_record_repository.dart ضمن S098. لم يصل قرار عند قراءة issue #41 في 04:29:22+02؛ يستمر العمل المستقل."
     },
-    "current_summary_ar": "S082 مسجلة؛ S083 remediation نشطة: B سلّم خدمة details-bound؛ coordinator يربط تقارير التفاصيل والملخصات بالمحرك ويكمل adapter joins. S078 ما زالت تنتظر قرار handler scope؛ S080/S081 dependency/adapter blockers.",
-    "next_step_ar": "مراجعة ودمج تسليم B ضمن المرشح؛ إكمال LocalSampleReportService وadapter tests المصدرية، ثم مصدر review نهائي وdelivery registry transaction للمراحل المستوفية.",
+    "current_summary_ar": "S082 مسجلة؛ S083: B سلّم خدمة details-bound، coordinator يربط نتيجة report runner typed ويضيف joins من references محلية. مراجعة ودمج مصدر B مطلوبان. S078 blocked بقرار job handler؛ S080/S081 prerequisites/adapter.",
+    "next_step_ar": "إنهاء source joins/report integration واختبار المصدر، ثم مراجعة A/B على المرشح بعد دمج تسليماتهم، والتسليم/registry transaction للمراحل التي تفي بالشروط فقط.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -193,7 +193,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T05:36:59+02:00",
+      "checked_at": "2026-12-06T05:40:26+02:00",
       "open_requests": [
         {
           "id": "W04-S087-S083-RESULT-CONTEXT-001",
@@ -641,8 +641,8 @@
     {
       "stage_id": "083",
       "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T05:36:59+02:00",
-      "detail": "B source-delivered report-bound detail API/tests at c875e943, isolated. Coordinator is applying production reference joins and rewriting report runner to call typed aggregate/detail APIs. NOT_RUN."
+      "updated_at": "2026-12-06T05:40:26+02:00",
+      "detail": "B isolated commit c875e943 delivers report-bound detail service + tests (NOT_RUN). Coordinator locally wires LocalSampleReportService to typed plans/details and converts installed same-module references into Core joins. Uncommitted; source review pending."
     }
   ],
   "tasks": [
@@ -1694,6 +1694,28 @@
       "base_sha": "64be306ceb31bc04b0b86eccb6461ea221777ce9",
       "owned_paths": [],
       "disposition": "WAITING_FOR_COORDINATOR_INTEGRATION_OF_C875E943"
+    },
+    {
+      "task_id": "W03-S083-METADATA-REPORT-INTEGRATION-012",
+      "attempt": 1,
+      "stage_id": "083",
+      "agent_id": "/root",
+      "assignment_at": "2026-12-06T05:36:59+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T05:40:26+02:00",
+      "base_sha": "c7b140e744dbaac716586d6da203980c96f2b7ec",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
+        "packages/ventio_native_client/lib/src/platform/applications/local_sample_report_service.dart"
+      ],
+      "claim_refs": [
+        "W03-S078-S079-INTEGRATION-001",
+        "W03-S083-REPORT-RUNNER-INTEGRATION-001"
+      ],
+      "disposition": "IMPLEMENTING; SOURCE_DIFF_CONFIRMED_AT_05:36:59; NOT_RUN"
     }
   ],
   "stage_times": {},
@@ -1807,6 +1829,17 @@
       "observed_at": "2026-12-06T05:36:59+02:00",
       "duration_seconds": 78,
       "evidence": "آخر checkpoint 05:32:41+02؛ B سلّم c875e943 في 05:35:30+02؛ issue #41 قُرئ حتى comment 7450791732."
+    },
+    {
+      "id": "W03-I019",
+      "scope": "Wave03 manager communication cadence",
+      "category": "CHECKPOINT_GAP",
+      "reason": "تأخر checkpoint 27 ثانية فوق الحد أثناء دمج deliverables على الفرع المصدر وإكمال ربط الreport-runner.",
+      "started_at": "2026-12-06T05:39:59+02:00",
+      "ended_at": "2026-12-06T05:40:26+02:00",
+      "observed_at": "2026-12-06T05:40:26+02:00",
+      "duration_seconds": 27,
+      "evidence": "آخر checkpoint 05:36:59+02؛ تم فحص issue #41 حتى comment 7450791732؛ تسليم B c875e943 مستوعب على الفرع المحلي."
     }
   ],
   "test_source_inventory": {
