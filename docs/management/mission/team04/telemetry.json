@@ -11,34 +11,34 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T03:00:36+02:00",
+  "updated_at": "2026-12-06T03:01:23+02:00",
   "candidate": {
-    "sha": "75ffb9bfdb8e8602433a4db91bcf793920917297",
-    "tree": "107b050133c1373e5ae63ff7bda22e5f88d3cd65"
+    "sha": "a7b272995add96f1ea8ee1f997f7ba0bab7f531b",
+    "tree": "ac7c41d615580ae31e2dd52652b764c7a451a861"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "75ffb9bfdb8e8602433a4db91bcf793920917297",
-    "candidate_tree": "107b050133c1373e5ae63ff7bda22e5f88d3cd65",
+    "candidate_sha": "a7b272995add96f1ea8ee1f997f7ba0bab7f531b",
+    "candidate_tree": "ac7c41d615580ae31e2dd52652b764c7a451a861",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T03:00:36+02:00",
+    "as_of": "2026-12-06T03:01:23+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
-      "task_id": "W04-S084-S085-MAP-001",
+      "task_id": "W04-S084-S085-COORD-001",
       "attempt": 1,
       "stage": "084",
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T03:00:36+02:00",
-      "latest_progress": "D-PAR-002 acknowledged from directive blob af8e1b0e; Wave03 complete claims confirmed on fresh main. Three workers completed isolated source drafts. No stage is delivered; S083 native integration still gates S084/S085 and report descendants.",
-      "task_ar": "أقررت D-PAR-002 بعد مراجعة ملكيات Wave03 الكاملة؛ أتابع التسليمات المعزولة، والتكامل ينتظر S083 ومسارات الدمج المحددة.",
+      "observed_at": "2026-12-06T03:01:23+02:00",
+      "latest_progress": "Reserved the unclaimed existing report builder and two distinct stage test paths after fresh-main review of both checkpoints. Reservation push is pending; S083 prerequisite remains undelivered.",
+      "task_ar": "حجزت مسارات واجهة التقارير واختباراتها بعد فحص التداخل؛ أكتب المصدر والاختبارات، ويظل الدمج رهناً بإنجاز S083.",
       "assignment_at": null
     },
     "developers": [
@@ -54,7 +54,7 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:00:36+02:00",
+        "observed_at": "2026-12-06T03:01:23+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
         "task_ar": "سلّم تصحيحات S095/S098 محلياً؛ المراجعة النهائية والتكامل ينتظران.",
@@ -85,7 +85,7 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:00:36+02:00",
+        "observed_at": "2026-12-06T03:01:23+02:00",
         "worktree": "/workspace/Ventio-W04-s086-s087",
         "branch": "wave04-s086-s087",
         "task_ar": "سلّم وحدات المخططات ومؤشرات الأداء واختباراتها محلياً؛ واجهة العملة تنتظر عقد S083.",
@@ -110,7 +110,7 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:00:36+02:00",
+        "observed_at": "2026-12-06T03:01:23+02:00",
         "worktree": "/workspace/Ventio-W04-s088-s089",
         "branch": "wave04-s088-s089",
         "task_ar": "اجتازت وحدة CSV المعزولة مراجعة المصدر؛ وجهة الملف والتكامل ينتظران التبعيات والملكية.",
@@ -131,8 +131,8 @@
       "requested_at": "2026-12-06T03:00:36+02:00",
       "stage_id": "084"
     },
-    "current_summary_ar": "أُقر D-PAR-002؛ Wave03 يملك المسارات المشتركة المعلنة، ويمكن متابعة الملفات المستقلة مع الحجز لكل مسار. توجد مسودات محلية للمراحل 095/098 و086/087 و089 بلا دمج أو اعتماد؛ S083 غير مكتملة.",
-    "next_step_ar": "إرسال handoff دقيق لواجهات تقارير S084–S089 إلى Wave03، ثم حجز المسارات القائمة غير المتعارضة والتحقق من واجهة S083 قبل متابعة S084/S085.",
+    "current_summary_ar": "جرى حجز مسارات S084/S085 غير المتعارضة على main حديث؛ جاري التأليف المعزول. S083 غير مكتملة ولا يوجد اعتماد مرحلي.",
+    "next_step_ar": "نشر حجز المسارات غير قسرياً، ثم كتابة اختبارات ومصدر واجهة S084/S085، وإرسال handoff لمسارات عقد S085 المملوكة لـWave03.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -155,55 +155,55 @@
     ],
     "observation_kind": "COORDINATOR_DELIVERY_REVIEW_HEARTBEAT",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T03:00:36+02:00"
+    "observed_at": "2026-12-06T03:01:23+02:00"
   },
   "stage_status": [
     {
       "stage_id": "084",
-      "status": "NOT_STARTED",
-      "updated_at": "2026-12-06T03:00:36+02:00",
-      "detail": "Report-track preflight/isolated authoring only; prerequisites and shared-file ownership gate integration."
+      "status": "IMPLEMENTING",
+      "updated_at": "2026-12-06T03:01:23+02:00",
+      "detail": "Coordinator is implementing S084/S085 UI/model handoff drafts against the existing S083 Core report contract. S083 is not yet a registry delivery; integration and credit remain gated."
     },
     {
       "stage_id": "085",
-      "status": "NOT_STARTED",
-      "updated_at": "2026-12-06T03:00:36+02:00",
-      "detail": "Report-track preflight/isolated authoring only; prerequisites and shared-file ownership gate integration."
+      "status": "IMPLEMENTING",
+      "updated_at": "2026-12-06T03:01:23+02:00",
+      "detail": "Coordinator is implementing S084/S085 UI/model handoff drafts against the existing S083 Core report contract. S083 is not yet a registry delivery; integration and credit remain gated."
     },
     {
       "stage_id": "086",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T03:00:36+02:00",
+      "updated_at": "2026-12-06T03:01:23+02:00",
       "detail": "Isolated bounded chart source/test review passed at 0258f3d3. Stage delivery awaits S083/S084 and integration paths."
     },
     {
       "stage_id": "087",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T03:00:36+02:00",
+      "updated_at": "2026-12-06T03:01:23+02:00",
       "detail": "Source/test review partial at 0258f3d3; currency semantics must follow S083 aggregate result metadata before integration."
     },
     {
       "stage_id": "088",
       "status": "NOT_STARTED",
-      "updated_at": "2026-12-06T03:00:36+02:00",
+      "updated_at": "2026-12-06T03:01:23+02:00",
       "detail": "Report-track preflight/isolated authoring only; prerequisites and shared-file ownership gate integration."
     },
     {
       "stage_id": "089",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T03:00:36+02:00",
+      "updated_at": "2026-12-06T03:01:23+02:00",
       "detail": "Isolated serializer source/test review passed at 64a2ce83; actual destination and UI integration await S084/S085."
     },
     {
       "stage_id": "095",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T03:00:36+02:00",
+      "updated_at": "2026-12-06T03:01:23+02:00",
       "detail": "Corrected local source/tests at 388d9846/tree 8cc9cf49; isolated source review passed. Persisted store and actual row-access enforcement integration require per-path reservation and S083 dependency review."
     },
     {
       "stage_id": "098",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T03:00:36+02:00",
+      "updated_at": "2026-12-06T03:01:23+02:00",
       "detail": "Corrected local source/tests at 388d9846/tree 8cc9cf49; isolated source review passed. Persisted store and actual row-access enforcement integration require per-path reservation and S083 dependency review."
     }
   ],
@@ -456,6 +456,27 @@
       "test_source_sha": "9600332fa58895f16539e1fae0d7045b8712c1c8",
       "test_source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
       "test_source_ref": "git:64a2ce8325cc0125fb1276841315f898bf89d8bf/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
+    },
+    {
+      "task_id": "W04-S084-S085-COORD-001",
+      "attempt": 1,
+      "stage_id": "084",
+      "agent_id": "/root",
+      "assignment_at": "2026-12-06T03:01:23+02:00",
+      "start_at": "2026-12-06T03:01:23+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T03:01:23+02:00",
+      "base_sha": "a7b272995add96f1ea8ee1f997f7ba0bab7f531b",
+      "worktree": "/workspace/Ventio-W04-resume",
+      "branch": "wave04-resume-20261206",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/application_builder/builder_reports_and_widgets.dart",
+        "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "packages/ventio_native_client/test/application_builder/stage085_custom_report_test.dart"
+      ],
+      "disposition": "SOURCE_AUTHORING_ACTIVE_RESERVED_PATHS"
     }
   ],
   "stage_times": {},
@@ -518,6 +539,16 @@
       "paths": [
         "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
         "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
+      ],
+      "state": "ACTIVE"
+    },
+    {
+      "task_id": "W04-S084-S085-COORD-001",
+      "stage_id": "084",
+      "paths": [
+        "packages/ventio_native_client/lib/src/application_builder/builder_reports_and_widgets.dart",
+        "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "packages/ventio_native_client/test/application_builder/stage085_custom_report_test.dart"
       ],
       "state": "ACTIVE"
     }
