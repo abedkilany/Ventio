@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T07:32:19+02:00",
+  "updated_at": "2026-12-06T07:37:19+02:00",
   "candidate": {
     "sha": "bb38d932cd7aa10af52b41a15f845b1dfc291283",
     "tree": "e7118320df082e79e9ece0ec50f52782d0f8fe0d"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:32:19+02:00",
+    "as_of": "2026-12-06T07:37:19+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T06:53:53+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:32:19+02:00",
-      "latest_progress": "B أنهى مراجعة page handoff 053 بلا تسريب؛ سجّل فجوتين: MoneyAmount/ AggregateDecimal يظهران ككائنات، وdecimal filter يحول إلى double. سأصلح عرض القيم بدقة وأراجع typed input قبل الدمج. A سلّم actionGraph metadata + Core tests محلياً 82c8cebd، لا تزال تنتظر مراجعة/دمج.",
+      "observed_at": "2026-12-06T07:37:19+02:00",
+      "latest_progress": "قرأت main والأوامر وissue #41؛ لا توجد رسائل Wave04 أحدث بعد 7452248099. جرى تحديث checkpoint على main حديث، وتسجيل انقطاع نبضة 300 ثانية منذ آخر checkpoint. مسودة الصفحة واختبارها باقية محلياً للمراجعة؛ لا تشغيل.",
       "task_ar": "مراجعة projection المعتمد ثم تمرير filters المعلنة وعرض detail/summary عبر read mask الحالي، وإضافة regressions للصفحة.",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
@@ -119,8 +119,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "S076: Wave04 escalated transaction-aware S072 API to Lead (#7451544770), no Lead reply. S078 handler-scope request remains required (#7451452796). Routine Wave04 page handoff #7451795908 acknowledged #7451815802; projection signature requested #7451844711."
     },
-    "current_summary_ar": "S083 page handoff draft/tests في مراجعة وتصحيح؛ tests NOT_RUN. B وجد MoneyAmount/decimal rendering ومخاطر double precision، دون auth leakage. S076 Core actionGraph refs + tests draft من A 82c8cebd محلي، وnative auth fix 7b59421c مراجع محلياً. S080 ينتظر مراجعة C. S082/S083 فقط delivered، 55/99 accepted.",
-    "next_step_ar": "تصحيح typed display/input في page، إضافة تغطية للـdecimal وmoney/cancel، ثم مراجعة/دمج page handoff. مراجعة ودمج S076 action refs/auth وC S080 بعد ذلك. لا تشغيل.",
+    "current_summary_ar": "قرأت أحدث أوامر main وWave04 checkpoint وissue #41؛ Wave03 مستمرة والنطاق S076–S083 فقط. صفحة S083 لديها مسودة محلية بانتظار إكمال المراجعة والإدماج؛ S076 actionGraph وauth fixes وS080 تنتظر مراجعات/إدماجاً. سجلت انقطاع التواصل بين 07:32:19 و07:37:19؛ لم تُشغّل اختبارات أو فحوص.",
+    "next_step_ar": "إكمال مراجعة صفحة S083 وتسليمها بعد التحقق المصدرّي فقط، ثم مراجعة تسليمات S076 وS080 على main حديث؛ إبقاء جميع الاختبارات NOT_RUN وعدم بدء Wave05.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -168,7 +168,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T07:32:19+02:00",
+      "checked_at": "2026-12-06T07:37:19+02:00",
       "open_requests": [
         {
           "id": "W03-S084-PROJECTION-SIGNATURE-040",
@@ -315,6 +315,15 @@
         "observed_at": "2026-12-06T06:01:47+02:00",
         "duration_seconds": 185,
         "evidence": "Fresh main 5cf77b85 and issue #41 read; B source-only review completed 06:01:08+02; no execution."
+      },
+      {
+        "id": "W03-I014",
+        "started_at": "2026-12-06T07:32:19+02:00",
+        "ended_at": "2026-12-06T07:37:19+02:00",
+        "duration_seconds": 300,
+        "cause": "Coordinator exceeded D-PAR-005 three-minute command/inbox/checkpoint cycle after the last published checkpoint.",
+        "work_stopped": false,
+        "remediation": "Fetched fresh main, read current directives, both team checkpoints, registry and issue #41, then published this checkpoint; cadence reset."
       }
     ],
     "path_claims": [
