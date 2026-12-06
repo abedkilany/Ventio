@@ -1,0 +1,837 @@
+diff --git a/packages/ventio_core/lib/src/extension_bundle.dart b/packages/ventio_core/lib/src/extension_bundle.dart
+index 283aec33..77b2f590 100644
+--- a/packages/ventio_core/lib/src/extension_bundle.dart
++++ b/packages/ventio_core/lib/src/extension_bundle.dart
+@@ -790,6 +790,10 @@ class ExtensionBundle {
+         _requireNamespace(aggregate.labelKey, messageNamespace);
+         requiredLabels.add(aggregate.labelKey);
+       }
++      for (final chart in report.charts) {
++        _requireNamespace(chart.titleKey, messageNamespace);
++        requiredLabels.add(chart.titleKey);
++      }
+     }
+     for (final format in printFormats) {
+       requiredLabels.add(format.labelKey);
+diff --git a/packages/ventio_core/lib/src/report_metadata.dart b/packages/ventio_core/lib/src/report_metadata.dart
+index 36cfece5..d7abacb3 100644
+--- a/packages/ventio_core/lib/src/report_metadata.dart
++++ b/packages/ventio_core/lib/src/report_metadata.dart
+@@ -77,6 +77,103 @@ class ReportAggregateDefinition {
+       };
+ }
+ 
++/// A portable visualization binding owned by one installed summary report.
++/// It can select only a declared numeric output; it never defines a query.
++class ReportChartDefinition {
++  const ReportChartDefinition({
++    required this.id,
++    required this.aggregateId,
++    required this.type,
++    required this.title,
++    required this.titleKey,
++    this.xAxisLabel,
++    this.yAxisLabel,
++    this.maximumPoints = 100,
++  });
++
++  static const int schemaVersion = 1;
++  static const int maximumPointCount = 100;
++  static const int maximumChartsPerReport = 8;
++
++  final String id;
++  final String aggregateId;
++  final String type;
++  final String title;
++  final String titleKey;
++  final String? xAxisLabel;
++  final String? yAxisLabel;
++  final int maximumPoints;
++
++  factory ReportChartDefinition.fromJson(
++    Map<String, dynamic> json, {
++    required Set<String> aggregateIds,
++    required String labelNamespace,
++  }) {
++    _checkKeys(json, const {
++      'schemaVersion',
++      'id',
++      'aggregateId',
++      'type',
++      'title',
++      'titleKey',
++      'xAxisLabel',
++      'yAxisLabel',
++      'maximumPoints',
++    });
++    final version = json['schemaVersion'];
++    final id = requireString(json, 'id');
++    final aggregateId = requireString(json, 'aggregateId');
++    final type = requireString(json, 'type');
++    final title = requireString(json, 'title');
++    final titleKey = requireString(json, 'titleKey');
++    final xAxisLabel = json['xAxisLabel'];
++    final yAxisLabel = json['yAxisLabel'];
++    final maximumPoints = json.containsKey('maximumPoints')
++        ? json['maximumPoints']
++        : ReportChartDefinition.maximumPointCount;
++    if (version is! int ||
++        version != schemaVersion ||
++        !_reportIdentifier.hasMatch(id) ||
++        !aggregateIds.contains(aggregateId) ||
++        !{'bar', 'line', 'pie'}.contains(type) ||
++        title.trim().isEmpty ||
++        title.length > 120 ||
++        !_validMessageKey(titleKey) ||
++        !titleKey.startsWith(labelNamespace) ||
++        (xAxisLabel != null &&
++            (xAxisLabel is! String || xAxisLabel.length > 80)) ||
++        (yAxisLabel != null &&
++            (yAxisLabel is! String || yAxisLabel.length > 80)) ||
++        maximumPoints is! int ||
++        maximumPoints < 1 ||
++        maximumPoints > ReportChartDefinition.maximumPointCount) {
++      throw const ContractError('INVALID_REPORT', 'Invalid report chart metadata.');
++    }
++    return ReportChartDefinition(
++      id: id,
++      aggregateId: aggregateId,
++      type: type,
++      title: title,
++      titleKey: titleKey,
++      xAxisLabel: xAxisLabel as String?,
++      yAxisLabel: yAxisLabel as String?,
++      maximumPoints: maximumPoints,
++    );
++  }
++
++  Map<String, dynamic> toJson() => {
++        'schemaVersion': schemaVersion,
++        'id': id,
++        'aggregateId': aggregateId,
++        'type': type,
++        'title': title,
++        'titleKey': titleKey,
++        if (xAxisLabel != null) 'xAxisLabel': xAxisLabel,
++        if (yAxisLabel != null) 'yAxisLabel': yAxisLabel,
++        'maximumPoints': maximumPoints,
++      };
++}
++
+ /// A typed caller-supplied value bound to one declared report filter.
+ /// Runtime values are data only; they are never parsed as expressions.
+ class ReportParameterDefinition {
+@@ -409,6 +506,7 @@ class ReportDefinition {
+     this.relationshipJoinPath = const <String>[],
+     this.relationshipJoins = const <ReportRelationshipJoinDefinition>[],
+     this.dependencyVersions = const <String, String>{},
++    this.charts = const <ReportChartDefinition>[],
+     required this.descending,
+     this.reportType = 'summary',
+     this.detailFields = const [],
+@@ -417,8 +515,9 @@ class ReportDefinition {
+   });
+ 
+   static const maxReportsPerBundle = 32;
+-  static const currentSchemaVersion = 2;
++  static const currentSchemaVersion = 3;
+   static const legacySchemaVersion = 1;
++  static const relationshipSchemaVersion = 2;
+   static const maxFilters = 10;
+   static const maxAggregates = 8;
+   static const maxDetailFields = 32;
+@@ -444,6 +543,7 @@ class ReportDefinition {
+   final List<String> relationshipJoinPath;
+   final List<ReportRelationshipJoinDefinition> relationshipJoins;
+   final Map<String, String> dependencyVersions;
++  final List<ReportChartDefinition> charts;
+ 
+   factory ReportDefinition.fromJson(
+     Map<String, dynamic> json, {
+@@ -469,6 +569,7 @@ class ReportDefinition {
+       'relationshipFields',
+       'relationshipJoinPath',
+       'relationshipJoins',
++      'charts',
+       'schemaVersion',
+     });
+     final id = requireString(json, 'id');
+@@ -509,6 +610,12 @@ class ReportDefinition {
+         'S085 report metadata requires schema version 2.',
+       );
+     }
++    if (schemaVersion < currentSchemaVersion && json.containsKey('charts')) {
++      throw const ContractError(
++        'INVALID_REPORT',
++        'S086 chart metadata requires report schema version 3.',
++      );
++    }
+     final matchingDocTypes = docTypes.where(
+       (type) => type.name == docTypeName,
+     );
+@@ -805,6 +912,32 @@ class ReportDefinition {
+       calculatedColumns.add(column);
+       numericOperandScales[column.id] = column.resultScale;
+     }
++    final rawCharts = json.containsKey('charts')
++        ? json['charts']
++        : const <Object>[];
++    if (rawCharts is! List ||
++        rawCharts.length > ReportChartDefinition.maximumChartsPerReport ||
++        (rawCharts.isNotEmpty && (reportType != 'summary' || groupBy == null))) {
++      throw const ContractError(
++        'INVALID_REPORT',
++        'Charts require a grouped summary report and are bounded to eight.',
++      );
++    }
++    final chartValueIds = {
++      ...aggregateIds,
++      for (final column in calculatedColumns) column.id,
++    };
++    final chartDefinitions = rawCharts
++        .map((raw) => ReportChartDefinition.fromJson(
++              requireMap(raw, 'charts[]'),
++              aggregateIds: chartValueIds,
++              labelNamespace: _reportNamespace(moduleId),
++            ))
++        .toList(growable: false);
++    if (chartDefinitions.map((chart) => chart.id).toSet().length !=
++        chartDefinitions.length) {
++      throw const ContractError('INVALID_REPORT', 'Report chart IDs must be unique.');
++    }
+     return ReportDefinition(
+       id: id,
+       docType: docTypeName,
+@@ -825,6 +958,7 @@ class ReportDefinition {
+       relationshipJoinPath: List.unmodifiable(relationshipJoinPath),
+       relationshipJoins: List.unmodifiable(relationshipJoins),
+       dependencyVersions: Map.unmodifiable(resolvedDependencyVersions),
++      charts: List.unmodifiable(chartDefinitions),
+     );
+   }
+ 
+@@ -1037,7 +1171,7 @@ class ReportDefinition {
+         'A report join requires a package-bound report definition.',
+       );
+     }
+-    if (schemaVersion < currentSchemaVersion) {
++    if (schemaVersion < relationshipSchemaVersion) {
+       throw const ContractError(
+         'INVALID_REPORT',
+         'A legacy report schema cannot declare executable join bindings.',
+@@ -1245,6 +1379,8 @@ class ReportDefinition {
+         if (relationshipJoins.isNotEmpty)
+           'relationshipJoins':
+               relationshipJoins.map((join) => join.toJson()).toList(),
++        if (charts.isNotEmpty)
++          'charts': charts.map((chart) => chart.toJson()).toList(),
+       };
+ }
+ 
+diff --git a/packages/ventio_core/test/stage086_report_chart_metadata_test.dart b/packages/ventio_core/test/stage086_report_chart_metadata_test.dart
+new file mode 100644
+index 00000000..291fe847
+--- /dev/null
++++ b/packages/ventio_core/test/stage086_report_chart_metadata_test.dart
+@@ -0,0 +1,121 @@
++// S086 package chart metadata source regressions. NOT_RUN under D-W02-010.
++import 'package:ventio_core/ventio_core.dart';
++
++import 'support/wave2_cases.dart';
++import 'support/wave2_fixtures.dart';
++
++Map<String, dynamic> _report(Map<String, dynamic> bundle) =>
++    (bundle['reports'] as List).single as Map<String, dynamic>;
++
++Map<String, dynamic> _chart({String aggregateId = 'count'}) => {
++      'schemaVersion': 1,
++      'id': 'asset_chart',
++      'aggregateId': aggregateId,
++      'type': 'bar',
++      'title': 'Asset count chart',
++      'titleKey': '$w2Label.report.asset_chart',
++      'xAxisLabel': 'Asset',
++      'yAxisLabel': 'Count',
++      'maximumPoints': 24,
++    };
++
++Future<void> main() async {
++  final cases = W2Cases();
++  await cases.run(
++    'S086-CORE-META-01',
++    'S086',
++    'Grouped report chart bindings round-trip through installed package metadata with strict output binding and version checks',
++    () {
++      final source = w2BundleJson();
++      _report(source)
++        ..['schemaVersion'] = 3
++        ..['charts'] = [_chart()];
++      (source['englishCatalog'] as Map<String, dynamic>)[
++        '$w2Label.report.asset_chart'
++      ] = 'Asset count chart';
++
++      final bundle = ExtensionBundle.fromJson(source);
++      final chart = bundle.reports.single.charts.single;
++      w2Expect(
++        chart.aggregateId == 'count' &&
++            chart.type == 'bar' &&
++            chart.maximumPoints == 24,
++        'The installed report must expose only the declared bounded chart binding.',
++      );
++      w2Equal(
++        ExtensionBundle.fromJson(bundle.toJson()).reports.single.charts.single.toJson(),
++        chart.toJson(),
++        'Export/import must preserve the installed chart definition and its report binding.',
++      );
++      w2Equal(
++        ReportDefinition.fromJson(
++          bundle.reports.single.toJson(),
++          moduleId: bundle.moduleId,
++          docTypes: bundle.docTypes,
++        ).charts.single.toJson(),
++        chart.toJson(),
++        'Report metadata itself must retain the chart through a strict round-trip.',
++      );
++    },
++  );
++
++  await cases.run(
++    'S086-CORE-META-02',
++    'S086',
++    'Chart metadata rejects stale schema, undeclared outputs, and executable properties',
++    () {
++      final stale = w2BundleJson();
++      _report(stale)
++        ..['schemaVersion'] = 2
++        ..['charts'] = [_chart()];
++      w2Contract(() => ExtensionBundle.fromJson(stale), code: 'INVALID_REPORT');
++
++      final undeclared = w2BundleJson();
++      _report(undeclared)
++        ..['schemaVersion'] = 3
++        ..['charts'] = [_chart(aggregateId: 'secret')];
++      (undeclared['englishCatalog'] as Map<String, dynamic>)[
++        '$w2Label.report.asset_chart'
++      ] = 'Asset count chart';
++      w2Contract(() => ExtensionBundle.fromJson(undeclared), code: 'INVALID_REPORT');
++
++      final executable = w2BundleJson();
++      _report(executable)
++        ..['schemaVersion'] = 3
++        ..['charts'] = [
++          {..._chart(), 'query': 'select * from records'},
++        ];
++      (executable['englishCatalog'] as Map<String, dynamic>)[
++        '$w2Label.report.asset_chart'
++      ] = 'Asset count chart';
++      w2Contract(() => ExtensionBundle.fromJson(executable), code: 'INVALID_REPORT');
++    },
++  );
++
++  await cases.run(
++    'S086-CORE-META-03',
++    'S086',
++    'Chart definitions require a grouped summary and a translated package label',
++    () {
++      final ungrouped = w2BundleJson();
++      final report = _report(ungrouped)
++        ..['schemaVersion'] = 3
++        ..['groupBy'] = null
++        ..['charts'] = [_chart()];
++      (ungrouped['englishCatalog'] as Map<String, dynamic>)[
++        '$w2Label.report.asset_chart'
++      ] = 'Asset count chart';
++      w2Expect(report['charts'] is List, 'The malformed chart fixture is present.');
++      w2Contract(() => ExtensionBundle.fromJson(ungrouped), code: 'INVALID_REPORT');
++
++      final unlabeled = w2BundleJson();
++      _report(unlabeled)
++        ..['schemaVersion'] = 3
++        ..['charts'] = [_chart()];
++      w2Contract(
++        () => ExtensionBundle.fromJson(unlabeled),
++        code: 'MISSING_ENGLISH_LABELS',
++      );
++    },
++  );
++}
+diff --git a/packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart b/packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart
+index 5404c58e..c63e1e4f 100644
+--- a/packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart
++++ b/packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart
+@@ -38,6 +38,38 @@ class Stage086ReportChartDefinition {
+   final String? yAxisLabel;
+   final int maximumPoints;
+ 
++  /// Resolves only a chart declared by an installed extension report. Callers
++  /// should load [bundle] through the trusted local extension store.
++  static Stage086ReportChartDefinition? fromInstalledMetadata({
++    required ExtensionBundle bundle,
++    required String reportId,
++    required String chartId,
++  }) {
++    final reports = bundle.reports.where((report) => report.id == reportId);
++    if (reports.length != 1 || reports.single.moduleId != bundle.moduleId) {
++      return null;
++    }
++    final report = reports.single;
++    final charts = report.charts.where((chart) => chart.id == chartId);
++    if (charts.length != 1) return null;
++    final chart = charts.single;
++    final title = bundle.englishCatalog[chart.titleKey];
++    final type = Stage086ChartType.values.where((value) => value.name == chart.type);
++    if (title == null || type.length != 1) return null;
++    return Stage086ReportChartDefinition(
++      id: chart.id,
++      moduleId: bundle.moduleId,
++      packageVersion: bundle.version,
++      reportId: report.id,
++      aggregateId: chart.aggregateId,
++      title: title,
++      type: type.single,
++      xAxisLabel: chart.xAxisLabel,
++      yAxisLabel: chart.yAxisLabel,
++      maximumPoints: chart.maximumPoints,
++    );
++  }
++
+   bool get isValid =>
+       _validId(id) &&
+       RegExp(r'^[a-z][a-z0-9_.-]{0,127}$').hasMatch(moduleId) &&
+@@ -72,6 +104,7 @@ class Stage086ReportChartDefinition {
+     try {
+       final decoded = jsonDecode(source);
+       if (decoded is! Map<String, dynamic> ||
++          decoded['schemaVersion'] is! int ||
+           decoded['schemaVersion'] != 1 ||
+           decoded.keys.any((key) => !const {
+                 'schemaVersion', 'id', 'moduleId', 'packageVersion',
+@@ -138,11 +171,22 @@ class Stage086ChartProjection {
+   final List<Stage086ChartPoint> points;
+   final String? message;
+ 
++  /// Projects only an S083 result obtained through the authorized local report
++  /// service; this adapter never queries records or expands field access.
+   static Stage086ChartProjection project({
++    required ExtensionBundle bundle,
+     required Stage086ReportChartDefinition definition,
+     required LocalSampleReportResult result,
+   }) {
+-    if (!definition.isValid ||
++    final installedDefinition = Stage086ReportChartDefinition.fromInstalledMetadata(
++      bundle: bundle,
++      reportId: definition.reportId,
++      chartId: definition.id,
++    );
++    if (installedDefinition == null ||
++        canonicalJson(installedDefinition.toJson()) !=
++            canonicalJson(definition.toJson()) ||
++        !definition.isValid ||
+         result.moduleId != definition.moduleId ||
+         result.packageVersion != definition.packageVersion ||
+         result.reportId != definition.reportId) {
+@@ -259,19 +303,25 @@ double? _chartNumber(Object? raw) {
+ }
+ 
+ /// Responsive local chart surface consumed by dashboards and report screens.
++Color _stage086PieColor(int index) =>
++    HSLColor.fromAHSL(1, (index * 137.508) % 360, 0.62, 0.5).toColor();
++
+ class Stage086ReportChart extends StatelessWidget {
+   const Stage086ReportChart({
++    required this.bundle,
+     required this.definition,
+     required this.result,
+     super.key,
+   });
+ 
++  final ExtensionBundle bundle;
+   final Stage086ReportChartDefinition definition;
+   final LocalSampleReportResult result;
+ 
+   @override
+   Widget build(BuildContext context) {
+     final projection = Stage086ChartProjection.project(
++      bundle: bundle,
+       definition: definition,
+       result: result,
+     );
+@@ -307,16 +357,41 @@ class Stage086ReportChart extends StatelessWidget {
+                     alignment: Alignment.bottomCenter,
+                     child: Padding(
+                       padding: const EdgeInsets.all(8),
+-                      child: Text(
+-                        '${definition.xAxisLabel ?? 'Category'} · ${definition.yAxisLabel ?? definition.aggregateId}',
+-                        maxLines: 1,
+-                        overflow: TextOverflow.ellipsis,
+-                      ),
++                      child: definition.type == Stage086ChartType.pie
++                          ? const SizedBox.shrink()
++                          : Text(
++                              '${definition.xAxisLabel ?? 'Category'} · ${definition.yAxisLabel ?? definition.aggregateId}',
++                              maxLines: 1,
++                              overflow: TextOverflow.ellipsis,
++                            ),
+                     ),
+                   ),
+                 ),
+               ),
+             ),
++            if (definition.type == Stage086ChartType.pie)
++              SizedBox(
++                height: 24,
++                child: SingleChildScrollView(
++                  scrollDirection: Axis.horizontal,
++                  child: Row(
++                    children: [
++                      for (var i = 0; i < projection.points.length; i++)
++                        Padding(
++                          padding: const EdgeInsets.symmetric(horizontal: 6),
++                          child: Row(
++                            mainAxisSize: MainAxisSize.min,
++                            children: [
++                              CircleAvatar(radius: 4, backgroundColor: _stage086PieColor(i)),
++                              const SizedBox(width: 4),
++                              Text(projection.points[i].label),
++                            ],
++                          ),
++                        ),
++                    ],
++                  ),
++                ),
++              ),
+           ],
+         ),
+       ),
+@@ -398,8 +473,7 @@ class _Stage086ChartPainter extends CustomPainter {
+     var start = -1.5707963267948966;
+     for (var i = 0; i < points.length; i++) {
+       final sweep = points[i].value / total * 6.283185307179586;
+-      final hue = (i * 137.508) % 360;
+-      final paint = Paint()..color = HSLColor.fromAHSL(1, hue, 0.62, 0.5).toColor();
++      final paint = Paint()..color = _stage086PieColor(i);
+       canvas.drawArc(rect, start, sweep, true, paint);
+       start += sweep;
+     }
+diff --git a/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart b/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart
+index 9994ed31..50201773 100644
+--- a/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart
++++ b/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart
+@@ -1,23 +1,119 @@
+ import 'package:flutter/material.dart';
+ import 'package:flutter_test/flutter_test.dart';
++import 'package:ventio_core/ventio_core.dart';
+ import 'package:ventio_native_client/src/application_runtime/stage086_report_chart.dart';
+ import 'package:ventio_native_client/src/platform/applications/local_sample_report_service.dart';
+ 
+-Stage086ReportChartDefinition _definition({
++ExtensionBundle _bundle({
+   Stage086ChartType type = Stage086ChartType.bar,
+   int maximumPoints = 100,
+-  String moduleId = 'sales',
+-  String packageVersion = '1.0.0',
+-  String reportId = 'revenue_summary',
+-}) => Stage086ReportChartDefinition(
+-      id: 'revenue_chart',
+-      moduleId: moduleId,
+-      packageVersion: packageVersion,
+-      reportId: reportId,
+-      aggregateId: 'revenue',
+-      title: 'Revenue',
+-      type: type,
+-      maximumPoints: maximumPoints,
++}) => ExtensionBundle.fromJson({
++      'manifest': {
++        'manifestVersion': 0,
++        'moduleId': 'sales',
++        'version': '1.0.0',
++        'minPlatformApi': '0.1.0',
++        'displayName': 'Sales',
++        'displayNameKey': 'extension.sales.module.name',
++        'englishCatalog': 'localization/en.sales.json',
++        'dependencies': <String>[],
++        'docTypes': ['Invoice'],
++        'commands': <Object>[],
++        'requiredCapabilities': <String>[],
++        'offline': {'enabled': false, 'allowedCommands': <String>[]},
++      },
++      'docTypes': [
++        {
++          'name': 'Invoice',
++          'moduleId': 'sales',
++          'schemaVersion': 1,
++          'kind': 'operational',
++          'label': 'Invoice',
++          'labelKey': 'extension.sales.invoice.name',
++          'operations': ['read'],
++          'permissions': {'read': 'extension.sales.invoice.read'},
++          'fields': [
++            {
++              'name': 'region', 'type': 'text', 'required': false,
++              'maxLength': 40, 'label': 'Region',
++              'labelKey': 'extension.sales.invoice.region',
++            },
++            {
++              'name': 'amount', 'type': 'decimal', 'required': false,
++              'precision': 2, 'label': 'Amount',
++              'labelKey': 'extension.sales.invoice.amount',
++            },
++          ],
++          'ui': {
++            'listColumns': ['region'],
++            'formFields': ['region', 'amount'],
++            'detailFields': ['region', 'amount'],
++          },
++        },
++      ],
++      'reports': [
++        {
++          'schemaVersion': 3,
++          'id': 'revenue_summary',
++          'docType': 'Invoice',
++          'label': 'Revenue summary',
++          'labelKey': 'extension.sales.report.revenue_summary',
++          'filters': <Object>[],
++          'groupBy': 'region',
++          'descending': false,
++          'aggregates': [
++            {
++              'id': 'revenue', 'operation': 'sum', 'field': 'amount',
++              'label': 'Revenue', 'labelKey': 'extension.sales.report.revenue',
++            },
++          ],
++          'charts': [
++            {
++              'schemaVersion': 1,
++              'id': 'revenue_chart',
++              'aggregateId': 'revenue',
++              'type': type.name,
++              'title': 'Revenue',
++              'titleKey': 'extension.sales.report.chart_revenue',
++              'maximumPoints': maximumPoints,
++            },
++          ],
++        },
++      ],
++      'dependencyVersions': <String, String>{},
++      'englishCatalog': {
++        'extension.sales.module.name': 'Sales',
++        'extension.sales.invoice.name': 'Invoice',
++        'extension.sales.invoice.read': 'Read invoices',
++        'extension.sales.invoice.region': 'Region',
++        'extension.sales.invoice.amount': 'Amount',
++        'extension.sales.report.revenue_summary': 'Revenue summary',
++        'extension.sales.report.revenue': 'Revenue',
++        'extension.sales.report.chart_revenue': 'Revenue chart',
++      },
++    });
++
++({ExtensionBundle bundle, Stage086ReportChartDefinition definition}) _chart({
++  Stage086ChartType type = Stage086ChartType.bar,
++  int maximumPoints = 100,
++}) {
++  final bundle = _bundle(type: type, maximumPoints: maximumPoints);
++  final definition = Stage086ReportChartDefinition.fromInstalledMetadata(
++    bundle: bundle,
++    reportId: 'revenue_summary',
++    chartId: 'revenue_chart',
++  );
++  if (definition == null) throw StateError('Chart metadata did not bind.');
++  return (bundle: bundle, definition: definition);
++}
++
++Stage086ChartProjection _project({
++  required ({ExtensionBundle bundle, Stage086ReportChartDefinition definition}) chart,
++  required LocalSampleReportResult result,
++}) => Stage086ChartProjection.project(
++      bundle: chart.bundle,
++      definition: chart.definition,
++      result: result,
+     );
+ 
+ LocalSampleReportResult _result(
+@@ -39,8 +135,9 @@ LocalSampleReportResult _result(
+ void main() {
+   group('S086 chart projection', () {
+     test('projects bar values from the selected report aggregate', () {
+-      final projection = Stage086ChartProjection.project(
+-        definition: _definition(),
++      final chart = _chart();
++      final projection = _project(
++        chart: chart,
+         result: _result([
+           ('North', {'revenue': '12.50', 'other': 800}),
+           ('South', {'revenue': '7.25'}),
+@@ -54,8 +151,9 @@ void main() {
+     });
+ 
+     test('accepts negative values for Cartesian charts', () {
+-      final projection = Stage086ChartProjection.project(
+-        definition: _definition(type: Stage086ChartType.line),
++      final chart = _chart(type: Stage086ChartType.line);
++      final projection = _project(
++        chart: chart,
+         result: _result([('Loss', {'revenue': -4})]),
+       );
+       expect(projection.status, Stage086ChartStatus.ready);
+@@ -63,8 +161,8 @@ void main() {
+     });
+ 
+     test('returns an explicit empty state rather than inventing a point', () {
+-      final projection = Stage086ChartProjection.project(
+-        definition: _definition(),
++      final projection = _project(
++        chart: _chart(),
+         result: _result(const []),
+       );
+       expect(projection.status, Stage086ChartStatus.empty);
+@@ -72,12 +170,13 @@ void main() {
+     });
+ 
+     test('rejects a missing binding and a result from another identity', () {
+-      final missing = Stage086ChartProjection.project(
+-        definition: _definition(),
++      final chart = _chart();
++      final missing = _project(
++        chart: chart,
+         result: _result([('North', {'other': 1})]),
+       );
+-      final mismatched = Stage086ChartProjection.project(
+-        definition: _definition(),
++      final mismatched = _project(
++        chart: chart,
+         result: _result([('North', {'revenue': 1})], moduleId: 'payroll'),
+       );
+       expect(missing.status, Stage086ChartStatus.invalid);
+@@ -85,10 +184,30 @@ void main() {
+       expect(missing.points, isEmpty);
+     });
+ 
++    test('resolves chart configuration only from the installed report metadata', () {
++      final bundle = _bundle();
++      expect(
++        Stage086ReportChartDefinition.fromInstalledMetadata(
++          bundle: bundle,
++          reportId: 'missing_report',
++          chartId: 'revenue_chart',
++        ),
++        isNull,
++      );
++      expect(
++        Stage086ReportChartDefinition.fromInstalledMetadata(
++          bundle: bundle,
++          reportId: 'revenue_summary',
++          chartId: 'unlisted_chart',
++        ),
++        isNull,
++      );
++    });
++
+     test('rejects null, malformed, non-finite and over-precision values', () {
+       for (final value in [null, '01.2', '1e9', '1234567890123456', double.infinity]) {
+-        final projection = Stage086ChartProjection.project(
+-          definition: _definition(),
++        final projection = _project(
++          chart: _chart(),
+           result: _result([('North', {'revenue': value})]),
+         );
+         expect(projection.status, Stage086ChartStatus.invalid, reason: '$value');
+@@ -100,8 +219,8 @@ void main() {
+         [('North', {'revenue': 1}), ('North', {'revenue': 2})],
+         [('   ', {'revenue': 1})],
+       ]) {
+-        final projection = Stage086ChartProjection.project(
+-          definition: _definition(),
++        final projection = _project(
++          chart: _chart(),
+           result: _result(groups),
+         );
+         expect(projection.status, Stage086ChartStatus.invalid);
+@@ -109,8 +228,8 @@ void main() {
+     });
+ 
+     test('labels an empty group without exposing a missing binding state', () {
+-      final projection = Stage086ChartProjection.project(
+-        definition: _definition(),
++      final projection = _project(
++        chart: _chart(),
+         result: _result([(null, {'revenue': 1})]),
+       );
+       expect(projection.status, Stage086ChartStatus.ready);
+@@ -118,12 +237,23 @@ void main() {
+     });
+ 
+     test('enforces configured and absolute point bounds', () {
+-      final configured = Stage086ChartProjection.project(
+-        definition: _definition(maximumPoints: 1),
++      final configured = _project(
++        chart: _chart(maximumPoints: 1),
+         result: _result([('North', {'revenue': 1}), ('South', {'revenue': 2})]),
+       );
+-      final invalidDefinition = _definition(maximumPoints: 101);
++      final validChart = _chart();
++      final invalidDefinition = Stage086ReportChartDefinition(
++        id: validChart.definition.id,
++        moduleId: validChart.definition.moduleId,
++        packageVersion: validChart.definition.packageVersion,
++        reportId: validChart.definition.reportId,
++        aggregateId: validChart.definition.aggregateId,
++        title: validChart.definition.title,
++        type: validChart.definition.type,
++        maximumPoints: 101,
++      );
+       final invalid = Stage086ChartProjection.project(
++        bundle: validChart.bundle,
+         definition: invalidDefinition,
+         result: _result([('North', {'revenue': 1})]),
+       );
+@@ -138,16 +268,16 @@ void main() {
+         [('A', {'revenue': -1}), ('B', {'revenue': 2})],
+       ]) {
+         expect(
+-          Stage086ChartProjection.project(
+-            definition: _definition(type: Stage086ChartType.pie),
++          _project(
++            chart: _chart(type: Stage086ChartType.pie),
+             result: _result(groups),
+           ).status,
+           Stage086ChartStatus.invalid,
+         );
+       }
+       expect(
+-        Stage086ChartProjection.project(
+-          definition: _definition(type: Stage086ChartType.pie),
++        _project(
++          chart: _chart(type: Stage086ChartType.pie),
+           result: _result([('A', {'revenue': 1}), ('B', {'revenue': 2})]),
+         ).status,
+         Stage086ChartStatus.ready,
+@@ -155,7 +285,7 @@ void main() {
+     });
+ 
+     test('round-trips a portable definition and rejects unknown keys', () {
+-      final definition = _definition(type: Stage086ChartType.pie);
++      final definition = _chart(type: Stage086ChartType.pie).definition;
+       final decoded = Stage086ReportChartDefinition.tryDecode(definition.encode());
+       expect(decoded?.toJson(), definition.toJson());
+       expect(
+@@ -172,7 +302,8 @@ void main() {
+       await tester.pumpWidget(MaterialApp(
+         home: Scaffold(
+           body: Stage086ReportChart(
+-            definition: _definition(),
++            bundle: _chart().bundle,
++            definition: _chart().definition,
+             result: _result([('North', {'revenue': 10}), ('South', {'revenue': 5})]),
+           ),
+         ),
+@@ -183,7 +314,8 @@ void main() {
+       await tester.pumpWidget(MaterialApp(
+         home: Scaffold(
+           body: Stage086ReportChart(
+-            definition: _definition(),
++            bundle: _chart().bundle,
++            definition: _chart().definition,
+             result: _result(const []),
+           ),
+         ),

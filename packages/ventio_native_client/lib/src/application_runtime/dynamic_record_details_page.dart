@@ -16,6 +16,7 @@ import '../platform/applications/local_application_service.dart';
 import '../platform/applications/local_ui_action_dispatcher.dart';
 import '../platform/attachments/local_record_attachment_service.dart';
 import '../platform/attachments/local_record_attachments_panel.dart';
+import 'local_record_comments_panel.dart';
 import '../platform/localization/app_localization.dart';
 import 'dynamic_record_conflict_page.dart';
 import 'dynamic_record_form_page.dart';
@@ -1291,6 +1292,16 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
       );
     }
     final record = _record;
+    final commentSession = widget.store.authenticatedLocalSession;
+    final commentTarget = commentSession == null
+        ? null
+        : LocalRecordCommentTarget(
+            workspaceId: commentSession.workspaceId,
+            moduleId: record.moduleId,
+            docTypeName: record.docTypeName,
+            recordId: record.recordId,
+            scope: widget.scope,
+          );
     final conflicted = record.authorityState == 'CONFLICT';
     return Scaffold(
       appBar: AppBar(
@@ -1582,6 +1593,36 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
                     padding: const EdgeInsets.all(20),
                     child: Text(_attachmentError!),
                   ),
+                ),
+              if (commentTarget != null &&
+                  record.authorityState == 'LOCAL_ONLY' &&
+                  record.pendingCommandId == null &&
+                  record.documentStatus != 2 &&
+                  !record.isDeleted)
+                LocalRecordCommentsPanel(
+                  key: ValueKey(
+                    'record-comments-${commentTarget.workspaceId}-${record.moduleId}-${record.docTypeName}-${record.recordId}',
+                  ),
+                  loadComments: () =>
+                      widget.store.recordComments.listComments(commentTarget),
+                  addComment: (body) async {
+                    await widget.store.recordComments.addComment(
+                      target: commentTarget,
+                      body: body,
+                    );
+                  },
+                  editComment: (commentId, body) async {
+                    await widget.store.recordComments.editComment(
+                      target: commentTarget,
+                      commentId: commentId,
+                      body: body,
+                    );
+                  },
+                  deleteComment: (commentId) =>
+                      widget.store.recordComments.deleteComment(
+                        target: commentTarget,
+                        commentId: commentId,
+                      ),
                 ),
             ],
           ),

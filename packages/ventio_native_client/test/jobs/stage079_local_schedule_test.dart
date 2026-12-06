@@ -1,0 +1,420 @@
+// S079 scheduler source regressions. NOT_RUN under D-W02-010.
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common/sqlite_api.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:ventio_native_client/src/jobs/local_job_queue.dart';
+import 'package:ventio_native_client/src/jobs/stage079_local_schedule.dart';
+import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
+
+class _Auth implements LocalJobAuthorizationPort,
+    LocalScheduleAuthorizationPort {
+  bool allowed = true;
+  String workspaceId = 'w1';
+  String userId = 'u1';
+
+  @override
+  Future<LocalJobActor> requireQueuePermissionWithin(Transaction tx) async =>
+      LocalJobActor(workspaceId: workspaceId, userId: userId);
+
+  @override
+  Future<void> reauthorizeWithin(Transaction tx, LocalDurableJob job) async {
+    if (!allowed) throw const LocalJobAuthorizationDenied();
+  }
+
+  @override
+  Future<LocalJobActor> requireScheduleManagementWithin(Transaction tx) async =>
+      LocalJobActor(workspaceId: workspaceId, userId: userId);
+
+  @override
+  Future<void> authorizeScheduledExecutionWithin(Transaction tx, {
+    required String workspaceId,
+    required String userId,
+    required String jobType,
+  }) async {
+    if (!allowed || workspaceId != 'w1' || userId != 'u1') {
+      throw const LocalJobAuthorizationDenied();
+    }
+  }
+}
+
+class _ZoneRules implements LocalScheduleTimeZoneRules {
+  @override
+  DateTime resolveLocal({required String timeZoneId, required DateTime local}) {
+    if (timeZoneId != 'Test/Zone') throw const LocalScheduleException('UNKNOWN_ZONE');
+    // The fixture models a fixed-offset zone; production must bind the IANA
+    // implementation which defines gap and fold behavior in the contract.
+    return DateTime.utc(local.year, local.month, local.day, local.hour, local.minute);
+  }
+
+  @override
+  DateTime toLocal({required String timeZoneId, required DateTime utc}) =>
+      DateTime(utc.year, utc.month, utc.day, utc.hour, utc.minute);
+}
+
+class _NewYorkFixtureRules implements LocalScheduleTimeZoneRules {
+  static final _start = DateTime.utc(2026, 3, 8, 7);
+  static final _end = DateTime.utc(2026, 11, 1, 6);
+
+  @override
+  DateTime resolveLocal({required String timeZoneId, required DateTime local}) {
+    if (timeZoneId != 'America/New_York') throw const LocalScheduleException('UNKNOWN_ZONE');
+    // 2026 US spring gap: advance 02:xx to 03:xx; fold chooses first (DST) 01:xx.
+    final gap = local.year == 2026 && local.month == 3 && local.day == 8 && local.hour == 2;
+    final adjusted = gap ? local.add(const Duration(hours: 1)) : local;
+    final afterSpring = adjusted.isAfter(DateTime(2026, 3, 8, 2));
+    final beforeFall = adjusted.isBefore(DateTime(2026, 11, 1, 1));
+    final earlyFold = local.year == 2026 && local.month == 11 &&
+        local.day == 1 && local.hour == 1;
+    final daylight = afterSpring && (beforeFall || earlyFold);
+    return DateTime.utc(adjusted.year, adjusted.month, adjusted.day,
+        adjusted.hour, adjusted.minute).add(Duration(hours: daylight ? 4 : 5));
+  }
+
+  @override
+  DateTime toLocal({required String timeZoneId, required DateTime utc}) {
+    if (timeZoneId != 'America/New_York') throw const LocalScheduleException('UNKNOWN_ZONE');
+    final daylight = !utc.isBefore(_start) && utc.isBefore(_end);
+    final wall = utc.subtract(Duration(hours: daylight ? 4 : 5));
+    return DateTime(wall.year, wall.month, wall.day, wall.hour, wall.minute);
+  }
+}
+
+class _Handler implements LocalJobHandler {
+  const _Handler({this.failOnce = false});
+
+  final bool failOnce;
+
+  @override
+  Future<void> executeWithin(Transaction tx, LocalDurableJob job, {
+    required String idempotencyKey,
+  }) async {
+    if (failOnce) {
+      throw const LocalJobHandlerFailure('TEMPORARY', retryable: true);
+    }
+  }
+}
+
+void main() {
+  setUpAll(sqfliteFfiInit);
+
+  test('S079-SCHEDULE-01 persists one-time schedules and deduplicates restart enqueue', () async {
+    final dir = await Directory.systemTemp.createTemp('s079-schedule-');
+    final path = '${dir.path}${Platform.pathSeparator}db.sqlite';
+    final db = await databaseFactoryFfi.openDatabase(path);
+    final transactions = LocalStoreTransactionCoordinator(db, path);
+    await LocalJobQueue.createTable(db);
+    await LocalScheduleService.createTable(db);
+    final auth = _Auth();
+    var now = DateTime.utc(2026, 12, 6, 12);
+    var id = 0;
+    final queue = LocalJobQueue(transactions: transactions,
+      authorization: auth, handlers: const {'fake.run': _Handler()},
+      newId: () => 'job_${++id}', clock: () => now);
+    final service = LocalScheduleService(transactions: transactions,
+      authorization: auth, timeZones: _ZoneRules(), jobQueue: queue,
+      newId: () => 'schedule_${++id}', clock: () => now);
+    addTearDown(() async {
+      await transactions.close();
+      await dir.delete(recursive: true);
+    });
+
+    final scheduleId = await service.create(jobType: 'fake.run', payload: const {'x': 1},
+      idempotencyPrefix: 'fixture', timeZoneId: 'Test/Zone',
+      firstOccurrenceLocal: DateTime(2026, 12, 6, 11),
+      missedRunPolicy: LocalMissedRunPolicy.runOnce);
+    expect(await service.enqueueDue(), 1);
+    expect(await service.enqueueDue(), 0);
+    expect((await queue.list()).where((job) => job.idempotencyKey.startsWith(scheduleId)).length, 1);
+  });
+
+  test('S079-SCHEDULE-02 bounded recurrence honors pause, resume, and missed-run policy', () async {
+    final dir = await Directory.systemTemp.createTemp('s079-pause-');
+    final path = '${dir.path}${Platform.pathSeparator}db.sqlite';
+    final db = await databaseFactoryFfi.openDatabase(path);
+    final transactions = LocalStoreTransactionCoordinator(db, path);
+    await LocalJobQueue.createTable(db);
+    await LocalScheduleService.createTable(db);
+    final auth = _Auth();
+    var now = DateTime.utc(2026, 12, 6, 12);
+    var id = 0;
+    final queue = LocalJobQueue(transactions: transactions,
+      authorization: auth, handlers: const {'fake.run': _Handler()},
+      newId: () => 'job_${++id}', clock: () => now);
+    final service = LocalScheduleService(transactions: transactions,
+      authorization: auth, timeZones: _ZoneRules(), jobQueue: queue,
+      newId: () => 'schedule_${++id}', clock: () => now);
+    addTearDown(() async {
+      await transactions.close();
+      await dir.delete(recursive: true);
+    });
+
+    final scheduleId = await service.create(jobType: 'fake.run', payload: const {},
+      idempotencyPrefix: 'daily', timeZoneId: 'Test/Zone',
+      firstOccurrenceLocal: DateTime(2026, 12, 6, 8),
+      missedRunPolicy: LocalMissedRunPolicy.catchUp, maxCatchUp: 2,
+      recurrence: const LocalScheduleRecurrence(intervalDays: 1, hour: 8,
+        minute: 0, maximumOccurrences: 4));
+    await service.pause(scheduleId);
+    expect(await service.enqueueDue(), 0);
+    await service.resume(scheduleId);
+    expect(await service.enqueueDue(), 1);
+    expect((await queue.list()).single.idempotencyKey, contains(scheduleId));
+  });
+
+  test('S079-SCHEDULE-03 queue insert rolls back with schedule advancement', () async {
+    final dir = await Directory.systemTemp.createTemp('s079-atomic-');
+    final path = '${dir.path}${Platform.pathSeparator}db.sqlite';
+    final db = await databaseFactoryFfi.openDatabase(path);
+    final transactions = LocalStoreTransactionCoordinator(db, path);
+    await LocalJobQueue.createTable(db);
+    await LocalScheduleService.createTable(db);
+    final auth = _Auth();
+    var now = DateTime.utc(2026, 12, 6, 12);
+    var id = 0;
+    final queue = LocalJobQueue(transactions: transactions,
+      authorization: auth, handlers: const {'fake.run': _Handler()},
+      newId: () => 'job_${++id}', clock: () => now);
+    final service = LocalScheduleService(transactions: transactions,
+      authorization: auth, timeZones: _ZoneRules(), jobQueue: queue,
+      newId: () => 'schedule_${++id}', clock: () => now);
+    addTearDown(() async {
+      await transactions.close();
+      await dir.delete(recursive: true);
+    });
+    final scheduleId = await service.create(jobType: 'fake.run', payload: const {},
+      idempotencyPrefix: 'atomic', timeZoneId: 'Test/Zone',
+      firstOccurrenceLocal: DateTime(2026, 12, 6, 11),
+      missedRunPolicy: LocalMissedRunPolicy.runOnce);
+    await db.execute('''CREATE TRIGGER reject_schedule_advance
+      BEFORE UPDATE ON $localSchedulesTableName
+      BEGIN SELECT RAISE(ABORT, 'fixture rollback'); END''');
+
+    await expectLater(service.enqueueDue(), throwsA(isA<Object>()));
+    expect(await queue.list(), isEmpty,
+      reason: 'S078 enqueueWithin must share the schedule transaction');
+    expect((await db.query(localSchedulesTableName,
+      where: 'schedule_id = ?', whereArgs: [scheduleId])).single['state'], 'ACTIVE');
+
+    await db.execute('DROP TRIGGER reject_schedule_advance');
+    expect(await service.enqueueDue(), 1);
+    expect(await queue.list(), hasLength(1));
+  });
+
+  test('S079-SCHEDULE-04 daily wall-clock recurrence crosses DST without shifting local hour', () async {
+    final dir = await Directory.systemTemp.createTemp('s079-dst-');
+    final path = '${dir.path}${Platform.pathSeparator}db.sqlite';
+    final db = await databaseFactoryFfi.openDatabase(path);
+    final transactions = LocalStoreTransactionCoordinator(db, path);
+    await LocalJobQueue.createTable(db);
+    await LocalScheduleService.createTable(db);
+    final auth = _Auth();
+    var now = DateTime.utc(2026, 3, 8, 13);
+    var id = 0;
+    final queue = LocalJobQueue(transactions: transactions,
+      authorization: auth, handlers: const {'fake.run': _Handler()},
+      newId: () => 'job_${++id}', clock: () => now);
+    final service = LocalScheduleService(transactions: transactions,
+      authorization: auth, timeZones: _NewYorkFixtureRules(), jobQueue: queue,
+      newId: () => 'schedule_${++id}', clock: () => now);
+    addTearDown(() async {
+      await transactions.close();
+      await dir.delete(recursive: true);
+    });
+    await service.create(jobType: 'fake.run', payload: const {},
+      idempotencyPrefix: 'dst', timeZoneId: 'America/New_York',
+      firstOccurrenceLocal: DateTime(2026, 3, 7, 8),
+      missedRunPolicy: LocalMissedRunPolicy.catchUp, maxCatchUp: 2,
+      recurrence: const LocalScheduleRecurrence(intervalDays: 1, hour: 8,
+        minute: 0, maximumOccurrences: 4));
+    expect(await service.enqueueDue(), 2);
+    final keys = (await queue.list()).map((job) => job.idempotencyKey).toList();
+    expect(keys.any((key) => key.contains('2026-03-07T13:00:00')), isTrue);
+    expect(keys.any((key) => key.contains('2026-03-08T12:00:00')), isTrue);
+    expect(_NewYorkFixtureRules().resolveLocal(
+      timeZoneId: 'America/New_York', local: DateTime(2026, 3, 8, 2, 30)),
+      DateTime.utc(2026, 3, 8, 7, 30));
+    expect(_NewYorkFixtureRules().resolveLocal(
+      timeZoneId: 'America/New_York', local: DateTime(2026, 11, 1, 1, 30)),
+      DateTime.utc(2026, 11, 1, 5, 30));
+    expect(_NewYorkFixtureRules().toLocal(
+      timeZoneId: 'America/New_York', utc: DateTime.utc(2026, 3, 8, 12)).isUtc,
+      isFalse);
+  });
+
+  test('S079-SCHEDULE-05 bounds catch-up and stays stable through clock rollback and job retry', () async {
+    final dir = await Directory.systemTemp.createTemp('s079-rollback-');
+    final path = '${dir.path}${Platform.pathSeparator}db.sqlite';
+    final db = await databaseFactoryFfi.openDatabase(path);
+    final transactions = LocalStoreTransactionCoordinator(db, path);
+    await LocalJobQueue.createTable(db);
+    await LocalScheduleService.createTable(db);
+    final auth = _Auth();
+    var now = DateTime.utc(2026, 12, 6, 12);
+    var id = 0;
+    final queue = LocalJobQueue(transactions: transactions,
+      authorization: auth,
+      handlers: const {'fake.run': _Handler(failOnce: true)},
+      newId: () => 'job_${++id}', clock: () => now);
+    final service = LocalScheduleService(transactions: transactions,
+      authorization: auth, timeZones: _ZoneRules(), jobQueue: queue,
+      newId: () => 'schedule_${++id}', clock: () => now);
+    addTearDown(() async {
+      await transactions.close();
+      await dir.delete(recursive: true);
+    });
+    await service.create(jobType: 'fake.run', payload: const {},
+      idempotencyPrefix: 'bounded', timeZoneId: 'Test/Zone',
+      firstOccurrenceLocal: DateTime(2026, 12, 1, 8),
+      missedRunPolicy: LocalMissedRunPolicy.catchUp, maxCatchUp: 2,
+      recurrence: const LocalScheduleRecurrence(intervalDays: 1, hour: 8,
+        minute: 0, maximumOccurrences: 10));
+    expect(await service.enqueueDue(), 2,
+      reason: 'a single foreground pass may enqueue at most maxCatchUp');
+    expect(await queue.runNext(workerId: 'foreground'), LocalJobRunResult.retryScheduled);
+    final beforeRollback = (await queue.list())
+        .map((job) => job.idempotencyKey).toList();
+    now = DateTime.utc(2026, 12, 2, 7);
+    expect(await service.enqueueDue(), 0,
+      reason: 'moving the clock backwards must not rewind the persisted cursor');
+    expect((await queue.list()).map((job) => job.idempotencyKey).toList(), beforeRollback);
+  });
+
+  test('S079-SCHEDULE-06 reuses identical idempotency keys and rejects changed definitions', () async {
+    final dir = await Directory.systemTemp.createTemp('s079-idempotency-');
+    final path = '${dir.path}${Platform.pathSeparator}db.sqlite';
+    final db = await databaseFactoryFfi.openDatabase(path);
+    final transactions = LocalStoreTransactionCoordinator(db, path);
+    await LocalJobQueue.createTable(db);
+    await LocalScheduleService.createTable(db);
+    final auth = _Auth();
+    final now = DateTime.utc(2026, 12, 6, 12);
+    var id = 0;
+    final queue = LocalJobQueue(transactions: transactions,
+      authorization: auth, handlers: const {'fake.run': _Handler()},
+      newId: () => 'job_${++id}', clock: () => now);
+    final service = LocalScheduleService(transactions: transactions,
+      authorization: auth, timeZones: _ZoneRules(), jobQueue: queue,
+      newId: () => 'schedule_${++id}', clock: () => now);
+    addTearDown(() async {
+      await transactions.close();
+      await dir.delete(recursive: true);
+    });
+    Future<String> create(Object? value) => service.create(jobType: 'fake.run',
+      payload: {'value': value}, idempotencyPrefix: 'same-key',
+      timeZoneId: 'Test/Zone', firstOccurrenceLocal: DateTime(2026, 12, 5, 9),
+      missedRunPolicy: LocalMissedRunPolicy.runOnce);
+    final first = await create(1);
+    expect(await create(1), first);
+    expect(await service.enqueueDue(), 1);
+    expect(await create(1), first,
+      reason: 'an advanced cursor is mutable delivery state, not an idempotency conflict');
+    await expectLater(create(2), throwsA(isA<LocalScheduleException>().having(
+      (error) => error.code, 'code', 'SCHEDULE_IDEMPOTENCY_CONFLICT')));
+  });
+  test('S079-SCHEDULE-07 scopes due rows to the live actor before applying limit', () async {
+    final dir = await Directory.systemTemp.createTemp('s079-scope-before-limit-');
+    final path = '${dir.path}${Platform.pathSeparator}db.sqlite';
+    final db = await databaseFactoryFfi.openDatabase(path);
+    final transactions = LocalStoreTransactionCoordinator(db, path);
+    await LocalJobQueue.createTable(db);
+    await LocalScheduleService.createTable(db);
+    final auth = _Auth();
+    final now = DateTime.utc(2026, 12, 6, 12);
+    var id = 0;
+    final queue = LocalJobQueue(transactions: transactions,
+      authorization: auth, handlers: const {'fake.run': _Handler()},
+      newId: () => 'job_${++id}', clock: () => now);
+    final service = LocalScheduleService(transactions: transactions,
+      authorization: auth, timeZones: _ZoneRules(), jobQueue: queue,
+      newId: () => 'schedule_${++id}', clock: () => now);
+    addTearDown(() async {
+      await transactions.close();
+      await dir.delete(recursive: true);
+    });
+
+    auth.workspaceId = 'w2';
+    auth.userId = 'u2';
+    await service.create(jobType: 'fake.run', payload: const {},
+      idempotencyPrefix: 'foreign', timeZoneId: 'Test/Zone',
+      firstOccurrenceLocal: DateTime(2026, 12, 6, 8),
+      missedRunPolicy: LocalMissedRunPolicy.runOnce);
+    auth.workspaceId = 'w1';
+    auth.userId = 'u1';
+    await service.create(jobType: 'fake.run', payload: const {},
+      idempotencyPrefix: 'owned', timeZoneId: 'Test/Zone',
+      firstOccurrenceLocal: DateTime(2026, 12, 6, 9),
+      missedRunPolicy: LocalMissedRunPolicy.runOnce);
+
+    expect(await service.enqueueDue(limit: 1), 1,
+      reason: 'an older foreign row must not consume the actor-scoped batch limit');
+    final jobs = await queue.list();
+    expect(jobs, hasLength(1));
+    expect(jobs.single.idempotencyKey, startsWith('schedule_'));
+  });
+
+  test('S079-SCHEDULE-08 SKIP executes only at the exact scheduled instant', () async {
+    final dir = await Directory.systemTemp.createTemp('s079-skip-exact-');
+    final path = '${dir.path}${Platform.pathSeparator}db.sqlite';
+    final db = await databaseFactoryFfi.openDatabase(path);
+    final transactions = LocalStoreTransactionCoordinator(db, path);
+    await LocalJobQueue.createTable(db);
+    await LocalScheduleService.createTable(db);
+    final auth = _Auth();
+    final now = DateTime.utc(2026, 12, 6, 12);
+    var id = 0;
+    final queue = LocalJobQueue(transactions: transactions,
+      authorization: auth, handlers: const {'fake.run': _Handler()},
+      newId: () => 'job_${++id}', clock: () => now);
+    final service = LocalScheduleService(transactions: transactions,
+      authorization: auth, timeZones: _ZoneRules(), jobQueue: queue,
+      newId: () => 'schedule_${++id}', clock: () => now);
+    addTearDown(() async {
+      await transactions.close();
+      await dir.delete(recursive: true);
+    });
+
+    await service.create(jobType: 'fake.run', payload: const {},
+      idempotencyPrefix: 'skip-exact', timeZoneId: 'Test/Zone',
+      firstOccurrenceLocal: DateTime(2026, 12, 6, 12),
+      missedRunPolicy: LocalMissedRunPolicy.skip);
+    expect(await service.enqueueDue(), 1);
+    expect(await queue.list(), hasLength(1));
+  });
+
+  test('S079-SCHEDULE-09 SKIP advances past missed occurrences without enqueue', () async {
+    final dir = await Directory.systemTemp.createTemp('s079-skip-missed-');
+    final path = '${dir.path}${Platform.pathSeparator}db.sqlite';
+    final db = await databaseFactoryFfi.openDatabase(path);
+    final transactions = LocalStoreTransactionCoordinator(db, path);
+    await LocalJobQueue.createTable(db);
+    await LocalScheduleService.createTable(db);
+    final auth = _Auth();
+    final now = DateTime.utc(2026, 12, 6, 12);
+    var id = 0;
+    final queue = LocalJobQueue(transactions: transactions,
+      authorization: auth, handlers: const {'fake.run': _Handler()},
+      newId: () => 'job_${++id}', clock: () => now);
+    final service = LocalScheduleService(transactions: transactions,
+      authorization: auth, timeZones: _ZoneRules(), jobQueue: queue,
+      newId: () => 'schedule_${++id}', clock: () => now);
+    addTearDown(() async {
+      await transactions.close();
+      await dir.delete(recursive: true);
+    });
+
+    await service.create(jobType: 'fake.run', payload: const {},
+      idempotencyPrefix: 'skip-missed', timeZoneId: 'Test/Zone',
+      firstOccurrenceLocal: DateTime(2026, 12, 4, 8),
+      missedRunPolicy: LocalMissedRunPolicy.skip,
+      recurrence: const LocalScheduleRecurrence(intervalDays: 1, hour: 8,
+        minute: 0, maximumOccurrences: 5));
+    expect(await service.enqueueDue(), 0);
+    expect(await queue.list(), isEmpty);
+    final rows = await db.query(localSchedulesTableName);
+    expect(rows.single['next_run_utc'], DateTime.utc(2026, 12, 7, 8).toIso8601String());
+    expect(rows.single['state'], 'ACTIVE');
+  });
+
+}

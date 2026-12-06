@@ -37,7 +37,8 @@ class LocalRecordCommentsPanel extends StatefulWidget {
       _LocalRecordCommentsPanelState();
 }
 
-class _LocalRecordCommentsPanelState extends State<LocalRecordCommentsPanel> {
+class _LocalRecordCommentsPanelState extends State<LocalRecordCommentsPanel>
+    with WidgetsBindingObserver {
   final _body = TextEditingController();
   List<LocalRecordComment> _comments = const [];
   bool _loading = true;
@@ -53,11 +54,18 @@ class _LocalRecordCommentsPanelState extends State<LocalRecordCommentsPanel> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _reload();
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _reload();
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _reloadGeneration++;
     _body.dispose();
     super.dispose();
@@ -69,6 +77,7 @@ class _LocalRecordCommentsPanelState extends State<LocalRecordCommentsPanel> {
     setState(() {
       _loading = true;
       _error = null;
+      _comments = const [];
     });
     try {
       final comments = await widget.loadComments();
@@ -80,6 +89,7 @@ class _LocalRecordCommentsPanelState extends State<LocalRecordCommentsPanel> {
     } catch (_) {
       if (!mounted || generation != _reloadGeneration) return;
       setState(() {
+        _comments = const [];
         _loading = false;
         _error = 'Comments are unavailable for this record.';
       });

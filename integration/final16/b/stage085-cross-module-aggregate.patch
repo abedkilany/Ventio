@@ -1,0 +1,781 @@
+diff --git a/packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart b/packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart
+index 0c0ee0f4..9a606e7f 100644
+--- a/packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart
++++ b/packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart
+@@ -5889,9 +5889,9 @@ final class _LocalAggregateFieldAuthorizationAdapter
+   }
+ }
+ 
+-/// Resolves same-module join edges only from the active installed metadata.
++/// Resolves joins only from active installed metadata and declared dependencies.
+ final class _LocalAggregateMetadataAdapter
+-    implements LocalAggregateMetadataPort {
++    implements LocalAggregateMetadataPort, LocalReportAggregateMetadataPort {
+   const _LocalAggregateMetadataAdapter(this._store);
+ 
+   final LocalExtensionStore _store;
+@@ -5902,6 +5902,34 @@ final class _LocalAggregateMetadataAdapter
+     required String docTypeName,
+     required RecordScope scope,
+     required AggregateQueryPlan plan,
++  }) => _resolve(
++    moduleId: moduleId,
++    docTypeName: docTypeName,
++    scope: scope,
++    plan: plan,
++  );
++
++  @override
++  Future<LocalResolvedAggregateMetadata> resolveReport({
++    required String moduleId,
++    required String docTypeName,
++    required RecordScope scope,
++    required AggregateQueryPlan plan,
++    required ReportDefinition report,
++  }) => _resolve(
++    moduleId: moduleId,
++    docTypeName: docTypeName,
++    scope: scope,
++    plan: plan,
++    report: report,
++  );
++
++  Future<LocalResolvedAggregateMetadata> _resolve({
++    required String moduleId,
++    required String docTypeName,
++    required RecordScope scope,
++    required AggregateQueryPlan plan,
++    ReportDefinition? report,
+   }) async {
+     _store._ensureOpen();
+     scope.validate();
+@@ -5925,46 +5953,166 @@ final class _LocalAggregateMetadataAdapter
+         'Aggregate source metadata is unavailable.',
+       );
+     }
++    final installedModuleVersions = <String, String>{moduleId: bundle.version};
++    final dependencyDocTypes = <String, Set<String>>{};
++    final dependencyBundles = <String, ExtensionBundle>{};
++    if (report != null) {
++      final installedReports = bundle.reports
++          .where((item) => item.id == report.id)
++          .toList(growable: false);
++      if (report.moduleId != moduleId ||
++          report.docType != docTypeName ||
++          installedReports.length != 1 ||
++          canonicalJson(installedReports.single.toJson()) !=
++              canonicalJson(report.toJson())) {
++        throw const ContractError(
++          'INVALID_AGGREGATE',
++          'The report is not the exact active installed definition.',
++        );
++      }
++      final referencedModules = <String, Set<String>>{};
++      for (final join in report.relationshipJoins) {
++        for (final endpoint in [
++          (join.fromModuleId, join.fromDocType),
++          (join.toModuleId, join.toDocType),
++        ]) {
++          referencedModules.putIfAbsent(endpoint.$1, () => <String>{})
++            ..add(endpoint.$2);
++        }
++      }
++      final externalModules = referencedModules.keys
++          .where((id) => id != moduleId)
++          .toList()
++        ..sort();
++      for (final dependencyId in externalModules) {
++        final minimum = report.dependencyVersions[dependencyId];
++        if (minimum == null ||
++            bundle.dependencyVersions[dependencyId] != minimum ||
++            !bundle.manifest.dependencies.contains(dependencyId)) {
++          throw const ContractError(
++            'INVALID_AGGREGATE',
++            'A report relationship is not covered by the active package dependency declaration.',
++          );
++        }
++        final dependency = await _store.getExtension(dependencyId);
++        if (dependency == null ||
++            !dependency.isInstalled ||
++            dependency.state != ExtensionState.active) {
++          throw const ContractError(
++            'INVALID_AGGREGATE',
++            'A report relationship dependency is not active.',
++          );
++        }
++        final dependencyBundle = await _store.readInstalledBundle(dependencyId);
++        if (dependencyBundle.moduleId != dependencyId ||
++            dependencyBundle.version != dependency.version ||
++            compareSemver(dependencyBundle.version, minimum) < 0) {
++          throw const ContractError(
++            'INVALID_AGGREGATE',
++            'A report relationship dependency does not satisfy its installed version minimum.',
++          );
++        }
++        final referencedTypes = referencedModules[dependencyId]!;
++        if (referencedTypes.any(
++          (name) => !dependencyBundle.manifest.docTypes.contains(name),
++        )) {
++          throw const ContractError(
++            'INVALID_AGGREGATE',
++            'A report relationship names a DocType outside the dependency package.',
++          );
++        }
++        dependencyDocTypes[dependencyId] = referencedTypes;
++        dependencyBundles[dependencyId] = dependencyBundle;
++        installedModuleVersions[dependencyId] = dependencyBundle.version;
++      }
++      if (referencedModules.keys.any(
++        (id) => id != moduleId && !externalModules.contains(id),
++      )) {
++        throw const ContractError(
++          'INVALID_AGGREGATE',
++          'A report relationship dependency could not be resolved.',
++        );
++      }
++    }
++    final packages = <String, ExtensionBundle>{
++      moduleId: bundle,
++      ...dependencyBundles,
++    };
+     final definitions = await _store._transactions.withDatabaseExecutor(
+       (executor) async {
+         final loaded = <DocTypeDefinition>[];
+-        for (final declared in bundle.docTypes) {
+-          final definition = DocTypeDefinition.fromJson(
+-            await _store._schema.loadActiveDocType(
+-              executor,
+-              moduleId,
+-              declared.name,
+-            ),
+-          );
+-          if (definition.moduleId != moduleId ||
+-              definition.name != declared.name) {
+-            throw const ContractError(
+-              'INVALID_AGGREGATE',
+-              'Aggregate source metadata is unavailable.',
++        final requested = <String, Set<String>>{
++          moduleId: report == null
++              ? bundle.docTypes.map((item) => item.name).toSet()
++              : <String>{
++                  docTypeName,
++                  for (final join in report.relationshipJoins)
++                    if (join.fromModuleId == moduleId) join.fromDocType,
++                  for (final join in report.relationshipJoins)
++                    if (join.toModuleId == moduleId) join.toDocType,
++                },
++          ...dependencyDocTypes,
++        };
++        for (final entry in requested.entries) {
++          final package = packages[entry.key]!;
++          for (final name in entry.value) {
++            final declared = package.docTypes
++                .where((item) => item.name == name)
++                .toList(growable: false);
++            if (declared.length != 1 ||
++                !package.manifest.docTypes.contains(name)) {
++              throw const ContractError(
++                'INVALID_AGGREGATE',
++                'A report relationship names an undeclared package DocType.',
++              );
++            }
++            final definition = DocTypeDefinition.fromJson(
++              await _store._schema.loadActiveDocType(
++                executor,
++                entry.key,
++                name,
++              ),
+             );
++            if (definition.moduleId != entry.key || definition.name != name) {
++              throw const ContractError(
++                'INVALID_AGGREGATE',
++                'Aggregate source metadata is unavailable.',
++              );
++            }
++            if (canonicalJson(definition.toJson()) !=
++                canonicalJson(declared.single.toJson())) {
++              throw const ContractError(
++                'INVALID_AGGREGATE',
++                'The active DocType schema does not match its installed package version.',
++              );
++            }
++            loaded.add(definition);
+           }
+-          loaded.add(definition);
+         }
+         return loaded;
+       },
+     );
+-    final definitionsByName = {
+-      for (final definition in definitions) definition.name: definition,
++    final definitionsByEndpoint = {
++      for (final definition in definitions)
++        '${definition.moduleId}/${definition.name}': definition,
+     };
+-    if (definitionsByName.length != definitions.length ||
+-        !definitionsByName.containsKey(docTypeName)) {
++    if (definitionsByEndpoint.length != definitions.length ||
++        !definitionsByEndpoint.containsKey('$moduleId/$docTypeName')) {
+       throw const ContractError(
+         'INVALID_AGGREGATE',
+         'Aggregate source metadata is unavailable.',
+       );
+     }
+-    final tableByDocType = <String, String>{};
++    final tableByEndpoint = <String, String>{};
+     final tableDefinitions = <AggregateTableDefinition>[];
+-    final fieldNamesByDocType = <String, Map<String, String>>{};
++    final fieldNamesByEndpoint = <String, Map<String, String>>{};
+     for (final definition in definitions) {
+-      final tableName = _aggregateTableName(definition.name);
++      final endpoint = '${definition.moduleId}/${definition.name}';
++      final tableName = definition.moduleId == moduleId
++          ? _aggregateTableName(definition.name)
++          : 'dep_${sha256.convert(utf8.encode(endpoint)).toString().substring(0, 24)}';
+       if (!RegExp(r'^[a-z][a-z0-9_]{0,63}$').hasMatch(tableName) ||
+-          tableByDocType.values.contains(tableName)) {
++          tableByEndpoint.values.contains(tableName)) {
+         throw const ContractError(
+           'INVALID_AGGREGATE',
+           'Active DocType names collide in the aggregate schema.',
+@@ -5995,14 +6143,14 @@ final class _LocalAggregateMetadataAdapter
+         fieldNames[aggregateName] = field.name;
+       }
+       if (fields.isEmpty) continue;
+-      tableByDocType[definition.name] = tableName;
++      tableByEndpoint[endpoint] = tableName;
+       tableDefinitions.add(AggregateTableDefinition(
+         name: tableName,
+         fields: fields,
+       ));
+-      fieldNamesByDocType[definition.name] = fieldNames;
++      fieldNamesByEndpoint[endpoint] = fieldNames;
+     }
+-    final sourceTable = tableByDocType[docTypeName];
++    final sourceTable = tableByEndpoint['$moduleId/$docTypeName'];
+     if (sourceTable == null || plan.sourceTable != sourceTable) {
+       throw const ContractError(
+         'INVALID_AGGREGATE',
+@@ -6011,15 +6159,16 @@ final class _LocalAggregateMetadataAdapter
+     }
+     final joins = <AggregateJoinDefinition>[];
+     for (final definition in definitions) {
+-      final fromTable = tableByDocType[definition.name];
+-      final fromFields = fieldNamesByDocType[definition.name];
++      final fromTable = tableByEndpoint['${definition.moduleId}/${definition.name}'];
++      final fromFields = fieldNamesByEndpoint['${definition.moduleId}/${definition.name}'];
+       if (fromTable == null || fromFields == null) continue;
+       for (final field in definition.fields.where(
+         (field) => field.type == 'reference' && field.referenceTo != null,
+       )) {
+-        final targetModuleId = field.referenceModuleId ?? moduleId;
+-        final targetTable = tableByDocType[field.referenceTo];
+-        if (targetModuleId != moduleId || targetTable == null) continue;
++        final targetModuleId = field.referenceModuleId ?? definition.moduleId!;
++        final targetEndpoint = '$targetModuleId/${field.referenceTo}';
++        final targetTable = tableByEndpoint[targetEndpoint];
++        if (targetTable == null) continue;
+         final digest = sha256
+             .convert(utf8.encode(
+               '${definition.name}.${field.name}->${field.referenceTo}',
+@@ -6041,15 +6190,17 @@ final class _LocalAggregateMetadataAdapter
+       schema: AggregateSchema(tables: tableDefinitions, joins: joins),
+       sources: [
+         for (final definition in definitions)
+-          if (tableByDocType[definition.name] case final tableName?)
++          if (tableByEndpoint['${definition.moduleId}/${definition.name}'] case final tableName?)
+             LocalAggregateSourceBinding(
+               tableName: tableName,
+-              moduleId: moduleId,
++              moduleId: definition.moduleId!,
+               docTypeName: definition.name,
+               scope: scope,
+-              fieldNames: fieldNamesByDocType[definition.name]!,
++              fieldNames: fieldNamesByEndpoint['${definition.moduleId}/${definition.name}']!,
+             ),
+       ],
++      tablesByModuleAndDocType: tableByEndpoint,
++      installedModuleVersions: installedModuleVersions,
+     );
+   }
+ 
+diff --git a/packages/ventio_native_client/lib/src/platform/applications/local_sample_report_service.dart b/packages/ventio_native_client/lib/src/platform/applications/local_sample_report_service.dart
+index c7a63cb3..0ef71612 100644
+--- a/packages/ventio_native_client/lib/src/platform/applications/local_sample_report_service.dart
++++ b/packages/ventio_native_client/lib/src/platform/applications/local_sample_report_service.dart
+@@ -85,16 +85,6 @@ class LocalSampleReportService {
+     final matches = bundle.reports.where((report) => report.id == reportId);
+     if (matches.length != 1) throw _denied();
+     final report = matches.single;
+-    if (report.relationshipJoins.any(
+-      (join) =>
+-          join.fromModuleId != moduleId || join.toModuleId != moduleId,
+-    )) {
+-      // The installed dependency/version check below is necessary, but the
+-      // aggregate schema resolver has no cross-module source bindings yet.
+-      // Reject both detail and summary execution until it can authorize every
+-      // joined module and field on the same bounded query path.
+-      throw _denied();
+-    }
+     final definition = bundle.docTypes.where(
+       (type) => type.name == report.docType,
+     );
+@@ -219,6 +209,7 @@ class LocalSampleReportService {
+         docTypeName: report.docType,
+         scope: scope,
+         plan: plan,
++        report: report,
+         maxRows: _maximumRows - 1,
+       );
+     } on ContractError {
+diff --git a/packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart b/packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart
+index 5fb7b421..bf11f42b 100644
+--- a/packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart
++++ b/packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart
+@@ -47,10 +47,18 @@ class LocalResolvedAggregateMetadata {
+   LocalResolvedAggregateMetadata({
+     required this.schema,
+     required Iterable<LocalAggregateSourceBinding> sources,
+-  }) : sources = List.unmodifiable(sources);
++    Map<String, String> tablesByModuleAndDocType = const <String, String>{},
++    Map<String, String> installedModuleVersions = const <String, String>{},
++  }) : sources = List.unmodifiable(sources),
++       tablesByModuleAndDocType = Map.unmodifiable(tablesByModuleAndDocType),
++       installedModuleVersions = Map.unmodifiable(installedModuleVersions);
+ 
+   final AggregateSchema schema;
+   final List<LocalAggregateSourceBinding> sources;
++  /// Trusted source table names keyed by the exact package and DocType pair.
++  final Map<String, String> tablesByModuleAndDocType;
++  /// Active installed versions observed while resolving this schema.
++  final Map<String, String> installedModuleVersions;
+ }
+ 
+ /// Resolves an aggregate request against active, trusted extension metadata.
+@@ -65,6 +73,18 @@ abstract interface class LocalAggregateMetadataPort {
+   });
+ }
+ 
++/// Report-aware resolution keeps serialized relationship bindings and their
++/// package dependency minimums attached to the trusted schema resolution.
++abstract interface class LocalReportAggregateMetadataPort {
++  Future<LocalResolvedAggregateMetadata> resolveReport({
++    required String moduleId,
++    required String docTypeName,
++    required RecordScope scope,
++    required AggregateQueryPlan plan,
++    required ReportDefinition report,
++  });
++}
++
+ /// Adapter to the store's current schema and field permission evaluator.
+ /// This check runs even when the selected DocType has no matching rows.
+ abstract interface class LocalAggregateFieldAuthorizationPort {
+@@ -102,16 +122,41 @@ class LocalDataAggregationService {
+     required String docTypeName,
+     required RecordScope scope,
+     required AggregateQueryPlan plan,
++    ReportDefinition? report,
+     int maxRows = maxLocalAggregateRows,
+     int maxGroups = maxAggregateOutputGroups,
+   }) async {
+     _validateLocalLimits(maxRows, maxGroups);
+-    final resolved = await _metadata.resolve(
+-      moduleId: moduleId,
+-      docTypeName: docTypeName,
+-      scope: scope,
+-      plan: plan,
+-    );
++    final LocalResolvedAggregateMetadata resolved;
++    if (report == null) {
++      resolved = await _metadata.resolve(
++        moduleId: moduleId,
++        docTypeName: docTypeName,
++        scope: scope,
++        plan: plan,
++      );
++    } else {
++      final metadata = _metadata;
++      if (metadata is! LocalReportAggregateMetadataPort) {
++        throw const ContractError(
++          'INVALID_AGGREGATE',
++          'Report relationships require report-aware trusted metadata.',
++        );
++      }
++      resolved = await metadata.resolveReport(
++        moduleId: moduleId,
++        docTypeName: docTypeName,
++        scope: scope,
++        plan: plan,
++        report: report,
++      );
++      report.validateRelationshipSchema(
++        schema: resolved.schema,
++        plan: plan,
++        tablesByModuleAndDocType: resolved.tablesByModuleAndDocType,
++        installedDependencyVersions: resolved.installedModuleVersions,
++      );
++    }
+     final schema = resolved.schema;
+     final sourceList = resolved.sources;
+     final byTable = {for (final source in sourceList) source.tableName: source};
+@@ -246,6 +291,25 @@ class LocalDataAggregationService {
+       allowedRowIds[tableName] = rows.map((row) => row.id).toSet();
+       readableFields[tableName] = needed;
+     }
++    if (report != null) {
++      final metadata = _metadata as LocalReportAggregateMetadataPort;
++      final current = await metadata.resolveReport(
++        moduleId: moduleId,
++        docTypeName: docTypeName,
++        scope: scope,
++        plan: plan,
++        report: report,
++      );
++      if (!_sameStringMap(
++        resolved.installedModuleVersions,
++        current.installedModuleVersions,
++      )) {
++        throw const ContractError(
++          'INVALID_AGGREGATE',
++          'A report dependency changed while its authorized rows were being read.',
++        );
++      }
++    }
+     return _executor.execute(
+       schema: schema,
+       plan: plan,
+@@ -258,6 +322,10 @@ class LocalDataAggregationService {
+     );
+   }
+ 
++  static bool _sameStringMap(Map<String, String> left, Map<String, String> right) =>
++      left.length == right.length &&
++      left.entries.every((entry) => right[entry.key] == entry.value);
++
+   /// Reads the detail projection declared by a ReportDefinition resolved from
+   /// the current active installed bundle. The store applies row access before
+   /// returning records, while this method enforces the saved report's field
+@@ -275,6 +343,8 @@ class LocalDataAggregationService {
+     final filters = report.filterFields;
+     final sortField = report.sortBy;
+     if (report.reportType != 'detail' ||
++        report.relationshipJoinPath.isNotEmpty ||
++        report.relationshipJoins.isNotEmpty ||
+         report.docType != docTypeName ||
+         report.groupBy != null ||
+         report.aggregates.isNotEmpty ||
+diff --git a/packages/ventio_native_client/test/records/stage085_cross_module_report_runtime_test.dart b/packages/ventio_native_client/test/records/stage085_cross_module_report_runtime_test.dart
+new file mode 100644
+index 00000000..2ce24ded
+--- /dev/null
++++ b/packages/ventio_native_client/test/records/stage085_cross_module_report_runtime_test.dart
+@@ -0,0 +1,258 @@
++// S085 cross-module report regression source. NOT_RUN under D-W02-010.
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:crypto/crypto.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:sqflite_common_ffi/sqflite_ffi.dart';
++import 'package:ventio_core/ventio_core.dart';
++import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
++import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
++import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
++import 'package:ventio_native_client/src/platform/applications/local_sample_report_service.dart';
++import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
++import 'package:ventio_native_client/src/schema/local_schema_repository.dart';
++
++import '../../../ventio_core/test/support/wave2_fixtures.dart';
++
++const _targetModule = 'com.example.s085_target';
++const _scope = RecordScope(
++  organizationId: 'org-s085-cross',
++  companyId: 'co-s085-cross',
++  branchId: 'branch-s085-cross',
++);
++
++Object? _rewriteTarget(Object? value) {
++  if (value is Map) {
++    return {
++      for (final entry in value.entries)
++        _rewriteTarget(entry.key): _rewriteTarget(entry.value),
++    };
++  }
++  if (value is List) return value.map(_rewriteTarget).toList();
++  if (value is String) {
++    return value
++        .replaceAll(w2Module, _targetModule)
++        .replaceAll('com_example_wave2', 'com_example_s085_target')
++        .replaceAll('Asset', 'TargetRecord');
++  }
++  return value;
++}
++
++Map<String, dynamic> _targetBundle() {
++  final bundle = _rewriteTarget(w2BundleJson()) as Map<String, dynamic>;
++  (bundle['manifest'] as Map<String, dynamic>)['docTypes'] = ['TargetRecord'];
++  bundle['reports'] = <Object>[];
++  bundle['dependencyVersions'] = <String, String>{};
++  return bundle;
++}
++
++Map<String, dynamic> _ownerBundle() {
++  final bundle = w2BundleJson();
++  final manifest = bundle['manifest'] as Map<String, dynamic>;
++  manifest['dependencies'] = [_targetModule];
++  bundle['dependencyVersions'] = {_targetModule: '1.0.0'};
++  final asset = (bundle['docTypes'] as List).single as Map<String, dynamic>;
++  (asset['fields'] as List).add({
++    'name': 'linked_record',
++    'type': 'reference',
++    'required': false,
++    'referenceTo': 'TargetRecord',
++    'referenceModuleId': _targetModule,
++    'label': 'Linked record',
++    'labelKey': '$w2Label.asset.linked_record',
++  });
++  final ui = asset['ui'] as Map<String, dynamic>;
++  (ui['formFields'] as List).add('linked_record');
++  (ui['detailFields'] as List).add('linked_record');
++  final catalog = bundle['englishCatalog'] as Map<String, dynamic>;
++  catalog
++    ..['$w2Label.asset.linked_record'] = 'Linked record'
++    ..['$w2Label.report.count'] = 'Linked asset count'
++    ..['$w2Label.report.count.value'] = 'Assets';
++  final digest = sha256
++      .convert(utf8.encode('Asset.linked_record->TargetRecord'))
++      .toString();
++  final joinId = 'ref_${digest.substring(0, 32)}';
++  bundle['reports'] = [
++    {
++      'schemaVersion': ReportDefinition.currentSchemaVersion,
++      'id': 'linked_asset_count',
++      'docType': 'Asset',
++      'label': 'Linked asset count',
++      'labelKey': '$w2Label.report.count',
++      'filters': <String>[],
++      'relationshipFields': ['linked_record'],
++      'relationshipJoinPath': [joinId],
++      'relationshipJoins': [
++        {
++          'id': joinId,
++          'fromModuleId': w2Module,
++          'fromDocType': 'Asset',
++          'fromField': 'linked_record',
++          'toModuleId': _targetModule,
++          'toDocType': 'TargetRecord',
++          'toField': aggregateRecordIdJoinKey,
++        },
++      ],
++      'groupBy': null,
++      'sortBy': null,
++      'descending': false,
++      'aggregates': [
++        {
++          'id': 'count',
++          'operation': 'count',
++          'label': 'Assets',
++          'labelKey': '$w2Label.report.count.value',
++        },
++      ],
++    },
++  ];
++  return bundle;
++}
++
++void main() {
++  setUpAll(sqfliteFfiInit);
++
++  test('S085-RUNTIME-X01 excludes a dependency row denied by its row policy', () async {
++    final directory = await Directory.systemTemp.createTemp('s085-cross-');
++    final store = await LocalExtensionStore.open(
++      factory: databaseFactoryFfi,
++      path: '${directory.path}/workspace.sqlite',
++      singleInstance: false,
++    );
++    addTearDown(() async {
++      await store.close();
++      await directory.delete(recursive: true);
++    });
++    await store.createLocalWorkspace(
++      workspaceName: 'S085 cross-module report workspace',
++      ownerDisplayName: 'S085 owner',
++      username: 'owner',
++      password: 'S085-cross-module-owner-password-44!',
++    );
++    await store.installBundle(ExtensionBundle.fromJson(_targetBundle()));
++    await store.installBundle(ExtensionBundle.fromJson(_ownerBundle()));
++
++    final member = await store.createLocalUser(
++      username: 's085-member',
++      displayName: 'S085 member',
++      password: 'S085-cross-module-member-password-44!',
++    );
++    final role = await store.createLocalRole(name: 'S085 report reader');
++    await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
++    for (final permission in [
++      'platform.extensions.read',
++      'platform.records.read',
++    ]) {
++      await store.setLocalRolePermission(
++        roleId: role.roleId,
++        permission: permission,
++        effect: LocalPermissionEffect.allow,
++      );
++    }
++    await store.setLocalRecordPolicy(
++      roleId: role.roleId,
++      moduleId: w2Module,
++      docTypeName: 'Asset',
++      operation: 'read',
++      effect: 'ALLOW',
++      predicate: {'op': 'eq', 'field': 'name', 'value': 'Linked asset'},
++    );
++    await store.setLocalRecordPolicy(
++      roleId: role.roleId,
++      moduleId: _targetModule,
++      docTypeName: 'TargetRecord',
++      operation: 'read',
++      effect: 'ALLOW',
++      predicate: {
++        'op': 'eq',
++        'field': 'name',
++        'value': 'Member-visible target',
++      },
++    );
++
++    const databasePath = '${directory.path}/workspace.sqlite';
++    final permissionDatabase = await databaseFactoryFfiNoIsolate.openDatabase(
++      databasePath,
++      options: OpenDatabaseOptions(singleInstance: false),
++    );
++    final permissionTransactions = LocalStoreTransactionCoordinator(
++      permissionDatabase,
++      databasePath,
++    );
++    final ownerIdentity = LocalIdentityRepository(
++      transactions: permissionTransactions,
++      enforceIdentity: true,
++    );
++    try {
++      await ownerIdentity.authenticateLocalOwner(
++        username: 'owner',
++        password: 'S085-cross-module-owner-password-44!',
++      );
++      final schema = LocalSchemaRepository(
++        transactions: permissionTransactions,
++        identity: ownerIdentity,
++      );
++      final fieldPermissions = LocalRecordFieldPermissionsRepository(
++        transactions: permissionTransactions,
++        identity: ownerIdentity,
++        schema: schema,
++      );
++      await fieldPermissions.setPolicy(
++        roleId: role.roleId,
++        moduleId: w2Module,
++        docTypeName: 'Asset',
++        fieldPath: 'linked_record',
++        operation: 'read',
++        effect: 'ALLOW',
++      );
++    } finally {
++      ownerIdentity.signOutLocalOwner();
++      await permissionTransactions.close();
++    }
++
++    final target = await store.createRecord(
++      moduleId: _targetModule,
++      docTypeName: 'TargetRecord',
++      scope: _scope,
++      values: {'name': 'Policy-hidden target'},
++    );
++    await store.createRecord(
++      moduleId: w2Module,
++      docTypeName: 'Asset',
++      scope: _scope,
++      values: {'name': 'Linked asset', 'linked_record': target.recordId},
++    );
++    await store.createRecord(
++      moduleId: w2Module,
++      docTypeName: 'Asset',
++      scope: _scope,
++      values: {'name': 'Unlinked asset', 'linked_record': 'missing-target'},
++    );
++
++    store.signOutLocalOwner();
++    await store.authenticateLocalUser(
++      username: 's085-member',
++      password: 'S085-cross-module-member-password-44!',
++    );
++    expect(
++      await store.getRecord(
++        moduleId: _targetModule,
++        docTypeName: 'TargetRecord',
++        recordId: target.recordId,
++        scope: _scope,
++      ),
++      isNull,
++    );
++
++    final result = await LocalSampleReportService(store).run(
++      moduleId: w2Module,
++      reportId: 'linked_asset_count',
++      scope: _scope,
++    );
++    expect(target.recordId, isNotEmpty);
++    expect(result.rowCount, 0);
++    expect(result.groups.single.aggregates, {'count': 0});
++  });
++}
+diff --git a/packages/ventio_native_client/test/records/stage085_custom_report_runtime_test.dart b/packages/ventio_native_client/test/records/stage085_custom_report_runtime_test.dart
+index e98173ec..f6479d4e 100644
+--- a/packages/ventio_native_client/test/records/stage085_custom_report_runtime_test.dart
++++ b/packages/ventio_native_client/test/records/stage085_custom_report_runtime_test.dart
+@@ -330,7 +330,7 @@ void main() {
+     );
+   });
+ 
+-  test('S085-RUNTIME-02 unresolved cross-application join metadata fails closed', () async {
++  test('S085-RUNTIME-02 resolves compatible cross-application joins over empty sources', () async {
+     final directory = await Directory.systemTemp.createTemp('s085-join-');
+     final store = await LocalExtensionStore.open(
+       factory: databaseFactoryFfi,
+@@ -356,27 +356,16 @@ void main() {
+     expect(target!.isInstalled, isTrue);
+ 
+     final reports = LocalSampleReportService(store);
+-    await expectLater(
+-      reports.run(
+-        moduleId: w2Module,
+-        reportId: 'asset_external_summary',
+-        scope: const RecordScope(
+-          organizationId: 'org-s085-join',
+-          companyId: 'co-s085-join',
+-          branchId: 'branch-s085-join',
+-        ),
+-      ),
+-      throwsA(
+-        isA<ExtensionStoreException>().having(
+-          (error) => error.code,
+-          'code',
+-          'LOCAL_REPORT_UNAVAILABLE',
+-        ),
++    final joined = await reports.run(
++      moduleId: w2Module,
++      reportId: 'asset_external_summary',
++      scope: const RecordScope(
++        organizationId: 'org-s085-join',
++        companyId: 'co-s085-join',
++        branchId: 'branch-s085-join',
+       ),
+     );
+-    // The current installed-metadata adapter resolves same-module joins only.
+-    // Keep this fail-closed until Wave03's released adapter path gains the
+-    // cross-application schema handoff; the report service must not synthesize
+-    // a second join schema or read through an unresolved target.
++    expect(joined.rowCount, 0);
++    expect(joined.groups.single.aggregates, {'count': 0});
+   });
+ }
