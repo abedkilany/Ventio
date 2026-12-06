@@ -3,7 +3,11 @@
 ## Start
 Read this guide, [current mission](docs/management/mission/MISSION.md) and [commands](docs/management/mission/LEAD_DIRECTIVES.md) only. GitHub main is the sole operational channel. Older protocols, reports and branch names are historical, not instructions. Consult technical references only for assigned work. No new mission is authorized here.
 
-## Current mission — D-FINAL16-008 (conditional Owner redispatch)
+## Current mission — D-FINAL16-009 (conditional Owner dispatch)
+Batch 02 is closed for programming handoff by Lead bba4207ea6c23611608ac3ae8dfaea28fcc2f27b; runtime verification and formal acceptance remain held. Batch 03 is PREPARED / HOLD until actual Owner dispatch to a fresh hands-on Manager 7 with three fresh actual workers (A/B/C). All previous teams and executors remain stopped. Exact scope S092, S093, S094, S097, S098. Registry r40, 93/99 recorded implementation deliveries, 55/99 accepted. Target 98/99 only if all five qualify. S101 remains HOLD because measured profiling is required by the roadmap; no caching implementation, speculative optimization or fabricated evidence. No product tests, analyzer, formatter, build, profiling, benchmark, CI, release, project-progress dashboard, telemetry or workflow changes.
+Manager is sole shared-path and registry writer. Work in isolated local worker worktrees, parallel execution and actual task-boundary evidence. One closure; no periodic reporting. Latest directive and current MISSION.md govern.
+
+## Historical mission — D-FINAL16-008 (closed programming handoff)
 Resume Batch 02 ONLY after actual Owner redispatch to Manager 6 and up to three actual workers (reuse original A/B/C if available). HOLD until then. Prior manager run is stopped. Preserve candidate 99363337c030efc88c827889df7feae54a569afd, tree 184d4644f7846eb12f9b4b10b23e1542cb3998f9 and closure 9d09a62e247ccc682ecd9da850e1377034d0cfe7, tree c424707c6c1cc982a0b3b0ff3bdbefad7d0a88e4. Fix five Lead review findings and finish missing S081/S088/S091 functionality; preserve delivered-candidate work S089/S096 with targeted hardening. Registry r35, 88/99 recorded source deliveries, 55/99 accepted. No tests/analyzer/formatter/build/profiling/CI/release/project-progress dashboard/telemetry. S101 and Batch 03 remain HOLD.
 Manager remains sole shared-path/registry writer. Continue existing integration branch without rewriting history. Use isolated local worker worktrees. No periodic reports; one final closure with actual work boundaries. Latest directive governs.
 
