@@ -267,6 +267,104 @@ class ReportCalculatedColumnDefinition {
   };
 }
 
+/// One named edge in an authorized report join path. Package metadata binds
+/// the join ID to both endpoint identities and fields; installed schema
+/// resolution verifies those values before the plan is executed.
+class ReportRelationshipJoinDefinition {
+  const ReportRelationshipJoinDefinition({
+    required this.id,
+    required this.fromModuleId,
+    required this.fromDocType,
+    required this.fromField,
+    required this.toModuleId,
+    required this.toDocType,
+    required this.toField,
+  });
+
+  final String id;
+  final String fromModuleId;
+  final String fromDocType;
+  final String fromField;
+  final String toModuleId;
+  final String toDocType;
+  final String toField;
+
+  factory ReportRelationshipJoinDefinition.fromJson(
+    Map<String, dynamic> json, {
+    required String ownerModuleId,
+    required Map<String, String> dependencyVersions,
+  }) {
+    _checkKeys(json, const {
+      'id',
+      'fromModuleId',
+      'fromDocType',
+      'fromField',
+      'toModuleId',
+      'toDocType',
+      'toField',
+    });
+    final id = requireString(json, 'id');
+    final fromModuleId = requireString(json, 'fromModuleId');
+    final fromDocType = requireString(json, 'fromDocType');
+    final fromField = requireString(json, 'fromField');
+    final toModuleId = requireString(json, 'toModuleId');
+    final toDocType = requireString(json, 'toDocType');
+    final toField = requireString(json, 'toField');
+    final docTypePattern = RegExp(r'^[A-Z][A-Za-z0-9_]{0,79}$');
+    final fieldPattern = RegExp(r'^[a-z][A-Za-z0-9_]{0,79}$');
+    final endpointModules = {fromModuleId, toModuleId};
+    if (!_reportIdentifier.hasMatch(id) ||
+        !isValidModuleId(fromModuleId) ||
+        isReservedModuleId(fromModuleId) ||
+        !isValidModuleId(toModuleId) ||
+        isReservedModuleId(toModuleId) ||
+        !docTypePattern.hasMatch(fromDocType) ||
+        !docTypePattern.hasMatch(toDocType) ||
+        !fieldPattern.hasMatch(fromField) ||
+        (toField != aggregateRecordIdJoinKey &&
+            !fieldPattern.hasMatch(toField)) ||
+        endpointModules.any(
+          (module) => module != ownerModuleId &&
+              !dependencyVersions.containsKey(module),
+        )) {
+      throw const ContractError(
+        'INVALID_REPORT',
+        'A report join must bind a valid ID and declared module, DocType, and field endpoints.',
+      );
+    }
+    for (final endpointModule in endpointModules) {
+      if (endpointModule == ownerModuleId) continue;
+      try {
+        semverParts(dependencyVersions[endpointModule]!);
+      } on ContractError {
+        throw const ContractError(
+          'INVALID_REPORT',
+          'A report join dependency must declare a compatible minimum version.',
+        );
+      }
+    }
+    return ReportRelationshipJoinDefinition(
+      id: id,
+      fromModuleId: fromModuleId,
+      fromDocType: fromDocType,
+      fromField: fromField,
+      toModuleId: toModuleId,
+      toDocType: toDocType,
+      toField: toField,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'fromModuleId': fromModuleId,
+    'fromDocType': fromDocType,
+    'fromField': fromField,
+    'toModuleId': toModuleId,
+    'toDocType': toDocType,
+    'toField': toField,
+  };
+}
+
 ExactRational _reportRational(Object value, int scale) {
   if (value is BigInt) {
     if (scale != 0) {
@@ -300,7 +398,7 @@ class ReportDefinition {
     required this.id,
     required this.docType,
     this.moduleId,
-    this.schemaVersion = 1,
+    this.schemaVersion = currentSchemaVersion,
     required this.label,
     required this.labelKey,
     required this.filterFields,
@@ -309,6 +407,8 @@ class ReportDefinition {
     this.calculatedColumns = const <ReportCalculatedColumnDefinition>[],
     this.relationshipFields = const <String>[],
     this.relationshipJoinPath = const <String>[],
+    this.relationshipJoins = const <ReportRelationshipJoinDefinition>[],
+    this.dependencyVersions = const <String, String>{},
     required this.descending,
     this.reportType = 'summary',
     this.detailFields = const [],
@@ -317,7 +417,8 @@ class ReportDefinition {
   });
 
   static const maxReportsPerBundle = 32;
-  static const currentSchemaVersion = 1;
+  static const currentSchemaVersion = 2;
+  static const legacySchemaVersion = 1;
   static const maxFilters = 10;
   static const maxAggregates = 8;
   static const maxDetailFields = 32;
@@ -341,12 +442,15 @@ class ReportDefinition {
   final List<ReportCalculatedColumnDefinition> calculatedColumns;
   final List<String> relationshipFields;
   final List<String> relationshipJoinPath;
+  final List<ReportRelationshipJoinDefinition> relationshipJoins;
+  final Map<String, String> dependencyVersions;
 
   factory ReportDefinition.fromJson(
     Map<String, dynamic> json, {
     required String moduleId,
     required List<DocTypeDefinition> docTypes,
     Set<String> dependencyModuleIds = const <String>{},
+    Map<String, String> dependencyVersions = const <String, String>{},
   }) {
     _checkKeys(json, const {
       'id',
@@ -364,11 +468,14 @@ class ReportDefinition {
       'calculatedColumns',
       'relationshipFields',
       'relationshipJoinPath',
+      'relationshipJoins',
       'schemaVersion',
     });
     final id = requireString(json, 'id');
     final docTypeName = requireString(json, 'docType');
-    final schemaVersion = json['schemaVersion'] ?? 1;
+    final schemaVersion = json.containsKey('schemaVersion')
+        ? json['schemaVersion']
+        : legacySchemaVersion;
     final label = requireString(json, 'label');
     final labelKey = requireString(json, 'labelKey');
     final descending = json['descending'];
@@ -379,7 +486,7 @@ class ReportDefinition {
         label.length > 120 ||
         !_validMessageKey(labelKey) ||
         schemaVersion is! int ||
-        schemaVersion < 1 ||
+        schemaVersion < legacySchemaVersion ||
         schemaVersion > currentSchemaVersion ||
         descending is! bool ||
         !labelKey.startsWith(_reportNamespace(moduleId))) {
@@ -388,6 +495,19 @@ class ReportDefinition {
     if (reportType is! String ||
         !{'detail', 'summary'}.contains(reportType)) {
       throw const ContractError('INVALID_REPORT', 'Invalid report type.');
+    }
+    if (schemaVersion == legacySchemaVersion &&
+        const {
+          'parameters',
+          'calculatedColumns',
+          'relationshipFields',
+          'relationshipJoinPath',
+          'relationshipJoins',
+        }.any(json.containsKey)) {
+      throw const ContractError(
+        'INVALID_REPORT',
+        'S085 report metadata requires schema version 2.',
+      );
     }
     final matchingDocTypes = docTypes.where(
       (type) => type.name == docTypeName,
@@ -527,12 +647,38 @@ class ReportDefinition {
       if (field == null ||
           field.type != 'reference' ||
           field.referenceModuleId == null ||
-          !dependencyModuleIds.contains(field.referenceModuleId)) {
+          (!dependencyModuleIds.contains(field.referenceModuleId) &&
+              !dependencyVersions.containsKey(field.referenceModuleId))) {
         throw const ContractError(
           'INVALID_REPORT',
           'A report relationship must use a declared cross-application reference.',
         );
       }
+    }
+
+    final rawRelationshipJoins = json['relationshipJoins'] ?? const <Object>[];
+    if (rawRelationshipJoins is! List ||
+        rawRelationshipJoins.length > maxAggregateJoinDepth) {
+      throw const ContractError('INVALID_REPORT', 'Invalid report join bindings.');
+    }
+    final resolvedDependencyVersions = <String, String>{
+      ...dependencyVersions,
+    };
+    final relationshipJoins = rawRelationshipJoins
+        .map(
+          (value) => ReportRelationshipJoinDefinition.fromJson(
+            requireMap(value, 'relationshipJoins[]'),
+            ownerModuleId: moduleId,
+            dependencyVersions: resolvedDependencyVersions,
+          ),
+        )
+        .toList(growable: false);
+    if (relationshipJoins.map((join) => join.id).toSet().length !=
+        relationshipJoins.length) {
+      throw const ContractError(
+        'INVALID_REPORT',
+        'Report join binding IDs must be unique.',
+      );
     }
 
     final rawRelationshipJoinPath =
@@ -545,13 +691,62 @@ class ReportDefinition {
         rawRelationshipJoinPath.toSet().length !=
             rawRelationshipJoinPath.length ||
         relationshipFields.isEmpty != rawRelationshipJoinPath.isEmpty ||
-        relationshipFields.length > rawRelationshipJoinPath.length) {
+        relationshipFields.length > rawRelationshipJoinPath.length ||
+        relationshipJoins.length != rawRelationshipJoinPath.length ||
+        relationshipJoins
+            .map((join) => join.id)
+            .join('\u0000') !=
+            rawRelationshipJoinPath.join('\u0000')) {
       throw const ContractError(
         'INVALID_REPORT',
         'Report relationships must name a bounded authorized join path.',
       );
     }
     final relationshipJoinPath = rawRelationshipJoinPath.cast<String>();
+    if (relationshipJoins.isNotEmpty) {
+      final first = relationshipJoins.first;
+      if (first.fromModuleId != moduleId ||
+          first.fromDocType != docTypeName ||
+          !relationshipFields.contains(first.fromField)) {
+        throw const ContractError(
+          'INVALID_REPORT',
+          'The report join path must start at a declared source reference field.',
+        );
+      }
+      final sourceField = fields[first.fromField];
+      if (sourceField == null ||
+          sourceField.type != 'reference' ||
+          sourceField.referenceModuleId != first.toModuleId ||
+          sourceField.referenceTo != first.toDocType ||
+          first.toField != aggregateRecordIdJoinKey) {
+        throw const ContractError(
+          'INVALID_REPORT',
+          'The first report join must follow the source reference to its target record ID.',
+        );
+      }
+      for (var index = 1; index < relationshipJoins.length; index++) {
+        final previous = relationshipJoins[index - 1];
+        final next = relationshipJoins[index];
+        if (previous.toModuleId != next.fromModuleId ||
+            previous.toDocType != next.fromDocType) {
+          throw const ContractError(
+            'INVALID_REPORT',
+            'Report join bindings must form one connected endpoint path.',
+          );
+        }
+      }
+      final boundSourceFields = relationshipJoins
+          .where((join) => join.fromModuleId == moduleId && join.fromDocType == docTypeName)
+          .map((join) => join.fromField)
+          .toSet();
+      if (boundSourceFields.length != relationshipFields.length ||
+          !boundSourceFields.containsAll(relationshipFields)) {
+        throw const ContractError(
+          'INVALID_REPORT',
+          'Report relationship fields must match the declared source join bindings.',
+        );
+      }
+    }
 
     final numericOperandScales = <String, int>{};
     if (reportType == 'detail') {
@@ -628,6 +823,8 @@ class ReportDefinition {
       calculatedColumns: List.unmodifiable(calculatedColumns),
       relationshipFields: List.unmodifiable(relationshipFields),
       relationshipJoinPath: List.unmodifiable(relationshipJoinPath),
+      relationshipJoins: List.unmodifiable(relationshipJoins),
+      dependencyVersions: Map.unmodifiable(resolvedDependencyVersions),
     );
   }
 
@@ -715,8 +912,10 @@ class ReportDefinition {
   }
 
   void _requireSourceDocType(DocTypeDefinition sourceDocType) {
-    if (schemaVersion != currentSchemaVersion ||
+    if (schemaVersion < legacySchemaVersion ||
+        schemaVersion > currentSchemaVersion ||
         sourceDocType.name != docType ||
+        (schemaVersion >= currentSchemaVersion && moduleId == null) ||
         (moduleId != null && sourceDocType.moduleId != moduleId)) {
       throw const ContractError(
         'INVALID_REPORT',
@@ -751,9 +950,9 @@ class ReportDefinition {
     ]);
   }
 
-  /// Builds the report's bounded summary plan. [relationshipJoinPath] is only
-  /// a list of IDs; the existing authorized aggregate metadata and executor
-  /// must resolve and authorize every join before reading rows.
+  /// Builds the report's bounded summary plan. The trusted runtime must call
+  /// [validateRelationshipSchema] with the active resolved schema and then use
+  /// the existing authorized aggregate executor before reading rows.
   AggregateQueryPlan buildAggregatePlan({
     required Map<String, Object?> suppliedValues,
     required DocTypeDefinition sourceDocType,
@@ -813,12 +1012,107 @@ class ReportDefinition {
     );
   }
 
+  /// Verifies a report's serialized join IDs against the active trusted
+  /// aggregate schema and resolved dependency versions before plan execution.
+  /// Table names are supplied by the trusted metadata resolver, not package
+  /// input. The method deliberately cannot invent or rewrite join definitions.
+  void validateRelationshipSchema({
+    required AggregateSchema schema,
+    required AggregateQueryPlan plan,
+    required Map<String, String> tablesByModuleAndDocType,
+    required Map<String, String> installedDependencyVersions,
+  }) {
+    if (relationshipJoinPath.isEmpty) {
+      if (relationshipJoins.isNotEmpty || relationshipFields.isNotEmpty) {
+        throw const ContractError(
+          'INVALID_REPORT',
+          'A report relationship binding has no executable join path.',
+        );
+      }
+      return;
+    }
+    if (moduleId == null) {
+      throw const ContractError(
+        'INVALID_REPORT',
+        'A report join requires a package-bound report definition.',
+      );
+    }
+    if (schemaVersion < currentSchemaVersion) {
+      throw const ContractError(
+        'INVALID_REPORT',
+        'A legacy report schema cannot declare executable join bindings.',
+      );
+    }
+    final sourceTable = tablesByModuleAndDocType['$moduleId/$docType'];
+    if (sourceTable == null || schema.table(sourceTable) == null ||
+        relationshipJoins.length != relationshipJoinPath.length ||
+        plan.sourceTable != sourceTable ||
+        plan.joinPath.length != relationshipJoinPath.length ||
+        plan.joinPath.asMap().entries.any(
+          (entry) => entry.value != relationshipJoinPath[entry.key],
+        )) {
+      throw const ContractError(
+        'INVALID_REPORT',
+        'The report source or relationship schema is not resolved.',
+      );
+    }
+    for (var index = 0; index < relationshipJoins.length; index++) {
+      final binding = relationshipJoins[index];
+      final joinId = relationshipJoinPath[index];
+      final fromTable = tablesByModuleAndDocType[
+        '${binding.fromModuleId}/${binding.fromDocType}'
+      ];
+      final toTable = tablesByModuleAndDocType[
+        '${binding.toModuleId}/${binding.toDocType}'
+      ];
+      final join = schema.join(joinId);
+      if (binding.id != joinId ||
+          fromTable == null ||
+          toTable == null ||
+          join == null ||
+          join.fromTable != fromTable ||
+          join.fromField != _aggregateFieldName(binding.fromField) ||
+          join.toTable != toTable ||
+          join.toField !=
+              (binding.toField == aggregateRecordIdJoinKey
+                  ? aggregateRecordIdJoinKey
+                  : _aggregateFieldName(binding.toField)) ||
+          schema.table(fromTable)?.field(join.fromField) == null ||
+          (join.toField != aggregateRecordIdJoinKey &&
+              schema.table(toTable)?.field(join.toField) == null)) {
+        throw const ContractError(
+          'INVALID_REPORT',
+          'A report join ID does not match its declared target and schema fields.',
+        );
+      }
+      for (final endpointModule in {
+        binding.fromModuleId,
+        binding.toModuleId,
+      }) {
+        if (endpointModule == moduleId) continue;
+        final requiredVersion = dependencyVersions[endpointModule];
+        final installedVersion = installedDependencyVersions[endpointModule];
+        if (requiredVersion == null ||
+            installedVersion == null ||
+            compareSemver(installedVersion, requiredVersion) < 0) {
+          throw const ContractError(
+            'INVALID_REPORT',
+            'A report relationship dependency is missing or below its declared compatible version.',
+          );
+        }
+      }
+    }
+  }
+
   /// Evaluates formulas only against the exact outputs declared by this
-  /// report. In detail mode, undeclared source fields are rejected even when
-  /// the caller happens to have them in memory.
+  /// report. [readableFields] must be the effective field mask from the
+  /// current authenticated query result, not a mask supplied by report JSON.
+  /// In detail mode, undeclared source fields are rejected even when the
+  /// caller happens to have them in memory.
   Map<String, Object?> evaluateCalculatedColumns({
     required Map<String, Object?> declaredOutputs,
     required DocTypeDefinition sourceDocType,
+    required Set<String> readableFields,
   }) {
     _requireSourceDocType(sourceDocType);
     final fields = {for (final field in sourceDocType.fields) field.name: field};
@@ -826,6 +1120,12 @@ class ReportDefinition {
     final declaredBaseOutputs = <String>{};
     if (reportType == 'detail') {
       declaredBaseOutputs.addAll(detailFields);
+      if (!readableFields.containsAll(detailFields)) {
+        throw const ContractError(
+          'PERMISSION_DENIED',
+          'A detail report cannot calculate from fields outside the authorized projection.',
+        );
+      }
       for (final fieldName in detailFields) {
         final field = fields[fieldName];
         if (field == null) {
@@ -847,6 +1147,23 @@ class ReportDefinition {
     } else {
       declaredBaseOutputs.addAll(aggregates.map((aggregate) => aggregate.id));
       if (groupBy != null) declaredBaseOutputs.add(groupBy!);
+      if (groupBy != null && !fields.containsKey(groupBy)) {
+        throw const ContractError(
+          'INVALID_REPORT',
+          'The report grouping field no longer exists in the active source schema.',
+        );
+      }
+      final requiredReadableFields = <String>{
+        if (groupBy != null) groupBy!,
+        for (final aggregate in aggregates)
+          if (aggregate.field != null) aggregate.field!,
+      };
+      if (!readableFields.containsAll(requiredReadableFields)) {
+        throw const ContractError(
+          'PERMISSION_DENIED',
+          'A summary report cannot calculate from fields outside the authorized aggregate inputs.',
+        );
+      }
       if (groupBy != null && fields[groupBy]?.type == 'integer') {
         outputScales[groupBy!] = 0;
       } else if (groupBy != null && fields[groupBy]?.type == 'decimal') {
@@ -925,6 +1242,9 @@ class ReportDefinition {
           'relationshipFields': relationshipFields,
         if (relationshipJoinPath.isNotEmpty)
           'relationshipJoinPath': relationshipJoinPath,
+        if (relationshipJoins.isNotEmpty)
+          'relationshipJoins':
+              relationshipJoins.map((join) => join.toJson()).toList(),
       };
 }
 

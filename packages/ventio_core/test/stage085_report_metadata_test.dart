@@ -32,6 +32,24 @@ void _addDecimalField(Map<String, dynamic> bundle) {
       'Amount';
 }
 
+void _addProtectedDecimalField(Map<String, dynamic> bundle) {
+  (_asset(bundle)['fields'] as List).add({
+    'name': 'private_amount',
+    'type': 'decimal',
+    'required': false,
+    'precision': 2,
+    'label': 'Private amount',
+    'labelKey': '$w2Label.asset.private_amount',
+    'readPermission': '$w2Permission.secret_read',
+  });
+  (_ui(bundle)['detailFields'] as List).add('private_amount');
+  (_ui(bundle)['formFields'] as List).add('private_amount');
+  (bundle['englishCatalog'] as Map<String, dynamic>)[
+        '$w2Label.asset.private_amount'
+      ] =
+      'Private amount';
+}
+
 void _addCrossAppReference(Map<String, dynamic> bundle) {
   (_asset(bundle)['fields'] as List).add({
     'name': 'linked_record',
@@ -75,6 +93,33 @@ Future<void> main() async {
         {'name': 'Widget'},
         'Legacy S084 filters must retain field-keyed runtime behavior.',
       );
+      final legacyDetailBundle = w2BundleJson();
+      _addDecimalField(legacyDetailBundle);
+      _report(legacyDetailBundle)
+        ..['reportType'] = 'detail'
+        ..['detailFields'] = ['name', 'amount']
+        ..['groupBy'] = null
+        ..['sortBy'] = 'amount'
+        ..['aggregates'] = <Object>[];
+      final legacyDetail = ExtensionBundle.fromJson(legacyDetailBundle).reports.single;
+      w2Expect(
+        legacyDetail.schemaVersion == ReportDefinition.legacySchemaVersion &&
+            legacyDetail.reportType == 'detail' &&
+            legacyDetail.detailFields.join(',') == 'name,amount' &&
+            ReportDefinition.fromJson(
+                  legacyDetail.toJson(),
+                  moduleId: w2Module,
+                  docTypes: ExtensionBundle.fromJson(legacyDetailBundle).docTypes,
+                ).detailFields.join(',') ==
+                'name,amount',
+        'Legacy schema v1 must preserve S084 detail projections and round-trip.',
+      );
+      final versionOneWithS085 = w2Copy(w2BundleJson());
+      _report(versionOneWithS085)['parameters'] = <Object>[];
+      w2Contract(
+        () => ExtensionBundle.fromJson(versionOneWithS085),
+        code: 'INVALID_REPORT',
+      );
       final unsupportedVersion = w2Copy(w2BundleJson());
       _report(unsupportedVersion)['schemaVersion'] =
           ReportDefinition.currentSchemaVersion + 1;
@@ -88,11 +133,18 @@ Future<void> main() async {
         () => ExtensionBundle.fromJson(invalidVersion),
         code: 'INVALID_REPORT',
       );
+      final nullVersion = w2Copy(w2BundleJson());
+      _report(nullVersion)['schemaVersion'] = null;
+      w2Contract(
+        () => ExtensionBundle.fromJson(nullVersion),
+        code: 'INVALID_REPORT',
+      );
 
       final source = w2BundleJson();
       _addDecimalField(source);
       final detail = _report(source);
       detail
+        ..['schemaVersion'] = ReportDefinition.currentSchemaVersion
         ..['reportType'] = 'detail'
         ..['filters'] = ['name']
         ..['groupBy'] = null
@@ -140,7 +192,8 @@ Future<void> main() async {
       );
       final importedBundle = ExtensionBundle.fromJson(bundle.toJson());
       w2Expect(
-        importedBundle.reports.single.schemaVersion == 1 &&
+        importedBundle.reports.single.schemaVersion ==
+                ReportDefinition.currentSchemaVersion &&
             importedBundle.reports.single.detailFields.join(',') ==
                 'name,amount',
         'Package export/import must preserve the report schema version and S084 detail fields.',
@@ -148,6 +201,7 @@ Future<void> main() async {
       final detailResult = report.evaluateCalculatedColumns(
         declaredOutputs: {'name': 'Widget', 'amount': 12.34},
         sourceDocType: bundle.docTypes.single,
+        readableFields: {'name', 'amount'},
       );
       w2Expect(
         detailResult['amount_twice'] == 152.2756,
@@ -161,6 +215,7 @@ Future<void> main() async {
             'secret': 900,
           },
           sourceDocType: bundle.docTypes.single,
+          readableFields: {'name', 'amount'},
         ),
         code: 'INVALID_REPORT',
       );
@@ -173,6 +228,51 @@ Future<void> main() async {
         () => ExtensionBundle.fromJson(hiddenOperand),
         code: 'INVALID_REPORT',
       );
+
+      final protectedSource = w2BundleJson();
+      _addDecimalField(protectedSource);
+      _addProtectedDecimalField(protectedSource);
+      final protectedReport = _report(protectedSource);
+      protectedReport
+        ..['schemaVersion'] = ReportDefinition.currentSchemaVersion
+        ..['reportType'] = 'detail'
+        ..['filters'] = <String>[]
+        ..['groupBy'] = null
+        ..['sortBy'] = null
+        ..['detailFields'] = ['amount', 'private_amount']
+        ..['aggregates'] = <Object>[]
+        ..['calculatedColumns'] = [
+          {
+            'id': 'combined_amount',
+            'label': 'Combined amount',
+            'labelKey': '$w2Label.report.combined_amount',
+            'operation': 'add',
+            'left': 'private_amount',
+            'right': 'amount',
+          },
+        ];
+      final protectedBundle = ExtensionBundle.fromJson(protectedSource);
+      w2Contract(
+        () => protectedBundle.reports.single.evaluateCalculatedColumns(
+          declaredOutputs: {'amount': 12.34, 'private_amount': 9.00},
+          sourceDocType: protectedBundle.docTypes.single,
+          readableFields: {'amount'},
+        ),
+        code: 'PERMISSION_DENIED',
+      );
+      w2Expect(
+        protectedBundle.reports.single
+                .evaluateCalculatedColumns(
+                  declaredOutputs: {
+                    'amount': 12.34,
+                    'private_amount': 9.00,
+                  },
+                  sourceDocType: protectedBundle.docTypes.single,
+                  readableFields: {'amount', 'private_amount'},
+                )['combined_amount'] ==
+            21.34,
+        'A declared protected numeric output may feed a formula only when present in the authenticated readable-field mask.',
+      );
     },
   );
 
@@ -183,6 +283,7 @@ Future<void> main() async {
     () {
       final source = w2BundleJson();
       final report = _report(source);
+      report['schemaVersion'] = ReportDefinition.currentSchemaVersion;
       report['parameters'] = [
         {
           'id': 'asset_name',
@@ -289,6 +390,7 @@ Future<void> main() async {
       final source = w2BundleJson();
       _addDecimalField(source);
       final report = _report(source);
+      report['schemaVersion'] = ReportDefinition.currentSchemaVersion;
       report['aggregates'] = [
         {
           'id': 'count',
@@ -327,6 +429,7 @@ Future<void> main() async {
                 'amount_total': '12.50',
               },
               sourceDocType: ExtensionBundle.fromJson(source).docTypes.single,
+              readableFields: {'name', 'amount'},
             )['amount_per_asset'] ==
             6.25,
         'Summary formulas must evaluate exact declared aggregate outputs.',
@@ -339,6 +442,7 @@ Future<void> main() async {
             'amount_total': '12.50',
           },
           sourceDocType: ExtensionBundle.fromJson(source).docTypes.single,
+          readableFields: {'name', 'amount'},
         ),
         code: 'INVALID_REPORT',
       );
@@ -350,6 +454,7 @@ Future<void> main() async {
             'amount_total': '12.50',
           },
           sourceDocType: ExtensionBundle.fromJson(source).docTypes.single,
+          readableFields: {'name', 'amount'},
         ),
         code: 'INVALID_REPORT',
       );
@@ -384,16 +489,43 @@ Future<void> main() async {
       manifest['dependencies'] = [_targetModule];
       source['dependencyVersions'] = {_targetModule: '1.2.0'};
       _report(source)
+        ..['schemaVersion'] = ReportDefinition.currentSchemaVersion
         ..['relationshipFields'] = ['linked_record']
-        ..['relationshipJoinPath'] = ['asset_customer'];
+        ..['relationshipJoinPath'] = ['asset_customer']
+        ..['relationshipJoins'] = [
+          {
+            'id': 'asset_customer',
+            'fromModuleId': w2Module,
+            'fromDocType': 'Asset',
+            'fromField': 'linked_record',
+            'toModuleId': _targetModule,
+            'toDocType': 'TargetRecord',
+            'toField': aggregateRecordIdJoinKey,
+          },
+        ];
 
       final bundle = ExtensionBundle.fromJson(source);
       w2Expect(
         bundle.reports.single.relationshipFields.single == 'linked_record' &&
             bundle.reports.single.relationshipJoinPath.single ==
                 'asset_customer' &&
+            bundle.reports.single.relationshipJoins.single.toDocType ==
+                'TargetRecord' &&
             bundle.dependencyVersions.containsKey(_targetModule),
         'The bundle must pass its declared dependency IDs into report validation.',
+      );
+      final restoredRelationship = ReportDefinition.fromJson(
+        bundle.reports.single.toJson(),
+        moduleId: w2Module,
+        docTypes: bundle.docTypes,
+        dependencyModuleIds: bundle.dependencyVersions.keys.toSet(),
+        dependencyVersions: bundle.dependencyVersions,
+      );
+      w2Expect(
+        restoredRelationship.relationshipJoins.single.toField ==
+                aggregateRecordIdJoinKey &&
+            restoredRelationship.dependencyVersions[_targetModule] == '1.2.0',
+        'Report import/export must preserve the concrete join target and dependency minimum.',
       );
       final plan = bundle.reports.single.buildAggregatePlan(
         suppliedValues: const {},
@@ -438,6 +570,39 @@ Future<void> main() async {
             toField: aggregateRecordIdJoinKey,
           ),
         ],
+      );
+      bundle.reports.single.validateRelationshipSchema(
+        schema: schema,
+        plan: plan,
+        tablesByModuleAndDocType: {
+          '$w2Module/Asset': 'asset',
+          '$_targetModule/TargetRecord': 'targetrecord',
+        },
+        installedDependencyVersions: {_targetModule: '1.2.0'},
+      );
+      final wrongTargetSchema = AggregateSchema(
+        tables: schema.tables,
+        joins: [
+          AggregateJoinDefinition(
+            id: 'asset_customer',
+            fromTable: 'asset',
+            fromField: 'linked_record',
+            toTable: 'targetrecord',
+            toField: 'display_name',
+          ),
+        ],
+      );
+      w2Contract(
+        () => bundle.reports.single.validateRelationshipSchema(
+          schema: wrongTargetSchema,
+          plan: plan,
+          tablesByModuleAndDocType: {
+            '$w2Module/Asset': 'asset',
+            '$_targetModule/TargetRecord': 'targetrecord',
+          },
+          installedDependencyVersions: {_targetModule: '1.2.0'},
+        ),
+        code: 'INVALID_REPORT',
       );
       final result = executor.execute(
         schema: schema,
@@ -514,12 +679,45 @@ Future<void> main() async {
         ),
         code: 'INVALID_AGGREGATE',
       );
+      w2Contract(
+        () => bundle.reports.single.validateRelationshipSchema(
+          schema: schema,
+          plan: plan,
+          tablesByModuleAndDocType: {
+            '$w2Module/Asset': 'asset',
+            '$_targetModule/TargetRecord': 'different_target_table',
+          },
+          installedDependencyVersions: {_targetModule: '1.2.0'},
+        ),
+        code: 'INVALID_REPORT',
+      );
+      w2Contract(
+        () => bundle.reports.single.validateRelationshipSchema(
+          schema: schema,
+          plan: plan,
+          tablesByModuleAndDocType: {
+            '$w2Module/Asset': 'asset',
+            '$_targetModule/TargetRecord': 'targetrecord',
+          },
+          installedDependencyVersions: {_targetModule: '1.1.9'},
+        ),
+        code: 'INVALID_REPORT',
+      );
       final withoutDependency = w2Copy(source);
       (withoutDependency['manifest'] as Map<String, dynamic>)['dependencies'] =
           <String>[];
       withoutDependency['dependencyVersions'] = <String, String>{};
       w2Contract(
         () => ExtensionBundle.fromJson(withoutDependency),
+        code: 'INVALID_REPORT',
+      );
+      final wrongDeclaredTarget = w2Copy(source);
+      final wrongJoin =
+          (_report(wrongDeclaredTarget)['relationshipJoins'] as List).single
+              as Map<String, dynamic>;
+      wrongJoin['toDocType'] = 'UnrelatedRecord';
+      w2Contract(
+        () => ExtensionBundle.fromJson(wrongDeclaredTarget),
         code: 'INVALID_REPORT',
       );
     },

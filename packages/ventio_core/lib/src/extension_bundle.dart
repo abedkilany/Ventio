@@ -408,6 +408,7 @@ class ExtensionBundle {
             moduleId: manifest.moduleId,
             docTypes: docTypes,
             dependencyModuleIds: dependencyVersions.keys.toSet(),
+            dependencyVersions: dependencyVersions,
           ),
         )
         .toList(growable: false);
