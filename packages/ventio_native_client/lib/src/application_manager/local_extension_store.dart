@@ -49,6 +49,7 @@ import '../events/local_lifecycle_event_reauthorization.dart';
 import '../events/local_lifecycle_event_recovery.dart';
 import '../workflows/local_workflow_repository.dart';
 import '../workflows/local_workflow_session_access.dart';
+import '../workflows/local_workflow_approval_repository.dart';
 import '../jobs/local_job_queue.dart';
 import '../jobs/local_workflow_transition_job_handler.dart';
 import '../records/local_relationship_repository.dart';
@@ -449,6 +450,16 @@ class LocalExtensionStore
                 ),
           )
         : null;
+    _workflowApprovals = enforceLocalIdentity
+        ? LocalWorkflowApprovalRepository(
+            database: _database,
+            access: LocalWorkflowSessionAccess(
+              identity: _identity,
+              recordPermissions: _recordPermissions,
+              readRecordSnapshot: _readWorkflowRecordSnapshotWithin,
+            ),
+          )
+        : null;
     if (enforceLocalIdentity) {
       final handlers = <String, LocalJobHandler>{
         ...jobHandlers,
@@ -589,6 +600,7 @@ class LocalExtensionStore
   late final LocalRecordOperationsPort _recordOperations;
   late final LocalRecordRepository _recordRepository;
   late final LocalWorkflowRepository? _workflowRepository;
+  late final LocalWorkflowApprovalRepository? _workflowApprovals;
   late final LocalJobQueue? _jobQueue;
   late final LocalDataMappingExecutor _localDataMappingExecutor;
   late final LocalDataMappingReferenceBindingRepository _localDataMappingBindings;
@@ -1215,6 +1227,105 @@ class LocalExtensionStore
       eventId: eventId,
       occurredAtUtc: _clock().toUtc(),
     );
+  }
+
+  Future<void> submitLocalWorkflowApproval({
+    required WorkflowApprovalRequest request,
+  }) async {
+    _ensureOpen();
+    final approvals = _workflowApprovals;
+    final session = _identity.authenticatedLocalSession;
+    if (approvals == null || session == null) {
+      throw const ExtensionStoreException(
+        'LOCAL_IDENTITY_REQUIRED',
+        'Workflow approvals require an authenticated local identity.',
+      );
+    }
+    await approvals.submit(
+      request: request,
+      actorUserId: session.userId,
+      occurredAtUtc: _clock().toUtc(),
+    );
+  }
+
+  Future<WorkflowApprovalRequest?> getLocalWorkflowApproval(
+    String requestId,
+  ) async {
+    _ensureOpen();
+    final approvals = _workflowApprovals;
+    final session = _identity.authenticatedLocalSession;
+    if (approvals == null || session == null) {
+      throw const ExtensionStoreException(
+        'LOCAL_IDENTITY_REQUIRED',
+        'Workflow approvals require an authenticated local identity.',
+      );
+    }
+    return approvals.get(requestId: requestId, actorUserId: session.userId);
+  }
+
+  Future<WorkflowApprovalRequest> decideLocalWorkflowApproval({
+    required String requestId,
+    required WorkflowApprovalDecision decision,
+    required int expectedRevision,
+    required String eventId,
+    String? reason,
+  }) async {
+    _ensureOpen();
+    final approvals = _workflowApprovals;
+    final session = _identity.authenticatedLocalSession;
+    if (approvals == null || session == null) {
+      throw const ExtensionStoreException(
+        'LOCAL_IDENTITY_REQUIRED',
+        'Workflow approvals require an authenticated local identity.',
+      );
+    }
+    return approvals.decide(
+      requestId: requestId,
+      decision: decision,
+      actorUserId: session.userId,
+      expectedRevision: expectedRevision,
+      decidedAtUtc: _clock().toUtc(),
+      eventId: eventId,
+      reason: reason,
+    );
+  }
+
+  Future<WorkflowApprovalRequest> cancelLocalWorkflowApproval({
+    required String requestId,
+    required int expectedRevision,
+    required String eventId,
+  }) async {
+    _ensureOpen();
+    final approvals = _workflowApprovals;
+    final session = _identity.authenticatedLocalSession;
+    if (approvals == null || session == null) {
+      throw const ExtensionStoreException(
+        'LOCAL_IDENTITY_REQUIRED',
+        'Workflow approvals require an authenticated local identity.',
+      );
+    }
+    return approvals.cancel(
+      requestId: requestId,
+      actorUserId: session.userId,
+      expectedRevision: expectedRevision,
+      occurredAtUtc: _clock().toUtc(),
+      eventId: eventId,
+    );
+  }
+
+  Future<List<Map<String, Object?>>> readLocalWorkflowApprovalEvents(
+    String requestId,
+  ) async {
+    _ensureOpen();
+    final approvals = _workflowApprovals;
+    final session = _identity.authenticatedLocalSession;
+    if (approvals == null || session == null) {
+      throw const ExtensionStoreException(
+        'LOCAL_IDENTITY_REQUIRED',
+        'Workflow approvals require an authenticated local identity.',
+      );
+    }
+    return approvals.events(requestId: requestId, actorUserId: session.userId);
   }
 
   Future<LocalDurableJob> enqueueLocalJob({
