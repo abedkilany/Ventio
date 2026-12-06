@@ -11,7 +11,7 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T02:35:38+02:00",
+  "updated_at": "2026-12-06T02:41:12+02:00",
   "candidate": {
     "sha": "d92be2cfb28c9c44d792c237cd7f074b8bdca2ef",
     "tree": "b5258364f09f79c8b4f4bc4a0a0f05ce5cdeb648"
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T02:35:38+02:00",
+    "as_of": "2026-12-06T02:41:12+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,7 +36,7 @@
       "started_at": "2026-12-06T02:23:58+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T02:35:38+02:00",
+      "observed_at": "2026-12-06T02:41:12+02:00",
       "latest_progress": "D-PAR-001 acknowledged; connected cloud runtime, GitHub read/write and main fetch proven. Three fresh agents returned preflight; local isolated worktrees created from 2c20c035. S095/S098 implementation can start in reserved new files; their existing integration paths are held pending Wave03 ownership clarification. Report track stage-specific work is dependency-gated.",
       "task_ar": "أدير موجة Wave04؛ خصصت ملفات جديدة معزولة للمرحلتين S095 وS098، والتكامل القائم ينتظر توضيح ملكية Wave03."
     },
@@ -98,7 +98,7 @@
       {
         "slot": 3,
         "id": "/root/w04_preflight_s098",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W04-S089-001",
         "attempt": 1,
         "stage": "089",
@@ -107,11 +107,11 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T02:34:25+02:00",
+        "observed_at": "2026-12-06T02:41:12+02:00",
         "worktree": "/workspace/Ventio-W04-s088-s089",
         "branch": "wave04-s088-s089",
-        "task_ar": "كُلّف بمصدّر CSV معزول لـ S089؛ مرحلة S088 تنتظر متطلبات التقارير والرسوم والمؤشرات.",
-        "latest_progress": "Reserved new stage-specific S089 CSV serializer/test paths; implementation assignment pending worker start. S088 remains gated on S084/S086/S087.",
+        "task_ar": "بدأت كتابة ملفات مصدّر CSV لـ S089؛ وقت البدء الفعلي لم يصل بعد.",
+        "latest_progress": "S089 serializer and test source files now appear in its isolated worktree; no existing file edits. Actual start time not yet reported.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
           "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
@@ -125,8 +125,8 @@
       "requested_at": "2026-12-06T02:32:19+02:00",
       "stage_id": "084"
     },
-    "current_summary_ar": "بدأ عاملان S095/S098 وS086/S087 في ملفات مستقلة؛ أضيفت مهمة S089 لمصدّر CSV معزول. S088 ينتظر الواجهات التابعة.",
-    "next_step_ar": "استمرار الوحدات الجديدة؛ تسليم S083 من Wave03 وتحديد مسارات التكامل القائمة قبل دمج أي تبعية.",
+    "current_summary_ar": "بدأ العمال كتابة ملفات معزولة لـ S095/S098 وS086/S087 وS089؛ لا تزال التبعيات المشتركة بانتظار Wave03.",
+    "next_step_ar": "متابعة تنفيذ الملفات المستقلة، وتسجيل أوقات البدء الفعلية عند إبلاغها؛ انتظار S083 وملكية المسارات القائمة.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -401,7 +401,7 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T02:35:38+02:00",
+      "observed_at": "2026-12-06T02:41:12+02:00",
       "base_sha": "d92be2cfb28c9c44d792c237cd7f074b8bdca2ef",
       "worktree": "/workspace/Ventio-W04-s088-s089",
       "branch": "wave04-s088-s089",
@@ -409,7 +409,7 @@
         "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
         "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
       ],
-      "disposition": "ASSIGNED_WAITING_FOR_START"
+      "disposition": "IMPLEMENTING_ISOLATED_STAGE_FILES"
     }
   ],
   "stage_times": {},
