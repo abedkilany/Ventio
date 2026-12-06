@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T04:55:12+02:00",
+  "updated_at": "2026-12-06T04:58:27+02:00",
   "candidate": {
     "sha": "e4affd621edc3d6ac7b37ea53635c4f755b05216",
     "tree": "74b14459eb6bca99869fe95eb22ae405145d9195"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:55:12+02:00",
+    "as_of": "2026-12-06T04:58:27+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T04:55:12+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:55:12+02:00",
-      "latest_progress": "S082 registered. A found and documented S078 blockers; coordinator has composed d95 transaction callback APIs with store wiring and fixed runner session pinning plus contradictory test assertion in local candidate. A is assigned a fresh source review. Reserving exact S078/S079 integration files on main; S083 native path claim paused until S078 store integration completes.",
+      "observed_at": "2026-12-06T04:58:27+02:00",
+      "latest_progress": "A أكملت تدقيق S078 للمرشح المحلي afceb0ab (04:54:13–04:56:20+02، 127 ثانية) وأكدت معالجة callback/session/assertion. يبدأ المنسق دمج وحدات jobs وstore على fresh main. B سلّم Core guard S083 6cff0a8a؛ W04 تلقى contract ACK #7450340175. لا اختبارات/تحقق.",
       "task_ar": "دمج الوظائف والجدولة على main مع callbacks ومعالجة الجلسة واستئناف المهام؛ لا تشغيل.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -79,7 +79,7 @@
         "slot": 1,
         "id": "/root/wave03_preflight_a",
         "status": "WAITING",
-        "task_id": "W03-S078-CANDIDATE-REVIEW-010",
+        "task_id": "W03-S078-INTEGRATION-WAIT-013",
         "attempt": 1,
         "stage": "078",
         "started_at": null,
@@ -87,11 +87,11 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:55:12+02:00",
-        "task_ar": "مراجعة مرشح محلي موحد لتفويض الطابور والجدولة، تثبيت الجلسة وإعادة الاستئناف؛ لا تشغيل.",
+        "observed_at": "2026-12-06T04:58:27+02:00",
+        "task_ar": "انتظار دمج مرشح S078 على main لإجراء المراجعة النهائية على النسخة المتكاملة.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "بدأ المنسق دمج callback API وتصحيح session pinning واختبار الإعادة محلياً؛ أُسندت مراجعة مصدرية للمرشح بعد ثبات مراجع commits.",
+        "latest_progress": "أكملت مراجعة المصدر للمرشح afceb0ab عند 04:56:20+02: أكدت callback داخل المعاملة، تثبيت جلسة المشغل القديم، وتصحيح assertion؛ لا تشغيل. فجوات اختبار غير حاجبة مسجلة.",
         "owned_paths": [],
         "delivery_at": null,
         "delivery_sha": null
@@ -108,9 +108,9 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:55:12+02:00",
-        "task_ar": "أنتظر تركيب Core 24e مع إصلاح 6cff وخدمة f15 والمهايئ 5a في مرشح واحد لإجراء تدقيق تكاملي.",
-        "latest_progress": "سلّم 6cff0a8a: Core يرفض target غير المعلن ويضيف S083-CORE08؛ التغيير محلي على المسارين المحجوزين، وبانتظار مراجعة/دمج المنسق.",
+        "observed_at": "2026-12-06T04:58:27+02:00",
+        "task_ar": "انتظار دمج Core 6cff مع الخدمة والمهايئ في المرشح نفسه لمراجعة S083 المتكاملة.",
+        "latest_progress": "سلّم Core 6cff0a8a، دون تشغيل؛ ينتظر دمج coordinator وبناء مرشح S083 الموحد.",
         "owned_paths": [
           "packages/ventio_core/lib/src/data_aggregation.dart",
           "packages/ventio_core/test/stage083_data_aggregation_test.dart"
@@ -130,7 +130,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:55:12+02:00",
+        "observed_at": "2026-12-06T04:58:27+02:00",
         "latest_progress": "ما زال شرط بدء S081 غير مستوفى: يجب أولاً تسجيل S079 وS080 على main.",
         "task_ar": "انتظار تسليم S079 وS080 رسمياً في السجل قبل بدء التنفيذ؛ حاليًا S079/S080 غير مسجلتين.",
         "worktree": "/workspace/w03-s080-s081",
@@ -151,8 +151,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "قرار Lead مطلوب لتخصيص واجهة تنفيذ S072 داخل transaction لأن Wave04 تملك local_record_repository.dart ضمن S098. لم يصل قرار عند قراءة issue #41 في 04:29:22+02؛ يستمر العمل المستقل."
     },
-    "current_summary_ar": "سُجلت S082؛ أصلحتُ عوائق S078 في المرشح المحلي وحجزت مسارات دمج S078/S079 على main. S083 Core جاهز للمراجعة والدمج لاحقاً.",
-    "next_step_ar": "دمج وحدات الوظائف والجدولة والتفويض على main، ومراجعة الاختبارات المصدرية دون تشغيلها.",
+    "current_summary_ar": "S082 مسجلة؛ تدقيق S078 أكد صلاحية الإصلاحات للدمج، وبدأ دمج الوظائف على main. أُرسل عقد S083 إلى Wave04؛ Core guard بانتظار المراجعة.",
+    "next_step_ar": "دمج queue/scheduler وStore S078/S079 على main ومراجعة المصادر، ثم تركيب Core/service/adapter لـS083.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -200,7 +200,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:55:12+02:00",
+      "checked_at": "2026-12-06T04:58:27+02:00",
       "open_requests": [
         {
           "id": "W04-S083-001",
@@ -238,7 +238,7 @@
           "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450223718"
         }
       ],
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450223718"
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450340175"
     },
     "interruptions": [
       {
@@ -294,6 +294,15 @@
         "cause": "Coordinator exceeded the 180-second checkpoint interval while reviewing and integrating the reserved S082 delivery on fresh main.",
         "work_stopped": false,
         "remediation": "Re-read directives, both checkpoints, registry and issue #41; record S082 source integration and publish checkpoint; resume 180-second cadence."
+      },
+      {
+        "id": "W03-I010",
+        "started_at": "2026-12-06T04:58:12+02:00",
+        "ended_at": "2026-12-06T04:58:27+02:00",
+        "duration_seconds": 15,
+        "cause": "Coordinator exceeded the 180-second checkpoint/inbox cycle while completing the assigned S078 source review and checking the incoming W04 S087 contract request.",
+        "work_stopped": false,
+        "remediation": "Re-read fresh directives, both checkpoints, registry, and issue #41; publish this heartbeat and continue."
       }
     ],
     "path_claims": [
@@ -467,10 +476,10 @@
         "assignment_at": "2026-12-06T04:46:08+02:00",
         "start_at": "2026-12-06T04:47:31+02:00",
         "delivery_at": "2026-12-06T04:49:01+02:00",
-        "review_at": null,
+        "review_at": "2026-12-06T04:50:00+02:00",
         "integration_at": null,
         "evidence": "6cff0a8a1302b430c59a2621b7cc9ecb9ca89fa0",
-        "disposition": "DELIVERED_LOCAL_REVIEW_PENDING",
+        "disposition": "DELIVERED_LOCAL_CORE_GUARD_REVIEW_PENDING",
         "duration_seconds": 90
       },
       {
@@ -518,12 +527,13 @@
         "stage_id": "078",
         "agent_id": "/root/wave03_preflight_a",
         "assignment_at": "2026-12-06T04:53:12+02:00",
-        "start_at": null,
-        "delivery_at": null,
-        "review_at": null,
+        "start_at": "2026-12-06T04:54:13+02:00",
+        "delivery_at": "2026-12-06T04:56:20+02:00",
+        "review_at": "2026-12-06T04:56:20+02:00",
         "integration_at": null,
-        "evidence": "d95c4d636131e1dbe7391fe812d306f41839e01f;87d8f374e1893d1fa6f07d92f09e007eeb63cf32;ba9351045f89ce4bfd776a26c75056ad10489279",
-        "disposition": "ASSIGNED_READ_ONLY_SOURCE_REVIEW"
+        "evidence": "afceb0ab48301357a5248b9d4a813202bf329c5f",
+        "disposition": "SOURCE_REVIEW_READY_FOR_INTEGRATION",
+        "duration_seconds": 127
       },
       {
         "task_id": "W03-S078-S079-MAIN-INTEGRATION-011",
@@ -537,6 +547,19 @@
         "integration_at": null,
         "evidence": "fa230bff9fce04f11ee8277475126a5235695499;39bf7637ca1a2308ad60c8518de66d3b75725e21;a60260e8d84121fe70fa263ad7e7ce39f4c1dfaa;30b0f68d42b91082155963322f9c9296c401d156;4ecb6344413a941be381015a2143ec112a34e4d3;1e380a745cce58cd50ef519a2c19fe7ed0d8990a;afceb0ab48301357a5248b9d4a813202bf329c5f;87d8f374e1893d1fa6f07d92f09e007eeb63cf32;ba9351045f89ce4bfd776a26c75056ad10489279",
         "disposition": "INTEGRATION_SOURCE_REVIEW_IN_PROGRESS"
+      },
+      {
+        "task_id": "W03-S078-INTEGRATION-WAIT-013",
+        "attempt": 1,
+        "stage_id": "078",
+        "agent_id": "/root/wave03_preflight_a",
+        "assignment_at": "2026-12-06T04:58:27+02:00",
+        "start_at": null,
+        "delivery_at": null,
+        "review_at": null,
+        "integration_at": null,
+        "evidence": "afceb0ab48301357a5248b9d4a813202bf329c5f",
+        "disposition": "WAITING_FOR_COORDINATOR_MAIN_INTEGRATION_BEFORE_FINAL_REVIEW"
       }
     ],
     "stage_status": [
