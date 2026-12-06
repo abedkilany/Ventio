@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T03:26:38+02:00",
+  "updated_at": "2026-12-06T03:28:20+02:00",
   "candidate": {
-    "sha": "d7a626753c4c563f2c294946d440ce065a207159",
-    "tree": "b11043a3b8090fbd1cb7b1be39c9402b448eac4c"
+    "sha": "38bff4ed133e34cfa27ef543b4f3f745eea071ac",
+    "tree": "e54fc2f4a009dd43e1496d59253428eff40f082f"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "d7a626753c4c563f2c294946d440ce065a207159",
-    "candidate_tree": "b11043a3b8090fbd1cb7b1be39c9402b448eac4c",
+    "candidate_sha": "38bff4ed133e34cfa27ef543b4f3f745eea071ac",
+    "candidate_tree": "e54fc2f4a009dd43e1496d59253428eff40f082f",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T03:26:38+02:00",
+    "as_of": "2026-12-06T03:28:20+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,7 +36,7 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T03:26:38+02:00",
+      "observed_at": "2026-12-06T03:28:20+02:00",
       "latest_progress": "Fresh main d7a62675, both checkpoints, directives and registry rev22 read; issue #41 polled. S095 read-only map confirms S083 is not a prerequisite; production adapter/schema belongs to Wave03 after S078/S079, while details UI path has no conflicting Wave03 claim and is reserved for Wave04. S098 map flags fail-closed row policy and explicit owner/delegation criteria; mapping continues. S088 follow-up remains active; no product execution.",
       "task_ar": "أحجز واجهة التعليقات على تفاصيل السجل؛ تكامل التخزين ينتظر Wave03. أراجع قرار المشاركة وصلاحيات S098.",
       "assignment_at": null
@@ -54,11 +54,11 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:26:38+02:00",
+        "observed_at": "2026-12-06T03:28:20+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
         "task_ar": "تكامل واجهة التعليقات في صفحة تفاصيل السجل بعد تثبيت حجز المسار؛ ينتظر تأكيد بدء العامل.",
-        "latest_progress": "W04-S095-MAP-002 completed read-only mapping. Current exact findings recorded: UI mounts once in DynamicRecordDetailsPage after fresh projection; store schema/authorization adapter remains Wave03-owned and staged after S078/S079. Awaiting confirmation to start the reserved UI-only work.",
+        "latest_progress": "Reservation for DynamicRecordDetailsPage succeeded on main; UI-only follow-up W04-S095-DETAIL-UI-003 assigned, waiting on actual worker start acknowledgement. A stage-specific test path will be added in this checkpoint before test authoring.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_details_page.dart"
         ],
@@ -76,7 +76,7 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:26:38+02:00",
+        "observed_at": "2026-12-06T03:28:20+02:00",
         "worktree": "/workspace/Ventio-W04-s086-s087",
         "branch": "wave04-s086-s087",
         "task_ar": "إعداد خريطة قراءة فقط لتكامل S098: قرار المشاركة وصلاحيات الصف/الحقل ومسار التفاصيل؛ انتظار تأكيد البدء.",
@@ -102,7 +102,7 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:26:38+02:00",
+        "observed_at": "2026-12-06T03:28:20+02:00",
         "worktree": "/workspace/Ventio-W04-s088-s089",
         "branch": "wave04-s088-s089",
         "task_ar": "استكمال واجهة تركيب لوحة S088 وحفظ التخطيط عبر واجهة محقونة؛ لا دمج حتى S084/S086/S087.",
@@ -168,10 +168,10 @@
     ],
     "observation_kind": "COORDINATOR_DELIVERY_REVIEW_HEARTBEAT",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T03:26:38+02:00",
+    "observed_at": "2026-12-06T03:28:20+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T03:26:38+02:00",
+      "checked_at": "2026-12-06T03:28:20+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449084639",
       "open_requests": [
         {
@@ -195,9 +195,10 @@
         "delivery_at": null,
         "review_at": null,
         "integration_at": null,
-        "base_sha": "d7a626753c4c563f2c294946d440ce065a207159",
+        "base_sha": "38bff4ed133e34cfa27ef543b4f3f745eea071ac",
         "owned_paths": [
-          "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_details_page.dart"
+          "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_details_page.dart",
+          "packages/ventio_native_client/test/application_runtime/stage095_record_comments_details_integration_test.dart"
         ],
         "disposition": "WAITING_FOR_AGENT_START",
         "detail": "Reserved on main; implementation can start after worker acknowledges. Store/schema adapter remains a Wave03 handoff after S078/S079."
@@ -714,7 +715,8 @@
       "task_id": "W04-S095-DETAIL-UI-003",
       "stage_id": "095",
       "paths": [
-        "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_details_page.dart"
+        "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_details_page.dart",
+        "packages/ventio_native_client/test/application_runtime/stage095_record_comments_details_integration_test.dart"
       ],
       "state": "ACTIVE"
     }
