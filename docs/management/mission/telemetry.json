@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T04:17:32+02:00",
+  "updated_at": "2026-12-06T04:19:55+02:00",
   "candidate": {
     "sha": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
     "tree": "0a500688d90a4595153e675cb63ccc3e8499991e"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:17:32+02:00",
+    "as_of": "2026-12-06T04:19:55+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:17:32+02:00",
-      "latest_progress": "A completed S082 source review and found native effective-time string ordering can misorder microsecond timestamps, blocking rate resolution. Fresh path-claim read confirms B owns local_multiple_currency_service.dart and its tests; assigning B a bounded numeric/normalized ordering fix and A an independent review of the new store job-management APIs. No checks run.",
+      "observed_at": "2026-12-06T04:19:55+02:00",
+      "latest_progress": "Worker A started read-only review of LocalExtensionStore job/schedule management APIs at 1e380a74; worker B started effective-time ordering fix in its reserved currency service/test paths at 04:19:49. No tests/checks run. Coordinator has paused further local_extension_store edits while A reviews the APIs.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -62,20 +62,20 @@
       {
         "slot": 1,
         "id": "/root/wave03_preflight_a",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W03-S078-S079-STORE-MGMT-REVIEW-004",
         "attempt": 1,
         "stage": "078",
-        "started_at": null,
+        "started_at": "2026-12-06T04:19:55+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:17:32+02:00",
+        "observed_at": "2026-12-06T04:19:55+02:00",
         "task_ar": "مراجعة واجهات إدارة الوظائف المحلية على المتجر؛ لا تشغّل الاختبارات.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "Assigned read-only review of coordinator job/schedule visibility and management API; waiting to start.",
+        "latest_progress": "Started read-only store job/schedule API review, source tests NOT_RUN.",
         "owned_paths": [],
         "delivery_at": null,
         "delivery_sha": null
@@ -83,18 +83,18 @@
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W03-S082-EFFECTIVE-TIME-ORDER-003",
         "attempt": 1,
         "stage": "082",
-        "started_at": null,
+        "started_at": "2026-12-06T04:19:49+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:17:32+02:00",
+        "observed_at": "2026-12-06T04:19:55+02:00",
         "task_ar": "إصلاح ترتيب سعر التحويل عند دقة timestamps متفاوتة وإضافة اختبار مصدري؛ دون تشغيله.",
-        "latest_progress": "Assigned effective-rate timestamp-ordering fix on already reserved currency service/test paths; waiting to start.",
+        "latest_progress": "Started S082 lexical effective-time order correction on exact reserved source/test paths; NOT_RUN.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/records/local_multiple_currency_service.dart",
           "packages/ventio_native_client/test/records/stage082_local_multiple_currency_service_test.dart"
@@ -135,8 +135,8 @@
       "request_ar": "حسم تخصيص مسار local_record_repository.dart لدعم تشغيل أفعال S072 ذرياً داخل انتقال S076.",
       "message_ar": "المسار محجوز لـWave04/S098. الخياران على issue #41: الانتظار حتى تحريره صراحةً بعد S098، أو تكليف Wave04 بواجهة S072 transaction-aware ضيقة. لا نعدل الملف قبل القرار."
     },
-    "current_summary_ar": "مراجعة S082 وجدت خللاً في ترتيب التواريخ ذات دقة microseconds؛ أسندت إصلاحه إلى مالك ملفات الخدمة واختباراته. وأسندت مراجعة مستقلة لواجهات إدارة الوظائف.",
-    "next_step_ar": "إصلاح ترتيب الأسعار الفعالة واختباره مصدرياً، ومراجعة واجهات الوظائف، ثم دمج كل ما اجتاز مراجعة المصدر فقط.",
+    "current_summary_ar": "مراجعة واجهات الوظائف وإصلاح ترتيب الأسعار قيد التنفيذ بالتوازي؛ أوقفت تغييرات المتجر أثناء مراجعة A، والفحوص غير مشغّلة.",
+    "next_step_ar": "إكمال مراجعتي S078/S079 وS082، ثم معالجة نتيجة كل منهما ودمج المصدر بعد المراجعة.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -1126,18 +1126,18 @@
       "stage_id": "078",
       "agent_id": "/root/wave03_preflight_a",
       "assignment_at": "2026-12-06T04:17:32+02:00",
-      "start_at": null,
+      "start_at": "2026-12-06T04:19:55+02:00",
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T04:17:32+02:00",
+      "observed_at": "2026-12-06T04:19:55+02:00",
       "base_sha": "1e380a745cce58cd50ef519a2c19fe7ed0d8990a",
       "owned_paths": [],
       "review_paths": [
         "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
         "packages/ventio_native_client/test/application_manager/stage078_local_job_store_migration_test.dart"
       ],
-      "disposition": "WAITING_FOR_READ_ONLY_REVIEW"
+      "disposition": "SOURCE_REVIEW_IN_PROGRESS"
     },
     {
       "task_id": "W03-S082-EFFECTIVE-TIME-ORDER-003",
@@ -1145,18 +1145,18 @@
       "stage_id": "082",
       "agent_id": "/root/wave03_preflight_b",
       "assignment_at": "2026-12-06T04:17:32+02:00",
-      "start_at": null,
+      "start_at": "2026-12-06T04:19:49+02:00",
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T04:17:32+02:00",
+      "observed_at": "2026-12-06T04:19:55+02:00",
       "base_sha": "1e380a745cce58cd50ef519a2c19fe7ed0d8990a",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/records/local_multiple_currency_service.dart",
         "packages/ventio_native_client/test/records/stage082_local_multiple_currency_service_test.dart"
       ],
       "claim_ref": "W03-S082-S083-NATIVE-001",
-      "disposition": "WAITING_FOR_EFFECTIVE_TIME_FIX"
+      "disposition": "IMPLEMENTING"
     }
   ],
   "stage_times": {},
