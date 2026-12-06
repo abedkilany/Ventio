@@ -362,10 +362,14 @@ void main() {
       LocalReportCsvColumn.groupKey(label: 'Region'),
       LocalReportCsvColumn.aggregate(aggregateId: 'count', label: 'Count'),
     ];
+    final context = _testExportContext();
+    Future<LocalReportCsvExportContext> readContext() async => context;
 
     test('S089-WORKFLOW-CANCEL skips the authorized report load', () async {
       var loadCalls = 0;
       final outcome = await const LocalReportCsvExportWorkflow().export(
+        initialContext: context,
+        readCurrentContext: readContext,
         pickDestination: () async => null,
         loadAuthorizedResult: () async {
           loadCalls++;
@@ -394,6 +398,8 @@ void main() {
 
       await expectLater(
         const LocalReportCsvExportWorkflow().export(
+          initialContext: context,
+          readCurrentContext: readContext,
           pickDestination: () async => destination,
           loadAuthorizedResult: () async {
             loadCalls++;
@@ -444,6 +450,8 @@ void main() {
       );
 
       final outcome = await workflow.export(
+        initialContext: context,
+        readCurrentContext: readContext,
         pickDestination: () async {
           order.add('destination');
           return destination;
@@ -493,6 +501,14 @@ void main() {
       final outcome = await LocalReportCsvExportWorkflow(
         publisher: (source, target) async => source.rename(target.path),
       ).export(
+        initialContext: _testExportContext(
+          moduleId: 'sales',
+          reportId: 'invoice_details',
+        ),
+        readCurrentContext: () async => _testExportContext(
+          moduleId: 'sales',
+          reportId: 'invoice_details',
+        ),
         pickDestination: () async => destination,
         loadAuthorizedResult: () async => result,
         columns: const [
@@ -507,6 +523,79 @@ void main() {
       expect(outcome.exportedRows, 2);
     });
 
+    test('S089-CONTEXT rejects a session replacement during destination selection', () async {
+      final directory = await Directory.systemTemp.createTemp('s089-session-');
+      addTearDown(() => directory.delete(recursive: true));
+      final destination = File('${directory.path}/report.csv');
+      var current = context;
+      var loadCalls = 0;
+
+      await expectLater(
+        const LocalReportCsvExportWorkflow().export(
+          initialContext: context,
+          readCurrentContext: () async => current,
+          pickDestination: () async {
+            current = _testExportContext(sessionIdentity: 'session-b');
+            return destination;
+          },
+          loadAuthorizedResult: () async {
+            loadCalls++;
+            return _result(
+              rowCount: 1,
+              groups: const [
+                LocalSampleReportGroup(key: 'North', aggregates: {'count': 1}),
+              ],
+            );
+          },
+          columns: columns,
+        ),
+        throwsA(
+          isA<LocalReportCsvExportFailure>()
+              .having((failure) => failure.stage, 'stage', LocalReportCsvExportFailureStage.context)
+              .having((failure) => failure.cause, 'cause', isA<LocalReportCsvExportContextChanged>()),
+        ),
+      );
+
+      expect(loadCalls, 0);
+      expect(directory.listSync(), isEmpty);
+    });
+
+    test('S089-CONTEXT removes the temporary report after a scope change before publish', () async {
+      final directory = await Directory.systemTemp.createTemp('s089-scope-');
+      addTearDown(() => directory.delete(recursive: true));
+      final destination = File('${directory.path}/report.csv');
+      var current = context;
+      final workflow = LocalReportCsvExportWorkflow(
+        tempWriter: (temporaryFile, bytes) async {
+          await temporaryFile.writeFrom(bytes);
+          current = _testExportContext(scopeIdentity: 'other-scope');
+        },
+      );
+
+      await expectLater(
+        workflow.export(
+          initialContext: context,
+          readCurrentContext: () async => current,
+          pickDestination: () async => destination,
+          loadAuthorizedResult: () async => _result(
+            rowCount: 1,
+            groups: const [
+              LocalSampleReportGroup(key: 'North', aggregates: {'count': 1}),
+            ],
+          ),
+          columns: columns,
+        ),
+        throwsA(
+          isA<LocalReportCsvExportFailure>()
+              .having((failure) => failure.stage, 'stage', LocalReportCsvExportFailureStage.context)
+              .having((failure) => failure.cause, 'cause', isA<LocalReportCsvExportContextChanged>()),
+        ),
+      );
+
+      expect(await destination.exists(), isFalse);
+      expect(directory.listSync(), isEmpty);
+    });
+
     test('S089-WORKFLOW-SERIALIZE failure leaves no destination or partial file', () async {
       final directory = await Directory.systemTemp.createTemp('s089-serialize-');
       addTearDown(() => directory.delete(recursive: true));
@@ -514,6 +603,8 @@ void main() {
 
       await expectLater(
         const LocalReportCsvExportWorkflow().export(
+          initialContext: context,
+          readCurrentContext: readContext,
           pickDestination: () async => destination,
           loadAuthorizedResult: () async => _result(
             rowCount: 1,
@@ -546,6 +637,8 @@ void main() {
 
       await expectLater(
         workflow.export(
+          initialContext: context,
+          readCurrentContext: readContext,
           pickDestination: () async => destination,
           loadAuthorizedResult: () async => _result(
             rowCount: 1,
@@ -571,6 +664,8 @@ void main() {
 
   group('S089 POSIX no-replace publication', () {
     const publisher = PosixNoReplaceReportCsvPublisher();
+    final context = _testExportContext();
+    Future<LocalReportCsvExportContext> readContext() async => context;
     const columns = [
       LocalReportCsvColumn.groupKey(label: 'Region'),
       LocalReportCsvColumn.aggregate(aggregateId: 'count', label: 'Count'),
@@ -593,6 +688,8 @@ void main() {
         final outcome = await LocalReportCsvExportWorkflow(
           publisher: publisher.publish,
         ).export(
+          initialContext: context,
+          readCurrentContext: readContext,
           pickDestination: () async => destination,
           loadAuthorizedResult: () async => report,
           columns: columns,
@@ -630,6 +727,8 @@ void main() {
 
         await expectLater(
           workflow.export(
+            initialContext: context,
+            readCurrentContext: readContext,
             pickDestination: () async => destination,
             loadAuthorizedResult: () async {
               loadCalls++;
@@ -660,6 +759,8 @@ void main() {
   group('S089 Windows no-replace native handoff', () {
     const channel = MethodChannel('ventio/stage089_no_replace_publisher');
     const publisher = WindowsNoReplaceReportCsvPublisher(channel: channel);
+    final context = _testExportContext();
+    Future<LocalReportCsvExportContext> readContext() async => context;
 
     tearDown(() {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -690,6 +791,8 @@ void main() {
       final outcome = await LocalReportCsvExportWorkflow(
         publisher: publisher.publish,
       ).export(
+        initialContext: context,
+        readCurrentContext: readContext,
         pickDestination: () async => destination,
         loadAuthorizedResult: () async => report,
         columns: const [
@@ -726,6 +829,8 @@ void main() {
 
       await expectLater(
         LocalReportCsvExportWorkflow(publisher: publisher.publish).export(
+          initialContext: context,
+          readCurrentContext: readContext,
           pickDestination: () async => destination,
           loadAuthorizedResult: () async => _result(
             rowCount: 1,
@@ -752,6 +857,23 @@ void main() {
     });
   });
 }
+
+LocalReportCsvExportContext _testExportContext({
+  String sessionIdentity = 'session-a',
+  String moduleId = 'example',
+  String scopeIdentity = 'scope-a',
+  String packageVersion = '1.0.0',
+  String reportId = 'summary',
+}) =>
+    LocalReportCsvExportContext(
+      sessionIdentity: sessionIdentity,
+      moduleId: moduleId,
+      scopeIdentity: scopeIdentity,
+      packageVersion: packageVersion,
+      reportId: reportId,
+      reportMetadataIdentity: 'metadata-$reportId',
+      resolvedFilters: const {},
+    );
 
 LocalSampleReportResult _result({
   required int rowCount,

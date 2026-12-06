@@ -247,6 +247,8 @@ class LocalReportCsvExportService {
 
 typedef LocalReportCsvDestinationPicker = Future<File?> Function();
 typedef LocalAuthorizedReportLoader = Future<LocalSampleReportResult> Function();
+typedef LocalReportCsvExportContextReader =
+    Future<LocalReportCsvExportContext> Function();
 typedef LocalReportCsvTempWriter = Future<void> Function(
   RandomAccessFile temporaryFile,
   Uint8List bytes,
@@ -255,6 +257,62 @@ typedef LocalReportCsvFilePublisher = Future<void> Function(
   File source,
   File destination,
 );
+
+/// Immutable context captured when the user starts an export from a report.
+/// [sessionIdentity] must identify the authenticated session instance, not
+/// merely the account name. Scope and metadata identities are canonical,
+/// opaque strings computed by the trusted report UI.
+class LocalReportCsvExportContext {
+  LocalReportCsvExportContext({
+    required this.sessionIdentity,
+    required this.moduleId,
+    required this.scopeIdentity,
+    required this.packageVersion,
+    required this.reportId,
+    required this.reportMetadataIdentity,
+    required Map<String, Object?> resolvedFilters,
+  }) : filtersIdentity = canonicalJson(resolvedFilters),
+       identity = canonicalJson({
+         'session': sessionIdentity,
+         'module': moduleId,
+         'scope': scopeIdentity,
+         'packageVersion': packageVersion,
+         'report': reportId,
+         'reportMetadata': reportMetadataIdentity,
+         'filters': canonicalJson(resolvedFilters),
+       }) {
+    if (sessionIdentity.isEmpty ||
+        moduleId.isEmpty ||
+        scopeIdentity.isEmpty ||
+        packageVersion.isEmpty ||
+        reportId.isEmpty ||
+        reportMetadataIdentity.isEmpty) {
+      throw const FormatException('The report export context is incomplete.');
+    }
+  }
+
+  final String sessionIdentity;
+  final String moduleId;
+  final String scopeIdentity;
+  final String packageVersion;
+  final String reportId;
+  final String reportMetadataIdentity;
+  final String filtersIdentity;
+  final String identity;
+
+  bool matchesResult(LocalSampleReportResult result) =>
+      result.moduleId == moduleId &&
+      result.packageVersion == packageVersion &&
+      result.reportId == reportId &&
+      canonicalJson(result.appliedFilters) == filtersIdentity;
+}
+
+class LocalReportCsvExportContextChanged implements Exception {
+  const LocalReportCsvExportContextChanged();
+
+  @override
+  String toString() => 'The report context changed during export.';
+}
 
 class LocalReportCsvDestinationAlreadyExists implements Exception {
   const LocalReportCsvDestinationAlreadyExists();
@@ -415,6 +473,7 @@ class LocalReportCsvExportOutcome {
 }
 
 enum LocalReportCsvExportFailureStage {
+  context,
   destination,
   loadAuthorizedResult,
   serialize,
@@ -456,6 +515,8 @@ class LocalReportCsvExportWorkflow {
   final LocalReportCsvFilePublisher? publisher;
 
   Future<LocalReportCsvExportOutcome> export({
+    required LocalReportCsvExportContext initialContext,
+    required LocalReportCsvExportContextReader readCurrentContext,
     required LocalReportCsvDestinationPicker pickDestination,
     required LocalAuthorizedReportLoader loadAuthorizedResult,
     required List<LocalReportCsvColumn> columns,
@@ -465,17 +526,33 @@ class LocalReportCsvExportWorkflow {
     var temporaryOwned = false;
     var published = false;
     try {
+      stage = LocalReportCsvExportFailureStage.context;
+      await _requireCurrentContext(initialContext, readCurrentContext);
+
+      stage = LocalReportCsvExportFailureStage.destination;
       final chosenDestination = await pickDestination();
       if (chosenDestination == null) {
         return const LocalReportCsvExportOutcome.cancelled();
       }
+      stage = LocalReportCsvExportFailureStage.context;
+      await _requireCurrentContext(initialContext, readCurrentContext);
       final targetPath = await _validateDestination(chosenDestination);
+      stage = LocalReportCsvExportFailureStage.context;
+      await _requireCurrentContext(initialContext, readCurrentContext);
 
       stage = LocalReportCsvExportFailureStage.loadAuthorizedResult;
       final result = await loadAuthorizedResult();
+      stage = LocalReportCsvExportFailureStage.context;
+      await _requireCurrentContext(initialContext, readCurrentContext);
+      if (!initialContext.matchesResult(result)) {
+        throw const LocalReportCsvExportContextChanged();
+      }
 
       stage = LocalReportCsvExportFailureStage.serialize;
       final bytes = serializer.serialize(result, columns: columns);
+
+      stage = LocalReportCsvExportFailureStage.context;
+      await _requireCurrentContext(initialContext, readCurrentContext);
 
       stage = LocalReportCsvExportFailureStage.publish;
       temporary = File(_temporaryPath(targetPath));
@@ -492,6 +569,9 @@ class LocalReportCsvExportWorkflow {
       } finally {
         await handle.close();
       }
+      stage = LocalReportCsvExportFailureStage.context;
+      await _requireCurrentContext(initialContext, readCurrentContext);
+      stage = LocalReportCsvExportFailureStage.publish;
       // Windows uses MoveFileW; POSIX uses an atomic hard link followed by
       // removal of the temporary name. Both operations preserve an existing
       // destination and publish only the fully flushed report.
@@ -536,6 +616,16 @@ class LocalReportCsvExportWorkflow {
           );
         }
       }
+    }
+  }
+
+  static Future<void> _requireCurrentContext(
+    LocalReportCsvExportContext expected,
+    LocalReportCsvExportContextReader readCurrentContext,
+  ) async {
+    final current = await readCurrentContext();
+    if (current.identity != expected.identity) {
+      throw const LocalReportCsvExportContextChanged();
     }
   }
 
