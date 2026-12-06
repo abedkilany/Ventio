@@ -11,7 +11,7 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T04:05:05+02:00",
+  "updated_at": "2026-12-06T04:06:22+02:00",
   "candidate": {
     "sha": "51709bdfb0218bbaeccc996c0e54d1e00f5e1cce",
     "tree": "b2d8aa978ee0e073901ad3db3402e8af4bb8731b"
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:05:05+02:00",
+    "as_of": "2026-12-06T04:06:22+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,9 +36,9 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:05:05+02:00",
-      "latest_progress": "Fresh main 51709bd, both checkpoints (W03 04:02:15, W04 04:02:21), directives Git blob a8983386, registry rev22 and issue #41 polled. S095 UI audit completed in 2m10s: callback shape/placement match W03 contract, but reviewed store lacks localRecordComments; route test only list/add and UI lacks several denial/error/UTF-8 cases. S085 metadata test source committed locally at ad7fefe9/de8bef93; no tests run. No W03 response yet.",
-      "task_ar": "اكتملت مراجعة واجهة S095، وأضفت اختبارات metadata لـS085 محلياً؛ لم أشغل أي اختبار.",
+      "observed_at": "2026-12-06T04:06:22+02:00",
+      "latest_progress": "Fresh main and issue #41 reread. Corrected the S089 worker path record to the exact reserved service/test paths. Shared S095 audit findings sent to Wave03 under the acknowledged store request (comment 7449686091). S085 metadata test source is local commit ad7fefe9; independent read-only S085 audit is active. No tests or build run.",
+      "task_ar": "حدّثت ملكية مسارات S089 الدقيقة وأرسلت نتائج مراجعة S095 إلى Wave03؛ تدقيق S085 بدأ.",
       "assignment_at": null
     },
     "developers": [
@@ -60,8 +60,8 @@
         "task_ar": "سلّم إصلاح حدّ الخلية واختبارات المصدر دون تشغيلها.",
         "latest_progress": "S089 post-escape cell byte cap and two boundary test cases committed locally at f99fc00a/tree 29ee8329; no checks run.",
         "owned_paths": [
-          "packages/ventio_native_client/lib/src/application_runtime/stage089_report_csv_exporter.dart",
-          "packages/ventio_native_client/test/application_runtime/stage089_report_csv_exporter_test.dart"
+          "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
+          "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
         ],
         "delivery_at": "2026-12-06T03:58:55+02:00"
       },
@@ -88,20 +88,20 @@
       {
         "slot": 3,
         "id": "/root/w04_preflight_s098",
-        "status": "DONE",
-        "task_id": "W04-S095-UI-SOURCE-AUDIT-004",
+        "status": "ACTIVE",
+        "task_id": "W04-S085-META-SOURCE-AUDIT-002",
         "attempt": 1,
-        "stage": "095",
-        "assignment_at": "2026-12-06T04:00:31+02:00",
-        "started_at": null,
+        "stage": "085",
+        "assignment_at": "2026-12-06T04:05:05+02:00",
+        "started_at": "2026-12-06T04:05:52+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:05:05+02:00",
+        "observed_at": "2026-12-06T04:06:22+02:00",
         "worktree": "/workspace/Ventio-W04-s088-s089",
         "branch": "wave04-s088-s089",
-        "task_ar": "اكتملت مراجعة واجهة S095؛ دمجها ينتظر خدمة Wave03.",
-        "latest_progress": "S095 UI source audit complete in 2m10s. Page callback binding and placement match confirmed API, but service absent from reviewed store commit; route test only list/add; UI lacks edit/delete denial/error and UTF-8 bounds coverage. No checks.",
+        "task_ar": "يدقق metadata واختباراته قراءة فقط مقابل متطلبات S085؛ لا تعديل ولا تشغيل أدوات.",
+        "latest_progress": "Started read-only review of isolated S085 draft/test at 04:05:52 Beirut; no edits/checks.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T04:04:13+02:00",
         "delivery_sha": "64a2ce8325cc0125fb1276841315f898bf89d8bf",
@@ -115,8 +115,8 @@
       "requested_at": null,
       "stage_id": null
     },
-    "current_summary_ar": "التكامل ينتظر عقد Wave03؛ اكتملت مراجعتا S084/S086/S095، وتسليم S089 المحلي بانتظار مراجعة المنسق.",
-    "next_step_ar": "أراجع S089/S098، وأطلب مراجعة مستقلة لاختبار S085؛ أتابع استجابة Wave03 ومهلة 180 ثانية.",
+    "current_summary_ar": "مراجعة S095 تؤكد موضع الواجهة، وتنتظر تنفيذ واجهة التخزين؛ يجري تدقيق S085 مستقلاً.",
+    "next_step_ar": "استلام تدقيق S085، ومراجعة المصدرين S089/S098، ومواصلة handoff S084/S095.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -167,11 +167,11 @@
     ],
     "observation_kind": "COORDINATOR_DELIVERY_REVIEW_HEARTBEAT",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T04:05:05+02:00",
+    "observed_at": "2026-12-06T04:06:22+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:05:05+02:00",
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449638350",
+      "checked_at": "2026-12-06T04:06:22+02:00",
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449686091",
       "open_requests": [
         {
           "id": "W04-S095-S098-STORE-001",
@@ -179,7 +179,7 @@
           "to": "Wave03",
           "status": "ACKNOWLEDGED",
           "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449031571",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449300194"
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449686091"
         },
         {
           "id": "W04-S098-IDENTITY-001",
