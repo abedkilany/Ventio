@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 35,
+  "revision": 40,
   "events": [
     {
       "sequence": 1,
@@ -643,6 +643,101 @@
       ],
       "decision_ref": "https://github.com/abedkilany/Ventio/commit/f991e0574ef36e28de1a327ab5f513a12d3f6639",
       "reason": "Source review confirms visual declarative editing, version/DocType preservation, authorized current-scope preview, nested child-field policy resolution, in-transaction field and child-field permission recheck on package save, persistence/reopen/export wiring, and bounded text/table/page metadata. Regression sources are authored and NOT_RUN; no S091/S092 scope."
+    },
+    {
+      "sequence": 36,
+      "event_id": "FINAL16-I02-S081-DELIVERY-001",
+      "wave_id": "FINAL16-I02",
+      "stage_id": "081",
+      "status": "IMPLEMENTATION_DELIVERED",
+      "authority": "COORDINATOR",
+      "recorded_at": "2026-12-06T20:30:05+02:00",
+      "candidate_sha": "22b80425c3416ccbbb1a2d10e8ff5c795db8f51b",
+      "candidate_tree": "e1bef6a500278d368016be47e12464913f816789",
+      "criteria_ref": "https://github.com/abedkilany/Ventio/blob/22b80425c3416ccbbb1a2d10e8ff5c795db8f51b/VENTIO_ROADMAP.md#L1038-L1047",
+      "test_source_refs": [
+        "https://github.com/abedkilany/Ventio/blob/22b80425c3416ccbbb1a2d10e8ff5c795db8f51b/packages/ventio_native_client/test/notifications/stage081_local_notification_repository_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/22b80425c3416ccbbb1a2d10e8ff5c795db8f51b/packages/ventio_native_client/test/notifications/stage081_notification_store_integration_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/22b80425c3416ccbbb1a2d10e8ff5c795db8f51b/packages/ventio_native_client/test/jobs/stage079_local_schedule_test.dart"
+      ],
+      "decision_ref": "https://github.com/abedkilany/Ventio/blob/22b80425c3416ccbbb1a2d10e8ff5c795db8f51b/docs/evidence/mission/2026-12-06/final16-integration-batch02-resume-closure.md",
+      "reason": "S081 recipient-scoped bounded inbox, item quarantine, action-kind validation, atomic S079 occurrence proof, leased-job proof, canonical target read and stale navigation controls are source-reviewed; regression sources are present and NOT_RUN. Programming delivery only; no tests or product verification were run, and acceptance remains unchanged."
+    },
+    {
+      "sequence": 37,
+      "event_id": "FINAL16-I02-S088-DELIVERY-001",
+      "wave_id": "FINAL16-I02",
+      "stage_id": "088",
+      "status": "IMPLEMENTATION_DELIVERED",
+      "authority": "COORDINATOR",
+      "recorded_at": "2026-12-06T20:30:05+02:00",
+      "candidate_sha": "22b80425c3416ccbbb1a2d10e8ff5c795db8f51b",
+      "candidate_tree": "e1bef6a500278d368016be47e12464913f816789",
+      "criteria_ref": "https://github.com/abedkilany/Ventio/blob/22b80425c3416ccbbb1a2d10e8ff5c795db8f51b/VENTIO_ROADMAP.md#L1117-L1126",
+      "test_source_refs": [
+        "https://github.com/abedkilany/Ventio/blob/22b80425c3416ccbbb1a2d10e8ff5c795db8f51b/packages/ventio_native_client/test/final16/b/stage088_dashboard_layout_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/22b80425c3416ccbbb1a2d10e8ff5c795db8f51b/packages/ventio_native_client/test/final16/b/stage088_dashboard_editor_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/22b80425c3416ccbbb1a2d10e8ff5c795db8f51b/packages/ventio_native_client/test/final16/b/stage088_dashboard_composition_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/22b80425c3416ccbbb1a2d10e8ff5c795db8f51b/packages/ventio_native_client/test/final16/b/stage088_dashboard_page_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/22b80425c3416ccbbb1a2d10e8ff5c795db8f51b/packages/ventio_native_client/test/final16/b/stage088_dashboard_store_integration_test.dart"
+      ],
+      "decision_ref": "https://github.com/abedkilany/Ventio/blob/22b80425c3416ccbbb1a2d10e8ff5c795db8f51b/docs/evidence/mission/2026-12-06/final16-integration-batch02-resume-closure.md",
+      "reason": "S088 kind-specific package catalog, S087 KPI composition, typed filter authoring, trusted layout save/load validation and stale-result guards are source-reviewed; regression sources are present and NOT_RUN. Programming delivery only; no tests or product verification were run, and acceptance remains unchanged."
+    },
+    {
+      "sequence": 38,
+      "event_id": "FINAL16-I02-S089-DELIVERY-001",
+      "wave_id": "FINAL16-I02",
+      "stage_id": "089",
+      "status": "IMPLEMENTATION_DELIVERED",
+      "authority": "COORDINATOR",
+      "recorded_at": "2026-12-06T20:30:05+02:00",
+      "candidate_sha": "22b80425c3416ccbbb1a2d10e8ff5c795db8f51b",
+      "candidate_tree": "e1bef6a500278d368016be47e12464913f816789",
+      "criteria_ref": "https://github.com/abedkilany/Ventio/blob/22b80425c3416ccbbb1a2d10e8ff5c795db8f51b/VENTIO_ROADMAP.md#L1128-L1137",
+      "test_source_refs": [
+        "https://github.com/abedkilany/Ventio/blob/22b80425c3416ccbbb1a2d10e8ff5c795db8f51b/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
+      ],
+      "decision_ref": "https://github.com/abedkilany/Ventio/blob/22b80425c3416ccbbb1a2d10e8ff5c795db8f51b/docs/evidence/mission/2026-12-06/final16-integration-batch02-resume-closure.md",
+      "reason": "S089 pins live session, module, scope, package/report metadata and canonical filters across confirmation, filename destination selection, reauthorization, reload and atomic publication; calculated outputs and formula-safe CSV are source-reviewed; regression sources are present and NOT_RUN. Programming delivery only; no tests or product verification were run, and acceptance remains unchanged."
+    },
+    {
+      "sequence": 39,
+      "event_id": "FINAL16-I02-S091-DELIVERY-001",
+      "wave_id": "FINAL16-I02",
+      "stage_id": "091",
+      "status": "IMPLEMENTATION_DELIVERED",
+      "authority": "COORDINATOR",
+      "recorded_at": "2026-12-06T20:30:05+02:00",
+      "candidate_sha": "22b80425c3416ccbbb1a2d10e8ff5c795db8f51b",
+      "candidate_tree": "e1bef6a500278d368016be47e12464913f816789",
+      "criteria_ref": "https://github.com/abedkilany/Ventio/blob/22b80425c3416ccbbb1a2d10e8ff5c795db8f51b/VENTIO_ROADMAP.md#L1150-L1159",
+      "test_source_refs": [
+        "https://github.com/abedkilany/Ventio/blob/22b80425c3416ccbbb1a2d10e8ff5c795db8f51b/packages/ventio_core/test/stage091_print_template_catalog_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/22b80425c3416ccbbb1a2d10e8ff5c795db8f51b/packages/ventio_native_client/test/application_manager/stage091_print_template_state_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/22b80425c3416ccbbb1a2d10e8ff5c795db8f51b/packages/ventio_native_client/test/application_runtime/stage091_optional_template_state_test.dart"
+      ],
+      "decision_ref": "https://github.com/abedkilany/Ventio/blob/22b80425c3416ccbbb1a2d10e8ff5c795db8f51b/docs/evidence/mission/2026-12-06/final16-integration-batch02-resume-closure.md",
+      "reason": "S091 optional template failures are isolated after record authorization; packaged and per-user defaults, versioned catalog publication from editable drafts, field compatibility and session-pinned instance state are source-reviewed; regression sources are present and NOT_RUN. Programming delivery only; no tests or product verification were run, and acceptance remains unchanged."
+    },
+    {
+      "sequence": 40,
+      "event_id": "FINAL16-I02-S096-DELIVERY-001",
+      "wave_id": "FINAL16-I02",
+      "stage_id": "096",
+      "status": "IMPLEMENTATION_DELIVERED",
+      "authority": "COORDINATOR",
+      "recorded_at": "2026-12-06T20:30:05+02:00",
+      "candidate_sha": "22b80425c3416ccbbb1a2d10e8ff5c795db8f51b",
+      "candidate_tree": "e1bef6a500278d368016be47e12464913f816789",
+      "criteria_ref": "https://github.com/abedkilany/Ventio/blob/22b80425c3416ccbbb1a2d10e8ff5c795db8f51b/VENTIO_ROADMAP.md#L1207-L1216",
+      "test_source_refs": [
+        "https://github.com/abedkilany/Ventio/blob/22b80425c3416ccbbb1a2d10e8ff5c795db8f51b/packages/ventio_native_client/test/records/stage096_internal_note_repository_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/22b80425c3416ccbbb1a2d10e8ff5c795db8f51b/packages/ventio_native_client/test/records/stage096_internal_note_store_integration_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/22b80425c3416ccbbb1a2d10e8ff5c795db8f51b/packages/ventio_native_client/test/application_runtime/stage096_internal_note_text_test.dart"
+      ],
+      "decision_ref": "https://github.com/abedkilany/Ventio/blob/22b80425c3416ccbbb1a2d10e8ff5c795db8f51b/docs/evidence/mission/2026-12-06/final16-integration-batch02-resume-closure.md",
+      "reason": "S096 session-pinned note/audit transactions, explicit audience/read/export/manage permissions, author-only mutation, bounded reads, safe text and stale UI clearing are source-reviewed; regression sources are present and NOT_RUN. Programming delivery only; no tests or product verification were run, and acceptance remains unchanged."
     }
   ],
   "candidate_observation": {
