@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T08:04:27+02:00",
+  "updated_at": "2026-12-06T08:06:20+02:00",
   "candidate": {
-    "sha": "6eef60e198d93a5a13979a1fbda1dec10cb0bc7f",
-    "tree": "f83a65ba129fd85191d61d658ecda94f9a3748c8"
+    "sha": "deabf852763ffbd6070f185f5b20592be5375fcb",
+    "tree": "48cd3487ab13b1af12211b5051b22f2b598f4cc8"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "6eef60e198d93a5a13979a1fbda1dec10cb0bc7f",
-    "candidate_tree": "f83a65ba129fd85191d61d658ecda94f9a3748c8",
+    "candidate_sha": "deabf852763ffbd6070f185f5b20592be5375fcb",
+    "candidate_tree": "48cd3487ab13b1af12211b5051b22f2b598f4cc8",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T08:04:27+02:00",
+    "as_of": "2026-12-06T08:06:20+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T08:04:27+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T08:04:27+02:00",
-      "latest_progress": "A راجعت ملفات task S080 وأكدت إمكان إدخال baseline جزئي بعد غياب blockers بالموديلات/repository (لكن لا store/UI/migration/adaptor). C سلّمت commit rebase 9bbc4e0 على 977 مع نفس 4 المسارات فقط. B راجعت S079: candidate good with worker cancellation side-effect limitation, no main baseline. أقررت مسارات report_metadata/extension_bundle لـW04 في checkpoint.",
+      "observed_at": "2026-12-06T08:06:20+02:00",
+      "latest_progress": "Integrated C/A-reviewed 4-file S080 task core baseline from 9bbc4e0 onto fresh main; test source inventory updated with 12 NOT_RUN test definitions. This is partial source only. report_metadata/extension_bundle path release was published, Wave04 informed, no response yet. No stage registry event.",
       "task_ar": "مراجعة projection المعتمد ثم تمرير filters المعلنة وعرض detail/summary عبر read mask الحالي، وإضافة regressions للصفحة.",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/tasks/local_task_models.dart",
@@ -59,11 +59,11 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:04:27+02:00",
+        "observed_at": "2026-12-06T08:06:20+02:00",
         "task_ar": "نقل فحوص الهوية والصلاحية العامة قبل استعلام instance لتقليل إفشاء وجود المعرف؛ بلا تشغيل.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "انتهت المراجعة 08:03:03؛ يمكن إدخال native baseline كجزء فقط؛ لا LocalExtensionStore/adapter/migration/UI، NOT_RUN.",
+        "latest_progress": "راجعت المصدر S080 وخلصت عند 08:03:03؛ baseline native قابل للدمج الجزئي، دون store/composition/adaptor/migration.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T07:32:19+02:00",
         "delivery_sha": "82c8cebd8a71ae7e8eeb35ab04ab657a8491d4b7"
@@ -80,9 +80,9 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:04:27+02:00",
+        "observed_at": "2026-12-06T08:06:20+02:00",
         "task_ar": "مراجعة مستقلة لمسودة page/projector والاختبارات المصدرية دون تشغيل.",
-        "latest_progress": "انتهت المراجعة 08:02:44؛ fixes سليمة لمصدر scheduler، لكن احتمال external side effect لworker leased وغياب baseline/S078 gates.",
+        "latest_progress": "راجعت S079 عند 08:02:44؛ fix صحيح مع قيد worker cancellation الخارجي، source لم يدخل main.",
         "owned_paths": [
           "packages/ventio_core/test/stage077_approval_policy_test.dart"
         ],
@@ -101,8 +101,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:04:27+02:00",
-        "latest_progress": "سلّمت branch 9bbc4e0/tree 0c8053da على base 977759، 4 مسارات S080 فقط، لا فحوص/دفع.",
+        "observed_at": "2026-12-06T08:06:20+02:00",
+        "latest_progress": "سلّمت baseline partial 9bbc4e0 على main، والـCoordinator دمجها عند deabf852؛ لا فحوص.",
         "task_ar": "كتابة تصحيح adapter الإنتاجي واختبار LocalExtensionStore.tasks على المسارين المحجوزين؛ workflow target يعتمد S076.",
         "worktree": "/workspace/w03-s080-s081",
         "branch": "wave03-s080-s081",
@@ -121,8 +121,8 @@
       "requested_at": "2026-12-06T07:47:16+02:00",
       "message_ar": "لا رد Lead على قرارات S076 transaction-aware S072، S078 handler scope، S077 trusted approval-policy source؛ مفصلة في #41. استمرار التنفيذ المستقل."
     },
-    "current_summary_ar": "main الحالي يحمل تقرير W04 تازه؛ registry يبقى 24. Wave03 مسجلة 2/8 فقط (S082/S083)، الإجمالي 77/99 والقبول 55/99. S080 native task core 4-file source baseline تمت مراجعته من A ومهيأ لدمج جزئي. S076/S077/S078 gates ما زالت قائمة؛ S079 candidate محلي فقط.",
-    "next_step_ar": "دمج baseline native S080 الجزئي فقط على fresh main مع اختباره مكتوباً NOT_RUN ودون registry؛ إرسال release path لـW04 بعد checkpoint ناجح. متابعة قرارات Lead وreview workers. لا اعتماد كامل S080 قبل LocalExtensionStore/target adapter/migration وS076/S078.",
+    "current_summary_ar": "main deabf852 now contains S080 task models/repository/service/repository tests as a partial baseline; A reviewed with no core blocker. Wave03 remains 2/8 deliveries (S082/S083 only), overall 77/99, accepted 55/99. S080 still needs store/migration/real target adapter and S076/S078 dependencies. S076/S077/S078 decisions still open; S079 source candidate still not integrated.",
+    "next_step_ar": "Complete S080 store target adapter/composition after authorized path reservation; receive A/B/C reviews and integrate only safe partial sources. Follow up on Lead and Wave04 decisions. Keep S080 uncredited and all tests NOT_RUN; no build/verification.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -170,7 +170,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T08:04:27+02:00",
+      "checked_at": "2026-12-06T08:06:20+02:00",
       "open_requests": [
         {
           "id": "W03-S084-PROJECTION-SIGNATURE-040",
@@ -236,7 +236,7 @@
           "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452711778"
         }
       ],
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452711778"
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452741769"
     },
     "interruptions": [
       {
@@ -790,8 +790,8 @@
     {
       "stage_id": "080",
       "status": "BLOCKED",
-      "updated_at": "2026-12-06T08:04:27+02:00",
-      "detail": "Native task models/repository/service and repository tests are prepared on a fresh-main-based 4-path commit 9bbc4e0; A source review found no blockers in these paths. Coordinator integrating partial source. Store/composition/real target adapter/migration and S076/S078 prerequisites still absent; tests NOT_RUN."
+      "updated_at": "2026-12-06T08:06:20+02:00",
+      "detail": "Four native task files (models/repository/service/repository tests) integrated at deabf852763ffbd6070f185f5b20592be5375fcb after A review. Twelve authored test definitions are in source inventory, NOT_RUN. LocalExtensionStore composition, migration, concrete target access adapter/UI and hard S076/S078 prerequisites still missing; S080 not delivered."
     },
     {
       "stage_id": "081",
@@ -2521,10 +2521,10 @@
       "agent_id": "/root",
       "assignment_at": "2026-12-06T08:04:27+02:00",
       "start_at": "2026-12-06T08:04:27+02:00",
-      "delivery_at": null,
-      "review_at": null,
-      "integration_at": null,
-      "observed_at": "2026-12-06T08:04:27+02:00",
+      "delivery_at": "2026-12-06T08:06:20+02:00",
+      "review_at": "2026-12-06T08:06:20+02:00",
+      "integration_at": "2026-12-06T08:06:20+02:00",
+      "observed_at": "2026-12-06T08:06:20+02:00",
       "base_sha": "efc63a48fac29a490bf86ace3202c59f0571cbff",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/tasks/local_task_models.dart",
@@ -2532,8 +2532,11 @@
         "packages/ventio_native_client/lib/src/tasks/local_task_service.dart",
         "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart"
       ],
-      "disposition": "INTEGRATION_REVIEW_PENDING",
-      "task_ar": "مراجعة وإدخال baseline جزئي لـS080 native task source على main حديث؛ لا stage delivery."
+      "disposition": "INTEGRATED_PARTIAL_SOURCE_NO_STAGE_DELIVERY",
+      "task_ar": "مراجعة وإدخال baseline جزئي لـS080 native task source على main حديث؛ لا stage delivery.",
+      "candidate_sha": "deabf852763ffbd6070f185f5b20592be5375fcb",
+      "candidate_tree": "48cd3487ab13b1af12211b5051b22f2b598f4cc8",
+      "evidence": "Integrated only four reviewed S080 paths from source commit 9bbc4e0f0938a644918bc101a2f4117edec8e9ce on fresh main. A reviewed native task core; exact test blob 199d56945ea0ef1e5f75add0ec1152e2274c04b7. Added 12 source definitions to inventory, all NOT_RUN. Store/composition/real target adapter/migration and S076/S078 prereqs remain; no registry delivery."
     }
   ],
   "stage_times": {},
@@ -3154,6 +3157,162 @@
       "test_name": "Legacy and partial action graph references are handled safely",
       "source_sha": "78df4fc737656f673cde599e7e818d3f8217d367",
       "source_ref": "https://github.com/abedkilany/Ventio/blob/cbfb6b25a6604216d6cd64d6dd47727c259ff202/packages/ventio_core/test/stage076_workflow_contract_test.dart",
+      "new_or_materially_updated": "NEW",
+      "result_status": "NOT_RUN",
+      "result_reason": "D-W02-010"
+    },
+    "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart::record and workflow targets round-trip as immutable references": {
+      "case_id": "S080-CORE01",
+      "key": "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart::record and workflow targets round-trip as immutable references",
+      "stage_id": "080",
+      "package": "ventio_native_client",
+      "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart",
+      "test_name": "record and workflow targets round-trip as immutable references",
+      "source_sha": "199d56945ea0ef1e5f75add0ec1152e2274c04b7",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/deabf852763ffbd6070f185f5b20592be5375fcb/packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart",
+      "new_or_materially_updated": "NEW",
+      "result_status": "NOT_RUN",
+      "result_reason": "D-W02-010"
+    },
+    "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart::create, reassign and complete persist ordered lifecycle history": {
+      "case_id": "S080-CORE02",
+      "key": "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart::create, reassign and complete persist ordered lifecycle history",
+      "stage_id": "080",
+      "package": "ventio_native_client",
+      "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart",
+      "test_name": "create, reassign and complete persist ordered lifecycle history",
+      "source_sha": "199d56945ea0ef1e5f75add0ec1152e2274c04b7",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/deabf852763ffbd6070f185f5b20592be5375fcb/packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart",
+      "new_or_materially_updated": "NEW",
+      "result_status": "NOT_RUN",
+      "result_reason": "D-W02-010"
+    },
+    "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart::repeated create is idempotent and changed payload is rejected": {
+      "case_id": "S080-CORE03",
+      "key": "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart::repeated create is idempotent and changed payload is rejected",
+      "stage_id": "080",
+      "package": "ventio_native_client",
+      "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart",
+      "test_name": "repeated create is idempotent and changed payload is rejected",
+      "source_sha": "199d56945ea0ef1e5f75add0ec1152e2274c04b7",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/deabf852763ffbd6070f185f5b20592be5375fcb/packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart",
+      "new_or_materially_updated": "NEW",
+      "result_status": "NOT_RUN",
+      "result_reason": "D-W02-010"
+    },
+    "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart::create replay keeps its original assignee after reassignment": {
+      "case_id": "S080-CORE04",
+      "key": "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart::create replay keeps its original assignee after reassignment",
+      "stage_id": "080",
+      "package": "ventio_native_client",
+      "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart",
+      "test_name": "create replay keeps its original assignee after reassignment",
+      "source_sha": "199d56945ea0ef1e5f75add0ec1152e2274c04b7",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/deabf852763ffbd6070f185f5b20592be5375fcb/packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart",
+      "new_or_materially_updated": "NEW",
+      "result_status": "NOT_RUN",
+      "result_reason": "D-W02-010"
+    },
+    "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart::assigned user sees only their tasks and needs update permission to complete": {
+      "case_id": "S080-CORE05",
+      "key": "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart::assigned user sees only their tasks and needs update permission to complete",
+      "stage_id": "080",
+      "package": "ventio_native_client",
+      "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart",
+      "test_name": "assigned user sees only their tasks and needs update permission to complete",
+      "source_sha": "199d56945ea0ef1e5f75add0ec1152e2274c04b7",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/deabf852763ffbd6070f185f5b20592be5375fcb/packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart",
+      "new_or_materially_updated": "NEW",
+      "result_status": "NOT_RUN",
+      "result_reason": "D-W02-010"
+    },
+    "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart::task owner can read a task assigned to another active local user": {
+      "case_id": "S080-CORE06",
+      "key": "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart::task owner can read a task assigned to another active local user",
+      "stage_id": "080",
+      "package": "ventio_native_client",
+      "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart",
+      "test_name": "task owner can read a task assigned to another active local user",
+      "source_sha": "199d56945ea0ef1e5f75add0ec1152e2274c04b7",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/deabf852763ffbd6070f185f5b20592be5375fcb/packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart",
+      "new_or_materially_updated": "NEW",
+      "result_status": "NOT_RUN",
+      "result_reason": "D-W02-010"
+    },
+    "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart::an unrelated authorized local user cannot read another task": {
+      "case_id": "S080-CORE07",
+      "key": "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart::an unrelated authorized local user cannot read another task",
+      "stage_id": "080",
+      "package": "ventio_native_client",
+      "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart",
+      "test_name": "an unrelated authorized local user cannot read another task",
+      "source_sha": "199d56945ea0ef1e5f75add0ec1152e2274c04b7",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/deabf852763ffbd6070f185f5b20592be5375fcb/packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart",
+      "new_or_materially_updated": "NEW",
+      "result_status": "NOT_RUN",
+      "result_reason": "D-W02-010"
+    },
+    "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart::revoked target access redacts links and blocks task mutations": {
+      "case_id": "S080-CORE08",
+      "key": "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart::revoked target access redacts links and blocks task mutations",
+      "stage_id": "080",
+      "package": "ventio_native_client",
+      "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart",
+      "test_name": "revoked target access redacts links and blocks task mutations",
+      "source_sha": "199d56945ea0ef1e5f75add0ec1152e2274c04b7",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/deabf852763ffbd6070f185f5b20592be5375fcb/packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart",
+      "new_or_materially_updated": "NEW",
+      "result_status": "NOT_RUN",
+      "result_reason": "D-W02-010"
+    },
+    "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart::inaccessible target cannot be used to create a task": {
+      "case_id": "S080-CORE09",
+      "key": "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart::inaccessible target cannot be used to create a task",
+      "stage_id": "080",
+      "package": "ventio_native_client",
+      "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart",
+      "test_name": "inaccessible target cannot be used to create a task",
+      "source_sha": "199d56945ea0ef1e5f75add0ec1152e2274c04b7",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/deabf852763ffbd6070f185f5b20592be5375fcb/packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart",
+      "new_or_materially_updated": "NEW",
+      "result_status": "NOT_RUN",
+      "result_reason": "D-W02-010"
+    },
+    "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart::stale task revision cannot overwrite a newer assignment": {
+      "case_id": "S080-CORE10",
+      "key": "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart::stale task revision cannot overwrite a newer assignment",
+      "stage_id": "080",
+      "package": "ventio_native_client",
+      "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart",
+      "test_name": "stale task revision cannot overwrite a newer assignment",
+      "source_sha": "199d56945ea0ef1e5f75add0ec1152e2274c04b7",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/deabf852763ffbd6070f185f5b20592be5375fcb/packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart",
+      "new_or_materially_updated": "NEW",
+      "result_status": "NOT_RUN",
+      "result_reason": "D-W02-010"
+    },
+    "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart::history write failure rolls back the task mutation": {
+      "case_id": "S080-CORE11",
+      "key": "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart::history write failure rolls back the task mutation",
+      "stage_id": "080",
+      "package": "ventio_native_client",
+      "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart",
+      "test_name": "history write failure rolls back the task mutation",
+      "source_sha": "199d56945ea0ef1e5f75add0ec1152e2274c04b7",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/deabf852763ffbd6070f185f5b20592be5375fcb/packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart",
+      "new_or_materially_updated": "NEW",
+      "result_status": "NOT_RUN",
+      "result_reason": "D-W02-010"
+    },
+    "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart::tasks and lifecycle history survive reopening the local database": {
+      "case_id": "S080-CORE12",
+      "key": "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart::tasks and lifecycle history survive reopening the local database",
+      "stage_id": "080",
+      "package": "ventio_native_client",
+      "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart",
+      "test_name": "tasks and lifecycle history survive reopening the local database",
+      "source_sha": "199d56945ea0ef1e5f75add0ec1152e2274c04b7",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/deabf852763ffbd6070f185f5b20592be5375fcb/packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart",
       "new_or_materially_updated": "NEW",
       "result_status": "NOT_RUN",
       "result_reason": "D-W02-010"
