@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T03:37:06+02:00",
+  "updated_at": "2026-12-06T03:38:27+02:00",
   "candidate": {
     "sha": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
     "tree": "0a500688d90a4595153e675cb63ccc3e8499991e"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T03:37:06+02:00",
+    "as_of": "2026-12-06T03:38:27+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T03:37:06+02:00",
-      "latest_progress": "Read-only reviews completed: A approved schedule-generation/DST fix; B identified the S083 trusted-metadata facade gap and confirmed v28 schema/auth integration, noting migration test coverage now added; C found no S080 getTask blocker and suggested owner-access test. Follow-up tasks assigned; C started owner-access test at 03:37:05+02. Root continues integration.",
+      "observed_at": "2026-12-06T03:38:27+02:00",
+      "latest_progress": "A completed read-only app lifecycle/migration review (52s): safe fail-closed gating; noted logout close can race an in-flight handler and test covers fresh v28 creation, not populated v27 upgrade. B started trusted aggregate metadata port authoring at 03:37:52+02. C delivered S080 owner/unassigned-member tests at 03:37:49+02, NOT_RUN. Issue #41 latest remains Wave03's compatibility ACK; no new inbound request.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -63,19 +63,19 @@
         "slot": 1,
         "id": "/root/wave03_preflight_a",
         "status": "WAITING",
-        "task_id": "W03-S078-APP-LIFECYCLE-REVIEW-001",
-        "attempt": 1,
+        "task_id": "W03-S078-S079-INTEGRATION-REVIEW-002",
+        "attempt": 2,
         "stage": "078",
         "started_at": null,
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:37:06+02:00",
+        "observed_at": "2026-12-06T03:38:27+02:00",
         "task_ar": "سلّم S078/S079 محلياً؛ الاختبارات لم تُشغّل، والربط المركزي متبقٍ.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "Follow-up assignment sent; waiting for actual start heartbeat.",
+        "latest_progress": "Completed read-only app lifecycle review. Waiting for coordinator's next source candidate after root paths are committed for integrated source review; no edits/checks.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/jobs/**",
           "packages/ventio_native_client/test/jobs/**"
@@ -86,18 +86,18 @@
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W03-S083-AGGREGATE-METADATA-PORT-001",
         "attempt": 1,
         "stage": "083",
-        "started_at": null,
+        "started_at": "2026-12-06T03:37:52+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:37:06+02:00",
+        "observed_at": "2026-12-06T03:38:27+02:00",
         "task_ar": "تم دمج عقود S082/S083؛ الربط التشغيلي والتدقيق التاريخي قيد الاستكمال.",
-        "latest_progress": "Follow-up assignment sent; waiting for actual start heartbeat.",
+        "latest_progress": "Started safe aggregate metadata-port authoring on isolated S083 service/test paths; root will integrate LocalExtensionStore metadata resolver. No checks.",
         "owned_paths": [
           "packages/ventio_core/lib/src/multiple_currencies.dart",
           "packages/ventio_core/test/stage082_multiple_currencies_test.dart",
@@ -110,17 +110,17 @@
       {
         "slot": 3,
         "id": "/root/wave03_preflight_c",
-        "status": "ACTIVE",
-        "task_id": "W03-S080-OWNER-ACCESS-TEST-001",
+        "status": "WAITING",
+        "task_id": "W03-S081-PREREQ-WAIT-002",
         "attempt": 1,
-        "stage": "080",
-        "started_at": "2026-12-06T03:37:05+02:00",
+        "stage": "081",
+        "started_at": null,
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:37:06+02:00",
-        "latest_progress": "Started owner-allowed and unassigned-member denial source tests on the exact S080 test file; no production source edits or checks.",
+        "observed_at": "2026-12-06T03:38:27+02:00",
+        "latest_progress": "C delivered S080 owner/other-member source tests. S081 remains blocked until canonical S079 and S080 registry events exist on main; next action is source prep after those events.",
         "task_ar": "استأنف S080 في مساحة مستقلة؛ S081 ينتظر عقد المجدول.",
         "worktree": "/workspace/w03-s080-s081",
         "branch": "wave03-s080-s081",
@@ -132,8 +132,8 @@
       "status": "NONE",
       "message_ar": "لا قرار مطلوب؛ لا تزال Wave04 handoff W04-S095-S098 acknowledged ومجدولة بعد عملية S078/S079 المشتركة."
     },
-    "current_summary_ar": "انتهت المراجعات: إصلاح scheduler بلا مانع، S080 بلا مانع حالي، وظهر مانع واجهة S083 تحتاج metadata موثوقة. عُيّنت متابعات مستقلة لاختبار owner وواجهة التجميع، وبدأ C متابعة S080.",
-    "next_step_ar": "انتظار مراجعة دورة حياة التطبيق وإكمال اختبار الترحيل؛ دمج واجهة S083 الآمنة مع resolver من metadata الفعالة، ثم مراجعة/تثبيت تغييرات المنسق قبل الدفع.",
+    "current_summary_ar": "راجع A دورة حياة runner واختبار الترحيل: لا مانع، مع ملاحظة انتظار close عند تسجيل الخروج وتغطية v27. بدأ B واجهة metadata موثوقة لـS083. سلّم C اختبار مساري owner والعضو غير المعيّن؛ الاختبارات لم تُشغّل.",
+    "next_step_ar": "تحديث logout ليُنتظر إغلاق runner قبل إبطال الهوية، توسيع اختبار ترحيل v27، مراجعة واجهة metadata عند تسليمها، ثم دمج S078/S079/S080/S082/S083 بعد إعادة الأساس إلى main الطازج.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -181,7 +181,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T03:37:06+02:00",
+      "checked_at": "2026-12-06T03:38:27+02:00",
       "open_requests": [
         {
           "id": "W04-S083-001",
@@ -822,7 +822,10 @@
         "packages/ventio_native_client/lib/main.dart",
         "packages/ventio_native_client/test/application_manager/stage078_local_job_store_migration_test.dart"
       ],
-      "disposition": "ASSIGNED_WAITING_FOR_START"
+      "disposition": "REVIEWED_NO_BLOCKER",
+      "delivery_at": "2026-12-06T03:37:45+02:00",
+      "review_at": "2026-12-06T03:37:45+02:00",
+      "latest_progress": "52s read-only review: fail-closed trusted-handler gate and foreground deactivate/activate/close look safe. Medium note: sign-out should await close before identity invalidation; current v28 test doesn't exercise populated v27 migration or lifecycle runner tick."
     },
     {
       "task_id": "W03-S083-AGGREGATE-METADATA-PORT-001",
@@ -848,7 +851,36 @@
       "owned_paths": [
         "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart"
       ],
-      "disposition": "ACTIVE_SOURCE_TEST_AUTHORING_TESTS_NOT_RUN"
+      "disposition": "LOCAL_TESTS_DELIVERED_NOT_INTEGRATED_TESTS_NOT_RUN",
+      "delivery_at": "2026-12-06T03:37:49+02:00",
+      "review_at": "2026-12-06T03:37:49+02:00",
+      "latest_progress": "Added owner allowed and other authorized member denied selectors in stage080_local_task_repository_test.dart; commit 05d1e68e379d06c22a90489ec56df1c64dbd3b29."
+    },
+    {
+      "task_id": "W03-S078-S079-INTEGRATION-REVIEW-002",
+      "attempt": 2,
+      "stage_id": "078",
+      "agent_id": "/root/wave03_preflight_a",
+      "assignment_at": "2026-12-06T03:38:27+02:00",
+      "base_sha": "675a622f1e56f90fe899a28d87c589df4faa7a6f",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/main.dart",
+        "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
+        "packages/ventio_native_client/test/application_manager/stage078_local_job_store_migration_test.dart"
+      ],
+      "disposition": "WAITING_FOR_COORDINATOR_SOURCE_CANDIDATE"
+    },
+    {
+      "task_id": "W03-S081-PREREQ-WAIT-002",
+      "attempt": 1,
+      "stage_id": "081",
+      "agent_id": "/root/wave03_preflight_c",
+      "assignment_at": "2026-12-06T03:38:27+02:00",
+      "base_sha": "675a622f1e56f90fe899a28d87c589df4faa7a6f",
+      "owned_paths": [
+        "read-only dependency wait"
+      ],
+      "disposition": "BLOCKED_UNTIL_S079_S080_REGISTRY_EVENTS"
     }
   ],
   "stage_times": {},
