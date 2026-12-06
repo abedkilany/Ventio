@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T06:31:31+02:00",
+  "updated_at": "2026-12-06T06:32:05+02:00",
   "candidate": {
     "sha": "9783d41e125c1fbcfc65ce6ee8764c8ed12990cf",
     "tree": "2273b85ce20ca8eefee424568cbca3cff07d5fd9"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T06:31:31+02:00",
+    "as_of": "2026-12-06T06:32:05+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T06:20:56+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T06:31:31+02:00",
-      "latest_progress": "Issue #41 polled after assigning B; Wave04 escalated W03-S076-W04-S072-TX-PORT-026 to Lead at #7451544770 with three concrete options, no Lead reply yet. B now reviews S077 source. C is writing S080 adapter on reserved new paths. Main remains 8b92894b; registry revision 24.",
+      "observed_at": "2026-12-06T06:32:05+02:00",
+      "latest_progress": "After a non-fast-forward rejection, refreshed origin/main to d0dd3bbc. It changed team04/telemetry.json only; exact W03/W04 claims were rechecked, including the active S080 adapter reservation. Issue #41 was polled through comment 7451544770: Wave04 escalated the S076 transaction API request to Lead; no Lead answer yet. No source edits/tests.",
       "task_ar": "متابعة تحليل مسار إجراء S072 المعاملي في S076 وتحديد مسار مستقل لا يمس ملف Wave04 المحجوز.",
       "owned_paths": []
     },
@@ -114,8 +114,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "Wave04 ردت وصعّدت الطلب إلى Lead في #7451544770: الخيارات A تفويض Wave04 لإنشاء executor-scoped S072 API في الملف المحجوز، B تخصيص مسار/مالك جديد، أو C إبقاء المسار لـS098 واختيار تنفيذ Wave03 بديل. لا يوجد قرار Lead عند آخر poll؛ Wave03 لا تلمس الملف."
     },
-    "current_summary_ar": "S082/S083 فقط وصلتا لسجل التنفيذ. S076 ينتظر قرار Lead بعد تصعيد Wave04 في #7451544770؛ S078 ينتظر قراراً مستقلاً على نوع job. B يراجع S077، وC يكتب adapter S080 في مسارات جديدة؛ تسليم S080 يبقى محجوباً بالتبعيات.",
-    "next_step_ar": "مراجعة تسليم C دون تشغيل الاختبارات، استلام تدقيق B لـS077، ومتابعة رد Lead على خيارات S076/S078؛ لا تسليم تابع قبل أحداث registry.",
+    "current_summary_ar": "تحديث Wave04 على main d0dd3bbc لا يتعارض مع مسارات Wave03. S082/S083 فقط مسجلتان؛ S076 ينتظر قرار Lead بعد تصعيد Wave04، وS078 ينتظر قرار نوع job. C يكتب adapter S080 ضمن المسارين المحجوزين؛ B يراجع S077.",
+    "next_step_ar": "استمرار كتابة adapter S080 ومراجعة S077 دون فحوص، ومتابعة قرار Lead وخطوة Wave04 بشأن executor-scoped S072 API. إعادة الدمج غير القسري على main بعد كل handoff.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -150,7 +150,7 @@
       {
         "directive_id": "D-PAR-005",
         "observed_sha": "a89833860afe4cb31a3d0b30c6ff70d19daa353d",
-        "observed_at": "2026-12-06T06:29:49+02:00",
+        "observed_at": "2026-12-06T06:32:05+02:00",
         "disposition": "ACKNOWLEDGED_AND_EXECUTING"
       }
     ],
