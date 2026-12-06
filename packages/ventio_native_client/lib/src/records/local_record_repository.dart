@@ -291,6 +291,40 @@ class _LocalTransactionView implements LocalStoreTransactionBoundary {
   Future<void> close() async {}
 }
 
+/// A read snapshot never opens a second transaction or exposes a write path.
+class _LocalReadSnapshotView implements LocalStoreTransactionBoundary {
+  const _LocalReadSnapshotView(this._parent, this._transaction);
+
+  final LocalStoreTransactionBoundary _parent;
+  final Transaction _transaction;
+
+  @override
+  String get databasePath => _parent.databasePath;
+  @override
+  String get writeQueueKey => _parent.writeQueueKey;
+  @override
+  void ensureOpen() => _parent.ensureOpen();
+  @override
+  Future<T> withDatabaseExecutor<T>(
+    Future<T> Function(DatabaseExecutor executor) action,
+  ) => action(_transaction);
+  @override
+  Future<T> runReadTransaction<T>(
+    Future<T> Function(Transaction transaction) action,
+  ) => action(_transaction);
+  @override
+  Future<T> runRetryingWrite<T>(
+    Future<T> Function(Transaction transaction) action,
+  ) => Future<T>.error(StateError('Read snapshot cannot write.'));
+  @override
+  Future<T> withWriteQueue<T>(String databaseKey, Future<T> Function() action) =>
+      Future<T>.error(StateError('Read snapshot cannot reserve a writer.'));
+  @override
+  Future<void> close() async {
+    throw StateError('Read snapshot cannot close its parent.');
+  }
+}
+
 /// Re-resolves permission checks against the active import transaction.
 /// Record mutation use cases call the non-executor authorization method first;
 /// routing it to the transaction avoids querying the same SQLite handle from
@@ -1183,6 +1217,56 @@ class LocalRecordRepository
   LocalLifecycleBeforeCommitHandler? _beforeCommitLifecycleHandler;
   LocalDataMappingLiveSourceRefresh? _dataMappingLiveSourceRefresh;
   final bool _enforceLocalIdentity;
+
+  /// Internal composition only: use the same canonical authorized query and
+  /// projection paths against an already-open trusted read transaction.
+  LocalRecordRepository readSnapshotView(Transaction transaction) =>
+      LocalRecordRepository(
+        transactions: _LocalReadSnapshotView(_transactions, transaction),
+        identity: _LocalTransactionAuthorizationView(_identity, transaction),
+        identityIds: _identityIds,
+        schema: _schema,
+        permissions: _permissions,
+        fieldPermissions: fieldPermissions,
+        enforceLocalIdentity: _enforceLocalIdentity,
+        numbering: _numbering,
+        clock: _clock,
+      );
+
+  /// Includes child paths and calculation dependencies, using the same
+  /// permission evaluation as the actual record projection.
+  Future<Set<String>> readableFieldPathsWithin(
+    Transaction transaction, {
+    required String moduleId,
+    required String docTypeName,
+  }) async {
+    await _identity.requireLocalPermissionWithin(
+      transaction, 'platform.records.read',
+    );
+    final definition = DocTypeDefinition.fromJson(
+      await _schema.loadActiveDocType(transaction, moduleId, docTypeName),
+    );
+    _schema.requireOperation(definition, 'read');
+    final readable = <String>{};
+    Future<void> collect(List<FieldDefinition> fields, String prefix) async {
+      for (final field in fields) {
+        final path = prefix.isEmpty ? field.name : '$prefix.${field.name}';
+        if (fieldPermissions == null && field.readPermission != null) continue;
+        if (!await _fieldReadable(
+          transaction, definition, path, field,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          visiting: <String>{},
+        )) continue;
+        readable.add(path);
+        if (field.childDocType case final child?) {
+          await collect(child.fields, path);
+        }
+      }
+    }
+    await collect(definition.fields, '');
+    return Set.unmodifiable(readable);
+  }
 
   void attachDataMappingLiveSourceRefresh(
     LocalDataMappingLiveSourceRefresh liveSourceRefresh,

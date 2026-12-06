@@ -92,6 +92,12 @@ abstract interface class LocalAggregateFieldAuthorizationPort {
   });
 }
 
+/// Store-owned transaction boundary. The callback receives a service whose
+/// metadata, permissions and record reads all use the same SQLite snapshot.
+abstract interface class LocalAggregateReadSnapshotPort {
+  Future<T> read<T>(Future<T> Function(LocalDataAggregationService service) action);
+}
+
 /// Performs aggregation only over rows fetched through the existing
 /// permission checked record query port. SQL and caller supplied expressions
 /// are never evaluated.
@@ -101,7 +107,9 @@ class LocalDataAggregationService {
     required LocalAggregateFieldAuthorizationPort fieldAuthorization,
     required LocalAggregateMetadataPort metadata,
     AggregateQueryExecutor executor = const AggregateQueryExecutor(),
-  }) : _records = records,
+    LocalAggregateReadSnapshotPort? readSnapshot,
+  }) : _readSnapshot = readSnapshot,
+       _records = records,
        _fieldAuthorization = fieldAuthorization,
        _metadata = metadata,
        _executor = executor;
@@ -110,6 +118,7 @@ class LocalDataAggregationService {
   final LocalAggregateFieldAuthorizationPort _fieldAuthorization;
   final LocalAggregateMetadataPort _metadata;
   final AggregateQueryExecutor _executor;
+  final LocalAggregateReadSnapshotPort? _readSnapshot;
 
   /// Resolves schema and physical field mappings from trusted metadata before
   /// validating authorization or querying any record rows.
@@ -119,9 +128,18 @@ class LocalDataAggregationService {
     required RecordScope scope,
     required AggregateQueryPlan plan,
     ReportDefinition? report,
+    String? expectedPackageVersion,
     int maxRows = maxLocalAggregateRows,
     int maxGroups = maxAggregateOutputGroups,
   }) async {
+    final snapshot = _readSnapshot;
+    if (snapshot != null) {
+      return snapshot.read((service) => service.execute(
+        moduleId: moduleId, docTypeName: docTypeName, scope: scope,
+        plan: plan, report: report, expectedPackageVersion: expectedPackageVersion,
+        maxRows: maxRows, maxGroups: maxGroups,
+      ));
+    }
     _validateLocalLimits(maxRows, maxGroups);
     final LocalResolvedAggregateMetadata resolved;
     if (report == null) {
@@ -155,6 +173,7 @@ class LocalDataAggregationService {
     }
     final schema = resolved.schema;
     final sourceList = resolved.sources;
+    _requirePackageVersion(resolved, moduleId, expectedPackageVersion);
     final byTable = {for (final source in sourceList) source.tableName: source};
     if (byTable.length != sourceList.length) {
       throw const ContractError('INVALID_AGGREGATE', 'Aggregate source bindings are duplicated.');
@@ -288,8 +307,9 @@ class LocalDataAggregationService {
       readableFields[tableName] = needed;
     }
     if (report != null) {
-      // The endpoint queries above are individually authorized, but they do
-      // not share a database snapshot. Re-read every endpoint under the
+      // Production composition pins all endpoint reads to one transaction.
+      // Compatibility fixtures without that boundary retain the defensive
+      // re-read. Re-read every endpoint under the
       // current actor and policy after the last endpoint has been fetched.
       // Reject if revocation, scope visibility, or any selected value changed
       // while the cross-module join inputs were being assembled.
@@ -378,6 +398,14 @@ class LocalDataAggregationService {
     );
   }
 
+  static void _requirePackageVersion(
+    LocalResolvedAggregateMetadata resolved, String moduleId, String? expected,
+  ) {
+    if (expected != null && resolved.installedModuleVersions[moduleId] != expected) {
+      throw const ContractError('INVALID_REPORT', 'The active report package changed.');
+    }
+  }
+
   static bool _sameStringMap(
     Map<String, String> left,
     Map<String, String> right,
@@ -393,9 +421,18 @@ class LocalDataAggregationService {
     required String docTypeName,
     required RecordScope scope,
     required ReportDefinition report,
+    String? expectedPackageVersion,
     LocalRecordCondition? condition,
     int maxRows = maxLocalAggregateRows,
   }) async {
+    final snapshot = _readSnapshot;
+    if (snapshot != null) {
+      return snapshot.read((service) => service.executeReportDetails(
+        moduleId: moduleId, docTypeName: docTypeName, scope: scope,
+        report: report, expectedPackageVersion: expectedPackageVersion,
+        condition: condition, maxRows: maxRows,
+      ));
+    }
     _validateLocalLimits(maxRows, 1);
     final details = report.detailFields;
     final filters = report.filterFields;
@@ -423,15 +460,20 @@ class LocalDataAggregationService {
     // A count-only typed plan resolves the same trusted source schema without
     // introducing a second query language for detail rows.
     final sourceTable = report.docType.toLowerCase();
-    final resolved = await _metadata.resolve(
-      moduleId: moduleId,
-      docTypeName: docTypeName,
-      scope: scope,
-      plan: AggregateQueryPlan(
-        sourceTable: sourceTable,
-        measures: const [AggregateMeasure(id: 'detail_rows', operation: AggregateOperation.count)],
-      ),
+    final plan = AggregateQueryPlan(
+      sourceTable: sourceTable,
+      measures: const [AggregateMeasure(id: 'detail_rows', operation: AggregateOperation.count)],
     );
+    final metadata = _metadata;
+    final resolved = metadata is LocalReportAggregateMetadataPort
+        ? await metadata.resolveReport(
+            moduleId: moduleId, docTypeName: docTypeName, scope: scope,
+            plan: plan, report: report,
+          )
+        : await metadata.resolve(
+            moduleId: moduleId, docTypeName: docTypeName, scope: scope, plan: plan,
+          );
+    _requirePackageVersion(resolved, moduleId, expectedPackageVersion);
     final bindings = resolved.sources.where((item) => item.tableName == sourceTable).toList();
     if (bindings.length != 1 || bindings.single.moduleId != moduleId ||
         bindings.single.docTypeName != docTypeName ||

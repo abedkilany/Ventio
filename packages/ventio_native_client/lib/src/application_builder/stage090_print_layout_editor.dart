@@ -6,6 +6,8 @@ import 'package:ventio_core/ventio_core.dart';
 typedef AuthorizedPrintPreviewLoader =
     Future<Map<String, dynamic>> Function();
 typedef CurrentPrintPermittedFields = Future<Set<String>> Function();
+typedef AuthorizedPrintPreviewSnapshotLoader =
+    Future<({Map<String, dynamic> values, Set<String> permittedFields})> Function();
 
 /// Visual editor for a bounded, data-only print layout.
 ///
@@ -21,6 +23,8 @@ class Stage090PrintLayoutEditorDialog extends StatefulWidget {
     required this.loadCurrentPermittedFields,
     required this.loadAuthorizedPreviewData,
     required this.previewContextKey,
+    this.loadAuthorizedPreviewSnapshot,
+    this.isPreviewContextCurrent,
     this.initialMetadata,
   });
 
@@ -29,6 +33,8 @@ class Stage090PrintLayoutEditorDialog extends StatefulWidget {
   final CurrentPrintPermittedFields loadCurrentPermittedFields;
   final AuthorizedPrintPreviewLoader loadAuthorizedPreviewData;
   final Object previewContextKey;
+  final AuthorizedPrintPreviewSnapshotLoader? loadAuthorizedPreviewSnapshot;
+  final bool Function()? isPreviewContextCurrent;
   final Map<String, dynamic>? initialMetadata;
 
   @override
@@ -37,7 +43,7 @@ class Stage090PrintLayoutEditorDialog extends StatefulWidget {
 }
 
 class _Stage090PrintLayoutEditorDialogState
-    extends State<Stage090PrintLayoutEditorDialog> {
+    extends State<Stage090PrintLayoutEditorDialog> with WidgetsBindingObserver {
   final _formKey = GlobalKey<FormState>();
   final _id = TextEditingController();
   final _label = TextEditingController();
@@ -97,6 +103,7 @@ class _Stage090PrintLayoutEditorDialogState
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _refreshDisplayedPermissions();
     final initial = widget.initialMetadata;
     _id.text = initial?['id'] as String? ?? '';
@@ -118,6 +125,7 @@ class _Stage090PrintLayoutEditorDialogState
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _previewRequest++;
     _permissionRefresh++;
     _saveRequest++;
@@ -133,6 +141,8 @@ class _Stage090PrintLayoutEditorDialogState
   void didUpdateWidget(covariant Stage090PrintLayoutEditorDialog oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.previewContextKey != widget.previewContextKey ||
+        oldWidget.loadAuthorizedPreviewSnapshot != widget.loadAuthorizedPreviewSnapshot ||
+        oldWidget.isPreviewContextCurrent != widget.isPreviewContextCurrent ||
         oldWidget.moduleId != widget.moduleId ||
         oldWidget.docType.name != widget.docType.name ||
         oldWidget.loadAuthorizedPreviewData !=
@@ -143,6 +153,24 @@ class _Stage090PrintLayoutEditorDialogState
       _saveRequest++;
       _preview = null;
       _previewError = null;
+      _refreshDisplayedPermissions();
+    }
+  }
+
+  bool get _contextCurrent => widget.isPreviewContextCurrent?.call() ?? true;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _previewRequest++;
+    _permissionRefresh++;
+    _saveRequest++;
+    if (!mounted) return;
+    setState(() {
+      _preview = null;
+      _previewError = null;
+      _displayedPermittedFields = const {};
+    });
+    if (state == AppLifecycleState.resumed && _contextCurrent) {
       _refreshDisplayedPermissions();
     }
   }
@@ -221,45 +249,59 @@ class _Stage090PrintLayoutEditorDialogState
       _previewError = null;
     });
     try {
-      final sample = await widget.loadAuthorizedPreviewData();
-      if (!mounted ||
+      final Map<String, dynamic> sample;
+      final Set<String> permittedFields;
+      final loader = widget.loadAuthorizedPreviewSnapshot;
+      if (loader != null) {
+        final snapshot = await loader();
+        if (!mounted || request != _previewRequest ||
+            contextKey != widget.previewContextKey || !_contextCurrent) return;
+        sample = snapshot.values;
+        permittedFields = Set.unmodifiable(snapshot.permittedFields);
+      } else {
+        // Compatibility for existing isolated editor fixtures. Production
+        // always supplies the single transaction-bound snapshot loader.
+        sample = await widget.loadAuthorizedPreviewData();
+        if (!mounted ||
           request != _previewRequest ||
-          contextKey != widget.previewContextKey) {
+          contextKey != widget.previewContextKey || !_contextCurrent) {
         return;
-      }
-      // Permissions are read after the asynchronous row projection completes,
-      // so a policy change during the fetch cannot authorize stale bindings.
-      final permittedFields = Set.unmodifiable(
+        }
+        // Permissions are read after the asynchronous row projection completes,
+        // so a policy change during the fetch cannot authorize stale bindings.
+        permittedFields = Set.unmodifiable(
         await widget.loadCurrentPermittedFields(),
-      );
-      if (!mounted ||
+        );
+        if (!mounted ||
           request != _previewRequest ||
-          contextKey != widget.previewContextKey) {
+          contextKey != widget.previewContextKey || !_contextCurrent) {
         return;
-      }
-      // Recheck the exact authorized projection after the field policy read.
-      // This closes the gap where a row or child-row grant changes while the
-      // editor is awaiting its field permissions. A changed projection is
-      // discarded instead of being rendered from the earlier read.
-      final confirmedSample = await widget.loadAuthorizedPreviewData();
-      if (!mounted ||
+        }
+        // Recheck the exact authorized projection after the field policy read.
+        // This closes the gap where a row or child-row grant changes while the
+        // editor is awaiting its field permissions. A changed projection is
+        // discarded instead of being rendered from the earlier read.
+        final confirmedSample = await widget.loadAuthorizedPreviewData();
+        if (!mounted ||
           request != _previewRequest ||
-          contextKey != widget.previewContextKey) {
+          contextKey != widget.previewContextKey || !_contextCurrent) {
         return;
-      }
-      if (jsonEncode(sample) != jsonEncode(confirmedSample)) {
+        }
+        if (jsonEncode(sample) != jsonEncode(confirmedSample)) {
         throw const ContractError(
           'PERMISSION_DENIED',
           'The authorized preview row changed while it was being loaded.',
         );
+        }
       }
+      if (!_contextCurrent) return;
       _permissionRefresh++;
       setState(() => _displayedPermittedFields = permittedFields);
       final definition = _validatedDefinition(permittedFields);
       final preview = definition.preview(Map.unmodifiable(sample));
       if (!mounted ||
           request != _previewRequest ||
-          contextKey != widget.previewContextKey) {
+          contextKey != widget.previewContextKey || !_contextCurrent) {
         return;
       }
       setState(() {
@@ -269,7 +311,7 @@ class _Stage090PrintLayoutEditorDialogState
     } on ContractError catch (error) {
       if (!mounted ||
           request != _previewRequest ||
-          contextKey != widget.previewContextKey) {
+          contextKey != widget.previewContextKey || !_contextCurrent) {
         return;
       }
       setState(() {
@@ -279,7 +321,7 @@ class _Stage090PrintLayoutEditorDialogState
     } on FormatException catch (error) {
       if (!mounted ||
           request != _previewRequest ||
-          contextKey != widget.previewContextKey) {
+          contextKey != widget.previewContextKey || !_contextCurrent) {
         return;
       }
       setState(() {
@@ -289,7 +331,7 @@ class _Stage090PrintLayoutEditorDialogState
     } catch (_) {
       if (!mounted ||
           request != _previewRequest ||
-          contextKey != widget.previewContextKey) {
+          contextKey != widget.previewContextKey || !_contextCurrent) {
         return;
       }
       setState(() {
@@ -309,7 +351,7 @@ class _Stage090PrintLayoutEditorDialogState
       );
       if (!mounted ||
           request != _saveRequest ||
-          contextKey != widget.previewContextKey) {
+          contextKey != widget.previewContextKey || !_contextCurrent) {
         return;
       }
       _permissionRefresh++;
@@ -319,7 +361,7 @@ class _Stage090PrintLayoutEditorDialogState
     } on ContractError catch (error) {
       if (!mounted ||
           request != _saveRequest ||
-          contextKey != widget.previewContextKey) {
+          contextKey != widget.previewContextKey || !_contextCurrent) {
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
@@ -328,7 +370,7 @@ class _Stage090PrintLayoutEditorDialogState
     } on FormatException catch (error) {
       if (!mounted ||
           request != _saveRequest ||
-          contextKey != widget.previewContextKey) {
+          contextKey != widget.previewContextKey || !_contextCurrent) {
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
@@ -337,7 +379,7 @@ class _Stage090PrintLayoutEditorDialogState
     } catch (_) {
       if (!mounted ||
           request != _saveRequest ||
-          contextKey != widget.previewContextKey) {
+          contextKey != widget.previewContextKey || !_contextCurrent) {
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(

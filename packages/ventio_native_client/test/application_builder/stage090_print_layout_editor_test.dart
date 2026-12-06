@@ -56,6 +56,7 @@ Future<void> _mountEditor(
   required Set<String> permittedFields,
   Future<Set<String>> Function()? loadCurrentPermittedFields,
   Future<Map<String, dynamic>> Function()? loadAuthorizedPreviewData,
+  AuthorizedPrintPreviewSnapshotLoader? loadAuthorizedPreviewSnapshot,
   Object previewContextKey = 'test-preview-context',
   Map<String, dynamic>? initialMetadata,
   required ValueChanged<Map<String, dynamic>?> onResult,
@@ -75,6 +76,7 @@ Future<void> _mountEditor(
                 loadAuthorizedPreviewData: loadAuthorizedPreviewData ??
                     () async => const <String, dynamic>{},
                 previewContextKey: previewContextKey,
+                loadAuthorizedPreviewSnapshot: loadAuthorizedPreviewSnapshot,
                 initialMetadata: initialMetadata,
               ),
             );
@@ -341,7 +343,7 @@ void main() {
                     Stage090PrintLayoutEditorDialog(
                   moduleId: 'com.example.billing',
                   docType: _source(),
-                  currentPermittedFields: () async => const {'customer'},
+                  loadCurrentPermittedFields: () async => const {'customer'},
                   loadAuthorizedPreviewData: () => sample.future,
                   previewContextKey: key,
                   initialMetadata: _existingLayout(),
@@ -393,5 +395,27 @@ void main() {
     expect(permissionReads, 1);
     expect(find.text('Preview unavailable: PERMISSION_DENIED'), findsOneWidget);
     expect(find.text('Ada'), findsNothing);
+  });
+
+  testWidgets('S090-R04-SNAPSHOT01 renders only the transaction projection',
+      (tester) async {
+    var snapshots = 0;
+    await _mountEditor(
+      tester,
+      permittedFields: const {'customer', 'secret'},
+      loadAuthorizedPreviewData: () async => throw StateError('Legacy loader used'),
+      loadAuthorizedPreviewSnapshot: () async {
+        snapshots++;
+        return (values: <String, dynamic>{'customer': 'Allowed snapshot'},
+                permittedFields: <String>{'customer'});
+      },
+      initialMetadata: _existingLayout(),
+      onResult: (_) {},
+    );
+    await tester.ensureVisible(find.text('Preview authorized data'));
+    await tester.tap(find.text('Preview authorized data'));
+    await tester.pumpAndSettle();
+    expect(snapshots, 1);
+    expect(find.text('Allowed snapshot'), findsOneWidget);
   });
 }

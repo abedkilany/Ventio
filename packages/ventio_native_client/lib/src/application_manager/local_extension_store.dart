@@ -422,6 +422,7 @@ class LocalExtensionStore
         _recordFieldPermissions,
       ),
       metadata: _LocalAggregateMetadataAdapter(this),
+      readSnapshot: _LocalAggregateReadSnapshotAdapter(this),
     );
     _recordRepository = recordRepository;
     _tasks = enforceLocalIdentity
@@ -698,6 +699,36 @@ class LocalExtensionStore
     }
     await schedules.enqueueDue(limit: maxSchedules);
     return runLocalJobsForeground(maxJobs: maxJobs);
+  }
+
+  /// Shared read boundary for reports and print preview. No caller can supply
+  /// a session or transaction; identity is pinned before acquisition and
+  /// checked inside the snapshot and again before the result is returned.
+  Future<T> _readAuthorizedSnapshot<T>(
+    Future<T> Function(Transaction transaction) action,
+  ) async {
+    _ensureOpen();
+    final session = _identity.authenticatedLocalSession;
+    void requireCurrentSession() {
+      if ((enforceLocalIdentity && session == null) ||
+          !identical(session, _identity.authenticatedLocalSession)) {
+        throw const ExtensionStoreException(
+          'LOCAL_AUTH_REQUIRED', 'The current local identity changed.',
+        );
+      }
+    }
+    requireCurrentSession();
+    final value = await _transactions.runReadTransaction((transaction) async {
+      requireCurrentSession();
+      await _identity.requireLocalPermissionWithin(
+        transaction, 'platform.records.read',
+      );
+      final result = await action(transaction);
+      requireCurrentSession();
+      return result;
+    });
+    requireCurrentSession();
+    return value;
   }
 
   /// Executes bounded aggregates through authorized local record projections.
@@ -2977,7 +3008,25 @@ class LocalExtensionStore
   Future<ExtensionBundle> readInstalledBundle(String moduleId) async {
     _ensureOpen();
     await _requireLocalPermission('platform.extensions.read');
-    final stored = await _database.transaction((tx) async {
+    return _transactions.runReadTransaction(
+      (tx) => _readInstalledBundleWithin(tx, moduleId),
+    );
+  }
+
+  Future<LocalExtension?> _getExtensionWithin(
+    DatabaseExecutor executor, String moduleId,
+  ) async {
+    await _identity.requireLocalPermissionWithin(executor, 'platform.extensions.read');
+    final rows = await executor.query(
+      _extensionsTable, where: 'module_id = ?', whereArgs: [moduleId], limit: 1,
+    );
+    return rows.isEmpty ? null : LocalExtension.fromRow(rows.single);
+  }
+
+  Future<ExtensionBundle> _readInstalledBundleWithin(
+    Transaction tx, String moduleId,
+  ) async {
+      await _identity.requireLocalPermissionWithin(tx, 'platform.extensions.read');
       final rows = await tx.query(
         _extensionsTable,
         where: 'module_id = ?',
@@ -2992,7 +3041,7 @@ class LocalExtensionStore
       }
       final raw = rows.single['installed_bundle_json'] as String?;
       if (raw == null) {
-        return null; // Legacy/draft: current Host digest still required.
+        return _exportBundleWithin(tx, moduleId); // Legacy/draft, same snapshot.
       }
       final bundle = ExtensionBundle.fromJson(
         _decodeMap(raw),
@@ -3034,8 +3083,6 @@ class LocalExtensionStore
         );
       }
       return bundle;
-    });
-    return stored ?? await exportBundle(moduleId);
   }
 
   Future<List<LocalCustomizationEntry>> listCustomizations(
@@ -3236,14 +3283,22 @@ class LocalExtensionStore
   Future<ExtensionBundle> exportBundle(String moduleId) async {
     _ensureOpen();
     await _requireLocalPermission('platform.extensions.read');
-    final extension = await getExtension(moduleId);
+    return _transactions.runReadTransaction(
+      (transaction) => _exportBundleWithin(transaction, moduleId),
+    );
+  }
+
+  Future<ExtensionBundle> _exportBundleWithin(
+    Transaction transaction, String moduleId,
+  ) async {
+    final extension = await _getExtensionWithin(transaction, moduleId);
     if (extension == null) {
       throw const ExtensionStoreException(
         'UNKNOWN_MODULE',
         'Create the extension before exporting it.',
       );
     }
-    final baseRows = await _database.query(
+    final baseRows = await transaction.query(
       _docTypesTable,
       columns: const ['doctype_name', 'metadata_json', _customFieldsJsonColumn],
       where: 'module_id = ?',
@@ -3273,7 +3328,7 @@ class LocalExtensionStore
     final namespace =
         'extension.${moduleId.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_')}';
     Map<String, String> priorEnglishCatalog = const {};
-    final installedCatalogRows = await _database.query(
+    final installedCatalogRows = await transaction.query(
       _extensionsTable,
       columns: const ['installed_bundle_json'],
       where: 'module_id = ?',
@@ -6041,48 +6096,54 @@ extension LocalExtensionStoreInternalFieldChoices on LocalExtensionStore {
     required String moduleId,
     required String docTypeName,
   }) async {
-    _transactions.ensureOpen();
     try {
-      return await _transactions.runReadTransaction((transaction) async {
-        await _identity.requireLocalPermissionWithin(
-          transaction,
-          'platform.records.read',
-        );
-        final definition = DocTypeDefinition.fromJson(
-          await _schema.loadActiveDocType(transaction, moduleId, docTypeName),
-        );
-        final readable = <String>{};
-        Future<void> collect(
-          List<FieldDefinition> fields,
-          String prefix,
-        ) async {
-          for (final field in fields) {
-            final path = prefix.isEmpty ? field.name : '$prefix.${field.name}';
-            if (!await _recordFieldPermissions.allowsFieldWithin(
-              transaction,
-              moduleId: moduleId,
-              docTypeName: docTypeName,
-              fieldPath: path,
-              operation: 'read',
-            )) {
-              continue;
-            }
-            readable.add(path);
-            if (field.childDocType case final child?) {
-              await collect(child.fields, path);
-            }
-          }
-        }
-
-        await collect(definition.fields, '');
-        return Set.unmodifiable(readable);
-      });
+      return await _readAuthorizedSnapshot((transaction) =>
+        _recordRepository.readableFieldPathsWithin(
+          transaction, moduleId: moduleId, docTypeName: docTypeName,
+        ),
+      );
     } on Object {
-      // A stale session, missing schema, or policy error means no fields are
-      // available to this visual editor.
       return const <String>{};
     }
   }
+
+  /// The record, its child projection and permitted bindings come from one
+  /// authorized read transaction. A specified ID is never substituted.
+  Future<({String recordId, Map<String, dynamic> values, Set<String> permittedFields})>
+  readLocalPrintPreviewSnapshot({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    String? recordId,
+  }) => _readAuthorizedSnapshot((transaction) async {
+    final records = _recordRepository.readSnapshotView(transaction);
+    final fields = await records.readableFieldPathsWithin(
+      transaction, moduleId: moduleId, docTypeName: docTypeName,
+    );
+    final LocalExtensionRecord? record;
+    if (recordId == null) {
+      final page = await records.queryRecords(
+        moduleId: moduleId, docTypeName: docTypeName, scope: scope, limit: 1,
+      );
+      record = page.records.isEmpty ? null : page.records.first;
+    } else {
+      record = await records.getRecord(
+        moduleId: moduleId, docTypeName: docTypeName,
+        scope: scope, recordId: recordId,
+      );
+    }
+    if (record == null || record.isDeleted ||
+        record.authorityState != 'LOCAL_ONLY' || record.pendingCommandId != null) {
+      throw const ExtensionStoreException(
+        'PRINT_PREVIEW_UNAVAILABLE', 'The authorized preview record is unavailable.',
+      );
+    }
+    return (
+      recordId: record.recordId,
+      values: Map<String, dynamic>.unmodifiable(record.values),
+      permittedFields: fields,
+    );
+  });
 }
 
 /// Current-session update projection used to make only writable local grid
@@ -6141,15 +6202,39 @@ final class _LocalCurrencyAuthorizationAdapter
   ) => _identity.requireLocalPermissionWithin(executor, permission);
 }
 
+final class _LocalAggregateReadSnapshotAdapter
+    implements LocalAggregateReadSnapshotPort {
+  const _LocalAggregateReadSnapshotAdapter(this._store);
+  final LocalExtensionStore _store;
+
+  @override
+  Future<T> read<T>(Future<T> Function(LocalDataAggregationService service) action) =>
+      _store._readAuthorizedSnapshot((transaction) {
+        final records = _store._recordRepository.readSnapshotView(transaction);
+        return action(LocalDataAggregationService(
+          records: records,
+          fieldAuthorization: _LocalAggregateFieldAuthorizationAdapter(
+            _store._identity, _store._recordFieldPermissions,
+            transaction: transaction, records: records,
+          ),
+          metadata: _LocalAggregateMetadataAdapter(_store, transaction: transaction),
+        ));
+      });
+}
+
 final class _LocalAggregateFieldAuthorizationAdapter
     implements LocalAggregateFieldAuthorizationPort {
   const _LocalAggregateFieldAuthorizationAdapter(
     this._identity,
-    this._fieldPermissions,
-  );
+    this._fieldPermissions, {
+    this.transaction,
+    this.records,
+  });
 
   final LocalIdentityRepository _identity;
   final LocalRecordFieldPermissionsRepository _fieldPermissions;
+  final Transaction? transaction;
+  final LocalRecordRepository? records;
 
   @override
   Future<void> requireReadableFields({
@@ -6158,6 +6243,18 @@ final class _LocalAggregateFieldAuthorizationAdapter
     required RecordScope scope,
     required Set<String> fieldNames,
   }) async {
+    final tx = transaction;
+    if (tx != null) {
+      final readable = await records!.readableFieldPathsWithin(
+        tx, moduleId: moduleId, docTypeName: docTypeName,
+      );
+      if (!readable.containsAll(fieldNames)) {
+        throw const ExtensionStoreException(
+          'LOCAL_PERMISSION_DENIED', 'The local identity cannot read an aggregate field.',
+        );
+      }
+      return;
+    }
     await _identity.requireLocalPermission('platform.records.read');
     for (final fieldName in fieldNames) {
       if (!await _fieldPermissions.allowsField(
@@ -6178,9 +6275,36 @@ final class _LocalAggregateFieldAuthorizationAdapter
 /// Resolves aggregate sources from active installed metadata and dependencies.
 final class _LocalAggregateMetadataAdapter
     implements LocalAggregateMetadataPort, LocalReportAggregateMetadataPort {
-  const _LocalAggregateMetadataAdapter(this._store);
+  const _LocalAggregateMetadataAdapter(this._store, {this.transaction});
 
   final LocalExtensionStore _store;
+  final Transaction? transaction;
+
+  Future<void> _requirePermission(String permission) {
+    final tx = transaction;
+    return tx == null
+        ? _store._identity.requireLocalPermission(permission)
+        : _store._identity.requireLocalPermissionWithin(tx, permission);
+  }
+
+  Future<LocalExtension?> _extension(String moduleId) {
+    final tx = transaction;
+    return tx == null
+        ? _store.getExtension(moduleId)
+        : _store._getExtensionWithin(tx, moduleId);
+  }
+
+  Future<ExtensionBundle> _bundle(String moduleId) {
+    final tx = transaction;
+    return tx == null
+        ? _store.readInstalledBundle(moduleId)
+        : _store._readInstalledBundleWithin(tx, moduleId);
+  }
+
+  Future<T> _withExecutor<T>(Future<T> Function(DatabaseExecutor) action) {
+    final tx = transaction;
+    return tx == null ? _store._transactions.withDatabaseExecutor(action) : action(tx);
+  }
 
   @override
   Future<LocalResolvedAggregateMetadata> resolve({
@@ -6219,9 +6343,9 @@ final class _LocalAggregateMetadataAdapter
   }) async {
     _store._ensureOpen();
     scope.validate();
-    await _store._identity.requireLocalPermission('platform.extensions.read');
-    await _store._identity.requireLocalPermission('platform.records.read');
-    final extension = await _store.getExtension(moduleId);
+    await _requirePermission('platform.extensions.read');
+    await _requirePermission('platform.records.read');
+    final extension = await _extension(moduleId);
     if (extension == null ||
         !extension.isInstalled ||
         extension.state != ExtensionState.active) {
@@ -6230,7 +6354,7 @@ final class _LocalAggregateMetadataAdapter
         'Aggregate source metadata is unavailable.',
       );
     }
-    final bundle = await _store.readInstalledBundle(moduleId);
+    final bundle = await _bundle(moduleId);
     if (bundle.moduleId != moduleId ||
         bundle.version != extension.version ||
         !bundle.docTypes.any((item) => item.name == docTypeName)) {
@@ -6280,7 +6404,7 @@ final class _LocalAggregateMetadataAdapter
             'A report relationship is outside its declared package dependencies.',
           );
         }
-        final dependency = await _store.getExtension(dependencyId);
+        final dependency = await _extension(dependencyId);
         if (dependency == null ||
             !dependency.isInstalled ||
             dependency.state != ExtensionState.active) {
@@ -6289,7 +6413,7 @@ final class _LocalAggregateMetadataAdapter
             'A report relationship dependency is not active.',
           );
         }
-        final dependencyBundle = await _store.readInstalledBundle(dependencyId);
+        final dependencyBundle = await _bundle(dependencyId);
         if (dependencyBundle.moduleId != dependencyId ||
             dependencyBundle.version != dependency.version ||
             compareSemver(dependencyBundle.version, minimum) < 0) {
@@ -6328,7 +6452,7 @@ final class _LocalAggregateMetadataAdapter
             },
       ...dependencyDocTypes,
     };
-    final definitions = await _store._transactions.withDatabaseExecutor(
+    final definitions = await _withExecutor(
       (executor) async {
         final loaded = <DocTypeDefinition>[];
         for (final entry in requested.entries) {

@@ -278,6 +278,22 @@ void main() {
     expect(result.rowCount, 1);
     expect(result.groups.single.aggregates, {'count': 1});
 
+    // S090-R04-STORE01: preview uses the same authorized store projection;
+    // a requested record ID is not replaced with another visible record.
+    final preview = await store.readLocalPrintPreviewSnapshot(
+      moduleId: _targetModule, docTypeName: 'TargetRecord', scope: _scope,
+      recordId: target.recordId,
+    );
+    expect(preview.recordId, target.recordId);
+    expect(preview.values['name'], 'Member-visible target');
+    await expectLater(
+      store.readLocalPrintPreviewSnapshot(
+        moduleId: _targetModule, docTypeName: 'TargetRecord', scope: _scope,
+        recordId: 'missing-preview-record',
+      ),
+      throwsA(isA<ExtensionStoreException>()),
+    );
+
     // A newly revoked endpoint row policy must affect the next report run.
     await store.authenticateLocalOwner(
       username: 'owner',
@@ -307,6 +323,13 @@ void main() {
     );
     expect(revoked.rowCount, 0);
     expect(revoked.groups.single.aggregates, {'count': 0});
+    await expectLater(
+      store.readLocalPrintPreviewSnapshot(
+        moduleId: _targetModule, docTypeName: 'TargetRecord', scope: _scope,
+        recordId: target.recordId,
+      ),
+      throwsA(isA<ExtensionStoreException>()),
+    );
   });
 
   test('S085 metadata keeps supported relationships portable and rejects malformed dependency contracts', () {

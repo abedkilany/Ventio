@@ -57,6 +57,10 @@ class LocalSampleReportService {
     // Snapshot scalar inputs before any asynchronous authorization or storage
     // calls so the result context cannot diverge from the executed query.
     final suppliedValues = Map<String, Object?>.unmodifiable(filters);
+    final session = _store.authenticatedLocalSession;
+    void requireCurrentSession() {
+      if (!identical(session, _store.authenticatedLocalSession)) throw _denied();
+    }
     // Gate both frozen read operations before looking up the extension or
     // report ID so an extensions-only caller cannot probe saved report IDs.
     // The record repository still rechecks records.read on every query below.
@@ -129,12 +133,14 @@ class LocalSampleReportService {
       } on ContractError {
         throw _denied();
       }
+      requireCurrentSession();
       try {
         final result = await _store.aggregates.executeReportDetails(
           moduleId: moduleId,
           docTypeName: report.docType,
           scope: scope,
           report: report,
+          expectedPackageVersion: bundle.version,
           condition: condition,
           maxRows: _maximumRows - 1,
         );
@@ -154,6 +160,7 @@ class LocalSampleReportService {
             values: values,
           ));
         }
+        requireCurrentSession();
         return LocalSampleReportResult(
           moduleId: moduleId,
           packageVersion: bundle.version,
@@ -203,6 +210,7 @@ class LocalSampleReportService {
       ],
     );
     final AggregateQueryResult result;
+    requireCurrentSession();
     try {
       result = await _store.aggregates.execute(
         moduleId: moduleId,
@@ -210,6 +218,7 @@ class LocalSampleReportService {
         scope: scope,
         plan: plan,
         report: report,
+        expectedPackageVersion: bundle.version,
         maxRows: _maximumRows - 1,
       );
     } on ContractError {
@@ -267,6 +276,7 @@ class LocalSampleReportService {
         aggregates: aggregates,
       ));
     }
+    requireCurrentSession();
     return LocalSampleReportResult(
       moduleId: moduleId,
       packageVersion: bundle.version,

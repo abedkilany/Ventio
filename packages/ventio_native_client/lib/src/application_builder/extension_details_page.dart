@@ -1285,6 +1285,12 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       _message('Sign in to edit print layouts.');
       return;
     }
+    bool contextCurrent() => mounted &&
+        identical(session, widget.store.authenticatedLocalSession) &&
+        widget.moduleId == docType.moduleId &&
+        widget.scope.organizationId == previewScope.organizationId &&
+        widget.scope.companyId == previewScope.companyId &&
+        widget.scope.branchId == previewScope.branchId;
     final permissionContext = jsonEncode([
       session.workspaceId,
       session.userId,
@@ -1301,6 +1307,25 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         moduleId: widget.moduleId,
         docType: docType,
         previewContextKey: permissionContext,
+        isPreviewContextCurrent: contextCurrent,
+        loadAuthorizedPreviewSnapshot: () async {
+          if (!contextCurrent()) {
+            throw const ExtensionStoreException(
+              'PRINT_PREVIEW_UNAVAILABLE', 'The current local context changed.',
+            );
+          }
+          final snapshot = await widget.store.readLocalPrintPreviewSnapshot(
+            moduleId: widget.moduleId, docTypeName: docTypeName,
+            scope: previewScope, recordId: previewRecordId,
+          );
+          if (!contextCurrent()) {
+            throw const ExtensionStoreException(
+              'PRINT_PREVIEW_UNAVAILABLE', 'The current local context changed.',
+            );
+          }
+          previewRecordId ??= snapshot.recordId;
+          return (values: snapshot.values, permittedFields: snapshot.permittedFields);
+        },
         loadCurrentPermittedFields: () async {
           if (!identical(session, widget.store.authenticatedLocalSession) ||
               widget.moduleId != docType.moduleId ||
