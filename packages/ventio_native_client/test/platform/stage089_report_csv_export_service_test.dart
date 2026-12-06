@@ -596,6 +596,37 @@ void main() {
       expect(directory.listSync(), isEmpty);
     });
 
+    test('S089-CONTEXT rejects a result from another package or report', () async {
+      final directory = await Directory.systemTemp.createTemp('s089-result-');
+      addTearDown(() => directory.delete(recursive: true));
+      final destination = File('${directory.path}/report.csv');
+
+      await expectLater(
+        const LocalReportCsvExportWorkflow().export(
+          initialContext: context,
+          readCurrentContext: readContext,
+          pickDestination: () async => destination,
+          loadAuthorizedResult: () async => const LocalSampleReportResult(
+            moduleId: 'example',
+            packageVersion: '2.0.0',
+            reportId: 'summary',
+            rowCount: 1,
+            groups: [
+              LocalSampleReportGroup(key: 'North', aggregates: {'count': 1}),
+            ],
+          ),
+          columns: columns,
+        ),
+        throwsA(
+          isA<LocalReportCsvExportFailure>()
+              .having((failure) => failure.stage, 'stage', LocalReportCsvExportFailureStage.context)
+              .having((failure) => failure.cause, 'cause', isA<LocalReportCsvExportContextChanged>()),
+        ),
+      );
+
+      expect(directory.listSync(), isEmpty);
+    });
+
     test('S089-WORKFLOW-SERIALIZE failure leaves no destination or partial file', () async {
       final directory = await Directory.systemTemp.createTemp('s089-serialize-');
       addTearDown(() => directory.delete(recursive: true));
