@@ -45,6 +45,8 @@ Map<String, dynamic> workflow({
       },
       'conditionGraphId': 'invoice_approval',
       'conditionGraphVersion': 2,
+      'actionGraphId': 'invoice_approval_actions',
+      'actionGraphVersion': 3,
     },
     {
       'id': 'reject',
@@ -57,14 +59,21 @@ Map<String, dynamic> workflow({
 
 void main() async {
   final cases = W2Cases();
-  await cases.run('S076-CORE01', 'S076', 'Workflow graph round-trips with version and action reference', () {
+  await cases.run('S076-CORE01', 'S076', 'Workflow graph round-trips with version and condition/action references', () {
     final definition = WorkflowDefinition.fromJson(workflow());
 
     w2Equal(definition.version, 1, 'Workflow version changed.');
     w2Equal(definition.state('approved')?.terminal, true, 'Terminal state was lost.');
     w2Equal(definition.transition('accept')?.requiredRoleIds,
         ['invoice_approver'], 'Transition roles changed.');
-    w2Equal(definition.transition('accept')?.conditionGraphVersion, 2, 'Action graph version changed.');
+    w2Equal(definition.transition('accept')?.conditionGraphId,
+        'invoice_approval', 'Condition graph ID changed.');
+    w2Equal(definition.transition('accept')?.conditionGraphVersion, 2,
+        'Condition graph version changed.');
+    w2Equal(definition.transition('accept')?.actionGraphId,
+        'invoice_approval_actions', 'Action graph ID changed.');
+    w2Equal(definition.transition('accept')?.actionGraphVersion, 3,
+        'Action graph version changed.');
     w2Expect(definition.transition('accept')?.condition != null,
         'Declarative workflow condition was not retained.');
     w2Equal(WorkflowDefinition.fromJson(definition.toJson()).toJson(),
@@ -100,6 +109,22 @@ void main() async {
     final duplicate = workflow();
     ((duplicate['transitions'] as List).last as Map)['id'] = 'submit';
     w2Contract(() => WorkflowDefinition.fromJson(duplicate), code: 'INVALID_WORKFLOW');
+
+    final invalidActionGraphId = workflow();
+    (((invalidActionGraphId['transitions'] as List)[1] as Map)
+      ['actionGraphId']) = 'INVALID GRAPH ID';
+    w2Contract(
+      () => WorkflowDefinition.fromJson(invalidActionGraphId),
+      code: 'INVALID_WORKFLOW',
+    );
+
+    final invalidActionGraphVersion = workflow();
+    (((invalidActionGraphVersion['transitions'] as List)[1] as Map)
+      ['actionGraphVersion']) = 0;
+    w2Contract(
+      () => WorkflowDefinition.fromJson(invalidActionGraphVersion),
+      code: 'INVALID_WORKFLOW',
+    );
 
     final executable = workflow();
     ((executable['transitions'] as List).first as Map)['script'] =

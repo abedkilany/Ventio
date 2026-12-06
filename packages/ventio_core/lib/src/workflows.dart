@@ -55,6 +55,8 @@ class WorkflowTransitionDefinition {
     this.condition,
     this.conditionGraphId,
     this.conditionGraphVersion,
+    this.actionGraphId,
+    this.actionGraphVersion,
   }) : requiredRoleIds = List.unmodifiable(requiredRoleIds);
 
   final String id;
@@ -64,6 +66,8 @@ class WorkflowTransitionDefinition {
   final BusinessRuleExpression? condition;
   final String? conditionGraphId;
   final int? conditionGraphVersion;
+  final String? actionGraphId;
+  final int? actionGraphVersion;
 
   factory WorkflowTransitionDefinition.fromJson(Object? value) {
     final json = requireMap(value, 'workflow transition');
@@ -75,6 +79,8 @@ class WorkflowTransitionDefinition {
       'condition',
       'conditionGraphId',
       'conditionGraphVersion',
+      'actionGraphId',
+      'actionGraphVersion',
     });
     final id = requireString(json, 'id');
     final from = requireString(json, 'from');
@@ -86,6 +92,8 @@ class WorkflowTransitionDefinition {
     }).toList(growable: false);
     final graphId = json['conditionGraphId'];
     final graphVersion = json['conditionGraphVersion'];
+    final actionGraphId = json['actionGraphId'];
+    final actionGraphVersion = json['actionGraphVersion'];
     if (!_workflowIdPattern.hasMatch(id) ||
         !_workflowIdPattern.hasMatch(from) ||
         !_workflowIdPattern.hasMatch(to) ||
@@ -98,7 +106,15 @@ class WorkflowTransitionDefinition {
         (graphId != null &&
             (graphId is! String || !_workflowIdPattern.hasMatch(graphId))) ||
         (graphVersion != null &&
-            (graphVersion is! int || graphVersion < 1 || graphVersion > 2147483647))) {
+            (graphVersion is! int || graphVersion < 1 || graphVersion > 2147483647)) ||
+        ((actionGraphId == null) != (actionGraphVersion == null)) ||
+        (actionGraphId != null &&
+            (actionGraphId is! String ||
+                !_workflowIdPattern.hasMatch(actionGraphId))) ||
+        (actionGraphVersion != null &&
+            (actionGraphVersion is! int ||
+                actionGraphVersion < 1 ||
+                actionGraphVersion > 2147483647))) {
       _invalidWorkflow('A workflow transition is invalid.');
     }
     return WorkflowTransitionDefinition(
@@ -111,6 +127,8 @@ class WorkflowTransitionDefinition {
           : BusinessRuleExpression.fromJson(json['condition']),
       conditionGraphId: graphId as String?,
       conditionGraphVersion: graphVersion as int?,
+      actionGraphId: actionGraphId as String?,
+      actionGraphVersion: actionGraphVersion as int?,
     );
   }
 
@@ -123,6 +141,8 @@ class WorkflowTransitionDefinition {
     if (conditionGraphId != null) 'conditionGraphId': conditionGraphId,
     if (conditionGraphVersion != null)
       'conditionGraphVersion': conditionGraphVersion,
+    if (actionGraphId != null) 'actionGraphId': actionGraphId,
+    if (actionGraphVersion != null) 'actionGraphVersion': actionGraphVersion,
   };
 }
 
