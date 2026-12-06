@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T04:31:26+02:00",
+  "updated_at": "2026-12-06T04:33:07+02:00",
   "candidate": {
-    "sha": "397a0880a758a0a06e8863c300f2bceaca9ddfcf",
-    "tree": "6f401601e68c1e89b129e550f898a0b2df2f9b09"
+    "sha": "72b0affd37b194dd4cb5509af744644165285e98",
+    "tree": "e4f6dea13e1d58b98bae6c8184650f61aa9ec4c3"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "397a0880a758a0a06e8863c300f2bceaca9ddfcf",
-    "candidate_tree": "6f401601e68c1e89b129e550f898a0b2df2f9b09",
+    "candidate_sha": "72b0affd37b194dd4cb5509af744644165285e98",
+    "candidate_tree": "e4f6dea13e1d58b98bae6c8184650f61aa9ec4c3",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:31:26+02:00",
+    "as_of": "2026-12-06T04:33:07+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:31:26+02:00",
-      "latest_progress": "Source handoffs from A (S078/S079) and B (S083) are waiting for review/integration. Assigned read-only S082 review to A and S083 contract/adapter review to B; actual work start pending. C remains waiting on S079/S080 registry prerequisites. S076 transaction path decision remains escalated. No product checks.",
+      "observed_at": "2026-12-06T04:33:07+02:00",
+      "latest_progress": "A started read-only S082 source audit at 04:33:02+02 and B started read-only S083 contract/adapter audit at 04:33:07+02, both against fresh main 72b0affd. C remains waiting for S079/S080 registry prerequisites. Lead decision on S076 transaction API remains pending. No product checks.",
       "task_ar": "أنسق المراجعة المصدرية ودمج S078/S079 وS082/S083؛ أتابع عائق S076.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -68,20 +68,20 @@
       {
         "slot": 1,
         "id": "/root/wave03_preflight_a",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W03-S082-SOURCE-AUDIT-006",
         "attempt": 1,
         "stage": "082",
-        "started_at": "2026-12-06T04:23:31+02:00",
+        "started_at": "2026-12-06T04:33:02+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:31:26+02:00",
+        "observed_at": "2026-12-06T04:33:07+02:00",
         "task_ar": "مراجعة مصدر S082 فقط: دقة تحويل العملة وترتيب سعر الصرف واختباراته؛ دون تشغيل أو تعديل.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "تسليم S078/S079 محفوظ للمراجعة؛ أُسندت مراجعة مصدرية منفصلة لـS082، بانتظار بدء العامل.",
+        "latest_progress": "Read-only source review started against fresh main base 72b0affd; product checks remain NOT_RUN.",
         "owned_paths": [],
         "delivery_at": null,
         "delivery_sha": null
@@ -89,18 +89,18 @@
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W03-S083-CONTRACT-ADAPTER-AUDIT-004",
         "attempt": 1,
         "stage": "083",
-        "started_at": "2026-12-06T04:25:14+02:00",
+        "started_at": "2026-12-06T04:33:07+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:31:26+02:00",
+        "observed_at": "2026-12-06T04:33:07+02:00",
         "task_ar": "مراجعة عقد Core ومهايئ metadata لربط تقارير S083، دون تعديل أو تشغيل الاختبارات.",
-        "latest_progress": "تسليم ربط المعرّف الداخلي محفوظ للمراجعة؛ أُسندت مراجعة عقد/mapping منفصلة لـS083، بانتظار بدء العامل.",
+        "latest_progress": "Read-only source review started against fresh main base 72b0affd; product checks remain NOT_RUN.",
         "owned_paths": [],
         "delivery_at": null,
         "delivery_sha": null
@@ -117,7 +117,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:31:26+02:00",
+        "observed_at": "2026-12-06T04:33:07+02:00",
         "latest_progress": "S080 source review complete; S081 implementation remains dependency-blocked until real S079 and S080 registry deliveries. Continue read-only case mapping; no edits/checks.",
         "task_ar": "اكتملت مراجعة S080؛ أنتظر تسليم S079/S080 الرسمي لبدء تنفيذ S081.",
         "worktree": "/workspace/w03-s080-s081",
@@ -138,8 +138,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "قرار Lead مطلوب لتخصيص واجهة تنفيذ S072 داخل transaction لأن Wave04 تملك local_record_repository.dart ضمن S098. لم يصل قرار عند قراءة issue #41 في 04:29:22+02؛ يستمر العمل المستقل."
     },
-    "current_summary_ar": "تسلّم الفريق إصلاحي S078/S079 وS083 واختباراتهما المصدرية، وتبدأ مراجعتها ودمجها بحسب التبعيات. ما زالت اختبارات المنتج NOT_RUN وS076 ينتظر قرار ملكية المسار.",
-    "next_step_ar": "مراجعة callback التفويض وربط المعرف الداخلي، ثم دمج كل مرحلة على main وتسجيل حدثها قبل فتح التبعيات. إبقاء S081 بانتظار تسليم S079 وS080 رسمياً.",
+    "current_summary_ar": "بدأت مراجعتان مصدريتان متوازيتان لـS082 وS083 على أساس main حديث؛ سلّما S078/S079 وS083 بانتظار مراجعة الدمج، ولا تزال الاختبارات NOT_RUN.",
+    "next_step_ar": "استكمال مراجعة المصدر، ثم دمج الملفات المملوكة مرحلةً مرحلةً وتسجيل أحداثها الرسمية قبل أي مهام تابعة.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -182,12 +182,12 @@
     "mission_activity": {},
     "selected_concurrency": 4,
     "candidate": {
-      "sha": "397a0880a758a0a06e8863c300f2bceaca9ddfcf",
-      "tree": "6f401601e68c1e89b129e550f898a0b2df2f9b09"
+      "sha": "72b0affd37b194dd4cb5509af744644165285e98",
+      "tree": "e4f6dea13e1d58b98bae6c8184650f61aa9ec4c3"
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:31:26+02:00",
+      "checked_at": "2026-12-06T04:33:07+02:00",
       "open_requests": [
         {
           "id": "W04-S083-001",
@@ -323,12 +323,12 @@
         "stage_id": "082",
         "agent_id": "/root/wave03_preflight_a",
         "assignment_at": "2026-12-06T04:31:26+02:00",
-        "start_at": null,
+        "start_at": "2026-12-06T04:33:02+02:00",
         "delivery_at": null,
         "review_at": null,
         "integration_at": null,
         "evidence": null,
-        "disposition": "ASSIGNED_READ_ONLY_REVIEW"
+        "disposition": "ACTIVE_READ_ONLY_REVIEW"
       },
       {
         "task_id": "W03-S083-CONTRACT-ADAPTER-AUDIT-004",
@@ -336,12 +336,12 @@
         "stage_id": "083",
         "agent_id": "/root/wave03_preflight_b",
         "assignment_at": "2026-12-06T04:31:26+02:00",
-        "start_at": null,
+        "start_at": "2026-12-06T04:33:07+02:00",
         "delivery_at": null,
         "review_at": null,
         "integration_at": null,
         "evidence": null,
-        "disposition": "ASSIGNED_READ_ONLY_REVIEW"
+        "disposition": "ACTIVE_READ_ONLY_REVIEW"
       }
     ],
     "stage_status": [
