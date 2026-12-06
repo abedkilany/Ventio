@@ -1,0 +1,530 @@
+import 'dart:convert';
+import 'dart:ffi';
+import 'dart:io';
+import 'dart:math';
+import 'dart:typed_data';
+
+import 'package:ffi/ffi.dart';
+import 'package:flutter/services.dart';
+import 'package:path/path.dart' as p;
+
+import 'local_sample_report_service.dart';
+
+/// A column in the already-authorized local report result being serialized.
+///
+/// The caller supplies the report's visible labels and aggregate IDs in the
+/// order declared by the report metadata. This serializer never queries data
+/// or decides which fields a user may read.
+class LocalReportCsvColumn {
+  const LocalReportCsvColumn.groupKey({required this.label})
+    : aggregateId = null;
+
+  const LocalReportCsvColumn.aggregate({
+    required String aggregateId,
+    required this.label,
+  }) : aggregateId = aggregateId;
+
+  final String label;
+  final String? aggregateId;
+
+  bool get isGroupKey => aggregateId == null;
+}
+
+/// Raised when a valid report result would exceed the export size bound.
+class LocalReportCsvLimitExceeded implements Exception {
+  const LocalReportCsvLimitExceeded(this.maximumBytes);
+
+  final int maximumBytes;
+
+  @override
+  String toString() =>
+      'Report CSV exceeds the supported $maximumBytes byte limit.';
+}
+
+/// Raised when the result or column definition cannot be serialized safely.
+class LocalReportCsvSerializationException implements Exception {
+  const LocalReportCsvSerializationException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+/// Serializes a bounded, authorized report result to deterministic UTF-8 CSV.
+///
+/// The serializer preserves the input group order and the caller's aggregate
+/// column order. It intentionally performs no filesystem access: selecting a
+/// destination, reauthorizing a report run, and publishing a file belong to
+/// the application boundary.
+class LocalReportCsvExportService {
+  const LocalReportCsvExportService();
+
+  static const int maximumRows = 1000;
+  static const int maximumColumns = 9;
+  static const int maximumCellBytes = 64 * 1024;
+  static const int maximumOutputBytes = 4 * 1024 * 1024;
+
+  Uint8List serialize(
+    LocalSampleReportResult result, {
+    required List<LocalReportCsvColumn> columns,
+  }) {
+    _validate(result, columns);
+
+    final output = BytesBuilder(copy: false);
+    // Match the existing CSV export's Excel-friendly UTF-8 signature.
+    output.add(const [0xef, 0xbb, 0xbf]);
+    var outputBytes = 3;
+
+    void appendRow(Iterable<Object?> values) {
+      final line = '${values.map(_cell).join(',')}\r\n';
+      final bytes = utf8.encode(line);
+      if (outputBytes + bytes.length > maximumOutputBytes) {
+        throw const LocalReportCsvLimitExceeded(maximumOutputBytes);
+      }
+      output.add(bytes);
+      outputBytes += bytes.length;
+    }
+
+    appendRow(columns.map((column) => column.label));
+    for (final group in result.groups) {
+      appendRow([
+        for (final column in columns)
+          if (column.isGroupKey) group.key else group.aggregates[column.aggregateId],
+      ]);
+    }
+    return output.takeBytes();
+  }
+
+  static void _validate(
+    LocalSampleReportResult result,
+    List<LocalReportCsvColumn> columns,
+  ) {
+    if (result.rowCount < 0 || result.rowCount > maximumRows) {
+      throw const LocalReportCsvSerializationException(
+        'The report row count is outside the supported range.',
+      );
+    }
+    if (columns.isEmpty || columns.length > maximumColumns) {
+      throw const LocalReportCsvSerializationException(
+        'The report has an unsupported number of export columns.',
+      );
+    }
+    if (columns.where((column) => column.isGroupKey).length > 1) {
+      throw const LocalReportCsvSerializationException(
+        'A report can export at most one group key column.',
+      );
+    }
+    final aggregateIds = columns
+        .where((column) => !column.isGroupKey)
+        .map((column) => column.aggregateId!)
+        .toList(growable: false);
+    if (aggregateIds.isEmpty ||
+        aggregateIds.any((id) => id.isEmpty) ||
+        aggregateIds.toSet().length != aggregateIds.length) {
+      throw const LocalReportCsvSerializationException(
+        'Report aggregate columns must have distinct IDs.',
+      );
+    }
+    if (columns.any((column) => column.label.trim().isEmpty)) {
+      throw const LocalReportCsvSerializationException(
+        'Report export column labels must not be empty.',
+      );
+    }
+
+    final hasGroupKey = columns.any((column) => column.isGroupKey);
+    if (result.groups.length > maximumRows ||
+        (!hasGroupKey && result.groups.length != 1) ||
+        (hasGroupKey &&
+            (result.groups.length > result.rowCount ||
+                (result.rowCount == 0) != result.groups.isEmpty))) {
+      throw const LocalReportCsvSerializationException(
+        'The report groups do not match the supported result shape.',
+      );
+    }
+    for (final group in result.groups) {
+      if (group.aggregates.keys.toSet().length != aggregateIds.length ||
+          !group.aggregates.keys.toSet().containsAll(aggregateIds)) {
+        throw const LocalReportCsvSerializationException(
+          'The report group does not match its declared aggregate columns.',
+        );
+      }
+    }
+  }
+
+  static String _cell(Object? value) {
+    final raw = switch (value) {
+      null => '',
+      String() => value,
+      DateTime() => value.toIso8601String(),
+      int() || double() => _number(value),
+      bool() => value ? 'true' : 'false',
+      _ => throw const LocalReportCsvSerializationException(
+        'Report CSV supports only scalar values.',
+      ),
+    };
+    final addFormulaPrefix =
+        value is String && _startsWithFormulaOperator(raw);
+    // Count the exact field bytes, including CSV enclosure, escaped quotes,
+    // and the formula-neutralizing apostrophe, before constructing the cell.
+    var encodedCellBytes = 2 + (addFormulaPrefix ? 1 : 0);
+    for (final rune in raw.runes) {
+      encodedCellBytes += switch (rune) {
+        <= 0x7f => 1,
+        <= 0x7ff => 2,
+        <= 0xffff => 3,
+        _ => 4,
+      };
+      if (rune == 0x22) encodedCellBytes++;
+      if (encodedCellBytes > maximumCellBytes) {
+        throw const LocalReportCsvLimitExceeded(maximumCellBytes);
+      }
+    }
+    final safe = addFormulaPrefix ? "'$raw" : raw;
+    return '"${safe.replaceAll('"', '""')}"';
+  }
+
+  static String _number(num value) {
+    if (value is double && !value.isFinite) {
+      throw const LocalReportCsvSerializationException(
+        'Non-finite report numbers cannot be exported.',
+      );
+    }
+    return value.toString();
+  }
+
+  static bool _startsWithFormulaOperator(String value) {
+    final firstSignificant = value.runes.firstWhere(
+      (rune) => !_isLeadingIgnorable(rune),
+      orElse: () => 0,
+    );
+    return const {0x3d, 0x2b, 0x2d, 0x40}.contains(firstSignificant);
+  }
+
+  static bool _isLeadingIgnorable(int rune) =>
+      rune <= 0x20 || rune == 0x7f || rune == 0x00a0 || rune == 0xfeff;
+}
+
+typedef LocalReportCsvDestinationPicker = Future<File?> Function();
+typedef LocalAuthorizedReportLoader = Future<LocalSampleReportResult> Function();
+typedef LocalReportCsvTempWriter = Future<void> Function(
+  RandomAccessFile temporaryFile,
+  Uint8List bytes,
+);
+typedef LocalReportCsvFilePublisher = Future<void> Function(
+  File source,
+  File destination,
+);
+
+class LocalReportCsvDestinationAlreadyExists implements Exception {
+  const LocalReportCsvDestinationAlreadyExists();
+
+  @override
+  String toString() => 'Export destination already exists.';
+}
+
+class LocalReportCsvNativePublishFailure implements Exception {
+  const LocalReportCsvNativePublishFailure(this.code, this.message);
+
+  final String code;
+  final String message;
+
+  @override
+  String toString() => '$code: $message';
+}
+
+/// Calls the Windows runner's MoveFileW no-replace publisher.
+class WindowsNoReplaceReportCsvPublisher {
+  const WindowsNoReplaceReportCsvPublisher({
+    this.channel = const MethodChannel('ventio/stage089_no_replace_publisher'),
+  });
+
+  final MethodChannel channel;
+
+  Future<void> publish(File source, File destination) async {
+    try {
+      final moved = await channel.invokeMethod<bool>('moveFileNoReplace', {
+        'sourcePath': source.absolute.path,
+        'destinationPath': destination.absolute.path,
+      });
+      if (moved != true) {
+        throw const LocalReportCsvNativePublishFailure(
+          'invalid_response',
+          'The Windows publisher did not confirm the move.',
+        );
+      }
+    } on PlatformException catch (error) {
+      if (error.code == 'destination_exists') {
+        throw const LocalReportCsvDestinationAlreadyExists();
+      }
+      throw LocalReportCsvNativePublishFailure(error.code, error.message ?? '');
+    }
+  }
+}
+
+Future<void> _platformReportCsvPublisher(File source, File destination) async {
+  if (Platform.isWindows) {
+    await const WindowsNoReplaceReportCsvPublisher().publish(
+      source,
+      destination,
+    );
+    return;
+  }
+  await const PosixNoReplaceReportCsvPublisher().publish(source, destination);
+}
+
+typedef _PosixLinkNative = Int32 Function(Pointer<Utf8>, Pointer<Utf8>);
+typedef _PosixLinkDart = int Function(Pointer<Utf8>, Pointer<Utf8>);
+
+/// Publishes a flushed same-directory temporary file with an atomic POSIX
+/// hard-link operation. `link` fails if the destination name already exists,
+/// so it cannot replace a file that appears after destination selection.
+class PosixNoReplaceReportCsvPublisher {
+  const PosixNoReplaceReportCsvPublisher();
+
+  Future<void> publish(File source, File destination) async {
+    if (!(Platform.isLinux ||
+        Platform.isMacOS ||
+        Platform.isAndroid ||
+        Platform.isIOS)) {
+      throw const LocalReportCsvNativePublishFailure(
+        'unsupported_platform',
+        'Atomic no-replace report publication is unavailable on this platform.',
+      );
+    }
+
+    final sourcePath = source.absolute.path;
+    final destinationPath = destination.absolute.path;
+    if (sourcePath.codeUnits.contains(0) ||
+        destinationPath.codeUnits.contains(0)) {
+      throw const LocalReportCsvNativePublishFailure(
+        'invalid_path',
+        'Report publication paths cannot contain NUL bytes.',
+      );
+    }
+
+    Pointer<Utf8>? nativeSource;
+    Pointer<Utf8>? nativeDestination;
+    var linkResult = -1;
+    try {
+      final sourcePointer = sourcePath.toNativeUtf8(allocator: malloc);
+      nativeSource = sourcePointer;
+      final destinationPointer = destinationPath.toNativeUtf8(
+        allocator: malloc,
+      );
+      nativeDestination = destinationPointer;
+      final link = DynamicLibrary.process().lookupFunction<
+        _PosixLinkNative,
+        _PosixLinkDart
+      >('link');
+      linkResult = link(sourcePointer, destinationPointer);
+    } on Object catch (error) {
+      throw LocalReportCsvNativePublishFailure(
+        'link_unavailable',
+        'The platform no-replace publisher could not link the report file: $error',
+      );
+    } finally {
+      if (nativeSource != null) malloc.free(nativeSource);
+      if (nativeDestination != null) malloc.free(nativeDestination);
+    }
+
+    if (linkResult != 0) {
+      final targetType = await FileSystemEntity.type(
+        destinationPath,
+        followLinks: false,
+      );
+      if (targetType != FileSystemEntityType.notFound) {
+        throw const LocalReportCsvDestinationAlreadyExists();
+      }
+      throw const LocalReportCsvNativePublishFailure(
+        'link_failed',
+        'The platform could not atomically publish the report file.',
+      );
+    }
+
+    try {
+      await source.delete();
+    } on Object catch (error) {
+      throw LocalReportCsvNativePublishFailure(
+        'temporary_cleanup_failed',
+        'The report was published but its temporary name could not be removed: $error',
+      );
+    }
+  }
+}
+
+enum LocalReportCsvExportStatus { cancelled, succeeded }
+
+class LocalReportCsvExportOutcome {
+  const LocalReportCsvExportOutcome.cancelled()
+    : status = LocalReportCsvExportStatus.cancelled,
+      file = null,
+      exportedRows = 0;
+
+  const LocalReportCsvExportOutcome.succeeded({
+    required this.file,
+    required this.exportedRows,
+  }) : status = LocalReportCsvExportStatus.succeeded;
+
+  final LocalReportCsvExportStatus status;
+  final File? file;
+  final int exportedRows;
+
+  bool get isCancelled => status == LocalReportCsvExportStatus.cancelled;
+  bool get isSuccess => status == LocalReportCsvExportStatus.succeeded;
+}
+
+enum LocalReportCsvExportFailureStage {
+  destination,
+  loadAuthorizedResult,
+  serialize,
+  publish,
+}
+
+class LocalReportCsvExportFailure implements Exception {
+  const LocalReportCsvExportFailure({
+    required this.stage,
+    required this.cause,
+    required this.stackTrace,
+  });
+
+  final LocalReportCsvExportFailureStage stage;
+  final Object cause;
+  final StackTrace stackTrace;
+
+  @override
+  String toString() => 'Report CSV export failed during ${stage.name}: $cause';
+}
+
+/// Orchestrates destination choice, fresh authorization, serialization, and
+/// local publication. Windows uses the runner's MoveFileW adapter; POSIX uses
+/// an atomic hard link. UI file pickers and report authorization stay injected
+/// at the edge; no report query or SQL text is accepted here.
+class LocalReportCsvExportWorkflow {
+  const LocalReportCsvExportWorkflow({
+    this.serializer = const LocalReportCsvExportService(),
+    this.tempWriter,
+    this.publisher,
+  });
+
+  final LocalReportCsvExportService serializer;
+
+  /// Injectable solely for deterministic filesystem-failure coverage.
+  final LocalReportCsvTempWriter? tempWriter;
+
+  /// Injectable to verify the native handoff without invoking a platform API.
+  final LocalReportCsvFilePublisher? publisher;
+
+  Future<LocalReportCsvExportOutcome> export({
+    required LocalReportCsvDestinationPicker pickDestination,
+    required LocalAuthorizedReportLoader loadAuthorizedResult,
+    required List<LocalReportCsvColumn> columns,
+  }) async {
+    var stage = LocalReportCsvExportFailureStage.destination;
+    File? temporary;
+    var temporaryOwned = false;
+    var published = false;
+    try {
+      final chosenDestination = await pickDestination();
+      if (chosenDestination == null) {
+        return const LocalReportCsvExportOutcome.cancelled();
+      }
+      final targetPath = await _validateDestination(chosenDestination);
+
+      stage = LocalReportCsvExportFailureStage.loadAuthorizedResult;
+      final result = await loadAuthorizedResult();
+
+      stage = LocalReportCsvExportFailureStage.serialize;
+      final bytes = serializer.serialize(result, columns: columns);
+
+      stage = LocalReportCsvExportFailureStage.publish;
+      temporary = File(_temporaryPath(targetPath));
+      final handle = await temporary.open(mode: FileMode.writeOnlyExclusive);
+      temporaryOwned = true;
+      final writer = tempWriter;
+      try {
+        if (writer == null) {
+          await handle.writeFrom(bytes);
+        } else {
+          await writer(handle, bytes);
+        }
+        await handle.flush();
+      } finally {
+        await handle.close();
+      }
+      // Windows uses MoveFileW; POSIX uses an atomic hard link followed by
+      // removal of the temporary name. Both operations preserve an existing
+      // destination and publish only the fully flushed report.
+      await (publisher ?? _platformReportCsvPublisher)(
+        temporary,
+        File(targetPath),
+      );
+      if (await temporary.exists() ||
+          await FileSystemEntity.type(targetPath, followLinks: false) !=
+              FileSystemEntityType.file) {
+        throw FileSystemException(
+          'The publisher did not move the complete report into place.',
+          targetPath,
+        );
+      }
+      published = true;
+      return LocalReportCsvExportOutcome.succeeded(
+        file: File(targetPath),
+        exportedRows: result.groups.length,
+      );
+    } on LocalReportCsvExportFailure {
+      rethrow;
+    } on Object catch (error, stackTrace) {
+      throw LocalReportCsvExportFailure(
+        stage: stage,
+        cause: error,
+        stackTrace: stackTrace,
+      );
+    } finally {
+      if (!published && temporaryOwned && temporary != null) {
+        try {
+          if (await temporary.exists()) await temporary.delete();
+        } on Object catch (error, stackTrace) {
+          // Report cleanup failure explicitly instead of implying that no
+          // partial artifact remains.
+          throw LocalReportCsvExportFailure(
+            stage: LocalReportCsvExportFailureStage.publish,
+            cause: error,
+            stackTrace: stackTrace,
+          );
+        }
+      }
+    }
+  }
+
+  static Future<String> _validateDestination(File destination) async {
+    final targetPath = p.absolute(destination.path);
+    final parentPath = p.dirname(targetPath);
+    final parentType = await FileSystemEntity.type(
+      parentPath,
+      followLinks: false,
+    );
+    if (parentType != FileSystemEntityType.directory) {
+      throw FileSystemException('Export folder is unavailable.', parentPath);
+    }
+    final targetType = await FileSystemEntity.type(
+      targetPath,
+      followLinks: false,
+    );
+    if (targetType != FileSystemEntityType.notFound) {
+      throw const LocalReportCsvDestinationAlreadyExists();
+    }
+    return targetPath;
+  }
+
+  static String _temporaryPath(String targetPath) {
+    final random = Random.secure();
+    final directory = p.dirname(targetPath);
+    final basename = p.basename(targetPath);
+    return p.join(
+      directory,
+      '.$basename.${DateTime.now().microsecondsSinceEpoch}.${random.nextInt(1 << 32)}.partial',
+    );
+  }
+
+}

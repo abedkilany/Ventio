@@ -7,6 +7,7 @@
 #include <memory>
 
 #include "win32_window.h"
+#include "stage089_no_replace_file_publisher.h"
 
 // A window that does nothing but host a Flutter view.
 class FlutterWindow : public Win32Window {
@@ -28,6 +29,9 @@ class FlutterWindow : public Win32Window {
 
   // The Flutter instance hosted by this window.
   std::unique_ptr<flutter::FlutterViewController> flutter_controller_;
+
+  // Publishes report CSV files with MoveFileW's no-replace semantics.
+  Stage089NoReplaceFilePublisher stage089_file_publisher_;
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_
