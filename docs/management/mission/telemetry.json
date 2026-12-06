@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T05:15:21+02:00",
+  "updated_at": "2026-12-06T05:18:30+02:00",
   "candidate": {
-    "sha": "0381cb450773ee0f76041711aff84c23bd0356ea",
-    "tree": "07a67ff2bf98f4cef0f3f182d67d8bcff3ddbf84"
+    "sha": "5e03e925e5283b945ece18409ad9c794dd03bef7",
+    "tree": "f68154c444229df8f750f0766f5d3044d6db175d"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "0381cb450773ee0f76041711aff84c23bd0356ea",
-    "candidate_tree": "07a67ff2bf98f4cef0f3f182d67d8bcff3ddbf84",
+    "candidate_sha": "5e03e925e5283b945ece18409ad9c794dd03bef7",
+    "candidate_tree": "f68154c444229df8f750f0766f5d3044d6db175d",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T05:15:21+02:00",
+    "as_of": "2026-12-06T05:18:30+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T04:55:12+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T05:15:21+02:00",
-      "latest_progress": "رد Wave04 على تفاصيل العقد (#7450522421) وامتنع عن تحرير مسارات W03. فرع التكامل المحلي الآن على fresh main ويضم S078/S079 وS083؛ أُضيف نموذج ReportDefinition للتفاصيل وخدمة إرجاع صفوف مأذونة واختبارات مصدرية، ولم تُراجع بعد. C أضاف اختبارَي أذونات S080؛ التدقيق كشف غياب target adapter الإنتاجي وجدول workflow، إضافة إلى انتظار حدث S079. لا تُشغّل فحوص.",
+      "observed_at": "2026-12-06T05:18:30+02:00",
+      "latest_progress": "أُنشئ S083 detail model وخدمة query آمنة واختبارات مصدرية في المرشح المحلي 668d98f4؛ لا تشغيل. بدأ A مراجعة S078/S079 عند 05:18:30+02 وB مراجعة S083 على المرشح نفسه عند 05:17:44+02. main الحالي يضم تحديث checkpoint فقط؛ لم تُدمج الشفرة بعد.",
       "task_ar": "دمج الوظائف والجدولة على main مع callbacks ومعالجة الجلسة واستئناف المهام؛ لا تشغيل.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -78,20 +78,20 @@
       {
         "slot": 1,
         "id": "/root/wave03_preflight_a",
-        "status": "WAITING",
-        "task_id": "W03-S078-INTEGRATION-WAIT-013",
+        "status": "ACTIVE",
+        "task_id": "W03-S078-S079-MAIN-INTEGRATION-REVIEW-014",
         "attempt": 1,
         "stage": "078",
-        "started_at": null,
+        "started_at": "2026-12-06T05:18:30+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:58:27+02:00",
-        "task_ar": "انتظار دمج مرشح S078 على main لإجراء المراجعة النهائية على النسخة المتكاملة.",
+        "observed_at": "2026-12-06T05:18:30+02:00",
+        "task_ar": "مراجعة مصدر S078/S079 للمرشح المدمج مع مهام التخزين والجلسة؛ لا تشغيل.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "أكملت مراجعة المصدر للمرشح afceb0ab عند 04:56:20+02: أكدت callback داخل المعاملة، تثبيت جلسة المشغل القديم، وتصحيح assertion؛ لا تشغيل. فجوات اختبار غير حاجبة مسجلة.",
+        "latest_progress": "بدأت مراجعة S078/S079 للمرشح 668d98f4؛ المصدر فقط دون فحوص.",
         "owned_paths": [],
         "delivery_at": null,
         "delivery_sha": null
@@ -99,18 +99,18 @@
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
-        "status": "WAITING",
-        "task_id": "W03-S083-NATIVE-SERVICE-REVIEW-WAIT-006",
+        "status": "ACTIVE",
+        "task_id": "W03-S083-DETAIL-CONTRACT-REVIEW-007",
         "attempt": 1,
         "stage": "083",
-        "started_at": null,
+        "started_at": "2026-12-06T05:17:44+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:58:27+02:00",
-        "task_ar": "انتظار دمج Core 6cff مع الخدمة والمهايئ في المرشح نفسه لمراجعة S083 المتكاملة.",
-        "latest_progress": "سلّم Core 6cff0a8a، دون تشغيل؛ ينتظر دمج coordinator وبناء مرشح S083 الموحد.",
+        "observed_at": "2026-12-06T05:18:30+02:00",
+        "task_ar": "مراجعة مصدر S083 وواجهة التفاصيل والحدود والصلاحيات والاختبارات؛ لا تشغيل.",
+        "latest_progress": "يراجع دمج Core/native S083 وواجهة التفاصيل والاختبارات على المرشح 668d98f4؛ دون فحوص.",
         "owned_paths": [
           "packages/ventio_core/lib/src/data_aggregation.dart",
           "packages/ventio_core/test/stage083_data_aggregation_test.dart"
@@ -147,8 +147,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "قرار Lead مطلوب لتخصيص واجهة تنفيذ S072 داخل transaction لأن Wave04 تملك local_record_repository.dart ضمن S098. لم يصل قرار عند قراءة issue #41 في 04:29:22+02؛ يستمر العمل المستقل."
     },
-    "current_summary_ar": "S082 مسجلة؛ S078/S079 وS083 قيد الدمج والمراجعة على فرع coordinator. S080 source/test partial delivery في فرع C، لكن target adapter الإنتاجي واعتمادية S079 لم يكتملَا. S081 ما زالت تنتظر حدثي S079 وS080.",
-    "next_step_ar": "مراجعة المصدر الجاري لسجل التفاصيل، إنهاء دمج S078/S079 ثم تسجيل الحدث؛ استعادة S080 source/tests ودمجها بعد prerequisite، وربط S081 فقط بعد تسجيليهما.",
+    "current_summary_ar": "S082 مسجلة؛ مرشح محلي يجمع S078/S079 وS083 وdetail contract، قيد مراجعتين مستقلتين. C سلّم اختبارَي وصول S080 بمعرّف df7a86d2؛ target adapter ما زال مفقوداً وS079 غير مسجلة، لذا S080/S081 محجوبتان.",
+    "next_step_ar": "إكمال مراجعة S078/S079 وS083 دون تشغيل، معالجة العيوب، ثم إعداد non-force delivery للـ stages التي استوفت الاعتماديات فقط.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -196,7 +196,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T05:15:21+02:00",
+      "checked_at": "2026-12-06T05:18:30+02:00",
       "open_requests": [
         {
           "id": "W04-S087-S083-RESULT-CONTEXT-001",
@@ -1549,6 +1549,55 @@
       ],
       "delivery_sha": "df7a86d245f460907e61547cd241b6d37a76fb0d",
       "disposition": "TEST_SOURCE_DELIVERED_NOT_INTEGRATED; TWO_ACCESS_CASES_ADDED; PRODUCT_TESTS_NOT_RUN; ACCIDENTAL_DIFF_CHECK_RECORDED"
+    },
+    {
+      "task_id": "W03-S078-S079-MAIN-INTEGRATION-REVIEW-014",
+      "attempt": 1,
+      "stage_id": "078",
+      "agent_id": "/root/wave03_preflight_a",
+      "assignment_at": "2026-12-06T05:18:30+02:00",
+      "start_at": "2026-12-06T05:18:30+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T05:18:30+02:00",
+      "base_sha": "a6bfe0ec",
+      "owned_paths": [],
+      "review_paths": [
+        "packages/ventio_native_client/lib/src/jobs/local_job_queue.dart",
+        "packages/ventio_native_client/lib/src/jobs/local_job_scheduler.dart",
+        "packages/ventio_native_client/lib/src/jobs/local_job_foreground_runner.dart",
+        "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
+        "packages/ventio_native_client/test/jobs/stage078_local_job_queue_test.dart",
+        "packages/ventio_native_client/test/jobs/stage079_local_job_scheduler_test.dart",
+        "packages/ventio_native_client/test/jobs/stage078_079_foreground_runner_test.dart",
+        "packages/ventio_native_client/test/application_manager/stage078_local_job_store_migration_test.dart"
+      ],
+      "candidate_sha": "668d98f4633de4b1f539d4b111bc6dee52f7bea6",
+      "disposition": "READ_ONLY_SOURCE_REVIEW_IN_PROGRESS; NOT_RUN"
+    },
+    {
+      "task_id": "W03-S083-DETAIL-CONTRACT-REVIEW-007",
+      "attempt": 1,
+      "stage_id": "083",
+      "agent_id": "/root/wave03_preflight_b",
+      "assignment_at": "2026-12-06T05:17:44+02:00",
+      "start_at": "2026-12-06T05:17:44+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T05:18:30+02:00",
+      "base_sha": "a6bfe0ec",
+      "owned_paths": [],
+      "review_paths": [
+        "packages/ventio_core/lib/src/data_aggregation.dart",
+        "packages/ventio_core/lib/src/report_metadata.dart",
+        "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart",
+        "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart",
+        "packages/ventio_core/test/all_tests.dart"
+      ],
+      "candidate_sha": "668d98f4633de4b1f539d4b111bc6dee52f7bea6",
+      "disposition": "READ_ONLY_SOURCE_REVIEW_IN_PROGRESS; NOT_RUN"
     }
   ],
   "stage_times": {},
@@ -1607,6 +1656,17 @@
       "observed_at": "2026-12-06T05:15:21+02:00",
       "duration_seconds": 126,
       "evidence": "آخر checkpoint 05:10:15+02؛ issue #41 فُحص حتى #7450522421؛ C سلم df7a86d2 واكتمل تدقيق S080 05:10:59+02."
+    },
+    {
+      "id": "W03-I014",
+      "scope": "Wave03 manager communication cadence",
+      "category": "CHECKPOINT_GAP",
+      "reason": "تأخر نشر النبضة 8 ثوان عن 180 ثانية بينما كان المدير يجدد main ويثبت بدء المراجعتين المستقلتين؛ لا دلالة على توقف البرمجة أو تحرير المسارات.",
+      "started_at": "2026-12-06T05:18:21+02:00",
+      "ended_at": "2026-12-06T05:18:30+02:00",
+      "observed_at": "2026-12-06T05:18:30+02:00",
+      "duration_seconds": 9,
+      "evidence": "آخر checkpoint 05:15:21+02؛ بدأ B عند 05:17:44+02 وبدأ A عند 05:18:30+02."
     }
   ],
   "test_source_inventory": {
