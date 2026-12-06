@@ -11,7 +11,7 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T10:15:50+02:00",
+  "updated_at": "2026-12-06T10:18:31+02:00",
   "candidate": {
     "sha": "b46adbc5e6a6942d4d8e6d3f9e196e0cfae8f03f",
     "tree": "19faaef76738d2d783fd2045487f201989be4581"
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T10:15:50+02:00",
+    "as_of": "2026-12-06T10:18:31+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T09:27:32+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T10:15:50+02:00",
-      "latest_progress": "Wave03 Senior حدد handoff S085: Wave03 يملك local_data_aggregation_service.dart، وWave03/B يملك local_extension_store.dart؛ Wave04 أكد عدم تعديلهما. سيرسل Wave03 AggregateSchema غير قابل للتغيير؛ joins تبقى fail-closed حتى ذلك. main المرصود b46adbc5/tree 19faaef7. S072 auth-split وS087 period fix نشطان بعد حجز مساراتهما.",
+      "observed_at": "2026-12-06T10:18:31+02:00",
+      "latest_progress": "S072 publish/runtime split correction (57e1c3a8) passed independent read-only review; only follow-up is Wave03 S076 production caller must check platform.extensions.manage before invoking port. S087 period/filter correction delivered locally 0e1ff7cd after 4m44s; manager review pending. S085 partial PR #42 open and marked not mergeable by GitHub; investigating state before integration.",
       "task_ar": "أحجز إضافة تصريح واحد في واجهة LocalRecordOperationsPort لتوصيل تنفيذ S072 إلى callback لدى Wave03، دون تعديل واجهات أخرى.",
       "assignment_at": "2026-12-06T09:04:28+02:00"
     },
@@ -45,7 +45,7 @@
       {
         "slot": 1,
         "id": "/root/w04_preflight_s095",
-        "status": "ACTIVE",
+        "status": "WAITING",
         "task_id": "W04-S087-PERIOD-BIND-FIX-104",
         "attempt": 1,
         "stage": "085",
@@ -54,45 +54,45 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T10:15:50+02:00",
+        "observed_at": "2026-12-06T10:18:31+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
         "task_ar": "يصحح ربط مخطط S086 بنتائج S083 ويضيف اختبارات مصدرية للـdecimal/BigInt/التجميع الفارغ؛ دون تشغيل.",
-        "latest_progress": "بدأ تصحيح S087 على branch/worktree منفصل من أحدث main؛ سيعدل فقط المسارين المحجوزين، لربط فلاتر الفترة ومقارنة الفلاتر غير الزمنية. لا تشغيل.",
+        "latest_progress": "سلّم إصلاح S087 على فرع معزول من main 45db9cde: يربط periodFilterFields بنتائج appliedFilters ويشترط ثبات باقي الفلاتر؛ source/test فقط، NOT_RUN.",
         "owned_paths": [],
-        "delivery_at": "2026-12-06T10:10:00+02:00",
-        "delivery_sha": "e2386d203f462168fa167db289880e170ec29ae1",
-        "delivery_tree": "911a89d1af04ab2d85af9289d473fecf702574eb"
+        "delivery_at": "2026-12-06T10:18:31+02:00",
+        "delivery_sha": "0e1ff7cdd7c9b3c3b7b82a7fffb4225c174c8286",
+        "delivery_tree": "bf065122ae2d0deab053f72a4d80e4c55a10bfb3"
       },
       {
         "slot": 2,
         "id": "/root/w04_preflight_reports",
         "status": "WAITING",
-        "task_id": "W04-S085-RUNTIME-BRIDGE-097",
+        "task_id": "W04-S072-PUBLISH-SPLIT-REVIEW-105",
         "attempt": 1,
-        "stage": "085",
+        "stage": "072",
         "assignment_at": "2026-12-06T08:37:23+02:00",
-        "started_at": "2026-12-06T09:51:00+02:00",
+        "started_at": "2026-12-06T10:16:21+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T10:15:50+02:00",
+        "observed_at": "2026-12-06T10:18:31+02:00",
         "worktree": null,
         "branch": null,
         "task_ar": "أصلح بيانات S085 في المسارات المحجوزة، مع التوافق مع S084 واختبارات مصدرية فقط؛ لا تشغّل.",
-        "latest_progress": "S085 runtime-bridge delivered locally; independent review complete. Waiting for W03 AggregateSchema handoff before cross-app positive join wiring.",
+        "latest_progress": "أتم مراجعة مستقلة لتصحيح S072؛ الفصل مطابق لـD-PAR-008. يجب على caller في Wave03 التحقق من platform.extensions.manage قبل واجهة profile؛ لا caller إنتاجي في المصدر الحالي. لا تغييرات/فحوصات.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/platform/applications/local_sample_report_service.dart",
           "packages/ventio_native_client/test/records/stage085_custom_report_runtime_test.dart"
         ],
-        "delivery_at": "2026-12-06T10:04:17+02:00",
+        "delivery_at": "2026-12-06T10:18:15+02:00",
         "delivery_sha": "3f011e6d2ed65968c62d20ab7db3b546c04a9f8d",
         "delivery_tree": "62147cf3516b0cdaa22660dd58a9c3af0845f0b7"
       },
       {
         "slot": 3,
         "id": "/root/w04_preflight_s098",
-        "status": "ACTIVE",
+        "status": "WAITING",
         "task_id": "W04-S072-PUBLISH-AUTH-CORRECTION-103",
         "attempt": 1,
         "stage": "072",
@@ -101,18 +101,18 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T10:15:50+02:00",
+        "observed_at": "2026-12-06T10:18:31+02:00",
         "worktree": "/workspace/Ventio-W04-s072-tx-port-impl",
         "branch": "wave04-s072-tx-port-impl",
         "task_ar": "نفذ API المعاملة الواحدة لـS072 وأضف اختبارات مصدرية للمسارين المحجوزين؛ لا تشغّل الاختبارات.",
-        "latest_progress": "بدأ تصحيح S072 auth split: validation-only must not require platform.records.read; runtime keeps current row/field auth. Tests source only.",
+        "latest_progress": "سلّم تصحيح S072 auth split خلال 3m34؛ مستقل راجع ووافق. اختبار المصدر يثبت manage مع رفض records.read للـprofile؛ runtime ما يزال محمياً.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
           "packages/ventio_native_client/test/records/stage072_local_record_transaction_action_test.dart"
         ],
-        "delivery_at": "2026-12-06T10:08:33+02:00",
-        "delivery_sha": "2b678365e9b4734f223c5f0e5d7aca998e27caea",
-        "delivery_tree": "049879e488ffbd22055ffe2a2bece4bb02b76d46"
+        "delivery_at": "2026-12-06T10:15:37+02:00",
+        "delivery_sha": "57e1c3a8e7544fea61ea331146fc0b02f78881fb",
+        "delivery_tree": "0ed6892033e39be2c3d39b1e43e7e3e0e33acc53"
       }
     ],
     "owner_attention": {
@@ -244,7 +244,7 @@
     ],
     "observation_kind": "COORDINATOR_HEARTBEAT_AND_INBOX_REVIEW",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T10:15:50+02:00",
+    "observed_at": "2026-12-06T10:18:31+02:00",
     "coordination": {
       "issue_number": 41,
       "checked_at": "2026-12-06T09:59:51+02:00",
@@ -777,6 +777,48 @@
         ],
         "disposition": "WAITING_FOR_START_ACK",
         "detail": "Bind period filter fields and applied values to S083 report result; compare current/comparison results only when non-period filters are identical while period filters/interval differ. Add source regressions, no tests/checks."
+      },
+      {
+        "task_id": "W04-S087-PERIOD-BIND-FIX-104",
+        "attempt": 1,
+        "stage_id": "087",
+        "agent_id": "/root/w04_preflight_s095",
+        "assignment_at": "2026-12-06T10:13:04+02:00",
+        "start_at": "2026-12-06T10:13:47+02:00",
+        "delivery_at": "2026-12-06T10:18:31+02:00",
+        "review_at": null,
+        "integration_at": null,
+        "observed_at": "2026-12-06T10:18:31+02:00",
+        "base_sha": "45db9cde846c728d3641da3be31829da86eb93a3",
+        "candidate_sha": "0e1ff7cdd7c9b3c3b7b82a7fffb4225c174c8286",
+        "candidate_tree": "bf065122ae2d0deab053f72a4d80e4c55a10bfb3",
+        "worktree": "/workspace/Ventio-W04-s087-period-bind-fix",
+        "branch": "wave04-s087-period-bind-fix",
+        "owned_paths": [
+          "packages/ventio_native_client/lib/src/application_runtime/stage087_report_kpi.dart",
+          "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart"
+        ],
+        "disposition": "LOCAL_DELIVERY_REVIEW_PENDING",
+        "detail": "Period filters are explicit; exact result applied filters are checked; current/comparison runs must share all non-period filters and have distinct period filter values and intervals. Tests authored only, NOT_RUN."
+      },
+      {
+        "task_id": "W04-S072-PUBLISH-SPLIT-REVIEW-105",
+        "attempt": 1,
+        "stage_id": "072",
+        "agent_id": "/root/w04_preflight_reports",
+        "assignment_at": "2026-12-06T10:15:50+02:00",
+        "start_at": "2026-12-06T10:16:21+02:00",
+        "delivery_at": "2026-12-06T10:18:15+02:00",
+        "review_at": "2026-12-06T10:18:15+02:00",
+        "integration_at": null,
+        "observed_at": "2026-12-06T10:18:31+02:00",
+        "base_sha": "57e1c3a8e7544fea61ea331146fc0b02f78881fb",
+        "candidate_sha": "57e1c3a8e7544fea61ea331146fc0b02f78881fb",
+        "worktree": "/workspace/Ventio-W04-s072-tx-port-impl",
+        "branch": "wave04-s072-tx-port-impl",
+        "owned_paths": [],
+        "disposition": "REVIEW_COMPLETE_AUTH_SPLIT_ALIGNS_PRODUCTION_CALLER_PENDING",
+        "detail": "Read-only review confirms profile path uses identity+schema+static fields and no records.read/field grants; runtime still checks records.read+row/field permissions on same tx. Future W03 S076 publisher must call platform.extensions.manage first. No tests/checks."
       }
     ],
     "owner_confirmation_ack": {
@@ -3772,8 +3814,8 @@
       "reason_ar": "تجاوز checkpoint مهلة 180 ثانية بنحو ثانية أثناء التدقيق المتوازي ومراجعة S087؛ العمل مستمر ولم تتغير ملكيات المسارات.",
       "reason_en": "Checkpoint exceeded the 180-second interval by about one second during parallel review and S087 review; work continued and no path ownership changed.",
       "started_at": "2026-12-06T10:07:45+02:00",
-      "ended_at": null,
-      "observed_at": "2026-12-06T10:07:46+02:00",
+      "ended_at": "2026-12-06T10:09:01+02:00",
+      "observed_at": "2026-12-06T10:18:31+02:00",
       "basis": "Previous team04 checkpoint updated_at 10:04:45+02; actual observation 10:07:46+02.",
       "evidence_refs": [
         "3f011e6d2ed65968c62d20ab7db3b546c04a9f8d",
