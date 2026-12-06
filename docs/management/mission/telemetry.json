@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T03:54:38+02:00",
+  "updated_at": "2026-12-06T03:56:40+02:00",
   "candidate": {
     "sha": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
     "tree": "0a500688d90a4595153e675cb63ccc3e8499991e"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T03:54:38+02:00",
+    "as_of": "2026-12-06T03:56:40+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T03:54:38+02:00",
-      "latest_progress": "Committed the integrated local source bundle as 27465e63 (13 commits ahead of previously observed origin/main; fresh fetch now shows main af54d2e0, 42 commits ahead). No code has been pushed to main or credited. Read current directives and issue #41; W04 identity request remains acknowledged. Source integration review and delivery evidence remain pending; no checks run.",
+      "observed_at": "2026-12-06T03:56:40+02:00",
+      "latest_progress": "Fresh directives, both team checkpoint, registry, and issue #41 read before follow-up assignments. Local source bundle 27465e63 remains unpublished. Three workers assigned disjoint review/implementation follow-ups; no tests/builds/checks run.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -63,22 +63,27 @@
         "slot": 1,
         "id": "/root/wave03_preflight_a",
         "status": "WAITING",
-        "task_id": "W03-S078-S079-INTEGRATION-REVIEW-002",
-        "attempt": 2,
+        "task_id": "W03-S078-S079-REVIEW-003",
+        "attempt": 1,
         "stage": "078",
         "started_at": null,
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:54:38+02:00",
-        "task_ar": "سلّم S078/S079 محلياً؛ الاختبارات لم تُشغّل، والربط المركزي متبقٍ.",
+        "observed_at": "2026-12-06T03:56:40+02:00",
+        "task_ar": "مراجعة مصدر الطوابير والجدولة وعامل التنفيذ؛ الاختبارات NOT_RUN.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "App lifecycle review completed; awaiting next fresh-main candidate.",
+        "latest_progress": "Assigned W03-S078-S079-REVIEW-003; waiting for worker start; source/test work is bounded to the listed exact paths.",
         "owned_paths": [
-          "packages/ventio_native_client/lib/src/jobs/**",
-          "packages/ventio_native_client/test/jobs/**"
+          "packages/ventio_native_client/lib/src/jobs/local_job_queue.dart",
+          "packages/ventio_native_client/lib/src/jobs/local_job_worker.dart",
+          "packages/ventio_native_client/lib/src/jobs/local_job_scheduler.dart",
+          "packages/ventio_native_client/lib/src/jobs/local_job_foreground_runner.dart",
+          "packages/ventio_native_client/test/jobs/stage078_local_job_queue_test.dart",
+          "packages/ventio_native_client/test/jobs/stage079_local_job_scheduler_test.dart",
+          "packages/ventio_native_client/test/jobs/stage078_079_foreground_runner_test.dart"
         ],
         "delivery_at": null,
         "delivery_sha": null
@@ -87,7 +92,7 @@
         "slot": 2,
         "id": "/root/wave03_preflight_b",
         "status": "WAITING",
-        "task_id": "W03-S083-AGGREGATE-METADATA-PORT-REVIEW-001",
+        "task_id": "W03-S083-JOIN-PATHS-002",
         "attempt": 1,
         "stage": "083",
         "started_at": null,
@@ -95,14 +100,12 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:54:38+02:00",
-        "task_ar": "تم دمج عقود S082/S083؛ الربط التشغيلي والتدقيق التاريخي قيد الاستكمال.",
-        "latest_progress": "Metadata-port source commit 634350a9 was cherry-picked into local candidate as 2ea76f49; waiting for coordinator-owned trusted active-schema adapter before review.",
+        "observed_at": "2026-12-06T03:56:40+02:00",
+        "task_ar": "إضافة دعم مسارات الربط في محرك التجميع واختبارات مصدرية؛ لا تُشغّلها.",
+        "latest_progress": "Assigned W03-S083-JOIN-PATHS-002; waiting for worker start; source/test work is bounded to the listed exact paths.",
         "owned_paths": [
-          "packages/ventio_core/lib/src/multiple_currencies.dart",
-          "packages/ventio_core/test/stage082_multiple_currencies_test.dart",
-          "packages/ventio_core/lib/src/data_aggregation.dart",
-          "packages/ventio_core/test/stage083_data_aggregation_test.dart"
+          "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart",
+          "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart"
         ],
         "delivery_at": null,
         "delivery_sha": null
@@ -111,29 +114,34 @@
         "slot": 3,
         "id": "/root/wave03_preflight_c",
         "status": "WAITING",
-        "task_id": "W03-S081-PREREQ-WAIT-002",
+        "task_id": "W03-S080-S081-REVIEW-003",
         "attempt": 1,
-        "stage": "081",
+        "stage": "080",
         "started_at": null,
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:54:38+02:00",
-        "latest_progress": "S080 owner/access test commit 05d1e68e is in local candidate; S081 remains blocked pending registry delivery events for S079/S080 on main.",
-        "task_ar": "استأنف S080 في مساحة مستقلة؛ S081 ينتظر عقد المجدول.",
+        "observed_at": "2026-12-06T03:56:40+02:00",
+        "latest_progress": "Assigned W03-S080-S081-REVIEW-003; waiting for worker start; source/test work is bounded to the listed exact paths.",
+        "task_ar": "مراجعة مصدر المهام؛ تبقى S081 بانتظار أحداث registry للتبعيات.",
         "worktree": "/workspace/w03-s080-s081",
         "branch": "wave03-s080-s081",
         "delivery_at": null,
-        "delivery_sha": null
+        "delivery_sha": null,
+        "owned_paths": [
+          "packages/ventio_native_client/lib/src/tasks/local_task_repository.dart",
+          "packages/ventio_native_client/lib/src/tasks/local_task_service.dart",
+          "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart"
+        ]
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا قرار مطلوب؛ لا تزال Wave04 handoff W04-S095-S098 acknowledged ومجدولة بعد عملية S078/S079 المشتركة."
     },
-    "current_summary_ar": "حُفظت تغييرات المصدر في الالتزام المحلي 27465e63. لم تُدمج بعد في main ولم تُسجل أي مرحلة تسليماً؛ تمت قراءة التوجيهات والصندوق المشترك.",
-    "next_step_ar": "مراجعة المصدر والمعايير على أساس main الأحدث، ثم دمج المراحل المستوفية وتسجيل كل تسليم منفرداً؛ لا تُشغّل الفحوص.",
+    "current_summary_ar": "قرأت أحدث الأوامر واللوحة وسجل المراحل وصندوق التنسيق. كلفت العمال الثلاثة بمهام متابعة محددة؛ التغييرات البرمجية لم تُدمج بعد، ولم تُشغّل الفحوص.",
+    "next_step_ar": "مراجعة تنفيذ الجداول والمهام والتجميع، معالجة فجوات المعايير، ثم دمج كل مرحلة مستقلة على main وتسجيلها منفردة دون فحوص.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -181,7 +189,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T03:54:38+02:00",
+      "checked_at": "2026-12-06T03:56:40+02:00",
       "open_requests": [
         {
           "id": "W04-S083-001",
@@ -956,6 +964,66 @@
         "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart"
       ],
       "disposition": "WAITING_FOR_COORDINATOR_TRUSTED_METADATA_ADAPTER"
+    },
+    {
+      "task_id": "W03-S078-S079-REVIEW-003",
+      "attempt": 1,
+      "stage_id": "078",
+      "agent_id": "/root/wave03_preflight_a",
+      "assignment_at": "2026-12-06T03:56:40+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T03:56:40+02:00",
+      "base_sha": "27465e63",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/jobs/local_job_queue.dart",
+        "packages/ventio_native_client/lib/src/jobs/local_job_worker.dart",
+        "packages/ventio_native_client/lib/src/jobs/local_job_scheduler.dart",
+        "packages/ventio_native_client/lib/src/jobs/local_job_foreground_runner.dart",
+        "packages/ventio_native_client/test/jobs/stage078_local_job_queue_test.dart",
+        "packages/ventio_native_client/test/jobs/stage079_local_job_scheduler_test.dart",
+        "packages/ventio_native_client/test/jobs/stage078_079_foreground_runner_test.dart"
+      ],
+      "disposition": "WAITING_FOR_SOURCE_REVIEW"
+    },
+    {
+      "task_id": "W03-S083-JOIN-PATHS-002",
+      "attempt": 1,
+      "stage_id": "083",
+      "agent_id": "/root/wave03_preflight_b",
+      "assignment_at": "2026-12-06T03:56:40+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T03:56:40+02:00",
+      "base_sha": "27465e63",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart",
+        "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart"
+      ],
+      "disposition": "WAITING_FOR_JOIN_PATH_IMPLEMENTATION"
+    },
+    {
+      "task_id": "W03-S080-S081-REVIEW-003",
+      "attempt": 1,
+      "stage_id": "080",
+      "agent_id": "/root/wave03_preflight_c",
+      "assignment_at": "2026-12-06T03:56:40+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T03:56:40+02:00",
+      "base_sha": "27465e63",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/tasks/local_task_repository.dart",
+        "packages/ventio_native_client/lib/src/tasks/local_task_service.dart",
+        "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart"
+      ],
+      "disposition": "WAITING_FOR_S080_SOURCE_REVIEW; S081 remains registry-gated"
     }
   ],
   "stage_times": {},
@@ -1451,6 +1519,39 @@
         "packages/ventio_core/lib/src/metadata.dart",
         "packages/ventio_core/lib/src/report_metadata.dart",
         "packages/ventio_core/lib/src/extension_bundle.dart"
+      ],
+      "state": "ACTIVE"
+    },
+    {
+      "task_id": "W03-S078-S079-REVIEW-003",
+      "stage_id": "078",
+      "paths": [
+        "packages/ventio_native_client/lib/src/jobs/local_job_queue.dart",
+        "packages/ventio_native_client/lib/src/jobs/local_job_worker.dart",
+        "packages/ventio_native_client/lib/src/jobs/local_job_scheduler.dart",
+        "packages/ventio_native_client/lib/src/jobs/local_job_foreground_runner.dart",
+        "packages/ventio_native_client/test/jobs/stage078_local_job_queue_test.dart",
+        "packages/ventio_native_client/test/jobs/stage079_local_job_scheduler_test.dart",
+        "packages/ventio_native_client/test/jobs/stage078_079_foreground_runner_test.dart"
+      ],
+      "state": "ACTIVE"
+    },
+    {
+      "task_id": "W03-S083-JOIN-PATHS-002",
+      "stage_id": "083",
+      "paths": [
+        "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart",
+        "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart"
+      ],
+      "state": "ACTIVE"
+    },
+    {
+      "task_id": "W03-S080-S081-REVIEW-003",
+      "stage_id": "080",
+      "paths": [
+        "packages/ventio_native_client/lib/src/tasks/local_task_repository.dart",
+        "packages/ventio_native_client/lib/src/tasks/local_task_service.dart",
+        "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart"
       ],
       "state": "ACTIVE"
     }
