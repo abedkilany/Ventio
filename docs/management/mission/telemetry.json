@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T03:35:10+02:00",
+  "updated_at": "2026-12-06T03:35:51+02:00",
   "candidate": {
     "sha": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
     "tree": "0a500688d90a4595153e675cb63ccc3e8499991e"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T03:35:10+02:00",
+    "as_of": "2026-12-06T03:35:51+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T03:35:10+02:00",
-      "latest_progress": "Follow-up source reviews are active on integration HEAD 675a622f (A scheduler fix, B store/identity adapter, C S080 task source). Root shared-store/app edits and authored migration test remain uncommitted; workers confirmed no overlap. No product checks executed.",
+      "observed_at": "2026-12-06T03:35:51+02:00",
+      "latest_progress": "Wave04 confirmed the `localRecordComments` API shape and UI insertion point; Wave03 acknowledged compatibility of LocalRecordComment fields and store-owned tenancy/target. A/B/C source reviews active. No files from Wave04 touched.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -132,7 +132,7 @@
       "status": "NONE",
       "message_ar": "لا قرار مطلوب؛ لا تزال Wave04 handoff W04-S095-S098 acknowledged ومجدولة بعد عملية S078/S079 المشتركة."
     },
-    "current_summary_ar": "بدأت مراجعات مصدرية متوازية لملفات scheduler وتكامل المتجر وهوية S080 على المرشح 675a622f. تغييرات المنسق واختبار الترحيل محلية وغير ملتزمة؛ لا فحوص.",
+    "current_summary_ar": "تأكد توافق شكل عناصر تعليقات S095 وموضع اللوحة في واجهة Wave04؛ أقررت أن الهدف وworkspace يبقيان داخل خدمة المتجر. المراجعات المصدرية الثلاث نشطة.",
     "next_step_ar": "استقبال نتائج المراجعة، سد فجوة بناء AggregateSchema من metadata موثوقة، إكمال خدمة S080 وS076/S077، ثم إعادة الأساس إلى main حديث ودمج بالترتيب.",
     "directive_acks": [
       {
@@ -181,7 +181,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T03:35:10+02:00",
+      "checked_at": "2026-12-06T03:35:51+02:00",
       "open_requests": [
         {
           "id": "W04-S083-001",
@@ -195,10 +195,10 @@
           "from": "Wave04",
           "to": "Wave03",
           "status": "ACKNOWLEDGED",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449268715"
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449300194"
         }
       ],
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449284662"
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449300194"
     },
     "interruptions": [
       {
