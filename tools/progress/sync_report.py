@@ -716,36 +716,57 @@ def main():
             and data["owner_view"]["wave_id"] == config["wave_id"]):
         print("Already projected")
         return
-    telemetry_text = read_report(report, "telemetry.json")
-    ledger = json.loads(telemetry_text)
-    activate_wave(data,config,ledger)
-    main_active = config.get("ref_mode") == "MAIN_ACTIVE"
-    if main_active:
-        inventory = ledger["test_source_inventory"]
-        require(isinstance(inventory.get("cases"), list) and type(inventory.get("complete")) is bool, "Invalid case inventory")
-        # Count actual definitions; completeness remains explicitly evidence-backed.
-        inventory["known_subtotal"] = len({c["key"] for c in inventory["cases"]})
-        inventory["total"] = inventory["known_subtotal"] if inventory["complete"] else None
-        queue = structured_queue(ledger)
-        markdown = ""
-    else:
-        queue = read_report(report, "TASK_QUEUE.md")
-        markdown = read_report(report, "WORKER_REPORT.md")
-    previous_registry = data.get('project_state')
-    result = project(data, ledger, queue, report, markdown)
-    apply_registry(result, registry, previous_registry)
-    result["registry_projection"] = registry_status
-    if config.get("ref_mode") == "PINNED_CLOSED_WAVE":
-        manifest = json.loads((ROOT/"docs/archive/branch-manifest.json").read_text(encoding="utf-8"))
-        pin_archived_dashboard_links(result, manifest)
-    validate(result)
-    sources = [("telemetry.json",telemetry_text)] if main_active else [("telemetry.json",telemetry_text),("TASK_QUEUE.md",queue),("WORKER_REPORT.md",markdown)]
-    result["dashboard_sync"]["source_hashes"] = {name:hashlib.sha256(raw.encode("utf-8")).hexdigest() for name,raw in sources}
-    if main_active:
-        finalize_active_projection(result, ledger, report, config)
-    validate(result)
+    baseline = copy.deepcopy(data)
+    try:
+        telemetry_text = read_report(report, "telemetry.json")
+        ledger = json.loads(telemetry_text)
+        activate_wave(data,config,ledger)
+        main_active = config.get("ref_mode") == "MAIN_ACTIVE"
+        if main_active:
+            candidate = ledger["candidate"]
+            require(SHA.fullmatch(candidate["sha"]) and SHA.fullmatch(candidate["tree"]), "Invalid primary candidate")
+            subprocess.run(["git","merge-base","--is-ancestor",candidate["sha"],"HEAD"],cwd=ROOT,check=True)
+            require(subprocess.check_output(["git","rev-parse",candidate["sha"]+"^{tree}"],cwd=ROOT,text=True).strip()==candidate["tree"], "Primary candidate tree mismatch")
+            inventory = ledger["test_source_inventory"]
+            require(isinstance(inventory.get("cases"), list) and type(inventory.get("complete")) is bool, "Invalid case inventory")
+            # Count actual definitions; completeness remains explicitly evidence-backed.
+            inventory["known_subtotal"] = len({c["key"] for c in inventory["cases"]})
+            inventory["total"] = inventory["known_subtotal"] if inventory["complete"] else None
+            queue = structured_queue(ledger)
+            markdown = ""
+        else:
+            queue = read_report(report, "TASK_QUEUE.md")
+            markdown = read_report(report, "WORKER_REPORT.md")
+        previous_registry = data.get('project_state')
+        result = project(data, ledger, queue, report, markdown)
+        apply_registry(result, registry, previous_registry)
+        result["registry_projection"] = registry_status
+        if config.get("ref_mode") == "PINNED_CLOSED_WAVE":
+            manifest = json.loads((ROOT/"docs/archive/branch-manifest.json").read_text(encoding="utf-8"))
+            pin_archived_dashboard_links(result, manifest)
+        validate(result)
+        sources = [("telemetry.json",telemetry_text)] if main_active else [("telemetry.json",telemetry_text),("TASK_QUEUE.md",queue),("WORKER_REPORT.md",markdown)]
+        result["dashboard_sync"]["source_hashes"] = {name:hashlib.sha256(raw.encode("utf-8")).hexdigest() for name,raw in sources}
+        if main_active:
+            finalize_active_projection(result, ledger, report, config)
+        validate(result)
+        result["primary_report_projection"] = {"status":"current","report":report,"error":None}
+    except (ValueError, KeyError, TypeError, AttributeError, OSError, RuntimeError, subprocess.CalledProcessError) as exc:
+        # Retain only the last validated report for the same authorized scope.
+        # Do not infer a new wave, roster, or heartbeat from a bad checkpoint.
+        owner = baseline["owner_view"]
+        if (config.get("ref_mode") != "MAIN_ACTIVE" or owner["wave_id"] != config["wave_id"]
+                or owner["stage_ids"] != config["stage_ids"] or not owner.get("telemetry", {}).get("ledger")):
+            raise
+        result = baseline
+        apply_registry(result, registry, baseline.get("project_state"))
+        result["registry_projection"] = registry_status
+        finalize_active_projection(result, owner["telemetry"]["ledger"], owner["report_commit"], config)
+        result["primary_report_projection"] = {"status":"cached","report":owner["report_commit"],"rejected_report":report,"error":str(exc)}
+        print("::warning::Primary report held at last validated checkpoint: "+str(exc))
+        validate(result)
     write_atomically(DATA, json.dumps(result, ensure_ascii=False, indent=2)+"\n")
-    print("Dashboard reconciled from report "+report)
+    print("Dashboard reconciled; primary report "+result["owner_view"]["report_commit"])
 
 
 def finalize_active_projection(result, ledger, report, config, report_subdir=""):
