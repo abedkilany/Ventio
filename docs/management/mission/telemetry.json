@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T06:43:57+02:00",
+  "updated_at": "2026-12-06T06:45:26+02:00",
   "candidate": {
     "sha": "9783d41e125c1fbcfc65ce6ee8764c8ed12990cf",
     "tree": "2273b85ce20ca8eefee424568cbca3cff07d5fd9"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T06:43:57+02:00",
+    "as_of": "2026-12-06T06:45:26+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T06:20:56+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T06:43:57+02:00",
-      "latest_progress": "C completed S080 source review at 06:42:11. Reject b7b98ee5 for integration: duplicate unused adapter; it also denies all workflow targets. Production LocalExtensionStore adapter supports workflow but omits authority_state/pending_command filters. Released b7 paths and reserved the production store + new integration test for a focused fix. B continues S077 hardening; A waits on S078 decision.",
+      "observed_at": "2026-12-06T06:45:26+02:00",
+      "latest_progress": "B delivered local S077 hardening commit 0ab1cb45 on draft ca718512 at 06:44:21 (4m40); changes authorize get/events and revalidate record/transition state before decide, tests NOT_RUN. Review pending; caller-controlled policy and atomic S076 transition remain blockers. C began focused S080 production adapter fix/integration test at 06:44:32 on draft afceb0ab; duplicate b7 adapter is rejected and released. No Lead reply to S076/S078 as of #7451544770.",
       "task_ar": "متابعة تحليل مسار إجراء S072 المعاملي في S076 وتحديد مسار مستقل لا يمس ملف Wave04 المحجوز.",
       "owned_paths": []
     },
@@ -66,18 +66,18 @@
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
-        "status": "ACTIVE",
+        "status": "WAITING",
         "task_id": "W03-S077-APPROVAL-AUTH-HARDEN-032",
         "attempt": 1,
         "stage": "077",
-        "started_at": "2026-12-06T06:39:41+02:00",
+        "started_at": null,
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T06:40:16+02:00",
+        "observed_at": "2026-12-06T06:45:26+02:00",
         "task_ar": "حُجزت ملفات repository/test لعمل تصحيحات authorization وإعادة تحقق الهدف؛ ينتظر بدء المتابعة بعد نشر claim. S077 لا يسلم قبل S076.",
-        "latest_progress": "بدأ تنفيذ hardening S077 في worktree معزول عند 8c60ff8c. يقتصر على approval repository/tests؛ policy trust وذرية الانتقال لا تزال خارج المهمة.",
+        "latest_progress": "سلّم commit محلياً 0ab1cb45 على قاعدة draft ca718512: actor/get/events authorization وإعادة فحص target/state في decide، مع test cases NATIVE04/05. policy caller-trust والذرية مع S076 باقِيان؛ لا فحوص.",
         "owned_paths": [],
         "delivery_at": null,
         "delivery_sha": null
@@ -85,17 +85,17 @@
       {
         "slot": 3,
         "id": "/root/wave03_preflight_c",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W03-S080-COMPOSED-TARGET-ACCESS-035",
         "attempt": 1,
         "stage": "080",
-        "started_at": null,
+        "started_at": "2026-12-06T06:44:32+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T06:43:57+02:00",
-        "latest_progress": "اكتملت مراجعة S080 عند 06:42:11: b7 يكرر adapter موجوداً ويرفض workflow targets؛ الإنتاج يستخدم private adapter داخل LocalExtensionStore لكنه لا يستبعد authority/pending. حُجز الملف لمسار تصحيح واحد واختبار مركب قبل تكليف الكتابة.",
+        "observed_at": "2026-12-06T06:45:26+02:00",
+        "latest_progress": "بدأ تعديل adapter الإنتاجي واختبار تركيب LocalExtensionStore على draft afceb0ab؛ سيحافظ على workflow target ويضيف شروط authority/pending، دون لمس بقية التغييرات المسبقة.",
         "task_ar": "كتابة تصحيح adapter الإنتاجي واختبار LocalExtensionStore.tasks على المسارين المحجوزين؛ workflow target يعتمد S076.",
         "worktree": "/workspace/w03-s080-s081",
         "branch": "wave03-s080-s081",
@@ -114,8 +114,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "Wave04 escalated S076 executor-scoped S072 API decision to Lead in #7451544770; options A/B/C are recorded there. No Lead response at last poll. S078 handler-scope decision remains REQUIRED from #7451452796."
     },
-    "current_summary_ar": "S082/S083 فقط مسجلتان. تدقيق S080 رفض دمج adapter b7 المنفصل لأنه نسخة غير مستخدمة ويرفض workflow targets؛ حُجز إصلاح adapter الإنتاجي واختبار تكاملي جديد. S076/S078 ما زالتا محجوبتين بقرارات Lead؛ B يصلح تخويل S077.",
-    "next_step_ar": "إسناد تعديل adapter الإنتاجي بعد نشر الحجز، مراجعة تسليم B لـS077، ثم تطبيق المصادر المحققة التي لا تتجاوز التبعيات على fresh main.",
+    "current_summary_ar": "S082/S083 فقط مسجلتان. تسليم B المحلي لـS077 يعالج تخويل القراءة وإعادة فحص الهدف، لكنه ينتظر مراجعة ويظل S077 محجوباً بـS076/سياسة trust/ذرية الانتقال. C يعدل adapter الإنتاجي S080 واختباراً مركباً؛ commit b7 مرفوض للدمج. لا اختبارات مشغلة.",
+    "next_step_ar": "مراجعة commit B عند الدمج؛ استلام تعديل C؛ متابعة قراري Lead لـS076 وS078. دمج أي مصدر على fresh main فقط، ولا delivery stage بلا prereqs.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -698,8 +698,8 @@
     {
       "stage_id": "077",
       "status": "BLOCKED",
-      "updated_at": "2026-12-06T06:36:30+02:00",
-      "detail": "B source review: get/events have no authorization; decide does not reauthorize the target or recheck current transition state; caller supplies policy; approval decision is not atomic with S076 transition/action. Implement clear auth hardening, but no delivery until S076 prerequisite. Tests NOT_RUN."
+      "updated_at": "2026-12-06T06:45:26+02:00",
+      "detail": "B locally delivered approval read/decision reauthorization and two authored cases in commit 0ab1cb45 on draft ca718512; coordinator review pending. Caller-controlled WorkflowApprovalPolicy and lack of atomic approval+S076 transition remain unresolved; S076 registry prerequisite unmet. Tests NOT_RUN."
     },
     {
       "stage_id": "078",
@@ -716,8 +716,8 @@
     {
       "stage_id": "080",
       "status": "BLOCKED",
-      "updated_at": "2026-12-06T06:43:57+02:00",
-      "detail": "C source review rejects local commit b7b98ee5 for integration: it duplicates an unused adapter and denies every workflow target. Production LocalExtensionStore adapter supports S076 workflow targets but misses local authority/pending-command checks; new exact paths reserved for focused fix and production integration test. S076/S078 registry prerequisites remain unmet; tests NOT_RUN."
+      "updated_at": "2026-12-06T06:45:26+02:00",
+      "detail": "C rejected b7b98ee5 for duplicate unused adapter/workflow denial and began focused production LocalExtensionStore adapter + integration test on draft afceb0ab. S076/S078 canonical prerequisites are unmet; tests NOT_RUN."
     },
     {
       "stage_id": "081",
@@ -1949,17 +1949,19 @@
       "agent_id": "/root/wave03_preflight_b",
       "assignment_at": "2026-12-06T06:39:06+02:00",
       "start_at": "2026-12-06T06:39:41+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-06T06:44:21+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T06:40:16+02:00",
+      "observed_at": "2026-12-06T06:45:26+02:00",
       "base_sha": "8c60ff8cf0ccf89960ff53ff3d0d20017fbc8e35",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/workflows/local_workflow_approval_repository.dart",
         "packages/ventio_native_client/test/workflows/stage077_workflow_approvals_test.dart"
       ],
-      "disposition": "IMPLEMENTING_ISOLATED_SOURCE_FIX",
-      "task_ar": "تحديث authorization لـget/events وإعادة فحص target/state في decide مع tests؛ لا دمج/تشغيل."
+      "disposition": "LOCAL_SOURCE_DELIVERED_AWAITING_REVIEW",
+      "task_ar": "تحديث authorization لـget/events وإعادة فحص target/state في decide مع tests؛ لا دمج/تشغيل.",
+      "delivery_sha": "0ab1cb457943d48cfdc2ee24cb0c72bb634f9def",
+      "evidence": "Based on S077 draft ca718512ab3827533379d7474294ef618571fb67; only approval repository + test paths changed. NOT_RUN."
     },
     {
       "task_id": "W03-S080-COMPOSED-TARGET-ACCESS-035",
@@ -1967,17 +1969,17 @@
       "stage_id": "080",
       "agent_id": "/root/wave03_preflight_c",
       "assignment_at": "2026-12-06T06:43:57+02:00",
-      "start_at": null,
+      "start_at": "2026-12-06T06:44:32+02:00",
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T06:43:57+02:00",
-      "base_sha": "3d57ecdd79ff4c287bba6eafd6c71b389090aa38",
+      "observed_at": "2026-12-06T06:45:26+02:00",
+      "base_sha": "afceb0ab48301357a5248b9d4a813202bf329c5f",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
         "packages/ventio_native_client/test/application_manager/stage080_local_task_target_access_integration_test.dart"
       ],
-      "disposition": "RESERVED_WAITING_FOR_AGENT_START",
+      "disposition": "IMPLEMENTING_IN_ISOLATED_DRAFT",
       "task_ar": "تصحيح adapter الإنتاجي في LocalExtensionStore ليستبعد السجلات غير LOCAL_ONLY أو ذات أمر معلق، واختبار المسار المركب لسجلات/workflow targets؛ لا duplicate adapter ولا تشغيل."
     }
   ],
