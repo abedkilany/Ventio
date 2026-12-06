@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T04:44:09+02:00",
+  "updated_at": "2026-12-06T04:46:08+02:00",
   "candidate": {
     "sha": "e4affd621edc3d6ac7b37ea53635c4f755b05216",
     "tree": "74b14459eb6bca99869fe95eb22ae405145d9195"
@@ -26,19 +26,19 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:44:09+02:00",
+    "as_of": "2026-12-06T04:46:08+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
-      "task_id": "W03-S082-MAIN-INTEGRATION-008",
+      "task_id": "W03-S083-NATIVE-INTEGRATION-010",
       "attempt": 1,
-      "stage": "082",
+      "stage": "083",
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:44:09+02:00",
-      "latest_progress": "Integrated reviewed S082 currency source and authored tests at e4affd62 on main; registry event not yet appended. Tests/build/analyzers remain NOT_RUN. Worker A source audit ready; B identified S083 combined ancestry and Core target-table validation blocker. W03 missed its 180-second checkpoint window while completing integration; interruption recorded. S076 Lead decision remains REQUIRED.",
-      "task_ar": "أدمج S082 على main وأوثّق التسليم؛ أتابع عائق S076.",
+      "observed_at": "2026-12-06T04:46:08+02:00",
+      "latest_progress": "S082 code integrated at e4affd62 and canonical event W03-S082-DELIVERY-001 appended (registry revision 23); baseline acceptance remains 55/99. S083 now dependency-ready; assigned B the Core schema guard and coordinator the native adapter integration. A assigned independent S078 source review. No checks.",
+      "task_ar": "دمج خدمة ومهايئ التقارير S083 بعد إصلاح Core ومراجعتها على main.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
         "packages/ventio_core/test/stage076_workflow_contract_test.dart",
@@ -75,19 +75,19 @@
         "slot": 1,
         "id": "/root/wave03_preflight_a",
         "status": "WAITING",
-        "task_id": "W03-S082-SOURCE-AUDIT-006",
+        "task_id": "W03-S078-TRANSACTION-RESUME-AUDIT-007",
         "attempt": 1,
-        "stage": "082",
-        "started_at": "2026-12-06T04:33:02+02:00",
+        "stage": "078",
+        "started_at": null,
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:44:09+02:00",
-        "task_ar": "مراجعة مصدر S082 فقط: دقة تحويل العملة وترتيب سعر الصرف واختباراته؛ دون تشغيل أو تعديل.",
+        "observed_at": "2026-12-06T04:46:08+02:00",
+        "task_ar": "مراجعة مصدرية لتفويض المعاملات واستئناف الوظائف بعد إعادة فتح المتجر؛ لا تعديل ولا تشغيل.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "Completed read-only S082 audit (04:33:02–04:35:27+02): no blockers; source ready for integration. Test gaps recorded; NOT_RUN.",
+        "latest_progress": "أكملت مراجعة S082؛ أُسندت مراجعة مستقلة لتعديل S078 المحلي 87d8f374، بانتظار بدء العمل.",
         "owned_paths": [],
         "delivery_at": null,
         "delivery_sha": null
@@ -96,18 +96,21 @@
         "slot": 2,
         "id": "/root/wave03_preflight_b",
         "status": "WAITING",
-        "task_id": "W03-S083-CONTRACT-ADAPTER-AUDIT-004",
+        "task_id": "W03-S083-CORE-TARGET-VALIDATION-005",
         "attempt": 1,
         "stage": "083",
-        "started_at": "2026-12-06T04:33:07+02:00",
+        "started_at": null,
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:44:09+02:00",
-        "task_ar": "مراجعة عقد Core ومهايئ metadata لربط تقارير S083، دون تعديل أو تشغيل الاختبارات.",
-        "latest_progress": "Completed read-only S083 audit 04:33:07–04:37:10+02. Integration blocker: adapter commit 5a2cb8e lacks Core 24e873a and service f15b1165 in ancestry; Core synthetic target schema validation gap identified. No edits/checks.",
-        "owned_paths": [],
+        "observed_at": "2026-12-06T04:46:08+02:00",
+        "task_ar": "إضافة تحقق أن جدول هدف join الداخلي معلن في AggregateSchema، مع اختبار مصدري؛ لا تشغيل.",
+        "latest_progress": "أكملت تدقيق S083؛ أُسند إصلاح ضيق في Core لمساراته المحجوزة قبل دمج المهايئ والخدمة.",
+        "owned_paths": [
+          "packages/ventio_core/lib/src/data_aggregation.dart",
+          "packages/ventio_core/test/stage083_data_aggregation_test.dart"
+        ],
         "delivery_at": null,
         "delivery_sha": null
       },
@@ -123,7 +126,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:44:09+02:00",
+        "observed_at": "2026-12-06T04:46:08+02:00",
         "latest_progress": "S080 review completed with nonblocking coverage gap in production target adapter; S081 remains blocked until registry delivery events for S079 and S080.",
         "task_ar": "اكتملت مراجعة S080؛ أنتظر تسليم S079/S080 الرسمي لبدء تنفيذ S081.",
         "worktree": "/workspace/w03-s080-s081",
@@ -144,8 +147,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "قرار Lead مطلوب لتخصيص واجهة تنفيذ S072 داخل transaction لأن Wave04 تملك local_record_repository.dart ضمن S098. لم يصل قرار عند قراءة issue #41 في 04:29:22+02؛ يستمر العمل المستقل."
     },
-    "current_summary_ar": "دُمجت شيفرة واختبارات S082 على main؛ لم يُسجل التسليم بعد في السجل الرسمي. أُبقيت الاختبارات دون تشغيل.",
-    "next_step_ar": "إلحاق حدث S082 بالسجل على main الآن، ثم فتح خطوة S083 بعد مراجعة واعتماد التبعية المسجلة.",
+    "current_summary_ar": "سُلّمت S082 رسمياً في السجل (23/99) دون تغيير الاعتماد 55/99. فُتحت S083 بعد استيفاء تبعيتها؛ إصلاح Core ومراجعة S078 موزعان.",
+    "next_step_ar": "استكمال إصلاح Core والتحقق المصدري لـS078، ثم دمج Core وخدمة ومهايئ S083 كمرشح واحد قبل تسجيله.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -193,7 +196,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:44:09+02:00",
+      "checked_at": "2026-12-06T04:46:08+02:00",
       "open_requests": [
         {
           "id": "W04-S083-001",
@@ -315,6 +318,25 @@
           "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
           "packages/ventio_native_client/test/application_manager/stage082_local_currency_store_test.dart"
         ],
+        "state": "RELEASED"
+      },
+      {
+        "task_id": "W03-S083-CORE-TARGET-VALIDATION-005",
+        "stage_id": "083",
+        "paths": [
+          "packages/ventio_core/lib/src/data_aggregation.dart",
+          "packages/ventio_core/test/stage083_data_aggregation_test.dart"
+        ],
+        "state": "ACTIVE"
+      },
+      {
+        "task_id": "W03-S083-NATIVE-INTEGRATION-010",
+        "stage_id": "083",
+        "paths": [
+          "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart",
+          "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart",
+          "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart"
+        ],
         "state": "ACTIVE"
       }
     ],
@@ -366,11 +388,12 @@
         "agent_id": "/root/wave03_preflight_b",
         "assignment_at": "2026-12-06T04:31:26+02:00",
         "start_at": "2026-12-06T04:33:07+02:00",
-        "delivery_at": "2026-12-06T04:37:10+02:00",
-        "review_at": "2026-12-06T04:37:10+02:00",
+        "delivery_at": "2026-12-06T04:35:27+02:00",
+        "review_at": "2026-12-06T04:35:27+02:00",
         "integration_at": null,
         "evidence": "24e873a71fd3c0943ad50c4fc1fa9b528d1589fc;f15b1165c41719fbc193bf6033c1d9617e0c2aff;5a2cb8eac5237109621ed874541772beed12c406",
-        "disposition": "BLOCKED_PENDING_LINEAR_INTEGRATION_AND_CORE_VALIDATION_FIX"
+        "disposition": "BLOCKED_PENDING_LINEAR_INTEGRATION_AND_CORE_VALIDATION_FIX",
+        "duration_seconds": 243
       },
       {
         "task_id": "W03-S082-MAIN-INTEGRATION-008",
@@ -379,11 +402,38 @@
         "agent_id": "/root",
         "assignment_at": "2026-12-06T04:38:22+02:00",
         "start_at": null,
-        "delivery_at": "2026-12-06T04:44:09+02:00",
-        "review_at": "2026-12-06T04:44:09+02:00",
+        "delivery_at": "2026-12-06T04:45:24+02:00",
+        "review_at": "2026-12-06T04:45:24+02:00",
         "integration_at": null,
         "evidence": "e4affd621edc3d6ac7b37ea53635c4f755b05216",
-        "disposition": "SOURCE_INTEGRATED_AWAITING_REGISTRY"
+        "disposition": "DELIVERED_AND_REGISTERED",
+        "duration_seconds": null
+      },
+      {
+        "task_id": "W03-S078-TRANSACTION-RESUME-AUDIT-007",
+        "attempt": 1,
+        "stage_id": "078",
+        "agent_id": "/root/wave03_preflight_a",
+        "assignment_at": "2026-12-06T04:46:08+02:00",
+        "start_at": null,
+        "delivery_at": null,
+        "review_at": null,
+        "integration_at": null,
+        "evidence": "87d8f374e1893d1fa6f07d92f09e007eeb63cf32",
+        "disposition": "ASSIGNED_READ_ONLY_REVIEW"
+      },
+      {
+        "task_id": "W03-S083-CORE-TARGET-VALIDATION-005",
+        "attempt": 1,
+        "stage_id": "083",
+        "agent_id": "/root/wave03_preflight_b",
+        "assignment_at": "2026-12-06T04:46:08+02:00",
+        "start_at": null,
+        "delivery_at": null,
+        "review_at": null,
+        "integration_at": null,
+        "evidence": null,
+        "disposition": "ASSIGNED_CORE_FIX"
       }
     ],
     "stage_status": [
@@ -426,14 +476,14 @@
       {
         "stage_id": "082",
         "status": "AUDITING",
-        "updated_at": "2026-12-06T04:38:22+02:00",
-        "detail": "Source audit ready; exact S082 Core/native/store integration paths reserved in this checkpoint before edits. Tests NOT_RUN."
+        "updated_at": "2026-12-06T04:46:08+02:00",
+        "detail": "S082 delivery event W03-S082-DELIVERY-001 recorded on candidate e4affd62; central acceptance unchanged. Product checks remain NOT_RUN."
       },
       {
         "stage_id": "083",
-        "status": "AUDITING",
-        "updated_at": "2026-12-06T04:31:26+02:00",
-        "detail": "Read-only audit found the adapter requires Core 24e873a and service f15b1165 in the same ancestry; Core synthetic join must validate target table exists. Source fix and integration pending."
+        "status": "IMPLEMENTING",
+        "updated_at": "2026-12-06T04:46:08+02:00",
+        "detail": "S082 prerequisite is delivered. Worker B is assigned Core undeclared-target validation fix; coordinator owns native service/metadata adapter integration."
       }
     ]
   },
