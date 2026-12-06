@@ -11,7 +11,7 @@ from urllib.request import Request, urlopen
 import os
 from build_dashboard import validate, write_atomically
 from interruptions import summarize_interruptions
-from project_state import apply_registry, validate_registry
+from project_state import apply_registry, select_registry
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "tools/progress/progress-data.json"
@@ -20,7 +20,7 @@ URL = "https://github.com/abedkilany/Ventio/blob/"
 SHA = re.compile(r"^[0-9a-f]{40}$")
 CENTRAL = {"AUTO-VERIFIED", "HUMAN-ACCEPTED"}
 TEAM = {"ACTIVE", "WAITING", "BLOCKED", "DONE", "UNKNOWN", "HOLD", "PAUSED"}
-PROJECTION_VERSION = 14
+PROJECTION_VERSION = 15
 
 
 def require(condition, message):
@@ -676,9 +676,41 @@ def main():
     config = json.loads((ROOT/"tools/progress/active-wave.json").read_text(encoding="utf-8"))
     if config.get("ref_mode") == "PINNED_CLOSED_WAVE":
         require(report == config["report_branch"], "Report ref differs from pinned closure")
-    registry = json.loads((ROOT/"tools/progress/project-state.json").read_text(encoding="utf-8"))
-    validate_registry(registry, data.get("project_state"))
+    def read_registry():
+        return json.loads((ROOT/"tools/progress/project-state.json").read_text(encoding="utf-8"))
+
+    def read_roadmap(sha):
+        try:
+            return subprocess.check_output(["git", "show", sha+":VENTIO_ROADMAP.md"], cwd=ROOT, text=True)
+        except subprocess.CalledProcessError as exc:
+            raise ValueError("Unavailable immutable roadmap: "+sha) from exc
+
+    parallel_path = ROOT/"tools/progress/parallel-wave.json"
+    secondary = json.loads(parallel_path.read_text(encoding="utf-8")) if parallel_path.exists() else None
+    scopes = {config["wave_id"]: set(config["stage_ids"])}
+    if secondary:
+        scopes[secondary["wave_id"]] = set(secondary["stage_ids"])
+
+    def check_scope(events):
+        latest = {}
+        for event in events:
+            wave, sid = event["wave_id"], event["stage_id"]
+            if wave in scopes:
+                require(sid in scopes[wave], "Registry event outside active wave: "+sid)
+                latest[sid] = event
+        if secondary:
+            active_ids = set().union(*scopes.values())
+            delivered = {s["id"] for s in data["stages"] if s["status"] in CENTRAL or
+                         (s["id"] not in active_ids and s.get("implementation_delivery"))}
+            delivered.update(sid for sid, e in latest.items() if e["status"] == "IMPLEMENTATION_DELIVERED")
+            for sid in scopes[secondary["wave_id"]] & delivered:
+                require(set(secondary["dependencies"][sid]) <= delivered, "Secondary delivery has missing prerequisite: "+sid)
+
+    registry, registry_status = select_registry(data.get("project_state"), read_registry, read_roadmap, check_scope)
+    if registry_status["status"] != "current":
+        print("::warning::Delivery registry held at last validated revision: "+registry_status["error"])
     if (data.get("project_state") == registry
+            and data.get("registry_projection") == registry_status
             and data.get("dashboard_sync", {}).get("source_report") == report
             and data.get("dashboard_sync", {}).get("version") == PROJECTION_VERSION
             and data["owner_view"]["wave_id"] == config["wave_id"]):
@@ -702,6 +734,7 @@ def main():
     previous_registry = data.get('project_state')
     result = project(data, ledger, queue, report, markdown)
     apply_registry(result, registry, previous_registry)
+    result["registry_projection"] = registry_status
     if config.get("ref_mode") == "PINNED_CLOSED_WAVE":
         manifest = json.loads((ROOT/"docs/archive/branch-manifest.json").read_text(encoding="utf-8"))
         pin_archived_dashboard_links(result, manifest)
