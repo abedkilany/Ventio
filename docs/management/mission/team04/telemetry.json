@@ -11,7 +11,7 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T02:32:19+02:00",
+  "updated_at": "2026-12-06T02:32:52+02:00",
   "candidate": {
     "sha": "d92be2cfb28c9c44d792c237cd7f074b8bdca2ef",
     "tree": "b5258364f09f79c8b4f4bc4a0a0f05ce5cdeb648"
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T02:32:19+02:00",
+    "as_of": "2026-12-06T02:32:52+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,7 +36,7 @@
       "started_at": "2026-12-06T02:23:58+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T02:25:45+02:00",
+      "observed_at": "2026-12-06T02:32:52+02:00",
       "latest_progress": "D-PAR-001 acknowledged; connected cloud runtime, GitHub read/write and main fetch proven. Three fresh agents returned preflight; local isolated worktrees created from 2c20c035. S095/S098 implementation can start in reserved new files; their existing integration paths are held pending Wave03 ownership clarification. Report track stage-specific work is dependency-gated.",
       "task_ar": "أدير موجة Wave04؛ خصصت ملفات جديدة معزولة للمرحلتين S095 وS098، والتكامل القائم ينتظر توضيح ملكية Wave03."
     },
@@ -140,135 +140,7 @@
     ],
     "observation_kind": "COORDINATOR_ASSIGNMENT_HEARTBEAT",
     "selected_concurrency": 4,
-    "tasks": [
-      {
-        "task_id": "W04-PREFLIGHT-001",
-        "attempt": 1,
-        "stage_id": "084",
-        "agent_id": "/root",
-        "assignment_at": "2026-12-06T02:23:58+02:00",
-        "start_at": "2026-12-06T02:23:58+02:00",
-        "delivery_at": null,
-        "review_at": null,
-        "integration_at": null,
-        "observed_at": "2026-12-06T02:25:45+02:00",
-        "base_sha": "08d4a21cd67fa65c2e449ba30519bfbf988b214e",
-        "owned_paths": [],
-        "disposition": "PREFLIGHT_DELIVERED_TEAM_ASSIGNMENT_OPEN"
-      },
-      {
-        "task_id": "W04-PREFLIGHT-S095",
-        "attempt": 1,
-        "stage_id": "095",
-        "agent_id": "/root/w04_preflight_s095",
-        "assignment_at": "2026-12-06T02:24:23+02:00",
-        "start_at": null,
-        "delivery_at": "2026-12-06T02:25:45+02:00",
-        "review_at": null,
-        "integration_at": null,
-        "observed_at": "2026-12-06T02:25:45+02:00",
-        "base_sha": "08d4a21cd67fa65c2e449ba30519bfbf988b214e",
-        "owned_paths": [],
-        "disposition": "READ_ONLY_PREFLIGHT_COMPLETE"
-      },
-      {
-        "task_id": "W04-PREFLIGHT-S098",
-        "attempt": 1,
-        "stage_id": "098",
-        "agent_id": "/root/w04_preflight_s098",
-        "assignment_at": "2026-12-06T02:24:23+02:00",
-        "start_at": null,
-        "delivery_at": "2026-12-06T02:25:45+02:00",
-        "review_at": null,
-        "integration_at": null,
-        "observed_at": "2026-12-06T02:25:45+02:00",
-        "base_sha": "08d4a21cd67fa65c2e449ba30519bfbf988b214e",
-        "owned_paths": [],
-        "disposition": "READ_ONLY_PREFLIGHT_COMPLETE"
-      },
-      {
-        "task_id": "W04-PREFLIGHT-REPORTS",
-        "attempt": 1,
-        "stage_id": "084",
-        "agent_id": "/root/w04_preflight_reports",
-        "assignment_at": "2026-12-06T02:24:23+02:00",
-        "start_at": null,
-        "delivery_at": "2026-12-06T02:25:20+02:00",
-        "review_at": null,
-        "integration_at": null,
-        "observed_at": "2026-12-06T02:25:45+02:00",
-        "base_sha": "08d4a21cd67fa65c2e449ba30519bfbf988b214e",
-        "owned_paths": [],
-        "disposition": "READ_ONLY_PREFLIGHT_COMPLETE"
-      },
-      {
-        "task_id": "W04-S095-098-A01",
-        "attempt": 1,
-        "stage_id": "095",
-        "agent_id": "/root/w04_preflight_s095",
-        "assignment_at": "2026-12-06T02:25:45+02:00",
-        "start_at": "2026-12-06T02:31:04+02:00",
-        "delivery_at": null,
-        "review_at": null,
-        "integration_at": null,
-        "observed_at": "2026-12-06T02:31:18+02:00",
-        "base_sha": "2c20c0357dee429ec41a41141f25cf0f85d78a40",
-        "worktree": "/workspace/Ventio-W04-s095-s098",
-        "branch": "wave04-s095-s098",
-        "owned_paths": [
-          "packages/ventio_native_client/lib/src/records/local_record_comment_models.dart",
-          "packages/ventio_native_client/lib/src/records/local_record_comment_repository.dart",
-          "packages/ventio_native_client/lib/src/application_runtime/local_record_comments_panel.dart",
-          "packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
-          "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
-          "packages/ventio_native_client/lib/src/records/local_record_sharing_models.dart",
-          "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
-          "packages/ventio_native_client/lib/src/application_runtime/local_record_sharing_dialog.dart",
-          "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
-          "packages/ventio_native_client/test/application_runtime/stage098_record_sharing_dialog_test.dart"
-        ],
-        "disposition": "IMPLEMENTING_ISOLATED_STAGE_FILES"
-      },
-      {
-        "task_id": "W04-S086-087-B01",
-        "attempt": 1,
-        "stage_id": "086",
-        "agent_id": "/root/w04_preflight_reports",
-        "assignment_at": "2026-12-06T02:25:45+02:00",
-        "start_at": "2026-12-06T02:31:08+02:00",
-        "delivery_at": null,
-        "review_at": null,
-        "integration_at": null,
-        "observed_at": "2026-12-06T02:32:19+02:00",
-        "base_sha": "2c20c0357dee429ec41a41141f25cf0f85d78a40",
-        "worktree": "/workspace/Ventio-W04-s086-s087",
-        "branch": "wave04-s086-s087",
-        "owned_paths": [
-          "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
-          "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
-          "packages/ventio_native_client/lib/src/application_runtime/stage087_report_kpi.dart",
-          "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart"
-        ],
-        "disposition": "IMPLEMENTING_ISOLATED_STAGE_FILES"
-      },
-      {
-        "task_id": "W04-S088-089-C01",
-        "attempt": 1,
-        "stage_id": "088",
-        "agent_id": "/root/w04_preflight_s098",
-        "assignment_at": "2026-12-06T02:25:45+02:00",
-        "start_at": null,
-        "delivery_at": null,
-        "review_at": null,
-        "integration_at": null,
-        "observed_at": "2026-12-06T02:25:45+02:00",
-        "base_sha": "2c20c0357dee429ec41a41141f25cf0f85d78a40",
-        "worktree": "/workspace/Ventio-W04-s088-s089",
-        "branch": "wave04-s088-s089",
-        "owned_paths": [],
-        "disposition": "READ_ONLY_MAPPING_ASSIGNED"
-      }
-    ]
+    "observed_at": "2026-12-06T02:32:52+02:00"
   },
   "stage_status": [
     {
@@ -326,15 +198,15 @@
       "attempt": 1,
       "stage_id": "084",
       "agent_id": "/root",
-      "assignment_at": "2026-12-06T02:24:23+02:00",
-      "start_at": "2026-12-06T02:24:23+02:00",
+      "assignment_at": "2026-12-06T02:23:58+02:00",
+      "start_at": "2026-12-06T02:23:58+02:00",
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T02:24:23+02:00",
+      "observed_at": "2026-12-06T02:25:45+02:00",
       "base_sha": "08d4a21cd67fa65c2e449ba30519bfbf988b214e",
       "owned_paths": [],
-      "disposition": "PREFLIGHT_ACTIVE"
+      "disposition": "PREFLIGHT_DELIVERED_TEAM_ASSIGNMENT_OPEN"
     },
     {
       "task_id": "W04-PREFLIGHT-S095",
@@ -343,13 +215,13 @@
       "agent_id": "/root/w04_preflight_s095",
       "assignment_at": "2026-12-06T02:24:23+02:00",
       "start_at": null,
-      "delivery_at": null,
+      "delivery_at": "2026-12-06T02:25:45+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T02:24:23+02:00",
+      "observed_at": "2026-12-06T02:25:45+02:00",
       "base_sha": "08d4a21cd67fa65c2e449ba30519bfbf988b214e",
       "owned_paths": [],
-      "disposition": "READ_ONLY_PREFLIGHT"
+      "disposition": "READ_ONLY_PREFLIGHT_COMPLETE"
     },
     {
       "task_id": "W04-PREFLIGHT-S098",
@@ -358,13 +230,13 @@
       "agent_id": "/root/w04_preflight_s098",
       "assignment_at": "2026-12-06T02:24:23+02:00",
       "start_at": null,
-      "delivery_at": null,
+      "delivery_at": "2026-12-06T02:25:45+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T02:24:23+02:00",
+      "observed_at": "2026-12-06T02:25:45+02:00",
       "base_sha": "08d4a21cd67fa65c2e449ba30519bfbf988b214e",
       "owned_paths": [],
-      "disposition": "READ_ONLY_PREFLIGHT"
+      "disposition": "READ_ONLY_PREFLIGHT_COMPLETE"
     },
     {
       "task_id": "W04-PREFLIGHT-REPORTS",
@@ -373,13 +245,80 @@
       "agent_id": "/root/w04_preflight_reports",
       "assignment_at": "2026-12-06T02:24:23+02:00",
       "start_at": null,
-      "delivery_at": "2026-12-06T02:24:23+02:00",
+      "delivery_at": "2026-12-06T02:25:20+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T02:24:23+02:00",
+      "observed_at": "2026-12-06T02:25:45+02:00",
       "base_sha": "08d4a21cd67fa65c2e449ba30519bfbf988b214e",
       "owned_paths": [],
       "disposition": "READ_ONLY_PREFLIGHT_COMPLETE"
+    },
+    {
+      "task_id": "W04-S095-098-A01",
+      "attempt": 1,
+      "stage_id": "095",
+      "agent_id": "/root/w04_preflight_s095",
+      "assignment_at": "2026-12-06T02:25:45+02:00",
+      "start_at": "2026-12-06T02:31:04+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T02:31:18+02:00",
+      "base_sha": "2c20c0357dee429ec41a41141f25cf0f85d78a40",
+      "worktree": "/workspace/Ventio-W04-s095-s098",
+      "branch": "wave04-s095-s098",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/records/local_record_comment_models.dart",
+        "packages/ventio_native_client/lib/src/records/local_record_comment_repository.dart",
+        "packages/ventio_native_client/lib/src/application_runtime/local_record_comments_panel.dart",
+        "packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
+        "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+        "packages/ventio_native_client/lib/src/records/local_record_sharing_models.dart",
+        "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
+        "packages/ventio_native_client/lib/src/application_runtime/local_record_sharing_dialog.dart",
+        "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
+        "packages/ventio_native_client/test/application_runtime/stage098_record_sharing_dialog_test.dart"
+      ],
+      "disposition": "IMPLEMENTING_ISOLATED_STAGE_FILES"
+    },
+    {
+      "task_id": "W04-S086-087-B01",
+      "attempt": 1,
+      "stage_id": "086",
+      "agent_id": "/root/w04_preflight_reports",
+      "assignment_at": "2026-12-06T02:25:45+02:00",
+      "start_at": "2026-12-06T02:31:08+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T02:32:19+02:00",
+      "base_sha": "2c20c0357dee429ec41a41141f25cf0f85d78a40",
+      "worktree": "/workspace/Ventio-W04-s086-s087",
+      "branch": "wave04-s086-s087",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
+        "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "packages/ventio_native_client/lib/src/application_runtime/stage087_report_kpi.dart",
+        "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart"
+      ],
+      "disposition": "IMPLEMENTING_ISOLATED_STAGE_FILES"
+    },
+    {
+      "task_id": "W04-S088-089-C01",
+      "attempt": 1,
+      "stage_id": "088",
+      "agent_id": "/root/w04_preflight_s098",
+      "assignment_at": "2026-12-06T02:25:45+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T02:25:45+02:00",
+      "base_sha": "2c20c0357dee429ec41a41141f25cf0f85d78a40",
+      "worktree": "/workspace/Ventio-W04-s088-s089",
+      "branch": "wave04-s088-s089",
+      "owned_paths": [],
+      "disposition": "READ_ONLY_MAPPING_ASSIGNED"
     }
   ],
   "stage_times": {},
