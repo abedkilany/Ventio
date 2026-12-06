@@ -3183,10 +3183,10 @@ class LocalRecordRepository
     return report;
   }
 
-  /// Resolves and authorizes a pinned workflow condition graph using the
-  /// workflow caller's open transaction. This is deliberately read-only. The
-  /// current graph contract has no boolean terminal result, so a valid graph
-  /// fails closed until that result mapping is explicitly defined.
+  /// Resolves and authorizes the pinned workflow condition profile using the
+  /// workflow caller's open transaction. The profile admits exactly the
+  /// case-sensitive `true` and `false` terminals and no executable actions.
+  /// Evaluation is deliberately read-only; every other shape fails closed.
   Future<bool> evaluateLocalWorkflowConditionGraphWithin(
     DatabaseExecutor transaction,
     WorkflowInstanceReference target,
@@ -3267,6 +3267,19 @@ class LocalRecordRepository
       throw const ExtensionStoreException(
         'WORKFLOW_CONDITION_GRAPH_HAS_ACTIONS',
         'A workflow condition graph cannot contain executable actions.',
+      );
+    }
+    final resultTerminals = graph.nodes
+        .whereType<ConditionActionEndNode>()
+        .map((node) => node.id)
+        .toSet();
+    if (graph.nodes.whereType<ConditionActionEndNode>().length != 2 ||
+        resultTerminals.length != 2 ||
+        !resultTerminals.contains('true') ||
+        !resultTerminals.contains('false')) {
+      throw const ExtensionStoreException(
+        'INVALID_WORKFLOW_CONDITION_RESULTS',
+        'A workflow condition graph must end at exactly true or false.',
       );
     }
     final resourceIdentities = _conditionActionResourceCatalog(graph);
@@ -3396,16 +3409,18 @@ class LocalRecordRepository
         'The authenticated local session changed during evaluation.',
       );
     }
-    // The evaluator is pure; this point intentionally remains fail-closed
-    // until Core/Lead defines how its terminal path maps to a boolean.
-    ConditionActionGraphEvaluator(resources).evaluate(
+    final evaluation = ConditionActionGraphEvaluator(resources).evaluate(
       graph: validatedGraph.graph,
       snapshotsByAlias: {targetAlias: snapshot},
     );
-    throw const ExtensionStoreException(
-      'WORKFLOW_CONDITION_RESULT_UNDEFINED',
-      'The workflow condition graph has no approved boolean result mapping.',
-    );
+    return switch (evaluation.terminalNodeId) {
+      'true' => true,
+      'false' => false,
+      _ => throw const ExtensionStoreException(
+        'INVALID_WORKFLOW_CONDITION_RESULTS',
+        'The workflow condition reached an unknown result terminal.',
+      ),
+    };
   }
 
   @override

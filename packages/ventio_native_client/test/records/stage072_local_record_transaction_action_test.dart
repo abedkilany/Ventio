@@ -94,34 +94,65 @@ ConditionActionGraph _setAmountGraph() => ConditionActionGraph.fromJson({
   ],
 });
 
-ConditionActionGraph _conditionGraph(int amount) => ConditionActionGraph.fromJson({
-  'version': 1,
-  'entry': 'check_amount',
-  'nodes': [
-    ConditionActionBranchNode(
-      id: 'check_amount',
-      condition: BusinessRuleCallExpression(
-        BusinessRuleOperator.equal,
-        [
-          BusinessRuleFieldExpression(
-            BusinessRuleFieldReference(
+ConditionActionGraph _conditionGraph(
+  int amount, {
+  String trueTerminal = 'true',
+  String falseTerminal = 'false',
+  bool omitFalseTerminal = false,
+  bool includeAction = false,
+}) {
+  final trueEdge = includeAction ? 'condition_action' : trueTerminal;
+  return ConditionActionGraph.fromJson({
+    'version': 1,
+    'entry': 'check_amount',
+    'nodes': [
+      ConditionActionBranchNode(
+        id: 'check_amount',
+        condition: BusinessRuleCallExpression(
+          BusinessRuleOperator.equal,
+          [
+            BusinessRuleFieldExpression(
+              BusinessRuleFieldReference(
+                recordAlias: 'asset',
+                moduleId: _module,
+                docTypeName: 'Asset',
+                fieldName: 'amount',
+              ),
+            ),
+            BusinessRuleLiteralExpression(
+              BusinessRuleValueType.integer,
+              amount,
+            ),
+          ],
+        ),
+        whenTrue: trueEdge,
+        whenFalse: omitFalseTerminal ? trueTerminal : falseTerminal,
+        whenNull: omitFalseTerminal ? trueTerminal : falseTerminal,
+      ).toJson(),
+      if (includeAction)
+        ConditionActionPerformNode(
+          id: 'condition_action',
+          action: ConditionActionSetField(
+            target: BusinessRuleFieldReference(
               recordAlias: 'asset',
               moduleId: _module,
               docTypeName: 'Asset',
               fieldName: 'amount',
             ),
+            value: const BusinessRuleLiteralExpression(
+              BusinessRuleValueType.integer,
+              17,
+            ),
+            permission: 'extension.com_example_s072_workflow_tx.asset.update',
           ),
-          BusinessRuleLiteralExpression(BusinessRuleValueType.integer, amount),
-        ],
-      ),
-      whenTrue: 'matched',
-      whenFalse: 'not_matched',
-      whenNull: 'not_matched',
-    ).toJson(),
-    ConditionActionEndNode(id: 'matched').toJson(),
-    ConditionActionEndNode(id: 'not_matched').toJson(),
-  ],
-});
+          next: trueTerminal,
+        ).toJson(),
+      ConditionActionEndNode(id: trueTerminal).toJson(),
+      if (!omitFalseTerminal)
+        ConditionActionEndNode(id: falseTerminal).toJson(),
+    ],
+  });
+}
 
 WorkflowTransitionDefinition _transition() => WorkflowTransitionDefinition(
   id: 'submit',
@@ -265,6 +296,33 @@ Future<_Fixture> _prepareFixture() async {
         graph: _conditionGraph(2),
       ),
     );
+    await store.activateLocalConditionActionGraph(
+      request: LocalConditionActionActivationRequest(
+        moduleId: _module,
+        docTypeName: 'Asset',
+        graphId: 'workflow_condition_unknown',
+        graphVersion: 1,
+        graph: _conditionGraph(1, falseTerminal: 'other'),
+      ),
+    );
+    await store.activateLocalConditionActionGraph(
+      request: LocalConditionActionActivationRequest(
+        moduleId: _module,
+        docTypeName: 'Asset',
+        graphId: 'workflow_condition_missing_result',
+        graphVersion: 1,
+        graph: _conditionGraph(1, omitFalseTerminal: true),
+      ),
+    );
+    await store.activateLocalConditionActionGraph(
+      request: LocalConditionActionActivationRequest(
+        moduleId: _module,
+        docTypeName: 'Asset',
+        graphId: 'workflow_condition_action',
+        graphVersion: 1,
+        graph: _conditionGraph(1, includeAction: true),
+      ),
+    );
     prepared = true;
     return _Fixture(directory, path, record.recordId);
   } finally {
@@ -341,6 +399,19 @@ Future<int> _receiptCount(_ActionRepositoryFixture fixture) async {
     'SELECT COUNT(*) AS count FROM $localConditionActionReceiptsTableName',
   );
   return rows.single['count']! as int;
+}
+
+Future<void> _replaceGraphJson(
+  _ActionRepositoryFixture fixture,
+  String graphId,
+  Map<String, dynamic> graph,
+) async {
+  await fixture.database.update(
+    localConditionActionGraphsTableName,
+    {'graph_json': jsonEncode(graph)},
+    where: 'module_id = ? AND doctype_name = ? AND graph_id = ?',
+    whereArgs: [_module, 'Asset', graphId],
+  );
 }
 
 void main() {
@@ -482,18 +553,18 @@ void main() {
   );
 
   test(
-    'S072-WORKFLOW-COND-01 pins and authorizes branch-only graphs then fails closed without a boolean mapping',
+    'S072-WORKFLOW-COND-01 maps only the pinned true and false result terminals',
     () async {
       final fixture = await _prepareFixture();
       final actionFixture = await _openActionRepository(fixture);
       final repository = actionFixture.repository;
       try {
-        for (final graphId in [
-          'workflow_condition_true',
-          'workflow_condition_false',
-        ]) {
-          await expectLater(
-            actionFixture.transactions.runRetryingWrite(
+        const expectedResults = {
+          'workflow_condition_true': true,
+          'workflow_condition_false': false,
+        };
+        for (final entry in expectedResults.entries) {
+          final result = await actionFixture.transactions.runRetryingWrite(
               (transaction) =>
                   repository.evaluateLocalWorkflowConditionGraphWithin(
                 transaction,
@@ -502,17 +573,10 @@ void main() {
                   revision: 12,
                   recordId: fixture.recordId,
                 ),
-                _conditionTransition(graphId: graphId),
+                _conditionTransition(graphId: entry.key),
               ),
-            ),
-            throwsA(
-              isA<ExtensionStoreException>().having(
-                (error) => error.code,
-                'code',
-                'WORKFLOW_CONDITION_RESULT_UNDEFINED',
-              ),
-            ),
-          );
+            );
+          expect(result, entry.value);
         }
         final unchanged = await repository.getRecord(
           moduleId: _module,
@@ -574,7 +638,119 @@ void main() {
   );
 
   test(
-    'S072-WORKFLOW-COND-03 current identity denial blocks condition field reads',
+    'S072-WORKFLOW-COND-03 unknown or missing result terminals and actions fail closed',
+    () async {
+      final fixture = await _prepareFixture();
+      final actionFixture = await _openActionRepository(fixture);
+      final repository = actionFixture.repository;
+      try {
+        const expectedFailures = {
+          'workflow_condition_unknown': 'INVALID_WORKFLOW_CONDITION_RESULTS',
+          'workflow_condition_missing_result': 'INVALID_WORKFLOW_CONDITION_RESULTS',
+          'workflow_condition_action': 'WORKFLOW_CONDITION_GRAPH_HAS_ACTIONS',
+        };
+        for (final entry in expectedFailures.entries) {
+          await expectLater(
+            actionFixture.transactions.runRetryingWrite(
+              (transaction) =>
+                  repository.evaluateLocalWorkflowConditionGraphWithin(
+                transaction,
+                _reference(
+                  state: 'draft',
+                  revision: 5,
+                  recordId: fixture.recordId,
+                ),
+                _conditionTransition(graphId: entry.key),
+              ),
+            ),
+            throwsA(
+              isA<ExtensionStoreException>().having(
+                (error) => error.code,
+                'code',
+                entry.value,
+              ),
+            ),
+          );
+        }
+        final unchanged = await repository.getRecord(
+          moduleId: _module,
+          docTypeName: 'Asset',
+          recordId: fixture.recordId,
+          scope: _scope,
+        );
+        expect(unchanged?.revision, 1);
+        expect(unchanged?.values['amount'], 1);
+        expect(await _receiptCount(actionFixture), 0);
+      } finally {
+        await actionFixture.close();
+        await fixture.directory.delete(recursive: true);
+      }
+    },
+  );
+
+  test(
+    'S072-WORKFLOW-COND-04 duplicate terminals, invalid topology, and unreachable actions reject',
+    () async {
+      final fixture = await _prepareFixture();
+      final actionFixture = await _openActionRepository(fixture);
+      final repository = actionFixture.repository;
+      try {
+        final duplicateTerminals = _conditionGraph(1).toJson();
+        (duplicateTerminals['nodes'] as List).add(
+          const ConditionActionEndNode(id: 'true').toJson(),
+        );
+        final invalidTopology = _conditionGraph(1).toJson();
+        (invalidTopology['nodes'] as List).first['whenTrue'] = 'missing_node';
+        final unreachableAction = _conditionGraph(
+          1,
+          includeAction: true,
+        ).toJson();
+        (unreachableAction['nodes'] as List).first['whenTrue'] = 'true';
+
+        for (final invalid in [
+          duplicateTerminals,
+          invalidTopology,
+          unreachableAction,
+        ]) {
+          await _replaceGraphJson(
+            actionFixture,
+            'workflow_condition_true',
+            invalid,
+          );
+          await expectLater(
+            actionFixture.transactions.runRetryingWrite(
+              (transaction) =>
+                  repository.evaluateLocalWorkflowConditionGraphWithin(
+                transaction,
+                _reference(
+                  state: 'draft',
+                  revision: 1,
+                  recordId: fixture.recordId,
+                ),
+                _conditionTransition(graphId: 'workflow_condition_true'),
+              ),
+            ),
+            throwsA(isA<ContractError>()),
+          );
+        }
+        final unchanged = await repository.getRecord(
+          moduleId: _module,
+          docTypeName: 'Asset',
+          recordId: fixture.recordId,
+          scope: _scope,
+        );
+        expect(unchanged?.revision, 1);
+        expect(unchanged?.values['amount'], 1);
+        expect(await _receiptCount(actionFixture), 0);
+      } finally {
+        await actionFixture.close();
+        await fixture.directory.delete(recursive: true);
+      }
+    },
+  );
+
+  test(
+    'S072-WORKFLOW-COND-05 current identity denial blocks condition field reads',
     () async {
       final fixture = await _prepareFixture();
       final actionFixture = await _openActionRepository(fixture, member: true);
