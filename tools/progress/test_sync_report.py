@@ -274,6 +274,27 @@ class DashboardProjectionTests(unittest.TestCase):
         self.assertEqual(len(result["tasks"]),2)
         self.assertTrue(any("conflicting" in w for w in warnings))
 
+    def test_reporting_gap_is_not_product_downtime(self):
+        event=dict(id="gap-1",scope="Wave03 manager communication cadence",category="CHECKPOINT_GAP",reason="heartbeat late",evidence="previous checkpoint",started_at=OLD,ended_at=AT,observed_at=AT)
+        evidence="https://github.com/abedkilany/Ventio/blob/"+"a"*40+"/docs/management/mission/"
+        result=summarize_interruptions({"wave_id":"W","interruptions":[event]},"",{},None,AT,IDS,evidence,source_name="telemetry.json")
+        self.assertEqual(result["count"],1)
+        self.assertEqual(result["events"][0]["scope"],"REPORTING")
+        self.assertGreater(result["reporting_seconds"],0)
+        self.assertIsNone(result["project_seconds"])
+        self.assertTrue(all(v is None for v in result["stage_seconds"].values()))
+
+    def test_candidate_prefix_preserves_git_verification(self):
+        import subprocess
+        from sync_report import validate_report_candidate, ROOT
+        sha=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
+        tree=subprocess.check_output(["git","rev-parse","HEAD^{tree}"],cwd=ROOT,text=True).strip()
+        candidate={"sha":sha[:12],"tree":tree}
+        validate_report_candidate(candidate)
+        self.assertEqual(candidate["sha"],sha)
+        with self.assertRaises(ValueError):
+            validate_report_candidate({"sha":sha[:12],"tree":"0"*40})
+
     def test_interruption_evidence_and_overlap(self):
         evidence="https://github.com/abedkilany/Ventio/blob/"+"a"*40+"/docs/management/mission/"
         md="## S043 source deliveries integrated; LOG01 decision requested — 2026-12-02T04:58:11+02:00\n## L-017 acknowledged; S043 reconciled and S044/S045 resumed — 2026-12-02T11:31:03+02:00\n"
