@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T02:15:53+02:00",
+  "updated_at": "2026-12-06T02:19:15+02:00",
   "candidate": {
     "sha": "6922648c7f1d90fb7e390172cdc2902cae04aa1a",
     "tree": "1a27f5b7cc290625a960095801eed5ae29aebe65"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T02:15:53+02:00",
+    "as_of": "2026-12-06T02:19:15+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T02:15:53+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T02:15:53+02:00",
-      "latest_progress": "Acknowledged D-W03-001; cloud runtime, GitHub access and three fresh worker heartbeats confirmed. Implementing S076/S077 and coordinating disjoint stage ownership.",
+      "observed_at": "2026-12-06T02:19:15+02:00",
+      "latest_progress": "Acknowledged D-W03-001; runtime, GitHub and three worker heartbeats proven. S078 queue contract and S082 currency contract frozen; worker C completed read-only S080/S081 dependency review and awaits API freeze. Coordinator owns S076/S077 and shared composition.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية."
     },
     "developers": [
@@ -54,7 +54,14 @@
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
         "observed_at": "2026-12-06T02:15:53+02:00",
-        "task_ar": "بدأ تنفيذ S078/S079؛ يحدد عقد قائمة المهام أولاً."
+        "task_ar": "بدأ تنفيذ S078/S079؛ يحدد عقد قائمة المهام أولاً.",
+        "worktree": "/workspace/w03-s078-s079",
+        "branch": "wave03-s078-s079-local",
+        "latest_progress": "S078 queue contract frozen; implementing queue module and S079 scheduler on the same existing workspace DB. No test execution.",
+        "owned_paths": [
+          "packages/ventio_native_client/lib/src/jobs/**",
+          "packages/ventio_native_client/test/jobs/**"
+        ]
       },
       {
         "slot": 2,
@@ -69,90 +76,102 @@
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
         "observed_at": "2026-12-06T02:15:53+02:00",
-        "task_ar": "مكلّف بـ S082/S083؛ يثبّت عقد العملة قبل التحليل."
+        "task_ar": "مكلّف بـ S082/S083؛ يثبّت عقد العملة قبل التحليل.",
+        "latest_progress": "S082 typed currency contract frozen; began module draft; S083 remains gated on separate aggregate contract freeze.",
+        "owned_paths": [
+          "packages/ventio_core/lib/src/multiple_currencies.dart",
+          "packages/ventio_core/test/stage082_multiple_currencies_test.dart",
+          "packages/ventio_core/lib/src/data_aggregation.dart",
+          "packages/ventio_core/test/stage083_data_aggregation_test.dart"
+        ]
       },
       {
         "slot": 3,
         "id": "/root/wave03_preflight_c",
         "status": "WAITING",
-        "task_id": "W03-S080-S081-DEPENDENCY-REVIEW",
-        "attempt": 1,
-        "stage": "080",
+        "task_id": null,
+        "attempt": null,
+        "stage": null,
         "started_at": null,
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T02:15:53+02:00",
-        "task_ar": "يراجع عقود الاعتماد للقراءة فقط؛ التنفيذ ينتظر تثبيت واجهات سير العمل والمهام."
+        "observed_at": "2026-12-06T02:19:15+02:00",
+        "latest_progress": "Completed read-only S080/S081 gap/contract review; waiting for S076 workflow instance and S079 scheduler contracts before edits.",
+        "task_ar": "أنهى مراجعة S080/S081؛ ينتظر تثبيت واجهات الاعتماد."
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار؛ تنفيذ التفويض القائم."
     },
-    "current_summary_ar": "بدأ تنفيذ Wave 03 بعد تأكيد جاهزية المنسق والعمال الثلاثة؛ S076/S078/S082 قيد العمل، وبقية التبعيات مرتبة.",
-    "next_step_ar": "تثبيت عقود الواجهات وتقسيم المسارات؛ التنفيذ بالتوازي مع احترام التبعيات. الاختبارات مكتوبة فقط ولا تُشغّل.",
+    "current_summary_ar": "فُعّلت Wave 03 وبدأ التنفيذ. عقود قائمة المهام والعملات ثُبّتت؛ S080/S081 ينتظران عقود سير العمل والجدولة.",
+    "next_step_ar": "تنفيذ S076 وإصدار عقد نسخة سير العمل، مع استمرار وحدتي S078 وS082 بالتوازي؛ الاختبارات تُكتب ولا تُشغّل.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
         "observed_sha": "56e8d22a93cd421f2598be605a429445d710f851",
-        "observed_at": "2026-12-06T02:15:53+02:00",
+        "observed_at": "2026-12-06T02:13:00+02:00",
         "disposition": "ACKNOWLEDGED_AND_EXECUTING"
       }
     ],
     "observation_kind": "COORDINATOR_ACTIVE_HEARTBEAT",
     "mission_activity": {},
-    "selected_concurrency": 4
+    "selected_concurrency": 4,
+    "candidate": {
+      "sha": "6922648c7f1d90fb7e390172cdc2902cae04aa1a",
+      "tree": "1a27f5b7cc290625a960095801eed5ae29aebe65"
+    }
   },
   "stage_status": [
     {
       "stage_id": "076",
       "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T02:15:53+02:00",
-      "detail": "Coordinator work package started."
+      "updated_at": "2026-12-06T02:19:15+02:00",
+      "detail": "Coordinator: workflow contract, builder and persistence implementation."
     },
     {
       "stage_id": "077",
       "status": "NOT_STARTED",
-      "updated_at": "2026-12-06T02:15:53+02:00",
-      "detail": "Sequential after S076 workflow contract is stable."
+      "updated_at": "2026-12-06T02:19:15+02:00",
+      "detail": "After S076 instance/transition API is stable."
     },
     {
       "stage_id": "078",
       "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T02:15:53+02:00",
-      "detail": "Worker A active; queue API contract in progress."
+      "updated_at": "2026-12-06T02:19:15+02:00",
+      "detail": "Worker A: queue API frozen; new jobs modules and tests in progress."
     },
     {
       "stage_id": "079",
       "status": "NOT_STARTED",
-      "updated_at": "2026-12-06T02:15:53+02:00",
-      "detail": "Sequential after S078 queue contract."
+      "updated_at": "2026-12-06T02:19:15+02:00",
+      "detail": "After S078 queue implementation/API."
     },
     {
       "stage_id": "080",
       "status": "NOT_STARTED",
-      "updated_at": "2026-12-06T02:15:53+02:00",
-      "detail": "Read-only dependency/API review; implementation waits for S076/S078 contract freeze."
+      "updated_at": "2026-12-06T02:19:15+02:00",
+      "detail": "Read-only dependency review complete; awaits workflow/job API contracts."
     },
     {
       "stage_id": "081",
       "status": "NOT_STARTED",
-      "updated_at": "2026-12-06T02:15:53+02:00",
-      "detail": "Depends on S078/S079/S080 APIs."
+      "updated_at": "2026-12-06T02:19:15+02:00",
+      "detail": "Awaits S078/S079/S080 queue, scheduler and task contracts."
     },
     {
       "stage_id": "082",
       "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T02:15:53+02:00",
-      "detail": "Worker B active; currency contract in progress."
+      "updated_at": "2026-12-06T02:19:15+02:00",
+      "detail": "Worker B: currency contract frozen; Core module and test drafting."
     },
     {
       "stage_id": "083",
       "status": "NOT_STARTED",
-      "updated_at": "2026-12-06T02:15:53+02:00",
-      "detail": "Sequential after S082 currency contract."
+      "updated_at": "2026-12-06T02:19:15+02:00",
+      "detail": "After S082 contract and implementation freeze."
     }
   ],
   "tasks": [
@@ -166,10 +185,8 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T02:15:53+02:00",
+      "observed_at": "2026-12-06T02:19:15+02:00",
       "base_sha": "6922648c7f1d90fb7e390172cdc2902cae04aa1a",
-      "requested_model": "UNVERIFIED",
-      "effective_model": "UNVERIFIED",
       "owned_paths": [],
       "disposition": "IMPLEMENTING"
     },
@@ -183,10 +200,8 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T02:15:53+02:00",
+      "observed_at": "2026-12-06T02:19:15+02:00",
       "base_sha": "6922648c7f1d90fb7e390172cdc2902cae04aa1a",
-      "requested_model": "UNVERIFIED",
-      "effective_model": "UNVERIFIED",
       "owned_paths": [],
       "disposition": "BLOCKED_ON_S076_CONTRACT"
     },
@@ -200,14 +215,19 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T02:15:53+02:00",
+      "observed_at": "2026-12-06T02:19:15+02:00",
       "base_sha": "6922648c7f1d90fb7e390172cdc2902cae04aa1a",
+      "worktree": "/workspace/w03-s078-s079",
+      "branch": "wave03-s078-s079-local",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/jobs/**",
+        "packages/ventio_native_client/test/jobs/**"
+      ],
       "requested_model": "gpt-6-luna",
       "requested_effort": "high",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "owned_paths": [],
-      "disposition": "IMPLEMENTING"
+      "disposition": "IMPLEMENTING_CONTRACT_FROZEN"
     },
     {
       "task_id": "W03-S082-S083-001",
@@ -219,14 +239,19 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T02:15:53+02:00",
+      "observed_at": "2026-12-06T02:19:15+02:00",
       "base_sha": "6922648c7f1d90fb7e390172cdc2902cae04aa1a",
+      "owned_paths": [
+        "packages/ventio_core/lib/src/multiple_currencies.dart",
+        "packages/ventio_core/test/stage082_multiple_currencies_test.dart",
+        "packages/ventio_core/lib/src/data_aggregation.dart",
+        "packages/ventio_core/test/stage083_data_aggregation_test.dart"
+      ],
       "requested_model": "gpt-6-luna",
       "requested_effort": "high",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "owned_paths": [],
-      "disposition": "IMPLEMENTING"
+      "disposition": "IMPLEMENTING_S082"
     },
     {
       "task_id": "W03-S080-S081-DEPENDENCY-REVIEW",
@@ -235,17 +260,15 @@
       "agent_id": "/root/wave03_preflight_c",
       "assignment_at": null,
       "start_at": null,
-      "delivery_at": null,
+      "delivery_at": "2026-12-06T02:19:15+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T02:15:53+02:00",
+      "observed_at": "2026-12-06T02:19:15+02:00",
       "base_sha": "6922648c7f1d90fb7e390172cdc2902cae04aa1a",
-      "requested_model": "gpt-6-luna",
-      "requested_effort": "high",
-      "effective_model": "UNVERIFIED",
-      "effective_effort": "UNVERIFIED",
-      "owned_paths": [],
-      "disposition": "WAITING_FOR_CONTRACTS"
+      "owned_paths": [
+        "read-only review"
+      ],
+      "disposition": "CONTRACT_REVIEW_COMPLETE_NO_DELIVERY_CREDIT"
     }
   ],
   "stage_times": {},
