@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T03:05:08+02:00",
+  "updated_at": "2026-12-06T03:06:24+02:00",
   "candidate": {
     "sha": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
     "tree": "0a500688d90a4595153e675cb63ccc3e8499991e"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T03:05:08+02:00",
+    "as_of": "2026-12-06T03:06:24+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,7 +36,7 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T03:05:08+02:00",
+      "observed_at": "2026-12-06T03:06:24+02:00",
       "latest_progress": "Fresh read on main eea94cce: directives D-PAR-001/D-PAR-002 unchanged, Wave04 claims remain disjoint, registry revision 22 still has no S079 event. Exact S078/S079 DB/startup paths are now separately reserved to Coordinator for migration and foreground lifecycle wiring; worker A source is source-reviewed, tests NOT_RUN.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
       "owned_paths": [
@@ -52,7 +52,9 @@
         "packages/ventio_native_client/lib/src/workflows/local_workflow_session_access.dart",
         "packages/ventio_native_client/lib/src/workflows/local_workflow_builder_page.dart",
         "packages/ventio_native_client/test/workflows/stage076_workflow_builder_page_test.dart",
-        "packages/ventio_native_client/test/application_manager/stage078_local_job_store_migration_test.dart"
+        "packages/ventio_native_client/test/application_manager/stage078_local_job_store_migration_test.dart",
+        "packages/ventio_native_client/lib/main.dart",
+        "packages/ventio_native_client/test/application_manager/stage078_local_job_foreground_test.dart"
       ]
     },
     "developers": [
@@ -129,7 +131,7 @@
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار؛ تنفيذ التفويض القائم."
     },
-    "current_summary_ar": "حُجز اختبار ترحيل العمل والجدولة قبل التعديل؛ شيفرة العامل A مدمجة محلياً للمراجعة فقط ولا تزال بلا تسليم رسمي.",
+    "current_summary_ar": "حُجزت نقطة تشغيل التطبيق واختبارها قبل ربط دورة حياة المعالج؛ التكامل الميداني يعتمد على جلسة المستخدم المحلية فقط.",
     "next_step_ar": "دمج مصدر S078/S079 على main بعد مراجعة التبعيات، وتسجيلهما ثم فتح S081 بعد تحقق شرط S079؛ إكمال ميزات الموجة الأخرى.",
     "directive_acks": [
       {
@@ -468,12 +470,14 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T03:05:08+02:00",
+      "observed_at": "2026-12-06T03:06:24+02:00",
       "base_sha": "eea94cce489003e1bfd4dce25833a70f813cd21b",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
         "packages/ventio_native_client/lib/src/app/app_composition.dart",
-        "packages/ventio_native_client/test/application_manager/stage078_local_job_store_migration_test.dart"
+        "packages/ventio_native_client/test/application_manager/stage078_local_job_store_migration_test.dart",
+        "packages/ventio_native_client/lib/main.dart",
+        "packages/ventio_native_client/test/application_manager/stage078_local_job_foreground_test.dart"
       ],
       "disposition": "INTEGRATION_ACTIVE"
     }
@@ -930,7 +934,9 @@
       "paths": [
         "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
         "packages/ventio_native_client/lib/src/app/app_composition.dart",
-        "packages/ventio_native_client/test/application_manager/stage078_local_job_store_migration_test.dart"
+        "packages/ventio_native_client/test/application_manager/stage078_local_job_store_migration_test.dart",
+        "packages/ventio_native_client/lib/main.dart",
+        "packages/ventio_native_client/test/application_manager/stage078_local_job_foreground_test.dart"
       ],
       "state": "ACTIVE"
     }
