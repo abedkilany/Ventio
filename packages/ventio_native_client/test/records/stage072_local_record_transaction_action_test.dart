@@ -94,6 +94,48 @@ ConditionActionGraph _setAmountGraph() => ConditionActionGraph.fromJson({
   ],
 });
 
+ConditionActionGraph _secondActionFailureGraph() => ConditionActionGraph.fromJson({
+  'version': 1,
+  'entry': 'first_update',
+  'nodes': [
+    ConditionActionPerformNode(
+      id: 'first_update',
+      action: ConditionActionSetField(
+        target: BusinessRuleFieldReference(
+          recordAlias: 'asset',
+          moduleId: _module,
+          docTypeName: 'Asset',
+          fieldName: 'amount',
+        ),
+        value: const BusinessRuleLiteralExpression(
+          BusinessRuleValueType.integer,
+          9,
+        ),
+        permission: 'extension.com_example_s072_workflow_tx.asset.update',
+      ),
+      next: 'second_update',
+    ).toJson(),
+    ConditionActionPerformNode(
+      id: 'second_update',
+      action: ConditionActionSetField(
+        target: BusinessRuleFieldReference(
+          recordAlias: 'asset',
+          moduleId: _module,
+          docTypeName: 'Asset',
+          fieldName: 'name',
+        ),
+        value: const BusinessRuleLiteralExpression(
+          BusinessRuleValueType.text,
+          'Second action must be denied',
+        ),
+        permission: 'extension.com_example_s072_workflow_tx.asset.update',
+      ),
+      next: 'done',
+    ).toJson(),
+    const ConditionActionEndNode(id: 'done').toJson(),
+  ],
+});
+
 ConditionActionGraph _conditionGraph(
   int amount, {
   String trueTerminal = 'true',
@@ -154,12 +196,14 @@ ConditionActionGraph _conditionGraph(
   });
 }
 
-WorkflowTransitionDefinition _transition() => WorkflowTransitionDefinition(
+WorkflowTransitionDefinition _transition({
+  String graphId = 'workflow_asset_update',
+}) => WorkflowTransitionDefinition(
   id: 'submit',
   fromStateId: 'draft',
   toStateId: 'submitted',
   requiredRoleIds: const ['owner'],
-  actionGraphId: 'workflow_asset_update',
+  actionGraphId: graphId,
   actionGraphVersion: 1,
 );
 
@@ -194,10 +238,11 @@ WorkflowInstanceReference _reference({
 );
 
 class _Fixture {
-  const _Fixture(this.directory, this.path, this.recordId);
+  const _Fixture(this.directory, this.path, this.recordId, this.writerRoleId);
   final Directory directory;
   final String path;
   final String recordId;
+  final String writerRoleId;
 }
 
 class _ActionRepositoryFixture {
@@ -262,6 +307,37 @@ Future<_Fixture> _prepareFixture() async {
       permission: 'platform.records.read',
       effect: LocalPermissionEffect.deny,
     );
+    final writer = await store.createLocalUser(
+      username: 's072_workflow_writer',
+      displayName: 'Workflow action writer',
+      password: 'S072-workflow-writer-password',
+    );
+    final writerRole = await store.createLocalRole(
+      name: 'S072 workflow writer role',
+    );
+    await store.assignLocalRole(userId: writer.userId, roleId: writerRole.roleId);
+    for (final permission in [
+      'platform.records.read',
+      'platform.records.update',
+      'extension.com_example_s072_workflow_tx.asset.read',
+      'extension.com_example_s072_workflow_tx.asset.update',
+    ]) {
+      await store.setLocalRolePermission(
+        roleId: writerRole.roleId,
+        permission: permission,
+        effect: LocalPermissionEffect.allow,
+      );
+    }
+    for (final operation in ['read', 'update']) {
+      await store.setLocalRecordPolicy(
+        roleId: writerRole.roleId,
+        moduleId: _module,
+        docTypeName: 'Asset',
+        operation: operation,
+        effect: 'ALLOW',
+        predicate: const {'op': 'true'},
+      );
+    }
     final record = await store.createRecord(
       moduleId: _module,
       docTypeName: 'Asset',
@@ -276,6 +352,15 @@ Future<_Fixture> _prepareFixture() async {
         graphId: 'workflow_asset_update',
         graphVersion: 1,
         graph: _setAmountGraph(),
+      ),
+    );
+    await store.activateLocalConditionActionGraph(
+      request: LocalConditionActionActivationRequest(
+        moduleId: _module,
+        docTypeName: 'Asset',
+        graphId: 'workflow_second_action_failure',
+        graphVersion: 1,
+        graph: _secondActionFailureGraph(),
       ),
     );
     await store.activateLocalConditionActionGraph(
@@ -324,7 +409,7 @@ Future<_Fixture> _prepareFixture() async {
       ),
     );
     prepared = true;
-    return _Fixture(directory, path, record.recordId);
+    return _Fixture(directory, path, record.recordId, writerRole.roleId);
   } finally {
     store.signOutLocalOwner();
     await store.close();
@@ -335,6 +420,7 @@ Future<_Fixture> _prepareFixture() async {
 Future<_ActionRepositoryFixture> _openActionRepository(
   _Fixture fixture, {
   bool member = false,
+  bool writer = false,
 }) async {
   final database = await databaseFactoryFfiNoIsolate.openDatabase(
     fixture.path,
@@ -346,7 +432,9 @@ Future<_ActionRepositoryFixture> _openActionRepository(
     enforceIdentity: true,
     clock: _clock,
   );
-  if (member) {
+  if (writer) {
+    await identity.authenticateLocalOwner(username: _username, password: _password);
+  } else if (member) {
     await identity.authenticateLocalUser(
       username: 's072_condition_denied',
       password: 'S072-condition-denied-password',
@@ -366,6 +454,44 @@ Future<_ActionRepositoryFixture> _openActionRepository(
     identity: identity,
     schema: schema,
   );
+  final fieldPermissions = LocalRecordFieldPermissionsRepository(
+    transactions: transactions,
+    identity: identity,
+    schema: schema,
+  );
+  if (writer) {
+    for (final fieldPath in ['amount', 'name']) {
+      await fieldPermissions.setPolicy(
+        roleId: fixture.writerRoleId,
+        moduleId: _module,
+        docTypeName: 'Asset',
+        fieldPath: fieldPath,
+        operation: 'read',
+        effect: 'ALLOW',
+      );
+    }
+    await fieldPermissions.setPolicy(
+      roleId: fixture.writerRoleId,
+      moduleId: _module,
+      docTypeName: 'Asset',
+      fieldPath: 'amount',
+      operation: 'update',
+      effect: 'ALLOW',
+    );
+    await fieldPermissions.setPolicy(
+      roleId: fixture.writerRoleId,
+      moduleId: _module,
+      docTypeName: 'Asset',
+      fieldPath: 'name',
+      operation: 'update',
+      effect: 'DENY',
+    );
+    identity.signOutLocalOwner();
+    await identity.authenticateLocalUser(
+      username: 's072_workflow_writer',
+      password: 'S072-workflow-writer-password',
+    );
+  }
   return _ActionRepositoryFixture(
     repository: LocalRecordRepository(
       transactions: transactions,
@@ -373,11 +499,7 @@ Future<_ActionRepositoryFixture> _openActionRepository(
       identityIds: identity,
       schema: schema,
       permissions: rowPermissions,
-      fieldPermissions: LocalRecordFieldPermissionsRepository(
-        transactions: transactions,
-        identity: identity,
-        schema: schema,
-      ),
+      fieldPermissions: fieldPermissions,
       enforceLocalIdentity: true,
       numbering: LocalNumberingRepository(
         transactions: transactions,
@@ -534,6 +656,101 @@ void main() {
               'Force the workflow boundary to roll back.',
             );
           }),
+          throwsA(isA<ExtensionStoreException>()),
+        );
+        final unchanged = await repository.getRecord(
+          moduleId: _module,
+          docTypeName: 'Asset',
+          recordId: fixture.recordId,
+          scope: _scope,
+        );
+        expect(unchanged?.revision, 1);
+        expect(unchanged?.values['amount'], 1);
+        expect(await _receiptCount(actionFixture), 0);
+      } finally {
+        await actionFixture.close();
+        await fixture.directory.delete(recursive: true);
+      }
+    },
+  );
+
+  test(
+    'S072-WORKFLOW-TX-04 a repeated workflow event replays one action receipt',
+    () async {
+      final fixture = await _prepareFixture();
+      final actionFixture = await _openActionRepository(fixture);
+      final repository = actionFixture.repository;
+      try {
+        Future<LocalConditionActionRunReport> invoke() =>
+            actionFixture.transactions.runRetryingWrite(
+              (transaction) =>
+                  repository.executeWorkflowTransitionActionWithin(
+                transaction,
+                before: _reference(
+                  state: 'draft',
+                  revision: 40,
+                  recordId: fixture.recordId,
+                ),
+                after: _reference(
+                  state: 'submitted',
+                  revision: 41,
+                  recordId: fixture.recordId,
+                ),
+                transition: _transition(),
+                expectedRecordRevision: 1,
+                eventId: 'workflow-event-replay',
+              ),
+            );
+
+        final first = await invoke();
+        final replay = await invoke();
+        expect(first.replayed, isFalse);
+        expect(replay.replayed, isTrue);
+        final record = await repository.getRecord(
+          moduleId: _module,
+          docTypeName: 'Asset',
+          recordId: fixture.recordId,
+          scope: _scope,
+        );
+        expect(record?.revision, 2);
+        expect(record?.values['amount'], 9);
+        expect(await _receiptCount(actionFixture), 1);
+      } finally {
+        await actionFixture.close();
+        await fixture.directory.delete(recursive: true);
+      }
+    },
+  );
+
+  test(
+    'S072-WORKFLOW-TX-05 a second action failure rolls back the first effect and receipt',
+    () async {
+      final fixture = await _prepareFixture();
+      final actionFixture = await _openActionRepository(fixture, writer: true);
+      final repository = actionFixture.repository;
+      try {
+        await expectLater(
+          actionFixture.transactions.runRetryingWrite(
+            (transaction) =>
+                repository.executeWorkflowTransitionActionWithin(
+              transaction,
+              before: _reference(
+                state: 'draft',
+                revision: 6,
+                recordId: fixture.recordId,
+              ),
+              after: _reference(
+                state: 'submitted',
+                revision: 7,
+                recordId: fixture.recordId,
+              ),
+              transition: _transition(
+                graphId: 'workflow_second_action_failure',
+              ),
+              expectedRecordRevision: 1,
+              eventId: 'workflow-event-second-failure',
+            ),
+          ),
           throwsA(isA<ExtensionStoreException>()),
         );
         final unchanged = await repository.getRecord(
