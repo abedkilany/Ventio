@@ -37,6 +37,10 @@ import '../records/local_record_comment_models.dart';
 import '../records/local_record_comment_repository.dart';
 import '../records/stage096_internal_note_repository.dart';
 import '../records/stage096_internal_note_models.dart';
+import 'stage091_print_template_state_repository.dart';
+import '../application_runtime/stage088_dashboard_layout.dart';
+import '../notifications/stage081_local_notification_models.dart';
+import '../notifications/stage081_local_notification_repository.dart';
 import '../records/local_data_mapping_executor.dart';
 import '../records/local_data_mapping_live_source_refresh.dart';
 import '../records/local_data_mapping_reference_binding_repository.dart';
@@ -371,6 +375,31 @@ class LocalExtensionStore
       clock: clock,
       idGenerator: _identity.newLocalIdentityId,
     );
+    _printTemplateStates = Stage091PrintTemplateStateRepository(
+      transactions: _transactions,
+      identity: _identity,
+      fieldPermissions: _recordFieldPermissions,
+      context: _LocalPrintTemplateContextAdapter(
+        identity: _identity,
+        schema: _schemaReads,
+        loadBundleWithin: (executor, moduleId) =>
+            _readInstalledBundleWithin(executor as Transaction, moduleId),
+      ),
+      clock: clock,
+    );
+    _notifications = Stage081LocalNotificationRepository(
+      transactions: _transactions,
+      authorization: _LocalNotificationAuthorizationAdapter(
+        identity: _identity,
+        recordAuthorization: _LocalRecordCommentAuthorizationAdapter(
+          identity: _identity,
+          schema: _schemaReads,
+          rowPermissions: _recordPermissions,
+        ),
+      ),
+      clock: clock,
+      idGenerator: _identity.newLocalIdentityId,
+    );
     _recordRevisionHistory = LocalRecordRevisionHistoryRepository(
       transactions: _transactions,
       identity: _identity,
@@ -656,6 +685,8 @@ class LocalExtensionStore
   late final LocalRecordFieldPermissionsRepository _recordFieldPermissions;
   late final LocalRecordCommentRepository _recordComments;
   late final Stage096InternalNoteRepository _internalNotes;
+  late final Stage091PrintTemplateStateRepository _printTemplateStates;
+  late final Stage081LocalNotificationRepository _notifications;
   late final LocalRecordRevisionHistoryRepository _recordRevisionHistory;
   late final LocalGridPreferencesRepository _gridPreferences;
   late final LocalCalendarPreferencesRepository _calendarPreferences;
@@ -1809,6 +1840,189 @@ class LocalExtensionStore
 
   LocalRecordCommentRepository get recordComments => _recordComments;
   Stage096InternalNoteRepository get internalNotes => _internalNotes;
+  Stage091PrintTemplateStateRepository get printTemplateStates =>
+      _printTemplateStates;
+  Stage081LocalNotificationRepository get notifications => _notifications;
+
+  Future<Stage088DashboardLayout?> loadDashboardLayout(
+    String moduleId,
+  ) async {
+    _ensureOpen();
+    await _identity.requireLocalPermission('platform.extensions.read');
+    final session = _identity.authenticatedLocalSession;
+    if (session == null) return null;
+    return _transactions.runReadTransaction((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.extensions.read',
+      );
+      final current = _identity.authenticatedLocalSession;
+      if (current == null ||
+          current.workspaceId != session.workspaceId ||
+          current.userId != session.userId) {
+        return null;
+      }
+      final rows = await transaction.query(
+        'stage088_dashboard_layouts',
+        columns: const ['layout_json'],
+        where: 'workspace_id = ? AND module_id = ? AND user_id = ?',
+        whereArgs: [session.workspaceId, moduleId, session.userId],
+        limit: 1,
+      );
+      if (rows.isEmpty) return null;
+      final raw = rows.single['layout_json'];
+      if (raw is! String) {
+        throw const FormatException('Invalid dashboard layout.');
+      }
+      return Stage088DashboardLayout.decode(raw);
+    });
+  }
+
+  Future<void> saveDashboardLayout({
+    required String moduleId,
+    required Stage088DashboardLayout layout,
+  }) async {
+    _ensureOpen();
+    final encoded = layout.encode();
+    await _identity.requireLocalPermission('platform.extensions.manage');
+    final session = _identity.authenticatedLocalSession;
+    if (session == null) {
+      throw const ExtensionStoreException(
+        'LOCAL_AUTH_REQUIRED',
+        'Sign in to save dashboard layouts.',
+      );
+    }
+    await _transactions.runRetryingWrite((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.extensions.manage',
+      );
+      final current = _identity.authenticatedLocalSession;
+      if (current == null ||
+          current.workspaceId != session.workspaceId ||
+          current.userId != session.userId) {
+        throw const ExtensionStoreException(
+          'LOCAL_AUTH_REQUIRED',
+          'The dashboard layout session changed.',
+        );
+      }
+      final extension = await transaction.query(
+        _extensionsTable,
+        columns: const ['module_id'],
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+        limit: 1,
+      );
+      if (extension.isEmpty) {
+        throw const ExtensionStoreException(
+          'UNKNOWN_MODULE',
+          'The dashboard module is unavailable.',
+        );
+      }
+      await transaction.insert(
+        'stage088_dashboard_layouts',
+        {
+          'workspace_id': session.workspaceId,
+          'module_id': moduleId,
+          'user_id': session.userId,
+          'layout_json': encoded,
+          'updated_at_utc': _now(),
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    });
+  }
+
+  Future<String> exportDashboardLayout(String moduleId) async {
+    final layout = await loadDashboardLayout(moduleId);
+    if (layout == null) {
+      throw const ExtensionStoreException(
+        'DASHBOARD_LAYOUT_UNAVAILABLE',
+        'A saved dashboard layout is unavailable.',
+      );
+    }
+    return layout.encode();
+  }
+
+  Future<void> importDashboardLayout({
+    required String moduleId,
+    required String encoded,
+  }) async {
+    final layout = Stage088DashboardLayout.decode(encoded);
+    await saveDashboardLayout(moduleId: moduleId, layout: layout);
+  }
+
+  /// Builds the current user's inbox from durable S080 task history and
+  /// foreground S079 alerts. The source event ID is the idempotency key.
+  Future<List<Stage081Notification>> refreshNotificationInbox() async {
+    _ensureOpen();
+    final entrySession = _identity.authenticatedLocalSession;
+    if (entrySession == null) {
+      throw const ExtensionStoreException(
+        'LOCAL_AUTH_REQUIRED',
+        'Sign in to access notifications.',
+      );
+    }
+    final events = await _transactions.runReadTransaction((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.records.read',
+      );
+      return transaction.rawQuery(
+        '''SELECT h.event_id, h.action, h.assignee_user_id, t.target_json
+          FROM $localTaskHistoryTableName h
+          JOIN $localTasksTableName t
+            ON t.workspace_id = h.workspace_id AND t.task_id = h.task_id
+          WHERE h.workspace_id = ? AND h.assignee_user_id = ?
+            AND t.assignee_user_id = ?
+          ORDER BY h.occurred_at_utc DESC, h.event_id DESC
+          LIMIT 1000''',
+        [
+          entrySession.workspaceId,
+          entrySession.userId,
+          entrySession.userId,
+        ],
+      );
+    });
+    if (!identical(entrySession, _identity.authenticatedLocalSession)) {
+      throw const ExtensionStoreException(
+        'LOCAL_AUTH_REQUIRED',
+        'The notification session changed.',
+      );
+    }
+    for (final event in events.reversed) {
+      final rawTarget = jsonDecode(event['target_json']! as String);
+      final taskTarget = LocalTaskTarget.fromJson(rawTarget);
+      final target = _notificationTargetFromTask(
+        entrySession.workspaceId,
+        taskTarget,
+      );
+      final action = event['action']! as String;
+      final kind = switch (action) {
+        'CREATED' => 'task.created',
+        'ASSIGNED' || 'REASSIGNED' => 'task.assigned',
+        'COMPLETED' || 'CANCELLED' => 'task.updated',
+        _ => throw const FormatException('Unsupported task event.'),
+      };
+      await _notifications.trigger(
+        workspaceId: entrySession.workspaceId,
+        recipientUserId: entrySession.userId,
+        deduplicationKey: event['event_id']! as String,
+        producerEventId: event['event_id']! as String,
+        producerKind: 'task.history',
+        kind: kind,
+        target: target,
+      );
+    }
+    if (!identical(entrySession, _identity.authenticatedLocalSession)) {
+      throw const ExtensionStoreException(
+        'LOCAL_AUTH_REQUIRED',
+        'The notification session changed.',
+      );
+    }
+    await _notifications.deliverDue();
+    return _notifications.inbox(entrySession.workspaceId, entrySession.userId);
+  }
 
   Future<void> resetDocumentNumberSequence({
     required String moduleId,
@@ -2329,6 +2543,9 @@ class LocalExtensionStore
       await LocalTaskRepository.createTables(transaction);
       await LocalRecordCommentRepository.createSchema(transaction);
       await Stage096InternalNoteRepository.createSchema(transaction);
+      await Stage091PrintTemplateStateRepository.createSchema(transaction);
+      await Stage081LocalNotificationRepository.createSchema(transaction);
+      await _createStage088DashboardLayoutsTable(transaction);
     });
     return LocalExtensionStore._(
       database,
@@ -2340,6 +2557,19 @@ class LocalExtensionStore
       jobHandlers,
     );
   }
+
+  static Future<void> _createStage088DashboardLayoutsTable(
+    DatabaseExecutor executor,
+  ) => executor.execute('''
+    CREATE TABLE IF NOT EXISTS stage088_dashboard_layouts (
+      workspace_id TEXT NOT NULL,
+      module_id TEXT NOT NULL,
+      user_id TEXT NOT NULL,
+      layout_json TEXT NOT NULL,
+      updated_at_utc TEXT NOT NULL,
+      PRIMARY KEY (workspace_id, module_id, user_id)
+    )
+  ''');
 
   static Future<void> _createCustomizationsTable(
     DatabaseExecutor executor,
@@ -3369,6 +3599,7 @@ class LocalExtensionStore
     final namespace =
         'extension.${moduleId.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_')}';
     Map<String, String> priorEnglishCatalog = const {};
+    Map<String, dynamic>? priorPrintTemplateCatalogJson;
     final installedCatalogRows = await transaction.query(
       _extensionsTable,
       columns: const ['installed_bundle_json'],
@@ -3381,10 +3612,13 @@ class LocalExtensionStore
         : installedCatalogRows.single['installed_bundle_json'] as String?;
     if (installedCatalogJson != null) {
       try {
-        priorEnglishCatalog = ExtensionBundle.fromJson(
+        final priorBundle = ExtensionBundle.fromJson(
           _decodeMap(installedCatalogJson),
           allowSensitiveDocTypes: true,
-        ).englishCatalog;
+        );
+        priorEnglishCatalog = priorBundle.englishCatalog;
+        priorPrintTemplateCatalogJson =
+            priorBundle.printTemplateCatalog?.toJson();
       } on Object {
         // A stale imported package label is never used as a fallback.
       }
@@ -3741,6 +3975,19 @@ class LocalExtensionStore
     for (final format in exportPrintFormats) {
       addLabel(format['labelKey'], format['label']);
     }
+    final exportDefinitions = exportDocTypes
+        .map((type) => DocTypeDefinition.fromJson(type))
+        .toList(growable: false);
+    final exportTemplateCatalog = priorPrintTemplateCatalogJson == null
+        ? null
+        : PrintTemplateCatalog.fromJson(
+            priorPrintTemplateCatalogJson,
+            docTypes: exportDefinitions,
+          );
+    for (final template in
+        exportTemplateCatalog?.templates ?? const <PrintTemplateDefinition>[]) {
+      addLabel(template.layout.labelKey, template.layout.label);
+    }
 
     return ExtensionBundle.fromJson({
       'manifest': {
@@ -3768,6 +4015,8 @@ class LocalExtensionStore
       'docTypes': exportDocTypes,
       if (exportReports.isNotEmpty) 'reports': exportReports,
       if (exportPrintFormats.isNotEmpty) 'printFormats': exportPrintFormats,
+      if (exportTemplateCatalog != null)
+        'printTemplateCatalog': exportTemplateCatalog.toJson(),
       'dependencyVersions': extension.dependencies,
       'englishCatalog': catalog,
     }, allowSensitiveDocTypes: true);
@@ -6096,6 +6345,200 @@ final class _LocalInternalNoteAuthorizationAdapter
         );
   }
 }
+
+final class _LocalPrintTemplateContextAdapter
+    implements Stage091PrintTemplateContextPort {
+  const _LocalPrintTemplateContextAdapter({
+    required this.identity,
+    required this.schema,
+    required this.loadBundleWithin,
+  });
+
+  final LocalIdentityRepository identity;
+  final LocalSchemaReadPort schema;
+  final Future<ExtensionBundle> Function(
+    DatabaseExecutor executor,
+    String moduleId,
+  ) loadBundleWithin;
+
+  @override
+  Future<Stage091PrintTemplateContext> loadWithin(
+    DatabaseExecutor executor, {
+    required String moduleId,
+    required String docTypeName,
+  }) async {
+    await identity.requireLocalPermissionWithin(
+      executor,
+      'platform.extensions.read',
+    );
+    final bundle = await loadBundleWithin(executor, moduleId);
+    final currentTypes = <DocTypeDefinition>[];
+    for (final type in bundle.docTypes) {
+      final raw = await schema.loadActiveDocType(
+        executor,
+        moduleId,
+        type.name,
+      );
+      currentTypes.add(DocTypeDefinition.fromJson(raw));
+    }
+    if (!currentTypes.any((type) => type.name == docTypeName)) {
+      throw const ExtensionStoreException(
+        'UNKNOWN_DOCTYPE',
+        'The current print template DocType is unavailable.',
+      );
+    }
+    return Stage091PrintTemplateContext(
+      catalog: bundle.printTemplateCatalog ??
+          PrintTemplateCatalog(templates: const []),
+      docTypes: List.unmodifiable(currentTypes),
+    );
+  }
+}
+
+final class _LocalNotificationAuthorizationAdapter
+    implements Stage081NotificationAuthorizationPort {
+  const _LocalNotificationAuthorizationAdapter({
+    required this.identity,
+    required this.recordAuthorization,
+  });
+
+  final LocalIdentityRepository identity;
+  final LocalRecordCommentAuthorizationPort recordAuthorization;
+
+  Future<bool> _hasPermission(
+    DatabaseExecutor executor,
+    String permission,
+  ) async {
+    try {
+      await identity.requireLocalPermissionWithin(executor, permission);
+      return true;
+    } on ExtensionStoreException {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> mayReceive(
+    DatabaseExecutor executor,
+    String workspaceId,
+    String recipientUserId,
+  ) async {
+    final session = identity.authenticatedLocalSession;
+    return session != null &&
+        session.workspaceId == workspaceId &&
+        session.userId == recipientUserId &&
+        await _hasPermission(executor, 'platform.records.read');
+  }
+
+  @override
+  Future<bool> mayProduce(
+    DatabaseExecutor executor, {
+    required String workspaceId,
+    required String producerEventId,
+    required String producerKind,
+    required String recipientUserId,
+    required Stage081NotificationTarget? target,
+  }) async {
+    final session = identity.authenticatedLocalSession;
+    if (session == null ||
+        session.workspaceId != workspaceId ||
+        session.userId != recipientUserId) {
+      return false;
+    }
+    if (producerKind == 'scheduled.alert') {
+      return await _hasPermission(executor, 'platform.records.create') &&
+          (target == null ||
+              await mayAccessTarget(executor, recipientUserId, target));
+    }
+    if (producerKind != 'task.history') return false;
+    final rows = await executor.rawQuery(
+      '''SELECT h.action, h.assignee_user_id AS event_assignee,
+          t.assignee_user_id AS task_assignee, t.target_json
+        FROM $localTaskHistoryTableName h
+        JOIN $localTasksTableName t
+          ON t.workspace_id = h.workspace_id AND t.task_id = h.task_id
+        WHERE h.workspace_id = ? AND h.event_id = ?''',
+      [workspaceId, producerEventId],
+    );
+    if (rows.length != 1 ||
+        rows.single['event_assignee'] != recipientUserId ||
+        rows.single['task_assignee'] != recipientUserId) {
+      return false;
+    }
+    try {
+      final eventTarget = LocalTaskTarget.fromJson(
+        jsonDecode(rows.single['target_json']! as String),
+      );
+      final resolvedTarget = _notificationTargetFromTask(
+        workspaceId,
+        eventTarget,
+      );
+      return _sameNotificationTarget(resolvedTarget, target);
+    } on Object {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> mayAccessTarget(
+    DatabaseExecutor executor,
+    String recipientUserId,
+    Stage081NotificationTarget target,
+  ) async {
+    final session = identity.authenticatedLocalSession;
+    if (session == null ||
+        session.workspaceId != target.workspaceId ||
+        session.userId != recipientUserId) {
+      return false;
+    }
+    try {
+      await recordAuthorization.requireRecordAccess(
+        executor,
+        LocalRecordCommentTarget(
+          workspaceId: target.workspaceId,
+          moduleId: target.moduleId,
+          docTypeName: target.docTypeName,
+          recordId: target.recordId,
+          scope: RecordScope(
+            organizationId: target.organizationId,
+            companyId: target.companyId,
+            branchId: target.branchId,
+          ),
+        ),
+        operation: 'comment.read',
+      );
+      return identical(session, identity.authenticatedLocalSession);
+    } on ExtensionStoreException {
+      return false;
+    }
+  }
+}
+
+Stage081NotificationTarget _notificationTargetFromTask(
+  String workspaceId,
+  LocalTaskTarget target,
+) => Stage081NotificationTarget(
+  workspaceId: workspaceId,
+  moduleId: target.moduleId,
+  docTypeName: target.docTypeName,
+  recordId: target.recordId,
+  organizationId: target.scope.organizationId,
+  companyId: target.scope.companyId,
+  branchId: target.scope.branchId,
+);
+
+bool _sameNotificationTarget(
+  Stage081NotificationTarget left,
+  Stage081NotificationTarget? right,
+) =>
+    right != null &&
+    left.workspaceId == right.workspaceId &&
+    left.moduleId == right.moduleId &&
+    left.docTypeName == right.docTypeName &&
+    left.recordId == right.recordId &&
+    left.organizationId == right.organizationId &&
+    left.companyId == right.companyId &&
+    left.branchId == right.branchId;
 
 /// Internal local-only page query for the application service.
 ///

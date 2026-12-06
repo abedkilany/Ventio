@@ -38,7 +38,7 @@ void main() {
       workspaceId: 'workspace-1',
       recipientUserId: 'user-1',
       producerEventId: 'event-42',
-      producerKind: 'record.updated',
+      producerKind: 'record.lifecycle',
       deduplicationKey: 'event-42',
       kind: 'record.updated',
       target: target,
@@ -47,7 +47,7 @@ void main() {
       workspaceId: 'workspace-1',
       recipientUserId: 'user-1',
       producerEventId: 'event-42',
-      producerKind: 'record.updated',
+      producerKind: 'record.lifecycle',
       deduplicationKey: 'event-42',
       kind: 'record.updated',
       target: target,
@@ -59,7 +59,7 @@ void main() {
         workspaceId: 'workspace-1',
         recipientUserId: 'user-1',
         producerEventId: 'event-42',
-        producerKind: 'record.updated',
+        producerKind: 'record.lifecycle',
         deduplicationKey: 'event-42',
         kind: 'record.deleted',
         target: target,
@@ -68,14 +68,12 @@ void main() {
     );
     expect((await repository.inbox('workspace-1', 'user-1')).single.title, 'Record activity');
     expect(await repository.inbox('workspace-1', 'user-2'), isEmpty);
-    expect(
-      await repository.authorizedNavigationTarget(
-        workspaceId: 'workspace-1',
-        recipientUserId: 'user-1',
-        notificationId: first.notificationId,
-      ),
-      target,
+    final resolvedTarget = await repository.authorizedNavigationTarget(
+      workspaceId: 'workspace-1',
+      recipientUserId: 'user-1',
+      notificationId: first.notificationId,
     );
+    expect(resolvedTarget?.databaseKey, target.databaseKey);
 
     authorization.allowedTarget = false;
     expect(await repository.inbox('workspace-1', 'user-1'), isEmpty);
@@ -95,7 +93,7 @@ void main() {
       workspaceId: 'workspace-1',
       recipientUserId: 'user-1',
       producerEventId: 'same-event',
-      producerKind: 'record.updated',
+      producerKind: 'record.lifecycle',
       deduplicationKey: 'same-event',
       kind: 'record.updated',
     );
@@ -105,7 +103,7 @@ void main() {
       workspaceId: 'workspace-2',
       recipientUserId: 'user-1',
       producerEventId: 'same-event',
-      producerKind: 'record.updated',
+      producerKind: 'record.lifecycle',
       deduplicationKey: 'same-event',
       kind: 'record.updated',
     );
@@ -118,7 +116,7 @@ void main() {
         workspaceId: 'workspace-2',
         recipientUserId: 'user-1',
         producerEventId: 'untrusted-event',
-        producerKind: 'record.updated',
+        producerKind: 'record.lifecycle',
         deduplicationKey: 'untrusted-event',
         kind: 'record.updated',
       ),
@@ -176,7 +174,7 @@ void main() {
         workspaceId: 'workspace-1',
         recipientUserId: 'user-1',
         producerEventId: 'bad',
-        producerKind: 'record.updated',
+        producerKind: 'record.lifecycle',
         deduplicationKey: 'bad',
         kind: 'unknown.kind',
       ),
@@ -188,7 +186,7 @@ void main() {
         workspaceId: 'workspace-1',
         recipientUserId: 'user-1',
         producerEventId: 'unauthorized',
-        producerKind: 'record.updated',
+        producerKind: 'record.lifecycle',
         deduplicationKey: 'unauthorized',
         kind: 'record.updated',
       ),

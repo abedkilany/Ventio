@@ -213,11 +213,23 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
         widget.moduleId,
       )).map(DocTypeDefinition.fromJson).toList(growable: false);
       if (!mounted || generation != _recordLoadGeneration) return;
+      final templateState = await widget.store.printTemplateStates.read(
+        moduleId: widget.moduleId,
+        docTypeName: widget.definition.name,
+      );
+      if (!mounted || generation != _recordLoadGeneration) return;
+      PrintFormatDefinition? defaultTemplate;
+      for (final instance in templateState.instances) {
+        if (instance.format.id == templateState.defaultInstanceId) {
+          defaultTemplate = instance.format;
+          break;
+        }
+      }
       final permittedLifecycleTransitionIds =
           await _loadPermittedLifecycleTransitionIds(latest);
       if (!mounted || generation != _recordLoadGeneration) return;
-      final formats =
-          extension?.printFormatDefinitions
+      final formats = <PrintFormatDefinition>[
+        ...?extension?.printFormatDefinitions
               .map(
                 (raw) => PrintFormatDefinition.fromJson(
                   raw,
@@ -225,9 +237,9 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
                   docTypes: typeDefinitions,
                 ),
               )
-              .where((format) => format.docType == widget.definition.name)
-              .toList(growable: false) ??
-          const <PrintFormatDefinition>[];
+              .where((format) => format.docType == widget.definition.name),
+        if (defaultTemplate != null) defaultTemplate,
+      ];
       LocalRecordAttachmentService? attachments = _recordAttachments;
       String? attachmentError = _attachmentError;
       if (attachments == null &&
@@ -1276,6 +1288,144 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
       )
       .toList(growable: false);
 
+  Future<void> _showNotificationCenter() async {
+    final session = widget.store.authenticatedLocalSession;
+    if (session == null) return;
+    try {
+      final notifications = await widget.store.refreshNotificationInbox();
+      if (!mounted ||
+          !identical(session, widget.store.authenticatedLocalSession)) {
+        return;
+      }
+      final visibleNotifications = notifications.toList(growable: true);
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, setDialogState) => AlertDialog(
+            title: const Text('Notifications'),
+            content: SizedBox(
+              width: 560,
+              child: visibleNotifications.isEmpty
+                  ? const Text('No notifications.')
+                  : ListView(
+                      shrinkWrap: true,
+                      children: [
+                        for (final notification in visibleNotifications)
+                          ListTile(
+                            title: Text(notification.title),
+                            subtitle: Text(notification.message),
+                            leading: Icon(
+                              notification.isRead
+                                  ? Icons.notifications_none
+                                  : Icons.notifications_active_outlined,
+                            ),
+                            onTap: () async {
+                              final target = notification.target == null
+                                  ? null
+                                  : await widget.store.notifications
+                                        .authorizedNavigationTarget(
+                                          workspaceId: session.workspaceId,
+                                          recipientUserId: session.userId,
+                                          notificationId:
+                                              notification.notificationId,
+                                        );
+                              await widget.store.notifications.markRead(
+                                session.workspaceId,
+                                session.userId,
+                                notification.notificationId,
+                              );
+                              if (target == null ||
+                                  !identical(
+                                    session,
+                                    widget.store.authenticatedLocalSession,
+                                  )) {
+                                return;
+                              }
+                              final rawType = await widget.store.getDocType(
+                                target.moduleId,
+                                target.docTypeName,
+                              );
+                              final scope = RecordScope(
+                                organizationId: target.organizationId,
+                                companyId: target.companyId,
+                                branchId: target.branchId,
+                              );
+                              final record = await _applications.getRecord(
+                                moduleId: target.moduleId,
+                                docTypeName: target.docTypeName,
+                                recordId: target.recordId,
+                                scope: scope,
+                              );
+                              final readableFields =
+                                  await _applications.listReadableLocalFields(
+                                    moduleId: target.moduleId,
+                                    docTypeName: target.docTypeName,
+                                  );
+                              if (!mounted ||
+                                  rawType == null ||
+                                  record == null ||
+                                  !identical(
+                                    session,
+                                    widget.store.authenticatedLocalSession,
+                                  )) {
+                                return;
+                              }
+                              Navigator.pop(dialogContext);
+                              await Navigator.of(context).push<void>(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => DynamicRecordDetailsPage(
+                                    store: widget.store,
+                                    applicationService: _applications,
+                                    moduleId: target.moduleId,
+                                    definition:
+                                        DocTypeDefinition.fromJson(rawType),
+                                    scope: scope,
+                                    readableFields: readableFields,
+                                    record: record,
+                                  ),
+                                ),
+                              );
+                            },
+                            trailing: IconButton(
+                              tooltip: 'Dismiss notification',
+                              onPressed: () async {
+                                await widget.store.notifications.dismiss(
+                                  session.workspaceId,
+                                  session.userId,
+                                  notification.notificationId,
+                                );
+                                setDialogState(() {
+                                  visibleNotifications.removeWhere(
+                                    (item) =>
+                                        item.notificationId ==
+                                        notification.notificationId,
+                                  );
+                                });
+                              },
+                              icon: const Icon(Icons.close),
+                            ),
+                          ),
+                      ],
+                    ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Close'),
+              ),
+            ],
+          ),
+        ),
+      );
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Notifications are unavailable.')),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_recordProjectionLoading) {
@@ -1318,6 +1468,13 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
           ),
         ),
         actions: [
+          if (commentSession != null)
+            IconButton(
+              key: const ValueKey('stage081-notification-center'),
+              tooltip: 'Notifications',
+              onPressed: _showNotificationCenter,
+              icon: const Icon(Icons.notifications_outlined),
+            ),
           if (_historyOwnerAdmitted &&
               record.authorityState == 'LOCAL_ONLY' &&
               record.pendingCommandId == null &&

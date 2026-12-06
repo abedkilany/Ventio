@@ -144,7 +144,10 @@ class Stage081LocalNotificationRepository {
   }) {
     _validateIdentity(workspaceId, 'workspaceId');
     _validateIdentity(producerEventId, 'producerEventId');
-    _presentationFor(producerKind);
+    _validateProducerKind(producerKind);
+    if (!_producerKindMatchesNotification(producerKind, kind)) {
+      throw ArgumentError('The notification kind does not match its producer.');
+    }
     if (deduplicationKey != producerEventId) {
       throw ArgumentError('The idempotency key must be the producer event ID.');
     }
@@ -212,6 +215,9 @@ class Stage081LocalNotificationRepository {
       alert.kind,
     );
     final presentation = _presentationFor(alert.kind);
+    if (!_producerKindMatchesNotification('scheduled.alert', alert.kind)) {
+      throw ArgumentError.value(alert.kind, 'kind');
+    }
     if (alert.alertId.trim().isEmpty || alert.alertId.length > 256) {
       throw ArgumentError.value(alert.alertId, 'alertId');
     }
@@ -633,6 +639,35 @@ class Stage081LocalNotificationRepository {
           (title: 'Scheduled reminder', message: 'A scheduled reminder is due.'),
         _ => throw ArgumentError.value(kind, 'kind', 'Unsupported notification kind.'),
       };
+
+  static void _validateProducerKind(String value) {
+    if (!const {
+      'task.history',
+      'scheduled.alert',
+      'record.lifecycle',
+    }.contains(value)) {
+      throw ArgumentError.value(value, 'producerKind');
+    }
+  }
+
+  static bool _producerKindMatchesNotification(
+    String producerKind,
+    String kind,
+  ) => switch (producerKind) {
+    'task.history' => const {
+      'task.created',
+      'task.assigned',
+      'task.updated',
+    }.contains(kind),
+    'scheduled.alert' => kind == 'scheduled.alert',
+    'record.lifecycle' => const {
+      'record.created',
+      'record.updated',
+      'record.transitioned',
+      'record.deleted',
+    }.contains(kind),
+    _ => false,
+  };
 
   static void _validateIdentity(String value, String name) {
     if (value.trim().isEmpty || value.length > 256) {

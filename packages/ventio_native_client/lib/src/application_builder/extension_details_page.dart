@@ -40,6 +40,9 @@ import '../application_runtime/dynamic_record_gantt_page.dart';
 import '../application_runtime/dynamic_record_kanban_page.dart';
 import '../application_runtime/dynamic_record_tree_page.dart';
 import '../application_runtime/stage086_report_chart.dart';
+import '../application_runtime/stage088_dashboard_editor.dart';
+import '../application_runtime/stage088_dashboard_layout.dart';
+import '../application_runtime/stage088_dashboard_page.dart';
 
 class LocalApplicationPreviewPage extends StatelessWidget {
   const LocalApplicationPreviewPage({
@@ -1138,6 +1141,27 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     required Map<String, Object?> filters,
   }) async {
     try {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Export report as CSV'),
+          content: const Text(
+            'Save an authorized copy in the Ventio Reports folder?',
+          ),
+          actions: [
+            TextButton(
+              key: const ValueKey('report.export.csv.cancel'),
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Export'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || confirmed != true) return;
       final columns = report.reportType == 'detail'
           ? report.detailFields
                 .map((name) => LocalReportCsvColumn.detailField(
@@ -1170,7 +1194,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         '${report.id}-${DateTime.now().microsecondsSinceEpoch}.csv',
       );
       final outcome = await const LocalReportCsvExportWorkflow().export(
-        pickDestination: () async => destination,
+        pickDestination: () async => confirmed ? destination : null,
         loadAuthorizedResult: () async {
           final readableFields = await _applications.listReadableLocalFields(
             moduleId: widget.moduleId,
@@ -1386,6 +1410,444 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     final docTypeName = metadata['docType'];
     if (docTypeName is! String) return;
     await _openPrintFormatEditor(docTypeName, initialMetadata: metadata);
+  }
+
+  Future<void> _managePrintTemplateState() async {
+    if (_docTypes.isEmpty) return;
+    final docTypeName = await showModalBottomSheet<String>(
+      context: context,
+      useRootNavigator: false,
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            const ListTile(title: Text('Choose a template record type')),
+            for (final item in _docTypes)
+              ListTile(
+                title: Text(item['label'] as String? ?? item['name'] as String),
+                subtitle: Text(item['name'] as String),
+                onTap: () => Navigator.pop(context, item['name'] as String),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || docTypeName == null) return;
+    final session = widget.store.authenticatedLocalSession;
+    if (session == null) {
+      _message('Sign in to manage print templates.');
+      return;
+    }
+    try {
+      final bundle = await widget.store.readInstalledBundle(widget.moduleId);
+      final templates = bundle.printTemplateCatalog?.templates
+              .where((item) =>
+                  item.moduleId == widget.moduleId &&
+                  item.layout.docType == docTypeName)
+              .toList(growable: false) ??
+          const [];
+      if (!identical(session, widget.store.authenticatedLocalSession)) return;
+      var state = await widget.store.printTemplateStates.read(
+        moduleId: widget.moduleId,
+        docTypeName: docTypeName,
+      );
+      if (templates.isEmpty) {
+        _message('No compatible packaged templates are available.');
+        return;
+      }
+      await showDialog<void>(
+        context: context,
+        useRootNavigator: false,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, setDialogState) => AlertDialog(
+            title: Text('Print templates · $docTypeName'),
+            content: SizedBox(
+              width: 600,
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final template in templates)
+                    ListTile(
+                      title: Text(template.layout.label),
+                      subtitle: Text(
+                        '${template.id} · v${template.version}',
+                      ),
+                      trailing: TextButton(
+                        onPressed: () async {
+                          try {
+                            final copy = template.instantiate(
+                              instanceId:
+                                  'copy_${DateTime.now().microsecondsSinceEpoch}',
+                              label: '${template.layout.label} copy',
+                            );
+                            state = await widget.store.printTemplateStates
+                                .saveInstance(
+                                  moduleId: widget.moduleId,
+                                  docTypeName: docTypeName,
+                                  instanceJson: copy.toJson(),
+                                );
+                            setDialogState(() {});
+                          } on Object {
+                            _message('The template could not be copied.');
+                          }
+                        },
+                        child: const Text('Create copy'),
+                      ),
+                    ),
+                  const Divider(),
+                  for (final instance in state.instances)
+                    ListTile(
+                      title: Text(instance.format.label),
+                      subtitle: Text(
+                        '${instance.format.id} · ${instance.templateId} v${instance.templateVersion}',
+                      ),
+                      leading: Icon(
+                        state.defaultInstanceId == instance.format.id
+                            ? Icons.star
+                            : Icons.description_outlined,
+                      ),
+                      trailing: Wrap(
+                        children: [
+                          IconButton(
+                            tooltip: 'Edit template copy',
+                            onPressed: () async {
+                              try {
+                                final edited = await _editPrintTemplateCopy(
+                                  instance,
+                                );
+                                if (edited == null) return;
+                                state = await widget.store.printTemplateStates
+                                    .saveInstance(
+                                      moduleId: widget.moduleId,
+                                      docTypeName: docTypeName,
+                                      instanceJson: edited.toJson(),
+                                    );
+                                setDialogState(() {});
+                              } on Object {
+                                _message('The template copy could not be edited.');
+                              }
+                            },
+                            icon: const Icon(Icons.edit_outlined),
+                          ),
+                          IconButton(
+                            tooltip: 'Set as default',
+                            onPressed: () async {
+                              try {
+                                state = await widget.store.printTemplateStates
+                                    .setDefault(
+                                      moduleId: widget.moduleId,
+                                      docTypeName: docTypeName,
+                                      instanceId: instance.format.id,
+                                    );
+                                setDialogState(() {});
+                              } on Object {
+                                _message('The template default could not be saved.');
+                              }
+                            },
+                            icon: const Icon(Icons.star_outline),
+                          ),
+                          IconButton(
+                            tooltip: 'Delete template copy',
+                            onPressed: () async {
+                              try {
+                                state = await widget.store.printTemplateStates
+                                    .deleteInstance(
+                                      moduleId: widget.moduleId,
+                                      docTypeName: docTypeName,
+                                      instanceId: instance.format.id,
+                                    );
+                                setDialogState(() {});
+                              } on Object {
+                                _message('The template copy could not be deleted.');
+                              }
+                            },
+                            icon: const Icon(Icons.delete_outline),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () async {
+                  final controller = TextEditingController();
+                  final pasted = await showDialog<String>(
+                    context: dialogContext,
+                    builder: (context) => AlertDialog(
+                      title: const Text('Import portable template state'),
+                      content: TextField(
+                        controller: controller,
+                        minLines: 4,
+                        maxLines: 10,
+                        decoration: const InputDecoration(
+                          labelText: 'Template state JSON',
+                        ),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: const Text('Cancel'),
+                        ),
+                        FilledButton(
+                          onPressed: () =>
+                              Navigator.pop(context, controller.text),
+                          child: const Text('Import'),
+                        ),
+                      ],
+                    ),
+                  );
+                  controller.dispose();
+                  if (pasted == null) return;
+                  try {
+                    final decoded = jsonDecode(pasted);
+                    if (decoded is! Map ||
+                        decoded.keys.any((key) => key is! String)) {
+                      throw const FormatException();
+                    }
+                    state = await widget.store.printTemplateStates.importState(
+                      Map<String, dynamic>.from(decoded),
+                      moduleId: widget.moduleId,
+                      docTypeName: docTypeName,
+                    );
+                    setDialogState(() {});
+                  } on Object {
+                    _message('The template state is invalid or incompatible.');
+                  }
+                },
+                child: const Text('Import portable state'),
+              ),
+              TextButton(
+                onPressed: () async {
+                  try {
+                    final exported = await widget.store.printTemplateStates
+                        .exportState(
+                          moduleId: widget.moduleId,
+                          docTypeName: docTypeName,
+                        );
+                    await Clipboard.setData(
+                      ClipboardData(text: jsonEncode(exported)),
+                    );
+                    _message('Template copies copied as portable JSON.');
+                  } on Object {
+                    _message('Template copies could not be exported.');
+                  }
+                },
+                child: const Text('Copy portable state'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Close'),
+              ),
+            ],
+          ),
+        ),
+      );
+    } on Object {
+      if (mounted) _message('Print templates are unavailable.');
+    }
+  }
+
+  Future<PrintTemplateInstance?> _editPrintTemplateCopy(
+    PrintTemplateInstance instance,
+  ) async {
+    final session = widget.store.authenticatedLocalSession;
+    if (session == null) return null;
+    final matches = _docTypes.where(
+      (item) => item['name'] == instance.format.docType,
+    );
+    if (matches.length != 1) return null;
+    final definition = DocTypeDefinition.fromJson(
+      Map<String, dynamic>.from(matches.single),
+    );
+    final scope = widget.scope;
+    String? previewRecordId;
+    bool contextCurrent() =>
+        mounted &&
+        identical(session, widget.store.authenticatedLocalSession) &&
+        widget.moduleId == definition.moduleId &&
+        widget.scope.organizationId == scope.organizationId &&
+        widget.scope.companyId == scope.companyId &&
+        widget.scope.branchId == scope.branchId;
+    final metadata = await showDialog<Map<String, dynamic>>(
+      context: context,
+      useRootNavigator: false,
+      builder: (context) => Stage090PrintLayoutEditorDialog(
+        moduleId: widget.moduleId,
+        docType: definition,
+        previewContextKey: jsonEncode([
+          session.workspaceId,
+          session.userId,
+          widget.moduleId,
+          instance.format.docType,
+          scope.organizationId,
+          scope.companyId,
+          scope.branchId,
+          instance.format.id,
+        ]),
+        isPreviewContextCurrent: contextCurrent,
+        loadAuthorizedPreviewSnapshot: () async {
+          if (!contextCurrent()) throw StateError('Template context changed.');
+          final snapshot = await widget.store.readLocalPrintPreviewSnapshot(
+            moduleId: widget.moduleId,
+            docTypeName: instance.format.docType,
+            scope: scope,
+            recordId: previewRecordId,
+          );
+          if (!contextCurrent()) throw StateError('Template context changed.');
+          previewRecordId ??= snapshot.recordId;
+          return (
+            values: snapshot.values,
+            permittedFields: snapshot.permittedFields,
+          );
+        },
+        loadCurrentPermittedFields: () async {
+          if (!contextCurrent()) return const <String>{};
+          final permitted = await widget.store.readableLocalPrintFieldPaths(
+            moduleId: widget.moduleId,
+            docTypeName: instance.format.docType,
+          );
+          return contextCurrent() ? permitted : const <String>{};
+        },
+        loadAuthorizedPreviewData: () async =>
+            throw StateError('An authorized snapshot is required.'),
+        initialMetadata: instance.format.toJson(),
+      ),
+    );
+    if (!mounted ||
+        metadata == null ||
+        !contextCurrent()) {
+      return null;
+    }
+    try {
+      final docTypes = _docTypes
+          .map((item) => DocTypeDefinition.fromJson(item))
+          .toList(growable: false);
+      final format = PrintFormatDefinition.fromJson(
+        metadata,
+        moduleId: widget.moduleId,
+        docTypes: docTypes,
+        permittedFields: await widget.store.readableLocalPrintFieldPaths(
+          moduleId: widget.moduleId,
+          docTypeName: instance.format.docType,
+        ),
+      );
+      if (!contextCurrent()) return null;
+      return instance.withFormat(format);
+    } on Object {
+      _message('The template copy is incompatible with current access.');
+      return null;
+    }
+  }
+
+  Future<void> _manageDashboardLayout() async {
+    final session = widget.store.authenticatedLocalSession;
+    if (session == null) {
+      _message('Sign in to manage analytics dashboards.');
+      return;
+    }
+    try {
+      final bundle = await widget.store.readInstalledBundle(widget.moduleId);
+      if (!identical(session, widget.store.authenticatedLocalSession)) return;
+      final components = bundle.reports.map((report) {
+        final safeId = report.id.replaceAll(RegExp(r'[^a-z0-9_-]'), '_');
+        return Stage088DashboardEditorComponent(
+          id: 'report_$safeId',
+          title: report.label,
+          kind: Stage088DashboardCardKind.report,
+          componentId: report.id,
+        );
+      }).toList(growable: false);
+      if (components.isEmpty) {
+        _message('Add an authorized report before building a dashboard.');
+        return;
+      }
+      final existing = await widget.store.loadDashboardLayout(widget.moduleId);
+      final initial = existing ??
+          Stage088DashboardLayout(
+            id: 'analytics_dashboard',
+            title: 'Analytics dashboard',
+            cards: [
+              Stage088DashboardCardLayout(
+                id: 'dashboard_card_1',
+                kind: Stage088DashboardCardKind.report,
+                componentId: bundle.reports.first.id,
+                column: 0,
+                row: 0,
+                columnSpan: 6,
+                rowSpan: 2,
+              ),
+            ],
+          );
+      await showDialog<void>(
+        context: context,
+        useRootNavigator: false,
+        builder: (dialogContext) => Dialog(
+          child: SizedBox(
+            width: 760,
+            height: 680,
+            child: Stage088DashboardEditor(
+              initial: initial,
+              components: components,
+              onSave: (layout) async {
+                final currentBundle = await widget.store.readInstalledBundle(
+                  widget.moduleId,
+                );
+                if (!identical(
+                      session,
+                      widget.store.authenticatedLocalSession,
+                    ) ||
+                    currentBundle.reports
+                            .map((report) => report.id)
+                            .toSet()
+                            .containsAll(
+                              layout.cards
+                                  .map((card) => card.componentId)
+                                  .toSet(),
+                            ) !=
+                        true) {
+                  throw StateError('Dashboard context changed.');
+                }
+                await widget.store.saveDashboardLayout(
+                  moduleId: widget.moduleId,
+                  layout: layout,
+                );
+                if (dialogContext.mounted) Navigator.pop(dialogContext);
+              },
+            ),
+          ),
+        ),
+      );
+    } on Object {
+      if (mounted) _message('The dashboard could not be saved.');
+    }
+  }
+
+  Future<void> _openDashboardLayout() async {
+    final session = widget.store.authenticatedLocalSession;
+    if (session == null) return;
+    try {
+      final layout = await widget.store.loadDashboardLayout(widget.moduleId);
+      if (!mounted ||
+          layout == null ||
+          !identical(session, widget.store.authenticatedLocalSession)) {
+        _message('A saved dashboard is unavailable.');
+        return;
+      }
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => Stage088DashboardPage(
+            store: widget.store,
+            moduleId: widget.moduleId,
+            scope: widget.scope,
+            layout: layout,
+          ),
+        ),
+      );
+    } on Object {
+      if (mounted) _message('The dashboard is unavailable under current access.');
+    }
   }
 
   Future<void> _openPrintFormatEditor(
@@ -2649,6 +3111,23 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                             ),
                           ),
                         ),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        OutlinedButton.icon(
+                          key: const ValueKey('stage088-build-dashboard'),
+                          onPressed: _busy ? null : _manageDashboardLayout,
+                          icon: const Icon(Icons.dashboard_customize_outlined),
+                          label: const Text('Build analytics dashboard'),
+                        ),
+                        TextButton.icon(
+                          key: const ValueKey('stage088-open-dashboard'),
+                          onPressed: _busy ? null : _openDashboardLayout,
+                          icon: const Icon(Icons.dashboard_outlined),
+                          label: const Text('Open dashboard'),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 24),
                     Wrap(
                       alignment: WrapAlignment.spaceBetween,
@@ -2685,6 +3164,14 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                               : _addPrintFormat,
                           icon: const Icon(Icons.print_outlined),
                           label: const VentioText('native.ui.add_print_format'),
+                        ),
+                        OutlinedButton.icon(
+                          key: const ValueKey('stage091-manage-templates'),
+                          onPressed: _busy || _docTypes.isEmpty
+                              ? null
+                              : _managePrintTemplateState,
+                          icon: const Icon(Icons.copy_all_outlined),
+                          label: const Text('Manage templates'),
                         ),
                       ],
                     ),
