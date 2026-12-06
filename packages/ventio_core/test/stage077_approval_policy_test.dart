@@ -2,6 +2,30 @@ import '../lib/src/contracts.dart';
 import '../lib/src/workflows.dart';
 import 'support/wave2_cases.dart';
 
+Map<String, dynamic> _workflowJson({
+  int version = 1,
+  bool includeRequesterDecision = false,
+  Object? requesterDecision,
+}) => {
+  'id': 'invoice_approval',
+  'version': version,
+  'initialState': 'draft',
+  'states': [
+    {'id': 'draft', 'label': 'Draft', 'terminal': false},
+    {'id': 'approved', 'label': 'Approved', 'terminal': true},
+  ],
+  'transitions': [
+    {
+      'id': 'approve',
+      'from': 'draft',
+      'to': 'approved',
+      'roles': ['approver'],
+      if (includeRequesterDecision)
+        'allowRequesterDecision': requesterDecision,
+    },
+  ],
+};
+
 void main() async {
   final cases = W2Cases();
   const policy = WorkflowApprovalPolicy(
@@ -138,6 +162,120 @@ void main() async {
       decided.decidedByUserId,
       '550e8400-e29b-41d4-a716-446655440003',
       'Generated UUID decider identity was rejected or lost.',
+    );
+  });
+
+  await cases.run('S077-CORE07', 'S077', 'Legacy workflow transitions default requester decisions to false', () {
+    final legacy = WorkflowDefinition.fromJson(_workflowJson());
+    final transition = legacy.transition('approve')!;
+    w2Equal(
+      transition.allowRequesterDecision,
+      false,
+      'Legacy transition omission must preserve separation of duties.',
+    );
+
+    final serialized = legacy.toJson();
+    final serializedTransition = (serialized['transitions'] as List).single
+        as Map<String, dynamic>;
+    w2Equal(
+      serializedTransition.containsKey('allowRequesterDecision'),
+      false,
+      'False must remain omitted so legacy workflow readers stay compatible.',
+    );
+    final restored = WorkflowDefinition.fromJson(serialized);
+    w2Equal(
+      restored.transition('approve')!.allowRequesterDecision,
+      false,
+      'Legacy omission must remain false after round-trip.',
+    );
+  });
+
+  await cases.run('S077-CORE08', 'S077', 'Explicit requester decision metadata is version-pinned and true only when opted in', () {
+    final explicitFalse = WorkflowDefinition.fromJson(
+      _workflowJson(
+        includeRequesterDecision: true,
+        requesterDecision: false,
+      ),
+    );
+    final falseTransition = explicitFalse.transition('approve')!;
+    w2Equal(
+      falseTransition.allowRequesterDecision,
+      false,
+      'An explicit false transition must deny requester decisions.',
+    );
+    final falseJson = explicitFalse.toJson();
+    final serializedFalseTransition = (falseJson['transitions'] as List).single
+        as Map<String, dynamic>;
+    w2Equal(
+      serializedFalseTransition.containsKey('allowRequesterDecision'),
+      false,
+      'Explicit false must serialize compatibly as the default.',
+    );
+    w2Equal(
+      WorkflowDefinition.fromJson(falseJson)
+          .transition('approve')!
+          .allowRequesterDecision,
+      false,
+      'Explicit false must remain false after canonical round-trip.',
+    );
+
+    final explicitTrue = WorkflowDefinition.fromJson(
+      _workflowJson(
+        version: 7,
+        includeRequesterDecision: true,
+        requesterDecision: true,
+      ),
+    );
+    final trueTransition = explicitTrue.transition('approve')!;
+    w2Equal(trueTransition.allowRequesterDecision, true,
+        'Explicit true must be accepted on a validated workflow.');
+    final trueJson = explicitTrue.toJson();
+    final serializedTrueTransition = (trueJson['transitions'] as List).single
+        as Map<String, dynamic>;
+    w2Equal(trueJson['version'], 7, 'The workflow version must be preserved.');
+    w2Equal(
+      serializedTrueTransition['allowRequesterDecision'],
+      true,
+      'Explicit true must be serialized into its workflow version.',
+    );
+    final restoredTrue = WorkflowDefinition.fromJson(trueJson);
+    w2Equal(restoredTrue.version, 7,
+        'The opted-in policy must remain on the pinned workflow version.');
+    w2Equal(restoredTrue.transition('approve')!.allowRequesterDecision, true,
+        'Explicit true must survive round-trip.');
+
+    final policy = WorkflowApprovalPolicy(
+      requiredRoleIds: trueTransition.requiredRoleIds.toSet(),
+      allowRequesterDecision: trueTransition.allowRequesterDecision,
+    );
+    policy.authorizeDecision(
+      requesterUserId: 'maker',
+      approverUserId: 'maker',
+      currentRoleIds: const {'approver'},
+    );
+  });
+
+  await cases.run('S077-CORE09', 'S077', 'Requester decision metadata rejects invalid types and workflow versions', () {
+    for (final invalidValue in <Object?>[null, 'true', 1]) {
+      w2Contract(
+        () => WorkflowDefinition.fromJson(
+          _workflowJson(
+            includeRequesterDecision: true,
+            requesterDecision: invalidValue,
+          ),
+        ),
+        code: 'INVALID_WORKFLOW',
+      );
+    }
+    w2Contract(
+      () => WorkflowDefinition.fromJson(
+        _workflowJson(
+          version: 2147483648,
+          includeRequesterDecision: true,
+          requesterDecision: true,
+        ),
+      ),
+      code: 'INVALID_WORKFLOW',
     );
   });
 }

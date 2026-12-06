@@ -57,6 +57,7 @@ class WorkflowTransitionDefinition {
     this.conditionGraphVersion,
     this.actionGraphId,
     this.actionGraphVersion,
+    this.allowRequesterDecision = false,
   }) : requiredRoleIds = List.unmodifiable(requiredRoleIds);
 
   final String id;
@@ -68,6 +69,9 @@ class WorkflowTransitionDefinition {
   final int? conditionGraphVersion;
   final String? actionGraphId;
   final int? actionGraphVersion;
+  /// Whether the requester may perform this transition when also authorized
+  /// for it. The value is part of the immutable workflow version.
+  final bool allowRequesterDecision;
 
   factory WorkflowTransitionDefinition.fromJson(Object? value) {
     final json = requireMap(value, 'workflow transition');
@@ -81,6 +85,7 @@ class WorkflowTransitionDefinition {
       'conditionGraphVersion',
       'actionGraphId',
       'actionGraphVersion',
+      'allowRequesterDecision',
     });
     final id = requireString(json, 'id');
     final from = requireString(json, 'from');
@@ -94,6 +99,7 @@ class WorkflowTransitionDefinition {
     final graphVersion = json['conditionGraphVersion'];
     final actionGraphId = json['actionGraphId'];
     final actionGraphVersion = json['actionGraphVersion'];
+    final allowRequesterDecisionValue = json['allowRequesterDecision'];
     if (!_workflowIdPattern.hasMatch(id) ||
         !_workflowIdPattern.hasMatch(from) ||
         !_workflowIdPattern.hasMatch(to) ||
@@ -114,7 +120,9 @@ class WorkflowTransitionDefinition {
         (actionGraphVersion != null &&
             (actionGraphVersion is! int ||
                 actionGraphVersion < 1 ||
-                actionGraphVersion > 2147483647))) {
+                actionGraphVersion > 2147483647)) ||
+        (json.containsKey('allowRequesterDecision') &&
+            allowRequesterDecisionValue is! bool)) {
       _invalidWorkflow('A workflow transition is invalid.');
     }
     return WorkflowTransitionDefinition(
@@ -129,6 +137,9 @@ class WorkflowTransitionDefinition {
       conditionGraphVersion: graphVersion as int?,
       actionGraphId: actionGraphId as String?,
       actionGraphVersion: actionGraphVersion as int?,
+      allowRequesterDecision: allowRequesterDecisionValue is bool
+          ? allowRequesterDecisionValue
+          : false,
     );
   }
 
@@ -143,6 +154,7 @@ class WorkflowTransitionDefinition {
       'conditionGraphVersion': conditionGraphVersion,
     if (actionGraphId != null) 'actionGraphId': actionGraphId,
     if (actionGraphVersion != null) 'actionGraphVersion': actionGraphVersion,
+    if (allowRequesterDecision) 'allowRequesterDecision': true,
   };
 }
 
