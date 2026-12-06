@@ -59,6 +59,18 @@ def summarize_interruptions(ledger,markdown,rows,previous,as_of,wave_ids,evidenc
                      reason_ar=raw["reason"],prevention_ar=raw["evidence"],
                      evidence_refs=[evidence+source_name])
             scope=raw["scope"]
+        # Producer vocabulary for communication/publication gaps is explicitly reporting,
+        # not a coding interruption or a project-wide stop. Preserve the original checkpoint link.
+        reporting_codes={"CHECKPOINT_GAP","HEARTBEAT_GAP","CONFIRMED_COMMUNICATION_GAP",
+                         "D-PAR-005 heartbeat gap","COMMUNICATION_GAP","CHECKPOINT_PUSH_RACE","CHECKPOINT_PUSH_DELAY"}
+        if (raw.get("category") in reporting_codes and
+                isinstance(raw.get("reason"),str) and raw["reason"].strip() and
+                isinstance(raw.get("evidence") or raw.get("evidence_ref"),str) and
+                (raw.get("evidence") or raw.get("evidence_ref")).strip()):
+            related=scope if isinstance(scope,list) and all(isinstance(x,str) and x in wave_ids for x in scope) else []
+            raw=dict(raw,scope="REPORTING",stage_ids=related,category="REPORTING",
+                     reason_ar=raw["reason"],evidence_refs=[evidence+source_name])
+            scope="REPORTING"
         stages=raw.get("stage_ids")
         if not isinstance(scope,str) or scope not in SCOPES or not isinstance(stages,list) or any(x not in wave_ids for x in stages) or len(set(stages))!=len(stages) or (scope=="STAGE" and not stages):
             raise ValueError("invalid scope")
