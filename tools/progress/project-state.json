@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 23,
+  "revision": 24,
   "events": [
     {
       "sequence": 1,
@@ -422,6 +422,26 @@
       ],
       "decision_ref": "https://github.com/abedkilany/Ventio/commit/e4affd621edc3d6ac7b37ea53635c4f755b05216",
       "reason": "Coordinator and Worker A source reviews found no blocking defect in exact currency arithmetic, explicit rounding, missing-rate rejection, immutable rate history, audited revaluation, and normalized UTC effective-time ordering. Integrated Core and native store/service source with authored Core/service/store tests on this candidate. Product tests, analyzer, formatter, build, CI and verification remain NOT_RUN under D-W02-010; programming delivery only, central acceptance remains 55/99."
+    },
+    {
+      "sequence": 24,
+      "event_id": "W03-S083-DELIVERY-001",
+      "wave_id": "VADS-WAVE-03",
+      "stage_id": "083",
+      "status": "IMPLEMENTATION_DELIVERED",
+      "authority": "COORDINATOR",
+      "recorded_at": "2026-12-06T06:15:01+02:00",
+      "candidate_sha": "9783d41e125c1fbcfc65ce6ee8764c8ed12990cf",
+      "candidate_tree": "2273b85ce20ca8eefee424568cbca3cff07d5fd9",
+      "criteria_ref": "https://github.com/abedkilany/Ventio/blob/9783d41e125c1fbcfc65ce6ee8764c8ed12990cf/VENTIO_ROADMAP.md#L1062-L1073",
+      "test_source_refs": [
+        "https://github.com/abedkilany/Ventio/blob/9783d41e125c1fbcfc65ce6ee8764c8ed12990cf/packages/ventio_core/test/stage083_data_aggregation_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/9783d41e125c1fbcfc65ce6ee8764c8ed12990cf/packages/ventio_core/test/all_tests.dart",
+        "https://github.com/abedkilany/Ventio/blob/9783d41e125c1fbcfc65ce6ee8764c8ed12990cf/packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/9783d41e125c1fbcfc65ce6ee8764c8ed12990cf/packages/ventio_native_client/test/records/stage083_local_aggregate_metadata_integration_test.dart"
+      ],
+      "decision_ref": "https://github.com/abedkilany/Ventio/commit/9783d41e125c1fbcfc65ce6ee8764c8ed12990cf",
+      "reason": "Coordinator and Worker B reviewed the exact integrated S083 candidate. Integrated the bounded typed aggregate engine path, same-module installed-metadata joins with row/field authorization, explicit MoneyAggregatePolicy semantics, and saved detail/summary report execution with immutable filter context. Authored Core, native service, metadata/report, and installed-store integration tests are present. Product tests, analyzer, formatter, build, CI, and verification remain NOT_RUN under D-W02-010; programming delivery only, central acceptance remains 55/99."
     }
   ],
   "candidate_observation": {
