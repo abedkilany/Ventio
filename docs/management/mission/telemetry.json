@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T03:27:05+02:00",
+  "updated_at": "2026-12-06T03:31:54+02:00",
   "candidate": {
     "sha": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
     "tree": "0a500688d90a4595153e675cb63ccc3e8499991e"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T03:27:05+02:00",
+    "as_of": "2026-12-06T03:31:54+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T03:27:05+02:00",
-      "latest_progress": "Fresh main `091b42e8`; integration candidate `33dbfb94` contains reviewed/rebased S078/S079 queue/scheduler/foreground source, plus S080 delivery and S082/S083 native source commits. A source review completed and identified scheduler replace-generation cancellation and DST coverage gaps; a fresh A follow-up is active. No tests/build/checks run. Shared store/main and S076/S077 wiring remain.",
+      "observed_at": "2026-12-06T03:31:54+02:00",
+      "latest_progress": "After checkpoint 03:27:05, implemented local-store migration hooks for job queue/schedules and currencies inside the existing v28 post-open transaction; added store currency/aggregate service bindings, session-bound local job queue/scheduler/runner APIs with identity/permission reauthorization, app lifecycle runner gate, and migration test (all authored only). Source reviews found/fixed S079 replace/DST and S082 forged-conversion issues on worker commits. No checks run.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -54,7 +54,8 @@
         "packages/ventio_native_client/test/workflows/stage076_workflow_builder_page_test.dart",
         "packages/ventio_native_client/test/application_manager/stage078_local_job_store_migration_test.dart",
         "packages/ventio_native_client/lib/main.dart",
-        "packages/ventio_native_client/test/application_manager/stage078_local_job_foreground_test.dart"
+        "packages/ventio_native_client/test/application_manager/stage078_local_job_foreground_test.dart",
+        "packages/ventio_native_client/lib/src/identity/local_identity_repository.dart"
       ]
     },
     "developers": [
@@ -129,10 +130,10 @@
     ],
     "owner_attention": {
       "status": "NONE",
-      "message_ar": "D-PAR-003 resolved internal coordination; no owner decision required."
+      "message_ar": "لا قرار مطلوب؛ لا تزال Wave04 handoff W04-S095-S098 acknowledged ومجدولة بعد عملية S078/S079 المشتركة."
     },
-    "current_summary_ar": "أُضيفت مصادر S078/S079 مع foreground runner، وS080، وS082/S083 إلى مرشح محلي على أساس main 091b42e8. راجع A المصادر وأرسل إصلاحين مطلوبين؛ يعمل على متابعة scheduler. لا فحوص أو اختبارات شُغّلت.",
-    "next_step_ar": "إدخال تحديثات مراجعة A على scheduler، مراجعة S082/S083 بواسطة B على المرشح الحالي، ثم تنفيذ تكاملات المخطط/الهوية/الـforeground وS076/S077، مع الحفاظ على ترتيب الدمج والتسجيل الرسمي.",
+    "current_summary_ar": "أُضيفت تكاملات مخطط الوظائف والعملات ضمن ترحيل v28 القائم، وربطت خدمات S082/S083 وتفويض الحقول، وأضفت بوابة تشغيل الوظائف بعد تسجيل الدخول وعند استئناف التطبيق، واختبار ترحيل؛ لم تُشغّل فحوص. مراجعة A/B كشفت عيوباً وصارت إصلاحاتها محلية بانتظار الدمج.",
+    "next_step_ar": "مزامنة إصلاحي A/B مع المرشح، إكمال خدمة التقارير الموثوقة وS080/S076/S077، ثم مراجعة المصدر ودمج على fresh main مع تسجيل أحداث المراحل واحدةً واحدة.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -180,7 +181,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T03:27:05+02:00",
+      "checked_at": "2026-12-06T03:31:54+02:00",
       "open_requests": [
         {
           "id": "W04-S083-001",
@@ -198,7 +199,18 @@
         }
       ],
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41"
-    }
+    },
+    "interruptions": [
+      {
+        "id": "W03-I003",
+        "started_at": "2026-12-06T03:27:05+02:00",
+        "ended_at": "2026-12-06T03:31:54+02:00",
+        "duration_seconds": 289,
+        "cause": "Coordinator completed a long bounded integration edit before checkpoint; checkpoint cadence exceeded 180 seconds by 109 seconds.",
+        "work_stopped": false,
+        "remediation": "Checkpoint published immediately; cadence timer re-armed."
+      }
+    ]
   },
   "stage_status": [
     {
@@ -715,6 +727,38 @@
       ],
       "claim_ref": "W03-S082-S083-NATIVE-001",
       "disposition": "WAITING_FOR_COORDINATOR_INTEGRATION_CANDIDATE"
+    },
+    {
+      "task_id": "W03-S079-SCHEDULE-REPLACE-FIX-001",
+      "attempt": 1,
+      "stage_id": "079",
+      "agent_id": "/root/wave03_preflight_a",
+      "start_at": "2026-12-06T03:26:24+02:00",
+      "delivery_at": "2026-12-06T03:28:27+02:00",
+      "base_sha": "33dbfb94207e1e296d8b479729094b4a93bb4ee2",
+      "delivery_sha": "f3fc95de5d73f881a710456294049b8afb9ea410",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/jobs/local_job_scheduler.dart",
+        "packages/ventio_native_client/test/jobs/stage079_local_job_scheduler_test.dart"
+      ],
+      "elapsed_seconds": 123,
+      "disposition": "LOCAL_FIX_DELIVERED_NOT_INTEGRATED_TESTS_NOT_RUN"
+    },
+    {
+      "task_id": "W03-S082-CURRENCY-VALIDATION-FIX-001",
+      "attempt": 1,
+      "stage_id": "082",
+      "agent_id": "/root/wave03_preflight_b",
+      "start_at": "2026-12-06T03:28:59+02:00",
+      "delivery_at": "2026-12-06T03:29:33+02:00",
+      "base_sha": "405d9175a7a759ce7159b70d120885c0246459ac",
+      "delivery_sha": "8449b129530403ede2326fb4f30624a78bdaf6ce",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/records/local_multiple_currency_service.dart",
+        "packages/ventio_native_client/test/records/stage082_local_multiple_currency_service_test.dart"
+      ],
+      "elapsed_seconds": 34,
+      "disposition": "LOCAL_FIX_DELIVERED_NOT_INTEGRATED_TESTS_NOT_RUN"
     }
   ],
   "stage_times": {},
