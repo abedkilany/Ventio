@@ -11,7 +11,7 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T02:32:52+02:00",
+  "updated_at": "2026-12-06T02:33:20+02:00",
   "candidate": {
     "sha": "d92be2cfb28c9c44d792c237cd7f074b8bdca2ef",
     "tree": "b5258364f09f79c8b4f4bc4a0a0f05ce5cdeb648"
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T02:32:52+02:00",
+    "as_of": "2026-12-06T02:33:20+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,7 +36,7 @@
       "started_at": "2026-12-06T02:23:58+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T02:32:52+02:00",
+      "observed_at": "2026-12-06T02:33:20+02:00",
       "latest_progress": "D-PAR-001 acknowledged; connected cloud runtime, GitHub read/write and main fetch proven. Three fresh agents returned preflight; local isolated worktrees created from 2c20c035. S095/S098 implementation can start in reserved new files; their existing integration paths are held pending Wave03 ownership clarification. Report track stage-specific work is dependency-gated.",
       "task_ar": "أدير موجة Wave04؛ خصصت ملفات جديدة معزولة للمرحلتين S095 وS098، والتكامل القائم ينتظر توضيح ملكية Wave03."
     },
@@ -107,11 +107,11 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T02:32:19+02:00",
+        "observed_at": "2026-12-06T02:33:20+02:00",
         "worktree": "/workspace/Ventio-W04-s088-s089",
         "branch": "wave04-s088-s089",
         "task_ar": "أنجز خريطة S088/S089 للقراءة فقط؛ ينتظر اعتماد واجهات المتطلبات السابقة.",
-        "latest_progress": "Completed read-only S088/S089 contract and path mapping; awaiting S084/S085/S086/S087 prerequisites.",
+        "latest_progress": "Completed S088/S089 mapping: S088 needs S084/S086/S087 and existing metadata/shell ownership; S089 needs S084/S085 and fresh authorization/export integration. No edits.",
         "owned_paths": []
       }
     ],
@@ -122,8 +122,8 @@
       "requested_at": "2026-12-06T02:32:19+02:00",
       "stage_id": "084"
     },
-    "current_summary_ar": "بدأ عاملان تنفيذ ملفات جديدة لـ S095/S098 وS086/S087؛ خريطة S088/S089 اكتملت، والتكامل ينتظر التبعيات وحجوزات المسارات القائمة.",
-    "next_step_ar": "استمرار الملفات المعزولة، وتثبيت واجهة تقرير S083/S084؛ لا دمج لأي اعتماد قبل استيفاء التبعيات وإذن المسارات.",
+    "current_summary_ar": "عاملان يكتبان وحدات معزولة لـ S095/S098 وS086/S087؛ اكتملت خريطة تبعيات S088/S089.",
+    "next_step_ar": "متابعة مراجعة الملفات الجديدة؛ إبقاء S088/S089 على الانتظار حتى تسليم الواجهات السابقة، ومزامنة حجوزات Wave03 الدقيقة قبل التكامل.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -310,15 +310,16 @@
       "agent_id": "/root/w04_preflight_s098",
       "assignment_at": "2026-12-06T02:25:45+02:00",
       "start_at": null,
-      "delivery_at": null,
+      "delivery_at": "2026-12-06T02:33:20+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T02:25:45+02:00",
+      "observed_at": "2026-12-06T02:33:20+02:00",
       "base_sha": "2c20c0357dee429ec41a41141f25cf0f85d78a40",
       "worktree": "/workspace/Ventio-W04-s088-s089",
       "branch": "wave04-s088-s089",
       "owned_paths": [],
-      "disposition": "READ_ONLY_MAPPING_ASSIGNED"
+      "disposition": "READ_ONLY_MAPPING_COMPLETE",
+      "delivery_ref": "S088/S089 dependency and ownership map in Coordinator checkpoint"
     }
   ],
   "stage_times": {},
