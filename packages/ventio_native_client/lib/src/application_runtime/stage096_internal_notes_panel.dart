@@ -39,6 +39,7 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
   int _generation = 0;
   bool? _routeWasCurrent;
   Object? _sessionSnapshot;
+  bool _foreground = true;
 
   @override
   void initState() {
@@ -50,7 +51,8 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
+    _foreground = state == AppLifecycleState.resumed;
+    if (_foreground) {
       _checkSessionAndReload();
     } else {
       _clearSensitive();
@@ -69,7 +71,7 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
       _sessionSnapshot = current;
       _clearSensitive();
     }
-    if (current != null && _routeWasCurrent != false) _reload();
+    if (_foreground && current != null && _routeWasCurrent != false) _reload();
   }
 
   void _clearSensitive() {
@@ -100,12 +102,16 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
   }
 
   Future<void> _reload() async {
+    if (!_contextCurrent) return;
     final generation = ++_generation;
     if (mounted) setState(() { _loading = true; _notes = const []; });
     try {
       final notes = await widget.loadNotes();
-      if (!mounted || generation != _generation ||
-          !identical(_sessionSnapshot, widget.currentSession())) return;
+      if (!mounted || generation != _generation) return;
+      if (!_contextCurrent) {
+        _clearSensitive();
+        return;
+      }
       final editing = _editingNote;
       final keepEdit = editing != null && notes.any((note) =>
           note.noteId == editing.noteId && note.body == editing.body &&
@@ -125,7 +131,7 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
     }
   }
 
-  bool get _contextCurrent => mounted && _routeWasCurrent != false &&
+  bool get _contextCurrent => mounted && _foreground && _routeWasCurrent != false &&
       _sessionSnapshot != null &&
       identical(_sessionSnapshot, widget.currentSession());
 
@@ -171,7 +177,7 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
 
   Future<void> _saveEdit() async {
     final note = _editingNote;
-    if (!_contextCurrent || _saving || note == null ||
+    if (!_contextCurrent || _saving || _loading || note == null ||
         !widget.canManageNote(note)) return;
     final body = _editor.text;
     if (body.trim().isEmpty ||
@@ -201,16 +207,24 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
   }
 
   Future<void> _delete(LocalInternalNote note) async {
-    if (!_contextCurrent || _saving || !widget.canManageNote(note)) return;
+    if (!_contextCurrent || _saving || _loading || !widget.canManageNote(note)) return;
     final session = widget.currentSession();
     final generation = _generation;
+    setState(() => _saving = true);
     try {
       await widget.deleteNote(note.noteId);
       if (!mounted || generation != _generation ||
           !identical(session, widget.currentSession())) return;
       await _reload();
     } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Internal note could not be deleted.')));
+      if (_contextCurrent && generation == _generation &&
+          identical(session, widget.currentSession())) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Internal note could not be deleted.')));
+      }
+    } finally {
+      if (mounted && identical(session, widget.currentSession())) {
+        setState(() => _saving = false);
+      }
     }
   }
 
@@ -245,7 +259,7 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
             ),
             Wrap(children: [
               TextButton(onPressed: _saving ? null : _cancelEdit, child: const Text('Cancel edit')),
-              FilledButton(onPressed: _saving ? null : _saveEdit, child: const Text('Save edit')),
+              FilledButton(onPressed: _saving || _loading ? null : _saveEdit, child: const Text('Save edit')),
             ]),
           ],
         ),

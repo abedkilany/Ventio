@@ -1305,6 +1305,13 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
           if (currentRequired.any((field) => !currentReadable.contains(field))) {
             throw const LocalReportCsvExportContextChanged();
           }
+          if (!_reportContextIsCurrent(
+            initialContext.sessionIdentity,
+            initialContext.moduleId,
+            initialContext.scopeIdentity,
+          ) || !identical(currentSession, initialContext.sessionIdentity)) {
+            throw const LocalReportCsvExportContextChanged();
+          }
           return LocalReportCsvExportContext(
             sessionIdentity: currentSession,
             moduleId: widget.moduleId,
