@@ -7,6 +7,11 @@ const int maxAggregatePlanItems = 16;
 const int maxAggregateInputRows = 50000;
 const int maxAggregateOutputGroups = 5000;
 
+/// Reserved internal join target key backed by [AggregateInputRow.id]. It is
+/// valid only as a trusted schema join's `toField`, never as a declared field
+/// or a filter/group/measure reference.
+const String aggregateRecordIdJoinKey = '__record_id';
+
 final RegExp _aggregateName = RegExp(r'^[a-z][a-z0-9_]{0,63}$');
 
 Never _invalidAggregate(String details) =>
@@ -69,7 +74,10 @@ class AggregateTableDefinition {
   }
 }
 
-/// An allowlisted equijoin with a schema-declared fan-out bound.
+/// An allowlisted equijoin with a schema-declared fan-out bound. A trusted
+/// schema may target [aggregateRecordIdJoinKey] to match a typed source
+/// reference value against the target row's internal ID. Join endpoints come
+/// from trusted metadata; an AggregateQueryPlan can select only this `id`.
 class AggregateJoinDefinition {
   factory AggregateJoinDefinition({
     required String id,
@@ -84,7 +92,7 @@ class AggregateJoinDefinition {
         !_aggregateName.hasMatch(fromTable) ||
         !_aggregateName.hasMatch(toTable) ||
         !_aggregateName.hasMatch(fromField) ||
-        !_aggregateName.hasMatch(toField) ||
+        (toField != aggregateRecordIdJoinKey && !_aggregateName.hasMatch(toField)) ||
         maxMatches < 1 ||
         maxMatches > 100) {
       _invalidAggregate('Aggregate join definition is invalid.');
@@ -134,12 +142,15 @@ class AggregateSchema {
       final source = table(join.fromTable);
       final target = table(join.toTable);
       final from = source?.field(join.fromField);
-      final to = target?.field(join.toField);
+      final targetsRecordId = join.toField == aggregateRecordIdJoinKey;
+      final to = targetsRecordId ? null : target?.field(join.toField);
       if (from == null ||
-          to == null ||
-          from.type != to.type ||
-          from.decimalScale != to.decimalScale ||
-          from.type == AggregateFieldType.money) {
+          (targetsRecordId
+              ? from.type != AggregateFieldType.text || join.maxMatches != 1
+              : to == null ||
+                  from.type != to.type ||
+                  from.decimalScale != to.decimalScale ||
+                  from.type == AggregateFieldType.money)) {
         _invalidAggregate('Aggregate join fields must exist and have matching non-money types.');
       }
     }
@@ -164,6 +175,8 @@ class AggregateSchema {
 }
 
 /// One stored row in a supplied dataset. Input maps are detached and immutable.
+/// [id] remains a row-authorization identity and is not a queryable field;
+/// only trusted schema joins may read it through [aggregateRecordIdJoinKey].
 class AggregateInputRow {
   AggregateInputRow({required this.id, required Map<String, Object?> values})
       : values = Map.unmodifiable(values) {
@@ -395,12 +408,21 @@ class AggregateQueryExecutor {
       final targets = accessible[relation.toTable]!;
       final index = <String, List<AggregateInputRow>>{};
       for (final target in targets) {
-        final value = target.values[relation.toField];
+        final value = relation.toField == aggregateRecordIdJoinKey
+            ? target.id
+            : target.values[relation.toField];
         if (value == null) continue;
-        index.putIfAbsent(_typedKey(
-          schema.table(relation.toTable)!.field(relation.toField)!,
-          value,
-        ), () => []).add(target);
+        index
+            .putIfAbsent(
+              _typedKey(
+                relation.toField == aggregateRecordIdJoinKey
+                    ? _recordIdJoinField
+                    : schema.table(relation.toTable)!.field(relation.toField)!,
+                value,
+              ),
+              () => [],
+            )
+            .add(target);
       }
       final next = <Map<String, AggregateInputRow>>[];
       for (final rowSet in joined) {
@@ -479,7 +501,9 @@ void _validatePlan(
     tables.add(join.toTable);
     current = join.toTable;
     _requireReadable(schema, access, AggregateFieldRef(table: join.fromTable, field: join.fromField));
-    _requireReadable(schema, access, AggregateFieldRef(table: join.toTable, field: join.toField));
+    if (join.toField != aggregateRecordIdJoinKey) {
+      _requireReadable(schema, access, AggregateFieldRef(table: join.toTable, field: join.toField));
+    }
   }
   if (schema.table(plan.sourceTable) == null) _invalidAggregate('Aggregate source table is undeclared.');
   for (final filter in plan.filters) {
@@ -600,6 +624,12 @@ String _typedKey(AggregateFieldDefinition field, Object? value) {
   if (typed is bool) return 'bool:$typed';
   return 'unjoinable';
 }
+
+const AggregateFieldDefinition _recordIdJoinField = AggregateFieldDefinition._(
+  aggregateRecordIdJoinKey,
+  AggregateFieldType.text,
+  null,
+);
 
 bool _matchesFilters(
   AggregateSchema schema,

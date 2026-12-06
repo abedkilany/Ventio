@@ -321,4 +321,130 @@ Future<void> main() async {
       );
     },
   );
+
+  await cases.run(
+    'S083-CORE07',
+    'S083',
+    'Trusted joins may target internal record IDs without making IDs queryable fields',
+    () {
+      final idSchema = AggregateSchema(
+        tables: [
+          AggregateTableDefinition(name: 'invoice', fields: [
+            AggregateFieldDefinition(name: 'customer_ref', type: AggregateFieldType.text),
+            AggregateFieldDefinition(name: 'amount', type: AggregateFieldType.integer),
+          ]),
+          AggregateTableDefinition(name: 'customer', fields: [
+            AggregateFieldDefinition(name: 'region', type: AggregateFieldType.text),
+          ]),
+        ],
+        joins: [
+          AggregateJoinDefinition(
+            id: 'invoice_customer',
+            fromTable: 'invoice',
+            fromField: 'customer_ref',
+            toTable: 'customer',
+            toField: aggregateRecordIdJoinKey,
+          ),
+        ],
+      );
+      final invoiceData = AggregateTableData(tableName: 'invoice', rows: [
+        AggregateInputRow(id: 'invoice-1', values: {'customer_ref': 'customer-1', 'amount': 7}),
+        AggregateInputRow(id: 'invoice-2', values: {'customer_ref': 'customer-2', 'amount': 9}),
+      ]);
+      final customerData = AggregateTableData(tableName: 'customer', rows: [
+        AggregateInputRow(id: 'customer-1', values: {'region': 'east'}),
+        AggregateInputRow(id: 'customer-2', values: {'region': 'west'}),
+        AggregateInputRow(id: 'customer-hidden', values: {'region': 'hidden'}),
+      ]);
+      final idAccess = AggregateAccessScope(
+        allowedRowIds: {
+          'invoice': {'invoice-1', 'invoice-2'},
+          // The unauthorized target must be excluded before the internal-ID join.
+          'customer': {'customer-1', 'customer-2'},
+        },
+        readableFields: {
+          'invoice': {'customer_ref', 'amount'},
+          // No permission is granted for the synthetic key.
+          'customer': {'region'},
+        },
+      );
+      final result = executor.execute(
+        schema: idSchema,
+        plan: AggregateQueryPlan(
+          sourceTable: 'invoice',
+          joinPath: const ['invoice_customer'],
+          groupBy: const [
+            AggregateGroupKey(
+              id: 'region',
+              field: AggregateFieldRef(table: 'customer', field: 'region'),
+            ),
+          ],
+          measures: const [
+            AggregateMeasure(
+              id: 'amount_total',
+              operation: AggregateOperation.sum,
+              field: AggregateFieldRef(table: 'invoice', field: 'amount'),
+            ),
+          ],
+        ),
+        data: [invoiceData, customerData],
+        access: idAccess,
+      );
+      final byRegion = {for (final group in result.groups) group['region']: group};
+      w2Equal(byRegion.keys.toSet(), {'east', 'west'}, 'Internal IDs joined rows or leaked the denied customer.');
+      w2Equal(byRegion['east']!['amount_total'], BigInt.from(7), 'Join to the target row ID failed.');
+      w2Equal(byRegion['west']!['amount_total'], BigInt.from(9), 'Join to the second target row ID failed.');
+
+      final idRef = const AggregateFieldRef(table: 'customer', field: aggregateRecordIdJoinKey);
+      final idPlans = [
+        AggregateQueryPlan(
+          sourceTable: 'invoice',
+          joinPath: const ['invoice_customer'],
+          filters: [AggregateFilter(field: idRef, equals: 'customer-1')],
+          measures: const [AggregateMeasure(id: 'rows', operation: AggregateOperation.count)],
+        ),
+        AggregateQueryPlan(
+          sourceTable: 'invoice',
+          joinPath: const ['invoice_customer'],
+          groupBy: [AggregateGroupKey(id: 'record', field: idRef)],
+          measures: const [AggregateMeasure(id: 'rows', operation: AggregateOperation.count)],
+        ),
+        AggregateQueryPlan(
+          sourceTable: 'invoice',
+          joinPath: const ['invoice_customer'],
+          measures: [AggregateMeasure(id: 'record_total', operation: AggregateOperation.sum, field: idRef)],
+        ),
+      ];
+      for (final plan in idPlans) {
+        w2Contract(
+          () => executor.execute(schema: idSchema, plan: plan, data: [invoiceData, customerData], access: idAccess),
+          code: 'INVALID_AGGREGATE',
+        );
+      }
+      w2Contract(
+        () => AggregateFieldDefinition(
+          name: aggregateRecordIdJoinKey,
+          type: AggregateFieldType.text,
+        ),
+        code: 'INVALID_AGGREGATE',
+      );
+
+      w2Contract(
+        () => AggregateSchema(
+          tables: idSchema.tables,
+          joins: [
+            AggregateJoinDefinition(
+              id: 'unbounded_id_match',
+              fromTable: 'invoice',
+              fromField: 'customer_ref',
+              toTable: 'customer',
+              toField: aggregateRecordIdJoinKey,
+              maxMatches: 2,
+            ),
+          ],
+        ),
+        code: 'INVALID_AGGREGATE',
+      );
+    },
+  );
 }
