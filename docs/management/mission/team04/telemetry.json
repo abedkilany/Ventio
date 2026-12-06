@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T04:00:31+02:00",
+  "updated_at": "2026-12-06T04:02:21+02:00",
   "candidate": {
-    "sha": "f554493488208876fca1b679c52287ade26f6aea",
-    "tree": "1cff50c3648863ad53acefeb78e38258e79cf37d"
+    "sha": "071478892a7f66bb39ce41d749e30fb33fb8957d",
+    "tree": "e8e583052e52fd6158e49105460da0c965142925"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "f554493488208876fca1b679c52287ade26f6aea",
-    "candidate_tree": "1cff50c3648863ad53acefeb78e38258e79cf37d",
+    "candidate_sha": "071478892a7f66bb39ce41d749e30fb33fb8957d",
+    "candidate_tree": "e8e583052e52fd6158e49105460da0c965142925",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:00:31+02:00",
+    "as_of": "2026-12-06T04:02:21+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,9 +36,9 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:00:31+02:00",
-      "latest_progress": "Fresh main f554493, both current checkpoints, directives, registry rev22 and issue #41 polled. S084 read-only audit completed: draft detail fields/kind conflict with shared ReportDefinition, and S083 returns groups only; exact shared handoff sent to Wave03 (issue comment 7449609396). S089 local cap fix delivered and source review remains. S086 and S095 audits are scheduled. No checks run.",
-      "task_ar": "أرسلت إلى Wave03 فجوات عقد التقرير المحلية؛ أراجع S089 وأدير مراجعات S086 وS095 بالتوازي.",
+      "observed_at": "2026-12-06T04:02:21+02:00",
+      "latest_progress": "Fresh main 0714788, both checkpoints, directives (Git blob a8983386), registry rev22 and issue #41 polled. Corrected D-PAR-005 ACK blob SHA; W03 has not replied to S084/S085 report handoff. S086 binding audit completed in 1m21s: identity tuple is not authorization and aggregate must bind to declared S084 allowlist; exact handoff recommendation in audit. S095 UI audit active. No checks run.",
+      "task_ar": "صححت بصمة D-PAR-005، واكتملت مراجعة S086؛ أتابع مراجعة واجهة S095 وتبعيات التقارير.",
       "assignment_at": null
     },
     "developers": [
@@ -68,7 +68,7 @@
       {
         "slot": 2,
         "id": "/root/w04_preflight_reports",
-        "status": "ACTIVE",
+        "status": "DONE",
         "task_id": "W04-S086-REPORT-BINDING-AUDIT-004",
         "attempt": 1,
         "stage": "086",
@@ -77,13 +77,13 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:00:31+02:00",
+        "observed_at": "2026-12-06T04:02:21+02:00",
         "worktree": "/workspace/Ventio-W04-s086-s087",
         "branch": "wave04-s086-s087",
-        "task_ar": "يدقق ربط المخطط بهوية التقرير والعقد المسموح دون تعديل.",
-        "latest_progress": "Started read-only S086 binding audit at 04:00:17 Beirut; no checks.",
+        "task_ar": "اكتملت مراجعة ربط S086؛ يلزم تحقق التفويض وقائمة التجميعات.",
+        "latest_progress": "S086 binding audit completed in 1m21s. Identity tuple is not authorization; chart aggregate must be an S084-declared count/sum and sourced from authorized S083 immediately before display. No edits/checks.",
         "owned_paths": [],
-        "delivery_at": "2026-12-06T03:52:23+02:00"
+        "delivery_at": "2026-12-06T04:01:38+02:00"
       },
       {
         "slot": 3,
@@ -115,8 +115,8 @@
       "requested_at": null,
       "stage_id": null
     },
-    "current_summary_ar": "مراجعة S084 كشفت فجوات عقد وتكامل؛ طلب handoff محدد لدى Wave03. لا اعتماد مرحلي جديد.",
-    "next_step_ar": "تدقيق S089 وS098، واستلام مراجعات S086/S095؛ مواصلة اختبار عقد S085.",
+    "current_summary_ar": "اكتملت مراجعة S086 المصدرية مع نقاط ربط للتفويض؛ مراجعة S095 مستمرة، وتبعيات S084/S085 بانتظار Wave03.",
+    "next_step_ar": "تسجيل نتائج مراجعة S086، ومراجعة تسليمات S089/S098، واستلام تدقيق S095 ضمن نبضة 180 ثانية.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -153,9 +153,9 @@
       {
         "directive_id": "D-PAR-005",
         "observed_sha": "a89833860afe4cb31a3d0b30c6ff70d19daa353d",
-        "observed_at": "2026-12-06T03:16:28+02:00",
+        "observed_at": "2026-12-06T04:02:21+02:00",
         "disposition": "ACKNOWLEDGED_180_SECOND_HEARTBEAT",
-        "evidence_ref": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449038356"
+        "evidence_ref": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449638350"
       },
       {
         "directive_id": "D-PAR-005",
@@ -167,11 +167,11 @@
     ],
     "observation_kind": "COORDINATOR_DELIVERY_REVIEW_HEARTBEAT",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T04:00:31+02:00",
+    "observed_at": "2026-12-06T04:02:21+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:00:31+02:00",
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449609396",
+      "checked_at": "2026-12-06T04:02:21+02:00",
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449638350",
       "open_requests": [
         {
           "id": "W04-S095-S098-STORE-001",
@@ -217,8 +217,8 @@
     {
       "stage_id": "086",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T03:56:52+02:00",
-      "detail": "Local S086 hardening commit 00a5f1fd/tree bc66ae6d source-reviewed partially; report allowlist binding and S084 prerequisites remain. Tests NOT_RUN."
+      "updated_at": "2026-12-06T04:02:21+02:00",
+      "detail": "Read-only audit completed: identity tuple is not authorization; aggregate key must bind to declared S084 numeric count/sum and an immediately authorized S083 result. No edits/checks; downstream S084 interface remains pending."
     },
     {
       "stage_id": "087",
@@ -817,17 +817,22 @@
       "task_id": "W04-S086-REPORT-BINDING-AUDIT-004",
       "stage_id": "086",
       "start_at": "2026-12-06T04:00:17+02:00",
-      "disposition": "READ_ONLY_AUDIT_ACTIVE",
-      "detail": "Audit identity/aggregate binding of S086 source/test to S084; no edits/checks.",
+      "disposition": "READ_ONLY_AUDIT_COMPLETE_GAPS_FOUND",
+      "detail": "Identity/version/report tuple prevents accidental mismatch only; it is not authorization, does not bind scope/filter and accepts any numeric result key. Bind a resolved S084 ReportDefinition and allowlisted numeric aggregate, then source result from auth-gated S083 before rendering.",
       "attempt": 1,
       "agent_id": "/root/w04_preflight_s098",
       "assignment_at": "2026-12-06T04:00:31+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-06T04:01:38+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T04:00:31+02:00",
+      "observed_at": "2026-12-06T04:02:21+02:00",
       "base_sha": "f554493488208876fca1b679c52287ade26f6aea",
-      "owned_paths": []
+      "owned_paths": [],
+      "delivery_sha": "00a5f1fdff5124478e9c04b5949afbb795cb05ce",
+      "source_path": "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
+      "source_sha": "34a89c86ad6ebce4212a4857ca2f670307a51317",
+      "test_source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+      "test_source_sha": "1d67d582b87ee7de2da9083821b0d81d7ab46170"
     },
     {
       "task_id": "W04-S095-UI-SOURCE-AUDIT-004",
