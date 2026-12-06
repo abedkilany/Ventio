@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T06:44:23+02:00",
+  "updated_at": "2026-12-06T06:46:15+02:00",
   "candidate": {
-    "sha": "307198dfe86be024527a74255d794999e855e21e",
-    "tree": "6e10d6885715f5059477d1d378bdaa7196d0a1c7"
+    "sha": "cdabf0bdcd295f106adb2da0bdf97ed0ad83c0f2",
+    "tree": "836913f5536c16564c89949f5e8cbc623da37899"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "307198dfe86be024527a74255d794999e855e21e",
-    "candidate_tree": "6e10d6885715f5059477d1d378bdaa7196d0a1c7",
+    "candidate_sha": "cdabf0bdcd295f106adb2da0bdf97ed0ad83c0f2",
+    "candidate_tree": "836913f5536c16564c89949f5e8cbc623da37899",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T06:44:23+02:00",
+    "as_of": "2026-12-06T06:46:15+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,7 +36,7 @@
       "started_at": "2026-12-06T06:27:26+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T06:44:23+02:00",
+      "observed_at": "2026-12-06T06:46:15+02:00",
       "latest_progress": "Fresh main 307198df read; issue #41 polled, no new response to the Lead escalation. S084 local commit 5cd3b1a/tree 2471b03 delivered 06:43:28 after 711s, pending Coordinator source review. S095 commit 54010fdf/tree 4eed34c5 delivered 06:39:49 after 484s, pending source review; W03 storage/session handoff required. S098 commit 10b30b5a/tree ab18135c completed source review of the five local paths: grant/revoke/expiry/scope logic passes source review, but main identity share-key allowlist and store/composition wiring remain integration blockers. No tests ran; all authored tests NOT_RUN.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
       "assignment_at": "2026-12-06T06:27:26+02:00"
@@ -194,10 +194,10 @@
     ],
     "observation_kind": "COORDINATOR_HEARTBEAT_AND_INBOX_REVIEW",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T06:44:23+02:00",
+    "observed_at": "2026-12-06T06:46:15+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T06:44:23+02:00",
+      "checked_at": "2026-12-06T06:46:15+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451544770",
       "open_requests": [
         {
@@ -2657,7 +2657,7 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_runtime/stage098_record_sharing_dialog_test.dart",
         "test_name": "local sharing dialog grants and revokes user access",
-        "source_sha": "77614620298e05e3c13a3b8",
+        "source_sha": "77614620298e05c3cd45d09c5246f9f60a9233b8",
         "source_ref": "git:10b30b5ab93d2c6c0e7382fe7fef8b6c0ae126e2/packages/ventio_native_client/test/application_runtime/stage098_record_sharing_dialog_test.dart",
         "new_or_materially_updated": true
       }
@@ -2912,6 +2912,71 @@
       },
       {
         "case_id": "S098-DIALOG-01",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S089-CSV-CAP-ESCAPE01",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S089-CSV-CAP-QUOTE01",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S095-UI03",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S095-UI-ERROR01",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S095-UI-ERROR02",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S095-UI-ERROR03",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S086-CHART-BIND-01",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S086-CHART-AGG-02",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S087-IDENTITY-01",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S087-FRESH-01",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S095-UI-ERROR04",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S089-WIN-HANDOFF-01",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S089-WIN-ERROR-02",
         "status": "NOT_RUN",
         "reason": "D-W02-010"
       }
