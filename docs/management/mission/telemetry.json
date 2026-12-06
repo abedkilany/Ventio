@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T05:55:31+02:00",
+  "updated_at": "2026-12-06T05:58:42+02:00",
   "candidate": {
-    "sha": "44f51dce38cf178677fbf17a7ef630556714d0bf",
-    "tree": "30e5197ad99d1f14f8f6fba83b079ea0d8b6fb7c"
+    "sha": "bf78c22d165b142df7dc19477254e8bfb495fe96",
+    "tree": "9d0f628ddec95bebbaaf9e03c1e4a9af226465e9"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "44f51dce38cf178677fbf17a7ef630556714d0bf",
-    "candidate_tree": "30e5197ad99d1f14f8f6fba83b079ea0d8b6fb7c",
+    "candidate_sha": "bf78c22d165b142df7dc19477254e8bfb495fe96",
+    "candidate_tree": "9d0f628ddec95bebbaaf9e03c1e4a9af226465e9",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T05:55:31+02:00",
+    "as_of": "2026-12-06T05:58:42+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T04:55:12+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T05:55:31+02:00",
-      "latest_progress": "مراجعة B اكتملت على a7709c84: blocker في sortBy لتقارير summary (sortBy count يُفحص خطأ كحقل مصدر)، مع ملاحظات عن ArgumentError للمسح، snapshot filters، null/currency filters. كل المسارات اللازمة لمعالجة blockers محجوزة الآن، بما فيها منفذ aggregation واختباره. لا فحوص أُجريت.",
+      "observed_at": "2026-12-06T05:58:42+02:00",
+      "latest_progress": "أُصلح blocker sortBy summary، وثُبّتت نسخة filters قبل awaits، وأُضيف تطبيع تجاوز المرشحين الخام لمسار aggregate/detail مع اختبار source. تقارير null وcurrency filter أصبحت مرفوضة بشكل موحد عبر العقد/الخدمة. لم تُشغّل الاختبارات.",
       "task_ar": "مراجعة ودمج مصدر S083 بناء على تقرير العامل B؛ لا تشغيل.",
       "owned_paths": [
         "packages/ventio_core/lib/src/report_metadata.dart",
@@ -119,8 +119,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "قرار Lead مطلوب لتخصيص واجهة تنفيذ S072 داخل transaction لأن Wave04 تملك local_record_repository.dart ضمن S098. لم يصل قرار عند قراءة issue #41 في 04:29:22+02؛ يستمر العمل المستقل."
     },
-    "current_summary_ar": "مراجعة S083 المستقلة أكدت سلامة تفويض metadata والسياق، وكشفت blocker في sortBy summary المستخدم في اختبار التكامل. حُجزت مسارات إصلاح محددة: summary aggregation، query-limit mapping، تجميد filters، رفض null/currency filter غير المدعومين، واختبار مصدر. لا تسليم بعد.",
-    "next_step_ar": "إصلاح blocker sortBy وملاحظات الحدود/الفلاتر وإضافة اختبارات مصدر؛ ثم إعادة مراجعة مستقلّة، ودمج S083 على fresh main إذا اجتاز المصدر.",
+    "current_summary_ar": "S083 source fixes لمعالجة sortBy aggregate، حدود المسح الخام، immutability للسياق ورفض filter غير المدعوم مكتوبة مع الاختبارات، قيد المراجعة اليدوية. Worker B وجد blocker الأصلي وسلّم ملاحظات غير حاجبة. لم يُسجل أي تسليم S083.",
+    "next_step_ar": "إكمال مراجعة المصدر المصحح على commit جديد؛ بعدها إنشاء مرشح S083 fresh-main من دون تغييرات S078/S079، وإعادة مراجعة وملحق registry إن استوفت المعايير.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -168,7 +168,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T05:55:31+02:00",
+      "checked_at": "2026-12-06T05:58:42+02:00",
       "open_requests": [
         {
           "id": "W04-S087-S083-RESULT-CONTEXT-001",
@@ -279,6 +279,17 @@
         "observed_at": "2026-12-06T05:50:48+02:00",
         "duration_seconds": 216,
         "evidence": "Fresh main 828e74c9, directives and latest issue #41 comments read at 05:50:48; no product checks were run."
+      },
+      {
+        "id": "W03-I022",
+        "scope": "Wave03 manager communication cadence",
+        "category": "CHECKPOINT_GAP",
+        "reason": "Coordinator exceeded the 180-second checkpoint/inbox cycle while responding to source review findings and adding the required S083 correction and source tests.",
+        "started_at": "2026-12-06T05:55:31+02:00",
+        "ended_at": "2026-12-06T05:58:42+02:00",
+        "observed_at": "2026-12-06T05:58:42+02:00",
+        "duration_seconds": 191,
+        "evidence": "Fresh main bf78c22d, directives and issue #41 comments checked; no product execution."
       }
     ],
     "path_claims": [
@@ -375,7 +386,7 @@
         "state": "ACTIVE"
       }
     ],
-    "observed_at": "2026-12-06T05:55:31+02:00",
+    "observed_at": "2026-12-06T05:58:42+02:00",
     "tasks": [
       {
         "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
@@ -623,9 +634,9 @@
       },
       {
         "stage_id": "083",
-        "status": "IMPLEMENTING",
-        "updated_at": "2026-12-06T05:55:31+02:00",
-        "detail": "Independent review of a7709c84 found a blocker: summary sortBy aggregate ID was wrongly validated against physical source fields. Fixes for that, raw-candidate error normalization, immutable filter snapshot, and unsupported null/currency filters are reserved and pending source update."
+        "status": "AUDITING",
+        "updated_at": "2026-12-06T05:58:42+02:00",
+        "detail": "Corrected summary sortBy validation, immutable appliedFilters snapshot, unsupported null/currency filters, and translated raw scoped query cap to AGGREGATE_LIMIT with authored S083-SVC09 source test; manual source review pending."
       }
     ],
     "decision_requests": [
@@ -1889,7 +1900,7 @@
   ],
   "test_source_inventory": {
     "complete": false,
-    "known_subtotal": 19,
+    "known_subtotal": 20,
     "total": null,
     "cases": [
       {
@@ -2133,8 +2144,21 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/records/stage083_local_aggregate_metadata_integration_test.dart",
         "test_name": "S083-INTEGRATION01 resolves installed references and runs saved detail/summary reports",
-        "source_sha": "c25be5d64d0a452e53a7ed4ccd6f83fb47988271",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/a7709c841c1068f09e024bea8cf585e50b7cdc71/packages/ventio_native_client/test/records/stage083_local_aggregate_metadata_integration_test.dart",
+        "source_sha": "62b8a3f462fdc918f9f4bd431023db04d2c4e3f1",
+        "source_ref": "LOCAL_UNCOMMITTED:62b8a3f462fdc918f9f4bd431023db04d2c4e3f1",
+        "new_or_materially_updated": "NEW",
+        "result_status": "NOT_RUN",
+        "result_reason": "D-W02-010"
+      },
+      {
+        "case_id": "S083-SVC09",
+        "key": "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart::S083-SVC09 maps raw scoped candidate exhaustion to the aggregate limit",
+        "stage_id": "S083",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart",
+        "test_name": "S083-SVC09 maps raw scoped candidate exhaustion to the aggregate limit",
+        "source_sha": "96f11e176ea458182d1b471c932c55cd0f3c2be3",
+        "source_ref": "LOCAL_UNCOMMITTED:96f11e176ea458182d1b471c932c55cd0f3c2be3",
         "new_or_materially_updated": "NEW",
         "result_status": "NOT_RUN",
         "result_reason": "D-W02-010"
