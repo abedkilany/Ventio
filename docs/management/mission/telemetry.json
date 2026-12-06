@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T06:32:05+02:00",
+  "updated_at": "2026-12-06T06:36:30+02:00",
   "candidate": {
     "sha": "9783d41e125c1fbcfc65ce6ee8764c8ed12990cf",
     "tree": "2273b85ce20ca8eefee424568cbca3cff07d5fd9"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T06:32:05+02:00",
+    "as_of": "2026-12-06T06:36:30+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T06:20:56+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T06:32:05+02:00",
-      "latest_progress": "After a non-fast-forward rejection, refreshed origin/main to d0dd3bbc. It changed team04/telemetry.json only; exact W03/W04 claims were rechecked, including the active S080 adapter reservation. Issue #41 was polled through comment 7451544770: Wave04 escalated the S076 transaction API request to Lead; no Lead answer yet. No source edits/tests.",
+      "observed_at": "2026-12-06T06:36:30+02:00",
+      "latest_progress": "C delivered the S080 adapter/test locally in b7b98ee5 (two reserved paths only), duration 5m38s; no checks. A completed S078/S079 candidate review: scheduler replacement and completed-schedule cancellation need commits f3fc95de and 488825ff; store schema/auth/lifecycle integration absent. B completed S077 review: unauthenticated reads, stale target/state at decision, caller-controlled policy, and no atomic link to S076. Lead has not answered either open decision; latest main read at 886f1a6a, inbox through #7451544770.",
       "task_ar": "متابعة تحليل مسار إجراء S072 المعاملي في S076 وتحديد مسار مستقل لا يمس ملف Wave04 المحجوز.",
       "owned_paths": []
     },
@@ -54,11 +54,11 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T06:27:39+02:00",
-        "task_ar": "ينتظر قرار Lead بشأن قبول injection العام أو اعتماد نوع job حقيقي؛ لا يمكن دمج S079 قبل تسليم S078.",
+        "observed_at": "2026-12-06T06:36:30+02:00",
+        "task_ar": "انتظار إسناد integration للـS079 fixes أو قرار S078؛ ملفات المرشح لا تُسلم قبل إضافة migration/auth/lifecycle.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "اكتمل التحليل المصدرّي 06:26:14: ملفات job وscheduler وواجهة composition غير موجودة في main؛ S078 لا يمكن استكماله قبل قرار النوع/العقد.",
+        "latest_progress": "اكتملت مراجعة المرشح عند 06:35:09: queue/worker/runner أساس جيد؛ scheduler فيه عيبا replace/cancel مصلحان في commits منفصلة، مع غياب store schema/auth/lifecycle integration. لا checks.",
         "owned_paths": [],
         "delivery_at": null,
         "delivery_sha": null
@@ -66,18 +66,18 @@
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
-        "status": "ACTIVE",
+        "status": "WAITING",
         "task_id": "W03-S077-APPROVAL-SOURCE-REVIEW-028",
         "attempt": 1,
         "stage": "077",
-        "started_at": "2026-12-06T06:30:53+02:00",
+        "started_at": null,
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T06:31:31+02:00",
-        "task_ar": "مراجعة مصدرية لمسودة S077 على S077؛ التركيز على صلاحية الهدف، maker/checker، السباقات، الإلغاء وربط الانتقال بـS076.",
-        "latest_progress": "بدأ بعد تسليم خريطة S076؛ قرأ تسليمات S077 على الفرع المعزول قراءة فقط، لا يدمج أو يشغل.",
+        "observed_at": "2026-12-06T06:36:30+02:00",
+        "task_ar": "انتظار قرار S076 أو تكليف source-hardening محدد؛ S077 يعتمد على S076.",
+        "latest_progress": "اكتمل تدقيق S077 عند 06:32:19: get/events بلا authorization، وdecide لا يعيد فحص target/state، والقرار ليس ذرياً مع transition؛ policy يمرره caller. لا تعديلات أو فحوص.",
         "owned_paths": [],
         "delivery_at": null,
         "delivery_sha": null
@@ -85,18 +85,18 @@
       {
         "slot": 3,
         "id": "/root/wave03_preflight_c",
-        "status": "ACTIVE",
+        "status": "WAITING",
         "task_id": "W03-S080-TARGET-ACCESS-ADAPTER-025",
         "attempt": 1,
         "stage": "080",
-        "started_at": "2026-12-06T06:27:58+02:00",
+        "started_at": null,
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T06:31:31+02:00",
-        "latest_progress": "بدأ على worktree منفصل من أساس الحجز 12cdc106 بعد اكتشاف أن commit الحجز وحده لا يحتوي task models؛ يكتب فقط ملفي adapter واختباره المحجوزين، ويتكامل لاحقاً مع عقد S080.",
-        "task_ar": "تنفيذ adapter مستقل لصلاحية أهداف السجلات واختباراته على أساس 12cdc106؛ لا تشغيل اختبارات.",
+        "observed_at": "2026-12-06T06:36:30+02:00",
+        "latest_progress": "سلّم adapter/test محلياً في b7b98ee5 على الملفين المحجوزين فقط؛ لم تُدمج عقود task models/repository بعد من الفرع المعزول. tests authored, NOT_RUN.",
+        "task_ar": "انتظار مراجعة/دمج coordinator؛ يظل تسليم S080 محجوباً حتى S076/S078.",
         "worktree": "/workspace/w03-s080-s081",
         "branch": "wave03-s080-s081",
         "delivery_at": null,
@@ -112,10 +112,10 @@
       "stage_id": "076",
       "request_ar": "W03-S076-S072-TX-ACTION-001",
       "requested_at": "2026-12-06T04:12:14+02:00",
-      "message_ar": "Wave04 ردت وصعّدت الطلب إلى Lead في #7451544770: الخيارات A تفويض Wave04 لإنشاء executor-scoped S072 API في الملف المحجوز، B تخصيص مسار/مالك جديد، أو C إبقاء المسار لـS098 واختيار تنفيذ Wave03 بديل. لا يوجد قرار Lead عند آخر poll؛ Wave03 لا تلمس الملف."
+      "message_ar": "Wave04 escalated S076 executor-scoped S072 API decision to Lead in #7451544770; options A/B/C are recorded there. No Lead response at last poll. S078 handler-scope decision remains REQUIRED from #7451452796."
     },
-    "current_summary_ar": "تحديث Wave04 على main d0dd3bbc لا يتعارض مع مسارات Wave03. S082/S083 فقط مسجلتان؛ S076 ينتظر قرار Lead بعد تصعيد Wave04، وS078 ينتظر قرار نوع job. C يكتب adapter S080 ضمن المسارين المحجوزين؛ B يراجع S077.",
-    "next_step_ar": "استمرار كتابة adapter S080 ومراجعة S077 دون فحوص، ومتابعة قرار Lead وخطوة Wave04 بشأن executor-scoped S072 API. إعادة الدمج غير القسري على main بعد كل handoff.",
+    "current_summary_ar": "من S076–S083، المسجلتان فقط S082/S083. C سلّم محلياً adapter S080/test بلا دمج. مراجعة A وجدت إصلاحات مستقلة لـS079 لكنها لا تكفي دون store/lifecycle/auth وS078. مراجعة B وجدت ثغرات تفويض/ذرية في S077. S076 وS078 ينتظران Lead؛ لا اختبارات شغلت.",
+    "next_step_ar": "مراجعة مصدر C، إصلاحات S079 المؤكدة وإمكانية تطبيقها على fresh main دون registry delivery، وتكليف source fixes لـS077 مع إبقاء delivery مشروطاً بـS076. متابعة قرارات Lead.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -698,26 +698,26 @@
     {
       "stage_id": "077",
       "status": "BLOCKED",
-      "updated_at": "2026-12-06T06:31:31+02:00",
-      "detail": "B is reviewing the isolated S077 approval contract/repository source. S077 remains gated on S076 delivery; the current design may also need an atomic decision-to-transition path. Tests NOT_RUN."
+      "updated_at": "2026-12-06T06:36:30+02:00",
+      "detail": "B source review: get/events have no authorization; decide does not reauthorize the target or recheck current transition state; caller supplies policy; approval decision is not atomic with S076 transition/action. Implement clear auth hardening, but no delivery until S076 prerequisite. Tests NOT_RUN."
     },
     {
       "stage_id": "078",
       "status": "BLOCKED",
-      "updated_at": "2026-12-06T06:29:49+02:00",
-      "detail": "A read-only review found no jobs/** source, schemas, queue/scheduler API, store integration, trusted handler composition or authored tests on main. S073/S075 prerequisites are registered; Lead decision remains REQUIRED on generic injection vs named built-in job type. Tests NOT_RUN."
+      "updated_at": "2026-12-06T06:36:30+02:00",
+      "detail": "A reviewed candidate c27e77c3: queue/worker foundation credible, but no store schema/auth/lifecycle integration; handler registry 28d8da9f is empty in normal composition. Lead decision remains required on injection boundary or built-in job type. Tests NOT_RUN."
     },
     {
       "stage_id": "079",
       "status": "BLOCKED",
-      "updated_at": "2026-12-06T06:29:49+02:00",
-      "detail": "A read-only review found no job scheduling source or occurrence ledger on main. S079 prerequisite S078 is not delivered; no integration/delivery before canonical S078 event. Tests NOT_RUN."
+      "updated_at": "2026-12-06T06:36:30+02:00",
+      "detail": "A found scheduler replace leaves stale READY/LEASED work and completed one-time cancel fails to suppress queued occurrence; fixes are on separate commits f3fc95de/488825ff. Store migration/auth/lifecycle integration absent, and S079 remains gated on S078 registry event. Tests NOT_RUN."
     },
     {
       "stage_id": "080",
       "status": "BLOCKED",
-      "updated_at": "2026-12-06T06:29:49+02:00",
-      "detail": "C is implementing an isolated record-target access adapter and authored tests on new reserved paths. S076 and S078 are hard prerequisites; workflow target remains fail-closed and no S080 delivery until both registry events exist. Tests NOT_RUN."
+      "updated_at": "2026-12-06T06:36:30+02:00",
+      "detail": "C authored fail-closed task target adapter and six tests locally at b7b98ee5, tree 5bf4aade; depends on S080 task models/repository not yet integrated and hard registry prerequisites S076/S078. Tests NOT_RUN."
     },
     {
       "stage_id": "081",
@@ -1883,17 +1883,19 @@
       "agent_id": "/root/wave03_preflight_c",
       "assignment_at": null,
       "start_at": "2026-12-06T06:27:58+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-06T06:33:36+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T06:31:31+02:00",
+      "observed_at": "2026-12-06T06:36:30+02:00",
       "base_sha": "55e9998816459f9761c421a003d67af2871b7421",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/tasks/local_task_target_access_adapter.dart",
         "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart"
       ],
-      "disposition": "IMPLEMENTING",
-      "task_ar": "كتابة adapter مستقل لصلاحية أهداف السجلات مع اختبارات مصدرية؛ لا تُربط workflow targets قبل S076. لا تشغيل اختبارات."
+      "disposition": "LOCAL_SOURCE_DELIVERED_NOT_INTEGRATED",
+      "task_ar": "كتابة adapter مستقل لصلاحية أهداف السجلات مع اختبارات مصدرية؛ لا تُربط workflow targets قبل S076. لا تشغيل اختبارات.",
+      "delivery_sha": "b7b98ee5b28ccc7df50074da38fed4aa79c6689c",
+      "candidate_tree": "5bf4aadea0ea6c14f899cde4368027ccd68f7746"
     },
     {
       "task_id": "W03-S076-TX-PORT-HANDOFF-WAIT-027",
@@ -1918,13 +1920,13 @@
       "agent_id": "/root/wave03_preflight_b",
       "assignment_at": null,
       "start_at": "2026-12-06T06:30:53+02:00",
-      "delivery_at": null,
-      "review_at": null,
+      "delivery_at": "2026-12-06T06:32:19+02:00",
+      "review_at": "2026-12-06T06:32:19+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T06:31:31+02:00",
+      "observed_at": "2026-12-06T06:36:30+02:00",
       "base_sha": "8b92894b3b18095c892c2d3cdc9aa2e2ba9bc0ff",
       "owned_paths": [],
-      "disposition": "READ_ONLY_SOURCE_REVIEW",
+      "disposition": "READ_ONLY_SOURCE_REVIEW_COMPLETE",
       "task_ar": "مراجعة عقد/مستودع موافقات S077 وتحديد نقص التفويض/الذرية مقابل S076؛ بلا تعديلات أو فحوص."
     }
   ],
