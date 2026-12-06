@@ -159,7 +159,31 @@ void main() {
     expect(metadata.resolutions, 1);
   });
 
-  test('S083-SVC06 detail projection returns stable IDs and only authorized declared fields', () async {
+  test('S083-SVC06 saved detail reports return authorized physical fields and typed values', () async {
+    final detailSchema = AggregateSchema(tables: [
+      AggregateTableDefinition(name: 'invoice', fields: [
+        AggregateFieldDefinition(name: 'region', type: AggregateFieldType.text),
+        AggregateFieldDefinition(name: 'amount', type: AggregateFieldType.money),
+      ]),
+    ]);
+    final detailSources = [
+      LocalAggregateSourceBinding(
+        tableName: 'invoice', moduleId: 'sample', docTypeName: 'Invoice', scope: scope,
+        fieldNames: const {'region': 'area', 'amount': 'gross'},
+      ),
+    ];
+    final detailReport = ReportDefinition(
+      id: 'invoice_detail',
+      docType: 'Invoice',
+      label: 'Invoice details',
+      labelKey: 'extension.sample.report.invoice_detail',
+      filterFields: const ['area'],
+      aggregates: const [],
+      descending: true,
+      reportType: 'detail',
+      detailFields: const ['area', 'gross'],
+      sortBy: 'area',
+    );
     final records = _Records([
       LocalExtensionRecord(
         recordId: 'inv-detail-1', moduleId: 'sample', docTypeName: 'Invoice', scope: scope,
@@ -172,26 +196,155 @@ void main() {
     final result = await LocalDataAggregationService(
       records: records,
       fieldAuthorization: fieldAuthorization,
-      metadata: _Metadata(schema, sources),
-    ).executeDetails(
+      metadata: _Metadata(detailSchema, detailSources),
+    ).executeReportDetails(
       moduleId: 'sample',
       docTypeName: 'Invoice',
       scope: scope,
-      sourceTable: 'invoices',
-      detailFields: const ['region'],
-      filterFields: const ['region'],
+      report: detailReport,
       condition: LocalRecordCondition.parse(
-        {'op': 'eq', 'field': 'region', 'value': 'west'},
+        {'op': 'eq', 'field': 'area', 'value': 'west'},
       ),
-      sortField: 'region',
     );
     expect(result.rows.single.recordId, 'inv-detail-1');
-    expect(result.rows.single.values, {'region': 'west'});
-    expect(result.rows.single.values, isNot(contains('amount')));
-    expect(fieldAuthorization.checkedFields, {'area'});
-    expect(records.requestedFields, {'area'});
-    expect(records.requestedCondition?.referencedFields, {'region'});
+    expect(result.rows.single.values['area'], 'west');
+    expect((result.rows.single.values['gross'] as MoneyAmount).minorUnits, BigInt.from(320));
+    expect(result.rows.single.values.keys.toSet(), {'area', 'gross'});
+    expect(fieldAuthorization.checkedFields, {'area', 'gross'});
+    expect(records.requestedFields, {'area', 'gross'});
+    expect(records.requestedCondition?.referencedFields, {'area'});
     expect(records.requestedSortTerms.single.fieldName, 'area');
+    expect(records.requestedSortTerms.single.ascending, false);
+  });
+
+  test('S083-SVC07 detail reports reject undeclared fields and filters before querying', () async {
+    final detailSchema = AggregateSchema(tables: [
+      AggregateTableDefinition(name: 'invoice', fields: [
+        AggregateFieldDefinition(name: 'region', type: AggregateFieldType.text),
+      ]),
+    ]);
+    final detailSources = [LocalAggregateSourceBinding(
+      tableName: 'invoice', moduleId: 'sample', docTypeName: 'Invoice', scope: scope,
+      fieldNames: const {'region': 'area'},
+    )];
+    ReportDefinition report({
+      List<String> detailFields = const ['area'],
+      List<String> filterFields = const ['area'],
+      String docType = 'Invoice',
+      String reportType = 'detail',
+      String? sortBy,
+    }) => ReportDefinition(
+      id: 'invoice_detail',
+      docType: docType,
+      label: 'Invoice details',
+      labelKey: 'extension.sample.report.invoice_detail',
+      filterFields: filterFields,
+      aggregates: const [],
+      descending: false,
+      reportType: reportType,
+      detailFields: detailFields,
+      sortBy: sortBy,
+    );
+
+    Future<void> expectInvalid({
+      required ReportDefinition report,
+      LocalRecordCondition? condition,
+    }) async {
+      final records = _Records(const []);
+      await expectLater(
+        LocalDataAggregationService(
+          records: records,
+          fieldAuthorization: _FieldAuthorization(),
+          metadata: _Metadata(detailSchema, detailSources),
+        ).executeReportDetails(
+          moduleId: 'sample',
+          docTypeName: 'Invoice',
+          scope: scope,
+          report: report,
+          condition: condition,
+        ),
+        throwsA(isA<ContractError>().having((error) => error.code, 'code', 'INVALID_REPORT')),
+      );
+      expect(records.requestedLimit, isNull);
+    }
+
+    await expectInvalid(report: report(detailFields: const ['unknown']));
+    await expectInvalid(
+      report: report(),
+      condition: LocalRecordCondition.parse(
+        {'op': 'eq', 'field': 'unlisted', 'value': 'value'},
+      ),
+    );
+    await expectInvalid(report: report(docType: 'Customer'));
+    await expectInvalid(report: report(reportType: 'summary'));
+    await expectInvalid(report: report(sortBy: 'unknown'));
+  });
+
+  test('S083-SVC08 detail reports preauthorize fields and bound output rows', () async {
+    final detailSchema = AggregateSchema(tables: [
+      AggregateTableDefinition(name: 'invoice', fields: [
+        AggregateFieldDefinition(name: 'region', type: AggregateFieldType.text),
+      ]),
+    ]);
+    final detailSources = [LocalAggregateSourceBinding(
+      tableName: 'invoice', moduleId: 'sample', docTypeName: 'Invoice', scope: scope,
+      fieldNames: const {'region': 'area'},
+    )];
+    final detailReport = ReportDefinition(
+      id: 'invoice_detail',
+      docType: 'Invoice',
+      label: 'Invoice details',
+      labelKey: 'extension.sample.report.invoice_detail',
+      filterFields: const [],
+      aggregates: const [],
+      descending: false,
+      reportType: 'detail',
+      detailFields: const ['area'],
+    );
+    final deniedRecords = _Records(const []);
+    final deniedAuthorization = _FieldAuthorization()..deny = true;
+    await expectLater(
+      LocalDataAggregationService(
+        records: deniedRecords,
+        fieldAuthorization: deniedAuthorization,
+        metadata: _Metadata(detailSchema, detailSources),
+      ).executeReportDetails(
+        moduleId: 'sample',
+        docTypeName: 'Invoice',
+        scope: scope,
+        report: detailReport,
+      ),
+      throwsA(isA<ContractError>().having((error) => error.code, 'code', 'PERMISSION_DENIED')),
+    );
+    expect(deniedRecords.requestedLimit, isNull);
+
+    final rows = List.generate(2, (index) => LocalExtensionRecord(
+      recordId: 'inv-$index',
+      moduleId: 'sample',
+      docTypeName: 'Invoice',
+      scope: scope,
+      schemaVersion: 1,
+      revision: 1,
+      values: {'area': 'region-$index'},
+      updatedAtUtc: DateTime.utc(2026),
+      readableFields: ['area'],
+    ));
+    final boundedRecords = _Records(rows);
+    await expectLater(
+      LocalDataAggregationService(
+        records: boundedRecords,
+        fieldAuthorization: _FieldAuthorization(),
+        metadata: _Metadata(detailSchema, detailSources),
+      ).executeReportDetails(
+        moduleId: 'sample',
+        docTypeName: 'Invoice',
+        scope: scope,
+        report: detailReport,
+        maxRows: 1,
+      ),
+      throwsA(isA<ContractError>().having((error) => error.code, 'code', 'AGGREGATE_LIMIT')),
+    );
+    expect(boundedRecords.requestedLimit, 2);
   });
 
   test('S083-SVC02 propagates store denial and bounds candidate rows', () async {
