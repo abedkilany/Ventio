@@ -179,7 +179,12 @@ def runtime_view(ledger, wave_ids, markdown, previous, warnings):
                        and t.get("attempt",1)==w.get("attempt",1) and t.get("agent_id")==w.get("id")
                        and t.get("stage_id")==w.get("stage") and open_task(t)]
             if len(matches)==1:
-                w.setdefault("task_ar",task_label(matches[0]))
+                task = matches[0]
+                # A reserved assignment is not evidence that the worker has started.
+                if not task.get("start_at") and "AWAITING_WORKER_ACK" in (task.get("disposition") or ""):
+                    w.update(status="WAITING", started_at=None, task_ar="بانتظار تأكيد العامل بدء المهمة · "+task["task_id"])
+                else:
+                    w.setdefault("task_ar",task_label(task))
     # Validate each slot independently so one malformed observation cannot hide other workers.
     if isinstance(r.get("developers"), list):
         slots = []
