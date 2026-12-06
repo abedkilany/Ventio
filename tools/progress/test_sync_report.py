@@ -49,6 +49,17 @@ class DashboardProjectionTests(unittest.TestCase):
         ledger["runtime"]["developers"]=[]
         self.assertTrue(all(w["status"]=="UNKNOWN" for w in runtime_view(ledger,IDS,"",{},[])["developers"]))
 
+    def test_reserved_assignment_is_not_active_until_worker_ack(self):
+        ledger=fixture()
+        ledger['runtime']={'as_of':AT,'manager':{'status':'ACTIVE'},'developers':[dict(slot=i,id=a,status='ACTIVE',stage=s,task_id=t,started_at=OLD) for i,(a,s,t) in enumerate(zip(AGENTS,IDS,TASKS),1)]}
+        ledger['tasks'][1]['disposition']='ASSIGNED_AWAITING_WORKER_ACK_FRESH_MAIN_HANDLER_COMPOSITION_NOT_RUN'
+        view=runtime_view(ledger,IDS,'',{},[])
+        self.assertTrue(view['runtime_current'])
+        self.assertEqual([w['status'] for w in view['developers']],['ACTIVE','WAITING','ACTIVE'])
+        self.assertIsNone(view['developers'][1]['started_at'])
+        ledger['tasks'][1].update(start_at=AT,disposition='IMPLEMENTING')
+        self.assertEqual(runtime_view(ledger,IDS,'',{},[])['developers'][1]['status'],'ACTIVE')
+
     def test_immutable_review_document_delivery(self):
         sha="a"*40
         root="https://github.com/abedkilany/Ventio/"
