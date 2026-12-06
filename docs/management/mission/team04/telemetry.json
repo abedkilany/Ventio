@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T04:15:29+02:00",
+  "updated_at": "2026-12-06T04:17:00+02:00",
   "candidate": {
-    "sha": "010a6d98384d04eca2f3d7739438d8f8e5e2f320",
-    "tree": "b5f27d82e8baecd624494ae0775fa5ba35c77a1b"
+    "sha": "1135e88f10e207ae327b1b7e0e5840d39733eafc",
+    "tree": "687a28195ceff89457dc01cbd5a4c076ab4e3f0c"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "010a6d98384d04eca2f3d7739438d8f8e5e2f320",
-    "candidate_tree": "b5f27d82e8baecd624494ae0775fa5ba35c77a1b",
+    "candidate_sha": "1135e88f10e207ae327b1b7e0e5840d39733eafc",
+    "candidate_tree": "687a28195ceff89457dc01cbd5a4c076ab4e3f0c",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:15:29+02:00",
+    "as_of": "2026-12-06T04:17:00+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,16 +36,16 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:15:29+02:00",
-      "latest_progress": "Fresh main 010a6d9, both checkpoints, directives blob a8983386, registry rev22, and issue #41 reread. Wave03 ACKed S085 handoff and says it is implementing authorized dependency joins/typed runner validation locally (uncredited). S076/S072 collision remains escalated without Lead response. Worker started S095 UTF-8 UI cap fix on newly reserved paths at 04:13:25. No tests/checks.",
-      "task_ar": "وافق Wave03 على مسار handoff لـS085 ويعمل محلياً؛ بدأ إصلاح UTF-8 في S095، وتعارض S072 ما زال عند Lead.",
+      "observed_at": "2026-12-06T04:17:00+02:00",
+      "latest_progress": "Fresh main 1135e88, both checkpoints, directives blob a8983386, registry rev22 and issue #41 current inbox reviewed. S095 byte-limit fix delivered locally at a0b207c/tree 9d5bd098 in 2m35s; coordinator source review passes UTF-8 byte counting/early submit guard and boundary test, no checks. S089 emitted-cell fix source-reviewed and passes its narrow byte-bound criterion; full export scope remains incomplete. S098 concrete authorization adapter is now being implemented on reserved repository/test paths; S076 conflict stays with Lead.",
+      "task_ar": "راجعت إصلاح S095 وS089؛ بدأ تنفيذ محول تفويض S098 ضمن مساراته المحجوزة.",
       "assignment_at": null
     },
     "developers": [
       {
         "slot": 1,
         "id": "/root/w04_preflight_s095",
-        "status": "ACTIVE",
+        "status": "DONE",
         "task_id": "W04-S095-UI-UTF8-005",
         "attempt": 1,
         "stage": "095",
@@ -54,16 +54,16 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:15:29+02:00",
+        "observed_at": "2026-12-06T04:17:00+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
-        "task_ar": "يمنع تجاوز حد بايتات UTF-8 في إدخال التعليق ويكتب اختبارات حدية دون تشغيلها.",
-        "latest_progress": "Started S095 UTF-8 byte-cap guard and multibyte source tests on reserved panel/test paths; no checks.",
+        "task_ar": "سلّم إصلاح حد UTF-8 واختباره المصدر؛ مراجعة المصدر اجتازت الحد.",
+        "latest_progress": "S095 UI byte-limit guard and multibyte boundary test delivered locally at a0b207c/tree 9d5bd098 (2m35s). Source-reviewed by coordinator; no checks.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/application_runtime/local_record_comments_panel.dart",
           "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
         ],
-        "delivery_at": "2026-12-06T03:58:55+02:00"
+        "delivery_at": "2026-12-06T04:16:00+02:00"
       },
       {
         "slot": 2,
@@ -88,21 +88,24 @@
       {
         "slot": 3,
         "id": "/root/w04_preflight_s098",
-        "status": "DONE",
-        "task_id": "W04-S098-GRANT-REVIEW-004",
+        "status": "ACTIVE",
+        "task_id": "W04-S098-AUTH-ADAPTER-005",
         "attempt": 1,
         "stage": "098",
-        "assignment_at": "2026-12-06T04:08:40+02:00",
-        "started_at": "2026-12-06T04:08:40+02:00",
+        "assignment_at": "2026-12-06T04:17:00+02:00",
+        "started_at": "2026-12-06T04:16:48+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:11:19+02:00",
+        "observed_at": "2026-12-06T04:17:00+02:00",
         "worktree": "/workspace/Ventio-W04-s088-s089",
         "branch": "wave04-s088-s089",
-        "task_ar": "اكتملت مراجعة S098؛ تبقى وصلة التفويض واختبارات الحالات المحجوبة.",
-        "latest_progress": "Independent S098 audit complete in 1m52s. Live grant intersection/source policy is sound; no production LocalRecordSharingAuthorizationPort wiring; add fail-closed remote/deleted/pending/scope tests when adapter exists. No checks.",
-        "owned_paths": [],
+        "task_ar": "ينفذ محول تفويض S098 على مستودع المشاركة واختبار التكامل المحجوزين.",
+        "latest_progress": "Started implementing concrete S098 authorization adapter and in-executor integration tests on already-reserved sharing repository/test paths; no checks.",
+        "owned_paths": [
+          "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
+          "packages/ventio_native_client/test/records/stage098_record_sharing_authorization_integration_test.dart"
+        ],
         "delivery_at": "2026-12-06T04:10:32+02:00",
         "delivery_sha": "64a2ce8325cc0125fb1276841315f898bf89d8bf",
         "delivery_tree": "b14a72b812098a652e2bb47cf4da0028cf0a4ce6"
@@ -115,8 +118,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "العمل المتوازي مستمر؛ لا مرحلة مسجلة في registry حتى الآن. Wave05 ما زالت HOLD.",
-    "next_step_ar": "استلام إصلاح S095، ثم تكليف S098 بإكمال محول التفويض على المسارات المحجوزة ومراجعة S089.",
+    "current_summary_ar": "S095 وS089 لديهما إصلاحات مصدرية محلية قيد المراجعة؛ محول S098 قيد التنفيذ، ولا دمج أو اعتماد مرحلي بعد.",
+    "next_step_ar": "استلام محول S098، وإكمال مراجعات المصدر؛ متابعة رد Lead وتبعيات التقرير.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -167,10 +170,10 @@
     ],
     "observation_kind": "COORDINATOR_DELIVERY_REVIEW_HEARTBEAT",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T04:15:29+02:00",
+    "observed_at": "2026-12-06T04:17:00+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:15:29+02:00",
+      "checked_at": "2026-12-06T04:17:00+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449790344",
       "open_requests": [
         {
@@ -243,20 +246,20 @@
     {
       "stage_id": "089",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T03:59:19+02:00",
-      "detail": "S089 serializer review found post-escape cell byte cap gap; worker corrected it in local commit f99fc00a with source tests. Coordinator source review pending; no tests run."
+      "updated_at": "2026-12-06T04:17:00+02:00",
+      "detail": "Coordinator source-reviewed local S089 correction f99fc00a: emitted UTF-8 field limit correctly includes enclosure, doubled quotes and formula prefix before escaped-cell allocation. Narrow fix passes source review; complete export authorization/publication/failure and S084/S085 prerequisite gaps remain."
     },
     {
       "stage_id": "095",
-      "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T04:15:29+02:00",
-      "detail": "S095 callback/API audit is complete; W03 store adapter still absent. Worker started byte-accurate UTF-8 UI-bound guard and multibyte tests on newly reserved stage-specific paths."
+      "status": "AUDITING",
+      "updated_at": "2026-12-06T04:17:00+02:00",
+      "detail": "New UI guard counts UTF-8 bytes, shows keyed limit error, disables submission, and rechecks before callback. Coordinator source-reviewed the two-path local commit a0b207c; tests NOT_RUN. W03 store adapter remains absent on main, so stage is undelivered."
     },
     {
       "stage_id": "098",
-      "status": "AUDITING",
-      "updated_at": "2026-12-06T04:11:19+02:00",
-      "detail": "Independent review confirms local authorization core is cautious but end-to-end store/identity adapter and authenticated dialog wiring are absent; tests omit remote/deleted/pending/scope mismatch. S072 request is an active path conflict and Lead decision is pending."
+      "status": "IMPLEMENTING",
+      "updated_at": "2026-12-06T04:17:00+02:00",
+      "detail": "Independent audit found no production LocalRecordSharingAuthorizationPort. Worker is implementing concrete adapter and tests only in already-reserved sharing repository/integration-test paths; shared store wiring and local_record_repository conflict decision remain outstanding."
     }
   ],
   "tasks": [
@@ -908,18 +911,43 @@
       "agent_id": "/root/w04_preflight_s095",
       "assignment_at": "2026-12-06T04:12:11+02:00",
       "start_at": "2026-12-06T04:13:25+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-06T04:16:00+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T04:15:29+02:00",
+      "observed_at": "2026-12-06T04:17:00+02:00",
       "base_sha": "5233c5e5a3e0168c68436db9e2d213543b9b49f8",
       "worktree": "/workspace/Ventio-W04-s095-s098",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/application_runtime/local_record_comments_panel.dart",
         "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
       ],
+      "disposition": "DELIVERED_LOCAL_SOURCE_REVIEW_PASS",
+      "detail": "Enforce UTF-8 bytes before submit, retain repository validation and plain-text rendering, author multibyte boundary source tests; no checks.",
+      "delivery_sha": "a0b207c13fd1cf285c94a0fb29fb51f640a787e9",
+      "delivery_tree": "9d5bd098800bd7526086f24415af883000a1549c",
+      "source_path": "packages/ventio_native_client/lib/src/application_runtime/local_record_comments_panel.dart",
+      "source_sha": "e576804310b25a2e961bd1448c50a1acd575833b",
+      "test_source_path": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+      "test_source_sha": "785e4f3e7b6660cadc1936309ed5198aee2759ec"
+    },
+    {
+      "task_id": "W04-S098-AUTH-ADAPTER-005",
+      "attempt": 1,
+      "stage_id": "098",
+      "agent_id": "/root/w04_preflight_s098",
+      "assignment_at": "2026-12-06T04:17:00+02:00",
+      "start_at": "2026-12-06T04:16:48+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T04:17:00+02:00",
+      "base_sha": "1135e88f10e207ae327b1b7e0e5840d39733eafc",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
+        "packages/ventio_native_client/test/records/stage098_record_sharing_authorization_integration_test.dart"
+      ],
       "disposition": "ACTIVE",
-      "detail": "Enforce UTF-8 bytes before submit, retain repository validation and plain-text rendering, author multibyte boundary source tests; no checks."
+      "detail": "Implement concrete same-executor authorization port and integration source cases for target eligibility; no checks."
     }
   ],
   "stage_times": {
@@ -1016,8 +1044,8 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
         "test_name": "panel creates and renders a comment as plain text",
-        "source_sha": "acf5f44d03d32986f10fc1c077f6a7d7ed29bc5f",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/6ed3e66081d5cc4be060ffc0ee68f30266b852ed/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+        "source_sha": "785e4f3e7b6660cadc1936309ed5198aee2759ec",
+        "source_ref": "git:a0b207c13fd1cf285c94a0fb29fb51f640a787e9/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -1128,6 +1156,17 @@
         "key": "packages/ventio_core/test/stage085_custom_report_metadata_test.dart::S085 Cross-application relationships require an explicitly compatible dependency",
         "source_sha": "de8bef932768ade0e618da86d756763ae22c3df6",
         "source_ref": "git:ad7fefe9b2427b179910e051c4491441105b3649/packages/ventio_core/test/stage085_custom_report_metadata_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "095",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+        "case_id": "S095-UI03",
+        "test_name": "panel enforces the UTF-8 byte limit before dispatch",
+        "key": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart::panel enforces the UTF-8 byte limit before dispatch",
+        "source_sha": "785e4f3e7b6660cadc1936309ed5198aee2759ec",
+        "source_ref": "git:a0b207c13fd1cf285c94a0fb29fb51f640a787e9/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
         "new_or_materially_updated": true
       }
     ]
