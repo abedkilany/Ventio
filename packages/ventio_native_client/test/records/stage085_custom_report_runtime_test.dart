@@ -36,8 +36,7 @@ Map<String, dynamic> _reportBundleJson() {
     ..['$w2Label.report.summary.per_asset'] = 'Amount per asset'
     ..['$w2Label.report.detail'] = 'Asset details'
     ..['$w2Label.report.detail.amount_twice'] = 'Amount twice';
-  source['reports'] = [
-    {
+  final externalSummary = {
       'schemaVersion': ReportDefinition.currentSchemaVersion,
       'id': 'asset_summary',
       'docType': 'Asset',
@@ -111,6 +110,16 @@ Map<String, dynamic> _reportBundleJson() {
           'right': 'amount',
         },
       ],
+    };
+  source['reports'] = [
+    externalSummary,
+    {
+      ...externalSummary,
+      'id': 'asset_external_detail',
+      'label': 'Asset detail',
+      'reportType': 'detail',
+      'detailFields': ['name'],
+      'aggregates': <Object>[],
     },
   ];
   return source;
@@ -277,6 +286,24 @@ void main() {
         moduleId: w2Module,
         reportId: 'asset_detail',
         scope: scope,
+      ),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_REPORT_UNAVAILABLE',
+        ),
+      ),
+    );
+    await expectLater(
+      reports.run(
+        moduleId: w2Module,
+        reportId: 'asset_external_detail',
+        scope: const RecordScope(
+          organizationId: 'org-s085-join',
+          companyId: 'co-s085-join',
+          branchId: 'branch-s085-join',
+        ),
       ),
       throwsA(
         isA<ExtensionStoreException>().having(
