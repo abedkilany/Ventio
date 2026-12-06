@@ -11,10 +11,10 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T07:53:54+02:00",
+  "updated_at": "2026-12-06T07:55:06+02:00",
   "candidate": {
-    "sha": "5fee02a906f09ff43bf7f1ae909e7d065bfc1d70",
-    "tree": "b6b0fbdaf3965b42288dfd39b5d1c424b0926da3"
+    "sha": "7a4c59c1de1ac29e56caaf2704c812a447ac9cb0",
+    "tree": "16910e9d7d8cb2e2503f67aacb98e32d6ce9cebe"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:53:54+02:00",
+    "as_of": "2026-12-06T07:55:06+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -89,26 +89,26 @@
       {
         "slot": 3,
         "id": "/root/w04_preflight_s098",
-        "status": "WAITING",
+        "status": "DONE",
         "task_id": "W04-S086-BIGINT-PRECISION-FIX-053",
         "attempt": 1,
         "stage": "086",
         "assignment_at": "2026-12-06T07:52:35+02:00",
-        "started_at": null,
+        "started_at": "2026-12-06T07:53:18+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:53:54+02:00",
+        "observed_at": "2026-12-06T07:55:06+02:00",
         "worktree": "/workspace/Ventio-W04-s089-atomic",
         "branch": "wave04-s089-atomic-publish",
         "task_ar": "انتظار تسليم Wave03 لصفحة تشغيل التقرير واختباراتها على main لمراجعتها؛ Wave03 يملك المسارات.",
-        "latest_progress": "S086 exact BigInt chart precision guard active.",
+        "latest_progress": "S086 exact BigInt guard and boundary regression delivered locally, NOT_RUN.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
           "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
         ],
-        "delivery_at": "2026-12-06T07:44:57+02:00",
-        "delivery_sha": "839708e98af0dbeeddff8cbd9513d19259a68b61",
+        "delivery_at": "2026-12-06T07:54:50+02:00",
+        "delivery_sha": "fff3a209806255ebada15138d434c2197e8b511f",
         "delivery_tree": "6f9ef7e291b55dd6dd5a95f47de1dd715d5e57f6"
       }
     ],
@@ -119,8 +119,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "S089 موجود على main دون حدث تسليم بسبب تبعيات S084/S085. يعمل عامل S086 على حارس دقة BigInt؛ وبدأت مراجعتان مستقلتان لعقد S085 وتكامل صلاحيات S098.",
-    "next_step_ar": "استلام خرائط المراجعة، استكمال S086، وتكامل الوحدات التي لا تتعارض مع مسارات Wave03 بعد الحجز والمراجعة.",
+    "current_summary_ar": "اكتمل تصحيح S086 محلياً: decimal strings تتبع ناتج S083، وBigInt المفقود الدقة يُرفض. الاختبارات مكتوبة فقط؛ لا حدث تسليم لغياب حدث S084.",
+    "next_step_ar": "مراجعة التصحيح ودمجه على main بعد حجز المسارات، ومتابعة تكامل S095/S098 وقرارات Lead.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -187,8 +187,8 @@
     "observed_at": "2026-12-06T06:49:32+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T07:53:54+02:00",
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452449021",
+      "checked_at": "2026-12-06T07:55:06+02:00",
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452607215",
       "open_requests": [
         {
           "id": "W04-S095-S098-STORE-001",
@@ -292,6 +292,14 @@
           "status": "RESOLVED_CONFIRMED_BY_W03",
           "request_url": "https://github.com/abedkilany/Ventio/issues/41",
           "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452179892"
+        },
+        {
+          "id": "W03-S077-TRUSTED-POLICY-SOURCE-001",
+          "from": "Wave03",
+          "to": "Lead",
+          "status": "ESCALATED_TO_LEAD",
+          "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452607215",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452607215"
         }
       ]
     },
@@ -390,8 +398,8 @@
     {
       "stage_id": "086",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T07:52:35+02:00",
-      "detail": "Local S086 follow-up commit 6cde49dc/source b8557127/test 066eb3c3 passed manual source review: handles int/BigInt/AggregateDecimal/MoneyAmount chart values, rejects malformed scales/non-scalar keys and group outputs when ReportDefinition has no groupBy; aggregate IDs remain restricted to declarations. Authored 3 regressions, NOT_RUN. S083/S084 registry prerequisites absent. Independent S086 review at 07:36:11+02 found actual contract mismatch: S083 emits decimal canonical strings, which chart rejected; S086 accepts MoneyAmount despite S084 integer/decimal-only aggregate metadata. Source/test correction reserved, NOT_RUN. Contract-fix source/test delivered locally at 839708e9; canonical decimal string validation by field precision, removes MoneyAmount, type regressions authored. Await coordinator review/integration; S084 prerequisite event absent, tests NOT_RUN. Local corrective source/test commit 839708e9 delivered; coordinator review/integration pending, tests NOT_RUN. Coordinator review found BigInt-to-double rounding can silently alter chart values; assigned exact representability guard and regression. S086 remains local until blocker fixed; no event."
+      "updated_at": "2026-12-06T07:55:06+02:00",
+      "detail": "Local S086 follow-up commit 6cde49dc/source b8557127/test 066eb3c3 passed manual source review: handles int/BigInt/AggregateDecimal/MoneyAmount chart values, rejects malformed scales/non-scalar keys and group outputs when ReportDefinition has no groupBy; aggregate IDs remain restricted to declarations. Authored 3 regressions, NOT_RUN. S083/S084 registry prerequisites absent. Independent S086 review at 07:36:11+02 found actual contract mismatch: S083 emits decimal canonical strings, which chart rejected; S086 accepts MoneyAmount despite S084 integer/decimal-only aggregate metadata. Source/test correction reserved, NOT_RUN. Contract-fix source/test delivered locally at 839708e9; canonical decimal string validation by field precision, removes MoneyAmount, type regressions authored. Await coordinator review/integration; S084 prerequisite event absent, tests NOT_RUN. Local corrective source/test commit 839708e9 delivered; coordinator review/integration pending, tests NOT_RUN. Coordinator review found BigInt-to-double rounding can silently alter chart values; assigned exact representability guard and regression. S086 remains local until blocker fixed; no event. BigInt exact-conversion correction delivered locally at fff3a209; test covers exact 2^53 and rejects 2^53+1. Await coordinator review/integration; S084 registry prerequisite absent; tests NOT_RUN."
     },
     {
       "stage_id": "087",
@@ -2227,18 +2235,24 @@
       "stage_id": "086",
       "agent_id": "/root/w04_preflight_s098",
       "assignment_at": "2026-12-06T07:52:35+02:00",
-      "start_at": null,
-      "delivery_at": null,
+      "start_at": "2026-12-06T07:53:18+02:00",
+      "delivery_at": "2026-12-06T07:54:50+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T07:52:35+02:00",
+      "observed_at": "2026-12-06T07:55:06+02:00",
       "base_sha": "ec7f2b2fa6ab55b860e05886740c525d8681fb57",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
         "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
       ],
-      "disposition": "RESERVED_WAITING_FOR_AGENT_START",
-      "detail": "Make integer BigInt to chart double conversion fail closed if precision would be lost; add exact-boundary and inexact-large-integer authored regression cases. Keep changes only on these two S086 paths; do not run tests/checks/build/analyzer/formatter."
+      "disposition": "LOCAL_FIX_DELIVERED_COORDINATOR_REVIEW_PENDING",
+      "detail": "Added exact BigInt-to-double representability guard and test for 2^53 accepted / 2^53+1 rejected. Canonical decimal-string bounds/type validation from task 048 preserved. No tests/checks run.",
+      "delivery_sha": "fff3a209806255ebada15138d434c2197e8b511f",
+      "delivery_tree": "474bb3d8fbcd3ea57164bb367ff0a346a7b50bed",
+      "source_path": "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
+      "source_sha": "975ecb08a6609d62378cc5c190c4f51bc6951dd4",
+      "test_source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+      "test_source_sha": "0d57de30829946f461c6ea2f8063768121612d7c"
     },
     {
       "task_id": "W04-S085-METADATA-HANDOFF-REVIEW-055",
@@ -2653,24 +2667,24 @@
       },
       {
         "case_id": "S086-CORE06",
-        "key": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart::S086 rejects identity mismatches and overflowed finite Cartesian ranges",
+        "key": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart::fails closed when finite values overflow the Cartesian range",
         "stage_id": "086",
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
-        "test_name": "S086 rejects identity mismatches and overflowed finite Cartesian ranges",
-        "source_sha": "066eb3c32c5190f2cd599ed74af46bd322d99b02",
-        "source_ref": "git:6cde49dcdab5f82f466bea54ef973623a60e18fa/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "test_name": "fails closed when finite values overflow the Cartesian range",
+        "source_sha": "0d57de30829946f461c6ea2f8063768121612d7c",
+        "source_ref": "git:fff3a209806255ebada15138d434c2197e8b511f/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
         "new_or_materially_updated": true
       },
       {
         "case_id": "S086-UI06",
-        "key": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart::S086 renders negative values and enforces finite chart height bounds",
+        "key": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart::retains valid negative Cartesian values",
         "stage_id": "086",
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
-        "test_name": "S086 renders negative values and enforces finite chart height bounds",
-        "source_sha": "066eb3c32c5190f2cd599ed74af46bd322d99b02",
-        "source_ref": "git:6cde49dcdab5f82f466bea54ef973623a60e18fa/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "test_name": "retains valid negative Cartesian values",
+        "source_sha": "0d57de30829946f461c6ea2f8063768121612d7c",
+        "source_ref": "git:fff3a209806255ebada15138d434c2197e8b511f/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -2801,8 +2815,8 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
         "test_name": "binds chart, resolved package, report, and result identities",
-        "source_sha": "066eb3c32c5190f2cd599ed74af46bd322d99b02",
-        "source_ref": "git:6cde49dcdab5f82f466bea54ef973623a60e18fa/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "source_sha": "0d57de30829946f461c6ea2f8063768121612d7c",
+        "source_ref": "git:fff3a209806255ebada15138d434c2197e8b511f/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -2812,8 +2826,8 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
         "test_name": "accepts declared count and sum aggregates only",
-        "source_sha": "066eb3c32c5190f2cd599ed74af46bd322d99b02",
-        "source_ref": "git:6cde49dcdab5f82f466bea54ef973623a60e18fa/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "source_sha": "0d57de30829946f461c6ea2f8063768121612d7c",
+        "source_ref": "git:fff3a209806255ebada15138d434c2197e8b511f/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -3060,13 +3074,13 @@
       },
       {
         "case_id": "S086-CHART-TYPED-03",
-        "key": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart::projects typed decimal and currency aggregates to chart values",
+        "key": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart::accepts canonical decimal strings and typed integer sums",
         "stage_id": "086",
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
-        "test_name": "projects typed decimal and currency aggregates to chart values",
-        "source_sha": "066eb3c32c5190f2cd599ed74af46bd322d99b02",
-        "source_ref": "git:6cde49dcdab5f82f466bea54ef973623a60e18fa/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "test_name": "accepts canonical decimal strings and typed integer sums",
+        "source_sha": "0d57de30829946f461c6ea2f8063768121612d7c",
+        "source_ref": "git:fff3a209806255ebada15138d434c2197e8b511f/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -3076,8 +3090,8 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
         "test_name": "rejects malformed typed values and non-scalar group keys",
-        "source_sha": "066eb3c32c5190f2cd599ed74af46bd322d99b02",
-        "source_ref": "git:6cde49dcdab5f82f466bea54ef973623a60e18fa/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "source_sha": "0d57de30829946f461c6ea2f8063768121612d7c",
+        "source_ref": "git:fff3a209806255ebada15138d434c2197e8b511f/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -3087,8 +3101,8 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
         "test_name": "does not accept groups absent from the declared report grouping",
-        "source_sha": "066eb3c32c5190f2cd599ed74af46bd322d99b02",
-        "source_ref": "git:6cde49dcdab5f82f466bea54ef973623a60e18fa/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "source_sha": "0d57de30829946f461c6ea2f8063768121612d7c",
+        "source_ref": "git:fff3a209806255ebada15138d434c2197e8b511f/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -3529,6 +3543,94 @@
         "test_name": "S089-WORKFLOW-WRITE failure removes the partial temporary file",
         "source_sha": "fc58285506d8dc5c372318303430afe6eca7c63a",
         "source_ref": "git:8fdeb905addc2b4f88ef7d3dc4e3e676fed06249/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S086-META-ROUNDTRIP-01",
+        "key": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart::chart component configuration round-trips and rejects unsafe keys",
+        "stage_id": "086",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "test_name": "chart component configuration round-trips and rejects unsafe keys",
+        "source_sha": "0d57de30829946f461c6ea2f8063768121612d7c",
+        "source_ref": "git:fff3a209806255ebada15138d434c2197e8b511f/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S086-RESULT-DECIMAL-01",
+        "key": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart::projects values from the S083 decimal result shape",
+        "stage_id": "086",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "test_name": "projects values from the S083 decimal result shape",
+        "source_sha": "0d57de30829946f461c6ea2f8063768121612d7c",
+        "source_ref": "git:fff3a209806255ebada15138d434c2197e8b511f/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S086-BIGINT-EXACT-01",
+        "key": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart::rejects BigInt sums that cannot round-trip through chart doubles",
+        "stage_id": "086",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "test_name": "rejects BigInt sums that cannot round-trip through chart doubles",
+        "source_sha": "0d57de30829946f461c6ea2f8063768121612d7c",
+        "source_ref": "git:fff3a209806255ebada15138d434c2197e8b511f/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S086-DECIMAL-BOUNDS-01",
+        "key": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart::rejects noncanonical and overlong decimal result strings",
+        "stage_id": "086",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "test_name": "rejects noncanonical and overlong decimal result strings",
+        "source_sha": "0d57de30829946f461c6ea2f8063768121612d7c",
+        "source_ref": "git:fff3a209806255ebada15138d434c2197e8b511f/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S086-EMPTY-STATE-01",
+        "key": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart::returns explicit empty and invalid states without inventing data",
+        "stage_id": "086",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "test_name": "returns explicit empty and invalid states without inventing data",
+        "source_sha": "0d57de30829946f461c6ea2f8063768121612d7c",
+        "source_ref": "git:fff3a209806255ebada15138d434c2197e8b511f/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S086-PIE-SEMANTICS-01",
+        "key": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart::rejects pie data with negative values, one category, or no total",
+        "stage_id": "086",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "test_name": "rejects pie data with negative values, one category, or no total",
+        "source_sha": "0d57de30829946f461c6ea2f8063768121612d7c",
+        "source_ref": "git:fff3a209806255ebada15138d434c2197e8b511f/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S086-POINT-BOUND-01",
+        "key": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart::enforces the chart point bound",
+        "stage_id": "086",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "test_name": "enforces the chart point bound",
+        "source_sha": "0d57de30829946f461c6ea2f8063768121612d7c",
+        "source_ref": "git:fff3a209806255ebada15138d434c2197e8b511f/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S086-RESULT-IDENTITY-01",
+        "key": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart::rejects chart results from a different report identity",
+        "stage_id": "086",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "test_name": "rejects chart results from a different report identity",
+        "source_sha": "0d57de30829946f461c6ea2f8063768121612d7c",
+        "source_ref": "git:fff3a209806255ebada15138d434c2197e8b511f/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
         "new_or_materially_updated": true
       }
     ]
