@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T03:41:15+02:00",
+  "updated_at": "2026-12-06T03:45:53+02:00",
   "candidate": {
     "sha": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
     "tree": "0a500688d90a4595153e675cb63ccc3e8499991e"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T03:41:15+02:00",
+    "as_of": "2026-12-06T03:45:53+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T03:41:15+02:00",
-      "latest_progress": "B delivered source-only S083 metadata port as 634350a9 (2m32s, NOT_RUN); root has not yet applied a trusted active-extension metadata adapter. Wave04 request W04-S098-IDENTITY-001 acknowledged: keep local_identity_repository.dart claimed through session-bound job integration, then apply the one-key platform.records.share allowlist handoff as next serialized shared-file operation. Fresh commands/inbox read; no further requests.",
+      "observed_at": "2026-12-06T03:45:53+02:00",
+      "latest_progress": "Since the 03:41:15 checkpoint: B delivered S083 trusted metadata provider commit 634350a9, cherry-picked as 2ea76f49; C's S080 owner/access test commit 05d1e68e and root Core S076/S077 commits are in local candidate; native workflow files have been copied into the integration tree. Root added initial active-DocType aggregate metadata adapter to the store and hardened signout/migration test, but these are still uncommitted and not yet reviewed. Directives SHA read remains a8983386.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -71,7 +71,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:41:15+02:00",
+        "observed_at": "2026-12-06T03:45:53+02:00",
         "task_ar": "سلّم S078/S079 محلياً؛ الاختبارات لم تُشغّل، والربط المركزي متبقٍ.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
@@ -90,14 +90,14 @@
         "task_id": "W03-S083-AGGREGATE-METADATA-PORT-REVIEW-001",
         "attempt": 1,
         "stage": "083",
-        "started_at": "2026-12-06T03:37:52+02:00",
+        "started_at": null,
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:41:15+02:00",
+        "observed_at": "2026-12-06T03:45:53+02:00",
         "task_ar": "تم دمج عقود S082/S083؛ الربط التشغيلي والتدقيق التاريخي قيد الاستكمال.",
-        "latest_progress": "Delivered metadata-port source commit 634350a9; awaiting coordinator provider integration before final review.",
+        "latest_progress": "Metadata-port source commit 634350a9 was cherry-picked into local candidate as 2ea76f49; waiting for coordinator-owned trusted active-schema adapter before review.",
         "owned_paths": [
           "packages/ventio_core/lib/src/multiple_currencies.dart",
           "packages/ventio_core/test/stage082_multiple_currencies_test.dart",
@@ -119,8 +119,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:41:15+02:00",
-        "latest_progress": "S080 tests delivered locally at 05d1e68e; S081 waits until canonical S079/S080 events exist on main.",
+        "observed_at": "2026-12-06T03:45:53+02:00",
+        "latest_progress": "S080 owner/access test commit 05d1e68e is in local candidate; S081 remains blocked pending registry delivery events for S079/S080 on main.",
         "task_ar": "استأنف S080 في مساحة مستقلة؛ S081 ينتظر عقد المجدول.",
         "worktree": "/workspace/w03-s080-s081",
         "branch": "wave03-s080-s081",
@@ -132,8 +132,8 @@
       "status": "NONE",
       "message_ar": "لا قرار مطلوب؛ لا تزال Wave04 handoff W04-S095-S098 acknowledged ومجدولة بعد عملية S078/S079 المشتركة."
     },
-    "current_summary_ar": "سلّم B واجهة metadata موثوقة لـS083 محلياً. أقررت طلب Wave04 على ملف الهوية: يبقى محجوزاً حتى دمج هوية جلسة الوظائف، ثم أضيف مفتاح platform.records.share في العملية التالية.",
-    "next_step_ar": "استيراد commit واجهة S083، بناء metadata resolver من extension الفعالة وDocType/relationships، مراجعة الإغلاق وخدمة العملة، ثم إعادة تأسيس المرشح على main الحديث.",
+    "current_summary_ar": "أُدخلت واجهة S083 وS080 واختبارات الوصول وعقود S076/S077 إلى المرشح المحلي. أضفت resolver أولياً من metadata للامتداد النشط؛ التعديلات المشتركة لا تزال غير ملتزمة ولم تراجع بعد.",
+    "next_step_ar": "إكمال إنشاء مخطط workflow ومهايئات السجل، إكمال واجهة metadata للتجميع والتفويض، مراجعة كل ملفات المصدر، ثم إعادة التأسيس على main الحديث ودمج مستقل لكل مرحلة.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -181,7 +181,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T03:41:15+02:00",
+      "checked_at": "2026-12-06T03:45:53+02:00",
       "open_requests": [
         {
           "id": "W04-S083-001",
@@ -225,6 +225,15 @@
         "cause": "Coordinator exceeded the 180-second directive/inbox read cycle by 2 seconds while handling review follow-ups.",
         "work_stopped": false,
         "remediation": "Fresh directives and issue #41 read; telemetry published and cadence re-armed."
+      },
+      {
+        "id": "W03-I005",
+        "started_at": "2026-12-06T03:41:15+02:00",
+        "ended_at": "2026-12-06T03:45:53+02:00",
+        "duration_seconds": 278,
+        "cause": "Coordinator delayed next directive/inbox/checkpoint cycle while handling aggregate metadata and source integrations.",
+        "work_stopped": false,
+        "remediation": "Fresh directives and issue #41 read; checkpoint published and cadence re-armed."
       }
     ],
     "path_claims": [
@@ -869,10 +878,11 @@
         "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart",
         "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart"
       ],
-      "disposition": "LOCAL_SOURCE_DELIVERED_NOT_INTEGRATED_TESTS_NOT_RUN",
+      "disposition": "LOCAL_SOURCE_DELIVERED_NOT_MAIN_INTEGRATION_TESTS_NOT_RUN",
       "delivery_at": "2026-12-06T03:40:24+02:00",
       "delivery_sha": "634350a9beea77d721f87d55e96fd1a73f4603d0",
-      "elapsed_seconds": 152
+      "elapsed_seconds": 152,
+      "integration_at": "2026-12-06T03:41:??+02:00"
     },
     {
       "task_id": "W03-S080-OWNER-ACCESS-TEST-001",
