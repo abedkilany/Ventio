@@ -231,6 +231,7 @@ void main() {
       password: 'S085-local-owner-password-44!',
     );
     await store.installBundle(ExtensionBundle.fromJson(_reportBundleJson()));
+    await store.activate(w2Module);
     const scope = RecordScope(
       organizationId: 'org-s085',
       companyId: 'co-s085',
@@ -350,9 +351,11 @@ void main() {
       password: 'S085-local-owner-password-44!',
     );
     await store.installBundle(ExtensionBundle.fromJson(_targetBundleJson()));
+    await store.activate(_targetModule);
     await store.installBundle(
       ExtensionBundle.fromJson(_externalRelationshipBundleJson()),
     );
+    await store.activate(w2Module);
     final target = await store.getExtension(_targetModule);
     expect(target, isNotNull);
     expect(target!.isInstalled, isTrue);

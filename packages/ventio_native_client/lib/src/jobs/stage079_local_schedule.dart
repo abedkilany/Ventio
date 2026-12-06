@@ -457,7 +457,16 @@ final class LocalScheduleService {
 
   /// Converts eligible occurrences to S078 durable jobs. Enqueue keys are
   /// stable per schedule and UTC occurrence, making crash/restart retries safe.
-  Future<int> enqueueDue({int limit = 100}) async {
+  Future<int> enqueueDue({
+    int limit = 100,
+    bool Function()? isSessionCurrent,
+    bool Function()? canContinue,
+  }) async {
+    void requireCurrentSession() {
+      if (isSessionCurrent != null && !isSessionCurrent()) {
+        throw const LocalJobAuthorizationDenied();
+      }
+    }
     _transactions.ensureOpen();
     if (limit < 1 || limit > 1000) throw ArgumentError.value(limit, 'limit');
     final now = _clock().toUtc();
@@ -467,7 +476,9 @@ final class LocalScheduleService {
     late final ({LocalJobActor actor, List<Map<String, Object?>> rows}) selected;
     try {
       selected = await _transactions.runReadTransaction((tx) async {
+        requireCurrentSession();
         final actor = await _authorization.requireScheduleManagementWithin(tx);
+        requireCurrentSession();
         final rows = await tx.query(
           localSchedulesTableName,
           where: "workspace_id = ? AND owner_user_id = ? AND state = 'ACTIVE' AND next_run_utc <= ?",
@@ -483,10 +494,15 @@ final class LocalScheduleService {
     final selectedActor = selected.actor;
     var enqueued = 0;
     for (final row in selected.rows) {
+      if (canContinue != null && !canContinue()) break;
       try {
+        requireCurrentSession();
         final initial = _ScheduleRow.parse(row);
         final inserted = await _transactions.runRetryingWrite((tx) async {
+          requireCurrentSession();
+          if (canContinue != null && !canContinue()) return 0;
           final actor = await _authorization.requireScheduleManagementWithin(tx);
+          requireCurrentSession();
           _requireSameActor(selectedActor, actor);
           final fresh = await tx.query(
             localSchedulesTableName,
@@ -504,6 +520,7 @@ final class LocalScheduleService {
           );
           final occurrences = _dueOccurrences(current, now);
           for (final occurrence in occurrences) {
+            requireCurrentSession();
             final key = '${current.id}:${occurrence.toUtc().toIso8601String()}';
             final payload = _payloadForOccurrence(current, key, occurrence);
             await _jobQueue.enqueueWithin(
@@ -513,6 +530,7 @@ final class LocalScheduleService {
               idempotencyKey: key,
             );
           }
+          requireCurrentSession();
           final advanced = occurrences.isEmpty
               ? _nextAfterMiss(current, now)
               : _afterOccurrences(current, occurrences.last, now, occurrences.length);
@@ -532,6 +550,7 @@ final class LocalScheduleService {
             whereArgs: [current.id, actor.workspaceId, actor.userId, current.nextRunUtc.toIso8601String()],
           );
           if (changed != 1) throw const LocalScheduleException('SCHEDULE_CHANGED');
+          requireCurrentSession();
           return occurrences.length;
         });
         enqueued += inserted;
@@ -543,6 +562,9 @@ final class LocalScheduleService {
           rethrow;
         }
         if (error.code == 'SCHEDULE_CHANGED') continue;
+        if (isSessionCurrent != null && !isSessionCurrent()) {
+          throw const LocalScheduleException('SCHEDULE_SESSION_REVOKED');
+        }
         await _pauseDueSchedule(
           row['schedule_id'],
           selectedActor,
@@ -559,6 +581,9 @@ final class LocalScheduleService {
           // Unknown queue/storage failures stop this pass. They must not be
           // converted into successful schedule advancement or hidden retries.
           throw const LocalScheduleException('SCHEDULE_DISPATCH_UNAVAILABLE');
+        }
+        if (isSessionCurrent != null && !isSessionCurrent()) {
+          throw const LocalScheduleException('SCHEDULE_SESSION_REVOKED');
         }
         await _pauseDueSchedule(row['schedule_id'], selectedActor, scheduleCode, now);
         continue;

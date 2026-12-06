@@ -556,6 +556,8 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
       await widget.store.dispatchDueLocalSchedulesForeground(
         maxSchedules: 100,
         maxJobs: 5,
+        canContinue: () => mounted &&
+            WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
       );
       if (!identical(session, widget.store.authenticatedLocalSession)) {
         throw const LocalScheduleException('SCHEDULE_SESSION_REVOKED');

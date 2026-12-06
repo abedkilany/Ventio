@@ -133,7 +133,9 @@ void main() {
       password: 'S085-cross-module-owner-password-44!',
     );
     await store.installBundle(ExtensionBundle.fromJson(_targetBundle()));
+    await store.activate(_targetModule);
     await store.installBundle(ExtensionBundle.fromJson(_ownerBundle()));
+    await store.activate(w2Module);
 
     final member = await store.createLocalUser(
       username: 's085-member',
@@ -292,6 +294,23 @@ void main() {
     expect(result.rowCount, 1);
     expect(result.groups.single.aggregates, {'count': 1});
 
+    // S085-R03-SNAPSHOT01: reject a stale package identity even if its
+    // report shape and visible values would otherwise produce a result.
+    final bundle = await store.readInstalledBundle(w2Module);
+    final installedReport = bundle.reports.single;
+    final sourceDocType = bundle.docTypes.single;
+    await expectLater(
+      store.aggregates.execute(
+        moduleId: w2Module, docTypeName: sourceDocType.name, scope: _scope,
+        report: installedReport,
+        expectedPackageVersion: '0.0.1',
+        plan: installedReport.buildAggregatePlan(
+          suppliedValues: const {}, sourceDocType: sourceDocType,
+        ),
+      ),
+      throwsA(isA<ContractError>()),
+    );
+
     // S090-R04-STORE01: preview uses the same authorized store projection;
     // a requested record ID is not replaced with another visible record.
     final preview = await store.readLocalPrintPreviewSnapshot(
@@ -405,6 +424,8 @@ void main() {
 
     try {
       await store.installBundle(ExtensionBundle.fromJson(_ownerBundle()));
+      await store.activate(_targetModule);
+      await store.activate(w2Module);
     } on ContractError {
       return;
     } on ExtensionStoreException {

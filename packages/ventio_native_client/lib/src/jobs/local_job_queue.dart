@@ -351,7 +351,16 @@ final class LocalJobQueue {
     return LocalDurableJob.fromRow(row.single);
   }
 
-  Future<LocalJobRunResult> runNext({required String workerId}) async {
+  Future<LocalJobRunResult> runNext({
+    required String workerId,
+    bool Function()? isSessionCurrent,
+  }) async {
+    void requireCurrentSession() {
+      if (isSessionCurrent != null && !isSessionCurrent()) {
+        throw const LocalJobAuthorizationDenied();
+      }
+    }
+    requireCurrentSession();
     _transactions.ensureOpen();
     if (!_validOpaqueId(workerId)) {
       throw ArgumentError.value(workerId, 'workerId');
@@ -360,7 +369,9 @@ final class LocalJobQueue {
     _running = true;
     try {
       final job = await _transactions.runRetryingWrite((transaction) async {
+        requireCurrentSession();
         final actor = await _authorization.requireQueuePermissionWithin(transaction);
+        requireCurrentSession();
         _requireActor(actor);
         final now = _clock().toUtc();
         final nowIso = now.toIso8601String();
@@ -403,6 +414,7 @@ final class LocalJobQueue {
           whereArgs: [stored.id, 'PENDING', stored.attempts],
         );
         if (updated != 1) return null;
+        requireCurrentSession();
         return LocalDurableJob(
           id: stored.id,
           workspaceId: stored.workspaceId,
@@ -428,13 +440,16 @@ final class LocalJobQueue {
       }
       try {
         await _transactions.runRetryingWrite((transaction) async {
+          requireCurrentSession();
           await _requireLiveLease(transaction, job);
           await _authorization.reauthorizeWithin(transaction, job);
+          requireCurrentSession();
           await handler.executeWithin(
             transaction,
             job,
             idempotencyKey: job.idempotencyKey,
           );
+          requireCurrentSession();
           final completedAt = _clock().toUtc().toIso8601String();
           final updated = await transaction.update(
             localDurableJobsTableName,
@@ -450,6 +465,7 @@ final class LocalJobQueue {
             whereArgs: [job.id, 'LEASED', job.leaseToken],
           );
           if (updated != 1) throw const _LocalJobLeaseLost();
+          requireCurrentSession();
         });
         return LocalJobRunResult.completed;
       } on _LocalJobLeaseLost {

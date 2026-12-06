@@ -692,6 +692,7 @@ class LocalExtensionStore
   Future<List<LocalJobRunResult>> dispatchDueLocalSchedulesForeground({
     int maxSchedules = 100,
     int maxJobs = 20,
+    bool Function()? canContinue,
   }) async {
     final schedules = _requireSchedules();
     if (maxJobs < 1 || maxJobs > 20) {
@@ -699,11 +700,16 @@ class LocalExtensionStore
     }
     final session = _identity.authenticatedLocalSession;
     if (session == null) throw const LocalJobAuthorizationDenied();
-    await schedules.enqueueDue(limit: maxSchedules);
+    await schedules.enqueueDue(
+      limit: maxSchedules,
+      isSessionCurrent: () => identical(session, _identity.authenticatedLocalSession),
+      canContinue: canContinue,
+    );
     if (!identical(session, _identity.authenticatedLocalSession)) {
       throw const LocalJobAuthorizationDenied();
     }
-    return runLocalJobsForeground(maxJobs: maxJobs);
+    if (canContinue != null && !canContinue()) return const [];
+    return runLocalJobsForeground(maxJobs: maxJobs, canContinue: canContinue);
   }
 
   /// Shared read boundary for reports and print preview. No caller can supply
@@ -1552,6 +1558,7 @@ class LocalExtensionStore
   /// store. Startup and background timers never dispatch jobs.
   Future<List<LocalJobRunResult>> runLocalJobsForeground({
     int maxJobs = 5,
+    bool Function()? canContinue,
   }) async {
     _ensureOpen();
     if (maxJobs < 1 || maxJobs > 20) {
@@ -1567,11 +1574,13 @@ class LocalExtensionStore
     final session = _identity.authenticatedLocalSession;
     final results = <LocalJobRunResult>[];
     for (var index = 0; index < maxJobs; index++) {
+      if (canContinue != null && !canContinue()) break;
       if (!identical(session, _identity.authenticatedLocalSession)) {
         throw const LocalJobAuthorizationDenied();
       }
       final result = await queue.runNext(
         workerId: _identity.newLocalIdentityId(),
+        isSessionCurrent: () => identical(session, _identity.authenticatedLocalSession),
       );
       if (!identical(session, _identity.authenticatedLocalSession)) {
         throw const LocalJobAuthorizationDenied();
