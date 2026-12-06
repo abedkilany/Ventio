@@ -40,6 +40,29 @@ void main() {
     );
   });
 
+  test('ratio rejects operands from different currency contexts', () {
+    expect(
+      () => calculator.ratio(
+        result: AggregateQueryResult([
+          {
+            'sales': MoneyAmount(
+              currencyCode: 'USD',
+              decimalScale: 2,
+              minorUnits: BigInt.from(1000),
+            ),
+            'orders': MoneyAmount(
+              currencyCode: 'EUR',
+              decimalScale: 2,
+              minorUnits: BigInt.from(500),
+            ),
+          },
+        ]),
+        definition: Stage094RatioDefinition(numerator: 'sales', denominator: 'orders'),
+      ),
+      throwsA(isA<ContractError>()),
+    );
+  });
+
   test('trend preserves explicit period order and calculates deltas', () {
     final trend = calculator.trend(
       results: [

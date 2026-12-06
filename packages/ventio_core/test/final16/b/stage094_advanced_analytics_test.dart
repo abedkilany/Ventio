@@ -58,6 +58,25 @@ void main() {
     );
   });
 
+  test('pivot rejects a cross-product larger than the cell bound', () {
+    final groups = List.generate(
+      142,
+      (index) => <String, Object?>{
+        'region': 'region_$index',
+        'period': 'period_$index',
+        'orders': 1,
+      },
+    );
+
+    expect(
+      () => analytics.pivot(
+        input: AggregateQueryResult(groups),
+        plan: Stage094PivotPlan(rowKey: 'region', columnKey: 'period', measure: 'orders'),
+      ),
+      throwsA(isA<ContractError>()),
+    );
+  });
+
   test('pivot rejects unconverted or mixed currency cells', () {
     expect(
       () => analytics.pivot(
