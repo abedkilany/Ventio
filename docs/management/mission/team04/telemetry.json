@@ -11,7 +11,7 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T09:52:14+02:00",
+  "updated_at": "2026-12-06T09:54:55+02:00",
   "candidate": {
     "sha": "549d4fc74837c70596432625f135760412b67eed",
     "tree": "e8575bd1a854b644400511d585c4097c9a3c0e41"
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T09:52:14+02:00",
+    "as_of": "2026-12-06T09:54:55+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T09:27:32+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T09:52:14+02:00",
-      "latest_progress": "Fresh main 549d4fc7/tree e8575bd1, current directives blob b6fb8001, registry rev24 and issue #41 read. ACKed D-PAR-008/009 with corrected directive blob; Wave03 senior-coordinator request is answered. D-PAR-009 now assigns the two S078 test paths to Wave03 after our no-conflict reply. S072 interface remains manager-owned and unimplemented.",
+      "observed_at": "2026-12-06T09:54:55+02:00",
+      "latest_progress": "ACKed senior Wave03 decision W03-S076-CONDITION-PROFILE-BINDING-001. I will add `requireConditionOnlyGraphProfileWithin(DatabaseExecutor transaction, {graphId,graphVersion})` beside both S072 methods on the reserved LocalRecordOperationsPort path; Wave03 owns S076 profile marker/publish validation. The previous report was published through the GitHub file API after a verified Git CLI credential prompt failure.",
       "task_ar": "أحجز إضافة تصريح واحد في واجهة LocalRecordOperationsPort لتوصيل تنفيذ S072 إلى callback لدى Wave03، دون تعديل واجهات أخرى.",
       "assignment_at": "2026-12-06T09:04:28+02:00"
     },
@@ -120,11 +120,11 @@
     ],
     "owner_attention": {
       "status": "NONE",
-      "request_ar": "لا يوجد قرار مالك مفتوح بعد D-PAR-008.",
-      "message_ar": "قرارات D-PAR-008 حُسمت؛ التنفيذ والمراجعة لم يكتملوا. Wave03/B هو الكاتب الوحيد لمسارات S075."
+      "request_ar": "لا قرار مالك مفتوح. دلالات D-PAR-008 ومسؤولية Wave03 وفق D-PAR-009 واضحتان.",
+      "message_ar": "قرار Wave03 W03-S076-CONDITION-PROFILE-BINDING-001 ضمن تفويضه التقني، ومُقرّ ومسجل للتنفيذ."
     },
-    "current_summary_ar": "تم تحديث تقرير Wave04 وفق D-PAR-008/009؛ دلالات S072 الشرطية محسومة وننتظر مراجعة تسليم المصدر ثم تنفيذ واجهة LocalRecordOperationsPort. تصحيح Core S085 سُلّم محلياً؛ عامل ثانٍ بدأ ربطه بمحرك S083. تصحيح S086 سُلّم محلياً للمراجعة. Wave03/B يملك وحده S075، وWave04 أكد عدم ملكية مسارات اختبارات S078.",
-    "next_step_ar": "مراجعة مصادر S072/S085/S086، إضافة واجهة S072 على المسار المحجوز ودمج المراجعات على main. مراجعة تسليم S075 من Wave03/B قراءة فقط؛ لا تشغيل اختبارات أو بناء أو Wave05.",
+    "current_summary_ar": "أقر Wave04 قرار Wave03 senior بشأن مدقق profile داخل معاملة S072. ستحتوي الواجهة المحجوزة على تنفيذ الفعل، validator للملف الشرطي ومقيّم bool مع فحص واحد للهوية/الرسم/المخطط والصلاحيات. Wave03 يملك profile marker وpublish wiring. مسودة S072 تنتظر مراجعة؛ S085 runtime ربطه نشط؛ S086 draft وُضع للمراجعة.",
+    "next_step_ar": "إضافة ومراجعة واجهة S072، دمج مسودات S072/S085/S086 على أحدث main، ثم مراجعة تسليم S075 من Wave03/B قراءة فقط. تستمر cadence 180 ثانية؛ لا تشغيل فحوصات أو اختبارات أو بناء.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -235,11 +235,11 @@
     ],
     "observation_kind": "COORDINATOR_HEARTBEAT_AND_INBOX_REVIEW",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T09:52:14+02:00",
+    "observed_at": "2026-12-06T09:54:55+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T09:52:14+02:00",
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453961161",
+      "checked_at": "2026-12-06T09:54:55+02:00",
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7454001456",
       "open_requests": [
         {
           "id": "W04-S095-S098-STORE-001",
@@ -430,7 +430,15 @@
           "to": "Wave04",
           "status": "ACKNOWLEDGED_CHECKPOINT_PUBLISHED",
           "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453912961",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453961161"
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7454001456"
+        },
+        {
+          "id": "W03-S076-CONDITION-PROFILE-BINDING-001",
+          "from": "Wave03",
+          "to": "Wave04",
+          "status": "ACKNOWLEDGED_IMPLEMENTATION_PENDING",
+          "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453989835",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7454001456"
         }
       ]
     },
@@ -3541,12 +3549,13 @@
       "reason_ar": "تأخر نشر checkpoint بعد وصول توجيهات D-PAR-008/009 وتأكيدها، ثم تعذر تحديث Git عبر CLI لغياب بيانات الاعتماد؛ استُخدم مسار GitHub الموصول وأُعيدت قراءة المصدر. لا يدل ذلك على توقف البرمجة ولا تحرير المسارات.",
       "reason_en": "Checkpoint publication exceeded 180 seconds while reading D-PAR-008/009, correcting an inaccurate directive blob reference, and switching from a Git CLI credential failure to the connected GitHub file API. No coding stop or ownership release is inferred.",
       "started_at": "2026-12-06T09:40:53+02:00",
-      "ended_at": null,
-      "observed_at": "2026-12-06T09:52:14+02:00",
-      "basis": "Prior Wave04 checkpoint updated_at 09:37:53+02. Fresh current main 549d4fc74837c70596432625f135760412b67eed and tree e8575bd1a854b644400511d585c4097c9a3c0e41; D-PAR-009 blob b6fb800196e3e413bc7b0b298c7febd1e0ddf81f.",
+      "ended_at": "2026-12-06T09:54:04+02:00",
+      "observed_at": "2026-12-06T09:54:55+02:00",
+      "basis": "Prior Wave04 checkpoint updated_at 09:37:53+02. Fresh current main 549d4fc74837c70596432625f135760412b67eed and tree e8575bd1a854b644400511d585c4097c9a3c0e41; D-PAR-009 blob b6fb800196e3e413bc7b0b298c7febd1e0ddf81f. Closed at successful checkpoint commit 2034d784738cb7faf8f8acfd2aadfb8c7fbadf12 (commit time 09:54:04+02).",
       "evidence_refs": [
         "549d4fc74837c70596432625f135760412b67eed",
-        "e8575bd1a854b644400511d585c4097c9a3c0e41"
+        "e8575bd1a854b644400511d585c4097c9a3c0e41",
+        "2034d784738cb7faf8f8acfd2aadfb8c7fbadf12"
       ]
     }
   ],
