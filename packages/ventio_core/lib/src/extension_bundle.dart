@@ -364,6 +364,32 @@ class ExtensionBundle {
         'Local UI actions require a same-package target; record actions require the source DocType.',
       );
     }
+    final rawVersions = requireMap(
+      source['dependencyVersions'],
+      'dependencyVersions',
+    );
+    if (rawVersions.values.any((value) => value is! String)) {
+      throw const ContractError(
+        'INVALID_DEPENDENCY',
+        'Dependency versions must map extension IDs to minimum versions.',
+      );
+    }
+    final dependencyVersions = <String, String>{};
+    for (final entry in rawVersions.entries) {
+      final id = entry.key;
+      final minimum = entry.value as String;
+      if (!_moduleId.hasMatch(id) ||
+          id.length > 128 ||
+          id == manifest.moduleId ||
+          isReservedModuleId(id)) {
+        throw const ContractError(
+          'INVALID_DEPENDENCY',
+          'Invalid dependency ID.',
+        );
+      }
+      semverParts(minimum);
+      dependencyVersions[id] = minimum;
+    }
     final rawReports = source['reports'] ?? const <Object>[];
     if (rawReports is! List ||
         rawReports.length > ReportDefinition.maxReportsPerBundle) {
@@ -381,6 +407,8 @@ class ExtensionBundle {
             json,
             moduleId: manifest.moduleId,
             docTypes: docTypes,
+            dependencyModuleIds: dependencyVersions.keys.toSet(),
+            dependencyVersions: dependencyVersions,
           ),
         )
         .toList(growable: false);
@@ -617,32 +645,6 @@ class ExtensionBundle {
       }
     }
 
-    final rawVersions = requireMap(
-      source['dependencyVersions'],
-      'dependencyVersions',
-    );
-    if (rawVersions.values.any((value) => value is! String)) {
-      throw const ContractError(
-        'INVALID_DEPENDENCY',
-        'Dependency versions must map extension IDs to minimum versions.',
-      );
-    }
-    final dependencyVersions = <String, String>{};
-    for (final entry in rawVersions.entries) {
-      final id = entry.key;
-      final minimum = entry.value as String;
-      if (!_moduleId.hasMatch(id) ||
-          id.length > 128 ||
-          id == manifest.moduleId ||
-          isReservedModuleId(id)) {
-        throw const ContractError(
-          'INVALID_DEPENDENCY',
-          'Invalid dependency ID.',
-        );
-      }
-      semverParts(minimum);
-      dependencyVersions[id] = minimum;
-    }
     if (docTypes.any((type) {
       final layout = type.pageLayout;
       if (layout == null) return false;
