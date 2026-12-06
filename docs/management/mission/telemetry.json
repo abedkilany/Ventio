@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T08:39:47+02:00",
+  "updated_at": "2026-12-06T08:40:17+02:00",
   "candidate": {
     "sha": "998d935acb8880209fdcdfebd97280a46b83fc58",
     "tree": "7738fd8d85c113d2ec28e920e10d01695ff9307a"
@@ -26,18 +26,18 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T08:39:47+02:00",
+    "as_of": "2026-12-06T08:40:17+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
-      "task_id": "W03-S080-ADAPTER-REVIEW-058",
+      "task_id": "W03-S080-ADAPTER-REVIEW-060",
       "attempt": 1,
       "stage": "080",
-      "started_at": "2026-12-06T08:30:33+02:00",
+      "started_at": "2026-12-06T08:40:17+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T08:39:47+02:00",
-      "latest_progress": "B reports fail-closed defaults and authorization checks now authored in the isolated S078 queue/scheduler candidate: protected queue get/getByIdempotencyKey/claim/reclaim/enqueue and scheduler get/runDue now authorize before access/mutation; regression source cases added. Foreground runner store factory still omits callbacks and remains unable to dispatch; no shared path changed. No checks run. Exact first edit time remains unknown; active no later than 08:38:14.",
+      "observed_at": "2026-12-06T08:40:17+02:00",
+      "latest_progress": "C delivered S080 session-binding correction at 08:40:17 in commit e436df8ca5d3ed009bbb55f003d67b637316f616/tree e761a0b5ec621fb5f15010c4bc820e9d7bf66bcc; 155 seconds elapsed from 08:37:42. Only reserved adapter/test paths changed. A assigned source-only follow-up review before integration. B reports fail-closed auth guards/tests drafted on exact S078 paths; no checks run.",
       "task_ar": "إصلاح projection للحقول المعلنة ومطابقة appliedFilters، وإضافة حالات انحدار للمسارات المحجوزة؛ فحص إعادة حل read mask بعد الحوار. دون تشغيل.",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/tasks/local_task_models.dart",
@@ -51,7 +51,7 @@
         "slot": 1,
         "id": "/root/wave03_preflight_a",
         "status": "WAITING",
-        "task_id": "W03-S080-ADAPTER-REVIEW-058",
+        "task_id": "W03-S080-ADAPTER-REVIEW-060",
         "attempt": 1,
         "stage": "080",
         "started_at": "2026-12-06T08:32:27+02:00",
@@ -59,8 +59,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:35:45+02:00",
-        "task_ar": "مراجعة مستقلة لمحول الوصول واختباراته في commit 008cbc0110c7d51b14de98949ca5caf56736a470؛ دون تشغيل.",
+        "observed_at": "2026-12-06T08:40:17+02:00",
+        "task_ar": "مراجعة التحقق من تطابق جلسة المستخدم في adapter S080 والاختبارات الجديدة؛ دون تشغيل.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
         "latest_progress": "Independent S080 adapter source review completed 08:34:04; identified a possible in-flight session-switch TOCTOU and missing regression. Awaiting bounded correction.",
@@ -80,9 +80,9 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:39:47+02:00",
+        "observed_at": "2026-12-06T08:40:17+02:00",
         "task_ar": "إضافة تفويض إلزامي لجميع عمليات queue/scheduler التي تقرأ أو تكتسب lease أو تستعيد/تصرف jobs، واختبارات مصدرية للتغيير والجلسات.",
-        "latest_progress": "Fail-closed defaults and guards authored for protected queue/scheduler operations; source regressions added. Store foreground runner callsite left unchanged and blocked. No checks run; exact start time unknown.",
+        "latest_progress": "Source-only pass so far: exact four paths; queue/scheduler authorization fail-closed when omitted, existing auth callbacks guarded, scheduler checks inside processing transaction. Added stale-session tests (job stays LEASED/attempt1, schedule stays ACTIVE with no occurrence/job) and omitted-authorizer cases. No tests run.",
         "owned_paths": [
           "packages/ventio_core/test/stage077_approval_policy_test.dart"
         ],
@@ -92,7 +92,7 @@
       {
         "slot": 3,
         "id": "/root/wave03_preflight_c",
-        "status": "ACTIVE",
+        "status": "WAITING",
         "task_id": "W03-S080-ADAPTER-SESSION-FIX-059",
         "attempt": 1,
         "stage": "080",
@@ -101,8 +101,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:38:22+02:00",
-        "latest_progress": "Confirmed main 4a95110b and exact two-path parent reservation before editing; implementing session-change fail-closed correction and regression source only.",
+        "observed_at": "2026-12-06T08:40:17+02:00",
+        "latest_progress": "Delivered session-bound authorization update at 08:40:17 in local commit e436df8ca5d3ed009bbb55f003d67b637316f616/tree e761a0b5ec621fb5f15010c4bc820e9d7bf66bcc. Only two reserved paths changed; no checks run.",
         "task_ar": "معالجة سباق تبديل الجلسة في adapter S080 وإضافة انحدار مصدرية، دون تعديل خارج المسارين المحجوزين.",
         "worktree": "/workspace/w03-s080-s081",
         "branch": "wave03-s080-s081",
@@ -121,8 +121,8 @@
       "requested_at": "2026-12-06T07:47:16+02:00",
       "message_ar": "ما زالت قرارات Lead الثلاثة بشأن S076/S077/S078 مفتوحة، وأضيف طلب قرار توافق validator للحدث append-only 24 حتى يمكن تشغيل dashboard workflow. يواصل الفريق العمل المستقل."
     },
-    "current_summary_ar": "العامل B أضاف في مرشحه fail-closed authorization إلى عمليات queue/scheduler المحمية واختبارات رفض/جلسة قديمة. ترك Store runner غير مربوط بالتفويض، لذلك لن يصرف وظائف حتى تركيب موثوق؛ لم يلمس المسار المشترك. لا checks شُغّلت. العامل C يعالج سباق جلسة S080.",
-    "next_step_ar": "انتظار source candidate النهائي من B ثم مراجعة مستقلة لمسارات التفويض والتأكد من اختبار الفشل الافتراضي. استمرار مراجعة C لسباق الجلسة؛ لا دمج قبل المراجعة.",
+    "current_summary_ar": "تسلّمنا تحديث S080 من C في commit e436df8 (مدة 2m35s) لمعالجة تبديل الجلسة أثناء التفويض، ويجري إسناد مراجعة مستقلة قبل دمجه. B أضاف fail-closed authorizers واختبارات جلسات قديمة في مسارات S078 المحجوزة، ومراجعته الذاتية أولية. جميع الاختبارات NOT_RUN.",
+    "next_step_ar": "مراجعة A لتحديث S080؛ مراجعة coordinator المستقلة لتسليم B بعد اكتماله؛ لا تسليم S080 حتى أحداث تبعيات S076/S078.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -170,7 +170,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T08:39:47+02:00",
+      "checked_at": "2026-12-06T08:40:17+02:00",
       "open_requests": [
         {
           "id": "W03-S084-PROJECTION-SIGNATURE-040",
@@ -2650,7 +2650,7 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T08:39:47+02:00",
+      "observed_at": "2026-12-06T08:40:17+02:00",
       "base_sha": "2d30c871",
       "candidate_sha": "4e648525e6045284d7a9b1011db459eb773207a2",
       "owned_paths": [
@@ -2659,8 +2659,8 @@
         "packages/ventio_native_client/test/jobs/stage078_local_job_queue_test.dart",
         "packages/ventio_native_client/test/jobs/stage079_local_job_scheduler_test.dart"
       ],
-      "disposition": "IMPLEMENTATION_AUTH_GUARDS_AND_TESTS_DRAFTED_REVIEW_PENDING",
-      "evidence": "B reports fail-closed defaults in queue/scheduler. Queue get/getByIdempotencyKey/claimNext/reclaimExpired/enqueue authorize before access; scheduler get/runDue authorize before queries/transactions; other existing methods retain checks. Added denied/stale-session tests. Store foreground runner callsite left unchanged and blocked because trusted callbacks are absent; no runner activation. No checks run. Exact first edit timestamp unknown; work underway by 08:38:14 Beirut.",
+      "disposition": "SOURCE_FIX_AND_AUTH_TESTS_DRAFTED_REVIEW_PENDING",
+      "evidence": "B reports fail-closed defaults in queue/scheduler. Queue get/getByIdempotencyKey/claimNext/reclaimExpired/enqueue authorize before access; scheduler get/runDue authorize before queries/transactions; other existing methods retain checks. Added denied/stale-session tests. Store foreground runner callsite left unchanged and blocked because trusted callbacks are absent; no runner activation. No checks run. Exact first edit timestamp unknown; work underway by 08:38:14 Beirut. B source-only pass so far: exact four assigned/reserved paths; queue methods authorize before access, scheduler management and runDue authenticate before query/each processing transaction; omitted-authorizer defaults deny; stale-session tests assert no lease/occurrence state changes. No checks run.",
       "candidate_tree": "b515239b6c95082e024933e219e1d292bb86621d"
     },
     {
@@ -2692,19 +2692,43 @@
       "agent_id": "/root/wave03_preflight_c",
       "assignment_at": "2026-12-06T08:36:51+02:00",
       "start_at": "2026-12-06T08:37:42+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-06T08:40:17+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T08:38:22+02:00",
+      "observed_at": "2026-12-06T08:40:17+02:00",
       "base_sha": "008cbc0110c7d51b14de98949ca5caf56736a470",
-      "candidate_sha": "008cbc0110c7d51b14de98949ca5caf56736a470",
+      "candidate_sha": "e436df8ca5d3ed009bbb55f003d67b637316f616",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/tasks/local_task_target_access_adapter.dart",
         "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart"
       ],
       "parent_claim_id": "W03-S080-TARGET-ACCESS-ADAPTER-054",
-      "disposition": "IMPLEMENTING_SESSION_CHANGE_GUARD_AND_TESTS",
-      "evidence": "Fresh main 8fdf5a0f, latest Wave04 claims and issue #41 read; no cross-team overlap on the exact two paths. A review 08:32:27–08:34:04 found identity checked only before awaited auth/policy operations. Requested exact-session snapshot/fail-closed recheck before success, in-flight session-switch test, plus inactive/missing schema and malformed JSON coverage. Must report if existing interface cannot safely enforce; no cross-claim edits and no checks."
+      "disposition": "SOURCE_DELIVERED_AWAITING_INDEPENDENT_REVIEW",
+      "evidence": "C confirmed fresh main/reservation at 08:37:42 and delivered 08:40:17 (155 seconds) from base source commit 008cbc0110c7d51b14de98949ca5caf56736a470. Commit e436df8ca5d3ed009bbb55f003d67b637316f616/tree e761a0b5ec621fb5f15010c4bc820e9d7bf66bcc; only two assigned paths changed. Captures exact LocalWorkspaceSession object and rechecks after async authorization/schema/query/row-policy phases; new tests cover in-flight switch, inactive/missing schema, malformed JSON. No checks run.",
+      "duration_seconds": 155,
+      "candidate_tree": "e761a0b5ec621fb5f15010c4bc820e9d7bf66bcc"
+    },
+    {
+      "task_id": "W03-S080-ADAPTER-REVIEW-060",
+      "attempt": 1,
+      "stage_id": "080",
+      "agent_id": "/root/wave03_preflight_a",
+      "assignment_at": "2026-12-06T08:40:17+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T08:40:17+02:00",
+      "base_sha": "3ec0e225e8a5b6d2fed3d3ff29a2de8c3082fb88",
+      "candidate_sha": "e436df8ca5d3ed009bbb55f003d67b637316f616",
+      "candidate_tree": "e761a0b5ec621fb5f15010c4bc820e9d7bf66bcc",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/tasks/local_task_target_access_adapter.dart",
+        "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart"
+      ],
+      "parent_claim_id": "W03-S080-TARGET-ACCESS-ADAPTER-054",
+      "disposition": "ASSIGNED_WAITING_FOR_WORKER_ACK",
+      "evidence": "Independent source-only follow-up review after session-binding fix by C. Exact parent claim W03-S080-TARGET-ACCESS-ADAPTER-054 remains ACTIVE; no W04 overlap in latest checkpoint. Candidate e436df8; no checks."
     }
   ],
   "stage_times": {},
