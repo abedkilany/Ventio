@@ -2,7 +2,7 @@
 import copy
 import json
 import subprocess
-from sync_report import DATA, ROOT, SHA, require, stamp, structured_queue, project, finalize_active_projection
+from sync_report import DATA, ROOT, SHA, require, stamp, structured_queue, project, finalize_active_projection, validate_report_candidate
 from project_state import CENTRAL, apply_registry
 from build_dashboard import validate, write_atomically
 
@@ -73,9 +73,7 @@ def main():
     try:
         require(SHA.fullmatch(report),"Missing immutable secondary report")
         ledger=json.loads(git("show",report+":"+PATH))
-        candidate=ledger["candidate"]
-        subprocess.run(["git","merge-base","--is-ancestor",candidate["sha"],"HEAD"],cwd=ROOT,check=True)
-        require(git("rev-parse",candidate["sha"]+"^{tree}")==candidate["tree"],"Secondary candidate tree mismatch")
+        validate_report_candidate(ledger["candidate"])
         result=project_secondary(copy.deepcopy(data),cfg,ledger,report,registry)
         result["secondary_report_projection"]={"status":"current","report":report,"error":None}
     except (ValueError, KeyError, TypeError, AttributeError, OSError, RuntimeError, subprocess.CalledProcessError) as exc:
