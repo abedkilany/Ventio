@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T05:42:07+02:00",
+  "updated_at": "2026-12-06T05:47:12+02:00",
   "candidate": {
-    "sha": "52f9708686e379f4a462958e7503bf667ab105c2",
-    "tree": "5c903c95b8f6a5d72e4809a045d1672f49f49bd8"
+    "sha": "391c642bb8a9906015a6bc30a6fe1fe84cd7d40e",
+    "tree": "dc3459cf607f68482d5e505ad610dbb8141eaaf8"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "52f9708686e379f4a462958e7503bf667ab105c2",
-    "candidate_tree": "5c903c95b8f6a5d72e4809a045d1672f49f49bd8",
+    "candidate_sha": "391c642bb8a9906015a6bc30a6fe1fe84cd7d40e",
+    "candidate_tree": "dc3459cf607f68482d5e505ad610dbb8141eaaf8",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T05:42:07+02:00",
+    "as_of": "2026-12-06T05:47:12+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,42 +36,15 @@
       "started_at": "2026-12-06T04:55:12+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T05:42:07+02:00",
-      "latest_progress": "Fresh main/checkpoints/issue reviewed; reserved the exact new S083 real metadata/report-runner integration test path before authoring. Local resolver and report runner remain on source branch, tests not run.",
-      "task_ar": "ربط LocalSampleReportService بالمحرك typed والموديل المحفوظ؛ تفعيل joins من metadata المثبتة؛ لا تشغيل.",
+      "observed_at": "2026-12-06T05:47:12+02:00",
+      "latest_progress": "اكتمل محلياً مسار ReportDefinition للتفاصيل، executeReportDetails المقيّد بالتعريف، مهايئ joins من metadata المثبتة، وربط report runner لتقارير summary/detail. أُنشئ اختبار S083 تكاملي يستخدم LocalExtensionStore الحقيقي. المصدر قيد المراجعة، ولم يُشغّل أي اختبار أو تحقق.",
+      "task_ar": "دمج ومراجعة مصدر S083 يدوياً ثم ربط التفاصيل والتجميع من التعريف المثبت؛ لا تشغيل.",
       "owned_paths": [
-        "packages/ventio_core/lib/src/workflows.dart",
-        "packages/ventio_core/test/stage076_workflow_contract_test.dart",
-        "packages/ventio_core/test/stage077_approval_policy_test.dart",
-        "packages/ventio_native_client/lib/src/workflows/local_workflow_repository.dart",
-        "packages/ventio_native_client/lib/src/workflows/local_workflow_approval_repository.dart",
-        "packages/ventio_native_client/test/workflows/stage076_workflow_runtime_test.dart",
-        "packages/ventio_native_client/test/workflows/stage077_workflow_approvals_test.dart",
+        "packages/ventio_core/lib/src/report_metadata.dart",
+        "packages/ventio_core/test/all_tests.dart",
         "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
-        "packages/ventio_native_client/lib/src/app/app_composition.dart",
-        "packages/ventio_native_client/lib/src/workflows/local_workflow_session_access.dart",
-        "packages/ventio_native_client/lib/src/workflows/local_workflow_builder_page.dart",
-        "packages/ventio_native_client/test/workflows/stage076_workflow_builder_page_test.dart",
-        "packages/ventio_native_client/test/application_manager/stage078_local_job_store_migration_test.dart",
-        "packages/ventio_native_client/lib/main.dart",
-        "packages/ventio_native_client/test/application_manager/stage078_local_job_foreground_test.dart",
-        "packages/ventio_native_client/lib/src/identity/local_identity_repository.dart",
-        "packages/ventio_native_client/lib/src/jobs/local_job_queue.dart",
-        "packages/ventio_native_client/lib/src/jobs/local_job_scheduler.dart",
-        "packages/ventio_native_client/test/jobs/stage078_local_job_queue_test.dart",
-        "packages/ventio_native_client/test/jobs/stage079_local_job_scheduler_test.dart",
-        "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart",
-        "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart",
-        "packages/ventio_core/lib/src/metadata.dart",
-        "packages/ventio_core/lib/src/multiple_currencies.dart",
-        "packages/ventio_core/test/stage082_multiple_currencies_test.dart",
-        "packages/ventio_native_client/lib/src/records/local_multiple_currency_service.dart",
-        "packages/ventio_native_client/test/records/stage082_local_multiple_currency_service_test.dart",
-        "packages/ventio_native_client/test/application_manager/stage082_local_currency_store_test.dart",
-        "packages/ventio_native_client/lib/src/jobs/local_job_schema.dart",
-        "packages/ventio_native_client/lib/src/jobs/local_job_schedule_schema.dart",
-        "packages/ventio_native_client/lib/src/jobs/local_job_foreground_runner.dart",
-        "packages/ventio_native_client/lib/src/jobs/local_job_worker.dart"
+        "packages/ventio_native_client/lib/src/platform/applications/local_sample_report_service.dart",
+        "packages/ventio_native_client/test/records/stage083_local_aggregate_metadata_integration_test.dart"
       ]
     },
     "developers": [
@@ -144,8 +117,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "قرار Lead مطلوب لتخصيص واجهة تنفيذ S072 داخل transaction لأن Wave04 تملك local_record_repository.dart ضمن S098. لم يصل قرار عند قراءة issue #41 في 04:29:22+02؛ يستمر العمل المستقل."
     },
-    "current_summary_ar": "S082 مسجلة؛ S083 production joins/report runner قيد التنفيذ على فرع coordinator، مع حجز اختبار integration حقيقي من metadata المثبتة قبل الكتابة. S078 decision pending; S080/S081 wait.",
-    "next_step_ar": "إضافة اختبار محلي يثبت reference join عبر LocalExtensionStore الفعلي وdetail runner؛ مراجعة المصدر دون تشغيل ثم دمج على main.",
+    "current_summary_ar": "S082 مسجلة. S083 يضم model للتقارير التفصيلية، خدمة تفاصيل وصلاحيات، ربط summary typed، joins من metadata المثبتة، واختبار تكامل مصدره موجود؛ مراجعة المصدر جارية. S076/S078 بانتظار قرار Lead؛ S079/S080/S081 معتمدة على التبعيات وسجلات registry.",
+    "next_step_ar": "مراجعة اختبار S083 ومطابقة schema/permissions، ثم commit source بعد اكتمال المراجعة؛ لا اختبار أو بناء أو تحليل.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -193,7 +166,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T05:42:07+02:00",
+      "checked_at": "2026-12-06T05:47:12+02:00",
       "open_requests": [
         {
           "id": "W04-S087-S083-RESULT-CONTEXT-001",
@@ -275,6 +248,17 @@
         "cause": "Coordinator exceeded the 180-second checkpoint/inbox cycle while completing the assigned S078 source review and checking the incoming W04 S087 contract request.",
         "work_stopped": false,
         "remediation": "Re-read fresh directives, both checkpoints, registry, and issue #41; publish this heartbeat and continue."
+      },
+      {
+        "id": "W03-I020",
+        "scope": "Wave03 manager communication cadence",
+        "category": "CHECKPOINT_GAP",
+        "reason": "Coordinator exceeded 180-second checkpoint/inbox cycle while reviewing S083 source and reading current Lead directives.",
+        "started_at": "2026-12-06T05:42:07+02:00",
+        "ended_at": "2026-12-06T05:45:54+02:00",
+        "observed_at": "2026-12-06T05:45:54+02:00",
+        "duration_seconds": 227,
+        "evidence": "Fresh LEAD_DIRECTIVES, MISSION, Wave04 telemetry and issue #41 read at 05:45; product checks were not run."
       }
     ],
     "path_claims": [
@@ -355,9 +339,21 @@
           "packages/ventio_native_client/lib/src/identity/local_identity_repository.dart"
         ],
         "state": "ACTIVE"
+      },
+      {
+        "task_id": "W03-S083-METADATA-REPORT-INTEGRATION-012",
+        "stage_id": "083",
+        "paths": [
+          "packages/ventio_core/lib/src/report_metadata.dart",
+          "packages/ventio_core/test/all_tests.dart",
+          "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
+          "packages/ventio_native_client/lib/src/platform/applications/local_sample_report_service.dart",
+          "packages/ventio_native_client/test/records/stage083_local_aggregate_metadata_integration_test.dart"
+        ],
+        "state": "ACTIVE"
       }
     ],
-    "observed_at": "2026-12-06T04:29:22+02:00",
+    "observed_at": "2026-12-06T05:47:12+02:00",
     "tasks": [
       {
         "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
@@ -532,6 +528,19 @@
         "integration_at": null,
         "evidence": "afceb0ab48301357a5248b9d4a813202bf329c5f",
         "disposition": "WAITING_FOR_COORDINATOR_MAIN_INTEGRATION_BEFORE_FINAL_REVIEW"
+      },
+      {
+        "task_id": "W03-S083-METADATA-REPORT-INTEGRATION-012",
+        "attempt": 1,
+        "stage_id": "083",
+        "agent_id": "/root",
+        "assignment_at": "2026-12-06T04:55:12+02:00",
+        "start_at": "2026-12-06T04:55:12+02:00",
+        "delivery_at": null,
+        "review_at": null,
+        "integration_at": null,
+        "evidence": "Local uncommitted source and test in coordinator worktree; reviewed main ancestor 391c642bb8a9906015a6bc30a6fe1fe84cd7d40e",
+        "disposition": "SOURCE_REVIEW_IN_PROGRESS"
       }
     ],
     "stage_status": [
@@ -579,9 +588,9 @@
       },
       {
         "stage_id": "083",
-        "status": "AUDITING",
-        "updated_at": "2026-12-06T04:49:24+02:00",
-        "detail": "Core fix 6cff0a8a delivered locally with S083-CORE08, target must exist in AggregateSchema; coordinator review and combined integration pending."
+        "status": "IMPLEMENTING",
+        "updated_at": "2026-12-06T05:47:12+02:00",
+        "detail": "ReportDefinition includes bounded detail fields; S083 service uses trusted saved definitions for detail/summary with typed filters and same-module joins from installed metadata; source review in progress, no delivery event."
       }
     ],
     "decision_requests": [
@@ -1845,7 +1854,7 @@
   ],
   "test_source_inventory": {
     "complete": false,
-    "known_subtotal": 18,
+    "known_subtotal": 19,
     "total": null,
     "cases": [
       {
@@ -2078,6 +2087,19 @@
         "test_name": "Requester may cancel a pending request once; competing decisions remain rejected",
         "source_sha": "f3b8b777b203708536509e4a577234dd9c0209e6",
         "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage076_workflow_contract_test.dart",
+        "new_or_materially_updated": "NEW",
+        "result_status": "NOT_RUN",
+        "result_reason": "D-W02-010"
+      },
+      {
+        "case_id": "S083-NATIVE-INTEGRATION01",
+        "key": "packages/ventio_native_client/test/records/stage083_local_aggregate_metadata_integration_test.dart::S083-INTEGRATION01 resolves installed references and runs saved detail/summary reports",
+        "stage_id": "S083",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage083_local_aggregate_metadata_integration_test.dart",
+        "test_name": "S083-INTEGRATION01 resolves installed references and runs saved detail/summary reports",
+        "source_sha": "18133e0eba261fdba5956c1c0368ced44f54e91a",
+        "source_ref": "LOCAL_UNCOMMITTED:18133e0eba261fdba5956c1c0368ced44f54e91a",
         "new_or_materially_updated": "NEW",
         "result_status": "NOT_RUN",
         "result_reason": "D-W02-010"
