@@ -58,11 +58,11 @@ All authored regression sources remain **NOT_RUN**. No product tests, analyzer, 
 - Owner message receipt time was not separately exposed by the execution interface; start observation is the recorded clock anchor. The new 45-minute limit therefore ended no earlier than `2026-12-06T13:11:51Z`.
 - Manager active-work minutes were not instrumented separately. No wait/pause intervals were measured; no duration is inferred from Git timestamps.
 - Exact worker follow-up start/completion times were unavailable in the orchestration log view, as stated above.
-- Manager stop time: recorded immediately after the non-force GitHub preservation operation in the final timestamp update to this report. Worker/task and Git spans are not substituted for active work.
+- Manager source/registry work and the initial non-force GitHub preservation were complete at the observed post-push time `2026-12-06T13:02:39Z` (`15:02:39+02:00`). The only follow-up was this timestamp/reference correction to the closure, immediately pushed below. Worker/task and Git spans are not substituted for active work.
 
 ## GitHub preservation
 
-Source was pushed non-force to `origin/final16/integration-batch01` before registry changes. The four new events use the exact source candidate SHA/tree above, in sequence order 32–35. The final administrative closure commit and GitHub refs are recorded below after preservation.
+Source was pushed non-force to both `origin/final16/integration-batch01` and `origin/main`. The four new events use the exact source candidate SHA/tree above, in sequence order 32–35. The initial administrative closeout commit is `8789a9c051ea9081999197f78e319b244b520b8d`, tree `5487eacc19901f29116c00f88da2d1dbcac4af45`; both refs pointed to that commit after preservation. The timestamp/reference correction to this same closure is pushed as the final administrative update.
 
 ## Remaining actions
 
