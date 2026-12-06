@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T06:04:30+02:00",
+  "updated_at": "2026-12-06T06:05:22+02:00",
   "candidate": {
-    "sha": "833f50099c7ed4c6a468c145c91d9d64bb0d7ccb",
-    "tree": "5c3167f3c023197d9ad320930c2ed70203dc4e2e"
+    "sha": "6240cba7c918932a7dd16615fcea333aa6323b40",
+    "tree": "7cbc040a3e9dbf6b00d2cd1b0be318461e897ea0"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "833f50099c7ed4c6a468c145c91d9d64bb0d7ccb",
-    "candidate_tree": "5c3167f3c023197d9ad320930c2ed70203dc4e2e",
+    "candidate_sha": "6240cba7c918932a7dd16615fcea333aa6323b40",
+    "candidate_tree": "7cbc040a3e9dbf6b00d2cd1b0be318461e897ea0",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T06:04:30+02:00",
+    "as_of": "2026-12-06T06:05:22+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,7 +36,7 @@
       "started_at": "2026-12-06T04:55:12+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T06:04:30+02:00",
+      "observed_at": "2026-12-06T06:05:22+02:00",
       "latest_progress": "نقلت S083 إلى worktree نظيف مبني على main 833f5009: joins/record-ID guards، authorized aggregation service، report detail/summary runner، metadata adapter وLocalExtensionStore wiring. استُبعدت commits مختلطة لمراحل S076–S079. B بدأ مراجعة متكاملة للمرشح f8d9b444؛ لا تشغيل.",
       "task_ar": "مراجعة ودمج مصدر S083 بناء على تقرير العامل B؛ لا تشغيل.",
       "owned_paths": [
@@ -168,7 +168,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T06:04:30+02:00",
+      "checked_at": "2026-12-06T06:05:22+02:00",
       "open_requests": [
         {
           "id": "W04-S087-S083-RESULT-CONTEXT-001",
@@ -390,7 +390,7 @@
         "state": "ACTIVE"
       }
     ],
-    "observed_at": "2026-12-06T06:04:30+02:00",
+    "observed_at": "2026-12-06T06:05:22+02:00",
     "tasks": [
       {
         "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
