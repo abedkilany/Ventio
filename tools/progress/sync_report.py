@@ -604,7 +604,7 @@ def activate_wave(data, config, ledger):
     local = {s["id"]:s for s in data["stages"] if s["scope"]=="Local"}
     require(sum(s["status"] in CENTRAL for s in local.values()) == config["accepted_baseline"], "Changed acceptance baseline")
     remaining = [i for i, s in sorted(local.items(), key=lambda item: item[1].get("order", int(item[0]))) if s["status"] not in CENTRAL and not s.get("implementation_delivery")]
-    require((ids == remaining[:20] if main_active else len(ids)==20) and 0 < len(ids) <= 20 and len(set(ids))==len(ids) and all(i in local and local[i]["status"]=="NOT-STARTED" for i in ids), "Invalid new stage scope")
+    require((ids == remaining[:8] if main_active else len(ids)==20) and 0 < len(ids) <= (8 if main_active else 20) and len(set(ids))==len(ids) and all(i in local and local[i]["status"]=="NOT-STARTED" for i in ids), "Invalid new stage scope")
     require(set(config["stage_labels"])==set(ids), "Missing stage labels")
     data["owner_view"] = dict(version=1,wave_id=wave,stage_ids=ids,stage_labels=config["stage_labels"],
         as_of=config["authorized_at"],report_commit=config["initial_report"],report_branch=config["report_branch"],

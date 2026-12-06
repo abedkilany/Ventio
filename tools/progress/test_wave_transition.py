@@ -54,7 +54,8 @@ class TransitionTests(unittest.TestCase):
         data["owner_view"].update(manager={"status":"DONE"},developers=[{"slot":i,"status":"DONE"} for i in (1,2,3)])
         data["owner_view"]["telemetry"]["ledger"]["mission_activity"]["final_closure"]["status"]="PROGRAMMING_CLOSED_VERIFICATION_DEFERRED"
         cfg.update(ref_mode="MAIN_ACTIVE",report_branch="main",candidate_branch="main",programming_baseline=55,authorization="Synthetic owner approval")
-        ledger.update(updated_at=AT,runtime={"as_of":AT})
+        cfg.update(stage_ids=IDS[:8],stage_labels={i:i for i in IDS[:8]})
+        ledger.update(stage_ids=IDS[:8],updated_at=AT,runtime={"as_of":AT})
         activate_wave(data,cfg,ledger)
         self.assertEqual(data["owner_view"]["ref_mode"],"MAIN_ACTIVE")
         self.assertEqual(sum(s["status"]=="AUTO-VERIFIED" for s in data["stages"]),55)
@@ -64,12 +65,29 @@ class TransitionTests(unittest.TestCase):
         data,cfg,ledger=fixture()
         data["owner_view"].update(manager={"status":"DONE"},developers=[{"slot":i,"status":"DONE"} for i in (1,2,3)])
         cfg.update(ref_mode="MAIN_ACTIVE",report_branch="main",candidate_branch="main",programming_baseline=54,authorization="Synthetic approval")
-        ledger.update(updated_at=AT,runtime={"as_of":AT})
+        cfg.update(stage_ids=IDS[:8],stage_labels={i:i for i in IDS[:8]})
+        ledger.update(stage_ids=IDS[:8],updated_at=AT,runtime={"as_of":AT})
         with self.assertRaises(ValueError):
             activate_wave(data,cfg,ledger)
         cfg.update(programming_baseline=55,report_branch="reports/vads-wave-02")
         with self.assertRaises(ValueError):
             activate_wave(data,cfg,ledger)
+
+    def test_main_active_rejects_wrong_scope_and_accepts_final_tail(self):
+        data,cfg,ledger=fixture()
+        data["owner_view"].update(manager={"status":"DONE"},developers=[{"slot":i,"status":"DONE"} for i in (1,2,3)])
+        cfg.update(ref_mode="MAIN_ACTIVE",report_branch="main",candidate_branch="main",programming_baseline=55,authorization="Synthetic approval")
+        ledger.update(updated_at=AT,runtime={"as_of":AT})
+        for ids in (IDS, IDS[:7], IDS[1:9]):
+            bad=copy.deepcopy(cfg)
+            bad.update(stage_ids=ids,stage_labels={i:i for i in ids})
+            with self.assertRaises(ValueError):
+                activate_wave(copy.deepcopy(data),bad,dict(ledger,stage_ids=ids))
+        data["stages"]=[s for s in data["stages"] if int(s["id"])<=58]
+        tail=IDS[:3]
+        cfg.update(stage_ids=tail,stage_labels={i:i for i in tail})
+        activate_wave(data,cfg,dict(ledger,stage_ids=tail))
+        self.assertEqual(data["owner_view"]["stage_ids"],tail)
 
     def test_real_closed_snapshot_simulated_next_wave(self):
         data=json.loads(DATA.read_text(encoding="utf-8"))
@@ -77,7 +95,7 @@ class TransitionTests(unittest.TestCase):
         if old.get("ref_mode")!="PINNED_CLOSED_WAVE" or old["wave_id"]!="VADS-WAVE-02":
             self.skipTest("Wave02 closed snapshot only; no actual launch")
         before=copy.deepcopy(data)
-        ids=[f"{n:03}" for n in range(76,96)]
+        ids=[f"{n:03}" for n in range(76,84)]
         at="2026-12-06T02:00:00+02:00"
         cfg=dict(schema=1,ref_mode="MAIN_ACTIVE",wave_id="VADS-WAVE-03",previous_wave_id=old["wave_id"],stage_ids=ids,stage_labels={x:x for x in ids},report_branch="main",candidate_branch="main",base_sha=A,base_tree=B,accepted_baseline=55,programming_baseline=75,authorized_at=at,initial_report=A,authorization="Synthetic test only")
         ledger=dict(schema_version=1,wave_id=cfg["wave_id"],stage_ids=ids,updated_at=at,candidate=dict(sha=A,tree=B),mission_activity=dict(base_sha=A,base_tree=B),runtime=dict(as_of=at,manager=dict(status="ACTIVE"),developers=[dict(slot=n,id=None,status="UNKNOWN",stage=None,started_at=None) for n in (1,2,3)],owner_attention=dict(status="REQUIRED",message_ar="synthetic request"),current_summary_ar="synthetic",next_step_ar="synthetic"),stage_status=[dict(stage_id=x,status="IMPLEMENTING" if x=="076" else "NOT_STARTED",updated_at=at,detail="synthetic") for x in ids],tasks=[],stage_times={},interruptions=[],test_source_inventory=dict(complete=True,known_subtotal=0,total=0,cases=[]),result_ledger=dict(case_results=[]))
