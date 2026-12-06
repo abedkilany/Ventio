@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T08:50:05+02:00",
+  "updated_at": "2026-12-06T08:52:57+02:00",
   "candidate": {
     "sha": "45fcbc7a",
     "tree": "d2a1e39fe13b4e5f3854f1b09bd4020cba36f42f"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T08:50:05+02:00",
+    "as_of": "2026-12-06T08:52:57+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T08:43:17+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T08:50:05+02:00",
-      "latest_progress": "Integrated the reviewed S080 session-bound adapter and NOT_RUN tests as source commit 45fcbc7a on fresh main. Main advanced concurrently with dashboard-only changes; rebased cleanly over cb3348c3 without editing any dashboard/validator/workflow paths, then checkpointed telemetry. Posted concrete D-PAR-006 handoff on #41 comment 7453226116. S080 remains blocked pending canonical S076/S078; overall 77/99, accepted 55/99, tests NOT_RUN.",
+      "observed_at": "2026-12-06T08:52:57+02:00",
+      "latest_progress": "Integrated S080 session-bound adapter/test source and pushed checkpoints 93de2fe6, 5e975b2e. Wave04 ACKed S076 action-port handoff in #41 comment 7453238217 and will implement under exclusive local_record_repository.dart ownership. Posted S080 update 7453254294 and deferred W04 identity path pending S078 sessionId integration 7453269882. A delivered S077 Core metadata commit 9abf722b; C source review active. B delivered S078 queue/scheduler auth commit c01862a6; final source review active. No tests/checks run; total still 77/99, accepted 55/99.",
       "task_ar": "إصلاح projection للحقول المعلنة ومطابقة appliedFilters، وإضافة حالات انحدار للمسارات المحجوزة؛ فحص إعادة حل read mask بعد الحوار. دون تشغيل.",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/tasks/local_task_models.dart",
@@ -59,7 +59,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:49:48+02:00",
+        "observed_at": "2026-12-06T08:52:57+02:00",
         "task_ar": "إضافة allowRequesterDecision إلى transition metadata/serialization والتحقق، legacy false، واختبارات مصدرية.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
@@ -80,7 +80,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:49:48+02:00",
+        "observed_at": "2026-12-06T08:52:57+02:00",
         "task_ar": "إضافة تفويض إلزامي لجميع عمليات queue/scheduler التي تقرأ أو تكتسب lease أو تستعيد/تصرف jobs، واختبارات مصدرية للتغيير والجلسات.",
         "latest_progress": "Source-only pass so far: exact four paths; queue/scheduler authorization fail-closed when omitted, existing auth callbacks guarded, scheduler checks inside processing transaction. Added stale-session tests (job stays LEASED/attempt1, schedule stays ACTIVE with no occurrence/job) and omitted-authorizer cases. No tests run.",
         "owned_paths": [
@@ -101,7 +101,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:49:48+02:00",
+        "observed_at": "2026-12-06T08:52:57+02:00",
         "latest_progress": "Session-bound adapter correction integrated on main candidate 9a11580d; only two reserved paths. Source tests NOT_RUN. Can take next S080 independent task once paths are reserved.",
         "task_ar": "معالجة سباق تبديل الجلسة في adapter S080 وإضافة انحدار مصدرية، دون تعديل خارج المسارين المحجوزين.",
         "worktree": "/workspace/w03-s080-s081",
@@ -183,7 +183,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T08:43:17+02:00",
+      "checked_at": "2026-12-06T08:52:57+02:00",
       "open_requests": [
         {
           "id": "W03-S084-PROJECTION-SIGNATURE-040",
@@ -203,8 +203,8 @@
           "id": "W04-S098-IDENTITY-ALLOWLIST-HANDOFF-002",
           "from": "Wave04",
           "to": "Wave03",
-          "status": "ESCALATED_TO_LEAD",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451887178"
+          "status": "WAITING_FOR_W03_EXACT_PATH_RELEASE_AFTER_S078",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453269882"
         },
         {
           "id": "W04-S087-S083-RESULT-CONTEXT-001",
@@ -224,8 +224,8 @@
           "id": "W03-S076-W04-S072-TX-PORT-026",
           "from": "Wave03",
           "to": "Lead",
-          "status": "DECIDED_IMPLEMENTATION_PENDING",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453160954"
+          "status": "ACKNOWLEDGED_IMPLEMENTATION_ASSIGNED_W04",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453238217"
         },
         {
           "id": "W03-S078-JOB-HANDLER-SCOPE-001",
@@ -803,14 +803,14 @@
     {
       "stage_id": "077",
       "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T08:43:17+02:00",
-      "detail": "D-PAR-006 chose immutable version-pinned transition policy allowRequesterDecision, legacy defaults false. Wave03 implementing metadata and same-transaction resolver with source regressions; no delivery."
+      "updated_at": "2026-12-06T08:52:57+02:00",
+      "detail": "D-PAR-006 trusted policy source implementation delivered by A in Core workflows.dart commit 9abf722b; independent source review in progress. Legacy omission defaults false and serialization pins policy. Native same-transaction resolver/wiring remains pending; test path claim still held, tests NOT_RUN."
     },
     {
       "stage_id": "078",
       "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T08:43:17+02:00",
-      "detail": "D-PAR-006 chose bounded built-in S075 action dispatch handler using trusted S072/S075 boundary; code must be production-wired, idempotent and reauthorized. No delivery."
+      "updated_at": "2026-12-06T08:52:57+02:00",
+      "detail": "D-PAR-006 bounded S075 dispatch remains pending. B delivered queue/scheduler auth source candidate c01862a6, final independent source review active; not yet integrated on fresh main. Foreground runner remains inactive until trusted policy/effect wired. Tests NOT_RUN."
     },
     {
       "stage_id": "079",
@@ -2660,21 +2660,21 @@
       "agent_id": "/root/wave03_preflight_b",
       "assignment_at": "2026-12-06T08:29:00+02:00",
       "start_at": null,
-      "delivery_at": null,
+      "delivery_at": "2026-12-06T08:41:04+02:00",
       "review_at": null,
       "integration_at": null,
       "observed_at": "2026-12-06T08:40:17+02:00",
       "base_sha": "2d30c871",
-      "candidate_sha": "4e648525e6045284d7a9b1011db459eb773207a2",
+      "candidate_sha": "c01862a62b325d33eaae3de532553bef34017199",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/jobs/local_job_queue.dart",
         "packages/ventio_native_client/lib/src/jobs/local_job_scheduler.dart",
         "packages/ventio_native_client/test/jobs/stage078_local_job_queue_test.dart",
         "packages/ventio_native_client/test/jobs/stage079_local_job_scheduler_test.dart"
       ],
-      "disposition": "SOURCE_FIX_AND_AUTH_TESTS_DRAFTED_REVIEW_PENDING",
-      "evidence": "B reports fail-closed defaults in queue/scheduler. Queue get/getByIdempotencyKey/claimNext/reclaimExpired/enqueue authorize before access; scheduler get/runDue authorize before queries/transactions; other existing methods retain checks. Added denied/stale-session tests. Store foreground runner callsite left unchanged and blocked because trusted callbacks are absent; no runner activation. No checks run. Exact first edit timestamp unknown; work underway by 08:38:14 Beirut. B source-only pass so far: exact four assigned/reserved paths; queue methods authorize before access, scheduler management and runDue authenticate before query/each processing transaction; omitted-authorizer defaults deny; stale-session tests assert no lease/occurrence state changes. No checks run.",
-      "candidate_tree": "b515239b6c95082e024933e219e1d292bb86621d"
+      "disposition": "SOURCE_DELIVERED_FINAL_REVIEW_PENDING_NOT_RUN",
+      "evidence": "B delivered exact four queue/scheduler source/test paths in c01862a, based on candidate 4e648525; omitted authorizers deny by default, queue reads/claims/recovery and scheduler query/dispatch authorize before access, stale-session and omitted-authorizer tests added. B exact implementation start unknown, delivery 08:41:04+02; no estimated duration. Foreground runner remains inactive until trusted callbacks. Tests/checks NOT_RUN; final source review active.",
+      "candidate_tree": "4cbcd410bdada2183584c43afdf2b28f4ca2c935"
     },
     {
       "task_id": "W03-S080-ADAPTER-REVIEW-058",
@@ -2749,20 +2749,21 @@
       "attempt": 1,
       "stage_id": "077",
       "agent_id": "/root/wave03_preflight_a",
-      "assignment_at": "2026-12-06T08:43:17+02:00",
-      "start_at": null,
-      "delivery_at": null,
+      "assignment_at": "2026-12-06T08:44:35+02:00",
+      "start_at": "2026-12-06T08:44:35+02:00",
+      "delivery_at": "2026-12-06T08:50:23+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T08:43:17+02:00",
-      "base_sha": "6149f1cfb4dfd71d750fe7fd9a782cfcb0840423",
+      "observed_at": "2026-12-06T08:52:57+02:00",
+      "base_sha": "373e3e34192bfa4853f8b690d9b13762efdc8339",
       "owned_paths": [
-        "packages/ventio_core/lib/src/workflows.dart",
-        "packages/ventio_core/test/stage077_approval_policy_test.dart"
+        "packages/ventio_core/lib/src/workflows.dart"
       ],
       "parent_claim_id": "W03-S076-001",
-      "disposition": "ASSIGNED_WAITING_FOR_WORKER_ACK",
-      "evidence": "D-PAR-006 chose immutable version-pinned workflow transition metadata allowRequesterDecision; omitted/legacy defaults false, explicit true only via authorized validated workflow authoring/deployment. Exact paths are under active W03 core workflow claim W03-S076-001. Add validation/serialization and source regressions; no checks."
+      "disposition": "SOURCE_DELIVERED_REVIEW_PENDING_CORE_TEST_PATH_HELD",
+      "evidence": "A delivered immutable transition metadata: allowRequesterDecision is bool, serialized/pinned, legacy missing defaults false. Exact one Core source path. Test path packages/ventio_core/test/stage077_approval_policy_test.dart remains held by W03-S077-UUID-ID-TEST-037. A window 08:44:35–08:50:23+02 (348 s). No tests/checks run.",
+      "candidate_sha": "9abf722b41760834a6fed5793d28c4cf99edf517",
+      "duration_seconds": 348
     },
     {
       "task_id": "W03-S080-SESSION-FIX-INTEGRATION-064",
@@ -2786,6 +2787,25 @@
       "disposition": "INTEGRATED_REVIEWED_SOURCE_AND_TESTS_NOT_RUN_STAGE_BLOCKED",
       "duration_seconds": null,
       "evidence": "Integrated only two exact paths from reviewed source commit e436df8 on fresh main 373e3e34; exact integration duration was not separately timed. Adapter binds authorization to identical LocalWorkspaceSession across awaits; test source includes in-flight switch, missing/inactive schema, malformed JSON, row/scope/status/policy and same-transaction cases. Source review passed at 08:41:20–08:42:05+02. Tests NOT_RUN. Stage S080 remains blocked by canonical S076/S078 prerequisites; no registry event."
+    },
+    {
+      "task_id": "W03-S077-POLICY-METADATA-REVIEW-065",
+      "attempt": 1,
+      "stage_id": "077",
+      "agent_id": "/root/wave03_preflight_c",
+      "assignment_at": "2026-12-06T08:52:57+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T08:52:57+02:00",
+      "base_sha": "373e3e34192bfa4853f8b690d9b13762efdc8339",
+      "candidate_sha": "9abf722b41760834a6fed5793d28c4cf99edf517",
+      "owned_paths": [
+        "read-only review: packages/ventio_core/lib/src/workflows.dart"
+      ],
+      "disposition": "ASSIGNED_READ_ONLY_REVIEW_IN_PROGRESS",
+      "evidence": "Review default-false semantics, strict legacy deserialization and canonical pinned serialization; do not edit claimed test path; no checks."
     }
   ],
   "stage_times": {},
@@ -4116,6 +4136,6 @@
     "known_subtotal": 42,
     "complete": false
   },
-  "current_summary_ar": "تم دمج adapter S080 المصحح وربط التفويض بالجلسة في main candidate 45fcbc7a بعد مراجعة مصدرية ناجحة. أضيفت 10 حالات اختبار مصدرية وظلت NOT_RUN؛ S080 ما زالت محجوبة بتسليم S076/S078. عرضت على Wave04 واجهة S072 transaction-scoped في #41. لا يوجد تسليم جديد في registry؛ التقدم 77/99 والاعتماد المركزي 55/99.",
-  "next_step_ar": "إتمام handoff واجهة S072 لوِيف04 ومراجعة تكاملها؛ مواصلة S076 transaction callback/resolver وS077 policy/resolver؛ إكمال مراجعة/دمج S078 queue authorization ثم handler الفعلي؛ بعدها استئناف S079/S080. التحديث الدوري خلال 180 ثانية؛ الاختبارات NOT_RUN؛ Wave05 HOLD."
+  "current_summary_ar": "دُمج adapter S080 المصحح ومصدر 10 اختبارات NOT_RUN على main. Wave04 أقر واجهة S072 المعاملية في #41 وسيكتب local_record_repository.dart حصرياً. سلّم A سياسة allowRequesterDecision في Core (9abf722b)، ومراجعة المصدر جارية؛ سلّم B إصلاح تفويض queue/scheduler (c01862a6) ومراجعته النهائية جارية. S078 handler الفعلي وresolver الأصلي لـS077 ما زالا قيد التنفيذ؛ الإنجاز 77/99 والاعتماد 55/99.",
+  "next_step_ar": "إنهاء مراجعة Core S077 ودمجها على main مع اختبار مصدري بعد تحرير مساره؛ إنهاء مراجعة/دمج S078 auth ثم تخصيص S078 handler الحقيقي؛ تطوير S076 callback/action port بالتوازي مع Wave04، ثم resolver S077 وS079/S080. الحفاظ على heartbeat ≤180 ثانية؛ الاختبارات NOT_RUN؛ Wave05 HOLD."
 }
