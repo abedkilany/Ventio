@@ -11,35 +11,35 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T04:57:59+02:00",
+  "updated_at": "2026-12-06T05:00:58+02:00",
   "candidate": {
-    "sha": "64402b17ed34cc0e16911c86a5b74b35ddf7c804",
-    "tree": "65a80a1a3e5820e3990e7134bf0964c48889f5f9"
+    "sha": "da6fc0ba75804e33c21ef7942abe136aaf5e2f61",
+    "tree": "5d9ca0ec7662b7983f22dec5e59c4f66429d8c86"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "64402b17ed34cc0e16911c86a5b74b35ddf7c804",
-    "candidate_tree": "65a80a1a3e5820e3990e7134bf0964c48889f5f9",
+    "candidate_sha": "da6fc0ba75804e33c21ef7942abe136aaf5e2f61",
+    "candidate_tree": "5d9ca0ec7662b7983f22dec5e59c4f66429d8c86",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:57:59+02:00",
+    "as_of": "2026-12-06T05:00:58+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
-      "task_id": "W04-S084-CONTRACT-MAP-004",
+      "task_id": "W04-S087-CONTEXT-ADAPTER-004",
       "attempt": 1,
-      "stage": "084",
-      "started_at": "2026-12-06T04:51:33+02:00",
+      "stage": "087",
+      "started_at": "2026-12-06T05:00:58+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:57:59+02:00",
-      "latest_progress": "Fresh main 64402b17, both reports, D-PAR-005 a8983386, registry rev23 and issue #41 polled through latest W04 comments. S095 denied-add test 4aeec78 source-review passes. S084 mapping found shared-model mismatch (no detailFields/no detail rows); exact W03 handoff sent 7450330870. S087 filter/rate context request 7450308548 remains open. No stage deliveries claimed.",
-      "task_ar": "أعدّ خريطة عقد S084 واختباراته مع انتظار تسليم S083.",
-      "assignment_at": "2026-12-06T04:51:33+02:00"
+      "observed_at": "2026-12-06T05:00:58+02:00",
+      "latest_progress": "Fresh main da6fc0ba, both reports, D-PAR-005 a8983386, registry rev23 and issue #41 read. Wave03 ACK 7450340175 confirms Core AggregateQueryPlan filters/values paired with separate results; current/comparison plans stay caller-owned. S082 provides CurrencyRateSnapshot/CurrencyConversionResult. S087 plan/context adapter assigned on existing reserved paths. S084 detail rows remain unresolved. No checks.",
+      "task_ar": "أضيف عقد سياق typed للفترة والمقارنة والتحويل إلى S087، مع انتظار عقد صفوف التفاصيل المطلوب لـS084.",
+      "assignment_at": "2026-12-06T05:00:58+02:00"
     },
     "developers": [
       {
@@ -126,8 +126,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "اختبار رفض الإضافة في S095 اجتاز المراجعة المصدرية. طلبت من Wave03 عقد detailFields وصفوف التفاصيل في S083؛ طلب سياق الفترة وسعر التحويل في S087 مفتوح.",
-    "next_step_ar": "انتظار رد Wave03 على عقد S083 مع مواصلة الاختبارات/المراجعة في المسارات المحجوزة؛ مراجعة تنفيذ Windows لس089.",
+    "current_summary_ar": "أكد Wave03 عقد S083: الخطة والنتيجة لكل فترة منفصلتان، والتحويل عبر بيانات S082 صريحة. أبدأ تكييف S087؛ S084 التفاصيل ما زالت بلا عقد.",
+    "next_step_ar": "تنفيذ السياق typed لـS087 واختباراته، ومراجعة محول Windows لـS089؛ متابعة عقد detailFields وصفوف S084.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -178,11 +178,11 @@
     ],
     "observation_kind": "COORDINATOR_DELIVERY_REVIEW_HEARTBEAT",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T04:57:59+02:00",
+    "observed_at": "2026-12-06T05:00:58+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:57:59+02:00",
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450330870",
+      "checked_at": "2026-12-06T05:00:58+02:00",
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450359891",
       "open_requests": [
         {
           "id": "W04-S095-S098-STORE-001",
@@ -220,9 +220,9 @@
           "id": "W04-S087-S083-RESULT-CONTEXT-001",
           "from": "Wave04",
           "to": "Wave03",
-          "status": "OPEN",
+          "status": "ACKNOWLEDGED",
           "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450308548",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450308548"
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450359891"
         },
         {
           "id": "W04-S084-S083-DETAIL-ROWS-001",
@@ -240,8 +240,8 @@
     {
       "stage_id": "084",
       "status": "BLOCKED",
-      "updated_at": "2026-12-06T04:53:33+02:00",
-      "detail": "S082 integrated in Wave03 at e4affd62 and registry revision 23; S083 remains in progress without delivery event. Coordinator continues read-only S084 contract mapping."
+      "updated_at": "2026-12-06T05:00:58+02:00",
+      "detail": "S084 still needs a shared detailFields/detail-row result contract; exact W03 handoff 7450330870 remains open. No Core/shared paths edited by W04."
     },
     {
       "stage_id": "085",
@@ -257,9 +257,9 @@
     },
     {
       "stage_id": "087",
-      "status": "BLOCKED",
-      "updated_at": "2026-12-06T04:53:33+02:00",
-      "detail": "Local report-bound KPI draft d73e99b8 passes source review; tests NOT_RUN. S083/S084 registry prerequisites are absent; period execution and currency conversion provenance remain pending."
+      "status": "IMPLEMENTING",
+      "updated_at": "2026-12-06T05:00:58+02:00",
+      "detail": "W03 response confirms caller-owned AggregateQueryPlan/Result pairs for current and comparison periods plus explicit S082 CurrencyRateSnapshot/ConversionResult; coordinator adapting KPI on reserved paths. S083 implementation still not registry-delivered; no tests run."
     },
     {
       "stage_id": "088",
@@ -1286,6 +1286,26 @@
       "delivery_tree": "77a9146e39f2f2ad46516c54792debaba0deaa65",
       "test_source_path": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
       "test_source_sha": "2cc0c76ca03369891891bce09a49d90c9526cdca"
+    },
+    {
+      "task_id": "W04-S087-CONTEXT-ADAPTER-004",
+      "attempt": 1,
+      "stage_id": "087",
+      "agent_id": "/root",
+      "assignment_at": "2026-12-06T05:00:58+02:00",
+      "start_at": "2026-12-06T05:00:58+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T05:00:58+02:00",
+      "base_sha": "da6fc0ba75804e33c21ef7942abe136aaf5e2f61",
+      "worktree": "/workspace/Ventio-W04-s087-coordinator",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/application_runtime/stage087_report_kpi.dart",
+        "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart"
+      ],
+      "disposition": "ACTIVE",
+      "detail": "Adapt S087 to caller-owned typed AggregateQueryPlan/Result context for distinct periods and explicit S082 CurrencyRateSnapshot/ConversionResult. Use only reserved KPI source/test paths; no checks."
     }
   ],
   "stage_times": {
