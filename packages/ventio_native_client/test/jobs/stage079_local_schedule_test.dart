@@ -542,7 +542,10 @@ void main() {
     final queue = LocalJobQueue(
       transactions: transactions,
       authorization: auth,
-      handlers: const {'workflow.transition': _Handler()},
+      handlers: const {
+        'workflow.transition': _Handler(),
+        'report.scheduled': _Handler(),
+      },
       newId: () => 'job_${++id}',
       clock: () => now,
     );
@@ -576,6 +579,21 @@ void main() {
     expect(job.idempotencyKey, startsWith('$scheduleId:'));
     expect(job.payload['eventId'], job.idempotencyKey);
     expect(job.payload['occurredAtUtc'], now.toIso8601String());
+
+    final reportScheduleId = await service.create(
+      jobType: 'report.scheduled',
+      payload: const {'reportId': 'monthly_summary'},
+      idempotencyPrefix: 'report-once',
+      timeZoneId: 'Test/Zone',
+      firstOccurrenceLocal: DateTime(2026, 12, 6, 12),
+      missedRunPolicy: LocalMissedRunPolicy.runOnce,
+    );
+    expect(await service.enqueueDue(), 1);
+    final reportJob = (await queue.list())
+        .singleWhere((item) => item.jobType == 'report.scheduled');
+    expect(reportJob.payload['scheduleId'], reportScheduleId);
+    expect(reportJob.payload['eventId'], reportJob.idempotencyKey);
+    expect(reportJob.payload['occurredAtUtc'], now.toIso8601String());
 
     await expectLater(
       service.create(

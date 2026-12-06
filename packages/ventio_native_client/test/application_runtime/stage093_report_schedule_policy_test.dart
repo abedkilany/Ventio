@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ventio_native_client/src/application_runtime/stage093_report_schedule_policy.dart';
+import 'package:ventio_native_client/src/records/local_record_models.dart';
 
 void main() {
   final start = DateTime.utc(2026, 12, 6, 9);
@@ -12,6 +13,9 @@ void main() {
         reportVersion: '1.2.0',
         outputFormat: 'csv',
         destinationProfileId: 'monthly_reports',
+        scope: const RecordScope(
+          organizationId: 'org-1', companyId: 'co-1', branchId: 'br-1',
+        ),
         filters: const {'warehouse': 'north', 'includeInactive': false},
         retentionDays: 90,
       );
@@ -22,6 +26,15 @@ void main() {
       );
       expect(request.toPayload(), isNot(contains('userId')));
       expect(request.toPayload(), isNot(contains('destinationPath')));
+      final scheduledAt = DateTime.utc(2026, 12, 7, 9);
+      final occurrence = Stage093ReportScheduleRequest.fromJobPayload({
+        ...request.toPayload(),
+        'scheduleId': 'schedule-1',
+        'eventId': 'schedule-1:${scheduledAt.toIso8601String()}',
+        'occurredAtUtc': scheduledAt.toIso8601String(),
+      });
+      expect(occurrence.request.toPayload(), request.toPayload());
+      expect(occurrence.eventId, 'schedule-1:${scheduledAt.toIso8601String()}');
     });
 
     test('rejects unknown fields, raw paths and structured filter values', () {
@@ -31,6 +44,9 @@ void main() {
         reportVersion: '1.2.0',
         outputFormat: 'pdf',
         destinationProfileId: 'monthly_reports',
+        scope: const RecordScope(
+          organizationId: 'org-1', companyId: 'co-1', branchId: 'br-1',
+        ),
         filters: const {},
         retentionDays: 90,
       ).toPayload();
@@ -46,6 +62,9 @@ void main() {
           reportVersion: '1.2.0',
           outputFormat: 'pdf',
           destinationProfileId: '../outside',
+          scope: const RecordScope(
+            organizationId: 'org-1', companyId: 'co-1', branchId: 'br-1',
+          ),
           filters: const {},
           retentionDays: 90,
         ),
@@ -58,6 +77,9 @@ void main() {
           reportVersion: '1.2.0',
           outputFormat: 'pdf',
           destinationProfileId: 'monthly_reports',
+          scope: const RecordScope(
+            organizationId: 'org-1', companyId: 'co-1', branchId: 'br-1',
+          ),
           filters: const {'warehouse': ['north']},
           retentionDays: 90,
         ),
@@ -141,7 +163,7 @@ void main() {
       final first = timing.plan(now: start, applicationActive: true);
       final repeated = timing.plan(now: start, applicationActive: true);
 
-      expect(first.occurrenceKey('schedule-1'), 'schedule-1|${start.toIso8601String()}');
+      expect(first.occurrenceKey('schedule-1'), 'schedule-1:${start.toIso8601String()}');
       expect(repeated.occurrenceKey('schedule-1'), first.occurrenceKey('schedule-1'));
     });
 

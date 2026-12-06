@@ -784,6 +784,17 @@ final class LocalScheduleService {
     String idempotencyKey,
     DateTime occurrence,
   ) {
+    if (schedule.jobType == 'report.scheduled') {
+      // S093 uses this trusted occurrence identity for deterministic output,
+      // crash retry reconciliation, and schedule-owned retention. These values
+      // come from the persisted schedule row, never from UI payload fields.
+      return Map<String, Object?>.unmodifiable({
+        ...schedule.payload,
+        'scheduleId': schedule.id,
+        'eventId': idempotencyKey,
+        'occurredAtUtc': occurrence.toUtc().toIso8601String(),
+      });
+    }
     if (schedule.jobType != 'workflow.transition') return schedule.payload;
     return Map<String, Object?>.unmodifiable({
       ...schedule.payload,

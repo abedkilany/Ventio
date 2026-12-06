@@ -1,4 +1,5 @@
 import '../jobs/stage079_local_schedule.dart';
+import '../records/local_record_models.dart';
 
 /// Deterministic, bounded cadence and missed-run policy for local report
 /// schedules. Persistence, report authorization, export and lifecycle wiring
@@ -17,6 +18,7 @@ final class Stage093ReportScheduleRequest {
     required this.reportVersion,
     required this.outputFormat,
     required this.destinationProfileId,
+    required this.scope,
     required Map<String, Object?> filters,
     required this.retentionDays,
   }) : filters = Map<String, Object?>.unmodifiable(filters) {
@@ -30,6 +32,11 @@ final class Stage093ReportScheduleRequest {
         filters.values.any((value) => !_supportedFilterValue(value)) ||
         retentionDays < 0 || retentionDays > maximumRetentionDays) {
       throw const FormatException('Invalid scheduled report request.');
+    }
+    try {
+      scope.validate();
+    } on ArgumentError {
+      throw const FormatException('Invalid scheduled report scope.');
     }
   }
 
@@ -47,6 +54,7 @@ final class Stage093ReportScheduleRequest {
   /// durable job payload; the file publisher resolves it under an approved
   /// local root and rejects links/path traversal.
   final String destinationProfileId;
+  final RecordScope scope;
   final Map<String, Object?> filters;
   final int retentionDays;
 
@@ -56,6 +64,11 @@ final class Stage093ReportScheduleRequest {
     'reportVersion': reportVersion,
     'outputFormat': outputFormat,
     'destinationProfileId': destinationProfileId,
+    'scope': {
+      'organizationId': scope.organizationId,
+      'companyId': scope.companyId,
+      'branchId': scope.branchId,
+    },
     'filters': filters,
     'retentionDays': retentionDays,
   });
@@ -63,15 +76,24 @@ final class Stage093ReportScheduleRequest {
   static Stage093ReportScheduleRequest fromPayload(Map<String, Object?> payload) {
     const expected = {
       'moduleId', 'reportId', 'reportVersion', 'outputFormat',
-      'destinationProfileId', 'filters', 'retentionDays',
+      'destinationProfileId', 'filters', 'retentionDays', 'scope',
     };
     if (payload.length != expected.length ||
         !payload.keys.toSet().containsAll(expected)) {
       throw const FormatException('Invalid scheduled report payload.');
     }
     final rawFilters = payload['filters'];
+    final rawScope = payload['scope'];
     if (rawFilters is! Map || rawFilters.keys.any((key) => key is! String)) {
       throw const FormatException('Invalid scheduled report filters.');
+    }
+    if (rawScope is! Map || rawScope.keys.any((key) => key is! String) ||
+        rawScope.keys.toSet().length != 3 ||
+        !rawScope.keys.toSet().containsAll(const {
+          'organizationId', 'companyId', 'branchId',
+        }) ||
+        rawScope.values.any((value) => value is! String)) {
+      throw const FormatException('Invalid scheduled report scope.');
     }
     final values = <String, Object?>{};
     for (final entry in rawFilters.entries) {
@@ -89,8 +111,40 @@ final class Stage093ReportScheduleRequest {
       reportVersion: payload['reportVersion']! as String,
       outputFormat: payload['outputFormat']! as String,
       destinationProfileId: payload['destinationProfileId']! as String,
+      scope: RecordScope(
+        organizationId: rawScope['organizationId']! as String,
+        companyId: rawScope['companyId']! as String,
+        branchId: rawScope['branchId']! as String,
+      ),
       filters: values,
       retentionDays: retention,
+    );
+  }
+
+  static Stage093ScheduledReportOccurrence fromJobPayload(
+    Map<String, Object?> payload,
+  ) {
+    final scheduleId = payload['scheduleId'];
+    final eventId = payload['eventId'];
+    final occurredAtRaw = payload['occurredAtUtc'];
+    if (scheduleId is! String || !_identifier.hasMatch(scheduleId) ||
+        eventId is! String || occurredAtRaw is! String) {
+      throw const FormatException('Scheduled report occurrence is invalid.');
+    }
+    final occurredAt = DateTime.tryParse(occurredAtRaw);
+    if (occurredAt == null || !occurredAt.isUtc ||
+        eventId != '$scheduleId:${occurredAt.toIso8601String()}') {
+      throw const FormatException('Scheduled report occurrence is invalid.');
+    }
+    final definition = Map<String, Object?>.from(payload)
+      ..remove('scheduleId')
+      ..remove('eventId')
+      ..remove('occurredAtUtc');
+    return Stage093ScheduledReportOccurrence(
+      scheduleId: scheduleId,
+      eventId: eventId,
+      occurredAtUtc: occurredAt,
+      request: fromPayload(definition),
     );
   }
 
@@ -100,6 +154,20 @@ final class Stage093ReportScheduleRequest {
     String() => value.length <= 4096 && !value.contains('\u0000'),
     _ => false,
   };
+}
+
+final class Stage093ScheduledReportOccurrence {
+  const Stage093ScheduledReportOccurrence({
+    required this.scheduleId,
+    required this.eventId,
+    required this.occurredAtUtc,
+    required this.request,
+  });
+
+  final String scheduleId;
+  final String eventId;
+  final DateTime occurredAtUtc;
+  final Stage093ReportScheduleRequest request;
 }
 
 /// A fixed-interval report schedule snapshot. Times are normalized to UTC so
@@ -176,7 +244,7 @@ class LocalReportScheduleDecision {
     if (scheduled == null) {
       throw StateError('A skipped or inactive tick has no occurrence key.');
     }
-    return '$scheduleId|${scheduled.toUtc().toIso8601String()}';
+    return '$scheduleId:${scheduled.toUtc().toIso8601String()}';
   }
 }
 
