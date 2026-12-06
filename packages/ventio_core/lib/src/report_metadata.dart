@@ -1,4 +1,6 @@
 import 'contracts.dart';
+import 'data_aggregation.dart';
+import 'exact_decimal.dart';
 import 'metadata.dart';
 
 final RegExp _reportIdentifier = RegExp(r'^[a-z][a-z0-9_]{0,63}$');
@@ -137,6 +139,7 @@ class ReportCalculatedColumnDefinition {
     required this.operation,
     required this.left,
     required this.right,
+    required this.resultScale,
   });
 
   final String id;
@@ -145,10 +148,11 @@ class ReportCalculatedColumnDefinition {
   final String operation;
   final String left;
   final String right;
+  final int resultScale;
 
   factory ReportCalculatedColumnDefinition.fromJson(
     Map<String, dynamic> json, {
-    required Set<String> numericOperands,
+    required Map<String, int> numericOperandScales,
     required String labelNamespace,
   }) {
     _checkKeys(json, const {
@@ -171,11 +175,29 @@ class ReportCalculatedColumnDefinition {
         !_validMessageKey(labelKey) ||
         !labelKey.startsWith(labelNamespace) ||
         !const {'add', 'subtract', 'multiply', 'divide'}.contains(operation) ||
-        !numericOperands.contains(left) ||
-        !numericOperands.contains(right)) {
+        !numericOperandScales.containsKey(left) ||
+        !numericOperandScales.containsKey(right)) {
       throw const ContractError(
         'INVALID_REPORT',
         'A calculated column must have a namespaced label and supported numeric operands.',
+      );
+    }
+    final leftScale = numericOperandScales[left]!;
+    final rightScale = numericOperandScales[right]!;
+    final resultScale = switch (operation) {
+      'add' || 'subtract' => leftScale > rightScale ? leftScale : rightScale,
+      'multiply' => leftScale + rightScale,
+      // Division has an explicit fixed output precision and never rounds.
+      'divide' => 9,
+      _ => throw const ContractError(
+        'INVALID_REPORT',
+        'A calculated column operation is unsupported.',
+      ),
+    };
+    if (resultScale > 9) {
+      throw const ContractError(
+        'INVALID_REPORT',
+        'A calculated column exceeds the supported decimal precision.',
       );
     }
     return ReportCalculatedColumnDefinition(
@@ -185,7 +207,54 @@ class ReportCalculatedColumnDefinition {
       operation: operation,
       left: left,
       right: right,
+      resultScale: resultScale,
     );
+  }
+
+  num _evaluate(
+    Map<String, Object?> declaredOutputs,
+    Map<String, int> scales,
+  ) {
+    if (!declaredOutputs.containsKey(left) ||
+        !declaredOutputs.containsKey(right) ||
+        !scales.containsKey(left) ||
+        !scales.containsKey(right)) {
+      throw const ContractError(
+        'INVALID_REPORT',
+        'A calculated column requires declared numeric report outputs.',
+      );
+    }
+    final leftValue = declaredOutputs[left];
+    final rightValue = declaredOutputs[right];
+    if (leftValue == null || rightValue == null) {
+      throw const ContractError(
+        'INVALID_REPORT',
+        'A calculated column cannot consume a null output.',
+      );
+    }
+    try {
+      final leftRational = _reportRational(leftValue, scales[left]!);
+      final rightRational = _reportRational(rightValue, scales[right]!);
+      final result = switch (operation) {
+        'add' => leftRational.add(rightRational),
+        'subtract' => leftRational.subtract(rightRational),
+        'multiply' => leftRational.multiply(rightRational),
+        'divide' => leftRational.divide(rightRational),
+        _ => throw const ContractError(
+          'INVALID_REPORT',
+          'A calculated column operation is unsupported.',
+        ),
+      };
+      return ExactDecimal.fromScaledInteger(
+        result.quantize(resultScale, halfAwayFromZero: false),
+        resultScale,
+      );
+    } on FormatException {
+      throw const ContractError(
+        'INVALID_REPORT',
+        'A calculated column result is outside exact numeric bounds.',
+      );
+    }
   }
 
   Map<String, dynamic> toJson() => {
@@ -198,11 +267,40 @@ class ReportCalculatedColumnDefinition {
   };
 }
 
+ExactRational _reportRational(Object value, int scale) {
+  if (value is BigInt) {
+    if (scale != 0) {
+      throw const FormatException('Integer output has a decimal scale.');
+    }
+    return ExactRational.fromInteger(value);
+  }
+  if (value is int) return ExactRational.fromInteger(BigInt.from(value));
+  if (value is AggregateDecimal) {
+    if (value.scale < 0 || value.scale > 9 || value.scale != scale) {
+      throw const FormatException('Aggregate decimal scale is invalid.');
+    }
+    return ExactRational.fromInteger(value.coefficient).divide(
+      ExactRational.fromInteger(BigInt.from(10).pow(value.scale)),
+    );
+  }
+  if (value is String) {
+    final parsed = ExactRational.fromLiteral(value);
+    final scaled = parsed.quantize(scale, halfAwayFromZero: false);
+    return ExactRational.fromInteger(scaled).divide(
+      ExactRational.fromInteger(BigInt.from(10).pow(scale)),
+    );
+  }
+  if (value is num) return ExactRational.fromScaledJson(value, scale);
+  throw const FormatException('Report output is not a supported number.');
+}
+
 /// A saved report whose query shape is fixed by an approved extension package.
 class ReportDefinition {
   const ReportDefinition({
     required this.id,
     required this.docType,
+    this.moduleId,
+    this.schemaVersion = 1,
     required this.label,
     required this.labelKey,
     required this.filterFields,
@@ -210,6 +308,7 @@ class ReportDefinition {
     this.parameters = const <ReportParameterDefinition>[],
     this.calculatedColumns = const <ReportCalculatedColumnDefinition>[],
     this.relationshipFields = const <String>[],
+    this.relationshipJoinPath = const <String>[],
     required this.descending,
     this.reportType = 'summary',
     this.detailFields = const [],
@@ -218,6 +317,7 @@ class ReportDefinition {
   });
 
   static const maxReportsPerBundle = 32;
+  static const currentSchemaVersion = 1;
   static const maxFilters = 10;
   static const maxAggregates = 8;
   static const maxDetailFields = 32;
@@ -226,6 +326,8 @@ class ReportDefinition {
 
   final String id;
   final String docType;
+  final String? moduleId;
+  final int schemaVersion;
   final String label;
   final String labelKey;
   final List<String> filterFields;
@@ -238,6 +340,7 @@ class ReportDefinition {
   final List<ReportParameterDefinition> parameters;
   final List<ReportCalculatedColumnDefinition> calculatedColumns;
   final List<String> relationshipFields;
+  final List<String> relationshipJoinPath;
 
   factory ReportDefinition.fromJson(
     Map<String, dynamic> json, {
@@ -260,9 +363,12 @@ class ReportDefinition {
       'parameters',
       'calculatedColumns',
       'relationshipFields',
+      'relationshipJoinPath',
+      'schemaVersion',
     });
     final id = requireString(json, 'id');
     final docTypeName = requireString(json, 'docType');
+    final schemaVersion = json['schemaVersion'] ?? 1;
     final label = requireString(json, 'label');
     final labelKey = requireString(json, 'labelKey');
     final descending = json['descending'];
@@ -272,6 +378,9 @@ class ReportDefinition {
         label.trim().isEmpty ||
         label.length > 120 ||
         !_validMessageKey(labelKey) ||
+        schemaVersion is! int ||
+        schemaVersion < 1 ||
+        schemaVersion > currentSchemaVersion ||
         descending is! bool ||
         !labelKey.startsWith(_reportNamespace(moduleId))) {
       throw const ContractError('INVALID_REPORT', 'Invalid report metadata.');
@@ -426,16 +535,51 @@ class ReportDefinition {
       }
     }
 
-    final numericOperands = <String>{
-      if (reportType == 'detail')
-        for (final field in fields.values)
-          if (const {'integer', 'decimal'}.contains(field.type)) field.name,
-      if (reportType == 'summary' &&
-          groupBy != null &&
-          const {'integer', 'decimal'}.contains(fields[groupBy]?.type))
-        groupBy,
-      if (reportType == 'summary') ...aggregateIds,
-    };
+    final rawRelationshipJoinPath =
+        json['relationshipJoinPath'] ?? const <Object>[];
+    if (rawRelationshipJoinPath is! List ||
+        rawRelationshipJoinPath.length > maxAggregateJoinDepth ||
+        rawRelationshipJoinPath.any(
+          (value) => value is! String || !_reportIdentifier.hasMatch(value),
+        ) ||
+        rawRelationshipJoinPath.toSet().length !=
+            rawRelationshipJoinPath.length ||
+        relationshipFields.isEmpty != rawRelationshipJoinPath.isEmpty ||
+        relationshipFields.length > rawRelationshipJoinPath.length) {
+      throw const ContractError(
+        'INVALID_REPORT',
+        'Report relationships must name a bounded authorized join path.',
+      );
+    }
+    final relationshipJoinPath = rawRelationshipJoinPath.cast<String>();
+
+    final numericOperandScales = <String, int>{};
+    if (reportType == 'detail') {
+      for (final fieldName in detailFields) {
+        final field = fields[fieldName]!;
+        if (field.type == 'integer') numericOperandScales[fieldName] = 0;
+        if (field.type == 'decimal') {
+          numericOperandScales[fieldName] = field.precision!;
+        }
+      }
+    } else {
+      if (groupBy != null) {
+        final field = fields[groupBy]!;
+        if (field.type == 'integer') numericOperandScales[groupBy] = 0;
+        if (field.type == 'decimal') {
+          numericOperandScales[groupBy] = field.precision!;
+        }
+      }
+      for (final aggregate in aggregates) {
+        if (aggregate.operation == 'count') {
+          numericOperandScales[aggregate.id] = 0;
+        } else if (aggregate.operation == 'sum') {
+          final field = fields[aggregate.field!]!;
+          numericOperandScales[aggregate.id] =
+              field.type == 'integer' ? 0 : field.precision!;
+        }
+      }
+    }
     final rawCalculatedColumns =
         json['calculatedColumns'] ?? const <Object>[];
     if (rawCalculatedColumns is! List ||
@@ -445,34 +589,32 @@ class ReportDefinition {
         'Too many calculated columns.',
       );
     }
-    final calculatedColumns = rawCalculatedColumns
-        .map(
-          (value) => ReportCalculatedColumnDefinition.fromJson(
-            requireMap(value, 'calculatedColumns[]'),
-            numericOperands: numericOperands,
-            labelNamespace: _reportNamespace(moduleId),
-          ),
-        )
-        .toList(growable: false);
+    final calculatedColumns = <ReportCalculatedColumnDefinition>[];
     final outputIds = <String>{
       ...aggregateIds,
       ...detailFields,
       if (groupBy != null) groupBy,
     };
-    if (calculatedColumns
-            .map((column) => column.id)
-            .toSet()
-            .length !=
-        calculatedColumns.length ||
-        calculatedColumns.any((column) => outputIds.contains(column.id))) {
-      throw const ContractError(
-        'INVALID_REPORT',
-        'Calculated column IDs must be unique report output identifiers.',
+    for (final rawColumn in rawCalculatedColumns) {
+      final column = ReportCalculatedColumnDefinition.fromJson(
+        requireMap(rawColumn, 'calculatedColumns[]'),
+        numericOperandScales: numericOperandScales,
+        labelNamespace: _reportNamespace(moduleId),
       );
+      if (!outputIds.add(column.id)) {
+        throw const ContractError(
+          'INVALID_REPORT',
+          'Calculated column IDs must be unique report output identifiers.',
+        );
+      }
+      calculatedColumns.add(column);
+      numericOperandScales[column.id] = column.resultScale;
     }
     return ReportDefinition(
       id: id,
       docType: docTypeName,
+      moduleId: moduleId,
+      schemaVersion: schemaVersion,
       label: label,
       labelKey: labelKey,
       filterFields: List.unmodifiable(filters.cast<String>()),
@@ -485,12 +627,284 @@ class ReportDefinition {
       parameters: List.unmodifiable(parameters),
       calculatedColumns: List.unmodifiable(calculatedColumns),
       relationshipFields: List.unmodifiable(relationshipFields),
+      relationshipJoinPath: List.unmodifiable(relationshipJoinPath),
     );
+  }
+
+  /// Validates typed values and binds parameter IDs to declared filter fields.
+  /// Legacy definitions without parameters continue to accept field-keyed
+  /// filters. Values are checked with the active DocType field constraints.
+  Map<String, Object?> resolveParameterFilters({
+    required Map<String, Object?> suppliedValues,
+    required DocTypeDefinition sourceDocType,
+  }) {
+    _requireSourceDocType(sourceDocType);
+    final fields = <String, FieldDefinition>{};
+    for (final field in sourceDocType.fields) {
+      if (fields.containsKey(field.name)) {
+        throw const ContractError(
+          'INVALID_REPORT',
+          'The report source schema contains duplicate fields.',
+        );
+      }
+      fields[field.name] = field;
+    }
+    final allowedFields = filterFields.toSet();
+    final resolved = <String, Object?>{};
+
+    if (parameters.isEmpty) {
+      if (suppliedValues.length > maxFilters ||
+          suppliedValues.keys.any((name) => !allowedFields.contains(name))) {
+        throw const ContractError(
+          'INVALID_REPORT',
+          'Runtime filters must use the declared report fields.',
+        );
+      }
+      for (final entry in suppliedValues.entries) {
+        _validateParameterValue(fields[entry.key], entry.value);
+        resolved[entry.key] = entry.value;
+      }
+      return Map.unmodifiable(resolved);
+    }
+
+    final parametersById = {for (final parameter in parameters) parameter.id: parameter};
+    if (suppliedValues.length > maxParameters ||
+        suppliedValues.keys.any((id) => !parametersById.containsKey(id))) {
+      throw const ContractError(
+        'INVALID_REPORT',
+        'Runtime values must use declared report parameter IDs.',
+      );
+    }
+    for (final parameter in parameters) {
+      if (!suppliedValues.containsKey(parameter.id)) {
+        if (parameter.required) {
+          throw const ContractError(
+            'INVALID_REPORT',
+            'A required report parameter is missing.',
+          );
+        }
+        continue;
+      }
+      final field = fields[parameter.field];
+      if (!allowedFields.contains(parameter.field) ||
+          field == null ||
+          field.type != parameter.type) {
+        throw const ContractError(
+          'INVALID_REPORT',
+          'A report parameter no longer matches its active source field.',
+        );
+      }
+      final value = suppliedValues[parameter.id];
+      _validateParameterValue(field, value);
+      resolved[parameter.field] = value;
+    }
+    return Map.unmodifiable(resolved);
+  }
+
+  static void _validateParameterValue(FieldDefinition? field, Object? value) {
+    if (field == null ||
+        value == null ||
+        field.type == 'table' ||
+        field.type == 'currency' ||
+        field.validate(value) != null) {
+      throw const ContractError(
+        'INVALID_REPORT',
+        'A report parameter value does not match its declared field type.',
+      );
+    }
+  }
+
+  void _requireSourceDocType(DocTypeDefinition sourceDocType) {
+    if (schemaVersion != currentSchemaVersion ||
+        sourceDocType.name != docType ||
+        (moduleId != null && sourceDocType.moduleId != moduleId)) {
+      throw const ContractError(
+        'INVALID_REPORT',
+        'Runtime report schema does not match its declared package and DocType.',
+      );
+    }
+  }
+
+  /// Turns validated runtime values into filters for the existing typed
+  /// aggregate engine. It does not resolve joins or bypass their authorization.
+  List<AggregateFilter> buildAggregateFilters({
+    required Map<String, Object?> suppliedValues,
+    required DocTypeDefinition sourceDocType,
+    required String sourceTable,
+  }) {
+    if (!_reportIdentifier.hasMatch(sourceTable)) {
+      throw const ContractError('INVALID_REPORT', 'Invalid report source table.');
+    }
+    final values = resolveParameterFilters(
+      suppliedValues: suppliedValues,
+      sourceDocType: sourceDocType,
+    );
+    return List.unmodifiable([
+      for (final entry in values.entries)
+        AggregateFilter(
+          field: AggregateFieldRef(
+            table: sourceTable,
+            field: _aggregateFieldName(entry.key),
+          ),
+          equals: entry.value,
+        ),
+    ]);
+  }
+
+  /// Builds the report's bounded summary plan. [relationshipJoinPath] is only
+  /// a list of IDs; the existing authorized aggregate metadata and executor
+  /// must resolve and authorize every join before reading rows.
+  AggregateQueryPlan buildAggregatePlan({
+    required Map<String, Object?> suppliedValues,
+    required DocTypeDefinition sourceDocType,
+  }) {
+    _requireSourceDocType(sourceDocType);
+    if (reportType != 'summary') {
+      throw const ContractError(
+        'INVALID_REPORT',
+        'Detail reports do not produce aggregate query plans.',
+      );
+    }
+    final sourceTable = docType.toLowerCase();
+    final usedIds = aggregates.map((aggregate) => aggregate.id).toSet();
+    var groupKeyId = 'ventio_group';
+    while (usedIds.contains(groupKeyId)) {
+      groupKeyId = '${groupKeyId}_';
+    }
+    return AggregateQueryPlan(
+      sourceTable: sourceTable,
+      joinPath: relationshipJoinPath,
+      filters: buildAggregateFilters(
+        suppliedValues: suppliedValues,
+        sourceDocType: sourceDocType,
+        sourceTable: sourceTable,
+      ),
+      groupBy: groupBy == null
+          ? const []
+          : [
+              AggregateGroupKey(
+                id: groupKeyId,
+                field: AggregateFieldRef(
+                  table: sourceTable,
+                  field: _aggregateFieldName(groupBy!),
+                ),
+              ),
+            ],
+      measures: [
+        for (final aggregate in aggregates)
+          AggregateMeasure(
+            id: aggregate.id,
+            operation: switch (aggregate.operation) {
+              'count' => AggregateOperation.count,
+              'sum' => AggregateOperation.sum,
+              _ => throw const ContractError(
+                'INVALID_REPORT',
+                'A report aggregate operation is unsupported.',
+              ),
+            },
+            field: aggregate.field == null
+                ? null
+                : AggregateFieldRef(
+                    table: sourceTable,
+                    field: _aggregateFieldName(aggregate.field!),
+                  ),
+          ),
+      ],
+    );
+  }
+
+  /// Evaluates formulas only against the exact outputs declared by this
+  /// report. In detail mode, undeclared source fields are rejected even when
+  /// the caller happens to have them in memory.
+  Map<String, Object?> evaluateCalculatedColumns({
+    required Map<String, Object?> declaredOutputs,
+    required DocTypeDefinition sourceDocType,
+  }) {
+    _requireSourceDocType(sourceDocType);
+    final fields = {for (final field in sourceDocType.fields) field.name: field};
+    final outputScales = <String, int>{};
+    final declaredBaseOutputs = <String>{};
+    if (reportType == 'detail') {
+      declaredBaseOutputs.addAll(detailFields);
+      for (final fieldName in detailFields) {
+        final field = fields[fieldName];
+        if (field == null) {
+          throw const ContractError(
+            'INVALID_REPORT',
+            'A declared detail output is missing from the active source schema.',
+          );
+        }
+        if (field.type == 'integer') outputScales[fieldName] = 0;
+        if (field.type == 'decimal') outputScales[fieldName] = field.precision!;
+        final value = declaredOutputs[fieldName];
+        if (value != null && field.validate(value) != null) {
+          throw const ContractError(
+            'INVALID_REPORT',
+            'A detail report output does not match its declared field type.',
+          );
+        }
+      }
+    } else {
+      declaredBaseOutputs.addAll(aggregates.map((aggregate) => aggregate.id));
+      if (groupBy != null) declaredBaseOutputs.add(groupBy!);
+      if (groupBy != null && fields[groupBy]?.type == 'integer') {
+        outputScales[groupBy!] = 0;
+      } else if (groupBy != null && fields[groupBy]?.type == 'decimal') {
+        outputScales[groupBy!] = fields[groupBy]!.precision!;
+      }
+      if (groupBy != null) {
+        final field = fields[groupBy]!;
+        final value = declaredOutputs[groupBy];
+        if (value != null && field.validate(value) != null) {
+          throw const ContractError(
+            'INVALID_REPORT',
+            'A report group output does not match its declared field type.',
+          );
+        }
+      }
+      for (final aggregate in aggregates) {
+        if (aggregate.operation == 'count') {
+          outputScales[aggregate.id] = 0;
+        } else if (aggregate.field != null) {
+          final field = fields[aggregate.field];
+          if (field == null || !{'integer', 'decimal'}.contains(field.type)) {
+            throw const ContractError(
+              'INVALID_REPORT',
+              'A calculated aggregate output no longer matches its source field.',
+            );
+          }
+          outputScales[aggregate.id] =
+              field.type == 'integer' ? 0 : field.precision!;
+        }
+      }
+    }
+    if (!declaredOutputs.keys.toSet().containsAll(declaredBaseOutputs) ||
+        declaredOutputs.keys.any((key) => !declaredBaseOutputs.contains(key))) {
+      throw const ContractError(
+        'INVALID_REPORT',
+        'Calculated columns accept only the report’s declared output fields.',
+      );
+    }
+    final result = <String, Object?>{...declaredOutputs};
+    for (final column in calculatedColumns) {
+      if (result.containsKey(column.id) ||
+          !outputScales.containsKey(column.left) ||
+          !outputScales.containsKey(column.right)) {
+        throw const ContractError(
+          'INVALID_REPORT',
+          'A calculated column references a non-output or duplicate identifier.',
+        );
+      }
+      result[column.id] = column._evaluate(result, outputScales);
+      outputScales[column.id] = column.resultScale;
+    }
+    return Map.unmodifiable(result);
   }
 
   Map<String, dynamic> toJson() => {
         'id': id,
         'docType': docType,
+        'schemaVersion': schemaVersion,
         'label': label,
         'labelKey': labelKey,
         'filters': filterFields,
@@ -509,6 +923,8 @@ class ReportDefinition {
               .toList(),
         if (relationshipFields.isNotEmpty)
           'relationshipFields': relationshipFields,
+        if (relationshipJoinPath.isNotEmpty)
+          'relationshipJoinPath': relationshipJoinPath,
       };
 }
 
@@ -524,6 +940,13 @@ void _checkKeys(Map<String, dynamic> json, Set<String> allowed) {
 bool _validMessageKey(String value) =>
     RegExp(r'^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2,}$').hasMatch(value) &&
     value.length <= 200;
+
+String _aggregateFieldName(String name) => name
+    .replaceAllMapped(
+      RegExp(r'[A-Z]'),
+      (match) => '_${match[0]!.toLowerCase()}',
+    )
+    .toLowerCase();
 
 String _reportNamespace(String moduleId) =>
     'extension.${moduleId.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_')}.report.';

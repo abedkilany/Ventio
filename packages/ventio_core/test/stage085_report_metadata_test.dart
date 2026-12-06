@@ -62,8 +62,31 @@ Future<void> main() async {
       final legacySummary = summaryBundle.reports.single;
       w2Expect(
         legacySummary.reportType == 'summary' &&
-            legacySummary.detailFields.isEmpty,
+            legacySummary.detailFields.isEmpty &&
+            legacySummary.schemaVersion == 1 &&
+            legacySummary.toJson()['schemaVersion'] == 1,
         'A legacy report must keep the S084-compatible summary defaults.',
+      );
+      w2Equal(
+        legacySummary.resolveParameterFilters(
+          suppliedValues: {'name': 'Widget'},
+          sourceDocType: summaryBundle.docTypes.single,
+        ),
+        {'name': 'Widget'},
+        'Legacy S084 filters must retain field-keyed runtime behavior.',
+      );
+      final unsupportedVersion = w2Copy(w2BundleJson());
+      _report(unsupportedVersion)['schemaVersion'] =
+          ReportDefinition.currentSchemaVersion + 1;
+      w2Contract(
+        () => ExtensionBundle.fromJson(unsupportedVersion),
+        code: 'INVALID_REPORT',
+      );
+      final invalidVersion = w2Copy(w2BundleJson());
+      _report(invalidVersion)['schemaVersion'] = 0;
+      w2Contract(
+        () => ExtensionBundle.fromJson(invalidVersion),
+        code: 'INVALID_REPORT',
       );
 
       final source = w2BundleJson();
@@ -115,6 +138,41 @@ Future<void> main() async {
         serialized,
         'A detail report with S085 metadata must round-trip through its shared definition.',
       );
+      final importedBundle = ExtensionBundle.fromJson(bundle.toJson());
+      w2Expect(
+        importedBundle.reports.single.schemaVersion == 1 &&
+            importedBundle.reports.single.detailFields.join(',') ==
+                'name,amount',
+        'Package export/import must preserve the report schema version and S084 detail fields.',
+      );
+      final detailResult = report.evaluateCalculatedColumns(
+        declaredOutputs: {'name': 'Widget', 'amount': 12.34},
+        sourceDocType: bundle.docTypes.single,
+      );
+      w2Expect(
+        detailResult['amount_twice'] == 152.2756,
+        'Detail formulas must evaluate from declared detail output fields.',
+      );
+      w2Contract(
+        () => report.evaluateCalculatedColumns(
+          declaredOutputs: {
+            'name': 'Widget',
+            'amount': 12.34,
+            'secret': 900,
+          },
+          sourceDocType: bundle.docTypes.single,
+        ),
+        code: 'INVALID_REPORT',
+      );
+      final hiddenOperand = w2Copy(source);
+      final hiddenReport = _report(hiddenOperand);
+      hiddenReport['detailFields'] = ['name'];
+      ((hiddenReport['calculatedColumns'] as List).single
+          as Map<String, dynamic>)['left'] = 'amount';
+      w2Contract(
+        () => ExtensionBundle.fromJson(hiddenOperand),
+        code: 'INVALID_REPORT',
+      );
     },
   );
 
@@ -138,6 +196,52 @@ Future<void> main() async {
         valid.parameters.single.field == 'name' &&
             valid.parameters.single.required,
         'A declared text filter must accept its matching required parameter.',
+      );
+      final sourceDocType = ExtensionBundle.fromJson(source).docTypes.single;
+      w2Equal(
+        valid.resolveParameterFilters(
+          suppliedValues: {'asset_name': 'Widget'},
+          sourceDocType: sourceDocType,
+        ),
+        {'name': 'Widget'},
+        'A valid typed parameter must be applied to its declared filter field.',
+      );
+      final queryPlan = valid.buildAggregatePlan(
+        suppliedValues: {'asset_name': 'Widget'},
+        sourceDocType: sourceDocType,
+      );
+      w2Expect(
+        queryPlan.filters.single.field.key == 'asset.name' &&
+            queryPlan.filters.single.equals == 'Widget',
+        'Validated parameter values must become typed aggregate filters.',
+      );
+      w2Contract(
+        () => valid.resolveParameterFilters(
+          suppliedValues: const {},
+          sourceDocType: sourceDocType,
+        ),
+        code: 'INVALID_REPORT',
+      );
+      w2Contract(
+        () => valid.resolveParameterFilters(
+          suppliedValues: {'asset_name': 42},
+          sourceDocType: sourceDocType,
+        ),
+        code: 'INVALID_REPORT',
+      );
+      w2Contract(
+        () => valid.resolveParameterFilters(
+          suppliedValues: {'asset_name': List.filled(121, 'x').join()},
+          sourceDocType: sourceDocType,
+        ),
+        code: 'INVALID_REPORT',
+      );
+      w2Contract(
+        () => valid.resolveParameterFilters(
+          suppliedValues: {'untrusted_parameter': 'Widget'},
+          sourceDocType: sourceDocType,
+        ),
+        code: 'INVALID_REPORT',
       );
 
       final wrongType = w2Copy(source);
@@ -215,6 +319,40 @@ Future<void> main() async {
         valid.calculatedColumns.single.operation == 'divide',
         'A calculated column must bind declared numeric aggregate outputs.',
       );
+      w2Expect(
+        valid.evaluateCalculatedColumns(
+              declaredOutputs: {
+                'name': 'Widget',
+                'count': 2,
+                'amount_total': '12.50',
+              },
+              sourceDocType: ExtensionBundle.fromJson(source).docTypes.single,
+            )['amount_per_asset'] ==
+            6.25,
+        'Summary formulas must evaluate exact declared aggregate outputs.',
+      );
+      w2Contract(
+        () => valid.evaluateCalculatedColumns(
+          declaredOutputs: {
+            'name': 'Widget',
+            'count': 0,
+            'amount_total': '12.50',
+          },
+          sourceDocType: ExtensionBundle.fromJson(source).docTypes.single,
+        ),
+        code: 'INVALID_REPORT',
+      );
+      w2Contract(
+        () => valid.evaluateCalculatedColumns(
+          declaredOutputs: {
+            'name': 'Widget',
+            'count': 3,
+            'amount_total': '12.50',
+          },
+          sourceDocType: ExtensionBundle.fromJson(source).docTypes.single,
+        ),
+        code: 'INVALID_REPORT',
+      );
 
       final foreignLabel = w2Copy(source);
       ((_report(foreignLabel)['calculatedColumns'] as List).single
@@ -245,13 +383,136 @@ Future<void> main() async {
       final manifest = source['manifest'] as Map<String, dynamic>;
       manifest['dependencies'] = [_targetModule];
       source['dependencyVersions'] = {_targetModule: '1.2.0'};
-      _report(source)['relationshipFields'] = ['linked_record'];
+      _report(source)
+        ..['relationshipFields'] = ['linked_record']
+        ..['relationshipJoinPath'] = ['asset_customer'];
 
       final bundle = ExtensionBundle.fromJson(source);
       w2Expect(
         bundle.reports.single.relationshipFields.single == 'linked_record' &&
+            bundle.reports.single.relationshipJoinPath.single ==
+                'asset_customer' &&
             bundle.dependencyVersions.containsKey(_targetModule),
         'The bundle must pass its declared dependency IDs into report validation.',
+      );
+      final plan = bundle.reports.single.buildAggregatePlan(
+        suppliedValues: const {},
+        sourceDocType: bundle.docTypes.single,
+      );
+      w2Expect(
+        plan.joinPath.single == 'asset_customer',
+        'Declared relationships must be handed to the existing authorized join plan.',
+      );
+      const executor = AggregateQueryExecutor();
+      final schema = AggregateSchema(
+        tables: [
+          AggregateTableDefinition(
+            name: 'asset',
+            fields: [
+              AggregateFieldDefinition(
+                name: 'name',
+                type: AggregateFieldType.text,
+              ),
+              AggregateFieldDefinition(
+                name: 'linked_record',
+                type: AggregateFieldType.text,
+              ),
+            ],
+          ),
+          AggregateTableDefinition(
+            name: 'targetrecord',
+            fields: [
+              AggregateFieldDefinition(
+                name: 'display_name',
+                type: AggregateFieldType.text,
+              ),
+            ],
+          ),
+        ],
+        joins: [
+          AggregateJoinDefinition(
+            id: 'asset_customer',
+            fromTable: 'asset',
+            fromField: 'linked_record',
+            toTable: 'targetrecord',
+            toField: aggregateRecordIdJoinKey,
+          ),
+        ],
+      );
+      final result = executor.execute(
+        schema: schema,
+        plan: plan,
+        data: [
+          AggregateTableData(
+            tableName: 'asset',
+            rows: [
+              AggregateInputRow(
+                id: 'asset-1',
+                values: {'name': 'Widget', 'linked_record': 'target-1'},
+              ),
+            ],
+          ),
+          AggregateTableData(
+            tableName: 'targetrecord',
+            rows: [
+              AggregateInputRow(
+                id: 'target-1',
+                values: {'display_name': 'Target'},
+              ),
+            ],
+          ),
+        ],
+        access: AggregateAccessScope(
+          allowedRowIds: {
+            'asset': {'asset-1'},
+            'targetrecord': {'target-1'},
+          },
+          readableFields: {
+            'asset': {'name', 'linked_record'},
+            'targetrecord': {'display_name'},
+          },
+        ),
+      );
+      w2Expect(
+        result.groups.single['count'] == 1,
+        'The metadata handoff must run through the existing aggregate executor.',
+      );
+      w2Contract(
+        () => executor.execute(
+          schema: schema,
+          plan: plan,
+          data: [
+            AggregateTableData(
+              tableName: 'asset',
+              rows: [
+                AggregateInputRow(
+                  id: 'asset-1',
+                  values: {'name': 'Widget', 'linked_record': 'target-1'},
+                ),
+              ],
+            ),
+            AggregateTableData(
+              tableName: 'targetrecord',
+              rows: [
+                AggregateInputRow(
+                  id: 'target-1',
+                  values: {'display_name': 'Target'},
+                ),
+              ],
+            ),
+          ],
+          access: AggregateAccessScope(
+            allowedRowIds: {
+              'asset': {'asset-1'},
+              'targetrecord': {'target-1'},
+            },
+            readableFields: {
+              'asset': {'name'},
+              'targetrecord': {'display_name'},
+            },
+          ),
+        ),
+        code: 'INVALID_AGGREGATE',
       );
       final withoutDependency = w2Copy(source);
       (withoutDependency['manifest'] as Map<String, dynamic>)['dependencies'] =
