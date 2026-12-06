@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T04:41:16+02:00",
+  "updated_at": "2026-12-06T04:49:24+02:00",
   "candidate": {
-    "sha": "a563a04b033fd17b731ef16724e60fbed0634c20",
-    "tree": "af280ee23adfa072ec247a9eaeddf80a65ea3e14"
+    "sha": "db8f1049561c3179cfc86815e8794d364fd17399",
+    "tree": "a913b23c207289bfb113cf019a1609f4fd848977"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "a563a04b033fd17b731ef16724e60fbed0634c20",
-    "candidate_tree": "af280ee23adfa072ec247a9eaeddf80a65ea3e14",
+    "candidate_sha": "db8f1049561c3179cfc86815e8794d364fd17399",
+    "candidate_tree": "a913b23c207289bfb113cf019a1609f4fd848977",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:41:16+02:00",
+    "as_of": "2026-12-06T04:49:24+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,9 +36,9 @@
       "started_at": "2026-12-06T04:40:40+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:41:16+02:00",
-      "latest_progress": "Fresh main f867784c, both checkpoints, directives blob a8983386 and registry rev22 read; issue #41 latest comment 7449942726. S086 result-binding source review passed in local commit ac347a02; dependent S083/S084 deliveries absent. S089 destination-guard task delivered in fc0740f1, then follow-up 23bc0a28 confirmed Dart File.rename can overwrite a different file replacing the reservation; source comment now accurately states limitation. No tests/checks.",
-      "task_ar": "أراجع تصميم KPI في S087 لربط القيم بتعريف التقرير وحدوده، مع إبقاء المتطلبات التابعة محجوبة حتى استقرار S084/S083.",
+      "observed_at": "2026-12-06T04:49:24+02:00",
+      "latest_progress": "Fresh main db8f1049, both reports, directives blob a8983386 and registry revision 23 read; issue #41 comments polled (latest 7449942726). Wave03 integrated S082 at e4affd62; S083 remains in progress. S087 manager source/test draft now binds metric/comparison outputs to the resolved report, validates identities and freshness; tests authored NOT_RUN. S089 review confirms portable Dart rename overwrite limitation.",
+      "task_ar": "أطوّر إسقاط KPI في S087 على تعريف التقرير ونتائجه المحددة، مع حجب بيانات المقارنة القديمة.",
       "assignment_at": "2026-12-06T04:40:40+02:00"
     },
     "developers": [
@@ -67,21 +67,26 @@
       {
         "slot": 2,
         "id": "/root/w04_preflight_reports",
-        "status": "DONE",
-        "task_id": "W04-S089-NO-REPLACE-REVIEW-006",
+        "status": "WAITING",
+        "task_id": "W04-S089-WIN-NOREPLACE-008",
         "attempt": 1,
         "stage": "089",
-        "assignment_at": null,
-        "started_at": "2026-12-06T04:37:36+02:00",
+        "assignment_at": "2026-12-06T04:49:24+02:00",
+        "started_at": null,
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:40:40+02:00",
+        "observed_at": "2026-12-06T04:49:24+02:00",
         "worktree": "/workspace/Ventio-W04-s089-atomic",
         "branch": "wave04-s089-atomic",
-        "task_ar": "أكد قيد File.rename؛ أوقف ادعاء ضمان عدم الاستبدال، وذكر البدائل الآمنة.",
-        "latest_progress": "Source follow-up complete: Dart File.rename removes existing target; replacement after marker check remains an overwrite race. Updated comment; safe alternatives require platform no-replace rename or exclusive final write without atomic visibility. No checks.",
+        "task_ar": "بانتظار بدء تنفيذ نشر Windows ذري يمنع استبدال الوجهة عبر MoveFileW.",
+        "latest_progress": "Reserved stage-specific C++ publisher and exact existing Windows registration paths after fresh W03/W04 claim review; assignment is pending worker start confirmation.",
         "owned_paths": [
+          "packages/ventio_native_client/windows/runner/flutter_window.cpp",
+          "packages/ventio_native_client/windows/runner/flutter_window.h",
+          "packages/ventio_native_client/windows/runner/CMakeLists.txt",
+          "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.cpp",
+          "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.h",
           "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
           "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
         ]
@@ -119,8 +124,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "مراجعة S086 ناجحة محلياً؛ S089 ما زال محجوباً عن اعتماد النشر الآمن بسبب قيد File.rename؛ أبدأ ربط KPI بالتقرير والبيانات المعلنة في S087.",
-    "next_step_ar": "تحصين S087 على المسارات المحجوزة وتوثيق حالات الاختبار؛ متابعة تسليمات S083/S084 وتكامل S095/S098.",
+    "current_summary_ar": "سجل التسليم 23 حدثاً، وزاد إجمالي التسليم مرحلة واحدة بفضل S082 في Wave03. مسودة S087 قيد التنفيذ؛ S089 يحتاج نشر Windows ذرياً دون استبدال.",
+    "next_step_ar": "إتمام مراجعة ومصدر S087، وحجز واجهة Windows لمنع استبدال الوجهة في S089، ثم متابعة S083 وتكامل S095/S098.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -171,10 +176,10 @@
     ],
     "observation_kind": "COORDINATOR_DELIVERY_REVIEW_HEARTBEAT",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T04:41:16+02:00",
+    "observed_at": "2026-12-06T04:49:24+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:41:16+02:00",
+      "checked_at": "2026-12-06T04:49:24+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449942726",
       "open_requests": [
         {
@@ -234,9 +239,9 @@
     },
     {
       "stage_id": "087",
-      "status": "AUDITING",
-      "updated_at": "2026-12-06T03:56:52+02:00",
-      "detail": "S087 read-only review completed 03:47:36; identity/period/currency/freshness gaps remain. No edits or checks."
+      "status": "IMPLEMENTING",
+      "updated_at": "2026-12-06T04:49:24+02:00",
+      "detail": "Coordinator draft binds KPI values and separate comparison results to the exact resolved package/report; exact declared count/sum outputs and stale data fail closed. Tests authored NOT_RUN. Period/filter execution and currency conversion provenance still depend on the S083/S084/S082 contracts."
     },
     {
       "stage_id": "088",
@@ -246,9 +251,9 @@
     },
     {
       "stage_id": "089",
-      "status": "BLOCKED",
-      "updated_at": "2026-12-06T04:40:40+02:00",
-      "detail": "Destination guard regression preserves an existing file, but portable Dart File.rename can still overwrite a file replacing the reservation after marker check. Safe atomic no-replace requires native per-platform API; exclusive final-write alternative is non-atomic. No checks; S084/S085 prereqs absent."
+      "status": "IMPLEMENTING",
+      "updated_at": "2026-12-06T04:49:24+02:00",
+      "detail": "Portable Dart File.rename can replace a target created after marker verification. Reserved stage-specific Windows native MoveFileW adapter and exact runner registration paths for atomic no-replace; worker assignment awaiting start. S084/S085 prerequisites absent."
     },
     {
       "stage_id": "095",
@@ -1195,6 +1200,31 @@
       ],
       "disposition": "ACTIVE",
       "detail": "Coordinator is hardening KPI projections to bind aggregate disclosure and result identity to resolved S084 report metadata; stage remains dependency-blocked and work is an isolated local draft."
+    },
+    {
+      "task_id": "W04-S089-WIN-NOREPLACE-008",
+      "attempt": 1,
+      "stage_id": "089",
+      "agent_id": "/root/w04_preflight_reports",
+      "assignment_at": "2026-12-06T04:49:24+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T04:49:24+02:00",
+      "base_sha": "db8f1049561c3179cfc86815e8794d364fd17399",
+      "worktree": "/workspace/Ventio-W04-s089-atomic",
+      "owned_paths": [
+        "packages/ventio_native_client/windows/runner/flutter_window.cpp",
+        "packages/ventio_native_client/windows/runner/flutter_window.h",
+        "packages/ventio_native_client/windows/runner/CMakeLists.txt",
+        "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.cpp",
+        "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.h",
+        "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
+        "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
+      ],
+      "disposition": "RESERVED_AWAITING_WORKER_START",
+      "detail": "Implement no-replace atomic publication on native Windows via MoveFileW; hand off Dart workflow through a method channel; test injection/error handling. Do not claim cross-platform support; no checks."
     }
   ],
   "stage_times": {
@@ -1307,6 +1337,16 @@
       "ended_at": "2026-12-06T04:41:16+02:00",
       "observed_at": "2026-12-06T04:41:16+02:00",
       "evidence_ref": "prior Wave04 checkpoint commit 9b3faaf; S089 follow-up commit 23bc0a2"
+    },
+    {
+      "id": "W04-COMMS-2026-12-06-044116-01",
+      "scope": "Wave04 coordinator communication",
+      "category": "HEARTBEAT_GAP",
+      "reason": "The coordinator heartbeat exceeded 180 seconds while authoring the S087 report-bound KPI draft and preparing the S089 native no-replace path reservation. Source work continued; this records the reporting delay only.",
+      "started_at": "2026-12-06T04:41:16+02:00",
+      "ended_at": "2026-12-06T04:49:24+02:00",
+      "observed_at": "2026-12-06T04:49:24+02:00",
+      "evidence_ref": "prior Wave04 checkpoint 2938ca5; local S087 source/test draft"
     }
   ],
   "test_source_inventory": {
@@ -1681,6 +1721,20 @@
         "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
       ],
       "state": "ACTIVE"
+    },
+    {
+      "task_id": "W04-S089-WIN-NOREPLACE-008",
+      "stage_id": "089",
+      "paths": [
+        "packages/ventio_native_client/windows/runner/flutter_window.cpp",
+        "packages/ventio_native_client/windows/runner/flutter_window.h",
+        "packages/ventio_native_client/windows/runner/CMakeLists.txt",
+        "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.cpp",
+        "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.h",
+        "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
+        "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
+      ],
+      "state": "ACTIVE"
     }
   ],
   "shared_path_handoffs": [
@@ -1766,12 +1820,17 @@
       "stage_id": "089",
       "paths": [
         "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
-        "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
+        "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "packages/ventio_native_client/windows/runner/flutter_window.cpp",
+        "packages/ventio_native_client/windows/runner/flutter_window.h",
+        "packages/ventio_native_client/windows/runner/CMakeLists.txt",
+        "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.cpp",
+        "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.h"
       ],
       "writer": "Wave04 isolated source; coordinator review",
       "dependency": "S084,S085",
-      "disposition": "Destination guard source/test delivered locally; source review confirms Dart rename race remains, so atomic no-clobber cannot be claimed.",
-      "next_action": "Decide/build a native no-replace platform adapter or explicitly choose exclusive final-file write with documented non-atomic visibility; do not integrate unsafe rename."
+      "disposition": "Portable Dart rename race confirmed; native Windows no-replace MoveFileW adapter reserved and awaiting worker start.",
+      "next_action": "Implement Windows adapter and Dart method-channel handoff; verify failure preservation by authored tests only; no execution."
     },
     {
       "stage_id": "085",
