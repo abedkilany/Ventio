@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T05:18:30+02:00",
+  "updated_at": "2026-12-06T05:22:20+02:00",
   "candidate": {
     "sha": "5e03e925e5283b945ece18409ad9c794dd03bef7",
     "tree": "f68154c444229df8f750f0766f5d3044d6db175d"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T05:18:30+02:00",
+    "as_of": "2026-12-06T05:22:20+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T04:55:12+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T05:18:30+02:00",
-      "latest_progress": "أُنشئ S083 detail model وخدمة query آمنة واختبارات مصدرية في المرشح المحلي 668d98f4؛ لا تشغيل. بدأ A مراجعة S078/S079 عند 05:18:30+02 وB مراجعة S083 على المرشح نفسه عند 05:17:44+02. main الحالي يضم تحديث checkpoint فقط؛ لم تُدمج الشفرة بعد.",
+      "observed_at": "2026-12-06T05:22:20+02:00",
+      "latest_progress": "A أنهت تدقيق S078/S079: queue/scheduler جيدان مصدرّياً لكن main لا يحقن أي job handler، فيمنع التطبيق الحالي التشغيل؛ لا تحقق. B أنهى S083 review: adapter الإنتاجي يرفض كل joins، report runner لا يستخدم تفاصيل ReportDefinition، وexecuteDetails غير مربوط بحفظ report/field mappings. أُسجل الإصلاحات اللازمة وأعيد توزيع مسارات المراجعة. C سلّمت اختبارَي S080 فقط؛ target adapter وdependency gates باقيان.",
       "task_ar": "دمج الوظائف والجدولة على main مع callbacks ومعالجة الجلسة واستئناف المهام؛ لا تشغيل.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -78,20 +78,20 @@
       {
         "slot": 1,
         "id": "/root/wave03_preflight_a",
-        "status": "ACTIVE",
-        "task_id": "W03-S078-S079-MAIN-INTEGRATION-REVIEW-014",
+        "status": "WAITING",
+        "task_id": "W03-S078-HANDLER-COMPOSITION-WAIT-015",
         "attempt": 1,
         "stage": "078",
-        "started_at": "2026-12-06T05:18:30+02:00",
+        "started_at": null,
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T05:18:30+02:00",
-        "task_ar": "مراجعة مصدر S078/S079 للمرشح المدمج مع مهام التخزين والجلسة؛ لا تشغيل.",
+        "observed_at": "2026-12-06T05:22:20+02:00",
+        "task_ar": "انتظار تخصيص منفصل لمسارات composition لتوفير حقن handlers موثوقة بعد تدقيق غيابها من التطبيق.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "بدأت مراجعة S078/S079 للمرشح 668d98f4؛ المصدر فقط دون فحوص.",
+        "latest_progress": "أنهى source review 05:21:53+02؛ blocker: main يمرر handlers فارغة، فلا يمكن enqueue/run. review time 203s; no checks.",
         "owned_paths": [],
         "delivery_at": null,
         "delivery_sha": null
@@ -99,18 +99,18 @@
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
-        "status": "ACTIVE",
-        "task_id": "W03-S083-DETAIL-CONTRACT-REVIEW-007",
+        "status": "WAITING",
+        "task_id": "W03-S083-SERVICE-REMEDIATION-WAIT-008",
         "attempt": 1,
         "stage": "083",
-        "started_at": "2026-12-06T05:17:44+02:00",
+        "started_at": null,
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T05:18:30+02:00",
-        "task_ar": "مراجعة مصدر S083 وواجهة التفاصيل والحدود والصلاحيات والاختبارات؛ لا تشغيل.",
-        "latest_progress": "يراجع دمج Core/native S083 وواجهة التفاصيل والاختبارات على المرشح 668d98f4؛ دون فحوص.",
+        "observed_at": "2026-12-06T05:22:20+02:00",
+        "task_ar": "انتظار تكليف remediation منفصل لخدمة S083 بعد مراجعة التفاصيل والـjoin adapter.",
+        "latest_progress": "أنهى review 05:22:01+02، 257s. Blockers: LocalStore adapter يرفض joins؛ runLocalReport لا يستخدم detailFields؛ executeDetails لا يربط report metadata ويترك condition field mapping؛ no checks.",
         "owned_paths": [
           "packages/ventio_core/lib/src/data_aggregation.dart",
           "packages/ventio_core/test/stage083_data_aggregation_test.dart"
@@ -147,8 +147,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "قرار Lead مطلوب لتخصيص واجهة تنفيذ S072 داخل transaction لأن Wave04 تملك local_record_repository.dart ضمن S098. لم يصل قرار عند قراءة issue #41 في 04:29:22+02؛ يستمر العمل المستقل."
     },
-    "current_summary_ar": "S082 مسجلة؛ مرشح محلي يجمع S078/S079 وS083 وdetail contract، قيد مراجعتين مستقلتين. C سلّم اختبارَي وصول S080 بمعرّف df7a86d2؛ target adapter ما زال مفقوداً وS079 غير مسجلة، لذا S080/S081 محجوبتان.",
-    "next_step_ar": "إكمال مراجعة S078/S079 وS083 دون تشغيل، معالجة العيوب، ثم إعداد non-force delivery للـ stages التي استوفت الاعتماديات فقط.",
+    "current_summary_ar": "S082 مسجلة؛ S076–S083 لا يزال فيها 7 تسليمات غير مكتملة. مرشح S078/S079 يحتاج composition handler wiring؛ S083 يحتاج production join metadata + report detail runner/binding. مراجعات المصدر اكتملت بلا تشغيل.",
+    "next_step_ar": "تخصيص مسارات إصلاح مستقلة: A يحضّر injection في composition؛ B يصلح خدمة التفاصيل وربط ReportDefinition؛ coordinator يربط joins من metadata المثبتة ويكمل adapter التقرير ثم يراجع ويدمج.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -196,7 +196,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T05:18:30+02:00",
+      "checked_at": "2026-12-06T05:22:20+02:00",
       "open_requests": [
         {
           "id": "W04-S087-S083-RESULT-CONTEXT-001",
@@ -603,15 +603,15 @@
     },
     {
       "stage_id": "078",
-      "status": "AUDITING",
-      "updated_at": "2026-12-06T04:21:15+02:00",
-      "detail": "Store management APIs authored; independent review found migration schedule test must truncate to minute precision before schedule create/replace. Tests NOT_RUN."
+      "status": "BLOCKED",
+      "updated_at": "2026-12-06T05:22:20+02:00",
+      "detail": "A source review found production composition injects no trusted job handlers; queue/scheduler source otherwise aligned. No stage delivery until runtime can enqueue/execute registered work. Tests NOT_RUN."
     },
     {
       "stage_id": "079",
-      "status": "AUDITING",
-      "updated_at": "2026-12-06T03:09:12+02:00",
-      "detail": "Worker A source reviewed; Coordinator owns schema migration/app startup integration; Agent A follows up with foreground lifecycle runner in jobs/**. Tests NOT_RUN."
+      "status": "BLOCKED",
+      "updated_at": "2026-12-06T05:22:20+02:00",
+      "detail": "A source review found production composition injects no trusted job handlers; queue/scheduler source otherwise aligned. No stage delivery until runtime can enqueue/execute registered work. Tests NOT_RUN."
     },
     {
       "stage_id": "080",
@@ -633,9 +633,9 @@
     },
     {
       "stage_id": "083",
-      "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T04:13:04+02:00",
-      "detail": "Bounded service joins and Core synthetic target row-ID contract authored; trusted active-metadata adapter remains to be wired/reviewed. Tests NOT_RUN."
+      "status": "BLOCKED",
+      "updated_at": "2026-12-06T05:22:20+02:00",
+      "detail": "B source review found LocalStore metadata adapter rejects joins; report runner ignores detail definitions and executeDetails is unbound to saved metadata. Remediation required before delivery. Tests NOT_RUN."
     }
   ],
   "tasks": [
@@ -1558,7 +1558,7 @@
       "assignment_at": "2026-12-06T05:18:30+02:00",
       "start_at": "2026-12-06T05:18:30+02:00",
       "delivery_at": null,
-      "review_at": null,
+      "review_at": "2026-12-06T05:21:53+02:00",
       "integration_at": null,
       "observed_at": "2026-12-06T05:18:30+02:00",
       "base_sha": "a6bfe0ec",
@@ -1574,7 +1574,7 @@
         "packages/ventio_native_client/test/application_manager/stage078_local_job_store_migration_test.dart"
       ],
       "candidate_sha": "668d98f4633de4b1f539d4b111bc6dee52f7bea6",
-      "disposition": "READ_ONLY_SOURCE_REVIEW_IN_PROGRESS; NOT_RUN"
+      "disposition": "SOURCE_REVIEW_COMPLETE; BLOCKED_NO_PRODUCTION_JOB_HANDLERS_IN_COMPOSITION; NOT_RUN"
     },
     {
       "task_id": "W03-S083-DETAIL-CONTRACT-REVIEW-007",
@@ -1584,7 +1584,7 @@
       "assignment_at": "2026-12-06T05:17:44+02:00",
       "start_at": "2026-12-06T05:17:44+02:00",
       "delivery_at": null,
-      "review_at": null,
+      "review_at": "2026-12-06T05:22:01+02:00",
       "integration_at": null,
       "observed_at": "2026-12-06T05:18:30+02:00",
       "base_sha": "a6bfe0ec",
@@ -1597,7 +1597,37 @@
         "packages/ventio_core/test/all_tests.dart"
       ],
       "candidate_sha": "668d98f4633de4b1f539d4b111bc6dee52f7bea6",
-      "disposition": "READ_ONLY_SOURCE_REVIEW_IN_PROGRESS; NOT_RUN"
+      "disposition": "SOURCE_REVIEW_COMPLETE; BLOCKED_PRODUCTION_JOIN_ADAPTER_AND_DETAIL_RUNNER_BINDING; NOT_RUN"
+    },
+    {
+      "task_id": "W03-S078-HANDLER-COMPOSITION-016",
+      "attempt": 1,
+      "stage_id": "078",
+      "agent_id": "/root/wave03_preflight_a",
+      "assignment_at": "2026-12-06T05:22:20+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T05:22:20+02:00",
+      "base_sha": "5e03e925e5283b945ece18409ad9c794dd03bef7",
+      "owned_paths": [],
+      "disposition": "WAITING_FOR_EXACT_PATH_RESERVATION_AND_TASK_ACK"
+    },
+    {
+      "task_id": "W03-S083-REPORT-RUNNER-REMEDIATION-009",
+      "attempt": 1,
+      "stage_id": "083",
+      "agent_id": "/root/wave03_preflight_b",
+      "assignment_at": "2026-12-06T05:22:20+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T05:22:20+02:00",
+      "base_sha": "5e03e925e5283b945ece18409ad9c794dd03bef7",
+      "owned_paths": [],
+      "disposition": "WAITING_FOR_EXACT_PATH_RESERVATION_AND_TASK_ACK"
     }
   ],
   "stage_times": {},
@@ -1667,6 +1697,17 @@
       "observed_at": "2026-12-06T05:18:30+02:00",
       "duration_seconds": 9,
       "evidence": "آخر checkpoint 05:15:21+02؛ بدأ B عند 05:17:44+02 وبدأ A عند 05:18:30+02."
+    },
+    {
+      "id": "W03-I015",
+      "scope": "Wave03 manager communication cadence",
+      "category": "CHECKPOINT_GAP",
+      "reason": "نُشر checkpoint بعد حد D-PAR-005 بـ50 ثانية أثناء إنهاء المراجعتين وتحديث queue الإصلاح؛ فجوة اتصال فقط.",
+      "started_at": "2026-12-06T05:21:30+02:00",
+      "ended_at": "2026-12-06T05:22:20+02:00",
+      "observed_at": "2026-12-06T05:22:20+02:00",
+      "duration_seconds": 50,
+      "evidence": "آخر checkpoint 05:18:30+02؛ مراجعة A انتهت 05:21:53 ومراجعة B انتهت 05:22:01+02، مع no checks."
     }
   ],
   "test_source_inventory": {
@@ -2199,6 +2240,14 @@
       "paths": [
         "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart",
         "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart"
+      ],
+      "state": "ACTIVE"
+    },
+    {
+      "task_id": "W03-S083-REPORT-RUNNER-INTEGRATION-001",
+      "stage_id": "083",
+      "paths": [
+        "packages/ventio_native_client/lib/src/records/local_sample_report_service.dart"
       ],
       "state": "ACTIVE"
     }
