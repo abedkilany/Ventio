@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T07:30:06+02:00",
+  "updated_at": "2026-12-06T07:32:19+02:00",
   "candidate": {
     "sha": "bb38d932cd7aa10af52b41a15f845b1dfc291283",
     "tree": "e7118320df082e79e9ece0ec50f52782d0f8fe0d"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:30:06+02:00",
+    "as_of": "2026-12-06T07:32:19+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T06:53:53+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:30:06+02:00",
-      "latest_progress": "وصلت page draft إلى مراجعة B read-only رقم 053 على الصفحة والاختبارات الثلاثة؛ لم تُشغّل أي فحوص. أعيد تطبيق العمل على main fresh 38b1e5f0 بعد checkpoint.",
+      "observed_at": "2026-12-06T07:32:19+02:00",
+      "latest_progress": "B أنهى مراجعة page handoff 053 بلا تسريب؛ سجّل فجوتين: MoneyAmount/ AggregateDecimal يظهران ككائنات، وdecimal filter يحول إلى double. سأصلح عرض القيم بدقة وأراجع typed input قبل الدمج. A سلّم actionGraph metadata + Core tests محلياً 82c8cebd، لا تزال تنتظر مراجعة/دمج.",
       "task_ar": "مراجعة projection المعتمد ثم تمرير filters المعلنة وعرض detail/summary عبر read mask الحالي، وإضافة regressions للصفحة.",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
@@ -49,27 +49,27 @@
         "slot": 1,
         "id": "/root/wave03_preflight_a",
         "status": "WAITING",
-        "task_id": "W03-S076-NATIVE-AUTH-FIX-051",
+        "task_id": "W03-S076-ACTION-REFERENCE-054",
         "attempt": 1,
         "stage": "076",
-        "started_at": "2026-12-06T07:16:17+02:00",
+        "started_at": "2026-12-06T07:31:07+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:23:31+02:00",
+        "observed_at": "2026-12-06T07:32:19+02:00",
         "task_ar": "نقل فحوص الهوية والصلاحية العامة قبل استعلام instance لتقليل إفشاء وجود المعرف؛ بلا تشغيل.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "تصحيح 7b59421c راجعه B بلا blockers عند 07:17:59؛ التسليم محلي وينتظر دمج coordinator.",
+        "latest_progress": "سلّم actionGraphId/version وround-trip/rejection tests عند 07:32:19؛ local only, NOT_RUN.",
         "owned_paths": [],
-        "delivery_at": "2026-12-06T07:17:08+02:00",
-        "delivery_sha": "7b59421c362a82109e189a620e195dc8a74360f3"
+        "delivery_at": "2026-12-06T07:32:19+02:00",
+        "delivery_sha": "82c8cebd8a71ae7e8eeb35ab04ab657a8491d4b7"
       },
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
-        "status": "ACTIVE",
+        "status": "WAITING",
         "task_id": "W03-S083-PAGE-HANDOFF-REVIEW-053",
         "attempt": 1,
         "stage": "083",
@@ -78,14 +78,14 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:30:06+02:00",
+        "observed_at": "2026-12-06T07:32:19+02:00",
         "task_ar": "مراجعة مستقلة لمسودة page/projector والاختبارات المصدرية دون تشغيل.",
-        "latest_progress": "بدأت مراجعة 053 عند 07:27:53 Beirut.",
+        "latest_progress": "المراجعة انتهت 07:31:09؛ لا تسريب، مع ملاحظة MoneyAmount/decimal exactness وغياب typed/cancel coverage. لم تعدّل ولم تشغّل.",
         "owned_paths": [
           "packages/ventio_core/test/stage077_approval_policy_test.dart"
         ],
-        "delivery_at": "2026-12-06T07:17:59+02:00",
-        "delivery_sha": "7b59421c362a82109e189a620e195dc8a74360f3"
+        "delivery_at": "2026-12-06T07:31:09+02:00",
+        "delivery_sha": "review-only"
       },
       {
         "slot": 3,
@@ -119,8 +119,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "S076: Wave04 escalated transaction-aware S072 API to Lead (#7451544770), no Lead reply. S078 handler-scope request remains required (#7451452796). Routine Wave04 page handoff #7451795908 acknowledged #7451815802; projection signature requested #7451844711."
     },
-    "current_summary_ar": "page draft و3 regressions source فقط قيد مراجعة B؛ filter values معلنة فقط والنتائج تمر عبر projection/read mask. S076 Core مدمج جزئياً، وnative auth patch مراجع محلياً ينتظر دمج root. S080 ينتظر مراجعة C. S082/S083 فقط مراحل مكتملة، acceptance 55/99.",
-    "next_step_ar": "استلام ملاحظات B على page diff، إصلاحها ثم دمجها مع test inventory exact blob refs. بعدها مراجعة C S080 وسحب S076 native auth. لا تشغيل.",
+    "current_summary_ar": "S083 page handoff draft/tests في مراجعة وتصحيح؛ tests NOT_RUN. B وجد MoneyAmount/decimal rendering ومخاطر double precision، دون auth leakage. S076 Core actionGraph refs + tests draft من A 82c8cebd محلي، وnative auth fix 7b59421c مراجع محلياً. S080 ينتظر مراجعة C. S082/S083 فقط delivered، 55/99 accepted.",
+    "next_step_ar": "تصحيح typed display/input في page، إضافة تغطية للـdecimal وmoney/cancel، ثم مراجعة/دمج page handoff. مراجعة ودمج S076 action refs/auth وC S080 بعد ذلك. لا تشغيل.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -168,7 +168,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T07:30:06+02:00",
+      "checked_at": "2026-12-06T07:32:19+02:00",
       "open_requests": [
         {
           "id": "W03-S084-PROJECTION-SIGNATURE-040",
@@ -2036,15 +2036,15 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T07:30:06+02:00",
-      "base_sha": "38b1e5f0",
+      "observed_at": "2026-12-06T07:32:19+02:00",
+      "base_sha": "e6498897",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
         "packages/ventio_native_client/test/application_builder/stage083_report_detail_preview_test.dart"
       ],
-      "disposition": "SOURCE_AND_TEST_REVIEW_IN_PROGRESS",
+      "disposition": "PAGE_CORRECTIONS_IN_PROGRESS_AFTER_REVIEW",
       "task_ar": "توصيل filters المعلنة إلى S083 report runner وعرض detail rows/summary groups بالـprojection، مع اختبارات صفحة مصدرية؛ handoff إلى Wave04 فقط، لا stage 084 delivery.",
-      "evidence": "Local page implementation consumes ReportDefinition, listReadableLocalFields, only declared filters, runLocalReport(filters), and BuilderReportResultProjection. Three source regression cases for filter/detail/summary/hidden field; NOT_RUN. Independent B review task 053 active."
+      "evidence": "B review 053 passed field masking, declared filters and details/groups. Findings: typed MoneyAmount/AggregateDecimal need formatting, decimal Text→double can lose precision; add exactness and typed/cancel source coverage. Tests NOT_RUN."
     },
     {
       "task_id": "W03-S076-CORE-CONTRACT-INTEGRATION-041",
@@ -2156,13 +2156,13 @@
       "delivery_at": "2026-12-06T07:17:08+02:00",
       "review_at": "2026-12-06T07:17:59+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T07:26:47+02:00",
+      "observed_at": "2026-12-06T07:32:19+02:00",
       "base_sha": "0031ba2c1c9e4357500d14c23d0ca6233fc3e80a",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/workflows/local_workflow_repository.dart",
         "packages/ventio_native_client/test/workflows/stage076_workflow_runtime_test.dart"
       ],
-      "disposition": "REVIEW_PASSED_WAITING_FOR_COORDINATOR_INTEGRATION",
+      "disposition": "REVIEW_PASSED_WAITING_FOR_MAIN_INTEGRATION",
       "task_ar": "ترتيب فحوص session/update قبل قراءة instance ومنع اختلاف أخطاء يكشف وجود instanceId.",
       "evidence": "Commit 7b59421c362a82109e189a620e195dc8a74360f3 based on 0031ba2c; only repository and runtime test changed; tests NOT_RUN. B review 052 active."
     },
@@ -2190,15 +2190,35 @@
       "agent_id": "/root/wave03_preflight_b",
       "assignment_at": "2026-12-06T07:27:53+02:00",
       "start_at": "2026-12-06T07:27:53+02:00",
-      "delivery_at": null,
-      "review_at": null,
+      "delivery_at": "2026-12-06T07:31:09+02:00",
+      "review_at": "2026-12-06T07:31:09+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T07:30:06+02:00",
+      "observed_at": "2026-12-06T07:32:19+02:00",
       "base_sha": "38b1e5f0",
       "owned_paths": [],
-      "disposition": "READ_ONLY_SOURCE_REVIEW_IN_PROGRESS",
+      "disposition": "REVIEW_PASSED_WITH_FUNCTIONAL_CORRECTIONS_REQUIRED",
       "task_ar": "مراجعة filters المعلنة وmask وprojection ورسم التفاصيل والملخص واختبارات S083 page، لا تشغيل.",
-      "evidence": "Page draft on coordinator worktree; projection source f7c5c6b9 on main; no checks."
+      "evidence": "B read-only review of page/test draft: mask/declaration flow is sound; found MoneyAmount/AggregateDecimal rendering and double precision input risks, no cancel/typed filter tests. No checks run."
+    },
+    {
+      "task_id": "W03-S076-ACTION-REFERENCE-054",
+      "attempt": 1,
+      "stage_id": "076",
+      "agent_id": "/root/wave03_preflight_a",
+      "assignment_at": "2026-12-06T07:31:07+02:00",
+      "start_at": "2026-12-06T07:31:07+02:00",
+      "delivery_at": "2026-12-06T07:32:19+02:00",
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:32:19+02:00",
+      "base_sha": "e64988971ae5dbdc3db18ed02735eb0d5367fca3",
+      "owned_paths": [
+        "packages/ventio_core/lib/src/workflows.dart",
+        "packages/ventio_core/test/stage076_workflow_contract_test.dart"
+      ],
+      "disposition": "LOCAL_SOURCE_DELIVERED_WAITING_FOR_REVIEW",
+      "task_ar": "إضافة actionGraphId/version اختيارية ومقترنة في عقد transition وتغطية round-trip/رفض invalid values؛ لا تنفيذ S072 بعد.",
+      "evidence": "Commit 82c8cebd8a71ae7e8eeb35ab04ab657a8491d4b7, worker time 1m12s, tests NOT_RUN."
     }
   ],
   "stage_times": {},
