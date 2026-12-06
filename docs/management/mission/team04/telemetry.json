@@ -11,10 +11,10 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T07:37:12+02:00",
+  "updated_at": "2026-12-06T07:40:52+02:00",
   "candidate": {
-    "sha": "c3676e123441f403b43bf65251c571506859384e",
-    "tree": "4c7e5ed0c19cf4334fc86ec1ffcb035a5e486aca"
+    "sha": "83da6d5f7f18628c0c6825bf51b0a901a01afd4f",
+    "tree": "b14aea943c9f7a6a977c78f2a7246582e9a08a1a"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:37:12+02:00",
+    "as_of": "2026-12-06T07:40:52+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T07:34:17+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:37:12+02:00",
-      "latest_progress": "S098 WRITE gate and S089 portability fixes are reserved; S086 review found contract mismatch and isolated source/test fix is now reserved.",
+      "observed_at": "2026-12-06T07:40:52+02:00",
+      "latest_progress": "S098 WRITE denial test and S089 platform-neutral workflow test delivered locally; both await source review/integration. S086 contract correction active. S095/S098 store and identity paths remain pending W03 release/Lead allocation.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
       "assignment_at": "2026-12-06T07:22:12+02:00"
     },
@@ -45,75 +45,75 @@
       {
         "slot": 1,
         "id": "/root/w04_preflight_s095",
-        "status": "WAITING",
+        "status": "DONE",
         "task_id": "W04-S098-WRITE-GATE-FIX-045",
         "attempt": 1,
         "stage": "098",
         "assignment_at": "2026-12-06T07:34:17+02:00",
-        "started_at": null,
+        "started_at": "2026-12-06T07:38:22+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:37:12+02:00",
+        "observed_at": "2026-12-06T07:40:52+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
         "task_ar": "Review S098 grant repository/schema, transaction boundaries, unique audit index, and NOT_RUN tests read-only. Return source gaps/integration blockers; no edits/checks.",
-        "latest_progress": "W04-S098-WRITE-GATE-FIX-045 reserved; waiting for agent start.",
+        "latest_progress": "Delivered S098 WRITE-denial regression; source unchanged pending coordinator verification.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
           "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart"
         ],
-        "delivery_at": "2026-12-06T07:23:14+02:00",
-        "delivery_sha": "c8976d314c97bae08d429fbb487107907d9a412d",
+        "delivery_at": "2026-12-06T07:40:52+02:00",
+        "delivery_sha": "6d1add387afd92f75ea6b82ced449ae622396361",
         "delivery_tree": "c0c5565db2ff1dc69499fad90ef4674cac5f2196"
       },
       {
         "slot": 2,
         "id": "/root/w04_preflight_reports",
-        "status": "WAITING",
+        "status": "DONE",
         "task_id": "W04-S089-WINDOWS-TEST-FIX-047",
         "attempt": 1,
         "stage": "089",
         "assignment_at": "2026-12-06T07:35:54+02:00",
-        "started_at": null,
+        "started_at": "2026-12-06T07:38:33+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:37:12+02:00",
+        "observed_at": "2026-12-06T07:40:52+02:00",
         "worktree": "/workspace/Ventio-W04-s098-grant-boundaries",
         "branch": "wave04-s098-grant-boundaries",
         "task_ar": "راجع مصدر تكامل S098 لصلاحيات الصفوف والحقول قراءة فقط؛ لا تلمس واجهة الهوية أو مسار S072.",
-        "latest_progress": "W04-S089-WINDOWS-TEST-FIX-047 reserved; waiting for agent start.",
+        "latest_progress": "Delivered platform-neutral S089 workflow test; local source awaits coordinator review.",
         "owned_paths": [
           "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
         ],
-        "delivery_at": "2026-12-06T07:15:32+02:00",
-        "delivery_sha": "445efbe0cf77a6ae458475c081f6ea356e4061a9",
+        "delivery_at": "2026-12-06T07:39:42+02:00",
+        "delivery_sha": "6e0cb275c49df041066843bdefcdb43f40c3b933",
         "delivery_tree": "91af20fb1d50328dc6a0e1c8fe6205ef962104b1"
       },
       {
         "slot": 3,
         "id": "/root/w04_preflight_s098",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W04-S086-CONTRACT-FIX-048",
         "attempt": 1,
         "stage": "086",
         "assignment_at": "2026-12-06T07:37:12+02:00",
-        "started_at": null,
+        "started_at": "2026-12-06T07:38:30+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:37:12+02:00",
+        "observed_at": "2026-12-06T07:40:52+02:00",
         "worktree": "/workspace/Ventio-W04-s089-atomic",
         "branch": "wave04-s089-atomic-publish",
         "task_ar": "انتظار تسليم Wave03 لصفحة تشغيل التقرير واختباراتها على main لمراجعتها؛ Wave03 يملك المسارات.",
-        "latest_progress": "Reserved S086 contract-alignment fix; awaiting actual start.",
+        "latest_progress": "Implementing S086 decimal-result contract correction and authored test updates.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
           "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
         ],
-        "delivery_at": "2026-12-06T07:16:08+02:00",
-        "delivery_sha": "c5d50e2668959d9b306085b5d6d098d6073c1a8d",
+        "delivery_at": null,
+        "delivery_sha": null,
         "delivery_tree": "6f9ef7e291b55dd6dd5a95f47de1dd715d5e57f6"
       }
     ],
@@ -124,8 +124,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "مراجعة S086 كشفت اختلافاً مع نتائج S083 وأنواع S084؛ حُجز تصحيح للمصدر والاختبارات. مراجعتا S098 وS089 اكتملتا، وتصحيحاهما محجوزان. لا تشغيل للاختبارات.",
-    "next_step_ar": "تنفيذ التصحيحات الثلاثة على مساراتها المحجوزة ثم مراجعتها؛ متابعة تسليم Wave03 وقرار تخصيص الهوية والمتجر.",
+    "current_summary_ar": "وصل تصحيح اختبار S089 واختبار رفض WRITE لـS098 كمصدرين محليين للمراجعة، بينما يعمل عامل S086 على مواءمة القيم العشرية. لم تُشغّل الاختبارات.",
+    "next_step_ar": "مراجعة التسليمين ودمجهما من main حديث، وحسم اختلاف فحص S098، ثم متابعة تصحيح S086 وتكاملات Wave03.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -413,8 +413,8 @@
     {
       "stage_id": "089",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T07:35:54+02:00",
-      "detail": "Cross-platform no-replace source/test draft c5d50e26/tree 6f9ef7e2 source-reviewed. POSIX hard-link publisher fails closed where unsupported; Windows/POSIX runtime unverified. Authored success/race/cleanup regressions, NOT_RUN. Awaiting S084/S085 registry events before integration/delivery. Independent publisher review at 07:35:02+02 found no blocking overwrite race. Cross-platform test portability gap assigned: inject platform-neutral publisher for S089-WORKFLOW-ATOMIC. POSIX hard-link unsupported filesystems fail closed; tests NOT_RUN."
+      "updated_at": "2026-12-06T07:40:52+02:00",
+      "detail": "Cross-platform no-replace source/test draft c5d50e26/tree 6f9ef7e2 source-reviewed. POSIX hard-link publisher fails closed where unsupported; Windows/POSIX runtime unverified. Authored success/race/cleanup regressions, NOT_RUN. Awaiting S084/S085 registry events before integration/delivery. Independent publisher review at 07:35:02+02 found no blocking overwrite race. Cross-platform test portability gap assigned: inject platform-neutral publisher for S089-WORKFLOW-ATOMIC. POSIX hard-link unsupported filesystems fail closed; tests NOT_RUN. Platform-neutral workflow test fix delivered locally at 6e0cb275, blob fc582855; injected File.rename publisher, asserts complete temp bytes before publication and final output/order. Await coordinator review/integration; NOT_RUN."
     },
     {
       "stage_id": "095",
@@ -425,8 +425,8 @@
     {
       "stage_id": "098",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T07:34:17+02:00",
-      "detail": "Independent review defect fixed locally in c8976d31/tree c0c5565d. Zone-less expiry remains fail-closed in duplicate check, and revoke requires exactly one affected row before audit; regressions authored NOT_RUN. Identity allowlist and LocalExtensionStore/composition integration remain blocked pending Lead allocation/production wiring; no stage delivery. Independent row/field review completed at 07:28:32+02:00: optional WRITE port authorization, missing production store/schema wiring, and local_record_repository overlap with W03 S072 remain blockers. Corrected expiry/revoke source awaits independent review; no stage event. Independent task 042 review passed at 07:33:26+02. Optional WRITE authorization port gap is assigned a fail-closed typed-contract fix; identity allowlist and production store/schema wiring remain blocked by W03 ownership/Lead allocation."
+      "updated_at": "2026-12-06T07:40:52+02:00",
+      "detail": "Independent review defect fixed locally in c8976d31/tree c0c5565d. Zone-less expiry remains fail-closed in duplicate check, and revoke requires exactly one affected row before audit; regressions authored NOT_RUN. Identity allowlist and LocalExtensionStore/composition integration remain blocked pending Lead allocation/production wiring; no stage delivery. Independent row/field review completed at 07:28:32+02:00: optional WRITE port authorization, missing production store/schema wiring, and local_record_repository overlap with W03 S072 remain blockers. Corrected expiry/revoke source awaits independent review; no stage event. Independent task 042 review passed at 07:33:26+02. Optional WRITE authorization port gap is assigned a fail-closed typed-contract fix; identity allowlist and production store/schema wiring remain blocked by W03 ownership/Lead allocation. Task 045 delivered test blob 19590083; worker reports source 445402 already requires and unconditionally invokes WRITE gate, so coordinator is reconciling this exact source against the prior optional-port review. No stage delivery."
     }
   ],
   "tasks": [
@@ -2113,18 +2113,24 @@
       "stage_id": "098",
       "agent_id": "/root/w04_preflight_s095",
       "assignment_at": "2026-12-06T07:34:17+02:00",
-      "start_at": null,
-      "delivery_at": null,
+      "start_at": "2026-12-06T07:38:22+02:00",
+      "delivery_at": "2026-12-06T07:40:52+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T07:34:17+02:00",
+      "observed_at": "2026-12-06T07:40:52+02:00",
       "base_sha": "db0fa5e06f1d7e0c53e5cde501113bf473ca968d",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
         "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart"
       ],
-      "disposition": "RESERVED_WAITING_FOR_AGENT_START",
-      "detail": "Make stronger update authorization mandatory on the base port so custom ports cannot issue WRITE grants without it. Add a regression for a port that lacks or bypasses the gate. No tests/checks."
+      "disposition": "TEST_SOURCE_DELIVERED_COORDINATOR_REVIEW_PENDING; SOURCE_UNCHANGED",
+      "detail": "Agent reports base authorization port already has required typed WRITE gate and unconditional call in this source ref, contrary to earlier read-only snapshot note. Added WRITE denial regression confirming invocation and no grant/history. Coordinator must inspect exact delivered source/base before claiming gap resolved. No product tests/checks.",
+      "delivery_sha": "6d1add387afd92f75ea6b82ced449ae622396361",
+      "delivery_tree": "f57206c5ac2571758d8e18a20bc4170f607b0f0d",
+      "source_path": "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
+      "source_sha": "445402778e7c44b1a16040a29e7f42e94113bbe5",
+      "test_source_path": "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
+      "test_source_sha": "195900830410901a8fe823b03ef930391bb83210"
     },
     {
       "task_id": "W04-S098-WRITE-GATE-COORD-046",
@@ -2148,17 +2154,21 @@
       "stage_id": "089",
       "agent_id": "/root/w04_preflight_reports",
       "assignment_at": "2026-12-06T07:35:54+02:00",
-      "start_at": null,
-      "delivery_at": null,
+      "start_at": "2026-12-06T07:38:33+02:00",
+      "delivery_at": "2026-12-06T07:39:42+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T07:35:54+02:00",
+      "observed_at": "2026-12-06T07:40:52+02:00",
       "base_sha": "bc4276dc2b23dc32bb9d9d8d8338efbdf3bc949a",
       "owned_paths": [
         "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
       ],
-      "disposition": "RESERVED_WAITING_FOR_AGENT_START",
-      "detail": "Fix S089-WORKFLOW-ATOMIC test to inject a platform-neutral publisher/mock so Windows Flutter unit tests do not depend on C++ method-channel runner. Keep tests authored only; do not execute."
+      "disposition": "LOCAL_TEST_FIX_DELIVERED_COORDINATOR_REVIEW_PENDING",
+      "detail": "Fix S089-WORKFLOW-ATOMIC test to inject a platform-neutral publisher/mock so Windows Flutter unit tests do not depend on C++ method-channel runner. Keep tests authored only; do not execute.",
+      "delivery_sha": "6e0cb275c49df041066843bdefcdb43f40c3b933",
+      "delivery_tree": "ec39cecc32da34873bb3f721f2815ff8d0838289",
+      "source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+      "source_sha": "fc58285506d8dc5c372318303430afe6eca7c63a"
     },
     {
       "task_id": "W04-S086-CONTRACT-FIX-048",
@@ -2166,17 +2176,17 @@
       "stage_id": "086",
       "agent_id": "/root/w04_preflight_s098",
       "assignment_at": "2026-12-06T07:37:12+02:00",
-      "start_at": null,
+      "start_at": "2026-12-06T07:38:30+02:00",
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T07:37:12+02:00",
+      "observed_at": "2026-12-06T07:40:52+02:00",
       "base_sha": "c3676e123441f403b43bf65251c571506859384e",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
         "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
       ],
-      "disposition": "RESERVED_WAITING_FOR_AGENT_START",
+      "disposition": "IMPLEMENTING_SOURCE_AND_TEST_FIX",
       "detail": "Conform chart to integrated S083/S084 contract: accept canonical decimal result strings only with bounded validation for decimal sums; reject/remove unsupported MoneyAmount behavior and tests; enforce aggregate type consistency. Add source tests only; no execution."
     }
   ],
