@@ -120,11 +120,14 @@ class _ReportPreviewService extends LocalApplicationService {
     LocalExtensionStore store, {
     required this.readableFields,
     required this.resultFor,
+    this.readableFieldSnapshots,
   }) : super(store);
 
   final Set<String> readableFields;
+  final List<Set<String>>? readableFieldSnapshots;
   final LocalSampleReportResult Function(String reportId, Map<String, Object?> filters)
   resultFor;
+  int readableFieldCalls = 0;
   Map<String, Object?>? lastFilters;
   String? lastReportId;
   String? lastDocTypeName;
@@ -135,7 +138,17 @@ class _ReportPreviewService extends LocalApplicationService {
     required String docTypeName,
   }) async {
     lastDocTypeName = docTypeName;
-    return readableFields;
+    readableFieldCalls++;
+    final snapshots = readableFieldSnapshots;
+    if (snapshots == null || snapshots.isEmpty) return readableFields;
+    final snapshotIndex = readableFieldCalls - 1;
+    return snapshots[
+      snapshotIndex < 0
+          ? 0
+          : snapshotIndex >= snapshots.length
+          ? snapshots.length - 1
+          : snapshotIndex
+    ];
   }
 
   @override
@@ -203,6 +216,40 @@ Future<void> _waitFor(WidgetTester tester, Finder finder) async {
     await tester.pump(const Duration(milliseconds: 20));
   }
   expect(finder, findsOneWidget);
+}
+
+Future<void> _openDetailReportAndSubmitFilters(
+  WidgetTester tester,
+  _Fixture fixture,
+  _ReportPreviewService service,
+) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      home: ExtensionDetailsPage(
+        store: fixture.store,
+        applicationService: service,
+        moduleId: _moduleId,
+        scope: _scope,
+      ),
+    ),
+  );
+  await _waitFor(tester, find.byTooltip('Run local report'));
+  await tester.tap(find.byTooltip('Run local report'));
+  await tester.pumpAndSettle();
+  await tester.enterText(
+    find.byKey(const ValueKey('report.filter.customer')),
+    'Acme',
+  );
+  await tester.enterText(
+    find.byKey(const ValueKey('report.filter.unitPrice')),
+    '12.34',
+  );
+  await tester.enterText(
+    find.byKey(const ValueKey('report.filter.active')),
+    'true',
+  );
+  await tester.tap(find.byKey(const ValueKey('report.filters.apply')));
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -497,6 +544,126 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('unit_price_sum: 0.0000000001'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'S083-PAGE06 rejects a detail row missing a declared field',
+    (tester) async {
+      final fixture = await _openFixture(reports: [_detailReport()]);
+      addTearDown(() => _closeFixture(fixture));
+      final service = _ReportPreviewService(
+        fixture.store,
+        readableFields: const {
+          'customer',
+          'amount',
+          'unitPrice',
+          'total',
+          'active',
+        },
+        resultFor: (reportId, filters) => LocalSampleReportResult(
+          moduleId: _moduleId,
+          packageVersion: '1.0.0',
+          reportId: reportId,
+          rowCount: 1,
+          appliedFilters: filters,
+          rows: [
+            LocalSampleReportRow(
+              recordId: 'invoice-missing-total',
+              values: const {
+                'customer': 'Acme',
+                'amount': 42,
+                'unitPrice': 12.34,
+              },
+            ),
+          ],
+        ),
+      );
+
+      await _openDetailReportAndSubmitFilters(tester, fixture, service);
+
+      expect(find.text('customer: Acme'), findsNothing);
+      expect(
+        find.text('The local report is unavailable under the current policy.'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'S083-PAGE07 rejects applied filters that differ from submitted values',
+    (tester) async {
+      final fixture = await _openFixture(reports: [_detailReport()]);
+      addTearDown(() => _closeFixture(fixture));
+      final service = _ReportPreviewService(
+        fixture.store,
+        readableFields: const {
+          'customer',
+          'amount',
+          'unitPrice',
+          'total',
+          'active',
+        },
+        resultFor: (reportId, _) => LocalSampleReportResult(
+          moduleId: _moduleId,
+          packageVersion: '1.0.0',
+          reportId: reportId,
+          rowCount: 0,
+          appliedFilters: const {
+            'customer': 'Other',
+            'unitPrice': 12.34,
+            'active': true,
+          },
+          rows: const [],
+        ),
+      );
+
+      await _openDetailReportAndSubmitFilters(tester, fixture, service);
+
+      expect(find.text('customer: Other'), findsNothing);
+      expect(
+        find.text('The local report is unavailable under the current policy.'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'S083-PAGE08 re-resolves the field mask after filter interaction',
+    (tester) async {
+      final fixture = await _openFixture(reports: [_detailReport()]);
+      addTearDown(() => _closeFixture(fixture));
+      final service = _ReportPreviewService(
+        fixture.store,
+        readableFields: const {
+          'customer',
+          'amount',
+          'unitPrice',
+          'total',
+          'active',
+        },
+        readableFieldSnapshots: [
+          const {'customer', 'amount', 'unitPrice', 'total', 'active'},
+          const {'customer', 'unitPrice', 'total', 'active'},
+        ],
+        resultFor: (reportId, filters) => LocalSampleReportResult(
+          moduleId: _moduleId,
+          packageVersion: '1.0.0',
+          reportId: reportId,
+          rowCount: 0,
+          appliedFilters: filters,
+          rows: const [],
+        ),
+      );
+
+      await _openDetailReportAndSubmitFilters(tester, fixture, service);
+
+      expect(service.readableFieldCalls, 2);
+      expect(service.lastReportId, isNull);
+      expect(
+        find.text('The local report is unavailable under the current policy.'),
+        findsOneWidget,
+      );
     },
   );
 }

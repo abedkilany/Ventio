@@ -237,6 +237,24 @@ void _validateReportProjectionForDisplay(
   }
 }
 
+bool _matchesSubmittedReportFilters(
+  Map<String, Object?> appliedFilters,
+  Map<String, Object?> submittedFilters,
+) {
+  if (appliedFilters.length != submittedFilters.length ||
+      !appliedFilters.keys.toSet().containsAll(submittedFilters.keys)) {
+    return false;
+  }
+  for (final entry in submittedFilters.entries) {
+    final applied = appliedFilters[entry.key];
+    if (applied.runtimeType != entry.value.runtimeType ||
+        applied != entry.value) {
+      return false;
+    }
+  }
+  return true;
+}
+
 class ExtensionDetailsPage extends StatefulWidget {
   const ExtensionDetailsPage({
     required this.store,
@@ -885,21 +903,42 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         docTypes: docTypes,
       );
       final source = docTypes.singleWhere((item) => item.name == report.docType);
-      final readableFields = await _applications.listReadableLocalFields(
+      final initialReadableFields = await _applications.listReadableLocalFields(
         moduleId: widget.moduleId,
         docTypeName: report.docType,
       );
-      if (report.filterFields.any((field) => !readableFields.contains(field))) {
+      if (report.filterFields.any(
+        (field) => !initialReadableFields.contains(field),
+      )) {
         throw const FormatException('A report filter is unavailable.');
       }
       final filters = await _collectDeclaredReportFilters(report, source);
       if (filters == null) return;
+      // The filter dialog yields control to the user. Resolve current field
+      // permissions again immediately before running the report.
+      final readableFields = await _applications.listReadableLocalFields(
+        moduleId: widget.moduleId,
+        docTypeName: report.docType,
+      );
+      final requiredFields = <String>{
+        ...report.filterFields,
+        ...report.detailFields,
+        if (report.groupBy != null) report.groupBy!,
+        for (final aggregate in report.aggregates)
+          if (aggregate.field != null) aggregate.field!,
+      };
+      if (requiredFields.any((field) => !readableFields.contains(field))) {
+        throw const FormatException('A report field is unavailable.');
+      }
       final result = await _applications.runLocalReport(
         moduleId: widget.moduleId,
         reportId: report.id,
         scope: widget.scope,
         filters: filters,
       );
+      if (!_matchesSubmittedReportFilters(result.appliedFilters, filters)) {
+        throw const FormatException('The report filters do not match.');
+      }
       final projection = BuilderReportResultProjection.project(
         moduleId: widget.moduleId,
         report: report,

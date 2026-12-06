@@ -107,6 +107,11 @@ class BuilderReportResultProjection {
             'The detail result contains an undeclared or restricted field.',
           );
         }
+        if (detailFields.any((field) => !row.values.containsKey(field))) {
+          throw const FormatException(
+            'The detail result is missing a declared field.',
+          );
+        }
         for (final value in row.values.values) {
           if (!_isSupportedResultValue(value)) {
             throw const FormatException('The detail report value is invalid.');
