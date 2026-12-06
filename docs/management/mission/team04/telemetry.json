@@ -11,7 +11,7 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T06:52:25+02:00",
+  "updated_at": "2026-12-06T06:55:20+02:00",
   "candidate": {
     "sha": "1ee24c6efa123b8b77a630572bfdb1f45f238d4b",
     "tree": "2906b38c4429c786705e83608adb0e4062dc102d"
@@ -26,20 +26,20 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T06:52:25+02:00",
+    "as_of": "2026-12-06T06:55:20+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
-      "task_id": "W04-S084-INTEGRATION-REVIEW-021",
+      "task_id": "W04-S095-HANDOFF-REVIEW-022",
       "attempt": 1,
-      "stage": "084",
-      "started_at": "2026-12-06T06:27:26+02:00",
+      "stage": "095",
+      "started_at": "2026-12-06T06:55:20+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T06:52:25+02:00",
-      "latest_progress": "D-PAR-005 heartbeat: refreshed main, re-read current directives and both team checkpoints, polled issue #41 including Wave03 ACK 7451815802. No tests or product checks run.",
+      "observed_at": "2026-12-06T06:55:20+02:00",
+      "latest_progress": "Reviewed the S095 repository mutation diff and sent an exact W03 store/current-session integration request on issue #41 comment 7451850678; tests remain NOT_RUN. S098 allowlist handoff sent at comment 7451851354. Awaiting W03 ACKs; no shared-path edits.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
-      "assignment_at": "2026-12-06T06:27:26+02:00"
+      "assignment_at": "2026-12-06T06:55:20+02:00"
     },
     "developers": [
       {
@@ -129,8 +129,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "تم تحديث التعليمات والحالة على main، وتأكيد رد Wave03 على طلب S084؛ لا اختبارات أو بناء.",
-    "next_step_ar": "مراجعة مسارات S095 وS098 على النسخة المدمجة ثم إرسال تسليمات التكامل إلى Wave03 وتحديث سجل الفريق.",
+    "current_summary_ar": "أُرسلت إحالتا S095 وS098 إلى Wave03 بمراجع المصدر والسلوك المطلوب؛ لا اختبارات أو بناء.",
+    "next_step_ar": "انتظار إقرار Wave03، ومتابعة المراجعة المصدرية المحجوزة لـ S095 وS098 مع إبقاء مسارات التكامل المشتركة لدى Wave03.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -197,8 +197,8 @@
     "observed_at": "2026-12-06T06:49:32+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T06:52:25+02:00",
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451815802",
+      "checked_at": "2026-12-06T06:55:20+02:00",
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451851354",
       "open_requests": [
         {
           "id": "W04-S095-S098-STORE-001",
@@ -271,6 +271,22 @@
           "status": "ACKNOWLEDGED",
           "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451795908",
           "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451795908"
+        },
+        {
+          "id": "W04-S095-STORE-AUTH-HANDOFF-002",
+          "from": "Wave04",
+          "to": "Wave03",
+          "status": "REQUESTED",
+          "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451850678",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451850678"
+        },
+        {
+          "id": "W04-S098-IDENTITY-ALLOWLIST-HANDOFF-002",
+          "from": "Wave04",
+          "to": "Wave03",
+          "status": "REQUESTED",
+          "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451851354",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451851354"
         }
       ]
     },
@@ -1681,6 +1697,21 @@
       "owned_paths": [],
       "disposition": "ACTIVE_PREFLIGHT_BEFORE_NEW_WORKER_ASSIGNMENTS",
       "detail": "Verify current Wave03/Wave04 reports, registry and issue #41 on fresh main; then publish exact conflict-free reservations before assigning follow-up work. No code changes or checks."
+    },
+    {
+      "task_id": "W04-S095-HANDOFF-REVIEW-022",
+      "attempt": 1,
+      "stage_id": "095",
+      "agent_id": "/root",
+      "assignment_at": "2026-12-06T06:55:20+02:00",
+      "start_at": "2026-12-06T06:55:20+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T06:55:20+02:00",
+      "base_sha": "562838ebd82092936ea16030e798861bf15a85fa",
+      "owned_paths": [],
+      "disposition": "HANDOFF_SENT_SOURCE_REVIEW_ONGOING"
     }
   ],
   "stage_times": {
@@ -3289,6 +3320,36 @@
       ],
       "status": "REQUESTED_WAVE03_APPLY",
       "authored_at": "2026-12-06T06:49:32+02:00"
+    },
+    {
+      "handoff_id": "W04-S095-STORE-AUTH-HANDOFF-002",
+      "stage_id": "095",
+      "prerequisite": "S095 module and NOT_RUN tests authored locally; fresh main 562838ebd82092936ea16030e798861bf15a85fa.",
+      "paths": [
+        "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart"
+      ],
+      "intended_behavior": "Create/upgrade/archive-restore comments schema; expose store-backed service; recheck active session, current actor and unarchived record inside same DatabaseExecutor transaction for CRUD; preserve author/moderator edit-delete policy.",
+      "authored_source_ref": "git:54010fdf1048b946a32947e1df7ec026ff9365cb/packages/ventio_native_client/lib/src/records/local_record_comment_repository.dart#05d8cede6f784c47f1943873c19428cbb27b2321",
+      "authored_test_refs": [
+        "git:54010fdf1048b946a32947e1df7ec026ff9365cb/packages/ventio_native_client/test/records/stage095_record_comments_test.dart#5b696f848fe3aaafe1366d163d63e13dfe4056af"
+      ],
+      "status": "REQUESTED_WAVE03_APPLY",
+      "authored_at": "2026-12-06T06:55:20+02:00"
+    },
+    {
+      "handoff_id": "W04-S098-IDENTITY-ALLOWLIST-HANDOFF-002",
+      "stage_id": "098",
+      "prerequisite": "S098 grant source authored; allowlisted share permission and production integration are Wave03-owned.",
+      "paths": [
+        "packages/ventio_native_client/lib/src/identity/local_identity_repository.dart"
+      ],
+      "intended_behavior": "Add trusted owner-manageable platform.records.share permission key and transaction-scoped authorization check, without accepting caller-supplied permission keys; preserve live role resolution.",
+      "authored_source_ref": "git:10b30b5ab93d2c6c0e7382fe7fef8b6c0ae126e2/packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart#018cd52db29810c317626715691e958108155500",
+      "authored_test_refs": [
+        "git:10b30b5ab93d2c6c0e7382fe7fef8b6c0ae126e2/packages/ventio_native_client/test/records/stage098_record_sharing_test.dart#29b2d1b655af4fd04ac209144dc73aa5ba17da54"
+      ],
+      "status": "REQUESTED_WAVE03_APPLY",
+      "authored_at": "2026-12-06T06:55:20+02:00"
     }
   ],
   "integration_queue": [
