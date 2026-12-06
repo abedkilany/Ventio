@@ -9812,21 +9812,21 @@
       "status_tone": "info",
       "stage": "084",
       "status": "ACTIVE",
-      "current_task": "أقر Wave04 قرار Wave03 senior بشأن مدقق profile داخل معاملة S072. ستحتوي الواجهة المحجوزة على تنفيذ الفعل، validator للملف الشرطي ومقيّم bool مع فحص واحد للهوية/الرسم/المخطط والصلاحيات. Wave03 يملك profile marker وpublish wiring. مسودة S072 تنتظر مراجعة؛ S085 runtime ربطه نشط؛ S086 draft وُضع للمراجعة.",
+      "current_task": "S072 ينفذ profile validator إضافياً ضمن نفس المعاملة وفق قرار Wave03؛ مراجعة المصدر المحلي قيد انتظار الواجهة. S085 كشف أن طبقة S083 لا تصل حالياً لمرجع cross-app داخل المخطط المحلّل؛ طلبت من Wave03 senior تعيين كاتب المسارات المشتركة، مع استمرار ربط المعاملات والحسابات وفشل joins غير المدعومة مغلقاً. S086 مسودة محلية للمراجعة.",
       "commit": "549d4fc74837c70596432625f135760412b67eed",
-      "last_activity": "2026-12-06T09:54:55+02:00",
-      "report_commit": "230af51437c7a9560c46a7e3323a8d4ab8aa6b05",
-      "report_observed_at": "2026-12-06T09:54:55+02:00",
-      "report_worker_updated_at": "2026-12-06T09:54:55+02:00",
-      "report_status": "أقر Wave04 قرار Wave03 senior بشأن مدقق profile داخل معاملة S072. ستحتوي الواجهة المحجوزة على تنفيذ الفعل، validator للملف الشرطي ومقيّم bool مع فحص واحد للهوية/الرسم/المخطط والصلاحيات. Wave03 يملك profile marker وpublish wiring. مسودة S072 تنتظر مراجعة؛ S085 runtime ربطه نشط؛ S086 draft وُضع للمراجعة.",
+      "last_activity": "2026-12-06T09:57:18+02:00",
+      "report_commit": "c854894b55e77eaa1c92eb044f0b1f019b568380",
+      "report_observed_at": "2026-12-06T09:57:18+02:00",
+      "report_worker_updated_at": "2026-12-06T09:57:18+02:00",
+      "report_status": "S072 ينفذ profile validator إضافياً ضمن نفس المعاملة وفق قرار Wave03؛ مراجعة المصدر المحلي قيد انتظار الواجهة. S085 كشف أن طبقة S083 لا تصل حالياً لمرجع cross-app داخل المخطط المحلّل؛ طلبت من Wave03 senior تعيين كاتب المسارات المشتركة، مع استمرار ربط المعاملات والحسابات وفشل joins غير المدعومة مغلقاً. S086 مسودة محلية للمراجعة.",
       "report_open_issues": "See current stage ledger",
       "report_resolved_issues": "See current report",
       "directive_id": null,
       "directive_ack": "See current report",
       "report_urls": {
-        "report": "https://github.com/abedkilany/Ventio/blob/230af51437c7a9560c46a7e3323a8d4ab8aa6b05/docs/management/mission/team04/telemetry.json",
-        "queue": "https://github.com/abedkilany/Ventio/blob/230af51437c7a9560c46a7e3323a8d4ab8aa6b05/docs/management/mission/team04/telemetry.json",
-        "decisions": "https://github.com/abedkilany/Ventio/blob/230af51437c7a9560c46a7e3323a8d4ab8aa6b05/docs/management/mission/LEAD_DIRECTIVES.md"
+        "report": "https://github.com/abedkilany/Ventio/blob/c854894b55e77eaa1c92eb044f0b1f019b568380/docs/management/mission/team04/telemetry.json",
+        "queue": "https://github.com/abedkilany/Ventio/blob/c854894b55e77eaa1c92eb044f0b1f019b568380/docs/management/mission/team04/telemetry.json",
+        "decisions": "https://github.com/abedkilany/Ventio/blob/c854894b55e77eaa1c92eb044f0b1f019b568380/docs/management/mission/LEAD_DIRECTIVES.md"
       }
     }
   },
@@ -15555,10 +15555,10 @@
       }
     },
     "current": {
-      "revision": "230af51437c7a9560c46a7e3323a8d4ab8aa6b05",
-      "fingerprint": "14caa8bc5bfdd5993ae691245282df4e5d75225754db28d3a60ed06c0b883a3d",
+      "revision": "4014e9304804abe9a97bc9d9a393ce15354091d3",
+      "fingerprint": "dac1587fe2a35dea47ada55d4ad03d7ae0c1c1af2e9d7667017d39825c27ae01",
       "tracked_regular_files": 3365,
-      "tracked_bytes": 44519825,
+      "tracked_bytes": 44541921,
       "categories": {
         "documentation": {
           "files": 281,
@@ -15579,11 +15579,11 @@
         },
         "product": {
           "files": 350,
-          "bytes": 5519857,
-          "physical_lines": 144797,
-          "blank_lines": 6662,
-          "comment_only_lines_estimate": 2337,
-          "code_lines_estimate": 135798
+          "bytes": 5521113,
+          "physical_lines": 144826,
+          "blank_lines": 6665,
+          "comment_only_lines_estimate": 2344,
+          "code_lines_estimate": 135817
         },
         "tools": {
           "files": 125,
@@ -15621,11 +15621,11 @@
         },
         "Dart": {
           "files": 525,
-          "bytes": 9200899,
-          "physical_lines": 267260,
-          "blank_lines": 12345,
-          "comment_only_lines_estimate": 2561,
-          "code_lines_estimate": 252354
+          "bytes": 9202155,
+          "physical_lines": 267289,
+          "blank_lines": 12348,
+          "comment_only_lines_estimate": 2568,
+          "code_lines_estimate": 252373
         },
         "HTML": {
           "files": 1,
@@ -15959,8 +15959,8 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "repo_content": "8a400bef3ba2f914dccf1d0af0754bedf845a8dc2044a6098aabb444f2bc133b",
-      "measured_at": "2026-12-06T07:55:44.726589+00:00",
+      "repo_content": "286c09d5c35980017c45bfda8194cf5c2c7be62b440ce119e82481a8cb7b20e9",
+      "measured_at": "2026-12-06T07:59:18.534895+00:00",
       "delta": {
         "documentation": {
           "modified_files": 24,
@@ -15989,7 +15989,7 @@
         "product": {
           "added_files": 62,
           "modified_files": 27,
-          "added_lines": 34176,
+          "added_lines": 34205,
           "deleted_lines": 639,
           "deleted_files": 0,
           "binary_changes": 0
@@ -18472,7 +18472,7 @@
       "quality_diagnostic": null,
       "execution": {
         "historical_profile": {
-          "archive_revision": "230af51437c7a9560c46a7e3323a8d4ab8aa6b05",
+          "archive_revision": "4014e9304804abe9a97bc9d9a393ce15354091d3",
           "files": 128,
           "case_samples": 802,
           "timed_case_samples": 802,
@@ -18524,7 +18524,7 @@
         "known_repeated_tasks": 0,
         "known_repeat_attempts": 0,
         "coverage": "partial; normalized source with quarantined records",
-        "report_commit": "230af51437c7a9560c46a7e3323a8d4ab8aa6b05",
+        "report_commit": "c854894b55e77eaa1c92eb044f0b1f019b568380",
         "wave_id": "VADS-WAVE-04",
         "phase_intervals": {
           "assignment_wait": {
@@ -19223,8 +19223,8 @@
       "VADS-WAVE-03": {
         "wave_id": "VADS-WAVE-03",
         "report_commit": "5bd72a337e6169b30989bfe8f91341c2ad203a96",
-        "measured_revision": "230af51437c7a9560c46a7e3323a8d4ab8aa6b05",
-        "measured_at": "2026-12-06T07:55:44.726589+00:00",
+        "measured_revision": "4014e9304804abe9a97bc9d9a393ce15354091d3",
+        "measured_at": "2026-12-06T07:59:18.534895+00:00",
         "accepted_count": 55,
         "delivered_count": 77,
         "stage_ids": [
@@ -19239,11 +19239,11 @@
         ],
         "product": {
           "files": 350,
-          "bytes": 5519857,
-          "physical_lines": 144797,
-          "blank_lines": 6662,
-          "comment_only_lines_estimate": 2337,
-          "code_lines_estimate": 135798
+          "bytes": 5521113,
+          "physical_lines": 144826,
+          "blank_lines": 6665,
+          "comment_only_lines_estimate": 2344,
+          "code_lines_estimate": 135817
         },
         "tests": {
           "files": 300,
@@ -19340,9 +19340,9 @@
       },
       "VADS-WAVE-04": {
         "wave_id": "VADS-WAVE-04",
-        "report_commit": "230af51437c7a9560c46a7e3323a8d4ab8aa6b05",
-        "measured_revision": "230af51437c7a9560c46a7e3323a8d4ab8aa6b05",
-        "measured_at": "2026-12-06T07:55:44.726589+00:00",
+        "report_commit": "c854894b55e77eaa1c92eb044f0b1f019b568380",
+        "measured_revision": "4014e9304804abe9a97bc9d9a393ce15354091d3",
+        "measured_at": "2026-12-06T07:59:18.534895+00:00",
         "accepted_count": 55,
         "delivered_count": 77,
         "stage_ids": [
@@ -19357,11 +19357,11 @@
         ],
         "product": {
           "files": 350,
-          "bytes": 5519857,
-          "physical_lines": 144797,
-          "blank_lines": 6662,
-          "comment_only_lines_estimate": 2337,
-          "code_lines_estimate": 135798
+          "bytes": 5521113,
+          "physical_lines": 144826,
+          "blank_lines": 6665,
+          "comment_only_lines_estimate": 2344,
+          "code_lines_estimate": 135817
         },
         "tests": {
           "files": 300,
@@ -19380,7 +19380,7 @@
           "known_repeated_tasks": 0,
           "known_repeat_attempts": 0,
           "coverage": "partial; normalized source with quarantined records",
-          "report_commit": "230af51437c7a9560c46a7e3323a8d4ab8aa6b05",
+          "report_commit": "c854894b55e77eaa1c92eb044f0b1f019b568380",
           "wave_id": "VADS-WAVE-04",
           "phase_intervals": {
             "assignment_wait": {
@@ -19458,10 +19458,10 @@
       }
     },
     "candidate": {
-      "revision": "230af51437c7a9560c46a7e3323a8d4ab8aa6b05",
-      "fingerprint": "14caa8bc5bfdd5993ae691245282df4e5d75225754db28d3a60ed06c0b883a3d",
+      "revision": "4014e9304804abe9a97bc9d9a393ce15354091d3",
+      "fingerprint": "dac1587fe2a35dea47ada55d4ad03d7ae0c1c1af2e9d7667017d39825c27ae01",
       "tracked_regular_files": 3365,
-      "tracked_bytes": 44519825,
+      "tracked_bytes": 44541921,
       "categories": {
         "documentation": {
           "files": 281,
@@ -19482,11 +19482,11 @@
         },
         "product": {
           "files": 350,
-          "bytes": 5519857,
-          "physical_lines": 144797,
-          "blank_lines": 6662,
-          "comment_only_lines_estimate": 2337,
-          "code_lines_estimate": 135798
+          "bytes": 5521113,
+          "physical_lines": 144826,
+          "blank_lines": 6665,
+          "comment_only_lines_estimate": 2344,
+          "code_lines_estimate": 135817
         },
         "tools": {
           "files": 125,
@@ -19524,11 +19524,11 @@
         },
         "Dart": {
           "files": 525,
-          "bytes": 9200899,
-          "physical_lines": 267260,
-          "blank_lines": 12345,
-          "comment_only_lines_estimate": 2561,
-          "code_lines_estimate": 252354
+          "bytes": 9202155,
+          "physical_lines": 267289,
+          "blank_lines": 12348,
+          "comment_only_lines_estimate": 2568,
+          "code_lines_estimate": 252373
         },
         "HTML": {
           "files": 1,
@@ -19862,7 +19862,7 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "measured_at": "2026-12-06T07:55:45.055854+00:00"
+      "measured_at": "2026-12-06T07:59:18.860547+00:00"
     }
   },
   "project_state": {
@@ -21296,8 +21296,8 @@
       "095": "تعليقات السجلات",
       "098": "مشاركة المستندات"
     },
-    "as_of": "2026-12-06T09:54:55+02:00",
-    "report_commit": "230af51437c7a9560c46a7e3323a8d4ab8aa6b05",
+    "as_of": "2026-12-06T09:57:18+02:00",
+    "report_commit": "c854894b55e77eaa1c92eb044f0b1f019b568380",
     "report_branch": "main",
     "candidate_branch": "main",
     "ref_mode": "MAIN_ACTIVE",
@@ -21312,8 +21312,8 @@
       "started_at": "2026-12-06T09:27:32+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T09:54:55+02:00",
-      "latest_progress": "ACKed senior Wave03 decision W03-S076-CONDITION-PROFILE-BINDING-001. I will add `requireConditionOnlyGraphProfileWithin(DatabaseExecutor transaction, {graphId,graphVersion})` beside both S072 methods on the reserved LocalRecordOperationsPort path; Wave03 owns S076 profile marker/publish validation. The previous report was published through the GitHub file API after a verified Git CLI credential prompt failure.",
+      "observed_at": "2026-12-06T09:57:18+02:00",
+      "latest_progress": "Published ACK to Wave03's S072 profile-binding request and asked senior coordinator to resolve the S085 cross-application adapter owner/path. No edits to Wave03 paths; S085 worker continues parameter/calculation work and fails unresolved cross-app joins closed. The S072 port path remains manager-owned.",
       "task_ar": "أحجز إضافة تصريح واحد في واجهة LocalRecordOperationsPort لتوصيل تنفيذ S072 إلى callback لدى Wave03، دون تعديل واجهات أخرى.",
       "assignment_at": "2026-12-06T09:04:28+02:00"
     },
@@ -21403,9 +21403,9 @@
       "written_cases": null,
       "known_written_cases": 92,
       "inventory_complete": false,
-      "counted_at": "2026-12-06T09:54:55+02:00",
+      "counted_at": "2026-12-06T09:57:18+02:00",
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/blob/230af51437c7a9560c46a7e3323a8d4ab8aa6b05/docs/management/mission/team04/telemetry.json"
+        "https://github.com/abedkilany/Ventio/blob/c854894b55e77eaa1c92eb044f0b1f019b568380/docs/management/mission/team04/telemetry.json"
       ],
       "workflow_runs": {
         "success": null,
@@ -21477,56 +21477,56 @@
         "started_at": "2026-12-06T03:01:23+02:00",
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/230af51437c7a9560c46a7e3323a8d4ab8aa6b05/docs/management/mission/team04/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/c854894b55e77eaa1c92eb044f0b1f019b568380/docs/management/mission/team04/telemetry.json"
         ]
       },
       "085": {
         "started_at": "2026-12-06T05:39:33+02:00",
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/230af51437c7a9560c46a7e3323a8d4ab8aa6b05/docs/management/mission/team04/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/c854894b55e77eaa1c92eb044f0b1f019b568380/docs/management/mission/team04/telemetry.json"
         ]
       },
       "086": {
         "started_at": "2026-12-06T02:31:08+02:00",
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/230af51437c7a9560c46a7e3323a8d4ab8aa6b05/docs/management/mission/team04/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/c854894b55e77eaa1c92eb044f0b1f019b568380/docs/management/mission/team04/telemetry.json"
         ]
       },
       "087": {
         "started_at": "2026-12-06T02:31:08+02:00",
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/230af51437c7a9560c46a7e3323a8d4ab8aa6b05/docs/management/mission/team04/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/c854894b55e77eaa1c92eb044f0b1f019b568380/docs/management/mission/team04/telemetry.json"
         ]
       },
       "088": {
         "started_at": "2026-12-06T03:03:19+02:00",
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/230af51437c7a9560c46a7e3323a8d4ab8aa6b05/docs/management/mission/team04/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/c854894b55e77eaa1c92eb044f0b1f019b568380/docs/management/mission/team04/telemetry.json"
         ]
       },
       "089": {
         "started_at": "2026-12-06T02:38:25+02:00",
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/230af51437c7a9560c46a7e3323a8d4ab8aa6b05/docs/management/mission/team04/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/c854894b55e77eaa1c92eb044f0b1f019b568380/docs/management/mission/team04/telemetry.json"
         ]
       },
       "095": {
         "started_at": "2026-12-06T02:31:04+02:00",
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/230af51437c7a9560c46a7e3323a8d4ab8aa6b05/docs/management/mission/team04/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/c854894b55e77eaa1c92eb044f0b1f019b568380/docs/management/mission/team04/telemetry.json"
         ]
       },
       "098": {
         "started_at": "2026-12-06T02:31:04+02:00",
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/230af51437c7a9560c46a7e3323a8d4ab8aa6b05/docs/management/mission/team04/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/c854894b55e77eaa1c92eb044f0b1f019b568380/docs/management/mission/team04/telemetry.json"
         ]
       }
     },
@@ -21536,19 +21536,19 @@
       "integrated_task_stage_ids": [],
       "stale_stage_rows": [],
       "roster_current": true,
-      "report_checkpoint": "2026-12-06T09:54:55+02:00",
-      "telemetry_checkpoint": "2026-12-06T09:54:55+02:00",
+      "report_checkpoint": "2026-12-06T09:57:18+02:00",
+      "telemetry_checkpoint": "2026-12-06T09:57:18+02:00",
       "mission_candidate": "549d4fc74837c70596432625f135760412b67eed"
     },
-    "current_summary_ar": "أقر Wave04 قرار Wave03 senior بشأن مدقق profile داخل معاملة S072. ستحتوي الواجهة المحجوزة على تنفيذ الفعل، validator للملف الشرطي ومقيّم bool مع فحص واحد للهوية/الرسم/المخطط والصلاحيات. Wave03 يملك profile marker وpublish wiring. مسودة S072 تنتظر مراجعة؛ S085 runtime ربطه نشط؛ S086 draft وُضع للمراجعة.",
-    "next_step_ar": "إضافة ومراجعة واجهة S072، دمج مسودات S072/S085/S086 على أحدث main، ثم مراجعة تسليم S075 من Wave03/B قراءة فقط. تستمر cadence 180 ثانية؛ لا تشغيل فحوصات أو اختبارات أو بناء.",
-    "runtime_as_of": "2026-12-06T09:54:55+02:00",
+    "current_summary_ar": "S072 ينفذ profile validator إضافياً ضمن نفس المعاملة وفق قرار Wave03؛ مراجعة المصدر المحلي قيد انتظار الواجهة. S085 كشف أن طبقة S083 لا تصل حالياً لمرجع cross-app داخل المخطط المحلّل؛ طلبت من Wave03 senior تعيين كاتب المسارات المشتركة، مع استمرار ربط المعاملات والحسابات وفشل joins غير المدعومة مغلقاً. S086 مسودة محلية للمراجعة.",
+    "next_step_ar": "تحديث واجهة S072 ومراجعة repository/test، متابعة S085 في مساراته المحجوزة فقط، ودمج S086 بعد المراجعة. انتظار حسم Wave03 لملكية adapter؛ ثم مراجعة handoff S075 على مصدره المحجوز دون تحريره.",
+    "runtime_as_of": "2026-12-06T09:57:18+02:00",
     "runtime_source": "telemetry",
     "notes_ar": "جرد الاختبارات من سجل المدير؛ لا يُستنتج نجاح أو تنفيذ من كتابة الاختبار.",
     "telemetry": {
       "version": 1,
-      "report_commit": "230af51437c7a9560c46a7e3323a8d4ab8aa6b05",
-      "source_ref": "https://github.com/abedkilany/Ventio/blob/230af51437c7a9560c46a7e3323a8d4ab8aa6b05/docs/management/mission/team04/telemetry.json",
+      "report_commit": "c854894b55e77eaa1c92eb044f0b1f019b568380",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/c854894b55e77eaa1c92eb044f0b1f019b568380/docs/management/mission/team04/telemetry.json",
       "ledger": {
         "schema_version": 1,
         "wave_id": "VADS-WAVE-04",
@@ -21562,7 +21562,7 @@
           "095",
           "098"
         ],
-        "updated_at": "2026-12-06T09:54:55+02:00",
+        "updated_at": "2026-12-06T09:57:18+02:00",
         "candidate": {
           "sha": "549d4fc74837c70596432625f135760412b67eed",
           "tree": "e8575bd1a854b644400511d585c4097c9a3c0e41"
@@ -21577,7 +21577,7 @@
           "authorization": "D-PAR-001"
         },
         "runtime": {
-          "as_of": "2026-12-06T09:54:55+02:00",
+          "as_of": "2026-12-06T09:57:18+02:00",
           "manager": {
             "id": "/root",
             "status": "ACTIVE",
@@ -21587,8 +21587,8 @@
             "started_at": "2026-12-06T09:27:32+02:00",
             "effective_model": "UNVERIFIED",
             "effective_effort": "UNVERIFIED",
-            "observed_at": "2026-12-06T09:54:55+02:00",
-            "latest_progress": "ACKed senior Wave03 decision W03-S076-CONDITION-PROFILE-BINDING-001. I will add `requireConditionOnlyGraphProfileWithin(DatabaseExecutor transaction, {graphId,graphVersion})` beside both S072 methods on the reserved LocalRecordOperationsPort path; Wave03 owns S076 profile marker/publish validation. The previous report was published through the GitHub file API after a verified Git CLI credential prompt failure.",
+            "observed_at": "2026-12-06T09:57:18+02:00",
+            "latest_progress": "Published ACK to Wave03's S072 profile-binding request and asked senior coordinator to resolve the S085 cross-application adapter owner/path. No edits to Wave03 paths; S085 worker continues parameter/calculation work and fails unresolved cross-app joins closed. The S072 port path remains manager-owned.",
             "task_ar": "أحجز إضافة تصريح واحد في واجهة LocalRecordOperationsPort لتوصيل تنفيذ S072 إلى callback لدى Wave03، دون تعديل واجهات أخرى.",
             "assignment_at": "2026-12-06T09:04:28+02:00"
           },
@@ -21674,8 +21674,8 @@
             "request_ar": "لا قرار مالك مفتوح. دلالات D-PAR-008 ومسؤولية Wave03 وفق D-PAR-009 واضحتان.",
             "message_ar": "قرار Wave03 W03-S076-CONDITION-PROFILE-BINDING-001 ضمن تفويضه التقني، ومُقرّ ومسجل للتنفيذ."
           },
-          "current_summary_ar": "أقر Wave04 قرار Wave03 senior بشأن مدقق profile داخل معاملة S072. ستحتوي الواجهة المحجوزة على تنفيذ الفعل، validator للملف الشرطي ومقيّم bool مع فحص واحد للهوية/الرسم/المخطط والصلاحيات. Wave03 يملك profile marker وpublish wiring. مسودة S072 تنتظر مراجعة؛ S085 runtime ربطه نشط؛ S086 draft وُضع للمراجعة.",
-          "next_step_ar": "إضافة ومراجعة واجهة S072، دمج مسودات S072/S085/S086 على أحدث main، ثم مراجعة تسليم S075 من Wave03/B قراءة فقط. تستمر cadence 180 ثانية؛ لا تشغيل فحوصات أو اختبارات أو بناء.",
+          "current_summary_ar": "S072 ينفذ profile validator إضافياً ضمن نفس المعاملة وفق قرار Wave03؛ مراجعة المصدر المحلي قيد انتظار الواجهة. S085 كشف أن طبقة S083 لا تصل حالياً لمرجع cross-app داخل المخطط المحلّل؛ طلبت من Wave03 senior تعيين كاتب المسارات المشتركة، مع استمرار ربط المعاملات والحسابات وفشل joins غير المدعومة مغلقاً. S086 مسودة محلية للمراجعة.",
+          "next_step_ar": "تحديث واجهة S072 ومراجعة repository/test، متابعة S085 في مساراته المحجوزة فقط، ودمج S086 بعد المراجعة. انتظار حسم Wave03 لملكية adapter؛ ثم مراجعة handoff S075 على مصدره المحجوز دون تحريره.",
           "directive_acks": [
             {
               "directive_id": "D-W03-001",
@@ -21786,11 +21786,11 @@
           ],
           "observation_kind": "COORDINATOR_HEARTBEAT_AND_INBOX_REVIEW",
           "selected_concurrency": 4,
-          "observed_at": "2026-12-06T09:54:55+02:00",
+          "observed_at": "2026-12-06T09:57:18+02:00",
           "coordination": {
             "issue_number": 41,
-            "checked_at": "2026-12-06T09:54:55+02:00",
-            "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7454001456",
+            "checked_at": "2026-12-06T09:57:18+02:00",
+            "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7454033030",
             "open_requests": [
               {
                 "id": "W04-S095-S098-STORE-001",
@@ -21987,9 +21987,25 @@
                 "id": "W03-S076-CONDITION-PROFILE-BINDING-001",
                 "from": "Wave03",
                 "to": "Wave04",
-                "status": "ACKNOWLEDGED_IMPLEMENTATION_PENDING",
+                "status": "ACKNOWLEDGED_INTERFACE_ADDITION_PENDING",
                 "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453989835",
                 "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7454001456"
+              },
+              {
+                "id": "W04-S072-PROFILE-AUTH-BOUNDARY-001",
+                "from": "Wave04",
+                "to": "Wave03 Senior Coordinator",
+                "status": "AWAITING_W03_CLARIFICATION_ON_PUBLISH_AUTH_SCOPE",
+                "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7454027578",
+                "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7454027578"
+              },
+              {
+                "id": "W04-S085-CROSS-APP-AGGREGATE-ADAPTER-001",
+                "from": "Wave04",
+                "to": "Wave03 Senior Coordinator",
+                "status": "AWAITING_W03_SINGLE_WRITER_DECISION",
+                "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7454033030",
+                "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7454033030"
               }
             ]
           },
@@ -27265,7 +27281,7 @@
     "interruptions": {
       "version": 1,
       "wave_id": "VADS-WAVE-04",
-      "as_of": "2026-12-06T09:54:55+02:00",
+      "as_of": "2026-12-06T09:57:18+02:00",
       "coverage": "PARTIAL",
       "count": 32,
       "open_count": 1,
@@ -27903,12 +27919,12 @@
   "primary_report_projection": {
     "status": "cached",
     "report": "5bd72a337e6169b30989bfe8f91341c2ad203a96",
-    "rejected_report": "8bbc13081a09ae20205ecb5fb7d16743a9dd0045",
+    "rejected_report": "8020e68be137c476b9627cdc72d00d4f60fd5cec",
     "error": "Expecting value: line 1 column 1 (char 0)"
   },
   "secondary_report_projection": {
     "status": "current",
-    "report": "230af51437c7a9560c46a7e3323a8d4ab8aa6b05",
+    "report": "c854894b55e77eaa1c92eb044f0b1f019b568380",
     "error": null
   }
 }
