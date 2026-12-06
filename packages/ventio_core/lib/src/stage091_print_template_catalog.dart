@@ -122,6 +122,53 @@ class PrintTemplateInstance {
   final int templateVersion;
   final PrintFormatDefinition format;
 
+  Map<String, dynamic> toJson() => {
+    'templateId': templateId,
+    'templateVersion': templateVersion,
+    'format': format.toJson(),
+  };
+
+  factory PrintTemplateInstance.fromJson(
+    Map<String, dynamic> json, {
+    required PrintTemplateCatalog catalog,
+    required List<DocTypeDefinition> currentDocTypes,
+    Set<String>? permittedFields,
+  }) {
+    _checkTemplateKeys(
+      json,
+      const {'templateId', 'templateVersion', 'format'},
+    );
+    final templateId = requireString(json, 'templateId');
+    final version = json['templateVersion'];
+    final template = catalog.templates.where((item) => item.id == templateId);
+    if (version is! int || template.length != 1 ||
+        version < 1 || version > template.single.version) {
+      throw const ContractError(
+        'INVALID_PRINT_TEMPLATE_INSTANCE',
+        'The template instance does not reference a compatible package version.',
+      );
+    }
+    final rawFormat = requireMap(json['format'], 'format');
+    final format = PrintFormatDefinition.fromJson(
+      rawFormat,
+      moduleId: template.single.moduleId,
+      docTypes: currentDocTypes,
+      permittedFields: permittedFields,
+    );
+    if (format.docType != template.single.layout.docType ||
+        format.version != PrintFormatDefinition.currentVersion) {
+      throw const ContractError(
+        'INCOMPATIBLE_PRINT_TEMPLATE',
+        'The editable copy is incompatible with its packaged template.',
+      );
+    }
+    return PrintTemplateInstance(
+      templateId: templateId,
+      templateVersion: version,
+      format: format,
+    );
+  }
+
   /// Explicitly replaces this instance with a newer compatible package copy.
   /// The caller must opt in; resolution never upgrades an instance silently.
   PrintTemplateInstance upgradeTo(
