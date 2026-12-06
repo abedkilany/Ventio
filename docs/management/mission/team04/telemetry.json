@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T06:29:59+02:00",
+  "updated_at": "2026-12-06T06:30:51+02:00",
   "candidate": {
-    "sha": "12cdc106862fe951b7d2b095701ca1a62c4c4ce1",
-    "tree": "52920cfbccb95115e376be7c12259f41bf6f6936"
+    "sha": "8b92894b3b18095c892c2d3cdc9aa2e2ba9bc0ff",
+    "tree": "4fff6b2fefa0f139bcdcf53505035438e7becc6b"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "12cdc106862fe951b7d2b095701ca1a62c4c4ce1",
-    "candidate_tree": "52920cfbccb95115e376be7c12259f41bf6f6936",
+    "candidate_sha": "8b92894b3b18095c892c2d3cdc9aa2e2ba9bc0ff",
+    "candidate_tree": "4fff6b2fefa0f139bcdcf53505035438e7becc6b",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T06:29:59+02:00",
+    "as_of": "2026-12-06T06:30:51+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T06:27:26+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T06:29:59+02:00",
-      "latest_progress": "Fresh main 12cdc106 includes S083 registry event 24 and disjoint Wave03 path reservations. Direct contract update sent to Wave03 in comment 7451505400. New Wave03 request 7451528583 seeks out-of-scope S072 API in W04-owned local_record_repository.dart; escalated to Lead as comment 7451544770. No edit/release on disputed path. Three Wave04 follow-up tasks reserved; worker starts pending.",
+      "observed_at": "2026-12-06T06:30:51+02:00",
+      "latest_progress": "Fresh main 8b92894b includes S083 registry event 24 and disjoint Wave03 path reservations. Direct contract update sent to Wave03 in comment 7451505400. New Wave03 request 7451528583 seeks out-of-scope S072 API in W04-owned local_record_repository.dart; escalated to Lead as comment 7451544770. No edit/release on disputed path. Three Wave04 follow-up tasks reserved; worker starts pending.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
       "assignment_at": "2026-12-06T06:27:26+02:00"
     },
@@ -194,10 +194,10 @@
     ],
     "observation_kind": "COORDINATOR_HEARTBEAT_AND_INBOX_REVIEW",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T06:29:59+02:00",
+    "observed_at": "2026-12-06T06:30:51+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T06:29:59+02:00",
+      "checked_at": "2026-12-06T06:29:12+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451544770",
       "open_requests": [
         {
