@@ -14465,9 +14465,9 @@
       "wave_id": "VADS-WAVE-03",
       "as_of": "2026-12-06T09:05:13+02:00",
       "coverage": "PARTIAL",
-      "count": 7,
+      "count": 17,
       "open_count": 3,
-      "known_duration_count": 1,
+      "known_duration_count": 11,
       "project_seconds": null,
       "stage_seconds": {
         "076": null,
@@ -14479,8 +14479,16 @@
         "082": null,
         "083": null
       },
-      "reporting_seconds": null,
+      "reporting_seconds": 1415,
       "categories": [
+        {
+          "category": "REPORTING",
+          "label_ar": "خلل التقارير والمزامنة",
+          "count": 10,
+          "known_duration_count": 10,
+          "seconds": 1415,
+          "open_count": 0
+        },
         {
           "category": "OTHER",
           "label_ar": "سبب آخر أو غير محدد",
@@ -14558,6 +14566,23 @@
           "status": "OPEN"
         },
         {
+          "id": "W03-I020",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "بعد استئناف المهمة ظهرت تحديثات main واجتماع مراجعة للتسليم؛ تجاوزت فترة إعادة القراءة حد D-PAR-005، فسُجلت فجوة اتصال دون استنتاج توقف العمل أو تحرير المسارات.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T06:12:17+02:00",
+          "ended_at": "2026-12-06T06:20:56+02:00",
+          "observed_at": "2026-12-06T06:20:56+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/ca0383bec39c083a042bc56a1296031316e948f1/docs/management/mission/telemetry.json"
+          ],
+          "duration_seconds": 519,
+          "status": "CLOSED"
+        },
+        {
           "id": "OBSERVED-BLOCKED-S082:20261206T041732p0200",
           "scope": "STAGE",
           "stage_ids": [
@@ -14578,6 +14603,142 @@
           "status": "CLOSED"
         },
         {
+          "id": "W03-I019",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "تأخر checkpoint 27 ثانية فوق الحد أثناء دمج deliverables على الفرع المصدر وإكمال ربط الreport-runner.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T05:39:59+02:00",
+          "ended_at": "2026-12-06T05:40:26+02:00",
+          "observed_at": "2026-12-06T05:40:26+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/ca0383bec39c083a042bc56a1296031316e948f1/docs/management/mission/telemetry.json"
+          ],
+          "duration_seconds": 27,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W03-I018",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "تأخر checkpoint 78 ثانية أثناء استلام التسليم ومراجعة API وربط خدمة التقرير.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T05:35:41+02:00",
+          "ended_at": "2026-12-06T05:36:59+02:00",
+          "observed_at": "2026-12-06T05:36:59+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/ca0383bec39c083a042bc56a1296031316e948f1/docs/management/mission/telemetry.json"
+          ],
+          "duration_seconds": 78,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W03-I017",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "تأخر checkpoint 91 ثانية بعد الحد أثناء صياغة resolver للتقارير وقراءة source review والتنسيق؛ لا يدل على توقف العمل أو تحرير الملكية.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T05:29:39+02:00",
+          "ended_at": "2026-12-06T05:31:10+02:00",
+          "observed_at": "2026-12-06T05:31:10+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/ca0383bec39c083a042bc56a1296031316e948f1/docs/management/mission/telemetry.json"
+          ],
+          "duration_seconds": 91,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W03-I015",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "نُشر checkpoint بعد حد D-PAR-005 بـ50 ثانية أثناء إنهاء المراجعتين وتحديث queue الإصلاح؛ فجوة اتصال فقط.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T05:21:30+02:00",
+          "ended_at": "2026-12-06T05:22:20+02:00",
+          "observed_at": "2026-12-06T05:22:20+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/ca0383bec39c083a042bc56a1296031316e948f1/docs/management/mission/telemetry.json"
+          ],
+          "duration_seconds": 50,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W03-I014",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "تأخر نشر النبضة 8 ثوان عن 180 ثانية بينما كان المدير يجدد main ويثبت بدء المراجعتين المستقلتين؛ لا دلالة على توقف البرمجة أو تحرير المسارات.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T05:18:21+02:00",
+          "ended_at": "2026-12-06T05:18:30+02:00",
+          "observed_at": "2026-12-06T05:18:30+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/ca0383bec39c083a042bc56a1296031316e948f1/docs/management/mission/telemetry.json"
+          ],
+          "duration_seconds": 9,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W03-I013",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "تجاوزت دورة الاتصال حد D-PAR-005 أثناء تنفيذ واجهة detail rows واختبار source والعقد والتنسيق مع C؛ يسجل ذلك فجوة اتصال لا توقفاً للعمل ولا تحريراً للمسارات.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T05:13:15+02:00",
+          "ended_at": "2026-12-06T05:15:21+02:00",
+          "observed_at": "2026-12-06T05:15:21+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/ca0383bec39c083a042bc56a1296031316e948f1/docs/management/mission/telemetry.json"
+          ],
+          "duration_seconds": 126,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W03-I012",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "تجاوزت دورة الاتصال حد 180 ثانية أثناء إعادة تأسيس فرع الدمج وضم تسليمات S083؛ هذه فجوة تواصل فقط ولا تثبت توقف العمل أو تحرير المسارات.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T05:08:47+02:00",
+          "ended_at": "2026-12-06T05:10:15+02:00",
+          "observed_at": "2026-12-06T05:10:15+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/ca0383bec39c083a042bc56a1296031316e948f1/docs/management/mission/telemetry.json"
+          ],
+          "duration_seconds": 88,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W03-I011",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "تجاوزت دورة الاتصال مهلة D-PAR-005 البالغة 180 ثانية أثناء استئناف الدمج بعد تقدم main ومراجعة طلب Wave04؛ يسجل ذلك فجوة تواصل ولا يثبت توقف البرمجة أو تحرير المسارات.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T05:01:27+02:00",
+          "ended_at": "2026-12-06T05:05:47+02:00",
+          "observed_at": "2026-12-06T05:05:47+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/ca0383bec39c083a042bc56a1296031316e948f1/docs/management/mission/telemetry.json"
+          ],
+          "duration_seconds": 260,
+          "status": "CLOSED"
+        },
+        {
           "id": "OBSERVED-BLOCKED-S083:20261206T040449p0200",
           "scope": "STAGE",
           "stage_ids": [
@@ -14595,6 +14756,23 @@
             "https://github.com/abedkilany/Ventio/blob/2f02ff9f8d0451848fc9b5a0e903212df9df2c88/docs/management/mission/telemetry.json"
           ],
           "duration_seconds": null,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W03-I002",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "D-PAR-005 reduced the cadence to 180 seconds; the first checkpoint after acknowledgement was posted after the new limit while the manager replied to Wave04 handoffs. This records a communication gap only; work and path ownership continued.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T03:16:02+02:00",
+          "ended_at": "2026-12-06T03:18:49+02:00",
+          "observed_at": "2026-12-06T03:18:49+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/ca0383bec39c083a042bc56a1296031316e948f1/docs/management/mission/telemetry.json"
+          ],
+          "duration_seconds": 167,
           "status": "CLOSED"
         },
         {
@@ -14640,23 +14818,12 @@
         "interruption excluded: invalid scope",
         "interruption excluded: invalid scope",
         "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope"
+        "W03-I016: conflicting incident records; previous evidence retained"
       ]
     }
   },
   "dashboard_sync": {
-    "version": 15,
+    "version": 16,
     "source_report": "ca0383bec39c083a042bc56a1296031316e948f1",
     "source_at": "2026-12-06T09:05:13+02:00",
     "telemetry_at": "2026-12-06T09:05:13+02:00",
@@ -15076,10 +15243,10 @@
       }
     },
     "current": {
-      "revision": "ca0383bec39c083a042bc56a1296031316e948f1",
-      "fingerprint": "4b485d7fbbd7f21e682e86df57037824e9ea1a0a474f6c289f80497b8fa1842d",
+      "revision": "e6e2f8b3ff33e4229dced43560f41cc758ffa0e7",
+      "fingerprint": "b40e64ab7e47381f669dae4256d52befe9aedbaf5cec288ab1c43eef652fe501",
       "tracked_regular_files": 3359,
-      "tracked_bytes": 44545326,
+      "tracked_bytes": 44548394,
       "categories": {
         "documentation": {
           "files": 281,
@@ -15092,11 +15259,11 @@
         },
         "tests": {
           "files": 298,
-          "bytes": 4874129,
-          "physical_lines": 142444,
-          "blank_lines": 6672,
+          "bytes": 4875522,
+          "physical_lines": 142465,
+          "blank_lines": 6674,
           "comment_only_lines_estimate": 714,
-          "code_lines_estimate": 135058
+          "code_lines_estimate": 135077
         },
         "product": {
           "files": 346,
@@ -15108,11 +15275,11 @@
         },
         "tools": {
           "files": 125,
-          "bytes": 1244242,
-          "physical_lines": 20568,
-          "blank_lines": 1169,
-          "comment_only_lines_estimate": 260,
-          "code_lines_estimate": 19139
+          "bytes": 1245917,
+          "physical_lines": 20589,
+          "blank_lines": 1171,
+          "comment_only_lines_estimate": 262,
+          "code_lines_estimate": 19156
         }
       },
       "languages": {
@@ -15150,11 +15317,11 @@
         },
         "HTML": {
           "files": 1,
-          "bytes": 121946,
-          "physical_lines": 606,
+          "bytes": 122374,
+          "physical_lines": 608,
           "blank_lines": 21,
           "comment_only_lines_estimate": 0,
-          "code_lines_estimate": 585
+          "code_lines_estimate": 587
         },
         "Inno Setup": {
           "files": 6,
@@ -15182,11 +15349,11 @@
         },
         "Python": {
           "files": 39,
-          "bytes": 343297,
-          "physical_lines": 6311,
-          "blank_lines": 564,
-          "comment_only_lines_estimate": 115,
-          "code_lines_estimate": 5632
+          "bytes": 345937,
+          "physical_lines": 6351,
+          "blank_lines": 568,
+          "comment_only_lines_estimate": 117,
+          "code_lines_estimate": 5666
         },
         "SQL": {
           "files": 64,
@@ -15480,8 +15647,8 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "repo_content": "37b52c26adf6e892366c7cd0cdd7785d448de895831a9fe9be6dceac19858c59",
-      "measured_at": "2026-12-06T07:13:41.848746+00:00",
+      "repo_content": "130f6fb83165a3c5d02f914f0fa92e18e6f2f5f215ee3470362b752bd218a1f6",
+      "measured_at": "2026-12-06T07:14:43.284305+00:00",
       "delta": {
         "documentation": {
           "modified_files": 24,
@@ -15502,7 +15669,7 @@
         "tests": {
           "modified_files": 2,
           "added_files": 78,
-          "added_lines": 30291,
+          "added_lines": 30312,
           "deleted_lines": 1,
           "deleted_files": 0,
           "binary_changes": 0
@@ -15518,7 +15685,7 @@
         "tools": {
           "modified_files": 5,
           "added_files": 5,
-          "added_lines": 1803,
+          "added_lines": 1824,
           "deleted_lines": 82,
           "deleted_files": 0,
           "binary_changes": 0
@@ -17951,8 +18118,8 @@
           "mean_seconds": null
         },
         "incident_duration_coverage": {
-          "known": 1,
-          "recorded": 7
+          "known": 11,
+          "recorded": 17
         },
         "agents": [
           {
@@ -17993,7 +18160,7 @@
       "quality_diagnostic": null,
       "execution": {
         "historical_profile": {
-          "archive_revision": "ca0383bec39c083a042bc56a1296031316e948f1",
+          "archive_revision": "e6e2f8b3ff33e4229dced43560f41cc758ffa0e7",
           "files": 128,
           "case_samples": 802,
           "timed_case_samples": 802,
@@ -18080,8 +18247,8 @@
           "mean_seconds": null
         },
         "incident_duration_coverage": {
-          "known": 0,
-          "recorded": 2
+          "known": 30,
+          "recorded": 32
         },
         "agents": [
           {
@@ -18744,8 +18911,8 @@
       "VADS-WAVE-03": {
         "wave_id": "VADS-WAVE-03",
         "report_commit": "ca0383bec39c083a042bc56a1296031316e948f1",
-        "measured_revision": "ca0383bec39c083a042bc56a1296031316e948f1",
-        "measured_at": "2026-12-06T07:13:41.848746+00:00",
+        "measured_revision": "e6e2f8b3ff33e4229dced43560f41cc758ffa0e7",
+        "measured_at": "2026-12-06T07:14:43.284305+00:00",
         "accepted_count": 55,
         "delivered_count": 77,
         "stage_ids": [
@@ -18768,11 +18935,11 @@
         },
         "tests": {
           "files": 298,
-          "bytes": 4874129,
-          "physical_lines": 142444,
-          "blank_lines": 6672,
+          "bytes": 4875522,
+          "physical_lines": 142465,
+          "blank_lines": 6674,
           "comment_only_lines_estimate": 714,
-          "code_lines_estimate": 135058
+          "code_lines_estimate": 135077
         },
         "task_accounting": {
           "known_tasks": 106,
@@ -18818,8 +18985,8 @@
             "mean_seconds": null
           },
           "incident_duration_coverage": {
-            "known": 1,
-            "recorded": 7
+            "known": 11,
+            "recorded": 17
           },
           "agents": [
             {
@@ -18862,8 +19029,8 @@
       "VADS-WAVE-04": {
         "wave_id": "VADS-WAVE-04",
         "report_commit": "d2d80cae7a70dee7dc2ed925fba7ae0d512a500c",
-        "measured_revision": "ca0383bec39c083a042bc56a1296031316e948f1",
-        "measured_at": "2026-12-06T07:13:41.848746+00:00",
+        "measured_revision": "e6e2f8b3ff33e4229dced43560f41cc758ffa0e7",
+        "measured_at": "2026-12-06T07:14:43.284305+00:00",
         "accepted_count": 55,
         "delivered_count": 77,
         "stage_ids": [
@@ -18886,11 +19053,11 @@
         },
         "tests": {
           "files": 298,
-          "bytes": 4874129,
-          "physical_lines": 142444,
-          "blank_lines": 6672,
+          "bytes": 4875522,
+          "physical_lines": 142465,
+          "blank_lines": 6674,
           "comment_only_lines_estimate": 714,
-          "code_lines_estimate": 135058
+          "code_lines_estimate": 135077
         },
         "task_accounting": {
           "known_tasks": 104,
@@ -18936,8 +19103,8 @@
             "mean_seconds": null
           },
           "incident_duration_coverage": {
-            "known": 0,
-            "recorded": 2
+            "known": 30,
+            "recorded": 32
           },
           "agents": [
             {
@@ -18979,10 +19146,10 @@
       }
     },
     "candidate": {
-      "revision": "ca0383bec39c083a042bc56a1296031316e948f1",
-      "fingerprint": "4b485d7fbbd7f21e682e86df57037824e9ea1a0a474f6c289f80497b8fa1842d",
+      "revision": "e6e2f8b3ff33e4229dced43560f41cc758ffa0e7",
+      "fingerprint": "b40e64ab7e47381f669dae4256d52befe9aedbaf5cec288ab1c43eef652fe501",
       "tracked_regular_files": 3359,
-      "tracked_bytes": 44545326,
+      "tracked_bytes": 44548394,
       "categories": {
         "documentation": {
           "files": 281,
@@ -18995,11 +19162,11 @@
         },
         "tests": {
           "files": 298,
-          "bytes": 4874129,
-          "physical_lines": 142444,
-          "blank_lines": 6672,
+          "bytes": 4875522,
+          "physical_lines": 142465,
+          "blank_lines": 6674,
           "comment_only_lines_estimate": 714,
-          "code_lines_estimate": 135058
+          "code_lines_estimate": 135077
         },
         "product": {
           "files": 346,
@@ -19011,11 +19178,11 @@
         },
         "tools": {
           "files": 125,
-          "bytes": 1244242,
-          "physical_lines": 20568,
-          "blank_lines": 1169,
-          "comment_only_lines_estimate": 260,
-          "code_lines_estimate": 19139
+          "bytes": 1245917,
+          "physical_lines": 20589,
+          "blank_lines": 1171,
+          "comment_only_lines_estimate": 262,
+          "code_lines_estimate": 19156
         }
       },
       "languages": {
@@ -19053,11 +19220,11 @@
         },
         "HTML": {
           "files": 1,
-          "bytes": 121946,
-          "physical_lines": 606,
+          "bytes": 122374,
+          "physical_lines": 608,
           "blank_lines": 21,
           "comment_only_lines_estimate": 0,
-          "code_lines_estimate": 585
+          "code_lines_estimate": 587
         },
         "Inno Setup": {
           "files": 6,
@@ -19085,11 +19252,11 @@
         },
         "Python": {
           "files": 39,
-          "bytes": 343297,
-          "physical_lines": 6311,
-          "blank_lines": 564,
-          "comment_only_lines_estimate": 115,
-          "code_lines_estimate": 5632
+          "bytes": 345937,
+          "physical_lines": 6351,
+          "blank_lines": 568,
+          "comment_only_lines_estimate": 117,
+          "code_lines_estimate": 5666
         },
         "SQL": {
           "files": 64,
@@ -19383,7 +19550,7 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "measured_at": "2026-12-06T07:13:42.259592+00:00"
+      "measured_at": "2026-12-06T07:14:43.585799+00:00"
     }
   },
   "project_state": {
@@ -26349,9 +26516,9 @@
       "wave_id": "VADS-WAVE-04",
       "as_of": "2026-12-06T09:11:05+02:00",
       "coverage": "PARTIAL",
-      "count": 2,
-      "open_count": 0,
-      "known_duration_count": 0,
+      "count": 32,
+      "open_count": 1,
+      "known_duration_count": 30,
       "project_seconds": null,
       "stage_seconds": {
         "084": null,
@@ -26363,8 +26530,16 @@
         "095": null,
         "098": null
       },
-      "reporting_seconds": null,
+      "reporting_seconds": 8877,
       "categories": [
+        {
+          "category": "REPORTING",
+          "label_ar": "خلل التقارير والمزامنة",
+          "count": 30,
+          "known_duration_count": 30,
+          "seconds": 9055,
+          "open_count": 1
+        },
         {
           "category": "OTHER",
           "label_ar": "سبب آخر أو غير محدد",
@@ -26375,6 +26550,108 @@
         }
       ],
       "events": [
+        {
+          "id": "W04-COMMS-GAP-20261206-090206",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "Previous successful checkpoint at 08:59:06+02 exceeded D-PAR-005 180-second cadence while reviewing worker preflights and reconciling the S072 interface dependency; coding remained active.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T09:02:06+02:00",
+          "ended_at": null,
+          "observed_at": "2026-12-06T09:11:05+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 539,
+          "status": "OPEN"
+        },
+        {
+          "id": "W04-COMMS-GAP-20261206-084332",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "Previous successful checkpoint at 08:40:32+02 exceeded the D-PAR-005 180-second interval while the manager handled fresh-main synchronization, D-PAR-006 acknowledgement and exact path-claim reconciliation; coding did not stop.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T08:43:32+02:00",
+          "ended_at": "2026-12-06T08:57:47+02:00",
+          "observed_at": "2026-12-06T08:59:06+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 855,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W04-COMMS-GAP-20261206-083716",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "Previous successful checkpoint 08:34:15+02 exceeded 180-second D-PAR-005 limit while coordinating worker deliveries and code review; work continued.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T08:37:16+02:00",
+          "ended_at": "2026-12-06T08:40:32+02:00",
+          "observed_at": "2026-12-06T08:40:32+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 196,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W04-COMMS-GAP-20261206-083124",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "Previous successful checkpoint 08:28:23+02 exceeded D-PAR-005 three-minute cadence while reviewing source deliveries and reconciling concurrent main updates; coding status remained active.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T08:31:24+02:00",
+          "ended_at": "2026-12-06T08:37:23+02:00",
+          "observed_at": "2026-12-06T08:37:23+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 359,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W04-COMMS-GAP-20261206-082820",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "Observed just beyond D-PAR-005 maximum three-minute cadence while reviewing code and following up worker status; no coding stop or path release implied.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T08:28:20+02:00",
+          "ended_at": "2026-12-06T08:34:15+02:00",
+          "observed_at": "2026-12-06T08:34:15+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 355,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W04-COMMS-GAP-20261206-081505",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "Observed after successful checkpoint at 08:12:04+02 exceeded D-PAR-005 180-second interval while reconciling ownership discrepancy on fresh main. No path edits occurred before the exact RELEASED path claim was reconfirmed; no work cessation or release is implied.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T08:15:05+02:00",
+          "ended_at": "2026-12-06T08:25:19+02:00",
+          "observed_at": "2026-12-06T08:25:19+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 614,
+          "status": "CLOSED"
+        },
         {
           "id": "OBSERVED-BLOCKED-S084:20261206T040031p0200",
           "scope": "STAGE",
@@ -26396,6 +26673,57 @@
           "status": "CLOSED"
         },
         {
+          "id": "W04-COMMS-GAP-20261206-080635",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "Observed after previous checkpoint at 08:03:35+02 exceeded the D-PAR-005 180-second interval; current read/response/checkpoint resumes at 08:07:53+02. This records a cadence interruption only; it does not imply coding stopped or release any path.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T08:06:36+02:00",
+          "ended_at": "2026-12-06T08:12:04+02:00",
+          "observed_at": "2026-12-06T08:12:04+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 328,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W04-COMMS-GAP-20261206-075806",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "Coordinator exceeded the 180-second heartbeat while resolving a second non-fast-forward push race and rechecking latest Wave03 page handoff; no coding stop or ownership release inferred.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T07:58:06+02:00",
+          "ended_at": "2026-12-06T07:59:59+02:00",
+          "observed_at": "2026-12-06T07:59:59+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 113,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W04-COMMS-GAP-20261206-074945",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "Coordinator exceeded the 180-second maximum while reviewing/integrating S089 and resolving two non-fast-forward telemetry push races with fresh-main rechecks; no coding stop or ownership release inferred.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T07:49:45+02:00",
+          "ended_at": "2026-12-06T07:51:15+02:00",
+          "observed_at": "2026-12-06T07:51:15+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 90,
+          "status": "CLOSED"
+        },
+        {
           "id": "OBSERVED-BLOCKED-S089:20261206T044040p0200",
           "scope": "STAGE",
           "stage_ids": [
@@ -26414,40 +26742,366 @@
           ],
           "duration_seconds": null,
           "status": "CLOSED"
+        },
+        {
+          "id": "W04-COMMS-GAP-20261206-074352",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "Coordinator exceeded the 180-second heartbeat by 1m39s while reviewing cross-platform S089 sources and receiving concurrent worker deliveries. No coding stop or ownership release inferred.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T07:43:52+02:00",
+          "ended_at": "2026-12-06T07:45:31+02:00",
+          "observed_at": "2026-12-06T07:45:31+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 99,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W04-COMMS-GAP-20261206-065820",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "Successful checkpoint landed after the 180-second maximum while source review and coordination replies were being processed; no coding stop or ownership release inferred.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T06:58:20+02:00",
+          "ended_at": "2026-12-06T06:59:07+02:00",
+          "observed_at": "2026-12-06T07:01:22+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 47,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W04-COMMS-GAP-20261206-064615",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "The checkpoint at 06:46:15+02 was not refreshed within 180 seconds while the manager reviewed the S084 builder/runtime integration boundary and prepared the exact Wave03-owned page handoff. Records reporting delay only; no coding stop or ownership release.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T06:46:15+02:00",
+          "ended_at": "2026-12-06T06:49:32+02:00",
+          "observed_at": "2026-12-06T06:49:32+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 197,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W04-COMMS-GAP-20261206-062520",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "Checkpoint commit based on main 55e99988 was rejected as non-fast-forward; manager refetched main and rechecked current Wave03 claims and issue #41 before safely rebasing the Wave04-owned checkpoint update. Reporting delay only, no code stop or ownership release.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T06:25:20+02:00",
+          "ended_at": "2026-12-06T06:29:59+02:00",
+          "observed_at": "2026-12-06T06:29:59+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 279,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W04-COMMS-GAP-20261206-062115",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "The checkpoint at 06:21:15+02 was not refreshed within 180 seconds while the manager read fresh team reports, registry, stage criteria and prepared exact follow-up reservations. Reporting delay only; it does not indicate coding cessation or release ownership.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T06:21:15+02:00",
+          "ended_at": "2026-12-06T06:25:20+02:00",
+          "observed_at": "2026-12-06T06:27:26+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 245,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W04-COMMS-GAP-20261206-061717",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "The prior checkpoint at 06:17:17+02 was not followed within the 180-second D-PAR-005 interval while the manager resumed the workspace and reread updated mission, directives and issue #41; records reporting delay only, not coding cessation or ownership release.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T06:17:17+02:00",
+          "ended_at": "2026-12-06T06:21:15+02:00",
+          "observed_at": "2026-12-06T06:21:15+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 238,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W04-COMMS-GAP-20261206-061351",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "The 06:13:51+02 checkpoint was not followed within 180 seconds while the manager completed S087 source/test review and refreshed the latest main/issue state; records reporting delay only, not code status or path release.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T06:13:51+02:00",
+          "ended_at": "2026-12-06T06:17:17+02:00",
+          "observed_at": "2026-12-06T06:17:17+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 206,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W04-COMMS-GAP-20261206-060915",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "The 06:09:15+02 checkpoint was not followed within 180 seconds while adapting S087 from the local aggregate plan contract to the Wave03 report-result API; records reporting delay only, not code status or path release.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T06:09:15+02:00",
+          "ended_at": "2026-12-06T06:13:27+02:00",
+          "observed_at": "2026-12-06T06:13:27+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 252,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W04-COMMS-GAP-20261206-060510",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "The 06:05:10+02 checkpoint was not followed within 180 seconds while the manager revised S087 source/tests; this records reporting delay only, not code status or path release.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T06:05:10+02:00",
+          "ended_at": "2026-12-06T06:08:40+02:00",
+          "observed_at": "2026-12-06T06:08:40+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 210,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W04-COMMS-GAP-20261206-055732",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "The 05:57:32+02 checkpoint was not followed within 180 seconds while reviewing workers and the newer Wave03 checkpoint; this records reporting delay only, not code status or path release.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T05:57:32+02:00",
+          "ended_at": "2026-12-06T06:02:18+02:00",
+          "observed_at": "2026-12-06T06:02:18+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 286,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W04-COMMS-GAP-20261206-054837",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "The 05:48:37+02 checkpoint was not followed within 180 seconds while the manager session was suspended; this records a communication gap only, not coding status or path release.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T05:48:37+02:00",
+          "ended_at": "2026-12-06T05:52:37+02:00",
+          "observed_at": "2026-12-06T05:52:37+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 240,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W04-COMMS-GAP-20261206-052116",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "The 05:18:16+02 heartbeat was not followed within 180 seconds while source review work continued; coding activity and ownership are not inferred from the gap.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T05:21:16+02:00",
+          "ended_at": "2026-12-06T05:32:08+02:00",
+          "observed_at": "2026-12-06T05:32:08+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 652,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W04-COMMS-GAP-20261206-051039",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "Heartbeat at 05:07:39+02 was not followed within 180 seconds while the manager session was suspended; code activity and ownership are not inferred from this gap.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T05:10:39+02:00",
+          "ended_at": "2026-12-06T05:18:16+02:00",
+          "observed_at": "2026-12-06T05:18:16+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 457,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W04-COMMS-2026-12-06-044924-01",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "Checkpoint publication exceeded 180 seconds while completing S087 source review and retrying a GitHub telemetry update after an internal tool failure; worker activity continued.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T04:49:24+02:00",
+          "ended_at": "2026-12-06T04:53:33+02:00",
+          "observed_at": "2026-12-06T04:53:33+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 249,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W04-COMMS-2026-12-06-044116-01",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "The coordinator heartbeat exceeded 180 seconds while authoring the S087 report-bound KPI draft and preparing the S089 native no-replace path reservation. Source work continued; this records the reporting delay only.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T04:41:16+02:00",
+          "ended_at": "2026-12-06T04:49:24+02:00",
+          "observed_at": "2026-12-06T04:49:24+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 488,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W04-COMMS-2026-12-06-043623-01",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "Checkpoint publication exceeded the 180-second interval while reviewing the S089 destination race, recording the delivered correction and refreshing main; this is a reporting gap only, with worker source work continuing.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T04:36:23+02:00",
+          "ended_at": "2026-12-06T04:41:16+02:00",
+          "observed_at": "2026-12-06T04:41:16+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 293,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W04-COMMS-2026-12-06-043001-01",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "Checkpoint interval exceeded 180 seconds while receiving S086/S089 delivery reports, reviewing source changes and refreshing main; this records the reporting gap only, while worker work continued.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T04:30:01+02:00",
+          "ended_at": "2026-12-06T04:36:23+02:00",
+          "observed_at": "2026-12-06T04:36:23+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 382,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W04-COMMS-2026-12-06-041211-01",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "Checkpoint publish exceeded the 180-second interval by 18 seconds while completing cross-team S085/S095 coordination and recording the newly reserved task; this records a reporting gap only.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T04:12:11+02:00",
+          "ended_at": "2026-12-06T04:15:29+02:00",
+          "observed_at": "2026-12-06T04:15:29+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 198,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W04-COMMS-2026-12-06-034905-01",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "Communication interval exceeded 180 seconds while recovering the malformed S088 telemetry record, acknowledging D-PAR-005 and polling Wave03 coordination; this records the observed reporting gap, not a coding stop.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T03:49:05+02:00",
+          "ended_at": "2026-12-06T03:54:38+02:00",
+          "observed_at": "2026-12-06T03:56:52+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 333,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W04-COMMS-2026-12-06-034211-01",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "Checkpoint publication followed the 180-second boundary while preserving delivery evidence and reviewing current team state; coding status was independently observed.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T03:42:10+02:00",
+          "ended_at": "2026-12-06T03:43:56+02:00",
+          "observed_at": "2026-12-06T03:43:56+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 106,
+          "status": "CLOSED"
+        },
+        {
+          "id": "W04-COMMS-2026-12-06-033114-01",
+          "scope": "REPORTING",
+          "stage_ids": [],
+          "category": "REPORTING",
+          "reason_ar": "Checkpoint cadence exceeded while completing the cross-team S095 API exchange and reviewing source deliveries; this records communication timing only, not a coding stop.",
+          "prevention_ar": "",
+          "started_at": "2026-12-06T03:34:14+02:00",
+          "ended_at": "2026-12-06T03:36:43+02:00",
+          "observed_at": "2026-12-06T03:36:43+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+          ],
+          "duration_seconds": 149,
+          "status": "CLOSED"
         }
       ],
-      "warnings": [
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope",
-        "interruption excluded: invalid scope"
-      ]
+      "warnings": []
     },
     "projection_warnings": [
       "task ('W04-S086-RESULT-BIND-007', 1): conflicting duplicate excluded"
