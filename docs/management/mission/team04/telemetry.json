@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T06:27:26+02:00",
+  "updated_at": "2026-12-06T06:29:59+02:00",
   "candidate": {
-    "sha": "55e9998816459f9761c421a003d67af2871b7421",
-    "tree": "fad5e36bd21bd1e706a4a6ef5ec2e06b00c60393"
+    "sha": "12cdc106862fe951b7d2b095701ca1a62c4c4ce1",
+    "tree": "52920cfbccb95115e376be7c12259f41bf6f6936"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "55e9998816459f9761c421a003d67af2871b7421",
-    "candidate_tree": "fad5e36bd21bd1e706a4a6ef5ec2e06b00c60393",
+    "candidate_sha": "12cdc106862fe951b7d2b095701ca1a62c4c4ce1",
+    "candidate_tree": "52920cfbccb95115e376be7c12259f41bf6f6936",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T06:27:26+02:00",
+    "as_of": "2026-12-06T06:29:59+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,9 +36,9 @@
       "started_at": "2026-12-06T06:27:26+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T06:27:26+02:00",
-      "latest_progress": "Fresh main 55e99988 includes Wave03 S083 delivery event 24 at candidate 9783d41/tree 2273b85c. Read refreshed Wave03 checkpoint: current active paths remain disjoint from the three Wave04 reservations. Direct UPDATE to Wave03 comment 7451505400 confirms use of ReportDefinition detail|summary max32 and LocalSampleReportResult rows/groups plus immutable appliedFilters. Three exact follow-up reservations below; workers not yet started. Product checks NOT_RUN.",
-      "task_ar": "اعتمدت واجهة S083 المسجلة، وثبّتُّ ثلاثة حجوزات مستقلة لمتابعات S084 وS095 وS098.",
+      "observed_at": "2026-12-06T06:29:59+02:00",
+      "latest_progress": "Fresh main 12cdc106 includes S083 registry event 24 and disjoint Wave03 path reservations. Direct contract update sent to Wave03 in comment 7451505400. New Wave03 request 7451528583 seeks out-of-scope S072 API in W04-owned local_record_repository.dart; escalated to Lead as comment 7451544770. No edit/release on disputed path. Three Wave04 follow-up tasks reserved; worker starts pending.",
+      "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
       "assignment_at": "2026-12-06T06:27:26+02:00"
     },
     "developers": [
@@ -124,13 +124,13 @@
     ],
     "owner_attention": {
       "status": "REQUIRED",
-      "request_ar": "قرار تخصيص مسار S098 المحجوز local_record_repository.dart لطلب Wave03 بإضافة API تنفيذي لس072 سابق النطاق.",
-      "message_ar": "Wave03 أقر استمرار ملكية W04 للمسار، وصعّد الخيار نفسه إلى Lead. Wave04 تحفظ الحجز القائم وتواصل S098؛ لا تنفذ S072 ولا تحرر المسار حتى قرار Lead.",
+      "request_ar": "قرار Lead للطلب W03-S076-W04-S072-TX-PORT-026: تخصيص path local_record_repository.dart المشمول بحجز S098 لإضافة S072 transaction-scoped API أو مسار بديل.",
+      "message_ar": "Wave03 طلب API داخل transaction لـS072 خارج نطاق Wave04؛ صُعّد القرار إلى Lead بالبدائل A/B/C في issue #41. نحافظ على حجز S098 ولا نحرر المسار أو نعدله حتى قرار صريح.",
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "main يؤكد تسليم S083 بالحدث 24، وتم تأكيد عقد ReportDefinition وLocalSampleReportResult مباشرة مع Wave03. حُجزت مسارات دقيقة لمتابعات S084 وS095 وS098؛ التعيينات بانتظار بدء العمال. لا اختبارات أو بناء.",
-    "next_step_ar": "نفّذ تكليفات العمال الثلاثة المسجلة، راجع التسليمات، وادمج فقط على main وبترتيب التبعيات؛ أرسل نبضاً جديداً قبل 180 ثانية.",
+    "current_summary_ar": "تم تحديث رأس main إلى 12cdc106. تبعية S083 مسجلة ومؤكدة. صُعّد قرار مسار local_record_repository المتعارض مع S098 إلى Lead؛ لا تعديل أو تحرير له. حُجزت متابعات S084/S095/S098، وتنتظر بدء العمال.",
+    "next_step_ar": "ابدأ المهام الثلاثة بعد ثبوت حجزها على main، ثم راجع التسليمات وادمج بالترتيب؛ تابع قرار Lead وواصل نبض 180 ثانية.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -169,7 +169,7 @@
         "observed_sha": "a89833860afe4cb31a3d0b30c6ff70d19daa353d",
         "observed_at": "2026-12-06T04:08:40+02:00",
         "disposition": "ACKNOWLEDGED_180_SECOND_HEARTBEAT",
-        "evidence_ref": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449647296"
+        "evidence_ref": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451453523"
       },
       {
         "directive_id": "D-PAR-005",
@@ -188,16 +188,17 @@
         "directive_id": "D-PAR-005",
         "observed_sha": "a89833860afe4cb31a3d0b30c6ff70d19daa353d",
         "observed_at": "2026-12-06T06:21:15+02:00",
-        "disposition": "ACKNOWLEDGED_180_SECOND_HEARTBEAT"
+        "disposition": "ACKNOWLEDGED_180_SECOND_HEARTBEAT",
+        "evidence_ref": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451453523"
       }
     ],
     "observation_kind": "COORDINATOR_HEARTBEAT_AND_INBOX_REVIEW",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T06:27:26+02:00",
+    "observed_at": "2026-12-06T06:29:59+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T06:27:26+02:00",
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451505400",
+      "checked_at": "2026-12-06T06:29:59+02:00",
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451544770",
       "open_requests": [
         {
           "id": "W04-S095-S098-STORE-001",
@@ -254,6 +255,14 @@
           "status": "RESOLVED",
           "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450978682",
           "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451505400"
+        },
+        {
+          "id": "W03-S076-W04-S072-TX-PORT-026",
+          "from": "Wave03",
+          "to": "Wave04",
+          "status": "ESCALATED_TO_LEAD",
+          "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451528583",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451544770"
         }
       ]
     },
@@ -1908,6 +1917,17 @@
       "observed_at": "2026-12-06T06:27:26+02:00",
       "duration_seconds": 245,
       "evidence_ref": "Fresh main 55e99988; registry rev24 event24; Wave03 replies 7451491905/7451492786; Wave04 response 7451505400."
+    },
+    {
+      "id": "W04-COMMS-GAP-20261206-062520",
+      "scope": "Wave04 coordinator checkpoint and issue #41 polling",
+      "category": "CONFIRMED_COMMUNICATION_GAP",
+      "reason": "Checkpoint commit based on main 55e99988 was rejected as non-fast-forward; manager refetched main and rechecked current Wave03 claims and issue #41 before safely rebasing the Wave04-owned checkpoint update. Reporting delay only, no code stop or ownership release.",
+      "started_at": "2026-12-06T06:25:20+02:00",
+      "ended_at": "2026-12-06T06:29:59+02:00",
+      "observed_at": "2026-12-06T06:29:59+02:00",
+      "duration_seconds": 279,
+      "evidence_ref": "Push rejection on checkpoint commit fb9799fe; fresh main 12cdc106; claims disjoint; issue #41 request 7451528583 escalated via 7451544770."
     }
   ],
   "test_source_inventory": {
