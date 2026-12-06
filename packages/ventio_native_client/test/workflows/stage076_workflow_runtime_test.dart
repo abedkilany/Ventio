@@ -51,7 +51,9 @@ Map<String, dynamic> _workflow(
 
 class _TestWorkflowAccess implements LocalWorkflowAccessPort {
   final permissions = <String>[];
+  final validatedConditionGraphs = <(String, int)>[];
   String? deniedPermission;
+  String? invalidConditionGraphId;
 
   @override
   Future<void> requireCurrentUser(DatabaseExecutor transaction, String userId) async {
@@ -107,6 +109,15 @@ void main() {
       evaluateConditionGraph: (txn, instance, edge) async {
         evaluatedConditionGraphIds.add(edge.conditionGraphId);
         return conditionResult;
+      },
+      validateConditionGraphProfile: (txn, graphId, graphVersion) async {
+        access.validatedConditionGraphs.add((graphId, graphVersion));
+        if (graphId == access.invalidConditionGraphId) {
+          throw const ContractError(
+            'INVALID_WORKFLOW_CONDITION_GRAPH',
+            'The graph does not match the condition-only profile.',
+          );
+        }
       },
       runAction: (txn, before, after, edge, eventId) async {
         lastActionEventId = eventId;
@@ -349,6 +360,38 @@ void main() {
         actorUserId: 'viewer',
       ),
       throwsA(isA<ContractError>()),
+    );
+  });
+
+  test('S076-CONDITION-PUBLISH-01 validates the pinned condition profile before saving', () async {
+    final definition = WorkflowDefinition.fromJson(
+      _workflow(1, graphOnlyCondition: true),
+    );
+    await repository.publish(
+      definition: definition,
+      actorUserId: 'owner',
+      publishedAtUtc: DateTime.utc(2026, 1, 1),
+    );
+    expect(access.validatedConditionGraphs, [('s076_ready_check', 1)]);
+
+    access.invalidConditionGraphId = 's076_ready_check';
+    await expectLater(
+      repository.publish(
+        definition: WorkflowDefinition.fromJson(
+          _workflow(2, graphOnlyCondition: true),
+        ),
+        actorUserId: 'owner',
+        publishedAtUtc: DateTime.utc(2026, 1, 2),
+      ),
+      throwsA(isA<ContractError>()),
+    );
+    expect(
+      await database.query(
+        'local_workflow_definitions',
+        where: 'workflow_id = ? AND version = ?',
+        whereArgs: ['s076_invoice', 2],
+      ),
+      isEmpty,
     );
   });
 }

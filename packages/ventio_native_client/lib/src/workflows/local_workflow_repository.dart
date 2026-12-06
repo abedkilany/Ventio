@@ -21,6 +21,15 @@ typedef WorkflowConditionGraphEvaluator = Future<bool> Function(
   WorkflowTransitionDefinition transition,
 );
 
+/// Validates a pinned S072 condition-only profile before publication. The
+/// implementation must use the caller transaction and fail closed for a
+/// missing, stale, malformed, or action-bearing graph.
+typedef WorkflowConditionGraphProfileValidator = Future<void> Function(
+  DatabaseExecutor transaction,
+  String graphId,
+  int graphVersion,
+);
+
 /// Runs explicitly configured effects inside the transition transaction.
 /// Throwing aborts the state update and its durable lifecycle event.
 typedef WorkflowTransitionAction = Future<void> Function(
@@ -144,17 +153,21 @@ final class LocalWorkflowRepository {
     required WorkflowConditionEvaluator evaluateCondition,
     required WorkflowConditionGraphEvaluator evaluateConditionGraph,
     required WorkflowTransitionAction runAction,
+    required WorkflowConditionGraphProfileValidator
+    validateConditionGraphProfile,
   }) : _database = database,
        _access = access,
        _evaluateCondition = evaluateCondition,
        _evaluateConditionGraph = evaluateConditionGraph,
-       _runAction = runAction;
+       _runAction = runAction,
+       _validateConditionGraphProfile = validateConditionGraphProfile;
 
   final Database _database;
   final LocalWorkflowAccessPort _access;
   final WorkflowConditionEvaluator _evaluateCondition;
   final WorkflowConditionGraphEvaluator _evaluateConditionGraph;
   final WorkflowTransitionAction _runAction;
+  final WorkflowConditionGraphProfileValidator _validateConditionGraphProfile;
 
   Future<void> publish({
     required WorkflowDefinition definition,
@@ -171,6 +184,19 @@ final class LocalWorkflowRepository {
     await _database.transaction((txn) async {
       await _access.requireCurrentUser(txn, actorUserId);
       await _access.requirePermission(txn, 'platform.extensions.manage');
+      for (final transition in definition.transitions) {
+        final graphId = transition.conditionGraphId;
+        final graphVersion = transition.conditionGraphVersion;
+        if ((graphId == null) != (graphVersion == null)) {
+          throw const ContractError(
+            'INVALID_WORKFLOW_CONDITION_GRAPH',
+            'A condition graph requires an exact ID and version.',
+          );
+        }
+        if (graphId != null && graphVersion != null) {
+          await _validateConditionGraphProfile(txn, graphId, graphVersion);
+        }
+      }
       final existing = await txn.query(
         'local_workflow_definitions',
         where: 'workflow_id = ? AND version = ?',

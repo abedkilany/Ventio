@@ -47,6 +47,8 @@ import '../events/local_lifecycle_before_commit_handler.dart';
 import '../events/local_lifecycle_event_dispatcher.dart';
 import '../events/local_lifecycle_event_reauthorization.dart';
 import '../events/local_lifecycle_event_recovery.dart';
+import '../workflows/local_workflow_repository.dart';
+import '../workflows/local_workflow_session_access.dart';
 import '../records/local_relationship_repository.dart';
 import '../records/local_relationship_models.dart';
 export '../records/local_relationship_models.dart'
@@ -395,6 +397,54 @@ class LocalExtensionStore
       metadata: _LocalAggregateMetadataAdapter(this),
     );
     _recordRepository = recordRepository;
+    _workflowRepository = enforceLocalIdentity
+        ? LocalWorkflowRepository(
+            database: _database,
+            access: LocalWorkflowSessionAccess(
+              identity: _identity,
+              recordPermissions: _recordPermissions,
+              readRecordSnapshot: _readWorkflowRecordSnapshotWithin,
+            ),
+            evaluateCondition: (transaction, instance, transition) async {
+              if (transition.condition == null) return true;
+              throw const ContractError(
+                'INLINE_WORKFLOW_CONDITION_UNSUPPORTED',
+                'Publish a pinned condition graph for this workflow condition.',
+              );
+            },
+            evaluateConditionGraph: _recordRepository
+                .evaluateLocalWorkflowConditionGraphWithin,
+            runAction: (transaction, before, after, transition, eventId) async {
+              final graphId = transition.actionGraphId;
+              final graphVersion = transition.actionGraphVersion;
+              if (graphId == null && graphVersion == null) return;
+              if (graphId == null || graphVersion == null) {
+                throw const ContractError(
+                  'INVALID_WORKFLOW_ACTION_GRAPH',
+                  'A workflow action graph requires an exact ID and version.',
+                );
+              }
+              final recordRevision = await _readWorkflowRecordRevisionWithin(
+                transaction,
+                before,
+              );
+              await _recordRepository.executeWorkflowTransitionActionWithin(
+                transaction,
+                before: before,
+                after: after,
+                transition: transition,
+                expectedRecordRevision: recordRevision,
+                eventId: eventId,
+              );
+            },
+            validateConditionGraphProfile: (transaction, graphId, version) =>
+                _recordRepository.requireConditionOnlyGraphProfileWithin(
+                  transaction,
+                  graphId: graphId,
+                  graphVersion: version,
+                ),
+          )
+        : null;
     _localDataMappingExecutor = LocalDataMappingExecutor(
       transactions: _transactions,
       adapter: recordRepository,
@@ -517,6 +567,7 @@ class LocalExtensionStore
   late final LocalRecordDataPort _recordData;
   late final LocalRecordOperationsPort _recordOperations;
   late final LocalRecordRepository _recordRepository;
+  late final LocalWorkflowRepository? _workflowRepository;
   late final LocalDataMappingExecutor _localDataMappingExecutor;
   late final LocalDataMappingReferenceBindingRepository _localDataMappingBindings;
   late final LocalRecordDeletionRepository _recordDeletion;
@@ -1064,6 +1115,85 @@ class LocalExtensionStore
   Future<LocalConditionActionRunReport> runLocalConditionActionGraph({
     required LocalConditionActionRunRequest request,
   }) => _recordOperations.runLocalConditionActionGraph(request: request);
+
+  /// Publishes one immutable, workspace-local workflow version using the
+  /// authenticated administrator and the live S072 condition-profile check.
+  Future<void> publishLocalWorkflow({
+    required WorkflowDefinition definition,
+  }) async {
+    _ensureOpen();
+    final repository = _workflowRepository;
+    final session = _identity.authenticatedLocalSession;
+    if (repository == null || session == null) {
+      throw const ExtensionStoreException(
+        'LOCAL_IDENTITY_REQUIRED',
+        'Workflow publication requires an authenticated local identity.',
+      );
+    }
+    await repository.publish(
+      definition: definition,
+      actorUserId: session.userId,
+      publishedAtUtc: _clock().toUtc(),
+    );
+  }
+
+  Future<WorkflowInstanceReference> startLocalWorkflow({
+    required String instanceId,
+    required String workflowId,
+    required int workflowVersion,
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+  }) async {
+    _ensureOpen();
+    final repository = _workflowRepository;
+    final session = _identity.authenticatedLocalSession;
+    if (repository == null || session == null) {
+      throw const ExtensionStoreException(
+        'LOCAL_IDENTITY_REQUIRED',
+        'Workflow execution requires an authenticated local identity.',
+      );
+    }
+    return repository.start(
+      instanceId: instanceId,
+      workflowId: workflowId,
+      workflowVersion: workflowVersion,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      recordId: recordId,
+      organizationId: scope.organizationId,
+      companyId: scope.companyId,
+      branchId: scope.branchId,
+      actorUserId: session.userId,
+      startedAtUtc: _clock().toUtc(),
+    );
+  }
+
+  Future<WorkflowInstanceReference> transitionLocalWorkflow({
+    required String instanceId,
+    required String transitionId,
+    required int expectedRevision,
+    required String eventId,
+  }) async {
+    _ensureOpen();
+    final repository = _workflowRepository;
+    final session = _identity.authenticatedLocalSession;
+    if (repository == null || session == null) {
+      throw const ExtensionStoreException(
+        'LOCAL_IDENTITY_REQUIRED',
+        'Workflow execution requires an authenticated local identity.',
+      );
+    }
+    return repository.transition(
+      instanceId: instanceId,
+      transitionId: transitionId,
+      expectedRevision: expectedRevision,
+      actorUserId: session.userId,
+      eventId: eventId,
+      occurredAtUtc: _clock().toUtc(),
+    );
+  }
 
   /// Manually dispatches a bounded number of durable local after-commit
   /// lifecycle events. This method is never invoked during store open or from
@@ -1700,6 +1830,7 @@ class LocalExtensionStore
       await LocalLifecycleEventOutboxRepository.createTable(transaction);
       await LocalLifecycleAutomationBindingRepository.createTables(transaction);
       await LocalDataMappingReferenceBindingRepository.createTables(transaction);
+      await createWorkflowTables(transaction);
     });
     return LocalExtensionStore._(
       database,
@@ -5051,6 +5182,80 @@ class LocalExtensionStore
       for (final field in definition.fields)
         if (field.hasDefault) field.name: field.resolveDefault(now: now),
     };
+  }
+
+  Future<Map<String, dynamic>> _readWorkflowRecordSnapshotWithin(
+    DatabaseExecutor transaction,
+    WorkflowInstanceReference target,
+  ) async {
+    final rows = await transaction.query(
+      localRecordsTableName,
+      columns: const ['data_json'],
+      where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+        AND organization_id = ? AND company_id = ? AND branch_id = ?
+        AND is_deleted = 0 AND authority_state = 'LOCAL_ONLY'
+        AND pending_command_id IS NULL''',
+      whereArgs: [
+        target.recordId,
+        target.moduleId,
+        target.docTypeName,
+        target.organizationId,
+        target.companyId,
+        target.branchId,
+      ],
+      limit: 2,
+    );
+    if (rows.length != 1 || rows.single['data_json'] is! String) {
+      throw const ExtensionStoreException(
+        'WORKFLOW_RECORD_UNAVAILABLE',
+        'The workflow target is unavailable in the current local scope.',
+      );
+    }
+    final decoded = jsonDecode(rows.single['data_json']! as String);
+    if (decoded is! Map) {
+      throw const ExtensionStoreException(
+        'WORKFLOW_RECORD_UNAVAILABLE',
+        'The workflow target is unavailable in the current local scope.',
+      );
+    }
+    return Map<String, dynamic>.from(decoded);
+  }
+
+  Future<int> _readWorkflowRecordRevisionWithin(
+    DatabaseExecutor transaction,
+    WorkflowInstanceReference target,
+  ) async {
+    final rows = await transaction.query(
+      localRecordsTableName,
+      columns: const ['revision'],
+      where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+        AND organization_id = ? AND company_id = ? AND branch_id = ?
+        AND is_deleted = 0 AND authority_state = 'LOCAL_ONLY'
+        AND pending_command_id IS NULL''',
+      whereArgs: [
+        target.recordId,
+        target.moduleId,
+        target.docTypeName,
+        target.organizationId,
+        target.companyId,
+        target.branchId,
+      ],
+      limit: 2,
+    );
+    if (rows.length != 1) {
+      throw const ExtensionStoreException(
+        'WORKFLOW_RECORD_UNAVAILABLE',
+        'The workflow target is unavailable in the current local scope.',
+      );
+    }
+    final revision = rows.single['revision'];
+    if (revision is! int || revision < 1) {
+      throw const ExtensionStoreException(
+        'WORKFLOW_RECORD_UNAVAILABLE',
+        'The workflow target is unavailable in the current local scope.',
+      );
+    }
+    return revision;
   }
 
   Future<void> close() async {

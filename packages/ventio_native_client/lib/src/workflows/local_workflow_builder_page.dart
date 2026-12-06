@@ -34,6 +34,8 @@ final class _WorkflowDraftTransition {
     required this.roles,
     this.conditionGraphId,
     this.conditionGraphVersion,
+    this.actionGraphId,
+    this.actionGraphVersion,
   });
   final String id;
   String from;
@@ -41,6 +43,8 @@ final class _WorkflowDraftTransition {
   String roles;
   String? conditionGraphId;
   String? conditionGraphVersion;
+  String? actionGraphId;
+  String? actionGraphVersion;
 }
 
 final class _LocalWorkflowBuilderPageState extends State<LocalWorkflowBuilderPage> {
@@ -49,6 +53,8 @@ final class _LocalWorkflowBuilderPageState extends State<LocalWorkflowBuilderPag
   final _transitionRoleController = TextEditingController(text: 'workflow_approver');
   final _conditionGraphController = TextEditingController();
   final _conditionVersionController = TextEditingController();
+  final _actionGraphController = TextEditingController();
+  final _actionVersionController = TextEditingController();
   final List<_WorkflowDraftState> _states = [
     _WorkflowDraftState('draft', 'Draft'),
     _WorkflowDraftState('approved', 'Approved', terminal: true),
@@ -72,6 +78,8 @@ final class _LocalWorkflowBuilderPageState extends State<LocalWorkflowBuilderPag
     _transitionRoleController.dispose();
     _conditionGraphController.dispose();
     _conditionVersionController.dispose();
+    _actionGraphController.dispose();
+    _actionVersionController.dispose();
     super.dispose();
   }
 
@@ -105,6 +113,12 @@ final class _LocalWorkflowBuilderPageState extends State<LocalWorkflowBuilderPag
         conditionGraphVersion: _conditionVersionController.text.trim().isEmpty
             ? null
             : _conditionVersionController.text.trim(),
+        actionGraphId: _actionGraphController.text.trim().isEmpty
+            ? null
+            : _actionGraphController.text.trim(),
+        actionGraphVersion: _actionVersionController.text.trim().isEmpty
+            ? null
+            : _actionVersionController.text.trim(),
       ));
       _error = null;
     });
@@ -147,6 +161,15 @@ final class _LocalWorkflowBuilderPageState extends State<LocalWorkflowBuilderPag
                     transition.conditionGraphVersion!,
                   ) ??
                   -1,
+            if (transition.actionGraphId != null &&
+                transition.actionGraphId!.isNotEmpty)
+              'actionGraphId': transition.actionGraphId,
+            if (transition.actionGraphVersion != null &&
+                transition.actionGraphVersion!.isNotEmpty)
+              'actionGraphVersion': int.tryParse(
+                    transition.actionGraphVersion!,
+                  ) ??
+                  -1,
           };
         }).toList(growable: false),
       });
@@ -158,6 +181,10 @@ final class _LocalWorkflowBuilderPageState extends State<LocalWorkflowBuilderPag
       }
     } on ContractError catch (error) {
       if (mounted) setState(() => _error = error.message);
+    } on Object {
+      if (mounted) {
+        setState(() => _error = 'The workflow version could not be published.');
+      }
     } finally {
       if (mounted) setState(() => _publishing = false);
     }
@@ -271,6 +298,15 @@ final class _LocalWorkflowBuilderPageState extends State<LocalWorkflowBuilderPag
             controller: _conditionVersionController,
             keyboardType: TextInputType.number,
             decoration: const InputDecoration(labelText: 'Optional condition graph version'),
+          ),
+          TextField(
+            controller: _actionGraphController,
+            decoration: const InputDecoration(labelText: 'Optional action graph ID'),
+          ),
+          TextField(
+            controller: _actionVersionController,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(labelText: 'Optional action graph version'),
           ),
           Align(
             alignment: Alignment.centerLeft,

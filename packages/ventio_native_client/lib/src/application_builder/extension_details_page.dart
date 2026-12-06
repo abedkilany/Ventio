@@ -32,6 +32,7 @@ import 'condition_action_graph_editor_page.dart';
 import 'data_mapping_editor_page.dart';
 import 'local_business_rule_run_page.dart';
 import 'doctype_builder_page.dart' show DocTypeBuilderPage, DynamicDocTypePage;
+import '../workflows/local_workflow_builder_page.dart';
 import '../application_runtime/dynamic_record_calendar_page.dart';
 import '../application_runtime/dynamic_record_gantt_page.dart';
 import '../application_runtime/dynamic_record_kanban_page.dart';
@@ -888,6 +889,81 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         metadata: metadata,
       );
     });
+  }
+
+  Future<void> _openWorkflowBuilder() async {
+    if (_busy) return;
+    final moduleSlug = widget.moduleId
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
+        .replaceAll(RegExp(r'_+$'), '');
+    final boundedModuleSlug = moduleSlug
+        .substring(0, moduleSlug.length > 50 ? 50 : moduleSlug.length)
+        .replaceAll(RegExp(r'_+$'), '');
+    final idController = TextEditingController(
+      text: 'workflow_${boundedModuleSlug.isEmpty ? 'extension' : boundedModuleSlug}',
+    );
+    final versionController = TextEditingController(text: '1');
+    try {
+      await widget.store.requireLocalPermission('platform.extensions.manage');
+      final identity = await showDialog<(String, int)>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Create workflow version'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: idController,
+                decoration: const InputDecoration(labelText: 'Workflow ID'),
+              ),
+              TextField(
+                controller: versionController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Version'),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final id = idController.text.trim();
+                final version = int.tryParse(versionController.text.trim());
+                if (!RegExp(r'^[a-z][a-z0-9_]{0,63}$').hasMatch(id) ||
+                    version == null ||
+                    version < 1 ||
+                    version > 2147483647) {
+                  return;
+                }
+                Navigator.pop(context, (id, version));
+              },
+              child: const Text('Continue'),
+            ),
+          ],
+        ),
+      );
+      if (identity == null || !mounted) return;
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (context) => LocalWorkflowBuilderPage(
+            workflowId: identity.$1,
+            version: identity.$2,
+            onPublish: (definition) => widget.store.publishLocalWorkflow(
+              definition: definition,
+            ),
+          ),
+        ),
+      );
+    } on Object catch (error) {
+      if (mounted) _message(error.toString());
+    } finally {
+      idController.dispose();
+      versionController.dispose();
+    }
   }
 
   Future<void> _runLocalReport(Map<String, dynamic> metadata) async {
@@ -2306,6 +2382,25 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                             ),
                           ),
                         ),
+                    const SizedBox(height: 24),
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        Text(
+                          'Workflows',
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        FilledButton.icon(
+                          key: const ValueKey('open-workflow-builder'),
+                          onPressed: _busy ? null : _openWorkflowBuilder,
+                          icon: const Icon(Icons.account_tree_outlined),
+                          label: const Text('Build workflow'),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 24),
                     Wrap(
                       alignment: WrapAlignment.spaceBetween,
