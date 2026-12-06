@@ -174,17 +174,23 @@ class LocalDataAggregationService {
     final data = <AggregateTableData>[];
     final allowedRowIds = <String, Set<String>>{};
     final readableFields = <String, Set<String>>{};
+    // Authorize every participating table and every referenced field before
+    // reading any source rows. A denial on a joined table must not leave a
+    // partially acquired dataset to downstream code.
     for (final tableName in usedTables) {
-      final table = tableByName[tableName]!;
-      final binding = byTable[tableName];
-      final needed = neededByTable[tableName]!;
-      final storedFields = storedByTable[tableName]!;
+      final binding = byTable[tableName]!;
       await _fieldAuthorization.requireReadableFields(
         moduleId: binding.moduleId,
         docTypeName: binding.docTypeName,
         scope: binding.scope,
-        fieldNames: storedFields,
+        fieldNames: storedByTable[tableName]!,
       );
+    }
+    for (final tableName in usedTables) {
+      final table = tableByName[tableName]!;
+      final binding = byTable[tableName]!;
+      final needed = neededByTable[tableName]!;
+      final storedFields = storedByTable[tableName]!;
       final page = await _records.queryRecords(
         moduleId: binding.moduleId,
         docTypeName: binding.docTypeName,

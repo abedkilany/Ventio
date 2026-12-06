@@ -7,11 +7,15 @@ import 'package:ventio_native_client/src/records/local_record_condition.dart';
 import 'package:ventio_native_client/src/records/local_record_models.dart';
 
 class _Records implements LocalRecordOperationsPort {
-  _Records(this.rows);
+  _Records(this.rows, {this.rowsByDocType = const {}});
 
   final List<LocalExtensionRecord> rows;
+  final Map<String, List<LocalExtensionRecord>> rowsByDocType;
+  final queriedDocTypes = <String>[];
   Set<String>? requestedFields;
   int? requestedLimit;
+  final requestedFieldsByDocType = <String, Set<String>?>{};
+  final requestedLimitsByDocType = <String, int>{};
   bool deny = false;
 
   @override
@@ -29,10 +33,16 @@ class _Records implements LocalRecordOperationsPort {
     Set<String>? readableFields,
     LocalRecordCondition? condition,
   }) async {
+    queriedDocTypes.add(docTypeName);
     requestedFields = readableFields;
     requestedLimit = limit;
+    requestedFieldsByDocType[docTypeName] = readableFields;
+    requestedLimitsByDocType[docTypeName] = limit;
     if (deny) throw const ContractError('PERMISSION_DENIED', 'Store denied the aggregate query.');
-    return LocalRecordQueryResult(records: rows.take(limit), groupCounts: const []);
+    return LocalRecordQueryResult(
+      records: (rowsByDocType[docTypeName] ?? rows).take(limit),
+      groupCounts: const [],
+    );
   }
 
   @override
@@ -41,7 +51,9 @@ class _Records implements LocalRecordOperationsPort {
 
 class _FieldAuthorization implements LocalAggregateFieldAuthorizationPort {
   bool deny = false;
+  String? denyDocType;
   Set<String>? checkedFields;
+  final checkedByDocType = <String, Set<String>>{};
 
   @override
   Future<void> requireReadableFields({
@@ -51,7 +63,10 @@ class _FieldAuthorization implements LocalAggregateFieldAuthorizationPort {
     required Set<String> fieldNames,
   }) async {
     checkedFields = fieldNames;
-    if (deny) throw const ContractError('PERMISSION_DENIED', 'Field access denied.');
+    checkedByDocType[docTypeName] = fieldNames;
+    if (deny || denyDocType == docTypeName) {
+      throw const ContractError('PERMISSION_DENIED', 'Field access denied.');
+    }
   }
 }
 
@@ -272,5 +287,153 @@ void main() {
       throwsA(isA<ContractError>().having((error) => error.code, 'code', 'INVALID_AGGREGATE')),
     );
     expect(rejectedSource.requestedLimit, isNull);
+  });
+
+  test('S083-SVC04 follows only the declared bounded join after authorizing all tables', () async {
+    final joinedSchema = AggregateSchema(
+      tables: [
+        AggregateTableDefinition(name: 'orders', fields: [
+          AggregateFieldDefinition(name: 'customer_id', type: AggregateFieldType.text),
+          AggregateFieldDefinition(name: 'amount', type: AggregateFieldType.decimal, decimalScale: 2),
+        ]),
+        AggregateTableDefinition(name: 'customers', fields: [
+          AggregateFieldDefinition(name: 'customer_key', type: AggregateFieldType.text),
+          AggregateFieldDefinition(name: 'region', type: AggregateFieldType.text),
+        ]),
+      ],
+      joins: [AggregateJoinDefinition(
+        id: 'order_customer',
+        fromTable: 'orders',
+        fromField: 'customer_id',
+        toTable: 'customers',
+        toField: 'customer_key',
+        maxMatches: 1,
+      )],
+    );
+    final joinedPlan = AggregateQueryPlan(
+      sourceTable: 'orders',
+      joinPath: const ['order_customer'],
+      groupBy: const [AggregateGroupKey(
+        id: 'sales_region',
+        field: AggregateFieldRef(table: 'customers', field: 'region'),
+      )],
+      measures: const [AggregateMeasure(
+        id: 'net_total',
+        operation: AggregateOperation.sum,
+        field: AggregateFieldRef(table: 'orders', field: 'amount'),
+      )],
+    );
+    final joinedSources = [
+      LocalAggregateSourceBinding(
+        tableName: 'orders', moduleId: 'sample', docTypeName: 'Invoice', scope: scope,
+        fieldNames: const {'customer_id': 'customerId', 'amount': 'netAmount'},
+      ),
+      LocalAggregateSourceBinding(
+        tableName: 'customers', moduleId: 'sample', docTypeName: 'Customer', scope: scope,
+        fieldNames: const {'customer_key': 'customerKey', 'region': 'salesRegion'},
+      ),
+    ];
+    LocalExtensionRecord row({
+      required String id,
+      required String docType,
+      required Map<String, Object?> values,
+      required List<String> readable,
+    }) => LocalExtensionRecord(
+      recordId: id,
+      moduleId: 'sample',
+      docTypeName: docType,
+      scope: scope,
+      schemaVersion: 1,
+      revision: 1,
+      values: values,
+      updatedAtUtc: DateTime.utc(2026),
+      readableFields: readable,
+    );
+
+    final records = _Records(const [], rowsByDocType: {
+      'Invoice': [
+        row(id: 'inv-1', docType: 'Invoice', values: {
+          'customerId': 'cust-1', 'netAmount': 10.50,
+        }, readable: ['customerId', 'netAmount']),
+        row(id: 'inv-2', docType: 'Invoice', values: {
+          'customerId': 'cust-2', 'netAmount': 3.25,
+        }, readable: ['customerId', 'netAmount']),
+      ],
+      'Customer': [
+        row(id: 'cust-row-1', docType: 'Customer', values: {
+          'customerKey': 'cust-1', 'salesRegion': 'west',
+        }, readable: ['customerKey', 'salesRegion']),
+        row(id: 'cust-row-2', docType: 'Customer', values: {
+          'customerKey': 'cust-2', 'salesRegion': 'east',
+        }, readable: ['customerKey', 'salesRegion']),
+      ],
+    });
+    final authorization = _FieldAuthorization();
+    final result = await LocalDataAggregationService(
+      records: records,
+      fieldAuthorization: authorization,
+      metadata: _Metadata(joinedSchema, joinedSources),
+    ).execute(
+      moduleId: 'sample',
+      docTypeName: 'Invoice',
+      scope: scope,
+      plan: joinedPlan,
+    );
+    final totalsByRegion = {
+      for (final group in result.groups)
+        group['sales_region'] as String: group['net_total'] as AggregateDecimal,
+    };
+    expect(totalsByRegion['west']!.coefficient, BigInt.from(1050));
+    expect(totalsByRegion['east']!.coefficient, BigInt.from(325));
+    expect(records.queriedDocTypes, ['Invoice', 'Customer']);
+    expect(records.requestedLimitsByDocType, {'Invoice': 1000, 'Customer': 1000});
+    expect(authorization.checkedByDocType['Invoice'], {'customerId', 'netAmount'});
+    expect(authorization.checkedByDocType['Customer'], {'customerKey', 'salesRegion'});
+
+    final deniedJoinedField = _FieldAuthorization()..denyDocType = 'Customer';
+    final noRowsRead = _Records(const []);
+    await expectLater(
+      LocalDataAggregationService(
+        records: noRowsRead,
+        fieldAuthorization: deniedJoinedField,
+        metadata: _Metadata(joinedSchema, joinedSources),
+      ).execute(
+        moduleId: 'sample',
+        docTypeName: 'Invoice',
+        scope: scope,
+        plan: joinedPlan,
+      ),
+      throwsA(isA<ContractError>().having((error) => error.code, 'code', 'PERMISSION_DENIED')),
+    );
+    expect(noRowsRead.queriedDocTypes, isEmpty);
+
+    final excessiveFanout = _Records(const [], rowsByDocType: {
+      'Invoice': [
+        row(id: 'inv-1', docType: 'Invoice', values: {
+          'customerId': 'cust-1', 'netAmount': 10.50,
+        }, readable: ['customerId', 'netAmount']),
+      ],
+      'Customer': [
+        row(id: 'cust-row-1', docType: 'Customer', values: {
+          'customerKey': 'cust-1', 'salesRegion': 'west',
+        }, readable: ['customerKey', 'salesRegion']),
+        row(id: 'cust-row-duplicate', docType: 'Customer', values: {
+          'customerKey': 'cust-1', 'salesRegion': 'east',
+        }, readable: ['customerKey', 'salesRegion']),
+      ],
+    });
+    await expectLater(
+      LocalDataAggregationService(
+        records: excessiveFanout,
+        fieldAuthorization: _FieldAuthorization(),
+        metadata: _Metadata(joinedSchema, joinedSources),
+      ).execute(
+        moduleId: 'sample',
+        docTypeName: 'Invoice',
+        scope: scope,
+        plan: joinedPlan,
+      ),
+      throwsA(isA<ContractError>().having((error) => error.code, 'code', 'AGGREGATE_LIMIT')),
+    );
   });
 }
