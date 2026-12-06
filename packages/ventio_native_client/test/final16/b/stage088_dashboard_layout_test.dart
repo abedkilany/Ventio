@@ -41,6 +41,8 @@ void main() {
       expect(layout.isValid, isTrue);
       expect(Stage088DashboardLayout.fromJson(layout.toJson()).toJson(),
           layout.toJson());
+      expect(Stage088DashboardLayout.decode(layout.encode()).toJson(),
+          layout.toJson());
     });
 
     test('rejects unknown properties and unsupported versions', () {

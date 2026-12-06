@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 /// Versioned, declarative dashboard layout metadata for S088.
 ///
 /// Content definitions remain owned by their report, chart and KPI producers.
@@ -6,6 +8,7 @@
 const stage088DashboardLayoutVersion = 1;
 const stage088DashboardMaxCards = 24;
 const stage088DashboardMaxColumns = 12;
+const stage088DashboardMaxEncodedCharacters = 32768;
 
 enum Stage088DashboardCardKind { report, chart, kpi }
 
@@ -121,6 +124,18 @@ class Stage088DashboardLayout {
         'cards': cards.map((card) => card.toJson()).toList(growable: false),
       };
 
+  /// Stable package-transfer representation. Data and authorization decisions
+  /// are deliberately absent; callers must resolve and authorize references
+  /// again when importing or rendering.
+  String encode() {
+    if (!isValid) throw const FormatException('Invalid dashboard layout.');
+    final encoded = jsonEncode(toJson());
+    if (utf8.encode(encoded).length > stage088DashboardMaxEncodedCharacters) {
+      throw const FormatException('Dashboard layout is too large.');
+    }
+    return encoded;
+  }
+
   factory Stage088DashboardLayout.fromJson(Map<String, Object?> json) {
     _onlyKeys(json, const {'version', 'id', 'title', 'cards'});
     final rawCards = json['cards'];
@@ -148,6 +163,16 @@ class Stage088DashboardLayout {
       throw const FormatException('Invalid dashboard layout.');
     }
     return result;
+  }
+
+  static Stage088DashboardLayout decode(String encoded) {
+    if (encoded.length > stage088DashboardMaxEncodedCharacters ||
+        utf8.encode(encoded).length > stage088DashboardMaxEncodedCharacters) {
+      throw const FormatException('Dashboard layout is too large.');
+    }
+    final raw = jsonDecode(encoded);
+    if (raw is! Map) throw const FormatException('Invalid dashboard layout.');
+    return Stage088DashboardLayout.fromJson(Map<String, Object?>.from(raw));
   }
 }
 

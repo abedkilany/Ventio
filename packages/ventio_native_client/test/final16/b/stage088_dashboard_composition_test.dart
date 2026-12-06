@@ -8,59 +8,108 @@ import 'package:ventio_native_client/src/application_runtime/stage088_dashboard_
 import 'package:ventio_native_client/src/application_runtime/stage088_dashboard_layout.dart';
 import 'package:ventio_native_client/src/platform/applications/local_sample_report_service.dart';
 
-const _sourceReport = ReportDefinition(
-  id: 'usage',
-  moduleId: 'sales',
-  docType: 'Invoice',
-  label: 'Usage',
-  labelKey: 'extension.sales.report.usage',
-  filterFields: ['period_key'],
-  groupBy: 'period_key',
-  aggregates: [
-    ReportAggregateDefinition(
-      id: 'records',
-      operation: 'count',
-      label: 'Records',
-      labelKey: 'extension.sales.report.records',
-    ),
-  ],
-  descending: false,
-);
+ExtensionBundle _bundle() => ExtensionBundle.fromJson({
+      'manifest': {
+        'manifestVersion': 0,
+        'moduleId': 'sales',
+        'version': '1.0.0',
+        'minPlatformApi': '0.1.0',
+        'displayName': 'Sales',
+        'displayNameKey': 'extension.sales.module.name',
+        'englishCatalog': 'localization/en.sales.json',
+        'dependencies': <String>[],
+        'docTypes': ['Invoice'],
+        'commands': <Object>[],
+        'requiredCapabilities': <String>[],
+        'offline': {'enabled': false, 'allowedCommands': <String>[]},
+      },
+      'docTypes': [
+        {
+          'name': 'Invoice',
+          'moduleId': 'sales',
+          'schemaVersion': 1,
+          'kind': 'operational',
+          'label': 'Invoice',
+          'labelKey': 'extension.sales.invoice.name',
+          'operations': ['read'],
+          'permissions': {'read': 'extension.sales.invoice.read'},
+          'fields': [
+            {'name': 'period_key', 'type': 'text', 'required': false,
+             'maxLength': 32, 'label': 'Period',
+             'labelKey': 'extension.sales.invoice.period_key'},
+            {'name': 'amount', 'type': 'decimal', 'required': false,
+             'precision': 2, 'label': 'Amount',
+             'labelKey': 'extension.sales.invoice.amount'},
+          ],
+          'ui': {
+            'listColumns': ['period_key'],
+            'formFields': ['period_key', 'amount'],
+            'detailFields': ['period_key', 'amount'],
+          },
+        },
+      ],
+      'reports': [
+        {
+          'schemaVersion': 3,
+          'id': 'usage',
+          'docType': 'Invoice',
+          'label': 'Usage',
+          'labelKey': 'extension.sales.report.usage',
+          'filters': ['period_key'],
+          'groupBy': 'period_key',
+          'descending': false,
+          'aggregates': [
+            {'id': 'records', 'operation': 'count', 'label': 'Records',
+             'labelKey': 'extension.sales.report.records'},
+          ],
+          'charts': [
+            {'schemaVersion': 1, 'id': 'usage_chart',
+             'aggregateId': 'records', 'type': 'bar',
+             'title': 'Usage', 'titleKey': 'extension.sales.report.chart',
+             'maximumPoints': 100},
+          ],
+        },
+      ],
+      'dependencyVersions': <String, String>{},
+      'englishCatalog': {
+        'extension.sales.module.name': 'Sales',
+        'extension.sales.invoice.name': 'Invoice',
+        'extension.sales.invoice.read': 'Read invoices',
+        'extension.sales.invoice.period_key': 'Period',
+        'extension.sales.invoice.amount': 'Amount',
+        'extension.sales.report.usage': 'Usage',
+        'extension.sales.report.records': 'Records',
+        'extension.sales.report.chart': 'Usage',
+      },
+    });
 
-const _periodField = FieldDefinition(
-  name: 'period_key',
-  type: 'text',
-  required: false,
-  label: 'Period',
-  labelKey: 'extension.sales.invoice.period_key',
-  maxLength: 32,
-  enumValues: [],
-  referenceTo: null,
-);
+Stage086ReportChart _usageChart(ExtensionBundle bundle, String period) {
+  final report = bundle.reports.single;
+  final definition = Stage086ReportChartDefinition.fromInstalledMetadata(
+    bundle: bundle,
+    reportId: 'usage',
+    chartId: 'usage_chart',
+  )!;
+  return Stage086ReportChart(
+    bundle: bundle,
+    definition: definition,
+    result: LocalSampleReportResult(
+      moduleId: 'sales',
+      packageVersion: '1.0.0',
+      reportId: 'usage',
+      rowCount: 1,
+      groups: [LocalSampleReportGroup(key: period, aggregates: {'records': 3})],
+      appliedFilters: {'period_key': period},
+    ),
+  );
+}
 
 void main() {
   testWidgets('hides previous authorized values during refresh and on error',
       (tester) async {
     final pending = Completer<void>();
-    final chart = Stage086ReportChart(
-      definition: Stage086ReportChartDefinition(
-        id: 'usage_chart',
-        moduleId: 'sales',
-        packageVersion: '1.0.0',
-        reportId: 'usage',
-        aggregateId: 'records',
-        title: 'Usage by period',
-        type: Stage086ChartType.bar,
-      ),
-      result: const LocalSampleReportResult(
-        moduleId: 'sales',
-        packageVersion: '1.0.0',
-        reportId: 'usage',
-        rowCount: 1,
-        groups: [LocalSampleReportGroup(key: 'Q1', aggregates: {'records': 3})],
-        appliedFilters: {'period_key': 'Q1'},
-      ),
-    );
+    final bundle = _bundle();
+    final chart = _usageChart(bundle, 'Q1');
     final dashboard = Stage088DashboardComposition(
       layout: Stage088DashboardLayout(
         id: 'usage_dashboard',
@@ -81,8 +130,8 @@ void main() {
         'usage_chart_card': Stage088DashboardDataSource(
           moduleId: 'sales',
           packageVersion: '1.0.0',
-          report: _sourceReport,
-          sourceFields: const [_periodField],
+          report: bundle.reports.single,
+          sourceFields: bundle.docTypes.single.fields,
         ),
       },
       reports: const {},
@@ -123,6 +172,7 @@ void main() {
   testWidgets('composes a chart and returns bounded filter values to S084',
       (tester) async {
     Map<String, Map<String, Object>>? submittedFilters;
+    final bundle = _bundle();
     final dashboard = Stage088DashboardComposition(
       layout: Stage088DashboardLayout(
         id: 'usage_dashboard',
@@ -143,37 +193,12 @@ void main() {
         'usage_chart_card': Stage088DashboardDataSource(
           moduleId: 'sales',
           packageVersion: '1.0.0',
-          report: _sourceReport,
-          sourceFields: const [_periodField],
+          report: bundle.reports.single,
+          sourceFields: bundle.docTypes.single.fields,
         ),
       },
       reports: const {},
-      charts: {
-        'usage_chart_card': Stage086ReportChart(
-          definition: Stage086ReportChartDefinition(
-            id: 'usage_chart',
-            moduleId: 'sales',
-            packageVersion: '1.0.0',
-            reportId: 'usage',
-            aggregateId: 'records',
-            title: 'Usage by period',
-            type: Stage086ChartType.bar,
-          ),
-          result: const LocalSampleReportResult(
-            moduleId: 'sales',
-            packageVersion: '1.0.0',
-            reportId: 'usage',
-            rowCount: 1,
-            groups: [
-              LocalSampleReportGroup(
-                key: 'Q1',
-                aggregates: {'records': 3},
-              ),
-            ],
-            appliedFilters: {'period_key': 'Q1'},
-          ),
-        ),
-      },
+      charts: {'usage_chart_card': _usageChart(bundle, 'Q1')},
       kpis: const {},
       filters: [
         Stage088DashboardFilter(

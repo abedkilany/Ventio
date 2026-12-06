@@ -418,10 +418,33 @@ class _Stage088DashboardCompositionState
             filter,
             source,
             binding.parameterId,
+          ) ||
+          !_componentReportsFilterValue(
+            card,
+            binding.parameterId,
+            _filterValues[filter.id],
           )) return false;
     }
     return widget.filters.every((filter) =>
         widget.filterBindings.any((binding) => binding.filterId == filter.id));
+  }
+
+  /// A completed S084 result is usable only when it reflects the dashboard's
+  /// currently selected value. This prevents a successful callback that races
+  /// a parent rebuild from briefly making prior-filter values visible again.
+  bool _componentReportsFilterValue(
+    Stage088DashboardCardLayout card,
+    String parameterId,
+    Object? selectedValue,
+  ) {
+    final result = switch (card.kind) {
+      Stage088DashboardCardKind.report => widget.reports[card.id]?.result,
+      Stage088DashboardCardKind.chart => widget.charts[card.id]?.result,
+      Stage088DashboardCardKind.kpi => widget.kpis[card.id]?.run.result,
+    };
+    return result != null &&
+        selectedValue != null &&
+        result.appliedFilters[parameterId] == selectedValue;
   }
 
   Future<void> _refreshForFilters() async {
