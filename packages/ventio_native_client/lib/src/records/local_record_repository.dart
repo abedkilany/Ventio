@@ -181,6 +181,63 @@ class _LocalTransactionAuditView implements LocalAuditEventPort {
       _parent.readRecent(limit: limit, beforeSequence: beforeSequence);
 }
 
+/// Binds successful audit appends to a workflow caller's open transaction.
+/// Denials are left for the workflow boundary to report after that transaction
+/// rolls back; this view never opens a second transaction.
+class _LocalWorkflowTransactionAuditView implements LocalAuditEventPort {
+  const _LocalWorkflowTransactionAuditView(this._parent, this._transaction);
+
+  final LocalAuditEventPort _parent;
+  final DatabaseExecutor _transaction;
+
+  @override
+  Future<void> appendSuccess(
+    DatabaseExecutor transaction, {
+    required String action,
+    required String targetKind,
+    String? targetId,
+    required String correlationId,
+  }) =>
+      _parent.appendSuccess(
+        _transaction,
+        action: action,
+        targetKind: targetKind,
+        targetId: targetId,
+        correlationId: correlationId,
+      );
+
+  @override
+  Future<void> recordDenied({
+    required String action,
+    required String targetKind,
+    String? targetId,
+    required String reasonCode,
+    required String correlationId,
+  }) async {}
+
+  @override
+  Future<List<LocalAuditEvent>> readRecent({
+    int limit = 100,
+    int? beforeSequence,
+  }) =>
+      _parent.readRecent(limit: limit, beforeSequence: beforeSequence);
+}
+
+String _workflowConditionActionExecutionId({
+  required String eventId,
+  required WorkflowInstanceReference before,
+  required WorkflowInstanceReference after,
+  required WorkflowTransitionDefinition transition,
+}) {
+  final key = _sha256Canonical({
+    'eventId': eventId,
+    'before': before.toJson(),
+    'after': after.toJson(),
+    'transition': transition.toJson(),
+  });
+  return 'wf_${key.substring(0, 60)}';
+}
+
 Future<void> _persistDeferredAuditDenials(
   LocalAuditEventPort? auditEvents,
   Iterable<_LocalAuditDenial> denials,
@@ -2923,6 +2980,195 @@ class LocalRecordRepository
       await _persistDeferredAuditDenials(auditEvents, denials);
       rethrow;
     }
+  }
+
+  /// Executes the action graph pinned by one workflow transition using the
+  /// workflow repository's already-open SQLite transaction. The graph identity
+  /// is never accepted as a separate caller argument.
+  Future<LocalConditionActionRunReport> executeWorkflowTransitionActionWithin(
+    DatabaseExecutor transaction, {
+    required WorkflowInstanceReference before,
+    required WorkflowInstanceReference after,
+    required WorkflowTransitionDefinition transition,
+    required int expectedRecordRevision,
+    required String eventId,
+  }) async {
+    _transactions.ensureOpen();
+    if (transaction is! Transaction) {
+      throw const ExtensionStoreException(
+        'WORKFLOW_TRANSACTION_UNAVAILABLE',
+        'The workflow action requires the caller transaction executor.',
+      );
+    }
+    before.validate();
+    after.validate();
+    final pinnedTransition =
+        WorkflowTransitionDefinition.fromJson(transition.toJson());
+    final scope = RecordScope(
+      organizationId: before.organizationId,
+      companyId: before.companyId,
+      branchId: before.branchId,
+    );
+    scope.validate();
+    final graphId = pinnedTransition.actionGraphId;
+    final graphVersion = pinnedTransition.actionGraphVersion;
+    if (eventId.trim().isEmpty ||
+        eventId != eventId.trim() ||
+        utf8.encode(eventId).length > 256 ||
+        before.instanceId != after.instanceId ||
+        before.workflowId != after.workflowId ||
+        before.workflowVersion != after.workflowVersion ||
+        before.moduleId != after.moduleId ||
+        before.docTypeName != after.docTypeName ||
+        before.recordId != after.recordId ||
+        !_sameRecordScope(scope, RecordScope(
+          organizationId: after.organizationId,
+          companyId: after.companyId,
+          branchId: after.branchId,
+        )) ||
+        before.stateId != pinnedTransition.fromStateId ||
+        after.stateId != pinnedTransition.toStateId ||
+        expectedRecordRevision < 1 ||
+        expectedRecordRevision > 2147483647 ||
+        graphId == null ||
+        graphVersion == null) {
+      throw const ExtensionStoreException(
+        'INVALID_WORKFLOW_ACTION_CONTEXT',
+        'The pinned workflow action context is unavailable.',
+      );
+    }
+    final session = _identity.authenticatedLocalSession;
+    if (session == null) {
+      throw const ExtensionStoreException(
+        'LOCAL_IDENTITY_REQUIRED',
+        'Sign in to execute a local workflow action.',
+      );
+    }
+    final denials = <_LocalAuditDenial>[];
+    await _requireConditionActionPermission(
+      transaction,
+      'platform.records.read',
+      denials,
+    );
+    if (!identical(session, _identity.authenticatedLocalSession)) {
+      throw const ExtensionStoreException(
+        'LOCAL_SESSION_CHANGED',
+        'The authenticated local session changed during execution.',
+      );
+    }
+    final repository = conditionActions;
+    if (repository == null) {
+      throw const ExtensionStoreException(
+        'CONDITION_ACTION_UNAVAILABLE',
+        'Local condition/action storage is unavailable.',
+      );
+    }
+    final graphRow = await repository.loadActiveGraph(
+      transaction,
+      workspaceId: session.workspaceId,
+      moduleId: before.moduleId,
+      docTypeName: before.docTypeName,
+      graphId: graphId,
+    );
+    if (graphRow == null || graphRow['graph_version'] != graphVersion) {
+      throw const ExtensionStoreException(
+        'ACTIVE_CONDITION_ACTION_GRAPH_UNAVAILABLE',
+        'The workflow transition graph is not active at its pinned version.',
+      );
+    }
+    final graphJson = graphRow['graph_json'];
+    if (graphJson is! String || graphJson.isEmpty) {
+      throw const ExtensionStoreException(
+        'INVALID_ACTIVE_CONDITION_ACTION_GRAPH',
+        'The active workflow action graph is unavailable.',
+      );
+    }
+    final graph = ConditionActionGraph.fromJson(
+      Map<String, dynamic>.from(jsonDecode(graphJson) as Map),
+    );
+    final resources = _conditionActionResourceCatalog(graph);
+    if (resources.length != 1 ||
+        resources.values.single.moduleId != before.moduleId ||
+        resources.values.single.docTypeName != before.docTypeName ||
+        graph.nodes.whereType<ConditionActionPerformNode>().any(
+          (node) => node.action is ConditionActionShowMessage,
+        )) {
+      throw const ExtensionStoreException(
+        'INVALID_WORKFLOW_ACTION_GRAPH',
+        'The workflow action graph must target its bound record and cannot show messages.',
+      );
+    }
+    final targetAlias = resources.keys.single;
+    final request = LocalConditionActionRunRequest(
+      moduleId: before.moduleId,
+      docTypeName: before.docTypeName,
+      graphId: graphId,
+      graphVersion: graphVersion,
+      executionId: _workflowConditionActionExecutionId(
+        eventId: eventId,
+        before: before,
+        after: after,
+        transition: pinnedTransition,
+      ),
+      scope: scope,
+      invocations: [
+        LocalBusinessRuleInvocation(
+          recordsByAlias: {
+            targetAlias: LocalBusinessRuleRecordBinding(
+              moduleId: before.moduleId,
+              docTypeName: before.docTypeName,
+              recordId: before.recordId,
+              expectedRevision: expectedRecordRevision,
+            ),
+          },
+        ),
+      ],
+    );
+    final scopedRepository = LocalRecordRepository(
+      transactions: _LocalTransactionView(_transactions, transaction),
+      identity: _LocalTransactionAuthorizationView(_identity, transaction),
+      identityIds: _identityIds,
+      schema: _schema,
+      permissions: _permissions,
+      fieldPermissions: fieldPermissions,
+      enforceLocalIdentity: _enforceLocalIdentity,
+      numbering: _numbering,
+      clock: _clock,
+      auditEvents: auditEvents == null
+          ? null
+          : _LocalWorkflowTransactionAuditView(auditEvents!, transaction),
+      revisionHistory: revisionHistory,
+      sharedOperationPolicy: sharedOperationPolicy,
+      conditionActions: repository,
+      lifecycleOutbox: lifecycleOutbox,
+      lifecycleBindings: lifecycleBindings,
+      lifecycleMutationContext: lifecycleMutationContext,
+      beforeCommitLifecycleHandler: _beforeCommitLifecycleHandler,
+      dataMappingLiveSourceRefresh: _dataMappingLiveSourceRefresh,
+    );
+    final report = await scopedRepository.runLocalConditionActionGraph(
+      request: request,
+    );
+    if (!report.committed || report.failed != 0 || report.attempted != 1) {
+      final errorCode = report.rows
+          .where((row) => row.errorCode != null)
+          .map((row) => row.errorCode!)
+          .firstOrNull;
+      throw ExtensionStoreException(
+        errorCode ?? 'WORKFLOW_ACTION_FAILED',
+        'The workflow action failed and must roll back its transition.',
+      );
+    }
+    if (!report.replayed) {
+      await auditEvents?.appendSuccess(
+        transaction,
+        action: 'workflow.action_graph.executed',
+        targetKind: 'workflow',
+        targetId: before.instanceId,
+        correlationId: eventId,
+      );
+    }
+    return report;
   }
 
   @override
