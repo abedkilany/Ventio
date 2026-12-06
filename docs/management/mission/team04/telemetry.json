@@ -11,10 +11,10 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T08:03:35+02:00",
+  "updated_at": "2026-12-06T08:12:04+02:00",
   "candidate": {
-    "sha": "efc63a48fac29a490bf86ace3202c59f0571cbff",
-    "tree": "d97ef66ef45fb8eed9a56888824ec50b6ec4f6aa"
+    "sha": "4a74459b9a769af8c272f9a25dcb627a0a6adf01",
+    "tree": "860e292e0b239ef70a1e2251f0ff9748ed76e5eb"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
@@ -26,39 +26,39 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T08:03:35+02:00",
+    "as_of": "2026-12-06T08:12:04+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
-      "task_id": "W04-S084-PAGE-REVIEW-058",
+      "task_id": "W04-S084-REVIEW-FOLLOWUP-065",
       "attempt": 1,
       "stage": "084",
-      "started_at": "2026-12-06T08:01:22+02:00",
+      "started_at": "2026-12-06T08:10:20+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T08:03:35+02:00",
-      "latest_progress": "S084 page review active; W03 acknowledged S085 request and will publish exact path plan. S086 responsive test delivered locally for integration review.",
+      "observed_at": "2026-12-06T08:12:04+02:00",
+      "latest_progress": "Read-only review complete; found missing declared detail field and appliedFilters echo validation gaps. Sent exact request to Wave03 via issue #41 comment 7452791855; W03 still owns page/test paths. S085 path reservation pending this successful push.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
-      "assignment_at": "2026-12-06T08:01:22+02:00"
+      "assignment_at": "2026-12-06T08:10:20+02:00"
     },
     "developers": [
       {
         "slot": 1,
         "id": "/root/w04_preflight_s095",
-        "status": "WAITING",
+        "status": "DONE",
         "task_id": "W04-S084-PAGE-REVIEW-062",
         "attempt": 1,
         "stage": "084",
         "assignment_at": "2026-12-06T08:03:35+02:00",
-        "started_at": null,
+        "started_at": "2026-12-06T08:04:35+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:03:35+02:00",
+        "observed_at": "2026-12-06T08:12:04+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
         "task_ar": "Review S098 grant repository/schema, transaction boundaries, unique audit index, and NOT_RUN tests read-only. Return source gaps/integration blockers; no edits/checks.",
-        "latest_progress": "Fresh read-only review assigned; waiting for actual agent start.",
+        "latest_progress": "Read-only S084 review complete in 3m53s. Found missing declared detail fields accepted then silently omitted, appliedFilters echo not matched to submitted filters, and no mask-change regression. No checks/tests.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T07:58:11+02:00",
         "delivery_sha": "6d1add387afd92f75ea6b82ced449ae622396361",
@@ -68,23 +68,26 @@
         "slot": 2,
         "id": "/root/w04_preflight_reports",
         "status": "WAITING",
-        "task_id": "W04-S095-PANEL-REVIEW-063",
+        "task_id": "W04-S085-METADATA-HANDOFF-064",
         "attempt": 1,
-        "stage": "095",
-        "assignment_at": "2026-12-06T08:03:35+02:00",
+        "stage": "085",
+        "assignment_at": "2026-12-06T08:07:53+02:00",
         "started_at": null,
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:03:35+02:00",
+        "observed_at": "2026-12-06T08:12:04+02:00",
         "worktree": "/workspace/Ventio-W04-s098-grant-boundaries",
         "branch": "wave04-s098-grant-boundaries",
-        "task_ar": "راجع مصدر تكامل S098 لصلاحيات الصفوف والحقول قراءة فقط؛ لا تلمس واجهة الهوية أو مسار S072.",
-        "latest_progress": "Fresh read-only review assigned; waiting for actual agent start.",
-        "owned_paths": [],
-        "delivery_at": "2026-12-06T07:58:26+02:00",
-        "delivery_sha": "6e0cb275c49df041066843bdefcdb43f40c3b933",
-        "delivery_tree": "91af20fb1d50328dc6a0e1c8fe6205ef962104b1"
+        "task_ar": "أضف امتداد S085 لتعريف التقرير وحزمة الامتداد على المسارين المحررين؛ حافظ على reportType/detailFields وأضف تمرير تبعيات الوحدات والتحقق من التسميات والاختبارات المصدرية فقط.",
+        "latest_progress": "أكمل استعراض S095 في 2m02s؛ عُيّن لمساري metadata/bundle بعد تحريرهما من Wave03. ينتظر تأكيد حجز Wave04 على main قبل بدء التحرير.",
+        "owned_paths": [
+          "packages/ventio_core/lib/src/report_metadata.dart",
+          "packages/ventio_core/lib/src/extension_bundle.dart"
+        ],
+        "delivery_at": null,
+        "delivery_sha": null,
+        "delivery_tree": null
       },
       {
         "slot": 3,
@@ -98,11 +101,11 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:03:35+02:00",
+        "observed_at": "2026-12-06T08:12:04+02:00",
         "worktree": "/workspace/Ventio-W04-s089-atomic",
         "branch": "wave04-s089-atomic-publish",
         "task_ar": "انتظار تسليم Wave03 لصفحة تشغيل التقرير واختباراتها على main لمراجعتها؛ Wave03 يملك المسارات.",
-        "latest_progress": "S086 responsive chart test delivered locally; NOT_RUN.",
+        "latest_progress": "S086 responsive widget regression authored locally at 370211ae; source is reserved, NOT_RUN. Coordinator review/integration waits for S084 registry event.",
         "owned_paths": [
           "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
         ],
@@ -118,8 +121,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "Wave03 أقرّ handoff S085 وسيحدد مسارات الكتابة على main. بدأت مراجعة صفحة S084 بالتوازي؛ اختبار استجابة S086 وصل محلياً ولم يُشغّل.",
-    "next_step_ar": "إكمال مراجعتَي S084 وS095، وانتظار خطة مسارات S085 من Wave03، ثم استكمال S086 بعد event S084.",
+    "current_summary_ar": "اكتملت مراجعتا S084 وS095 قراءةً فقط. S084 يحتاج إصلاح نقص الحقول ومطابقة appliedFilters على مسارات Wave03 النشطة؛ Wave03 حرّر مساري S085 وحجزهما Wave04 بعد التحقق من أحدث main. S095 يفتقر إلى محول التفويض وربط التخزين/الواجهة.",
+    "next_step_ar": "أتم حجز مساري S085 على main وابدأ التنفيذ بعد تأكيد الحجز؛ انتظر إصلاح Wave03 لمسارات S084، ثم أعد المراجعة وأكمل مسارات المراحل المستقلة.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -183,11 +186,11 @@
     ],
     "observation_kind": "COORDINATOR_HEARTBEAT_AND_INBOX_REVIEW",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T06:49:32+02:00",
+    "observed_at": "2026-12-06T08:12:04+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T08:03:35+02:00",
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452711778",
+      "checked_at": "2026-12-06T08:12:04+02:00",
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452793551",
       "open_requests": [
         {
           "id": "W04-S095-S098-STORE-001",
@@ -304,9 +307,17 @@
           "id": "W04-S085-METADATA-HANDOFF-001",
           "from": "Wave04",
           "to": "Wave03",
-          "status": "ACKNOWLEDGED_WAITING_W03_PATH_PLAN",
+          "status": "RESOLVED_BY_EXACT_PATH_RELEASE",
           "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452685239",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452711778"
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452762824"
+        },
+        {
+          "id": "W04-S084-DETAIL-PROJECTION-FIX-001",
+          "from": "Wave04",
+          "to": "Wave03",
+          "status": "REQUESTED",
+          "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452791855",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452791855"
         }
       ]
     },
@@ -393,14 +404,14 @@
     {
       "stage_id": "084",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T08:03:35+02:00",
-      "detail": "Builder/projection source/test integrated at f7c5c6b and confirmed by W03 at issue #41 comment 7452179892. W03 page/test work remains in progress; no stage event. Wave03 reports page/projection handoff is integrated at 6eef60e1/tree f83a65ba with page tests PAGE01–05. W04 source review and canonical S084 event still pending; tests NOT_RUN. Coordinator begins independent review of W03 page/test handoff 6eef60e1 after W03 reported integration; no event yet. W03 acknowledged S085 handoff #7452685239 at #7452711778 and will reconcile shared path plan; S084 page review proceeds independently."
+      "updated_at": "2026-12-06T08:10:20+02:00",
+      "detail": "W04 builder/projection integrated f7c5c6b; W03 page handoff integrated 6eef60e. Independent reviews found (1) projection accepts detail rows missing declared fields and page silently omits them; (2) page does not compare result.appliedFilters with the submitted filters; read mask is acquired before dialog without a freshness regression. W03 retains active page/test paths; fix request #7452791855 sent. No stage event; tests NOT_RUN."
     },
     {
       "stage_id": "085",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T08:03:35+02:00",
-      "detail": "Local S085 test follow-up e63bba9/test blob 98d66a89 passed coordinator source review: legacy omitted-reportType defaults to summary and round-trips normalized; 32 fields accepted and 33 rejected per W03 confirmation. Tests NOT_RUN. S083/S084 delivery prerequisites absent; no stage delivery. Read-only handoff review 055 found local model draft based on pre-S084 blob and missing runtime/bundle behavior; exact gaps recorded for Wave03 shared-path handoff. No event. W04-S085-METADATA-HANDOFF-001 sent to Wave03 in issue #41 comment 7452685239; pending owner response/release/reservation plan. Wave03 acknowledged request #7452711778 and will publish exact current path plan/reservation; local pre-S084 draft remains isolated."
+      "updated_at": "2026-12-06T08:10:20+02:00",
+      "detail": "Wave03 released report_metadata.dart and extension_bundle.dart at checkpoint b1227b7b. Wave04 reserves exact paths under W04-S085-METADATA-HANDOFF-064 in this checkpoint; slot2 assigned and waits for successful reservation before editing. Additive model/package work must preserve S084 reportType/detailFields. S084 registry event absent; no delivery. Tests NOT_RUN."
     },
     {
       "stage_id": "086",
@@ -428,9 +439,9 @@
     },
     {
       "stage_id": "095",
-      "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T07:22:12+02:00",
-      "detail": "Five independent comment model/repository/panel/test files integrated at bfc2dadc/tree 04b53a5c; source review passed with repository blob 05d8 (full-context mutation/actor validation). No stage event. W03-owned details page/store schema/current-session/archive integration remains pending S080 path release; tests NOT_RUN."
+      "status": "BLOCKED",
+      "updated_at": "2026-12-06T08:10:20+02:00",
+      "detail": "Read-only source review completed on main b1227b7b in 2m02s. Repository threads full-context row predicates and same executor through authorization/mutations; no production authorization adapter/store construction, archive schema integration or dynamic record detail page panel wiring is on main. Historical detail integration test absent. Author denial uses a fake; moderator grant/revocation is not modeled. Panel renders literal markup with Text; test source checks literal display. Tests NOT_RUN."
     },
     {
       "stage_id": "098",
@@ -2330,14 +2341,14 @@
       "assignment_at": "2026-12-06T08:01:22+02:00",
       "start_at": "2026-12-06T08:01:22+02:00",
       "delivery_at": null,
-      "review_at": null,
+      "review_at": "2026-12-06T08:10:20+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T08:01:22+02:00",
+      "observed_at": "2026-12-06T08:10:20+02:00",
       "base_sha": "977759389d522767f17dbd82524e79c77dcd40c8",
       "owned_paths": [],
       "source_ref": "git:6eef60e198d93a5a13979a1fbda1dec10cb0bc7f",
-      "disposition": "READ_ONLY_REVIEW_ACTIVE",
-      "detail": "Independently review W03-integrated S084 details-page source/test on fresh main against builder projection, declared filters, current read mask, detail/summary rendering, permission and malformed output rules. No edits/tests/checks."
+      "disposition": "REVIEW_COMPLETE_BLOCKING_PAGE_HANDOFF_GAPS",
+      "detail": "Coordinator reviewed fresh-main page/projector/test. Declared detail rows can omit fields and page silently skips missing keys. Returned appliedFilters are shown without equality check against submitted filters. No mask-freshness regression. W03 still owns page/test path; request comment 7452791855. No checks/tests."
     },
     {
       "task_id": "W04-S084-PAGE-REVIEW-062",
@@ -2345,15 +2356,15 @@
       "stage_id": "084",
       "agent_id": "/root/w04_preflight_s095",
       "assignment_at": "2026-12-06T08:03:35+02:00",
-      "start_at": null,
+      "start_at": "2026-12-06T08:04:35+02:00",
       "delivery_at": null,
-      "review_at": null,
+      "review_at": "2026-12-06T08:08:28+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T08:03:35+02:00",
+      "observed_at": "2026-12-06T08:10:20+02:00",
       "base_sha": "efc63a48fac29a490bf86ace3202c59f0571cbff",
       "owned_paths": [],
-      "disposition": "ASSIGNED_WAITING_FOR_AGENT_START",
-      "detail": "Independently review W03-integrated S084 details page and PAGE01–05 test source at 6eef60e against builder projection, declared filters/current read mask, detail/summary, malformed values and cancellation. Read-only; no checks."
+      "disposition": "READ_ONLY_REVIEW_COMPLETE_WITH_GAPS",
+      "detail": "Reviewed page blob adf3940 and projector 5479d20 at 6eef60e. Confirms only declared filters, current mask passed to projector, detail/summary rendering, malformed decimal denial and cancel. Gaps: missing declared detail fields accepted then omitted; appliedFilters echo not compared with submitted map; mask fetched before dialog and not refreshed. No checks/tests."
     },
     {
       "task_id": "W04-S095-PANEL-REVIEW-063",
@@ -2361,15 +2372,52 @@
       "stage_id": "095",
       "agent_id": "/root/w04_preflight_reports",
       "assignment_at": "2026-12-06T08:03:35+02:00",
+      "start_at": "2026-12-06T08:04:37+02:00",
+      "delivery_at": null,
+      "review_at": "2026-12-06T08:06:39+02:00",
+      "integration_at": null,
+      "observed_at": "2026-12-06T08:10:20+02:00",
+      "base_sha": "efc63a48fac29a490bf86ace3202c59f0571cbff",
+      "owned_paths": [],
+      "disposition": "READ_ONLY_REVIEW_COMPLETE_PRODUCTION_ADAPTER_MISSING",
+      "detail": "Repo threads full-context row predicates and same executor through authorization and mutation. Main lacks production authorization adapter/store creation, archive schema wiring, and dynamic details page integration; historical detail test absent. Author-denial fake only; moderator grant/revoke unmodeled. Text widget displays literal markup and test checks it. No checks."
+    },
+    {
+      "task_id": "W04-S085-METADATA-HANDOFF-064",
+      "attempt": 1,
+      "stage_id": "085",
+      "agent_id": "/root/w04_preflight_reports",
+      "assignment_at": "2026-12-06T08:07:53+02:00",
       "start_at": null,
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T08:03:35+02:00",
-      "base_sha": "efc63a48fac29a490bf86ace3202c59f0571cbff",
+      "candidate_sha": "93a7ee10c5613676a7262a14aefd6c2acaa3c2bc",
+      "evidence_refs": [],
+      "owned_paths": [
+        "packages/ventio_core/lib/src/report_metadata.dart",
+        "packages/ventio_core/lib/src/extension_bundle.dart"
+      ],
+      "disposition": "ASSIGNED_WAITING_FOR_SUCCESSFUL_PATH_RESERVATION",
+      "detail": "Wave03 published exact RELEASED paths in checkpoint commit b1227b7b. After this checkpoint lands, implement additive report metadata/package dependency and calculated-label validation preserving S084 reportType/detailFields. Author tests, do not execute; S085 remains blocked from delivery until S084 and runtime criteria are satisfied."
+    },
+    {
+      "task_id": "W04-S084-REVIEW-FOLLOWUP-065",
+      "attempt": 1,
+      "stage_id": "084",
+      "agent_id": "/root",
+      "assignment_at": "2026-12-06T08:10:20+02:00",
+      "start_at": "2026-12-06T08:10:20+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "candidate_sha": "93a7ee10c5613676a7262a14aefd6c2acaa3c2bc",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452791855"
+      ],
       "owned_paths": [],
-      "disposition": "ASSIGNED_WAITING_FOR_AGENT_START",
-      "detail": "Read-only review the S095 comment repository, panel, and integrated tests on current main for full-context transaction authorization, author/moderator mutation policy, and literal hostile-text rendering. Do not edit/check/test."
+      "disposition": "ACTIVE_WAITING_W03_PAGE_FIX",
+      "detail": "Read-only page/projector review found missing declared row fields and unapplied submitted-filter equality; request sent to Wave03, which retains exact page/test claim. Await their immutable fix for re-review. No checks/tests."
     }
   ],
   "stage_times": {
@@ -2468,6 +2516,30 @@
       "started_at": "2026-12-06T06:31:37+02:00",
       "ended_at": "2026-12-06T06:43:28+02:00",
       "duration_seconds": 711
+    },
+    "W04-S084-PAGE-REVIEW-058": {
+      "stage_id": "084",
+      "task_id": "W04-S084-PAGE-REVIEW-058",
+      "agent_id": "/root",
+      "started_at": "2026-12-06T08:01:22+02:00",
+      "ended_at": "2026-12-06T08:10:20+02:00",
+      "duration_seconds": 538
+    },
+    "W04-S084-PAGE-REVIEW-062": {
+      "stage_id": "084",
+      "task_id": "W04-S084-PAGE-REVIEW-062",
+      "agent_id": "/root/w04_preflight_s095",
+      "started_at": "2026-12-06T08:04:35+02:00",
+      "ended_at": "2026-12-06T08:08:28+02:00",
+      "duration_seconds": 233
+    },
+    "W04-S095-PANEL-REVIEW-063": {
+      "stage_id": "095",
+      "task_id": "W04-S095-PANEL-REVIEW-063",
+      "agent_id": "/root/w04_preflight_reports",
+      "started_at": "2026-12-06T08:04:37+02:00",
+      "ended_at": "2026-12-06T08:06:39+02:00",
+      "duration_seconds": 122
     }
   },
   "interruptions": [
@@ -2709,6 +2781,16 @@
       "ended_at": "2026-12-06T07:59:59+02:00",
       "observed_at": "2026-12-06T07:59:59+02:00",
       "evidence": "Previous successful checkpoint 61137dfb at 07:55:06+02; remote main advanced to 3175addc with Wave03 page handoff update; this successful checkpoint records fresh base and reservation."
+    },
+    {
+      "id": "W04-COMMS-GAP-20261206-080635",
+      "scope": "Wave04 coordinator three-minute checkpoint/inbox cycle",
+      "category": "COMMUNICATION_GAP",
+      "reason": "Observed after previous checkpoint at 08:03:35+02 exceeded the D-PAR-005 180-second interval; current read/response/checkpoint resumes at 08:07:53+02. This records a cadence interruption only; it does not imply coding stopped or release any path.",
+      "started_at": "2026-12-06T08:06:36+02:00",
+      "ended_at": "2026-12-06T08:12:04+02:00",
+      "observed_at": "2026-12-06T08:12:04+02:00",
+      "evidence": "Previous successful checkpoint 08:03:35+02; fresh main, both reports, registry revision 24, directives SHA a8983386, issue #41, and both page/metadata claims rechecked; checkpoint push is being retried safely."
     }
   ],
   "test_source_inventory": {
@@ -4440,6 +4522,15 @@
       "stage_id": "086",
       "paths": [
         "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
+      ],
+      "state": "ACTIVE"
+    },
+    {
+      "task_id": "W04-S085-METADATA-HANDOFF-064",
+      "stage_id": "085",
+      "paths": [
+        "packages/ventio_core/lib/src/report_metadata.dart",
+        "packages/ventio_core/lib/src/extension_bundle.dart"
       ],
       "state": "ACTIVE"
     }
