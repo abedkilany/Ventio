@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T08:30:33+02:00",
+  "updated_at": "2026-12-06T08:33:17+02:00",
   "candidate": {
     "sha": "998d935acb8880209fdcdfebd97280a46b83fc58",
     "tree": "7738fd8d85c113d2ec28e920e10d01695ff9307a"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T08:30:33+02:00",
+    "as_of": "2026-12-06T08:33:17+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T08:30:33+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T08:30:33+02:00",
-      "latest_progress": "C delivered isolated S080 adapter/test source at local commit 008cbc0110c7d51b14de98949ca5caf56736a470/tree 3eea61eff95e736172e06b378b06a4f935f01783. Exact reserved paths only; source work took 435 seconds. Fresh main has no changes on those paths since base 8bc390e8. Assigning A an independent source review before integration; tests NOT_RUN.",
+      "observed_at": "2026-12-06T08:33:17+02:00",
+      "latest_progress": "Fresh main 2551fdcf, current directives, Wave04 checkpoint and inbox read at 08:33:17; no Lead/W04 reply. Worker A started S080 adapter source review at 08:32:27, source-only. Worker B follow-up S078 auth-fix task is open and agent status is RUNNING, but exact source edit start has not yet been reported. C delivery remains local, awaiting A review; no tests run.",
       "task_ar": "إصلاح projection للحقول المعلنة ومطابقة appliedFilters، وإضافة حالات انحدار للمسارات المحجوزة؛ فحص إعادة حل read mask بعد الحوار. دون تشغيل.",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/tasks/local_task_models.dart",
@@ -50,20 +50,20 @@
       {
         "slot": 1,
         "id": "/root/wave03_preflight_a",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W03-S080-ADAPTER-REVIEW-058",
         "attempt": 1,
         "stage": "080",
-        "started_at": "2026-12-06T08:00:13+02:00",
+        "started_at": "2026-12-06T08:32:27+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:30:33+02:00",
+        "observed_at": "2026-12-06T08:33:17+02:00",
         "task_ar": "مراجعة مستقلة لمحول الوصول واختباراته في commit 008cbc0110c7d51b14de98949ca5caf56736a470؛ دون تشغيل.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "راجع source S080 وأكد partial baseline آمن؛ لا store/adaptor/migration. NOT_RUN.",
+        "latest_progress": "Source-only review started on immutable C candidate 008cbc0110c7d51b14de98949ca5caf56736a470 against fresh main; exact two reserved paths, NOT_RUN.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T07:32:19+02:00",
         "delivery_sha": "82c8cebd8a71ae7e8eeb35ab04ab657a8491d4b7"
@@ -71,7 +71,7 @@
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W03-S078-QUEUE-AUTH-FIX-057",
         "attempt": 1,
         "stage": "078",
@@ -80,9 +80,9 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:29:00+02:00",
+        "observed_at": "2026-12-06T08:33:17+02:00",
         "task_ar": "إضافة تفويض إلزامي لجميع عمليات queue/scheduler التي تقرأ أو تكتسب lease أو تستعيد/تصرف jobs، واختبارات مصدرية للتغيير والجلسات.",
-        "latest_progress": "Read-only S078/S079 candidate review completed 08:27:21; auth bypass findings recorded; tests NOT_RUN.",
+        "latest_progress": "Follow-up authorization-fix assignment is running; awaiting explicit implementation start time and base/worktree confirmation before recording edits.",
         "owned_paths": [
           "packages/ventio_core/test/stage077_approval_policy_test.dart"
         ],
@@ -121,8 +121,8 @@
       "requested_at": "2026-12-06T07:47:16+02:00",
       "message_ar": "ما زالت قرارات Lead الثلاثة بشأن S076/S077/S078 مفتوحة، وأضيف طلب قرار توافق validator للحدث append-only 24 حتى يمكن تشغيل dashboard workflow. يواصل الفريق العمل المستقل."
     },
-    "current_summary_ar": "تسلّمنا من العامل C محول S080 واختباراته المصدرية في commit محلي 008cbc0110c7d51b14de98949ca5caf56736a470؛ أُنجز خلال 7m15s على المسارين المحجوزين فقط. أُسندت مراجعة مصدرية مستقلة للعامل A قبل الدمج. لا اختبارات شُغّلت؛ S080 يبقى محجوباً بمتطلبات S076/S078.",
-    "next_step_ar": "مراجعة تسليم S080 من العامل A؛ بعد النجاح، تطبيق المسارين على main حديث وإضافة اختبارات المصدر إلى الجرد NOT_RUN. يستمر إصلاح تفويض S078 مع العامل B.",
+    "current_summary_ar": "العامل A بدأ مراجعة source-only لمحول S080، والعامل B يقبل/يبدأ معالجة فجوات التفويض في S078؛ وقت بدء تحريره لم يُؤكد بعد. تسليم C ما زال محلياً ولا يُدمج قبل المراجعة. لا رد Lead/W04. السجل 24 حدثاً؛ W03 2/8، الإجمالي 77/99، المعتمد 55/99.",
+    "next_step_ar": "إكمال مراجعة A لمرشح S080، ثم دمج على main حديث إذا لم تظهر عيوب. استلام تأكيد B عن worktree/base قبل تحرير queue/scheduler. إبقاء tests NOT_RUN.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -170,7 +170,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T08:30:33+02:00",
+      "checked_at": "2026-12-06T08:33:17+02:00",
       "open_requests": [
         {
           "id": "W03-S084-PROJECTION-SIGNATURE-040",
@@ -2650,7 +2650,7 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T08:29:00+02:00",
+      "observed_at": "2026-12-06T08:33:17+02:00",
       "base_sha": "e97f737883f4075179cbaea8aab5fe9e7d7d94eb",
       "candidate_sha": "4e648525e6045284d7a9b1011db459eb773207a2",
       "owned_paths": [
@@ -2659,8 +2659,8 @@
         "packages/ventio_native_client/test/jobs/stage078_local_job_queue_test.dart",
         "packages/ventio_native_client/test/jobs/stage079_local_job_scheduler_test.dart"
       ],
-      "disposition": "ASSIGNED_WAITING_FOR_WORKER_ACK",
-      "evidence": "Fresh main e97f7378; Wave04 path claims and issue #41 reread. Exact paths are covered by active parent Wave03 S078/S079 claim W03-S078-S079-001. Secure default path: make trusted authorizer required and guard reads, claim/reclaim, schedule get/runDue; add authorization regression source tests. No edits/checks."
+      "disposition": "ASSIGNED_AGENT_RUNNING_START_UNCONFIRMED",
+      "evidence": "Fresh main e97f7378; Wave04 path claims and issue #41 reread. Exact paths are covered by active parent Wave03 S078/S079 claim W03-S078-S079-001. Secure default path: make trusted authorizer required and guard reads, claim/reclaim, schedule get/runDue; add authorization regression source tests. No edits/checks. Follow-up task triggered; agent status RUNNING at 2026-12-06T08:33:17+02:00, but exact source start/base confirmation is pending."
     },
     {
       "task_id": "W03-S080-ADAPTER-REVIEW-058",
@@ -2668,11 +2668,11 @@
       "stage_id": "080",
       "agent_id": "/root/wave03_preflight_a",
       "assignment_at": "2026-12-06T08:30:33+02:00",
-      "start_at": null,
+      "start_at": "2026-12-06T08:32:27+02:00",
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T08:30:33+02:00",
+      "observed_at": "2026-12-06T08:33:17+02:00",
       "base_sha": "1006590c",
       "candidate_sha": "008cbc0110c7d51b14de98949ca5caf56736a470",
       "candidate_tree": "3eea61eff95e736172e06b378b06a4f935f01783",
@@ -2680,7 +2680,7 @@
         "packages/ventio_native_client/lib/src/tasks/local_task_target_access_adapter.dart",
         "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart"
       ],
-      "disposition": "ASSIGNED_WAITING_FOR_WORKER_ACK",
+      "disposition": "SOURCE_REVIEW_IN_PROGRESS",
       "evidence": "Read-only review assignment after C delivered; exact paths reserved under parent task W03-S080-TARGET-ACCESS-ADAPTER-054. Current main 1006590c has no change to these paths since source base 8bc390e8. No checks."
     }
   ],
