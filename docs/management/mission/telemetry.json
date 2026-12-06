@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T06:01:47+02:00",
+  "updated_at": "2026-12-06T06:04:30+02:00",
   "candidate": {
-    "sha": "5cf77b85400cea87a38423d0a49db0b978201eba",
-    "tree": "b7c23dddc0dc0a6029ffca6a40d532427dcd8ba8"
+    "sha": "833f50099c7ed4c6a468c145c91d9d64bb0d7ccb",
+    "tree": "5c3167f3c023197d9ad320930c2ed70203dc4e2e"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "5cf77b85400cea87a38423d0a49db0b978201eba",
-    "candidate_tree": "b7c23dddc0dc0a6029ffca6a40d532427dcd8ba8",
+    "candidate_sha": "833f50099c7ed4c6a468c145c91d9d64bb0d7ccb",
+    "candidate_tree": "5c3167f3c023197d9ad320930c2ed70203dc4e2e",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T06:01:47+02:00",
+    "as_of": "2026-12-06T06:04:30+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T04:55:12+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T06:01:47+02:00",
-      "latest_progress": "B завершил read-only source review commits a7709c84 + 4e648525 в 06:01:08+02: все найденные blockers исправлены; оставшаяся الملاحظة غير حاجبة هي أن اختبار حد 10k يحاكي exact ArgumentError. المصدر الآن ready to port to fresh main, ولا فحوص تشغيلية.",
+      "observed_at": "2026-12-06T06:04:30+02:00",
+      "latest_progress": "نقلت S083 إلى worktree نظيف مبني على main 833f5009: joins/record-ID guards، authorized aggregation service، report detail/summary runner، metadata adapter وLocalExtensionStore wiring. استُبعدت commits مختلطة لمراحل S076–S079. B بدأ مراجعة متكاملة للمرشح f8d9b444؛ لا تشغيل.",
       "task_ar": "مراجعة ودمج مصدر S083 بناء على تقرير العامل B؛ لا تشغيل.",
       "owned_paths": [
         "packages/ventio_core/lib/src/report_metadata.dart",
@@ -74,18 +74,18 @@
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
-        "status": "WAITING",
-        "task_id": "W03-S083-MAIN-INTEGRATION-WAIT-016",
+        "status": "ACTIVE",
+        "task_id": "W03-S083-FRESH-MAIN-REVIEW-017",
         "attempt": 1,
         "stage": "083",
-        "started_at": null,
+        "started_at": "2026-12-06T06:04:29+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T06:01:47+02:00",
-        "task_ar": "انتظار تكامل S083 على main لعمل مراجعة نهائية مستقلة فقط؛ لا فحوص.",
-        "latest_progress": "أنهى المراجعة 05:54:48 للمصدر الأول و06:01:08 للنسخة المصححة؛ لا blockers متبقية، no checks. ينتظر commit التكامل على main.",
+        "observed_at": "2026-12-06T06:04:30+02:00",
+        "task_ar": "مراجعة source-only لمرشح S083 integrated على main base 833f5009؛ لا فحوص.",
+        "latest_progress": "بدأ مراجعة f8d9b4445774cfd6b829b1507acbaec11c4273c1 على 833f5009؛ لا تعديل أو تشغيل.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T04:49:01+02:00",
         "delivery_sha": "6cff0a8a1302b430c59a2621b7cc9ecb9ca89fa0"
@@ -119,8 +119,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "قرار Lead مطلوب لتخصيص واجهة تنفيذ S072 داخل transaction لأن Wave04 تملك local_record_repository.dart ضمن S098. لم يصل قرار عند قراءة issue #41 في 04:29:22+02؛ يستمر العمل المستقل."
     },
-    "current_summary_ar": "مراجعة B للمصدر المصحح اجتازت sort summary، snapshot filters، رفض currency/null، وتطبيع حد المرشحين الخام. مصدر S083 مراجع وجاهز للدمج لكن التزاماته موجودة على فرع يحتوي أيضاً S078/S079؛ أبدأ نقل S083 فقط على latest main 5cf77b85. لا تسليم registry حتى المرشح المتكامل.",
-    "next_step_ar": "إنشاء فرع integration fresh من 5cf77b85، نقل S083 commits فقط، وإضافة wired adapter إلى store دون تغييرات مراحل أخرى؛ ثم مراجعة وregistry.",
+    "current_summary_ar": "S083 integration candidate f8d9b444 على أساس fresh main 833f5009 يحتوي S083 فقط، وهو تحت مراجعة B للالتزام واختبارات المصدر. لا registry delivery بعد؛ الاختبارات NOT_RUN.",
+    "next_step_ar": "استلام مراجعة B للمرشح f8d9b444، إصلاح أي ملاحظة مصدرية، ثم دمج مرشح S083 على main وتسجيل delivery event فقط بعد تحقق المصدر والتبعيات.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -168,28 +168,21 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T06:01:47+02:00",
+      "checked_at": "2026-12-06T06:04:30+02:00",
       "open_requests": [
         {
           "id": "W04-S087-S083-RESULT-CONTEXT-001",
           "from": "Wave04",
           "to": "Wave03",
           "status": "ACKNOWLEDGED",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451029420"
-        },
-        {
-          "id": "W04-S084-S083-DETAIL-ROWS-001",
-          "from": "Wave04",
-          "to": "Wave03",
-          "status": "ACKNOWLEDGED",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450522421"
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451046765"
         },
         {
           "id": "W04-S085-DETAIL-BOUND-001",
           "from": "Wave04",
           "to": "Wave03",
           "status": "ACKNOWLEDGED",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450978682"
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451072188"
         }
       ],
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451072188"
@@ -397,7 +390,7 @@
         "state": "ACTIVE"
       }
     ],
-    "observed_at": "2026-12-06T06:01:47+02:00",
+    "observed_at": "2026-12-06T06:04:30+02:00",
     "tasks": [
       {
         "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
@@ -611,6 +604,19 @@
         "integration_at": null,
         "evidence": "a7709c841c1068f09e024bea8cf585e50b7cdc71;4e648525e6045284d7a9b1011db459eb773207a2",
         "disposition": "SOURCE_REVIEW_PASSED_NO_BLOCKERS"
+      },
+      {
+        "task_id": "W03-S083-FRESH-MAIN-REVIEW-017",
+        "attempt": 1,
+        "stage_id": "083",
+        "agent_id": "/root/wave03_preflight_b",
+        "assignment_at": null,
+        "start_at": "2026-12-06T06:04:29+02:00",
+        "delivery_at": null,
+        "review_at": null,
+        "integration_at": null,
+        "evidence": "f8d9b4445774cfd6b829b1507acbaec11c4273c1; base 833f50099c7ed4c6a468c145c91d9d64bb0d7ccb",
+        "disposition": "READ_ONLY_INTEGRATED_SOURCE_REVIEW_ACTIVE"
       }
     ],
     "stage_status": [
@@ -659,8 +665,8 @@
       {
         "stage_id": "083",
         "status": "AUDITING",
-        "updated_at": "2026-12-06T06:01:47+02:00",
-        "detail": "Coordinator commits a7709c84 + 4e648525 passed Worker B read-only source review; no remaining blockers in reviewed fixes. Independent integration of S083-only changes onto fresh main is in progress; no registry event yet."
+        "updated_at": "2026-12-06T06:04:30+02:00",
+        "detail": "S083-only fresh-main integration candidate f8d9b444 from 833f5009 contains joins, authorization/query service, detail/summary result and installed-metadata store wiring. Independent source review active; no delivery registry event."
       }
     ],
     "decision_requests": [
