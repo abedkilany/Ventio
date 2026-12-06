@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T04:30:27+02:00",
+  "updated_at": "2026-12-06T04:31:26+02:00",
   "candidate": {
-    "sha": "c6722e094edd42f60a9adb72825dfe60277dfba4",
-    "tree": "181c38c23295dd4f8e2519545cc62a26b8f75499"
+    "sha": "397a0880a758a0a06e8863c300f2bceaca9ddfcf",
+    "tree": "6f401601e68c1e89b129e550f898a0b2df2f9b09"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "c6722e094edd42f60a9adb72825dfe60277dfba4",
-    "candidate_tree": "181c38c23295dd4f8e2519545cc62a26b8f75499",
+    "candidate_sha": "397a0880a758a0a06e8863c300f2bceaca9ddfcf",
+    "candidate_tree": "6f401601e68c1e89b129e550f898a0b2df2f9b09",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:30:27+02:00",
+    "as_of": "2026-12-06T04:31:26+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,9 +36,9 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:30:27+02:00",
-      "latest_progress": "Worker A delivered transaction-bound authorization for S078/S079 at 04:27:51+02 (4m20s); Worker B delivered S083 synthetic-ID service binding at 04:27:23+02 (2m09s). Both authored tests remain NOT_RUN. Re-read main, directives, and issue #41; S076 atomic S072 transaction API remains an escalated Lead decision. Independent source reviews continue.",
-      "task_ar": "أراجع تسليمات S078/S079 وS083 وأجهز دمجها المتدرج على main.",
+      "observed_at": "2026-12-06T04:31:26+02:00",
+      "latest_progress": "Source handoffs from A (S078/S079) and B (S083) are waiting for review/integration. Assigned read-only S082 review to A and S083 contract/adapter review to B; actual work start pending. C remains waiting on S079/S080 registry prerequisites. S076 transaction path decision remains escalated. No product checks.",
+      "task_ar": "أنسق المراجعة المصدرية ودمج S078/S079 وS082/S083؛ أتابع عائق S076.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
         "packages/ventio_core/test/stage076_workflow_contract_test.dart",
@@ -69,33 +69,28 @@
         "slot": 1,
         "id": "/root/wave03_preflight_a",
         "status": "WAITING",
-        "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
+        "task_id": "W03-S082-SOURCE-AUDIT-006",
         "attempt": 1,
-        "stage": "078",
+        "stage": "082",
         "started_at": "2026-12-06T04:23:31+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:30:27+02:00",
-        "task_ar": "إضافة تفويض مقيد بمعاملة قاعدة البيانات للطابور والجدولة وإضافة اختبارات مصدرية، دون تشغيلها.",
+        "observed_at": "2026-12-06T04:31:26+02:00",
+        "task_ar": "مراجعة مصدر S082 فقط: دقة تحويل العملة وترتيب سعر الصرف واختباراته؛ دون تشغيل أو تعديل.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "Delivered W03-S078-S079-TRANSACTION-AUTH-005; transaction-bound authorization callback and denial/session-change test sources. Await coordinator review/integration; checks NOT_RUN.",
-        "owned_paths": [
-          "packages/ventio_native_client/lib/src/jobs/local_job_queue.dart",
-          "packages/ventio_native_client/lib/src/jobs/local_job_scheduler.dart",
-          "packages/ventio_native_client/test/jobs/stage078_local_job_queue_test.dart",
-          "packages/ventio_native_client/test/jobs/stage079_local_job_scheduler_test.dart"
-        ],
-        "delivery_at": "2026-12-06T04:27:51+02:00",
-        "delivery_sha": "d95c4d636131e1dbe7391fe812d306f41839e01f"
+        "latest_progress": "تسليم S078/S079 محفوظ للمراجعة؛ أُسندت مراجعة مصدرية منفصلة لـS082، بانتظار بدء العامل.",
+        "owned_paths": [],
+        "delivery_at": null,
+        "delivery_sha": null
       },
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
         "status": "WAITING",
-        "task_id": "W03-S083-SERVICE-INTERNAL-ID-003",
+        "task_id": "W03-S083-CONTRACT-ADAPTER-AUDIT-004",
         "attempt": 1,
         "stage": "083",
         "started_at": "2026-12-06T04:25:14+02:00",
@@ -103,15 +98,12 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:30:27+02:00",
-        "task_ar": "ربط مفتاح join الداخلي في خدمة التجميع دون تحميله كحقل أو كشفه في الناتج؛ اختبار مصدري فقط.",
-        "latest_progress": "Delivered W03-S083-SERVICE-INTERNAL-ID-003; excludes synthetic record-ID key from field projection/authorization and adds S083-SVC05. Requires Core API 24e873a integration before review; checks NOT_RUN.",
-        "owned_paths": [
-          "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart",
-          "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart"
-        ],
-        "delivery_at": "2026-12-06T04:27:23+02:00",
-        "delivery_sha": "f15b1165c41719fbc193bf6033c1d9617e0c2aff"
+        "observed_at": "2026-12-06T04:31:26+02:00",
+        "task_ar": "مراجعة عقد Core ومهايئ metadata لربط تقارير S083، دون تعديل أو تشغيل الاختبارات.",
+        "latest_progress": "تسليم ربط المعرّف الداخلي محفوظ للمراجعة؛ أُسندت مراجعة عقد/mapping منفصلة لـS083، بانتظار بدء العامل.",
+        "owned_paths": [],
+        "delivery_at": null,
+        "delivery_sha": null
       },
       {
         "slot": 3,
@@ -125,7 +117,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:30:27+02:00",
+        "observed_at": "2026-12-06T04:31:26+02:00",
         "latest_progress": "S080 source review complete; S081 implementation remains dependency-blocked until real S079 and S080 registry deliveries. Continue read-only case mapping; no edits/checks.",
         "task_ar": "اكتملت مراجعة S080؛ أنتظر تسليم S079/S080 الرسمي لبدء تنفيذ S081.",
         "worktree": "/workspace/w03-s080-s081",
@@ -190,12 +182,12 @@
     "mission_activity": {},
     "selected_concurrency": 4,
     "candidate": {
-      "sha": "c6722e094edd42f60a9adb72825dfe60277dfba4",
-      "tree": "181c38c23295dd4f8e2519545cc62a26b8f75499"
+      "sha": "397a0880a758a0a06e8863c300f2bceaca9ddfcf",
+      "tree": "6f401601e68c1e89b129e550f898a0b2df2f9b09"
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:30:27+02:00",
+      "checked_at": "2026-12-06T04:31:26+02:00",
       "open_requests": [
         {
           "id": "W04-S083-001",
@@ -297,7 +289,111 @@
         "state": "ACTIVE"
       }
     ],
-    "observed_at": "2026-12-06T04:29:22+02:00"
+    "observed_at": "2026-12-06T04:29:22+02:00",
+    "tasks": [
+      {
+        "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
+        "attempt": 1,
+        "stage_id": "078",
+        "agent_id": "/root/wave03_preflight_a",
+        "assignment_at": "2026-12-06T04:22:43+02:00",
+        "start_at": "2026-12-06T04:23:31+02:00",
+        "delivery_at": "2026-12-06T04:27:51+02:00",
+        "review_at": null,
+        "integration_at": null,
+        "evidence": "d95c4d636131e1dbe7391fe812d306f41839e01f",
+        "disposition": "DELIVERED_FOR_REVIEW_NOT_INTEGRATED"
+      },
+      {
+        "task_id": "W03-S083-SERVICE-INTERNAL-ID-003",
+        "attempt": 1,
+        "stage_id": "083",
+        "agent_id": "/root/wave03_preflight_b",
+        "assignment_at": "2026-12-06T04:24:40+02:00",
+        "start_at": "2026-12-06T04:25:14+02:00",
+        "delivery_at": "2026-12-06T04:27:23+02:00",
+        "review_at": null,
+        "integration_at": null,
+        "evidence": "f15b1165c41719fbc193bf6033c1d9617e0c2aff",
+        "disposition": "DELIVERED_FOR_REVIEW_NOT_INTEGRATED"
+      },
+      {
+        "task_id": "W03-S082-SOURCE-AUDIT-006",
+        "attempt": 1,
+        "stage_id": "082",
+        "agent_id": "/root/wave03_preflight_a",
+        "assignment_at": "2026-12-06T04:31:26+02:00",
+        "start_at": null,
+        "delivery_at": null,
+        "review_at": null,
+        "integration_at": null,
+        "evidence": null,
+        "disposition": "ASSIGNED_READ_ONLY_REVIEW"
+      },
+      {
+        "task_id": "W03-S083-CONTRACT-ADAPTER-AUDIT-004",
+        "attempt": 1,
+        "stage_id": "083",
+        "agent_id": "/root/wave03_preflight_b",
+        "assignment_at": "2026-12-06T04:31:26+02:00",
+        "start_at": null,
+        "delivery_at": null,
+        "review_at": null,
+        "integration_at": null,
+        "evidence": null,
+        "disposition": "ASSIGNED_READ_ONLY_REVIEW"
+      }
+    ],
+    "stage_status": [
+      {
+        "stage_id": "076",
+        "status": "BLOCKED",
+        "updated_at": "2026-12-06T04:31:26+02:00",
+        "detail": "Requires Lead allocation/release for transaction-aware S072 executor on Wave04-owned local_record_repository.dart; issue #41 escalated. Independent contract/builder source work is in progress."
+      },
+      {
+        "stage_id": "077",
+        "status": "IMPLEMENTING",
+        "updated_at": "2026-12-06T04:31:26+02:00",
+        "detail": "Approval contract and native workflow binding source review/fixes in progress; no delivery."
+      },
+      {
+        "stage_id": "078",
+        "status": "AUDITING",
+        "updated_at": "2026-12-06T04:31:26+02:00",
+        "detail": "Queue/scheduler lifecycle and foreground wiring authored; management authorization transaction callback delivered by worker A; coordinator review pending."
+      },
+      {
+        "stage_id": "079",
+        "status": "AUDITING",
+        "updated_at": "2026-12-06T04:31:26+02:00",
+        "detail": "Scheduler lifecycle and recovery source/test additions delivered; coordinator review pending; not in registry."
+      },
+      {
+        "stage_id": "080",
+        "status": "AUDITING",
+        "updated_at": "2026-12-06T04:31:26+02:00",
+        "detail": "Worker C source review completed; coordinator review/integration pending; not in registry."
+      },
+      {
+        "stage_id": "081",
+        "status": "BLOCKED",
+        "updated_at": "2026-12-06T04:31:26+02:00",
+        "detail": "Do not implement until S079 and S080 are actual canonical registry deliveries."
+      },
+      {
+        "stage_id": "082",
+        "status": "AUDITING",
+        "updated_at": "2026-12-06T04:31:26+02:00",
+        "detail": "Currency arithmetic/native persistence authored; worker A source audit newly assigned; no delivery."
+      },
+      {
+        "stage_id": "083",
+        "status": "AUDITING",
+        "updated_at": "2026-12-06T04:31:26+02:00",
+        "detail": "Core join and service/internal-ID adapter authored locally; worker B source audit newly assigned; not in registry."
+      }
+    ]
   },
   "stage_status": [
     {
