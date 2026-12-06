@@ -81,11 +81,29 @@ void main() {
         ],
         'notInLayout': 'must not be rendered',
       },
-      useSystemFonts: false,
     );
 
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
     expect(bytes.length, lessThanOrEqualTo(8 * 1024 * 1024));
+  });
+
+  test('Unicode print output requires an available local font', () async {
+    await expectLater(
+      buildPrintFormatPdf(
+        format: format(includeTable: false),
+        docType: docType,
+        englishCatalog: const {},
+        record: const {'description': 'Receipt العربية'},
+        useSystemFonts: false,
+      ),
+      throwsA(
+        isA<FormatException>().having(
+          (error) => error.message,
+          'message',
+          'PDF_FONT_UNAVAILABLE',
+        ),
+      ),
+    );
   });
 
   test('PDF generation fails closed on oversized or non-finite values', () {
