@@ -11,14 +11,14 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T02:08:40+02:00",
+  "updated_at": "2026-12-06T02:13:00+02:00",
   "candidate": {
     "sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "tree": "3cca080eb9715b1884de38044759ceb67aaa41dd"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
-    "disposition": "AUTHORIZED_AWAITING_RUNTIME_PREFLIGHT",
+    "disposition": "PREFLIGHT_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
     "candidate_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
@@ -26,14 +26,19 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T02:08:40+02:00",
+    "as_of": "2026-12-06T02:13:00+02:00",
     "manager": {
-      "id": null,
-      "status": "UNKNOWN",
-      "task_ar": "بانتظار تأكيد استلام المدير الجديد",
-      "started_at": null,
+      "id": "/root",
+      "status": "ACTIVE",
+      "task_id": "W03-PREFLIGHT",
+      "attempt": 1,
+      "stage": null,
+      "started_at": "2026-12-06T02:13:00+02:00",
       "effective_model": "UNVERIFIED",
-      "effective_effort": "UNVERIFIED"
+      "effective_effort": "UNVERIFIED",
+      "observed_at": "2026-12-06T02:13:00+02:00",
+      "latest_progress": "Acknowledged D-W03-001 on main. Cloud environment is running; local checkout is on unrelated work branch and must not be used for mission edits. Establishing fresh worker runtime/GitHub/heartbeat before implementation assignment.",
+      "task_ar": "استلمت الأمر؛ أتحقق من جاهزية التشغيل والعمال قبل الإسناد."
     },
     "developers": [
       {
@@ -65,10 +70,19 @@
       "status": "NONE",
       "message_ar": "تم التفعيل؛ بانتظار تأكيد المدير، لا طلب قرار مسجل."
     },
-    "current_summary_ar": "تم تفعيل Wave 03 رسمياً؛ لم يصل تأكيد تشغيل المدير بعد.",
-    "next_step_ar": "المدير يؤكد استلام الأمر والبيئة والعمال قبل بدء التنفيذ.",
-    "directive_acks": [],
-    "observation_kind": "LEAD_INITIALIZATION_NOT_MANAGER_HEARTBEAT"
+    "current_summary_ar": "تم تأكيد التفعيل الرسمي لـ Wave 03؛ بدأ المنسق فحص التشغيل والاتصال ونبض العمال قبل أي تنفيذ.",
+    "next_step_ar": "إثبات جاهزية ثلاثة عمال مستقلين وGitHub والنبض، ثم الإسناد حسب التبعيات.",
+    "directive_acks": [
+      {
+        "directive_id": "D-W03-001",
+        "observed_sha": "56e8d22a93cd421f2598be605a429445d710f851",
+        "observed_at": "2026-12-06T02:13:00+02:00",
+        "disposition": "ACKNOWLEDGED_PREFLIGHT"
+      }
+    ],
+    "observation_kind": "COORDINATOR_PREFLIGHT_HEARTBEAT",
+    "mission_activity": {},
+    "selected_concurrency": 3
   },
   "stage_status": [
     {
