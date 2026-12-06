@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T05:52:37+02:00",
+  "updated_at": "2026-12-06T05:53:37+02:00",
   "candidate": {
-    "sha": "71d953353a9aa68d6e0132c5318c65a0728dacaf",
-    "tree": "a750b269f4dfc813fd9a3c71f7597321afee062b"
+    "sha": "9b12402db9b7e2c794cfec8d7b9839310245b75a",
+    "tree": "08fe6cdd5db51f6509de7304e11ae65fc633bc49"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "71d953353a9aa68d6e0132c5318c65a0728dacaf",
-    "candidate_tree": "a750b269f4dfc813fd9a3c71f7597321afee062b",
+    "candidate_sha": "9b12402db9b7e2c794cfec8d7b9839310245b75a",
+    "candidate_tree": "08fe6cdd5db51f6509de7304e11ae65fc633bc49",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T05:52:37+02:00",
+    "as_of": "2026-12-06T05:53:37+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T05:52:37+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T05:52:37+02:00",
-      "latest_progress": "Fresh main 71d95335 and both team checkpoints reviewed; issue #41 polled through 7451029420 and answered at 7451046765. Wave03 clarified immutable appliedFilters are carried by each S083 result. Beginning revision of reserved S087 context to bind each current/comparison result to its own appliedFilters and caller-owned period bounds, retaining explicit S082 conversion provenance. No product checks run; tests remain NOT_RUN.",
+      "observed_at": "2026-12-06T05:53:37+02:00",
+      "latest_progress": "Fresh main 71d95335 and both team checkpoints reviewed; issue #41 polled through 7451029420 and answered at 7451046765. Wave03 clarified immutable appliedFilters are carried by each S083 result. Beginning revision of reserved S087 context to bind each current/comparison result to its own appliedFilters and caller-owned period bounds, retaining explicit S082 conversion provenance. No product checks run; tests remain NOT_RUN. Wave03 confirmed the detail field maximum is 32 at issue comment 7451048692; Wave04 ACKed at 7451072188 and will add the legacy default case to the reserved S085 test file.",
       "task_ar": "أكيّف عقد S087 مع appliedFilters التي يعيدها كل تشغيل من S083، وأحافظ على فصل سياقي الفترة الحالية والمقارنة وإثبات تحويل العملة.",
       "assignment_at": "2026-12-06T05:52:37+02:00"
     },
@@ -173,11 +173,11 @@
     ],
     "observation_kind": "COORDINATOR_HEARTBEAT_AND_INBOX_REVIEW",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T05:52:37+02:00",
+    "observed_at": "2026-12-06T05:53:37+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T05:52:37+02:00",
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451046765",
+      "checked_at": "2026-12-06T05:53:37+02:00",
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451072188",
       "open_requests": [
         {
           "id": "W04-S095-S098-STORE-001",
@@ -231,9 +231,9 @@
           "id": "W04-S085-DETAIL-BOUND-001",
           "from": "Wave04",
           "to": "Wave03",
-          "status": "OPEN",
+          "status": "ACKNOWLEDGED",
           "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450978682",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450978682"
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451072188"
         }
       ]
     },
@@ -249,8 +249,8 @@
     {
       "stage_id": "085",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T05:48:37+02:00",
-      "detail": "Local test draft reviewed at 7aac1efb; new detail/summary cases and prior typed parameter cases are present. Add legacy omission default test and await W03 response confirming max 32 via issue #41 7450978682. Tests NOT_RUN; S083/S084 not registered."
+      "updated_at": "2026-12-06T05:53:37+02:00",
+      "detail": "Wave03 confirmed maxDetailFields=32 at issue #41 comment 7451048692; Wave04 ACKed 7451072188. The isolated S085 test path will add legacy omitted-reportType default-to-summary coverage; detail/summary metadata tests already authored. Tests NOT_RUN; S083/S084 registry prerequisites remain absent."
     },
     {
       "stage_id": "086",
