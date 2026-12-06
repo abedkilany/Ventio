@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T04:24:40+02:00",
+  "updated_at": "2026-12-06T04:25:14+02:00",
   "candidate": {
     "sha": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
     "tree": "0a500688d90a4595153e675cb63ccc3e8499991e"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:24:40+02:00",
+    "as_of": "2026-12-06T04:25:14+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:24:40+02:00",
-      "latest_progress": "Coordinator reviewed B's 4f6d6e58 S082 fix by source inspection: fixed-width microsecond key and expression index cover legacy strings without changing table/version; SVC04 covers no-fraction/equal and subsecond bounds. Added adapter draft for metadata-derived reference joins using Core aggregateRecordIdJoinKey; LocalDataAggregationService still needs to omit that synthetic key from physical projections.",
+      "observed_at": "2026-12-06T04:25:14+02:00",
+      "latest_progress": "B started S083 service mapping for Core's synthetic ID join key at 04:25:14+02. A continues transaction-bound queue/schedule authorization implementation. No product checks run.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -88,18 +88,18 @@
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W03-S083-SERVICE-INTERNAL-ID-003",
         "attempt": 1,
         "stage": "083",
-        "started_at": null,
+        "started_at": "2026-12-06T04:25:14+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:24:40+02:00",
+        "observed_at": "2026-12-06T04:25:14+02:00",
         "task_ar": "ربط مفتاح join الداخلي في خدمة التجميع دون تحميله كحقل أو كشفه في الناتج؛ اختبار مصدري فقط.",
-        "latest_progress": "Assigned service mapping follow-up: skip aggregateRecordIdJoinKey as a physical projected/authorized field while preserving target row authorization; waiting start.",
+        "latest_progress": "Started service mapping for synthetic record-ID joins on assigned service/test paths; no checks.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart",
           "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart"
@@ -140,8 +140,8 @@
       "request_ar": "حسم تخصيص مسار local_record_repository.dart لدعم تشغيل أفعال S072 ذرياً داخل انتقال S076.",
       "message_ar": "المسار محجوز لـWave04/S098. الخياران على issue #41: الانتظار حتى تحريره صراحةً بعد S098، أو تكليف Wave04 بواجهة S072 transaction-aware ضيقة. لا نعدل الملف قبل القرار."
     },
-    "current_summary_ar": "راجعت إصلاح S082 مصدرياً؛ ترتيب الأسعار أصبح محدداً ودعم صفوف v28 القديمة. مسار joins بالمتجر قيد الربط، لكن الخدمة يجب أن تستثني مفتاح السجل الداخلي من إسقاط الحقول.",
-    "next_step_ar": "تكليف مالك خدمة التجميع باستثناء المفتاح الداخلي، ومواصلة مراجعة عقد adapter، دون تشغيل الاختبارات.",
+    "current_summary_ar": "بدأ B ربط مفتاح معرّف السجل الداخلي في خدمة التجميع؛ A يواصل جعل تفويض الجدولة والطابور ضمن المعاملة نفسها.",
+    "next_step_ar": "إصلاح اختبار migration ذي الدقة الزمنية، ومراجعة تسليمَي A/B عند اكتمالهما دون تشغيل الفحوص.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -1194,11 +1194,11 @@
       "stage_id": "083",
       "agent_id": "/root/wave03_preflight_b",
       "assignment_at": "2026-12-06T04:24:40+02:00",
-      "start_at": null,
+      "start_at": "2026-12-06T04:25:14+02:00",
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T04:24:40+02:00",
+      "observed_at": "2026-12-06T04:25:14+02:00",
       "base_sha": "1e380a745cce58cd50ef519a2c19fe7ed0d8990a",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart",
@@ -1208,7 +1208,7 @@
         "W03-S082-S083-NATIVE-001",
         "W03-S083-JOIN-PATHS-002"
       ],
-      "disposition": "WAITING_FOR_INTERNAL_JOIN_KEY_SERVICE_BINDING"
+      "disposition": "IMPLEMENTING"
     }
   ],
   "stage_times": {},
