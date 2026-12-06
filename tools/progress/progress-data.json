@@ -4,10 +4,10 @@
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
   "snapshot_label": "Wave01 CLOSED — reconciled standalone evidence; VITO engineering trial retained",
-  "updated_at": "2026-12-06T10:22:57+02:00",
+  "updated_at": "2026-12-06T10:25:18+02:00",
   "active_stage": "076",
-  "active_task": "main الحالي 2de076fe، والسجل يؤكد 77/99 برمجياً و55/99 معتمداً. A بدأ تحضير S081 لكن التسليم gated على S079/S080. C سلّم مصادر regressions لـS078/S079؛ B يجهز دمج المعالج والـbinding. Wave04 وافق handoff S085. لم تُشغّل اختبارات أو بناء.",
-  "next_action": "إتمام نشر checkpoint، مراجعة مصادر A/C وطلب تسليم B، تطبيق root changes على main حديث، ثم دمج واعتماد أحداث registry حسب التبعيات. إكمال S076–S083 دون Wave05.",
+  "active_task": "تسلّمنا مرشح S078 من B في 10:24:00 بعد بدء 09:54:53؛ يراجع المصدر حالياً. A سلّم adapter S080، وC سلّم regressions لـS078/S079، وكلاهما بانتظار التكامل. لا توجد أحداث registry جديدة؛ 77/99، 55/99؛ كل الاختبارات NOT_RUN.",
+  "next_action": "إكمال مراجعة B، ثم دمج المرشحين المعتمدين على main حديث مع مراجعة المسارات والتبعيات. لا تسجيل stage delivery قبل تكاملها، ولا تشغيل اختبارات أو Wave05.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -9786,21 +9786,21 @@
       "status_tone": "info",
       "stage": "076",
       "status": "ACTIVE",
-      "current_task": "main الحالي 2de076fe، والسجل يؤكد 77/99 برمجياً و55/99 معتمداً. A بدأ تحضير S081 لكن التسليم gated على S079/S080. C سلّم مصادر regressions لـS078/S079؛ B يجهز دمج المعالج والـbinding. Wave04 وافق handoff S085. لم تُشغّل اختبارات أو بناء.",
-      "commit": "2de076feedd3d7515076191f776cc991ad3c89ab",
-      "last_activity": "2026-12-06T10:22:57+02:00",
-      "report_commit": "cbf180cfcecbbb1561e374da02a39be1f3c49a88",
-      "report_observed_at": "2026-12-06T10:22:57+02:00",
-      "report_worker_updated_at": "2026-12-06T10:22:57+02:00",
-      "report_status": "main الحالي 2de076fe، والسجل يؤكد 77/99 برمجياً و55/99 معتمداً. A بدأ تحضير S081 لكن التسليم gated على S079/S080. C سلّم مصادر regressions لـS078/S079؛ B يجهز دمج المعالج والـbinding. Wave04 وافق handoff S085. لم تُشغّل اختبارات أو بناء.",
+      "current_task": "تسلّمنا مرشح S078 من B في 10:24:00 بعد بدء 09:54:53؛ يراجع المصدر حالياً. A سلّم adapter S080، وC سلّم regressions لـS078/S079، وكلاهما بانتظار التكامل. لا توجد أحداث registry جديدة؛ 77/99، 55/99؛ كل الاختبارات NOT_RUN.",
+      "commit": "feb738287fb1cde55b5c1d388733115e99bcd99d",
+      "last_activity": "2026-12-06T10:25:18+02:00",
+      "report_commit": "d09da252bd963441e82f61041c3c07c9a6d1f5f3",
+      "report_observed_at": "2026-12-06T10:25:18+02:00",
+      "report_worker_updated_at": "2026-12-06T10:25:18+02:00",
+      "report_status": "تسلّمنا مرشح S078 من B في 10:24:00 بعد بدء 09:54:53؛ يراجع المصدر حالياً. A سلّم adapter S080، وC سلّم regressions لـS078/S079، وكلاهما بانتظار التكامل. لا توجد أحداث registry جديدة؛ 77/99، 55/99؛ كل الاختبارات NOT_RUN.",
       "report_open_issues": "See current stage ledger",
       "report_resolved_issues": "See current report",
       "directive_id": null,
       "directive_ack": "See current report",
       "report_urls": {
-        "report": "https://github.com/abedkilany/Ventio/blob/cbf180cfcecbbb1561e374da02a39be1f3c49a88/docs/management/mission/telemetry.json",
-        "queue": "https://github.com/abedkilany/Ventio/blob/cbf180cfcecbbb1561e374da02a39be1f3c49a88/docs/management/mission/telemetry.json",
-        "decisions": "https://github.com/abedkilany/Ventio/blob/cbf180cfcecbbb1561e374da02a39be1f3c49a88/docs/management/mission/LEAD_DIRECTIVES.md"
+        "report": "https://github.com/abedkilany/Ventio/blob/d09da252bd963441e82f61041c3c07c9a6d1f5f3/docs/management/mission/telemetry.json",
+        "queue": "https://github.com/abedkilany/Ventio/blob/d09da252bd963441e82f61041c3c07c9a6d1f5f3/docs/management/mission/telemetry.json",
+        "decisions": "https://github.com/abedkilany/Ventio/blob/d09da252bd963441e82f61041c3c07c9a6d1f5f3/docs/management/mission/LEAD_DIRECTIVES.md"
       }
     },
     "wave04_coordinator": {
@@ -9887,14 +9887,14 @@
       "082": "تعدد العملات",
       "083": "تجميع البيانات وتحليلها"
     },
-    "as_of": "2026-12-06T10:22:57+02:00",
-    "report_commit": "cbf180cfcecbbb1561e374da02a39be1f3c49a88",
+    "as_of": "2026-12-06T10:25:18+02:00",
+    "report_commit": "d09da252bd963441e82f61041c3c07c9a6d1f5f3",
     "report_branch": "main",
     "candidate_branch": "main",
     "goal_ar": "إنجاز النسخة المستقلة من Ventio: منصة لإنشاء التطبيقات وإدارة البيانات والصلاحيات محلياً، عبر استكمال 99 مرحلة وظيفية.",
     "current_stage": "076",
-    "current_summary_ar": "main الحالي 2de076fe، والسجل يؤكد 77/99 برمجياً و55/99 معتمداً. A بدأ تحضير S081 لكن التسليم gated على S079/S080. C سلّم مصادر regressions لـS078/S079؛ B يجهز دمج المعالج والـbinding. Wave04 وافق handoff S085. لم تُشغّل اختبارات أو بناء.",
-    "next_step_ar": "إتمام نشر checkpoint، مراجعة مصادر A/C وطلب تسليم B، تطبيق root changes على main حديث، ثم دمج واعتماد أحداث registry حسب التبعيات. إكمال S076–S083 دون Wave05.",
+    "current_summary_ar": "تسلّمنا مرشح S078 من B في 10:24:00 بعد بدء 09:54:53؛ يراجع المصدر حالياً. A سلّم adapter S080، وC سلّم regressions لـS078/S079، وكلاهما بانتظار التكامل. لا توجد أحداث registry جديدة؛ 77/99، 55/99؛ كل الاختبارات NOT_RUN.",
+    "next_step_ar": "إكمال مراجعة B، ثم دمج المرشحين المعتمدين على main حديث مع مراجعة المسارات والتبعيات. لا تسجيل stage delivery قبل تكاملها، ولا تشغيل اختبارات أو Wave05.",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -9904,8 +9904,8 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T10:22:57+02:00",
-      "latest_progress": "Fresh-read main 2de076fe/e4a9a10b, current D-PAR directives, W03/W04 checkpoints and append-only registry (event 24; 77/99 delivered). Wave04 acknowledged S085 allocation in #41 7454237554. A started bounded S081 preparation at 10:21:09; C delivered S078/S079 test sources 3a35c360 (NOT_RUN); B reports durable binding, retry/dead/cancel settlement and live-session foreground wiring authored locally, no checks. Root source changes and both A/C deliveries remain unintegrated/review pending.",
+      "observed_at": "2026-12-06T10:25:18+02:00",
+      "latest_progress": "Fresh main feb73828/b4dad1e0 checked. B confirmed S078 production candidate 6e4e9d0d/tree 1bef612e delivered 10:24:00 Beirut; task started 09:54:53, source review ongoing, elapsed authored interval 29m07s. Root candidate 693878e4/tree 1b18ba54 contains S076 profile/transaction resolver plus S083 schema accessor, not integrated. A S080 delivered 54c853f9; C S078/S079 test source 3a35c360; both await integration. A S081 preparation active but gated. No checks.",
       "task_ar": "أوصل مساري S076/S077 إلى واجهات S072 المعتمدة، وأراجع العقد الشرطي؛ الاختبارات غير مشغلة.",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/workflows/local_workflow_repository.dart",
@@ -9948,7 +9948,7 @@
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
-        "status": "ACTIVE",
+        "status": "UNKNOWN",
         "task_id": "W03-S078-PRODUCTION-HANDLER-086",
         "attempt": 1,
         "stage": "078",
@@ -9957,9 +9957,9 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T10:22:57+02:00",
-        "task_ar": "توصيل dispatchEventWithin إلى handler مسموح لـS078 وإغلاق سياسة retry/dead-letter بأمان؛ دون اختبارات تشغيلية.",
-        "latest_progress": "Reports local implementation for S078 binding/job creation, generic dispatch exclusion, exact event handler transaction, retry/dead/cancel/reclaim settlement, built-in-only runner and same live session foreground lifecycle. Awaiting source delivery; no checks.",
+        "observed_at": "2026-12-06T10:25:18+02:00",
+        "task_ar": "حالة العامل أو تكليفه غير مؤكد",
+        "latest_progress": "S078 source candidate 6e4e9d0d/tree 1bef612e delivered 10:24:00 Beirut from 09:54:53 start (29m07s); source-only review still active. No tests/checks/build.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/jobs/jobs.dart",
           "packages/ventio_native_client/lib/src/jobs/local_job_queue.dart",
@@ -9977,7 +9977,7 @@
           "packages/ventio_native_client/lib/main.dart",
           "packages/ventio_native_client/test/architecture/app_composition_test.dart"
         ],
-        "delivery_at": null,
+        "delivery_at": "2026-12-06T10:24:00+02:00",
         "delivery_sha": null,
         "assignment_at": "2026-12-06T09:54:46+02:00",
         "worktree": "/workspace/W03-S078-S075-Event-Bound-076",
@@ -10022,9 +10022,9 @@
       "written_cases": null,
       "known_written_cases": 61,
       "inventory_complete": false,
-      "counted_at": "2026-12-06T10:22:57+02:00",
+      "counted_at": "2026-12-06T10:25:18+02:00",
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/blob/cbf180cfcecbbb1561e374da02a39be1f3c49a88/docs/management/mission/telemetry.json"
+        "https://github.com/abedkilany/Ventio/blob/d09da252bd963441e82f61041c3c07c9a6d1f5f3/docs/management/mission/telemetry.json"
       ],
       "workflow_runs": {
         "success": null,
@@ -10081,56 +10081,56 @@
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/cbf180cfcecbbb1561e374da02a39be1f3c49a88/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/d09da252bd963441e82f61041c3c07c9a6d1f5f3/docs/management/mission/telemetry.json"
         ]
       },
       "077": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/cbf180cfcecbbb1561e374da02a39be1f3c49a88/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/d09da252bd963441e82f61041c3c07c9a6d1f5f3/docs/management/mission/telemetry.json"
         ]
       },
       "078": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/cbf180cfcecbbb1561e374da02a39be1f3c49a88/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/d09da252bd963441e82f61041c3c07c9a6d1f5f3/docs/management/mission/telemetry.json"
         ]
       },
       "079": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/cbf180cfcecbbb1561e374da02a39be1f3c49a88/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/d09da252bd963441e82f61041c3c07c9a6d1f5f3/docs/management/mission/telemetry.json"
         ]
       },
       "080": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/cbf180cfcecbbb1561e374da02a39be1f3c49a88/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/d09da252bd963441e82f61041c3c07c9a6d1f5f3/docs/management/mission/telemetry.json"
         ]
       },
       "081": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/cbf180cfcecbbb1561e374da02a39be1f3c49a88/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/d09da252bd963441e82f61041c3c07c9a6d1f5f3/docs/management/mission/telemetry.json"
         ]
       },
       "082": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/cbf180cfcecbbb1561e374da02a39be1f3c49a88/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/d09da252bd963441e82f61041c3c07c9a6d1f5f3/docs/management/mission/telemetry.json"
         ]
       },
       "083": {
         "started_at": null,
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/cbf180cfcecbbb1561e374da02a39be1f3c49a88/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/d09da252bd963441e82f61041c3c07c9a6d1f5f3/docs/management/mission/telemetry.json"
         ]
       }
     },
@@ -10148,17 +10148,17 @@
         "076"
       ],
       "roster_current": true,
-      "report_checkpoint": "2026-12-06T10:22:57+02:00",
-      "telemetry_checkpoint": "2026-12-06T10:22:57+02:00",
-      "mission_candidate": "2de076feedd3d7515076191f776cc991ad3c89ab"
+      "report_checkpoint": "2026-12-06T10:25:18+02:00",
+      "telemetry_checkpoint": "2026-12-06T10:25:18+02:00",
+      "mission_candidate": "feb738287fb1cde55b5c1d388733115e99bcd99d"
     },
-    "runtime_as_of": "2026-12-06T10:22:57+02:00",
+    "runtime_as_of": "2026-12-06T10:25:18+02:00",
     "runtime_source": "telemetry",
     "notes_ar": "جرد الاختبارات من سجل المدير؛ لا يُستنتج نجاح أو تنفيذ من كتابة الاختبار.",
     "telemetry": {
       "version": 1,
-      "report_commit": "cbf180cfcecbbb1561e374da02a39be1f3c49a88",
-      "source_ref": "https://github.com/abedkilany/Ventio/blob/cbf180cfcecbbb1561e374da02a39be1f3c49a88/docs/management/mission/telemetry.json",
+      "report_commit": "d09da252bd963441e82f61041c3c07c9a6d1f5f3",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/d09da252bd963441e82f61041c3c07c9a6d1f5f3/docs/management/mission/telemetry.json",
       "ledger": {
         "schema_version": 1,
         "wave_id": "VADS-WAVE-03",
@@ -10172,22 +10172,22 @@
           "082",
           "083"
         ],
-        "updated_at": "2026-12-06T10:22:57+02:00",
+        "updated_at": "2026-12-06T10:25:18+02:00",
         "candidate": {
-          "sha": "2de076feedd3d7515076191f776cc991ad3c89ab",
-          "tree": "e4a9a10b7a448b1e46df1ceecf971b93b7e33433"
+          "sha": "feb738287fb1cde55b5c1d388733115e99bcd99d",
+          "tree": "b4dad1e089ff976ca937c530a8462f2005e18659"
         },
         "mission_activity": {
           "mission_id": "VADS-WAVE-03",
           "disposition": "IMPLEMENTATION_ACTIVE",
           "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
           "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-          "candidate_sha": "2de076feedd3d7515076191f776cc991ad3c89ab",
-          "candidate_tree": "e4a9a10b7a448b1e46df1ceecf971b93b7e33433",
+          "candidate_sha": "feb738287fb1cde55b5c1d388733115e99bcd99d",
+          "candidate_tree": "b4dad1e089ff976ca937c530a8462f2005e18659",
           "authorization": "D-W03-001"
         },
         "runtime": {
-          "as_of": "2026-12-06T10:22:57+02:00",
+          "as_of": "2026-12-06T10:25:18+02:00",
           "manager": {
             "id": "/root",
             "status": "ACTIVE",
@@ -10197,8 +10197,8 @@
             "started_at": null,
             "effective_model": "UNVERIFIED",
             "effective_effort": "UNVERIFIED",
-            "observed_at": "2026-12-06T10:22:57+02:00",
-            "latest_progress": "Fresh-read main 2de076fe/e4a9a10b, current D-PAR directives, W03/W04 checkpoints and append-only registry (event 24; 77/99 delivered). Wave04 acknowledged S085 allocation in #41 7454237554. A started bounded S081 preparation at 10:21:09; C delivered S078/S079 test sources 3a35c360 (NOT_RUN); B reports durable binding, retry/dead/cancel settlement and live-session foreground wiring authored locally, no checks. Root source changes and both A/C deliveries remain unintegrated/review pending.",
+            "observed_at": "2026-12-06T10:25:18+02:00",
+            "latest_progress": "Fresh main feb73828/b4dad1e0 checked. B confirmed S078 production candidate 6e4e9d0d/tree 1bef612e delivered 10:24:00 Beirut; task started 09:54:53, source review ongoing, elapsed authored interval 29m07s. Root candidate 693878e4/tree 1b18ba54 contains S076 profile/transaction resolver plus S083 schema accessor, not integrated. A S080 delivered 54c853f9; C S078/S079 test source 3a35c360; both await integration. A S081 preparation active but gated. No checks.",
             "task_ar": "أوصل مساري S076/S077 إلى واجهات S072 المعتمدة، وأراجع العقد الشرطي؛ الاختبارات غير مشغلة.",
             "owned_paths": [
               "packages/ventio_native_client/lib/src/workflows/local_workflow_repository.dart",
@@ -10250,9 +10250,9 @@
               "requested_effort": "high",
               "effective_model": "UNVERIFIED",
               "effective_effort": "UNVERIFIED",
-              "observed_at": "2026-12-06T10:22:57+02:00",
+              "observed_at": "2026-12-06T10:25:18+02:00",
               "task_ar": "توصيل dispatchEventWithin إلى handler مسموح لـS078 وإغلاق سياسة retry/dead-letter بأمان؛ دون اختبارات تشغيلية.",
-              "latest_progress": "Reports local implementation for S078 binding/job creation, generic dispatch exclusion, exact event handler transaction, retry/dead/cancel/reclaim settlement, built-in-only runner and same live session foreground lifecycle. Awaiting source delivery; no checks.",
+              "latest_progress": "S078 source candidate 6e4e9d0d/tree 1bef612e delivered 10:24:00 Beirut from 09:54:53 start (29m07s); source-only review still active. No tests/checks/build.",
               "owned_paths": [
                 "packages/ventio_native_client/lib/src/jobs/jobs.dart",
                 "packages/ventio_native_client/lib/src/jobs/local_job_queue.dart",
@@ -10270,7 +10270,7 @@
                 "packages/ventio_native_client/lib/main.dart",
                 "packages/ventio_native_client/test/architecture/app_composition_test.dart"
               ],
-              "delivery_at": null,
+              "delivery_at": "2026-12-06T10:24:00+02:00",
               "delivery_sha": null,
               "assignment_at": "2026-12-06T09:54:46+02:00",
               "worktree": "/workspace/W03-S078-S075-Event-Bound-076",
@@ -10310,8 +10310,8 @@
             "requested_at": null,
             "message_ar": null
           },
-          "current_summary_ar": "main الحالي 2de076fe، والسجل يؤكد 77/99 برمجياً و55/99 معتمداً. A بدأ تحضير S081 لكن التسليم gated على S079/S080. C سلّم مصادر regressions لـS078/S079؛ B يجهز دمج المعالج والـbinding. Wave04 وافق handoff S085. لم تُشغّل اختبارات أو بناء.",
-          "next_step_ar": "إتمام نشر checkpoint، مراجعة مصادر A/C وطلب تسليم B، تطبيق root changes على main حديث، ثم دمج واعتماد أحداث registry حسب التبعيات. إكمال S076–S083 دون Wave05.",
+          "current_summary_ar": "تسلّمنا مرشح S078 من B في 10:24:00 بعد بدء 09:54:53؛ يراجع المصدر حالياً. A سلّم adapter S080، وC سلّم regressions لـS078/S079، وكلاهما بانتظار التكامل. لا توجد أحداث registry جديدة؛ 77/99، 55/99؛ كل الاختبارات NOT_RUN.",
+          "next_step_ar": "إكمال مراجعة B، ثم دمج المرشحين المعتمدين على main حديث مع مراجعة المسارات والتبعيات. لا تسجيل stage delivery قبل تكاملها، ولا تشغيل اختبارات أو Wave05.",
           "directive_acks": [
             {
               "directive_id": "D-W03-001",
@@ -10377,12 +10377,12 @@
           "observation_kind": "COORDINATOR_CROSS_TEAM_PATH_CLAIMS",
           "mission_activity": {
             "disposition": "IMPLEMENTATION_ACTIVE",
-            "latest_main": "2de076feedd3d7515076191f776cc991ad3c89ab",
-            "candidate_sha": "2de076feedd3d7515076191f776cc991ad3c89ab",
+            "latest_main": "feb738287fb1cde55b5c1d388733115e99bcd99d",
+            "candidate_sha": "feb738287fb1cde55b5c1d388733115e99bcd99d",
             "published_issue_comment": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7454072407",
             "central_progress": "77/99",
             "accepted": "55/99",
-            "candidate_tree": "e4a9a10b7a448b1e46df1ceecf971b93b7e33433"
+            "candidate_tree": "b4dad1e089ff976ca937c530a8462f2005e18659"
           },
           "selected_concurrency": 4,
           "candidate": {
@@ -10391,7 +10391,7 @@
           },
           "coordination": {
             "issue_number": 41,
-            "checked_at": "2026-12-06T10:22:57+02:00",
+            "checked_at": "2026-12-06T10:25:18+02:00",
             "open_requests": [
               {
                 "id": "W03-S084-PROJECTION-SIGNATURE-040",
@@ -10768,7 +10768,7 @@
               "state": "ACTIVE"
             }
           ],
-          "observed_at": "2026-12-06T10:22:57+02:00",
+          "observed_at": "2026-12-06T10:25:18+02:00",
           "tasks": [
             {
               "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
@@ -13429,13 +13429,13 @@
             "agent_id": "/root/wave03_preflight_b",
             "assignment_at": "2026-12-06T09:54:46+02:00",
             "start_at": "2026-12-06T09:54:53+02:00",
-            "delivery_at": null,
+            "delivery_at": "2026-12-06T10:24:00+02:00",
             "review_at": null,
             "integration_at": null,
             "observed_at": "2026-12-06T10:00:59+02:00",
             "base_sha": "d84c8863875e7e1eeaa87ed7a2076b5b75dddb9f",
-            "candidate_sha": null,
-            "candidate_tree": null,
+            "candidate_sha": "6e4e9d0db0fcec6e2c3c6c28064666632841dea3",
+            "candidate_tree": "1bef612e040913d22759162272f168d7cce5b88c",
             "owned_paths": [
               "packages/ventio_native_client/lib/src/jobs/jobs.dart",
               "packages/ventio_native_client/lib/src/jobs/local_job_queue.dart",
@@ -13453,7 +13453,7 @@
               "packages/ventio_native_client/lib/main.dart",
               "packages/ventio_native_client/test/architecture/app_composition_test.dart"
             ],
-            "disposition": "ACTIVE_API_RECONCILIATION",
+            "disposition": "SOURCE_DELIVERED_REVIEW_IN_PROGRESS",
             "evidence": "D-PAR-009 transfer from A published; B now owns the reviewed nine source/test paths plus existing S075 and composition paths. Implement durable binding and retry/terminal behavior per #41 comment 7454066787."
           },
           {
@@ -15113,7 +15113,7 @@
     "interruptions": {
       "version": 1,
       "wave_id": "VADS-WAVE-03",
-      "as_of": "2026-12-06T10:22:57+02:00",
+      "as_of": "2026-12-06T10:25:18+02:00",
       "coverage": "PARTIAL",
       "count": 17,
       "open_count": 3,
@@ -15281,7 +15281,7 @@
           "observed_at": "2026-12-06T05:36:59+02:00",
           "basis": "REPORTED",
           "evidence_refs": [
-            "https://github.com/abedkilany/Ventio/blob/cbf180cfcecbbb1561e374da02a39be1f3c49a88/docs/management/mission/telemetry.json"
+            "https://github.com/abedkilany/Ventio/blob/d09da252bd963441e82f61041c3c07c9a6d1f5f3/docs/management/mission/telemetry.json"
           ],
           "duration_seconds": 78,
           "status": "CLOSED"
@@ -15298,7 +15298,7 @@
           "observed_at": "2026-12-06T05:31:10+02:00",
           "basis": "REPORTED",
           "evidence_refs": [
-            "https://github.com/abedkilany/Ventio/blob/cbf180cfcecbbb1561e374da02a39be1f3c49a88/docs/management/mission/telemetry.json"
+            "https://github.com/abedkilany/Ventio/blob/d09da252bd963441e82f61041c3c07c9a6d1f5f3/docs/management/mission/telemetry.json"
           ],
           "duration_seconds": 91,
           "status": "CLOSED"
@@ -15315,7 +15315,7 @@
           "observed_at": "2026-12-06T05:22:20+02:00",
           "basis": "REPORTED",
           "evidence_refs": [
-            "https://github.com/abedkilany/Ventio/blob/cbf180cfcecbbb1561e374da02a39be1f3c49a88/docs/management/mission/telemetry.json"
+            "https://github.com/abedkilany/Ventio/blob/d09da252bd963441e82f61041c3c07c9a6d1f5f3/docs/management/mission/telemetry.json"
           ],
           "duration_seconds": 50,
           "status": "CLOSED"
@@ -15332,7 +15332,7 @@
           "observed_at": "2026-12-06T05:18:30+02:00",
           "basis": "REPORTED",
           "evidence_refs": [
-            "https://github.com/abedkilany/Ventio/blob/cbf180cfcecbbb1561e374da02a39be1f3c49a88/docs/management/mission/telemetry.json"
+            "https://github.com/abedkilany/Ventio/blob/d09da252bd963441e82f61041c3c07c9a6d1f5f3/docs/management/mission/telemetry.json"
           ],
           "duration_seconds": 9,
           "status": "CLOSED"
@@ -15349,7 +15349,7 @@
           "observed_at": "2026-12-06T05:15:21+02:00",
           "basis": "REPORTED",
           "evidence_refs": [
-            "https://github.com/abedkilany/Ventio/blob/cbf180cfcecbbb1561e374da02a39be1f3c49a88/docs/management/mission/telemetry.json"
+            "https://github.com/abedkilany/Ventio/blob/d09da252bd963441e82f61041c3c07c9a6d1f5f3/docs/management/mission/telemetry.json"
           ],
           "duration_seconds": 126,
           "status": "CLOSED"
@@ -15366,7 +15366,7 @@
           "observed_at": "2026-12-06T05:10:15+02:00",
           "basis": "REPORTED",
           "evidence_refs": [
-            "https://github.com/abedkilany/Ventio/blob/cbf180cfcecbbb1561e374da02a39be1f3c49a88/docs/management/mission/telemetry.json"
+            "https://github.com/abedkilany/Ventio/blob/d09da252bd963441e82f61041c3c07c9a6d1f5f3/docs/management/mission/telemetry.json"
           ],
           "duration_seconds": 88,
           "status": "CLOSED"
@@ -15383,7 +15383,7 @@
           "observed_at": "2026-12-06T05:05:47+02:00",
           "basis": "REPORTED",
           "evidence_refs": [
-            "https://github.com/abedkilany/Ventio/blob/cbf180cfcecbbb1561e374da02a39be1f3c49a88/docs/management/mission/telemetry.json"
+            "https://github.com/abedkilany/Ventio/blob/d09da252bd963441e82f61041c3c07c9a6d1f5f3/docs/management/mission/telemetry.json"
           ],
           "duration_seconds": 260,
           "status": "CLOSED"
@@ -15420,7 +15420,7 @@
           "observed_at": "2026-12-06T03:18:49+02:00",
           "basis": "REPORTED",
           "evidence_refs": [
-            "https://github.com/abedkilany/Ventio/blob/cbf180cfcecbbb1561e374da02a39be1f3c49a88/docs/management/mission/telemetry.json"
+            "https://github.com/abedkilany/Ventio/blob/d09da252bd963441e82f61041c3c07c9a6d1f5f3/docs/management/mission/telemetry.json"
           ],
           "duration_seconds": 167,
           "status": "CLOSED"
@@ -15458,7 +15458,7 @@
           "observed_at": "2026-12-06T02:24:56+02:00",
           "basis": "REPORTED",
           "evidence_refs": [
-            "https://github.com/abedkilany/Ventio/blob/cbf180cfcecbbb1561e374da02a39be1f3c49a88/docs/management/mission/telemetry.json"
+            "https://github.com/abedkilany/Ventio/blob/d09da252bd963441e82f61041c3c07c9a6d1f5f3/docs/management/mission/telemetry.json"
           ],
           "duration_seconds": 59,
           "status": "CLOSED"
@@ -15481,19 +15481,20 @@
   },
   "dashboard_sync": {
     "version": 16,
-    "source_report": "cbf180cfcecbbb1561e374da02a39be1f3c49a88",
-    "source_at": "2026-12-06T10:22:57+02:00",
-    "telemetry_at": "2026-12-06T10:22:57+02:00",
+    "source_report": "d09da252bd963441e82f61041c3c07c9a6d1f5f3",
+    "source_at": "2026-12-06T10:25:18+02:00",
+    "telemetry_at": "2026-12-06T10:25:18+02:00",
     "worker_report_at": null,
     "warnings": [
       "runtime: invalid worker observation in slot 1",
+      "runtime: invalid worker observation in slot 2",
       "stage 076: task integration newer than queue row; complete stage delivery not inferred"
     ],
     "mode": "automatic",
     "historical_advanced_fields": true,
     "source_branch": "main",
     "source_hashes": {
-      "telemetry.json": "f4a2ece77138e490a70fa232a11cb6a52e040fb62e7197c7676e8153dddb3c73"
+      "telemetry.json": "449b953e2b83fbefd8929814876fdb9913195834c826436b07cf024e967209e9"
     }
   },
   "vims": {
@@ -15903,10 +15904,10 @@
       }
     },
     "current": {
-      "revision": "c792a76940ae821b19a102ec7829870cb18b6578",
+      "revision": "d09da252bd963441e82f61041c3c07c9a6d1f5f3",
       "fingerprint": "0e91173027a4a8104012d333580f7977f7a34932d90fc39e382e1487a3d484b4",
       "tracked_regular_files": 3369,
-      "tracked_bytes": 44895301,
+      "tracked_bytes": 44895291,
       "categories": {
         "documentation": {
           "files": 281,
@@ -16307,8 +16308,8 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "repo_content": "7131b99d692db43c7af2ea743b4cbb045a5e1858b34ec53839f32e06de86f1a1",
-      "measured_at": "2026-12-06T08:24:29.645987+00:00",
+      "repo_content": "09410ca4a33a053098e97af728bedb4d22873d22c279540c899bbe63189fa3e4",
+      "measured_at": "2026-12-06T08:26:07.895021+00:00",
       "delta": {
         "documentation": {
           "modified_files": 24,
@@ -18737,13 +18738,13 @@
       "tasks": {
         "known_tasks": 119,
         "known_attempts": 119,
-        "delivered_observations": 80,
+        "delivered_observations": 81,
         "reviewed_observations": 61,
         "integrated_observations": 12,
         "known_repeated_tasks": 1,
         "known_repeat_attempts": 0,
         "coverage": "unknown",
-        "report_commit": "cbf180cfcecbbb1561e374da02a39be1f3c49a88",
+        "report_commit": "d09da252bd963441e82f61041c3c07c9a6d1f5f3",
         "wave_id": "VADS-WAVE-03",
         "phase_intervals": {
           "assignment_wait": {
@@ -18753,10 +18754,10 @@
             "mean_seconds": 64.78
           },
           "implementation": {
-            "known": 67,
+            "known": 68,
             "eligible": 119,
-            "total_seconds": 18962.0,
-            "mean_seconds": 283.015
+            "total_seconds": 20709.0,
+            "mean_seconds": 304.544
           },
           "review_wait": {
             "known": 49,
@@ -18786,7 +18787,7 @@
             "agent_id": "/root/wave03_preflight_b",
             "known_tasks": 38,
             "known_attempts": 38,
-            "delivered_observations": 25,
+            "delivered_observations": 26,
             "reviewed_observations": 18,
             "integrated_observations": 2
           },
@@ -18820,7 +18821,7 @@
       "quality_diagnostic": null,
       "execution": {
         "historical_profile": {
-          "archive_revision": "feb738287fb1cde55b5c1d388733115e99bcd99d",
+          "archive_revision": "d09da252bd963441e82f61041c3c07c9a6d1f5f3",
           "files": 128,
           "case_samples": 802,
           "timed_case_samples": 802,
@@ -19570,9 +19571,9 @@
       },
       "VADS-WAVE-03": {
         "wave_id": "VADS-WAVE-03",
-        "report_commit": "cbf180cfcecbbb1561e374da02a39be1f3c49a88",
-        "measured_revision": "c792a76940ae821b19a102ec7829870cb18b6578",
-        "measured_at": "2026-12-06T08:24:29.645987+00:00",
+        "report_commit": "d09da252bd963441e82f61041c3c07c9a6d1f5f3",
+        "measured_revision": "d09da252bd963441e82f61041c3c07c9a6d1f5f3",
+        "measured_at": "2026-12-06T08:26:07.895021+00:00",
         "accepted_count": 55,
         "delivered_count": 77,
         "stage_ids": [
@@ -19604,13 +19605,13 @@
         "task_accounting": {
           "known_tasks": 119,
           "known_attempts": 119,
-          "delivered_observations": 80,
+          "delivered_observations": 81,
           "reviewed_observations": 61,
           "integrated_observations": 12,
           "known_repeated_tasks": 1,
           "known_repeat_attempts": 0,
           "coverage": "unknown",
-          "report_commit": "cbf180cfcecbbb1561e374da02a39be1f3c49a88",
+          "report_commit": "d09da252bd963441e82f61041c3c07c9a6d1f5f3",
           "wave_id": "VADS-WAVE-03",
           "phase_intervals": {
             "assignment_wait": {
@@ -19620,10 +19621,10 @@
               "mean_seconds": 64.78
             },
             "implementation": {
-              "known": 67,
+              "known": 68,
               "eligible": 119,
-              "total_seconds": 18962.0,
-              "mean_seconds": 283.015
+              "total_seconds": 20709.0,
+              "mean_seconds": 304.544
             },
             "review_wait": {
               "known": 49,
@@ -19653,7 +19654,7 @@
               "agent_id": "/root/wave03_preflight_b",
               "known_tasks": 38,
               "known_attempts": 38,
-              "delivered_observations": 25,
+              "delivered_observations": 26,
               "reviewed_observations": 18,
               "integrated_observations": 2
             },
@@ -19689,8 +19690,8 @@
       "VADS-WAVE-04": {
         "wave_id": "VADS-WAVE-04",
         "report_commit": "62068dff0d43ed668c92a5b2230501e803d4631a",
-        "measured_revision": "c792a76940ae821b19a102ec7829870cb18b6578",
-        "measured_at": "2026-12-06T08:24:29.645987+00:00",
+        "measured_revision": "d09da252bd963441e82f61041c3c07c9a6d1f5f3",
+        "measured_at": "2026-12-06T08:26:07.895021+00:00",
         "accepted_count": 55,
         "delivered_count": 77,
         "stage_ids": [
@@ -19806,10 +19807,10 @@
       }
     },
     "candidate": {
-      "revision": "feb738287fb1cde55b5c1d388733115e99bcd99d",
+      "revision": "d09da252bd963441e82f61041c3c07c9a6d1f5f3",
       "fingerprint": "0e91173027a4a8104012d333580f7977f7a34932d90fc39e382e1487a3d484b4",
       "tracked_regular_files": 3369,
-      "tracked_bytes": 44895301,
+      "tracked_bytes": 44895291,
       "categories": {
         "documentation": {
           "files": 281,
@@ -20210,7 +20211,7 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "measured_at": "2026-12-06T08:25:17.680637+00:00"
+      "measured_at": "2026-12-06T08:26:08.281013+00:00"
     }
   },
   "project_state": {
@@ -28527,7 +28528,7 @@
   },
   "primary_report_projection": {
     "status": "current",
-    "report": "cbf180cfcecbbb1561e374da02a39be1f3c49a88",
+    "report": "d09da252bd963441e82f61041c3c07c9a6d1f5f3",
     "error": null
   },
   "secondary_report_projection": {
