@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T04:36:12+02:00",
+  "updated_at": "2026-12-06T04:36:47+02:00",
   "candidate": {
-    "sha": "18df5f7a",
-    "tree": "3da57723377a9a52564c7f6c6ca824d98b935a38"
+    "sha": "18df5f7ab262af2e33dedbcdfa487c9294cfa8f2",
+    "tree": "dc90e0b2425d61862141e06da3d5088466ff3ef8"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "18df5f7a",
-    "candidate_tree": "3da57723377a9a52564c7f6c6ca824d98b935a38",
+    "candidate_sha": "18df5f7ab262af2e33dedbcdfa487c9294cfa8f2",
+    "candidate_tree": "dc90e0b2425d61862141e06da3d5088466ff3ef8",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:36:12+02:00",
+    "as_of": "2026-12-06T04:36:47+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,7 +36,7 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:36:12+02:00",
+      "observed_at": "2026-12-06T04:36:47+02:00",
       "latest_progress": "Worker A completed S082 source audit (04:33:02–04:35:27+02), ready for integration with coverage gaps noted. Worker B is reviewing S083. Root found and fixed missing transaction-bound management authorization wiring and restart session check in S078; source commit 87d8f374 local-only, tests authored, no checks.",
       "task_ar": "أنسق المراجعة المصدرية ودمج S078/S079 وS082/S083؛ أتابع عائق S076.",
       "owned_paths": [
@@ -77,7 +77,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:36:12+02:00",
+        "observed_at": "2026-12-06T04:36:47+02:00",
         "task_ar": "مراجعة مصدر S082 فقط: دقة تحويل العملة وترتيب سعر الصرف واختباراته؛ دون تشغيل أو تعديل.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
@@ -98,7 +98,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:36:12+02:00",
+        "observed_at": "2026-12-06T04:36:47+02:00",
         "task_ar": "مراجعة عقد Core ومهايئ metadata لربط تقارير S083، دون تعديل أو تشغيل الاختبارات.",
         "latest_progress": "Active read-only audit of S083 Core internal-ID joins and trusted metadata adapter; no edits/checks.",
         "owned_paths": [],
@@ -117,7 +117,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:36:12+02:00",
+        "observed_at": "2026-12-06T04:36:47+02:00",
         "latest_progress": "S080 review completed with nonblocking coverage gap in production target adapter; S081 remains blocked until registry delivery events for S079 and S080.",
         "task_ar": "اكتملت مراجعة S080؛ أنتظر تسليم S079/S080 الرسمي لبدء تنفيذ S081.",
         "worktree": "/workspace/w03-s080-s081",
@@ -182,12 +182,12 @@
     "mission_activity": {},
     "selected_concurrency": 4,
     "candidate": {
-      "sha": "18df5f7a",
-      "tree": "3da57723377a9a52564c7f6c6ca824d98b935a38"
+      "sha": "18df5f7ab262af2e33dedbcdfa487c9294cfa8f2",
+      "tree": "dc90e0b2425d61862141e06da3d5088466ff3ef8"
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:36:12+02:00",
+      "checked_at": "2026-12-06T04:36:47+02:00",
       "open_requests": [
         {
           "id": "W04-S083-001",
