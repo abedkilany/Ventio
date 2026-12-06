@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T03:28:20+02:00",
+  "updated_at": "2026-12-06T03:29:01+02:00",
   "candidate": {
-    "sha": "38bff4ed133e34cfa27ef543b4f3f745eea071ac",
-    "tree": "e54fc2f4a009dd43e1496d59253428eff40f082f"
+    "sha": "08265cda68e0cd55ab1e0a00e3c44ab4aadd6313",
+    "tree": "aa35b0917d0fd457e5d9be7eaa8818023f7f26ef"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "38bff4ed133e34cfa27ef543b4f3f745eea071ac",
-    "candidate_tree": "e54fc2f4a009dd43e1496d59253428eff40f082f",
+    "candidate_sha": "08265cda68e0cd55ab1e0a00e3c44ab4aadd6313",
+    "candidate_tree": "aa35b0917d0fd457e5d9be7eaa8818023f7f26ef",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T03:28:20+02:00",
+    "as_of": "2026-12-06T03:29:01+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,7 +36,7 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T03:28:20+02:00",
+      "observed_at": "2026-12-06T03:29:01+02:00",
       "latest_progress": "Fresh main d7a62675, both checkpoints, directives and registry rev22 read; issue #41 polled. S095 read-only map confirms S083 is not a prerequisite; production adapter/schema belongs to Wave03 after S078/S079, while details UI path has no conflicting Wave03 claim and is reserved for Wave04. S098 map flags fail-closed row policy and explicit owner/delegation criteria; mapping continues. S088 follow-up remains active; no product execution.",
       "task_ar": "أحجز واجهة التعليقات على تفاصيل السجل؛ تكامل التخزين ينتظر Wave03. أراجع قرار المشاركة وصلاحيات S098.",
       "assignment_at": null
@@ -45,20 +45,20 @@
       {
         "slot": 1,
         "id": "/root/w04_preflight_s095",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W04-S095-DETAIL-UI-003",
         "attempt": 1,
         "stage": "095",
         "assignment_at": null,
-        "started_at": null,
+        "started_at": "2026-12-06T03:28:09+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:28:20+02:00",
+        "observed_at": "2026-12-06T03:29:01+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
-        "task_ar": "تكامل واجهة التعليقات في صفحة تفاصيل السجل بعد تثبيت حجز المسار؛ ينتظر تأكيد بدء العامل.",
-        "latest_progress": "Reservation for DynamicRecordDetailsPage succeeded on main; UI-only follow-up W04-S095-DETAIL-UI-003 assigned, waiting on actual worker start acknowledgement. A stage-specific test path will be added in this checkpoint before test authoring.",
+        "task_ar": "بدأ تركيب لوحة التعليقات في صفحة التفاصيل ضمن المسارات المحجوزة؛ لا يمس ملفات التخزين المشتركة.",
+        "latest_progress": "Follow-up started at 03:28:09 after refreshing to main 38bff4ed, with both exact files now reserved; implementing only details-page panel mounting after fresh projection. No checks run.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_details_page.dart"
         ],
@@ -76,11 +76,11 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:28:20+02:00",
+        "observed_at": "2026-12-06T03:29:01+02:00",
         "worktree": "/workspace/Ventio-W04-s086-s087",
         "branch": "wave04-s086-s087",
         "task_ar": "إعداد خريطة قراءة فقط لتكامل S098: قرار المشاركة وصلاحيات الصف/الحقل ومسار التفاصيل؛ انتظار تأكيد البدء.",
-        "latest_progress": "Read-only S098 mapping identified that share grants must compose with fail-closed row policy and existing field projection. Explicit owner/delegation behavior and no override of DENY/corrupt restrictions are being mapped; no edits.",
+        "latest_progress": "S098 mapping found fail-closed row policy denies when no ALLOW; sharing criteria require explicit owner/delegation rules and grants cannot override explicit DENY/corrupt policy or field restrictions. A read-only design pass is underway; no edits.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
           "packages/ventio_native_client/lib/src/records/local_record_permissions_repository.dart",
@@ -102,11 +102,11 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:28:20+02:00",
+        "observed_at": "2026-12-06T03:29:01+02:00",
         "worktree": "/workspace/Ventio-W04-s088-s089",
         "branch": "wave04-s088-s089",
         "task_ar": "استكمال واجهة تركيب لوحة S088 وحفظ التخطيط عبر واجهة محقونة؛ لا دمج حتى S084/S086/S087.",
-        "latest_progress": "S088 follow-up started at 03:21:41 in its reserved isolated files; extending the projection draft with the visual composition and versioned save boundary. No tests/checks run.",
+        "latest_progress": "S088 follow-up adds visual composition, card ordering/span/column editing, injected bounded filter/card projections and versioned immutable save callback; source tests authored for composition/order/persistence. No tests/checks run; local review pending.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/application_runtime/stage088_dashboard_builder.dart",
           "packages/ventio_native_client/test/application_runtime/stage088_dashboard_builder_test.dart"
@@ -168,10 +168,10 @@
     ],
     "observation_kind": "COORDINATOR_DELIVERY_REVIEW_HEARTBEAT",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T03:28:20+02:00",
+    "observed_at": "2026-12-06T03:29:01+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T03:28:20+02:00",
+      "checked_at": "2026-12-06T03:29:01+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449084639",
       "open_requests": [
         {
@@ -191,7 +191,7 @@
         "stage_id": "095",
         "agent_id": "/root/w04_preflight_s095",
         "assignment_at": "2026-12-06T03:26:38+02:00",
-        "start_at": null,
+        "start_at": "2026-12-06T03:28:09+02:00",
         "delivery_at": null,
         "review_at": null,
         "integration_at": null,
@@ -200,8 +200,8 @@
           "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_details_page.dart",
           "packages/ventio_native_client/test/application_runtime/stage095_record_comments_details_integration_test.dart"
         ],
-        "disposition": "WAITING_FOR_AGENT_START",
-        "detail": "Reserved on main; implementation can start after worker acknowledges. Store/schema adapter remains a Wave03 handoff after S078/S079."
+        "disposition": "ACTIVE",
+        "detail": "Worker confirmed a fresh rebase and is implementing the reserved two-path UI integration; no tests/checks run."
       }
     ]
   },
@@ -209,50 +209,50 @@
     {
       "stage_id": "084",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T03:26:38+02:00",
+      "updated_at": "2026-12-06T03:29:01+02:00",
       "detail": "S084 detail/summary authoring draft and source tests locally committed at 08ab215e; handoff needed for shared ReportDefinition/runner paths. The new shape is not yet accepted by current Core metadata. S083 is not registry-delivered."
     },
     {
       "stage_id": "085",
       "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T03:26:38+02:00",
+      "updated_at": "2026-12-06T03:29:01+02:00",
       "detail": "Coordinator is preparing a minimal S085 declarative metadata contract handoff for Wave03-owned report_metadata.dart; no code integration or stage credit before S084/S083."
     },
     {
       "stage_id": "086",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T03:26:38+02:00",
+      "updated_at": "2026-12-06T03:29:01+02:00",
       "detail": "Isolated bounded chart source/test review passed at 0258f3d3. Stage delivery awaits S083/S084 and integration paths."
     },
     {
       "stage_id": "087",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T03:26:38+02:00",
+      "updated_at": "2026-12-06T03:29:01+02:00",
       "detail": "Source/test review partial at 0258f3d3; currency semantics must follow S083 aggregate result metadata before integration."
     },
     {
       "stage_id": "088",
       "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T03:26:38+02:00",
-      "detail": "Initial bounded versioned projection draft c79d963a reviewed; fresh follow-up adds visual composition and persistence callback. S084/S086/S087 remain hard prerequisites for integration."
+      "updated_at": "2026-12-06T03:29:01+02:00",
+      "detail": "S088 layout projection source/tests previously reviewed. Follow-up now authors a visual composer with bounds, injected cards/filters and immutable versioned save callback; source review remains pending, all dependent stages remain undelivered."
     },
     {
       "stage_id": "089",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T03:26:38+02:00",
+      "updated_at": "2026-12-06T03:29:01+02:00",
       "detail": "Isolated serializer source/test review passed at 64a2ce83; actual destination and UI integration await S084/S085."
     },
     {
       "stage_id": "095",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T03:26:38+02:00",
-      "detail": "Corrected comment model/repository/panel and tests reviewed. S095 has no S083 dependency. Read-only mapping established the required transaction-safe W03 store schema/session/row authorization handoff after S078/S079; Wave04 reserved the unclaimed DynamicRecordDetailsPage path for UI mounting after fresh record projection. Stage delivery awaits store adapter and integration."
+      "updated_at": "2026-12-06T03:29:01+02:00",
+      "detail": "S095 model/repository/panel and unit/UI tests were reviewed locally. No S083 dependency. W03 owns transaction-safe schema/session/row adapter after S078/S079. Wave04 reserved DynamicRecordDetailsPage and an integration-test path; worker is implementing panel mounting after fresh record projection. No stage delivery yet."
     },
     {
       "stage_id": "098",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T03:26:38+02:00",
-      "detail": "Corrected sharing source/tests reviewed. Read-only map found existing field projection must remain enforced and grants cannot bypass immutable DENY/corrupt policy. Owner/delegation and grant-aware tri-state row access semantics remain under analysis; no delivery until correct authorization and shared store integration."
+      "updated_at": "2026-12-06T03:29:01+02:00",
+      "detail": "S098 source/tests reviewed. Mapping identified that grants must be additive only where no immutable DENY/corrupt policy exists and field projection remains enforced; owner/delegation semantics are being resolved from explicit roadmap requirements. No delivery yet."
     }
   ],
   "tasks": [
