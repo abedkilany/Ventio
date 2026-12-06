@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T06:48:44+02:00",
+  "updated_at": "2026-12-06T06:52:23+02:00",
   "candidate": {
     "sha": "9783d41e125c1fbcfc65ce6ee8764c8ed12990cf",
     "tree": "2273b85ce20ca8eefee424568cbca3cff07d5fd9"
@@ -26,20 +26,23 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T06:48:44+02:00",
+    "as_of": "2026-12-06T06:52:23+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
-      "task_id": "W03-S076-TX-ACTION-PREFLIGHT-020",
+      "task_id": "W03-W04-S084-DETAIL-RUN-HANDOFF-039",
       "attempt": 1,
-      "stage": "076",
-      "started_at": "2026-12-06T06:20:56+02:00",
+      "stage": "083",
+      "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T06:48:44+02:00",
-      "latest_progress": "C delivered S080 production adapter fix/integration test locally at 06:47:58 in commit 6912cbaf (3m26s); it changes only LocalExtensionStore target snapshot ACL and adds a production task target test; no checks. B native S077 hardening remains local. Root identified UUID regex incompatibility; one Core S077 test path reallocated to B without overlap; S076 retains workflows.dart.",
-      "task_ar": "متابعة تحليل مسار إجراء S072 المعاملي في S076 وتحديد مسار مستقل لا يمس ملف Wave04 المحجوز.",
-      "owned_paths": []
+      "observed_at": "2026-12-06T06:52:23+02:00",
+      "latest_progress": "قبول Wave04 handoff في #7451815802؛ خصصت exact page + new test path في checkpoint. S083 candidate main 9783d41e exposes detail rows/groups/appliedFilters; Wave04 source builder/test handoff at 5cd3b1a2. No S084 delivery.",
+      "task_ar": "تنفيذ handoff صفحة التقرير إلى runner S083 عبر مسارات محجوزة، ثم إضافة regressions مصدرية؛ بلا تشغيل.",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
+        "packages/ventio_native_client/test/application_builder/stage083_report_detail_preview_test.dart"
+      ]
     },
     "developers": [
       {
@@ -75,9 +78,9 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T06:48:44+02:00",
+        "observed_at": "2026-12-06T06:52:23+02:00",
         "task_ar": "ينتظر بدء اختبار UUID regression؛ Core workflow source على path S076 يبقى لدى coordinator.",
-        "latest_progress": "سلّم hardening native في 0ab1cb45 على draft ca718؛ review source موجود. Root وجد أن local identity IDs UUID بينما Core pattern يقبل فقط IDs تبدأ بحرف؛ اختبار regression سيُكتب في path مخصص.",
+        "latest_progress": "سلّم test-only commit 61d5c9cd عند 06:51:02 على main 1ee24c6e، باستخدام عقد S077 من draft 57d27ed6. يثبت UUID requester/assignee/request/workflow IDs؛ NOT_RUN، ينتظر إدخال Core contract.",
         "owned_paths": [
           "packages/ventio_core/test/stage077_approval_policy_test.dart"
         ],
@@ -114,10 +117,10 @@
       "stage_id": "076",
       "request_ar": "W03-S076-S072-TX-ACTION-001",
       "requested_at": "2026-12-06T04:12:14+02:00",
-      "message_ar": "Wave04 escalated S076 executor-scoped S072 API decision to Lead in #7451544770; options A/B/C are recorded there. No Lead response at last poll. S078 handler-scope decision remains REQUIRED from #7451452796."
+      "message_ar": "Wave04 صعّدت S076 executor-scoped S072 API decision إلى Lead #7451544770؛ لا رد. S078 job-handler boundary لا يزال مطلوباً من Lead #7451452796. Wave04 handoff للصفحة #7451795908 تم ACK عند #7451815802."
     },
-    "current_summary_ar": "S082/S083 فقط مسجلتان. C سلّم إصلاح ACL على adapter الإنتاجي واختبار تكاملي محلياً، قيد مراجعة coordinator. B سلّم hardening native S077 ويستعد لاختبار UUID regression. Root يفصل ملكية Core workflows.dart تحت S076. قرارات S076/S078 ما زالت بلا رد.",
-    "next_step_ar": "مراجعة commit C وB، ثم إدماج فقط الملفات المملوكة على main حديث. تصحيح contract UUID في S076. لا delivery تابع قبل سجل prereqs.",
+    "current_summary_ar": "S082/S083 مسجلتان فقط. تسليم C لإصلاح S080 production ACL/test قيد مراجعة، وتسليم B لاختبار UUID S077 محلي ولم يدمج. خصص root مساري report-preview page/test لمعالجة handoff Wave04؛ لا S084 delivery ولا اختبارات مشغلة. S076/S078 قراراتهما ما زالت مفتوحة.",
+    "next_step_ar": "تنفيذ handoff صفحة التقرير بفلتر المعلنة وprojection، ومراجعة/إدماج مصادر B/C بعد إدخال العقود على fresh main. استمر في متابعة Lead على S076/S078.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -884,13 +887,12 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T02:51:39+02:00",
+      "observed_at": "2026-12-06T06:52:23+02:00",
       "base_sha": "98a7a549153013eaf95c01f1b5d62a0bf585981f",
       "owned_paths": [
-        "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
         "packages/ventio_native_client/lib/src/platform/workspaces/parts/workspace_home.part.dart"
       ],
-      "disposition": "SHARED_RUNTIME_AND_JOB_INTEGRATION_ACTIVE"
+      "disposition": "REPORT_PREVIEW_PAGE_PATH_REALLOCATED_FOR_W04_HANDOFF"
     },
     {
       "task_id": "W03-S081-001",
@@ -1989,17 +1991,38 @@
       "stage_id": "077",
       "agent_id": "/root/wave03_preflight_b",
       "assignment_at": "2026-12-06T06:48:08+02:00",
-      "start_at": null,
-      "delivery_at": null,
+      "start_at": "2026-12-06T06:49:09+02:00",
+      "delivery_at": "2026-12-06T06:51:02+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T06:48:08+02:00",
+      "observed_at": "2026-12-06T06:52:23+02:00",
       "base_sha": "95bf63bc24004e03ac4f916c5d84135e554dcfff",
       "owned_paths": [
         "packages/ventio_core/test/stage077_approval_policy_test.dart"
       ],
-      "disposition": "RESERVED_WAITING_FOR_AGENT_START",
-      "task_ar": "أضف اختبار Core يثبت قبول UUID الفعلي لمعرفات requester/assigned user/workflow instance/request، دون تعديل العقد المشترك أو تشغيل."
+      "disposition": "LOCAL_TEST_SOURCE_DELIVERED_NOT_INTEGRATED",
+      "task_ar": "أضف اختبار Core يثبت قبول UUID الفعلي لمعرفات requester/assigned user/workflow instance/request، دون تعديل العقد المشترك أو تشغيل.",
+      "delivery_sha": "61d5c9cd897761499a448748f1f4a7780b39af8a",
+      "evidence": "Test only; source came from Core draft 57d27ed60d93ab40bf296ae107096a5ede88f015 because workflows.dart is not yet on main. NOT_RUN."
+    },
+    {
+      "task_id": "W03-W04-S084-DETAIL-RUN-HANDOFF-039",
+      "attempt": 1,
+      "stage_id": "083",
+      "agent_id": "/root",
+      "assignment_at": "2026-12-06T06:52:23+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T06:52:23+02:00",
+      "base_sha": "5275ef68cdb1a5ec6bb3a45f0bb725df1f216822",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
+        "packages/ventio_native_client/test/application_builder/stage083_report_detail_preview_test.dart"
+      ],
+      "disposition": "RESERVED_WAITING_FOR_COORDINATOR_START",
+      "task_ar": "توصيل filters المعلنة إلى S083 report runner وعرض detail rows/summary groups بالـprojection، مع اختبارات صفحة مصدرية؛ handoff إلى Wave04 فقط، لا stage 084 delivery."
     }
   ],
   "stage_times": {},
@@ -2709,7 +2732,6 @@
       "task_id": "W03-S082-S083-INTEGRATION-001",
       "stage_id": "082",
       "paths": [
-        "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
         "packages/ventio_native_client/lib/src/platform/workspaces/parts/workspace_home.part.dart"
       ],
       "state": "ACTIVE"
@@ -2869,6 +2891,15 @@
       "stage_id": "077",
       "paths": [
         "packages/ventio_core/test/stage077_approval_policy_test.dart"
+      ],
+      "state": "ACTIVE"
+    },
+    {
+      "task_id": "W03-W04-S084-DETAIL-RUN-HANDOFF-039",
+      "stage_id": "083",
+      "paths": [
+        "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
+        "packages/ventio_native_client/test/application_builder/stage083_report_detail_preview_test.dart"
       ],
       "state": "ACTIVE"
     }
