@@ -11,35 +11,35 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T07:21:08+02:00",
+  "updated_at": "2026-12-06T07:22:12+02:00",
   "candidate": {
-    "sha": "f7c5c6b925ef9eb1057ed0320bd0e9eb547f52e3",
-    "tree": "cbcd4056bd30e396786e956de593e2bab62a3acd"
+    "sha": "bfc2dadc3475e9c4f101c5ba5ec908afa11d9086",
+    "tree": "04b53a5c7a2768772142cd2e4907bfd4a13e18d7"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "f7c5c6b925ef9eb1057ed0320bd0e9eb547f52e3",
-    "candidate_tree": "cbcd4056bd30e396786e956de593e2bab62a3acd",
+    "candidate_sha": "bfc2dadc3475e9c4f101c5ba5ec908afa11d9086",
+    "candidate_tree": "04b53a5c7a2768772142cd2e4907bfd4a13e18d7",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:21:08+02:00",
+    "as_of": "2026-12-06T07:22:12+02:00",
     "manager": {
       "id": "/root",
-      "status": "ACTIVE",
-      "task_id": "W04-S095-MODULE-INTEGRATE-037",
+      "status": "WAITING",
+      "task_id": "W04-S095-STORE-HANDOFF-WAIT-038",
       "attempt": 1,
       "stage": "095",
-      "started_at": "2026-12-06T07:21:08+02:00",
+      "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:21:08+02:00",
-      "latest_progress": "Fresh main 3136e5e5, current directives/both reports/registry24 and issue #41 re-read. S095 exact-module integration task reserves comments model/repo, safe panel and tests; cross-review says preserve repository blob 05d8 over stale UI branch. Detail page stays excluded pending W03 store adapter.",
+      "observed_at": "2026-12-06T07:22:12+02:00",
+      "latest_progress": "Independent S095 comments model/repository/panel and tests integrated on main at bfc2dadc using scoped actor/context fixes. No stage event. Await W03 S080 release to create same-executor store/session/archive adapter; W03 informed at #7452231998.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
-      "assignment_at": "2026-12-06T07:21:08+02:00"
+      "assignment_at": "2026-12-06T07:22:12+02:00"
     },
     "developers": [
       {
@@ -119,8 +119,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "حُجزت وحدات التعليقات المستقلة لـ S095 لدمجها مع الحفاظ على إصلاحات النطاق والفاعل؛ صفحة التفاصيل تبقى بانتظار واجهة المخزن.",
-    "next_step_ar": "دمج ومراجعة وحدات S095 المحددة دون صفحة المخزن، ثم تحديث المرشح؛ لا تُسجل مرحلة حتى اكتمال تكامل الجلسة والأرشفة.",
+    "current_summary_ar": "أُدمجت وحدة التعليقات ولوحة العرض الآمنة لـ S095 على main؛ تكامل المخزن والجلسة ما زال ينتظر Wave03.",
+    "next_step_ar": "انتظار تحرير مسار LocalExtensionStore بعد S080، ومتابعة إصلاح انتهاء صلاحية S098؛ لا اختبارات أو إطلاق.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -187,8 +187,8 @@
     "observed_at": "2026-12-06T06:49:32+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T07:21:08+02:00",
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452179892",
+      "checked_at": "2026-12-06T07:22:12+02:00",
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452231998",
       "open_requests": [
         {
           "id": "W04-S095-S098-STORE-001",
@@ -414,8 +414,8 @@
     {
       "stage_id": "095",
       "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T07:21:08+02:00",
-      "detail": "Independent comment model/repository/panel/test subset reserved for main integration under W04-S095-MODULE-INTEGRATE-037. Cross-review requires repository source from 54010fdf rather than stale 1617ef77 copy; exclude dynamic detail page until W03 store adapter exists. No stage event until store/schema/current-session/archive integration."
+      "updated_at": "2026-12-06T07:22:12+02:00",
+      "detail": "Five independent comment model/repository/panel/test files integrated at bfc2dadc/tree 04b53a5c; source review passed with repository blob 05d8 (full-context mutation/actor validation). No stage event. W03-owned details page/store schema/current-session/archive integration remains pending S080 path release; tests NOT_RUN."
     },
     {
       "stage_id": "098",
@@ -1994,9 +1994,9 @@
       "agent_id": "/root",
       "assignment_at": "2026-12-06T07:21:08+02:00",
       "start_at": "2026-12-06T07:21:08+02:00",
-      "delivery_at": null,
-      "review_at": null,
-      "integration_at": null,
+      "delivery_at": "2026-12-06T07:21:52+02:00",
+      "review_at": "2026-12-06T07:21:08+02:00",
+      "integration_at": "2026-12-06T07:21:52+02:00",
       "observed_at": "2026-12-06T07:21:08+02:00",
       "base_sha": "3136e5e50842ae33e959a8b6d1f8170e4e04ce80",
       "owned_paths": [
@@ -2006,8 +2006,30 @@
         "packages/ventio_native_client/lib/src/application_runtime/local_record_comments_panel.dart",
         "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
       ],
-      "disposition": "RESERVED_PARTIAL_MODULE_INTEGRATION_NO_STAGE_CREDIT",
-      "detail": "Use comment models/repository from 54010fdf (full-context mutation/actor fixes), panel/test from 1617ef77; exclude W03 store/detail page paths."
+      "disposition": "SOURCE_MODULES_INTEGRATED_NO_STAGE_CREDIT",
+      "detail": "Five Wave04-owned files integrated. Crucially source repo from 54010fdf preserves full-context update/delete and actor validation; UI test from 1617ef77 covers hostile literal text create/edit. W03-owned detail page/store adapter excluded; S095 remains incomplete.",
+      "delivery_sha": "bfc2dadc3475e9c4f101c5ba5ec908afa11d9086",
+      "delivery_tree": "04b53a5c7a2768772142cd2e4907bfd4a13e18d7",
+      "source_path": "packages/ventio_native_client/lib/src/records/local_record_comment_repository.dart",
+      "source_sha": "05d8cede6f784c47f1943873c19428cbb27b2321",
+      "test_source_path": "packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
+      "test_source_sha": "5b696f848fe3aaafe1366d163d63e13dfe4056af"
+    },
+    {
+      "task_id": "W04-S095-STORE-HANDOFF-WAIT-038",
+      "attempt": 1,
+      "stage_id": "095",
+      "agent_id": "/root",
+      "assignment_at": "2026-12-06T07:22:12+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:22:12+02:00",
+      "base_sha": "bfc2dadc3475e9c4f101c5ba5ec908afa11d9086",
+      "owned_paths": [],
+      "disposition": "WAITING_FOR_W03_S080_STORE_PATH_RELEASE",
+      "detail": "Await Wave03 confirmation that S080 has integrated/released local_extension_store.dart, then reserve exact S095 schema/service/current-session transaction paths on fresh main."
     }
   ],
   "stage_times": {
@@ -2354,7 +2376,7 @@
         "source_path": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
         "test_name": "renders hostile markup literally after create and edit",
         "source_sha": "177773880c639f76b12c30bf0bd3c1bb1654ced8",
-        "source_ref": "git:1617ef77d5a988a5dd0ef6a33779c482b9237986/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+        "source_ref": "git:bfc2dadc3475e9c4f101c5ba5ec908afa11d9086/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -2474,8 +2496,8 @@
         "case_id": "S095-UI03",
         "test_name": "panel enforces the UTF-8 byte limit before dispatch",
         "key": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart::panel enforces the UTF-8 byte limit before dispatch",
-        "source_sha": "daaadc2ec5bc0c931fd4cb03280ef23df2c2219c",
-        "source_ref": "git:3a053c19757f116f15939d23d8e397e69a4a69b7/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+        "source_sha": "177773880c639f76b12c30bf0bd3c1bb1654ced8",
+        "source_ref": "git:bfc2dadc3475e9c4f101c5ba5ec908afa11d9086/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -2485,8 +2507,8 @@
         "case_id": "S095-UI-ERROR01",
         "test_name": "panel shows a generic error when comments are inaccessible",
         "key": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart::panel shows a generic error when comments are inaccessible",
-        "source_sha": "daaadc2ec5bc0c931fd4cb03280ef23df2c2219c",
-        "source_ref": "git:3a053c19757f116f15939d23d8e397e69a4a69b7/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+        "source_sha": "177773880c639f76b12c30bf0bd3c1bb1654ced8",
+        "source_ref": "git:bfc2dadc3475e9c4f101c5ba5ec908afa11d9086/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -2496,8 +2518,8 @@
         "case_id": "S095-UI-ERROR02",
         "test_name": "edit denial shows generic feedback and keeps plain text",
         "key": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart::edit denial shows generic feedback and keeps plain text",
-        "source_sha": "daaadc2ec5bc0c931fd4cb03280ef23df2c2219c",
-        "source_ref": "git:3a053c19757f116f15939d23d8e397e69a4a69b7/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+        "source_sha": "177773880c639f76b12c30bf0bd3c1bb1654ced8",
+        "source_ref": "git:bfc2dadc3475e9c4f101c5ba5ec908afa11d9086/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -2507,8 +2529,8 @@
         "case_id": "S095-UI-ERROR03",
         "test_name": "delete denial shows generic feedback and keeps plain text",
         "key": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart::delete denial shows generic feedback and keeps plain text",
-        "source_sha": "daaadc2ec5bc0c931fd4cb03280ef23df2c2219c",
-        "source_ref": "git:3a053c19757f116f15939d23d8e397e69a4a69b7/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+        "source_sha": "177773880c639f76b12c30bf0bd3c1bb1654ced8",
+        "source_ref": "git:bfc2dadc3475e9c4f101c5ba5ec908afa11d9086/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -2562,8 +2584,8 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
         "test_name": "add denial keeps the plain-text draft without retrying",
-        "source_sha": "2cc0c76ca03369891891bce09a49d90c9526cdca",
-        "source_ref": "git:4aeec78ec3233963c9751000821fe68bb8fd70f3/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+        "source_sha": "177773880c639f76b12c30bf0bd3c1bb1654ced8",
+        "source_ref": "git:bfc2dadc3475e9c4f101c5ba5ec908afa11d9086/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -2882,7 +2904,7 @@
         "source_path": "packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
         "test_name": "rejects a missing actor identity from the authorization adapter",
         "source_sha": "5b696f848fe3aaafe1366d163d63e13dfe4056af",
-        "source_ref": "git:54010fdf1048b946a32947e1df7ec026ff9365cb/packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
+        "source_ref": "git:bfc2dadc3475e9c4f101c5ba5ec908afa11d9086/packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -2893,7 +2915,7 @@
         "source_path": "packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
         "test_name": "archived records hide existing comments and reject direct-ID access",
         "source_sha": "5b696f848fe3aaafe1366d163d63e13dfe4056af",
-        "source_ref": "git:54010fdf1048b946a32947e1df7ec026ff9365cb/packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
+        "source_ref": "git:bfc2dadc3475e9c4f101c5ba5ec908afa11d9086/packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -2904,7 +2926,7 @@
         "source_path": "packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
         "test_name": "comments survive a local database reopen",
         "source_sha": "5b696f848fe3aaafe1366d163d63e13dfe4056af",
-        "source_ref": "git:54010fdf1048b946a32947e1df7ec026ff9365cb/packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
+        "source_ref": "git:bfc2dadc3475e9c4f101c5ba5ec908afa11d9086/packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -2915,7 +2937,7 @@
         "source_path": "packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
         "test_name": "validates UTF-8 byte limits for adds and edits",
         "source_sha": "5b696f848fe3aaafe1366d163d63e13dfe4056af",
-        "source_ref": "git:54010fdf1048b946a32947e1df7ec026ff9365cb/packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
+        "source_ref": "git:bfc2dadc3475e9c4f101c5ba5ec908afa11d9086/packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -3703,7 +3725,8 @@
         "packages/ventio_native_client/lib/src/application_runtime/local_record_comments_panel.dart",
         "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
       ],
-      "state": "ACTIVE"
+      "state": "RELEASED",
+      "reason": "Five independent S095 model/repository/panel/test paths integrated on main bfc2dadc; shared detail page/store adapter excluded and remains W03-owned."
     }
   ],
   "shared_path_handoffs": [
