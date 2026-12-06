@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T08:00:30+02:00",
+  "updated_at": "2026-12-06T08:04:27+02:00",
   "candidate": {
     "sha": "6eef60e198d93a5a13979a1fbda1dec10cb0bc7f",
     "tree": "f83a65ba129fd85191d61d658ecda94f9a3748c8"
@@ -26,29 +26,31 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T08:00:30+02:00",
+    "as_of": "2026-12-06T08:04:27+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
-      "task_id": "W03-W04-S084-DETAIL-RUN-HANDOFF-039",
+      "task_id": "W03-S080-NATIVE-SOURCE-INTEGRATION-072",
       "attempt": 1,
-      "stage": "083",
-      "started_at": "2026-12-06T06:53:53+02:00",
+      "stage": "080",
+      "started_at": "2026-12-06T08:04:27+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T08:00:30+02:00",
-      "latest_progress": "A بدأ مراجعة مصدر S080 task repo/replay 069، B بدأ مراجعة مستقلة لتصحيحات scheduler 070، C بدأ إعادة أساس modules S080 071، ووجّهته لتحديث main من 3175 إلى 1a3b قبل التسليم. لم يرد Lead على القرارات؛ handoff الصفحة أُعلن في #41، ولا tests.",
+      "observed_at": "2026-12-06T08:04:27+02:00",
+      "latest_progress": "A راجعت ملفات task S080 وأكدت إمكان إدخال baseline جزئي بعد غياب blockers بالموديلات/repository (لكن لا store/UI/migration/adaptor). C سلّمت commit rebase 9bbc4e0 على 977 مع نفس 4 المسارات فقط. B راجعت S079: candidate good with worker cancellation side-effect limitation, no main baseline. أقررت مسارات report_metadata/extension_bundle لـW04 في checkpoint.",
       "task_ar": "مراجعة projection المعتمد ثم تمرير filters المعلنة وعرض detail/summary عبر read mask الحالي، وإضافة regressions للصفحة.",
       "owned_paths": [
-        "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
-        "packages/ventio_native_client/test/application_builder/stage083_report_detail_preview_test.dart"
+        "packages/ventio_native_client/lib/src/tasks/local_task_models.dart",
+        "packages/ventio_native_client/lib/src/tasks/local_task_repository.dart",
+        "packages/ventio_native_client/lib/src/tasks/local_task_service.dart",
+        "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart"
       ]
     },
     "developers": [
       {
         "slot": 1,
         "id": "/root/wave03_preflight_a",
-        "status": "ACTIVE",
+        "status": "WAITING",
         "task_id": "W03-S080-LOCAL-TASK-REVIEW-069",
         "attempt": 1,
         "stage": "080",
@@ -57,11 +59,11 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:00:30+02:00",
+        "observed_at": "2026-12-06T08:04:27+02:00",
         "task_ar": "نقل فحوص الهوية والصلاحية العامة قبل استعلام instance لتقليل إفشاء وجود المعرف؛ بلا تشغيل.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "بدأت مراجعة read-only لمكونات local task وcommit 62a925a8؛ لا تعديل/فحوص.",
+        "latest_progress": "انتهت المراجعة 08:03:03؛ يمكن إدخال native baseline كجزء فقط؛ لا LocalExtensionStore/adapter/migration/UI، NOT_RUN.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T07:32:19+02:00",
         "delivery_sha": "82c8cebd8a71ae7e8eeb35ab04ab657a8491d4b7"
@@ -69,7 +71,7 @@
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
-        "status": "ACTIVE",
+        "status": "WAITING",
         "task_id": "W03-S079-SCHEDULER-REVIEW-070",
         "attempt": 1,
         "stage": "079",
@@ -78,9 +80,9 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:00:30+02:00",
+        "observed_at": "2026-12-06T08:04:27+02:00",
         "task_ar": "مراجعة مستقلة لمسودة page/projector والاختبارات المصدرية دون تشغيل.",
-        "latest_progress": "بدأت مراجعة مستقلة لمصدر S079 fix واختباراته في المسودة؛ لا تعديل/فحوص.",
+        "latest_progress": "انتهت المراجعة 08:02:44؛ fixes سليمة لمصدر scheduler، لكن احتمال external side effect لworker leased وغياب baseline/S078 gates.",
         "owned_paths": [
           "packages/ventio_core/test/stage077_approval_policy_test.dart"
         ],
@@ -90,7 +92,7 @@
       {
         "slot": 3,
         "id": "/root/wave03_preflight_c",
-        "status": "ACTIVE",
+        "status": "WAITING",
         "task_id": "W03-S080-TASK-SOURCE-REBASE-071",
         "attempt": 1,
         "stage": "080",
@@ -99,8 +101,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:00:30+02:00",
-        "latest_progress": "بدأت إعداد isolated fresh-main baseline لموديلات ومستودع وخدمة ومصدر اختبار S080 فقط؛ أعيد توجيهها إلى main 1a3b قبل التسليم.",
+        "observed_at": "2026-12-06T08:04:27+02:00",
+        "latest_progress": "سلّمت branch 9bbc4e0/tree 0c8053da على base 977759، 4 مسارات S080 فقط، لا فحوص/دفع.",
         "task_ar": "كتابة تصحيح adapter الإنتاجي واختبار LocalExtensionStore.tasks على المسارين المحجوزين؛ workflow target يعتمد S076.",
         "worktree": "/workspace/w03-s080-s081",
         "branch": "wave03-s080-s081",
@@ -114,13 +116,13 @@
     ],
     "owner_attention": {
       "status": "REQUIRED",
-      "stage_id": "077",
+      "stage_id": "076",
       "request_ar": "W03-S076-W04-S072-TX-PORT-026; W03-S078-JOB-HANDLER-SCOPE-001; W03-S077-TRUSTED-POLICY-SOURCE-001",
       "requested_at": "2026-12-06T07:47:16+02:00",
-      "message_ar": "قرارات Lead الثلاثة ما زالت مفتوحة في #41: API S072 transaction-aware لـS076، handler type/allowlist S078، ومصدر موثوق لـallowRequesterDecision في S077. تعليقات 7452448069، 7452449021، 7452607215."
+      "message_ar": "لا رد Lead على قرارات S076 transaction-aware S072، S078 handler scope، S077 trusted approval-policy source؛ مفصلة في #41. استمرار التنفيذ المستقل."
     },
-    "current_summary_ar": "main 1a3b2be0، registry 24؛ Wave03 ما زالت 2/8 تسليمات (S082/S083)، 77/99 إجمالاً و55/99 accepted. Page S084 handoff مدمج دون stage event. C تجهز baseline مصدر S080 partial؛ A يراجعه، B يراجع source S079. S076/S077/S078 decisions ما زالت gates.",
-    "next_step_ar": "مراجعة مستقلة لتسليمات C/B، دمج فقط مكونات source المتوافقة على fresh main مع احترام عدم التسليم قبل dependencies. متابعة قرارات Lead عبر #41. إكمال stages دون تشغيل أي اختبار أو build/verification.",
+    "current_summary_ar": "main الحالي يحمل تقرير W04 تازه؛ registry يبقى 24. Wave03 مسجلة 2/8 فقط (S082/S083)، الإجمالي 77/99 والقبول 55/99. S080 native task core 4-file source baseline تمت مراجعته من A ومهيأ لدمج جزئي. S076/S077/S078 gates ما زالت قائمة؛ S079 candidate محلي فقط.",
+    "next_step_ar": "دمج baseline native S080 الجزئي فقط على fresh main مع اختباره مكتوباً NOT_RUN ودون registry؛ إرسال release path لـW04 بعد checkpoint ناجح. متابعة قرارات Lead وreview workers. لا اعتماد كامل S080 قبل LocalExtensionStore/target adapter/migration وS076/S078.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -168,7 +170,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T08:00:30+02:00",
+      "checked_at": "2026-12-06T08:04:27+02:00",
       "open_requests": [
         {
           "id": "W03-S084-PROJECTION-SIGNATURE-040",
@@ -225,9 +227,16 @@
           "to": "Lead",
           "status": "ESCALATED_TO_LEAD",
           "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452607215"
+        },
+        {
+          "id": "W04-S085-METADATA-HANDOFF-001",
+          "from": "Wave04",
+          "to": "Wave03",
+          "status": "ACKNOWLEDGED_PATHS_RELEASED_PENDING_W04_RESERVATION",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452711778"
         }
       ],
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452651013"
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452711778"
     },
     "interruptions": [
       {
@@ -781,8 +790,8 @@
     {
       "stage_id": "080",
       "status": "BLOCKED",
-      "updated_at": "2026-12-06T08:00:30+02:00",
-      "detail": "C has authored row policy/revocation tests and replay-after-reassignment idempotency fix locally. A is reviewing current S080 task modules; C is preparing only the native task baseline on latest main. Store/composition/real target adapter and hard S076/S078 prerequisites remain; no stage delivery. Tests NOT_RUN."
+      "updated_at": "2026-12-06T08:04:27+02:00",
+      "detail": "Native task models/repository/service and repository tests are prepared on a fresh-main-based 4-path commit 9bbc4e0; A source review found no blockers in these paths. Coordinator integrating partial source. Store/composition/real target adapter/migration and S076/S078 prerequisites still absent; tests NOT_RUN."
     },
     {
       "stage_id": "081",
@@ -2454,14 +2463,15 @@
       "agent_id": "/root/wave03_preflight_a",
       "assignment_at": null,
       "start_at": "2026-12-06T08:00:13+02:00",
-      "delivery_at": null,
-      "review_at": null,
+      "delivery_at": "2026-12-06T08:03:03+02:00",
+      "review_at": "2026-12-06T08:03:03+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T08:00:30+02:00",
+      "observed_at": "2026-12-06T08:04:27+02:00",
       "base_sha": "62a925a8060c681e0a2234458d8d7212344f173c",
       "owned_paths": [],
-      "disposition": "READ_ONLY_REVIEW_ACTIVE",
-      "task_ar": "مراجعة S080 native models/repo/service/tests باستثناء Core workflow؛ لا تعديل أو تشغيل."
+      "disposition": "READ_ONLY_REVIEW_PASSED_PARTIAL_SOURCE_ONLY",
+      "task_ar": "مراجعة S080 native models/repo/service/tests باستثناء Core workflow؛ لا تعديل أو تشغيل.",
+      "evidence": "A reviewed task model/repo/service/test commits excluding S076 Core: txn-bound permission/target checks, CAS + audit atomicity and replay fix sound; source paths can be a partial baseline. Store/composition/real adapter/migration absent; tests NOT_RUN."
     },
     {
       "task_id": "W03-S079-SCHEDULER-REVIEW-070",
@@ -2470,14 +2480,15 @@
       "agent_id": "/root/wave03_preflight_b",
       "assignment_at": null,
       "start_at": "2026-12-06T08:00:19+02:00",
-      "delivery_at": null,
-      "review_at": null,
+      "delivery_at": "2026-12-06T08:02:44+02:00",
+      "review_at": "2026-12-06T08:02:44+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T08:00:30+02:00",
+      "observed_at": "2026-12-06T08:04:27+02:00",
       "base_sha": "488825ff780cf827a0809b8991811bc5b11165ca",
       "owned_paths": [],
-      "disposition": "READ_ONLY_REVIEW_ACTIVE",
-      "task_ar": "مراجعة independently S079 generation replacement/cancel and evidence; no checks."
+      "disposition": "READ_ONLY_REVIEW_COMPLETE_WITH_WORKER_CANCELLATION_LIMIT",
+      "task_ar": "مراجعة independently S079 generation replacement/cancel and evidence; no checks.",
+      "evidence": "B verified replace/cancel fixes and tests; noted leased worker may perform external side effect before lost-lease CAS. Requires transactional/idempotent handler constraints or pre-handler cancellation cooperation; S079 source remains absent on main, S078 blocks delivery. NOT_RUN."
     },
     {
       "task_id": "W03-S080-TASK-SOURCE-REBASE-071",
@@ -2486,19 +2497,43 @@
       "agent_id": "/root/wave03_preflight_c",
       "assignment_at": null,
       "start_at": "2026-12-06T08:00:27+02:00",
-      "delivery_at": null,
-      "review_at": null,
+      "delivery_at": "2026-12-06T08:02:19+02:00",
+      "review_at": "2026-12-06T08:02:19+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T08:00:30+02:00",
-      "base_sha": "1a3b2be0ac9e0bab744cd40af5c907997d729813",
+      "observed_at": "2026-12-06T08:04:27+02:00",
+      "base_sha": "977759389d522767f17dbd82524e79c77dcd40c8",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/tasks/local_task_models.dart",
         "packages/ventio_native_client/lib/src/tasks/local_task_repository.dart",
         "packages/ventio_native_client/lib/src/tasks/local_task_service.dart",
         "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart"
       ],
-      "disposition": "PREPARING_PARTIAL_SOURCE_BASELINE_LOCAL",
-      "task_ar": "إعادة تأسيس ملفات native S080 فقط على main حديث؛ لا integration/delivery до dependencies."
+      "disposition": "LOCAL_PARTIAL_BASELINE_READY_FOR_INTEGRATION",
+      "task_ar": "إعادة تأسيس ملفات native S080 فقط على main حديث؛ لا integration/delivery до dependencies.",
+      "delivery_sha": "9bbc4e0f0938a644918bc101a2f4117edec8e9ce",
+      "candidate_tree": "0c8053dac3e47368e0ee907fa81ffccab4ef9a48",
+      "evidence": "C rebased only 4 native task paths onto fresh main base 977759: models/repository/service/repository test; excluded core/store/composition, no tests run. A source review found no native core blockers."
+    },
+    {
+      "task_id": "W03-S080-NATIVE-SOURCE-INTEGRATION-072",
+      "attempt": 1,
+      "stage_id": "080",
+      "agent_id": "/root",
+      "assignment_at": "2026-12-06T08:04:27+02:00",
+      "start_at": "2026-12-06T08:04:27+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T08:04:27+02:00",
+      "base_sha": "efc63a48fac29a490bf86ace3202c59f0571cbff",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/tasks/local_task_models.dart",
+        "packages/ventio_native_client/lib/src/tasks/local_task_repository.dart",
+        "packages/ventio_native_client/lib/src/tasks/local_task_service.dart",
+        "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart"
+      ],
+      "disposition": "INTEGRATION_REVIEW_PENDING",
+      "task_ar": "مراجعة وإدخال baseline جزئي لـS080 native task source على main حديث؛ لا stage delivery."
     }
   ],
   "stage_times": {},
@@ -3341,9 +3376,7 @@
         "packages/ventio_native_client/test/records/stage082_local_multiple_currency_service_test.dart",
         "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart",
         "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart",
-        "packages/ventio_core/lib/src/metadata.dart",
-        "packages/ventio_core/lib/src/report_metadata.dart",
-        "packages/ventio_core/lib/src/extension_bundle.dart"
+        "packages/ventio_core/lib/src/metadata.dart"
       ],
       "state": "ACTIVE"
     },
@@ -3471,6 +3504,15 @@
         "packages/ventio_native_client/test/application_builder/stage083_report_detail_preview_test.dart"
       ],
       "state": "ACTIVE"
+    },
+    {
+      "task_id": "W03-S085-METADATA-RELEASE-072",
+      "stage_id": "085",
+      "paths": [
+        "packages/ventio_core/lib/src/report_metadata.dart",
+        "packages/ventio_core/lib/src/extension_bundle.dart"
+      ],
+      "state": "RELEASED"
     }
   ],
   "test_inventory_summary": {
