@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T06:01:47+02:00",
+  "updated_at": "2026-12-06T06:12:17+02:00",
   "candidate": {
-    "sha": "5cf77b85400cea87a38423d0a49db0b978201eba",
-    "tree": "b7c23dddc0dc0a6029ffca6a40d532427dcd8ba8"
+    "sha": "f1b23328d6c8db16cd232a0e3e39d95a52539d65",
+    "tree": "585e87600672cefa2e2e2850a4261ec30d842793"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "5cf77b85400cea87a38423d0a49db0b978201eba",
-    "candidate_tree": "b7c23dddc0dc0a6029ffca6a40d532427dcd8ba8",
+    "candidate_sha": "f1b23328d6c8db16cd232a0e3e39d95a52539d65",
+    "candidate_tree": "585e87600672cefa2e2e2850a4261ec30d842793",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T06:01:47+02:00",
+    "as_of": "2026-12-06T06:12:17+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T04:55:12+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T06:01:47+02:00",
-      "latest_progress": "B завершил read-only source review commits a7709c84 + 4e648525 в 06:01:08+02: все найденные blockers исправлены; оставшаяся الملاحظة غير حاجبة هي أن اختبار حد 10k يحاكي exact ArgumentError. المصدر الآن ready to port to fresh main, ولا فحوص تشغيلية.",
+      "observed_at": "2026-12-06T06:12:17+02:00",
+      "latest_progress": "B سحب ملاحظة currency/CORE06 بعد إثبات أنها من worktree غير مطابق. مصدر f8d9b444 يثبت S083-CORE03 typed money policy وCORE07 ID join، دون CORE06؛ no saved-report money gap under S083 roadmap. المستقل لم يجد blockers أخرى.",
       "task_ar": "مراجعة ودمج مصدر S083 بناء على تقرير العامل B؛ لا تشغيل.",
       "owned_paths": [
         "packages/ventio_core/lib/src/report_metadata.dart",
@@ -75,7 +75,7 @@
         "slot": 2,
         "id": "/root/wave03_preflight_b",
         "status": "WAITING",
-        "task_id": "W03-S083-MAIN-INTEGRATION-WAIT-016",
+        "task_id": "W03-S083-POST-INTEGRATION-REVIEW-WAIT-019",
         "attempt": 1,
         "stage": "083",
         "started_at": null,
@@ -83,9 +83,9 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T06:01:47+02:00",
-        "task_ar": "انتظار تكامل S083 على main لعمل مراجعة نهائية مستقلة فقط؛ لا فحوص.",
-        "latest_progress": "أنهى المراجعة 05:54:48 للمصدر الأول و06:01:08 للنسخة المصححة؛ لا blockers متبقية، no checks. ينتظر commit التكامل على main.",
+        "observed_at": "2026-12-06T06:12:17+02:00",
+        "task_ar": "انتظار دمج source على main لمراجعة نهائية بعد الدمج؛ no checks.",
+        "latest_progress": "سحب blocker CORE06 في 06:12:17+02؛ بيّن أنه خطأ اختيار source، وتم التحقق من object f8d9b444. لا blockers صحيحة أو checks.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T04:49:01+02:00",
         "delivery_sha": "6cff0a8a1302b430c59a2621b7cc9ecb9ca89fa0"
@@ -119,8 +119,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "قرار Lead مطلوب لتخصيص واجهة تنفيذ S072 داخل transaction لأن Wave04 تملك local_record_repository.dart ضمن S098. لم يصل قرار عند قراءة issue #41 في 04:29:22+02؛ يستمر العمل المستقل."
     },
-    "current_summary_ar": "مراجعة B للمصدر المصحح اجتازت sort summary، snapshot filters، رفض currency/null، وتطبيع حد المرشحين الخام. مصدر S083 مراجع وجاهز للدمج لكن التزاماته موجودة على فرع يحتوي أيضاً S078/S079؛ أبدأ نقل S083 فقط على latest main 5cf77b85. لا تسليم registry حتى المرشح المتكامل.",
-    "next_step_ar": "إنشاء فرع integration fresh من 5cf77b85، نقل S083 commits فقط، وإضافة wired adapter إلى store دون تغييرات مراحل أخرى؛ ثم مراجعة وregistry.",
+    "current_summary_ar": "مراجعة S083-only على المرشح f8d9b444 اجتازت المصدر. ملاحظة المراجع عن CORE06 سُحبت بعد مطابقة object، ولا تتطلب تغييرات. دمج source onto main يبدأ الآن؛ لا delivery event حتى إتمام المراجعة/الدمج.",
+    "next_step_ar": "دمج مرشح S083 مع أحدث main f1b23328، ثم source-review بعد الدمج وتسجيل registry event إذا بقيت المسارات والتبعيات سليمة.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -168,28 +168,21 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T06:01:47+02:00",
+      "checked_at": "2026-12-06T06:12:17+02:00",
       "open_requests": [
         {
           "id": "W04-S087-S083-RESULT-CONTEXT-001",
           "from": "Wave04",
           "to": "Wave03",
           "status": "ACKNOWLEDGED",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451029420"
-        },
-        {
-          "id": "W04-S084-S083-DETAIL-ROWS-001",
-          "from": "Wave04",
-          "to": "Wave03",
-          "status": "ACKNOWLEDGED",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450522421"
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451046765"
         },
         {
           "id": "W04-S085-DETAIL-BOUND-001",
           "from": "Wave04",
           "to": "Wave03",
           "status": "ACKNOWLEDGED",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450978682"
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451072188"
         }
       ],
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451072188"
@@ -397,7 +390,7 @@
         "state": "ACTIVE"
       }
     ],
-    "observed_at": "2026-12-06T06:01:47+02:00",
+    "observed_at": "2026-12-06T06:12:17+02:00",
     "tasks": [
       {
         "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
@@ -611,6 +604,32 @@
         "integration_at": null,
         "evidence": "a7709c841c1068f09e024bea8cf585e50b7cdc71;4e648525e6045284d7a9b1011db459eb773207a2",
         "disposition": "SOURCE_REVIEW_PASSED_NO_BLOCKERS"
+      },
+      {
+        "task_id": "W03-S083-FRESH-MAIN-REVIEW-017",
+        "attempt": 1,
+        "stage_id": "083",
+        "agent_id": "/root/wave03_preflight_b",
+        "assignment_at": null,
+        "start_at": "2026-12-06T06:04:29+02:00",
+        "delivery_at": "2026-12-06T06:09:18+02:00",
+        "review_at": "2026-12-06T06:12:17+02:00",
+        "integration_at": null,
+        "evidence": "f8d9b4445774cfd6b829b1507acbaec11c4273c1; CORE06 money blocker retracted after reviewer verified it belonged to worktree afceb0ab, not this immutable candidate.",
+        "disposition": "SOURCE_REVIEW_PASSED_NO_BLOCKERS"
+      },
+      {
+        "task_id": "W03-S083-REVIEW-EVIDENCE-RECONCILE-018",
+        "attempt": 1,
+        "stage_id": "083",
+        "agent_id": "/root/wave03_preflight_b",
+        "assignment_at": null,
+        "start_at": "2026-12-06T06:09:18+02:00",
+        "delivery_at": "2026-12-06T06:12:17+02:00",
+        "review_at": "2026-12-06T06:12:17+02:00",
+        "integration_at": null,
+        "evidence": "f8d9b4445774cfd6b829b1507acbaec11c4273c1; corrected source selection error: CORE06 arose in afceb0ab different worktree.",
+        "disposition": "REVIEW_EVIDENCE_RECONCILED_NO_BLOCKERS"
       }
     ],
     "stage_status": [
@@ -659,8 +678,8 @@
       {
         "stage_id": "083",
         "status": "AUDITING",
-        "updated_at": "2026-12-06T06:01:47+02:00",
-        "detail": "Coordinator commits a7709c84 + 4e648525 passed Worker B read-only source review; no remaining blockers in reviewed fixes. Independent integration of S083-only changes onto fresh main is in progress; no registry event yet."
+        "updated_at": "2026-12-06T06:12:17+02:00",
+        "detail": "Independent source review passed for f8d9b444; reviewer withdrew the CORE06 money-contract finding after proving it came from a different shared-worktree head. Typed S083 currency case is CORE03 and no saved-report money sum is required. Fresh-main integration remains."
       }
     ],
     "decision_requests": [
