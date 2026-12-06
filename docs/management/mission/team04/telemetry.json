@@ -11,7 +11,7 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T07:03:46+02:00",
+  "updated_at": "2026-12-06T07:06:23+02:00",
   "candidate": {
     "sha": "1ee24c6efa123b8b77a630572bfdb1f45f238d4b",
     "tree": "2906b38c4429c786705e83608adb0e4062dc102d"
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:03:46+02:00",
+    "as_of": "2026-12-06T07:06:23+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T06:55:20+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:03:46+02:00",
-      "latest_progress": "W04-S095-SAFE-TEXT-023 source-reviewed: hostile markup is bound as literal Text, no Image widget, and context switch hides the body. Worker delivered local commit 2859e13/tree e3078f5a; follow-up test was separately reserved as attempt 024 before further edits. S098/S089 remain active. No tests run.",
+      "observed_at": "2026-12-06T07:06:23+02:00",
+      "latest_progress": "Source-reviewed local S095 tasks 023/024 and S098 task 023; S095 hostile create/edit payload is rendered as inert Text. S098 idempotent schema and unique audit index/persistence regression are source-reviewed. Both await main integration; S095 also awaits W03 S080, S098 identity/store allocation. S089 remains active. No product tests run.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
       "assignment_at": "2026-12-06T06:55:20+02:00"
     },
@@ -45,7 +45,7 @@
       {
         "slot": 1,
         "id": "/root/w04_preflight_s095",
-        "status": "WAITING",
+        "status": "DONE",
         "task_id": "W04-S095-SAFE-TEXT-024",
         "attempt": 1,
         "stage": "095",
@@ -54,23 +54,23 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:03:46+02:00",
+        "observed_at": "2026-12-06T07:06:23+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
         "task_ar": "أضف تغطية تعرض وسوم HTML كنص خامل ولا تنفذها في تعليقات S095؛ لا تشغّل الاختبارات.",
-        "latest_progress": "Fresh task identity reserved for hostile markup edit-path regression; waiting for worker to resume after checkpoint push.",
+        "latest_progress": "Edit-path hostile text regression delivered; source review passed; NOT_RUN.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/application_runtime/local_record_comments_panel.dart",
           "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
         ],
-        "delivery_at": "2026-12-06T06:43:28+02:00",
-        "delivery_sha": "5cd3b1a20919faf47ec1d2b0adefa203f6b8da5b",
-        "delivery_tree": "2471b03c6dbb8385e60ae9da9f3fbfb0de829bbb"
+        "delivery_at": "2026-12-06T07:05:25+02:00",
+        "delivery_sha": "1617ef77d5a988a5dd0ef6a33779c482b9237986",
+        "delivery_tree": "f5741bbcbf6612e86826085fcb79d3d5c0068940"
       },
       {
         "slot": 2,
         "id": "/root/w04_preflight_s098",
-        "status": "ACTIVE",
+        "status": "DONE",
         "task_id": "W04-S098-SCHEMA-023",
         "attempt": 1,
         "stage": "098",
@@ -79,18 +79,18 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:01:22+02:00",
+        "observed_at": "2026-12-06T07:06:23+02:00",
         "worktree": "/workspace/Ventio-W04-s098-grant-boundaries",
         "branch": "wave04-s098-grant-boundaries",
         "task_ar": "أضف منشئ مخطط idempotent قابل للاستدعاء ضمن DatabaseExecutor واختبارات مصدرية للحفظ/الاستعادة؛ لا تلمس واجهة الهوية أو المخزن.",
-        "latest_progress": "Worker confirmed follow-up start and fresh-main refresh; edits confined to reserved paths.",
+        "latest_progress": "Idempotent schema/audit persistence coverage delivered; source review passed; one whitespace-only diff check, no product tests.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
           "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart"
         ],
-        "delivery_at": "2026-12-06T06:39:49+02:00",
-        "delivery_sha": "54010fdf1048b946a32947e1df7ec026ff9365cb",
-        "delivery_tree": "4eed34c5300eb2304b23f466e16a8ce0a3bdde87"
+        "delivery_at": "2026-12-06T07:04:35+02:00",
+        "delivery_sha": "445efbe0cf77a6ae458475c081f6ea356e4061a9",
+        "delivery_tree": "91af20fb1d50328dc6a0e1c8fe6205ef962104b1"
       },
       {
         "slot": 3,
@@ -130,8 +130,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "رُوجع اختبار عرض الوسوم الخبيثة في S095؛ سُجل تسليم الاختبار المحلي، وحُجزت متابعة منفصلة لاختبار التحرير.",
-    "next_step_ar": "استكمال اختبار S095 للتحرير بعد الإذن الجديد، ومراجعة تسليمي S098 وS089 عند وصولهما.",
+    "current_summary_ar": "اكتملت مراجعة مصدريّة محلية لتغطية S095 وS098؛ لم تُدمج الشيفرة ولم تُشغّل الاختبارات.",
+    "next_step_ar": "متابعة مراجعة مسارات S095/S098 قبل نقلها على main، واستلام تسليم S089؛ انتظار تكامل S080 وقرار تخصيص واجهة الهوية.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -198,7 +198,7 @@
     "observed_at": "2026-12-06T06:49:32+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T07:03:46+02:00",
+      "checked_at": "2026-12-06T07:06:23+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451887178",
       "open_requests": [
         {
@@ -1748,8 +1748,8 @@
       "agent_id": "/root/w04_preflight_s098",
       "assignment_at": "2026-12-06T07:00:08+02:00",
       "start_at": "2026-12-06T07:01:06+02:00",
-      "delivery_at": null,
-      "review_at": null,
+      "delivery_at": "2026-12-06T07:04:35+02:00",
+      "review_at": "2026-12-06T07:06:23+02:00",
       "integration_at": null,
       "observed_at": "2026-12-06T07:01:22+02:00",
       "base_sha": "66865dfec90bc24db07f1ff415214909446bc7cf",
@@ -1759,7 +1759,14 @@
         "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
         "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart"
       ],
-      "disposition": "IMPLEMENTING_RESERVED_FOLLOWUP"
+      "disposition": "SOURCE_REVIEW_PASS_LOCAL_TEST_NOT_RUN",
+      "delivery_sha": "445efbe0cf77a6ae458475c081f6ea356e4061a9",
+      "delivery_tree": "91af20fb1d50328dc6a0e1c8fe6205ef962104b1",
+      "source_path": "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
+      "source_sha": "29da552660402065ab140b2eb94231217d36e350",
+      "test_source_path": "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
+      "test_source_sha": "41f896c66d333d06e1dac44704889ec93bf1f925",
+      "detail": "Elapsed 3m29s. Existing createSchema(DatabaseExecutor) called twice within caller transaction; unique audit (grant_id, action), grant/revoke close-reopen and duplicate GRANTED denial covered. Source diff reviewed. One git diff --check whitespace-only check was run; no product tests/analyzer/formatter/build/CI. Identity/store composition pending."
     },
     {
       "task_id": "W04-S089-CROSSPLATFORM-NOREPLACE-023",
@@ -1793,8 +1800,8 @@
       "agent_id": "/root/w04_preflight_s095",
       "assignment_at": "2026-12-06T07:03:46+02:00",
       "start_at": null,
-      "delivery_at": null,
-      "review_at": null,
+      "delivery_at": "2026-12-06T07:05:25+02:00",
+      "review_at": "2026-12-06T07:06:23+02:00",
       "integration_at": null,
       "observed_at": "2026-12-06T07:03:46+02:00",
       "base_sha": "314b7cd4dccad35d2203b51582d67b2b8b2e0de8",
@@ -1804,7 +1811,14 @@
         "packages/ventio_native_client/lib/src/application_runtime/local_record_comments_panel.dart",
         "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
       ],
-      "disposition": "RESERVED_WAITING_FOR_AGENT_RESUME"
+      "disposition": "SOURCE_REVIEW_PASS_LOCAL_TEST_NOT_RUN",
+      "delivery_sha": "1617ef77d5a988a5dd0ef6a33779c482b9237986",
+      "delivery_tree": "f5741bbcbf6612e86826085fcb79d3d5c0068940",
+      "source_path": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+      "source_sha": "177773880c639f76b12c30bf0bd3c1bb1654ced8",
+      "test_source_path": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+      "test_source_sha": "177773880c639f76b12c30bf0bd3c1bb1654ced8",
+      "detail": "Start 07:04:42; delivery 07:05:25 Beirut (43s). Test covers malicious markup as exact literal Text.data after create and edit; no Image widget; switching record removes it. Panel source unchanged; W03 store/session integration pending."
     }
   ],
   "stage_times": {
@@ -2145,13 +2159,13 @@
       },
       {
         "case_id": "S095-UI-PANEL01",
-        "key": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart::renders hostile markup as inert literal text",
+        "key": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart::renders hostile markup literally after create and edit",
         "stage_id": "095",
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
-        "test_name": "renders hostile markup as inert literal text",
-        "source_sha": "d261ad67bd5b84470a1e495ddb25846d3a6e5555",
-        "source_ref": "git:2859e13b0c9dec6d3f736353bbcc5d2e841d24dc/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+        "test_name": "renders hostile markup literally after create and edit",
+        "source_sha": "177773880c639f76b12c30bf0bd3c1bb1654ced8",
+        "source_ref": "git:1617ef77d5a988a5dd0ef6a33779c482b9237986/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -2813,6 +2827,17 @@
         "source_sha": "77614620298e05c3cd45d09c5246f9f60a9233b8",
         "source_ref": "git:10b30b5ab93d2c6c0e7382fe7fef8b6c0ae126e2/packages/ventio_native_client/test/application_runtime/stage098_record_sharing_dialog_test.dart",
         "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S098-SCHEMA-PERSIST-01",
+        "key": "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart::schema initialization is idempotent and grant audit survives reopen",
+        "stage_id": "098",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
+        "test_name": "schema initialization is idempotent and grant audit survives reopen",
+        "source_sha": "41f896c66d333d06e1dac44704889ec93bf1f925",
+        "source_ref": "git:445efbe0cf77a6ae458475c081f6ea356e4061a9/packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
+        "new_or_materially_updated": true
       }
     ]
   },
@@ -3130,6 +3155,11 @@
       },
       {
         "case_id": "S089-WIN-ERROR-02",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S098-SCHEMA-PERSIST-01",
         "status": "NOT_RUN",
         "reason": "D-W02-010"
       }
