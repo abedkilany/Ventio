@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T08:35:45+02:00",
+  "updated_at": "2026-12-06T08:36:51+02:00",
   "candidate": {
     "sha": "998d935acb8880209fdcdfebd97280a46b83fc58",
     "tree": "7738fd8d85c113d2ec28e920e10d01695ff9307a"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T08:35:45+02:00",
+    "as_of": "2026-12-06T08:36:51+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T08:30:33+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T08:35:45+02:00",
-      "latest_progress": "A completed independent review of C adapter candidate 008cbc0110c7d51b14de98949ca5caf56736a470 at 08:34:04; most checks pass, but found a possible in-flight session-switch TOCTOU because identity is checked only before async permission/row-policy awaits. No transaction/session exclusion proof is available yet. Requested source-only resolution. B confirmed exact active claim 005 and is preparing fail-closed default authorization while preserving unowned store call sites; no edits confirmed yet. Fresh directives/W04 checkpoint/issue read at 08:35:45, no Lead/W04 reply.",
+      "observed_at": "2026-12-06T08:36:51+02:00",
+      "latest_progress": "Fresh main 8fdf5a0f, directives, Wave04/Wave03 claims and issue #41 reread. No Lead/W04 reply or Wave04 claim on S080 adapter paths. A review confirmed the adapter uses the supplied executor and exact row/scope/state checks but found a possible same-session TOCTOU during awaited auth/policy calls; no guarantee from transaction coordinator. Assigned bounded same-path follow-up to C: capture exact session object and fail closed if it changes before success, add an in-flight switch test and missing metadata/malformed JSON cases; escalate any need for wider identity API instead of claiming fixed.",
       "task_ar": "إصلاح projection للحقول المعلنة ومطابقة appliedFilters، وإضافة حالات انحدار للمسارات المحجوزة؛ فحص إعادة حل read mask بعد الحوار. دون تشغيل.",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/tasks/local_task_models.dart",
@@ -93,7 +93,7 @@
         "slot": 3,
         "id": "/root/wave03_preflight_c",
         "status": "WAITING",
-        "task_id": "W03-S080-TARGET-ACCESS-ADAPTER-054",
+        "task_id": "W03-S080-ADAPTER-SESSION-FIX-059",
         "attempt": 1,
         "stage": "080",
         "started_at": "2026-12-06T08:23:05+02:00",
@@ -101,9 +101,9 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:35:45+02:00",
+        "observed_at": "2026-12-06T08:36:51+02:00",
         "latest_progress": "S080 adapter delivered locally; review found a possible session-switch TOCTOU. Awaiting bounded source correction; paths remain active under the parent claim.",
-        "task_ar": "تنفيذ محول S080 مستقل للتحقق من الوصول إلى record targets ضمن executor والسياسة الحالية؛ workflow targets ترفض بأمان. كتابة اختبارات مصدرية فقط.",
+        "task_ar": "معالجة سباق تبديل الجلسة في adapter S080 وإضافة انحدار مصدرية، دون تعديل خارج المسارين المحجوزين.",
         "worktree": "/workspace/w03-s080-s081",
         "branch": "wave03-s080-s081",
         "delivery_at": "2026-12-06T06:47:58+02:00",
@@ -121,8 +121,8 @@
       "requested_at": "2026-12-06T07:47:16+02:00",
       "message_ar": "ما زالت قرارات Lead الثلاثة بشأن S076/S077/S078 مفتوحة، وأضيف طلب قرار توافق validator للحدث append-only 24 حتى يمكن تشغيل dashboard workflow. يواصل الفريق العمل المستقل."
     },
-    "current_summary_ar": "أكمل العامل A مراجعة S080، ووجد احتمال سباق تبديل الجلسة أثناء فحوص التفويض غير المتزامنة؛ لم يُدمج المحول بعد. العامل B أكد claim 005 ويستعد لفرض fail-closed authorization على queue/scheduler دون تغيير مسار التخزين غير المحجوز. لا وصول Lead/W04.",
-    "next_step_ar": "حل سباق الجلسة بإعادة تحقق/ضمان مناسب وإضافة regression source، ثم إعادة مراجعة A ودمج adapter. يواصل B تفويض S078 مع إبقاء runner غير مفعّل.",
+    "current_summary_ar": "العامل A أنهى مراجعة adapter S080 ووجد احتمال TOCTOU لتبديل الجلسة أثناء التفويض غير المتزامن. عُيّن العامل C لمعالجة التحقق من هوية الجلسة قبل النجاح واختبارات الانحدار ضمن المسارين المحجوزين. لا دمج حتى إعادة المراجعة. العامل B يعمل على fail-closed authorization في S078.",
+    "next_step_ar": "انتظار تصحيح C ومراجعة مستقلة، ثم دمج adapter إن عولجت هوية الجلسة. متابعة source fix لـS078 من B وإبقاء الاختبارات NOT_RUN.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -170,7 +170,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T08:35:45+02:00",
+      "checked_at": "2026-12-06T08:36:51+02:00",
       "open_requests": [
         {
           "id": "W03-S084-PROJECTION-SIGNATURE-040",
@@ -2680,9 +2680,30 @@
         "packages/ventio_native_client/lib/src/tasks/local_task_target_access_adapter.dart",
         "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart"
       ],
-      "disposition": "SOURCE_REVIEW_FOUND_SESSION_SWITCH_TOCTOU_CONCERN",
+      "disposition": "SOURCE_REVIEW_COMPLETE_SESSION_SWITCH_TOCTOU_CONCERN",
       "evidence": "Reviewed exact C candidate 008cbc0110c7d51b14de98949ca5caf56736a470, tree 3eea61eff95e736172e06b378b06a4f935f01783; exact adapter/test paths only. Current-user check occurs before awaited permission and row-policy checks; no guarantee found that coordinator excludes session switching. Missing inactive/missing schema, malformed target JSON and in-flight session-switch regression coverage. Other exact identity/scope/state/policy checks are source-correct. No checks run.",
       "duration_seconds": 97
+    },
+    {
+      "task_id": "W03-S080-ADAPTER-SESSION-FIX-059",
+      "attempt": 1,
+      "stage_id": "080",
+      "agent_id": "/root/wave03_preflight_c",
+      "assignment_at": "2026-12-06T08:36:51+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T08:36:51+02:00",
+      "base_sha": "008cbc0110c7d51b14de98949ca5caf56736a470",
+      "candidate_sha": "008cbc0110c7d51b14de98949ca5caf56736a470",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/tasks/local_task_target_access_adapter.dart",
+        "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart"
+      ],
+      "parent_claim_id": "W03-S080-TARGET-ACCESS-ADAPTER-054",
+      "disposition": "ASSIGNED_WAITING_FOR_WORKER_ACK",
+      "evidence": "Fresh main 8fdf5a0f, latest Wave04 claims and issue #41 read; no cross-team overlap on the exact two paths. A review 08:32:27–08:34:04 found identity checked only before awaited auth/policy operations. Requested exact-session snapshot/fail-closed recheck before success, in-flight session-switch test, plus inactive/missing schema and malformed JSON coverage. Must report if existing interface cannot safely enforce; no cross-claim edits and no checks."
     }
   ],
   "stage_times": {},
