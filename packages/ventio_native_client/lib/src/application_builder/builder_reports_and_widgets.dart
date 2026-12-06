@@ -5,6 +5,7 @@ import '../application_manager/host_extension_packages.dart';
 import '../application_manager/local_extension_store.dart';
 import '../application_runtime/runtime_presentation_support.dart'
     show RuntimeLocalOnlyNotice, runtimeDisplayValue;
+import '../platform/applications/local_sample_report_service.dart';
 import '../platform/localization/app_localization.dart';
 import 'builder_support.dart';
 
@@ -22,6 +23,168 @@ class BuilderExtensionFormValues {
   final String description;
   final String version;
   final Map<String, String> dependencies;
+}
+
+/// One safe row projected from the S083 detail result shape.
+class BuilderReportDetailRow {
+  const BuilderReportDetailRow({required this.recordId, required this.values});
+
+  final String recordId;
+  final Map<String, Object?> values;
+}
+
+/// Projects the one authorized S083 result shape to its matching definition.
+/// Detail fields are rechecked against source and current field permissions;
+/// summary groups are restricted to the definition's aggregate IDs.
+class BuilderReportResultProjection {
+  const BuilderReportResultProjection._({
+    required this.rows,
+    required this.groups,
+    required this.appliedFilters,
+  });
+
+  static const int maximumRows = 1000;
+  static const int maximumFields = 32;
+
+  final List<BuilderReportDetailRow> rows;
+  final List<LocalSampleReportGroup> groups;
+  final Map<String, Object?> appliedFilters;
+
+  static BuilderReportResultProjection project({
+    required String moduleId,
+    required ReportDefinition report,
+    required LocalSampleReportResult result,
+    required Set<String> sourceScalarFields,
+    required Set<String> permittedFields,
+  }) {
+    if (result.moduleId != moduleId ||
+        result.reportId != report.id ||
+        result.rowCount < 0 ||
+        result.rowCount > maximumRows ||
+        report.filterFields.any(
+          (field) =>
+              !sourceScalarFields.contains(field) ||
+              !permittedFields.contains(field),
+        ) ||
+        result.appliedFilters.keys.any(
+          (field) => !report.filterFields.contains(field),
+        ) ||
+        result.appliedFilters.values.any(!_isSupportedFilterValue)) {
+      throw const FormatException('The report result does not match its definition.');
+    }
+
+    if (report.reportType == 'detail') {
+      final detailFields = report.detailFields;
+      if (detailFields.isEmpty ||
+          detailFields.length > maximumFields ||
+          detailFields.toSet().length != detailFields.length ||
+          detailFields.any((field) => field.trim().isEmpty) ||
+          detailFields.any(
+            (field) =>
+                !sourceScalarFields.contains(field) ||
+                !permittedFields.contains(field),
+          ) ||
+          report.aggregates.isNotEmpty ||
+          report.groupBy != null ||
+          (report.sortBy != null && !detailFields.contains(report.sortBy)) ||
+          result.groups.isNotEmpty ||
+          result.rows.length != result.rowCount ||
+          result.rows.length > maximumRows) {
+        throw const FormatException('The detail report shape is not supported.');
+      }
+
+      final allowedFields = detailFields
+          .where(permittedFields.contains)
+          .toSet();
+      final recordIds = <String>{};
+      final projectedRows = <BuilderReportDetailRow>[];
+      for (final row in result.rows) {
+        if (row.recordId.isEmpty || !recordIds.add(row.recordId)) {
+          throw const FormatException('The detail report row identity is invalid.');
+        }
+        if (row.values.keys.any((field) => !allowedFields.contains(field))) {
+          throw const FormatException(
+            'The detail result contains an undeclared or restricted field.',
+          );
+        }
+        for (final value in row.values.values) {
+          if (!_isSupportedResultValue(value)) {
+            throw const FormatException('The detail report value is invalid.');
+          }
+        }
+        projectedRows.add(
+          BuilderReportDetailRow(
+            recordId: row.recordId,
+            values: Map.unmodifiable(row.values),
+          ),
+        );
+      }
+      return BuilderReportResultProjection._(
+        rows: List.unmodifiable(projectedRows),
+        groups: const [],
+        appliedFilters: Map.unmodifiable(result.appliedFilters),
+      );
+    }
+
+    if (report.reportType != 'summary' ||
+        report.detailFields.isNotEmpty ||
+        report.aggregates.isEmpty ||
+        report.aggregates.length > ReportDefinition.maxAggregates ||
+        result.rows.isNotEmpty ||
+        result.groups.length > maximumRows) {
+      throw const FormatException('The summary report shape is not supported.');
+    }
+    final aggregateIds = report.aggregates.map((aggregate) => aggregate.id).toSet();
+    if (aggregateIds.length != report.aggregates.length) {
+      throw const FormatException('The summary aggregate identities are invalid.');
+    }
+    final summaryFields = <String>{
+      if (report.groupBy != null) report.groupBy!,
+      for (final aggregate in report.aggregates)
+        if (aggregate.field != null) aggregate.field!,
+    };
+    if (summaryFields.any(
+      (field) =>
+          !sourceScalarFields.contains(field) || !permittedFields.contains(field),
+    )) {
+      throw const FormatException('The summary binds an unavailable source field.');
+    }
+    final projectedGroups = <LocalSampleReportGroup>[];
+    for (final group in result.groups) {
+      if (group.aggregates.keys.toSet().length != aggregateIds.length ||
+          !group.aggregates.keys.toSet().containsAll(aggregateIds) ||
+          !_isSupportedResultValue(group.key) ||
+          group.aggregates.values.any((value) => !_isSupportedResultValue(value))) {
+        throw const FormatException('The summary result group is invalid.');
+      }
+      projectedGroups.add(
+        LocalSampleReportGroup(
+          key: group.key,
+          aggregates: Map.unmodifiable(group.aggregates),
+        ),
+      );
+    }
+    return BuilderReportResultProjection._(
+      rows: const [],
+      groups: List.unmodifiable(projectedGroups),
+      appliedFilters: Map.unmodifiable(result.appliedFilters),
+    );
+  }
+
+  static bool _isSupportedFilterValue(Object? value) =>
+      value is String || value is bool || value is int ||
+      value is double && value.isFinite;
+
+  static bool _isSupportedResultValue(Object? value) =>
+      value == null ||
+      value is String ||
+      value is bool ||
+      value is int ||
+      value is BigInt ||
+      value is AggregateDecimal ||
+      value is MoneyAmount ||
+      value is DateTime ||
+      value is double && value.isFinite;
 }
 
 class BuilderReportBuilderDialog extends StatefulWidget {
@@ -46,7 +209,16 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
   String? _docType;
   String? _filter;
   String? _group;
-  String? _sum;
+  final Set<String> _sumFields = {};
+  String _reportType = 'summary';
+  final Set<String> _selectedDetailFields = {};
+  String? _detailFieldsError;
+  String? _summaryFieldsError;
+
+  static const int _maximumDetailFields =
+      ReportDefinition.maxDetailFields;
+  static const int _maximumSummaryAggregates = 8;
+  static const int _maximumSummarySumFields = _maximumSummaryAggregates - 1;
 
   @override
   void initState() {
@@ -70,36 +242,54 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
 
   void _save() {
     if (!_formKey.currentState!.validate()) return;
+    if (_reportType == 'detail' && _selectedDetailFields.isEmpty) {
+      setState(() => _detailFieldsError = 'Choose at least one detail field.');
+      return;
+    }
     final id = _id.text.trim();
     final slug = widget.moduleId.toLowerCase().replaceAll(
       RegExp(r'[^a-z0-9]+'),
       '_',
     );
     final key = 'extension.$slug.report.$id';
-    final aggregates = <Map<String, dynamic>>[
-      {
-        'id': 'row_count',
-        'operation': 'count',
-        'label': 'Count',
-        'labelKey': '$key.row_count',
-      },
-      if (_sum != null)
-        {
-          'id': 'sum_total',
-          'operation': 'sum',
-          'field': _sum,
-          'label': 'Total',
-          'labelKey': '$key.sum_total',
-        },
-    ];
+    final selectedSumFields = _fields
+        .where((field) => _sumFields.contains(field['name']))
+        .toList(growable: false);
+    final aggregates = _reportType == 'summary'
+        ? <Map<String, dynamic>>[
+            {
+              'id': 'row_count',
+              'operation': 'count',
+              'label': 'Count',
+              'labelKey': '$key.row_count',
+            },
+            for (var index = 0; index < selectedSumFields.length; index++)
+              {
+                'id': 'sum_${index + 1}',
+                'operation': 'sum',
+                'field': selectedSumFields[index]['name'],
+                'label': 'Total ${selectedSumFields[index]['label']}',
+                'labelKey': '$key.sum_${index + 1}',
+              },
+          ]
+        : <Map<String, dynamic>>[];
+    final detailFields = _reportType == 'detail'
+        ? _fields
+              .map((field) => field['name'] as String)
+              .where(_selectedDetailFields.contains)
+              .toList(growable: false)
+        : <String>[];
     Navigator.pop(context, <String, dynamic>{
       'id': id,
       'docType': _docType,
       'label': _label.text.trim(),
       'labelKey': key,
+      'reportType': _reportType,
+      'detailFields': detailFields,
       if (_filter != null) 'filters': [_filter!],
-      if (_group != null) 'groupBy': _group,
-      if (_sum != null) 'sortBy': 'sum_total',
+      if (_reportType == 'summary' && _group != null) 'groupBy': _group,
+      if (_reportType == 'summary' && selectedSumFields.isNotEmpty)
+        'sortBy': 'sum_1',
       'descending': true,
       'aggregates': aggregates,
     });
@@ -154,7 +344,29 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
                   _docType = value;
                   _filter = null;
                   _group = null;
-                  _sum = null;
+                  _sumFields.clear();
+                  _summaryFieldsError = null;
+                  _selectedDetailFields.clear();
+                  _detailFieldsError = null;
+                }),
+              ),
+              DropdownButtonFormField<String>(
+                key: const ValueKey('reportType'),
+                initialValue: _reportType,
+                decoration: const InputDecoration(labelText: 'Report type'),
+                items: const [
+                  DropdownMenuItem(
+                    value: 'detail',
+                    child: Text('Detail rows'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'summary',
+                    child: Text('Summary'),
+                  ),
+                ],
+                onChanged: (value) => setState(() {
+                  _reportType = value ?? 'summary';
+                  _detailFieldsError = null;
                 }),
               ),
               _fieldDropdown(
@@ -163,19 +375,16 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
                 (value) => _filter = value,
                 nullable: true,
               ),
-              _fieldDropdown(
-                'native.ui.group_by_field',
-                _group,
-                (value) => _group = value,
-                nullable: true,
-              ),
-              _fieldDropdown(
-                'native.ui.sum_numeric_field',
-                _sum,
-                (value) => _sum = value,
-                numericOnly: true,
-                nullable: true,
-              ),
+              if (_reportType == 'summary') ...[
+                _fieldDropdown(
+                  'native.ui.group_by_field',
+                  _group,
+                  (value) => _group = value,
+                  nullable: true,
+                ),
+                _summarySumFieldPicker(),
+              ],
+              if (_reportType == 'detail') _detailFieldPicker(),
             ],
           ),
         ),
@@ -202,12 +411,13 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
   }) {
     final fields = _fields
         .where(
-          (field) =>
-              !numericOnly ||
-              const {'integer', 'decimal'}.contains(field['type']),
+          (field) => field['type'] != 'currency' &&
+              (!numericOnly ||
+                  const {'integer', 'decimal'}.contains(field['type'])),
         )
         .toList();
     return DropdownButtonFormField<String>(
+      key: ValueKey('field.$key'),
       initialValue: value,
       decoration: InputDecoration(labelText: context.ventioText(key)),
       items: [
@@ -224,6 +434,87 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
         ),
       ],
       onChanged: update,
+    );
+  }
+
+  Widget _summarySumFieldPicker() {
+    final fields = _fields
+        .where((field) => const {'integer', 'decimal'}.contains(field['type']))
+        .toList(growable: false);
+    return InputDecorator(
+      decoration: InputDecoration(
+        labelText: 'Additional sums (count plus up to $_maximumSummarySumFields)',
+        errorText: _summaryFieldsError,
+      ),
+      child: Wrap(
+        spacing: 8,
+        children: [
+          for (final field in fields)
+            FilterChip(
+              key: ValueKey('summarySum.${field['name']}'),
+              label: Text(field['label'] as String),
+              selected: _sumFields.contains(field['name']),
+              onSelected: (selected) {
+                final name = field['name'] as String;
+                if (selected && _sumFields.length >= _maximumSummarySumFields) {
+                  setState(
+                    () => _summaryFieldsError =
+                        'A summary can contain at most $_maximumSummaryAggregates aggregates.',
+                  );
+                  return;
+                }
+                setState(() {
+                  if (selected) {
+                    _sumFields.add(name);
+                  } else {
+                    _sumFields.remove(name);
+                  }
+                  _summaryFieldsError = null;
+                });
+              },
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _detailFieldPicker() {
+    final fields = _fields;
+    return InputDecorator(
+      decoration: InputDecoration(
+        labelText: 'Detail fields (up to $_maximumDetailFields)',
+        errorText: _detailFieldsError,
+      ),
+      child: Wrap(
+        spacing: 8,
+        children: [
+          for (final field in fields)
+            FilterChip(
+              key: ValueKey('detailField.${field['name']}'),
+              label: Text(field['label'] as String),
+              selected: _selectedDetailFields.contains(field['name']),
+              onSelected: (selected) {
+                final name = field['name'] as String;
+                if (selected &&
+                    _selectedDetailFields.length >= _maximumDetailFields) {
+                  setState(
+                    () => _detailFieldsError =
+                        'Choose no more than $_maximumDetailFields fields.',
+                  );
+                  return;
+                }
+                setState(() {
+                  if (selected) {
+                    _selectedDetailFields.add(name);
+                  } else {
+                    _selectedDetailFields.remove(name);
+                  }
+                  _detailFieldsError = null;
+                });
+              },
+            ),
+        ],
+      ),
     );
   }
 }
