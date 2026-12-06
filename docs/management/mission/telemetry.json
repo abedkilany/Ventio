@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T03:03:56+02:00",
+  "updated_at": "2026-12-06T03:04:17+02:00",
   "candidate": {
-    "sha": "eea94cce489003e1bfd4dce25833a70f813cd21b",
-    "tree": ""
+    "sha": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
+    "tree": "0a500688d90a4595153e675cb63ccc3e8499991e"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "eea94cce489003e1bfd4dce25833a70f813cd21b",
-    "candidate_tree": "",
+    "candidate_sha": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
+    "candidate_tree": "0a500688d90a4595153e675cb63ccc3e8499991e",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T03:03:56+02:00",
+    "as_of": "2026-12-06T03:04:17+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,7 +36,7 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T03:03:56+02:00",
+      "observed_at": "2026-12-06T03:04:17+02:00",
       "latest_progress": "Fresh read on main eea94cce: directives D-PAR-001/D-PAR-002 unchanged, Wave04 claims remain disjoint, registry revision 22 still has no S079 event. Exact S078/S079 DB/startup paths are now separately reserved to Coordinator for migration and foreground lifecycle wiring; worker A source is source-reviewed, tests NOT_RUN.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
       "owned_paths": [
