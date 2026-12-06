@@ -11,7 +11,7 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T07:17:47+02:00",
+  "updated_at": "2026-12-06T07:19:20+02:00",
   "candidate": {
     "sha": "f7c5c6b925ef9eb1057ed0320bd0e9eb547f52e3",
     "tree": "cbcd4056bd30e396786e956de593e2bab62a3acd"
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:17:47+02:00",
+    "as_of": "2026-12-06T07:19:20+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T07:15:41+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:17:47+02:00",
-      "latest_progress": "Integrated S084 builder/projection + authored test source on main in f7c5c6b (tree cbcd4056) under reserved task 033; no delivery event. Sent reachable refs to Wave03 at #7452169226. Cross-review found S095 page/store/auth integration gaps; S098 review still in progress. No tests run.",
+      "observed_at": "2026-12-06T07:19:20+02:00",
+      "latest_progress": "Wave03 confirmed S084 source fetch on main at #7452179892. Cross-review found a concrete S098 fail-closed bug: zone-less parseable expiry may admit duplicate grant; revoke also lacks affected-row check. Reserved correction task 034 on exact source/test paths. S095 store/page integration remains blocked on W03 S080.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
       "assignment_at": "2026-12-06T07:15:41+02:00"
     },
@@ -45,21 +45,24 @@
       {
         "slot": 1,
         "id": "/root/w04_preflight_s095",
-        "status": "ACTIVE",
-        "task_id": "W04-S098-REVIEW-S095-029",
+        "status": "WAITING",
+        "task_id": "W04-S098-EXPIRY-CORRECT-034",
         "attempt": 1,
         "stage": "098",
-        "assignment_at": "2026-12-06T07:12:47+02:00",
+        "assignment_at": "2026-12-06T07:19:20+02:00",
         "started_at": null,
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:17:47+02:00",
+        "observed_at": "2026-12-06T07:19:20+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
         "task_ar": "Review S098 grant repository/schema, transaction boundaries, unique audit index, and NOT_RUN tests read-only. Return source gaps/integration blockers; no edits/checks.",
-        "latest_progress": "Read-only S098 cross-review in progress.",
-        "owned_paths": [],
+        "latest_progress": "Reserved source correction from independent review; waiting for agent start after checkpoint.",
+        "owned_paths": [
+          "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
+          "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart"
+        ],
         "delivery_at": "2026-12-06T07:05:25+02:00",
         "delivery_sha": "1617ef77d5a988a5dd0ef6a33779c482b9237986",
         "delivery_tree": "f5741bbcbf6612e86826085fcb79d3d5c0068940"
@@ -67,20 +70,20 @@
       {
         "slot": 2,
         "id": "/root/w04_preflight_s098",
-        "status": "DONE",
-        "task_id": "W04-S095-REVIEW-098-030",
+        "status": "WAITING",
+        "task_id": "W04-S098-IDENTITY-DECISION-WAIT-036",
         "attempt": 1,
-        "stage": "095",
-        "assignment_at": "2026-12-06T07:12:47+02:00",
+        "stage": "098",
+        "assignment_at": "2026-12-06T07:19:20+02:00",
         "started_at": null,
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:17:47+02:00",
+        "observed_at": "2026-12-06T07:19:20+02:00",
         "worktree": "/workspace/Ventio-W04-s098-grant-boundaries",
         "branch": "wave04-s098-grant-boundaries",
-        "task_ar": "Review S095 model/repository/panel/page/test source refs read-only; focus record scope, actor/current-session checks, safe rendering, archive/store integration gaps. No edits/checks.",
-        "latest_progress": "Cross-review surfaced stale repository source and missing store/session/archive integration; no edits/checks.",
+        "task_ar": "انتظار قرار Lead بشأن تخصيص واجهة الهوية المشتركة لـ S098؛ لا تعديل قبل القرار.",
+        "latest_progress": "Read-only S095 review complete; next action waits for Lead allocation on issue #41 comment 7451867611.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T07:15:32+02:00",
         "delivery_sha": "445efbe0cf77a6ae458475c081f6ea356e4061a9",
@@ -89,20 +92,20 @@
       {
         "slot": 3,
         "id": "/root/w04_preflight_reports",
-        "status": "DONE",
-        "task_id": "W04-S084-API-REVIEW-031",
+        "status": "WAITING",
+        "task_id": "W04-S084-PAGE-REVIEW-035",
         "attempt": 1,
         "stage": "084",
-        "assignment_at": "2026-12-06T07:12:47+02:00",
+        "assignment_at": "2026-12-06T07:19:20+02:00",
         "started_at": null,
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:17:47+02:00",
+        "observed_at": "2026-12-06T07:19:20+02:00",
         "worktree": "/workspace/Ventio-W04-s089-atomic",
         "branch": "wave04-s089-atomic-publish",
-        "task_ar": "Independently review S084 projection API and page handoff against S083 contract, filters and current readable fields; source-only, no edits/checks.",
-        "latest_progress": "Independent S083/S084 contract review passed; one non-blocking cached-result binding caveat.",
+        "task_ar": "انتظار تسليم Wave03 لصفحة تشغيل التقرير واختباراتها على main لمراجعتها؛ Wave03 يملك المسارات.",
+        "latest_progress": "Independent API review complete; awaiting W03 page/test source commit.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T07:16:08+02:00",
         "delivery_sha": "c5d50e2668959d9b306085b5d6d098d6073c1a8d",
@@ -116,8 +119,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "أصبحت وحدة إسقاط S084 واختباراتها متاحة على main؛ تسليم المرحلة ما زال ينتظر صفحة Wave03.",
-    "next_step_ar": "متابعة إقرار Wave03 بمرجع المصدر، واستكمال المراجعات المتقاطعة لـ S095 وS098؛ لا اختبارات أو إطلاق موجة تالية.",
+    "current_summary_ar": "أكّدت Wave03 استلام مصدر S084 من main. كشف التدقيق الثابت عيباً في انتهاء صلاحية منح S098؛ حُجز إصلاحه قبل الدمج.",
+    "next_step_ar": "إصلاح S098 واختبارات حدوده دون تشغيلها، ثم متابعة قرار ملكية واجهة الهوية وتكامل S095.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -184,8 +187,8 @@
     "observed_at": "2026-12-06T06:49:32+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T07:17:47+02:00",
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452169226",
+      "checked_at": "2026-12-06T07:19:20+02:00",
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452179892",
       "open_requests": [
         {
           "id": "W04-S095-S098-STORE-001",
@@ -286,9 +289,9 @@
           "id": "W03-S084-PROJECTION-SOURCE-049",
           "from": "Wave03",
           "to": "Wave04",
-          "status": "SOURCE_PUSHED_W03_ACK_PENDING",
+          "status": "RESOLVED_CONFIRMED_BY_W03",
           "request_url": "https://github.com/abedkilany/Ventio/issues/41",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452169226"
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452179892"
         }
       ]
     },
@@ -375,8 +378,8 @@
     {
       "stage_id": "084",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T07:17:47+02:00",
-      "detail": "Builder/projection source and authored tests integrated on main at f7c5c6b/tree cbcd4056; source review and S083 event24 pass. W03 page/test handoff remains outstanding; W03 acknowledged API and exact source is reachable. Tests NOT_RUN; no S084 registry event yet."
+      "updated_at": "2026-12-06T07:19:20+02:00",
+      "detail": "Builder/projection source/test integrated at f7c5c6b and confirmed by W03 at issue #41 comment 7452179892. W03 page/test work remains in progress; no stage event."
     },
     {
       "stage_id": "085",
@@ -416,9 +419,9 @@
     },
     {
       "stage_id": "098",
-      "status": "AUDITING",
-      "updated_at": "2026-12-06T06:44:23+02:00",
-      "detail": "Local commit 10b30b5a/tree ab18135c manually source-reviewed: mandatory WRITE authorization and grantor/scope/live-role/expiry/immutable-field checks pass. Identity `platform.records.share` allowlist and production store/composition wiring are still missing, so no registry delivery. Tests NOT_RUN; S072 path decision remains REQUIRED."
+      "status": "IMPLEMENTING",
+      "updated_at": "2026-12-06T07:19:20+02:00",
+      "detail": "Independent cross-review found a fail-closed bug: parseable zone-less expiry may be treated as expired in duplicate-grant check even though access resolution rejects non-UTC; revoke also should assert affectedRows==1 before audit. Follow-up W04-S098-EXPIRY-CORRECT-034 reserved. Identity allowlist/store composition remain blocked on ownership/Lead decision; tests NOT_RUN."
     }
   ],
   "tasks": [
@@ -1850,14 +1853,15 @@
       "agent_id": "/root/w04_preflight_s095",
       "assignment_at": "2026-12-06T07:12:47+02:00",
       "start_at": null,
-      "delivery_at": null,
-      "review_at": null,
+      "delivery_at": "2026-12-06T07:18:32+02:00",
+      "review_at": "2026-12-06T07:18:32+02:00",
       "integration_at": null,
       "observed_at": "2026-12-06T07:17:47+02:00",
       "base_sha": "f514b87dcc247f39e7d9679a358ca3a5edb044ca",
       "owned_paths": [],
       "source_ref": "git:445efbe0cf77a6ae458475c081f6ea356e4061a9",
-      "disposition": "READ_ONLY_CROSS_REVIEW_IN_PROGRESS"
+      "disposition": "READ_ONLY_CROSS_REVIEW_FOUND_TWO_FIXES",
+      "detail": "Found zone-less parseable expires_at may be treated as expired during duplicate check although resolve fails closed; add regression and require parsed UTC. Revoke conditional update must check affectedRows==1 before audit. Other grant/revoke scope checks remain inside transactions. Production identity/store wiring remains blocked."
     },
     {
       "task_id": "W04-S095-REVIEW-098-030",
@@ -1900,13 +1904,13 @@
       "agent_id": "/root",
       "assignment_at": "2026-12-06T07:12:47+02:00",
       "start_at": "2026-12-06T07:12:47+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-06T07:19:20+02:00",
       "review_at": null,
       "integration_at": null,
       "observed_at": "2026-12-06T07:12:47+02:00",
       "base_sha": "f514b87dcc247f39e7d9679a358ca3a5edb044ca",
       "owned_paths": [],
-      "disposition": "SOURCE_REVIEW_AND_INTEGRATION_PLANNING"
+      "disposition": "LOCAL_REVIEW_AND_CROSS_REVIEW_RECORDED"
     },
     {
       "task_id": "W04-S084-BUILDER-PROJECTION-INTEGRATE-033",
@@ -1931,6 +1935,57 @@
       "source_sha": "5479d200a755e10b94baea265031317e03be7e0d",
       "test_source_path": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
       "test_source_sha": "66c047e3a31a5a4eb3023d80bc2eb391dbd7a052"
+    },
+    {
+      "task_id": "W04-S098-EXPIRY-CORRECT-034",
+      "attempt": 1,
+      "stage_id": "098",
+      "agent_id": "/root/w04_preflight_s095",
+      "assignment_at": "2026-12-06T07:19:20+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:19:20+02:00",
+      "base_sha": "fafbcfc36b7d477d3c71576ad9b7b2f32010970a",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
+        "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart"
+      ],
+      "disposition": "RESERVED_WAITING_FOR_AGENT_START",
+      "detail": "Fix zone-less parseable expiry fail-closed behavior and assert conditional revoke update count before audit; author regressions, do not run."
+    },
+    {
+      "task_id": "W04-S098-IDENTITY-DECISION-WAIT-036",
+      "attempt": 1,
+      "stage_id": "098",
+      "agent_id": "/root/w04_preflight_s098",
+      "assignment_at": "2026-12-06T07:19:20+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:19:20+02:00",
+      "base_sha": "fafbcfc36b7d477d3c71576ad9b7b2f32010970a",
+      "owned_paths": [],
+      "disposition": "WAITING_FOR_LEAD_ALLOCATION_DECISION",
+      "detail": "Wait for Lead decision on issue #41 comment 7451867611 before any identity facade work; no edits."
+    },
+    {
+      "task_id": "W04-S084-PAGE-REVIEW-035",
+      "attempt": 1,
+      "stage_id": "084",
+      "agent_id": "/root/w04_preflight_reports",
+      "assignment_at": "2026-12-06T07:19:20+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:19:20+02:00",
+      "base_sha": "fafbcfc36b7d477d3c71576ad9b7b2f32010970a",
+      "owned_paths": [],
+      "disposition": "WAITING_FOR_W03_PAGE_SOURCE_DELIVERY",
+      "detail": "W03 owns extension_details_page and stage083_report_detail_preview_test; read-only review after its fresh-main commit."
     }
   ],
   "stage_times": {
@@ -3569,7 +3624,8 @@
         "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
         "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart"
       ],
-      "state": "ACTIVE"
+      "state": "RELEASED",
+      "reason": "Schema/persistence source delivery and review complete; fresh task W04-S098-EXPIRY-CORRECT-034 owns only the zone-less expiry and conditional revoke correction."
     },
     {
       "task_id": "W04-S089-CROSSPLATFORM-NOREPLACE-023",
@@ -3603,6 +3659,15 @@
       ],
       "state": "RELEASED",
       "reason": "Exact two source/test paths integrated and reviewed at main commit f7c5c6b; W03 page implementation uses this shared contract."
+    },
+    {
+      "task_id": "W04-S098-EXPIRY-CORRECT-034",
+      "stage_id": "098",
+      "paths": [
+        "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
+        "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart"
+      ],
+      "state": "ACTIVE"
     }
   ],
   "shared_path_handoffs": [
