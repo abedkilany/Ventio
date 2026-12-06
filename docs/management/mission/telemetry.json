@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T05:47:12+02:00",
+  "updated_at": "2026-12-06T05:50:48+02:00",
   "candidate": {
-    "sha": "391c642bb8a9906015a6bc30a6fe1fe84cd7d40e",
-    "tree": "dc3459cf607f68482d5e505ad610dbb8141eaaf8"
+    "sha": "828e74c93af3dd4612f0a3fb9de9fe01b9b8b22a",
+    "tree": "cafc69f9fdf1cd27a7e105aeb9118b868eb89fa3"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "391c642bb8a9906015a6bc30a6fe1fe84cd7d40e",
-    "candidate_tree": "dc3459cf607f68482d5e505ad610dbb8141eaaf8",
+    "candidate_sha": "828e74c93af3dd4612f0a3fb9de9fe01b9b8b22a",
+    "candidate_tree": "cafc69f9fdf1cd27a7e105aeb9118b868eb89fa3",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T05:47:12+02:00",
+    "as_of": "2026-12-06T05:50:48+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,9 +36,9 @@
       "started_at": "2026-12-06T04:55:12+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T05:47:12+02:00",
-      "latest_progress": "اكتمل محلياً مسار ReportDefinition للتفاصيل، executeReportDetails المقيّد بالتعريف، مهايئ joins من metadata المثبتة، وربط report runner لتقارير summary/detail. أُنشئ اختبار S083 تكاملي يستخدم LocalExtensionStore الحقيقي. المصدر قيد المراجعة، ولم يُشغّل أي اختبار أو تحقق.",
-      "task_ar": "دمج ومراجعة مصدر S083 يدوياً ثم ربط التفاصيل والتجميع من التعريف المثبت؛ لا تشغيل.",
+      "observed_at": "2026-12-06T05:50:48+02:00",
+      "latest_progress": "أضيف appliedFilters immutable إلى نتيجة التقرير التفصيلي/الملخص، وثُبت حد 32 حقلاً بالتنسيق المباشر مع Wave04. commit a7709c84 يحوي تكامل S083؛ العامل B بدأ مراجعة مصدرية للالتزام والمسارات دون فحوص. لم تُشغّل الاختبارات.",
+      "task_ar": "مراجعة ودمج مصدر S083 بناء على تقرير العامل B؛ لا تشغيل.",
       "owned_paths": [
         "packages/ventio_core/lib/src/report_metadata.dart",
         "packages/ventio_core/test/all_tests.dart",
@@ -72,18 +72,18 @@
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
-        "status": "WAITING",
-        "task_id": "W03-S083-DETAIL-INTEGRATION-REVIEW-WAIT-011",
+        "status": "ACTIVE",
+        "task_id": "W03-S083-INTEGRATED-SOURCE-REVIEW-013",
         "attempt": 1,
         "stage": "083",
-        "started_at": null,
+        "started_at": "2026-12-06T05:50:02+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T05:36:59+02:00",
-        "task_ar": "انتظار دمج coordinator لمرشح S083 ثم مراجعة المصدر المتكامل.",
-        "latest_progress": "سلّم c875e943 لـexecuteReportDetails المرتبط بتعريف تقرير؛ 436 ثانية؛ ثلاثة اختبارات مصدرية؛ checks NOT_RUN.",
+        "observed_at": "2026-12-06T05:50:48+02:00",
+        "task_ar": "مراجعة مصدر تكامل S083 قراءة فقط على commit a7709c84؛ لا فحوص.",
+        "latest_progress": "بدأ مراجعة source-only لـa7709c841c1068f09e024bea8cf585e50b7cdc71؛ لا تعديل أو تشغيل.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T04:49:01+02:00",
         "delivery_sha": "6cff0a8a1302b430c59a2621b7cc9ecb9ca89fa0"
@@ -117,8 +117,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "قرار Lead مطلوب لتخصيص واجهة تنفيذ S072 داخل transaction لأن Wave04 تملك local_record_repository.dart ضمن S098. لم يصل قرار عند قراءة issue #41 في 04:29:22+02؛ يستمر العمل المستقل."
     },
-    "current_summary_ar": "S082 مسجلة. S083 يضم model للتقارير التفصيلية، خدمة تفاصيل وصلاحيات، ربط summary typed، joins من metadata المثبتة، واختبار تكامل مصدره موجود؛ مراجعة المصدر جارية. S076/S078 بانتظار قرار Lead؛ S079/S080/S081 معتمدة على التبعيات وسجلات registry.",
-    "next_step_ar": "مراجعة اختبار S083 ومطابقة schema/permissions، ثم commit source بعد اكتمال المراجعة؛ لا اختبار أو بناء أو تحليل.",
+    "current_summary_ar": "S082 مسجلة. S083 اكتمل له مصدر detail/summary، joins من metadata المثبتة، حقول 32 كحد أقصى وسياق appliedFilters؛ مراجعة العامل B للمصدر جارية قبل إدماج مصدر المرحلة على main. تبقى S076 بقرار Lead، وS078 بلا consumer job حقيقي بانتظار قرار النطاق، وS079/S080/S081 مرتبطة بتبعيات غير مسجلة.",
+    "next_step_ar": "استلام مراجعة B لـS083، دمج مصدر المرحلة على main fresh بعد مراجعة التعارضات، ثم تسجيل الحدث إذا كانت كل المعايير مستوفاة؛ لا اختبارات أو تحققات.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -166,14 +166,14 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T05:47:12+02:00",
+      "checked_at": "2026-12-06T05:50:48+02:00",
       "open_requests": [
         {
           "id": "W04-S087-S083-RESULT-CONTEXT-001",
           "from": "Wave04",
           "to": "Wave03",
           "status": "ACKNOWLEDGED",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450340175"
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451029420"
         },
         {
           "id": "W04-S084-S083-DETAIL-ROWS-001",
@@ -181,9 +181,16 @@
           "to": "Wave03",
           "status": "ACKNOWLEDGED",
           "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450522421"
+        },
+        {
+          "id": "W04-S085-DETAIL-BOUND-001",
+          "from": "Wave04",
+          "to": "Wave03",
+          "status": "ACKNOWLEDGED",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450978682"
         }
       ],
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450791732"
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451030000"
     },
     "interruptions": [
       {
@@ -259,6 +266,17 @@
         "observed_at": "2026-12-06T05:45:54+02:00",
         "duration_seconds": 227,
         "evidence": "Fresh LEAD_DIRECTIVES, MISSION, Wave04 telemetry and issue #41 read at 05:45; product checks were not run."
+      },
+      {
+        "id": "W03-I021",
+        "scope": "Wave03 manager communication cadence",
+        "category": "CHECKPOINT_GAP",
+        "reason": "Coordinator exceeded 180-second checkpoint/inbox cycle while reviewing coordinator source and starting independent Worker B review.",
+        "started_at": "2026-12-06T05:47:12+02:00",
+        "ended_at": "2026-12-06T05:50:48+02:00",
+        "observed_at": "2026-12-06T05:50:48+02:00",
+        "duration_seconds": 216,
+        "evidence": "Fresh main 828e74c9, directives and latest issue #41 comments read at 05:50:48; no product checks were run."
       }
     ],
     "path_claims": [
@@ -353,7 +371,7 @@
         "state": "ACTIVE"
       }
     ],
-    "observed_at": "2026-12-06T05:47:12+02:00",
+    "observed_at": "2026-12-06T05:50:48+02:00",
     "tasks": [
       {
         "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
@@ -541,6 +559,19 @@
         "integration_at": null,
         "evidence": "Local uncommitted source and test in coordinator worktree; reviewed main ancestor 391c642bb8a9906015a6bc30a6fe1fe84cd7d40e",
         "disposition": "SOURCE_REVIEW_IN_PROGRESS"
+      },
+      {
+        "task_id": "W03-S083-INTEGRATED-SOURCE-REVIEW-013",
+        "attempt": 1,
+        "stage_id": "083",
+        "agent_id": "/root/wave03_preflight_b",
+        "assignment_at": "2026-12-06T05:49:58+02:00",
+        "start_at": "2026-12-06T05:50:02+02:00",
+        "delivery_at": null,
+        "review_at": null,
+        "integration_at": null,
+        "evidence": "a7709c841c1068f09e024bea8cf585e50b7cdc71",
+        "disposition": "READ_ONLY_SOURCE_REVIEW_ACTIVE"
       }
     ],
     "stage_status": [
@@ -588,9 +619,9 @@
       },
       {
         "stage_id": "083",
-        "status": "IMPLEMENTING",
-        "updated_at": "2026-12-06T05:47:12+02:00",
-        "detail": "ReportDefinition includes bounded detail fields; S083 service uses trusted saved definitions for detail/summary with typed filters and same-module joins from installed metadata; source review in progress, no delivery event."
+        "status": "AUDITING",
+        "updated_at": "2026-12-06T05:50:48+02:00",
+        "detail": "Source integration commit a7709c84 is under independent read-only review by Worker B; applied filter context and confirmed detail field bound 32. No test execution or registry delivery yet."
       }
     ],
     "decision_requests": [
@@ -2098,8 +2129,8 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/records/stage083_local_aggregate_metadata_integration_test.dart",
         "test_name": "S083-INTEGRATION01 resolves installed references and runs saved detail/summary reports",
-        "source_sha": "18133e0eba261fdba5956c1c0368ced44f54e91a",
-        "source_ref": "LOCAL_UNCOMMITTED:18133e0eba261fdba5956c1c0368ced44f54e91a",
+        "source_sha": "c25be5d64d0a452e53a7ed4ccd6f83fb47988271",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/a7709c841c1068f09e024bea8cf585e50b7cdc71/packages/ventio_native_client/test/records/stage083_local_aggregate_metadata_integration_test.dart",
         "new_or_materially_updated": "NEW",
         "result_status": "NOT_RUN",
         "result_reason": "D-W02-010"
