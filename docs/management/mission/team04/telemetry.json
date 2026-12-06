@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T06:03:22+02:00",
+  "updated_at": "2026-12-06T06:05:10+02:00",
   "candidate": {
-    "sha": "833f50099c7ed4c6a468c145c91d9d64bb0d7ccb",
-    "tree": "5c3167f3c023197d9ad320930c2ed70203dc4e2e"
+    "sha": "6240cba7c918932a7dd16615fcea333aa6323b40",
+    "tree": "7cbc040a3e9dbf6b00d2cd1b0be318461e897ea0"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "833f50099c7ed4c6a468c145c91d9d64bb0d7ccb",
-    "candidate_tree": "5c3167f3c023197d9ad320930c2ed70203dc4e2e",
+    "candidate_sha": "6240cba7c918932a7dd16615fcea333aa6323b40",
+    "candidate_tree": "7cbc040a3e9dbf6b00d2cd1b0be318461e897ea0",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T06:03:22+02:00",
+    "as_of": "2026-12-06T06:05:10+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T05:52:37+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T06:03:22+02:00",
-      "latest_progress": "Latest main 833f5009 fetched/rebased and both checkpoints/issue #41 reread. S085 test-only correction and S088 nullable/clear fix source-reviewed locally; S086 typed result chart commit 6cde49dc has been delivered and manual source review passed. Source/test refs and NOT_RUN test inventory updated. S083/S084 remain unregistered, so no dependent stage delivery/integration credit. S087 is being adapted locally.",
+      "observed_at": "2026-12-06T06:05:10+02:00",
+      "latest_progress": "Latest main 833f5009 fetched/rebased and both checkpoints/issue #41 reread. S085 test-only correction and S088 nullable/clear fix source-reviewed locally; S086 typed result chart commit 6cde49dc has been delivered and manual source review passed. Source/test refs and NOT_RUN test inventory updated. S083/S084 remain unregistered, so no dependent stage delivery/integration credit. S087 is being adapted locally. Corrected the S086 test blob reference from the worker commit after direct `git rev-parse` verification; exact blob is 066eb3c32c5190f2cd599ed74af46bd322d99b02.",
       "task_ar": "أكيّف عقد S087 مع appliedFilters التي يعيدها كل تشغيل من S083، وأحافظ على فصل سياقي الفترة الحالية والمقارنة وإثبات تحويل العملة.",
       "assignment_at": "2026-12-06T05:52:37+02:00"
     },
@@ -124,7 +124,7 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "راجعت محلياً تسليمات S085 وS086 وS088؛ الاختبارات الثلاثة الجديدة مكتوبة ولم تُشغّل. يكيّف S086 القيم typed ويمنع نتائج تجميع لا توافق تعريف التقرير. S083 وS084 ما زالا بلا حدث تسليم في السجل، لذا لا تُمنح المراحل التابعة اعتماداً.",
+    "current_summary_ar": "تم تثبيت مرجع blob اختبار S086 مباشرةً من git، وتحديث checkpoint إلى أحدث main. مراجعات المصادر S085/S086/S088 اجتازت محلياً، والاختبارات بقيت NOT_RUN.",
     "next_step_ar": "واصل تكييف S087 وكتابة اختباراته، ثم أعد تأسيس التسليمات على أحدث main قبل أي دمج وانتظر تسجيل S083 وS084.",
     "directive_acks": [
       {
@@ -176,10 +176,10 @@
     ],
     "observation_kind": "COORDINATOR_HEARTBEAT_AND_INBOX_REVIEW",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T06:03:22+02:00",
+    "observed_at": "2026-12-06T06:05:10+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T06:03:22+02:00",
+      "checked_at": "2026-12-06T06:05:10+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451072188",
       "open_requests": [
         {
@@ -1504,7 +1504,7 @@
         "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
       ],
       "disposition": "SOURCE_REVIEW_PASSED_TESTS_AUTHORED_NOT_RUN",
-      "evidence": "6cde49dcdab5f82f466bea54ef973623a60e18fa;source=b8557127107966432dfaeb8dd3855a56ba29c6f6;test=066eb3c32c5191e9b890d4?",
+      "evidence": "6cde49dcdab5f82f466bea54ef973623a60e18fa;source=b8557127107966432dfaeb8dd3855a56ba29c6f6;test=066eb3c32c5190f2cd599ed74af46bd322d99b02",
       "duration_seconds": 416
     },
     {
@@ -1805,7 +1805,7 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
         "test_name": "S086 rejects identity mismatches and overflowed finite Cartesian ranges",
-        "source_sha": "066eb3c32c5191e9b890d4?",
+        "source_sha": "066eb3c32c5190f2cd599ed74af46bd322d99b02",
         "source_ref": "git:6cde49dcdab5f82f466bea54ef973623a60e18fa/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
         "new_or_materially_updated": true
       },
@@ -1816,7 +1816,7 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
         "test_name": "S086 renders negative values and enforces finite chart height bounds",
-        "source_sha": "066eb3c32c5191e9b890d4?",
+        "source_sha": "066eb3c32c5190f2cd599ed74af46bd322d99b02",
         "source_ref": "git:6cde49dcdab5f82f466bea54ef973623a60e18fa/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
         "new_or_materially_updated": true
       },
@@ -1948,7 +1948,7 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
         "test_name": "binds chart, resolved package, report, and result identities",
-        "source_sha": "066eb3c32c5191e9b890d4?",
+        "source_sha": "066eb3c32c5190f2cd599ed74af46bd322d99b02",
         "source_ref": "git:6cde49dcdab5f82f466bea54ef973623a60e18fa/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
         "new_or_materially_updated": true
       },
@@ -1959,7 +1959,7 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
         "test_name": "accepts declared count and sum aggregates only",
-        "source_sha": "066eb3c32c5191e9b890d4?",
+        "source_sha": "066eb3c32c5190f2cd599ed74af46bd322d99b02",
         "source_ref": "git:6cde49dcdab5f82f466bea54ef973623a60e18fa/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
         "new_or_materially_updated": true
       },
@@ -2210,7 +2210,7 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
         "test_name": "projects typed decimal and currency aggregates to chart values",
-        "source_sha": "066eb3c32c5191e9b890d4?",
+        "source_sha": "066eb3c32c5190f2cd599ed74af46bd322d99b02",
         "source_ref": "git:6cde49dcdab5f82f466bea54ef973623a60e18fa/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
         "new_or_materially_updated": true
       },
@@ -2221,7 +2221,7 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
         "test_name": "rejects malformed typed values and non-scalar group keys",
-        "source_sha": "066eb3c32c5191e9b890d4?",
+        "source_sha": "066eb3c32c5190f2cd599ed74af46bd322d99b02",
         "source_ref": "git:6cde49dcdab5f82f466bea54ef973623a60e18fa/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
         "new_or_materially_updated": true
       },
@@ -2232,7 +2232,7 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
         "test_name": "does not accept groups absent from the declared report grouping",
-        "source_sha": "066eb3c32c5191e9b890d4?",
+        "source_sha": "066eb3c32c5190f2cd599ed74af46bd322d99b02",
         "source_ref": "git:6cde49dcdab5f82f466bea54ef973623a60e18fa/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
         "new_or_materially_updated": true
       }
