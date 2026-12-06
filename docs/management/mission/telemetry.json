@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06 00:57:30+02:00",
+  "updated_at": "2026-12-06T02:57:50+02:00",
   "candidate": {
     "sha": "5be70614eba54aec56beac5ae223399ed9996c43",
     "tree": "4f6d6a243b77ad5a06546935ed9e1322f0265f94"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06 00:57:30+02:00",
+    "as_of": "2026-12-06T02:57:50+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,7 +36,7 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06 00:57:30+02:00",
+      "observed_at": "2026-12-06T02:57:50+02:00",
       "latest_progress": "Acknowledged D-PAR-002 from LEAD_DIRECTIVES SHA af8e1b0e; read fresh main 5be70614, team04 checkpoint SHA ab05c61d (no overlapping Wave03 paths), and registry revision 22 SHA c7e0768a. Exact claims normalized: W03 owns native workflow and jobs integrations; worker B has a bounded exact claim for distinct S082/S083 model/store-service paths before coding. Native S076/S077 transaction repository and authored tests are local/NOT_RUN.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
       "owned_paths": [
@@ -217,7 +217,7 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T02:51:39+02:00",
+      "observed_at": "2026-12-06T02:57:50+02:00",
       "base_sha": "6922648c7f1d90fb7e390172cdc2902cae04aa1a",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
