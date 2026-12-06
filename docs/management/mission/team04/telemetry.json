@@ -11,10 +11,10 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T07:35:54+02:00",
+  "updated_at": "2026-12-06T07:37:12+02:00",
   "candidate": {
-    "sha": "bc4276dc2b23dc32bb9d9d8d8338efbdf3bc949a",
-    "tree": "90d330aa2f9110f1061c90873b9ee0f3848d5afe"
+    "sha": "c3676e123441f403b43bf65251c571506859384e",
+    "tree": "4c7e5ed0c19cf4334fc86ec1ffcb035a5e486aca"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:35:54+02:00",
+    "as_of": "2026-12-06T07:37:12+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T07:34:17+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:35:54+02:00",
-      "latest_progress": "S098 WRITE authorization fix reserved; S089 publisher review complete and its Windows workflow-test portability gap is now reserved for correction.",
+      "observed_at": "2026-12-06T07:37:12+02:00",
+      "latest_progress": "S098 WRITE gate and S089 portability fixes are reserved; S086 review found contract mismatch and isolated source/test fix is now reserved.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
       "assignment_at": "2026-12-06T07:22:12+02:00"
     },
@@ -54,11 +54,11 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:35:54+02:00",
+        "observed_at": "2026-12-06T07:37:12+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
         "task_ar": "Review S098 grant repository/schema, transaction boundaries, unique audit index, and NOT_RUN tests read-only. Return source gaps/integration blockers; no edits/checks.",
-        "latest_progress": "S098 fix review passed; queued for required WRITE gate edit after reservation.",
+        "latest_progress": "W04-S098-WRITE-GATE-FIX-045 reserved; waiting for agent start.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
           "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart"
@@ -79,11 +79,11 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:35:54+02:00",
+        "observed_at": "2026-12-06T07:37:12+02:00",
         "worktree": "/workspace/Ventio-W04-s098-grant-boundaries",
         "branch": "wave04-s098-grant-boundaries",
         "task_ar": "راجع مصدر تكامل S098 لصلاحيات الصفوف والحقول قراءة فقط؛ لا تلمس واجهة الهوية أو مسار S072.",
-        "latest_progress": "Reserved platform-neutral S089 workflow test correction; awaiting actual worker start.",
+        "latest_progress": "W04-S089-WINDOWS-TEST-FIX-047 reserved; waiting for agent start.",
         "owned_paths": [
           "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
         ],
@@ -94,21 +94,24 @@
       {
         "slot": 3,
         "id": "/root/w04_preflight_s098",
-        "status": "ACTIVE",
-        "task_id": "W04-S086-CONTRACT-REVIEW-044",
+        "status": "WAITING",
+        "task_id": "W04-S086-CONTRACT-FIX-048",
         "attempt": 1,
         "stage": "086",
-        "assignment_at": "2026-12-06T07:32:04+02:00",
-        "started_at": "2026-12-06T07:33:06+02:00",
+        "assignment_at": "2026-12-06T07:37:12+02:00",
+        "started_at": null,
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:35:54+02:00",
+        "observed_at": "2026-12-06T07:37:12+02:00",
         "worktree": "/workspace/Ventio-W04-s089-atomic",
         "branch": "wave04-s089-atomic-publish",
         "task_ar": "انتظار تسليم Wave03 لصفحة تشغيل التقرير واختباراتها على main لمراجعتها؛ Wave03 يملك المسارات.",
-        "latest_progress": "Read-only S086 result contract review remains active.",
-        "owned_paths": [],
+        "latest_progress": "Reserved S086 contract-alignment fix; awaiting actual start.",
+        "owned_paths": [
+          "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
+          "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
+        ],
         "delivery_at": "2026-12-06T07:16:08+02:00",
         "delivery_sha": "c5d50e2668959d9b306085b5d6d098d6073c1a8d",
         "delivery_tree": "6f9ef7e291b55dd6dd5a95f47de1dd715d5e57f6"
@@ -121,8 +124,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "مراجعة S089 أكدت منع الاستبدال الذري على POSIX وWindows، وكشفت اعتماد اختبار workflow على قناة غير متاحة لاختبارات Windows؛ حُجز تصحيح الاختبار. مراجعة S086 مستمرة.",
-    "next_step_ar": "إصلاح اختبار S089 بحقن ناشر محايد للمنصة، ومراجعة توافق S086؛ لا تشغيل للاختبارات.",
+    "current_summary_ar": "مراجعة S086 كشفت اختلافاً مع نتائج S083 وأنواع S084؛ حُجز تصحيح للمصدر والاختبارات. مراجعتا S098 وS089 اكتملتا، وتصحيحاهما محجوزان. لا تشغيل للاختبارات.",
+    "next_step_ar": "تنفيذ التصحيحات الثلاثة على مساراتها المحجوزة ثم مراجعتها؛ متابعة تسليم Wave03 وقرار تخصيص الهوية والمتجر.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -392,8 +395,8 @@
     {
       "stage_id": "086",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T06:03:22+02:00",
-      "detail": "Local S086 follow-up commit 6cde49dc/source b8557127/test 066eb3c3 passed manual source review: handles int/BigInt/AggregateDecimal/MoneyAmount chart values, rejects malformed scales/non-scalar keys and group outputs when ReportDefinition has no groupBy; aggregate IDs remain restricted to declarations. Authored 3 regressions, NOT_RUN. S083/S084 registry prerequisites absent."
+      "updated_at": "2026-12-06T07:37:12+02:00",
+      "detail": "Local S086 follow-up commit 6cde49dc/source b8557127/test 066eb3c3 passed manual source review: handles int/BigInt/AggregateDecimal/MoneyAmount chart values, rejects malformed scales/non-scalar keys and group outputs when ReportDefinition has no groupBy; aggregate IDs remain restricted to declarations. Authored 3 regressions, NOT_RUN. S083/S084 registry prerequisites absent. Independent S086 review at 07:36:11+02 found actual contract mismatch: S083 emits decimal canonical strings, which chart rejected; S086 accepts MoneyAmount despite S084 integer/decimal-only aggregate metadata. Source/test correction reserved, NOT_RUN."
     },
     {
       "stage_id": "087",
@@ -2095,14 +2098,14 @@
       "agent_id": "/root/w04_preflight_s098",
       "assignment_at": "2026-12-06T07:32:04+02:00",
       "start_at": "2026-12-06T07:33:06+02:00",
-      "delivery_at": null,
-      "review_at": null,
+      "delivery_at": "2026-12-06T07:36:11+02:00",
+      "review_at": "2026-12-06T07:36:11+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T07:35:54+02:00",
+      "observed_at": "2026-12-06T07:37:12+02:00",
       "base_sha": "e64988971ae5dbdc3db18ed02735eb0d5367fca3",
       "owned_paths": [],
-      "disposition": "READ_ONLY_REVIEW_ACTIVE",
-      "detail": "Review local S086 chart/result source/tests against S083 report result API on fresh main and local source refs. Read-only; no tests/checks."
+      "disposition": "REVIEW_COMPLETE_API_MISMATCH_FIX_REQUIRED",
+      "detail": "Against S083 blob acdf595 and S084 metadata c4b28a88, S083 canonicalizes AggregateDecimal as String but S086 rejects numeric strings; S086 tests used AggregateDecimal unlike real result. S084 metadata permits integer/decimal sums, while S086 accepts MoneyAmount without type validation and discards currency. Require validated decimal string support and reject/remove MoneyAmount unless contract is extended. Other identity, bounds, grouping, and allowlist guards reviewed positively. No tests/checks."
     },
     {
       "task_id": "W04-S098-WRITE-GATE-FIX-045",
@@ -2156,6 +2159,25 @@
       ],
       "disposition": "RESERVED_WAITING_FOR_AGENT_START",
       "detail": "Fix S089-WORKFLOW-ATOMIC test to inject a platform-neutral publisher/mock so Windows Flutter unit tests do not depend on C++ method-channel runner. Keep tests authored only; do not execute."
+    },
+    {
+      "task_id": "W04-S086-CONTRACT-FIX-048",
+      "attempt": 1,
+      "stage_id": "086",
+      "agent_id": "/root/w04_preflight_s098",
+      "assignment_at": "2026-12-06T07:37:12+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:37:12+02:00",
+      "base_sha": "c3676e123441f403b43bf65251c571506859384e",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
+        "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
+      ],
+      "disposition": "RESERVED_WAITING_FOR_AGENT_START",
+      "detail": "Conform chart to integrated S083/S084 contract: accept canonical decimal result strings only with bounded validation for decimal sums; reject/remove unsupported MoneyAmount behavior and tests; enforce aggregate type consistency. Add source tests only; no execution."
     }
   ],
   "stage_times": {
@@ -3739,7 +3761,7 @@
         "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
         "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
       ],
-      "state": "ACTIVE"
+      "state": "RELEASED"
     },
     {
       "task_id": "W04-S088-FILTER-SEMANTICS-003",
@@ -3882,6 +3904,15 @@
       "stage_id": "089",
       "paths": [
         "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
+      ],
+      "state": "ACTIVE"
+    },
+    {
+      "task_id": "W04-S086-CONTRACT-FIX-048",
+      "stage_id": "086",
+      "paths": [
+        "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
+        "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
       ],
       "state": "ACTIVE"
     }
