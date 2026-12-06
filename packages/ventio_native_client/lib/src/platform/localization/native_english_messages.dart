@@ -448,6 +448,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.printing_requires_host_accepted_current_record':
       'Printing requires a Host-accepted record with no pending command.',
   'native.ui.print_failed': 'The authorized record could not be printed.',
+  'native.ui.print_font_unavailable': 'A required local font is unavailable; no PDF was created.',
   'native.ui.save_pdf': 'Save PDF',
   'native.ui.pdf_saved': 'Authorized PDF saved in Documents/Ventio/Reports.',
   'native.ui.print': 'Print',

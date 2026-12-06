@@ -254,9 +254,18 @@ class LocalReportScheduleDecision {
 final class Stage093ScheduledReportService {
   Stage093ScheduledReportService({
     required LocalScheduleService schedules,
+    required Set<String> registeredJobTypes,
     required Set<String> registeredOutputFormats,
   }) : _schedules = schedules,
-       _registeredOutputFormats = Set.unmodifiable(registeredOutputFormats);
+       _registeredOutputFormats = Set.unmodifiable(registeredOutputFormats) {
+    if (!registeredJobTypes.contains(stage093ReportScheduleJobType)) {
+      throw ArgumentError.value(
+        registeredJobTypes,
+        'registeredJobTypes',
+        'The scheduled report handler must be registered first.',
+      );
+    }
+  }
 
   final LocalScheduleService _schedules;
   final Set<String> _registeredOutputFormats;

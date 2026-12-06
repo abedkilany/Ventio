@@ -1060,10 +1060,16 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
       } else {
         await pdfFiles.printPdf(pdfBytes: pdfBytes);
       }
-    } catch (_) {
+    } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: VentioText('native.ui.print_failed')),
+          SnackBar(
+            content: VentioText(
+              error is FormatException && error.message == 'PDF_FONT_UNAVAILABLE'
+                  ? 'native.ui.print_font_unavailable'
+                  : 'native.ui.print_failed',
+            ),
+          ),
         );
       }
     } finally {

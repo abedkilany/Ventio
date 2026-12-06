@@ -8,7 +8,7 @@ import 'package:ventio_core/ventio_core.dart';
 
 import '../application_manager/host_extension_packages.dart';
 
-Future<(pw.Font, pw.Font)?>? _windowsFontCache;
+Future<(pw.Font, pw.Font)?>? _systemFontCache;
 
 /// Accepts only the exact Host response for a single record and approved
 /// package. Callers must obtain [page] with the authenticated exact-record API.
@@ -63,7 +63,17 @@ Future<List<int>> buildPrintFormatPdf({
   final pageFormat = format.orientation == 'landscape'
       ? page.landscape
       : page.portrait;
-  final fonts = useSystemFonts ? await _loadWindowsFonts() : null;
+  if (!useSystemFonts &&
+      _containsNonAscii(<Object?>[
+        format.label,
+        format.header,
+        format.footer,
+        for (final block in format.blocks) block.text,
+        ...record.values,
+      ])) {
+    throw const FormatException('PDF_FONT_UNAVAILABLE');
+  }
+  final fonts = useSystemFonts ? await _loadSystemFonts() : null;
   final content = <pw.Widget>[
     pw.Text(
       englishCatalog[format.labelKey] ?? format.label,
@@ -187,22 +197,58 @@ Set<String> requiredPrintFormatFields(PrintFormatDefinition format) {
   return Set.unmodifiable(required);
 }
 
-Future<(pw.Font, pw.Font)?> _loadWindowsFonts() =>
-    _windowsFontCache ??= _readWindowsFonts();
+Future<(pw.Font, pw.Font)?> _loadSystemFonts() =>
+    _systemFontCache ??= _readSystemFonts();
 
-Future<(pw.Font, pw.Font)?> _readWindowsFonts() async {
-  if (!Platform.isWindows) return null;
-  final directory = '${Platform.environment['WINDIR'] ?? r'C:\Windows'}\\Fonts';
-  final primary = File('$directory\\segoeui.ttf');
-  final fallback = File('$directory\\ARIALUNI.ttf');
-  if (!await primary.exists()) return null;
-  final primaryFont = pw.Font.ttf(
-    ByteData.sublistView(await primary.readAsBytes()),
-  );
-  final fallbackFont = await fallback.exists()
-      ? pw.Font.ttf(ByteData.sublistView(await fallback.readAsBytes()))
-      : primaryFont;
-  return (primaryFont, fallbackFont);
+Future<(pw.Font, pw.Font)?> _readSystemFonts() async {
+  final candidates = Platform.isWindows
+      ? [
+          '${Platform.environment['WINDIR'] ?? r'C:\Windows'}\\Fonts\\segoeui.ttf',
+          '${Platform.environment['WINDIR'] ?? r'C:\Windows'}\\Fonts\\arial.ttf',
+        ]
+      : Platform.isLinux
+      ? const [
+          '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
+          '/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf',
+        ]
+      : Platform.isMacOS
+      ? const [
+          '/System/Library/Fonts/Supplemental/Arial.ttf',
+          '/System/Library/Fonts/Supplemental/Arial Unicode.ttf',
+        ]
+      : Platform.isAndroid
+      ? const [
+          '/system/fonts/Roboto-Regular.ttf',
+          '/system/fonts/NotoSansArabic-Regular.ttf',
+        ]
+      : const <String>[];
+  File? primary;
+  for (final candidate in candidates) {
+    final file = File(candidate);
+    if (await file.exists()) {
+      primary = file;
+      break;
+    }
+  }
+  if (primary == null) throw const FormatException('PDF_FONT_UNAVAILABLE');
+  final font = pw.Font.ttf(ByteData.sublistView(await primary.readAsBytes()));
+  final fallbackPath = Platform.isWindows
+      ? '${Platform.environment['WINDIR'] ?? r'C:\Windows'}\\Fonts\\ARIALUNI.ttf'
+      : null;
+  final fallbackFile = fallbackPath == null ? null : File(fallbackPath);
+  final fallback = fallbackFile != null && await fallbackFile.exists()
+      ? pw.Font.ttf(ByteData.sublistView(await fallbackFile.readAsBytes()))
+      : font;
+  return (font, fallback);
+}
+
+bool _containsNonAscii(Iterable<Object?> values) {
+  for (final value in values) {
+    if (value is String && value.runes.any((rune) => rune > 0x7f)) return true;
+    if (value is Iterable && _containsNonAscii(value.cast<Object?>())) return true;
+    if (value is Map && _containsNonAscii(value.values.cast<Object?>())) return true;
+  }
+  return false;
 }
 
 pw.Widget _fieldValue(String label, Object? value) => pw.Row(
