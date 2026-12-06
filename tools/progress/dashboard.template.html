@@ -116,6 +116,15 @@ function renderDecision(v,fresh){
  const directFresh=directAttention&&d&&directAttention.status===d.status&&Date.parse(directAttention.at)===Date.parse(d.at)&&Date.parse(directAttention.reportAt)===Date.parse(d.at);
  const projectedFresh=fresh&&snapshot&&d&&snapshot.status===d.status&&Date.parse(snapshot.at)===Date.parse(d.at)&&Date.parse(snapshot.reportAt)===Date.parse(d.at);
  const current=Boolean(!connectionFailed&&onlineMode&&Number.isFinite(age)&&age>=0&&age<=3*60000&&(directFresh||projectedFresh));
+ // D-PAR-007 expressly transfers this exact dashboard request to Lead.
+ // A stale manager request cannot recreate an Owner decision already disposed of.
+ const transferred=d?.request==='W03-DASHBOARD-REGISTRY-VALIDATION-001'&&/^D-PAR-\d+$/.test(data.concurrent_directive||'')&&Number(data.concurrent_directive.slice(6))>=7;
+ if(transferred){
+  const panel=$('owner-attention');panel.className='owner-attention clear';
+  panel.innerHTML='<div class="owner-decision-content"><b>طلب اللوحة بيد قائد المشروع</b><p>لا يلزم قرار منك بشأن هذا الطلب. انتقل إلى القائد بموجب D-PAR-007؛ يبقى تحديث المدير مستقلاً.</p><a href="https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453546474">القرار المثبت</a></div>';
+  panel.dataset.rendered=panel.innerHTML;
+  return {required:false,current:false,manager:d.manager};
+ }
  const required=d?.status==='REQUIRED',clear=current&&d?.status==='NONE';
  const heading=required?(current?(d.manager==='WAITING'||d.manager==='BLOCKED'?'المدير بانتظار قرارك':'قرار مطلوب منك'):'آخر طلب قرار غير مؤكد الإغلاق'):clear?'لا يوجد قرار مطلوب منك':d?.status==='NONE'?'آخر تقرير: لا يوجد قرار مطلوب منك':'حالة القرار غير مؤكدة';
  const info=required?(d.message||'طلب المدير قراراً؛ راجع التقرير.') :clear?(d.message||'لا يوجد طلب تدخل في آخر تقرير.'):d?.status==='NONE'?'آخر رصد لا يتضمن طلباً؛ تعذر تأكيد وجود تحديث أحدث.':'لا يمكن تأكيد عدم وجود طلب جديد؛ راجع آخر تقرير.';
@@ -297,7 +306,7 @@ function renderSecondaryTeam(){
  times.innerHTML='<h3>Wave '+esc(v.wave_id.slice(-2))+' — مدد الفريق الثاني</h3>'+wave.map(s=>{const t=v.stage_times?.[s.id]||{},start=Date.parse(t.started_at),end=Date.parse(ownerComplete(s)?t.completed_at:v.as_of);const duration=Number.isFinite(start)&&Number.isFinite(end)&&end>=start?ownerDurationText(end-start)+(ownerComplete(s)?'':' (جارية حتى التقرير)'):'غير موثقة';return '<div class="owner-team-row"><div class="owner-person"><b>S'+esc(s.id)+'</b> · '+esc(v.stage_labels?.[s.id]||s.name)+'</div><b>'+esc(duration)+'</b></div>';}).join('');
  $('owner-wave').insertAdjacentHTML('beforeend','<p class="small muted">الموجتان معاً: '+(firstWave.filter(ownerComplete).length+n)+' / '+(firstWave.length+wave.length)+' · التسليم من السجل المركزي</p>');
  const observation=chooseDecision(secondaryDecision,readDecision(v.telemetry?.ledger?.runtime,v.telemetry?.ledger?.updated_at));secondaryDecision=observation;
- const required=observation?.status==='REQUIRED',decisionCurrent=current&&observation?.at===r.as_of;attention.className='owner-attention '+(required?'required':decisionCurrent?'clear':'uncertain');attention.innerHTML='<div class="owner-decision-content"><b>'+esc(required?(decisionCurrent?'الفريق الثاني: قرار مطلوب منك':'الفريق الثاني: آخر طلب قرار لم يؤكد إغلاقه'):closed?'الفريق الثاني مغلق':decisionCurrent&&observation?.status==='NONE'?'الفريق الثاني: لا طلب قرار':'الفريق الثاني: حالة القرار غير مؤكدة')+'</b><p>'+esc(observation?.message||'راجع تقرير المدير الثاني.')+'</p><a href="https://github.com/abedkilany/Ventio/blob/main/docs/management/mission/team04/telemetry.json">تقرير المدير الثاني</a></div>';
+ const required=observation?.status==='REQUIRED',decisionCurrent=current&&observation?.at===r.as_of;attention.className='owner-attention '+(required?'required':decisionCurrent?'clear':'uncertain');attention.innerHTML='<div class="owner-decision-content"><b>'+esc(required?(decisionCurrent?'الفريق الثاني: قرار مطلوب منك':'الفريق الثاني: آخر طلب قرار لم يؤكد إغلاقه'):closed?'الفريق الثاني مغلق':decisionCurrent&&observation?.status==='NONE'?'الفريق الثاني: لا طلب قرار':'الفريق الثاني: حالة القرار غير مؤكدة')+'</b><p>'+esc(observation?.status==='NONE'?(decisionCurrent?'لا يوجد طلب قرار في التقرير الحالي.':'آخر تقرير لا يتضمن طلب قرار؛ تحديث الحالة لم يصل بعد.'):(observation?.message||'راجع تقرير المدير الثاني.'))+'</p><a href="https://github.com/abedkilany/Ventio/blob/main/docs/management/mission/team04/telemetry.json">تقرير المدير الثاني</a></div>';
 }
 function renderOwner(){
  renderVims();renderCandidateData();
