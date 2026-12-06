@@ -11,7 +11,7 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T06:58:29+02:00",
+  "updated_at": "2026-12-06T07:00:08+02:00",
   "candidate": {
     "sha": "1ee24c6efa123b8b77a630572bfdb1f45f238d4b",
     "tree": "2906b38c4429c786705e83608adb0e4062dc102d"
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T06:58:29+02:00",
+    "as_of": "2026-12-06T07:00:08+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,32 +36,32 @@
       "started_at": "2026-12-06T06:55:20+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T06:58:29+02:00",
-      "latest_progress": "Polled issue #41 and received Wave03 S095 ownership ACK (#7451866980) and S098 identity-path escalation (#7451867611); replied at #7451886443 and #7451887178. Corrected roster identity mapping from actual delivery records. S095 waits for S080 store-path release; S098 identity path waits for Lead allocation. No tests/checks run.",
+      "observed_at": "2026-12-06T07:00:08+02:00",
+      "latest_progress": "Fresh main and both team reports/registry re-read. Assigned three isolated follow-ups: S095 safe-text rendering, S098 grant-schema API/tests, S089 cross-platform no-replace publish. Reservations are now on main; no product tests/checks run.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
       "assignment_at": "2026-12-06T06:55:20+02:00"
     },
     "developers": [
       {
         "slot": 1,
-        "id": "/root/w04_preflight_reports",
-        "status": "DONE",
-        "task_id": "W04-S084-FRESHMAIN-INTEGRATION-018",
+        "id": "/root/w04_preflight_s095",
+        "status": "WAITING",
+        "task_id": "W04-S095-SAFE-TEXT-023",
         "attempt": 1,
-        "stage": "084",
-        "assignment_at": "2026-12-06T06:27:26+02:00",
-        "started_at": "2026-12-06T06:31:37+02:00",
+        "stage": "095",
+        "assignment_at": "2026-12-06T07:00:08+02:00",
+        "started_at": null,
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T06:44:23+02:00",
-        "worktree": "/workspace/Ventio-W04-s084-freshmain-latest",
-        "branch": "wave04-s084-freshmain-latest",
-        "task_ar": "سلّم وحدة بناء/إسقاط نتائج S084؛ انتظار دمج صفحة Wave03.",
-        "latest_progress": "Completed in 11m51s; bounded detail/summary builder, stable-ID projection, appliedFilters, round-trip and save/reopen regressions authored. Tests NOT_RUN; coordinator review pending.",
+        "observed_at": "2026-12-06T07:00:08+02:00",
+        "worktree": "/workspace/Ventio-W04-s095-s098",
+        "branch": "wave04-s095-s098",
+        "task_ar": "أضف تغطية تعرض وسوم HTML كنص خامل ولا تنفذها في تعليقات S095؛ لا تشغّل الاختبارات.",
+        "latest_progress": "Reserved on fresh main; awaiting actual worker follow-up start. No checks run.",
         "owned_paths": [
-          "packages/ventio_native_client/lib/src/application_builder/builder_reports_and_widgets.dart",
-          "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart"
+          "packages/ventio_native_client/lib/src/application_runtime/local_record_comments_panel.dart",
+          "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
         ],
         "delivery_at": "2026-12-06T06:43:28+02:00",
         "delivery_sha": "5cd3b1a20919faf47ec1d2b0adefa203f6b8da5b",
@@ -69,25 +69,24 @@
       },
       {
         "slot": 2,
-        "id": "/root/w04_preflight_s095",
-        "status": "DONE",
-        "task_id": "W04-S095-PERSIST-ADAPTER-019",
+        "id": "/root/w04_preflight_s098",
+        "status": "WAITING",
+        "task_id": "W04-S098-SCHEMA-023",
         "attempt": 1,
-        "stage": "095",
-        "assignment_at": "2026-12-06T06:27:26+02:00",
-        "started_at": "2026-12-06T06:31:45+02:00",
+        "stage": "098",
+        "assignment_at": "2026-12-06T07:00:08+02:00",
+        "started_at": null,
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T06:44:23+02:00",
-        "worktree": "/workspace/Ventio-W04-s095-persist-adapter",
-        "branch": "wave04-s095-persist-adapter",
-        "task_ar": "سلّم طبقة تعليقات S095؛ تكامل المخزن والجلسة ينتظر مسار Wave03.",
-        "latest_progress": "Completed in 8m04s; ordered comments, actor/time/history, direct-ID denial, archive/reopen and UTF-8 boundaries authored. Tests NOT_RUN; production store/current-session integration handoff remains.",
+        "observed_at": "2026-12-06T07:00:08+02:00",
+        "worktree": "/workspace/Ventio-W04-s098-grant-boundaries",
+        "branch": "wave04-s098-grant-boundaries",
+        "task_ar": "أضف منشئ مخطط idempotent قابل للاستدعاء ضمن DatabaseExecutor واختبارات مصدرية للحفظ/الاستعادة؛ لا تلمس واجهة الهوية أو المخزن.",
+        "latest_progress": "Reserved on fresh main; awaiting actual worker follow-up start. No checks run.",
         "owned_paths": [
-          "packages/ventio_native_client/lib/src/records/local_record_comment_models.dart",
-          "packages/ventio_native_client/lib/src/records/local_record_comment_repository.dart",
-          "packages/ventio_native_client/test/records/stage095_record_comments_test.dart"
+          "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
+          "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart"
         ],
         "delivery_at": "2026-12-06T06:39:49+02:00",
         "delivery_sha": "54010fdf1048b946a32947e1df7ec026ff9365cb",
@@ -95,27 +94,29 @@
       },
       {
         "slot": 3,
-        "id": "/root/w04_preflight_s098",
-        "status": "DONE",
-        "task_id": "W04-S098-GRANT-BOUNDARIES-020",
+        "id": "/root/w04_preflight_reports",
+        "status": "WAITING",
+        "task_id": "W04-S089-CROSSPLATFORM-NOREPLACE-023",
         "attempt": 1,
-        "stage": "098",
-        "assignment_at": "2026-12-06T06:27:26+02:00",
-        "started_at": "2026-12-06T06:31:48+02:00",
+        "stage": "089",
+        "assignment_at": "2026-12-06T07:00:08+02:00",
+        "started_at": null,
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T06:44:23+02:00",
-        "worktree": "/workspace/Ventio-W04-s098-grant-boundaries",
-        "branch": "wave04-s098-grant-boundaries",
-        "task_ar": "سلّم وحدة منح المشاركة S098؛ ربط واجهة الهوية ينتظر قرار Lead.",
-        "latest_progress": "Completed in 6m49s; mandatory WRITE authority and grantor/scope/expiry/role/field regressions authored. Local source review passed; tests NOT_RUN; production identity allowlist/store wiring remains.",
+        "observed_at": "2026-12-06T07:00:08+02:00",
+        "worktree": "/workspace/Ventio-W04-s089-atomic",
+        "branch": "wave04-s089-atomic-publish",
+        "task_ar": "أكمل النشر الذري دون استبدال على المنصات غير Windows مع معالجة تضارب الوجهة وتنظيف الملف المؤقت واختبارات مصدرية؛ لا تشغّل أي فحص.",
+        "latest_progress": "Reserved on fresh main; awaiting actual worker follow-up start. No checks run.",
         "owned_paths": [
-          "packages/ventio_native_client/lib/src/records/local_record_sharing_models.dart",
-          "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
-          "packages/ventio_native_client/lib/src/application_runtime/local_record_sharing_dialog.dart",
-          "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
-          "packages/ventio_native_client/test/application_runtime/stage098_record_sharing_dialog_test.dart"
+          "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
+          "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+          "packages/ventio_native_client/windows/runner/flutter_window.cpp",
+          "packages/ventio_native_client/windows/runner/flutter_window.h",
+          "packages/ventio_native_client/windows/runner/CMakeLists.txt",
+          "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.cpp",
+          "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.h"
         ],
         "delivery_at": "2026-12-06T06:38:37+02:00",
         "delivery_sha": "10b30b5ab93d2c6c0e7382fe7fef8b6c0ae126e2",
@@ -129,8 +130,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "أكد Wave03 حجز مسار التخزين حتى تسليم S080، وصعّد ملكية واجهة الهوية لـ S098 إلى Lead؛ تم الرد وتثبيت المطابقة الصحيحة للعاملين.",
-    "next_step_ar": "متابعة S095 وS098 على المسارات المملوكة لـ Wave04، وانتظار تسليم S080 وقرار Lead قبل أي تكامل مشترك.",
+    "current_summary_ar": "حجزت على main ثلاث متابعات مستقلة: سلامة عرض تعليقات S095، ومخطط منح S098، والنشر دون استبدال في S089.",
+    "next_step_ar": "بعد تثبيت الحجز، يبدأ العمال على مساراتهم المعزولة؛ مراجعة كل تسليم على main الطازج، مع انتظار S080 وقرار تخصيص الهوية.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -197,7 +198,7 @@
     "observed_at": "2026-12-06T06:49:32+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T06:58:29+02:00",
+      "checked_at": "2026-12-06T07:00:08+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451887178",
       "open_requests": [
         {
@@ -402,9 +403,9 @@
     },
     {
       "stage_id": "089",
-      "status": "BLOCKED",
-      "updated_at": "2026-12-06T05:16:52+02:00",
-      "detail": "Windows MoveFileW no-replace source review passed locally at 3a6c23d5; mock-only tests do not exercise native race; Windows runtime unverified and Linux/macOS rename still replaces. S084/S085 registry gates remain."
+      "status": "IMPLEMENTING",
+      "updated_at": "2026-12-06T07:00:08+02:00",
+      "detail": "New reserved cross-platform no-replace publication follow-up W04-S089-CROSSPLATFORM-NOREPLACE-023. Windows implementation draft exists locally; Linux/macOS safe no-clobber semantics are not yet implemented/reviewed. Prerequisites S084/S085 and product checks remain pending; tests NOT_RUN."
     },
     {
       "stage_id": "095",
@@ -1712,6 +1713,71 @@
       "base_sha": "562838ebd82092936ea16030e798861bf15a85fa",
       "owned_paths": [],
       "disposition": "HANDOFF_SENT_SOURCE_REVIEW_ONGOING"
+    },
+    {
+      "task_id": "W04-S095-SAFE-TEXT-023",
+      "attempt": 1,
+      "stage_id": "095",
+      "agent_id": "/root/w04_preflight_s095",
+      "assignment_at": "2026-12-06T07:00:08+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:00:08+02:00",
+      "base_sha": "66865dfec90bc24db07f1ff415214909446bc7cf",
+      "worktree": "/workspace/Ventio-W04-s095-s098",
+      "branch": "wave04-s095-s098",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/application_runtime/local_record_comments_panel.dart",
+        "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
+      ],
+      "disposition": "RESERVED_WAITING_FOR_AGENT_START"
+    },
+    {
+      "task_id": "W04-S098-SCHEMA-023",
+      "attempt": 1,
+      "stage_id": "098",
+      "agent_id": "/root/w04_preflight_s098",
+      "assignment_at": "2026-12-06T07:00:08+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:00:08+02:00",
+      "base_sha": "66865dfec90bc24db07f1ff415214909446bc7cf",
+      "worktree": "/workspace/Ventio-W04-s098-grant-boundaries",
+      "branch": "wave04-s098-grant-boundaries",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
+        "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart"
+      ],
+      "disposition": "RESERVED_WAITING_FOR_AGENT_START"
+    },
+    {
+      "task_id": "W04-S089-CROSSPLATFORM-NOREPLACE-023",
+      "attempt": 1,
+      "stage_id": "089",
+      "agent_id": "/root/w04_preflight_reports",
+      "assignment_at": "2026-12-06T07:00:08+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:00:08+02:00",
+      "base_sha": "66865dfec90bc24db07f1ff415214909446bc7cf",
+      "worktree": "/workspace/Ventio-W04-s089-atomic",
+      "branch": "wave04-s089-atomic-publish",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
+        "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "packages/ventio_native_client/windows/runner/flutter_window.cpp",
+        "packages/ventio_native_client/windows/runner/flutter_window.h",
+        "packages/ventio_native_client/windows/runner/CMakeLists.txt",
+        "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.cpp",
+        "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.h"
+      ],
+      "disposition": "RESERVED_WAITING_FOR_AGENT_START"
     }
   ],
   "stage_times": {
@@ -2018,9 +2084,9 @@
       "category": "D-PAR-005 heartbeat gap",
       "reason": "Successful checkpoint landed after the 180-second maximum while source review and coordination replies were being processed; no coding stop or ownership release inferred.",
       "started_at": "2026-12-06T06:58:20+02:00",
-      "ended_at": "2026-12-06T06:58:29+02:00",
+      "ended_at": "2026-12-06T06:58:33+02:00",
       "observed_at": "2026-12-06T06:58:29+02:00",
-      "evidence": "Previous successful checkpoint 645f9efd at 06:55:20+02; next successful push pending."
+      "evidence": "Prior checkpoint 645f9efd at 06:55:20+02; successful follow-up push 66865df at 06:58:33+02. No coding stop or ownership release inferred."
     }
   ],
   "test_source_inventory": {
@@ -3170,7 +3236,8 @@
         "packages/ventio_native_client/lib/src/application_runtime/local_record_comments_panel.dart",
         "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
       ],
-      "state": "ACTIVE"
+      "state": "RELEASED",
+      "reason": "Delivered local panel/task review completed; exact paths re-reserved under W04-S095-SAFE-TEXT-023 for S095 inert text rendering regression."
     },
     {
       "task_id": "W04-S089-WIN-NOREPLACE-008",
@@ -3184,7 +3251,8 @@
         "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
         "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
       ],
-      "state": "ACTIVE"
+      "state": "RELEASED",
+      "reason": "Prior Windows-only local draft/review completed; full publisher paths re-reserved under W04-S089-CROSSPLATFORM-NOREPLACE-023 for no-clobber platform semantics."
     },
     {
       "task_id": "W04-S089-WIN-HEADER-010",
@@ -3192,7 +3260,8 @@
       "paths": [
         "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.cpp"
       ],
-      "state": "ACTIVE"
+      "state": "RELEASED",
+      "reason": "Prior Windows-only local draft/review completed; full publisher paths re-reserved under W04-S089-CROSSPLATFORM-NOREPLACE-023 for no-clobber platform semantics."
     },
     {
       "task_id": "W04-S084-DETAIL-BUILDER-012",
@@ -3277,6 +3346,39 @@
         "packages/ventio_native_client/lib/src/application_runtime/local_record_sharing_dialog.dart",
         "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
         "packages/ventio_native_client/test/application_runtime/stage098_record_sharing_dialog_test.dart"
+      ],
+      "state": "RELEASED",
+      "reason": "Delivered local grant boundaries task complete; exact repo/test paths re-reserved under W04-S098-SCHEMA-023 for production schema API and persistence coverage."
+    },
+    {
+      "task_id": "W04-S095-SAFE-TEXT-023",
+      "stage_id": "095",
+      "paths": [
+        "packages/ventio_native_client/lib/src/application_runtime/local_record_comments_panel.dart",
+        "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
+      ],
+      "state": "ACTIVE"
+    },
+    {
+      "task_id": "W04-S098-SCHEMA-023",
+      "stage_id": "098",
+      "paths": [
+        "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
+        "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart"
+      ],
+      "state": "ACTIVE"
+    },
+    {
+      "task_id": "W04-S089-CROSSPLATFORM-NOREPLACE-023",
+      "stage_id": "089",
+      "paths": [
+        "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
+        "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "packages/ventio_native_client/windows/runner/flutter_window.cpp",
+        "packages/ventio_native_client/windows/runner/flutter_window.h",
+        "packages/ventio_native_client/windows/runner/CMakeLists.txt",
+        "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.cpp",
+        "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.h"
       ],
       "state": "ACTIVE"
     }
