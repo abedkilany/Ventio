@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T06:41:49+02:00",
+  "updated_at": "2026-12-06T06:44:23+02:00",
   "candidate": {
-    "sha": "63d28ecc99b442716a57af3d61be289275cac9ef",
-    "tree": "cb3835c728ddda318f322e3b8b45372c81d90f8d"
+    "sha": "307198dfe86be024527a74255d794999e855e21e",
+    "tree": "6e10d6885715f5059477d1d378bdaa7196d0a1c7"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "63d28ecc99b442716a57af3d61be289275cac9ef",
-    "candidate_tree": "cb3835c728ddda318f322e3b8b45372c81d90f8d",
+    "candidate_sha": "307198dfe86be024527a74255d794999e855e21e",
+    "candidate_tree": "6e10d6885715f5059477d1d378bdaa7196d0a1c7",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T06:41:49+02:00",
+    "as_of": "2026-12-06T06:44:23+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T06:27:26+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T06:41:49+02:00",
-      "latest_progress": "S098 local worker delivery 10b30b5a/tree ab18135cbf completed 06:38:37 after 409s; source review pending. S095 local worker delivery 54010fdf/tree 4eed34c5 completed 06:39:49 after 484s; exact three reserved paths changed. S095 updates are still source-review pending and store/schema/archive/current-session integration needs a W03-owned handoff. No tests or checks ran. Main advanced to ea129148 and issue #41 was polled; no new response to S072 escalation.",
+      "observed_at": "2026-12-06T06:44:23+02:00",
+      "latest_progress": "Fresh main 307198df read; issue #41 polled, no new response to the Lead escalation. S084 local commit 5cd3b1a/tree 2471b03 delivered 06:43:28 after 711s, pending Coordinator source review. S095 commit 54010fdf/tree 4eed34c5 delivered 06:39:49 after 484s, pending source review; W03 storage/session handoff required. S098 commit 10b30b5a/tree ab18135c completed source review of the five local paths: grant/revoke/expiry/scope logic passes source review, but main identity share-key allowlist and store/composition wiring remain integration blockers. No tests ran; all authored tests NOT_RUN.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
       "assignment_at": "2026-12-06T06:27:26+02:00"
     },
@@ -45,7 +45,7 @@
       {
         "slot": 1,
         "id": "/root/w04_preflight_s095",
-        "status": "ACTIVE",
+        "status": "DONE",
         "task_id": "W04-S084-FRESHMAIN-INTEGRATION-018",
         "attempt": 1,
         "stage": "084",
@@ -54,18 +54,18 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T06:36:16+02:00",
+        "observed_at": "2026-12-06T06:44:23+02:00",
         "worktree": "/workspace/Ventio-W04-s086-harden",
         "branch": "wave04-s086-harden",
         "task_ar": "يكيّف مخطط S086 مع LocalSampleReportResult ونتائجه التجميعية typed على مساراته المحجوزة؛ يضيف تغطية ولا يشغّل الاختبارات.",
-        "latest_progress": "Worker active in fresh worktree; aligning the authoring draft with S083 detail rows/summary groups and immutable appliedFilters. No tests/checks run yet.",
+        "latest_progress": "Completed in 11m51s; bounded detail/summary builder, stable-ID projection, appliedFilters, round-trip and save/reopen regressions authored. Tests NOT_RUN; coordinator review pending.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/application_builder/builder_reports_and_widgets.dart",
           "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart"
         ],
-        "delivery_at": "2026-12-06T06:02:34+02:00",
-        "delivery_sha": "6cde49dcdab5f82f466bea54ef973623a60e18fa",
-        "delivery_tree": "747fda358944b252e775b9dadaed7d99455a2395"
+        "delivery_at": "2026-12-06T06:43:28+02:00",
+        "delivery_sha": "5cd3b1a20919faf47ec1d2b0adefa203f6b8da5b",
+        "delivery_tree": "2471b03c6dbb8385e60ae9da9f3fbfb0de829bbb"
       },
       {
         "slot": 2,
@@ -79,11 +79,11 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T06:40:20+02:00",
+        "observed_at": "2026-12-06T06:44:23+02:00",
         "worktree": "/workspace/Ventio-W04-s088-ui",
         "branch": "wave04-s088-ui",
         "task_ar": "يصلح التمييز بين مسح المرشح وقيمة null المشروعة في S088 ويضيف تغطية للسلوك المحجوز؛ لا يشغّل الاختبارات.",
-        "latest_progress": "Completed in 8m04s; authored ordered-thread, direct-ID denial, archive/reopen, restart persistence and UTF-8 boundary cases. No checks. Source review pending; store/current-session integration handoff required.",
+        "latest_progress": "Completed in 8m04s; ordered comments, actor/time/history, direct-ID denial, archive/reopen and UTF-8 boundaries authored. Tests NOT_RUN; production store/current-session integration handoff remains.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/records/local_record_comment_models.dart",
           "packages/ventio_native_client/lib/src/records/local_record_comment_repository.dart",
@@ -105,11 +105,11 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T06:40:20+02:00",
+        "observed_at": "2026-12-06T06:44:23+02:00",
         "worktree": "/workspace/Ventio-W04-s085-test",
         "branch": "wave04-s085-test",
         "task_ar": "يضيف اختبار التوافق للتعريف القديم الذي يغفل reportType ويتحقق من حد 32 المؤكد؛ لا يشغّل الاختبارات.",
-        "latest_progress": "Completed in 6m49s; mandatory WRITE authority and grantor/scope/expiry/role/field restrictions authored with regression tests. No checks. Manager source review pending.",
+        "latest_progress": "Completed in 6m49s; mandatory WRITE authority and grantor/scope/expiry/role/field regressions authored. Local source review passed; tests NOT_RUN; production identity allowlist/store wiring remains.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/records/local_record_sharing_models.dart",
           "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
@@ -129,8 +129,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "اكتمل تسليمان محليان S095 وS098 والمراجعة اليدوية معلقة. يتطلب S095 handoff للتخزين والتحقق من الهوية داخل المعاملة. S098 يحتاج مراجعة وربطاً مع allowlist الهوية؛ قرار Lead لمسار S072 ما زال مفتوحاً.",
-    "next_step_ar": "راجع S095 وS098 يدوياً ثم أرسل handoff التخزين/الهوية إلى Wave03؛ لا تدمج أو تحتسب المرحلة قبل المراجعة والتبعيات.",
+    "current_summary_ar": "اكتملت محلياً متابعات S084 وS095 وS098. اجتازت شفرة S098 مراجعة المصدر المحلية مع بقاء تكامل الهوية والمخزن؛ مراجعة S084 وS095 معلقة. أُضيفت حالات الاختبار المكتوبة وسجلت NOT_RUN، ولم تُدمج مرحلة بعد.",
+    "next_step_ar": "راجع S084 وS095 يدوياً، ثم أرسل handoff S095 للتخزين والتفويض إلى Wave03، وراجع تعارض share permission؛ لا تحتسب أو تدمج قبل استيفاء التبعيات.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -194,10 +194,10 @@
     ],
     "observation_kind": "COORDINATOR_HEARTBEAT_AND_INBOX_REVIEW",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T06:41:49+02:00",
+    "observed_at": "2026-12-06T06:44:23+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T06:40:20+02:00",
+      "checked_at": "2026-12-06T06:44:23+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451544770",
       "open_requests": [
         {
@@ -274,10 +274,10 @@
         "agent_id": "/root/w04_preflight_reports",
         "assignment_at": "2026-12-06T06:27:26+02:00",
         "start_at": "2026-12-06T06:31:37+02:00",
-        "delivery_at": null,
+        "delivery_at": "2026-12-06T06:43:28+02:00",
         "review_at": null,
         "integration_at": null,
-        "observed_at": "2026-12-06T06:36:16+02:00",
+        "observed_at": "2026-12-06T06:44:23+02:00",
         "base_sha": "55e9998816459f9761c421a003d67af2871b7421",
         "worktree": "/workspace/Ventio-W04-s084-fresh",
         "branch": "wave04-s084-fresh",
@@ -285,8 +285,11 @@
           "packages/ventio_native_client/lib/src/application_builder/builder_reports_and_widgets.dart",
           "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart"
         ],
-        "disposition": "ACTIVE",
-        "detail": "Worker active in fresh worktree; aligning the authoring draft with S083 detail rows/summary groups and immutable appliedFilters. No tests/checks run yet."
+        "disposition": "DELIVERED_LOCAL_PENDING_COORDINATOR_SOURCE_REVIEW",
+        "detail": "Worker active in fresh worktree; aligning the authoring draft with S083 detail rows/summary groups and immutable appliedFilters. No tests/checks run yet.",
+        "delivery_sha": "5cd3b1a20919faf47ec1d2b0adefa203f6b8da5b",
+        "delivery_tree": "2471b03c6dbb8385e60ae9da9f3fbfb0de829bbb",
+        "evidence": "source=5479d200a755e10b94baea265031317e03be7e0d;test=66c047e3a31a5a4eb3023d80bc2eb391dbd7a052"
       },
       {
         "task_id": "W04-S095-PERSIST-ADAPTER-019",
@@ -298,7 +301,7 @@
         "delivery_at": "2026-12-06T06:39:49+02:00",
         "review_at": null,
         "integration_at": null,
-        "observed_at": "2026-12-06T06:41:49+02:00",
+        "observed_at": "2026-12-06T06:44:23+02:00",
         "base_sha": "55e9998816459f9761c421a003d67af2871b7421",
         "worktree": "/workspace/Ventio-W04-s095-fresh",
         "branch": "wave04-s095-fresh",
@@ -307,11 +310,11 @@
           "packages/ventio_native_client/lib/src/records/local_record_comment_repository.dart",
           "packages/ventio_native_client/test/records/stage095_record_comments_test.dart"
         ],
-        "disposition": "DELIVERED_LOCAL_PENDING_MANAGER_SOURCE_REVIEW",
+        "disposition": "DELIVERED_LOCAL_PENDING_COORDINATOR_SOURCE_REVIEW",
         "detail": "Worker reports local reserved-path updates: deletedAtUtc visibility, fail-closed actor validation, update-count checks, direct-ID denial, archive reopen and UTF-8 boundary cases. No tests/checks; store/current-session integration remains W03-owned and handoff required.",
         "delivery_sha": "54010fdf1048b946a32947e1df7ec026ff9365cb",
         "delivery_tree": "4eed34c5300eb2304b23f466e16a8ce0a3bdde87",
-        "evidence": "Exact three reserved paths; source=local_record_comment_repository.dart#05d8cede6f784c47f1943873c19428cbb27b2321; tests=stage095_record_comments_test.dart#5b696f848fe3aaafe1366d163d63e13dfe4056af; no checks."
+        "evidence": "source=05d8cede6f784c47f1943873c19428cbb27b2321;test=5b696f848fe3aaafe1366d163d63e13dfe4056af"
       },
       {
         "task_id": "W04-S098-GRANT-BOUNDARIES-020",
@@ -321,9 +324,9 @@
         "assignment_at": "2026-12-06T06:27:26+02:00",
         "start_at": "2026-12-06T06:31:48+02:00",
         "delivery_at": "2026-12-06T06:38:37+02:00",
-        "review_at": null,
+        "review_at": "2026-12-06T06:44:23+02:00",
         "integration_at": null,
-        "observed_at": "2026-12-06T06:41:49+02:00",
+        "observed_at": "2026-12-06T06:44:23+02:00",
         "base_sha": "55e9998816459f9761c421a003d67af2871b7421",
         "worktree": "/workspace/Ventio-W04-s098-fresh",
         "branch": "wave04-s098-fresh",
@@ -334,20 +337,20 @@
           "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
           "packages/ventio_native_client/test/application_runtime/stage098_record_sharing_dialog_test.dart"
         ],
-        "disposition": "DELIVERED_LOCAL_PENDING_MANAGER_SOURCE_REVIEW",
+        "disposition": "LOCAL_SOURCE_REVIEW_PASS_INTEGRATION_PENDING",
         "detail": "Worker reports grant write-authority guard and authored grant boundary coverage for scope, read/write, delegation, revoke, expiry, role change and field/immutable constraints. No tests/checks.",
         "delivery_sha": "10b30b5ab93d2c6c0e7382fe7fef8b6c0ae126e2",
         "delivery_tree": "ab18135cbf8476def36a93fa58a7d85e3a782999",
-        "evidence": "Exact five reserved paths; blobs models=634b31e4be097da71eaadc24f472d8d8b9f038a7, repository=018cd52db29810c317626715691e958108155500, dialog=cfc680acd80815ee63e7a68758fc0c0079517fc7, repo_test=29b2d1b655af4fd04ac209144dc73aa5ba17da54, dialog_test=77614620298e05e3c13a3b8"
+        "evidence": "models=634b31e4be097da71eaadc24f472d8d8b9f038a7;repo=018cd52db29810c317626715691e958108155500;dialog=cfc680acd80815ee63e7a68758fc0c0079517fc7;repo_test=29b2d1b655af4fd04ac209144dc73aa5ba17da54;dialog_test=77614620298e05e3c13a3b8"
       }
     ]
   },
   "stage_status": [
     {
       "stage_id": "084",
-      "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T06:27:26+02:00",
-      "detail": "S083 prerequisite is registered as event 24 on main at 9783d41e (tree 2273b85c). Follow-up W04-S084-FRESHMAIN-INTEGRATION-018 is reserved to align builder/test with delivered detail rows and summary API; tests NOT_RUN."
+      "status": "AUDITING",
+      "updated_at": "2026-12-06T06:44:23+02:00",
+      "detail": "Local commit 5cd3b1a/tree 2471b03 delivered on exact paths after 711s. Authored bounded detail/summary, typed rows/groups, stable IDs, immutable filters, invalid binding, round-trip and reopen coverage. Coordinator source review pending; tests NOT_RUN; no delivery event."
     },
     {
       "stage_id": "085",
@@ -382,14 +385,14 @@
     {
       "stage_id": "095",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T06:40:20+02:00",
-      "detail": "Local follow-up 54010fdf/tree 4eed34c5 delivered on exact reserved paths; author reports deletedAtUtc visibility, fail-closed actor/context/update checks, direct-ID denial, archive/reopen and UTF-8 boundaries. Tests authored NOT_RUN; manager source review pending. Durable store creation/archive and same-transaction auth remain W03-owned handoff."
+      "updated_at": "2026-12-06T06:44:23+02:00",
+      "detail": "Local commit 54010fdf/tree 4eed34c5 delivered after 484s; authored direct-ID, actor/context, UTF-8, archive/reopen and persistence coverage. Coordinator source review pending; tests NOT_RUN. Workspace schema/archive and same-transaction auth require W03 handoff."
     },
     {
       "stage_id": "098",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T06:40:20+02:00",
-      "detail": "Local follow-up 10b30b5a/tree ab18135c delivered on exact reserved paths; mandatory WRITE authorization and grants scope/delegation/revoke/live-role/expiry/immutable-field restrictions. Tests authored NOT_RUN; manager source review pending. S072 request on local_record_repository remains out of scope and escalated to Lead."
+      "updated_at": "2026-12-06T06:44:23+02:00",
+      "detail": "Local commit 10b30b5a/tree ab18135c manually source-reviewed: mandatory WRITE authorization and grantor/scope/live-role/expiry/immutable-field checks pass. Identity `platform.records.share` allowlist and production store/composition wiring are still missing, so no registry delivery. Tests NOT_RUN; S072 path decision remains REQUIRED."
     }
   ],
   "tasks": [
@@ -1760,6 +1763,14 @@
       "started_at": "2026-12-06T06:31:45+02:00",
       "ended_at": "2026-12-06T06:39:49+02:00",
       "duration_seconds": 484
+    },
+    "S084-FRESHMAIN-INTEGRATION-018": {
+      "stage_id": "084",
+      "task_id": "W04-S084-FRESHMAIN-INTEGRATION-018",
+      "agent_id": "/root/w04_preflight_reports",
+      "started_at": "2026-12-06T06:31:37+02:00",
+      "ended_at": "2026-12-06T06:43:28+02:00",
+      "duration_seconds": 711
     }
   },
   "interruptions": [
@@ -1954,7 +1965,7 @@
   ],
   "test_source_inventory": {
     "complete": false,
-    "known_subtotal": 0,
+    "known_subtotal": 63,
     "total": null,
     "cases": [
       {
@@ -2451,6 +2462,204 @@
         "source_sha": "04828dde589b8cdc4dbd4a17fb7211d302ccf805",
         "source_ref": "git:f289d770b73b8e8b97ae28ca0fba0aa35d5df23e/packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart",
         "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S084-FRESH-01",
+        "key": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart::projects bounded detail rows with stable IDs and immutable filters",
+        "stage_id": "084",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "test_name": "projects bounded detail rows with stable IDs and immutable filters",
+        "source_sha": "66c047e3a31a5a4eb3023d80bc2eb391dbd7a052",
+        "source_ref": "git:5cd3b1a20919faf47ec1d2b0adefa203f6b8da5b/packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S084-FRESH-02",
+        "key": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart::projects grouped summary aggregates and exact applied filters",
+        "stage_id": "084",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "test_name": "projects grouped summary aggregates and exact applied filters",
+        "source_sha": "66c047e3a31a5a4eb3023d80bc2eb391dbd7a052",
+        "source_ref": "git:5cd3b1a20919faf47ec1d2b0adefa203f6b8da5b/packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S084-FRESH-03",
+        "key": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart::rejects wrong report identity, unauthorized bindings, and bad shapes",
+        "stage_id": "084",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "test_name": "rejects wrong report identity, unauthorized bindings, and bad shapes",
+        "source_sha": "66c047e3a31a5a4eb3023d80bc2eb391dbd7a052",
+        "source_ref": "git:5cd3b1a20919faf47ec1d2b0adefa203f6b8da5b/packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S084-FRESH-04",
+        "key": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart::ReportDefinition round-trips detail and grouped summary metadata",
+        "stage_id": "084",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "test_name": "ReportDefinition round-trips detail and grouped summary metadata",
+        "source_sha": "66c047e3a31a5a4eb3023d80bc2eb391dbd7a052",
+        "source_ref": "git:5cd3b1a20919faf47ec1d2b0adefa203f6b8da5b/packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S084-FRESH-05",
+        "key": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart::saved report remains available after local store reopen",
+        "stage_id": "084",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "test_name": "saved report remains available after local store reopen",
+        "source_sha": "66c047e3a31a5a4eb3023d80bc2eb391dbd7a052",
+        "source_ref": "git:5cd3b1a20919faf47ec1d2b0adefa203f6b8da5b/packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S095-PERSIST-01",
+        "key": "packages/ventio_native_client/test/records/stage095_record_comments_test.dart::rejects a missing actor identity from the authorization adapter",
+        "stage_id": "095",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
+        "test_name": "rejects a missing actor identity from the authorization adapter",
+        "source_sha": "5b696f848fe3aaafe1366d163d63e13dfe4056af",
+        "source_ref": "git:54010fdf1048b946a32947e1df7ec026ff9365cb/packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S095-PERSIST-02",
+        "key": "packages/ventio_native_client/test/records/stage095_record_comments_test.dart::archived records hide existing comments and reject direct-ID access",
+        "stage_id": "095",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
+        "test_name": "archived records hide existing comments and reject direct-ID access",
+        "source_sha": "5b696f848fe3aaafe1366d163d63e13dfe4056af",
+        "source_ref": "git:54010fdf1048b946a32947e1df7ec026ff9365cb/packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S095-PERSIST-03",
+        "key": "packages/ventio_native_client/test/records/stage095_record_comments_test.dart::comments survive a local database reopen",
+        "stage_id": "095",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
+        "test_name": "comments survive a local database reopen",
+        "source_sha": "5b696f848fe3aaafe1366d163d63e13dfe4056af",
+        "source_ref": "git:54010fdf1048b946a32947e1df7ec026ff9365cb/packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S095-PERSIST-04",
+        "key": "packages/ventio_native_client/test/records/stage095_record_comments_test.dart::validates UTF-8 byte limits for adds and edits",
+        "stage_id": "095",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
+        "test_name": "validates UTF-8 byte limits for adds and edits",
+        "source_sha": "5b696f848fe3aaafe1366d163d63e13dfe4056af",
+        "source_ref": "git:54010fdf1048b946a32947e1df7ec026ff9365cb/packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S098-GRANT-01",
+        "key": "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart::read grants never supply write authority",
+        "stage_id": "098",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
+        "test_name": "read grants never supply write authority",
+        "source_sha": "29b2d1b655af4fd04ac209144dc73aa5ba17da54",
+        "source_ref": "git:10b30b5ab93d2c6c0e7382fe7fef8b6c0ae126e2/packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S098-GRANT-02",
+        "key": "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart::role membership is resolved live and revocation removes access",
+        "stage_id": "098",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
+        "test_name": "role membership is resolved live and revocation removes access",
+        "source_sha": "29b2d1b655af4fd04ac209144dc73aa5ba17da54",
+        "source_ref": "git:10b30b5ab93d2c6c0e7382fe7fef8b6c0ae126e2/packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S098-GRANT-03",
+        "key": "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart::expiry and immutable record restrictions fail closed",
+        "stage_id": "098",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
+        "test_name": "expiry and immutable record restrictions fail closed",
+        "source_sha": "29b2d1b655af4fd04ac209144dc73aa5ba17da54",
+        "source_ref": "git:10b30b5ab93d2c6c0e7382fe7fef8b6c0ae126e2/packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S098-GRANT-04",
+        "key": "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart::malformed persisted expiry is denied and blocks a duplicate grant",
+        "stage_id": "098",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
+        "test_name": "malformed persisted expiry is denied and blocks a duplicate grant",
+        "source_sha": "29b2d1b655af4fd04ac209144dc73aa5ba17da54",
+        "source_ref": "git:10b30b5ab93d2c6c0e7382fe7fef8b6c0ae126e2/packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S098-GRANT-05",
+        "key": "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart::delegates can issue grants but cannot revoke another grantor’s grant",
+        "stage_id": "098",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
+        "test_name": "delegates can issue grants but cannot revoke another grantor’s grant",
+        "source_sha": "29b2d1b655af4fd04ac209144dc73aa5ba17da54",
+        "source_ref": "git:10b30b5ab93d2c6c0e7382fe7fef8b6c0ae126e2/packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S098-GRANT-06",
+        "key": "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart::delegated WRITE grants require update authority and immutable allowance",
+        "stage_id": "098",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
+        "test_name": "delegated WRITE grants require update authority and immutable allowance",
+        "source_sha": "29b2d1b655af4fd04ac209144dc73aa5ba17da54",
+        "source_ref": "git:10b30b5ab93d2c6c0e7382fe7fef8b6c0ae126e2/packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S098-GRANT-07",
+        "key": "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart::granting an exact different record scope is denied",
+        "stage_id": "098",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
+        "test_name": "granting an exact different record scope is denied",
+        "source_sha": "29b2d1b655af4fd04ac209144dc73aa5ba17da54",
+        "source_ref": "git:10b30b5ab93d2c6c0e7382fe7fef8b6c0ae126e2/packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S098-GRANT-08",
+        "key": "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart::expiry must be in the future",
+        "stage_id": "098",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
+        "test_name": "expiry must be in the future",
+        "source_sha": "29b2d1b655af4fd04ac209144dc73aa5ba17da54",
+        "source_ref": "git:10b30b5ab93d2c6c0e7382fe7fef8b6c0ae126e2/packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S098-DIALOG-01",
+        "key": "packages/ventio_native_client/test/application_runtime/stage098_record_sharing_dialog_test.dart::local sharing dialog grants and revokes user access",
+        "stage_id": "098",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage098_record_sharing_dialog_test.dart",
+        "test_name": "local sharing dialog grants and revokes user access",
+        "source_sha": "77614620298e05e3c13a3b8",
+        "source_ref": "git:10b30b5ab93d2c6c0e7382fe7fef8b6c0ae126e2/packages/ventio_native_client/test/application_runtime/stage098_record_sharing_dialog_test.dart",
+        "new_or_materially_updated": true
       }
     ]
   },
@@ -2613,6 +2822,96 @@
       },
       {
         "case_id": "S087-S082-CONVERSION-CONTEXT-03",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S084-FRESH-01",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S084-FRESH-02",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S084-FRESH-03",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S084-FRESH-04",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S084-FRESH-05",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S095-PERSIST-01",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S095-PERSIST-02",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S095-PERSIST-03",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S095-PERSIST-04",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S098-GRANT-01",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S098-GRANT-02",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S098-GRANT-03",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S098-GRANT-04",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S098-GRANT-05",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S098-GRANT-06",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S098-GRANT-07",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S098-GRANT-08",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S098-DIALOG-01",
         "status": "NOT_RUN",
         "reason": "D-W02-010"
       }
