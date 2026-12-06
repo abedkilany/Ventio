@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T03:59:18+02:00",
+  "updated_at": "2026-12-06T03:59:46+02:00",
   "candidate": {
     "sha": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
     "tree": "0a500688d90a4595153e675cb63ccc3e8499991e"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T03:59:18+02:00",
+    "as_of": "2026-12-06T03:59:46+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T03:59:18+02:00",
-      "latest_progress": "Worker A source review found S079 SCH07 cancellation bug: one-time schedule is marked COMPLETED when enqueued, but cancel() only accepts ACTIVE/PAUSED and therefore cannot cancel its pending job. Worker A is implementing the exact-path fix/test in an isolated worktree; no tests run.",
+      "observed_at": "2026-12-06T03:59:46+02:00",
+      "latest_progress": "C completed S080 read-only review: current-user/access/revisioned history source and authored tests align broadly. Production target adapter tests are a gap; no direct bug confirmed. S081 remains blocked until registry deliveries S079/S080. C's S081 test map is retained.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -113,7 +113,7 @@
       {
         "slot": 3,
         "id": "/root/wave03_preflight_c",
-        "status": "ACTIVE",
+        "status": "WAITING",
         "task_id": "W03-S080-S081-REVIEW-003",
         "attempt": 1,
         "stage": "080",
@@ -122,9 +122,9 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:58:01+02:00",
-        "latest_progress": "Started read-only source review against assigned roadmap criteria; no checks run.",
-        "task_ar": "مراجعة مصدر المهام؛ تبقى S081 بانتظار أحداث registry للتبعيات.",
+        "observed_at": "2026-12-06T03:59:46+02:00",
+        "latest_progress": "S080 source review complete at 03:59:46+02. S081 implementation is hard-blocked by absent S079/S080 registry events; preserved read-only test map. No edits/checks.",
+        "task_ar": "اكتملت مراجعة S080؛ أنتظر تسليم S079/S080 الرسمي لبدء تنفيذ S081.",
         "worktree": "/workspace/w03-s080-s081",
         "branch": "wave03-s080-s081",
         "delivery_at": null,
@@ -140,8 +140,8 @@
       "status": "NONE",
       "message_ar": "لا قرار مطلوب؛ لا تزال Wave04 handoff W04-S095-S098 acknowledged ومجدولة بعد عملية S078/S079 المشتركة."
     },
-    "current_summary_ar": "مراجعة S079 كشفت خللاً بإلغاء موعد لمرة واحدة بعد توليد المهمة؛ الإصلاح والاختبار المصدري قيد التنفيذ في مساحة العامل. جميع الفحوص NOT_RUN.",
-    "next_step_ar": "مراجعة الإصلاح عند تسليمه، ثم إعادة مراجعة بقية معايير S078/S079؛ لا دمج قبل استيفاء الإلغاء.",
+    "current_summary_ar": "اكتملت مراجعة S080 دون فحوص؛ تبقى فجوة تغطية لمحّول الأهداف الفعلي. إعداد S081 التوثيقي جاهز، والتنفيذ ممنوع حتى تسليم S079/S080 في السجل.",
+    "next_step_ar": "إنهاء إصلاح ومراجعة S079، دمج S080 بعد اعتماد التبعيات، ثم فتح تنفيذ S081 فور ظهور حدثي التسليم.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -189,7 +189,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T03:56:40+02:00",
+      "checked_at": "2026-12-06T03:59:46+02:00",
       "open_requests": [
         {
           "id": "W04-S083-001",
@@ -1014,16 +1014,16 @@
       "assignment_at": "2026-12-06T03:56:40+02:00",
       "start_at": "2026-12-06T03:57:47+02:00",
       "delivery_at": null,
-      "review_at": null,
+      "review_at": "2026-12-06T03:59:46+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T03:58:01+02:00",
+      "observed_at": "2026-12-06T03:59:46+02:00",
       "base_sha": "27465e63",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/tasks/local_task_repository.dart",
         "packages/ventio_native_client/lib/src/tasks/local_task_service.dart",
         "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart"
       ],
-      "disposition": "SOURCE_REVIEW_IN_PROGRESS"
+      "disposition": "SOURCE_REVIEW_COMPLETE; S081_PREREQUISITES_UNDELIVERED"
     }
   ],
   "stage_times": {},
