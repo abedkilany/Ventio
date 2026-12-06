@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T08:43:17+02:00",
+  "updated_at": "2026-12-06T08:49:48+02:00",
   "candidate": {
-    "sha": "998d935acb8880209fdcdfebd97280a46b83fc58",
-    "tree": "7738fd8d85c113d2ec28e920e10d01695ff9307a"
+    "sha": "45fcbc7a",
+    "tree": "e761a0b5ec621fb5f15010c4bc820e9d7bf66bcc"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "998d935acb8880209fdcdfebd97280a46b83fc58",
-    "candidate_tree": "7738fd8d85c113d2ec28e920e10d01695ff9307a",
+    "candidate_sha": "45fcbc7a",
+    "candidate_tree": "e761a0b5ec621fb5f15010c4bc820e9d7bf66bcc",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T08:43:17+02:00",
+    "as_of": "2026-12-06T08:49:48+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T08:43:17+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T08:43:17+02:00",
-      "latest_progress": "ACKed D-PAR-006 on issue #41 comment 7453171809, observed directive blob 1c5cad10aa717ecdb5d8603f09462932a10a0722 at 08:43:03+02. Lead approved S076 option A, S077 option A, S078 option B and narrow backward integration. Root prepares exact S076 transaction API handoff to Wave04, owns S076 wiring and S077 resolver; A assigned S077 metadata+tests. B continues S078 authorization/handler work, C S080 source correction reviewed. Dashboard request deferred; no product checks.",
+      "observed_at": "2026-12-06T08:49:48+02:00",
+      "latest_progress": "Integrated the reviewed S080 session-bound adapter and NOT_RUN tests as source commit 45fcbc7a on fresh main. Main advanced concurrently with dashboard-only changes; rebased cleanly over cb3348c3 without editing any dashboard/validator/workflow paths, then checkpointed telemetry. Posted concrete D-PAR-006 handoff on #41 comment 7453226116. S080 remains blocked pending canonical S076/S078; overall 77/99, accepted 55/99, tests NOT_RUN.",
       "task_ar": "إصلاح projection للحقول المعلنة ومطابقة appliedFilters، وإضافة حالات انحدار للمسارات المحجوزة؛ فحص إعادة حل read mask بعد الحوار. دون تشغيل.",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/tasks/local_task_models.dart",
@@ -50,7 +50,7 @@
       {
         "slot": 1,
         "id": "/root/wave03_preflight_a",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W03-S077-TRUSTED-POLICY-METADATA-062",
         "attempt": 1,
         "stage": "077",
@@ -59,11 +59,11 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:43:17+02:00",
+        "observed_at": "2026-12-06T08:49:48+02:00",
         "task_ar": "إضافة allowRequesterDecision إلى transition metadata/serialization والتحقق، legacy false، واختبارات مصدرية.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "Independent S080 adapter source review completed 08:34:04; identified a possible in-flight session-switch TOCTOU and missing regression. Awaiting bounded correction.",
+        "latest_progress": "Committed Core transition policy metadata only as 9abf722b41760834a6fed5793d28c4cf99edf517 on fresh base 373e3e34; allowRequesterDecision is immutable, strict boolean, legacy omission defaults false. Core test path remains held by ACTIVE W03-S077-UUID-ID-TEST-037 and no overlapping edit occurred; tests/checks NOT_RUN.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T07:32:19+02:00",
         "delivery_sha": "82c8cebd8a71ae7e8eeb35ab04ab657a8491d4b7"
@@ -80,7 +80,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:40:17+02:00",
+        "observed_at": "2026-12-06T08:49:48+02:00",
         "task_ar": "إضافة تفويض إلزامي لجميع عمليات queue/scheduler التي تقرأ أو تكتسب lease أو تستعيد/تصرف jobs، واختبارات مصدرية للتغيير والجلسات.",
         "latest_progress": "Source-only pass so far: exact four paths; queue/scheduler authorization fail-closed when omitted, existing auth callbacks guarded, scheduler checks inside processing transaction. Added stale-session tests (job stays LEASED/attempt1, schedule stays ACTIVE with no occurrence/job) and omitted-authorizer cases. No tests run.",
         "owned_paths": [
@@ -101,8 +101,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:40:17+02:00",
-        "latest_progress": "Delivered session-bound authorization update at 08:40:17 in local commit e436df8ca5d3ed009bbb55f003d67b637316f616/tree e761a0b5ec621fb5f15010c4bc820e9d7bf66bcc. Only two reserved paths changed; no checks run.",
+        "observed_at": "2026-12-06T08:49:48+02:00",
+        "latest_progress": "Session-bound adapter correction integrated on main candidate 9a11580d; only two reserved paths. Source tests NOT_RUN. Can take next S080 independent task once paths are reserved.",
         "task_ar": "معالجة سباق تبديل الجلسة في adapter S080 وإضافة انحدار مصدرية، دون تعديل خارج المسارين المحجوزين.",
         "worktree": "/workspace/w03-s080-s081",
         "branch": "wave03-s080-s081",
@@ -168,7 +168,14 @@
       }
     ],
     "observation_kind": "COORDINATOR_CROSS_TEAM_PATH_CLAIMS",
-    "mission_activity": {},
+    "mission_activity": {
+      "disposition": "IMPLEMENTATION_ACTIVE",
+      "latest_main": "cb3348c3aca37b3786f6c3df6a6ada8bd4db8cb1",
+      "candidate_sha": "45fcbc7a",
+      "published_issue_comment": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453226116",
+      "central_progress": "77/99",
+      "accepted": "55/99"
+    },
     "selected_concurrency": 4,
     "candidate": {
       "sha": "e4affd621edc3d6ac7b37ea53635c4f755b05216",
@@ -814,8 +821,8 @@
     {
       "stage_id": "080",
       "status": "BLOCKED",
-      "updated_at": "2026-12-06T08:22:14+02:00",
-      "detail": "S076/S078 remain hard canonical prerequisites for S080 delivery. A bounded independent implementation slice is authorized on newly reserved adapter/test paths only; composition paths remain separately claimed. Tests NOT_RUN."
+      "updated_at": "2026-12-06T08:49:48+02:00",
+      "detail": "Reviewed session-bound record target adapter and regression source integrated in main candidate 45fcbc7a (two paths). Canonical S076/S078 remain hard prerequisites for S080 delivery; store/composition and workflow-target wiring still required. Tests NOT_RUN; no registry delivery."
     },
     {
       "stage_id": "081",
@@ -2720,9 +2727,9 @@
       "stage_id": "080",
       "agent_id": "/root/wave03_preflight_a",
       "assignment_at": "2026-12-06T08:40:17+02:00",
-      "start_at": null,
-      "delivery_at": null,
-      "review_at": null,
+      "start_at": "2026-12-06T08:41:20+02:00",
+      "delivery_at": "2026-12-06T08:42:05+02:00",
+      "review_at": "2026-12-06T08:42:05+02:00",
       "integration_at": null,
       "observed_at": "2026-12-06T08:40:17+02:00",
       "base_sha": "3ec0e225e8a5b6d2fed3d3ff29a2de8c3082fb88",
@@ -2733,8 +2740,9 @@
         "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart"
       ],
       "parent_claim_id": "W03-S080-TARGET-ACCESS-ADAPTER-054",
-      "disposition": "ASSIGNED_WAITING_FOR_WORKER_ACK",
-      "evidence": "Independent source-only follow-up review after session-binding fix by C. Exact parent claim W03-S080-TARGET-ACCESS-ADAPTER-054 remains ACTIVE; no W04 overlap in latest checkpoint. Candidate e436df8; no checks."
+      "disposition": "SOURCE_REVIEW_PASS_NO_DEFECTS",
+      "evidence": "Independent source-only review of e436df8 session-switch correction. TOCTOU finding closed; no in-scope defect; exact two adapter/test paths; tests/checks NOT_RUN.",
+      "duration_seconds": 45
     },
     {
       "task_id": "W03-S077-TRUSTED-POLICY-METADATA-062",
@@ -2755,6 +2763,29 @@
       "parent_claim_id": "W03-S076-001",
       "disposition": "ASSIGNED_WAITING_FOR_WORKER_ACK",
       "evidence": "D-PAR-006 chose immutable version-pinned workflow transition metadata allowRequesterDecision; omitted/legacy defaults false, explicit true only via authorized validated workflow authoring/deployment. Exact paths are under active W03 core workflow claim W03-S076-001. Add validation/serialization and source regressions; no checks."
+    },
+    {
+      "task_id": "W03-S080-SESSION-FIX-INTEGRATION-064",
+      "attempt": 1,
+      "stage_id": "080",
+      "agent_id": "/root",
+      "assignment_at": "2026-12-06T08:42:05+02:00",
+      "start_at": null,
+      "delivery_at": "2026-12-06T08:48:20+02:00",
+      "review_at": "2026-12-06T08:42:05+02:00",
+      "integration_at": "2026-12-06T08:48:20+02:00",
+      "observed_at": "2026-12-06T08:48:20+02:00",
+      "base_sha": "373e3e34192bfa4853f8b690d9b13762efdc8339",
+      "candidate_sha": "45fcbc7a",
+      "candidate_tree": "e761a0b5ec621fb5f15010c4bc820e9d7bf66bcc",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/tasks/local_task_target_access_adapter.dart",
+        "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart"
+      ],
+      "parent_claim_id": "W03-S080-TARGET-ACCESS-ADAPTER-054",
+      "disposition": "INTEGRATED_REVIEWED_SOURCE_AND_TESTS_NOT_RUN_STAGE_BLOCKED",
+      "duration_seconds": null,
+      "evidence": "Integrated only two exact paths from reviewed source commit e436df8 on fresh main 373e3e34; exact integration duration was not separately timed. Adapter binds authorization to identical LocalWorkspaceSession across awaits; test source includes in-flight switch, missing/inactive schema, malformed JSON, row/scope/status/policy and same-transaction cases. Source review passed at 08:41:20–08:42:05+02. Tests NOT_RUN. Stage S080 remains blocked by canonical S076/S078 prerequisites; no registry event."
     }
   ],
   "stage_times": {},
@@ -2957,7 +2988,7 @@
   ],
   "test_source_inventory": {
     "complete": false,
-    "known_subtotal": 32,
+    "known_subtotal": 42,
     "total": null,
     "cases": [
       {
@@ -3583,6 +3614,136 @@
         "new_or_materially_updated": "NEW",
         "result_status": "NOT_RUN",
         "result_reason": "D-W02-010"
+      },
+      {
+        "case_id": "S080-ADAPTER01",
+        "key": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart::owner and row-authorized member can read a record target",
+        "stage_id": "S080",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "test_name": "owner and row-authorized member can read a record target",
+        "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7a/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "new_or_materially_updated": "NEW",
+        "result_status": "NOT_RUN",
+        "result_reason": "D-W02-010"
+      },
+      {
+        "case_id": "S080-ADAPTER02",
+        "key": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart::a denied row predicate returns false",
+        "stage_id": "S080",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "test_name": "a denied row predicate returns false",
+        "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7a/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "new_or_materially_updated": "NEW",
+        "result_status": "NOT_RUN",
+        "result_reason": "D-W02-010"
+      },
+      {
+        "case_id": "S080-ADAPTER03",
+        "key": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart::revoked record read permission returns false",
+        "stage_id": "S080",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "test_name": "revoked record read permission returns false",
+        "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7a/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "new_or_materially_updated": "NEW",
+        "result_status": "NOT_RUN",
+        "result_reason": "D-W02-010"
+      },
+      {
+        "case_id": "S080-ADAPTER04",
+        "key": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart::deleted, host-owned, or pending records return false",
+        "stage_id": "S080",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "test_name": "deleted, host-owned, or pending records return false",
+        "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7a/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "new_or_materially_updated": "NEW",
+        "result_status": "NOT_RUN",
+        "result_reason": "D-W02-010"
+      },
+      {
+        "case_id": "S080-ADAPTER05",
+        "key": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart::record ID, module, DocType, and scope must all match",
+        "stage_id": "S080",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "test_name": "record ID, module, DocType, and scope must all match",
+        "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7a/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "new_or_materially_updated": "NEW",
+        "result_status": "NOT_RUN",
+        "result_reason": "D-W02-010"
+      },
+      {
+        "case_id": "S080-ADAPTER06",
+        "key": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart::missing or inactive schema returns false",
+        "stage_id": "S080",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "test_name": "missing or inactive schema returns false",
+        "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7a/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "new_or_materially_updated": "NEW",
+        "result_status": "NOT_RUN",
+        "result_reason": "D-W02-010"
+      },
+      {
+        "case_id": "S080-ADAPTER07",
+        "key": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart::malformed record JSON returns false",
+        "stage_id": "S080",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "test_name": "malformed record JSON returns false",
+        "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7a/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "new_or_materially_updated": "NEW",
+        "result_status": "NOT_RUN",
+        "result_reason": "D-W02-010"
+      },
+      {
+        "case_id": "S080-ADAPTER08",
+        "key": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart::a session switch during schema resolution fails closed",
+        "stage_id": "S080",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "test_name": "a session switch during schema resolution fails closed",
+        "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7a/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "new_or_materially_updated": "NEW",
+        "result_status": "NOT_RUN",
+        "result_reason": "D-W02-010"
+      },
+      {
+        "case_id": "S080-ADAPTER09",
+        "key": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart::policy check observes changes through the supplied transaction",
+        "stage_id": "S080",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "test_name": "policy check observes changes through the supplied transaction",
+        "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7a/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "new_or_materially_updated": "NEW",
+        "result_status": "NOT_RUN",
+        "result_reason": "D-W02-010"
+      },
+      {
+        "case_id": "S080-ADAPTER10",
+        "key": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart::workflow targets fail closed until a native resolver exists",
+        "stage_id": "S080",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "test_name": "workflow targets fail closed until a native resolver exists",
+        "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7a/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "new_or_materially_updated": "NEW",
+        "result_status": "NOT_RUN",
+        "result_reason": "D-W02-010"
       }
     ]
   },
@@ -3948,11 +4109,13 @@
         "packages/ventio_native_client/lib/src/tasks/local_task_target_access_adapter.dart",
         "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart"
       ],
-      "state": "ACTIVE"
+      "state": "RELEASED"
     }
   ],
   "test_inventory_summary": {
-    "known_subtotal": 32,
+    "known_subtotal": 42,
     "complete": false
-  }
+  },
+  "current_summary_ar": "تم دمج adapter S080 المصحح وربط التفويض بالجلسة في main candidate 45fcbc7a بعد مراجعة مصدرية ناجحة. أضيفت 10 حالات اختبار مصدرية وظلت NOT_RUN؛ S080 ما زالت محجوبة بتسليم S076/S078. عرضت على Wave04 واجهة S072 transaction-scoped في #41. لا يوجد تسليم جديد في registry؛ التقدم 77/99 والاعتماد المركزي 55/99.",
+  "next_step_ar": "إتمام handoff واجهة S072 لوِيف04 ومراجعة تكاملها؛ مواصلة S076 transaction callback/resolver وS077 policy/resolver؛ إكمال مراجعة/دمج S078 queue authorization ثم handler الفعلي؛ بعدها استئناف S079/S080. التحديث الدوري خلال 180 ثانية؛ الاختبارات NOT_RUN؛ Wave05 HOLD."
 }
