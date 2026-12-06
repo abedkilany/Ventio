@@ -20,7 +20,7 @@ URL = "https://github.com/abedkilany/Ventio/blob/"
 SHA = re.compile(r"^[0-9a-f]{40}$")
 CENTRAL = {"AUTO-VERIFIED", "HUMAN-ACCEPTED"}
 TEAM = {"ACTIVE", "WAITING", "BLOCKED", "DONE", "UNKNOWN", "HOLD", "PAUSED"}
-PROJECTION_VERSION = 15
+PROJECTION_VERSION = 16
 
 
 def require(condition, message):
@@ -32,6 +32,18 @@ def stamp(value):
     t = datetime.fromisoformat(value.replace("Z", "+00:00"))
     require(t.utcoffset() is not None, "Timestamp must have offset")
     return t
+
+
+def validate_report_candidate(candidate):
+    """Resolve an unambiguous Git prefix locally; never waive tree or ancestry checks."""
+    short, tree = candidate["sha"], candidate["tree"]
+    require(isinstance(short,str) and re.fullmatch(r"[0-9a-f]{7,40}",short)
+            and isinstance(tree,str) and SHA.fullmatch(tree), "Invalid report candidate")
+    full = subprocess.check_output(["git","rev-parse","--verify",short+"^{commit}"],cwd=ROOT,text=True).strip()
+    require(SHA.fullmatch(full) and full.startswith(short), "Candidate identity mismatch")
+    subprocess.run(["git","merge-base","--is-ancestor",full,"HEAD"],cwd=ROOT,check=True)
+    require(subprocess.check_output(["git","rev-parse",full+"^{tree}"],cwd=ROOT,text=True).strip()==tree, "Candidate tree mismatch")
+    candidate["sha"]=full
 
 
 def read_report(commit, name):
@@ -728,10 +740,7 @@ def main():
         activate_wave(data,config,ledger)
         main_active = config.get("ref_mode") == "MAIN_ACTIVE"
         if main_active:
-            candidate = ledger["candidate"]
-            require(SHA.fullmatch(candidate["sha"]) and SHA.fullmatch(candidate["tree"]), "Invalid primary candidate")
-            subprocess.run(["git","merge-base","--is-ancestor",candidate["sha"],"HEAD"],cwd=ROOT,check=True)
-            require(subprocess.check_output(["git","rev-parse",candidate["sha"]+"^{tree}"],cwd=ROOT,text=True).strip()==candidate["tree"], "Primary candidate tree mismatch")
+            validate_report_candidate(ledger["candidate"])
             inventory = ledger["test_source_inventory"]
             require(isinstance(inventory.get("cases"), list) and type(inventory.get("complete")) is bool, "Invalid case inventory")
             # Count actual definitions; completeness remains explicitly evidence-backed.
