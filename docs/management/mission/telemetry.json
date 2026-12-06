@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T10:22:57+02:00",
+  "updated_at": "2026-12-06T10:25:18+02:00",
   "candidate": {
-    "sha": "2de076feedd3d7515076191f776cc991ad3c89ab",
-    "tree": "e4a9a10b7a448b1e46df1ceecf971b93b7e33433"
+    "sha": "feb738287fb1cde55b5c1d388733115e99bcd99d",
+    "tree": "b4dad1e089ff976ca937c530a8462f2005e18659"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "2de076feedd3d7515076191f776cc991ad3c89ab",
-    "candidate_tree": "e4a9a10b7a448b1e46df1ceecf971b93b7e33433",
+    "candidate_sha": "feb738287fb1cde55b5c1d388733115e99bcd99d",
+    "candidate_tree": "b4dad1e089ff976ca937c530a8462f2005e18659",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T10:22:57+02:00",
+    "as_of": "2026-12-06T10:25:18+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T10:22:57+02:00",
-      "latest_progress": "Fresh-read main 2de076fe/e4a9a10b, current D-PAR directives, W03/W04 checkpoints and append-only registry (event 24; 77/99 delivered). Wave04 acknowledged S085 allocation in #41 7454237554. A started bounded S081 preparation at 10:21:09; C delivered S078/S079 test sources 3a35c360 (NOT_RUN); B reports durable binding, retry/dead/cancel settlement and live-session foreground wiring authored locally, no checks. Root source changes and both A/C deliveries remain unintegrated/review pending.",
+      "observed_at": "2026-12-06T10:25:18+02:00",
+      "latest_progress": "Fresh main feb73828/b4dad1e0 checked. B confirmed S078 production candidate 6e4e9d0d/tree 1bef612e delivered 10:24:00 Beirut; task started 09:54:53, source review ongoing, elapsed authored interval 29m07s. Root candidate 693878e4/tree 1b18ba54 contains S076 profile/transaction resolver plus S083 schema accessor, not integrated. A S080 delivered 54c853f9; C S078/S079 test source 3a35c360; both await integration. A S081 preparation active but gated. No checks.",
       "task_ar": "أوصل مساري S076/S077 إلى واجهات S072 المعتمدة، وأراجع العقد الشرطي؛ الاختبارات غير مشغلة.",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/workflows/local_workflow_repository.dart",
@@ -89,9 +89,9 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T10:22:57+02:00",
+        "observed_at": "2026-12-06T10:25:18+02:00",
         "task_ar": "توصيل dispatchEventWithin إلى handler مسموح لـS078 وإغلاق سياسة retry/dead-letter بأمان؛ دون اختبارات تشغيلية.",
-        "latest_progress": "Reports local implementation for S078 binding/job creation, generic dispatch exclusion, exact event handler transaction, retry/dead/cancel/reclaim settlement, built-in-only runner and same live session foreground lifecycle. Awaiting source delivery; no checks.",
+        "latest_progress": "S078 source candidate 6e4e9d0d/tree 1bef612e delivered 10:24:00 Beirut from 09:54:53 start (29m07s); source-only review still active. No tests/checks/build.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/jobs/jobs.dart",
           "packages/ventio_native_client/lib/src/jobs/local_job_queue.dart",
@@ -109,7 +109,7 @@
           "packages/ventio_native_client/lib/main.dart",
           "packages/ventio_native_client/test/architecture/app_composition_test.dart"
         ],
-        "delivery_at": null,
+        "delivery_at": "2026-12-06T10:24:00+02:00",
         "delivery_sha": null,
         "assignment_at": "2026-12-06T09:54:46+02:00",
         "worktree": "/workspace/W03-S078-S075-Event-Bound-076",
@@ -149,8 +149,8 @@
       "requested_at": null,
       "message_ar": null
     },
-    "current_summary_ar": "main الحالي 2de076fe، والسجل يؤكد 77/99 برمجياً و55/99 معتمداً. A بدأ تحضير S081 لكن التسليم gated على S079/S080. C سلّم مصادر regressions لـS078/S079؛ B يجهز دمج المعالج والـbinding. Wave04 وافق handoff S085. لم تُشغّل اختبارات أو بناء.",
-    "next_step_ar": "إتمام نشر checkpoint، مراجعة مصادر A/C وطلب تسليم B، تطبيق root changes على main حديث، ثم دمج واعتماد أحداث registry حسب التبعيات. إكمال S076–S083 دون Wave05.",
+    "current_summary_ar": "تسلّمنا مرشح S078 من B في 10:24:00 بعد بدء 09:54:53؛ يراجع المصدر حالياً. A سلّم adapter S080، وC سلّم regressions لـS078/S079، وكلاهما بانتظار التكامل. لا توجد أحداث registry جديدة؛ 77/99، 55/99؛ كل الاختبارات NOT_RUN.",
+    "next_step_ar": "إكمال مراجعة B، ثم دمج المرشحين المعتمدين على main حديث مع مراجعة المسارات والتبعيات. لا تسجيل stage delivery قبل تكاملها، ولا تشغيل اختبارات أو Wave05.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -216,12 +216,12 @@
     "observation_kind": "COORDINATOR_CROSS_TEAM_PATH_CLAIMS",
     "mission_activity": {
       "disposition": "IMPLEMENTATION_ACTIVE",
-      "latest_main": "2de076feedd3d7515076191f776cc991ad3c89ab",
-      "candidate_sha": "2de076feedd3d7515076191f776cc991ad3c89ab",
+      "latest_main": "feb738287fb1cde55b5c1d388733115e99bcd99d",
+      "candidate_sha": "feb738287fb1cde55b5c1d388733115e99bcd99d",
       "published_issue_comment": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7454072407",
       "central_progress": "77/99",
       "accepted": "55/99",
-      "candidate_tree": "e4a9a10b7a448b1e46df1ceecf971b93b7e33433"
+      "candidate_tree": "b4dad1e089ff976ca937c530a8462f2005e18659"
     },
     "selected_concurrency": 4,
     "candidate": {
@@ -230,7 +230,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T10:22:57+02:00",
+      "checked_at": "2026-12-06T10:25:18+02:00",
       "open_requests": [
         {
           "id": "W03-S084-PROJECTION-SIGNATURE-040",
@@ -607,7 +607,7 @@
         "state": "ACTIVE"
       }
     ],
-    "observed_at": "2026-12-06T10:22:57+02:00",
+    "observed_at": "2026-12-06T10:25:18+02:00",
     "tasks": [
       {
         "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
@@ -3268,13 +3268,13 @@
       "agent_id": "/root/wave03_preflight_b",
       "assignment_at": "2026-12-06T09:54:46+02:00",
       "start_at": "2026-12-06T09:54:53+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-06T10:24:00+02:00",
       "review_at": null,
       "integration_at": null,
       "observed_at": "2026-12-06T10:00:59+02:00",
       "base_sha": "d84c8863875e7e1eeaa87ed7a2076b5b75dddb9f",
-      "candidate_sha": null,
-      "candidate_tree": null,
+      "candidate_sha": "6e4e9d0db0fcec6e2c3c6c28064666632841dea3",
+      "candidate_tree": "1bef612e040913d22759162272f168d7cce5b88c",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/jobs/jobs.dart",
         "packages/ventio_native_client/lib/src/jobs/local_job_queue.dart",
@@ -3292,7 +3292,7 @@
         "packages/ventio_native_client/lib/main.dart",
         "packages/ventio_native_client/test/architecture/app_composition_test.dart"
       ],
-      "disposition": "ACTIVE_API_RECONCILIATION",
+      "disposition": "SOURCE_DELIVERED_REVIEW_IN_PROGRESS",
       "evidence": "D-PAR-009 transfer from A published; B now owns the reviewed nine source/test paths plus existing S075 and composition paths. Implement durable binding and retry/terminal behavior per #41 comment 7454066787."
     },
     {
