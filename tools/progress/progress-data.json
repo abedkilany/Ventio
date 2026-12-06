@@ -4,10 +4,10 @@
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
   "snapshot_label": "Wave01 CLOSED — reconciled standalone evidence; VITO engineering trial retained",
-  "updated_at": "2026-12-06T04:22:43+02:00",
+  "updated_at": "2026-12-06T04:23:31+02:00",
   "active_stage": "076",
-  "active_task": "مراجعة واجهات الوظائف وجدت سباق صلاحية/جلسة بين الفحص وعملية قاعدة البيانات. أسندت ضمان التفويض داخل معاملة الطابور/الجدولة لمالك تلك الملفات.",
-  "next_action": "تطبيق authorization callback داخل عمليات queue/scheduler، وربطه بالجلسة في المتجر، وتصحيح اختبار الجدولة المحاذي للدقيقة.",
+  "active_task": "سلّم B إصلاح ترتيب الأسعار وتابع S082-SVC04 دون تشغيل. بدأ A إضافة تفويض داخل معاملة queue/scheduler؛ أراجع أيضاً توافق sessionId مع استعادة الوظائف بعد إعادة التشغيل.",
+  "next_action": "مراجعة إصلاحات B وA، تصحيح اختبار الجدولة واستعادة الجلسة، ثم دمج المصدر على main حسب المراجعات.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -9755,21 +9755,21 @@
       "status_tone": "info",
       "stage": "076",
       "status": "ACTIVE",
-      "current_task": "مراجعة واجهات الوظائف وجدت سباق صلاحية/جلسة بين الفحص وعملية قاعدة البيانات. أسندت ضمان التفويض داخل معاملة الطابور/الجدولة لمالك تلك الملفات.",
+      "current_task": "سلّم B إصلاح ترتيب الأسعار وتابع S082-SVC04 دون تشغيل. بدأ A إضافة تفويض داخل معاملة queue/scheduler؛ أراجع أيضاً توافق sessionId مع استعادة الوظائف بعد إعادة التشغيل.",
       "commit": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
-      "last_activity": "2026-12-06T04:22:43+02:00",
-      "report_commit": "cc298e3aeabb303faeb78510a7a96ab38067cea4",
-      "report_observed_at": "2026-12-06T04:22:43+02:00",
-      "report_worker_updated_at": "2026-12-06T04:22:43+02:00",
-      "report_status": "مراجعة واجهات الوظائف وجدت سباق صلاحية/جلسة بين الفحص وعملية قاعدة البيانات. أسندت ضمان التفويض داخل معاملة الطابور/الجدولة لمالك تلك الملفات.",
+      "last_activity": "2026-12-06T04:23:31+02:00",
+      "report_commit": "13c7db12835bda24f525744ea12183ce7d627ef5",
+      "report_observed_at": "2026-12-06T04:23:31+02:00",
+      "report_worker_updated_at": "2026-12-06T04:23:31+02:00",
+      "report_status": "سلّم B إصلاح ترتيب الأسعار وتابع S082-SVC04 دون تشغيل. بدأ A إضافة تفويض داخل معاملة queue/scheduler؛ أراجع أيضاً توافق sessionId مع استعادة الوظائف بعد إعادة التشغيل.",
       "report_open_issues": "See current stage ledger",
       "report_resolved_issues": "See current report",
       "directive_id": null,
       "directive_ack": "See current report",
       "report_urls": {
-        "report": "https://github.com/abedkilany/Ventio/blob/cc298e3aeabb303faeb78510a7a96ab38067cea4/docs/management/mission/telemetry.json",
-        "queue": "https://github.com/abedkilany/Ventio/blob/cc298e3aeabb303faeb78510a7a96ab38067cea4/docs/management/mission/telemetry.json",
-        "decisions": "https://github.com/abedkilany/Ventio/blob/cc298e3aeabb303faeb78510a7a96ab38067cea4/docs/management/mission/LEAD_DIRECTIVES.md"
+        "report": "https://github.com/abedkilany/Ventio/blob/13c7db12835bda24f525744ea12183ce7d627ef5/docs/management/mission/telemetry.json",
+        "queue": "https://github.com/abedkilany/Ventio/blob/13c7db12835bda24f525744ea12183ce7d627ef5/docs/management/mission/telemetry.json",
+        "decisions": "https://github.com/abedkilany/Ventio/blob/13c7db12835bda24f525744ea12183ce7d627ef5/docs/management/mission/LEAD_DIRECTIVES.md"
       }
     },
     "wave04_coordinator": {
@@ -9856,14 +9856,14 @@
       "082": "تعدد العملات",
       "083": "تجميع البيانات وتحليلها"
     },
-    "as_of": "2026-12-06T04:22:43+02:00",
-    "report_commit": "cc298e3aeabb303faeb78510a7a96ab38067cea4",
+    "as_of": "2026-12-06T04:23:31+02:00",
+    "report_commit": "13c7db12835bda24f525744ea12183ce7d627ef5",
     "report_branch": "main",
     "candidate_branch": "main",
     "goal_ar": "إنجاز النسخة المستقلة من Ventio: منصة لإنشاء التطبيقات وإدارة البيانات والصلاحيات محلياً، عبر استكمال 99 مرحلة وظيفية.",
     "current_stage": "076",
-    "current_summary_ar": "مراجعة واجهات الوظائف وجدت سباق صلاحية/جلسة بين الفحص وعملية قاعدة البيانات. أسندت ضمان التفويض داخل معاملة الطابور/الجدولة لمالك تلك الملفات.",
-    "next_step_ar": "تطبيق authorization callback داخل عمليات queue/scheduler، وربطه بالجلسة في المتجر، وتصحيح اختبار الجدولة المحاذي للدقيقة.",
+    "current_summary_ar": "سلّم B إصلاح ترتيب الأسعار وتابع S082-SVC04 دون تشغيل. بدأ A إضافة تفويض داخل معاملة queue/scheduler؛ أراجع أيضاً توافق sessionId مع استعادة الوظائف بعد إعادة التشغيل.",
+    "next_step_ar": "مراجعة إصلاحات B وA، تصحيح اختبار الجدولة واستعادة الجلسة، ثم دمج المصدر على main حسب المراجعات.",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -9873,8 +9873,8 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:22:43+02:00",
-      "latest_progress": "Fresh directives, both team reports, registry and inbox read; no Lead decision yet on S076 transaction-aware S072 execution path. A completed read-only store review, identifying authorization/session check outside queue/schedule data transaction; assigned A a transaction-aware authorization callback in its already-owned queue/scheduler paths. Coordinator will bind store wrappers and fix migration fixture separately.",
+      "observed_at": "2026-12-06T04:23:31+02:00",
+      "latest_progress": "B delivered S082 effective-time ordering fix 4f6d6e58921603cd768b480f5fb0d8c71f1e73a4; fixed-width UTC microsecond key/index covers legacy v28 rows, added S082-SVC04, tests NOT_RUN. A started transaction-bound queue/scheduler authorization callback work at 04:23:31; coordinator's migration fixture requires minute-aligned times and the prior session-bound worker gate may break restart recovery.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -9899,20 +9899,20 @@
       {
         "slot": 1,
         "id": "/root/wave03_preflight_a",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
         "attempt": 1,
         "stage": "078",
-        "started_at": null,
+        "started_at": "2026-12-06T04:23:31+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:22:43+02:00",
+        "observed_at": "2026-12-06T04:23:31+02:00",
         "task_ar": "إضافة تفويض مقيد بمعاملة قاعدة البيانات للطابور والجدولة وإضافة اختبارات مصدرية، دون تشغيلها.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "Assigned transaction-bound queue/schedule authorization callback in exact reserved paths; waiting for start.",
+        "latest_progress": "Started transaction-bound queue/scheduler authorization implementation on exact reserved paths; tests NOT_RUN.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/jobs/local_job_queue.dart",
           "packages/ventio_native_client/lib/src/jobs/local_job_scheduler.dart",
@@ -9925,7 +9925,7 @@
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
-        "status": "ACTIVE",
+        "status": "WAITING",
         "task_id": "W03-S082-EFFECTIVE-TIME-ORDER-003",
         "attempt": 1,
         "stage": "082",
@@ -9934,9 +9934,9 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:19:55+02:00",
+        "observed_at": "2026-12-06T04:23:31+02:00",
         "task_ar": "إصلاح ترتيب سعر التحويل عند دقة timestamps متفاوتة وإضافة اختبار مصدري؛ دون تشغيله.",
-        "latest_progress": "Started S082 lexical effective-time order correction on exact reserved source/test paths; NOT_RUN.",
+        "latest_progress": "Delivered effective-time ordering commit 4f6d6e58 with S082-SVC04; no tests/checks run. Awaiting source review.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/records/local_multiple_currency_service.dart",
           "packages/ventio_native_client/test/records/stage082_local_multiple_currency_service_test.dart"
@@ -9982,9 +9982,9 @@
       "written_cases": null,
       "known_written_cases": 18,
       "inventory_complete": false,
-      "counted_at": "2026-12-06T04:22:43+02:00",
+      "counted_at": "2026-12-06T04:23:31+02:00",
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/blob/cc298e3aeabb303faeb78510a7a96ab38067cea4/docs/management/mission/telemetry.json"
+        "https://github.com/abedkilany/Ventio/blob/13c7db12835bda24f525744ea12183ce7d627ef5/docs/management/mission/telemetry.json"
       ],
       "workflow_runs": {
         "success": null,
@@ -10080,17 +10080,17 @@
       "integrated_task_stage_ids": [],
       "stale_stage_rows": [],
       "roster_current": true,
-      "report_checkpoint": "2026-12-06T04:22:43+02:00",
-      "telemetry_checkpoint": "2026-12-06T04:22:43+02:00",
+      "report_checkpoint": "2026-12-06T04:23:31+02:00",
+      "telemetry_checkpoint": "2026-12-06T04:23:31+02:00",
       "mission_candidate": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9"
     },
-    "runtime_as_of": "2026-12-06T04:22:43+02:00",
+    "runtime_as_of": "2026-12-06T04:23:31+02:00",
     "runtime_source": "telemetry",
     "notes_ar": "جرد الاختبارات من سجل المدير؛ لا يُستنتج نجاح أو تنفيذ من كتابة الاختبار.",
     "telemetry": {
       "version": 1,
-      "report_commit": "cc298e3aeabb303faeb78510a7a96ab38067cea4",
-      "source_ref": "https://github.com/abedkilany/Ventio/blob/cc298e3aeabb303faeb78510a7a96ab38067cea4/docs/management/mission/telemetry.json",
+      "report_commit": "13c7db12835bda24f525744ea12183ce7d627ef5",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/13c7db12835bda24f525744ea12183ce7d627ef5/docs/management/mission/telemetry.json",
       "ledger": {
         "schema_version": 1,
         "wave_id": "VADS-WAVE-03",
@@ -10104,7 +10104,7 @@
           "082",
           "083"
         ],
-        "updated_at": "2026-12-06T04:22:43+02:00",
+        "updated_at": "2026-12-06T04:23:31+02:00",
         "candidate": {
           "sha": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
           "tree": "0a500688d90a4595153e675cb63ccc3e8499991e"
@@ -10119,7 +10119,7 @@
           "authorization": "D-W03-001"
         },
         "runtime": {
-          "as_of": "2026-12-06T04:22:43+02:00",
+          "as_of": "2026-12-06T04:23:31+02:00",
           "manager": {
             "id": "/root",
             "status": "ACTIVE",
@@ -10129,8 +10129,8 @@
             "started_at": "2026-12-06T02:38:00+02:00",
             "effective_model": "UNVERIFIED",
             "effective_effort": "UNVERIFIED",
-            "observed_at": "2026-12-06T04:22:43+02:00",
-            "latest_progress": "Fresh directives, both team reports, registry and inbox read; no Lead decision yet on S076 transaction-aware S072 execution path. A completed read-only store review, identifying authorization/session check outside queue/schedule data transaction; assigned A a transaction-aware authorization callback in its already-owned queue/scheduler paths. Coordinator will bind store wrappers and fix migration fixture separately.",
+            "observed_at": "2026-12-06T04:23:31+02:00",
+            "latest_progress": "B delivered S082 effective-time ordering fix 4f6d6e58921603cd768b480f5fb0d8c71f1e73a4; fixed-width UTC microsecond key/index covers legacy v28 rows, added S082-SVC04, tests NOT_RUN. A started transaction-bound queue/scheduler authorization callback work at 04:23:31; coordinator's migration fixture requires minute-aligned times and the prior session-bound worker gate may break restart recovery.",
             "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
             "owned_paths": [
               "packages/ventio_core/lib/src/workflows.dart",
@@ -10155,20 +10155,20 @@
             {
               "slot": 1,
               "id": "/root/wave03_preflight_a",
-              "status": "WAITING",
+              "status": "ACTIVE",
               "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
               "attempt": 1,
               "stage": "078",
-              "started_at": null,
+              "started_at": "2026-12-06T04:23:31+02:00",
               "requested_model": "gpt-6-luna",
               "requested_effort": "high",
               "effective_model": "UNVERIFIED",
               "effective_effort": "UNVERIFIED",
-              "observed_at": "2026-12-06T04:22:43+02:00",
+              "observed_at": "2026-12-06T04:23:31+02:00",
               "task_ar": "إضافة تفويض مقيد بمعاملة قاعدة البيانات للطابور والجدولة وإضافة اختبارات مصدرية، دون تشغيلها.",
               "worktree": "/workspace/w03-s078-s079",
               "branch": "wave03-s078-s079-local",
-              "latest_progress": "Assigned transaction-bound queue/schedule authorization callback in exact reserved paths; waiting for start.",
+              "latest_progress": "Started transaction-bound queue/scheduler authorization implementation on exact reserved paths; tests NOT_RUN.",
               "owned_paths": [
                 "packages/ventio_native_client/lib/src/jobs/local_job_queue.dart",
                 "packages/ventio_native_client/lib/src/jobs/local_job_scheduler.dart",
@@ -10181,7 +10181,7 @@
             {
               "slot": 2,
               "id": "/root/wave03_preflight_b",
-              "status": "ACTIVE",
+              "status": "WAITING",
               "task_id": "W03-S082-EFFECTIVE-TIME-ORDER-003",
               "attempt": 1,
               "stage": "082",
@@ -10190,9 +10190,9 @@
               "requested_effort": "high",
               "effective_model": "UNVERIFIED",
               "effective_effort": "UNVERIFIED",
-              "observed_at": "2026-12-06T04:19:55+02:00",
+              "observed_at": "2026-12-06T04:23:31+02:00",
               "task_ar": "إصلاح ترتيب سعر التحويل عند دقة timestamps متفاوتة وإضافة اختبار مصدري؛ دون تشغيله.",
-              "latest_progress": "Started S082 lexical effective-time order correction on exact reserved source/test paths; NOT_RUN.",
+              "latest_progress": "Delivered effective-time ordering commit 4f6d6e58 with S082-SVC04; no tests/checks run. Awaiting source review.",
               "owned_paths": [
                 "packages/ventio_native_client/lib/src/records/local_multiple_currency_service.dart",
                 "packages/ventio_native_client/test/records/stage082_local_multiple_currency_service_test.dart"
@@ -10233,8 +10233,8 @@
             "request_ar": "حسم تخصيص مسار local_record_repository.dart لدعم تشغيل أفعال S072 ذرياً داخل انتقال S076.",
             "message_ar": "المسار محجوز لـWave04/S098. الخياران على issue #41: الانتظار حتى تحريره صراحةً بعد S098، أو تكليف Wave04 بواجهة S072 transaction-aware ضيقة. لا نعدل الملف قبل القرار."
           },
-          "current_summary_ar": "مراجعة واجهات الوظائف وجدت سباق صلاحية/جلسة بين الفحص وعملية قاعدة البيانات. أسندت ضمان التفويض داخل معاملة الطابور/الجدولة لمالك تلك الملفات.",
-          "next_step_ar": "تطبيق authorization callback داخل عمليات queue/scheduler، وربطه بالجلسة في المتجر، وتصحيح اختبار الجدولة المحاذي للدقيقة.",
+          "current_summary_ar": "سلّم B إصلاح ترتيب الأسعار وتابع S082-SVC04 دون تشغيل. بدأ A إضافة تفويض داخل معاملة queue/scheduler؛ أراجع أيضاً توافق sessionId مع استعادة الوظائف بعد إعادة التشغيل.",
+          "next_step_ar": "مراجعة إصلاحات B وA، تصحيح اختبار الجدولة واستعادة الجلسة، ثم دمج المصدر على main حسب المراجعات.",
           "directive_acks": [
             {
               "directive_id": "D-W03-001",
@@ -11244,17 +11244,18 @@
             "agent_id": "/root/wave03_preflight_b",
             "assignment_at": "2026-12-06T04:17:32+02:00",
             "start_at": "2026-12-06T04:19:49+02:00",
-            "delivery_at": null,
+            "delivery_at": "2026-12-06T04:23:31+02:00",
             "review_at": null,
             "integration_at": null,
-            "observed_at": "2026-12-06T04:19:55+02:00",
+            "observed_at": "2026-12-06T04:23:31+02:00",
             "base_sha": "1e380a745cce58cd50ef519a2c19fe7ed0d8990a",
             "owned_paths": [
               "packages/ventio_native_client/lib/src/records/local_multiple_currency_service.dart",
               "packages/ventio_native_client/test/records/stage082_local_multiple_currency_service_test.dart"
             ],
             "claim_ref": "W03-S082-S083-NATIVE-001",
-            "disposition": "IMPLEMENTING"
+            "disposition": "SOURCE_DELIVERED_PENDING_COORDINATOR_REVIEW",
+            "delivery_sha": "4f6d6e58921603cd768b480f5fb0d8c71f1e73a4"
           },
           {
             "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
@@ -11262,11 +11263,11 @@
             "stage_id": "078",
             "agent_id": "/root/wave03_preflight_a",
             "assignment_at": "2026-12-06T04:22:43+02:00",
-            "start_at": null,
+            "start_at": "2026-12-06T04:23:31+02:00",
             "delivery_at": null,
             "review_at": null,
             "integration_at": null,
-            "observed_at": "2026-12-06T04:22:43+02:00",
+            "observed_at": "2026-12-06T04:23:31+02:00",
             "base_sha": "1e380a745cce58cd50ef519a2c19fe7ed0d8990a",
             "owned_paths": [
               "packages/ventio_native_client/lib/src/jobs/local_job_queue.dart",
@@ -11278,7 +11279,7 @@
               "W03-S078-S079-001",
               "W03-S079-001"
             ],
-            "disposition": "WAITING_FOR_TRANSACTION_BOUND_AUTHORIZATION_FIX"
+            "disposition": "IMPLEMENTING"
           }
         ],
         "stage_times": {},
@@ -11839,7 +11840,7 @@
     "interruptions": {
       "version": 1,
       "wave_id": "VADS-WAVE-03",
-      "as_of": "2026-12-06T04:22:43+02:00",
+      "as_of": "2026-12-06T04:23:31+02:00",
       "coverage": "PARTIAL",
       "count": 5,
       "open_count": 3,
@@ -11966,7 +11967,7 @@
           "observed_at": "2026-12-06T02:24:56+02:00",
           "basis": "REPORTED",
           "evidence_refs": [
-            "https://github.com/abedkilany/Ventio/blob/cc298e3aeabb303faeb78510a7a96ab38067cea4/docs/management/mission/telemetry.json"
+            "https://github.com/abedkilany/Ventio/blob/13c7db12835bda24f525744ea12183ce7d627ef5/docs/management/mission/telemetry.json"
           ],
           "duration_seconds": 59,
           "status": "CLOSED"
@@ -11979,16 +11980,16 @@
   },
   "dashboard_sync": {
     "version": 14,
-    "source_report": "cc298e3aeabb303faeb78510a7a96ab38067cea4",
-    "source_at": "2026-12-06T04:22:43+02:00",
-    "telemetry_at": "2026-12-06T04:22:43+02:00",
+    "source_report": "13c7db12835bda24f525744ea12183ce7d627ef5",
+    "source_at": "2026-12-06T04:23:31+02:00",
+    "telemetry_at": "2026-12-06T04:23:31+02:00",
     "worker_report_at": null,
     "warnings": [],
     "mode": "automatic",
     "historical_advanced_fields": true,
     "source_branch": "main",
     "source_hashes": {
-      "telemetry.json": "e33fd8ebd37cc90c1806d7dc8cb60cc31df75227cad9c00514fff865897d2721"
+      "telemetry.json": "75dd51e8264e9ff888aa473f66f174a849c4a35904b245c761690c1ce0f68a4b"
     }
   },
   "vims": {
@@ -12398,10 +12399,10 @@
       }
     },
     "current": {
-      "revision": "8fe3f2487f8b761429752c71951c3497f2c6eb54",
+      "revision": "13c7db12835bda24f525744ea12183ce7d627ef5",
       "fingerprint": "f393bcc2dbba23d920bd40317f24e9dd513f58526039ee4aa9cdba978a5bfcd6",
       "tracked_regular_files": 3333,
-      "tracked_bytes": 43803824,
+      "tracked_bytes": 43803936,
       "categories": {
         "documentation": {
           "files": 281,
@@ -12802,8 +12803,8 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "repo_content": "46213ddfd2f2289ffb6b2f259edc42b9947143851dd17c0aff5f2a69541e545c",
-      "measured_at": "2026-12-06T02:23:55.578405+00:00",
+      "repo_content": "61099929d491434f11acbb5fa63be9dccf0d65120bae0cd04e18a666562bdddf",
+      "measured_at": "2026-12-06T02:24:24.079347+00:00",
       "delta": {
         "documentation": {
           "modified_files": 24,
@@ -15051,26 +15052,26 @@
       "tasks": {
         "known_tasks": 43,
         "known_attempts": 43,
-        "delivered_observations": 19,
+        "delivered_observations": 20,
         "reviewed_observations": 11,
         "integrated_observations": 2,
         "known_repeated_tasks": 1,
         "known_repeat_attempts": 0,
         "coverage": "unknown",
-        "report_commit": "cc298e3aeabb303faeb78510a7a96ab38067cea4",
+        "report_commit": "13c7db12835bda24f525744ea12183ce7d627ef5",
         "wave_id": "VADS-WAVE-03",
         "phase_intervals": {
           "assignment_wait": {
-            "known": 16,
+            "known": 17,
             "eligible": 43,
-            "total_seconds": 1447.0,
-            "mean_seconds": 90.438
+            "total_seconds": 1495.0,
+            "mean_seconds": 87.941
           },
           "implementation": {
-            "known": 12,
+            "known": 13,
             "eligible": 43,
-            "total_seconds": 4648.0,
-            "mean_seconds": 387.333
+            "total_seconds": 4870.0,
+            "mean_seconds": 374.615
           },
           "review_wait": {
             "known": 7,
@@ -15108,7 +15109,7 @@
             "agent_id": "/root/wave03_preflight_b",
             "known_tasks": 14,
             "known_attempts": 14,
-            "delivered_observations": 7,
+            "delivered_observations": 8,
             "reviewed_observations": 4,
             "integrated_observations": 2
           },
@@ -15134,7 +15135,7 @@
       "quality_diagnostic": null,
       "execution": {
         "historical_profile": {
-          "archive_revision": "8fe3f2487f8b761429752c71951c3497f2c6eb54",
+          "archive_revision": "13c7db12835bda24f525744ea12183ce7d627ef5",
           "files": 128,
           "case_samples": 802,
           "timed_case_samples": 802,
@@ -15884,9 +15885,9 @@
       },
       "VADS-WAVE-03": {
         "wave_id": "VADS-WAVE-03",
-        "report_commit": "cc298e3aeabb303faeb78510a7a96ab38067cea4",
-        "measured_revision": "8fe3f2487f8b761429752c71951c3497f2c6eb54",
-        "measured_at": "2026-12-06T02:23:55.578405+00:00",
+        "report_commit": "13c7db12835bda24f525744ea12183ce7d627ef5",
+        "measured_revision": "13c7db12835bda24f525744ea12183ce7d627ef5",
+        "measured_at": "2026-12-06T02:24:24.079347+00:00",
         "accepted_count": 55,
         "delivered_count": 75,
         "stage_ids": [
@@ -15918,26 +15919,26 @@
         "task_accounting": {
           "known_tasks": 43,
           "known_attempts": 43,
-          "delivered_observations": 19,
+          "delivered_observations": 20,
           "reviewed_observations": 11,
           "integrated_observations": 2,
           "known_repeated_tasks": 1,
           "known_repeat_attempts": 0,
           "coverage": "unknown",
-          "report_commit": "cc298e3aeabb303faeb78510a7a96ab38067cea4",
+          "report_commit": "13c7db12835bda24f525744ea12183ce7d627ef5",
           "wave_id": "VADS-WAVE-03",
           "phase_intervals": {
             "assignment_wait": {
-              "known": 16,
+              "known": 17,
               "eligible": 43,
-              "total_seconds": 1447.0,
-              "mean_seconds": 90.438
+              "total_seconds": 1495.0,
+              "mean_seconds": 87.941
             },
             "implementation": {
-              "known": 12,
+              "known": 13,
               "eligible": 43,
-              "total_seconds": 4648.0,
-              "mean_seconds": 387.333
+              "total_seconds": 4870.0,
+              "mean_seconds": 374.615
             },
             "review_wait": {
               "known": 7,
@@ -15975,7 +15976,7 @@
               "agent_id": "/root/wave03_preflight_b",
               "known_tasks": 14,
               "known_attempts": 14,
-              "delivered_observations": 7,
+              "delivered_observations": 8,
               "reviewed_observations": 4,
               "integrated_observations": 2
             },
@@ -16003,8 +16004,8 @@
       "VADS-WAVE-04": {
         "wave_id": "VADS-WAVE-04",
         "report_commit": "8fe3f2487f8b761429752c71951c3497f2c6eb54",
-        "measured_revision": "8fe3f2487f8b761429752c71951c3497f2c6eb54",
-        "measured_at": "2026-12-06T02:23:55.578405+00:00",
+        "measured_revision": "13c7db12835bda24f525744ea12183ce7d627ef5",
+        "measured_at": "2026-12-06T02:24:24.079347+00:00",
         "accepted_count": 55,
         "delivered_count": 75,
         "stage_ids": [
@@ -16120,10 +16121,10 @@
       }
     },
     "candidate": {
-      "revision": "8fe3f2487f8b761429752c71951c3497f2c6eb54",
+      "revision": "13c7db12835bda24f525744ea12183ce7d627ef5",
       "fingerprint": "f393bcc2dbba23d920bd40317f24e9dd513f58526039ee4aa9cdba978a5bfcd6",
       "tracked_regular_files": 3333,
-      "tracked_bytes": 43803824,
+      "tracked_bytes": 43803936,
       "categories": {
         "documentation": {
           "files": 281,
@@ -16524,7 +16525,7 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "measured_at": "2026-12-06T02:23:55.977473+00:00"
+      "measured_at": "2026-12-06T02:24:24.457736+00:00"
     }
   },
   "project_state": {
