@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T03:24:16+02:00",
+  "updated_at": "2026-12-06T03:27:05+02:00",
   "candidate": {
     "sha": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
     "tree": "0a500688d90a4595153e675cb63ccc3e8499991e"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T03:24:16+02:00",
+    "as_of": "2026-12-06T03:27:05+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T03:24:16+02:00",
-      "latest_progress": "Fresh main `8e000170` reviewed; S078/S079 source rebased without conflict to `05dbb21b7e6ba4be276ac1c97a3ded5be074bdf3`. A began source-only review at 03:24:07; B confirmed S082/S083 native files are not in that candidate and waits for the next fresh-main candidate. No tests/build/checks run; stage deliveries and central acceptance unchanged.",
+      "observed_at": "2026-12-06T03:27:05+02:00",
+      "latest_progress": "Fresh main `091b42e8`; integration candidate `33dbfb94` contains reviewed/rebased S078/S079 queue/scheduler/foreground source, plus S080 delivery and S082/S083 native source commits. A source review completed and identified scheduler replace-generation cancellation and DST coverage gaps; a fresh A follow-up is active. No tests/build/checks run. Shared store/main and S076/S077 wiring remain.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -62,19 +62,19 @@
         "slot": 1,
         "id": "/root/wave03_preflight_a",
         "status": "ACTIVE",
-        "task_id": "W03-S078-S079-INTEGRATION-REVIEW-001",
+        "task_id": "W03-S079-SCHEDULE-REPLACE-FIX-001",
         "attempt": 1,
         "stage": "078",
-        "started_at": "2026-12-06T03:19:44+02:00",
+        "started_at": "2026-12-06T03:27:05+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:24:16+02:00",
+        "observed_at": "2026-12-06T03:27:05+02:00",
         "task_ar": "سلّم S078/S079 محلياً؛ الاختبارات لم تُشغّل، والربط المركزي متبقٍ.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "Started source-only review at 03:24:07+02 on candidate 05dbb21b7e6ba4be276ac1c97a3ded5be074bdf3, rebased on main 8e000170; no checks or edits.",
+        "latest_progress": "Source-only review of 05dbb21 completed at 03:25:55+02 (1m48s; prior wait 4m23s). Found stale generation jobs after schedule replace and missing DST gap-crossing assertion. Follow-up fix active from 03:26:24+02; edits only scheduler and jobs tests.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/jobs/**",
           "packages/ventio_native_client/test/jobs/**"
@@ -94,9 +94,9 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:24:16+02:00",
+        "observed_at": "2026-12-06T03:27:05+02:00",
         "task_ar": "تم دمج عقود S082/S083؛ الربط التشغيلي والتدقيق التاريخي قيد الاستكمال.",
-        "latest_progress": "Confirmed candidate 05dbb21b contains only S078/S079 scheduler sources; S082/S083 native integration files are absent. Waiting for next fresh-main candidate.",
+        "latest_progress": "Waited for fresh-main candidate; source commits now cherry-picked into candidate 33dbfb94 on main 091b42e8. B to begin source-only review of S082/S083 files now.",
         "owned_paths": [
           "packages/ventio_core/lib/src/multiple_currencies.dart",
           "packages/ventio_core/test/stage082_multiple_currencies_test.dart",
@@ -131,8 +131,8 @@
       "status": "NONE",
       "message_ar": "D-PAR-003 resolved internal coordination; no owner decision required."
     },
-    "current_summary_ar": "أُعيد تأسيس مصدر S078/S079 على main عند 8e000170 دون تعارض. بدأ العامل A المراجعة المصدرية؛ أكد العامل B أن ملفات S082/S083 التشغيلية لم تدخل المرشح بعد وينتظر تحديثاً لاحقاً. لا اختبارات أو بناء أو تحقق؛ لا توجد تسليمات مسجلة بعد.",
-    "next_step_ar": "إتمام مراجعة S078/S079، إضافة إنشاء المخطط وتركيب دورة تشغيل العامل على مسارات التكامل الحصرية، ثم دمج المصدر على main وإرسال مرشح fresh للعاملين للمراجعة؛ بعدها S080 وS082/S083 بحسب الاعتماديات.",
+    "current_summary_ar": "أُضيفت مصادر S078/S079 مع foreground runner، وS080، وS082/S083 إلى مرشح محلي على أساس main 091b42e8. راجع A المصادر وأرسل إصلاحين مطلوبين؛ يعمل على متابعة scheduler. لا فحوص أو اختبارات شُغّلت.",
+    "next_step_ar": "إدخال تحديثات مراجعة A على scheduler، مراجعة S082/S083 بواسطة B على المرشح الحالي، ثم تنفيذ تكاملات المخطط/الهوية/الـforeground وS076/S077، مع الحفاظ على ترتيب الدمج والتسجيل الرسمي.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -180,7 +180,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T03:24:16+02:00",
+      "checked_at": "2026-12-06T03:27:05+02:00",
       "open_requests": [
         {
           "id": "W04-S083-001",
