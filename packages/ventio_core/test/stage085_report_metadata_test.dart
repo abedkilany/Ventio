@@ -159,6 +159,21 @@ Future<void> main() async {
         () => ExtensionBundle.fromJson(tooManyFilters),
         code: 'INVALID_REPORT',
       );
+
+      final tooManyParameters = w2Copy(source);
+      _report(tooManyParameters)['parameters'] = List<Map<String, dynamic>>.generate(
+        ReportDefinition.maxParameters + 1,
+        (index) => {
+          'id': 'name_filter_$index',
+          'field': 'name',
+          'type': 'text',
+          'required': false,
+        },
+      );
+      w2Contract(
+        () => ExtensionBundle.fromJson(tooManyParameters),
+        code: 'INVALID_REPORT',
+      );
     },
   );
 
