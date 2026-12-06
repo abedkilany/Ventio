@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T07:57:58+02:00",
+  "updated_at": "2026-12-06T08:00:30+02:00",
   "candidate": {
     "sha": "6eef60e198d93a5a13979a1fbda1dec10cb0bc7f",
     "tree": "f83a65ba129fd85191d61d658ecda94f9a3748c8"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:57:58+02:00",
+    "as_of": "2026-12-06T08:00:30+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T06:53:53+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:57:58+02:00",
-      "latest_progress": "Page S084 handoff integrated on main at actual rebased source 6eef60e1/tree f83a65ba after 3 independent source reviews; telemetry now corrected to rebased SHA. Issue #41 updated 7452651013; tests not run. S077 policy resolver commit and S080 row/idempotency fixes remain local; no Lead answer yet.",
+      "observed_at": "2026-12-06T08:00:30+02:00",
+      "latest_progress": "A بدأ مراجعة مصدر S080 task repo/replay 069، B بدأ مراجعة مستقلة لتصحيحات scheduler 070، C بدأ إعادة أساس modules S080 071، ووجّهته لتحديث main من 3175 إلى 1a3b قبل التسليم. لم يرد Lead على القرارات؛ handoff الصفحة أُعلن في #41، ولا tests.",
       "task_ar": "مراجعة projection المعتمد ثم تمرير filters المعلنة وعرض detail/summary عبر read mask الحالي، وإضافة regressions للصفحة.",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
@@ -48,20 +48,20 @@
       {
         "slot": 1,
         "id": "/root/wave03_preflight_a",
-        "status": "WAITING",
-        "task_id": "W03-S083-PAGE-PREFLIGHT-REVIEW-068",
+        "status": "ACTIVE",
+        "task_id": "W03-S080-LOCAL-TASK-REVIEW-069",
         "attempt": 1,
-        "stage": "083",
-        "started_at": "2026-12-06T07:55:46+02:00",
+        "stage": "080",
+        "started_at": "2026-12-06T08:00:13+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:57:58+02:00",
+        "observed_at": "2026-12-06T08:00:30+02:00",
         "task_ar": "نقل فحوص الهوية والصلاحية العامة قبل استعلام instance لتقليل إفشاء وجود المعرف؛ بلا تشغيل.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "PAGE05 pre-dialog validation review passed 07:56:02; source handoff integrated, no tests run.",
+        "latest_progress": "بدأت مراجعة read-only لمكونات local task وcommit 62a925a8؛ لا تعديل/فحوص.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T07:32:19+02:00",
         "delivery_sha": "82c8cebd8a71ae7e8eeb35ab04ab657a8491d4b7"
@@ -69,18 +69,18 @@
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
-        "status": "WAITING",
-        "task_id": "W03-S077-TRUSTED-POLICY-FIX-061",
+        "status": "ACTIVE",
+        "task_id": "W03-S079-SCHEDULER-REVIEW-070",
         "attempt": 1,
-        "stage": "077",
-        "started_at": "2026-12-06T07:47:16+02:00",
+        "stage": "079",
+        "started_at": "2026-12-06T08:00:19+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:57:58+02:00",
+        "observed_at": "2026-12-06T08:00:30+02:00",
         "task_ar": "مراجعة مستقلة لمسودة page/projector والاختبارات المصدرية دون تشغيل.",
-        "latest_progress": "Local fix 0f80d4a5 delivered; trusted source for resolver still needs Lead decision at #41 comment 7452607215.",
+        "latest_progress": "بدأت مراجعة مستقلة لمصدر S079 fix واختباراته في المسودة؛ لا تعديل/فحوص.",
         "owned_paths": [
           "packages/ventio_core/test/stage077_approval_policy_test.dart"
         ],
@@ -90,17 +90,17 @@
       {
         "slot": 3,
         "id": "/root/wave03_preflight_c",
-        "status": "WAITING",
-        "task_id": "W03-S080-IDEMPOTENCY-FIX-067",
+        "status": "ACTIVE",
+        "task_id": "W03-S080-TASK-SOURCE-REBASE-071",
         "attempt": 1,
         "stage": "080",
-        "started_at": "2026-12-06T07:53:53+02:00",
+        "started_at": "2026-12-06T08:00:27+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:57:58+02:00",
-        "latest_progress": "Local commit 62a925a8 delivered; replay after reassignment compares immutable revision-one assignee and adds test, NOT_RUN.",
+        "observed_at": "2026-12-06T08:00:30+02:00",
+        "latest_progress": "بدأت إعداد isolated fresh-main baseline لموديلات ومستودع وخدمة ومصدر اختبار S080 فقط؛ أعيد توجيهها إلى main 1a3b قبل التسليم.",
         "task_ar": "كتابة تصحيح adapter الإنتاجي واختبار LocalExtensionStore.tasks على المسارين المحجوزين؛ workflow target يعتمد S076.",
         "worktree": "/workspace/w03-s080-s081",
         "branch": "wave03-s080-s081",
@@ -119,8 +119,8 @@
       "requested_at": "2026-12-06T07:47:16+02:00",
       "message_ar": "قرارات Lead الثلاثة ما زالت مفتوحة في #41: API S072 transaction-aware لـS076، handler type/allowlist S078، ومصدر موثوق لـallowRequesterDecision في S077. تعليقات 7452448069، 7452449021، 7452607215."
     },
-    "current_summary_ar": "main 451b2c52, registry 24. Wave03 recorded 2/8 stages only (S082/S083); total 77/99, accepted 55/99. Page projection handoff is integrated as Wave04 prerequisite work only, no registry event. S076 still lacks transaction-aware action execution; S077 awaits trusted policy source; S078 awaits Lead scope decision and migration/auth/real handler. S079–S081 cannot be delivered until prerequisites.",
-    "next_step_ar": "Review/fix S077 resolver source and S080 idempotency/row authorization locally, then integrate only exact, compatible partial sources after checking path ownership and prerequisites. Follow up #41 for Lead decisions. Continue no-run rule; no Wave05.",
+    "current_summary_ar": "main 1a3b2be0، registry 24؛ Wave03 ما زالت 2/8 تسليمات (S082/S083)، 77/99 إجمالاً و55/99 accepted. Page S084 handoff مدمج دون stage event. C تجهز baseline مصدر S080 partial؛ A يراجعه، B يراجع source S079. S076/S077/S078 decisions ما زالت gates.",
+    "next_step_ar": "مراجعة مستقلة لتسليمات C/B، دمج فقط مكونات source المتوافقة على fresh main مع احترام عدم التسليم قبل dependencies. متابعة قرارات Lead عبر #41. إكمال stages دون تشغيل أي اختبار أو build/verification.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -168,7 +168,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T07:57:58+02:00",
+      "checked_at": "2026-12-06T08:00:30+02:00",
       "open_requests": [
         {
           "id": "W03-S084-PROJECTION-SIGNATURE-040",
@@ -775,14 +775,14 @@
     {
       "stage_id": "079",
       "status": "BLOCKED",
-      "updated_at": "2026-12-06T07:47:10+02:00",
-      "detail": "C source review found 488825ff/f3fc95de candidate correctly cancels prior READY/LEASED occurrences on replace and pending one-time jobs on cancel, preserving audit ledger; but S079 baseline absent from main and S078 event missing. Tests NOT_RUN."
+      "updated_at": "2026-12-06T08:00:30+02:00",
+      "detail": "Local candidate fixes reviewed by C; B is independently reviewing replacement/cancellation semantics and test assertions. Main still lacks scheduler baseline and S078 registry prerequisite; no delivery. Tests NOT_RUN."
     },
     {
       "stage_id": "080",
       "status": "BLOCKED",
-      "updated_at": "2026-12-06T07:51:22+02:00",
-      "detail": "C local test commit 0e9b0431 covers row policy removal and records.read revocation for record/workflow targets via LocalExtensionStore; tests NOT_RUN. Current main does not contain task repository/store API baseline, and hard S076/S078 prerequisites still block integration/delivery."
+      "updated_at": "2026-12-06T08:00:30+02:00",
+      "detail": "C has authored row policy/revocation tests and replay-after-reassignment idempotency fix locally. A is reviewing current S080 task modules; C is preparing only the native task baseline on latest main. Store/composition/real target adapter and hard S076/S078 prerequisites remain; no stage delivery. Tests NOT_RUN."
     },
     {
       "stage_id": "081",
@@ -2446,6 +2446,59 @@
       "disposition": "READ_ONLY_REVIEW_COMPLETE_GAPS_FOUND",
       "task_ar": "مراجعة مصدر task repository/service والاعتماديات؛ لا تعديل أو تشغيل.",
       "evidence": "C found transaction/audit/lifecycle structure credible; real store target auth composition and S076 live instance adapter absent, idempotent create replay can conflict after reassignment, and no positive member update test. Tests NOT_RUN."
+    },
+    {
+      "task_id": "W03-S080-LOCAL-TASK-REVIEW-069",
+      "attempt": 1,
+      "stage_id": "080",
+      "agent_id": "/root/wave03_preflight_a",
+      "assignment_at": null,
+      "start_at": "2026-12-06T08:00:13+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T08:00:30+02:00",
+      "base_sha": "62a925a8060c681e0a2234458d8d7212344f173c",
+      "owned_paths": [],
+      "disposition": "READ_ONLY_REVIEW_ACTIVE",
+      "task_ar": "مراجعة S080 native models/repo/service/tests باستثناء Core workflow؛ لا تعديل أو تشغيل."
+    },
+    {
+      "task_id": "W03-S079-SCHEDULER-REVIEW-070",
+      "attempt": 1,
+      "stage_id": "079",
+      "agent_id": "/root/wave03_preflight_b",
+      "assignment_at": null,
+      "start_at": "2026-12-06T08:00:19+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T08:00:30+02:00",
+      "base_sha": "488825ff780cf827a0809b8991811bc5b11165ca",
+      "owned_paths": [],
+      "disposition": "READ_ONLY_REVIEW_ACTIVE",
+      "task_ar": "مراجعة independently S079 generation replacement/cancel and evidence; no checks."
+    },
+    {
+      "task_id": "W03-S080-TASK-SOURCE-REBASE-071",
+      "attempt": 1,
+      "stage_id": "080",
+      "agent_id": "/root/wave03_preflight_c",
+      "assignment_at": null,
+      "start_at": "2026-12-06T08:00:27+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T08:00:30+02:00",
+      "base_sha": "1a3b2be0ac9e0bab744cd40af5c907997d729813",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/tasks/local_task_models.dart",
+        "packages/ventio_native_client/lib/src/tasks/local_task_repository.dart",
+        "packages/ventio_native_client/lib/src/tasks/local_task_service.dart",
+        "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart"
+      ],
+      "disposition": "PREPARING_PARTIAL_SOURCE_BASELINE_LOCAL",
+      "task_ar": "إعادة تأسيس ملفات native S080 فقط على main حديث؛ لا integration/delivery до dependencies."
     }
   ],
   "stage_times": {},
