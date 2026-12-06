@@ -11,10 +11,10 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T07:51:15+02:00",
+  "updated_at": "2026-12-06T07:52:35+02:00",
   "candidate": {
-    "sha": "2a08b4f2efb4331edea5f6e256d57aada1e77473",
-    "tree": "1afc3c0116d912e122f60c31640fe06550dce423"
+    "sha": "ec7f2b2fa6ab55b860e05886740c525d8681fb57",
+    "tree": "306bd011327faa6f016c12e37a0f91b4a3e75dcb"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:51:15+02:00",
+    "as_of": "2026-12-06T07:52:35+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,7 +36,7 @@
       "started_at": "2026-12-06T07:49:46+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:51:15+02:00",
+      "observed_at": "2026-12-06T07:52:35+02:00",
       "latest_progress": "S089 independent implementation integrated; now auditing the full S098 dependency chain against fresh main, with no S072-overlapping edits.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
       "assignment_at": "2026-12-06T07:49:46+02:00"
@@ -94,20 +94,20 @@
       {
         "slot": 3,
         "id": "/root/w04_preflight_s098",
-        "status": "DONE",
-        "task_id": "W04-S086-CONTRACT-FIX-048",
+        "status": "WAITING",
+        "task_id": "W04-S086-BIGINT-PRECISION-FIX-053",
         "attempt": 1,
         "stage": "086",
-        "assignment_at": "2026-12-06T07:37:12+02:00",
-        "started_at": "2026-12-06T07:38:30+02:00",
+        "assignment_at": "2026-12-06T07:52:35+02:00",
+        "started_at": null,
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:49:46+02:00",
+        "observed_at": "2026-12-06T07:52:35+02:00",
         "worktree": "/workspace/Ventio-W04-s089-atomic",
         "branch": "wave04-s089-atomic-publish",
         "task_ar": "انتظار تسليم Wave03 لصفحة تشغيل التقرير واختباراتها على main لمراجعتها؛ Wave03 يملك المسارات.",
-        "latest_progress": "S086 contract-alignment source/tests delivered locally; coordinator review pending.",
+        "latest_progress": "Reserved precision-preserving BigInt chart fix; waiting for actual start.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
           "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
@@ -124,8 +124,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "تم إدماج مصدر واختبارات S089 على main عند 8fdeb905؛ لا يحسب الحدث لغياب تسليمي S084 وS085. أعيدت مزامنة التليمتري مع main بعد سباقي دفع غير قسريين.",
-    "next_step_ar": "مراجعة تصحيح S086 ثم معالجة اعتماد S095/S098 على المتجر والهوية وقرارات Lead؛ الاختبارات باقية دون تشغيل.",
+    "current_summary_ar": "تصحيح S086 مواءم decimal strings مع S083، لكن المراجعة كشفت فقد دقة محتمل في BigInt قبل التحويل إلى الرسم؛ حُجز إصلاح واختبار مصدري.",
+    "next_step_ar": "إغلاق حاجز دقة BigInt، ثم دمج S086؛ استمرار تتبع التبعيات المشتركة والقرارات المفتوحة.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -395,8 +395,8 @@
     {
       "stage_id": "086",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T07:49:46+02:00",
-      "detail": "Local S086 follow-up commit 6cde49dc/source b8557127/test 066eb3c3 passed manual source review: handles int/BigInt/AggregateDecimal/MoneyAmount chart values, rejects malformed scales/non-scalar keys and group outputs when ReportDefinition has no groupBy; aggregate IDs remain restricted to declarations. Authored 3 regressions, NOT_RUN. S083/S084 registry prerequisites absent. Independent S086 review at 07:36:11+02 found actual contract mismatch: S083 emits decimal canonical strings, which chart rejected; S086 accepts MoneyAmount despite S084 integer/decimal-only aggregate metadata. Source/test correction reserved, NOT_RUN. Contract-fix source/test delivered locally at 839708e9; canonical decimal string validation by field precision, removes MoneyAmount, type regressions authored. Await coordinator review/integration; S084 prerequisite event absent, tests NOT_RUN. Local corrective source/test commit 839708e9 delivered; coordinator review/integration pending, tests NOT_RUN."
+      "updated_at": "2026-12-06T07:52:35+02:00",
+      "detail": "Local S086 follow-up commit 6cde49dc/source b8557127/test 066eb3c3 passed manual source review: handles int/BigInt/AggregateDecimal/MoneyAmount chart values, rejects malformed scales/non-scalar keys and group outputs when ReportDefinition has no groupBy; aggregate IDs remain restricted to declarations. Authored 3 regressions, NOT_RUN. S083/S084 registry prerequisites absent. Independent S086 review at 07:36:11+02 found actual contract mismatch: S083 emits decimal canonical strings, which chart rejected; S086 accepts MoneyAmount despite S084 integer/decimal-only aggregate metadata. Source/test correction reserved, NOT_RUN. Contract-fix source/test delivered locally at 839708e9; canonical decimal string validation by field precision, removes MoneyAmount, type regressions authored. Await coordinator review/integration; S084 prerequisite event absent, tests NOT_RUN. Local corrective source/test commit 839708e9 delivered; coordinator review/integration pending, tests NOT_RUN. Coordinator review found BigInt-to-double rounding can silently alter chart values; assigned exact representability guard and regression. S086 remains local until blocker fixed; no event."
     },
     {
       "stage_id": "087",
@@ -2178,16 +2178,16 @@
       "assignment_at": "2026-12-06T07:37:12+02:00",
       "start_at": "2026-12-06T07:38:30+02:00",
       "delivery_at": "2026-12-06T07:44:57+02:00",
-      "review_at": null,
+      "review_at": "2026-12-06T07:52:35+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T07:49:46+02:00",
+      "observed_at": "2026-12-06T07:52:35+02:00",
       "base_sha": "c3676e123441f403b43bf65251c571506859384e",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
         "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
       ],
-      "disposition": "LOCAL_FIX_DELIVERED_COORDINATOR_REVIEW_PENDING",
-      "detail": "Conforms to S083 canonical decimal strings with 128-char grammar and field precision; validates result type by DocType (count int, integer int/BigInt, decimal canonical string); removes MoneyAmount. Added tests for S083 string outputs, overprecision/format/length and type mismatches. NOT_RUN.",
+      "disposition": "SOURCE_REVIEWED_WITH_BIGINT_PRECISION_BLOCKER",
+      "detail": "Conforms to S083 canonical decimal strings with 128-char grammar and field precision; validates result type by DocType (count int, integer int/BigInt, decimal canonical string); removes MoneyAmount. Added tests for S083 string outputs, overprecision/format/length and type mismatches. NOT_RUN. Coordinator source review found integer BigInt conversion can silently round to double while remaining finite; chart must fail closed when conversion is not exact before integration.",
       "delivery_sha": "839708e98af0dbeeddff8cbd9513d19259a68b61",
       "delivery_tree": "52652eca5c24134e0ff268f75d367ba508d7ef22",
       "source_path": "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
@@ -2225,6 +2225,25 @@
       "source_sha": "fa34ebb6f329745f24c309370999f34d7f3d42fc",
       "test_source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
       "test_source_sha": "fc58285506d8dc5c372318303430afe6eca7c63a"
+    },
+    {
+      "task_id": "W04-S086-BIGINT-PRECISION-FIX-053",
+      "attempt": 1,
+      "stage_id": "086",
+      "agent_id": "/root/w04_preflight_s098",
+      "assignment_at": "2026-12-06T07:52:35+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:52:35+02:00",
+      "base_sha": "ec7f2b2fa6ab55b860e05886740c525d8681fb57",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
+        "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
+      ],
+      "disposition": "RESERVED_WAITING_FOR_AGENT_START",
+      "detail": "Make integer BigInt to chart double conversion fail closed if precision would be lost; add exact-boundary and inexact-large-integer authored regression cases. Keep changes only on these two S086 paths; do not run tests/checks/build/analyzer/formatter."
     }
   ],
   "stage_times": {
@@ -4168,7 +4187,7 @@
         "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
         "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
       ],
-      "state": "ACTIVE"
+      "state": "RELEASED"
     },
     {
       "task_id": "W04-S089-INTEGRATE-050",
@@ -4183,6 +4202,15 @@
         "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.h"
       ],
       "state": "RELEASED"
+    },
+    {
+      "task_id": "W04-S086-BIGINT-PRECISION-FIX-053",
+      "stage_id": "086",
+      "paths": [
+        "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
+        "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
+      ],
+      "state": "ACTIVE"
     }
   ],
   "shared_path_handoffs": [
