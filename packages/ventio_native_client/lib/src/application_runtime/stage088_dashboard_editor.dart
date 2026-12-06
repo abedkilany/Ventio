@@ -87,6 +87,8 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
       id: widget.initial.id,
       title: _title.text.trim(),
       cards: _cards,
+      filters: widget.initial.filters,
+      filterBindings: widget.initial.filterBindings,
     );
     return value.isValid ? value : null;
   }

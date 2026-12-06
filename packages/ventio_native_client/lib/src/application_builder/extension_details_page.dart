@@ -1750,15 +1750,31 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     try {
       final bundle = await widget.store.readInstalledBundle(widget.moduleId);
       if (!identical(session, widget.store.authenticatedLocalSession)) return;
-      final components = bundle.reports.map((report) {
-        final safeId = report.id.replaceAll(RegExp(r'[^a-z0-9_-]'), '_');
-        return Stage088DashboardEditorComponent(
-          id: 'report_$safeId',
-          title: report.label,
-          kind: Stage088DashboardCardKind.report,
-          componentId: report.id,
-        );
-      }).toList(growable: false);
+      var reportOrdinal = 0;
+      var chartOrdinal = 0;
+      final components = <Stage088DashboardEditorComponent>[
+        ...bundle.reports.map((report) {
+          return Stage088DashboardEditorComponent(
+            id: 'report_${reportOrdinal++}',
+            title: report.label,
+            kind: Stage088DashboardCardKind.report,
+            componentId: report.id,
+          );
+        }),
+        for (final report in bundle.reports)
+          for (final chart in report.charts)
+            if (bundle.reports
+                    .expand((item) => item.charts)
+                    .where((item) => item.id == chart.id)
+                    .length ==
+                1)
+              Stage088DashboardEditorComponent(
+                id: 'chart_${chartOrdinal++}',
+                title: chart.title,
+                kind: Stage088DashboardCardKind.chart,
+                componentId: chart.id,
+              ),
+      ];
       if (components.isEmpty) {
         _message('Add an authorized report before building a dashboard.');
         return;

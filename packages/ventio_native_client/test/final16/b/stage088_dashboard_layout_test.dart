@@ -138,6 +138,59 @@ void main() {
       expect(overflow.isValid, isFalse);
       expect(overlap.isValid, isFalse);
     });
+
+    test('round trips bounded shared filters and card bindings', () {
+      final layout = Stage088DashboardLayout(
+        id: 'sales',
+        title: 'Sales',
+        cards: const [
+          Stage088DashboardCardLayout(
+            id: 'sales_report',
+            kind: Stage088DashboardCardKind.report,
+            componentId: 'sales_report',
+            column: 0,
+            row: 0,
+            columnSpan: 12,
+            rowSpan: 2,
+          ),
+        ],
+        filters: const [
+          {
+            'id': 'region',
+            'label': 'Region',
+            'initialValue': 'north',
+            'allowedValues': ['north', 'south'],
+          },
+        ],
+        filterBindings: const [
+          {
+            'filterId': 'region',
+            'cardId': 'sales_report',
+            'parameterId': 'region',
+          },
+        ],
+      );
+
+      expect(layout.isValid, isTrue);
+      expect(Stage088DashboardLayout.decode(layout.encode()).toJson(),
+          layout.toJson());
+      expect(
+        Stage088DashboardLayout(
+          id: 'sales',
+          title: 'Sales',
+          cards: layout.cards,
+          filters: layout.filters,
+          filterBindings: const [
+            {
+              'filterId': 'region',
+              'cardId': 'sales_report',
+              'parameterId': 'missing_filter',
+            },
+          ],
+        ).isValid,
+        isFalse,
+      );
+    });
   });
 }
 

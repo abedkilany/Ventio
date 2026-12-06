@@ -4705,6 +4705,80 @@ class LocalExtensionStore
     });
   }
 
+  /// Publishes the bounded reusable catalog with the same package snapshot
+  /// consumed by installation, import, export and compatibility rechecks.
+  Future<void> savePrintTemplateCatalog({
+    required String moduleId,
+    required PrintTemplateCatalog catalog,
+  }) async {
+    _ensureOpen();
+    await _identity.requireLocalPermission('platform.extensions.manage');
+    await _runLocalWriteTransaction((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.extensions.manage',
+      );
+      final current = await _exportBundleWithin(transaction, moduleId);
+      final source = Map<String, dynamic>.from(current.toJson());
+      final manifest = Map<String, dynamic>.from(
+        source['manifest']! as Map,
+      );
+      final nextVersion = _nextPatch(current.version);
+      manifest['version'] = nextVersion;
+      source['manifest'] = manifest;
+      source['printTemplateCatalog'] = catalog.toJson();
+      final updated = ExtensionBundle.fromJson(
+        source,
+        allowSensitiveDocTypes: true,
+      );
+      for (final template in catalog.templates) {
+        if (template.moduleId != moduleId) {
+          throw const ExtensionStoreException(
+            'INVALID_PRINT_TEMPLATE_CATALOG',
+            'A template belongs to another module.',
+          );
+        }
+        for (final block in template.layout.blocks) {
+          final paths = <String>{
+            if (block.field != null) block.field!,
+            if (block.type == 'table' && block.field != null)
+              for (final column in block.columns) '${block.field}.$column',
+          };
+          for (final path in paths) {
+            if (!await _recordFieldPermissions.allowsFieldWithin(
+              transaction,
+              moduleId: moduleId,
+              docTypeName: template.layout.docType,
+              fieldPath: path,
+              operation: 'read',
+            )) {
+              throw const ExtensionStoreException(
+                'LOCAL_PERMISSION_DENIED',
+                'The current identity cannot publish a restricted template field.',
+              );
+            }
+          }
+        }
+      }
+      final changed = await transaction.update(
+        _extensionsTable,
+        {
+          'version': updated.version,
+          'installed_bundle_json': canonicalJson(updated.toJson()),
+          'updated_at_utc': _now(),
+        },
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+      );
+      if (changed != 1) {
+        throw const ExtensionStoreException(
+          'UNKNOWN_MODULE',
+          'The local module is unavailable.',
+        );
+      }
+    });
+  }
+
   Future<void> saveDocType(Map<String, dynamic> metadata) =>
       _schemaOperations.saveDocType(metadata);
 

@@ -98,13 +98,25 @@ class Stage088DashboardLayout {
     required this.id,
     required this.title,
     required List<Stage088DashboardCardLayout> cards,
+    List<Map<String, Object?>> filters = const [],
+    List<Map<String, Object?>> filterBindings = const [],
     this.version = stage088DashboardLayoutVersion,
-  }) : cards = List.unmodifiable(cards);
+  }) : cards = List.unmodifiable(cards),
+       filters = List.unmodifiable(
+         filters.map((filter) => Map<String, Object?>.unmodifiable(filter)),
+       ),
+       filterBindings = List.unmodifiable(
+         filterBindings.map(
+           (binding) => Map<String, Object?>.unmodifiable(binding),
+         ),
+       );
 
   final String id;
   final String title;
   final int version;
   final List<Stage088DashboardCardLayout> cards;
+  final List<Map<String, Object?>> filters;
+  final List<Map<String, Object?>> filterBindings;
 
   bool get isValid =>
       _isId(id) &&
@@ -115,13 +127,79 @@ class Stage088DashboardLayout {
       cards.length <= stage088DashboardMaxCards &&
       cards.every((card) => card.isValid) &&
       cards.map((card) => card.id).toSet().length == cards.length &&
-      _hasNoOverlap(cards);
+      _hasNoOverlap(cards) &&
+      _validFilters &&
+      _validFilterBindings;
+
+  bool get _validFilters {
+    if (filters.length > 10) return false;
+    final ids = <String>{};
+    for (final filter in filters) {
+      if (filter.keys.toSet().difference(
+            const {'id', 'label', 'initialValue', 'allowedValues'},
+          ).isNotEmpty ||
+          !_isId(filter['id'] is String ? filter['id']! as String : '') ||
+          !ids.add(filter['id']! as String) ||
+          filter['label'] is! String ||
+          (filter['label']! as String).trim().isEmpty ||
+          (filter['label']! as String).length > 120 ||
+          !_isDashboardScalar(filter['initialValue'])) {
+        return false;
+      }
+      final rawValues = filter['allowedValues'];
+      if (rawValues is! List ||
+          rawValues.isEmpty ||
+          rawValues.length > 64 ||
+          rawValues.any((value) => !_isDashboardScalar(value)) ||
+          rawValues.toSet().length != rawValues.length ||
+          !rawValues.contains(filter['initialValue'])) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  bool get _validFilterBindings {
+    if (filterBindings.length > 64) return false;
+    final filterIds = filters
+        .map((filter) => filter['id'])
+        .whereType<String>()
+        .toSet();
+    final cardIds = cards.map((card) => card.id).toSet();
+    final keys = <String>{};
+    final targets = <String>{};
+    final usedFilters = <String>{};
+    for (final binding in filterBindings) {
+      if (binding.keys.toSet().difference(
+            const {'filterId', 'cardId', 'parameterId'},
+          ).isNotEmpty) {
+        return false;
+      }
+      final filterId = binding['filterId'];
+      final cardId = binding['cardId'];
+      final parameterId = binding['parameterId'];
+      if (filterId is! String ||
+          cardId is! String ||
+          parameterId is! String ||
+          !filterIds.contains(filterId) ||
+          !cardIds.contains(cardId) ||
+          !_isId(parameterId) ||
+          !keys.add('$filterId:$cardId') ||
+          !targets.add('$cardId:$parameterId')) {
+        return false;
+      }
+      usedFilters.add(filterId);
+    }
+    return usedFilters.containsAll(filterIds);
+  }
 
   Map<String, Object?> toJson() => {
         'version': version,
         'id': id,
         'title': title,
-        'cards': cards.map((card) => card.toJson()).toList(growable: false),
+    'cards': cards.map((card) => card.toJson()).toList(growable: false),
+    if (filters.isNotEmpty) 'filters': filters,
+    if (filterBindings.isNotEmpty) 'filterBindings': filterBindings,
       };
 
   /// Stable package-transfer representation. Data and authorization decisions
@@ -137,7 +215,14 @@ class Stage088DashboardLayout {
   }
 
   factory Stage088DashboardLayout.fromJson(Map<String, Object?> json) {
-    _onlyKeys(json, const {'version', 'id', 'title', 'cards'});
+    _onlyKeys(json, const {
+      'version',
+      'id',
+      'title',
+      'cards',
+      'filters',
+      'filterBindings',
+    });
     final rawCards = json['cards'];
     if (rawCards is! List || rawCards.length > stage088DashboardMaxCards) {
       throw const FormatException('Invalid dashboard cards.');
@@ -153,11 +238,26 @@ class Stage088DashboardLayout {
         ),
       );
     }
+    List<Map<String, Object?>> readMaps(String key, int maximum) {
+      final raw = json[key];
+      if (raw == null) return const [];
+      if (raw is! List || raw.length > maximum) {
+        throw FormatException('Invalid dashboard $key.');
+      }
+      return raw.map((item) {
+        if (item is! Map || item.keys.any((entry) => entry is! String)) {
+          throw FormatException('Invalid dashboard $key item.');
+        }
+        return Map<String, Object?>.from(item);
+      }).toList(growable: false);
+    }
     final result = Stage088DashboardLayout(
       id: _requiredString(json, 'id'),
       title: _requiredString(json, 'title'),
       version: _requiredInt(json, 'version'),
       cards: parsedCards,
+      filters: readMaps('filters', 10),
+      filterBindings: readMaps('filterBindings', 64),
     );
     if (!result.isValid) {
       throw const FormatException('Invalid dashboard layout.');
@@ -175,6 +275,12 @@ class Stage088DashboardLayout {
     return Stage088DashboardLayout.fromJson(Map<String, Object?>.from(raw));
   }
 }
+
+bool _isDashboardScalar(Object? value) =>
+    value is String ||
+    value is bool ||
+    value is int ||
+    value is double && value.isFinite;
 
 bool _isId(String value) =>
     RegExp(r'^[a-z][a-z0-9_-]{0,63}$').hasMatch(value);
