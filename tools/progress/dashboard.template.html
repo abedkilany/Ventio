@@ -496,7 +496,11 @@ function readStructuredTelemetry(snapshot,t){
   const w=matches[0],tid=typeof w.task_id==='string'?w.task_id.match(/^(.+)\/(\d+)$/):null;
   const p={...w,task_id:tid?tid[1]:w.task_id,attempt:tid?Number(tid[2]):(w.attempt??1),status:norm(w.status),task_ar:w.task_ar||(['PREFLIGHT_ACTIVE','REVIEWING','ASSIGNED_REVIEWING'].includes(w.status)?'مراجعة هندسية':activeStates.includes(w.status)?'تنفيذ برمجي':w.task_id||'')};
   if(!allowed.includes(p.status))return {...p,status:'UNKNOWN',task_ar:'تصنيف غير معروف: '+String(w.status)};
-  if(p.status==='ACTIVE'&&(!p.id||!ids.has(p.stage)||t.tasks.filter(q=>q.agent_id===p.id&&q.stage_id===p.stage&&q.task_id===p.task_id&&(q.attempt??1)===p.attempt&&open(q)).length!==1))return {...p,status:'UNKNOWN',task_ar:'التكليف غير مؤكد في سجل المهام'};
+  if(p.status==='ACTIVE'){
+   const matches=t.tasks.filter(q=>q.agent_id===p.id&&q.stage_id===p.stage&&q.task_id===p.task_id&&(q.attempt??1)===p.attempt&&open(q));
+   if(!p.id||!ids.has(p.stage)||matches.length!==1)return {...p,status:'UNKNOWN',task_ar:'التكليف غير مؤكد في سجل المهام'};
+   if(!matches[0].start_at&&(matches[0].disposition||'').includes('AWAITING_WORKER_ACK'))return {...p,status:'WAITING',started_at:null,task_ar:'بانتظار تأكيد العامل بدء المهمة · '+p.task_id};
+  }
   return p;
  });
  const developers=slots.map(w=>w.status==='ACTIVE'&&slots.filter(q=>q.status==='ACTIVE'&&q.id===w.id).length>1?{...w,status:'UNKNOWN',task_ar:'تكرار معرّف العامل'}:w);
