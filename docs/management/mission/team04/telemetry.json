@@ -11,7 +11,7 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T07:06:23+02:00",
+  "updated_at": "2026-12-06T07:09:35+02:00",
   "candidate": {
     "sha": "1ee24c6efa123b8b77a630572bfdb1f45f238d4b",
     "tree": "2906b38c4429c786705e83608adb0e4062dc102d"
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:06:23+02:00",
+    "as_of": "2026-12-06T07:09:35+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T06:55:20+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:06:23+02:00",
-      "latest_progress": "Source-reviewed local S095 tasks 023/024 and S098 task 023; S095 hostile create/edit payload is rendered as inert Text. S098 idempotent schema and unique audit index/persistence regression are source-reviewed. Both await main integration; S095 also awaits W03 S080, S098 identity/store allocation. S089 remains active. No product tests run.",
+      "observed_at": "2026-12-06T07:09:35+02:00",
+      "latest_progress": "W04-S089-CROSSPLATFORM-NOREPLACE-023 delivered locally and source-reviewed: Windows MoveFileW plus POSIX atomic same-directory hard-link, typed no-replace conflict and temporary cleanup. Added success/race tests (NOT_RUN); hard-link unsupported filesystems fail closed. S084/S085 prereqs and runtime remain pending.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
       "assignment_at": "2026-12-06T06:55:20+02:00"
     },
@@ -95,7 +95,7 @@
       {
         "slot": 3,
         "id": "/root/w04_preflight_reports",
-        "status": "ACTIVE",
+        "status": "DONE",
         "task_id": "W04-S089-CROSSPLATFORM-NOREPLACE-023",
         "attempt": 1,
         "stage": "089",
@@ -104,11 +104,11 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:01:22+02:00",
+        "observed_at": "2026-12-06T07:09:35+02:00",
         "worktree": "/workspace/Ventio-W04-s089-atomic",
         "branch": "wave04-s089-atomic-publish",
         "task_ar": "أكمل النشر الذري دون استبدال على المنصات غير Windows مع معالجة تضارب الوجهة وتنظيف الملف المؤقت واختبارات مصدرية؛ لا تشغّل أي فحص.",
-        "latest_progress": "Worker confirmed follow-up start and fresh-main refresh; edits confined to reserved paths.",
+        "latest_progress": "POSIX hard-link no-replace plus Windows MoveFileW draft delivered; source review pass with hard-link/runtime limitation; tests NOT_RUN.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
           "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
@@ -118,9 +118,9 @@
           "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.cpp",
           "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.h"
         ],
-        "delivery_at": "2026-12-06T06:38:37+02:00",
-        "delivery_sha": "10b30b5ab93d2c6c0e7382fe7fef8b6c0ae126e2",
-        "delivery_tree": "ab18135cbf8476def36a93fa58a7d85e3a782999"
+        "delivery_at": "2026-12-06T07:06:43+02:00",
+        "delivery_sha": "c5d50e2668959d9b306085b5d6d098d6073c1a8d",
+        "delivery_tree": "6f9ef7e291b55dd6dd5a95f47de1dd715d5e57f6"
       }
     ],
     "owner_attention": {
@@ -130,8 +130,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "اكتملت مراجعة مصدريّة محلية لتغطية S095 وS098؛ لم تُدمج الشيفرة ولم تُشغّل الاختبارات.",
-    "next_step_ar": "متابعة مراجعة مسارات S095/S098 قبل نقلها على main، واستلام تسليم S089؛ انتظار تكامل S080 وقرار تخصيص واجهة الهوية.",
+    "current_summary_ar": "اكتمل تسليم S089 محلياً ومراجعته مصدرياً مع نشر ذري دون استبدال؛ الاختبارات غير مشغلة والمراحل السابقة المطلوبة لم تُدمج بعد.",
+    "next_step_ar": "تحديث سجل S089 والاختبارات المصدرية، ثم مراجعة تبادلية مستقلة لـ S095 وS098 قبل دمج وحداتهما على main.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -198,7 +198,7 @@
     "observed_at": "2026-12-06T06:49:32+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T07:06:23+02:00",
+      "checked_at": "2026-12-06T07:09:35+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451887178",
       "open_requests": [
         {
@@ -403,9 +403,9 @@
     },
     {
       "stage_id": "089",
-      "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T07:00:08+02:00",
-      "detail": "New reserved cross-platform no-replace publication follow-up W04-S089-CROSSPLATFORM-NOREPLACE-023. Windows implementation draft exists locally; Linux/macOS safe no-clobber semantics are not yet implemented/reviewed. Prerequisites S084/S085 and product checks remain pending; tests NOT_RUN."
+      "status": "AUDITING",
+      "updated_at": "2026-12-06T07:09:35+02:00",
+      "detail": "Cross-platform no-replace source/test draft c5d50e26/tree 6f9ef7e2 source-reviewed. POSIX hard-link publisher fails closed where unsupported; Windows/POSIX runtime unverified. Authored success/race/cleanup regressions, NOT_RUN. Awaiting S084/S085 registry events before integration/delivery."
     },
     {
       "stage_id": "095",
@@ -1775,8 +1775,8 @@
       "agent_id": "/root/w04_preflight_reports",
       "assignment_at": "2026-12-06T07:00:08+02:00",
       "start_at": "2026-12-06T07:01:13+02:00",
-      "delivery_at": null,
-      "review_at": null,
+      "delivery_at": "2026-12-06T07:06:43+02:00",
+      "review_at": "2026-12-06T07:09:35+02:00",
       "integration_at": null,
       "observed_at": "2026-12-06T07:01:22+02:00",
       "base_sha": "66865dfec90bc24db07f1ff415214909446bc7cf",
@@ -1791,7 +1791,14 @@
         "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.cpp",
         "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.h"
       ],
-      "disposition": "IMPLEMENTING_RESERVED_FOLLOWUP"
+      "disposition": "SOURCE_REVIEW_PASS_PREREQUISITES_PENDING_TESTS_NOT_RUN",
+      "delivery_sha": "c5d50e2668959d9b306085b5d6d098d6073c1a8d",
+      "delivery_tree": "6f9ef7e291b55dd6dd5a95f47de1dd715d5e57f6",
+      "source_path": "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
+      "source_sha": "fa34ebb6f329745f24c309370999f34d7f3d42fc",
+      "test_source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+      "test_source_sha": "684d2b1c565b4ee8894abead73fd950471a2c997",
+      "detail": "Elapsed 5m30s. Seven reserved paths only. Source review: Windows MoveFileW retained; Linux/macOS/Android/iOS use same-directory atomic POSIX hard link, typed destination-exists and cleanup; hard-link unsupported filesystems fail closed, other platforms typed unsupported. POSIX/Windows runtime unverified; tests NOT_RUN; S084/S085 registry prerequisites pending."
     },
     {
       "task_id": "W04-S095-SAFE-TEXT-024",
@@ -2838,6 +2845,28 @@
         "source_sha": "41f896c66d333d06e1dac44704889ec93bf1f925",
         "source_ref": "git:445efbe0cf77a6ae458475c081f6ea356e4061a9/packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
         "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S089-POSIX-SUCCESS-01",
+        "key": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart::S089-POSIX-PUBLISH creates the complete destination atomically",
+        "stage_id": "089",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "test_name": "S089-POSIX-PUBLISH creates the complete destination atomically",
+        "source_sha": "684d2b1c565b4ee8894abead73fd950471a2c997",
+        "source_ref": "git:c5d50e2668959d9b306085b5d6d098d6073c1a8d/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S089-POSIX-RACE-02",
+        "key": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart::S089-POSIX-PUBLISH preserves a destination created during publication and cleans temp",
+        "stage_id": "089",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "test_name": "S089-POSIX-PUBLISH preserves a destination created during publication and cleans temp",
+        "source_sha": "684d2b1c565b4ee8894abead73fd950471a2c997",
+        "source_ref": "git:c5d50e2668959d9b306085b5d6d098d6073c1a8d/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "new_or_materially_updated": true
       }
     ]
   },
@@ -3160,6 +3189,16 @@
       },
       {
         "case_id": "S098-SCHEMA-PERSIST-01",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S089-POSIX-SUCCESS-01",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S089-POSIX-RACE-02",
         "status": "NOT_RUN",
         "reason": "D-W02-010"
       }
