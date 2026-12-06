@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T08:29:00+02:00",
+  "updated_at": "2026-12-06T08:30:33+02:00",
   "candidate": {
     "sha": "998d935acb8880209fdcdfebd97280a46b83fc58",
     "tree": "7738fd8d85c113d2ec28e920e10d01695ff9307a"
@@ -26,18 +26,18 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T08:29:00+02:00",
+    "as_of": "2026-12-06T08:30:33+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
-      "task_id": "W03-S084-DETAIL-PROJECTION-FIX-050",
+      "task_id": "W03-S080-ADAPTER-REVIEW-058",
       "attempt": 1,
-      "stage": "083",
-      "started_at": "2026-12-06T08:12:43+02:00",
+      "stage": "080",
+      "started_at": "2026-12-06T08:30:33+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T08:29:00+02:00",
-      "latest_progress": "B review evidence is recorded. Latest fresh main e97f7378 changed Wave04 telemetry only; their current claims include S086/S087 and S085 paths but no conflict with Wave03 S078 job paths or released S084 page paths. No Lead/W04 reply. The S078 API gaps are directly within our existing queue/scheduler reservation; planning an isolated authorization correction with required callbacks and pre-dispatch checks, not activating a runner or handler.",
+      "observed_at": "2026-12-06T08:30:33+02:00",
+      "latest_progress": "C delivered isolated S080 adapter/test source at local commit 008cbc0110c7d51b14de98949ca5caf56736a470/tree 3eea61eff95e736172e06b378b06a4f935f01783. Exact reserved paths only; source work took 435 seconds. Fresh main has no changes on those paths since base 8bc390e8. Assigning A an independent source review before integration; tests NOT_RUN.",
       "task_ar": "إصلاح projection للحقول المعلنة ومطابقة appliedFilters، وإضافة حالات انحدار للمسارات المحجوزة؛ فحص إعادة حل read mask بعد الحوار. دون تشغيل.",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/tasks/local_task_models.dart",
@@ -51,7 +51,7 @@
         "slot": 1,
         "id": "/root/wave03_preflight_a",
         "status": "WAITING",
-        "task_id": "W03-S080-LOCAL-TASK-REVIEW-069",
+        "task_id": "W03-S080-ADAPTER-REVIEW-058",
         "attempt": 1,
         "stage": "080",
         "started_at": "2026-12-06T08:00:13+02:00",
@@ -59,8 +59,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:08:10+02:00",
-        "task_ar": "نقل فحوص الهوية والصلاحية العامة قبل استعلام instance لتقليل إفشاء وجود المعرف؛ بلا تشغيل.",
+        "observed_at": "2026-12-06T08:30:33+02:00",
+        "task_ar": "مراجعة مستقلة لمحول الوصول واختباراته في commit 008cbc0110c7d51b14de98949ca5caf56736a470؛ دون تشغيل.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
         "latest_progress": "راجع source S080 وأكد partial baseline آمن؛ لا store/adaptor/migration. NOT_RUN.",
@@ -92,7 +92,7 @@
       {
         "slot": 3,
         "id": "/root/wave03_preflight_c",
-        "status": "ACTIVE",
+        "status": "WAITING",
         "task_id": "W03-S080-TARGET-ACCESS-ADAPTER-054",
         "attempt": 1,
         "stage": "080",
@@ -101,8 +101,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:23:05+02:00",
-        "latest_progress": "Confirmed fresh main 8bc390e8 and exact active adapter/test path reservation before editing; isolated worktree, beginning record-only target access adapter and source tests.",
+        "observed_at": "2026-12-06T08:30:33+02:00",
+        "latest_progress": "Delivered exactly the two reserved S080 adapter/test paths in local commit 008cbc0110c7d51b14de98949ca5caf56736a470, tree 3eea61eff95e736172e06b378b06a4f935f01783, at 08:30:22. No checks run.",
         "task_ar": "تنفيذ محول S080 مستقل للتحقق من الوصول إلى record targets ضمن executor والسياسة الحالية؛ workflow targets ترفض بأمان. كتابة اختبارات مصدرية فقط.",
         "worktree": "/workspace/w03-s080-s081",
         "branch": "wave03-s080-s081",
@@ -121,8 +121,8 @@
       "requested_at": "2026-12-06T07:47:16+02:00",
       "message_ar": "ما زالت قرارات Lead الثلاثة بشأن S076/S077/S078 مفتوحة، وأضيف طلب قرار توافق validator للحدث append-only 24 حتى يمكن تشغيل dashboard workflow. يواصل الفريق العمل المستقل."
     },
-    "current_summary_ar": "مراجعة B أظهرت تجاوزات تفويض في API الخاص بـS078 على ملفات مملوكة لـWave03؛ تُجهز معالجة تتطلب تفويضاً وتغطي read/claim/recovery/dispatch دون تفعيل worker إنتاجي. لا تعارض مع مسارات Wave04 الحالية. العامل C يكتب محول S080. لم تصل قرارات Lead أو مراجعة W04.",
-    "next_step_ar": "إصلاح authorization gaps على مسارات queue/scheduler المحجوزة واختبارات مصدرية، ثم مراجعة مستقلة؛ إبقاء worker والـforeground runner غير مفعّلين حتى handlers موثوقة وقرار النطاق. لا تشغيل اختبارات أو تحقق.",
+    "current_summary_ar": "تسلّمنا من العامل C محول S080 واختباراته المصدرية في commit محلي 008cbc0110c7d51b14de98949ca5caf56736a470؛ أُنجز خلال 7m15s على المسارين المحجوزين فقط. أُسندت مراجعة مصدرية مستقلة للعامل A قبل الدمج. لا اختبارات شُغّلت؛ S080 يبقى محجوباً بمتطلبات S076/S078.",
+    "next_step_ar": "مراجعة تسليم S080 من العامل A؛ بعد النجاح، تطبيق المسارين على main حديث وإضافة اختبارات المصدر إلى الجرد NOT_RUN. يستمر إصلاح تفويض S078 مع العامل B.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -170,7 +170,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T08:29:00+02:00",
+      "checked_at": "2026-12-06T08:30:33+02:00",
       "open_requests": [
         {
           "id": "W03-S084-PROJECTION-SIGNATURE-040",
@@ -2597,17 +2597,20 @@
       "agent_id": "/root/wave03_preflight_c",
       "assignment_at": "2026-12-06T08:22:14+02:00",
       "start_at": "2026-12-06T08:23:05+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-06T08:30:22+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T08:23:05+02:00",
+      "observed_at": "2026-12-06T08:30:33+02:00",
       "base_sha": "8bc390e8b9bfe61a89415bc40d2cd074094e3ad4",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/tasks/local_task_target_access_adapter.dart",
         "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart"
       ],
-      "disposition": "IMPLEMENTING_ISOLATED_ADAPTER_AND_TESTS",
-      "evidence": "C confirmed fresh main 8bc390e8b9bfe61a89415bc40d2cd074094e3ad4 and exact active reservation before editing at 2026-12-06T08:23:05+02:00; isolated worktree. Initial read-only API map was performed against 02d95f32."
+      "disposition": "SOURCE_DELIVERED_AWAITING_INDEPENDENT_REVIEW_NOT_RUN",
+      "evidence": "C delivered from isolated worktree based 8bc390e8; only exact paths changed. Adapter checks session user, permission, active schema/read operation, identity/scope, LOCAL_ONLY/no pending/not deleted, and current row policy on supplied executor; returns bool; workflow target false. Test source includes owner/member allow, deny/revocation, deleted/host/pending, identity/scope mismatch, same-transaction visibility, workflow fail-closed. Actual work 08:23:07–08:30:22 Beirut (435 sec). Main advanced to 1006590c but these paths are unchanged.",
+      "duration_seconds": 435,
+      "candidate_sha": "008cbc0110c7d51b14de98949ca5caf56736a470",
+      "candidate_tree": "3eea61eff95e736172e06b378b06a4f935f01783"
     },
     {
       "task_id": "W03-S078-JOB-SOURCE-REVIEW-056",
@@ -2658,6 +2661,27 @@
       ],
       "disposition": "ASSIGNED_WAITING_FOR_WORKER_ACK",
       "evidence": "Fresh main e97f7378; Wave04 path claims and issue #41 reread. Exact paths are covered by active parent Wave03 S078/S079 claim W03-S078-S079-001. Secure default path: make trusted authorizer required and guard reads, claim/reclaim, schedule get/runDue; add authorization regression source tests. No edits/checks."
+    },
+    {
+      "task_id": "W03-S080-ADAPTER-REVIEW-058",
+      "attempt": 1,
+      "stage_id": "080",
+      "agent_id": "/root/wave03_preflight_a",
+      "assignment_at": "2026-12-06T08:30:33+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T08:30:33+02:00",
+      "base_sha": "1006590c",
+      "candidate_sha": "008cbc0110c7d51b14de98949ca5caf56736a470",
+      "candidate_tree": "3eea61eff95e736172e06b378b06a4f935f01783",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/tasks/local_task_target_access_adapter.dart",
+        "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart"
+      ],
+      "disposition": "ASSIGNED_WAITING_FOR_WORKER_ACK",
+      "evidence": "Read-only review assignment after C delivered; exact paths reserved under parent task W03-S080-TARGET-ACCESS-ADAPTER-054. Current main 1006590c has no change to these paths since source base 8bc390e8. No checks."
     }
   ],
   "stage_times": {},
