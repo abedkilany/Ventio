@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T06:11:16+02:00",
+  "updated_at": "2026-12-06T06:12:17+02:00",
   "candidate": {
-    "sha": "a8c71d6e0853653e763711e373fa674dc2e5f98b",
-    "tree": "e22091ec0b035e4cb886affce8812d5e57bc398b"
+    "sha": "f1b23328d6c8db16cd232a0e3e39d95a52539d65",
+    "tree": "585e87600672cefa2e2e2850a4261ec30d842793"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "a8c71d6e0853653e763711e373fa674dc2e5f98b",
-    "candidate_tree": "e22091ec0b035e4cb886affce8812d5e57bc398b",
+    "candidate_sha": "f1b23328d6c8db16cd232a0e3e39d95a52539d65",
+    "candidate_tree": "585e87600672cefa2e2e2850a4261ec30d842793",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T06:11:16+02:00",
+    "as_of": "2026-12-06T06:12:17+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T04:55:12+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T06:11:16+02:00",
-      "latest_progress": "B أبلغ بوجود تضارب S083-CORE06/moneyPolicy. فحص coordinator للـimmutable tree f8d9b444 أظهر أن ملف S083 aggregation يحتوي CORE03 typed money policy وCORE07 فقط، ولا يحتوي CORE06 أو ReportAggregateDefinition. أُعيد تكليف B للتحقق من evidence/object قبل أي تغيير. لا registry delivery ولا فحوص.",
+      "observed_at": "2026-12-06T06:12:17+02:00",
+      "latest_progress": "B سحب ملاحظة currency/CORE06 بعد إثبات أنها من worktree غير مطابق. مصدر f8d9b444 يثبت S083-CORE03 typed money policy وCORE07 ID join، دون CORE06؛ no saved-report money gap under S083 roadmap. المستقل لم يجد blockers أخرى.",
       "task_ar": "مراجعة ودمج مصدر S083 بناء على تقرير العامل B؛ لا تشغيل.",
       "owned_paths": [
         "packages/ventio_core/lib/src/report_metadata.dart",
@@ -75,7 +75,7 @@
         "slot": 2,
         "id": "/root/wave03_preflight_b",
         "status": "WAITING",
-        "task_id": "W03-S083-REVIEW-EVIDENCE-RECONCILE-018",
+        "task_id": "W03-S083-POST-INTEGRATION-REVIEW-WAIT-019",
         "attempt": 1,
         "stage": "083",
         "started_at": null,
@@ -83,9 +83,9 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T06:11:16+02:00",
-        "task_ar": "انتظار بدء مراجعة مطابقة CORE06 على object المرشح بعد تكليف clarification؛ لا فحوص.",
-        "latest_progress": "مراجعة f8d9 انتهت بتقرير CORE06، لكن التحقق المحلي للـcommit لا يجد ذلك الاختبار. أُرسل follow-up للتحقق من object/path؛ لم تُلاحظ بداية بعد.",
+        "observed_at": "2026-12-06T06:12:17+02:00",
+        "task_ar": "انتظار دمج source على main لمراجعة نهائية بعد الدمج؛ no checks.",
+        "latest_progress": "سحب blocker CORE06 في 06:12:17+02؛ بيّن أنه خطأ اختيار source، وتم التحقق من object f8d9b444. لا blockers صحيحة أو checks.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T04:49:01+02:00",
         "delivery_sha": "6cff0a8a1302b430c59a2621b7cc9ecb9ca89fa0"
@@ -119,8 +119,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "قرار Lead مطلوب لتخصيص واجهة تنفيذ S072 داخل transaction لأن Wave04 تملك local_record_repository.dart ضمن S098. لم يصل قرار عند قراءة issue #41 في 04:29:22+02؛ يستمر العمل المستقل."
     },
-    "current_summary_ar": "المرشح S083-only f8d9b444 reviewed مبدئياً؛ توجد ملاحظة مراجعة لا تطابق محتوى object immutable بحسب git show/grep. أعيد فحص المراجعة؛ لا يُعد ذلك blocker مؤكداً حتى مطابقة المصدر. الاستمرار متوقف على مصدر موثوق للملاحظة.",
-    "next_step_ar": "الحصول على تصحيح B لمسار وSHA ملاحظة CORE06؛ إذا كانت غير موجودة في المرشح، إكمال المراجعة وإدماج S083 على آخر main.",
+    "current_summary_ar": "مراجعة S083-only على المرشح f8d9b444 اجتازت المصدر. ملاحظة المراجع عن CORE06 سُحبت بعد مطابقة object، ولا تتطلب تغييرات. دمج source onto main يبدأ الآن؛ لا delivery event حتى إتمام المراجعة/الدمج.",
+    "next_step_ar": "دمج مرشح S083 مع أحدث main f1b23328، ثم source-review بعد الدمج وتسجيل registry event إذا بقيت المسارات والتبعيات سليمة.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -168,7 +168,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T06:11:16+02:00",
+      "checked_at": "2026-12-06T06:12:17+02:00",
       "open_requests": [
         {
           "id": "W04-S087-S083-RESULT-CONTEXT-001",
@@ -390,7 +390,7 @@
         "state": "ACTIVE"
       }
     ],
-    "observed_at": "2026-12-06T06:11:16+02:00",
+    "observed_at": "2026-12-06T06:12:17+02:00",
     "tasks": [
       {
         "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
@@ -613,10 +613,10 @@
         "assignment_at": null,
         "start_at": "2026-12-06T06:04:29+02:00",
         "delivery_at": "2026-12-06T06:09:18+02:00",
-        "review_at": "2026-12-06T06:09:18+02:00",
+        "review_at": "2026-12-06T06:12:17+02:00",
         "integration_at": null,
-        "evidence": "f8d9b4445774cfd6b829b1507acbaec11c4273c1; review reported CORE06 moneyPolicy inconsistency, but coordinator inspection of the same immutable object found no CORE06 or ReportAggregateDefinition reference.",
-        "disposition": "REVIEW_EVIDENCE_NEEDS_RECONCILIATION"
+        "evidence": "f8d9b4445774cfd6b829b1507acbaec11c4273c1; CORE06 money blocker retracted after reviewer verified it belonged to worktree afceb0ab, not this immutable candidate.",
+        "disposition": "SOURCE_REVIEW_PASSED_NO_BLOCKERS"
       },
       {
         "task_id": "W03-S083-REVIEW-EVIDENCE-RECONCILE-018",
@@ -624,12 +624,12 @@
         "stage_id": "083",
         "agent_id": "/root/wave03_preflight_b",
         "assignment_at": null,
-        "start_at": null,
-        "delivery_at": null,
-        "review_at": null,
+        "start_at": "2026-12-06T06:09:18+02:00",
+        "delivery_at": "2026-12-06T06:12:17+02:00",
+        "review_at": "2026-12-06T06:12:17+02:00",
         "integration_at": null,
-        "evidence": "f8d9b4445774cfd6b829b1507acbaec11c4273c1; coordinator git show/grep shows no S083-CORE06 or ReportAggregateDefinition in the cited file",
-        "disposition": "WAITING_FOR_REVIEWER_RECONCILIATION"
+        "evidence": "f8d9b4445774cfd6b829b1507acbaec11c4273c1; corrected source selection error: CORE06 arose in afceb0ab different worktree.",
+        "disposition": "REVIEW_EVIDENCE_RECONCILED_NO_BLOCKERS"
       }
     ],
     "stage_status": [
@@ -678,8 +678,8 @@
       {
         "stage_id": "083",
         "status": "AUDITING",
-        "updated_at": "2026-12-06T06:11:16+02:00",
-        "detail": "Coordinator source-inspected immutable candidate f8d9b444 and could not find the reported S083-CORE06/ReportAggregateDefinition test; exact-tree review evidence reconciliation is pending before integration."
+        "updated_at": "2026-12-06T06:12:17+02:00",
+        "detail": "Independent source review passed for f8d9b444; reviewer withdrew the CORE06 money-contract finding after proving it came from a different shared-worktree head. Typed S083 currency case is CORE03 and no saved-report money sum is required. Fresh-main integration remains."
       }
     ],
     "decision_requests": [
