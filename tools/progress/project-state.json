@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 27,
+  "revision": 28,
   "events": [
     {
       "sequence": 1,
@@ -497,6 +497,24 @@
       ],
       "decision_ref": "https://github.com/abedkilany/Ventio/commit/a09fc07b5d4baefe83ec7c64e106793c89d791bf",
       "reason": "Source review completed for the workspace-local durable queue, explicit allowlisted job types, per-actor visibility and cancellation, bounded payloads/retries/leases, restart lease recovery, live permission recheck, and explicit foreground-only dispatch. Workflow transition effects, event and queue acknowledgement use one transaction. Authored source cases cover deduplication, completion, lease recovery, retry exhaustion, cancellation, permission revocation, bounds and rollback. Tests remain NOT_RUN under D-W02-010; programming delivery only, no central acceptance."
+    },
+    {
+      "sequence": 28,
+      "event_id": "W03-S077-DELIVERY-001",
+      "wave_id": "VADS-WAVE-03",
+      "stage_id": "077",
+      "status": "IMPLEMENTATION_DELIVERED",
+      "authority": "COORDINATOR",
+      "recorded_at": "2026-12-06T11:36:20+02:00",
+      "candidate_sha": "cc4a116de726e2fa1c63c920142f1285066af24d",
+      "candidate_tree": "29efa5bc6408101390e4505ed16bc19fd16d552b",
+      "criteria_ref": "https://github.com/abedkilany/Ventio/blob/cc4a116de726e2fa1c63c920142f1285066af24d/VENTIO_ROADMAP.md#L994-L1003",
+      "test_source_refs": [
+        "https://github.com/abedkilany/Ventio/blob/cc4a116de726e2fa1c63c920142f1285066af24d/packages/ventio_core/test/stage077_approval_policy_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/cc4a116de726e2fa1c63c920142f1285066af24d/packages/ventio_native_client/test/workflows/stage077_workflow_approvals_test.dart"
+      ],
+      "decision_ref": "https://github.com/abedkilany/Ventio/commit/cc4a116de726e2fa1c63c920142f1285066af24d",
+      "reason": "Source review completed for durable approval requests, assigned user or role, comments and decision reasons, exact workflow version/transition validation, current target and role reauthorization, separation-of-duties policy, stale/concurrent decision protection, cancellation and append-only decision history. LocalExtensionStore now constructs the repository in authenticated production composition and exposes submit/read/decide/cancel/history operations bound to the live session. Source regression cases cover maker/checker, role denial, self-approval, stale decisions, cancellation and restart. Tests remain NOT_RUN under D-W02-010; programming delivery only, no central acceptance."
     }
   ],
   "candidate_observation": {
