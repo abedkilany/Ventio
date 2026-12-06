@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T04:11:19+02:00",
+  "updated_at": "2026-12-06T04:12:11+02:00",
   "candidate": {
-    "sha": "144c1f61f1949369c2c418be166ad9f98e592fd9",
-    "tree": "464738aa28ad211e1ca03c8c727fca571ff0cf92"
+    "sha": "5233c5e5a3e0168c68436db9e2d213543b9b49f8",
+    "tree": "00035927ac7bb8f32850baa7de972235e9910095"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "144c1f61f1949369c2c418be166ad9f98e592fd9",
-    "candidate_tree": "464738aa28ad211e1ca03c8c727fca571ff0cf92",
+    "candidate_sha": "5233c5e5a3e0168c68436db9e2d213543b9b49f8",
+    "candidate_tree": "00035927ac7bb8f32850baa7de972235e9910095",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:11:19+02:00",
+    "as_of": "2026-12-06T04:12:11+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,32 +36,32 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:11:19+02:00",
-      "latest_progress": "Fresh main 144c1f6, both checkpoints, directive blob a8983386, registry rev22 and issue #41 polled; no Lead/W03 reply yet. S098 independent source audit completed 1m52s: tri-state/live exact-scope and grant checks are sound, but production LocalRecordSharingAuthorizationPort/wiring is absent; remote/deleted/pending/scope-mismatch cases need tests. S072 path escalation remains unresolved; independent source review only.",
-      "task_ar": "اكتملت مراجعة S098 المصدرية؛ ينقصها موصل تفويض فعلي، وما زال قرار تعارض المسار منتظراً.",
+      "observed_at": "2026-12-06T04:12:11+02:00",
+      "latest_progress": "Fresh main 5233c5e, both checkpoints, directive blob a8983386, registry rev22 and issue #41 read. W03 ACKed same S076/S072 path conflict and independently escalated to Lead; no code changes/release. Reserved new, nonconflicting S095 panel and panel-test paths for Unicode byte-bound fix, awaiting worker start.",
+      "task_ar": "أقر Wave03 تعارض المسار وصعّده أيضاً؛ حجزت اختبار حد UTF-8 جديداً بعد فحص الملكية.",
       "assignment_at": null
     },
     "developers": [
       {
         "slot": 1,
         "id": "/root/w04_preflight_s095",
-        "status": "DONE",
-        "task_id": "W04-S089-ENCODED-CAP-003-FU-001",
+        "status": "WAITING",
+        "task_id": "W04-S095-UI-UTF8-005",
         "attempt": 1,
-        "stage": "089",
-        "assignment_at": "2026-12-06T03:56:52+02:00",
-        "started_at": "2026-12-06T03:56:30+02:00",
+        "stage": "095",
+        "assignment_at": "2026-12-06T04:12:11+02:00",
+        "started_at": null,
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:59:19+02:00",
+        "observed_at": "2026-12-06T04:12:11+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
-        "task_ar": "سلّم إصلاح حدّ الخلية واختبارات المصدر دون تشغيلها.",
-        "latest_progress": "S089 post-escape cell byte cap and two boundary test cases committed locally at f99fc00a/tree 29ee8329; no checks run.",
+        "task_ar": "حجزت مسارات لوحة التعليقات واختبارها؛ بانتظار بدء إصلاح حد UTF-8 بعد اكتمال الحجز.",
+        "latest_progress": "Exact new S095 panel/test paths reserved on fresh main after W03 ownership conflict check; waiting to start edit.",
         "owned_paths": [
-          "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
-          "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
+          "packages/ventio_native_client/lib/src/application_runtime/local_record_comments_panel.dart",
+          "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
         ],
         "delivery_at": "2026-12-06T03:58:55+02:00"
       },
@@ -115,8 +115,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "S098 محكمة جزئياً بمصدر محلي لكن واجهة التفويض غير موصولة؛ طلب Wave03 على المسار بانتظار Lead.",
-    "next_step_ar": "استلام قرار Lead، ومراجعة S089، ومواصلة S085/S084 handoff دون دمج سابق للتبعيات.",
+    "current_summary_ar": "طلب S072/S076 على مسار S098 بانتظار قرار Lead؛ حُجز مسارا S095 مستقلان لتحسين حد UTF-8.",
+    "next_step_ar": "بعد نجاح الحجز، يبدأ العامل إصلاح اللوحة؛ أواصل تدقيق S089 ومراجعة S098.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -167,11 +167,11 @@
     ],
     "observation_kind": "COORDINATOR_DELIVERY_REVIEW_HEARTBEAT",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T04:11:19+02:00",
+    "observed_at": "2026-12-06T04:12:11+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:11:19+02:00",
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449707303",
+      "checked_at": "2026-12-06T04:12:11+02:00",
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449757990",
       "open_requests": [
         {
           "id": "W04-S095-S098-STORE-001",
@@ -203,7 +203,7 @@
           "to": "Wave04",
           "status": "ACKNOWLEDGED_ESCALATED_TO_LEAD",
           "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449692049",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449706481"
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449757990"
         }
       ]
     },
@@ -900,6 +900,26 @@
       "source_sha": "fde0199f",
       "test_source_path": "packages/ventio_native_client/test/records/stage098_record_sharing_authorization_integration_test.dart",
       "test_source_sha": "aed8dd6e"
+    },
+    {
+      "task_id": "W04-S095-UI-UTF8-005",
+      "attempt": 1,
+      "stage_id": "095",
+      "agent_id": "/root/w04_preflight_s095",
+      "assignment_at": "2026-12-06T04:12:11+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T04:12:11+02:00",
+      "base_sha": "5233c5e5a3e0168c68436db9e2d213543b9b49f8",
+      "worktree": "/workspace/Ventio-W04-s095-s098",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/application_runtime/local_record_comments_panel.dart",
+        "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
+      ],
+      "disposition": "RESERVED_WAITING_FOR_AGENT_START",
+      "detail": "Enforce UI UTF-8 byte cap before submit and add multibyte boundary source tests; no checks."
     }
   ],
   "stage_times": {
@@ -1247,6 +1267,15 @@
       "stage_id": "085",
       "paths": [
         "packages/ventio_core/test/stage085_custom_report_metadata_test.dart"
+      ],
+      "state": "ACTIVE"
+    },
+    {
+      "task_id": "W04-S095-UI-UTF8-005",
+      "stage_id": "095",
+      "paths": [
+        "packages/ventio_native_client/lib/src/application_runtime/local_record_comments_panel.dart",
+        "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
       ],
       "state": "ACTIVE"
     }
