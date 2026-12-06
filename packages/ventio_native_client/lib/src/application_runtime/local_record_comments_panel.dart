@@ -1,0 +1,256 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+
+import '../records/local_record_comment_models.dart';
+import '../records/local_record_comment_repository.dart';
+
+typedef LocalRecordCommentsLoader =
+    Future<List<LocalRecordComment>> Function();
+typedef LocalRecordCommentCreator = Future<void> Function(
+  String body,
+);
+typedef LocalRecordCommentEditor = Future<void> Function(
+  String commentId,
+  String body,
+);
+typedef LocalRecordCommentDeleter = Future<void> Function(String commentId);
+
+/// Standalone detail-section widget. The owning route binds each operation to
+/// its store service and authorized record context.
+class LocalRecordCommentsPanel extends StatefulWidget {
+  const LocalRecordCommentsPanel({
+    required this.loadComments,
+    required this.addComment,
+    required this.editComment,
+    required this.deleteComment,
+    super.key,
+  });
+
+  final LocalRecordCommentsLoader loadComments;
+  final LocalRecordCommentCreator addComment;
+  final LocalRecordCommentEditor editComment;
+  final LocalRecordCommentDeleter deleteComment;
+
+  @override
+  State<LocalRecordCommentsPanel> createState() =>
+      _LocalRecordCommentsPanelState();
+}
+
+class _LocalRecordCommentsPanelState extends State<LocalRecordCommentsPanel> {
+  final _body = TextEditingController();
+  List<LocalRecordComment> _comments = const [];
+  bool _loading = true;
+  bool _saving = false;
+  String? _error;
+  int _reloadGeneration = 0;
+
+  bool _exceedsBodyByteLimit(String body) =>
+      utf8.encode(body).length > LocalRecordCommentRepository.maxBodyUtf8Bytes;
+
+  bool get _commentExceedsByteLimit => _exceedsBodyByteLimit(_body.text);
+
+  @override
+  void initState() {
+    super.initState();
+    _reload();
+  }
+
+  @override
+  void dispose() {
+    _reloadGeneration++;
+    _body.dispose();
+    super.dispose();
+  }
+
+  Future<void> _reload() async {
+    if (!mounted) return;
+    final generation = ++_reloadGeneration;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final comments = await widget.loadComments();
+      if (!mounted || generation != _reloadGeneration) return;
+      setState(() {
+        _comments = comments;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted || generation != _reloadGeneration) return;
+      setState(() {
+        _loading = false;
+        _error = 'Comments are unavailable for this record.';
+      });
+    }
+  }
+
+  Future<void> _add() async {
+    if (_saving) return;
+    if (_commentExceedsByteLimit) {
+      setState(() {});
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      await widget.addComment(_body.text);
+      _body.clear();
+      await _reload();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Comment could not be saved.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _edit(LocalRecordComment comment) async {
+    final controller = TextEditingController(text: comment.body);
+    final nextBody = await showDialog<String>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          final exceedsByteLimit = _exceedsBodyByteLimit(controller.text);
+          return AlertDialog(
+            title: const Text('Edit comment'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: controller,
+                  autofocus: true,
+                  maxLines: 5,
+                  maxLength: LocalRecordCommentRepository.maxBodyUtf8Bytes,
+                  onChanged: (_) => setDialogState(() {}),
+                  decoration: const InputDecoration(labelText: 'Comment'),
+                ),
+                if (exceedsByteLimit)
+                  Text(
+                    'Comment exceeds ${LocalRecordCommentRepository.maxBodyUtf8Bytes} UTF-8 bytes.',
+                    key: const ValueKey('comments-edit-body-limit-error'),
+                  ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                key: const ValueKey('edit-comment-save-button'),
+                onPressed: exceedsByteLimit
+                    ? null
+                    : () => Navigator.pop(context, controller.text),
+                child: const Text('Save'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    controller.dispose();
+    if (nextBody == null || _exceedsBodyByteLimit(nextBody)) return;
+    try {
+      await widget.editComment(comment.commentId, nextBody);
+      await _reload();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Comment could not be edited.')),
+        );
+      }
+    }
+  }
+
+  Future<void> _delete(LocalRecordComment comment) async {
+    try {
+      await widget.deleteComment(comment.commentId);
+      await _reload();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Comment could not be deleted.')),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const Text('Comments', style: TextStyle(fontWeight: FontWeight.bold)),
+      const SizedBox(height: 8),
+      TextField(
+        controller: _body,
+        maxLines: 3,
+        maxLength: LocalRecordCommentRepository.maxBodyUtf8Bytes,
+        onChanged: (_) => setState(() {}),
+        decoration: const InputDecoration(
+          labelText: 'Add a comment',
+          border: OutlineInputBorder(),
+        ),
+      ),
+      if (_commentExceedsByteLimit)
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(
+            'Comment exceeds ${LocalRecordCommentRepository.maxBodyUtf8Bytes} UTF-8 bytes.',
+            key: const ValueKey('comments-body-limit-error'),
+          ),
+        ),
+      Align(
+        alignment: Alignment.centerRight,
+        child: FilledButton.tonalIcon(
+          key: const ValueKey('add-record-comment-button'),
+          onPressed: _saving || _commentExceedsByteLimit ? null : _add,
+          icon: const Icon(Icons.add_comment_outlined),
+          label: const Text('Add comment'),
+        ),
+      ),
+      if (_loading) const LinearProgressIndicator(),
+      if (_error case final error?) Padding(
+        padding: const EdgeInsets.all(8),
+        child: Text(error, key: const ValueKey('comments-error')),
+      ),
+      for (final comment in _comments)
+        Card(
+          key: ValueKey('comment-${comment.commentId}'),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(comment.body, key: ValueKey('body-${comment.commentId}')),
+                const SizedBox(height: 6),
+                Text(
+                  '${comment.authorUserId} · ${comment.createdAtUtc.toUtc().toIso8601String()}',
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    IconButton(
+                      tooltip: 'Edit comment',
+                      onPressed: () => _edit(comment),
+                      icon: const Icon(Icons.edit_outlined),
+                    ),
+                    IconButton(
+                      tooltip: 'Delete comment',
+                      onPressed: () => _delete(comment),
+                      icon: const Icon(Icons.delete_outline),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+    ],
+  );
+}
