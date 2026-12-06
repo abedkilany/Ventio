@@ -3784,7 +3784,7 @@
         "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
         "test_name": "owner and row-authorized member can read a record target",
         "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7a/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7aa22032efaf493b0adef2e5113e24f52c/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
         "new_or_materially_updated": "NEW",
         "result_status": "NOT_RUN",
         "result_reason": "D-W02-010"
@@ -3797,7 +3797,7 @@
         "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
         "test_name": "a denied row predicate returns false",
         "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7a/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7aa22032efaf493b0adef2e5113e24f52c/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
         "new_or_materially_updated": "NEW",
         "result_status": "NOT_RUN",
         "result_reason": "D-W02-010"
@@ -3810,7 +3810,7 @@
         "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
         "test_name": "revoked record read permission returns false",
         "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7a/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7aa22032efaf493b0adef2e5113e24f52c/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
         "new_or_materially_updated": "NEW",
         "result_status": "NOT_RUN",
         "result_reason": "D-W02-010"
@@ -3823,7 +3823,7 @@
         "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
         "test_name": "deleted, host-owned, or pending records return false",
         "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7a/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7aa22032efaf493b0adef2e5113e24f52c/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
         "new_or_materially_updated": "NEW",
         "result_status": "NOT_RUN",
         "result_reason": "D-W02-010"
@@ -3836,7 +3836,7 @@
         "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
         "test_name": "record ID, module, DocType, and scope must all match",
         "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7a/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7aa22032efaf493b0adef2e5113e24f52c/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
         "new_or_materially_updated": "NEW",
         "result_status": "NOT_RUN",
         "result_reason": "D-W02-010"
@@ -3849,7 +3849,7 @@
         "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
         "test_name": "missing or inactive schema returns false",
         "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7a/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7aa22032efaf493b0adef2e5113e24f52c/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
         "new_or_materially_updated": "NEW",
         "result_status": "NOT_RUN",
         "result_reason": "D-W02-010"
@@ -3862,7 +3862,7 @@
         "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
         "test_name": "malformed record JSON returns false",
         "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7a/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7aa22032efaf493b0adef2e5113e24f52c/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
         "new_or_materially_updated": "NEW",
         "result_status": "NOT_RUN",
         "result_reason": "D-W02-010"
@@ -3875,7 +3875,7 @@
         "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
         "test_name": "a session switch during schema resolution fails closed",
         "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7a/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7aa22032efaf493b0adef2e5113e24f52c/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
         "new_or_materially_updated": "NEW",
         "result_status": "NOT_RUN",
         "result_reason": "D-W02-010"
@@ -3888,7 +3888,7 @@
         "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
         "test_name": "policy check observes changes through the supplied transaction",
         "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7a/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7aa22032efaf493b0adef2e5113e24f52c/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
         "new_or_materially_updated": "NEW",
         "result_status": "NOT_RUN",
         "result_reason": "D-W02-010"
@@ -3901,7 +3901,7 @@
         "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
         "test_name": "workflow targets fail closed until a native resolver exists",
         "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7a/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7aa22032efaf493b0adef2e5113e24f52c/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
         "new_or_materially_updated": "NEW",
         "result_status": "NOT_RUN",
         "result_reason": "D-W02-010"
