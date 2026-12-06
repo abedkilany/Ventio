@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T08:55:11+02:00",
+  "updated_at": "2026-12-06T08:58:57+02:00",
   "candidate": {
-    "sha": "45fcbc7a",
-    "tree": "d2a1e39fe13b4e5f3854f1b09bd4020cba36f42f"
+    "sha": "bed1062caab7a35b3fb9a1de0df75d590b8da318",
+    "tree": "c50192e8488830a73d5a98b5b259925f0cf70471"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "45fcbc7a",
-    "candidate_tree": "d2a1e39fe13b4e5f3854f1b09bd4020cba36f42f",
+    "candidate_sha": "bed1062caab7a35b3fb9a1de0df75d590b8da318",
+    "candidate_tree": "c50192e8488830a73d5a98b5b259925f0cf70471",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T08:55:11+02:00",
+    "as_of": "2026-12-06T08:58:57+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T08:43:17+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T08:55:11+02:00",
-      "latest_progress": "Fresh main currently 354823ae. A delivered Core S077 metadata source 9abf722b; C review 08:52:27–08:54:12 found legacy false serialization should be omitted for older-parser compatibility; A is revising source plus tests on exact released path. B queue/scheduler source review passed four files 08:52:35–08:53:46 (71s), but main integration is blocked until foreground runner authorization is wired; no product check run. C explicitly released local_extension_store and S080 integration-test paths; I am reassigning store to B for trusted composition. Wave04 acknowledged S076 port and will implement. S080 integrated source/test remains blocked. Progress 77/99, accepted 55/99.",
+      "observed_at": "2026-12-06T08:58:57+02:00",
+      "latest_progress": "Integrated S077 Core metadata plus regression sources on fresh main commit bed1062c: false remains omitted for legacy parser compatibility; explicit true is pinned. Added CORE07-09 sources, all NOT_RUN. C review issue closed; only two exact Core paths changed. B queue/scheduler source candidate passed review but awaits current-main composition/auth reconciliation; C released store/test paths. S076 port handoff accepted by Wave04; no S076 integration yet. Overall 77/99, accepted 55/99.",
       "task_ar": "إصلاح projection للحقول المعلنة ومطابقة appliedFilters، وإضافة حالات انحدار للمسارات المحجوزة؛ فحص إعادة حل read mask بعد الحوار. دون تشغيل.",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/tasks/local_task_models.dart",
@@ -50,7 +50,7 @@
       {
         "slot": 1,
         "id": "/root/wave03_preflight_a",
-        "status": "ACTIVE",
+        "status": "WAITING",
         "task_id": "W03-S077-POLICY-TESTS-066",
         "attempt": 1,
         "stage": "077",
@@ -59,11 +59,11 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:55:11+02:00",
+        "observed_at": "2026-12-06T08:58:57+02:00",
         "task_ar": "إضافة allowRequesterDecision إلى transition metadata/serialization والتحقق، legacy false، واختبارات مصدرية.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "Started source regressions on explicit released Core S077 test path. C review requested compatibility revision: serialize allowRequesterDecision only when true; test legacy omission, true pinning, and invalid non-bool rejection. No checks.",
+        "latest_progress": "Integrated Core metadata and CORE07-09 tests at dadcfba9; false omitted for backward compatibility and true pinned. Tests NOT_RUN.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T07:32:19+02:00",
         "delivery_sha": "82c8cebd8a71ae7e8eeb35ab04ab657a8491d4b7"
@@ -71,7 +71,7 @@
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
-        "status": "ACTIVE",
+        "status": "WAITING",
         "task_id": "W03-S078-TRUSTED-HANDLER-COMPOSITION-069",
         "attempt": 1,
         "stage": "078",
@@ -80,9 +80,9 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:55:11+02:00",
+        "observed_at": "2026-12-06T08:58:57+02:00",
         "task_ar": "إضافة تفويض إلزامي لجميع عمليات queue/scheduler التي تقرأ أو تكتسب lease أو تستعيد/تصرف jobs، واختبارات مصدرية للتغيير والجلسات.",
-        "latest_progress": "Final review of queue/scheduler auth passed four files, but production runner auth callback blocker found. Assigned fresh-main trusted handler/composition reconciliation on exact store/app/main/test paths; no code merged. Also released S077 Core approval test path.",
+        "latest_progress": "Queue/scheduler source review passed with production runner authorization blocker; fresh-main handler/composition task reserved, awaiting acceptance. S077 Core test path explicitly released.",
         "owned_paths": [
           "packages/ventio_core/test/stage077_approval_policy_test.dart"
         ],
@@ -101,8 +101,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:55:11+02:00",
-        "latest_progress": "Completed read-only S077 source review and explicitly released local_extension_store.dart plus S080 integration test path at 08:55:11 Beirut. Adapter source tests remain NOT_RUN.",
+        "observed_at": "2026-12-06T08:58:57+02:00",
+        "latest_progress": "Released local_extension_store.dart and S080 integration test path for single-writer reallocation; S077 source review noted and drove serialization compatibility correction. No edits.",
         "task_ar": "معالجة سباق تبديل الجلسة في adapter S080 وإضافة انحدار مصدرية، دون تعديل خارج المسارين المحجوزين.",
         "worktree": "/workspace/w03-s080-s081",
         "branch": "wave03-s080-s081",
@@ -170,11 +170,12 @@
     "observation_kind": "COORDINATOR_CROSS_TEAM_PATH_CLAIMS",
     "mission_activity": {
       "disposition": "IMPLEMENTATION_ACTIVE",
-      "latest_main": "cb3348c3aca37b3786f6c3df6a6ada8bd4db8cb1",
-      "candidate_sha": "45fcbc7a",
+      "latest_main": "8d31f1761d273c973d8b02553060791b2c734aaa",
+      "candidate_sha": "bed1062caab7a35b3fb9a1de0df75d590b8da318",
       "published_issue_comment": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453226116",
       "central_progress": "77/99",
-      "accepted": "55/99"
+      "accepted": "55/99",
+      "candidate_tree": "c50192e8488830a73d5a98b5b259925f0cf70471"
     },
     "selected_concurrency": 4,
     "candidate": {
@@ -803,8 +804,8 @@
     {
       "stage_id": "077",
       "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T08:55:11+02:00",
-      "detail": "A delivered Core transition metadata source 9abf722b; C review found legacy serialization compatibility issue, instructing omission when false. A is revising source and adding source tests on released path. Native trusted resolver/wiring still pending. NOT_RUN."
+      "updated_at": "2026-12-06T08:58:57+02:00",
+      "detail": "Core transition policy metadata and CORE07-09 regression sources integrated at main commit bed1062c; legacy false remains omitted, explicit true is pinned. Tests NOT_RUN. Native trusted resolver/wiring and integration source coverage remain pending; stage not delivered."
     },
     {
       "stage_id": "078",
@@ -2754,17 +2755,18 @@
       "start_at": "2026-12-06T08:44:35+02:00",
       "delivery_at": "2026-12-06T08:50:23+02:00",
       "review_at": "2026-12-06T08:54:12+02:00",
-      "integration_at": null,
+      "integration_at": "2026-12-06T08:57:57+02:00",
       "observed_at": "2026-12-06T08:55:11+02:00",
       "base_sha": "373e3e34192bfa4853f8b690d9b13762efdc8339",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart"
       ],
       "parent_claim_id": "W03-S076-001",
-      "disposition": "SOURCE_REVIEW_REVISION_REQUESTED_TEST_PATH_RELEASED",
-      "evidence": "A delivered immutable transition metadata: allowRequesterDecision is bool, serialized/pinned, legacy missing defaults false. Exact one Core source path. Test path packages/ventio_core/test/stage077_approval_policy_test.dart remains held by W03-S077-UUID-ID-TEST-037. A window 08:44:35–08:50:23+02 (348 s). No tests/checks run. Independent review found always-emitting false changes legacy canonical JSON; A instructed to serialize only true and test legacy omission/true pinning/non-bool rejection. Revision in progress; no checks.",
-      "candidate_sha": "9abf722b41760834a6fed5793d28c4cf99edf517",
-      "duration_seconds": 348
+      "disposition": "INTEGRATED_REVIEWED_COMPATIBLE_CORE_METADATA_AND_TESTS_NOT_RUN",
+      "evidence": "A delivered immutable transition metadata: allowRequesterDecision is bool, serialized/pinned, legacy missing defaults false. Exact one Core source path. Test path packages/ventio_core/test/stage077_approval_policy_test.dart remains held by W03-S077-UUID-ID-TEST-037. A window 08:44:35–08:50:23+02 (348 s). No tests/checks run. Independent review found always-emitting false changes legacy canonical JSON; A instructed to serialize only true and test legacy omission/true pinning/non-bool rejection. Revision in progress; no checks. A revised serialization to omit false; CORE07–09 regressions integrated. Independent review passed before compatibility revision; source changes were reviewed in coordinator diff. Tests NOT_RUN.",
+      "candidate_sha": "bed1062caab7a35b3fb9a1de0df75d590b8da318",
+      "duration_seconds": 348,
+      "candidate_tree": "c50192e8488830a73d5a98b5b259925f0cf70471"
     },
     {
       "task_id": "W03-S080-SESSION-FIX-INTEGRATION-064",
@@ -2853,6 +2855,29 @@
       "parent_claim_id": "W03-S078-HANDLER-COMPOSITION-016",
       "disposition": "ASSIGNED_PENDING_B_ACK_FRESH_MAIN_COMPOSITION_RECONCILIATION_NOT_RUN",
       "evidence": "Reconcile production foreground runner authorization and implement real bounded S075 action dispatch/composition per D-PAR-006; keep runner inactive until trusted dispatch callback, S072 transaction port, live policy, durable idempotency and actual effect are wired. Add source regression; no tests/checks."
+    },
+    {
+      "task_id": "W03-S077-CORE-INTEGRATION-070",
+      "attempt": 1,
+      "stage_id": "077",
+      "agent_id": "/root",
+      "assignment_at": "2026-12-06T08:56:43+02:00",
+      "start_at": "2026-12-06T08:56:43+02:00",
+      "delivery_at": "2026-12-06T08:57:57+02:00",
+      "review_at": "2026-12-06T08:57:57+02:00",
+      "integration_at": "2026-12-06T08:57:57+02:00",
+      "observed_at": "2026-12-06T08:57:57+02:00",
+      "base_sha": "c206dca0f400ef16fab1069b7c0d81adefa2dd65",
+      "candidate_sha": "bed1062caab7a35b3fb9a1de0df75d590b8da318",
+      "candidate_tree": "c50192e8488830a73d5a98b5b259925f0cf70471",
+      "owned_paths": [
+        "packages/ventio_core/lib/src/workflows.dart",
+        "packages/ventio_core/test/stage077_approval_policy_test.dart"
+      ],
+      "parent_claim_id": "W03-S077-TRUSTED-POLICY-METADATA-062",
+      "disposition": "INTEGRATED_SOURCE_REVIEWED_NOT_RUN_NATIVE_RESOLVER_PENDING",
+      "duration_seconds": 74,
+      "evidence": "Integrated only two reviewed Wave03 paths from A candidate a7949603 onto fresh main c206dca0. Legacy false compatibility and true pinning verified by source review; CORE07-09 added. No tests/checks run. Stage S077 remains pending same-transaction native resolver and its source regressions."
     }
   ],
   "stage_times": {},
@@ -3055,7 +3080,7 @@
   ],
   "test_source_inventory": {
     "complete": false,
-    "known_subtotal": 42,
+    "known_subtotal": 45,
     "total": null,
     "cases": [
       {
@@ -3469,7 +3494,7 @@
         "source_path": "packages/ventio_core/test/stage077_approval_policy_test.dart",
         "test_name": "Approval identity fields accept real UUID values",
         "source_sha": "c243059eac4c836a8db2f5c1fb3d875e5e95b0a5",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/bb38d932cd7aa10af52b41a15f845b1dfc291283/packages/ventio_core/test/stage077_approval_policy_test.dart",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/bed1062caab7a35b3fb9a1de0df75d590b8da318/packages/ventio_core/test/stage077_approval_policy_test.dart",
         "new_or_materially_updated": "NEW",
         "result_status": "NOT_RUN",
         "result_reason": "D-W02-010"
@@ -3808,6 +3833,45 @@
         "test_name": "workflow targets fail closed until a native resolver exists",
         "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
         "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7a/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+        "new_or_materially_updated": "NEW",
+        "result_status": "NOT_RUN",
+        "result_reason": "D-W02-010"
+      },
+      {
+        "case_id": "S077-CORE07",
+        "key": "packages/ventio_core/test/stage077_approval_policy_test.dart::Legacy workflow transitions default requester decisions to false",
+        "stage_id": "S077",
+        "package": "ventio_core",
+        "source_path": "packages/ventio_core/test/stage077_approval_policy_test.dart",
+        "test_name": "Legacy workflow transitions default requester decisions to false",
+        "source_sha": "c21fabddf829235d22e0e8b241faabd40e5e1868",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/bed1062caab7a35b3fb9a1de0df75d590b8da318/packages/ventio_core/test/stage077_approval_policy_test.dart",
+        "new_or_materially_updated": "NEW",
+        "result_status": "NOT_RUN",
+        "result_reason": "D-W02-010"
+      },
+      {
+        "case_id": "S077-CORE08",
+        "key": "packages/ventio_core/test/stage077_approval_policy_test.dart::Explicit requester decision metadata is version-pinned and true only when opted in",
+        "stage_id": "S077",
+        "package": "ventio_core",
+        "source_path": "packages/ventio_core/test/stage077_approval_policy_test.dart",
+        "test_name": "Explicit requester decision metadata is version-pinned and true only when opted in",
+        "source_sha": "c21fabddf829235d22e0e8b241faabd40e5e1868",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/bed1062caab7a35b3fb9a1de0df75d590b8da318/packages/ventio_core/test/stage077_approval_policy_test.dart",
+        "new_or_materially_updated": "NEW",
+        "result_status": "NOT_RUN",
+        "result_reason": "D-W02-010"
+      },
+      {
+        "case_id": "S077-CORE09",
+        "key": "packages/ventio_core/test/stage077_approval_policy_test.dart::Requester decision metadata rejects invalid types and workflow versions",
+        "stage_id": "S077",
+        "package": "ventio_core",
+        "source_path": "packages/ventio_core/test/stage077_approval_policy_test.dart",
+        "test_name": "Requester decision metadata rejects invalid types and workflow versions",
+        "source_sha": "c21fabddf829235d22e0e8b241faabd40e5e1868",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/bed1062caab7a35b3fb9a1de0df75d590b8da318/packages/ventio_core/test/stage077_approval_policy_test.dart",
         "new_or_materially_updated": "NEW",
         "result_status": "NOT_RUN",
         "result_reason": "D-W02-010"
@@ -4180,7 +4244,7 @@
         "packages/ventio_core/lib/src/workflows.dart",
         "packages/ventio_core/test/stage077_approval_policy_test.dart"
       ],
-      "state": "ACTIVE"
+      "state": "RELEASED"
     },
     {
       "task_id": "W03-S078-TRUSTED-HANDLER-COMPOSITION-069",
@@ -4195,9 +4259,9 @@
     }
   ],
   "test_inventory_summary": {
-    "known_subtotal": 42,
+    "known_subtotal": 45,
     "complete": false
   },
-  "current_summary_ar": "تم تحديث checkpoint على main 354823ae. مراجعة Core S077 وجدت أن تسلسل false يغير صيغة التعريف القديمة؛ A يضيف التوافق والاختبارات على المسار المحرر. مراجعة S078 لملفات الطابور/الجدولة ناجحة، لكن مرشح main القديم يفعّل foreground runner دون callbacks تفويض في LocalExtensionStore؛ إعادة التوصيل مطلوبة قبل الدمج. C حرر مسارات store ليد واحدة. لا اختبار أو تحقق شُغّل؛ 77/99 إجمالي، 55/99 معتمد.",
-  "next_step_ar": "إكمال مراجعة/دمج S077 metadata/tests ثم trusted resolver؛ تكليف B بمصالحة source runner على main الطازج مع تفويض موثوق وhandler S075 حقيقي؛ متابعة تنفيذ Wave04 لـS072 executor port ثم wiring S076؛ استمرار S079/S080 بعد متطلباتهما. heartbeat ≤180 ثانية؛ NOT_RUN؛ Wave05 HOLD."
+  "current_summary_ar": "دُمجت سياسة S077 في Core مع الحالات CORE07–09، مع الحفاظ على توافق التعريفات القديمة (false غير مُسلسل وtrue مُثبت). الملفات تغيّرت على main commit dadcfba9؛ الاختبارات NOT_RUN. ما زال resolver الأصلي ضرورياً قبل تسليم S077. مرشح queue/scheduler لسياقي S078/S079 اجتاز مراجعة الملفات، لكن يحتاج ربط تفويض runner على main حديث. الإجمالي 77/99 والمعتمد 55/99.",
+  "next_step_ar": "تنفيذ trusted resolver لـS077؛ مصالحة S078 queue/scheduler على main مع production auth وربط handler S075 حقيقي؛ مراجعة تسليم Wave04 لميناء S072 ثم wiring S076؛ متابعة بقية التبعيات لـS079/S080. تحديث الحالة خلال 180 ثانية؛ الاختبارات NOT_RUN؛ Wave05 HOLD."
 }
