@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T06:20:56+02:00",
+  "updated_at": "2026-12-06T06:22:59+02:00",
   "candidate": {
     "sha": "9783d41e125c1fbcfc65ce6ee8764c8ed12990cf",
     "tree": "2273b85ce20ca8eefee424568cbca3cff07d5fd9"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T06:20:56+02:00",
+    "as_of": "2026-12-06T06:22:59+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T06:20:56+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T06:20:56+02:00",
-      "latest_progress": "S083 source integration is recorded in canonical registry event 24 (commit 9783d41e); S082 is recorded as event 23. Refreshed origin/main to 5a5840af and reread issue #41. Continuing S076 dependency-safe API mapping and escalation; no product checks.",
+      "observed_at": "2026-12-06T06:22:59+02:00",
+      "latest_progress": "تم جلب main مجدداً بعد رفض الدفع غير السريع؛ الرأس 983cfcac يغيّر team04/telemetry.json فقط. فُحصت مطالبات المسارات في تقريري الفريقين وissue #41 حتى التعليق 7451072188؛ لا تداخل مع مسارات Wave03. S083 وS082 مسجلتان بالحدثين 24 و23.",
       "task_ar": "متابعة تحليل مسار إجراء S072 المعاملي في S076 وتحديد مسار مستقل لا يمس ملف Wave04 المحجوز.",
       "owned_paths": []
     },
@@ -111,8 +111,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "قرار Lead مطلوب لتخصيص واجهة تنفيذ S072 داخل transaction لأن Wave04 تملك local_record_repository.dart ضمن S098. لم يصل قرار عند قراءة issue #41 في 04:29:22+02؛ يستمر العمل المستقل."
     },
-    "current_summary_ar": "على main المحدث 5a5840af: تسليم S083 مثبت في السجل (event 24)، وS082 مثبت (event 23). بقيت S076–S081 غير مسلّمة بسبب بوابات التبعيات والقرارات؛ لا يُنسب لها إنجاز. تحديث نبضة عاجل وفجوة اتصال موثقة؛ الاختبارات NOT_RUN.",
-    "next_step_ar": "متابعة S076 دون تعديل المسار المملوك لـWave04، وتثبيت القرارات المطلوبة لـS076 وS078 عبر #41؛ لا تُسلم مراحل تابعة قبل أحداث registry السابقة.",
+    "current_summary_ar": "على main 983cfcac: سُجل تسليم S083 بالحدث 24 وS082 بالحدث 23. لا يوجد قرار Lead على #41 حتى آخر تعليق مرئي. S076–S081 ما زالت محكومة ببوابات التبعيات/القرارات؛ المقبول 55/99 والاختبارات NOT_RUN.",
+    "next_step_ar": "أعيد دفع نبضة Wave03 بعد دمجها fast-forward فوق 983cfcac، ثم أواصل تحليل S076 ورفع تحديثات القرار عبر #41 قبل بدء أي تغيير في مسار مشترك.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -147,7 +147,7 @@
       {
         "directive_id": "D-PAR-005",
         "observed_sha": "a89833860afe4cb31a3d0b30c6ff70d19daa353d",
-        "observed_at": "2026-12-06T06:20:56+02:00",
+        "observed_at": "2026-12-06T06:22:59+02:00",
         "disposition": "ACKNOWLEDGED_AND_EXECUTING"
       }
     ],
@@ -1820,8 +1820,8 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T06:20:56+02:00",
-      "base_sha": "5a5840afa82057fbc4671dc4da569eb16c8c6537",
+      "observed_at": "2026-12-06T06:22:59+02:00",
+      "base_sha": "983cfcac",
       "owned_paths": [],
       "disposition": "IMPLEMENTING_READ_ONLY_API_MAPPING"
     }
