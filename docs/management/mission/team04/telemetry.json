@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T04:27:31+02:00",
+  "updated_at": "2026-12-06T04:30:01+02:00",
   "candidate": {
-    "sha": "c6722e094edd42f60a9adb72825dfe60277dfba4",
-    "tree": "181c38c23295dd4f8e2519545cc62a26b8f75499"
+    "sha": "639334ed4bf0a297f7b37374df38320ac94cb1ff",
+    "tree": "9b7c81b0daa6dbddc654b5b2644c682308070d9c"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "c6722e094edd42f60a9adb72825dfe60277dfba4",
-    "candidate_tree": "181c38c23295dd4f8e2519545cc62a26b8f75499",
+    "candidate_sha": "639334ed4bf0a297f7b37374df38320ac94cb1ff",
+    "candidate_tree": "9b7c81b0daa6dbddc654b5b2644c682308070d9c",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:27:31+02:00",
+    "as_of": "2026-12-06T04:30:01+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,16 +36,16 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:27:31+02:00",
-      "latest_progress": "Fresh main c6722e0, both checkpoints, directives blob a8983386, registry rev22 and issue #41 polled. S095 edit UTF-8 fix reviewed; error-path UI source cases started on reserved test path. S098 adapter and revoke fix source-reviewed locally; identity allowlist/store composition and S072 path allocation are outstanding. S089 atomic publication remains active.",
-      "task_ar": "بدأ توثيق مسارات رفض التعليقات في اختبارات S095؛ S098 ما زالت تنتظر توصيل الهوية والمتجر.",
+      "observed_at": "2026-12-06T04:30:01+02:00",
+      "latest_progress": "Fresh main 639334e, both checkpoints, directives blob a8983386, registry rev22 and issue #41 read. S095 error-path tests delivered in local commit 3a053c19/tree a804a037 in 2m18s, source-reviewed to cover generic list/edit/delete errors, plain-text rendering and callback boundaries; tests NOT_RUN. S086 aggregate binding audit active; S089 atomic publication active. S098 adapter passes corrected source review but store/identity handoff unresolved.",
+      "task_ar": "اكتملت اختبارات أخطاء S095؛ يراجع العامل ربط S086 ويكمل S089 مسار النشر الذري.",
       "assignment_at": null
     },
     "developers": [
       {
         "slot": 1,
         "id": "/root/w04_preflight_s095",
-        "status": "ACTIVE",
+        "status": "DONE",
         "task_id": "W04-S095-PANEL-ERRORS-007",
         "attempt": 1,
         "stage": "095",
@@ -54,15 +54,15 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:27:31+02:00",
+        "observed_at": "2026-12-06T04:30:01+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
-        "task_ar": "يضيف اختبارات مصدرية لأخطاء الوصول والتعديل والحذف في اللوحة دون تشغيلها.",
-        "latest_progress": "Started S095 authorization-denial and load-error UI source tests on the reserved test file only.",
+        "task_ar": "سلّم اختبارات رسائل الأخطاء العامة ومنع الاستدعاءات بعد الرفض.",
+        "latest_progress": "S095 panel failure/denial test cases delivered locally in 3a053c19/tree a804a037, 2m18s; source-reviewed. No checks.",
         "owned_paths": [
           "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
         ],
-        "delivery_at": "2026-12-06T04:20:45+02:00"
+        "delivery_at": "2026-12-06T04:29:49+02:00"
       },
       {
         "slot": 2,
@@ -120,8 +120,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "تنفيذ محلي ومراجعات مصدرية مستمرة؛ لا يوجد حدث تسليم مرحلي في registry.",
-    "next_step_ar": "استلام نشر S089 الذري واختبار S095، ثم مراجعة المصدر ومواصلة handoff Wave03.",
+    "current_summary_ar": "مراجعات ومصادر محلية تتقدم؛ لا تغيير في registry ولا احتساب اعتماد جديد.",
+    "next_step_ar": "استلام تسليم S086 وS089، ثم مراجعة المصدر، ومتابعة تكامل S095/S098 مع Wave03.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -172,10 +172,10 @@
     ],
     "observation_kind": "COORDINATOR_DELIVERY_REVIEW_HEARTBEAT",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T04:27:31+02:00",
+    "observed_at": "2026-12-06T04:30:01+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:27:25+02:00",
+      "checked_at": "2026-12-06T04:30:01+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449928954",
       "open_requests": [
         {
@@ -254,8 +254,8 @@
     {
       "stage_id": "095",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T04:21:23+02:00",
-      "detail": "S095 UI add/edit paths enforce exact UTF-8 byte limit before callbacks; panel source/test now at 708bb657, coordinator-reviewed. UI route still lacks integrated LocalRecordCommentsService because W03 store adapter is pending. Tests NOT_RUN, no delivery credit."
+      "updated_at": "2026-12-06T04:30:01+02:00",
+      "detail": "Panel add/edit byte-bound tests and generic list/edit/delete denial UI tests source-reviewed in local commit 3a053c19; all tests NOT_RUN. Full stage still waits W03 store adapter integration, page-level authorized comments service and record access checks."
     },
     {
       "stage_id": "098",
@@ -1036,16 +1036,20 @@
       "agent_id": "/root/w04_preflight_s095",
       "assignment_at": "2026-12-06T04:27:31+02:00",
       "start_at": "2026-12-06T04:27:31+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-06T04:29:49+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T04:27:31+02:00",
+      "observed_at": "2026-12-06T04:30:01+02:00",
       "base_sha": "c6722e094edd42f60a9adb72825dfe60277dfba4",
       "owned_paths": [
         "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
       ],
-      "disposition": "ACTIVE",
-      "detail": "Cover generic load failure and edit/delete callback denial UI; no edits to source, no checks."
+      "disposition": "DELIVERED_LOCAL_SOURCE_REVIEW_PASS",
+      "detail": "Cover generic load failure and edit/delete callback denial UI; no edits to source, no checks.",
+      "delivery_sha": "3a053c19757f116f15939d23d8e397e69a4a69b7",
+      "delivery_tree": "a804a0375f395fd90dc149d8fa810706aa592487",
+      "test_source_path": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+      "test_source_sha": "daaadc2ec5bc0c931fd4cb03280ef23df2c2219c"
     },
     {
       "task_id": "W04-S085-TEST-REFINE-002",
@@ -1068,6 +1072,26 @@
       "delivery_tree": "67b219938248169ed890ade0a04f7a384f4c01d6",
       "test_source_sha": "0a57409d29f128e521479aa5785f162517d36cac",
       "detail": "Corrected CORE05 to JSON serialization; added duplicate-ID and invalid required-type assertions; second report binds its parameter to its own declared filter. No tests run."
+    },
+    {
+      "task_id": "W04-S086-RESULT-BIND-007",
+      "attempt": 1,
+      "stage_id": "086",
+      "agent_id": "/root/w04_preflight_s098",
+      "assignment_at": "2026-12-06T04:30:01+02:00",
+      "start_at": "2026-12-06T04:28:57+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T04:30:01+02:00",
+      "base_sha": "639334ed4bf0a297f7b37374df38320ac94cb1ff",
+      "worktree": "/workspace/Ventio-W04-s086-s087",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
+        "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
+      ],
+      "disposition": "ACTIVE",
+      "detail": "Bind projection to resolved S084 definition and fresh S083 result identity and declared numeric aggregate keys; no auth claim beyond authorized caller; no checks."
     }
   ],
   "stage_times": {
@@ -1164,8 +1188,8 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
         "test_name": "panel creates and renders a comment as plain text",
-        "source_sha": "785e4f3e7b6660cadc1936309ed5198aee2759ec",
-        "source_ref": "git:a0b207c13fd1cf285c94a0fb29fb51f640a787e9/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+        "source_sha": "daaadc2ec5bc0c931fd4cb03280ef23df2c2219c",
+        "source_ref": "git:3a053c19757f116f15939d23d8e397e69a4a69b7/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -1285,8 +1309,41 @@
         "case_id": "S095-UI03",
         "test_name": "panel enforces the UTF-8 byte limit before dispatch",
         "key": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart::panel enforces the UTF-8 byte limit before dispatch",
-        "source_sha": "785e4f3e7b6660cadc1936309ed5198aee2759ec",
-        "source_ref": "git:a0b207c13fd1cf285c94a0fb29fb51f640a787e9/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+        "source_sha": "daaadc2ec5bc0c931fd4cb03280ef23df2c2219c",
+        "source_ref": "git:3a053c19757f116f15939d23d8e397e69a4a69b7/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "095",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+        "case_id": "S095-UI-ERROR01",
+        "test_name": "panel shows a generic error when comments are inaccessible",
+        "key": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart::panel shows a generic error when comments are inaccessible",
+        "source_sha": "daaadc2ec5bc0c931fd4cb03280ef23df2c2219c",
+        "source_ref": "git:3a053c19757f116f15939d23d8e397e69a4a69b7/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "095",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+        "case_id": "S095-UI-ERROR02",
+        "test_name": "edit denial shows generic feedback and keeps plain text",
+        "key": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart::edit denial shows generic feedback and keeps plain text",
+        "source_sha": "daaadc2ec5bc0c931fd4cb03280ef23df2c2219c",
+        "source_ref": "git:3a053c19757f116f15939d23d8e397e69a4a69b7/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "095",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+        "case_id": "S095-UI-ERROR03",
+        "test_name": "delete denial shows generic feedback and keeps plain text",
+        "key": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart::delete denial shows generic feedback and keeps plain text",
+        "source_sha": "daaadc2ec5bc0c931fd4cb03280ef23df2c2219c",
+        "source_ref": "git:3a053c19757f116f15939d23d8e397e69a4a69b7/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
         "new_or_materially_updated": true
       }
     ]
