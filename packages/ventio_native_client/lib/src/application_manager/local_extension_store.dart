@@ -10,6 +10,7 @@ import 'package:ventio_core/ventio_core.dart';
 import 'local_customization_package.dart';
 import '../audit/local_audit_event_repository.dart';
 import '../local_data/local_store_transaction.dart';
+import '../records/local_data_aggregation_service.dart';
 import '../records/local_multiple_currency_service.dart';
 import '../local_data/local_store_contracts.dart';
 import '../identity/local_identity_repository.dart';
@@ -385,6 +386,14 @@ class LocalExtensionStore
     );
     _recordData = recordRepository;
     _recordOperations = recordRepository;
+    _aggregateService = LocalDataAggregationService(
+      records: _recordOperations,
+      fieldAuthorization: _LocalAggregateFieldAuthorizationAdapter(
+        _identity,
+        _recordFieldPermissions,
+      ),
+      metadata: _LocalAggregateMetadataAdapter(this),
+    );
     _recordRepository = recordRepository;
     _localDataMappingExecutor = LocalDataMappingExecutor(
       transactions: _transactions,
@@ -488,6 +497,7 @@ class LocalExtensionStore
   final bool enforceLocalIdentity;
   late final LocalIdentityRepository _identity;
   late final LocalMultipleCurrencyService _currencyService;
+  late final LocalDataAggregationService _aggregateService;
   late final LocalAuditEventRepository _auditEvents;
   late final LocalLifecycleEventOutboxRepository _lifecycleOutbox;
   late final LocalLifecycleAutomationBindingRepository _lifecycleBindings;
@@ -521,6 +531,9 @@ class LocalExtensionStore
   /// Workspace-owned currency and rate persistence on this store's
   /// transaction boundary.
   LocalMultipleCurrencyService get currencies => _currencyService;
+
+  /// Executes bounded aggregates through authorized local record projections.
+  LocalDataAggregationService get aggregates => _aggregateService;
 
   @override
   Future<LocalWorkspaceSession> createLocalWorkspace({
@@ -5299,4 +5312,223 @@ final class _LocalCurrencyAuthorizationAdapter
     DatabaseExecutor executor,
     String permission,
   ) => _identity.requireLocalPermissionWithin(executor, permission);
+}
+
+final class _LocalAggregateFieldAuthorizationAdapter
+    implements LocalAggregateFieldAuthorizationPort {
+  const _LocalAggregateFieldAuthorizationAdapter(
+    this._identity,
+    this._fieldPermissions,
+  );
+
+  final LocalIdentityRepository _identity;
+  final LocalRecordFieldPermissionsRepository _fieldPermissions;
+
+  @override
+  Future<void> requireReadableFields({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    required Set<String> fieldNames,
+  }) async {
+    await _identity.requireLocalPermission('platform.records.read');
+    for (final fieldName in fieldNames) {
+      if (!await _fieldPermissions.allowsField(
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        fieldPath: fieldName,
+        operation: 'read',
+      )) {
+        throw const ExtensionStoreException(
+          'LOCAL_PERMISSION_DENIED',
+          'The local identity cannot read an aggregate field.',
+        );
+      }
+    }
+  }
+}
+
+/// Resolves same-module join edges only from the active installed metadata.
+final class _LocalAggregateMetadataAdapter
+    implements LocalAggregateMetadataPort {
+  const _LocalAggregateMetadataAdapter(this._store);
+
+  final LocalExtensionStore _store;
+
+  @override
+  Future<LocalResolvedAggregateMetadata> resolve({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    required AggregateQueryPlan plan,
+  }) async {
+    _store._ensureOpen();
+    scope.validate();
+    await _store._identity.requireLocalPermission('platform.extensions.read');
+    await _store._identity.requireLocalPermission('platform.records.read');
+    final extension = await _store.getExtension(moduleId);
+    if (extension == null ||
+        !extension.isInstalled ||
+        extension.state != ExtensionState.active) {
+      throw const ContractError(
+        'INVALID_AGGREGATE',
+        'Aggregate source metadata is unavailable.',
+      );
+    }
+    final bundle = await _store.readInstalledBundle(moduleId);
+    if (bundle.moduleId != moduleId ||
+        bundle.version != extension.version ||
+        !bundle.docTypes.any((item) => item.name == docTypeName)) {
+      throw const ContractError(
+        'INVALID_AGGREGATE',
+        'Aggregate source metadata is unavailable.',
+      );
+    }
+    final definitions = await _store._transactions.withDatabaseExecutor(
+      (executor) async {
+        final loaded = <DocTypeDefinition>[];
+        for (final declared in bundle.docTypes) {
+          final definition = DocTypeDefinition.fromJson(
+            await _store._schema.loadActiveDocType(
+              executor,
+              moduleId,
+              declared.name,
+            ),
+          );
+          if (definition.moduleId != moduleId ||
+              definition.name != declared.name) {
+            throw const ContractError(
+              'INVALID_AGGREGATE',
+              'Aggregate source metadata is unavailable.',
+            );
+          }
+          loaded.add(definition);
+        }
+        return loaded;
+      },
+    );
+    final definitionsByName = {
+      for (final definition in definitions) definition.name: definition,
+    };
+    if (definitionsByName.length != definitions.length ||
+        !definitionsByName.containsKey(docTypeName)) {
+      throw const ContractError(
+        'INVALID_AGGREGATE',
+        'Aggregate source metadata is unavailable.',
+      );
+    }
+    final tableByDocType = <String, String>{};
+    final tableDefinitions = <AggregateTableDefinition>[];
+    final fieldNamesByDocType = <String, Map<String, String>>{};
+    for (final definition in definitions) {
+      final tableName = _aggregateTableName(definition.name);
+      if (!RegExp(r'^[a-z][a-z0-9_]{0,63}$').hasMatch(tableName) ||
+          tableByDocType.values.contains(tableName)) {
+        throw const ContractError(
+          'INVALID_AGGREGATE',
+          'Active DocType names collide in the aggregate schema.',
+        );
+      }
+      final fields = <AggregateFieldDefinition>[];
+      final fieldNames = <String, String>{};
+      for (final field in definition.fields) {
+        final type = _aggregateFieldType(field.type);
+        if (type == null || field.childDocType != null) continue;
+        final aggregateName = _aggregateFieldName(field.name);
+        if (!RegExp(r'^[a-z][a-z0-9_]{0,63}$').hasMatch(aggregateName)) {
+          continue;
+        }
+        if (fieldNames.containsKey(aggregateName)) {
+          throw const ContractError(
+            'INVALID_AGGREGATE',
+            'Active field names collide after aggregate normalization.',
+          );
+        }
+        fields.add(AggregateFieldDefinition(
+          name: aggregateName,
+          type: type,
+          decimalScale: type == AggregateFieldType.decimal
+              ? field.precision
+              : null,
+        ));
+        fieldNames[aggregateName] = field.name;
+      }
+      if (fields.isEmpty) continue;
+      tableByDocType[definition.name] = tableName;
+      tableDefinitions.add(AggregateTableDefinition(
+        name: tableName,
+        fields: fields,
+      ));
+      fieldNamesByDocType[definition.name] = fieldNames;
+    }
+    final sourceTable = tableByDocType[docTypeName];
+    if (sourceTable == null || plan.sourceTable != sourceTable) {
+      throw const ContractError(
+        'INVALID_AGGREGATE',
+        'Aggregate source table is not declared by the active local adapter.',
+      );
+    }
+    final joins = <AggregateJoinDefinition>[];
+    for (final definition in definitions) {
+      final fromTable = tableByDocType[definition.name];
+      final fromFields = fieldNamesByDocType[definition.name];
+      if (fromTable == null || fromFields == null) continue;
+      for (final field in definition.fields.where(
+        (field) => field.type == 'reference' && field.referenceTo != null,
+      )) {
+        final targetModuleId = field.referenceModuleId ?? moduleId;
+        final targetTable = tableByDocType[field.referenceTo];
+        if (targetModuleId != moduleId || targetTable == null) continue;
+        final digest = sha256
+            .convert(utf8.encode(
+              '${definition.name}.${field.name}->${field.referenceTo}',
+            ))
+            .toString();
+        final fromField = _aggregateFieldName(field.name);
+        if (!fromFields.containsKey(fromField)) continue;
+        joins.add(AggregateJoinDefinition(
+          id: 'ref_${digest.substring(0, 32)}',
+          fromTable: fromTable,
+          fromField: fromField,
+          toTable: targetTable,
+          toField: aggregateRecordIdJoinKey,
+          maxMatches: 1,
+        ));
+      }
+    }
+    return LocalResolvedAggregateMetadata(
+      schema: AggregateSchema(tables: tableDefinitions, joins: joins),
+      sources: [
+        for (final definition in definitions)
+          if (tableByDocType[definition.name] case final tableName?)
+            LocalAggregateSourceBinding(
+              tableName: tableName,
+              moduleId: moduleId,
+              docTypeName: definition.name,
+              scope: scope,
+              fieldNames: fieldNamesByDocType[definition.name]!,
+            ),
+      ],
+    );
+  }
+
+  static AggregateFieldType? _aggregateFieldType(String type) => switch (type) {
+    'text' || 'long_text' || 'enum' || 'date' || 'datetime' || 'reference' =>
+      AggregateFieldType.text,
+    'integer' => AggregateFieldType.integer,
+    'decimal' => AggregateFieldType.decimal,
+    'boolean' => AggregateFieldType.boolean,
+    'currency' => AggregateFieldType.money,
+    _ => null,
+  };
+
+  static String _aggregateFieldName(String name) => name
+      .replaceAllMapped(
+        RegExp(r'[A-Z]'),
+        (match) => '_${match[0]!.toLowerCase()}',
+      )
+      .toLowerCase();
+
+  static String _aggregateTableName(String docTypeName) =>
+      docTypeName.toLowerCase();
 }
