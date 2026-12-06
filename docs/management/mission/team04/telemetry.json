@@ -11,7 +11,7 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T02:44:45+02:00",
+  "updated_at": "2026-12-06T02:45:18+02:00",
   "candidate": {
     "sha": "1d0c61fb6398385060b0bef7212369d95b2e7e9e",
     "tree": "e2a3ff89b868a0b252b6fa2119527c0dad648978"
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T02:44:45+02:00",
+    "as_of": "2026-12-06T02:45:18+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,7 +36,7 @@
       "started_at": "2026-12-06T02:23:58+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T02:44:45+02:00",
+      "observed_at": "2026-12-06T02:45:18+02:00",
       "latest_progress": "D-PAR-001 acknowledged; connected cloud runtime, GitHub read/write and main fetch proven. Three fresh agents returned preflight; local isolated worktrees created from 2c20c035. S095/S098 implementation can start in reserved new files; their existing integration paths are held pending Wave03 ownership clarification. Report track stage-specific work is dependency-gated.",
       "task_ar": "أدير موجة Wave04؛ خصصت ملفات جديدة معزولة للمرحلتين S095 وS098، والتكامل القائم ينتظر توضيح ملكية Wave03."
     },
@@ -75,7 +75,7 @@
       {
         "slot": 2,
         "id": "/root/w04_preflight_reports",
-        "status": "ACTIVE",
+        "status": "DONE",
         "task_id": "W04-S086-001",
         "attempt": 1,
         "stage": "086",
@@ -84,17 +84,18 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T02:32:19+02:00",
+        "observed_at": "2026-12-06T02:45:18+02:00",
         "worktree": "/workspace/Ventio-W04-s086-s087",
         "branch": "wave04-s086-s087",
-        "task_ar": "بدأ كتابة وحدتي المخططات ومؤشرات الأداء في ملفات S086/S087 الجديدة فقط.",
-        "latest_progress": "Fast-forwarded clean worktree to d92be2cf; confirmed exact claims and began isolated S086/S087 chart/KPI source and test drafts. No existing report files edited.",
+        "task_ar": "سلّم وحدات المخططات ومؤشرات الأداء واختباراتها محلياً؛ واجهة العملة تنتظر عقد S083.",
+        "latest_progress": "Delivered local S086/S087 component drafts in 0258f3d3 (tree 2633883); changed only four reserved files. Source review complete for bounded authorized-result projection; S087 currency contract awaits S083 result metadata. No product checks ran.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
           "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
           "packages/ventio_native_client/lib/src/application_runtime/stage087_report_kpi.dart",
           "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart"
-        ]
+        ],
+        "delivery_at": "2026-12-06T02:40:56+02:00"
       },
       {
         "slot": 3,
@@ -126,8 +127,8 @@
       "requested_at": "2026-12-06T02:32:19+02:00",
       "stage_id": "084"
     },
-    "current_summary_ar": "وصل مصدر S095/S098 في commit محلي، وتجري مراجعته؛ تسليم S089 روجع معزولاً. لم تُدمج هذه المسودات ولم تُشغّل الاختبارات.",
-    "next_step_ar": "مراجعة S095/S098 وS086/S087، ثم تثبيت طلب ملكية المسارات ودمج المراحل فقط بعد تحقق التبعيات.",
+    "current_summary_ar": "مراجعة S086/S087 محلياً اكتملت جزئياً: الرسم يستهلك النتائج المصرح بها؛ صياغة العملة في KPI تنتظر عقد S083. لا دمج ولا تشغيل للاختبارات.",
+    "next_step_ar": "طلب عقد العملة/النتائج من Wave03، مراجعة تصحيح S095/S098، ثم متابعة دمج الملفات الجديدة بعد اكتمال المتطلبات والملكية.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -142,7 +143,7 @@
         "disposition": "ACKNOWLEDGED_AND_EXECUTING"
       }
     ],
-    "observation_kind": "COORDINATOR_DELIVERY_REVIEW_HEARTBEAT",
+    "observation_kind": "COORDINATOR_SOURCE_REVIEW_HEARTBEAT",
     "selected_concurrency": 4,
     "observed_at": "2026-12-06T02:32:52+02:00"
   },
@@ -161,15 +162,15 @@
     },
     {
       "stage_id": "086",
-      "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T02:32:19+02:00",
-      "detail": "Isolated source/test drafts underway in reserved new stage-specific files; integration and delivery credit wait for S083/S084 and shared-path clearance."
+      "status": "AUDITING",
+      "updated_at": "2026-12-06T02:45:18+02:00",
+      "detail": "Source/tests at 0258f3d3 reviewed for bounded authorized-result projection and display; integration/delivery waits on S083/S084 and shared paths."
     },
     {
       "stage_id": "087",
-      "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T02:32:19+02:00",
-      "detail": "Isolated source/test drafts underway in reserved new stage-specific files; integration and delivery credit wait for S083/S084 and shared-path clearance."
+      "status": "AUDITING",
+      "updated_at": "2026-12-06T02:45:18+02:00",
+      "detail": "Source/tests at 0258f3d3 reviewed; numeric/zero/empty paths are explicit. Currency labels/conversion cannot be credited until S083 result currency semantics are verified; integration waits on S084."
     },
     {
       "stage_id": "088",
@@ -352,10 +353,10 @@
       "agent_id": "/root/w04_preflight_reports",
       "assignment_at": "2026-12-06T02:34:25+02:00",
       "start_at": "2026-12-06T02:31:08+02:00",
-      "delivery_at": null,
-      "review_at": null,
+      "delivery_at": "2026-12-06T02:40:56+02:00",
+      "review_at": "2026-12-06T02:45:18+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T02:34:25+02:00",
+      "observed_at": "2026-12-06T02:45:18+02:00",
       "base_sha": "d92be2cfb28c9c44d792c237cd7f074b8bdca2ef",
       "task_id": "W04-S086-001",
       "stage_id": "086",
@@ -365,17 +366,23 @@
         "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
         "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
       ],
-      "disposition": "IMPLEMENTING_ISOLATED_STAGE_FILES"
+      "disposition": "ISOLATED_SOURCE_REVIEW_PASSED_STAGE_DELIVERY_BLOCKED",
+      "delivery_sha": "0258f3d39bcb65b6b817020ffc79a8f4a21df289",
+      "delivery_tree": "2633883c266edbdda6e44e193bc4309c49724faf",
+      "test_source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+      "test_source_sha": "63382e8e4a1819fd73ec68d076e3bc9b86226370",
+      "test_source_ref": "git:0258f3d39bcb65b6b817020ffc79a8f4a21df289/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+      "review_decision": "PASS_ISOLATED_CHART_COMPONENT; WAIT_ON_S083_S084_INTEGRATION"
     },
     {
       "attempt": 1,
       "agent_id": "/root/w04_preflight_reports",
       "assignment_at": "2026-12-06T02:34:25+02:00",
       "start_at": "2026-12-06T02:31:08+02:00",
-      "delivery_at": null,
-      "review_at": null,
+      "delivery_at": "2026-12-06T02:40:56+02:00",
+      "review_at": "2026-12-06T02:45:18+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T02:34:25+02:00",
+      "observed_at": "2026-12-06T02:45:18+02:00",
       "base_sha": "d92be2cfb28c9c44d792c237cd7f074b8bdca2ef",
       "task_id": "W04-S087-001",
       "stage_id": "087",
@@ -385,7 +392,13 @@
         "packages/ventio_native_client/lib/src/application_runtime/stage087_report_kpi.dart",
         "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart"
       ],
-      "disposition": "IMPLEMENTING_ISOLATED_STAGE_FILES"
+      "disposition": "ISOLATED_SOURCE_REVIEW_PARTIAL_CURRENCY_CONTRACT_PENDING",
+      "delivery_sha": "0258f3d39bcb65b6b817020ffc79a8f4a21df289",
+      "delivery_tree": "2633883c266edbdda6e44e193bc4309c49724faf",
+      "test_source_path": "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart",
+      "test_source_sha": "401b2aa3bfe66651f6cd86582ce9ae372ac9f4db",
+      "test_source_ref": "git:0258f3d39bcb65b6b817020ffc79a8f4a21df289/packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart",
+      "review_decision": "PARTIAL; REQUIRE_S083_CURRENCY_RESULT_CONTRACT_BEFORE_CURRENCY_CREDIT"
     },
     {
       "task_id": "W04-S088-S089-PREFLIGHT-001",
