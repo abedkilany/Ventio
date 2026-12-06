@@ -1,4 +1,14 @@
-# Current mission — FINAL16 Integration Batch 01 (D-FINAL16-004)
+# Current mission — FINAL16 Integration Batch 01 continuation (D-FINAL16-005)
+Same Manager 5 resumes Batch 01, with up to three actual workers (reuse previous workers if available; otherwise replace without claiming continuity). HOLD until actual Owner redispatch. Remaining S079, S085, S086, S090 only, plus narrowly bounded S095 security source-review/repair, no duplicate credit. Registry r31, 84/99 delivered, 55/99 accepted. Preserve previous closure and immutable candidate 7b3adca77ed449fc832881050220e21b7094de20. New 45-minute maximum from actual redispatch. Stop early only if all mandatory scope is complete or no safely actionable work remains, with specific evidence. No Batch 02, no product verification or dashboard.
+- Worker A completes S079. Worker B completes S085 then S086. Worker C completes S090. Manager personally completes shared integration and focused S095 security review/repair. On finishing a worker's scope, manager may reassign disjoint in-scope work, not wait idle.
+- Resume existing `final16/integration-batch01` at recorded candidate, reconcile latest main without replaying S095 or old registry event, preserve history. Only manager writes shared paths/main. No force push or wholesale candidate merge.
+- S084 IS delivered: event sequence 25, W03-S084-DELIVERY-001, 07c25368910883b251999fe91fc99e038010752e. S086 has S058/S083/S084 hard prerequisites, not S085; sequence B work pragmatically, never invent gates.
+- Offline timezone package 0.11.2 narrowly approved subject to SDK/lock/license compatibility and minimal dependency delta; no product checks or runtime network.
+- Target 88/99 only on actual complete integrated deliveries, acceptance 55/99. New closure at `docs/evidence/mission/2026-12-06/final16-integration-batch01-resume-closure.md`. Preserve initial closure. Read latest D-FINAL16-005.
+
+---
+
+# Historical mission — FINAL16 Integration Batch 01 (D-FINAL16-004; closed first execution)
 One fresh hands-on Manager 5, up to three actual fresh workers. Scope S079, S085, S086, S090, S095 only. Baseline registry r30: 83/99 delivered, 55/99 accepted. HOLD until actual Owner dispatch; original teams remain stopped. No other batch without explicit new Owner order.
 - Worker A S079; Worker B S085 then S086; Worker C S090; Manager personally S095 plus shared integration. Fresh main and manager-owned `final16/integration-batch01`; isolated local worker worktrees. Manager sole writer of integration branch, shared paths and genuine reviewed main deliveries.
 - 45 minutes maximum from actual start; stop early if complete. No periodic reporting or dashboard. One closure checkpoint `docs/evidence/mission/2026-12-06/final16-integration-batch01-closure.md`. No product verification or profiling. See D-FINAL16-004 for precise gates.
