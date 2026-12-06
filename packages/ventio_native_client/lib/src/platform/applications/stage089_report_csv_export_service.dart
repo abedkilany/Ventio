@@ -510,7 +510,9 @@ class LocalReportCsvExportWorkflow {
       published = true;
       return LocalReportCsvExportOutcome.succeeded(
         file: File(targetPath),
-        exportedRows: result.groups.length,
+        exportedRows: columns.any((column) => column.isDetailField)
+            ? result.rows.length
+            : result.groups.length,
       );
     } on LocalReportCsvExportFailure {
       rethrow;

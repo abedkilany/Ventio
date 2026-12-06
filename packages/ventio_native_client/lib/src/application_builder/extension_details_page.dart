@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../application_manager/host_extension_packages.dart';
@@ -13,6 +14,7 @@ import '../applications/local_application_navigation_catalog.dart';
 import '../database/local_command_queue.dart';
 import '../host/host_credentials.dart';
 import '../platform/applications/local_application_service.dart';
+import '../platform/applications/stage089_report_csv_export_service.dart';
 import '../platform/localization/app_localization.dart';
 import 'builder_reports_and_widgets.dart'
     show
@@ -933,6 +935,19 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
             ],
           ),
           actions: [
+            TextButton.icon(
+              key: const ValueKey('report.export.csv'),
+              onPressed: () async {
+                Navigator.pop(context);
+                await _exportLocalReportCsv(
+                  report: report,
+                  source: source,
+                  filters: filters,
+                );
+              },
+              icon: const Icon(Icons.download_outlined),
+              label: const Text('Export CSV'),
+            ),
             TextButton(
               onPressed: () => Navigator.pop(context),
               child: const Text('Cancel'),
@@ -1114,6 +1129,113 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       }
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _exportLocalReportCsv({
+    required ReportDefinition report,
+    required DocTypeDefinition source,
+    required Map<String, Object?> filters,
+  }) async {
+    try {
+      final columns = report.reportType == 'detail'
+          ? report.detailFields
+                .map((name) => LocalReportCsvColumn.detailField(
+                      fieldName: name,
+                      label: source.fields
+                          .singleWhere((field) => field.name == name)
+                          .label,
+                    ))
+                .toList(growable: false)
+          : [
+              if (report.groupBy case final groupBy?)
+                LocalReportCsvColumn.groupKey(
+                  label: source.fields
+                      .singleWhere((field) => field.name == groupBy)
+                      .label,
+                ),
+              for (final aggregate in report.aggregates)
+                LocalReportCsvColumn.aggregate(
+                  aggregateId: aggregate.id,
+                  label: aggregate.label,
+                ),
+            ];
+      final documents = await getApplicationDocumentsDirectory();
+      final outputDirectory = Directory(
+        '${documents.path}${Platform.pathSeparator}Ventio Reports',
+      );
+      await outputDirectory.create(recursive: true);
+      final destination = File(
+        '${outputDirectory.path}${Platform.pathSeparator}'
+        '${report.id}-${DateTime.now().microsecondsSinceEpoch}.csv',
+      );
+      final outcome = await const LocalReportCsvExportWorkflow().export(
+        pickDestination: () async => destination,
+        loadAuthorizedResult: () async {
+          final readableFields = await _applications.listReadableLocalFields(
+            moduleId: widget.moduleId,
+            docTypeName: report.docType,
+          );
+          final requiredFields = <String>{
+            ...report.filterFields,
+            ...report.detailFields,
+            if (report.groupBy != null) report.groupBy!,
+            for (final aggregate in report.aggregates)
+              if (aggregate.field != null) aggregate.field!,
+          };
+          if (requiredFields.any((field) => !readableFields.contains(field))) {
+            throw const FormatException('A report field is unavailable.');
+          }
+          final installedBundle = await widget.store.readInstalledBundle(
+            widget.moduleId,
+          );
+          final currentReport = installedBundle.reports.where(
+            (item) => item.id == report.id,
+          );
+          if (installedBundle.version.isEmpty ||
+              currentReport.length != 1 ||
+              canonicalJson(currentReport.single.toJson()) !=
+                  canonicalJson(report.toJson())) {
+            throw const FormatException('The installed report package changed.');
+          }
+          final currentSource = installedBundle.docTypes.singleWhere(
+            (item) => item.name == report.docType,
+          );
+          final currentRequiredFields = <String>{
+            ...currentReport.single.filterFields,
+            ...currentReport.single.detailFields,
+            if (currentReport.single.groupBy != null)
+              currentReport.single.groupBy!,
+            for (final aggregate in currentReport.single.aggregates)
+              if (aggregate.field != null) aggregate.field!,
+          };
+          if (currentSource.name != source.name ||
+              currentRequiredFields.any(
+                (field) => !readableFields.contains(field),
+              )) {
+            throw const FormatException('A report field is unavailable.');
+          }
+          final result = await _applications.runLocalReport(
+            moduleId: widget.moduleId,
+            reportId: report.id,
+            scope: widget.scope,
+            filters: filters,
+          );
+          if (installedBundle.version != result.packageVersion ||
+              !_matchesSubmittedReportFilters(result.appliedFilters, filters)) {
+            throw const FormatException('The report context has changed.');
+          }
+          return result;
+        },
+        columns: columns,
+      );
+      if (mounted && outcome.isSuccess) {
+        _message('CSV exported to ${outcome.file!.path}');
+      }
+    } on Object {
+      if (mounted) {
+        _message('The report could not be exported under the current policy.');
+      }
     }
   }
 

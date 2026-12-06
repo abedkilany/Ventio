@@ -23,6 +23,7 @@ export 'src/report_metadata.dart';
 export 'src/multiple_currencies.dart';
 export 'src/data_aggregation.dart';
 export 'src/print_format_metadata.dart';
+export 'src/stage091_print_template_catalog.dart';
 export 'src/permissions.dart';
 export 'src/localization.dart';
 export 'src/host.dart';

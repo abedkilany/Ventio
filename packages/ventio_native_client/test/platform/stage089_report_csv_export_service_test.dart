@@ -475,6 +475,38 @@ void main() {
       ]);
     });
 
+    test('S089-WORKFLOW-DETAIL reports exported detail row count', () async {
+      final directory = await Directory.systemTemp.createTemp('s089-detail-');
+      addTearDown(() => directory.delete(recursive: true));
+      final destination = File('${directory.path}/details.csv');
+      final result = LocalSampleReportResult(
+        moduleId: 'sales',
+        packageVersion: '1.0.0',
+        reportId: 'invoice_details',
+        rowCount: 2,
+        rows: const [
+          LocalSampleReportRow(recordId: 'i1', values: {'number': 'INV-1'}),
+          LocalSampleReportRow(recordId: 'i2', values: {'number': 'INV-2'}),
+        ],
+      );
+
+      final outcome = await LocalReportCsvExportWorkflow(
+        publisher: (source, target) async => source.rename(target.path),
+      ).export(
+        pickDestination: () async => destination,
+        loadAuthorizedResult: () async => result,
+        columns: const [
+          LocalReportCsvColumn.detailField(
+            fieldName: 'number',
+            label: 'Invoice',
+          ),
+        ],
+      );
+
+      expect(outcome.isSuccess, isTrue);
+      expect(outcome.exportedRows, 2);
+    });
+
     test('S089-WORKFLOW-SERIALIZE failure leaves no destination or partial file', () async {
       final directory = await Directory.systemTemp.createTemp('s089-serialize-');
       addTearDown(() => directory.delete(recursive: true));

@@ -6,6 +6,7 @@ import 'metadata.dart';
 import 'modules.dart';
 import 'report_metadata.dart';
 import 'print_format_metadata.dart';
+import 'stage091_print_template_catalog.dart';
 
 /// A bounded, declarative extension package for the trusted generic engines.
 /// It carries no executable commands, scripts, SQL or custom capabilities.
@@ -17,6 +18,8 @@ class ExtensionBundle {
     required this.reportJson,
     required this.printFormats,
     required this.printFormatJson,
+    required this.printTemplateCatalog,
+    required this.printTemplateCatalogJson,
     required this.dependencyVersions,
     required this.englishCatalog,
     required this.manifestJson,
@@ -33,6 +36,8 @@ class ExtensionBundle {
   final List<Map<String, dynamic>> reportJson;
   final List<PrintFormatDefinition> printFormats;
   final List<Map<String, dynamic>> printFormatJson;
+  final PrintTemplateCatalog? printTemplateCatalog;
+  final Map<String, dynamic>? printTemplateCatalogJson;
   final Map<String, String> dependencyVersions;
   final Map<String, String> englishCatalog;
   final Map<String, dynamic> manifestJson;
@@ -55,6 +60,7 @@ class ExtensionBundle {
           'docTypes',
           'reports',
           'printFormats',
+          'printTemplateCatalog',
           'dependencyVersions',
           'englishCatalog',
         },
@@ -442,6 +448,25 @@ class ExtensionBundle {
         'Print format IDs must be unique.',
       );
     }
+    final rawTemplateCatalog = source['printTemplateCatalog'];
+    final printTemplateCatalogJson = rawTemplateCatalog == null
+        ? null
+        : _freezeMap(requireMap(rawTemplateCatalog, 'printTemplateCatalog'));
+    final printTemplateCatalog = printTemplateCatalogJson == null
+        ? null
+        : PrintTemplateCatalog.fromJson(
+            printTemplateCatalogJson,
+            docTypes: docTypes,
+          );
+    if (printTemplateCatalog != null &&
+        printTemplateCatalog.templates.any(
+          (template) => template.moduleId != manifest.moduleId,
+        )) {
+      throw const ContractError(
+        'INVALID_PRINT_TEMPLATE_CATALOG',
+        'An extension package may include templates only for its own module.',
+      );
+    }
     final hasFieldPermissions = docTypes.any(
       (type) => type.fields.any(
         (field) =>
@@ -798,6 +823,10 @@ class ExtensionBundle {
     for (final format in printFormats) {
       requiredLabels.add(format.labelKey);
     }
+    for (final template in
+        printTemplateCatalog?.templates ?? const <PrintTemplateDefinition>[]) {
+      requiredLabels.add(template.layout.labelKey);
+    }
     if (requiredLabels.any((key) => !catalog.containsKey(key))) {
       throw const ContractError(
         'MISSING_ENGLISH_LABELS',
@@ -812,6 +841,8 @@ class ExtensionBundle {
       reportJson: List.unmodifiable(reportJson),
       printFormats: List.unmodifiable(printFormats),
       printFormatJson: List.unmodifiable(printFormatJson),
+      printTemplateCatalog: printTemplateCatalog,
+      printTemplateCatalogJson: printTemplateCatalogJson,
       dependencyVersions: Map.unmodifiable(dependencyVersions),
       englishCatalog: Map.unmodifiable(catalog),
       manifestJson: _freezeMap(rawManifest),
@@ -824,6 +855,8 @@ class ExtensionBundle {
         'docTypes': docTypeJson,
         if (reportJson.isNotEmpty) 'reports': reportJson,
         if (printFormatJson.isNotEmpty) 'printFormats': printFormatJson,
+        if (printTemplateCatalogJson != null)
+          'printTemplateCatalog': printTemplateCatalogJson,
         'dependencyVersions': dependencyVersions,
         'englishCatalog': englishCatalog,
       };
