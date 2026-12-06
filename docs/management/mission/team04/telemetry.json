@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T03:39:10+02:00",
+  "updated_at": "2026-12-06T03:42:11+02:00",
   "candidate": {
-    "sha": "08d63454e41755af0e2011bf2107a8d44802cd2d",
-    "tree": "118ca71b533d4ae1d32c87b00a5e150b01b3b0dd"
+    "sha": "f3cce98660d277477fdd7184f0a1d021797554fa",
+    "tree": "097942e7ecd50f6436860179fa3b21085d8f26ad"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "08d63454e41755af0e2011bf2107a8d44802cd2d",
-    "candidate_tree": "118ca71b533d4ae1d32c87b00a5e150b01b3b0dd",
+    "candidate_sha": "f3cce98660d277477fdd7184f0a1d021797554fa",
+    "candidate_tree": "097942e7ecd50f6436860179fa3b21085d8f26ad",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T03:39:10+02:00",
+    "as_of": "2026-12-06T03:42:11+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,29 +36,29 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T03:39:10+02:00",
-      "latest_progress": "Fresh main 08d63454 and current W03 checkpoint at 03:38:27 re-read; W03 confirmed S095 service API and item shape. S095 panel/page/test changes are in progress. S098 worker restored the one-line identity permission edit after finding W03 manager.owned_paths reserves that file; W04 asks W03 to apply/release exact path. Worker continues on the other three reserved files. S086 hardening underway after source review found overflow/height risks. No product checks run.",
-      "task_ar": "أتابع واجهة S095 الموصولة بعقد Wave03، وأبقي local_identity_repository بيد Wave03 حتى يطبق مفتاح delegation أو يحرره صراحةً.",
+      "observed_at": "2026-12-06T03:42:11+02:00",
+      "latest_progress": "Fresh main f3cce986, both current reports, directives, registry rev22, and issue #41 read. W03 confirmed S095 typed service and item shape; S095 UI source/tests delivered locally at 6ed3e660. S086 hardening/source tests delivered locally at 00a5f1fd. W03 acknowledged it owns local_identity_repository.dart and will add only platform.records.share after its S078/S079 push; W04 released that overlap and continues S098 on three paths. No Wave04 stage is integrated or credited; all product tests NOT_RUN.",
+      "task_ar": "استلمت واجهة S095 ومخطط S086 للمراجعة؛ أتابع تفويض S098 على المسارات الثلاثة المملوكة لـWave04 وأحترم حجز Wave03 لملف الهوية.",
       "assignment_at": null
     },
     "developers": [
       {
         "slot": 1,
         "id": "/root/w04_preflight_s095",
-        "status": "ACTIVE",
-        "task_id": "W04-S095-DETAIL-UI-003-FU-001",
+        "status": "WAITING",
+        "task_id": "W04-S089-REVIEW-002",
         "attempt": 1,
-        "stage": "095",
+        "stage": "089",
         "assignment_at": null,
-        "started_at": "2026-12-06T03:34:48+02:00",
+        "started_at": null,
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:39:10+02:00",
+        "observed_at": "2026-12-06T03:42:11+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
-        "task_ar": "بدأ تحويل لوحة التعليقات إلى عمليات callback عبر LocalRecordCommentService وربطها بصفحة التفاصيل؛ دون المساس بالمخزن المشترك.",
-        "latest_progress": "Wave03 confirmed the service return shape and callback contract. Worker is updating only reserved S095 page/panel/test files; reports concurrent S098 changes in the shared worktree and is staging only its exact paths.",
+        "task_ar": "مراجعة مصدرية لـS089 وتحديد فجوات قبول التصدير دون تعديل أو تشغيل أدوات؛ بانتظار تأكيد البدء.",
+        "latest_progress": "S095 UI delivered locally at 6ed3e660; previous implementation paths are now under coordinator review. Assigned next read-only S089 review on already-reserved paths.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_details_page.dart"
         ],
@@ -76,11 +76,11 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:39:10+02:00",
+        "observed_at": "2026-12-06T03:42:11+02:00",
         "worktree": "/workspace/Ventio-W04-s086-s087",
         "branch": "wave04-s086-s087",
-        "task_ar": "ينفذ grants حيّة تضاف إلى NO_ALLOW فقط مع حفظ DENY والسياسات الحقلية؛ يراجع تعارض ملكية الهوية على main حديث.",
-        "latest_progress": "S098 implementation continues on reserved row-policy/record/test paths. Restored the identity allowlist edit at 03:39:01 after detecting W03 manager.owned_paths ownership; waiting on W03 to apply or release that exact path.",
+        "task_ar": "ينفذ منح S098 على ثلاثة مسارات؛ ملف الهوية يبقى لدى Wave03 إلى حين عملية handoff المعلنة.",
+        "latest_progress": "Source draft in three exact W04-reserved paths: tri-state ALLOW/DENY/NO_ALLOW, same-executor live target grant check for read/update, authored grant/revoke/expiry/role/field/deny/delete tests; local_identity_repository restored and untouched. No product checks run.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
           "packages/ventio_native_client/lib/src/records/local_record_permissions_repository.dart",
@@ -93,19 +93,19 @@
       {
         "slot": 3,
         "id": "/root/w04_preflight_s098",
-        "status": "ACTIVE",
-        "task_id": "W04-S086-HARDEN-003",
+        "status": "WAITING",
+        "task_id": "W04-S087-CONTRACT-REVIEW-003",
         "attempt": 1,
-        "stage": "086",
+        "stage": "087",
         "assignment_at": null,
-        "started_at": "2026-12-06T03:36:38+02:00",
+        "started_at": null,
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:39:10+02:00",
+        "observed_at": "2026-12-06T03:42:11+02:00",
         "worktree": "/workspace/Ventio-W04-s088-s089",
         "branch": "wave04-s088-s089",
-        "task_ar": "يعالج حسابات الرسم غير المنتهية وحدود الارتفاع ويضيف اختبارات مصدرية، دون تشغيلها.",
+        "task_ar": "تدقيق مصدر S087 مقابل عقد S084/S083 وتقديم خطة نقص قابلة للتنفيذ دون تعديل؛ بانتظار البدء.",
         "latest_progress": "Fresh main 2e195da confirmed; fresh isolated worktree is being created before edits to reserved chart/test paths.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/application_runtime/stage088_dashboard_builder.dart",
@@ -123,8 +123,8 @@
       "requested_at": null,
       "stage_id": null
     },
-    "current_summary_ar": "بدأ ربط لوحة S095 على عقد الخدمة المؤكد واختباراتها قيد الكتابة. ينفذ العامل S098 صلاحيات المنح على ثلاثة ملفات محجوزة؛ أوقف تحرير ملف الهوية وأعده إلى main لأن Wave03 يملكه عبر owned_paths، وطلبنا من Wave03 تطبيق مفتاح التفويض أو تحريره صراحة. يجري تقوية أمان مخططات S086. لا تسليمات مدمجة ولا اختبارات منفذة.",
-    "next_step_ar": "إكمال S098 على الملفات الثلاثة، واستلام رد Wave03 على ملف الهوية، ومراجعة تسليمات S095/S086/S088، وتجهيز عقود S084/S085 بعد اكتمال S083.",
+    "current_summary_ar": "سلّم العمال محلياً واجهة S095 واختباراتها، وتقوية مخطط S086 واختباراته. عقد التعليقات مؤكد مع Wave03، والتنفيذ المشترك ينتظر دمج S078/S079. يستمر S098 على ملفات صلاحيات الصف والسجل والاختبار؛ Wave03 سيضيف مفتاح التفويض الوحيد إلى ملف الهوية بعد عمله الجاري. لا دمج أو اعتماد أو تشغيل للاختبارات.",
+    "next_step_ar": "مراجعة المصدر واختبارات S095/S086، استلام S098، متابعة دمج Wave03 وعقده؛ أواصل حزمة handoff الخاصة بـS084/S085 دون تجاوز S083.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -168,11 +168,11 @@
     ],
     "observation_kind": "COORDINATOR_DELIVERY_REVIEW_HEARTBEAT",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T03:39:10+02:00",
+    "observed_at": "2026-12-06T03:42:11+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T03:39:10+02:00",
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449339355",
+      "checked_at": "2026-12-06T03:42:11+02:00",
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449367197",
       "open_requests": [
         {
           "id": "W04-S095-S098-STORE-001",
@@ -186,9 +186,9 @@
           "id": "W04-S098-IDENTITY-001",
           "from": "Wave04",
           "to": "Wave03",
-          "status": "OPEN",
+          "status": "ACKNOWLEDGED",
           "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449339355",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449339355"
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449367197"
         }
       ]
     },
@@ -198,50 +198,50 @@
     {
       "stage_id": "084",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T03:39:10+02:00",
+      "updated_at": "2026-12-06T03:42:11+02:00",
       "detail": "S084 detail/summary UI draft is locally reviewed at 08ab215e; S083 integration not yet registry-delivered. Continue minimal Core metadata handoff after contract stabilization."
     },
     {
       "stage_id": "085",
       "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T03:39:10+02:00",
+      "updated_at": "2026-12-06T03:42:11+02:00",
       "detail": "S085 custom-report metadata handoff draft remains isolated because Wave03 owns report_metadata.dart/extension_bundle.dart through S083. No delivery credit."
     },
     {
       "stage_id": "086",
-      "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T03:39:10+02:00",
-      "detail": "Source review identified overflowed finite spans/coordinates and unbounded height; worker is authoring source-only safety fixes/tests. S084 result identity binding must match the upstream report contract."
+      "status": "AUDITING",
+      "updated_at": "2026-12-06T03:42:11+02:00",
+      "detail": "W04 S086 safety/identity hardening and tests delivered locally at 00a5f1fd; source review pending. Report-to-allowlisted-aggregate binding still awaits S084 contract. No tests run."
     },
     {
       "stage_id": "087",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T03:39:10+02:00",
+      "updated_at": "2026-12-06T03:42:11+02:00",
       "detail": "S087 draft review found period/filter labels do not implement query bounds and currency formatting lacks conversion provenance; must bind to S084 allowlisted aggregates and explicit rate snapshots before delivery. Review/test source remains NOT_RUN."
     },
     {
       "stage_id": "088",
       "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T03:39:10+02:00",
-      "detail": "Visual composer at fef07cb3 with authored S088-UI01/02 source tests; width conversion correction 2835b0ad reviewed. Full source review and prerequisite integration pending; tests remain NOT_RUN."
+      "updated_at": "2026-12-06T03:42:11+02:00",
+      "detail": "Visual composer and UI tests at fef07cb3, numeric correction at 2835b0ad; source review and S084/S086/S087 prerequisites remain. No tests run."
     },
     {
       "stage_id": "089",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T03:39:10+02:00",
+      "updated_at": "2026-12-06T03:42:11+02:00",
       "detail": "Isolated serializer source/test review passed at 64a2ce83; actual destination and UI integration await S084/S085."
     },
     {
       "stage_id": "095",
-      "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T03:39:10+02:00",
-      "detail": "Wave03 API confirmed in issue #41 comments 7449268364/7449300194. W04 is implementing typed callback panel/page integration and authored UI tests; no tests run. Shared service/schema wiring remains Wave03-owned after S078/S079."
+      "status": "AUDITING",
+      "updated_at": "2026-12-06T03:42:11+02:00",
+      "detail": "W04 S095 UI panel/page/test source delivered locally at 6ed3e660; source review pending. Wave03 API contract is confirmed, but store/schema/authorization handoff is not yet integrated on main."
     },
     {
       "stage_id": "098",
       "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T03:39:10+02:00",
-      "detail": "Live-grant tri-state policy implementation continues on 3 exact reserved paths. W03 active manager.owned_paths reserves local_identity_repository.dart; W04 restored its one-line edit and requested W03 apply the platform.records.share allowlist or release the path."
+      "updated_at": "2026-12-06T03:42:11+02:00",
+      "detail": "Worker has three-path draft for tri-state row policy, same-executor live grant intersection and regression tests. local_identity_repository.dart is W03-owned; W03 will apply the single permission-key handoff after S078/S079. Source review and shared store wiring pending."
     }
   ],
   "tasks": [
@@ -682,10 +682,10 @@
       "agent_id": "/root/w04_preflight_s095",
       "assignment_at": "2026-12-06T03:36:43+02:00",
       "start_at": "2026-12-06T03:34:48+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-06T03:41:05+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T03:39:10+02:00",
+      "observed_at": "2026-12-06T03:42:11+02:00",
       "base_sha": "86e6eae6a59e94b4ce064294672231eeacb2472c",
       "worktree": "/workspace/Ventio-W04-s095-s098",
       "owned_paths": [
@@ -693,8 +693,14 @@
         "packages/ventio_native_client/test/application_runtime/stage095_record_comments_details_integration_test.dart",
         "packages/ventio_native_client/lib/src/application_runtime/local_record_comments_panel.dart"
       ],
-      "disposition": "ACTIVE_UI_HANDOFF_AUTHORING",
-      "detail": "Panel now uses typed callbacks and page mounts after authorized projection, before attachments; integration test authored. Current main lacks getter until Wave03 applies its promised shared-store operation."
+      "disposition": "DELIVERED_LOCAL_REVIEW_PENDING",
+      "detail": "Page mounts callback-based panel after the fresh authorized projection, after relationships and before attachments. Typed closures bind only module/doctype/record/scope to Wave03-confirmed service. Local UI source/tests delivered; store service not yet on main.",
+      "delivery_sha": "6ed3e66081d5cc4be060ffc0ee68f30266b852ed",
+      "delivery_tree": "71f32b1f9b475a36df90d58bc9eb156e8064e11d",
+      "test_source_refs": [
+        "git:6ed3e66081d5cc4be060ffc0ee68f30266b852ed/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+        "git:6ed3e66081d5cc4be060ffc0ee68f30266b852ed/packages/ventio_native_client/test/application_runtime/stage095_record_comments_details_integration_test.dart"
+      ]
     },
     {
       "task_id": "W04-S098-GRANT-AUTH-003",
@@ -724,21 +730,76 @@
       "agent_id": "/root/w04_preflight_s098",
       "assignment_at": "2026-12-06T03:35:34+02:00",
       "start_at": "2026-12-06T03:36:38+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-06T03:41:08+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T03:39:10+02:00",
+      "observed_at": "2026-12-06T03:42:11+02:00",
       "base_sha": "2e195da77f475863264291e33788343e9cb2c5eb",
       "worktree": "/workspace/Ventio-W04-s086-s087",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
         "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
       ],
-      "disposition": "ACTIVE_SOURCE_HARDENING",
-      "detail": "Reject overflowed chart coordinate ranges and invalid height; author negative/extreme range/height tests. Assess report identity binding without bypassing S084 contract."
+      "disposition": "DELIVERED_LOCAL_REVIEW_PENDING",
+      "detail": "Reject overflowed chart coordinate ranges and invalid height; author negative/extreme range/height tests. Assess report identity binding without bypassing S084 contract.",
+      "delivery_sha": "00a5f1fdff5124478e9c04b5949afbb795cb05ce",
+      "delivery_tree": "bc66ae6df9febcb36b85ca38b5bf1bfc4d4226f7",
+      "source_path": "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
+      "source_sha": "34a89c86ad6ebce4212a4857ca2f670307a51317",
+      "test_source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+      "test_source_sha": "1d67d582b87ee7de2da9083821b0d81d7ab46170"
+    },
+    {
+      "task_id": "W04-S089-REVIEW-002",
+      "attempt": 1,
+      "stage_id": "089",
+      "agent_id": "/root/w04_preflight_s095",
+      "assignment_at": "2026-12-06T03:42:11+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T03:42:11+02:00",
+      "base_sha": "f3cce98660d277477fdd7184f0a1d021797554fa",
+      "owned_paths": [],
+      "disposition": "WAITING_FOR_AGENT_START",
+      "detail": "Read-only review existing S089 serializer against roadmap and current ReportDefinition; no edits/checks."
+    },
+    {
+      "task_id": "W04-S087-CONTRACT-REVIEW-003",
+      "attempt": 1,
+      "stage_id": "087",
+      "agent_id": "/root/w04_preflight_s098",
+      "assignment_at": "2026-12-06T03:42:11+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T03:42:11+02:00",
+      "base_sha": "f3cce98660d277477fdd7184f0a1d021797554fa",
+      "owned_paths": [],
+      "disposition": "WAITING_FOR_AGENT_START",
+      "detail": "Read-only audit S087 gaps versus S083/S084 contracts, propose bounded contract changes and tests; no edits/checks."
     }
   ],
-  "stage_times": {},
+  "stage_times": {
+    "S095-DETAIL-UI-003-FU-001": {
+      "stage_id": "095",
+      "task_id": "W04-S095-DETAIL-UI-003-FU-001",
+      "agent_id": "/root/w04_preflight_s095",
+      "started_at": "2026-12-06T03:34:48+02:00",
+      "ended_at": "2026-12-06T03:41:05+02:00",
+      "duration_seconds": 377
+    },
+    "S086-HARDEN-003": {
+      "stage_id": "086",
+      "task_id": "W04-S086-HARDEN-003",
+      "agent_id": "/root/w04_preflight_s098",
+      "started_at": "2026-12-06T03:36:38+02:00",
+      "ended_at": "2026-12-06T03:41:08+02:00",
+      "duration_seconds": 270
+    }
+  },
   "interruptions": [
     {
       "id": "W04-COMMS-2026-12-06-033114-01",
@@ -777,6 +838,50 @@
         "source_sha": "04cd32db06a7f05d2e6d41de05ed9f6438f64292",
         "source_ref": "https://github.com/abedkilany/Ventio/blob/fef07cb3a86c1cb557c00babcb4506c5d4662197/packages/ventio_native_client/test/application_runtime/stage088_dashboard_builder_test.dart",
         "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S095-UI-PANEL01",
+        "key": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart::panel creates and renders a comment as plain text",
+        "stage_id": "S09",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+        "test_name": "panel creates and renders a comment as plain text",
+        "source_sha": "acf5f44d03d32986f10fc1c077f6a7d7ed29bc5f",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/6ed3e66081d5cc4be060ffc0ee68f30266b852ed/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S095-UI-DETAIL01",
+        "key": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_details_integration_test.dart::authorized record details mounts the store-backed comments panel",
+        "stage_id": "S09",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_details_integration_test.dart",
+        "test_name": "authorized record details mounts the store-backed comments panel",
+        "source_sha": "0fa2a3dbe4c79db6841291c1b3bf7692f48165fd",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/6ed3e66081d5cc4be060ffc0ee68f30266b852ed/packages/ventio_native_client/test/application_runtime/stage095_record_comments_details_integration_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S086-CORE06",
+        "key": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart::S086 rejects identity mismatches and overflowed finite Cartesian ranges",
+        "stage_id": "S08",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "test_name": "S086 rejects identity mismatches and overflowed finite Cartesian ranges",
+        "source_sha": "1d67d582b87ee7de2da9083821b0d81d7ab46170",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/00a5f1fdff5124478e9c04b5949afbb795cb05ce/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S086-UI06",
+        "key": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart::S086 renders negative values and enforces finite chart height bounds",
+        "stage_id": "S08",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "test_name": "S086 renders negative values and enforces finite chart height bounds",
+        "source_sha": "1d67d582b87ee7de2da9083821b0d81d7ab46170",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/00a5f1fdff5124478e9c04b5949afbb795cb05ce/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "new_or_materially_updated": true
       }
     ]
   },
@@ -791,6 +896,26 @@
         "case_id": "S088-UI02",
         "status": "NOT_RUN",
         "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S095-UI-PANEL01",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S095-UI-DETAIL01",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S086-CORE06",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S086-UI06",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
       }
     ]
   },
@@ -801,9 +926,7 @@
       "paths": [
         "packages/ventio_native_client/lib/src/records/local_record_comment_models.dart",
         "packages/ventio_native_client/lib/src/records/local_record_comment_repository.dart",
-        "packages/ventio_native_client/lib/src/application_runtime/local_record_comments_panel.dart",
-        "packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
-        "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
+        "packages/ventio_native_client/test/records/stage095_record_comments_test.dart"
       ],
       "state": "ACTIVE"
     },
