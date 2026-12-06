@@ -69,21 +69,42 @@ def main():
     data=json.loads(DATA.read_text(encoding="utf-8"))
     cfg=json.loads(CONFIG.read_text(encoding="utf-8"))
     report=git("log","-1","--format=%H","HEAD","--",PATH)
-    require(SHA.fullmatch(report),"Missing immutable secondary report")
-    ledger=json.loads(git("show",report+":"+PATH))
-    candidate=ledger["candidate"]
-    subprocess.run(["git","merge-base","--is-ancestor",candidate["sha"],"HEAD"],cwd=ROOT,check=True)
-    require(git("rev-parse",candidate["sha"]+"^{tree}")==candidate["tree"],"Secondary candidate tree mismatch")
-    # Use exactly the validated revision selected by the primary projector.
-    registry=data["project_state"]
-    result=project_secondary(data,cfg,ledger,report,registry)
+    registry=data["project_state"]  # Same validated revision as primary.
+    try:
+        require(SHA.fullmatch(report),"Missing immutable secondary report")
+        ledger=json.loads(git("show",report+":"+PATH))
+        candidate=ledger["candidate"]
+        subprocess.run(["git","merge-base","--is-ancestor",candidate["sha"],"HEAD"],cwd=ROOT,check=True)
+        require(git("rev-parse",candidate["sha"]+"^{tree}")==candidate["tree"],"Secondary candidate tree mismatch")
+        result=project_secondary(copy.deepcopy(data),cfg,ledger,report,registry)
+        result["secondary_report_projection"]={"status":"current","report":report,"error":None}
+    except (ValueError, KeyError, TypeError, AttributeError, OSError, RuntimeError, subprocess.CalledProcessError) as exc:
+        old=data.get("secondary_view")
+        if not old or old["wave_id"]!=cfg["wave_id"] or old["stage_ids"]!=cfg["stage_ids"] or not old.get("telemetry",{}).get("ledger"):
+            raise
+        # Preserve the last validated checkpoint; only registry-backed delivery
+        # may change independently of this rejected report.
+        work=copy.deepcopy(data)
+        work["owner_view"]=copy.deepcopy(old)
+        work["active_stage"]=old["current_stage"]
+        apply_registry(work,registry,data["project_state"])
+        finalize_active_projection(work,old["telemetry"]["ledger"],old["report_commit"],cfg,report_subdir="team04/")
+        validate(work)
+        result=data
+        result["stages"]=work["stages"]
+        result["secondary_view"]=work["owner_view"]
+        key="wave"+cfg["wave_id"][-2:]+"_coordinator"
+        result["workers"][key]=work["workers"][key]
+        result["secondary_report_projection"]={"status":"cached","report":old["report_commit"],"rejected_report":report,"error":str(exc)}
+        print("::warning::Secondary report held at last validated checkpoint: "+str(exc))
+        validate(result)
     # The active concurrent directive is independent of the reports acknowledging it.
     import re
     directives=(ROOT/"docs/management/mission/LEAD_DIRECTIVES.md").read_text(encoding="utf-8")
     ids=re.findall(r"^## (D-PAR-\d+)\s+—",directives,re.M)
     result["concurrent_directive"]=ids[-1] if ids else None
     write_atomically(DATA,json.dumps(result,ensure_ascii=False,indent=2)+"\n")
-    print("Secondary team projected from "+report)
+    print("Secondary team projected from "+result["secondary_view"]["report_commit"])
 
 if __name__=="__main__":
     main()
