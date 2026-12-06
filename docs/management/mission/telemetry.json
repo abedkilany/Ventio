@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T10:06:35+02:00",
+  "updated_at": "2026-12-06T10:08:47+02:00",
   "candidate": {
-    "sha": "42418d2c6befd613379f701954f198930e9c53f8",
-    "tree": "693d16fd8fe080bd5175c5e7edd3234256eaaae9"
+    "sha": "b30cac462285aa768c06b3476c13744ffef2e8dd",
+    "tree": "51ffa11313a41bfa200bad3eee7b9549bf42cb94"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "42418d2c6befd613379f701954f198930e9c53f8",
-    "candidate_tree": "693d16fd8fe080bd5175c5e7edd3234256eaaae9",
+    "candidate_sha": "b30cac462285aa768c06b3476c13744ffef2e8dd",
+    "candidate_tree": "51ffa11313a41bfa200bad3eee7b9549bf42cb94",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T10:06:35+02:00",
+    "as_of": "2026-12-06T10:08:47+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T10:06:35+02:00",
-      "latest_progress": "Repaired and republishing the complete telemetry file after discovering the main-branch copy was truncated at publication; latest observed main 42418d2c6befd613379f701954f198930e9c53f8/693d16fd8fe080bd5175c5e7edd3234256eaaae9. B's production handler/retry task remains active from 09:54:53; C regression reservation and A's S080 review are present. No product checks ran.",
+      "observed_at": "2026-12-06T10:08:47+02:00",
+      "latest_progress": "Complete telemetry checkpoint restored on main 4730ae; main has since advanced to b30cac462285aa768c06b3476c13744ffef2e8dd/51ffa11313a41bfa200bad3eee7b9549bf42cb94. Path ownership published before assignment: A receives S080 target adapter/tests; B retains S078 event binding/production composition; C adds dedicated S078/S079 regressions. Root owns narrow S083 metadata handoff. No checks run.",
       "task_ar": "أوصل مساري S076/S077 إلى واجهات S072 المعتمدة، وأراجع العقد الشرطي؛ الاختبارات غير مشغلة.",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/workflows/local_workflow_repository.dart",
@@ -53,21 +53,24 @@
       {
         "slot": 1,
         "id": "/root/wave03_preflight_a",
-        "status": "WAITING",
-        "task_id": "W03-S080-TARGET-ACCESS-REVIEW-084",
+        "status": "ACTIVE",
+        "task_id": "W03-S080-WORKFLOW-TARGET-RESOLVER-088",
         "attempt": 1,
         "stage": "080",
-        "started_at": "2026-12-06T09:48:26+02:00",
+        "started_at": "2026-12-06T10:08:47+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T10:00:59+02:00",
-        "task_ar": "مراجعة S080 مكتملة؛ نتيجة: يلزم resolver لسير العمل ودمج LocalExtensionStore قبل التسليم.",
+        "observed_at": "2026-12-06T10:08:47+02:00",
+        "task_ar": "تنفيذ resolver آمن لربط مهام S080 بسجل سير العمل الحالي، مع اختبار مصدر للتحقق من تحديث النسخة والصلاحية.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "S080 read-only review completed 09:48:26–09:51:13 Beirut; record-target path is authorized, workflow targets fail closed and store wiring is missing. Awaiting implementation assignment after resolver interface is available.",
-        "owned_paths": [],
+        "latest_progress": "Assigned exact adapter/test paths after read-only S080 review; root owns transaction-bound repository resolver path. Tests remain NOT_RUN.",
+        "owned_paths": [
+          "packages/ventio_native_client/lib/src/tasks/local_task_target_access_adapter.dart",
+          "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart"
+        ],
         "delivery_at": null,
         "delivery_sha": null,
         "assignment_at": "2026-12-06T09:38:31+02:00"
@@ -113,25 +116,26 @@
       {
         "slot": 3,
         "id": "/root/wave03_preflight_c",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W03-S078-JOB-BOUNDED-REGRESSIONS-001",
         "attempt": 1,
         "stage": "078",
-        "started_at": null,
+        "started_at": "2026-12-06T10:08:47+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T10:00:59+02:00",
-        "latest_progress": "Exact two new test-only paths reserved after Wave04 confirmed no claim at #41 comment 7453884483; awaiting start acknowledgment. Tests NOT_RUN.",
-        "task_ar": "مراجعة S075 مكتملة؛ بانتظار تعيين مستقل بعد توثيق فجوات التوصيل.",
+        "observed_at": "2026-12-06T10:08:47+02:00",
+        "latest_progress": "Beginning reserved S078 foreground/unknown-handler regressions; S079 recovery regression path additionally reserved under task W03-S079-SCHEDULER-REGRESSIONS-089. No checks run.",
+        "task_ar": "إضافة اختبارات مصدرية مستقلة لفجوات worker والـforeground في S078، ثم اختبار استعادة وجدولة S079 بمسار محجوز منفصل. لا تشغيل.",
         "worktree": "/workspace/w03-s080-s081",
         "branch": "wave03-s080-s081",
         "delivery_at": null,
         "delivery_sha": null,
         "owned_paths": [
           "packages/ventio_native_client/test/jobs/stage078_local_job_foreground_runner_test.dart",
-          "packages/ventio_native_client/test/jobs/stage078_local_job_worker_test.dart"
+          "packages/ventio_native_client/test/jobs/stage078_local_job_worker_test.dart",
+          "packages/ventio_native_client/test/jobs/stage079_local_job_scheduler_recovery_test.dart"
         ],
         "assignment_at": "2026-12-06T10:00:59+02:00"
       }
@@ -143,8 +147,8 @@
       "requested_at": null,
       "message_ar": null
     },
-    "current_summary_ar": "أُصلح سجل telemetry المنشور بعد اكتشاف بتره، ويجري استبداله بنسخة محلية كاملة. main المرصود 42418d2c/693d16fd. B ينفذ S078، ومراجعة C حدّدت فجوتي الربط والتسوية. لم تُشغّل اختبارات أو بناء. التقدم المسجل 77/99 والقبول 55/99.",
-    "next_step_ar": "إتمام نشر checkpoint كامل واستعادة cadence؛ استئناف تنفيذ B وA وC على المسارات المحجوزة؛ root ينجز تكامل S076/S077؛ توثيق ومراجعة ودمج المراحل حسب التبعيات. لا تشغيل ولا Wave05.",
+    "current_summary_ar": "تمت استعادة checkpoint الكامل، ثم حُجزت مسارات S080 للـadapter واختبارات المصدر قبل تكليف A، ومسار مستقل لاختبار استعادة S079 لدى C. B يواصل توصيل S075 event-bound إلى وظائف S078 وسياسة retry/dead-letter. main عند b30cac46؛ الإنجاز 77/99 والقبول 55/99، بلا اختبارات أو بناء.",
+    "next_step_ar": "root يضيف شرط BOOLEAN_CONDITION_ONLY وربط S072، ويطوّر transaction-bound workflow reference resolver. A ينفذ S080 adapter؛ B ينفذ S078/S079؛ C يكتب regressions لـS078/S079. بعد التسليم: مراجعة مستقلّة، دمج على main، ثم registry. لا Wave05.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -210,12 +214,12 @@
     "observation_kind": "COORDINATOR_CROSS_TEAM_PATH_CLAIMS",
     "mission_activity": {
       "disposition": "IMPLEMENTATION_ACTIVE",
-      "latest_main": "42418d2c6befd613379f701954f198930e9c53f8",
-      "candidate_sha": "42418d2c6befd613379f701954f198930e9c53f8",
+      "latest_main": "b30cac462285aa768c06b3476c13744ffef2e8dd",
+      "candidate_sha": "b30cac462285aa768c06b3476c13744ffef2e8dd",
       "published_issue_comment": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7454072407",
       "central_progress": "77/99",
       "accepted": "55/99",
-      "candidate_tree": "693d16fd8fe080bd5175c5e7edd3234256eaaae9"
+      "candidate_tree": "51ffa11313a41bfa200bad3eee7b9549bf42cb94"
     },
     "selected_concurrency": 4,
     "candidate": {
@@ -224,7 +228,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T10:06:35+02:00",
+      "checked_at": "2026-12-06T10:08:47+02:00",
       "open_requests": [
         {
           "id": "W03-S084-PROJECTION-SIGNATURE-040",
@@ -350,7 +354,7 @@
           "id": "W04-S085-CROSS-APP-AGGREGATE-ADAPTER-001",
           "from": "Wave04",
           "to": "Wave03",
-          "status": "ACKNOWLEDGED_W03_SINGLE_WRITER_PLAN_PENDING",
+          "status": "W03_DECISION_READY_POSTING",
           "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7454033030"
         }
       ],
@@ -601,7 +605,7 @@
         "state": "ACTIVE"
       }
     ],
-    "observed_at": "2026-12-06T10:06:35+02:00",
+    "observed_at": "2026-12-06T10:08:47+02:00",
     "tasks": [
       {
         "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
@@ -3288,6 +3292,43 @@
       ],
       "disposition": "ACTIVE_API_RECONCILIATION",
       "evidence": "D-PAR-009 transfer from A published; B now owns the reviewed nine source/test paths plus existing S075 and composition paths. Implement durable binding and retry/terminal behavior per #41 comment 7454066787."
+    },
+    {
+      "task_id": "W03-S080-WORKFLOW-TARGET-RESOLVER-088",
+      "attempt": 1,
+      "stage_id": "080",
+      "agent_id": "/root/wave03_preflight_a",
+      "assignment_at": "2026-12-06T10:08:47+02:00",
+      "start_at": "2026-12-06T10:08:47+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "candidate_sha": "b30cac462285aa768c06b3476c13744ffef2e8dd",
+      "candidate_tree": "51ffa11313a41bfa200bad3eee7b9549bf42cb94",
+      "disposition": "ACTIVE_IMPLEMENTATION",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/tasks/local_task_target_access_adapter.dart",
+        "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart"
+      ],
+      "notes": "Read-only review found record target checks sound; workflow target resolution needs same-transaction latest-ref resolver owned by root. No tests run."
+    },
+    {
+      "task_id": "W03-S079-SCHEDULER-REGRESSIONS-089",
+      "attempt": 1,
+      "stage_id": "079",
+      "agent_id": "/root/wave03_preflight_c",
+      "assignment_at": "2026-12-06T10:08:47+02:00",
+      "start_at": "2026-12-06T10:08:47+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "candidate_sha": "b30cac462285aa768c06b3476c13744ffef2e8dd",
+      "candidate_tree": "51ffa11313a41bfa200bad3eee7b9549bf42cb94",
+      "disposition": "ACTIVE_TEST_SOURCE_AUTHORING",
+      "owned_paths": [
+        "packages/ventio_native_client/test/jobs/stage079_local_job_scheduler_recovery_test.dart"
+      ],
+      "notes": "Distinct S079 scheduler recovery/lease regression source; no execution."
     }
   ],
   "stage_times": {
@@ -4830,6 +4871,25 @@
       ],
       "state": "ACTIVE",
       "reason": "A released exact isolated source paths after review; B is the single integration writer on fresh main for the reviewed fa4ae6f/tree 6cd78473 modules and production handler wiring."
+    },
+    {
+      "task_id": "W03-S080-WORKFLOW-TARGET-RESOLVER-088",
+      "stage_id": "080",
+      "paths": [
+        "packages/ventio_native_client/lib/src/tasks/local_task_target_access_adapter.dart",
+        "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart"
+      ],
+      "state": "ACTIVE",
+      "reason": "Exact paths were released from prior review claim; fresh W03/W04 checkpoint review found no other active owner. Root owns local_workflow_repository.dart resolver implementation."
+    },
+    {
+      "task_id": "W03-S079-SCHEDULER-REGRESSIONS-089",
+      "stage_id": "079",
+      "paths": [
+        "packages/ventio_native_client/test/jobs/stage079_local_job_scheduler_recovery_test.dart"
+      ],
+      "state": "ACTIVE",
+      "reason": "New exact S079 recovery regression path; fresh claims show no overlap with B scheduler implementation/test path."
     }
   ],
   "test_inventory_summary": {
