@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T07:42:50+02:00",
+  "updated_at": "2026-12-06T07:45:30+02:00",
   "candidate": {
     "sha": "bb38d932cd7aa10af52b41a15f845b1dfc291283",
     "tree": "e7118320df082e79e9ece0ec50f52782d0f8fe0d"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:42:50+02:00",
+    "as_of": "2026-12-06T07:45:30+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T06:53:53+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:42:50+02:00",
-      "latest_progress": "A بدأ إضافة حالات legacy/partial-pair لـS076 action refs (059) على worktree معزول؛ B صححت هدف S077 بعد اكتشاف أن 8c60 telemetry-only وتراجع الآن مسودة 0ab1cb؛ C بدأ تصحيح scheduler S079 (060) على main حديث. لا تشغيل.",
+      "observed_at": "2026-12-06T07:45:30+02:00",
+      "latest_progress": "A سلّم Core06 محلياً على worktree إعادة تأسيسها على main: commit 5b0e7e5 action refs + aaf484b test legacy/partial pair، 1m30، بلا تشغيل. B صحح target 077 (8c60 telemetry-only) ويتابع مراجعة التنفيذ 0ab1cb. C وجد أن baseline scheduler غير موجود على main؛ وجّهته لمراجعة 488825 read-only وتحديد إمكان النقل لاحقاً. أضفت تغطية typed bool وAggregateDecimal لمسودة الصفحة؛ لا تشغيل.",
       "task_ar": "مراجعة projection المعتمد ثم تمرير filters المعلنة وعرض detail/summary عبر read mask الحالي، وإضافة regressions للصفحة.",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
@@ -48,7 +48,7 @@
       {
         "slot": 1,
         "id": "/root/wave03_preflight_a",
-        "status": "ACTIVE",
+        "status": "WAITING",
         "task_id": "W03-S076-ACTION-TESTS-059",
         "attempt": 1,
         "stage": "076",
@@ -57,11 +57,11 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:42:50+02:00",
+        "observed_at": "2026-12-06T07:45:30+02:00",
         "task_ar": "نقل فحوص الهوية والصلاحية العامة قبل استعلام instance لتقليل إفشاء وجود المعرف؛ بلا تشغيل.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "بدأ تعديل اختبار Core لJSON قديم ورفض الزوج الجزئي action refs على worktree معزول، بعد التأكد من عدم تغير المسار على main؛ بلا تشغيل.",
+        "latest_progress": "سلّمت 5b0e7e5 action ref source ثم aaf484b Core06 يغطي legacy JSON ورفض الزوج الجزئي؛ 1m30، local only وNOT_RUN.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T07:32:19+02:00",
         "delivery_sha": "82c8cebd8a71ae7e8eeb35ab04ab657a8491d4b7"
@@ -78,9 +78,9 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:42:50+02:00",
+        "observed_at": "2026-12-06T07:45:30+02:00",
         "task_ar": "مراجعة مستقلة لمسودة page/projector والاختبارات المصدرية دون تشغيل.",
-        "latest_progress": "اكتشفت أن 8c60ff8 يغير telemetry فقط؛ صححت الهدف لمراجعة مصدر approval من commit 0ab1cb457943d48cfdc2ee24cb0c72bb634f9def على base ca718512، دون تعديل أو تشغيل.",
+        "latest_progress": "حوّلت المراجعة من 8c60 telemetry-only إلى تطبيق approval في 0ab1cb؛ تعمل الآن على المصدر الصحيح، دون تعديل أو تشغيل.",
         "owned_paths": [
           "packages/ventio_core/test/stage077_approval_policy_test.dart"
         ],
@@ -99,8 +99,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:42:50+02:00",
-        "latest_progress": "يؤكد fresh base 8af951f6 ويقارن إصلاح 488825ff قبل صياغة patch scheduler portable ضمن المسارات المحجوزة؛ دون تشغيل.",
+        "observed_at": "2026-12-06T07:45:30+02:00",
+        "latest_progress": "مسودة 488825ff تتضمن إصلاحي replace/cancel لكن ملفات S079 غير موجودة على main؛ تم تصحيح المهمة إلى مراجعة read-only والتوصية بتأجيل النقل إلى ما بعد S078.",
         "task_ar": "كتابة تصحيح adapter الإنتاجي واختبار LocalExtensionStore.tasks على المسارين المحجوزين؛ workflow target يعتمد S076.",
         "worktree": "/workspace/w03-s080-s081",
         "branch": "wave03-s080-s081",
@@ -119,8 +119,8 @@
       "requested_at": "2026-12-06T07:40:28+02:00",
       "message_ar": "حدّثت Lead في issue #41 comments 7452448069 و7452449021 بطلب تحديد مسار/مالك transaction-aware S072 لـS076، وحسم ما إذا كان handler injection كافياً لـS078 أو تحديد نوع job محلي محدد. القرار يحدد إكمال S076/S077 وS078–S081."
     },
-    "current_summary_ar": "على main عند 8af951f6، السجل 24 event وWave03 لديه تسليمان فقط S082/S083 (77/99 إجمالاً، قبول 55/99). Lead لم يرد بعد على قراري S076/S078 في #41. أُسندت مهام منفصلة: A تكمل تغطية عقد action refs لـS076؛ B تراجع مصدر S077 الحقيقي من 0ab1cb لا commit telemetry؛ C تصلح regression مستقل في S079 دون ادعاء التسليم قبل S078.",
-    "next_step_ar": "مراجعة وتسليم تسليمات A/B/C على مصدر main حديث، مع الاستمرار في الأجزاء المستقلة فقط. لا تعدّل المسارات المقيدة من Wave04، ولا تتجاوز تبعيات S076/S078، واكتب الاختبارات دون تشغيلها. بعد حسم القرارين أو استقرار المصدر، أكمل إغلاق المهمة دون إطلاق موجة لاحقة.",
+    "current_summary_ar": "الـmain الآن aab44ccc، registry 24؛ موجة03 سلّمت S082/S083 فقط (77/99 إجمالي) مع 55/99 accepted. مسار S076 لديه action refs + اختبارات legacy محلية غير مدمجة، وnative action execution يبقى معلقاً على قرار #41. S077 review مستمرة على source 0ab1cb الصحيح؛ S078 decision مفتوح، ما يمنع تسجيل S079–S081.",
+    "next_step_ar": "استكمال مراجعة المصدر لـS077 وS079، فحص تسليم A ثم إدخاله بشكل آمن إذا سمحت المسارات والتبعيات. إكمال test-source للصفحة ثم مراجعتها وإدخال handoff؛ لا registry لـS084، ولا تشغيل لأي اختبار أو فحص.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -168,7 +168,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T07:42:50+02:00",
+      "checked_at": "2026-12-06T07:45:30+02:00",
       "open_requests": [
         {
           "id": "W03-S084-PROJECTION-SIGNATURE-040",
@@ -750,8 +750,8 @@
     {
       "stage_id": "076",
       "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T07:17:36+02:00",
-      "detail": "Core workflow contract integrated; native authorization fixes delivered locally in 0031ba2c plus 7b59421c ordering correction. Independent review 052 active. Action metadata/action/condition adapters, Store migration/composition and exact S072 executor contract remain incomplete. Tests NOT_RUN."
+      "updated_at": "2026-12-06T07:45:30+02:00",
+      "detail": "ActionGraph reference serialization plus CORE06 legacy/partial-pair tests are locally authored on fresh-main-based worker commits 5b0e7e5/aaf484b; no native action executor/store wiring. S072 transaction-aware API decision still open with Lead. Tests NOT_RUN."
     },
     {
       "stage_id": "077",
@@ -768,8 +768,8 @@
     {
       "stage_id": "079",
       "status": "BLOCKED",
-      "updated_at": "2026-12-06T06:36:30+02:00",
-      "detail": "A found scheduler replace leaves stale READY/LEASED work and completed one-time cancel fails to suppress queued occurrence; fixes are on separate commits f3fc95de/488825ff. Store migration/auth/lifecycle integration absent, and S079 remains gated on S078 registry event. Tests NOT_RUN."
+      "updated_at": "2026-12-06T07:45:30+02:00",
+      "detail": "Candidate 488825ff includes replace/cancel correction, but main has no scheduler baseline files, and S078 has no registry delivery. C reviewing the isolated candidate only; no direct transplant or delivery. Tests NOT_RUN."
     },
     {
       "stage_id": "080",
@@ -2309,16 +2309,19 @@
       "agent_id": "/root/wave03_preflight_a",
       "assignment_at": null,
       "start_at": "2026-12-06T07:42:35+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-06T07:44:05+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T07:42:50+02:00",
+      "observed_at": "2026-12-06T07:45:30+02:00",
       "base_sha": "8af951f65aeecf127bc19e02152394b53a23027b",
       "owned_paths": [
         "packages/ventio_core/test/stage076_workflow_contract_test.dart"
       ],
-      "disposition": "IMPLEMENTING_TEST_SOURCE_ONLY",
-      "task_ar": "إضافة حالات source legacy JSON بلا action refs ورفض كل actionGraphId/version غير المقترن؛ لا تشغيل."
+      "disposition": "LOCAL_SOURCE_DELIVERED_NOT_INTEGRATED",
+      "task_ar": "إضافة حالات source legacy JSON بلا action refs ورفض كل actionGraphId/version غير المقترن؛ لا تشغيل.",
+      "delivery_sha": "aaf484b0ae7aa58887add3fa0bd99137e4732abb",
+      "candidate_tree": "1f7512806e52f84a355a22ccf0522c71303b1f42",
+      "evidence": "Action refs source commit 5b0e7e550745ddef2a769e339d09ce6094afe161 rebased on 8af951f6; follow-up adds CORE06 legacy JSON omission and partial-pair rejection; tests NOT_RUN."
     },
     {
       "task_id": "W03-S077-AUTH-REVIEW-058",
@@ -2330,11 +2333,11 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T07:42:50+02:00",
+      "observed_at": "2026-12-06T07:45:30+02:00",
       "base_sha": "ca718512",
       "owned_paths": [],
       "disposition": "READ_ONLY_REVIEW_ACTIVE",
-      "task_ar": "مراجعة تنفيذ approval الفعلي من المسودة 0ab1cb؛ لا تعديل أو فحوص."
+      "task_ar": "مراجعة المصدر الفعلي لapproval من 0ab1cb؛ commit 8c60 telemetry-only، بلا edits أو checks."
     },
     {
       "task_id": "W03-S079-SCHEDULER-REPAIR-060",
@@ -2346,15 +2349,15 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T07:42:50+02:00",
+      "observed_at": "2026-12-06T07:45:30+02:00",
       "base_sha": "8af951f65aeecf127bc19e02152394b53a23027b",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/jobs/local_job_schedule_schema.dart",
         "packages/ventio_native_client/lib/src/jobs/local_job_scheduler.dart",
         "packages/ventio_native_client/test/jobs/stage079_local_job_scheduler_test.dart"
       ],
-      "disposition": "IMPLEMENTING_SCHEDULER_FIX_LOCAL",
-      "task_ar": "تصحيح stale READY/LEASED عند replace/cancel بمسارات S079 المحجوزة; no stage delivery until S078."
+      "disposition": "READ_ONLY_REVIEW_ACTIVE",
+      "task_ar": "مراجعة candidate S079 488825ff على مسودة المصدر؛ main لا يحتوي baseline الملفات، لا تعديلات ولا نقل إلى حين S078."
     }
   ],
   "stage_times": {},
