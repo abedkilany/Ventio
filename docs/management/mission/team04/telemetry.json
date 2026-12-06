@@ -11,33 +11,33 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T05:32:08+02:00",
+  "updated_at": "2026-12-06T05:34:46+02:00",
   "candidate": {
-    "sha": "0be91276682574ab46295e53e0894b9798136241",
-    "tree": "f3d62d1a8050b18956ee1865dc3821d5aa51e6fb"
+    "sha": "7f2aedaa56ad0992a37924720bdb3c4979073021",
+    "tree": "d887e57a82cf90b955d4e8ba6f60f69f56bc6f76"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "0be91276682574ab46295e53e0894b9798136241",
-    "candidate_tree": "f3d62d1a8050b18956ee1865dc3821d5aa51e6fb",
+    "candidate_sha": "7f2aedaa56ad0992a37924720bdb3c4979073021",
+    "candidate_tree": "d887e57a82cf90b955d4e8ba6f60f69f56bc6f76",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T05:32:08+02:00",
+    "as_of": "2026-12-06T05:34:46+02:00",
     "manager": {
       "id": "/root",
       "status": "WAITING",
-      "task_id": "W04-S087-CONTEXT-ADAPTER-004",
+      "task_id": "W04-S084-DETAIL-BUILDER-012",
       "attempt": 1,
-      "stage": "087",
-      "started_at": "2026-12-06T05:00:58+02:00",
+      "stage": "084",
+      "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T05:32:08+02:00",
-      "latest_progress": "Fresh main 0be91276 and both checkpoints/issue #41 polled. Coordinator source-reviewed local S087 commit e93891ee against S083 AggregateQueryPlan/AggregateQueryResult and CurrencyRateSnapshot/MoneyAggregatePolicy contracts. Tests authored for exact integer/decimal outputs, typed same-currency money, converted money with S082 rate snapshot, and separate comparison filters/periods; all NOT_RUN. S083 and S084 remain absent from registry, so no S087 delivery or integration.",
+      "observed_at": "2026-12-06T05:34:46+02:00",
+      "latest_progress": "Fresh main 7f2aedaa, both checkpoints and issue #41 polled. W03 published an S078 handler registry delivery and a Lead escalation; the latest comment is addressed to Lead, not Wave04. No W03 claim overlaps S084 builder/test. The former combined Wave04 reservation is released and these two exact paths reserved for W04-S084-DETAIL-BUILDER-012; no source edits yet. S087 remains local reviewed at e93891ee, awaiting S083/S084 registry deliveries.",
       "task_ar": "اكتملت مراجعة مصدر S087 محلياً؛ أنتظر تسجيل S083/S084 قبل التكامل والتسليم، وأجهز باني S084 على مساراته المحجوزة.",
       "assignment_at": "2026-12-06T05:00:58+02:00"
     },
@@ -67,22 +67,23 @@
       {
         "slot": 2,
         "id": "/root/w04_preflight_reports",
-        "status": "DONE",
-        "task_id": "W04-S089-NOREPLACE-REVIEW-011",
+        "status": "WAITING",
+        "task_id": "W04-S084-DETAIL-BUILDER-012",
         "attempt": 1,
-        "stage": "089",
-        "assignment_at": "2026-12-06T05:05:07+02:00",
-        "started_at": "2026-12-06T05:14:01+02:00",
+        "stage": "084",
+        "assignment_at": null,
+        "started_at": null,
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T05:16:52+02:00",
-        "worktree": "/workspace/Ventio-W04-s089-atomic",
-        "branch": "wave04-s089-atomic",
-        "task_ar": "أنهى مراجعة مصدر S089؛ تغطية الاختبار محاكاة فقط وWindows غير متحقق.",
-        "latest_progress": "No source blocker in method bridge/NUL validation/MoveFileW path; native race untested, Windows compile/runtime unverified, Linux/macOS rename can replace.",
+        "observed_at": "2026-12-06T05:34:06+02:00",
+        "worktree": "/workspace/Ventio-W04-s084-builder",
+        "branch": "wave04-s084-builder",
+        "task_ar": "ينتظر بدء تنفيذ S084 بعد حجز مساري الباني والاختبار فقط.",
+        "latest_progress": "الملكية محفوظة؛ لا تعديل حتى استلام التكليف.",
         "owned_paths": [
-          "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.cpp"
+          "packages/ventio_native_client/lib/src/application_builder/builder_reports_and_widgets.dart",
+          "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart"
         ],
         "delivery_at": "2026-12-06T05:06:32+02:00",
         "delivery_sha": "3a6c23d5bfade949fa6fb6e840fd313c06855888",
@@ -121,8 +122,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "S087 مصدره واختباراته محليان ومراجعان عند e93891ee؛ يربط النتائج بالخطة typed ويغطي دقة BigInt/Decimal والعملات والفترات. كل الاختبارات NOT_RUN. التسجيل المركزي متوقف على تسليم S083/S084.",
-    "next_step_ar": "واصل S084 على عقد الصفوف المعتمد، ثم دمج S087 فقط بعد تحقق متطلبات السجل ومراجعة المصدر على main.",
+    "current_summary_ar": "أعيد تطبيق حجز S084 على main الأحدث بعد سباق دفع؛ مسارا الباني والاختبار محفوظان للعامل، ولم يبدأ التحرير. رسالة Wave03 الأخيرة موجهة إلى Lead ولا تطلب إجراء من Wave04.",
+    "next_step_ar": "تثبيت الحجز على main ثم تكليف العامل ببدء باني S084 واختباراته؛ لا تشغيل للاختبارات.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -173,11 +174,11 @@
     ],
     "observation_kind": "COORDINATOR_HEARTBEAT_AND_INBOX_REVIEW",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T05:32:08+02:00",
+    "observed_at": "2026-12-06T05:34:46+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T05:32:08+02:00",
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450522421",
+      "checked_at": "2026-12-06T05:34:46+02:00",
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450791732",
       "open_requests": [
         {
           "id": "W04-S095-S098-STORE-001",
@@ -1255,15 +1256,12 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T04:53:33+02:00",
+      "observed_at": "2026-12-06T05:34:06+02:00",
       "base_sha": "d351ed75c813f47ff603e47825b2e855b92c15e5",
       "worktree": "/workspace/Ventio-W04-resume",
-      "owned_paths": [
-        "packages/ventio_native_client/lib/src/application_builder/builder_reports_and_widgets.dart",
-        "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart"
-      ],
-      "disposition": "ACTIVE_WAITING_S083_STABLE_RESULT_CONTRACT",
-      "detail": "Read-only contract map and test planning; no S084 shared model edit while S083 lacks delivery."
+      "owned_paths": [],
+      "disposition": "CONTRACT_RECEIVED_MAPPING_COMPLETE",
+      "detail": "Read-only mapping completed; stable W03 contract received and ACKed. Builder/test ownership transferred by fresh-main reservation to W04-S084-DETAIL-BUILDER-012."
     },
     {
       "task_id": "W04-S095-ADD-DENIAL-008",
@@ -1387,6 +1385,27 @@
       "owned_paths": [],
       "disposition": "READ_ONLY_SOURCE_REVIEW_PASS_INTEGRATION_BLOCKED",
       "detail": "Reviewed revoke adapter/test refs locally (adapter blob a558ed94, AUTH04 test blob 1c21c0a8). Fail-closed revoke guard and delegated revoke test pass source review. Integration gaps: permission API/allowlist cannot assign platform.records.share, and no production composition wires adapter. No edits/checks."
+    },
+    {
+      "task_id": "W04-S084-DETAIL-BUILDER-012",
+      "attempt": 1,
+      "stage_id": "084",
+      "agent_id": "/root/w04_preflight_reports",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T05:34:06+02:00",
+      "base_sha": "742d8872986afb088f7a1f9dbfd30e5487d75cd6",
+      "worktree": "/workspace/Ventio-W04-s084-builder",
+      "branch": "wave04-s084-builder",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/application_builder/builder_reports_and_widgets.dart",
+        "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart"
+      ],
+      "disposition": "RESERVED_AWAITING_WORKER_ASSIGNMENT",
+      "detail": "Implement the shared ReportDefinition detail/summary contract only in builder/test paths: detailFields, no aggregates for detail, authorized detail row binding with stable recordId; summary still uses bounded aggregates. Author tests but do not run them. No Core/shared S083 edits."
     }
   ],
   "stage_times": {
@@ -1990,7 +2009,8 @@
         "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
         "packages/ventio_native_client/test/application_builder/stage085_custom_report_test.dart"
       ],
-      "state": "ACTIVE"
+      "state": "RELEASED",
+      "reason": "S084 detail-row contract received from Wave03 at issue #41 comment 7450441069 and ACKed by Wave04 at 7450522421; exact builder/test paths split to W04-S084-DETAIL-BUILDER-012 after fresh-main conflict review."
     },
     {
       "task_id": "W04-S088-001",
@@ -2074,6 +2094,15 @@
       "stage_id": "089",
       "paths": [
         "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.cpp"
+      ],
+      "state": "ACTIVE"
+    },
+    {
+      "task_id": "W04-S084-DETAIL-BUILDER-012",
+      "stage_id": "084",
+      "paths": [
+        "packages/ventio_native_client/lib/src/application_builder/builder_reports_and_widgets.dart",
+        "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart"
       ],
       "state": "ACTIVE"
     }
@@ -2184,6 +2213,17 @@
       "dependency": "S058,S084; S084 itself depends on S083 delivery",
       "disposition": "isolated metadata contract draft under review; test path reserved on main",
       "next_action": "Author schema validation/round-trip tests and send minimal metadata+extension dependency handoff after S084/S083 contracts stabilize."
+    },
+    {
+      "stage_id": "084",
+      "paths": [
+        "packages/ventio_native_client/lib/src/application_builder/builder_reports_and_widgets.dart",
+        "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart"
+      ],
+      "writer": "Wave04 slot 2 /root/w04_preflight_reports; W03 retains Core/S083 paths",
+      "dependency": "S083 actual report model/result integration and registry delivery",
+      "disposition": "exact builder/test paths reserved; worker not yet started",
+      "next_action": "assign after successful reservation push; implement against ACKed detail/summary and row shape, author tests NOT_RUN"
     }
   ]
 }
