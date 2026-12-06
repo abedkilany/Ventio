@@ -1186,6 +1186,17 @@ class LocalRecordRepository
     _beforeCommitLifecycleHandler = handler;
   }
 
+  void _requireWorkflowTransactionAuthorizationBoundary() {
+    if (!_enforceLocalIdentity ||
+        _permissions == null ||
+        fieldPermissions is! LocalRecordFieldTransactionPermissionPort) {
+      throw const ExtensionStoreException(
+        'WORKFLOW_AUTHORIZATION_UNAVAILABLE',
+        'Workflow record and field authorization are unavailable.',
+      );
+    }
+  }
+
   Future<void> _enqueueLifecycleEventsWithin(
     Transaction transaction, {
     required String correlationId,
@@ -2994,6 +3005,7 @@ class LocalRecordRepository
     required String eventId,
   }) async {
     _transactions.ensureOpen();
+    _requireWorkflowTransactionAuthorizationBoundary();
     if (transaction is! Transaction) {
       throw const ExtensionStoreException(
         'WORKFLOW_TRANSACTION_UNAVAILABLE',
@@ -3169,6 +3181,231 @@ class LocalRecordRepository
       );
     }
     return report;
+  }
+
+  /// Resolves and authorizes a pinned workflow condition graph using the
+  /// workflow caller's open transaction. This is deliberately read-only. The
+  /// current graph contract has no boolean terminal result, so a valid graph
+  /// fails closed until that result mapping is explicitly defined.
+  Future<bool> evaluateLocalWorkflowConditionGraphWithin(
+    DatabaseExecutor transaction,
+    WorkflowInstanceReference target,
+    WorkflowTransitionDefinition transition,
+  ) async {
+    _transactions.ensureOpen();
+    _requireWorkflowTransactionAuthorizationBoundary();
+    if (transaction is! Transaction) {
+      throw const ExtensionStoreException(
+        'WORKFLOW_TRANSACTION_UNAVAILABLE',
+        'The workflow condition requires the caller transaction executor.',
+      );
+    }
+    target.validate();
+    final pinnedTransition =
+        WorkflowTransitionDefinition.fromJson(transition.toJson());
+    final graphId = pinnedTransition.conditionGraphId;
+    final graphVersion = pinnedTransition.conditionGraphVersion;
+    if (graphId == null ||
+        graphVersion == null ||
+        target.stateId != pinnedTransition.fromStateId) {
+      throw const ExtensionStoreException(
+        'INVALID_WORKFLOW_CONDITION_CONTEXT',
+        'The workflow condition graph is not pinned to the current state.',
+      );
+    }
+    final session = _identity.authenticatedLocalSession;
+    if (session == null) {
+      throw const ExtensionStoreException(
+        'LOCAL_IDENTITY_REQUIRED',
+        'Sign in to evaluate a local workflow condition.',
+      );
+    }
+    final denials = <_LocalAuditDenial>[];
+    await _requireConditionActionPermission(
+      transaction,
+      'platform.records.read',
+      denials,
+    );
+    if (!identical(session, _identity.authenticatedLocalSession)) {
+      throw const ExtensionStoreException(
+        'LOCAL_SESSION_CHANGED',
+        'The authenticated local session changed during evaluation.',
+      );
+    }
+    final graphRepository = conditionActions;
+    if (graphRepository == null) {
+      throw const ExtensionStoreException(
+        'CONDITION_ACTION_UNAVAILABLE',
+        'Local condition/action storage is unavailable.',
+      );
+    }
+    final graphRow = await graphRepository.loadActiveGraph(
+      transaction,
+      workspaceId: session.workspaceId,
+      moduleId: target.moduleId,
+      docTypeName: target.docTypeName,
+      graphId: graphId,
+    );
+    if (graphRow == null || graphRow['graph_version'] != graphVersion) {
+      throw const ExtensionStoreException(
+        'ACTIVE_CONDITION_ACTION_GRAPH_UNAVAILABLE',
+        'The pinned workflow condition graph is not active.',
+      );
+    }
+    final rawGraph = graphRow['graph_json'];
+    if (rawGraph is! String || rawGraph.isEmpty) {
+      throw const ExtensionStoreException(
+        'INVALID_ACTIVE_CONDITION_ACTION_GRAPH',
+        'The pinned workflow condition graph is malformed.',
+      );
+    }
+    final graph = ConditionActionGraph.fromJson(
+      Map<String, dynamic>.from(jsonDecode(rawGraph) as Map),
+    );
+    if (graph.nodes.any((node) => node is! ConditionActionBranchNode &&
+        node is! ConditionActionEndNode)) {
+      throw const ExtensionStoreException(
+        'WORKFLOW_CONDITION_GRAPH_HAS_ACTIONS',
+        'A workflow condition graph cannot contain executable actions.',
+      );
+    }
+    final resourceIdentities = _conditionActionResourceCatalog(graph);
+    if (resourceIdentities.length != 1 ||
+        resourceIdentities.values.single.moduleId != target.moduleId ||
+        resourceIdentities.values.single.docTypeName != target.docTypeName) {
+      throw const ExtensionStoreException(
+        'WORKFLOW_CONDITION_TARGET_MISMATCH',
+        'The workflow condition graph must reference only its bound record type.',
+      );
+    }
+    final targetAlias = resourceIdentities.keys.single;
+    final installed = await _requireInstalledConditionActionBundle(
+      transaction,
+      target.moduleId,
+    );
+    if (!installed.bundle.docTypes.any(
+      (docType) => docType.name == target.docTypeName,
+    )) {
+      throw const ExtensionStoreException(
+        'CONDITION_ACTION_DOCTYPE_NOT_INSTALLED',
+        'The condition target is not part of its active installed package.',
+      );
+    }
+    final metadata = await _schema.loadActiveDocType(
+      transaction,
+      target.moduleId,
+      target.docTypeName,
+    );
+    final definition = DocTypeDefinition.fromJson(metadata);
+    final resources = [
+      BusinessRuleResourceDefinition.fromDocType(
+        recordAlias: targetAlias,
+        moduleId: target.moduleId,
+        definition: definition,
+      ),
+    ];
+    final bundleFingerprints = {
+      target.moduleId: _sha256Canonical(installed.bundle.toJson()),
+    };
+    final schemaFingerprints = {targetAlias: _sha256Canonical(metadata)};
+    if (_sha256Canonical(bundleFingerprints) !=
+            graphRow['bundle_fingerprint'] ||
+        _sha256Canonical(schemaFingerprints) !=
+            graphRow['schema_fingerprint']) {
+      throw const ExtensionStoreException(
+        'ACTIVE_CONDITION_ACTION_GRAPH_STALE',
+        'The installed package or effective schema changed after graph activation.',
+      );
+    }
+    final validatedGraph = ConditionActionGraphValidator(resources).validate(
+      graph,
+    );
+    final scope = RecordScope(
+      organizationId: target.organizationId,
+      companyId: target.companyId,
+      branchId: target.branchId,
+    )..validate();
+    final scopedRepository = LocalRecordRepository(
+      transactions: _LocalTransactionView(_transactions, transaction),
+      identity: _LocalTransactionAuthorizationView(_identity, transaction),
+      identityIds: _identityIds,
+      schema: _schema,
+      permissions: _permissions,
+      fieldPermissions: fieldPermissions,
+      enforceLocalIdentity: _enforceLocalIdentity,
+      numbering: _numbering,
+      clock: _clock,
+      auditEvents: auditEvents == null
+          ? null
+          : _LocalWorkflowTransactionAuditView(auditEvents!, transaction),
+      revisionHistory: revisionHistory,
+      sharedOperationPolicy: sharedOperationPolicy,
+      conditionActions: graphRepository,
+      lifecycleOutbox: lifecycleOutbox,
+      lifecycleBindings: lifecycleBindings,
+      lifecycleMutationContext: lifecycleMutationContext,
+      beforeCommitLifecycleHandler: _beforeCommitLifecycleHandler,
+      dataMappingLiveSourceRefresh: _dataMappingLiveSourceRefresh,
+    );
+    final record = await scopedRepository.getRecord(
+      moduleId: target.moduleId,
+      docTypeName: target.docTypeName,
+      recordId: target.recordId,
+      scope: scope,
+    );
+    if (record == null) {
+      throw const ExtensionStoreException(
+        'LOCAL_RECORD_PERMISSION_DENIED',
+        'The workflow condition target is unavailable in the current scope.',
+      );
+    }
+    final branchReadFields = _conditionActionReadFields(graph);
+    final snapshot = <String, Object?>{};
+    for (final fieldName in branchReadFields[targetAlias] ?? const <String>{}) {
+      final field = definition.fields
+          .where((candidate) => candidate.name == fieldName)
+          .firstOrNull;
+      if (field == null ||
+          (record.readableFields != null &&
+              !record.readableFields!.contains(fieldName)) ||
+          !await _allowsField(
+            transaction,
+            moduleId: target.moduleId,
+            docTypeName: target.docTypeName,
+            fieldPath: fieldName,
+            operation: 'read',
+          ) ||
+          !record.values.containsKey(fieldName)) {
+        throw const ExtensionStoreException(
+          'LOCAL_FIELD_PERMISSION_DENIED',
+          'A workflow condition references an unreadable field.',
+        );
+      }
+      if (field.readPermission != null) {
+        await _requireConditionActionPermission(
+          transaction,
+          field.readPermission!,
+          denials,
+        );
+      }
+      snapshot[fieldName] = record.values[fieldName];
+    }
+    if (!identical(session, _identity.authenticatedLocalSession)) {
+      throw const ExtensionStoreException(
+        'LOCAL_SESSION_CHANGED',
+        'The authenticated local session changed during evaluation.',
+      );
+    }
+    // The evaluator is pure; this point intentionally remains fail-closed
+    // until Core/Lead defines how its terminal path maps to a boolean.
+    ConditionActionGraphEvaluator(resources).evaluate(
+      graph: validatedGraph.graph,
+      snapshotsByAlias: {targetAlias: snapshot},
+    );
+    throw const ExtensionStoreException(
+      'WORKFLOW_CONDITION_RESULT_UNDEFINED',
+      'The workflow condition graph has no approved boolean result mapping.',
+    );
   }
 
   @override

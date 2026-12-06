@@ -1,4 +1,5 @@
 // S072 workflow transaction bridge source cases. Authored, NOT_RUN by request.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -93,6 +94,35 @@ ConditionActionGraph _setAmountGraph() => ConditionActionGraph.fromJson({
   ],
 });
 
+ConditionActionGraph _conditionGraph(int amount) => ConditionActionGraph.fromJson({
+  'version': 1,
+  'entry': 'check_amount',
+  'nodes': [
+    ConditionActionBranchNode(
+      id: 'check_amount',
+      condition: BusinessRuleCallExpression(
+        BusinessRuleOperator.equal,
+        [
+          BusinessRuleFieldExpression(
+            BusinessRuleFieldReference(
+              recordAlias: 'asset',
+              moduleId: _module,
+              docTypeName: 'Asset',
+              fieldName: 'amount',
+            ),
+          ),
+          BusinessRuleLiteralExpression(BusinessRuleValueType.integer, amount),
+        ],
+      ),
+      whenTrue: 'matched',
+      whenFalse: 'not_matched',
+      whenNull: 'not_matched',
+    ).toJson(),
+    ConditionActionEndNode(id: 'matched').toJson(),
+    ConditionActionEndNode(id: 'not_matched').toJson(),
+  ],
+});
+
 WorkflowTransitionDefinition _transition() => WorkflowTransitionDefinition(
   id: 'submit',
   fromStateId: 'draft',
@@ -100,6 +130,18 @@ WorkflowTransitionDefinition _transition() => WorkflowTransitionDefinition(
   requiredRoleIds: const ['owner'],
   actionGraphId: 'workflow_asset_update',
   actionGraphVersion: 1,
+);
+
+WorkflowTransitionDefinition _conditionTransition({
+  required String graphId,
+  int graphVersion = 1,
+}) => WorkflowTransitionDefinition(
+  id: 'submit',
+  fromStateId: 'draft',
+  toStateId: 'submitted',
+  requiredRoleIds: const ['owner'],
+  conditionGraphId: graphId,
+  conditionGraphVersion: graphVersion,
 );
 
 WorkflowInstanceReference _reference({
@@ -172,6 +214,23 @@ Future<_Fixture> _prepareFixture() async {
     );
     await store.saveDocType(_assetDefinition());
     await store.activate(_module);
+    final deniedMember = await store.createLocalUser(
+      username: 's072_condition_denied',
+      displayName: 'Condition denied member',
+      password: 'S072-condition-denied-password',
+    );
+    final deniedRole = await store.createLocalRole(
+      name: 'S072 condition denied role',
+    );
+    await store.assignLocalRole(
+      userId: deniedMember.userId,
+      roleId: deniedRole.roleId,
+    );
+    await store.setLocalRolePermission(
+      roleId: deniedRole.roleId,
+      permission: 'platform.records.read',
+      effect: LocalPermissionEffect.deny,
+    );
     final record = await store.createRecord(
       moduleId: _module,
       docTypeName: 'Asset',
@@ -188,6 +247,24 @@ Future<_Fixture> _prepareFixture() async {
         graph: _setAmountGraph(),
       ),
     );
+    await store.activateLocalConditionActionGraph(
+      request: LocalConditionActionActivationRequest(
+        moduleId: _module,
+        docTypeName: 'Asset',
+        graphId: 'workflow_condition_true',
+        graphVersion: 1,
+        graph: _conditionGraph(1),
+      ),
+    );
+    await store.activateLocalConditionActionGraph(
+      request: LocalConditionActionActivationRequest(
+        moduleId: _module,
+        docTypeName: 'Asset',
+        graphId: 'workflow_condition_false',
+        graphVersion: 1,
+        graph: _conditionGraph(2),
+      ),
+    );
     prepared = true;
     return _Fixture(directory, path, record.recordId);
   } finally {
@@ -197,7 +274,10 @@ Future<_Fixture> _prepareFixture() async {
   }
 }
 
-Future<_ActionRepositoryFixture> _openActionRepository(_Fixture fixture) async {
+Future<_ActionRepositoryFixture> _openActionRepository(
+  _Fixture fixture, {
+  bool member = false,
+}) async {
   final database = await databaseFactoryFfiNoIsolate.openDatabase(
     fixture.path,
     options: OpenDatabaseOptions(singleInstance: false),
@@ -208,7 +288,17 @@ Future<_ActionRepositoryFixture> _openActionRepository(_Fixture fixture) async {
     enforceIdentity: true,
     clock: _clock,
   );
-  await identity.authenticateLocalOwner(username: _username, password: _password);
+  if (member) {
+    await identity.authenticateLocalUser(
+      username: 's072_condition_denied',
+      password: 'S072-condition-denied-password',
+    );
+  } else {
+    await identity.authenticateLocalOwner(
+      username: _username,
+      password: _password,
+    );
+  }
   final schema = LocalSchemaRepository(
     transactions: transactions,
     identity: identity,
@@ -384,6 +474,135 @@ void main() {
         expect(unchanged?.revision, 1);
         expect(unchanged?.values['amount'], 1);
         expect(await _receiptCount(actionFixture), 0);
+      } finally {
+        await actionFixture.close();
+        await fixture.directory.delete(recursive: true);
+      }
+    },
+  );
+
+  test(
+    'S072-WORKFLOW-COND-01 pins and authorizes branch-only graphs then fails closed without a boolean mapping',
+    () async {
+      final fixture = await _prepareFixture();
+      final actionFixture = await _openActionRepository(fixture);
+      final repository = actionFixture.repository;
+      try {
+        for (final graphId in [
+          'workflow_condition_true',
+          'workflow_condition_false',
+        ]) {
+          await expectLater(
+            actionFixture.transactions.runRetryingWrite(
+              (transaction) =>
+                  repository.evaluateLocalWorkflowConditionGraphWithin(
+                transaction,
+                _reference(
+                  state: 'draft',
+                  revision: 12,
+                  recordId: fixture.recordId,
+                ),
+                _conditionTransition(graphId: graphId),
+              ),
+            ),
+            throwsA(
+              isA<ExtensionStoreException>().having(
+                (error) => error.code,
+                'code',
+                'WORKFLOW_CONDITION_RESULT_UNDEFINED',
+              ),
+            ),
+          );
+        }
+        final unchanged = await repository.getRecord(
+          moduleId: _module,
+          docTypeName: 'Asset',
+          recordId: fixture.recordId,
+          scope: _scope,
+        );
+        expect(unchanged?.revision, 1);
+        expect(unchanged?.values['amount'], 1);
+        expect(await _receiptCount(actionFixture), 0);
+      } finally {
+        await actionFixture.close();
+        await fixture.directory.delete(recursive: true);
+      }
+    },
+  );
+
+  test(
+    'S072-WORKFLOW-COND-02 missing and stale condition graph identities fail closed',
+    () async {
+      final fixture = await _prepareFixture();
+      final actionFixture = await _openActionRepository(fixture);
+      final repository = actionFixture.repository;
+      try {
+        for (final transition in [
+          _conditionTransition(graphId: 'workflow_condition_missing'),
+          _conditionTransition(
+            graphId: 'workflow_condition_true',
+            graphVersion: 2,
+          ),
+        ]) {
+          await expectLater(
+            actionFixture.transactions.runRetryingWrite(
+              (transaction) =>
+                  repository.evaluateLocalWorkflowConditionGraphWithin(
+                transaction,
+                _reference(
+                  state: 'draft',
+                  revision: 2,
+                  recordId: fixture.recordId,
+                ),
+                transition,
+              ),
+            ),
+            throwsA(
+              isA<ExtensionStoreException>().having(
+                (error) => error.code,
+                'code',
+                'ACTIVE_CONDITION_ACTION_GRAPH_UNAVAILABLE',
+              ),
+            ),
+          );
+        }
+      } finally {
+        await actionFixture.close();
+        await fixture.directory.delete(recursive: true);
+      }
+    },
+  );
+
+  test(
+    'S072-WORKFLOW-COND-03 current identity denial blocks condition field reads',
+    () async {
+      final fixture = await _prepareFixture();
+      final actionFixture = await _openActionRepository(fixture, member: true);
+      final repository = actionFixture.repository;
+      try {
+        await expectLater(
+          actionFixture.transactions.runRetryingWrite(
+            (transaction) =>
+                repository.evaluateLocalWorkflowConditionGraphWithin(
+              transaction,
+              _reference(
+                state: 'draft',
+                revision: 1,
+                recordId: fixture.recordId,
+              ),
+              _conditionTransition(graphId: 'workflow_condition_true'),
+            ),
+          ),
+          throwsA(isA<ExtensionStoreException>()),
+        );
+        final stored = await actionFixture.database.query(
+          'local_records',
+          columns: const ['revision', 'data_json'],
+          where: 'record_id = ?',
+          whereArgs: [fixture.recordId],
+        );
+        expect(stored.single['revision'], 1);
+        expect(jsonDecode(stored.single['data_json']! as String)['amount'], 1);
       } finally {
         await actionFixture.close();
         await fixture.directory.delete(recursive: true);
