@@ -11,7 +11,7 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T07:19:20+02:00",
+  "updated_at": "2026-12-06T07:21:08+02:00",
   "candidate": {
     "sha": "f7c5c6b925ef9eb1057ed0320bd0e9eb547f52e3",
     "tree": "cbcd4056bd30e396786e956de593e2bab62a3acd"
@@ -26,20 +26,20 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:19:20+02:00",
+    "as_of": "2026-12-06T07:21:08+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
-      "task_id": "W04-S095-098-LOCAL-REVIEW-032",
+      "task_id": "W04-S095-MODULE-INTEGRATE-037",
       "attempt": 1,
       "stage": "095",
-      "started_at": "2026-12-06T07:15:41+02:00",
+      "started_at": "2026-12-06T07:21:08+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:19:20+02:00",
-      "latest_progress": "Wave03 confirmed S084 source fetch on main at #7452179892. Cross-review found a concrete S098 fail-closed bug: zone-less parseable expiry may admit duplicate grant; revoke also lacks affected-row check. Reserved correction task 034 on exact source/test paths. S095 store/page integration remains blocked on W03 S080.",
+      "observed_at": "2026-12-06T07:21:08+02:00",
+      "latest_progress": "Fresh main 3136e5e5, current directives/both reports/registry24 and issue #41 re-read. S095 exact-module integration task reserves comments model/repo, safe panel and tests; cross-review says preserve repository blob 05d8 over stale UI branch. Detail page stays excluded pending W03 store adapter.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
-      "assignment_at": "2026-12-06T07:15:41+02:00"
+      "assignment_at": "2026-12-06T07:21:08+02:00"
     },
     "developers": [
       {
@@ -119,8 +119,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "أكّدت Wave03 استلام مصدر S084 من main. كشف التدقيق الثابت عيباً في انتهاء صلاحية منح S098؛ حُجز إصلاحه قبل الدمج.",
-    "next_step_ar": "إصلاح S098 واختبارات حدوده دون تشغيلها، ثم متابعة قرار ملكية واجهة الهوية وتكامل S095.",
+    "current_summary_ar": "حُجزت وحدات التعليقات المستقلة لـ S095 لدمجها مع الحفاظ على إصلاحات النطاق والفاعل؛ صفحة التفاصيل تبقى بانتظار واجهة المخزن.",
+    "next_step_ar": "دمج ومراجعة وحدات S095 المحددة دون صفحة المخزن، ثم تحديث المرشح؛ لا تُسجل مرحلة حتى اكتمال تكامل الجلسة والأرشفة.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -187,7 +187,7 @@
     "observed_at": "2026-12-06T06:49:32+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T07:19:20+02:00",
+      "checked_at": "2026-12-06T07:21:08+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452179892",
       "open_requests": [
         {
@@ -413,9 +413,9 @@
     },
     {
       "stage_id": "095",
-      "status": "AUDITING",
-      "updated_at": "2026-12-06T07:17:47+02:00",
-      "detail": "Cross-review confirms repository scoped mutation and safe panel text, but detail page references missing LocalExtensionStore.localRecordComments; production current-session/archive adapter remains absent. UI branch has stale repository blob; preserve S095 54010 full-context mutation source. W03 owns store through S080. No delivery; tests NOT_RUN."
+      "status": "IMPLEMENTING",
+      "updated_at": "2026-12-06T07:21:08+02:00",
+      "detail": "Independent comment model/repository/panel/test subset reserved for main integration under W04-S095-MODULE-INTEGRATE-037. Cross-review requires repository source from 54010fdf rather than stale 1617ef77 copy; exclude dynamic detail page until W03 store adapter exists. No stage event until store/schema/current-session/archive integration."
     },
     {
       "stage_id": "098",
@@ -1986,6 +1986,28 @@
       "owned_paths": [],
       "disposition": "WAITING_FOR_W03_PAGE_SOURCE_DELIVERY",
       "detail": "W03 owns extension_details_page and stage083_report_detail_preview_test; read-only review after its fresh-main commit."
+    },
+    {
+      "task_id": "W04-S095-MODULE-INTEGRATE-037",
+      "attempt": 1,
+      "stage_id": "095",
+      "agent_id": "/root",
+      "assignment_at": "2026-12-06T07:21:08+02:00",
+      "start_at": "2026-12-06T07:21:08+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:21:08+02:00",
+      "base_sha": "3136e5e50842ae33e959a8b6d1f8170e4e04ce80",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/records/local_record_comment_models.dart",
+        "packages/ventio_native_client/lib/src/records/local_record_comment_repository.dart",
+        "packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
+        "packages/ventio_native_client/lib/src/application_runtime/local_record_comments_panel.dart",
+        "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
+      ],
+      "disposition": "RESERVED_PARTIAL_MODULE_INTEGRATION_NO_STAGE_CREDIT",
+      "detail": "Use comment models/repository from 54010fdf (full-context mutation/actor fixes), panel/test from 1617ef77; exclude W03 store/detail page paths."
     }
   ],
   "stage_times": {
@@ -3592,7 +3614,8 @@
         "packages/ventio_native_client/lib/src/records/local_record_comment_repository.dart",
         "packages/ventio_native_client/test/records/stage095_record_comments_test.dart"
       ],
-      "state": "ACTIVE"
+      "state": "RELEASED",
+      "reason": "Local comments core/panel drafts and source reviews complete; exact independent module subset transfers to W04-S095-MODULE-INTEGRATE-037. W03-owned store/detail integration remains separate."
     },
     {
       "task_id": "W04-S098-GRANT-BOUNDARIES-020",
@@ -3648,7 +3671,8 @@
         "packages/ventio_native_client/lib/src/application_runtime/local_record_comments_panel.dart",
         "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
       ],
-      "state": "ACTIVE"
+      "state": "RELEASED",
+      "reason": "Local comments core/panel drafts and source reviews complete; exact independent module subset transfers to W04-S095-MODULE-INTEGRATE-037. W03-owned store/detail integration remains separate."
     },
     {
       "task_id": "W04-S084-BUILDER-PROJECTION-INTEGRATE-033",
@@ -3666,6 +3690,18 @@
       "paths": [
         "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
         "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart"
+      ],
+      "state": "ACTIVE"
+    },
+    {
+      "task_id": "W04-S095-MODULE-INTEGRATE-037",
+      "stage_id": "095",
+      "paths": [
+        "packages/ventio_native_client/lib/src/records/local_record_comment_models.dart",
+        "packages/ventio_native_client/lib/src/records/local_record_comment_repository.dart",
+        "packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
+        "packages/ventio_native_client/lib/src/application_runtime/local_record_comments_panel.dart",
+        "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
       ],
       "state": "ACTIVE"
     }
