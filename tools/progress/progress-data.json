@@ -9789,7 +9789,7 @@
       "current_task": "ACK D-PAR-006 نُشر في #41 عند 08:43:03+02 على SHA 1c5cad10. قرارات S076/S077/S078 حُسمت: Wave03 ينسق handoff transaction-scoped مع Wave04، ويثبت allowRequesterDecision في transition metadata، ويبني handler فعلياً لـS075 action. العامل A لسياق S077، B لـS078 auth/handler، C لمتابعة S080. لوحة الحالة مؤجلة رسمياً.",
       "commit": "bed1062caab7a35b3fb9a1de0df75d590b8da318",
       "last_activity": "2026-12-06T09:05:13+02:00",
-      "report_commit": "c8eee7c6989d05a81682fb4e585bacb746ea5bf6",
+      "report_commit": "ca0383bec39c083a042bc56a1296031316e948f1",
       "report_observed_at": "2026-12-06T09:05:13+02:00",
       "report_worker_updated_at": "2026-12-06T09:05:13+02:00",
       "report_status": "ACK D-PAR-006 نُشر في #41 عند 08:43:03+02 على SHA 1c5cad10. قرارات S076/S077/S078 حُسمت: Wave03 ينسق handoff transaction-scoped مع Wave04، ويثبت allowRequesterDecision في transition metadata، ويبني handler فعلياً لـS075 action. العامل A لسياق S077، B لـS078 auth/handler، C لمتابعة S080. لوحة الحالة مؤجلة رسمياً.",
@@ -9798,9 +9798,9 @@
       "directive_id": null,
       "directive_ack": "See current report",
       "report_urls": {
-        "report": "https://github.com/abedkilany/Ventio/blob/c8eee7c6989d05a81682fb4e585bacb746ea5bf6/docs/management/mission/telemetry.json",
-        "queue": "https://github.com/abedkilany/Ventio/blob/c8eee7c6989d05a81682fb4e585bacb746ea5bf6/docs/management/mission/telemetry.json",
-        "decisions": "https://github.com/abedkilany/Ventio/blob/c8eee7c6989d05a81682fb4e585bacb746ea5bf6/docs/management/mission/LEAD_DIRECTIVES.md"
+        "report": "https://github.com/abedkilany/Ventio/blob/ca0383bec39c083a042bc56a1296031316e948f1/docs/management/mission/telemetry.json",
+        "queue": "https://github.com/abedkilany/Ventio/blob/ca0383bec39c083a042bc56a1296031316e948f1/docs/management/mission/telemetry.json",
+        "decisions": "https://github.com/abedkilany/Ventio/blob/ca0383bec39c083a042bc56a1296031316e948f1/docs/management/mission/LEAD_DIRECTIVES.md"
       }
     },
     "wave04_coordinator": {
@@ -9888,7 +9888,7 @@
       "083": "تجميع البيانات وتحليلها"
     },
     "as_of": "2026-12-06T09:05:13+02:00",
-    "report_commit": "c8eee7c6989d05a81682fb4e585bacb746ea5bf6",
+    "report_commit": "ca0383bec39c083a042bc56a1296031316e948f1",
     "report_branch": "main",
     "candidate_branch": "main",
     "goal_ar": "إنجاز النسخة المستقلة من Ventio: منصة لإنشاء التطبيقات وإدارة البيانات والصلاحيات محلياً، عبر استكمال 99 مرحلة وظيفية.",
@@ -9992,11 +9992,11 @@
     "metrics": {
       "scope": "VADS-WAVE-03",
       "written_cases": null,
-      "known_written_cases": 51,
+      "known_written_cases": 61,
       "inventory_complete": false,
       "counted_at": "2026-12-06T09:05:13+02:00",
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/blob/c8eee7c6989d05a81682fb4e585bacb746ea5bf6/docs/management/mission/telemetry.json"
+        "https://github.com/abedkilany/Ventio/blob/ca0383bec39c083a042bc56a1296031316e948f1/docs/management/mission/telemetry.json"
       ],
       "workflow_runs": {
         "success": null,
@@ -10005,7 +10005,7 @@
         "active": null
       },
       "scoped_evidence": {
-        "known_written": 51,
+        "known_written": 61,
         "pass_evidence": 0,
         "executed": 0,
         "failure_evidence": 0,
@@ -10033,7 +10033,7 @@
             "executed": 0
           },
           "080": {
-            "written": 12,
+            "written": 22,
             "pass_evidence": 0,
             "executed": 0
           }
@@ -10110,8 +10110,8 @@
     "notes_ar": "جرد الاختبارات من سجل المدير؛ لا يُستنتج نجاح أو تنفيذ من كتابة الاختبار.",
     "telemetry": {
       "version": 1,
-      "report_commit": "c8eee7c6989d05a81682fb4e585bacb746ea5bf6",
-      "source_ref": "https://github.com/abedkilany/Ventio/blob/c8eee7c6989d05a81682fb4e585bacb746ea5bf6/docs/management/mission/telemetry.json",
+      "report_commit": "ca0383bec39c083a042bc56a1296031316e948f1",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/ca0383bec39c083a042bc56a1296031316e948f1/docs/management/mission/telemetry.json",
       "ledger": {
         "schema_version": 1,
         "wave_id": "VADS-WAVE-03",
@@ -13263,7 +13263,7 @@
         ],
         "test_source_inventory": {
           "complete": false,
-          "known_subtotal": 51,
+          "known_subtotal": 61,
           "total": null,
           "cases": [
             {
@@ -13891,6 +13891,136 @@
               "result_reason": "D-W02-010"
             },
             {
+              "case_id": "S080-ADAPTER01",
+              "key": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart::owner and row-authorized member can read a record target",
+              "stage_id": "080",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+              "test_name": "owner and row-authorized member can read a record target",
+              "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7aa22032efaf493b0adef2e5113e24f52c/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+              "new_or_materially_updated": true,
+              "result_status": "NOT_RUN",
+              "result_reason": "D-W02-010"
+            },
+            {
+              "case_id": "S080-ADAPTER02",
+              "key": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart::a denied row predicate returns false",
+              "stage_id": "080",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+              "test_name": "a denied row predicate returns false",
+              "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7aa22032efaf493b0adef2e5113e24f52c/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+              "new_or_materially_updated": true,
+              "result_status": "NOT_RUN",
+              "result_reason": "D-W02-010"
+            },
+            {
+              "case_id": "S080-ADAPTER03",
+              "key": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart::revoked record read permission returns false",
+              "stage_id": "080",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+              "test_name": "revoked record read permission returns false",
+              "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7aa22032efaf493b0adef2e5113e24f52c/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+              "new_or_materially_updated": true,
+              "result_status": "NOT_RUN",
+              "result_reason": "D-W02-010"
+            },
+            {
+              "case_id": "S080-ADAPTER04",
+              "key": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart::deleted, host-owned, or pending records return false",
+              "stage_id": "080",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+              "test_name": "deleted, host-owned, or pending records return false",
+              "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7aa22032efaf493b0adef2e5113e24f52c/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+              "new_or_materially_updated": true,
+              "result_status": "NOT_RUN",
+              "result_reason": "D-W02-010"
+            },
+            {
+              "case_id": "S080-ADAPTER05",
+              "key": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart::record ID, module, DocType, and scope must all match",
+              "stage_id": "080",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+              "test_name": "record ID, module, DocType, and scope must all match",
+              "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7aa22032efaf493b0adef2e5113e24f52c/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+              "new_or_materially_updated": true,
+              "result_status": "NOT_RUN",
+              "result_reason": "D-W02-010"
+            },
+            {
+              "case_id": "S080-ADAPTER06",
+              "key": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart::missing or inactive schema returns false",
+              "stage_id": "080",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+              "test_name": "missing or inactive schema returns false",
+              "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7aa22032efaf493b0adef2e5113e24f52c/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+              "new_or_materially_updated": true,
+              "result_status": "NOT_RUN",
+              "result_reason": "D-W02-010"
+            },
+            {
+              "case_id": "S080-ADAPTER07",
+              "key": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart::malformed record JSON returns false",
+              "stage_id": "080",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+              "test_name": "malformed record JSON returns false",
+              "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7aa22032efaf493b0adef2e5113e24f52c/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+              "new_or_materially_updated": true,
+              "result_status": "NOT_RUN",
+              "result_reason": "D-W02-010"
+            },
+            {
+              "case_id": "S080-ADAPTER08",
+              "key": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart::a session switch during schema resolution fails closed",
+              "stage_id": "080",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+              "test_name": "a session switch during schema resolution fails closed",
+              "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7aa22032efaf493b0adef2e5113e24f52c/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+              "new_or_materially_updated": true,
+              "result_status": "NOT_RUN",
+              "result_reason": "D-W02-010"
+            },
+            {
+              "case_id": "S080-ADAPTER09",
+              "key": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart::policy check observes changes through the supplied transaction",
+              "stage_id": "080",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+              "test_name": "policy check observes changes through the supplied transaction",
+              "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7aa22032efaf493b0adef2e5113e24f52c/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+              "new_or_materially_updated": true,
+              "result_status": "NOT_RUN",
+              "result_reason": "D-W02-010"
+            },
+            {
+              "case_id": "S080-ADAPTER10",
+              "key": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart::workflow targets fail closed until a native resolver exists",
+              "stage_id": "080",
+              "package": "ventio_native_client",
+              "source_path": "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+              "test_name": "workflow targets fail closed until a native resolver exists",
+              "source_sha": "83527670dc05e8262e37a0882e968fa587d969c0",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/45fcbc7aa22032efaf493b0adef2e5113e24f52c/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart",
+              "new_or_materially_updated": true,
+              "result_status": "NOT_RUN",
+              "result_reason": "D-W02-010"
+            },
+            {
               "case_id": "S077-CORE07",
               "key": "packages/ventio_core/test/stage077_approval_policy_test.dart::Legacy workflow transitions default requester decisions to false",
               "stage_id": "077",
@@ -13929,8 +14059,7 @@
               "result_status": "NOT_RUN",
               "result_reason": "D-W02-010"
             }
-          ],
-          "coverage_note": "Partial normalized inventory: 51 evidenced unique definitions; source claims 61."
+          ]
         },
         "result_ledger": {
           "case_results": [
@@ -14501,7 +14630,7 @@
           "observed_at": "2026-12-06T02:24:56+02:00",
           "basis": "REPORTED",
           "evidence_refs": [
-            "https://github.com/abedkilany/Ventio/blob/c8eee7c6989d05a81682fb4e585bacb746ea5bf6/docs/management/mission/telemetry.json"
+            "https://github.com/abedkilany/Ventio/blob/ca0383bec39c083a042bc56a1296031316e948f1/docs/management/mission/telemetry.json"
           ],
           "duration_seconds": 59,
           "status": "CLOSED"
@@ -14528,28 +14657,16 @@
   },
   "dashboard_sync": {
     "version": 15,
-    "source_report": "c8eee7c6989d05a81682fb4e585bacb746ea5bf6",
+    "source_report": "ca0383bec39c083a042bc56a1296031316e948f1",
     "source_at": "2026-12-06T09:05:13+02:00",
     "telemetry_at": "2026-12-06T09:05:13+02:00",
     "worker_report_at": null,
-    "warnings": [
-      "test case: malformed record excluded",
-      "test case: malformed record excluded",
-      "test case: malformed record excluded",
-      "test case: malformed record excluded",
-      "test case: malformed record excluded",
-      "test case: malformed record excluded",
-      "test case: malformed record excluded",
-      "test case: malformed record excluded",
-      "test case: malformed record excluded",
-      "test case: malformed record excluded",
-      "test inventory: reported subtotal 61 differs from or cannot validate against 51 evidenced definitions"
-    ],
+    "warnings": [],
     "mode": "automatic",
     "historical_advanced_fields": true,
     "source_branch": "main",
     "source_hashes": {
-      "telemetry.json": "3cec51deac257f9df7b34ce0b5635ca4b77723de2dd7c5f5ca86ba54c8bd94ba"
+      "telemetry.json": "4b92dc0c6964bd584c6b5989bc688b98b448c5e0158769dc1f92104fab6a8bcb"
     }
   },
   "vims": {
@@ -14959,10 +15076,10 @@
       }
     },
     "current": {
-      "revision": "d2d80cae7a70dee7dc2ed925fba7ae0d512a500c",
+      "revision": "ca0383bec39c083a042bc56a1296031316e948f1",
       "fingerprint": "4b485d7fbbd7f21e682e86df57037824e9ea1a0a474f6c289f80497b8fa1842d",
       "tracked_regular_files": 3359,
-      "tracked_bytes": 44545006,
+      "tracked_bytes": 44545326,
       "categories": {
         "documentation": {
           "files": 281,
@@ -15363,8 +15480,8 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "repo_content": "2604b8407c5041dea6ac9968be780e6198cb6b0f1e0df3558c2c7a25808c6bf9",
-      "measured_at": "2026-12-06T07:12:14.018915+00:00",
+      "repo_content": "37b52c26adf6e892366c7cd0cdd7785d448de895831a9fe9be6dceac19858c59",
+      "measured_at": "2026-12-06T07:13:41.848746+00:00",
       "delta": {
         "documentation": {
           "modified_files": 24,
@@ -15555,7 +15672,7 @@
         "unique_total": 934,
         "source": "RECONCILED: 47402237032 + 47407288944 + 47409494176 (not single-run PASS)",
         "wave_written": null,
-        "wave_known_written": 51,
+        "wave_known_written": 61,
         "wave_inventory_complete": false,
         "wave_executed": null,
         "execution_attempts": null,
@@ -17799,7 +17916,7 @@
         "known_repeated_tasks": 1,
         "known_repeat_attempts": 0,
         "coverage": "unknown",
-        "report_commit": "c8eee7c6989d05a81682fb4e585bacb746ea5bf6",
+        "report_commit": "ca0383bec39c083a042bc56a1296031316e948f1",
         "wave_id": "VADS-WAVE-03",
         "phase_intervals": {
           "assignment_wait": {
@@ -17876,7 +17993,7 @@
       "quality_diagnostic": null,
       "execution": {
         "historical_profile": {
-          "archive_revision": "58f60a32568466eab125adc53e7185e5217ca574",
+          "archive_revision": "ca0383bec39c083a042bc56a1296031316e948f1",
           "files": 128,
           "case_samples": 802,
           "timed_case_samples": 802,
@@ -18626,9 +18743,9 @@
       },
       "VADS-WAVE-03": {
         "wave_id": "VADS-WAVE-03",
-        "report_commit": "c8eee7c6989d05a81682fb4e585bacb746ea5bf6",
-        "measured_revision": "d2d80cae7a70dee7dc2ed925fba7ae0d512a500c",
-        "measured_at": "2026-12-06T07:12:14.018915+00:00",
+        "report_commit": "ca0383bec39c083a042bc56a1296031316e948f1",
+        "measured_revision": "ca0383bec39c083a042bc56a1296031316e948f1",
+        "measured_at": "2026-12-06T07:13:41.848746+00:00",
         "accepted_count": 55,
         "delivered_count": 77,
         "stage_ids": [
@@ -18666,7 +18783,7 @@
           "known_repeated_tasks": 1,
           "known_repeat_attempts": 0,
           "coverage": "unknown",
-          "report_commit": "c8eee7c6989d05a81682fb4e585bacb746ea5bf6",
+          "report_commit": "ca0383bec39c083a042bc56a1296031316e948f1",
           "wave_id": "VADS-WAVE-03",
           "phase_intervals": {
             "assignment_wait": {
@@ -18745,8 +18862,8 @@
       "VADS-WAVE-04": {
         "wave_id": "VADS-WAVE-04",
         "report_commit": "d2d80cae7a70dee7dc2ed925fba7ae0d512a500c",
-        "measured_revision": "d2d80cae7a70dee7dc2ed925fba7ae0d512a500c",
-        "measured_at": "2026-12-06T07:12:14.018915+00:00",
+        "measured_revision": "ca0383bec39c083a042bc56a1296031316e948f1",
+        "measured_at": "2026-12-06T07:13:41.848746+00:00",
         "accepted_count": 55,
         "delivered_count": 77,
         "stage_ids": [
@@ -18862,10 +18979,10 @@
       }
     },
     "candidate": {
-      "revision": "58f60a32568466eab125adc53e7185e5217ca574",
+      "revision": "ca0383bec39c083a042bc56a1296031316e948f1",
       "fingerprint": "4b485d7fbbd7f21e682e86df57037824e9ea1a0a474f6c289f80497b8fa1842d",
       "tracked_regular_files": 3359,
-      "tracked_bytes": 44545006,
+      "tracked_bytes": 44545326,
       "categories": {
         "documentation": {
           "files": 281,
@@ -19266,7 +19383,7 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "measured_at": "2026-12-06T07:12:30.373080+00:00"
+      "measured_at": "2026-12-06T07:13:42.259592+00:00"
     }
   },
   "project_state": {
@@ -26345,7 +26462,7 @@
   },
   "primary_report_projection": {
     "status": "current",
-    "report": "c8eee7c6989d05a81682fb4e585bacb746ea5bf6",
+    "report": "ca0383bec39c083a042bc56a1296031316e948f1",
     "error": null
   },
   "secondary_report_projection": {
