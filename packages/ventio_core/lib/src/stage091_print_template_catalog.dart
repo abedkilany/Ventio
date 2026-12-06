@@ -346,6 +346,57 @@ class PrintTemplateCatalog {
     );
   }
 
+  /// Adds a new versioned template or publishes the next version of an
+  /// existing template. The caller supplies the live DocType schema and field
+  /// projection captured by the trusted authoring transaction; the catalog
+  /// remains immutable, so editing never mutates an earlier package snapshot.
+  PrintTemplateCatalog withTemplate(
+    PrintTemplateDefinition template, {
+    required List<DocTypeDefinition> currentDocTypes,
+    Set<String>? permittedFields,
+  }) {
+    final matches = templates.where((item) => item.id == template.id);
+    if (matches.length > 1) {
+      throw const ContractError(
+        'INVALID_PRINT_TEMPLATE_CATALOG',
+        'The existing template identity is ambiguous.',
+      );
+    }
+    final previous = matches.isEmpty ? null : matches.single;
+    if (previous == null) {
+      if (template.version != 1 ||
+          templates.length >= PrintFormatDefinition.maxFormatsPerBundle) {
+        throw const ContractError(
+          'INVALID_PRINT_TEMPLATE_VERSION',
+          'A new template must begin at version one within the catalog limit.',
+        );
+      }
+    } else if (template.moduleId != previous.moduleId ||
+        template.layout.docType != previous.layout.docType ||
+        template.version != previous.version + 1) {
+      throw const ContractError(
+        'INVALID_PRINT_TEMPLATE_VERSION',
+        'A template update must preserve its module and DocType and increment its version once.',
+      );
+    }
+    final validated = PrintTemplateDefinition.fromJson(
+      template.toJson(),
+      docTypes: currentDocTypes,
+      permittedFields: permittedFields,
+    );
+    final next = [...templates];
+    final index = next.indexWhere((item) => item.id == template.id);
+    if (index < 0) {
+      next.add(validated);
+    } else {
+      next[index] = validated;
+    }
+    return PrintTemplateCatalog(
+      templates: next,
+      defaultsByDocType: defaultsByDocType,
+    );
+  }
+
   /// Revalidates the packaged layout against the currently installed schema.
   /// A changed or missing field makes the template incompatible.
   PrintFormatDefinition resolveCompatibleLayout(

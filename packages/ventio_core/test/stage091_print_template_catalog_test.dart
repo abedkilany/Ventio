@@ -321,4 +321,47 @@ void main() {
       throwsA(isA<ContractError>()),
     );
   });
+
+  test('authoring publishes versioned immutable catalog snapshots', () {
+    final empty = PrintTemplateCatalog(templates: []);
+    final versionOne = empty.withTemplate(
+      template(),
+      currentDocTypes: [product],
+      permittedFields: const {'name'},
+    );
+    final upgradedTemplate = PrintTemplateDefinition(
+      id: template().id,
+      version: 2,
+      moduleId: template().moduleId,
+      layout: PrintFormatDefinition(
+        id: 'product_receipt_v2',
+        docType: 'Product',
+        label: 'Updated receipt',
+        labelKey: layout.labelKey,
+        pageSize: 'letter',
+        orientation: 'landscape',
+        blocks: layout.blocks,
+        version: PrintFormatDefinition.currentVersion,
+      ),
+    );
+    final versionTwo = versionOne.withTemplate(
+      upgradedTemplate,
+      currentDocTypes: [product],
+      permittedFields: const {'name'},
+    );
+
+    expect(versionOne.templates.single.version, 1);
+    expect(versionOne.templates.single.layout.pageSize, 'a4');
+    expect(versionTwo.templates.single.version, 2);
+    expect(versionTwo.templates.single.layout.pageSize, 'letter');
+    expect(versionTwo.toJson()['templates'], isNotEmpty);
+    expect(
+      () => versionOne.withTemplate(
+        upgradedTemplate,
+        currentDocTypes: [product],
+        permittedFields: const <String>{},
+      ),
+      throwsA(isA<ContractError>()),
+    );
+  });
 }
