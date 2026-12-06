@@ -75,6 +75,129 @@ class ReportAggregateDefinition {
       };
 }
 
+/// A typed caller-supplied value bound to one declared report filter.
+/// Runtime values are data only; they are never parsed as expressions.
+class ReportParameterDefinition {
+  const ReportParameterDefinition({
+    required this.id,
+    required this.field,
+    required this.type,
+    required this.required,
+  });
+
+  final String id;
+  final String field;
+  final String type;
+  final bool required;
+
+  factory ReportParameterDefinition.fromJson(
+    Map<String, dynamic> json,
+    Map<String, FieldDefinition> fields,
+    Set<String> filterFields,
+  ) {
+    _checkKeys(json, const {'id', 'field', 'type', 'required'});
+    final id = requireString(json, 'id');
+    final field = requireString(json, 'field');
+    final type = requireString(json, 'type');
+    final requiredFlag = json['required'] ?? true;
+    if (!_reportIdentifier.hasMatch(id) ||
+        !filterFields.contains(field) ||
+        fields[field]?.type != type ||
+        type == 'table' ||
+        type == 'currency' ||
+        requiredFlag is! bool) {
+      throw const ContractError(
+        'INVALID_REPORT',
+        'A report parameter must bind to a typed scalar filter field.',
+      );
+    }
+    return ReportParameterDefinition(
+      id: id,
+      field: field,
+      type: type,
+      required: requiredFlag,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'field': field,
+    'type': type,
+    'required': required,
+  };
+}
+
+/// One bounded arithmetic projection over approved report output identifiers.
+/// The model carries an operation and operands, never an executable formula.
+class ReportCalculatedColumnDefinition {
+  const ReportCalculatedColumnDefinition({
+    required this.id,
+    required this.label,
+    required this.labelKey,
+    required this.operation,
+    required this.left,
+    required this.right,
+  });
+
+  final String id;
+  final String label;
+  final String labelKey;
+  final String operation;
+  final String left;
+  final String right;
+
+  factory ReportCalculatedColumnDefinition.fromJson(
+    Map<String, dynamic> json, {
+    required Set<String> numericOperands,
+    required String labelNamespace,
+  }) {
+    _checkKeys(json, const {
+      'id',
+      'label',
+      'labelKey',
+      'operation',
+      'left',
+      'right',
+    });
+    final id = requireString(json, 'id');
+    final label = requireString(json, 'label');
+    final labelKey = requireString(json, 'labelKey');
+    final operation = requireString(json, 'operation');
+    final left = requireString(json, 'left');
+    final right = requireString(json, 'right');
+    if (!_reportIdentifier.hasMatch(id) ||
+        label.trim().isEmpty ||
+        label.length > 120 ||
+        !_validMessageKey(labelKey) ||
+        !labelKey.startsWith(labelNamespace) ||
+        !const {'add', 'subtract', 'multiply', 'divide'}.contains(operation) ||
+        !numericOperands.contains(left) ||
+        !numericOperands.contains(right)) {
+      throw const ContractError(
+        'INVALID_REPORT',
+        'A calculated column must have a namespaced label and supported numeric operands.',
+      );
+    }
+    return ReportCalculatedColumnDefinition(
+      id: id,
+      label: label,
+      labelKey: labelKey,
+      operation: operation,
+      left: left,
+      right: right,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'label': label,
+    'labelKey': labelKey,
+    'operation': operation,
+    'left': left,
+    'right': right,
+  };
+}
+
 /// A saved report whose query shape is fixed by an approved extension package.
 class ReportDefinition {
   const ReportDefinition({
@@ -84,6 +207,9 @@ class ReportDefinition {
     required this.labelKey,
     required this.filterFields,
     required this.aggregates,
+    this.parameters = const <ReportParameterDefinition>[],
+    this.calculatedColumns = const <ReportCalculatedColumnDefinition>[],
+    this.relationshipFields = const <String>[],
     required this.descending,
     this.reportType = 'summary',
     this.detailFields = const [],
@@ -95,6 +221,8 @@ class ReportDefinition {
   static const maxFilters = 10;
   static const maxAggregates = 8;
   static const maxDetailFields = 32;
+  static const maxParameters = 16;
+  static const maxCalculatedColumns = 16;
 
   final String id;
   final String docType;
@@ -107,11 +235,15 @@ class ReportDefinition {
   final String reportType;
   final List<String> detailFields;
   final List<ReportAggregateDefinition> aggregates;
+  final List<ReportParameterDefinition> parameters;
+  final List<ReportCalculatedColumnDefinition> calculatedColumns;
+  final List<String> relationshipFields;
 
   factory ReportDefinition.fromJson(
     Map<String, dynamic> json, {
     required String moduleId,
     required List<DocTypeDefinition> docTypes,
+    Set<String> dependencyModuleIds = const <String>{},
   }) {
     _checkKeys(json, const {
       'id',
@@ -125,6 +257,9 @@ class ReportDefinition {
       'aggregates',
       'reportType',
       'detailFields',
+      'parameters',
+      'calculatedColumns',
+      'relationshipFields',
     });
     final id = requireString(json, 'id');
     final docTypeName = requireString(json, 'docType');
@@ -246,6 +381,95 @@ class ReportDefinition {
         'Report sorting must use the grouping field or an aggregate output.',
       );
     }
+    final rawParameters = json['parameters'] ?? const <Object>[];
+    if (rawParameters is! List || rawParameters.length > maxParameters) {
+      throw const ContractError('INVALID_REPORT', 'Too many report parameters.');
+    }
+    final parameters = rawParameters
+        .map(
+          (value) => ReportParameterDefinition.fromJson(
+            requireMap(value, 'parameters[]'),
+            fields,
+            filters.cast<String>().toSet(),
+          ),
+        )
+        .toList(growable: false);
+    if (parameters.map((parameter) => parameter.id).toSet().length !=
+            parameters.length ||
+        parameters.map((parameter) => parameter.field).toSet().length !=
+            parameters.length) {
+      throw const ContractError(
+        'INVALID_REPORT',
+        'Report parameter IDs and bound filter fields must be unique.',
+      );
+    }
+
+    final rawRelationshipFields =
+        json['relationshipFields'] ?? const <Object>[];
+    if (rawRelationshipFields is! List ||
+        rawRelationshipFields.length > maxFilters ||
+        rawRelationshipFields.any((value) => value is! String) ||
+        rawRelationshipFields.toSet().length != rawRelationshipFields.length) {
+      throw const ContractError('INVALID_REPORT', 'Invalid report relationships.');
+    }
+    final relationshipFields = rawRelationshipFields.cast<String>();
+    for (final fieldName in relationshipFields) {
+      final field = fields[fieldName];
+      if (field == null ||
+          field.type != 'reference' ||
+          field.referenceModuleId == null ||
+          !dependencyModuleIds.contains(field.referenceModuleId)) {
+        throw const ContractError(
+          'INVALID_REPORT',
+          'A report relationship must use a declared cross-application reference.',
+        );
+      }
+    }
+
+    final numericOperands = <String>{
+      if (reportType == 'detail')
+        for (final field in fields.values)
+          if (const {'integer', 'decimal'}.contains(field.type)) field.name,
+      if (reportType == 'summary' &&
+          groupBy != null &&
+          const {'integer', 'decimal'}.contains(fields[groupBy]?.type))
+        groupBy,
+      if (reportType == 'summary') ...aggregateIds,
+    };
+    final rawCalculatedColumns =
+        json['calculatedColumns'] ?? const <Object>[];
+    if (rawCalculatedColumns is! List ||
+        rawCalculatedColumns.length > maxCalculatedColumns) {
+      throw const ContractError(
+        'INVALID_REPORT',
+        'Too many calculated columns.',
+      );
+    }
+    final calculatedColumns = rawCalculatedColumns
+        .map(
+          (value) => ReportCalculatedColumnDefinition.fromJson(
+            requireMap(value, 'calculatedColumns[]'),
+            numericOperands: numericOperands,
+            labelNamespace: _reportNamespace(moduleId),
+          ),
+        )
+        .toList(growable: false);
+    final outputIds = <String>{
+      ...aggregateIds,
+      ...detailFields,
+      if (groupBy != null) groupBy,
+    };
+    if (calculatedColumns
+            .map((column) => column.id)
+            .toSet()
+            .length !=
+        calculatedColumns.length ||
+        calculatedColumns.any((column) => outputIds.contains(column.id))) {
+      throw const ContractError(
+        'INVALID_REPORT',
+        'Calculated column IDs must be unique report output identifiers.',
+      );
+    }
     return ReportDefinition(
       id: id,
       docType: docTypeName,
@@ -258,6 +482,9 @@ class ReportDefinition {
       reportType: reportType,
       detailFields: List.unmodifiable(detailFields),
       aggregates: List.unmodifiable(aggregates),
+      parameters: List.unmodifiable(parameters),
+      calculatedColumns: List.unmodifiable(calculatedColumns),
+      relationshipFields: List.unmodifiable(relationshipFields),
     );
   }
 
@@ -274,6 +501,14 @@ class ReportDefinition {
         if (detailFields.isNotEmpty) 'detailFields': detailFields,
         'aggregates':
             aggregates.map((aggregate) => aggregate.toJson()).toList(),
+        if (parameters.isNotEmpty)
+          'parameters': parameters.map((parameter) => parameter.toJson()).toList(),
+        if (calculatedColumns.isNotEmpty)
+          'calculatedColumns': calculatedColumns
+              .map((column) => column.toJson())
+              .toList(),
+        if (relationshipFields.isNotEmpty)
+          'relationshipFields': relationshipFields,
       };
 }
 
