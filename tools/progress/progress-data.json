@@ -4,10 +4,10 @@
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
   "snapshot_label": "Wave01 CLOSED — reconciled standalone evidence; VITO engineering trial retained",
-  "updated_at": "2026-12-06T04:24:40+02:00",
+  "updated_at": "2026-12-06T04:25:14+02:00",
   "active_stage": "076",
-  "active_task": "راجعت إصلاح S082 مصدرياً؛ ترتيب الأسعار أصبح محدداً ودعم صفوف v28 القديمة. مسار joins بالمتجر قيد الربط، لكن الخدمة يجب أن تستثني مفتاح السجل الداخلي من إسقاط الحقول.",
-  "next_action": "تكليف مالك خدمة التجميع باستثناء المفتاح الداخلي، ومواصلة مراجعة عقد adapter، دون تشغيل الاختبارات.",
+  "active_task": "بدأ B ربط مفتاح معرّف السجل الداخلي في خدمة التجميع؛ A يواصل جعل تفويض الجدولة والطابور ضمن المعاملة نفسها.",
+  "next_action": "إصلاح اختبار migration ذي الدقة الزمنية، ومراجعة تسليمَي A/B عند اكتمالهما دون تشغيل الفحوص.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -9755,21 +9755,21 @@
       "status_tone": "info",
       "stage": "076",
       "status": "ACTIVE",
-      "current_task": "راجعت إصلاح S082 مصدرياً؛ ترتيب الأسعار أصبح محدداً ودعم صفوف v28 القديمة. مسار joins بالمتجر قيد الربط، لكن الخدمة يجب أن تستثني مفتاح السجل الداخلي من إسقاط الحقول.",
+      "current_task": "بدأ B ربط مفتاح معرّف السجل الداخلي في خدمة التجميع؛ A يواصل جعل تفويض الجدولة والطابور ضمن المعاملة نفسها.",
       "commit": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
-      "last_activity": "2026-12-06T04:24:40+02:00",
-      "report_commit": "74dbd85826c8d0cc132074cc814ad0a856dcf683",
-      "report_observed_at": "2026-12-06T04:24:40+02:00",
-      "report_worker_updated_at": "2026-12-06T04:24:40+02:00",
-      "report_status": "راجعت إصلاح S082 مصدرياً؛ ترتيب الأسعار أصبح محدداً ودعم صفوف v28 القديمة. مسار joins بالمتجر قيد الربط، لكن الخدمة يجب أن تستثني مفتاح السجل الداخلي من إسقاط الحقول.",
+      "last_activity": "2026-12-06T04:25:14+02:00",
+      "report_commit": "7277a66c7e7f6cba81d7837055b315937cf2d720",
+      "report_observed_at": "2026-12-06T04:25:14+02:00",
+      "report_worker_updated_at": "2026-12-06T04:25:14+02:00",
+      "report_status": "بدأ B ربط مفتاح معرّف السجل الداخلي في خدمة التجميع؛ A يواصل جعل تفويض الجدولة والطابور ضمن المعاملة نفسها.",
       "report_open_issues": "See current stage ledger",
       "report_resolved_issues": "See current report",
       "directive_id": null,
       "directive_ack": "See current report",
       "report_urls": {
-        "report": "https://github.com/abedkilany/Ventio/blob/74dbd85826c8d0cc132074cc814ad0a856dcf683/docs/management/mission/telemetry.json",
-        "queue": "https://github.com/abedkilany/Ventio/blob/74dbd85826c8d0cc132074cc814ad0a856dcf683/docs/management/mission/telemetry.json",
-        "decisions": "https://github.com/abedkilany/Ventio/blob/74dbd85826c8d0cc132074cc814ad0a856dcf683/docs/management/mission/LEAD_DIRECTIVES.md"
+        "report": "https://github.com/abedkilany/Ventio/blob/7277a66c7e7f6cba81d7837055b315937cf2d720/docs/management/mission/telemetry.json",
+        "queue": "https://github.com/abedkilany/Ventio/blob/7277a66c7e7f6cba81d7837055b315937cf2d720/docs/management/mission/telemetry.json",
+        "decisions": "https://github.com/abedkilany/Ventio/blob/7277a66c7e7f6cba81d7837055b315937cf2d720/docs/management/mission/LEAD_DIRECTIVES.md"
       }
     },
     "wave04_coordinator": {
@@ -9856,14 +9856,14 @@
       "082": "تعدد العملات",
       "083": "تجميع البيانات وتحليلها"
     },
-    "as_of": "2026-12-06T04:24:40+02:00",
-    "report_commit": "74dbd85826c8d0cc132074cc814ad0a856dcf683",
+    "as_of": "2026-12-06T04:25:14+02:00",
+    "report_commit": "7277a66c7e7f6cba81d7837055b315937cf2d720",
     "report_branch": "main",
     "candidate_branch": "main",
     "goal_ar": "إنجاز النسخة المستقلة من Ventio: منصة لإنشاء التطبيقات وإدارة البيانات والصلاحيات محلياً، عبر استكمال 99 مرحلة وظيفية.",
     "current_stage": "076",
-    "current_summary_ar": "راجعت إصلاح S082 مصدرياً؛ ترتيب الأسعار أصبح محدداً ودعم صفوف v28 القديمة. مسار joins بالمتجر قيد الربط، لكن الخدمة يجب أن تستثني مفتاح السجل الداخلي من إسقاط الحقول.",
-    "next_step_ar": "تكليف مالك خدمة التجميع باستثناء المفتاح الداخلي، ومواصلة مراجعة عقد adapter، دون تشغيل الاختبارات.",
+    "current_summary_ar": "بدأ B ربط مفتاح معرّف السجل الداخلي في خدمة التجميع؛ A يواصل جعل تفويض الجدولة والطابور ضمن المعاملة نفسها.",
+    "next_step_ar": "إصلاح اختبار migration ذي الدقة الزمنية، ومراجعة تسليمَي A/B عند اكتمالهما دون تشغيل الفحوص.",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -9873,8 +9873,8 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:24:40+02:00",
-      "latest_progress": "Coordinator reviewed B's 4f6d6e58 S082 fix by source inspection: fixed-width microsecond key and expression index cover legacy strings without changing table/version; SVC04 covers no-fraction/equal and subsecond bounds. Added adapter draft for metadata-derived reference joins using Core aggregateRecordIdJoinKey; LocalDataAggregationService still needs to omit that synthetic key from physical projections.",
+      "observed_at": "2026-12-06T04:25:14+02:00",
+      "latest_progress": "B started S083 service mapping for Core's synthetic ID join key at 04:25:14+02. A continues transaction-bound queue/schedule authorization implementation. No product checks run.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -9925,18 +9925,18 @@
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W03-S083-SERVICE-INTERNAL-ID-003",
         "attempt": 1,
         "stage": "083",
-        "started_at": null,
+        "started_at": "2026-12-06T04:25:14+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:24:40+02:00",
+        "observed_at": "2026-12-06T04:25:14+02:00",
         "task_ar": "ربط مفتاح join الداخلي في خدمة التجميع دون تحميله كحقل أو كشفه في الناتج؛ اختبار مصدري فقط.",
-        "latest_progress": "Assigned service mapping follow-up: skip aggregateRecordIdJoinKey as a physical projected/authorized field while preserving target row authorization; waiting start.",
+        "latest_progress": "Started service mapping for synthetic record-ID joins on assigned service/test paths; no checks.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart",
           "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart"
@@ -9982,9 +9982,9 @@
       "written_cases": null,
       "known_written_cases": 18,
       "inventory_complete": false,
-      "counted_at": "2026-12-06T04:24:40+02:00",
+      "counted_at": "2026-12-06T04:25:14+02:00",
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/blob/74dbd85826c8d0cc132074cc814ad0a856dcf683/docs/management/mission/telemetry.json"
+        "https://github.com/abedkilany/Ventio/blob/7277a66c7e7f6cba81d7837055b315937cf2d720/docs/management/mission/telemetry.json"
       ],
       "workflow_runs": {
         "success": null,
@@ -10080,17 +10080,17 @@
       "integrated_task_stage_ids": [],
       "stale_stage_rows": [],
       "roster_current": true,
-      "report_checkpoint": "2026-12-06T04:24:40+02:00",
-      "telemetry_checkpoint": "2026-12-06T04:24:40+02:00",
+      "report_checkpoint": "2026-12-06T04:25:14+02:00",
+      "telemetry_checkpoint": "2026-12-06T04:25:14+02:00",
       "mission_candidate": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9"
     },
-    "runtime_as_of": "2026-12-06T04:24:40+02:00",
+    "runtime_as_of": "2026-12-06T04:25:14+02:00",
     "runtime_source": "telemetry",
     "notes_ar": "جرد الاختبارات من سجل المدير؛ لا يُستنتج نجاح أو تنفيذ من كتابة الاختبار.",
     "telemetry": {
       "version": 1,
-      "report_commit": "74dbd85826c8d0cc132074cc814ad0a856dcf683",
-      "source_ref": "https://github.com/abedkilany/Ventio/blob/74dbd85826c8d0cc132074cc814ad0a856dcf683/docs/management/mission/telemetry.json",
+      "report_commit": "7277a66c7e7f6cba81d7837055b315937cf2d720",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/7277a66c7e7f6cba81d7837055b315937cf2d720/docs/management/mission/telemetry.json",
       "ledger": {
         "schema_version": 1,
         "wave_id": "VADS-WAVE-03",
@@ -10104,7 +10104,7 @@
           "082",
           "083"
         ],
-        "updated_at": "2026-12-06T04:24:40+02:00",
+        "updated_at": "2026-12-06T04:25:14+02:00",
         "candidate": {
           "sha": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
           "tree": "0a500688d90a4595153e675cb63ccc3e8499991e"
@@ -10119,7 +10119,7 @@
           "authorization": "D-W03-001"
         },
         "runtime": {
-          "as_of": "2026-12-06T04:24:40+02:00",
+          "as_of": "2026-12-06T04:25:14+02:00",
           "manager": {
             "id": "/root",
             "status": "ACTIVE",
@@ -10129,8 +10129,8 @@
             "started_at": "2026-12-06T02:38:00+02:00",
             "effective_model": "UNVERIFIED",
             "effective_effort": "UNVERIFIED",
-            "observed_at": "2026-12-06T04:24:40+02:00",
-            "latest_progress": "Coordinator reviewed B's 4f6d6e58 S082 fix by source inspection: fixed-width microsecond key and expression index cover legacy strings without changing table/version; SVC04 covers no-fraction/equal and subsecond bounds. Added adapter draft for metadata-derived reference joins using Core aggregateRecordIdJoinKey; LocalDataAggregationService still needs to omit that synthetic key from physical projections.",
+            "observed_at": "2026-12-06T04:25:14+02:00",
+            "latest_progress": "B started S083 service mapping for Core's synthetic ID join key at 04:25:14+02. A continues transaction-bound queue/schedule authorization implementation. No product checks run.",
             "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
             "owned_paths": [
               "packages/ventio_core/lib/src/workflows.dart",
@@ -10181,18 +10181,18 @@
             {
               "slot": 2,
               "id": "/root/wave03_preflight_b",
-              "status": "WAITING",
+              "status": "ACTIVE",
               "task_id": "W03-S083-SERVICE-INTERNAL-ID-003",
               "attempt": 1,
               "stage": "083",
-              "started_at": null,
+              "started_at": "2026-12-06T04:25:14+02:00",
               "requested_model": "gpt-6-luna",
               "requested_effort": "high",
               "effective_model": "UNVERIFIED",
               "effective_effort": "UNVERIFIED",
-              "observed_at": "2026-12-06T04:24:40+02:00",
+              "observed_at": "2026-12-06T04:25:14+02:00",
               "task_ar": "ربط مفتاح join الداخلي في خدمة التجميع دون تحميله كحقل أو كشفه في الناتج؛ اختبار مصدري فقط.",
-              "latest_progress": "Assigned service mapping follow-up: skip aggregateRecordIdJoinKey as a physical projected/authorized field while preserving target row authorization; waiting start.",
+              "latest_progress": "Started service mapping for synthetic record-ID joins on assigned service/test paths; no checks.",
               "owned_paths": [
                 "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart",
                 "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart"
@@ -10233,8 +10233,8 @@
             "request_ar": "حسم تخصيص مسار local_record_repository.dart لدعم تشغيل أفعال S072 ذرياً داخل انتقال S076.",
             "message_ar": "المسار محجوز لـWave04/S098. الخياران على issue #41: الانتظار حتى تحريره صراحةً بعد S098، أو تكليف Wave04 بواجهة S072 transaction-aware ضيقة. لا نعدل الملف قبل القرار."
           },
-          "current_summary_ar": "راجعت إصلاح S082 مصدرياً؛ ترتيب الأسعار أصبح محدداً ودعم صفوف v28 القديمة. مسار joins بالمتجر قيد الربط، لكن الخدمة يجب أن تستثني مفتاح السجل الداخلي من إسقاط الحقول.",
-          "next_step_ar": "تكليف مالك خدمة التجميع باستثناء المفتاح الداخلي، ومواصلة مراجعة عقد adapter، دون تشغيل الاختبارات.",
+          "current_summary_ar": "بدأ B ربط مفتاح معرّف السجل الداخلي في خدمة التجميع؛ A يواصل جعل تفويض الجدولة والطابور ضمن المعاملة نفسها.",
+          "next_step_ar": "إصلاح اختبار migration ذي الدقة الزمنية، ومراجعة تسليمَي A/B عند اكتمالهما دون تشغيل الفحوص.",
           "directive_acks": [
             {
               "directive_id": "D-W03-001",
@@ -11287,11 +11287,11 @@
             "stage_id": "083",
             "agent_id": "/root/wave03_preflight_b",
             "assignment_at": "2026-12-06T04:24:40+02:00",
-            "start_at": null,
+            "start_at": "2026-12-06T04:25:14+02:00",
             "delivery_at": null,
             "review_at": null,
             "integration_at": null,
-            "observed_at": "2026-12-06T04:24:40+02:00",
+            "observed_at": "2026-12-06T04:25:14+02:00",
             "base_sha": "1e380a745cce58cd50ef519a2c19fe7ed0d8990a",
             "owned_paths": [
               "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart",
@@ -11301,7 +11301,7 @@
               "W03-S082-S083-NATIVE-001",
               "W03-S083-JOIN-PATHS-002"
             ],
-            "disposition": "WAITING_FOR_INTERNAL_JOIN_KEY_SERVICE_BINDING"
+            "disposition": "IMPLEMENTING"
           }
         ],
         "stage_times": {},
@@ -11871,7 +11871,7 @@
     "interruptions": {
       "version": 1,
       "wave_id": "VADS-WAVE-03",
-      "as_of": "2026-12-06T04:24:40+02:00",
+      "as_of": "2026-12-06T04:25:14+02:00",
       "coverage": "PARTIAL",
       "count": 5,
       "open_count": 3,
@@ -11998,7 +11998,7 @@
           "observed_at": "2026-12-06T02:24:56+02:00",
           "basis": "REPORTED",
           "evidence_refs": [
-            "https://github.com/abedkilany/Ventio/blob/74dbd85826c8d0cc132074cc814ad0a856dcf683/docs/management/mission/telemetry.json"
+            "https://github.com/abedkilany/Ventio/blob/7277a66c7e7f6cba81d7837055b315937cf2d720/docs/management/mission/telemetry.json"
           ],
           "duration_seconds": 59,
           "status": "CLOSED"
@@ -12011,16 +12011,16 @@
   },
   "dashboard_sync": {
     "version": 14,
-    "source_report": "74dbd85826c8d0cc132074cc814ad0a856dcf683",
-    "source_at": "2026-12-06T04:24:40+02:00",
-    "telemetry_at": "2026-12-06T04:24:40+02:00",
+    "source_report": "7277a66c7e7f6cba81d7837055b315937cf2d720",
+    "source_at": "2026-12-06T04:25:14+02:00",
+    "telemetry_at": "2026-12-06T04:25:14+02:00",
     "worker_report_at": null,
     "warnings": [],
     "mode": "automatic",
     "historical_advanced_fields": true,
     "source_branch": "main",
     "source_hashes": {
-      "telemetry.json": "d5ddcab64db540933ee07589ce098fde58607cb55811cb81ce365c6b789eee2e"
+      "telemetry.json": "bff64aeeb79c1644a5cd998fe50724429de3897df2c1172aeb634b5438279d9c"
     }
   },
   "vims": {
@@ -12430,10 +12430,10 @@
       }
     },
     "current": {
-      "revision": "045b0c7e198a81cd6030bbc86c4e37cd8b6a790c",
+      "revision": "7277a66c7e7f6cba81d7837055b315937cf2d720",
       "fingerprint": "f393bcc2dbba23d920bd40317f24e9dd513f58526039ee4aa9cdba978a5bfcd6",
       "tracked_regular_files": 3333,
-      "tracked_bytes": 43806988,
+      "tracked_bytes": 43806585,
       "categories": {
         "documentation": {
           "files": 281,
@@ -12834,8 +12834,8 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "repo_content": "d8def165cc1b88616124c3c8b6f0e330a6abf594ac68acd4d4cd746d929dc60d",
-      "measured_at": "2026-12-06T02:25:27.570034+00:00",
+      "repo_content": "f5fe09df97ecb0b14f6bf9a2663df7e4678436518be7ac0fc922c47678d0ca23",
+      "measured_at": "2026-12-06T02:25:53.133004+00:00",
       "delta": {
         "documentation": {
           "modified_files": 24,
@@ -15089,14 +15089,14 @@
         "known_repeated_tasks": 1,
         "known_repeat_attempts": 0,
         "coverage": "unknown",
-        "report_commit": "74dbd85826c8d0cc132074cc814ad0a856dcf683",
+        "report_commit": "7277a66c7e7f6cba81d7837055b315937cf2d720",
         "wave_id": "VADS-WAVE-03",
         "phase_intervals": {
           "assignment_wait": {
-            "known": 17,
+            "known": 18,
             "eligible": 44,
-            "total_seconds": 1495.0,
-            "mean_seconds": 87.941
+            "total_seconds": 1529.0,
+            "mean_seconds": 84.944
           },
           "implementation": {
             "known": 13,
@@ -15166,7 +15166,7 @@
       "quality_diagnostic": null,
       "execution": {
         "historical_profile": {
-          "archive_revision": "045b0c7e198a81cd6030bbc86c4e37cd8b6a790c",
+          "archive_revision": "7277a66c7e7f6cba81d7837055b315937cf2d720",
           "files": 128,
           "case_samples": 802,
           "timed_case_samples": 802,
@@ -15916,9 +15916,9 @@
       },
       "VADS-WAVE-03": {
         "wave_id": "VADS-WAVE-03",
-        "report_commit": "74dbd85826c8d0cc132074cc814ad0a856dcf683",
-        "measured_revision": "045b0c7e198a81cd6030bbc86c4e37cd8b6a790c",
-        "measured_at": "2026-12-06T02:25:27.570034+00:00",
+        "report_commit": "7277a66c7e7f6cba81d7837055b315937cf2d720",
+        "measured_revision": "7277a66c7e7f6cba81d7837055b315937cf2d720",
+        "measured_at": "2026-12-06T02:25:53.133004+00:00",
         "accepted_count": 55,
         "delivered_count": 75,
         "stage_ids": [
@@ -15956,14 +15956,14 @@
           "known_repeated_tasks": 1,
           "known_repeat_attempts": 0,
           "coverage": "unknown",
-          "report_commit": "74dbd85826c8d0cc132074cc814ad0a856dcf683",
+          "report_commit": "7277a66c7e7f6cba81d7837055b315937cf2d720",
           "wave_id": "VADS-WAVE-03",
           "phase_intervals": {
             "assignment_wait": {
-              "known": 17,
+              "known": 18,
               "eligible": 44,
-              "total_seconds": 1495.0,
-              "mean_seconds": 87.941
+              "total_seconds": 1529.0,
+              "mean_seconds": 84.944
             },
             "implementation": {
               "known": 13,
@@ -16035,8 +16035,8 @@
       "VADS-WAVE-04": {
         "wave_id": "VADS-WAVE-04",
         "report_commit": "045b0c7e198a81cd6030bbc86c4e37cd8b6a790c",
-        "measured_revision": "045b0c7e198a81cd6030bbc86c4e37cd8b6a790c",
-        "measured_at": "2026-12-06T02:25:27.570034+00:00",
+        "measured_revision": "7277a66c7e7f6cba81d7837055b315937cf2d720",
+        "measured_at": "2026-12-06T02:25:53.133004+00:00",
         "accepted_count": 55,
         "delivered_count": 75,
         "stage_ids": [
@@ -16152,10 +16152,10 @@
       }
     },
     "candidate": {
-      "revision": "045b0c7e198a81cd6030bbc86c4e37cd8b6a790c",
+      "revision": "7277a66c7e7f6cba81d7837055b315937cf2d720",
       "fingerprint": "f393bcc2dbba23d920bd40317f24e9dd513f58526039ee4aa9cdba978a5bfcd6",
       "tracked_regular_files": 3333,
-      "tracked_bytes": 43806988,
+      "tracked_bytes": 43806585,
       "categories": {
         "documentation": {
           "files": 281,
@@ -16556,7 +16556,7 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "measured_at": "2026-12-06T02:25:27.948399+00:00"
+      "measured_at": "2026-12-06T02:25:53.438231+00:00"
     }
   },
   "project_state": {
