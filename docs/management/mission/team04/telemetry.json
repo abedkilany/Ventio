@@ -11,7 +11,7 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T07:22:12+02:00",
+  "updated_at": "2026-12-06T07:23:45+02:00",
   "candidate": {
     "sha": "bfc2dadc3475e9c4f101c5ba5ec908afa11d9086",
     "tree": "04b53a5c7a2768772142cd2e4907bfd4a13e18d7"
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:22:12+02:00",
+    "as_of": "2026-12-06T07:23:45+02:00",
     "manager": {
       "id": "/root",
       "status": "WAITING",
@@ -36,8 +36,8 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:22:12+02:00",
-      "latest_progress": "Independent S095 comments model/repository/panel and tests integrated on main at bfc2dadc using scoped actor/context fixes. No stage event. Await W03 S080 release to create same-executor store/session/archive adapter; W03 informed at #7452231998.",
+      "observed_at": "2026-12-06T07:23:45+02:00",
+      "latest_progress": "S098 cross-review defects are fixed locally in c8976d31: zone-less parseable expiries now block duplicate grants; revoke zero-row update aborts before audit. Coordinator source review passed. Tests are authored NOT_RUN; one whitespace-only diff check disclosed. No S098 integration/delivery event yet; identity/store integration remains pending.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
       "assignment_at": "2026-12-06T07:22:12+02:00"
     },
@@ -45,7 +45,7 @@
       {
         "slot": 1,
         "id": "/root/w04_preflight_s095",
-        "status": "WAITING",
+        "status": "DONE",
         "task_id": "W04-S098-EXPIRY-CORRECT-034",
         "attempt": 1,
         "stage": "098",
@@ -54,18 +54,18 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:19:20+02:00",
+        "observed_at": "2026-12-06T07:23:45+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
         "task_ar": "Review S098 grant repository/schema, transaction boundaries, unique audit index, and NOT_RUN tests read-only. Return source gaps/integration blockers; no edits/checks.",
-        "latest_progress": "Reserved source correction from independent review; waiting for agent start after checkpoint.",
+        "latest_progress": "Fail-closed expiry and revoke affected-row fixes/tests delivered locally; coordinator review passed; no product tests run.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
           "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart"
         ],
-        "delivery_at": "2026-12-06T07:05:25+02:00",
-        "delivery_sha": "1617ef77d5a988a5dd0ef6a33779c482b9237986",
-        "delivery_tree": "f5741bbcbf6612e86826085fcb79d3d5c0068940"
+        "delivery_at": "2026-12-06T07:23:14+02:00",
+        "delivery_sha": "c8976d314c97bae08d429fbb487107907d9a412d",
+        "delivery_tree": "c0c5565db2ff1dc69499fad90ef4674cac5f2196"
       },
       {
         "slot": 2,
@@ -119,8 +119,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "أُدمجت وحدة التعليقات ولوحة العرض الآمنة لـ S095 على main؛ تكامل المخزن والجلسة ما زال ينتظر Wave03.",
-    "next_step_ar": "انتظار تحرير مسار LocalExtensionStore بعد S080، ومتابعة إصلاح انتهاء صلاحية S098؛ لا اختبارات أو إطلاق.",
+    "current_summary_ar": "أُصلح محلياً عيب انتهاء الصلاحية بلا منطقة زمنية وفحص عدد صفوف الإلغاء في S098؛ لم تُشغّل الاختبارات ولم يُسجل تسليم.",
+    "next_step_ar": "مراجعة بقية مسارات تكامل صلاحيات S098 ثم دمج الوحدات الآمنة فقط؛ انتظار قرار Lead وتكامل المخزن.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -187,7 +187,7 @@
     "observed_at": "2026-12-06T06:49:32+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T07:22:12+02:00",
+      "checked_at": "2026-12-06T07:23:45+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452231998",
       "open_requests": [
         {
@@ -419,9 +419,9 @@
     },
     {
       "stage_id": "098",
-      "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T07:19:20+02:00",
-      "detail": "Independent cross-review found a fail-closed bug: parseable zone-less expiry may be treated as expired in duplicate-grant check even though access resolution rejects non-UTC; revoke also should assert affectedRows==1 before audit. Follow-up W04-S098-EXPIRY-CORRECT-034 reserved. Identity allowlist/store composition remain blocked on ownership/Lead decision; tests NOT_RUN."
+      "status": "AUDITING",
+      "updated_at": "2026-12-06T07:23:45+02:00",
+      "detail": "Independent review defect fixed locally in c8976d31/tree c0c5565d. Zone-less expiry remains fail-closed in duplicate check, and revoke requires exactly one affected row before audit; regressions authored NOT_RUN. Identity allowlist and LocalExtensionStore/composition integration remain blocked pending Lead allocation/production wiring; no stage delivery."
     }
   ],
   "tasks": [
@@ -1943,8 +1943,8 @@
       "agent_id": "/root/w04_preflight_s095",
       "assignment_at": "2026-12-06T07:19:20+02:00",
       "start_at": null,
-      "delivery_at": null,
-      "review_at": null,
+      "delivery_at": "2026-12-06T07:23:14+02:00",
+      "review_at": "2026-12-06T07:23:45+02:00",
       "integration_at": null,
       "observed_at": "2026-12-06T07:19:20+02:00",
       "base_sha": "fafbcfc36b7d477d3c71576ad9b7b2f32010970a",
@@ -1952,8 +1952,14 @@
         "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
         "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart"
       ],
-      "disposition": "RESERVED_WAITING_FOR_AGENT_START",
-      "detail": "Fix zone-less parseable expiry fail-closed behavior and assert conditional revoke update count before audit; author regressions, do not run."
+      "disposition": "SOURCE_REVIEW_PASS_LOCAL_TEST_NOT_RUN",
+      "detail": "Elapsed 2m40s. Zone-less parseable timestamps now return active/malformed for duplicate guard; conditional revoke requires changedRows==1 before audit. Added zone-less duplicate-block and trigger-induced zero-row/no-audit regressions. No product tests run; one git diff --check whitespace check disclosed.",
+      "delivery_sha": "c8976d314c97bae08d429fbb487107907d9a412d",
+      "delivery_tree": "c0c5565db2ff1dc69499fad90ef4674cac5f2196",
+      "source_path": "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
+      "source_sha": "445402778e7c44b1a16040a29e7f42e94113bbe5",
+      "test_source_path": "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
+      "test_source_sha": "533edd5f0a6e22cf8c8a80b24bc592bb6ecf67a7"
     },
     {
       "task_id": "W04-S098-IDENTITY-DECISION-WAIT-036",
@@ -2980,8 +2986,8 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
         "test_name": "malformed persisted expiry is denied and blocks a duplicate grant",
-        "source_sha": "29b2d1b655af4fd04ac209144dc73aa5ba17da54",
-        "source_ref": "git:10b30b5ab93d2c6c0e7382fe7fef8b6c0ae126e2/packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
+        "source_sha": "533edd5f0a6e22cf8c8a80b24bc592bb6ecf67a7",
+        "source_ref": "git:c8976d314c97bae08d429fbb487107907d9a412d/packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -3070,6 +3076,17 @@
         "test_name": "S089-POSIX-PUBLISH preserves a destination created during publication and cleans temp",
         "source_sha": "684d2b1c565b4ee8894abead73fd950471a2c997",
         "source_ref": "git:c5d50e2668959d9b306085b5d6d098d6073c1a8d/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S098-REVOKE-ROWCOUNT-01",
+        "key": "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart::revoke omits audit history when its conditional update changes no row",
+        "stage_id": "098",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
+        "test_name": "revoke omits audit history when its conditional update changes no row",
+        "source_sha": "533edd5f0a6e22cf8c8a80b24bc592bb6ecf67a7",
+        "source_ref": "git:c8976d314c97bae08d429fbb487107907d9a412d/packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
         "new_or_materially_updated": true
       }
     ]
@@ -3403,6 +3420,11 @@
       },
       {
         "case_id": "S089-POSIX-RACE-02",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S098-REVOKE-ROWCOUNT-01",
         "status": "NOT_RUN",
         "reason": "D-W02-010"
       }
