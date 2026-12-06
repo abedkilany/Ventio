@@ -30,8 +30,9 @@ class LocalTaskTargetAccessAdapter implements LocalTaskTargetAccessPort {
     required String userId,
     required LocalTaskTarget target,
   }) async {
-    if (target is LocalTaskWorkflowTarget) return false;
-    if (target is! LocalTaskRecordTarget) return false;
+    if (target is! LocalTaskRecordTarget && target is! LocalTaskWorkflowTarget) {
+      return false;
+    }
     final entrySession = identity.authenticatedLocalSession;
     if (entrySession == null || entrySession.userId != userId) return false;
     bool isEntrySessionCurrent() =>
@@ -53,6 +54,30 @@ class LocalTaskTargetAccessAdapter implements LocalTaskTargetAccessPort {
         return false;
       }
       rethrow;
+    }
+
+    if (target is LocalTaskWorkflowTarget) {
+      final reference = target.reference;
+      final instances = await executor.query(
+        'local_workflow_instances',
+        columns: const ['instance_id'],
+        where: '''instance_id = ? AND workflow_id = ? AND workflow_version = ?
+          AND module_id = ? AND doc_type_name = ? AND record_id = ?
+          AND organization_id = ? AND company_id = ? AND branch_id = ?''',
+        whereArgs: [
+          reference.instanceId,
+          reference.workflowId,
+          reference.workflowVersion,
+          reference.moduleId,
+          reference.docTypeName,
+          reference.recordId,
+          reference.organizationId,
+          reference.companyId,
+          reference.branchId,
+        ],
+        limit: 1,
+      );
+      if (instances.isEmpty || !isEntrySessionCurrent()) return false;
     }
 
     final DocTypeDefinition definition;

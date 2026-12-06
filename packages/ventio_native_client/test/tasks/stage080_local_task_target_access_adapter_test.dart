@@ -163,6 +163,33 @@ void main() {
       values: {'amount': 100},
       recordId: _recordId,
     );
+    final workflow = WorkflowDefinition.fromJson({
+      'id': 'invoice-approval',
+      'version': 1,
+      'initialState': 'manager_review',
+      'states': [
+        {'id': 'manager_review', 'label': 'Manager review', 'terminal': false},
+        {'id': 'approved', 'label': 'Approved', 'terminal': true},
+      ],
+      'transitions': [
+        {
+          'id': 'approve',
+          'from': 'manager_review',
+          'to': 'approved',
+          'roles': ['approver'],
+        },
+      ],
+    });
+    await setupStore.publishLocalWorkflow(definition: workflow);
+    await setupStore.startLocalWorkflow(
+      instanceId: '00000000-0000-4000-8000-000000000001',
+      workflowId: workflow.id,
+      workflowVersion: workflow.version,
+      moduleId: _moduleId,
+      docTypeName: _docTypeName,
+      recordId: _recordId,
+      scope: _scope,
+    );
     await setupStore.close();
 
     database = await databaseFactoryFfi.openDatabase(
@@ -420,7 +447,7 @@ void main() {
     });
   });
 
-  test('workflow targets fail closed until a native resolver exists', () async {
+  test('workflow targets require a live pinned workflow and readable record', () async {
     final workflowTarget = LocalTaskWorkflowTarget(
       WorkflowInstanceReference(
         instanceId: '00000000-0000-4000-8000-000000000001',
@@ -443,7 +470,7 @@ void main() {
         userId: identity.authenticatedLocalSession!.userId,
         target: workflowTarget,
       ),
-      isFalse,
+      isTrue,
     );
   });
 }

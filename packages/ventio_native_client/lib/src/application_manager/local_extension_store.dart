@@ -52,6 +52,9 @@ import '../workflows/local_workflow_session_access.dart';
 import '../workflows/local_workflow_approval_repository.dart';
 import '../jobs/local_job_queue.dart';
 import '../jobs/local_workflow_transition_job_handler.dart';
+import '../tasks/local_task_repository.dart';
+import '../tasks/local_task_models.dart';
+import '../tasks/local_task_target_access_adapter.dart';
 import '../records/local_relationship_repository.dart';
 import '../records/local_relationship_models.dart';
 export '../records/local_relationship_models.dart'
@@ -402,6 +405,19 @@ class LocalExtensionStore
       metadata: _LocalAggregateMetadataAdapter(this),
     );
     _recordRepository = recordRepository;
+    _tasks = enforceLocalIdentity
+        ? LocalTaskRepository(
+            transactions: _transactions,
+            identity: _identity,
+            targetAccess: LocalTaskTargetAccessAdapter(
+              identity: _identity,
+              schema: _schema,
+              rowPermissions: _recordPermissions,
+            ),
+            clock: clock,
+            newId: _identity.newLocalIdentityId,
+          )
+        : null;
     _workflowRepository = enforceLocalIdentity
         ? LocalWorkflowRepository(
             database: _database,
@@ -601,6 +617,7 @@ class LocalExtensionStore
   late final LocalRecordRepository _recordRepository;
   late final LocalWorkflowRepository? _workflowRepository;
   late final LocalWorkflowApprovalRepository? _workflowApprovals;
+  late final LocalTaskRepository? _tasks;
   late final LocalJobQueue? _jobQueue;
   late final LocalDataMappingExecutor _localDataMappingExecutor;
   late final LocalDataMappingReferenceBindingRepository _localDataMappingBindings;
@@ -1326,6 +1343,66 @@ class LocalExtensionStore
       );
     }
     return approvals.events(requestId: requestId, actorUserId: session.userId);
+  }
+
+  Future<LocalTask> createLocalTask({
+    required LocalTaskTarget target,
+    required String assigneeUserId,
+    required String title,
+    required String idempotencyKey,
+    DateTime? dueAt,
+  }) => _requireTasks().createTask(
+    target: target,
+    assigneeUserId: assigneeUserId,
+    title: title,
+    idempotencyKey: idempotencyKey,
+    dueAt: dueAt,
+  );
+
+  Future<List<LocalTask>> listAssignedLocalTasks({
+    LocalTaskStatus? status,
+    int limit = 100,
+  }) => _requireTasks().listAssignedTasks(status: status, limit: limit);
+
+  Future<List<LocalTask>> listOwnedLocalTasks({
+    LocalTaskStatus? status,
+    int limit = 100,
+  }) => _requireTasks().listOwnedTasks(status: status, limit: limit);
+
+  Future<LocalTask> reassignLocalTask({
+    required String taskId,
+    required String assigneeUserId,
+    required int expectedRevision,
+  }) => _requireTasks().reassignTask(
+    taskId: taskId,
+    assigneeUserId: assigneeUserId,
+    expectedRevision: expectedRevision,
+  );
+
+  Future<LocalTask> completeLocalTask({
+    required String taskId,
+    required int expectedRevision,
+  }) => _requireTasks().completeTask(
+    taskId: taskId,
+    expectedRevision: expectedRevision,
+  );
+
+  Future<LocalTask> getLocalTask(String taskId) =>
+      _requireTasks().getTask(taskId);
+
+  Future<List<LocalTaskHistoryEvent>> readLocalTaskHistory(String taskId) =>
+      _requireTasks().readTaskHistory(taskId);
+
+  LocalTaskRepository _requireTasks() {
+    _ensureOpen();
+    final tasks = _tasks;
+    if (tasks == null) {
+      throw const ExtensionStoreException(
+        'LOCAL_IDENTITY_REQUIRED',
+        'Local tasks require an authenticated workspace.',
+      );
+    }
+    return tasks;
   }
 
   Future<LocalDurableJob> enqueueLocalJob({
@@ -2088,6 +2165,7 @@ class LocalExtensionStore
       await LocalDataMappingReferenceBindingRepository.createTables(transaction);
       await createWorkflowTables(transaction);
       await LocalJobQueue.createTable(transaction);
+      await LocalTaskRepository.createTables(transaction);
     });
     return LocalExtensionStore._(
       database,

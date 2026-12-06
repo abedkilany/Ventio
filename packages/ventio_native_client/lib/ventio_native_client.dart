@@ -10,6 +10,15 @@ export 'src/jobs/local_job_queue.dart'
         LocalJobQueueException,
         LocalJobRunResult,
         LocalJobStatus;
+export 'src/tasks/local_task_models.dart'
+    show
+        LocalTask,
+        LocalTaskHistoryAction,
+        LocalTaskHistoryEvent,
+        LocalTaskStatus,
+        LocalTaskRecordTarget,
+        LocalTaskTarget,
+        LocalTaskWorkflowTarget;
 export 'src/application_manager/local_extension_store.dart'
     hide
         LocalExtensionStoreInternalAuthentication,
