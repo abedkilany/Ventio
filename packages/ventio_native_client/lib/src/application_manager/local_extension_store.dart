@@ -33,6 +33,8 @@ import '../records/local_record_deletion_repository.dart';
 import '../records/local_record_permissions_repository.dart';
 import '../records/local_record_field_permissions_repository.dart';
 import '../records/local_record_revision_history_repository.dart';
+import '../records/local_record_comment_models.dart';
+import '../records/local_record_comment_repository.dart';
 import '../records/local_data_mapping_executor.dart';
 import '../records/local_data_mapping_live_source_refresh.dart';
 import '../records/local_data_mapping_reference_binding_repository.dart';
@@ -86,6 +88,11 @@ export '../records/local_record_models.dart'
         LocalBulkRecordUpdateRequest,
         LocalBulkRecordUpdateResult,
         LocalBulkRecordUpdateReport;
+export '../records/local_record_comment_models.dart'
+    show
+        LocalRecordComment,
+        LocalRecordCommentTarget,
+        LocalRecordCommentHistoryEntry;
 export '../records/local_business_rule_models.dart'
     show
         LocalBusinessRuleRecordBinding,
@@ -334,6 +341,16 @@ class LocalExtensionStore
       transactions: _transactions,
       identity: _identity,
       schema: _schema,
+    );
+    _recordComments = LocalRecordCommentRepository(
+      transactions: _transactions,
+      authorization: _LocalRecordCommentAuthorizationAdapter(
+        identity: _identity,
+        schema: _schemaReads,
+        rowPermissions: _recordPermissions,
+      ),
+      clock: clock,
+      idGenerator: _identity.newLocalIdentityId,
     );
     _recordRevisionHistory = LocalRecordRevisionHistoryRepository(
       transactions: _transactions,
@@ -606,6 +623,7 @@ class LocalExtensionStore
   late final LocalSchemaRepository _schema;
   late final LocalRecordPermissionsRepository _recordPermissions;
   late final LocalRecordFieldPermissionsRepository _recordFieldPermissions;
+  late final LocalRecordCommentRepository _recordComments;
   late final LocalRecordRevisionHistoryRepository _recordRevisionHistory;
   late final LocalGridPreferencesRepository _gridPreferences;
   late final LocalCalendarPreferencesRepository _calendarPreferences;
@@ -1650,6 +1668,8 @@ class LocalExtensionStore
     scope: scope,
   );
 
+  LocalRecordCommentRepository get recordComments => _recordComments;
+
   Future<void> resetDocumentNumberSequence({
     required String moduleId,
     required String docTypeName,
@@ -2166,6 +2186,7 @@ class LocalExtensionStore
       await createWorkflowTables(transaction);
       await LocalJobQueue.createTable(transaction);
       await LocalTaskRepository.createTables(transaction);
+      await LocalRecordCommentRepository.createSchema(transaction);
     });
     return LocalExtensionStore._(
       database,
@@ -5657,6 +5678,104 @@ class LocalExtensionStore
 
   void _ensureOpen() {
     _transactions.ensureOpen();
+  }
+}
+
+/// Resolves comment access against the live session and record policy inside
+/// the comment repository's transaction. A record id is never an authority.
+final class _LocalRecordCommentAuthorizationAdapter
+    implements LocalRecordCommentAuthorizationPort {
+  const _LocalRecordCommentAuthorizationAdapter({
+    required this.identity,
+    required this.schema,
+    required this.rowPermissions,
+  });
+
+  final LocalIdentityRepository identity;
+  final LocalSchemaReadPort schema;
+  final LocalRecordPermissionsRepository rowPermissions;
+
+  @override
+  Future<String> requireRecordAccess(
+    DatabaseExecutor executor,
+    LocalRecordCommentTarget target, {
+    required String operation,
+  }) async {
+    final session = identity.authenticatedLocalSession;
+    if (session == null || session.workspaceId != target.workspaceId) {
+      throw const ExtensionStoreException(
+        'LOCAL_AUTH_REQUIRED', 'Sign in to access this record.',
+      );
+    }
+    await identity.requireLocalPermissionWithin(
+      executor,
+      'platform.records.read',
+    );
+    final metadata = DocTypeDefinition.fromJson(
+      await schema.loadActiveDocType(executor, target.moduleId, target.docTypeName),
+    );
+    if (!metadata.operations.contains('read')) {
+      throw const ExtensionStoreException(
+        'LOCAL_RECORD_PERMISSION_DENIED', 'Record access is denied.',
+      );
+    }
+    final rows = await executor.query(
+      _recordsTable,
+      where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+        AND organization_id = ? AND company_id = ? AND branch_id = ?
+        AND is_deleted = 0 AND authority_state = 'LOCAL_ONLY'
+        AND pending_command_id IS NULL AND document_status IN (0, 1)''',
+      whereArgs: [
+        target.recordId,
+        target.moduleId,
+        target.docTypeName,
+        target.scope.organizationId,
+        target.scope.companyId,
+        target.scope.branchId,
+      ],
+      limit: 1,
+    );
+    if (rows.isEmpty) {
+      throw const ExtensionStoreException(
+        'LOCAL_RECORD_PERMISSION_DENIED', 'Record access is denied.',
+      );
+    }
+    final decoded = jsonDecode(rows.single['data_json']! as String);
+    if (decoded is! Map) {
+      throw const ExtensionStoreException(
+        'LOCAL_RECORD_PERMISSION_DENIED', 'Record access is denied.',
+      );
+    }
+    await rowPermissions.requireRowAccess(
+      executor,
+      moduleId: target.moduleId,
+      docTypeName: target.docTypeName,
+      operation: 'read',
+      values: Map<String, dynamic>.from(decoded),
+    );
+    if (!const {'comment.read', 'comment.create', 'comment.edit', 'comment.delete'}
+        .contains(operation)) {
+      throw const ExtensionStoreException(
+        'LOCAL_RECORD_PERMISSION_DENIED', 'Comment access is denied.',
+      );
+    }
+    return session.userId;
+  }
+
+  @override
+  Future<bool> mayManageComment(
+    DatabaseExecutor executor, {
+    required LocalRecordCommentTarget target,
+    required String actorUserId,
+    required String authorUserId,
+    required String operation,
+  }) async {
+    final session = identity.authenticatedLocalSession;
+    return session != null &&
+        session.workspaceId == target.workspaceId &&
+        session.userId == actorUserId &&
+        actorUserId == authorUserId &&
+        const {'edit', 'delete'}.contains(operation);
   }
 }
 
