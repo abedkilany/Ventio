@@ -11,32 +11,32 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T09:32:09+02:00",
+  "updated_at": "2026-12-06T09:37:53+02:00",
   "candidate": {
-    "sha": "c1a7eab65abef4ff5676ef6f11e4b8db99a3049a",
-    "tree": "4ffde1bcd976c53bfb7995af3f3e06b89750d26a"
+    "sha": "0fa730762728dd6b5b2de12da051ea427b896e1a",
+    "tree": "23047e6e2972b8afd411ef675fcea94203d9f5e1"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "c1a7eab65abef4ff5676ef6f11e4b8db99a3049a",
-    "candidate_tree": "4ffde1bcd976c53bfb7995af3f3e06b89750d26a",
+    "candidate_sha": "0fa730762728dd6b5b2de12da051ea427b896e1a",
+    "candidate_tree": "23047e6e2972b8afd411ef675fcea94203d9f5e1",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T09:32:09+02:00",
+    "as_of": "2026-12-06T09:37:53+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
       "task_id": "W04-S072-TX-PORT-INTERFACE-085",
       "attempt": 1,
-      "stage": "098",
+      "stage": "072",
       "started_at": "2026-12-06T09:27:32+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T09:32:09+02:00",
+      "observed_at": "2026-12-06T09:37:53+02:00",
       "latest_progress": "Refetched main at 1739f72b; read updated directives, both team reports, registry rev24 and issue #41. Acknowledged D-PAR-006 and owner 180-second confirmation. Publishing corrected stage timing and structured reporting incidents. S072 transaction API draft remains reserved; no product checks run.",
       "task_ar": "أحجز إضافة تصريح واحد في واجهة LocalRecordOperationsPort لتوصيل تنفيذ S072 إلى callback لدى Wave03، دون تعديل واجهات أخرى.",
       "assignment_at": "2026-12-06T09:04:28+02:00"
@@ -46,20 +46,23 @@
         "slot": 1,
         "id": "/root/w04_preflight_s095",
         "status": "ACTIVE",
-        "task_id": "W04-S086-REVIEW-094",
+        "task_id": "W04-S086-CORRECTIONS-096",
         "attempt": 1,
         "stage": "086",
         "assignment_at": "2026-12-06T08:59:06+02:00",
-        "started_at": "2026-12-06T09:32:09+02:00",
+        "started_at": "2026-12-06T09:37:53+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T09:32:09+02:00",
+        "observed_at": "2026-12-06T09:37:53+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
-        "task_ar": "مراجعة مصدرية للقراءة فقط لـS086 مقابل مخرجات S083 وعقد S084؛ لا تعديل ولا تشغيل.",
-        "latest_progress": "أقر العامل بدء مراجعة S086 المستقلة عند 09:32:09؛ بلا تعديلات أو فحوصات.",
-        "owned_paths": [],
+        "task_ar": "يصحح ربط مخطط S086 بنتائج S083 ويضيف اختبارات مصدرية للـdecimal/BigInt/التجميع الفارغ؛ دون تشغيل.",
+        "latest_progress": "بدأ تصحيح S086 بعد مراجعة مصدرية اكتشفت عدم توافق نوع sum، فقدان دقة BigInt، تنسيق مفاتيح decimal وسلوك نتيجة aggregate فارغة.",
+        "owned_paths": [
+          "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
+          "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
+        ],
         "delivery_at": null,
         "delivery_sha": null,
         "delivery_tree": null
@@ -76,7 +79,7 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T09:32:09+02:00",
+        "observed_at": "2026-12-06T09:37:53+02:00",
         "worktree": "/workspace/Ventio-W04-s098-grant-boundaries",
         "branch": "wave04-s098-grant-boundaries",
         "task_ar": "أصلح بيانات S085 في المسارات المحجوزة، مع التوافق مع S084 واختبارات مصدرية فقط؛ لا تشغّل.",
@@ -96,13 +99,13 @@
         "status": "ACTIVE",
         "task_id": "W04-S072-TX-PORT-IMPL-083",
         "attempt": 1,
-        "stage": "098",
+        "stage": "072",
         "assignment_at": "2026-12-06T08:50:54+02:00",
         "started_at": "2026-12-06T08:55:20+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T09:32:09+02:00",
+        "observed_at": "2026-12-06T09:37:53+02:00",
         "worktree": "/workspace/Ventio-W04-s072-tx-port-impl",
         "branch": "wave04-s072-tx-port-impl",
         "task_ar": "نفذ API المعاملة الواحدة لـS072 وأضف اختبارات مصدرية للمسارين المحجوزين؛ لا تشغّل الاختبارات.",
@@ -124,8 +127,8 @@
       "requested_at": "2026-12-06T09:32:09+02:00",
       "evidence_ref": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453733859"
     },
-    "current_summary_ar": "S085 Core قيد التصحيح وفق مراجعة اكتشفت فجوات إصدار المخطط وربط العلاقات وحماية صيغ الأعمدة. مراجعة S086 للقراءة فقط بدأت بالتوازي. تكامل S072 يضيف التحقق الآمن داخل المعاملة، بينما ينتظر ربط نهاية الرسم بصدق/كذب قرار Lead. لا اختبارات أو بناء.",
-    "next_step_ar": "نشر heartbeat والتحقق من ملكية المسارات على main؛ متابعة تصحيح S085 ومراجعة S086. تنفيذ S072 بأمان دون تفسير bool قبل حسم الدلالة، ثم مراجعة S075 API قبل حجز أي مسار إضافي.",
+    "current_summary_ar": "تم اعتماد S075 كملكية كتابة واحدة لدى Wave03/B بعد رصد حجوزات أحدث؛ لا توجد تعديلات Wave04 على مساراته. S072/S085/S086 مستمرة: نتيجة bool تنتظر Lead، تصحيح Core S085 قيد العمل، وتصحيح S086 قيد التنفيذ. الاستئناف والتنسيق مستمران؛ جميع الاختبارات NOT_RUN.",
+    "next_step_ar": "نشر checkpoint المصحح على أحدث main، ثم متابعة تصحيح S085 وS086 وتثبيت API S072؛ مراجعة تسليم Wave03/B لـS075 دون تحرير مساراته أو تعديلها.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -222,11 +225,11 @@
     ],
     "observation_kind": "COORDINATOR_HEARTBEAT_AND_INBOX_REVIEW",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T09:32:09+02:00",
+    "observed_at": "2026-12-06T09:37:53+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T09:32:09+02:00",
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453733859",
+      "checked_at": "2026-12-06T09:37:53+02:00",
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453803411",
       "open_requests": [
         {
           "id": "W04-S095-S098-STORE-001",
@@ -2971,6 +2974,44 @@
       "owned_paths": [],
       "disposition": "ACTIVE_READ_ONLY_REVIEW",
       "detail": "Review existing S086 draft against S083 output provenance and S084 metadata; no edits/checks."
+    },
+    {
+      "task_id": "W04-S075-EVENT-BOUND-PORT-096",
+      "attempt": 1,
+      "stage_id": "075",
+      "agent_id": "/root",
+      "assignment_at": "2026-12-06T09:33:16+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T09:33:16+02:00",
+      "base_sha": "4c0e8d850b57c0d781e40cc98f3803b1beba7aed",
+      "worktree": "/workspace/Ventio-W04-coordinator",
+      "branch": "wave04-coordinator-live",
+      "owned_paths": [],
+      "disposition": "W03_SINGLE_WRITER_CONFIRMED_HANDOFF_PENDING",
+      "detail": "The local reservation checkpoint was rejected and never published; fresh main now contains W03 active claims on outbox/dispatcher and test paths. Wave04 withdrew the local claim and will review B’s handoff."
+    },
+    {
+      "task_id": "W04-S086-CORRECTIONS-096",
+      "attempt": 1,
+      "stage_id": "086",
+      "agent_id": "/root/w04_preflight_s095",
+      "assignment_at": null,
+      "start_at": "2026-12-06T09:37:53+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T09:37:53+02:00",
+      "base_sha": "c1a7eab65abef4ff5676ef6f11e4b8db99a3049a",
+      "worktree": "/workspace/Ventio-W04-s095-s098",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
+        "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
+      ],
+      "disposition": "ACTIVE_CORRECTION",
+      "detail": "Use S083 canonical decimal strings by declared type, exact BigInt precision, S084 decimal group scaling and rowCount=0 empty ungrouped sum semantics; add source regressions, no execution."
     }
   ],
   "stage_times": {
@@ -3424,12 +3465,31 @@
       "reason_ar": "لم يُنشر checkpoint خلال مهلة 180 ثانية بعد تحديث 09:11:05؛ السبب التفصيلي للفترة السابقة غير موثق. تُسجل فجوة إبلاغ فقط.",
       "reason_en": "Checkpoint exceeded the 180-second interval; the detailed cause of the earlier interval is not verified. Reporting gap only.",
       "started_at": "2026-12-06T09:14:05+02:00",
-      "ended_at": null,
-      "observed_at": "2026-12-06T09:32:09+02:00",
-      "basis": "Previous team04 checkpoint updated_at 09:11:05+02; current observation c1a7eab65abef4ff5676ef6f11e4b8db99a3049a; cadence gap remains open until a successful checkpoint publication.",
+      "ended_at": "2026-12-06T09:32:56+02:00",
+      "observed_at": "2026-12-06T09:37:53+02:00",
+      "basis": "Previous team04 checkpoint updated_at 09:11:05+02; current observation c1a7eab65abef4ff5676ef6f11e4b8db99a3049a; cadence gap remains open until a successful checkpoint publication. Closed at verified successful checkpoint commit d8f81d4d393d7a46588f82206f0bf3b7646082e0 (commit time 09:32:56+02). Closed at verified successful checkpoint commit d8f81d4d393d7a46588f82206f0bf3b7646082e0 (commit time 09:32:56+02).",
       "evidence_refs": [
         "c1a7eab65abef4ff5676ef6f11e4b8db99a3049a",
-        "4ffde1bcd976c53bfb7995af3f3e06b89750d26a"
+        "4ffde1bcd976c53bfb7995af3f3e06b89750d26a",
+        "d8f81d4d393d7a46588f82206f0bf3b7646082e0",
+        "d8f81d4d393d7a46588f82206f0bf3b7646082e0"
+      ]
+    },
+    {
+      "id": "W04-COMMS-GAP-20261206-093556",
+      "scope": "REPORTING",
+      "stage_ids": [],
+      "category": "COMMUNICATION_GAP",
+      "reason_ar": "تجاوز checkpoint حد 180 ثانية أثناء إعادة فحص main وملكية المسارات بعد رفض تحديث غير سريع؛ لم يتوقف العمل، ولم تُحرر أي ملكية.",
+      "reason_en": "Checkpoint exceeded the 180-second interval while refetching current main and path ownership after a non-fast-forward rejection. Reporting gap only; no path was edited or released.",
+      "started_at": "2026-12-06T09:35:57+02:00",
+      "ended_at": null,
+      "observed_at": "2026-12-06T09:37:53+02:00",
+      "basis": "Last verified successful checkpoint commit d8f81d4d393d7a46588f82206f0bf3b7646082e0 at 09:32:56+02; non-fast-forward push of local commit was rejected; main 0fa730762728dd6b5b2de12da051ea427b896e1a and both current claims were rechecked.",
+      "evidence_refs": [
+        "0fa730762728dd6b5b2de12da051ea427b896e1a",
+        "23047e6e2972b8afd411ef675fcea94203d9f5e1",
+        "d8f81d4d393d7a46588f82206f0bf3b7646082e0"
       ]
     }
   ],
@@ -5157,7 +5217,8 @@
       "paths": [
         "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart"
       ],
-      "state": "ACTIVE"
+      "state": "RELEASED",
+      "reason": "Independent S086 source review identified contract/result-shape defects; transfer same exact Wave04 paths to correction task W04-S086-CORRECTIONS-096."
     },
     {
       "task_id": "W04-S086-RESPONSIVE-TEST-057",
@@ -5165,7 +5226,8 @@
       "paths": [
         "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
       ],
-      "state": "ACTIVE"
+      "state": "RELEASED",
+      "reason": "Independent S086 source review identified contract/result-shape defects; transfer same exact Wave04 paths to correction task W04-S086-CORRECTIONS-096."
     },
     {
       "task_id": "W04-S085-METADATA-HANDOFF-064",
@@ -5216,7 +5278,7 @@
     },
     {
       "task_id": "W04-S072-TX-PORT-IMPL-083",
-      "stage_id": "098",
+      "stage_id": "072",
       "paths": [
         "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
         "packages/ventio_native_client/test/records/stage072_local_record_transaction_action_test.dart"
@@ -5226,7 +5288,7 @@
     },
     {
       "task_id": "W04-S072-TX-PORT-INTERFACE-085",
-      "stage_id": "098",
+      "stage_id": "072",
       "paths": [
         "packages/ventio_native_client/lib/src/local_data/local_store_contracts.dart"
       ],
@@ -5253,6 +5315,16 @@
       ],
       "state": "ACTIVE",
       "reason": "Fresh follow-up for same single writer after review found explicit v2 compatibility, relationship binding, and denied-source regression gaps."
+    },
+    {
+      "task_id": "W04-S086-CORRECTIONS-096",
+      "stage_id": "086",
+      "paths": [
+        "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
+        "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
+      ],
+      "state": "ACTIVE",
+      "reason": "Fresh-main Wave03/Wave04 reports confirm no conflicting Wave03 claim; exact previously Wave04-owned source/test paths transferred for source corrections."
     }
   ],
   "shared_path_handoffs": [
