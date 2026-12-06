@@ -14881,10 +14881,10 @@
       }
     },
     "current": {
-      "revision": "6b8bb64cfadfb47518c488b40706af68bfb5ffa1",
+      "revision": "b88a9dc7dfe0d4efa41ad6b16276abce5ad39730",
       "fingerprint": "4b485d7fbbd7f21e682e86df57037824e9ea1a0a474f6c289f80497b8fa1842d",
       "tracked_regular_files": 3359,
-      "tracked_bytes": 44534593,
+      "tracked_bytes": 44537038,
       "categories": {
         "documentation": {
           "files": 281,
@@ -15285,8 +15285,8 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "repo_content": "efd44b1fa43d67142343cbee584eb80390f146231dabe89c3ed7e96830599a3f",
-      "measured_at": "2026-12-06T07:04:10.499286+00:00",
+      "repo_content": "c05afe3fe45618b0b9d13e78104f7acbf032f9433182253e022eee9511b1d24d",
+      "measured_at": "2026-12-06T07:06:28.237980+00:00",
       "delta": {
         "documentation": {
           "modified_files": 24,
@@ -17798,7 +17798,7 @@
       "quality_diagnostic": null,
       "execution": {
         "historical_profile": {
-          "archive_revision": "2a5a8a1575794ca5e60128e8850a93a20d725647",
+          "archive_revision": "b88a9dc7dfe0d4efa41ad6b16276abce5ad39730",
           "files": 128,
           "case_samples": 802,
           "timed_case_samples": 802,
@@ -18549,8 +18549,8 @@
       "VADS-WAVE-03": {
         "wave_id": "VADS-WAVE-03",
         "report_commit": "9e0f65253b4e932eeda2f793b74b6889fada1b2c",
-        "measured_revision": "6b8bb64cfadfb47518c488b40706af68bfb5ffa1",
-        "measured_at": "2026-12-06T07:04:10.499286+00:00",
+        "measured_revision": "b88a9dc7dfe0d4efa41ad6b16276abce5ad39730",
+        "measured_at": "2026-12-06T07:06:28.237980+00:00",
         "accepted_count": 55,
         "delivered_count": 77,
         "stage_ids": [
@@ -18667,8 +18667,8 @@
       "VADS-WAVE-04": {
         "wave_id": "VADS-WAVE-04",
         "report_commit": "c206dca0f400ef16fab1069b7c0d81adefa2dd65",
-        "measured_revision": "6b8bb64cfadfb47518c488b40706af68bfb5ffa1",
-        "measured_at": "2026-12-06T07:04:10.499286+00:00",
+        "measured_revision": "b88a9dc7dfe0d4efa41ad6b16276abce5ad39730",
+        "measured_at": "2026-12-06T07:06:28.237980+00:00",
         "accepted_count": 55,
         "delivered_count": 77,
         "stage_ids": [
@@ -18784,10 +18784,10 @@
       }
     },
     "candidate": {
-      "revision": "2a5a8a1575794ca5e60128e8850a93a20d725647",
+      "revision": "b88a9dc7dfe0d4efa41ad6b16276abce5ad39730",
       "fingerprint": "4b485d7fbbd7f21e682e86df57037824e9ea1a0a474f6c289f80497b8fa1842d",
       "tracked_regular_files": 3359,
-      "tracked_bytes": 44534593,
+      "tracked_bytes": 44537038,
       "categories": {
         "documentation": {
           "files": 281,
@@ -19188,7 +19188,7 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "measured_at": "2026-12-06T07:04:27.230945+00:00"
+      "measured_at": "2026-12-06T07:06:28.639961+00:00"
     }
   },
   "project_state": {
@@ -26150,7 +26150,7 @@
   "primary_report_projection": {
     "status": "cached",
     "report": "9e0f65253b4e932eeda2f793b74b6889fada1b2c",
-    "rejected_report": "c4fd48557314ab17997cb31c00a7df6a5e220910",
+    "rejected_report": "b88a9dc7dfe0d4efa41ad6b16276abce5ad39730",
     "error": "Invalid primary candidate"
   },
   "secondary_report_projection": {
