@@ -86,28 +86,6 @@ class Stage081Notification {
   final Stage081NotificationTarget? target;
 }
 
-/// Schedules are local and durable. [alert] is only materialized once due;
-/// the caller must supply a stable deduplication key across retries.
-class Stage081ScheduledAlert {
-  const Stage081ScheduledAlert({
-    required this.alertId,
-    required this.workspaceId,
-    required this.recipientUserId,
-    required this.deduplicationKey,
-    required this.kind,
-    required this.dueAtUtc,
-    this.target,
-  });
-
-  final String alertId;
-  final String workspaceId;
-  final String recipientUserId;
-  final String deduplicationKey;
-  final String kind;
-  final DateTime dueAtUtc;
-  final Stage081NotificationTarget? target;
-}
-
 /// A stable key was reused for a semantically different notification request.
 class Stage081NotificationConflictException implements Exception {
   const Stage081NotificationConflictException(this.deduplicationKey);
