@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T04:24:33+02:00",
+  "updated_at": "2026-12-06T04:25:51+02:00",
   "candidate": {
-    "sha": "6b6ecc24489f9dbcc24b982a9393dfda06513ac5",
-    "tree": "208e55bda6386a0c13d1bd7fb98b304090ae5cd3"
+    "sha": "7277a66c7e7f6cba81d7837055b315937cf2d720",
+    "tree": "8c86c5ca300e6c833879e08db8d931a18eac4b23"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "6b6ecc24489f9dbcc24b982a9393dfda06513ac5",
-    "candidate_tree": "208e55bda6386a0c13d1bd7fb98b304090ae5cd3",
+    "candidate_sha": "7277a66c7e7f6cba81d7837055b315937cf2d720",
+    "candidate_tree": "8c86c5ca300e6c833879e08db8d931a18eac4b23",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:24:33+02:00",
+    "as_of": "2026-12-06T04:25:51+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,9 +36,9 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:24:33+02:00",
-      "latest_progress": "Fresh main 6b6ecc2, both checkpoints, directives blob a8983386, registry rev22 and issue #41 polled. S098 concrete adapter/test draft delivered locally at b145531b/tree 9575c3ab. Source review found a critical revocation condition that would allow a delegated manager to revoke another grant; no integration/delivery. Worker started correction and adversarial test at 04:24:23. S089 atomic publication task active.",
-      "task_ar": "مراجعة S098 كشفت خللاً حرجاً في إلغاء المنح؛ بدأ تصحيحه واختبار رفض الإلغاء.",
+      "observed_at": "2026-12-06T04:25:51+02:00",
+      "latest_progress": "Fresh main 7277a66, both reports, directive blob a8983386, registry rev22 and issue #41 polled. S098 revoke correction delivered at 04:24:57 after 34s; coordinator source-reviewed fail-closed owner/original-grantor condition and adversarial test. Adapter source now locally acceptable; no integration because identity allowlist/store wiring and local_record_repository allocation remain pending. S089 atomic publish task active. No tests/checks.",
+      "task_ar": "اجتاز تصحيح إلغاء S098 مراجعة المصدر؛ الدمج ينتظر واجهة الهوية والمتجر وقرار المسار.",
       "assignment_at": null
     },
     "developers": [
@@ -91,7 +91,7 @@
       {
         "slot": 3,
         "id": "/root/w04_preflight_s098",
-        "status": "ACTIVE",
+        "status": "DONE",
         "task_id": "W04-S098-REVOKE-CORRECTION-006",
         "attempt": 1,
         "stage": "098",
@@ -100,16 +100,16 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:24:33+02:00",
+        "observed_at": "2026-12-06T04:25:51+02:00",
         "worktree": "/workspace/Ventio-W04-s088-s089",
         "branch": "wave04-s088-s089",
-        "task_ar": "يصحح منع إلغاء منحة مستخدم آخر ويضيف اختباراً مصدرّياً مانعاً دون تشغيله.",
-        "latest_progress": "Critical coordinator source review found non-owner/non-grantor revocation allowed by inverted branch. Started fail-closed correction and adversarial test; no checks.",
+        "task_ar": "صحّح إلغاء S098 وأضاف اختبار رفضه؛ المراجعة المصدرية اجتازت.",
+        "latest_progress": "Fixed revoke authorization to allow only workspace owner/original grantor and added delegate-denial test; commit bdc8fce8/tree 2722dbaa, 34s. Coordinator source review passes; tests NOT_RUN.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
           "packages/ventio_native_client/test/records/stage098_record_sharing_authorization_integration_test.dart"
         ],
-        "delivery_at": "2026-12-06T04:10:32+02:00",
+        "delivery_at": "2026-12-06T04:24:57+02:00",
         "delivery_sha": "64a2ce8325cc0125fb1276841315f898bf89d8bf",
         "delivery_tree": "b14a72b812098a652e2bb47cf4da0028cf0a4ce6"
       }
@@ -121,8 +121,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "إصلاح S098 المحلي غير مقبول بعد بسبب شرط إلغاء غير آمن؛ لا يُدمج قبل تصحيحه ومراجعته.",
-    "next_step_ar": "استلام تصحيح الإلغاء ثم مراجعته؛ متابعة تنفيذ النشر الذري لـS089 ومراجعة اختبارات S085.",
+    "current_summary_ar": "نواة تفويض S098 محلياً سليمة بعد إصلاح الإلغاء؛ ما زالت غير موصولة بواجهة التخزين/الهوية.",
+    "next_step_ar": "متابعة نشر S089 الذري وتدقيق source؛ انتظار handoffs Wave03 وقرار Lead دون دمج متعارض.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -173,11 +173,11 @@
     ],
     "observation_kind": "COORDINATOR_DELIVERY_REVIEW_HEARTBEAT",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T04:24:33+02:00",
+    "observed_at": "2026-12-06T04:25:51+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:24:33+02:00",
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449790344",
+      "checked_at": "2026-12-06T04:25:51+02:00",
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449928954",
       "open_requests": [
         {
           "id": "W04-S095-S098-STORE-001",
@@ -193,7 +193,7 @@
           "to": "Wave03",
           "status": "ACKNOWLEDGED",
           "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449339355",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449367197"
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449928954"
         },
         {
           "id": "W04-S084-S085-REPORT-HANDOFF-001",
@@ -260,9 +260,9 @@
     },
     {
       "stage_id": "098",
-      "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T04:24:33+02:00",
-      "detail": "Local adapter b145531b adds same-executor eligibility/grant checks and hard-policy intersection. Coordinator source review blocked acceptance on critical inverted grant-revocation guard; correction plus adversarial test active. Identity allowlist and store wiring still pending."
+      "status": "AUDITING",
+      "updated_at": "2026-12-06T04:25:51+02:00",
+      "detail": "Local authorization adapter passes source review after fail-closed revoke fix. Stage remains undelivered: W03 identity permission allowlist, store/dialog wiring and S076/S072 path allocation decision remain outstanding; no checks."
     }
   ],
   "tasks": [
@@ -941,22 +941,22 @@
       "assignment_at": "2026-12-06T04:17:00+02:00",
       "start_at": "2026-12-06T04:16:48+02:00",
       "delivery_at": "2026-12-06T04:23:23+02:00",
-      "review_at": null,
+      "review_at": "2026-12-06T04:25:51+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T04:24:33+02:00",
+      "observed_at": "2026-12-06T04:25:51+02:00",
       "base_sha": "1135e88f10e207ae327b1b7e0e5840d39733eafc",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
         "packages/ventio_native_client/test/records/stage098_record_sharing_authorization_integration_test.dart"
       ],
-      "disposition": "LOCAL_DELIVERY_SOURCE_REVIEW_CORRECTION_REQUIRED",
-      "detail": "Concrete same-executor adapter and remote/deleted/pending/scope tests delivered local. Source review found inverted revocation guard: non-owner and non-original-grantor falls through as allowed. Correct before integration; `platform.records.share` identity allowlist and store composition remain open.",
-      "delivery_sha": "b145531b1012e370bd72509876c988fac7dfbfd9",
-      "delivery_tree": "9575c3abd8a39c4b2034c1f7a379557bec14796e",
+      "disposition": "LOCAL_SOURCE_REVIEW_PASS_INTEGRATION_PENDING",
+      "detail": "Concrete same-executor adapter passes coordinator source review after bdc8fce8 revoke correction. Normal identity API still rejects platform.records.share until W03 allowlist handoff; store/dialog composition and contested local_record_repository path remain unresolved. No tests run.",
+      "delivery_sha": "bdc8fce84d44fe64c87c5287e3af356bd3031354",
+      "delivery_tree": "2722dbaa424fd6a9be2b7176711e3b8e83f869e4",
       "source_path": "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
-      "source_sha": "6dac66e15b2edc830ff71ce1a787af9204bf6aa9",
+      "source_sha": "a558ed94f15d5fb7883a50a8b0c6f0319c793897",
       "test_source_path": "packages/ventio_native_client/test/records/stage098_record_sharing_authorization_integration_test.dart",
-      "test_source_sha": "71e5a8b7f18c26747c9b955ddd9b5dd7eef3a8ba"
+      "test_source_sha": "1c21c0a800029b07ecda0d452237642701b5e8f9"
     },
     {
       "task_id": "W04-S095-EDIT-UTF8-006",
@@ -1011,18 +1011,24 @@
       "agent_id": "/root/w04_preflight_s098",
       "assignment_at": "2026-12-06T04:24:33+02:00",
       "start_at": "2026-12-06T04:24:23+02:00",
-      "delivery_at": null,
-      "review_at": null,
+      "delivery_at": "2026-12-06T04:24:57+02:00",
+      "review_at": "2026-12-06T04:25:51+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T04:24:33+02:00",
+      "observed_at": "2026-12-06T04:25:51+02:00",
       "base_sha": "6b6ecc24489f9dbcc24b982a9393dfda06513ac5",
       "worktree": "/workspace/Ventio-W04-s095-s098",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
         "packages/ventio_native_client/test/records/stage098_record_sharing_authorization_integration_test.dart"
       ],
-      "disposition": "ACTIVE",
-      "detail": "Fail closed when revocation actor is neither owner nor original grantor; add adversarial integration source test. No checks."
+      "disposition": "DELIVERED_LOCAL_SOURCE_REVIEW_PASS",
+      "detail": "Now throws unless revocation actor is owner or original grantor; added integration-source adversarial case for another valid delegate. Coordinator source review passed; no checks.",
+      "delivery_sha": "bdc8fce84d44fe64c87c5287e3af356bd3031354",
+      "delivery_tree": "2722dbaa424fd6a9be2b7176711e3b8e83f869e4",
+      "source_path": "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
+      "source_sha": "a558ed94f15d5fb7883a50a8b0c6f0319c793897",
+      "test_source_path": "packages/ventio_native_client/test/records/stage098_record_sharing_authorization_integration_test.dart",
+      "test_source_sha": "1c21c0a800029b07ecda0d452237642701b5e8f9"
     }
   ],
   "stage_times": {
