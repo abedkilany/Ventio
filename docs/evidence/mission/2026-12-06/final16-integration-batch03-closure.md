@@ -4,7 +4,7 @@
 **Disposition:** Partial programming handoff; HOLD for Lead engineering review.  
 **Scope:** S092, S093, S094, S097, S098.  
 **Owner dispatch and manager start:** 2026-12-06 23:21:31 UTC (2026-12-07 02:21:31 +03:00).  
-**Manager stop:** 2026-12-06 23:51:30 UTC (2026-12-07 02:51:30 +03:00); elapsed manager wall time 30m00s from dispatch. Active time was not separately measured.
+**Manager stop:** 2026-12-06 23:52:10 UTC (2026-12-07 02:52:10 +03:00); elapsed manager wall time 30m39s from dispatch, including publication and final branch checks. Active time was not separately measured.
 
 ## Baseline and publication
 
@@ -20,7 +20,7 @@ The three workers were newly started for this dispatch. Active time was not sepa
 
 | Role | Assigned scope | Observed start | Observed handoff/stop | Elapsed interval | Source handoff |
 |---|---|---:|---:|---:|---|
-| Manager 7 (`/root`) | S093; sole shared-path integration and publication | 2026-12-06 23:21:31 UTC | 2026-12-06 23:51:30 UTC | 30m00s wall time; active time not separately measured | Candidate `847890af…` / tree `3ac23d94…` |
+| Manager 7 (`/root`) | S093; sole shared-path integration and publication | 2026-12-06 23:21:31 UTC | 2026-12-06 23:52:10 UTC | 30m39s wall time; active time not separately measured | Candidate `847890af…` / tree `3ac23d94…` |
 | Worker A (`/root/s092_pdf`) | S092 | 2026-12-06 23:22:58 UTC | 2026-12-06 23:24:46 UTC | 1m48s observed | `1e68205eb41a979aebb9db166c07db7edff4df4a`; selectively integrated and expanded by manager |
 | Worker B (`/root/s094_analytics`) | S094 | null — runtime did not expose start | null — runtime did not expose a final task-boundary timestamp | Unknown | `5399f25f6de6b2f166231afef14e9b4e7345a5dd`; selectively integrated |
 | Worker C (`/root/s097_098_collab`) | S097 then S098 | 2026-12-06 23:22:31 UTC | 2026-12-06 23:28:32 UTC | 6m01s observed | `8a54696974780b0c076c90324bc5d5728752e260`; selectively integrated |
