@@ -11,7 +11,7 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T10:04:45+02:00",
+  "updated_at": "2026-12-06T10:07:46+02:00",
   "candidate": {
     "sha": "549d4fc74837c70596432625f135760412b67eed",
     "tree": "e8575bd1a854b644400511d585c4097c9a3c0e41"
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T10:04:45+02:00",
+    "as_of": "2026-12-06T10:07:46+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T09:27:32+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T10:04:45+02:00",
-      "latest_progress": "S085 worker سلّم commit محلي 3f011e6d/tree 62147cf3 بعد 13m17s؛ يجري تدقيق المصدر والاختبارات المؤلفة قبل دمجها. قرار profile auth من Wave03 سُجل وأُقر؛ S072 validator قيد التنفيذ بعد تحديث main df1ff408.",
+      "observed_at": "2026-12-06T10:07:46+02:00",
+      "latest_progress": "أُطلق تدقيق مستقل للـS085 على سلسلة commits 3f011e6d دون تعديل أو تشغيل. مراجعة S086 حددت بقاء متطلبات تكوين chart portable/persisted غير مغطاة. مراجعة S087 الشخصية تكشف الحاجة لمواءمة comparison filters وحدود الفترة ومصدر النتيجة. cross-app S085 ما زال ينتظر اختيار Wave03 لمسار adapter.",
       "task_ar": "أحجز إضافة تصريح واحد في واجهة LocalRecordOperationsPort لتوصيل تنفيذ S072 إلى callback لدى Wave03، دون تعديل واجهات أخرى.",
       "assignment_at": "2026-12-06T09:04:28+02:00"
     },
@@ -45,24 +45,21 @@
       {
         "slot": 1,
         "id": "/root/w04_preflight_s095",
-        "status": "WAITING",
-        "task_id": "W04-S086-CORRECTIONS-096",
+        "status": "ACTIVE",
+        "task_id": "W04-S085-INTEGRATION-REVIEW-101",
         "attempt": 1,
-        "stage": "086",
+        "stage": "085",
         "assignment_at": "2026-12-06T08:59:06+02:00",
-        "started_at": "2026-12-06T09:37:53+02:00",
+        "started_at": "2026-12-06T10:06:55+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T10:03:38+02:00",
+        "observed_at": "2026-12-06T10:07:46+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
         "task_ar": "يصحح ربط مخطط S086 بنتائج S083 ويضيف اختبارات مصدرية للـdecimal/BigInt/التجميع الفارغ؛ دون تشغيل.",
-        "latest_progress": "تسليم S086 المحلي جاهز للمراجعة: e2386d20/tree 911a89d1. المصدر والاختبارات المؤلفة فقط؛ NOT_RUN، وأفصح عن git diff --check واحد أثناء المراجعة.",
-        "owned_paths": [
-          "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
-          "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
-        ],
+        "latest_progress": "مراجعة قراءة فقط لسلسلة S085 الكاملة المنتهية بـ 3f011e6d مقابل عقود S083/S084 ومعيار cross-app fail-closed؛ لا تغييرات ولا فحوصات.",
+        "owned_paths": [],
         "delivery_at": "2026-12-06T09:48:22+02:00",
         "delivery_sha": "e2386d203f462168fa167db289880e170ec29ae1",
         "delivery_tree": "911a89d1af04ab2d85af9289d473fecf702574eb"
@@ -123,8 +120,8 @@
       "request_ar": "لا قرار مالك مفتوح. دلالات D-PAR-008 ومسؤولية Wave03 وفق D-PAR-009 واضحتان.",
       "message_ar": "قرار Wave03 W03-S076-CONDITION-PROFILE-BINDING-001 ضمن تفويضه التقني، ومُقرّ ومسجل للتنفيذ."
     },
-    "current_summary_ar": "تسليم S085 محلياً للمراجعة؛ اختبارات مصدرية فقط وNOT_RUN. عقد S083 لا يعرض المخطط المحلول للـcross-app، لذا التنفيذ يبقيها fail-closed وينتظر قرار Wave03 حول handoff والمسارات. S072 validator يعمل على المسارين المحجوزين. S086 جاهز للمراجعة. لا اختبارات أو بناء.",
-    "next_step_ar": "تدقيق S085/S086 محلياً ودمج ما يجتاز المراجعة على main وفق الترتيب غير القسري، مع متابعة قرار Wave03 لمسار adapter؛ استمرار S072/S084/S087/S088/S089/S095/S098 حسب التبعيات. checkpoint خلال 180 ثانية.",
+    "current_summary_ar": "S085 يخضع لمراجعة مستقلة قبل الدمج؛ مخطط العلاقات العابرة للتطبيقات لا يزال blocker رسمي بانتظار Wave03. S086 draft جاهز للمراجعة لكن لا يغطي حفظ/نقل chart config بعد. S087 يحتاج إصلاح المقارنة/حدود الفترة/إثبات مصدر البيانات. S072 قيد تنفيذ profile validator.",
+    "next_step_ar": "استلام مراجعة S085 ثم تحديد الدمج الجزئي الآمن ومسار Wave03 للـadapter؛ إعادة فتح S086/S087 لتغطية معايير القبول. متابعة S084/088/089/095/098 وفق التبعيات. لا اختبارات أو بناء ولا Wave05.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -241,7 +238,7 @@
     ],
     "observation_kind": "COORDINATOR_HEARTBEAT_AND_INBOX_REVIEW",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T10:04:45+02:00",
+    "observed_at": "2026-12-06T10:07:46+02:00",
     "coordination": {
       "issue_number": 41,
       "checked_at": "2026-12-06T09:59:51+02:00",
@@ -636,6 +633,24 @@
         ],
         "disposition": "RESERVED_READY_FOR_MANAGER_IMPLEMENTATION",
         "detail": "Implement only one additive Future<void> LocalRecordOperationsPort action declaration on the reserved local_data/local_store_contracts.dart path. Lead chose option A: include required expectedRecordRevision distinct from workflow reference revisions, supplied by Wave03 from its same-transaction record read. No condition evaluator or condition-only API; separate condition decision remains pending/fail-closed."
+      },
+      {
+        "task_id": "W04-S085-INTEGRATION-REVIEW-101",
+        "attempt": 1,
+        "stage_id": "085",
+        "agent_id": "/root/w04_preflight_s095",
+        "assignment_at": "2026-12-06T10:07:46+02:00",
+        "start_at": "2026-12-06T10:06:55+02:00",
+        "delivery_at": null,
+        "review_at": null,
+        "integration_at": null,
+        "observed_at": "2026-12-06T10:07:46+02:00",
+        "base_sha": "549d4fc74837c70596432625f135760412b67eed",
+        "worktree": "/workspace/Ventio-W04-s085-runtime-bridge",
+        "branch": "wave04-s085-runtime-bridge",
+        "owned_paths": [],
+        "disposition": "ACTIVE_READ_ONLY_REVIEW",
+        "detail": "Review local S085 commit chain ending 3f011e6d; no edits/checks/tests."
       }
     ],
     "owner_confirmation_ack": {
@@ -3621,6 +3636,22 @@
       "evidence_refs": [
         "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7454072407",
         "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7454102670"
+      ]
+    },
+    {
+      "id": "W04-COMMS-GAP-20261206-100745",
+      "scope": "REPORTING",
+      "stage_ids": [],
+      "category": "COMMUNICATION_GAP",
+      "reason_ar": "تجاوز checkpoint مهلة 180 ثانية بنحو ثانية أثناء التدقيق المتوازي ومراجعة S087؛ العمل مستمر ولم تتغير ملكيات المسارات.",
+      "reason_en": "Checkpoint exceeded the 180-second interval by about one second during parallel review and S087 review; work continued and no path ownership changed.",
+      "started_at": "2026-12-06T10:07:45+02:00",
+      "ended_at": null,
+      "observed_at": "2026-12-06T10:07:46+02:00",
+      "basis": "Previous team04 checkpoint updated_at 10:04:45+02; actual observation 10:07:46+02.",
+      "evidence_refs": [
+        "3f011e6d2ed65968c62d20ab7db3b546c04a9f8d",
+        "e2386d203f462168fa167db289880e170ec29ae1"
       ]
     }
   ],
