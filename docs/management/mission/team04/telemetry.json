@@ -11,10 +11,10 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T07:52:35+02:00",
+  "updated_at": "2026-12-06T07:53:54+02:00",
   "candidate": {
-    "sha": "ec7f2b2fa6ab55b860e05886740c525d8681fb57",
-    "tree": "306bd011327faa6f016c12e37a0f91b4a3e75dcb"
+    "sha": "5fee02a906f09ff43bf7f1ae909e7d065bfc1d70",
+    "tree": "b6b0fbdaf3965b42288dfd39b5d1c424b0926da3"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:52:35+02:00",
+    "as_of": "2026-12-06T07:53:54+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T07:49:46+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:52:35+02:00",
-      "latest_progress": "S089 independent implementation integrated; now auditing the full S098 dependency chain against fresh main, with no S072-overlapping edits.",
+      "observed_at": "2026-12-06T07:53:54+02:00",
+      "latest_progress": "S089 source/test integrated but stage remains gated by S084/S085. Coordinator is auditing S098 wiring; two workers assigned read-only S085 metadata and S098 permission maps; S086 BigInt correction active.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
       "assignment_at": "2026-12-06T07:49:46+02:00"
     },
@@ -45,24 +45,21 @@
       {
         "slot": 1,
         "id": "/root/w04_preflight_s095",
-        "status": "DONE",
-        "task_id": "W04-S098-WRITE-GATE-FIX-045",
+        "status": "WAITING",
+        "task_id": "W04-S085-METADATA-HANDOFF-REVIEW-055",
         "attempt": 1,
-        "stage": "098",
-        "assignment_at": "2026-12-06T07:34:17+02:00",
-        "started_at": "2026-12-06T07:38:22+02:00",
+        "stage": "085",
+        "assignment_at": "2026-12-06T07:53:54+02:00",
+        "started_at": null,
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:49:46+02:00",
+        "observed_at": "2026-12-06T07:53:54+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
         "task_ar": "Review S098 grant repository/schema, transaction boundaries, unique audit index, and NOT_RUN tests read-only. Return source gaps/integration blockers; no edits/checks.",
-        "latest_progress": "S098 WRITE gate-denial regression delivered locally; source reviewed, integration waits for current-row/store/identity adapters.",
-        "owned_paths": [
-          "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
-          "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart"
-        ],
+        "latest_progress": "Fresh read-only integration mapping assigned; waiting for actual start.",
+        "owned_paths": [],
         "delivery_at": "2026-12-06T07:40:52+02:00",
         "delivery_sha": "6d1add387afd92f75ea6b82ced449ae622396361",
         "delivery_tree": "c0c5565db2ff1dc69499fad90ef4674cac5f2196"
@@ -70,23 +67,21 @@
       {
         "slot": 2,
         "id": "/root/w04_preflight_reports",
-        "status": "DONE",
-        "task_id": "W04-S089-WINDOWS-TEST-FIX-047",
+        "status": "WAITING",
+        "task_id": "W04-S098-PERMISSIONS-MAP-REVIEW-056",
         "attempt": 1,
-        "stage": "089",
-        "assignment_at": "2026-12-06T07:35:54+02:00",
-        "started_at": "2026-12-06T07:38:33+02:00",
+        "stage": "098",
+        "assignment_at": "2026-12-06T07:53:54+02:00",
+        "started_at": null,
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:49:46+02:00",
+        "observed_at": "2026-12-06T07:53:54+02:00",
         "worktree": "/workspace/Ventio-W04-s098-grant-boundaries",
         "branch": "wave04-s098-grant-boundaries",
         "task_ar": "راجع مصدر تكامل S098 لصلاحيات الصفوف والحقول قراءة فقط؛ لا تلمس واجهة الهوية أو مسار S072.",
-        "latest_progress": "S089 platform-neutral workflow regression integrated on main 8fdeb905; tests NOT_RUN.",
-        "owned_paths": [
-          "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
-        ],
+        "latest_progress": "Fresh read-only integration mapping assigned; waiting for actual start.",
+        "owned_paths": [],
         "delivery_at": "2026-12-06T07:39:42+02:00",
         "delivery_sha": "6e0cb275c49df041066843bdefcdb43f40c3b933",
         "delivery_tree": "91af20fb1d50328dc6a0e1c8fe6205ef962104b1"
@@ -103,11 +98,11 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:52:35+02:00",
+        "observed_at": "2026-12-06T07:53:54+02:00",
         "worktree": "/workspace/Ventio-W04-s089-atomic",
         "branch": "wave04-s089-atomic-publish",
         "task_ar": "انتظار تسليم Wave03 لصفحة تشغيل التقرير واختباراتها على main لمراجعتها؛ Wave03 يملك المسارات.",
-        "latest_progress": "Reserved precision-preserving BigInt chart fix; waiting for actual start.",
+        "latest_progress": "S086 exact BigInt chart precision guard active.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
           "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
@@ -124,8 +119,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "تصحيح S086 مواءم decimal strings مع S083، لكن المراجعة كشفت فقد دقة محتمل في BigInt قبل التحويل إلى الرسم؛ حُجز إصلاح واختبار مصدري.",
-    "next_step_ar": "إغلاق حاجز دقة BigInt، ثم دمج S086؛ استمرار تتبع التبعيات المشتركة والقرارات المفتوحة.",
+    "current_summary_ar": "S089 موجود على main دون حدث تسليم بسبب تبعيات S084/S085. يعمل عامل S086 على حارس دقة BigInt؛ وبدأت مراجعتان مستقلتان لعقد S085 وتكامل صلاحيات S098.",
+    "next_step_ar": "استلام خرائط المراجعة، استكمال S086، وتكامل الوحدات التي لا تتعارض مع مسارات Wave03 بعد الحجز والمراجعة.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -192,7 +187,7 @@
     "observed_at": "2026-12-06T06:49:32+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T07:48:54+02:00",
+      "checked_at": "2026-12-06T07:53:54+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452449021",
       "open_requests": [
         {
@@ -2244,6 +2239,38 @@
       ],
       "disposition": "RESERVED_WAITING_FOR_AGENT_START",
       "detail": "Make integer BigInt to chart double conversion fail closed if precision would be lost; add exact-boundary and inexact-large-integer authored regression cases. Keep changes only on these two S086 paths; do not run tests/checks/build/analyzer/formatter."
+    },
+    {
+      "task_id": "W04-S085-METADATA-HANDOFF-REVIEW-055",
+      "attempt": 1,
+      "stage_id": "085",
+      "agent_id": "/root/w04_preflight_s095",
+      "assignment_at": "2026-12-06T07:53:54+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:53:54+02:00",
+      "base_sha": "5fee02a906f09ff43bf7f1ae909e7d065bfc1d70",
+      "owned_paths": [],
+      "disposition": "ASSIGNED_WAITING_FOR_AGENT_START",
+      "detail": "Read-only review the local S085 report_metadata.dart and authored stage085 tests against fresh integrated S084/S083 contracts; prepare exact W03 handoff gaps, no edits/tests/checks."
+    },
+    {
+      "task_id": "W04-S098-PERMISSIONS-MAP-REVIEW-056",
+      "attempt": 1,
+      "stage_id": "098",
+      "agent_id": "/root/w04_preflight_reports",
+      "assignment_at": "2026-12-06T07:53:54+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:53:54+02:00",
+      "base_sha": "5fee02a906f09ff43bf7f1ae909e7d065bfc1d70",
+      "owned_paths": [],
+      "disposition": "ASSIGNED_WAITING_FOR_AGENT_START",
+      "detail": "Read-only map S098 local_record_permissions_repository.dart changes and authorization test vs fresh main; enumerate required API deltas/dependencies and keep local_record_repository out of scope, no edits/checks."
     }
   ],
   "stage_times": {
