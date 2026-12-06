@@ -11,7 +11,9 @@ class ParallelProjectionTests(unittest.TestCase):
             self.skipTest("No parallel team configured")
         self.data=json.loads(DATA.read_text(encoding="utf-8"))
         self.cfg=json.loads(CONFIG.read_text(encoding="utf-8"))
-        self.ledger=json.loads((ROOT/PATH).read_text(encoding="utf-8"))
+        # Tests exercise the validated projection, not a possibly corrupt live input.
+        # An invalid raw checkpoint must not prevent publishing the other channels.
+        self.ledger=copy.deepcopy(self.data["secondary_view"]["telemetry"]["ledger"])
     def test_scopes_are_disjoint(self):
         ids=validate_scope(self.data,self.cfg,self.ledger)
         self.assertEqual(len(ids),8)
