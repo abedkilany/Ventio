@@ -770,6 +770,35 @@ void main() {
   );
 
   test(
+    'S072-WORKFLOW-COND-PROFILE-01 accepts the active condition-only profile without mutation',
+    () async {
+      final fixture = await _prepareFixture();
+      final actionFixture = await _openActionRepository(fixture);
+      final repository = actionFixture.repository;
+      try {
+        await actionFixture.transactions.runRetryingWrite((transaction) =>
+            repository.requireConditionOnlyGraphProfileWithin(
+              transaction,
+              graphId: 'workflow_condition_true',
+              graphVersion: 1,
+            ));
+        final unchanged = await repository.getRecord(
+          moduleId: _module,
+          docTypeName: 'Asset',
+          recordId: fixture.recordId,
+          scope: _scope,
+        );
+        expect(unchanged?.revision, 1);
+        expect(unchanged?.values['amount'], 1);
+        expect(await _receiptCount(actionFixture), 0);
+      } finally {
+        await actionFixture.close();
+        await fixture.directory.delete(recursive: true);
+      }
+    },
+  );
+
+  test(
     'S072-WORKFLOW-COND-01 maps only the pinned true and false result terminals',
     () async {
       final fixture = await _prepareFixture();
@@ -847,6 +876,27 @@ void main() {
             ),
           );
         }
+        for (final graph in [
+          ('workflow_condition_missing', 1),
+          ('workflow_condition_true', 2),
+        ]) {
+          await expectLater(
+            actionFixture.transactions.runRetryingWrite((transaction) =>
+                repository.requireConditionOnlyGraphProfileWithin(
+                  transaction,
+                  graphId: graph.$1,
+                  graphVersion: graph.$2,
+                )),
+            throwsA(
+              isA<ExtensionStoreException>().having(
+                (error) => error.code,
+                'code',
+                'ACTIVE_CONDITION_ACTION_GRAPH_UNAVAILABLE',
+              ),
+            ),
+          );
+        }
+        expect(await _receiptCount(actionFixture), 0);
       } finally {
         await actionFixture.close();
         await fixture.directory.delete(recursive: true);
@@ -887,6 +937,15 @@ void main() {
                 entry.value,
               ),
             ),
+          );
+          await expectLater(
+            actionFixture.transactions.runRetryingWrite((transaction) =>
+                repository.requireConditionOnlyGraphProfileWithin(
+                  transaction,
+                  graphId: entry.key,
+                  graphVersion: 1,
+                )),
+            throwsA(isA<ExtensionStoreException>()),
           );
         }
         final unchanged = await repository.getRecord(
@@ -949,6 +1008,15 @@ void main() {
             ),
             throwsA(isA<ContractError>()),
           );
+          await expectLater(
+            actionFixture.transactions.runRetryingWrite((transaction) =>
+                repository.requireConditionOnlyGraphProfileWithin(
+                  transaction,
+                  graphId: 'workflow_condition_true',
+                  graphVersion: 1,
+                )),
+            throwsA(anything),
+          );
         }
         final unchanged = await repository.getRecord(
           moduleId: _module,
@@ -974,6 +1042,15 @@ void main() {
       final repository = actionFixture.repository;
       try {
         await expectLater(
+          actionFixture.transactions.runRetryingWrite((transaction) =>
+              repository.requireConditionOnlyGraphProfileWithin(
+                transaction,
+                graphId: 'workflow_condition_true',
+                graphVersion: 1,
+              )),
+          throwsA(isA<ExtensionStoreException>()),
+        );
+        await expectLater(
           actionFixture.transactions.runRetryingWrite(
             (transaction) =>
                 repository.evaluateLocalWorkflowConditionGraphWithin(
@@ -996,6 +1073,7 @@ void main() {
         );
         expect(stored.single['revision'], 1);
         expect(jsonDecode(stored.single['data_json']! as String)['amount'], 1);
+        expect(await _receiptCount(actionFixture), 0);
       } finally {
         await actionFixture.close();
         await fixture.directory.delete(recursive: true);
