@@ -11,10 +11,10 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T07:40:52+02:00",
+  "updated_at": "2026-12-06T07:45:31+02:00",
   "candidate": {
-    "sha": "83da6d5f7f18628c0c6825bf51b0a901a01afd4f",
-    "tree": "b14aea943c9f7a6a977c78f2a7246582e9a08a1a"
+    "sha": "aab44cccbeeb4be8dc9adcd4cc0a55913a1d0fdc",
+    "tree": "b174db75a43ee4af8ebd2ef4fa5c105bab54edd7"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
@@ -26,20 +26,20 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:40:52+02:00",
+    "as_of": "2026-12-06T07:45:31+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
-      "task_id": "W04-S098-WRITE-GATE-COORD-046",
+      "task_id": "W04-S089-INTEGRATE-050",
       "attempt": 1,
-      "stage": "098",
-      "started_at": "2026-12-06T07:34:17+02:00",
+      "stage": "089",
+      "started_at": "2026-12-06T07:45:31+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:40:52+02:00",
-      "latest_progress": "S098 WRITE denial test and S089 platform-neutral workflow test delivered locally; both await source review/integration. S086 contract correction active. S095/S098 store and identity paths remain pending W03 release/Lead allocation.",
+      "observed_at": "2026-12-06T07:45:31+02:00",
+      "latest_progress": "S089 service/native publisher and corrected test paths reserved; integrating on fresh main. S086 and S098 test/source fixes delivered locally for review.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
-      "assignment_at": "2026-12-06T07:22:12+02:00"
+      "assignment_at": "2026-12-06T07:45:31+02:00"
     },
     "developers": [
       {
@@ -54,11 +54,11 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:40:52+02:00",
+        "observed_at": "2026-12-06T07:45:31+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
         "task_ar": "Review S098 grant repository/schema, transaction boundaries, unique audit index, and NOT_RUN tests read-only. Return source gaps/integration blockers; no edits/checks.",
-        "latest_progress": "Delivered S098 WRITE-denial regression; source unchanged pending coordinator verification.",
+        "latest_progress": "S098 WRITE denial test delivered; source ref reconciliation recorded. No tests run.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
           "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart"
@@ -79,11 +79,11 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:40:52+02:00",
+        "observed_at": "2026-12-06T07:45:31+02:00",
         "worktree": "/workspace/Ventio-W04-s098-grant-boundaries",
         "branch": "wave04-s098-grant-boundaries",
         "task_ar": "راجع مصدر تكامل S098 لصلاحيات الصفوف والحقول قراءة فقط؛ لا تلمس واجهة الهوية أو مسار S072.",
-        "latest_progress": "Delivered platform-neutral S089 workflow test; local source awaits coordinator review.",
+        "latest_progress": "S089 platform-neutral workflow test delivered and source reviewed; awaiting coordinator integration.",
         "owned_paths": [
           "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
         ],
@@ -94,7 +94,7 @@
       {
         "slot": 3,
         "id": "/root/w04_preflight_s098",
-        "status": "ACTIVE",
+        "status": "DONE",
         "task_id": "W04-S086-CONTRACT-FIX-048",
         "attempt": 1,
         "stage": "086",
@@ -103,17 +103,17 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:40:52+02:00",
+        "observed_at": "2026-12-06T07:45:31+02:00",
         "worktree": "/workspace/Ventio-W04-s089-atomic",
         "branch": "wave04-s089-atomic-publish",
         "task_ar": "انتظار تسليم Wave03 لصفحة تشغيل التقرير واختباراتها على main لمراجعتها؛ Wave03 يملك المسارات.",
-        "latest_progress": "Implementing S086 decimal-result contract correction and authored test updates.",
+        "latest_progress": "S086 decimal-result and aggregate-type source/test fix delivered locally; NOT_RUN.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
           "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
         ],
-        "delivery_at": null,
-        "delivery_sha": null,
+        "delivery_at": "2026-12-06T07:44:57+02:00",
+        "delivery_sha": "839708e98af0dbeeddff8cbd9513d19259a68b61",
         "delivery_tree": "6f9ef7e291b55dd6dd5a95f47de1dd715d5e57f6"
       }
     ],
@@ -124,8 +124,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "وصل تصحيح اختبار S089 واختبار رفض WRITE لـS098 كمصدرين محليين للمراجعة، بينما يعمل عامل S086 على مواءمة القيم العشرية. لم تُشغّل الاختبارات.",
-    "next_step_ar": "مراجعة التسليمين ودمجهما من main حديث، وحسم اختلاف فحص S098، ثم متابعة تصحيح S086 وتكاملات Wave03.",
+    "current_summary_ar": "تسلمت تصحيحات S086 وS089 وS098 محلياً؛ حجزت تكامل S089 على مساراته السبعة. توثقت فجوة نبض 180 ثانية. تبعيتا S084/S085 تمنعان احتساب تسليم S089.",
+    "next_step_ar": "دمج مصدر S089 واختباره المكتوب بعد مراجعة الملفات، ثم مراجعة ودمج تصحيحات S086/S098؛ الحفاظ على الاختبارات دون تشغيل.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -395,8 +395,8 @@
     {
       "stage_id": "086",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T07:37:12+02:00",
-      "detail": "Local S086 follow-up commit 6cde49dc/source b8557127/test 066eb3c3 passed manual source review: handles int/BigInt/AggregateDecimal/MoneyAmount chart values, rejects malformed scales/non-scalar keys and group outputs when ReportDefinition has no groupBy; aggregate IDs remain restricted to declarations. Authored 3 regressions, NOT_RUN. S083/S084 registry prerequisites absent. Independent S086 review at 07:36:11+02 found actual contract mismatch: S083 emits decimal canonical strings, which chart rejected; S086 accepts MoneyAmount despite S084 integer/decimal-only aggregate metadata. Source/test correction reserved, NOT_RUN."
+      "updated_at": "2026-12-06T07:45:31+02:00",
+      "detail": "Local S086 follow-up commit 6cde49dc/source b8557127/test 066eb3c3 passed manual source review: handles int/BigInt/AggregateDecimal/MoneyAmount chart values, rejects malformed scales/non-scalar keys and group outputs when ReportDefinition has no groupBy; aggregate IDs remain restricted to declarations. Authored 3 regressions, NOT_RUN. S083/S084 registry prerequisites absent. Independent S086 review at 07:36:11+02 found actual contract mismatch: S083 emits decimal canonical strings, which chart rejected; S086 accepts MoneyAmount despite S084 integer/decimal-only aggregate metadata. Source/test correction reserved, NOT_RUN. Contract-fix source/test delivered locally at 839708e9; canonical decimal string validation by field precision, removes MoneyAmount, type regressions authored. Await coordinator review/integration; S084 prerequisite event absent, tests NOT_RUN."
     },
     {
       "stage_id": "087",
@@ -413,8 +413,8 @@
     {
       "stage_id": "089",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T07:40:52+02:00",
-      "detail": "Cross-platform no-replace source/test draft c5d50e26/tree 6f9ef7e2 source-reviewed. POSIX hard-link publisher fails closed where unsupported; Windows/POSIX runtime unverified. Authored success/race/cleanup regressions, NOT_RUN. Awaiting S084/S085 registry events before integration/delivery. Independent publisher review at 07:35:02+02 found no blocking overwrite race. Cross-platform test portability gap assigned: inject platform-neutral publisher for S089-WORKFLOW-ATOMIC. POSIX hard-link unsupported filesystems fail closed; tests NOT_RUN. Platform-neutral workflow test fix delivered locally at 6e0cb275, blob fc582855; injected File.rename publisher, asserts complete temp bytes before publication and final output/order. Await coordinator review/integration; NOT_RUN."
+      "updated_at": "2026-12-06T07:45:31+02:00",
+      "detail": "Cross-platform no-replace source/test draft c5d50e26/tree 6f9ef7e2 source-reviewed. POSIX hard-link publisher fails closed where unsupported; Windows/POSIX runtime unverified. Authored success/race/cleanup regressions, NOT_RUN. Awaiting S084/S085 registry events before integration/delivery. Independent publisher review at 07:35:02+02 found no blocking overwrite race. Cross-platform test portability gap assigned: inject platform-neutral publisher for S089-WORKFLOW-ATOMIC. POSIX hard-link unsupported filesystems fail closed; tests NOT_RUN. Platform-neutral workflow test fix delivered locally at 6e0cb275, blob fc582855; injected File.rename publisher, asserts complete temp bytes before publication and final output/order. Await coordinator review/integration; NOT_RUN. S089 source/native publisher plus platform-neutral workflow test are reserved for coordinator integration; reviewed race semantics POSIX link/Windows MoveFileW. S084/S085 prerequisites still block stage delivery; tests NOT_RUN."
     },
     {
       "stage_id": "095",
@@ -2115,16 +2115,16 @@
       "assignment_at": "2026-12-06T07:34:17+02:00",
       "start_at": "2026-12-06T07:38:22+02:00",
       "delivery_at": "2026-12-06T07:40:52+02:00",
-      "review_at": null,
+      "review_at": "2026-12-06T07:45:31+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T07:40:52+02:00",
+      "observed_at": "2026-12-06T07:45:31+02:00",
       "base_sha": "db0fa5e06f1d7e0c53e5cde501113bf473ca968d",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
         "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart"
       ],
-      "disposition": "TEST_SOURCE_DELIVERED_COORDINATOR_REVIEW_PENDING; SOURCE_UNCHANGED",
-      "detail": "Agent reports base authorization port already has required typed WRITE gate and unconditional call in this source ref, contrary to earlier read-only snapshot note. Added WRITE denial regression confirming invocation and no grant/history. Coordinator must inspect exact delivered source/base before claiming gap resolved. No product tests/checks.",
+      "disposition": "TEST_SOURCE_REVIEW_PENDING_MAIN_INTEGRATION",
+      "detail": "Worker added gate-denial regression; source blob 445402 includes mandatory method in base auth port and unconditional WRITE invocation on this branch. Prior optional-port review used stale blob a558; integration should use refreshed source ref 445402. Store/schema/identity wiring remains outstanding.",
       "delivery_sha": "6d1add387afd92f75ea6b82ced449ae622396361",
       "delivery_tree": "f57206c5ac2571758d8e18a20bc4170f607b0f0d",
       "source_path": "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
@@ -2156,14 +2156,14 @@
       "assignment_at": "2026-12-06T07:35:54+02:00",
       "start_at": "2026-12-06T07:38:33+02:00",
       "delivery_at": "2026-12-06T07:39:42+02:00",
-      "review_at": null,
+      "review_at": "2026-12-06T07:45:31+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T07:40:52+02:00",
+      "observed_at": "2026-12-06T07:45:31+02:00",
       "base_sha": "bc4276dc2b23dc32bb9d9d8d8338efbdf3bc949a",
       "owned_paths": [
         "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
       ],
-      "disposition": "LOCAL_TEST_FIX_DELIVERED_COORDINATOR_REVIEW_PENDING",
+      "disposition": "SOURCE_REVIEWED; PENDING_MAIN_INTEGRATION",
       "detail": "Fix S089-WORKFLOW-ATOMIC test to inject a platform-neutral publisher/mock so Windows Flutter unit tests do not depend on C++ method-channel runner. Keep tests authored only; do not execute.",
       "delivery_sha": "6e0cb275c49df041066843bdefcdb43f40c3b933",
       "delivery_tree": "ec39cecc32da34873bb3f721f2815ff8d0838289",
@@ -2177,17 +2177,48 @@
       "agent_id": "/root/w04_preflight_s098",
       "assignment_at": "2026-12-06T07:37:12+02:00",
       "start_at": "2026-12-06T07:38:30+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-06T07:44:57+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T07:40:52+02:00",
+      "observed_at": "2026-12-06T07:45:31+02:00",
       "base_sha": "c3676e123441f403b43bf65251c571506859384e",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
         "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
       ],
-      "disposition": "IMPLEMENTING_SOURCE_AND_TEST_FIX",
-      "detail": "Conform chart to integrated S083/S084 contract: accept canonical decimal result strings only with bounded validation for decimal sums; reject/remove unsupported MoneyAmount behavior and tests; enforce aggregate type consistency. Add source tests only; no execution."
+      "disposition": "LOCAL_SOURCE_AND_TEST_DELIVERED_COORDINATOR_REVIEW_PENDING",
+      "detail": "Conforms to S083 canonical decimal strings with 128-char grammar and field precision; validates result type by DocType (count int, integer int/BigInt, decimal canonical string); removes MoneyAmount. Added tests for S083 string outputs, overprecision/format/length and type mismatches. NOT_RUN.",
+      "delivery_sha": "839708e98af0dbeeddff8cbd9513d19259a68b61",
+      "delivery_tree": "52652eca5c24134e0ff268f75d367ba508d7ef22",
+      "source_path": "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
+      "source_sha": "0bb11c28cc457636e18596e89a820e6993859110",
+      "test_source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+      "test_source_sha": "2e9730a656ed7beb4b9352d42e8ff40e5acff229"
+    },
+    {
+      "task_id": "W04-S089-INTEGRATE-050",
+      "attempt": 1,
+      "stage_id": "089",
+      "agent_id": "/root",
+      "assignment_at": "2026-12-06T07:45:31+02:00",
+      "start_at": "2026-12-06T07:45:31+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:45:31+02:00",
+      "base_sha": "aab44cccbeeb4be8dc9adcd4cc0a55913a1d0fdc",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
+        "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "packages/ventio_native_client/windows/runner/flutter_window.cpp",
+        "packages/ventio_native_client/windows/runner/flutter_window.h",
+        "packages/ventio_native_client/windows/runner/CMakeLists.txt",
+        "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.cpp",
+        "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.h"
+      ],
+      "disposition": "RESERVED_SOURCE_REVIEW_AND_INTEGRATION_ACTIVE",
+      "source_ref": "git:6f9ef7e291b55dd6dd5a95f47de1dd715d5e57f6; test fix git:6e0cb275c49df041066843bdefcdb43f40c3b933",
+      "detail": "Coordinator integrates the reviewed POSIX link/Windows MoveFileW publisher, service, native channel registration and corrected platform-neutral workflow test on fresh main; S084/S085 prerequisite events still block S089 delivery. No tests/checks run."
     }
   ],
   "stage_times": {
@@ -2497,6 +2528,16 @@
       "ended_at": "2026-12-06T06:59:07+02:00",
       "observed_at": "2026-12-06T07:01:22+02:00",
       "evidence": "Previous heartbeat 645f9efd at 06:55:20+02; next successful checkpoint 66865dfe committed at 06:59:07+02. No coding stop or ownership release inferred."
+    },
+    {
+      "id": "W04-COMMS-GAP-20261206-074352",
+      "scope": "Wave04 coordinator communication",
+      "category": "D-PAR-005 heartbeat gap",
+      "reason": "Coordinator exceeded the 180-second heartbeat by 1m39s while reviewing cross-platform S089 sources and receiving concurrent worker deliveries. No coding stop or ownership release inferred.",
+      "started_at": "2026-12-06T07:43:52+02:00",
+      "ended_at": "2026-12-06T07:45:31+02:00",
+      "observed_at": "2026-12-06T07:45:31+02:00",
+      "evidence": "Previous successful checkpoint 8af951f6 at 07:40:52+02; next checkpoint records worker deliveries and path reservations."
     }
   ],
   "test_source_inventory": {
@@ -3633,7 +3674,7 @@
       "paths": [
         "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart"
       ],
-      "state": "ACTIVE"
+      "state": "RELEASED"
     },
     {
       "task_id": "W04-S084-S085-COORD-001",
@@ -3856,7 +3897,7 @@
         "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.cpp",
         "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.h"
       ],
-      "state": "ACTIVE"
+      "state": "RELEASED"
     },
     {
       "task_id": "W04-S095-SAFE-TEXT-024",
@@ -3915,7 +3956,7 @@
       "paths": [
         "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
       ],
-      "state": "ACTIVE"
+      "state": "RELEASED"
     },
     {
       "task_id": "W04-S086-CONTRACT-FIX-048",
@@ -3923,6 +3964,20 @@
       "paths": [
         "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
         "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
+      ],
+      "state": "ACTIVE"
+    },
+    {
+      "task_id": "W04-S089-INTEGRATE-050",
+      "stage_id": "089",
+      "paths": [
+        "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
+        "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "packages/ventio_native_client/windows/runner/flutter_window.cpp",
+        "packages/ventio_native_client/windows/runner/flutter_window.h",
+        "packages/ventio_native_client/windows/runner/CMakeLists.txt",
+        "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.cpp",
+        "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.h"
       ],
       "state": "ACTIVE"
     }
