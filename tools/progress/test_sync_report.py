@@ -175,6 +175,39 @@ class DashboardProjectionTests(unittest.TestCase):
         v=normalize_ledger(ledger,IDS,[])
         self.assertEqual(v["test_source_inventory"]["known_subtotal"],0)
 
+    def test_prefixed_authored_inventory_and_not_run_notice(self):
+        ledger=fixture()
+        path="packages/ventio_core/test/a_test.dart"
+        c=dict(stage_id="S044",case_id="S044-CASE01",package="ventio_core",
+               source_path=path,test_name="actual name",source_sha="a"*40,
+               key=path+"::actual name",source_ref="https://github.com/abedkilany/Ventio/blob/"+"b"*40+"/"+path,
+               new_or_materially_updated="NEW",result_status="NOT_RUN")
+        ledger["test_source_inventory"]={"complete":False,"known_subtotal":1,"total":None,"cases":[c]}
+        ledger["result_ledger"]={"case_results":[dict(case_id=c["case_id"],status="NOT_RUN",reason="policy")]}
+        warnings=[]
+        v=normalize_ledger(ledger,IDS,warnings)
+        self.assertEqual(v["test_source_inventory"]["known_subtotal"],1)
+        self.assertEqual(v["test_source_inventory"]["cases"][0]["stage_id"],"044")
+        result=scoped_result_evidence(v,warnings)
+        self.assertEqual(result["executed"],0)
+        self.assertEqual(result["pass_evidence"],0)
+        self.assertEqual(result["rejected"],0)
+        self.assertEqual(c["stage_id"],"S044")
+        self.assertFalse(warnings)
+
+    def test_worktree_incident_legacy_format(self):
+        evidence="https://github.com/abedkilany/Ventio/blob/"+"a"*40+"/docs/management/mission/"
+        event=dict(id="W03-I001",scope=["044"],category="WORKTREE_ISOLATION",
+                   reason="Paused before edits",evidence="Separate worktree confirmed",
+                   started_at="2026-12-02T10:00:00+02:00",ended_at="2026-12-02T10:00:59+02:00",
+                   observed_at="2026-12-02T10:00:59+02:00")
+        r=summarize_interruptions({"wave_id":"W","interruptions":[event]},"",{},None,AT,["044"],evidence,source_name="telemetry.json")
+        self.assertEqual(r["count"],1)
+        self.assertEqual(r["open_count"],0)
+        self.assertEqual(r["stage_seconds"]["044"],59)
+        self.assertEqual(r["events"][0]["evidence_refs"],[evidence+"telemetry.json"])
+        self.assertIsNone(r["project_seconds"])
+
     def test_review_blocked_is_a_real_blocker(self):
         line="| S044 Report | WAVE | REVIEW_BLOCKED | "+"a"*40+" / "+"b"*40+" | trace | proof | review correction | "+AT+" |"
         rows=stage_rows(line,"WAVE",["044"],[])
