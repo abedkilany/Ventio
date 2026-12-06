@@ -11,7 +11,7 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T07:23:45+02:00",
+  "updated_at": "2026-12-06T07:25:28+02:00",
   "candidate": {
     "sha": "bfc2dadc3475e9c4f101c5ba5ec908afa11d9086",
     "tree": "04b53a5c7a2768772142cd2e4907bfd4a13e18d7"
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:23:45+02:00",
+    "as_of": "2026-12-06T07:25:28+02:00",
     "manager": {
       "id": "/root",
       "status": "WAITING",
@@ -36,8 +36,8 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:23:45+02:00",
-      "latest_progress": "S098 cross-review defects are fixed locally in c8976d31: zone-less parseable expiries now block duplicate grants; revoke zero-row update aborts before audit. Coordinator source review passed. Tests are authored NOT_RUN; one whitespace-only diff check disclosed. No S098 integration/delivery event yet; identity/store integration remains pending.",
+      "observed_at": "2026-12-06T07:25:28+02:00",
+      "latest_progress": "Fresh main af8a87de, both team reports, directives, registry24 and issue #41 re-read. Wave03 confirmed S095 store path stays exclusive through S080 review (#7452248099). Assigned read-only S098 row/field authorization integration review while S095 waits on named W03 release.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
       "assignment_at": "2026-12-06T07:22:12+02:00"
     },
@@ -71,19 +71,19 @@
         "slot": 2,
         "id": "/root/w04_preflight_s098",
         "status": "WAITING",
-        "task_id": "W04-S098-IDENTITY-DECISION-WAIT-036",
+        "task_id": "W04-S098-ROW-AUTH-REVIEW-041",
         "attempt": 1,
         "stage": "098",
-        "assignment_at": "2026-12-06T07:19:20+02:00",
+        "assignment_at": "2026-12-06T07:25:28+02:00",
         "started_at": null,
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:19:20+02:00",
+        "observed_at": "2026-12-06T07:25:28+02:00",
         "worktree": "/workspace/Ventio-W04-s098-grant-boundaries",
         "branch": "wave04-s098-grant-boundaries",
-        "task_ar": "انتظار قرار Lead بشأن تخصيص واجهة الهوية المشتركة لـ S098؛ لا تعديل قبل القرار.",
-        "latest_progress": "Read-only S095 review complete; next action waits for Lead allocation on issue #41 comment 7451867611.",
+        "task_ar": "راجع مصدر تكامل S098 لصلاحيات الصفوف والحقول قراءة فقط؛ لا تلمس واجهة الهوية أو مسار S072.",
+        "latest_progress": "Read-only review of reserved S098 row/field authorization integration source; waiting for start.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T07:15:32+02:00",
         "delivery_sha": "445efbe0cf77a6ae458475c081f6ea356e4061a9",
@@ -119,8 +119,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "أُصلح محلياً عيب انتهاء الصلاحية بلا منطقة زمنية وفحص عدد صفوف الإلغاء في S098؛ لم تُشغّل الاختبارات ولم يُسجل تسليم.",
-    "next_step_ar": "مراجعة بقية مسارات تكامل صلاحيات S098 ثم دمج الوحدات الآمنة فقط؛ انتظار قرار Lead وتكامل المخزن.",
+    "current_summary_ar": "أكدت Wave03 استمرار ملكية مسار المخزن حتى مراجعة S080؛ عيّنت مراجعة قراءة فقط لربط صلاحيات S098.",
+    "next_step_ar": "استلام مراجعة row/field للمنح، وانتظار تسليم S080 وقرار Lead؛ الاختبارات تظل دون تشغيل.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -187,8 +187,8 @@
     "observed_at": "2026-12-06T06:49:32+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T07:23:45+02:00",
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452231998",
+      "checked_at": "2026-12-06T07:25:28+02:00",
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452248099",
       "open_requests": [
         {
           "id": "W04-S095-S098-STORE-001",
@@ -2036,6 +2036,23 @@
       "owned_paths": [],
       "disposition": "WAITING_FOR_W03_S080_STORE_PATH_RELEASE",
       "detail": "Await Wave03 confirmation that S080 has integrated/released local_extension_store.dart, then reserve exact S095 schema/service/current-session transaction paths on fresh main."
+    },
+    {
+      "task_id": "W04-S098-ROW-AUTH-REVIEW-041",
+      "attempt": 1,
+      "stage_id": "098",
+      "agent_id": "/root/w04_preflight_s098",
+      "assignment_at": "2026-12-06T07:25:28+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:25:28+02:00",
+      "base_sha": "af8a87de849992fd24f622061ce90f9acd9bab2c",
+      "owned_paths": [],
+      "source_ref": "git:1617ef77d5a988a5dd0ef6a33779c482b9237986",
+      "disposition": "READ_ONLY_REVIEW_RESERVED_WAITING",
+      "detail": "Review local_record_permissions_repository.dart, local_record_repository.dart, and stage098_record_sharing_authorization_integration_test.dart for correct role/row/field enforcement, current identity dependency, and overlap with W03 S072; no edits/checks."
     }
   ],
   "stage_times": {
