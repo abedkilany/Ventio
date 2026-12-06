@@ -10,6 +10,7 @@ import 'package:ventio_core/ventio_core.dart';
 import '../application_manager/host_extension_packages.dart';
 import '../application_manager/local_extension_store.dart';
 import '../database/local_command_queue.dart';
+import '../notifications/stage081_local_notification_models.dart';
 import '../synchronization/command_id.dart';
 import '../host/host_credentials.dart';
 import '../platform/applications/local_application_service.dart';
@@ -70,7 +71,8 @@ class DynamicRecordDetailsPage extends StatefulWidget {
       _DynamicRecordDetailsPageState();
 }
 
-class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
+class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
+    with WidgetsBindingObserver {
   LocalApplicationService get _applications =>
       widget.applicationService ?? LocalApplicationService(widget.store);
 
@@ -120,10 +122,16 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
   bool _authorizationInvalidated = false;
   bool _historyOwnerAdmitted = false;
   Map<String, String> _actionLabels = const {};
+  StateSetter? _notificationDialogSetState;
+  List<Stage081Notification>? _notificationDialogItems;
+  Object? _notificationDialogSession;
+  String? _notificationDialogModuleId;
+  String? _notificationDialogScopeIdentity;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     // The route input may be a snapshot authorized under a previous session.
     // Never render it before this store session supplies a fresh projection.
     _record = _withoutValues(widget.record);
@@ -135,6 +143,17 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
   @override
   void didUpdateWidget(covariant DynamicRecordDetailsPage oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.store, widget.store) ||
+        oldWidget.moduleId != widget.moduleId ||
+        oldWidget.scope.organizationId != widget.scope.organizationId ||
+        oldWidget.scope.companyId != widget.scope.companyId ||
+        oldWidget.scope.branchId != widget.scope.branchId ||
+        !identical(
+          oldWidget.store.authenticatedLocalSession,
+          widget.store.authenticatedLocalSession,
+        )) {
+      _clearNotificationDialog();
+    }
     if (_sameRecordProjection(oldWidget.record, widget.record)) return;
 
     // Replacing an owner projection with a member projection must not keep
@@ -146,6 +165,28 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
       _refreshHistoryOwnerAdmission();
     }
   }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) _clearNotificationDialog();
+  }
+
+  void _clearNotificationDialog() {
+    final update = _notificationDialogSetState;
+    final items = _notificationDialogItems;
+    if (update != null && items != null) {
+      update(() => items.clear());
+    }
+  }
+
+  bool _notificationDialogContextIsCurrent() =>
+      identical(_notificationDialogSession, widget.store.authenticatedLocalSession) &&
+      _notificationDialogModuleId == widget.moduleId &&
+      _notificationDialogScopeIdentity == canonicalJson({
+        'organizationId': widget.scope.organizationId,
+        'companyId': widget.scope.companyId,
+        'branchId': widget.scope.branchId,
+      });
 
   bool _sameRecordProjection(
     LocalExtensionRecord previous,
@@ -180,6 +221,9 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _notificationDialogSetState = null;
+    _notificationDialogItems = null;
     final attachments = _recordAttachments;
     final opening = _attachmentOpening;
     if (attachments != null) {
@@ -230,9 +274,39 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
         _clearAuthorizationProjection();
         return;
       }
-      final templateUnavailable =
+      var templateUnavailable =
           templateResult.status == Stage091OptionalTemplateLoadStatus.unavailable;
-      PrintFormatDefinition? defaultTemplate;
+      ExtensionBundle? templateBundle;
+      try {
+        templateBundle = await widget.store.readInstalledBundle(widget.moduleId);
+        if (!currentRequest()) return;
+      } on Object {
+        if (!currentRequest()) return;
+        templateUnavailable = true;
+      }
+      if (templateBundle != null &&
+          (extension == null || templateBundle.version != extension.version)) {
+        templateBundle = null;
+        templateUnavailable = true;
+      }
+      final packagedTemplate = templateBundle?.printTemplateCatalog
+          ?.defaultFor(widget.definition.name);
+      PrintFormatDefinition? defaultTemplate = packagedTemplate?.layout;
+      if (packagedTemplate != null) {
+        final readableTemplateFields = await _applications.listReadableLocalFields(
+          moduleId: widget.moduleId,
+          docTypeName: widget.definition.name,
+        );
+        if (!currentRequest()) return;
+        if (!packagedTemplate.placeholderBindings.every(
+          readableTemplateFields.contains,
+        )) {
+          defaultTemplate = null;
+          // A packaged default is optional. Keep the record usable while
+          // withholding any template whose current field scope is denied.
+          templateUnavailable = true;
+        }
+      }
       final templateState = templateResult.state;
       if (templateState != null) {
         for (final instance in templateState.instances) {
@@ -1318,10 +1392,20 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
         return;
       }
       final visibleNotifications = notifications.toList(growable: true);
+      _notificationDialogSession = session;
+      _notificationDialogModuleId = widget.moduleId;
+      _notificationDialogScopeIdentity = canonicalJson({
+        'organizationId': widget.scope.organizationId,
+        'companyId': widget.scope.companyId,
+        'branchId': widget.scope.branchId,
+      });
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => StatefulBuilder(
-          builder: (dialogContext, setDialogState) => AlertDialog(
+          builder: (dialogContext, setDialogState) {
+            _notificationDialogSetState = setDialogState;
+            _notificationDialogItems = visibleNotifications;
+            return AlertDialog(
             title: const Text('Notifications'),
             content: SizedBox(
               width: 560,
@@ -1340,80 +1424,86 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
                                   : Icons.notifications_active_outlined,
                             ),
                             onTap: () async {
-                              final target = notification.target == null
-                                  ? null
-                                  : await widget.store.notifications
-                                        .authorizedNavigationTarget(
-                                          workspaceId: session.workspaceId,
-                                          recipientUserId: session.userId,
-                                          notificationId:
-                                              notification.notificationId,
-                                        );
-                              await widget.store.notifications.markRead(
-                                session.workspaceId,
-                                session.userId,
-                                notification.notificationId,
-                              );
-                              if (target == null ||
-                                  !identical(
-                                    session,
-                                    widget.store.authenticatedLocalSession,
-                                  )) {
-                                return;
-                              }
-                              final rawType = await widget.store.getDocType(
-                                target.moduleId,
-                                target.docTypeName,
-                              );
-                              final scope = RecordScope(
-                                organizationId: target.organizationId,
-                                companyId: target.companyId,
-                                branchId: target.branchId,
-                              );
-                              final record = await _applications.getRecord(
-                                moduleId: target.moduleId,
-                                docTypeName: target.docTypeName,
-                                recordId: target.recordId,
-                                scope: scope,
-                              );
-                              final readableFields =
-                                  await _applications.listReadableLocalFields(
-                                    moduleId: target.moduleId,
-                                    docTypeName: target.docTypeName,
+                              try {
+                                if (!_notificationDialogContextIsCurrent()) return;
+                                if (notification.target == null) {
+                                  await widget.store.notifications.markRead(
+                                    session.workspaceId,
+                                    session.userId,
+                                    notification.notificationId,
                                   );
-                              if (!mounted ||
-                                  rawType == null ||
-                                  record == null ||
-                                  !identical(
-                                    session,
-                                    widget.store.authenticatedLocalSession,
-                                  )) {
-                                return;
-                              }
-                              Navigator.pop(dialogContext);
-                              await Navigator.of(context).push<void>(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => DynamicRecordDetailsPage(
-                                    store: widget.store,
-                                    applicationService: _applications,
-                                    moduleId: target.moduleId,
-                                    definition:
-                                        DocTypeDefinition.fromJson(rawType),
-                                    scope: scope,
-                                    readableFields: readableFields,
-                                    record: record,
+                                  if (!_notificationDialogContextIsCurrent()) return;
+                                  setDialogState(() => visibleNotifications.removeWhere(
+                                    (item) => item.notificationId == notification.notificationId,
+                                  ));
+                                  return;
+                                }
+                                final target = await widget.store.notifications
+                                    .authorizedNavigationTarget(
+                                      workspaceId: session.workspaceId,
+                                      recipientUserId: session.userId,
+                                      notificationId: notification.notificationId,
+                                    );
+                                if (!_notificationDialogContextIsCurrent() || target == null) return;
+                                final rawType = await widget.store.getDocType(
+                                  target.moduleId, target.docTypeName,
+                                );
+                                if (!_notificationDialogContextIsCurrent() || rawType == null) return;
+                                final scope = RecordScope(
+                                  organizationId: target.organizationId,
+                                  companyId: target.companyId,
+                                  branchId: target.branchId,
+                                );
+                                final record = await _applications.getRecord(
+                                  moduleId: target.moduleId,
+                                  docTypeName: target.docTypeName,
+                                  recordId: target.recordId,
+                                  scope: scope,
+                                );
+                                if (!_notificationDialogContextIsCurrent() || record == null) return;
+                                final readableFields = await _applications.listReadableLocalFields(
+                                  moduleId: target.moduleId,
+                                  docTypeName: target.docTypeName,
+                                );
+                                if (!mounted || !_notificationDialogContextIsCurrent()) return;
+                                await widget.store.notifications.markRead(
+                                  session.workspaceId,
+                                  session.userId,
+                                  notification.notificationId,
+                                );
+                                if (!mounted || !_notificationDialogContextIsCurrent()) return;
+                                Navigator.pop(dialogContext);
+                                await Navigator.of(context).push<void>(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => DynamicRecordDetailsPage(
+                                      store: widget.store,
+                                      applicationService: _applications,
+                                      moduleId: target.moduleId,
+                                      definition: DocTypeDefinition.fromJson(rawType),
+                                      scope: scope,
+                                      readableFields: readableFields,
+                                      record: record,
+                                    ),
                                   ),
-                                ),
-                              );
+                                );
+                              } on Object {
+                                if (mounted && _notificationDialogContextIsCurrent()) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(content: Text('Notification is unavailable under current access.')),
+                                  );
+                                }
+                              }
                             },
                             trailing: IconButton(
                               tooltip: 'Dismiss notification',
                               onPressed: () async {
+                                if (!_notificationDialogContextIsCurrent()) return;
                                 await widget.store.notifications.dismiss(
                                   session.workspaceId,
                                   session.userId,
                                   notification.notificationId,
                                 );
+                                if (!_notificationDialogContextIsCurrent()) return;
                                 setDialogState(() {
                                   visibleNotifications.removeWhere(
                                     (item) =>
@@ -1434,9 +1524,15 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
                 child: const Text('Close'),
               ),
             ],
-          ),
+          );
+          },
         ),
       );
+      _notificationDialogSetState = null;
+      _notificationDialogItems = null;
+      _notificationDialogSession = null;
+      _notificationDialogModuleId = null;
+      _notificationDialogScopeIdentity = null;
     } on Object {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

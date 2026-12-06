@@ -150,6 +150,14 @@ void main() {
     expect(await service.enqueueDue(), 1);
     expect(await service.enqueueDue(), 0);
     expect((await queue.list()).where((job) => job.idempotencyKey.startsWith(scheduleId)).length, 1);
+    final occurrenceProofs = await db.query(
+      localScheduleOccurrencesTableName,
+      where: 'schedule_id = ?',
+      whereArgs: [scheduleId],
+    );
+    expect(occurrenceProofs, hasLength(1));
+    expect(occurrenceProofs.single['execution_user_id'], 'u1');
+    expect(occurrenceProofs.single['event_id'], startsWith('$scheduleId:'));
   });
 
   test('S079-SCHEDULE-02 bounded recurrence honors pause, resume, and missed-run policy', () async {

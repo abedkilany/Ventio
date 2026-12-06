@@ -212,8 +212,9 @@ class Stage096InternalNoteRepository {
           AND deleted_at_utc IS NULL''',
         whereArgs: [...target.databaseKey, visibilityScopeId],
         orderBy: 'created_at_utc ASC, note_id ASC',
+        limit: 500,
       );
-      final result = rows.take(500).map(_noteFromRow).toList(growable: false);
+      final result = rows.map(_noteFromRow).toList(growable: false);
       _checkSession(pinnedSession);
       return result;
     });
@@ -338,8 +339,9 @@ class Stage096InternalNoteRepository {
         where: 'note_id = ?',
         whereArgs: [noteId],
         orderBy: 'occurred_at_utc ASC, event_id ASC',
+        limit: 1000,
       );
-      final result = rows.take(1000).map((row) => LocalInternalNoteAuditEntry(
+      final result = rows.map((row) => LocalInternalNoteAuditEntry(
         eventId: row['event_id']! as String,
         noteId: row['note_id']! as String,
         actorUserId: row['actor_user_id']! as String,

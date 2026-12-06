@@ -49,6 +49,7 @@ abstract interface class Stage081NotificationAuthorizationPort {
     required String workspaceId,
     required String producerEventId,
     required String producerKind,
+    required String notificationKind,
     required String recipientUserId,
     required Stage081NotificationTarget? target,
   });
@@ -206,6 +207,7 @@ class Stage081LocalNotificationRepository {
       workspaceId: workspaceId,
       producerEventId: producerEventId,
       producerKind: producerKind,
+      notificationKind: kind,
       recipientUserId: recipientUserId,
       target: target,
     );

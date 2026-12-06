@@ -373,6 +373,7 @@ class _TestAuthorization implements Stage081NotificationAuthorizationPort {
     required String workspaceId,
     required String producerEventId,
     required String producerKind,
+    required String notificationKind,
     required String recipientUserId,
     required Stage081NotificationTarget? target,
   }) async =>
@@ -382,6 +383,10 @@ class _TestAuthorization implements Stage081NotificationAuthorizationPort {
           trustedProducerEventId == producerEventId) &&
       const {'task.history', 'scheduled.job'}
           .contains(producerKind) &&
+      (producerKind == 'task.history'
+          ? const {'task.created', 'task.assigned', 'task.updated'}
+              .contains(notificationKind)
+          : notificationKind == 'scheduled.alert') &&
       recipientUserId == currentUserId;
 }
 

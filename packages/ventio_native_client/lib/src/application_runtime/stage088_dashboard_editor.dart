@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ventio_core/ventio_core.dart';
+import 'stage087_report_kpi.dart';
 
 import 'stage088_dashboard_layout.dart';
 
@@ -34,11 +35,13 @@ class Stage088DashboardEditorParameter {
     required this.id,
     required this.label,
     required this.field,
+    this.required = false,
   });
 
   final String id;
   final String label;
   final FieldDefinition field;
+  final bool required;
 
   bool get isValid =>
       RegExp(r'^[a-z][a-z0-9_-]{0,63}$').hasMatch(id) &&
@@ -55,6 +58,17 @@ typedef _Stage088ParameterTarget = ({
   Stage088DashboardEditorParameter parameter,
 });
 
+class Stage088DashboardEditorCatalog {
+  Stage088DashboardEditorCatalog({
+    required List<Stage088DashboardEditorComponent> components,
+    required Map<String, Stage087ReportKpiDefinition> kpis,
+  }) : components = List.unmodifiable(components),
+       kpis = Map.unmodifiable(kpis);
+
+  final List<Stage088DashboardEditorComponent> components;
+  final Map<String, Stage087ReportKpiDefinition> kpis;
+}
+
 /// Edits a bounded dashboard layout using only references supplied by the
 /// authorized application-builder caller. Persistence, package export/import,
 /// and reauthorization remain the caller's responsibility.
@@ -69,6 +83,130 @@ class Stage088DashboardEditor extends StatefulWidget {
   final Stage088DashboardLayout initial;
   final List<Stage088DashboardEditorComponent> components;
   final Future<void> Function(Stage088DashboardLayout layout) onSave;
+
+  /// Resolves all package-backed card choices from the current bundle. KPI
+  /// choices are built with the existing S087 model and remain portable as
+  /// stable references in the layout.
+  static Stage088DashboardEditorCatalog catalogForPackage(
+    ExtensionBundle bundle,
+  ) {
+    final components = <Stage088DashboardEditorComponent>[];
+    final kpis = <String, Stage087ReportKpiDefinition>{};
+    final allChartIds = bundle.reports.expand((report) => report.charts)
+        .map((chart) => chart.id).toList(growable: false);
+    var reportOrdinal = 0;
+    var chartOrdinal = 0;
+    var kpiOrdinal = 0;
+    for (final report in bundle.reports) {
+      final sourceTypes = bundle.docTypes
+          .where((type) => type.name == report.docType)
+          .toList(growable: false);
+      if (sourceTypes.length != 1) continue;
+      final source = sourceTypes.single;
+      final parameters = <Stage088DashboardEditorParameter>[];
+      if (report.parameters.isNotEmpty) {
+        for (final parameter in report.parameters) {
+          final matches = source.fields
+              .where((field) => field.name == parameter.field)
+              .toList(growable: false);
+          if (matches.length == 1) {
+            parameters.add(Stage088DashboardEditorParameter(
+              id: parameter.id,
+              label: matches.single.label,
+              field: matches.single,
+              required: parameter.required,
+            ));
+          }
+        }
+      } else {
+        for (final name in report.filterFields) {
+          final matches = source.fields
+              .where((field) => field.name == name)
+              .toList(growable: false);
+          if (matches.length == 1) {
+            parameters.add(Stage088DashboardEditorParameter(
+              id: name,
+              label: matches.single.label,
+              field: matches.single,
+            ));
+          }
+        }
+      }
+      components.add(Stage088DashboardEditorComponent(
+        id: 'report_${reportOrdinal++}',
+        title: report.label,
+        kind: Stage088DashboardCardKind.report,
+        componentId: report.id,
+        parameters: parameters,
+      ));
+      for (final chart in report.charts) {
+        if (allChartIds.where((id) => id == chart.id).length != 1) continue;
+        components.add(Stage088DashboardEditorComponent(
+          id: 'chart_${chartOrdinal++}',
+          title: chart.title,
+          kind: Stage088DashboardCardKind.chart,
+          componentId: chart.id,
+          parameters: parameters,
+        ));
+      }
+      if (report.reportType != 'summary') continue;
+      for (final numerator in report.aggregates) {
+        final numberId = 'kpi_${kpiOrdinal++}';
+        final number = Stage087ReportKpiDefinition(
+          id: numberId,
+          moduleId: bundle.moduleId,
+          packageVersion: bundle.version,
+          reportId: report.id,
+          title: '${report.label} · ${numerator.label}'.substring(
+            0,
+            ('${report.label} · ${numerator.label}').length > 120
+                ? 120
+                : ('${report.label} · ${numerator.label}').length,
+          ),
+          aggregateId: numerator.id,
+          format: Stage087MetricFormat.number,
+        );
+        if (number.isValid) {
+          kpis[numberId] = number;
+          components.add(Stage088DashboardEditorComponent(
+            id: 'kpi_${kpiOrdinal++}',
+            title: number.title,
+            kind: Stage088DashboardCardKind.kpi,
+            componentId: number.id,
+            parameters: parameters,
+          ));
+        }
+        for (final denominator in report.aggregates) {
+          if (denominator.id == numerator.id) continue;
+          final percentId = 'kpi_${kpiOrdinal++}';
+          final label = '${report.label} · ${numerator.label} / ${denominator.label}';
+          final percent = Stage087ReportKpiDefinition(
+            id: percentId,
+            moduleId: bundle.moduleId,
+            packageVersion: bundle.version,
+            reportId: report.id,
+            title: label.substring(0, label.length > 120 ? 120 : label.length),
+            aggregateId: numerator.id,
+            denominatorAggregateId: denominator.id,
+            format: Stage087MetricFormat.percent,
+          );
+          if (!percent.isValid) continue;
+          kpis[percentId] = percent;
+          components.add(Stage088DashboardEditorComponent(
+            id: 'kpi_${kpiOrdinal++}',
+            title: percent.title,
+            kind: Stage088DashboardCardKind.kpi,
+            componentId: percentId,
+            parameters: parameters,
+          ));
+        }
+      }
+    }
+    return Stage088DashboardEditorCatalog(
+      components: components,
+      kpis: kpis,
+    );
+  }
 
   /// Shared by the UI and trusted package save/import boundaries. All
   /// component identities are resolved by kind, and parameter bindings are
@@ -124,7 +262,19 @@ class Stage088DashboardEditor extends StatefulWidget {
           parameter.field.validate(filter['initialValue']) != null) return false;
       used.add(filterId);
     }
-    return used.containsAll(filters.keys);
+    if (!used.containsAll(filters.keys)) return false;
+    for (final card in layout.cards) {
+      final component = componentFor[card.id]!;
+      final boundIds = layout.filterBindings
+          .where((binding) => binding['cardId'] == card.id)
+          .map((binding) => binding['parameterId'])
+          .whereType<String>()
+          .toSet();
+      if (component.parameters.any(
+        (parameter) => parameter.required && !boundIds.contains(parameter.id),
+      )) return false;
+    }
+    return true;
   }
 
   @override

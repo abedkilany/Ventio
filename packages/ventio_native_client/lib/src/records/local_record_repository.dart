@@ -1268,6 +1268,63 @@ class LocalRecordRepository
     return Set.unmodifiable(readable);
   }
 
+  /// Reauthorizes one notification target using the same current DocType,
+  /// row policy and field projection used by the normal record reader.
+  Future<bool> canReadTargetWithin(
+    Transaction transaction, {
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+  }) async {
+    scope.validate();
+    await _identity.requireLocalPermissionWithin(
+      transaction,
+      'platform.records.read',
+    );
+    final definition = DocTypeDefinition.fromJson(
+      await _schema.loadActiveDocType(transaction, moduleId, docTypeName),
+    );
+    _schema.requireOperation(definition, 'read');
+    final rows = await transaction.query(
+      _recordsTable,
+      where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+        AND organization_id = ? AND company_id = ? AND branch_id = ?
+        AND is_deleted = 0${_enforceLocalIdentity ? " AND authority_state = 'LOCAL_ONLY' AND pending_command_id IS NULL" : ''}''',
+      whereArgs: [
+        recordId,
+        moduleId,
+        docTypeName,
+        scope.organizationId,
+        scope.companyId,
+        scope.branchId,
+      ],
+      limit: 1,
+    );
+    if (rows.isEmpty) return false;
+    final record = decodeRecordRow(rows.single);
+    try {
+      await _requireRowAccess(
+        transaction,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        operation: 'read',
+        values: record.values,
+      );
+    } on ExtensionStoreException catch (error) {
+      if (error.code == 'LOCAL_RECORD_PERMISSION_DENIED') return false;
+      rethrow;
+    }
+    final session = _identity.authenticatedLocalSession;
+    await _projectRecord(
+      transaction,
+      record,
+      definition,
+      formSession: session,
+    );
+    return true;
+  }
+
   void attachDataMappingLiveSourceRefresh(
     LocalDataMappingLiveSourceRefresh liveSourceRefresh,
   ) {

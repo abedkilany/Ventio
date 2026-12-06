@@ -9,6 +9,7 @@ import '../local_data/local_store_contracts.dart';
 import 'local_job_queue.dart';
 
 const localSchedulesTableName = 'local_schedules';
+const localScheduleOccurrencesTableName = 'local_schedule_occurrences';
 const localScheduleMaxPayloadBytes = 32 * 1024;
 const localScheduleMaxCatchUp = 32;
 const localScheduleSkipGracePeriod = Duration(seconds: 60);
@@ -311,6 +312,20 @@ final class LocalScheduleService {
       ON $localSchedulesTableName(workspace_id, owner_user_id, state, next_run_utc, schedule_id)''');
     await db.execute('''CREATE UNIQUE INDEX IF NOT EXISTS local_schedules_idempotency_idx
       ON $localSchedulesTableName(workspace_id, owner_user_id, idempotency_prefix)''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS $localScheduleOccurrencesTableName (
+        workspace_id TEXT NOT NULL,
+        schedule_id TEXT NOT NULL,
+        job_type TEXT NOT NULL,
+        execution_user_id TEXT NOT NULL,
+        event_id TEXT NOT NULL,
+        payload_json TEXT NOT NULL,
+        created_at_utc TEXT NOT NULL,
+        PRIMARY KEY (workspace_id, event_id),
+        FOREIGN KEY (schedule_id) REFERENCES $localSchedulesTableName(schedule_id)
+          ON DELETE RESTRICT
+      )
+    ''');
   }
 
   Future<String> create({
@@ -529,6 +544,31 @@ final class LocalScheduleService {
               payload: payload,
               idempotencyKey: key,
             );
+            final occurrencePayloadJson = canonicalJson(payload);
+            final proof = await tx.query(
+              localScheduleOccurrencesTableName,
+              where: 'workspace_id = ? AND event_id = ?',
+              whereArgs: [current.workspaceId, key],
+              limit: 1,
+            );
+            if (proof.isEmpty) {
+              await tx.insert(localScheduleOccurrencesTableName, {
+                'workspace_id': current.workspaceId,
+                'schedule_id': current.id,
+                'job_type': current.jobType,
+                'execution_user_id': current.ownerUserId,
+                'event_id': key,
+                'payload_json': occurrencePayloadJson,
+                'created_at_utc': now.toIso8601String(),
+              });
+            } else if (proof.single['schedule_id'] != current.id ||
+                proof.single['job_type'] != current.jobType ||
+                proof.single['execution_user_id'] != current.ownerUserId ||
+                proof.single['payload_json'] != occurrencePayloadJson) {
+              throw const LocalScheduleException(
+                'SCHEDULE_OCCURRENCE_IDEMPOTENCY_CONFLICT',
+              );
+            }
           }
           requireCurrentSession();
           final advanced = occurrences.isEmpty

@@ -273,7 +273,7 @@ class LocalReportCsvExportContext {
     required Map<String, Object?> resolvedFilters,
   }) : filtersIdentity = canonicalJson(resolvedFilters),
        identity = canonicalJson({
-         'session': sessionIdentity,
+         'sessionIdentityHash': identityHashCode(sessionIdentity),
          'module': moduleId,
          'scope': scopeIdentity,
          'packageVersion': packageVersion,
@@ -281,8 +281,7 @@ class LocalReportCsvExportContext {
          'reportMetadata': reportMetadataIdentity,
          'filters': canonicalJson(resolvedFilters),
        }) {
-    if (sessionIdentity.isEmpty ||
-        moduleId.isEmpty ||
+    if (moduleId.isEmpty ||
         scopeIdentity.isEmpty ||
         packageVersion.isEmpty ||
         reportId.isEmpty ||
@@ -291,7 +290,7 @@ class LocalReportCsvExportContext {
     }
   }
 
-  final String sessionIdentity;
+  final Object sessionIdentity;
   final String moduleId;
   final String scopeIdentity;
   final String packageVersion;
@@ -299,6 +298,15 @@ class LocalReportCsvExportContext {
   final String reportMetadataIdentity;
   final String filtersIdentity;
   final String identity;
+
+  bool sameAs(LocalReportCsvExportContext other) =>
+      identical(sessionIdentity, other.sessionIdentity) &&
+      moduleId == other.moduleId &&
+      scopeIdentity == other.scopeIdentity &&
+      packageVersion == other.packageVersion &&
+      reportId == other.reportId &&
+      reportMetadataIdentity == other.reportMetadataIdentity &&
+      filtersIdentity == other.filtersIdentity;
 
   bool matchesResult(LocalSampleReportResult result) =>
       result.moduleId == moduleId &&
@@ -624,7 +632,7 @@ class LocalReportCsvExportWorkflow {
     LocalReportCsvExportContextReader readCurrentContext,
   ) async {
     final current = await readCurrentContext();
-    if (current.identity != expected.identity) {
+    if (!current.sameAs(expected)) {
       throw const LocalReportCsvExportContextChanged();
     }
   }

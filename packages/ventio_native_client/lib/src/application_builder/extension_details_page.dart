@@ -36,13 +36,15 @@ import 'local_business_rule_run_page.dart';
 import 'doctype_builder_page.dart' show DocTypeBuilderPage, DynamicDocTypePage;
 import '../workflows/local_workflow_builder_page.dart';
 import '../application_runtime/dynamic_record_calendar_page.dart';
+import '../application_runtime/stage087_report_kpi.dart';
+import '../application_runtime/stage088_dashboard_composition.dart';
+import '../application_runtime/stage088_dashboard_editor.dart';
+import '../application_runtime/stage088_dashboard_layout.dart';
+import '../application_runtime/stage088_dashboard_page.dart';
 import '../application_runtime/dynamic_record_gantt_page.dart';
 import '../application_runtime/dynamic_record_kanban_page.dart';
 import '../application_runtime/dynamic_record_tree_page.dart';
 import '../application_runtime/stage086_report_chart.dart';
-import '../application_runtime/stage088_dashboard_editor.dart';
-import '../application_runtime/stage088_dashboard_layout.dart';
-import '../application_runtime/stage088_dashboard_page.dart';
 
 class LocalApplicationPreviewPage extends StatelessWidget {
   const LocalApplicationPreviewPage({
@@ -938,19 +940,6 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
             ],
           ),
           actions: [
-            TextButton.icon(
-              key: const ValueKey('report.export.csv'),
-              onPressed: () async {
-                Navigator.pop(context);
-                await _exportLocalReportCsv(
-                  report: report,
-                  source: source,
-                  filters: filters,
-                );
-              },
-              icon: const Icon(Icons.download_outlined),
-              label: const Text('Export CSV'),
-            ),
             TextButton(
               onPressed: () => Navigator.pop(context),
               child: const Text('Cancel'),
@@ -994,6 +983,13 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
 
   Future<void> _runLocalReport(Map<String, dynamic> metadata) async {
     if (_busy) return;
+    final entrySession = widget.store.authenticatedLocalSession;
+    if (entrySession == null) {
+      _message('Sign in to run this report.');
+      return;
+    }
+    final entryModuleId = widget.moduleId;
+    final entryScopeIdentity = _reportScopeIdentity(widget.scope);
     setState(() => _busy = true);
     try {
       final docTypes = _docTypes
@@ -1009,6 +1005,11 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         moduleId: widget.moduleId,
         docTypeName: report.docType,
       );
+      if (!_reportContextIsCurrent(
+        entrySession,
+        entryModuleId,
+        entryScopeIdentity,
+      )) throw const LocalReportCsvExportContextChanged();
       if (report.filterFields.any(
         (field) => !initialReadableFields.contains(field),
       )) {
@@ -1016,18 +1017,30 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       }
       final filters = await _collectDeclaredReportFilters(report, source);
       if (filters == null) return;
+      if (!_reportContextIsCurrent(
+        entrySession,
+        entryModuleId,
+        entryScopeIdentity,
+      )) throw const LocalReportCsvExportContextChanged();
       // The filter dialog yields control to the user. Resolve current field
       // permissions again immediately before running the report.
       final readableFields = await _applications.listReadableLocalFields(
         moduleId: widget.moduleId,
         docTypeName: report.docType,
       );
+      if (!_reportContextIsCurrent(
+        entrySession,
+        entryModuleId,
+        entryScopeIdentity,
+      )) throw const LocalReportCsvExportContextChanged();
       final requiredFields = <String>{
         ...report.filterFields,
         ...report.detailFields,
         if (report.groupBy != null) report.groupBy!,
         for (final aggregate in report.aggregates)
           if (aggregate.field != null) aggregate.field!,
+        for (final calculated in report.calculatedColumns)
+          ...calculated.operandIds,
       };
       if (requiredFields.any((field) => !readableFields.contains(field))) {
         throw const FormatException('A report field is unavailable.');
@@ -1038,15 +1051,42 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         scope: widget.scope,
         filters: filters,
       );
+      if (!_reportContextIsCurrent(
+        entrySession,
+        entryModuleId,
+        entryScopeIdentity,
+      )) throw const LocalReportCsvExportContextChanged();
       if (!_matchesSubmittedReportFilters(result.appliedFilters, filters)) {
         throw const FormatException('The report filters do not match.');
       }
       final installedBundle = await widget.store.readInstalledBundle(
         widget.moduleId,
       );
-      if (installedBundle.version != result.packageVersion) {
+      if (!_reportContextIsCurrent(
+            entrySession,
+            entryModuleId,
+            entryScopeIdentity,
+          ) ||
+          installedBundle.version != result.packageVersion) {
         throw const FormatException('The installed report package changed.');
       }
+      final installedReports = installedBundle.reports
+          .where((item) => item.id == report.id)
+          .toList(growable: false);
+      if (installedReports.length != 1 ||
+          canonicalJson(installedReports.single.toJson()) !=
+              canonicalJson(report.toJson())) {
+        throw const LocalReportCsvExportContextChanged();
+      }
+      final initialExportContext = LocalReportCsvExportContext(
+        sessionIdentity: entrySession,
+        moduleId: entryModuleId,
+        scopeIdentity: entryScopeIdentity,
+        packageVersion: installedBundle.version,
+        reportId: report.id,
+        reportMetadataIdentity: canonicalJson(report.toJson()),
+        resolvedFilters: result.appliedFilters,
+      );
       final projection = BuilderReportResultProjection.project(
         moduleId: widget.moduleId,
         report: report,
@@ -1111,6 +1151,21 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
             ],
           ),
           actions: [
+            TextButton.icon(
+              key: const ValueKey('report.export.csv'),
+              onPressed: () async {
+                Navigator.pop(context);
+                await _exportLocalReportCsv(
+                  report: report,
+                  source: source,
+                  filters: filters,
+                  initialContext: initialExportContext,
+                  resolvedFilters: result.appliedFilters,
+                );
+              },
+              icon: const Icon(Icons.download_outlined),
+              label: const Text('Export CSV'),
+            ),
             TextButton(
               onPressed: () => Navigator.pop(context),
               child: const VentioText('native.ui.close'),
@@ -1139,38 +1194,67 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     required ReportDefinition report,
     required DocTypeDefinition source,
     required Map<String, Object?> filters,
+    required LocalReportCsvExportContext initialContext,
+    required Map<String, Object?> resolvedFilters,
   }) async {
     try {
-      final confirmed = await showDialog<bool>(
+      final suggestedName =
+          '${report.id}-${DateTime.now().microsecondsSinceEpoch}';
+      final destinationName = TextEditingController(text: suggestedName);
+      final selectedName = await showDialog<String>(
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: const Text('Export report as CSV'),
-          content: const Text(
-            'Save an authorized copy in the Ventio Reports folder?',
-          ),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Text(
+              'Choose a file name in Ventio Reports. This point-in-time report will be reauthorized before publication.',
+            ),
+            TextField(
+              controller: destinationName,
+              autofocus: true,
+              maxLength: 120,
+              decoration: const InputDecoration(labelText: 'File name (without extension)'),
+            ),
+          ]),
           actions: [
             TextButton(
               key: const ValueKey('report.export.csv.cancel'),
-              onPressed: () => Navigator.pop(dialogContext, false),
+              onPressed: () => Navigator.pop(dialogContext),
               child: const Text('Cancel'),
             ),
             FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
+              onPressed: () => Navigator.pop(dialogContext, destinationName.text.trim()),
               child: const Text('Export'),
             ),
           ],
         ),
       );
-      if (!mounted || confirmed != true) return;
+      destinationName.dispose();
+      if (!mounted || selectedName == null) return;
+      if (!RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$').hasMatch(selectedName)) {
+        throw const LocalReportCsvExportContextChanged();
+      }
+      if (!_reportContextIsCurrent(
+        initialContext.sessionIdentity,
+        initialContext.moduleId,
+        initialContext.scopeIdentity,
+      )) throw const LocalReportCsvExportContextChanged();
       final columns = report.reportType == 'detail'
-          ? report.detailFields
-                .map((name) => LocalReportCsvColumn.detailField(
-                      fieldName: name,
-                      label: source.fields
-                          .singleWhere((field) => field.name == name)
-                          .label,
-                    ))
-                .toList(growable: false)
+          ? [
+              ...report.detailFields.map(
+                (name) => LocalReportCsvColumn.detailField(
+                  fieldName: name,
+                  label: source.fields
+                      .singleWhere((field) => field.name == name)
+                      .label,
+                ),
+              ),
+              for (final calculated in report.calculatedColumns)
+                LocalReportCsvColumn.detailField(
+                  fieldName: calculated.id,
+                  label: calculated.label,
+                ),
+            ]
           : [
               if (report.groupBy case final groupBy?)
                 LocalReportCsvColumn.groupKey(
@@ -1183,18 +1267,72 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                   aggregateId: aggregate.id,
                   label: aggregate.label,
                 ),
+              for (final calculated in report.calculatedColumns)
+                LocalReportCsvColumn.aggregate(
+                  aggregateId: calculated.id,
+                  label: calculated.label,
+                ),
             ];
       final documents = await getApplicationDocumentsDirectory();
+      if (!_reportContextIsCurrent(
+        initialContext.sessionIdentity,
+        initialContext.moduleId,
+        initialContext.scopeIdentity,
+      )) throw const LocalReportCsvExportContextChanged();
       final outputDirectory = Directory(
         '${documents.path}${Platform.pathSeparator}Ventio Reports',
       );
       await outputDirectory.create(recursive: true);
       final destination = File(
         '${outputDirectory.path}${Platform.pathSeparator}'
-        '${report.id}-${DateTime.now().microsecondsSinceEpoch}.csv',
+        '$selectedName.csv',
       );
       final outcome = await const LocalReportCsvExportWorkflow().export(
-        pickDestination: () async => confirmed ? destination : null,
+        initialContext: initialContext,
+        readCurrentContext: () async {
+          final currentSession = widget.store.authenticatedLocalSession;
+          if (currentSession == null) {
+            throw const LocalReportCsvExportContextChanged();
+          }
+          final bundle = await widget.store.readInstalledBundle(
+            widget.moduleId,
+          );
+          final currentReports = bundle.reports
+              .where((item) => item.id == report.id)
+              .toList(growable: false);
+          if (currentReports.length != 1 ||
+              canonicalJson(currentReports.single.toJson()) !=
+                  initialContext.reportMetadataIdentity) {
+            throw const LocalReportCsvExportContextChanged();
+          }
+          final currentReadable = await _applications.listReadableLocalFields(
+            moduleId: widget.moduleId,
+            docTypeName: report.docType,
+          );
+          final currentRequired = <String>{
+            ...currentReports.single.filterFields,
+            ...currentReports.single.detailFields,
+            if (currentReports.single.groupBy != null)
+              currentReports.single.groupBy!,
+            for (final aggregate in currentReports.single.aggregates)
+              if (aggregate.field != null) aggregate.field!,
+            for (final calculated in currentReports.single.calculatedColumns)
+              ...calculated.operandIds,
+          };
+          if (currentRequired.any((field) => !currentReadable.contains(field))) {
+            throw const LocalReportCsvExportContextChanged();
+          }
+          return LocalReportCsvExportContext(
+            sessionIdentity: currentSession,
+            moduleId: widget.moduleId,
+            scopeIdentity: _reportScopeIdentity(widget.scope),
+            packageVersion: bundle.version,
+            reportId: report.id,
+            reportMetadataIdentity: canonicalJson(currentReports.single.toJson()),
+            resolvedFilters: resolvedFilters,
+          );
+        },
+        pickDestination: () async => destination,
         loadAuthorizedResult: () async {
           final readableFields = await _applications.listReadableLocalFields(
             moduleId: widget.moduleId,
@@ -1206,6 +1344,8 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
             if (report.groupBy != null) report.groupBy!,
             for (final aggregate in report.aggregates)
               if (aggregate.field != null) aggregate.field!,
+            for (final calculated in report.calculatedColumns)
+              ...calculated.operandIds,
           };
           if (requiredFields.any((field) => !readableFields.contains(field))) {
             throw const FormatException('A report field is unavailable.');
@@ -1232,6 +1372,8 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
               currentReport.single.groupBy!,
             for (final aggregate in currentReport.single.aggregates)
               if (aggregate.field != null) aggregate.field!,
+            for (final calculated in currentReport.single.calculatedColumns)
+              ...calculated.operandIds,
           };
           if (currentSource.name != source.name ||
               currentRequiredFields.any(
@@ -1246,7 +1388,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
             filters: filters,
           );
           if (installedBundle.version != result.packageVersion ||
-              !_matchesSubmittedReportFilters(result.appliedFilters, filters)) {
+              !initialContext.matchesResult(result)) {
             throw const FormatException('The report context has changed.');
           }
           return result;
@@ -1262,6 +1404,20 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       }
     }
   }
+
+  bool _reportContextIsCurrent(
+    Object sessionIdentity,
+    String moduleId,
+    String scopeIdentity,
+  ) => identical(sessionIdentity, widget.store.authenticatedLocalSession) &&
+      moduleId == widget.moduleId &&
+      scopeIdentity == _reportScopeIdentity(widget.scope);
+
+  static String _reportScopeIdentity(RecordScope scope) => canonicalJson({
+    'organizationId': scope.organizationId,
+    'companyId': scope.companyId,
+    'branchId': scope.branchId,
+  });
 
   Future<Map<String, Object?>?> _collectDeclaredReportFilters(
     ReportDefinition report,
@@ -1410,6 +1566,62 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     final docTypeName = metadata['docType'];
     if (docTypeName is! String) return;
     await _openPrintFormatEditor(docTypeName, initialMetadata: metadata);
+  }
+
+  Future<void> _publishPrintFormatAsTemplate(
+    Map<String, dynamic> metadata,
+  ) async {
+    final session = widget.store.authenticatedLocalSession;
+    if (session == null) {
+      _message('Sign in to publish a print template.');
+      return;
+    }
+    try {
+      final bundle = await widget.store.readInstalledBundle(widget.moduleId);
+      if (!identical(session, widget.store.authenticatedLocalSession)) return;
+      final format = PrintFormatDefinition.fromJson(
+        metadata,
+        moduleId: widget.moduleId,
+        docTypes: bundle.docTypes,
+      );
+      final current = bundle.printTemplateCatalog ??
+          PrintTemplateCatalog(templates: const []);
+      final safeSuffix = format.id
+          .toLowerCase()
+          .replaceAll(RegExp(r'[^a-z0-9_]+'), '_')
+          .replaceAll(RegExp(r'^_+|_+$'), '');
+      final templateId = 'template_${safeSuffix.substring(0, safeSuffix.length > 55 ? 55 : safeSuffix.length)}';
+      final previous = current.templates
+          .where((template) => template.id == templateId)
+          .toList(growable: false);
+      final template = PrintTemplateDefinition(
+        id: templateId,
+        version: previous.isEmpty ? 1 : previous.single.version + 1,
+        moduleId: widget.moduleId,
+        layout: format,
+      );
+      var next = current.withTemplate(
+        template,
+        currentDocTypes: bundle.docTypes,
+      );
+      if (!next.defaultsByDocType.containsKey(format.docType)) {
+        next = next.withDefault(
+          docType: format.docType,
+          templateId: templateId,
+        );
+      }
+      await widget.store.savePrintTemplateCatalog(
+        moduleId: widget.moduleId,
+        catalog: next,
+      );
+      if (!identical(session, widget.store.authenticatedLocalSession)) return;
+      _message('Reusable print template published in the draft package.');
+      await _load();
+    } on Object {
+      if (mounted) {
+        _message('The package must be a current editable draft to publish a reusable template.');
+      }
+    }
   }
 
   Future<void> _managePrintTemplateState() async {
@@ -1750,31 +1962,8 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     try {
       final bundle = await widget.store.readInstalledBundle(widget.moduleId);
       if (!identical(session, widget.store.authenticatedLocalSession)) return;
-      var reportOrdinal = 0;
-      var chartOrdinal = 0;
-      final components = <Stage088DashboardEditorComponent>[
-        ...bundle.reports.map((report) {
-          return Stage088DashboardEditorComponent(
-            id: 'report_${reportOrdinal++}',
-            title: report.label,
-            kind: Stage088DashboardCardKind.report,
-            componentId: report.id,
-          );
-        }),
-        for (final report in bundle.reports)
-          for (final chart in report.charts)
-            if (bundle.reports
-                    .expand((item) => item.charts)
-                    .where((item) => item.id == chart.id)
-                    .length ==
-                1)
-              Stage088DashboardEditorComponent(
-                id: 'chart_${chartOrdinal++}',
-                title: chart.title,
-                kind: Stage088DashboardCardKind.chart,
-                componentId: chart.id,
-              ),
-      ];
+      final catalog = _dashboardEditorCatalog(bundle);
+      final components = catalog.components;
       if (components.isEmpty) {
         _message('Add an authorized report before building a dashboard.');
         return;
@@ -1810,19 +1999,16 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                 final currentBundle = await widget.store.readInstalledBundle(
                   widget.moduleId,
                 );
+                final currentCatalog = _dashboardEditorCatalog(currentBundle);
                 if (!identical(
                       session,
                       widget.store.authenticatedLocalSession,
                     ) ||
-                    currentBundle.reports
-                            .map((report) => report.id)
-                            .toSet()
-                            .containsAll(
-                              layout.cards
-                                  .map((card) => card.componentId)
-                                  .toSet(),
-                            ) !=
-                        true) {
+                    !Stage088DashboardEditor.validateLayout(
+                      layout,
+                      currentCatalog.components,
+                    ) ||
+                    !_dashboardRequiredParametersBound(layout, currentBundle)) {
                   throw StateError('Dashboard context changed.');
                 }
                 await widget.store.saveDashboardLayout(
@@ -1840,6 +2026,10 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     }
   }
 
+  Stage088DashboardEditorCatalog _dashboardEditorCatalog(
+    ExtensionBundle bundle,
+  ) => Stage088DashboardEditor.catalogForPackage(bundle);
+
   Future<void> _openDashboardLayout() async {
     final session = widget.store.authenticatedLocalSession;
     if (session == null) return;
@@ -1851,6 +2041,17 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         _message('A saved dashboard is unavailable.');
         return;
       }
+      final bundle = await widget.store.readInstalledBundle(widget.moduleId);
+      if (!mounted || !identical(session, widget.store.authenticatedLocalSession)) {
+        _message('A saved dashboard is unavailable.');
+        return;
+      }
+      final catalog = _dashboardEditorCatalog(bundle);
+      if (!Stage088DashboardEditor.validateLayout(layout, catalog.components) ||
+          !_dashboardRequiredParametersBound(layout, bundle)) {
+        _message('The saved dashboard is incompatible with the current package.');
+        return;
+      }
       await Navigator.of(context).push<void>(
         MaterialPageRoute<void>(
           builder: (_) => Stage088DashboardPage(
@@ -1858,6 +2059,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
             moduleId: widget.moduleId,
             scope: widget.scope,
             layout: layout,
+            kpiDefinitions: catalog.kpis,
           ),
         ),
       );
@@ -3216,14 +3418,31 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                             subtitle: Text(
                               '${format['id']} · ${format['docType']} · ${format['pageSize']} · ${format['orientation']}',
                             ),
-                            trailing: IconButton(
-                              tooltip: 'Edit print layout',
-                              onPressed: _busy
-                                  ? null
-                                  : () => _editPrintFormat(
-                                      Map<String, dynamic>.from(format),
-                                    ),
-                              icon: const Icon(Icons.edit_outlined),
+                            trailing: Wrap(
+                              spacing: 4,
+                              children: [
+                                IconButton(
+                                  tooltip: 'Edit print layout',
+                                  onPressed: _busy
+                                      ? null
+                                      : () => _editPrintFormat(
+                                          Map<String, dynamic>.from(format),
+                                        ),
+                                  icon: const Icon(Icons.edit_outlined),
+                                ),
+                                IconButton(
+                                  key: ValueKey('stage091-publish:${format['id']}'),
+                                  tooltip: extension.state == ExtensionState.draft
+                                      ? 'Publish reusable template to draft package'
+                                      : 'Create an editable package draft to publish this template',
+                                  onPressed: _busy || extension.state != ExtensionState.draft
+                                      ? null
+                                      : () => _publishPrintFormatAsTemplate(
+                                          Map<String, dynamic>.from(format),
+                                        ),
+                                  icon: const Icon(Icons.library_add_outlined),
+                                ),
+                              ],
                             ),
                           ),
                         ),

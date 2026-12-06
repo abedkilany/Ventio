@@ -193,8 +193,11 @@ class Stage091PrintTemplateStateRepository {
     required String docTypeName,
   }) async {
     _transactions.ensureOpen();
+    final session = _requireSession();
     await _identity.requireLocalPermission('platform.extensions.read');
+    _checkSession(session);
     return _transactions.runReadTransaction((transaction) async {
+      _checkSession(session);
       await _identity.requireLocalPermissionWithin(
         transaction,
         'platform.extensions.read',
@@ -215,6 +218,7 @@ class Stage091PrintTemplateStateRepository {
         moduleId: moduleId,
         state: state,
       );
+      _checkSession(session);
       return state;
     });
   }
@@ -225,8 +229,11 @@ class Stage091PrintTemplateStateRepository {
     required Map<String, dynamic> instanceJson,
   }) async {
     _transactions.ensureOpen();
+    final session = _requireSession();
     await _identity.requireLocalPermission('platform.extensions.manage');
+    _checkSession(session);
     return _transactions.runRetryingWrite((transaction) async {
+      _checkSession(session);
       await _identity.requireLocalPermissionWithin(
         transaction,
         'platform.extensions.manage',
@@ -260,6 +267,7 @@ class Stage091PrintTemplateStateRepository {
         state: next,
       );
       await _writeWithin(transaction, moduleId: moduleId, state: next);
+      _checkSession(session);
       return next;
     });
   }
@@ -270,8 +278,11 @@ class Stage091PrintTemplateStateRepository {
     required String? instanceId,
   }) async {
     _transactions.ensureOpen();
+    final session = _requireSession();
     await _identity.requireLocalPermission('platform.extensions.manage');
+    _checkSession(session);
     return _transactions.runRetryingWrite((transaction) async {
+      _checkSession(session);
       await _identity.requireLocalPermissionWithin(
         transaction,
         'platform.extensions.manage',
@@ -294,6 +305,7 @@ class Stage091PrintTemplateStateRepository {
         state: next,
       );
       await _writeWithin(transaction, moduleId: moduleId, state: next);
+      _checkSession(session);
       return next;
     });
   }
@@ -304,8 +316,11 @@ class Stage091PrintTemplateStateRepository {
     required String instanceId,
   }) async {
     _transactions.ensureOpen();
+    final session = _requireSession();
     await _identity.requireLocalPermission('platform.extensions.manage');
+    _checkSession(session);
     return _transactions.runRetryingWrite((transaction) async {
+      _checkSession(session);
       await _identity.requireLocalPermissionWithin(
         transaction,
         'platform.extensions.manage',
@@ -323,6 +338,7 @@ class Stage091PrintTemplateStateRepository {
       );
       final next = current.withoutInstance(instanceId);
       await _writeWithin(transaction, moduleId: moduleId, state: next);
+      _checkSession(session);
       return next;
     });
   }
@@ -354,8 +370,11 @@ class Stage091PrintTemplateStateRepository {
     }
     final rawState = requireMap(source['state'], 'state');
     _transactions.ensureOpen();
+    final session = _requireSession();
     await _identity.requireLocalPermission('platform.extensions.manage');
+    _checkSession(session);
     return _transactions.runRetryingWrite((transaction) async {
+      _checkSession(session);
       await _identity.requireLocalPermissionWithin(
         transaction,
         'platform.extensions.manage',
@@ -377,6 +396,7 @@ class Stage091PrintTemplateStateRepository {
         state: imported,
       );
       await _writeWithin(transaction, moduleId: moduleId, state: imported);
+      _checkSession(session);
       return imported;
     });
   }
@@ -484,4 +504,13 @@ class Stage091PrintTemplateStateRepository {
         'PRINT_TEMPLATE_STATE_UNAVAILABLE',
         'The saved print template state is unavailable under current policy.',
       );
+
+  Object _requireSession() =>
+      _identity.authenticatedLocalSession ?? (throw _unavailable());
+
+  void _checkSession(Object session) {
+    if (!identical(session, _identity.authenticatedLocalSession)) {
+      throw _unavailable();
+    }
+  }
 }

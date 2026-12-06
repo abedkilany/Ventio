@@ -101,6 +101,8 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
       setState(() { _notes = notes; _loading = false; });
     } catch (_) {
       if (!mounted || generation != _generation) return;
+      _body.clear();
+      _activeEditor?.clear();
       setState(() { _notes = const []; _loading = false; });
     }
   }
@@ -118,6 +120,7 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
       _body.clear();
       await _reload();
     } catch (_) {
+      _body.clear();
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Internal note could not be saved.')));
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -146,6 +149,7 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
           !identical(session, widget.currentSession())) return;
       await _reload();
     } catch (_) {
+      controller.clear();
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Internal note could not be edited.')));
     }
   }
