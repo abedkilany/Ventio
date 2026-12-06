@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T04:54:52+02:00",
+  "updated_at": "2026-12-06T04:56:37+02:00",
   "candidate": {
-    "sha": "002f4067d4bcc4754e8c64ce699fa1c00f2f37ff",
-    "tree": "b3424c5a018744b140e1986630277babe2746461"
+    "sha": "efa02b02287fe42b85861dc18e66520d6b81d1d6",
+    "tree": "ca75da9f616680f1f3ab5073b4ae4e9e650cdc34"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "002f4067d4bcc4754e8c64ce699fa1c00f2f37ff",
-    "candidate_tree": "b3424c5a018744b140e1986630277babe2746461",
+    "candidate_sha": "efa02b02287fe42b85861dc18e66520d6b81d1d6",
+    "candidate_tree": "ca75da9f616680f1f3ab5073b4ae4e9e650cdc34",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:54:52+02:00",
+    "as_of": "2026-12-06T04:56:37+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T04:51:33+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:54:52+02:00",
-      "latest_progress": "Fresh main 002f4067, both checkpoints, directive blob a8983386, registry rev23 and issue #41 read. W03 reports S082 delivered and local S083 target validation guard 6cff0a8a; no S083 event yet. Coordinator S087 local source/test commit d73e99b8, source-reviewed, prerequisites pending. Assigning S095 add-denial regression test on existing reserved panel-test path.",
+      "observed_at": "2026-12-06T04:56:37+02:00",
+      "latest_progress": "Fresh main efa02b02, both reports, D-PAR-005 blob a8983386, registry rev23 and issue #41 read. W03 S082 is delivered; S083 local guard 6cff0a8a is pending integration. S087 source/test commit d73e99b8 is source-reviewed, prerequisites pending. S095 add-denial test delivered locally in 49s, source review pending; no checks.",
       "task_ar": "أعدّ خريطة عقد S084 واختباراته مع انتظار تسليم S083.",
       "assignment_at": "2026-12-06T04:51:33+02:00"
     },
@@ -45,24 +45,26 @@
       {
         "slot": 1,
         "id": "/root/w04_preflight_s095",
-        "status": "WAITING",
+        "status": "DONE",
         "task_id": "W04-S095-ADD-DENIAL-008",
         "attempt": 1,
         "stage": "095",
         "assignment_at": "2026-12-06T04:54:52+02:00",
-        "started_at": null,
+        "started_at": "2026-12-06T04:55:05+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:54:52+02:00",
+        "observed_at": "2026-12-06T04:56:37+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
         "task_ar": "يضيف اختبار رفض إضافة تعليق برسالة عامة ويحافظ على النص دون استدعاءات إضافية.",
-        "latest_progress": "Assigned on the already reserved S095 panel test path; waiting for actual worker start.",
+        "latest_progress": "Delivered add-denial UI regression in 49s; generic feedback, plain-text draft preserved, private details hidden, callback called once. Tests NOT_RUN.",
         "owned_paths": [
           "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
         ],
-        "delivery_at": "2026-12-06T04:29:49+02:00"
+        "delivery_at": "2026-12-06T04:55:54+02:00",
+        "delivery_sha": "4aeec78ec3233963c9751000821fe68bb8fd70f3",
+        "delivery_tree": "77a9146e39f2f2ad46516c54792debaba0deaa65"
       },
       {
         "slot": 2,
@@ -176,11 +178,11 @@
     ],
     "observation_kind": "COORDINATOR_DELIVERY_REVIEW_HEARTBEAT",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T04:54:52+02:00",
+    "observed_at": "2026-12-06T04:56:37+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:54:52+02:00",
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449942726",
+      "checked_at": "2026-12-06T04:56:37+02:00",
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450308548",
       "open_requests": [
         {
           "id": "W04-S095-S098-STORE-001",
@@ -213,6 +215,14 @@
           "status": "ACKNOWLEDGED_ESCALATED_TO_LEAD",
           "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449692049",
           "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449757990"
+        },
+        {
+          "id": "W04-S087-S083-RESULT-CONTEXT-001",
+          "from": "Wave04",
+          "to": "Wave03",
+          "status": "OPEN",
+          "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450308548",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450308548"
         }
       ]
     },
@@ -1252,18 +1262,22 @@
       "stage_id": "095",
       "agent_id": "/root/w04_preflight_s095",
       "assignment_at": "2026-12-06T04:54:52+02:00",
-      "start_at": null,
-      "delivery_at": null,
+      "start_at": "2026-12-06T04:55:05+02:00",
+      "delivery_at": "2026-12-06T04:55:54+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T04:54:52+02:00",
+      "observed_at": "2026-12-06T04:56:37+02:00",
       "base_sha": "002f4067d4bcc4754e8c64ce699fa1c00f2f37ff",
       "worktree": "/workspace/Ventio-W04-s095-s098",
       "owned_paths": [
         "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
       ],
-      "disposition": "ASSIGNED_AWAITING_START",
-      "detail": "Add one denied-add callback case asserting generic feedback and plain text retention; no source edits, no checks. Existing panel test path claim remains active."
+      "disposition": "DELIVERED_LOCAL_PENDING_COORDINATOR_REVIEW",
+      "detail": "New denied-add test preserves draft and does not retry callback; tests NOT_RUN.",
+      "delivery_sha": "4aeec78ec3233963c9751000821fe68bb8fd70f3",
+      "delivery_tree": "77a9146e39f2f2ad46516c54792debaba0deaa65",
+      "test_source_path": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+      "test_source_sha": "2cc0c76ca03369891891bce09a49d90c9526cdca"
     }
   ],
   "stage_times": {
@@ -1314,6 +1328,14 @@
       "started_at": "2026-12-06T04:37:36+02:00",
       "ended_at": "2026-12-06T04:39:17+02:00",
       "duration_seconds": 101
+    },
+    "S095-ADD-DENIAL-008": {
+      "stage_id": "095",
+      "task_id": "W04-S095-ADD-DENIAL-008",
+      "agent_id": "/root/w04_preflight_s095",
+      "started_at": "2026-12-06T04:55:05+02:00",
+      "ended_at": "2026-12-06T04:55:54+02:00",
+      "duration_seconds": 49
     }
   },
   "interruptions": [
@@ -1630,6 +1652,17 @@
         "source_path": "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart",
         "source_sha": "43c9c5ac9cc45b0127f8942b9bcd1fa4d7cf43b2",
         "source_ref": "git:d73e99b8af148db153b618b9d72f17656f701dff/packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S095-UI-ERROR04",
+        "key": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart::add denial keeps the plain-text draft without retrying",
+        "stage_id": "095",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+        "test_name": "add denial keeps the plain-text draft without retrying",
+        "source_sha": "2cc0c76ca03369891891bce09a49d90c9526cdca",
+        "source_ref": "git:4aeec78ec3233963c9751000821fe68bb8fd70f3/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
         "new_or_materially_updated": true
       }
     ]
