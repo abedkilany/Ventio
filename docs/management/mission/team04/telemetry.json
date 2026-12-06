@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T04:06:22+02:00",
+  "updated_at": "2026-12-06T04:08:40+02:00",
   "candidate": {
-    "sha": "51709bdfb0218bbaeccc996c0e54d1e00f5e1cce",
-    "tree": "b2d8aa978ee0e073901ad3db3402e8af4bb8731b"
+    "sha": "16ae89a8f3e93070f8192c48afba26a8ebc8e0f2",
+    "tree": "7292d286a03b0496d387ea6e525c787407b2d9dc"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "51709bdfb0218bbaeccc996c0e54d1e00f5e1cce",
-    "candidate_tree": "b2d8aa978ee0e073901ad3db3402e8af4bb8731b",
+    "candidate_sha": "16ae89a8f3e93070f8192c48afba26a8ebc8e0f2",
+    "candidate_tree": "7292d286a03b0496d387ea6e525c787407b2d9dc",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:06:22+02:00",
+    "as_of": "2026-12-06T04:08:40+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,9 +36,9 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:06:22+02:00",
-      "latest_progress": "Fresh main and issue #41 reread. Corrected the S089 worker path record to the exact reserved service/test paths. Shared S095 audit findings sent to Wave03 under the acknowledged store request (comment 7449686091). S085 metadata test source is local commit ad7fefe9; independent read-only S085 audit is active. No tests or build run.",
-      "task_ar": "حدّثت ملكية مسارات S089 الدقيقة وأرسلت نتائج مراجعة S095 إلى Wave03؛ تدقيق S085 بدأ.",
+      "observed_at": "2026-12-06T04:08:40+02:00",
+      "latest_progress": "Fresh main 16ae89a, both checkpoints, directives blob a8983386, registry rev22 and issue #41 polled. S085 audit completed in 1m24s: package save/import omits dependency IDs, runtime parameters/formulas/joins absent, and version/export tests are missing. S095 service still pending in reviewed store. Wave03's prior-stage S072 request conflicts with active S098 ownership; acknowledged and escalated exact path decision to Lead (comment 7449707303). Independent S098 source review is active.",
+      "task_ar": "صعّدت تعارض مسار S098 إلى Lead، وبدأ تدقيقاً مستقلاً لصلاحيات المشاركة.",
       "assignment_at": null
     },
     "developers": [
@@ -89,19 +89,19 @@
         "slot": 3,
         "id": "/root/w04_preflight_s098",
         "status": "ACTIVE",
-        "task_id": "W04-S085-META-SOURCE-AUDIT-002",
+        "task_id": "W04-S098-GRANT-REVIEW-004",
         "attempt": 1,
-        "stage": "085",
-        "assignment_at": "2026-12-06T04:05:05+02:00",
-        "started_at": "2026-12-06T04:05:52+02:00",
+        "stage": "098",
+        "assignment_at": "2026-12-06T04:08:40+02:00",
+        "started_at": "2026-12-06T04:08:40+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:06:22+02:00",
+        "observed_at": "2026-12-06T04:08:40+02:00",
         "worktree": "/workspace/Ventio-W04-s088-s089",
         "branch": "wave04-s088-s089",
-        "task_ar": "يدقق metadata واختباراته قراءة فقط مقابل متطلبات S085؛ لا تعديل ولا تشغيل أدوات.",
-        "latest_progress": "Started read-only review of isolated S085 draft/test at 04:05:52 Beirut; no edits/checks.",
+        "task_ar": "يراجع تفويض S098 ومسارات الحماية واختباراتها قراءةً فقط.",
+        "latest_progress": "Started independent source review of local S098 authorization commit on three reserved files; no checks.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T04:04:13+02:00",
         "delivery_sha": "64a2ce8325cc0125fb1276841315f898bf89d8bf",
@@ -109,14 +109,14 @@
       }
     ],
     "owner_attention": {
-      "status": "NONE",
-      "request_ar": null,
-      "message_ar": "لا يوجد طلب قرار من المالك؛ تبادل واجهات S095 مع Wave03 روتيني ومؤكد بالعقد في issue #41.",
-      "requested_at": null,
-      "stage_id": null
+      "status": "REQUIRED",
+      "request_ar": "قرار تخصيص مسار S098 المحجوز local_record_repository.dart لطلب Wave03 بإضافة API تنفيذي لس072 سابق النطاق.",
+      "message_ar": "أقر Wave04 طلب Wave03 وحافظ على حجز المسار النشط. لا ننفذ مرحلة سابقة ولا نحرر الملف قبل مراجعة/دمج S098. طُلب قرار Lead عبر issue #41: انتظار تحرير المسار بعد S098، أو تخصيص handoff ضيق.",
+      "stage_id": "098",
+      "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "مراجعة S095 تؤكد موضع الواجهة، وتنتظر تنفيذ واجهة التخزين؛ يجري تدقيق S085 مستقلاً.",
-    "next_step_ar": "استلام تدقيق S085، ومراجعة المصدرين S089/S098، ومواصلة handoff S084/S095.",
+    "current_summary_ar": "طلب Wave03 على مسار S098 صُعّد إلى Lead؛ العمل المستقل مستمر، ولا اعتماد مرحلي جديد.",
+    "next_step_ar": "استلام قرار المسار وتدقيق S098؛ مراجعة S089 محلياً ومتابعة S084/S095 مع Wave03.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -153,7 +153,7 @@
       {
         "directive_id": "D-PAR-005",
         "observed_sha": "a89833860afe4cb31a3d0b30c6ff70d19daa353d",
-        "observed_at": "2026-12-06T04:02:21+02:00",
+        "observed_at": "2026-12-06T04:08:40+02:00",
         "disposition": "ACKNOWLEDGED_180_SECOND_HEARTBEAT",
         "evidence_ref": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449647296"
       },
@@ -167,11 +167,11 @@
     ],
     "observation_kind": "COORDINATOR_DELIVERY_REVIEW_HEARTBEAT",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T04:06:22+02:00",
+    "observed_at": "2026-12-06T04:08:40+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:06:22+02:00",
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449686091",
+      "checked_at": "2026-12-06T04:08:40+02:00",
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449707303",
       "open_requests": [
         {
           "id": "W04-S095-S098-STORE-001",
@@ -196,6 +196,14 @@
           "status": "OPEN",
           "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449609396",
           "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449609396"
+        },
+        {
+          "id": "W03-S076-S072-TX-ACTION-001",
+          "from": "Wave03",
+          "to": "Wave04",
+          "status": "ACKNOWLEDGED_ESCALATED_TO_LEAD",
+          "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449692049",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449706481"
         }
       ]
     },
@@ -210,9 +218,9 @@
     },
     {
       "stage_id": "085",
-      "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T03:56:52+02:00",
-      "detail": "Coordinator is authoring Core metadata tests only on the newly reserved path; W03 owns report_metadata.dart/extension_bundle.dart. No execution or dependent credit."
+      "status": "AUDITING",
+      "updated_at": "2026-12-06T04:08:40+02:00",
+      "detail": "S085 isolated metadata and tests reviewed: bounded declarations extend the same ReportDefinition, but package save/import omit dependency context; runtime typed parameters, authorized formula evaluation/joins, definition version and package export/import tests are absent. No tests run."
     },
     {
       "stage_id": "086",
@@ -849,6 +857,43 @@
       "observed_at": "2026-12-06T04:05:05+02:00",
       "base_sha": "f554493488208876fca1b679c52287ade26f6aea",
       "owned_paths": []
+    },
+    {
+      "task_id": "W04-S085-META-SOURCE-AUDIT-002",
+      "attempt": 1,
+      "stage_id": "085",
+      "agent_id": "/root/w04_preflight_s098",
+      "assignment_at": "2026-12-06T04:05:05+02:00",
+      "start_at": "2026-12-06T04:05:52+02:00",
+      "delivery_at": "2026-12-06T04:07:16+02:00",
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T04:08:40+02:00",
+      "base_sha": "16ae89a8f3e93070f8192c48afba26a8ebc8e0f2",
+      "owned_paths": [],
+      "disposition": "READ_ONLY_AUDIT_COMPLETE_GAPS_FOUND",
+      "delivery_sha": "ad7fefe9b2427b179910e051c4491441105b3649",
+      "source_path": "packages/ventio_core/lib/src/report_metadata.dart",
+      "source_sha": "560eb2345f0b706de3261646a52cea0b3d637971",
+      "test_source_path": "packages/ventio_core/test/stage085_custom_report_metadata_test.dart",
+      "test_source_sha": "de8bef932768ade0e618da86d756763ae22c3df6",
+      "detail": "Same ReportDefinition with bounded metadata. Gaps: package save/import omit dependencyModuleIds; runtime typed parameter validation, formula authorization/evaluation, authorized joins and definition version/export-import compatibility absent. CORE05 is JSON-only roundtrip. No checks or delivery."
+    },
+    {
+      "task_id": "W04-S098-GRANT-REVIEW-004",
+      "attempt": 1,
+      "stage_id": "098",
+      "agent_id": "/root/w04_preflight_s098",
+      "assignment_at": "2026-12-06T04:08:40+02:00",
+      "start_at": "2026-12-06T04:08:40+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T04:08:40+02:00",
+      "base_sha": "16ae89a8f3e93070f8192c48afba26a8ebc8e0f2",
+      "owned_paths": [],
+      "disposition": "READ_ONLY_SOURCE_REVIEW_ACTIVE",
+      "detail": "Review grant authority, live-access intersections, restrictions and tests; no edits/checks."
     }
   ],
   "stage_times": {
