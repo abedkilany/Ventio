@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T04:23:31+02:00",
+  "updated_at": "2026-12-06T04:24:40+02:00",
   "candidate": {
     "sha": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
     "tree": "0a500688d90a4595153e675cb63ccc3e8499991e"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:23:31+02:00",
+    "as_of": "2026-12-06T04:24:40+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:23:31+02:00",
-      "latest_progress": "B delivered S082 effective-time ordering fix 4f6d6e58921603cd768b480f5fb0d8c71f1e73a4; fixed-width UTC microsecond key/index covers legacy v28 rows, added S082-SVC04, tests NOT_RUN. A started transaction-bound queue/scheduler authorization callback work at 04:23:31; coordinator's migration fixture requires minute-aligned times and the prior session-bound worker gate may break restart recovery.",
+      "observed_at": "2026-12-06T04:24:40+02:00",
+      "latest_progress": "Coordinator reviewed B's 4f6d6e58 S082 fix by source inspection: fixed-width microsecond key and expression index cover legacy strings without changing table/version; SVC04 covers no-fraction/equal and subsecond bounds. Added adapter draft for metadata-derived reference joins using Core aggregateRecordIdJoinKey; LocalDataAggregationService still needs to omit that synthetic key from physical projections.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -89,20 +89,20 @@
         "slot": 2,
         "id": "/root/wave03_preflight_b",
         "status": "WAITING",
-        "task_id": "W03-S082-EFFECTIVE-TIME-ORDER-003",
+        "task_id": "W03-S083-SERVICE-INTERNAL-ID-003",
         "attempt": 1,
-        "stage": "082",
-        "started_at": "2026-12-06T04:19:49+02:00",
+        "stage": "083",
+        "started_at": null,
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:23:31+02:00",
-        "task_ar": "إصلاح ترتيب سعر التحويل عند دقة timestamps متفاوتة وإضافة اختبار مصدري؛ دون تشغيله.",
-        "latest_progress": "Delivered effective-time ordering commit 4f6d6e58 with S082-SVC04; no tests/checks run. Awaiting source review.",
+        "observed_at": "2026-12-06T04:24:40+02:00",
+        "task_ar": "ربط مفتاح join الداخلي في خدمة التجميع دون تحميله كحقل أو كشفه في الناتج؛ اختبار مصدري فقط.",
+        "latest_progress": "Assigned service mapping follow-up: skip aggregateRecordIdJoinKey as a physical projected/authorized field while preserving target row authorization; waiting start.",
         "owned_paths": [
-          "packages/ventio_native_client/lib/src/records/local_multiple_currency_service.dart",
-          "packages/ventio_native_client/test/records/stage082_local_multiple_currency_service_test.dart"
+          "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart",
+          "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart"
         ],
         "delivery_at": null,
         "delivery_sha": null
@@ -140,8 +140,8 @@
       "request_ar": "حسم تخصيص مسار local_record_repository.dart لدعم تشغيل أفعال S072 ذرياً داخل انتقال S076.",
       "message_ar": "المسار محجوز لـWave04/S098. الخياران على issue #41: الانتظار حتى تحريره صراحةً بعد S098، أو تكليف Wave04 بواجهة S072 transaction-aware ضيقة. لا نعدل الملف قبل القرار."
     },
-    "current_summary_ar": "سلّم B إصلاح ترتيب الأسعار وتابع S082-SVC04 دون تشغيل. بدأ A إضافة تفويض داخل معاملة queue/scheduler؛ أراجع أيضاً توافق sessionId مع استعادة الوظائف بعد إعادة التشغيل.",
-    "next_step_ar": "مراجعة إصلاحات B وA، تصحيح اختبار الجدولة واستعادة الجلسة، ثم دمج المصدر على main حسب المراجعات.",
+    "current_summary_ar": "راجعت إصلاح S082 مصدرياً؛ ترتيب الأسعار أصبح محدداً ودعم صفوف v28 القديمة. مسار joins بالمتجر قيد الربط، لكن الخدمة يجب أن تستثني مفتاح السجل الداخلي من إسقاط الحقول.",
+    "next_step_ar": "تكليف مالك خدمة التجميع باستثناء المفتاح الداخلي، ومواصلة مراجعة عقد adapter، دون تشغيل الاختبارات.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -189,7 +189,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:22:43+02:00",
+      "checked_at": "2026-12-06T04:24:40+02:00",
       "open_requests": [
         {
           "id": "W04-S083-001",
@@ -1187,6 +1187,28 @@
         "W03-S079-001"
       ],
       "disposition": "IMPLEMENTING"
+    },
+    {
+      "task_id": "W03-S083-SERVICE-INTERNAL-ID-003",
+      "attempt": 1,
+      "stage_id": "083",
+      "agent_id": "/root/wave03_preflight_b",
+      "assignment_at": "2026-12-06T04:24:40+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T04:24:40+02:00",
+      "base_sha": "1e380a745cce58cd50ef519a2c19fe7ed0d8990a",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart",
+        "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart"
+      ],
+      "claim_refs": [
+        "W03-S082-S083-NATIVE-001",
+        "W03-S083-JOIN-PATHS-002"
+      ],
+      "disposition": "WAITING_FOR_INTERNAL_JOIN_KEY_SERVICE_BINDING"
     }
   ],
   "stage_times": {},
@@ -1735,6 +1757,15 @@
         "packages/ventio_native_client/lib/src/jobs/local_job_scheduler.dart",
         "packages/ventio_native_client/test/jobs/stage078_local_job_queue_test.dart",
         "packages/ventio_native_client/test/jobs/stage079_local_job_scheduler_test.dart"
+      ],
+      "state": "ACTIVE"
+    },
+    {
+      "task_id": "W03-S083-SERVICE-INTERNAL-ID-003",
+      "stage_id": "083",
+      "paths": [
+        "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart",
+        "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart"
       ],
       "state": "ACTIVE"
     }
