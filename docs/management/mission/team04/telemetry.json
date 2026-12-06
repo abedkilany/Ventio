@@ -11,10 +11,10 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T07:45:31+02:00",
+  "updated_at": "2026-12-06T07:46:45+02:00",
   "candidate": {
-    "sha": "aab44cccbeeb4be8dc9adcd4cc0a55913a1d0fdc",
-    "tree": "b174db75a43ee4af8ebd2ef4fa5c105bab54edd7"
+    "sha": "48e52691d1228d61d1dfec39f5a6618dd5662040",
+    "tree": "711e252ee0e7c04fce7780395ccae86844a0b785"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:45:31+02:00",
+    "as_of": "2026-12-06T07:46:45+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,7 +36,7 @@
       "started_at": "2026-12-06T07:45:31+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:45:31+02:00",
+      "observed_at": "2026-12-06T07:46:45+02:00",
       "latest_progress": "S089 service/native publisher and corrected test paths reserved; integrating on fresh main. S086 and S098 test/source fixes delivered locally for review.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
       "assignment_at": "2026-12-06T07:45:31+02:00"
@@ -2205,8 +2205,8 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T07:45:31+02:00",
-      "base_sha": "aab44cccbeeb4be8dc9adcd4cc0a55913a1d0fdc",
+      "observed_at": "2026-12-06T07:46:45+02:00",
+      "base_sha": "48e52691d1228d61d1dfec39f5a6618dd5662040",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
         "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
@@ -2218,7 +2218,7 @@
       ],
       "disposition": "RESERVED_SOURCE_REVIEW_AND_INTEGRATION_ACTIVE",
       "source_ref": "git:6f9ef7e291b55dd6dd5a95f47de1dd715d5e57f6; test fix git:6e0cb275c49df041066843bdefcdb43f40c3b933",
-      "detail": "Coordinator integrates the reviewed POSIX link/Windows MoveFileW publisher, service, native channel registration and corrected platform-neutral workflow test on fresh main; S084/S085 prerequisite events still block S089 delivery. No tests/checks run."
+      "detail": "Coordinator integrates the reviewed POSIX link/Windows MoveFileW publisher, service, native channel registration and corrected platform-neutral workflow test on fresh main; S084/S085 prerequisite events still block S089 delivery. No tests/checks run. Remote-main race at the first reservation push was rechecked at 48e52691; no Wave03 path overlap. Reservation refreshed to the new base before retry."
     }
   ],
   "stage_times": {
