@@ -11,7 +11,7 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T06:55:20+02:00",
+  "updated_at": "2026-12-06T06:58:29+02:00",
   "candidate": {
     "sha": "1ee24c6efa123b8b77a630572bfdb1f45f238d4b",
     "tree": "2906b38c4429c786705e83608adb0e4062dc102d"
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T06:55:20+02:00",
+    "as_of": "2026-12-06T06:58:29+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,15 +36,15 @@
       "started_at": "2026-12-06T06:55:20+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T06:55:20+02:00",
-      "latest_progress": "Reviewed the S095 repository mutation diff and sent an exact W03 store/current-session integration request on issue #41 comment 7451850678; tests remain NOT_RUN. S098 allowlist handoff sent at comment 7451851354. Awaiting W03 ACKs; no shared-path edits.",
+      "observed_at": "2026-12-06T06:58:29+02:00",
+      "latest_progress": "Polled issue #41 and received Wave03 S095 ownership ACK (#7451866980) and S098 identity-path escalation (#7451867611); replied at #7451886443 and #7451887178. Corrected roster identity mapping from actual delivery records. S095 waits for S080 store-path release; S098 identity path waits for Lead allocation. No tests/checks run.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
       "assignment_at": "2026-12-06T06:55:20+02:00"
     },
     "developers": [
       {
         "slot": 1,
-        "id": "/root/w04_preflight_s095",
+        "id": "/root/w04_preflight_reports",
         "status": "DONE",
         "task_id": "W04-S084-FRESHMAIN-INTEGRATION-018",
         "attempt": 1,
@@ -55,9 +55,9 @@
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
         "observed_at": "2026-12-06T06:44:23+02:00",
-        "worktree": "/workspace/Ventio-W04-s086-harden",
-        "branch": "wave04-s086-harden",
-        "task_ar": "يكيّف مخطط S086 مع LocalSampleReportResult ونتائجه التجميعية typed على مساراته المحجوزة؛ يضيف تغطية ولا يشغّل الاختبارات.",
+        "worktree": "/workspace/Ventio-W04-s084-freshmain-latest",
+        "branch": "wave04-s084-freshmain-latest",
+        "task_ar": "سلّم وحدة بناء/إسقاط نتائج S084؛ انتظار دمج صفحة Wave03.",
         "latest_progress": "Completed in 11m51s; bounded detail/summary builder, stable-ID projection, appliedFilters, round-trip and save/reopen regressions authored. Tests NOT_RUN; coordinator review pending.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/application_builder/builder_reports_and_widgets.dart",
@@ -69,7 +69,7 @@
       },
       {
         "slot": 2,
-        "id": "/root/w04_preflight_reports",
+        "id": "/root/w04_preflight_s095",
         "status": "DONE",
         "task_id": "W04-S095-PERSIST-ADAPTER-019",
         "attempt": 1,
@@ -80,9 +80,9 @@
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
         "observed_at": "2026-12-06T06:44:23+02:00",
-        "worktree": "/workspace/Ventio-W04-s088-ui",
-        "branch": "wave04-s088-ui",
-        "task_ar": "يصلح التمييز بين مسح المرشح وقيمة null المشروعة في S088 ويضيف تغطية للسلوك المحجوز؛ لا يشغّل الاختبارات.",
+        "worktree": "/workspace/Ventio-W04-s095-persist-adapter",
+        "branch": "wave04-s095-persist-adapter",
+        "task_ar": "سلّم طبقة تعليقات S095؛ تكامل المخزن والجلسة ينتظر مسار Wave03.",
         "latest_progress": "Completed in 8m04s; ordered comments, actor/time/history, direct-ID denial, archive/reopen and UTF-8 boundaries authored. Tests NOT_RUN; production store/current-session integration handoff remains.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/records/local_record_comment_models.dart",
@@ -106,9 +106,9 @@
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
         "observed_at": "2026-12-06T06:44:23+02:00",
-        "worktree": "/workspace/Ventio-W04-s085-test",
-        "branch": "wave04-s085-test",
-        "task_ar": "يضيف اختبار التوافق للتعريف القديم الذي يغفل reportType ويتحقق من حد 32 المؤكد؛ لا يشغّل الاختبارات.",
+        "worktree": "/workspace/Ventio-W04-s098-grant-boundaries",
+        "branch": "wave04-s098-grant-boundaries",
+        "task_ar": "سلّم وحدة منح المشاركة S098؛ ربط واجهة الهوية ينتظر قرار Lead.",
         "latest_progress": "Completed in 6m49s; mandatory WRITE authority and grantor/scope/expiry/role/field regressions authored. Local source review passed; tests NOT_RUN; production identity allowlist/store wiring remains.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/records/local_record_sharing_models.dart",
@@ -129,8 +129,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "أُرسلت إحالتا S095 وS098 إلى Wave03 بمراجع المصدر والسلوك المطلوب؛ لا اختبارات أو بناء.",
-    "next_step_ar": "انتظار إقرار Wave03، ومتابعة المراجعة المصدرية المحجوزة لـ S095 وS098 مع إبقاء مسارات التكامل المشتركة لدى Wave03.",
+    "current_summary_ar": "أكد Wave03 حجز مسار التخزين حتى تسليم S080، وصعّد ملكية واجهة الهوية لـ S098 إلى Lead؛ تم الرد وتثبيت المطابقة الصحيحة للعاملين.",
+    "next_step_ar": "متابعة S095 وS098 على المسارات المملوكة لـ Wave04، وانتظار تسليم S080 وقرار Lead قبل أي تكامل مشترك.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -197,8 +197,8 @@
     "observed_at": "2026-12-06T06:49:32+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T06:55:20+02:00",
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451851354",
+      "checked_at": "2026-12-06T06:58:29+02:00",
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451887178",
       "open_requests": [
         {
           "id": "W04-S095-S098-STORE-001",
@@ -276,17 +276,17 @@
           "id": "W04-S095-STORE-AUTH-HANDOFF-002",
           "from": "Wave04",
           "to": "Wave03",
-          "status": "REQUESTED",
+          "status": "ACKNOWLEDGED_WAITING_W03_S080",
           "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451850678",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451850678"
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451886443"
         },
         {
           "id": "W04-S098-IDENTITY-ALLOWLIST-HANDOFF-002",
           "from": "Wave04",
           "to": "Wave03",
-          "status": "REQUESTED",
+          "status": "ESCALATED_TO_LEAD",
           "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451851354",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451851354"
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451887178"
         }
       ]
     },
@@ -2011,6 +2011,16 @@
       "observed_at": "2026-12-06T06:49:32+02:00",
       "duration_seconds": 197,
       "evidence_ref": "Source review found extension_details_page drops rows/filters; request recorded in issue #41 comment 7451795908; current main 1ee24c6e."
+    },
+    {
+      "id": "W04-COMMS-GAP-20261206-065820",
+      "scope": "Wave04 coordinator communication",
+      "category": "D-PAR-005 heartbeat gap",
+      "reason": "Successful checkpoint landed after the 180-second maximum while source review and coordination replies were being processed; no coding stop or ownership release inferred.",
+      "started_at": "2026-12-06T06:58:20+02:00",
+      "ended_at": "2026-12-06T06:58:29+02:00",
+      "observed_at": "2026-12-06T06:58:29+02:00",
+      "evidence": "Previous successful checkpoint 645f9efd at 06:55:20+02; next successful push pending."
     }
   ],
   "test_source_inventory": {
@@ -3333,7 +3343,7 @@
       "authored_test_refs": [
         "git:54010fdf1048b946a32947e1df7ec026ff9365cb/packages/ventio_native_client/test/records/stage095_record_comments_test.dart#5b696f848fe3aaafe1366d163d63e13dfe4056af"
       ],
-      "status": "REQUESTED_WAVE03_APPLY",
+      "status": "ACKNOWLEDGED_WAITING_W03_S080_RELEASE",
       "authored_at": "2026-12-06T06:55:20+02:00"
     },
     {
@@ -3348,7 +3358,7 @@
       "authored_test_refs": [
         "git:10b30b5ab93d2c6c0e7382fe7fef8b6c0ae126e2/packages/ventio_native_client/test/records/stage098_record_sharing_test.dart#29b2d1b655af4fd04ac209144dc73aa5ba17da54"
       ],
-      "status": "REQUESTED_WAVE03_APPLY",
+      "status": "ESCALATED_TO_LEAD_OWNERSHIP_ALLOCATION_REQUIRED",
       "authored_at": "2026-12-06T06:55:20+02:00"
     }
   ],
