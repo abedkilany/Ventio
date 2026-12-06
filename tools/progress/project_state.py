@@ -27,6 +27,64 @@ def decision_commit(ref, candidate_sha):
     raise ValueError("Invalid decision reference")
 
 
+def roadmap_range(ref, sha):
+    if not isinstance(ref, str):
+        return None
+    prefix = ROOT + "blob/" + sha + "/VENTIO_ROADMAP.md#"
+    if not ref.startswith(prefix):
+        return None
+    match = re.fullmatch(r"L([1-9][0-9]{0,5})-L([1-9][0-9]{0,5})", ref[len(prefix):])
+    if not match:
+        return None
+    start, end = map(int, match.groups())
+    return (start, end) if start < end <= start + 60 else None
+
+
+def criteria_ref_valid(ref, sid, sha):
+    prefix = ROOT + "blob/" + sha + "/"
+    return isinstance(ref, str) and (
+        re.fullmatch(re.escape(prefix) + r"docs/verification/STAGE" + sid + r"_[A-Z0-9_]+\.md", ref)
+        or roadmap_range(ref, sha) is not None)
+
+
+def verify_roadmap_criteria(event, read_roadmap):
+    span = roadmap_range(event["criteria_ref"], event["candidate_sha"])
+    if span is None:
+        return
+    start, end = span
+    lines = read_roadmap(event["candidate_sha"]).splitlines()
+    section = lines[start-1:end]
+    heading = "#### Stage " + event["stage_id"] + " — "
+    if end > len(lines) or not section or not section[0].startswith(heading):
+        raise ValueError("Roadmap criteria stage/range mismatch: " + event["stage_id"])
+    # A trailing next-stage heading is harmless; its criteria must not be used.
+    section = section[:next((i for i, line in enumerate(section[1:], 1) if line.startswith("#### Stage ")), len(section))]
+    if not all(any(line.startswith(label) for line in section) for label in
+               ("**Implementation requirements:**", "**Acceptance criteria:**", "**Minimum automated tests:**")):
+        raise ValueError("Incomplete roadmap criteria: " + event["stage_id"])
+
+
+def select_registry(previous, read_registry, read_roadmap, check_scope=lambda events: None):
+    """Fail closed for delivery credit, not for independent runtime projection."""
+    observed = None
+    try:
+        registry = read_registry()
+        observed = registry.get("revision") if isinstance(registry, dict) else None
+        events = validate_registry(registry, previous)
+        check_scope(events)
+        for event in events[(previous or {}).get("revision", 0):]:
+            verify_roadmap_criteria(event, read_roadmap)
+        return registry, dict(status="current", validated_revision=registry["revision"],
+                              observed_revision=observed, error=None)
+    except (ValueError, KeyError, TypeError, AttributeError, OSError, RuntimeError) as exc:
+        if previous is None:
+            raise
+        validate_registry(previous)
+        check_scope(previous["events"])
+        return copy.deepcopy(previous), dict(status="cached", validated_revision=previous["revision"],
+                                            observed_revision=observed, error=str(exc))
+
+
 def validate_registry(registry, previous=None):
     events = registry.get("events")
     if registry.get("schema_version") != 1 or not isinstance(events, list) or registry.get("revision") != len(events):
@@ -43,7 +101,7 @@ def validate_registry(registry, previous=None):
                 or e["status"] not in {"IMPLEMENTATION_DELIVERED", "REOPENED"}
                 or e["authority"] not in {"LEAD", "COORDINATOR"}
                 or not SHA.fullmatch(sha) or not SHA.fullmatch(e["candidate_tree"])
-                or not re.fullmatch(re.escape(prefix) + r"docs/verification/STAGE" + sid + r"_[A-Z0-9_]+\.md", e["criteria_ref"])
+                or not criteria_ref_valid(e["criteria_ref"], sid, sha)
                 or not isinstance(e["test_source_refs"], list) or not e["test_source_refs"]
                 or any(not x.startswith(prefix + "packages/") or "/test/" not in x for x in e["test_source_refs"])
                 or not e["reason"]):
