@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 25,
+  "revision": 27,
   "events": [
     {
       "sequence": 1,
@@ -461,6 +461,42 @@
       ],
       "decision_ref": "https://github.com/abedkilany/Ventio/commit/07c25368910883b251999fe91fc99e038010752e",
       "reason": "Source review against S084 requirements completed. The native builder creates bounded detail and grouped summary definitions on the shared declarative ReportDefinition model; the details page prompts for declared filters, rechecks current read permissions before execution, rejects mismatched applied filters, and displays bounded detail rows or aggregate groups. Store persistence reopens saved report metadata, package fixtures cover installed detail and summary reports, and source regressions cover projection authorization, invalid bindings, grouping and round-trip. All product tests remain NOT_RUN under D-W02-010; programming delivery only, central acceptance remains 55/99."
+    },
+    {
+      "sequence": 26,
+      "event_id": "W03-S076-DELIVERY-001",
+      "wave_id": "VADS-WAVE-03",
+      "stage_id": "076",
+      "status": "IMPLEMENTATION_DELIVERED",
+      "authority": "COORDINATOR",
+      "recorded_at": "2026-12-06T11:30:43+02:00",
+      "candidate_sha": "a09fc07b5d4baefe83ec7c64e106793c89d791bf",
+      "candidate_tree": "59cd0118f144ac11184e17b05b17503b0aae575b",
+      "criteria_ref": "https://github.com/abedkilany/Ventio/blob/a09fc07b5d4baefe83ec7c64e106793c89d791bf/VENTIO_ROADMAP.md#L983-L993",
+      "test_source_refs": [
+        "https://github.com/abedkilany/Ventio/blob/a09fc07b5d4baefe83ec7c64e106793c89d791bf/packages/ventio_core/test/stage076_workflow_contract_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/a09fc07b5d4baefe83ec7c64e106793c89d791bf/packages/ventio_native_client/test/workflows/stage076_workflow_runtime_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/a09fc07b5d4baefe83ec7c64e106793c89d791bf/packages/ventio_native_client/test/workflows/stage076_workflow_builder_test.dart"
+      ],
+      "decision_ref": "https://github.com/abedkilany/Ventio/commit/a09fc07b5d4baefe83ec7c64e106793c89d791bf",
+      "reason": "Source review completed for the published immutable workflow version path, visual state/transition authoring, exact condition/action graph pins, live publish validation, authenticated and role-authorized transition execution, stale revision rejection, and in-flight version pinning. Source regression definitions cover contract validation, profile validation, builder publication and runtime behavior. Tests remain NOT_RUN under D-W02-010; programming delivery only, no central acceptance."
+    },
+    {
+      "sequence": 27,
+      "event_id": "W03-S078-DELIVERY-001",
+      "wave_id": "VADS-WAVE-03",
+      "stage_id": "078",
+      "status": "IMPLEMENTATION_DELIVERED",
+      "authority": "COORDINATOR",
+      "recorded_at": "2026-12-06T11:30:43+02:00",
+      "candidate_sha": "a09fc07b5d4baefe83ec7c64e106793c89d791bf",
+      "candidate_tree": "59cd0118f144ac11184e17b05b17503b0aae575b",
+      "criteria_ref": "https://github.com/abedkilany/Ventio/blob/a09fc07b5d4baefe83ec7c64e106793c89d791bf/VENTIO_ROADMAP.md#L1005-L1015",
+      "test_source_refs": [
+        "https://github.com/abedkilany/Ventio/blob/a09fc07b5d4baefe83ec7c64e106793c89d791bf/packages/ventio_native_client/test/jobs/stage078_local_job_queue_test.dart"
+      ],
+      "decision_ref": "https://github.com/abedkilany/Ventio/commit/a09fc07b5d4baefe83ec7c64e106793c89d791bf",
+      "reason": "Source review completed for the workspace-local durable queue, explicit allowlisted job types, per-actor visibility and cancellation, bounded payloads/retries/leases, restart lease recovery, live permission recheck, and explicit foreground-only dispatch. Workflow transition effects, event and queue acknowledgement use one transaction. Authored source cases cover deduplication, completion, lease recovery, retry exhaustion, cancellation, permission revocation, bounds and rollback. Tests remain NOT_RUN under D-W02-010; programming delivery only, no central acceptance."
     }
   ],
   "candidate_observation": {
