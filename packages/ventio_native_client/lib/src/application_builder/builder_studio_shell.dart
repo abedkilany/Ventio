@@ -16,6 +16,7 @@ import '../application_manager/local_application_templates.dart';
 import '../applications/local_application_navigation_catalog.dart';
 import '../platform/applications/local_application_service.dart';
 import '../application_runtime/local_global_search_page.dart';
+import '../application_runtime/stage079_schedule_management_page.dart';
 import '../host/host_credentials.dart';
 import '../host/host_diagnostics.dart';
 import '../host/host_device_management.dart';
@@ -131,6 +132,8 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
   String? _attachmentCleanupWarning;
   final _workspaceNavigator = GlobalKey<NavigatorState>();
   Timer? _workspaceTimer;
+  Timer? _scheduleDispatchTimer;
+  bool _scheduleDispatchRunning = false;
   int _identityRequest = 0;
   bool _identityChecking = false;
   bool _backupBusy = false;
@@ -491,6 +494,10 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _load();
+    if (widget.standaloneMode &&
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+      _startForegroundScheduleDispatch();
+    }
     final interval = widget.workspacePollInterval;
     if (interval != null && !widget.standaloneMode) {
       _workspaceTimer = Timer.periodic(interval, (_) {
@@ -505,6 +512,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _workspaceTimer?.cancel();
+    _scheduleDispatchTimer?.cancel();
     _identityRequest++;
     _localWorkspaceStore?.close();
     super.dispose();
@@ -514,6 +522,43 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && widget.standaloneMode) {
       unawaited(_load());
+      _startForegroundScheduleDispatch();
+    } else if (state != AppLifecycleState.resumed) {
+      _scheduleDispatchTimer?.cancel();
+      _scheduleDispatchTimer = null;
+    }
+  }
+
+  void _startForegroundScheduleDispatch() {
+    if (!widget.standaloneMode ||
+        widget.sandboxMode ||
+        widget.store.authenticatedLocalSession == null) {
+      return;
+    }
+    unawaited(_dispatchSchedulesIfIdle());
+    _scheduleDispatchTimer ??= Timer.periodic(
+      const Duration(seconds: 15),
+      (_) => unawaited(_dispatchSchedulesIfIdle()),
+    );
+  }
+
+  Future<void> _dispatchSchedulesIfIdle() async {
+    if (!mounted ||
+        _scheduleDispatchRunning ||
+        widget.store.authenticatedLocalSession == null) {
+      return;
+    }
+    _scheduleDispatchRunning = true;
+    try {
+      await widget.store.dispatchDueLocalSchedulesForeground(
+        maxSchedules: 100,
+        maxJobs: 5,
+      );
+    } on Object {
+      // The durable queue records handler failures; permission or storage
+      // errors leave schedules due for a later authorized foreground pass.
+    } finally {
+      _scheduleDispatchRunning = false;
     }
   }
 
@@ -522,6 +567,12 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
     try {
       final localSession = widget.store.authenticatedLocalSession;
       _localAuthorizationRevision = _localSessionFingerprint(localSession);
+      if (widget.standaloneMode && localSession != null) {
+        _startForegroundScheduleDispatch();
+      } else if (localSession == null) {
+        _scheduleDispatchTimer?.cancel();
+        _scheduleDispatchTimer = null;
+      }
       if (widget.standaloneMode) {
         String? attachmentCleanupWarning;
         if (localSession != null) {
@@ -701,6 +752,10 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
         _setApplicationNavigationEntries(entries);
         final preferences = await service.read(targets: entries);
         if (mounted) setState(() => _localWorkspacePreferences = preferences);
+      } else if (sectionId == 'scheduled-work' &&
+          widget.standaloneMode &&
+          !widget.sandboxMode) {
+        await widget.store.requireLocalPermission('platform.records.update');
       } else if (sectionId.startsWith('workspace-shortcut:') &&
           widget.standaloneMode) {
         final routeId = sectionId.substring('workspace-shortcut:'.length);
@@ -2696,6 +2751,18 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
             label: 'Workspace Builder',
             icon: Icons.space_dashboard_outlined,
             builder: _localWorkspaceBuilder,
+          ),
+        if (widget.standaloneMode &&
+            !widget.sandboxMode &&
+            widget.store.authenticatedLocalSession != null)
+          VentioWorkspaceSection(
+            id: 'scheduled-work',
+            label: 'Scheduled work',
+            icon: Icons.schedule_outlined,
+            parentId: 'workspaces',
+            builder: (_) => Stage079ScheduleManagementPage(
+              store: widget.store,
+            ),
           ),
         if (widget.standaloneMode && !widget.sandboxMode)
           ..._configuredWorkspaceSections(context),

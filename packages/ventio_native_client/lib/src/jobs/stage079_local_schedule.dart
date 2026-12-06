@@ -11,6 +11,7 @@ import 'local_job_queue.dart';
 const localSchedulesTableName = 'local_schedules';
 const localScheduleMaxPayloadBytes = 32 * 1024;
 const localScheduleMaxCatchUp = 32;
+const localScheduleSkipGracePeriod = Duration(seconds: 60);
 const localScheduleMaxOccurrences = 10000;
 
 enum LocalScheduleState { active, paused, cancelled, completed }
@@ -143,6 +144,76 @@ final class LocalScheduleException implements Exception {
   String toString() => code;
 }
 
+/// Payload-free, owner-scoped view of one saved schedule.
+final class LocalScheduleSnapshot {
+  const LocalScheduleSnapshot({
+    required this.scheduleId,
+    required this.jobType,
+    required this.timeZoneId,
+    required this.firstOccurrenceLocal,
+    required this.nextRunUtc,
+    required this.intervalDays,
+    required this.hour,
+    required this.minute,
+    required this.maximumOccurrences,
+    required this.enqueuedOccurrences,
+    required this.missedPolicy,
+    required this.maxCatchUp,
+    required this.state,
+  });
+
+  final String scheduleId;
+  final String jobType;
+  final String timeZoneId;
+  final DateTime firstOccurrenceLocal;
+  final DateTime nextRunUtc;
+  final int? intervalDays;
+  final int? hour;
+  final int? minute;
+  final int maximumOccurrences;
+  final int enqueuedOccurrences;
+  final LocalMissedRunPolicy missedPolicy;
+  final int maxCatchUp;
+  final LocalScheduleState state;
+
+  factory LocalScheduleSnapshot.fromRow(Map<String, Object?> row) {
+    try {
+      final local = DateTime.parse(row['start_local']! as String);
+      final state = switch (row['state']) {
+        'ACTIVE' => LocalScheduleState.active,
+        'PAUSED' => LocalScheduleState.paused,
+        'CANCELLED' => LocalScheduleState.cancelled,
+        'COMPLETED' => LocalScheduleState.completed,
+        _ => throw const FormatException(),
+      };
+      final missedPolicy = switch (row['missed_policy']) {
+        'SKIP' => LocalMissedRunPolicy.skip,
+        'RUN_ONCE' => LocalMissedRunPolicy.runOnce,
+        'CATCH_UP' => LocalMissedRunPolicy.catchUp,
+        _ => throw const FormatException(),
+      };
+      return LocalScheduleSnapshot(
+        scheduleId: row['schedule_id']! as String,
+        jobType: row['job_type']! as String,
+        timeZoneId: row['time_zone_id']! as String,
+        firstOccurrenceLocal: DateTime(local.year, local.month, local.day,
+          local.hour, local.minute),
+        nextRunUtc: DateTime.parse(row['next_run_utc']! as String).toUtc(),
+        intervalDays: row['interval_days'] as int?,
+        hour: row['hour'] as int?,
+        minute: row['minute'] as int?,
+        maximumOccurrences: row['maximum_occurrences'] as int? ?? 1,
+        enqueuedOccurrences: row['enqueued_occurrences']! as int,
+        missedPolicy: missedPolicy,
+        maxCatchUp: row['max_catch_up']! as int,
+        state: state,
+      );
+    } on Object {
+      throw const LocalScheduleException('SCHEDULE_RECORD_INVALID');
+    }
+  }
+}
+
 /// Persistent foreground scheduler. It creates ordinary durable jobs in S078;
 /// callers must invoke [enqueueDue] while the app is open. It installs no
 /// timer, OS service, startup hook, or background execution.
@@ -184,16 +255,26 @@ final class LocalScheduleService {
         hour INTEGER,
         minute INTEGER,
         maximum_occurrences INTEGER,
-        enqueued_occurrences INTEGER NOT NULL DEFAULT 0,
+        enqueued_occurrences INTEGER NOT NULL DEFAULT 0
+          CHECK(enqueued_occurrences >= 0 AND enqueued_occurrences <= $localScheduleMaxOccurrences),
         missed_policy TEXT NOT NULL CHECK(missed_policy IN ('SKIP', 'RUN_ONCE', 'CATCH_UP')),
-        max_catch_up INTEGER NOT NULL,
+        max_catch_up INTEGER NOT NULL CHECK(max_catch_up BETWEEN 1 AND $localScheduleMaxCatchUp),
         state TEXT NOT NULL CHECK(state IN ('ACTIVE', 'PAUSED', 'CANCELLED', 'COMPLETED')),
         created_at_utc TEXT NOT NULL,
-        updated_at_utc TEXT NOT NULL
+        updated_at_utc TEXT NOT NULL,
+        CHECK(
+          (interval_days IS NULL AND hour IS NULL AND minute IS NULL AND maximum_occurrences IS NULL)
+          OR
+          (interval_days IS NOT NULL AND hour IS NOT NULL AND minute IS NOT NULL AND
+            maximum_occurrences IS NOT NULL AND interval_days BETWEEN 1 AND 365 AND
+            hour BETWEEN 0 AND 23 AND minute BETWEEN 0 AND 59 AND
+            maximum_occurrences BETWEEN 1 AND $localScheduleMaxOccurrences)
+        ),
+        CHECK(maximum_occurrences IS NULL OR enqueued_occurrences <= maximum_occurrences)
       )
     ''');
-    await db.execute('''CREATE INDEX IF NOT EXISTS local_schedules_due_idx
-      ON $localSchedulesTableName(state, next_run_utc)''');
+    await db.execute('''CREATE INDEX IF NOT EXISTS local_schedules_owner_due_idx
+      ON $localSchedulesTableName(workspace_id, owner_user_id, state, next_run_utc, schedule_id)''');
     await db.execute('''CREATE UNIQUE INDEX IF NOT EXISTS local_schedules_idempotency_idx
       ON $localSchedulesTableName(workspace_id, owner_user_id, idempotency_prefix)''');
   }
@@ -223,6 +304,7 @@ final class LocalScheduleService {
     if (utf8.encode(payloadJson).length > localScheduleMaxPayloadBytes) {
       throw const LocalScheduleException('SCHEDULE_PAYLOAD_TOO_LARGE');
     }
+    _validateScheduledJobPayload(jobType, payload);
     final resolvedFirst = _timeZones.resolveLocal(
       timeZoneId: timeZoneId,
       local: DateTime(firstOccurrenceLocal.year, firstOccurrenceLocal.month,
@@ -235,6 +317,12 @@ final class LocalScheduleService {
     final firstUtc = resolvedFirst;
     return _transactions.runRetryingWrite((tx) async {
       final actor = await _authorization.requireScheduleManagementWithin(tx);
+      await _authorization.authorizeScheduledExecutionWithin(
+        tx,
+        workspaceId: actor.workspaceId,
+        userId: actor.userId,
+        jobType: jobType,
+      );
       final existing = await tx.query(localSchedulesTableName,
         where: 'workspace_id = ? AND owner_user_id = ? AND idempotency_prefix = ?',
         whereArgs: [actor.workspaceId, actor.userId, idempotencyPrefix], limit: 1);
@@ -287,6 +375,33 @@ final class LocalScheduleService {
   Future<void> resume(String scheduleId) => _setState(scheduleId, 'ACTIVE');
   Future<void> cancel(String scheduleId) => _setState(scheduleId, 'CANCELLED');
 
+  /// Returns at most [limit] schedules owned by the authenticated actor.
+  /// The SQL scope is applied before LIMIT; payload and idempotency data are
+  /// deliberately excluded from the projection returned to UI callers.
+  Future<List<LocalScheduleSnapshot>> listOwned({int limit = 100}) async {
+    _transactions.ensureOpen();
+    if (limit < 1 || limit > 1000) throw ArgumentError.value(limit, 'limit');
+    return _transactions.runReadTransaction((tx) async {
+      final actor = await _authorization.requireScheduleManagementWithin(tx);
+      final rows = await tx.query(
+        localSchedulesTableName,
+        columns: const [
+          'schedule_id', 'job_type', 'time_zone_id', 'start_local',
+          'next_run_utc', 'interval_days', 'hour', 'minute',
+          'maximum_occurrences', 'enqueued_occurrences', 'missed_policy',
+          'max_catch_up', 'state',
+        ],
+        where: 'workspace_id = ? AND owner_user_id = ?',
+        whereArgs: [actor.workspaceId, actor.userId],
+        orderBy: 'next_run_utc, schedule_id',
+        limit: limit,
+      );
+      return List<LocalScheduleSnapshot>.unmodifiable(
+        rows.map(LocalScheduleSnapshot.fromRow),
+      );
+    });
+  }
+
   Future<void> _setState(String id, String state) async {
     _transactions.ensureOpen();
     await _transactions.runRetryingWrite((tx) async {
@@ -326,8 +441,9 @@ final class LocalScheduleService {
     });
     var enqueued = 0;
     for (final row in dueRows) {
-      final initial = _ScheduleRow.parse(row);
-      final inserted = await _transactions.runRetryingWrite((tx) async {
+      try {
+        final initial = _ScheduleRow.parse(row);
+        final inserted = await _transactions.runRetryingWrite((tx) async {
         final actor = await _authorization.requireScheduleManagementWithin(tx);
         final fresh = await tx.query(localSchedulesTableName,
           where: "schedule_id = ? AND workspace_id = ? AND state = 'ACTIVE' AND next_run_utc <= ?",
@@ -341,9 +457,10 @@ final class LocalScheduleService {
         final occurrences = _dueOccurrences(current, now);
         for (final occurrence in occurrences) {
           final key = '${current.id}:${occurrence.toUtc().toIso8601String()}';
+          final payload = _payloadForOccurrence(current, key, occurrence);
           await _jobQueue.enqueueWithin(tx,
             jobType: current.jobType,
-            payload: current.payload,
+            payload: payload,
             idempotencyKey: key,
           );
         }
@@ -367,17 +484,24 @@ final class LocalScheduleService {
           throw const LocalScheduleException('SCHEDULE_CHANGED');
         }
         return occurrences.length;
-      });
-      enqueued += inserted;
+        });
+        enqueued += inserted;
+      } on LocalScheduleException {
+        // One corrupt or revoked schedule cannot starve later owner-scoped
+        // schedules in this bounded foreground pass.
+        continue;
+      }
     }
     return enqueued;
   }
 
   List<DateTime> _dueOccurrences(_ScheduleRow s, DateTime now) {
     if (s.missedPolicy == LocalMissedRunPolicy.skip) {
-      // No-grace rule: an occurrence executes only when the foreground pass
-      // observes its exact scheduled instant. Any later instant is missed.
-      return now.isAtSameMomentAs(s.nextRunUtc)
+      // Foreground polling needs a bounded wake-up window. Occurrences due
+      // within the inclusive 60-second grace period remain eligible; older
+      // ones are deterministically missed.
+      final lateness = now.difference(s.nextRunUtc);
+      return !lateness.isNegative && lateness <= localScheduleSkipGracePeriod
           ? [s.nextRunUtc]
           : const [];
     }
@@ -403,8 +527,10 @@ final class LocalScheduleService {
     if (s.enqueuedOccurrences + delivered >= s.maximumOccurrences) return null;
     var next = _next(s, last);
     if (s.missedPolicy == LocalMissedRunPolicy.skip) {
-      next = s.nextRunUtc;
-      while (next != null && !next.isAfter(now)) next = _next(s, next);
+      while (next != null && !next.isAfter(now) &&
+          now.difference(next) > localScheduleSkipGracePeriod) {
+        next = _next(s, next);
+      }
     } else if (s.missedPolicy == LocalMissedRunPolicy.runOnce) {
       while (next != null && !next.isAfter(now)) next = _next(s, next);
     }
@@ -415,7 +541,9 @@ final class LocalScheduleService {
     var next = s.nextRunUtc;
     var skipped = 0;
     final remaining = s.maximumOccurrences - s.enqueuedOccurrences;
-    while (next != null && !next.isAfter(now) && skipped < remaining) {
+    while (next != null && !next.isAfter(now) && skipped < remaining &&
+        (s.missedPolicy != LocalMissedRunPolicy.skip ||
+            now.difference(next) > localScheduleSkipGracePeriod)) {
       next = _next(s, next);
       skipped++;
     }
@@ -439,6 +567,42 @@ final class LocalScheduleService {
       throw const LocalScheduleException('SCHEDULE_TIME_ZONE_INVALID');
     }
     return resolved;
+  }
+
+  static void _validateScheduledJobPayload(
+    String jobType,
+    Map<String, Object?> payload,
+  ) {
+    if (jobType != 'workflow.transition') return;
+    if (payload.length != 3 ||
+        payload.keys.toSet().difference(const {
+          'instanceId',
+          'transitionId',
+          'expectedRevision',
+        }).isNotEmpty ||
+        payload['instanceId'] is! String ||
+        (payload['instanceId']! as String).trim().isEmpty ||
+        (payload['instanceId']! as String).length > 256 ||
+        payload['transitionId'] is! String ||
+        (payload['transitionId']! as String).trim().isEmpty ||
+        (payload['transitionId']! as String).length > 256 ||
+        payload['expectedRevision'] is! int ||
+        (payload['expectedRevision']! as int) < 1) {
+      throw const LocalScheduleException('SCHEDULE_JOB_PAYLOAD_INVALID');
+    }
+  }
+
+  static Map<String, Object?> _payloadForOccurrence(
+    _ScheduleRow schedule,
+    String idempotencyKey,
+    DateTime occurrence,
+  ) {
+    if (schedule.jobType != 'workflow.transition') return schedule.payload;
+    return Map<String, Object?>.unmodifiable({
+      ...schedule.payload,
+      'eventId': idempotencyKey,
+      'occurredAtUtc': occurrence.toUtc().toIso8601String(),
+    });
   }
 
   static bool _validToken(String value, int max) => value.isNotEmpty &&
@@ -475,12 +639,32 @@ final class _ScheduleRow {
       final value = jsonDecode(row['payload_json']! as String);
       if (value is! Map || value.keys.any((key) => key is! String)) throw const FormatException();
       final recurrence = row['interval_days'] != null;
+      if (recurrence != (row['hour'] != null) ||
+          recurrence != (row['minute'] != null) ||
+          recurrence != (row['maximum_occurrences'] != null)) {
+        throw const FormatException();
+      }
       final policy = switch (row['missed_policy']) {
         'SKIP' => LocalMissedRunPolicy.skip,
         'RUN_ONCE' => LocalMissedRunPolicy.runOnce,
         'CATCH_UP' => LocalMissedRunPolicy.catchUp,
         _ => throw const FormatException(),
       };
+      final interval = recurrence ? row['interval_days']! as int : null;
+      final hourValue = recurrence ? row['hour']! as int : null;
+      final minuteValue = recurrence ? row['minute']! as int : null;
+      final maxOccurrences = row['maximum_occurrences'] as int? ?? 1;
+      final enqueued = row['enqueued_occurrences']! as int;
+      final maxCatchUp = row['max_catch_up']! as int;
+      if ((interval != null && (interval < 1 || interval > 365)) ||
+          (hourValue != null && (hourValue < 0 || hourValue > 23)) ||
+          (minuteValue != null && (minuteValue < 0 || minuteValue > 59)) ||
+          maxOccurrences < 1 || maxOccurrences > localScheduleMaxOccurrences ||
+          enqueued < 0 || enqueued > localScheduleMaxOccurrences ||
+          (recurrence && enqueued > maxOccurrences) ||
+          maxCatchUp < 1 || maxCatchUp > localScheduleMaxCatchUp) {
+        throw const FormatException();
+      }
       return _ScheduleRow(id: row['schedule_id']! as String,
         workspaceId: row['workspace_id']! as String,
         ownerUserId: row['owner_user_id']! as String,
@@ -488,12 +672,12 @@ final class _ScheduleRow {
         payload: Map<String, Object?>.unmodifiable(Map<String, Object?>.from(value)),
         timeZoneId: row['time_zone_id']! as String,
         nextRunUtc: DateTime.parse(row['next_run_utc']! as String).toUtc(),
-        intervalDays: recurrence ? row['interval_days']! as int : null,
-        hour: recurrence ? row['hour']! as int : null,
-        minute: recurrence ? row['minute']! as int : null,
-        maximumOccurrences: row['maximum_occurrences'] as int? ?? 1,
-        enqueuedOccurrences: row['enqueued_occurrences']! as int,
-        missedPolicy: policy, maxCatchUp: row['max_catch_up']! as int);
+        intervalDays: interval,
+        hour: hourValue,
+        minute: minuteValue,
+        maximumOccurrences: maxOccurrences,
+        enqueuedOccurrences: enqueued,
+        missedPolicy: policy, maxCatchUp: maxCatchUp);
     } on Object {
       throw const LocalScheduleException('SCHEDULE_RECORD_INVALID');
     }

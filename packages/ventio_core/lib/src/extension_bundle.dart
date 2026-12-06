@@ -790,6 +790,10 @@ class ExtensionBundle {
         _requireNamespace(aggregate.labelKey, messageNamespace);
         requiredLabels.add(aggregate.labelKey);
       }
+      for (final chart in report.charts) {
+        _requireNamespace(chart.titleKey, messageNamespace);
+        requiredLabels.add(chart.titleKey);
+      }
     }
     for (final format in printFormats) {
       requiredLabels.add(format.labelKey);

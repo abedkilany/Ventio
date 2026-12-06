@@ -580,15 +580,35 @@ void main() {
     );
     await tester.enterText(fields.at(0), 'asset_count');
     await tester.enterText(fields.at(1), 'Asset count');
+    await tester.tap(
+      find.byKey(const ValueKey('field.native.ui.group_by_field')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Title').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('report.chart.type')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bar').last);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save report'));
     await tester.pumpAndSettle();
     final saved = await store.getExtension(moduleId);
     expect(saved!.reportDefinitions.single['id'], 'asset_count');
+    expect(saved.reportDefinitions.single['charts'], hasLength(1));
+    expect(
+      (saved.reportDefinitions.single['charts'] as List).single['aggregateId'],
+      'row_count',
+    );
     final exported = await store.exportBundle(moduleId);
     expect(exported.reports.single.docType, 'Asset');
     expect(
       exported
           .englishCatalog['extension.com_example_report_builder.report.asset_count'],
+      'Asset count',
+    );
+    expect(exported.reports.single.charts.single.id, 'chart');
+    expect(
+      exported.englishCatalog['extension.com_example_report_builder.report.asset_count.chart'],
       'Asset count',
     );
     expect(tester.takeException(), isNull);

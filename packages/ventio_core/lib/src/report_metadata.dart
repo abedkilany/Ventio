@@ -77,6 +77,103 @@ class ReportAggregateDefinition {
       };
 }
 
+/// A portable visualization binding owned by one installed summary report.
+/// It can select only a declared numeric output; it never defines a query.
+class ReportChartDefinition {
+  const ReportChartDefinition({
+    required this.id,
+    required this.aggregateId,
+    required this.type,
+    required this.title,
+    required this.titleKey,
+    this.xAxisLabel,
+    this.yAxisLabel,
+    this.maximumPoints = 100,
+  });
+
+  static const int schemaVersion = 1;
+  static const int maximumPointCount = 100;
+  static const int maximumChartsPerReport = 8;
+
+  final String id;
+  final String aggregateId;
+  final String type;
+  final String title;
+  final String titleKey;
+  final String? xAxisLabel;
+  final String? yAxisLabel;
+  final int maximumPoints;
+
+  factory ReportChartDefinition.fromJson(
+    Map<String, dynamic> json, {
+    required Set<String> aggregateIds,
+    required String labelNamespace,
+  }) {
+    _checkKeys(json, const {
+      'schemaVersion',
+      'id',
+      'aggregateId',
+      'type',
+      'title',
+      'titleKey',
+      'xAxisLabel',
+      'yAxisLabel',
+      'maximumPoints',
+    });
+    final version = json['schemaVersion'];
+    final id = requireString(json, 'id');
+    final aggregateId = requireString(json, 'aggregateId');
+    final type = requireString(json, 'type');
+    final title = requireString(json, 'title');
+    final titleKey = requireString(json, 'titleKey');
+    final xAxisLabel = json['xAxisLabel'];
+    final yAxisLabel = json['yAxisLabel'];
+    final maximumPoints = json.containsKey('maximumPoints')
+        ? json['maximumPoints']
+        : ReportChartDefinition.maximumPointCount;
+    if (version is! int ||
+        version != schemaVersion ||
+        !_reportIdentifier.hasMatch(id) ||
+        !aggregateIds.contains(aggregateId) ||
+        !{'bar', 'line', 'pie'}.contains(type) ||
+        title.trim().isEmpty ||
+        title.length > 120 ||
+        !_validMessageKey(titleKey) ||
+        !titleKey.startsWith(labelNamespace) ||
+        (xAxisLabel != null &&
+            (xAxisLabel is! String || xAxisLabel.length > 80)) ||
+        (yAxisLabel != null &&
+            (yAxisLabel is! String || yAxisLabel.length > 80)) ||
+        maximumPoints is! int ||
+        maximumPoints < 1 ||
+        maximumPoints > ReportChartDefinition.maximumPointCount) {
+      throw const ContractError('INVALID_REPORT', 'Invalid report chart metadata.');
+    }
+    return ReportChartDefinition(
+      id: id,
+      aggregateId: aggregateId,
+      type: type,
+      title: title,
+      titleKey: titleKey,
+      xAxisLabel: xAxisLabel as String?,
+      yAxisLabel: yAxisLabel as String?,
+      maximumPoints: maximumPoints,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'schemaVersion': schemaVersion,
+        'id': id,
+        'aggregateId': aggregateId,
+        'type': type,
+        'title': title,
+        'titleKey': titleKey,
+        if (xAxisLabel != null) 'xAxisLabel': xAxisLabel,
+        if (yAxisLabel != null) 'yAxisLabel': yAxisLabel,
+        'maximumPoints': maximumPoints,
+      };
+}
+
 /// A typed caller-supplied value bound to one declared report filter.
 /// Runtime values are data only; they are never parsed as expressions.
 class ReportParameterDefinition {
@@ -409,6 +506,7 @@ class ReportDefinition {
     this.relationshipJoinPath = const <String>[],
     this.relationshipJoins = const <ReportRelationshipJoinDefinition>[],
     this.dependencyVersions = const <String, String>{},
+    this.charts = const <ReportChartDefinition>[],
     required this.descending,
     this.reportType = 'summary',
     this.detailFields = const [],
@@ -417,8 +515,9 @@ class ReportDefinition {
   });
 
   static const maxReportsPerBundle = 32;
-  static const currentSchemaVersion = 2;
+  static const currentSchemaVersion = 3;
   static const legacySchemaVersion = 1;
+  static const relationshipSchemaVersion = 2;
   static const maxFilters = 10;
   static const maxAggregates = 8;
   static const maxDetailFields = 32;
@@ -444,6 +543,7 @@ class ReportDefinition {
   final List<String> relationshipJoinPath;
   final List<ReportRelationshipJoinDefinition> relationshipJoins;
   final Map<String, String> dependencyVersions;
+  final List<ReportChartDefinition> charts;
 
   factory ReportDefinition.fromJson(
     Map<String, dynamic> json, {
@@ -469,6 +569,7 @@ class ReportDefinition {
       'relationshipFields',
       'relationshipJoinPath',
       'relationshipJoins',
+      'charts',
       'schemaVersion',
     });
     final id = requireString(json, 'id');
@@ -507,6 +608,12 @@ class ReportDefinition {
       throw const ContractError(
         'INVALID_REPORT',
         'S085 report metadata requires schema version 2.',
+      );
+    }
+    if (schemaVersion < currentSchemaVersion && json.containsKey('charts')) {
+      throw const ContractError(
+        'INVALID_REPORT',
+        'S086 chart metadata requires report schema version 3.',
       );
     }
     final matchingDocTypes = docTypes.where(
@@ -805,6 +912,32 @@ class ReportDefinition {
       calculatedColumns.add(column);
       numericOperandScales[column.id] = column.resultScale;
     }
+    final rawCharts = json.containsKey('charts')
+        ? json['charts']
+        : const <Object>[];
+    if (rawCharts is! List ||
+        rawCharts.length > ReportChartDefinition.maximumChartsPerReport ||
+        (rawCharts.isNotEmpty && (reportType != 'summary' || groupBy == null))) {
+      throw const ContractError(
+        'INVALID_REPORT',
+        'Charts require a grouped summary report and are bounded to eight.',
+      );
+    }
+    final chartValueIds = {
+      ...aggregateIds,
+      for (final column in calculatedColumns) column.id,
+    };
+    final chartDefinitions = rawCharts
+        .map((raw) => ReportChartDefinition.fromJson(
+              requireMap(raw, 'charts[]'),
+              aggregateIds: chartValueIds,
+              labelNamespace: _reportNamespace(moduleId),
+            ))
+        .toList(growable: false);
+    if (chartDefinitions.map((chart) => chart.id).toSet().length !=
+        chartDefinitions.length) {
+      throw const ContractError('INVALID_REPORT', 'Report chart IDs must be unique.');
+    }
     return ReportDefinition(
       id: id,
       docType: docTypeName,
@@ -825,6 +958,7 @@ class ReportDefinition {
       relationshipJoinPath: List.unmodifiable(relationshipJoinPath),
       relationshipJoins: List.unmodifiable(relationshipJoins),
       dependencyVersions: Map.unmodifiable(resolvedDependencyVersions),
+      charts: List.unmodifiable(chartDefinitions),
     );
   }
 
@@ -1037,7 +1171,7 @@ class ReportDefinition {
         'A report join requires a package-bound report definition.',
       );
     }
-    if (schemaVersion < currentSchemaVersion) {
+    if (schemaVersion < relationshipSchemaVersion) {
       throw const ContractError(
         'INVALID_REPORT',
         'A legacy report schema cannot declare executable join bindings.',
@@ -1245,6 +1379,8 @@ class ReportDefinition {
         if (relationshipJoins.isNotEmpty)
           'relationshipJoins':
               relationshipJoins.map((join) => join.toJson()).toList(),
+        if (charts.isNotEmpty)
+          'charts': charts.map((chart) => chart.toJson()).toList(),
       };
 }
 

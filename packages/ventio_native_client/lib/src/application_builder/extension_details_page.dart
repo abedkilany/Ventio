@@ -21,7 +21,6 @@ import 'builder_reports_and_widgets.dart'
         BuilderExtensionFormValues,
         BuilderLocalOnlyNotice,
         BuilderMetadataText,
-        BuilderPrintFormatBuilderDialog,
         BuilderReportBuilderDialog,
         BuilderReportResultProjection,
         BuilderStateCard,
@@ -30,6 +29,7 @@ import 'builder_reports_and_widgets.dart'
 import 'builder_support.dart';
 import 'condition_action_graph_editor_page.dart';
 import 'data_mapping_editor_page.dart';
+import 'stage090_print_layout_editor.dart';
 import 'local_business_rule_run_page.dart';
 import 'doctype_builder_page.dart' show DocTypeBuilderPage, DynamicDocTypePage;
 import '../workflows/local_workflow_builder_page.dart';
@@ -37,6 +37,7 @@ import '../application_runtime/dynamic_record_calendar_page.dart';
 import '../application_runtime/dynamic_record_gantt_page.dart';
 import '../application_runtime/dynamic_record_kanban_page.dart';
 import '../application_runtime/dynamic_record_tree_page.dart';
+import '../application_runtime/stage086_report_chart.dart';
 
 class LocalApplicationPreviewPage extends StatelessWidget {
   const LocalApplicationPreviewPage({
@@ -328,6 +329,13 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       await widget.store.requireLocalPermission('platform.extensions.read');
       if (_reportDialogOpen) {
         await widget.store.requireLocalPermission('platform.records.read');
+        // A report result may include rows that were authorized before the
+        // app went to the background. Close that snapshot on resume so the
+        // user must obtain a fresh, current-policy result.
+        if (mounted) {
+          Navigator.of(context, rootNavigator: false).pop();
+          _reportDialogOpen = false;
+        }
       }
       if (widget.initialDocTypeName != null) {
         await _validatedInitialDocType();
@@ -1015,6 +1023,12 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       if (!_matchesSubmittedReportFilters(result.appliedFilters, filters)) {
         throw const FormatException('The report filters do not match.');
       }
+      final installedBundle = await widget.store.readInstalledBundle(
+        widget.moduleId,
+      );
+      if (installedBundle.version != result.packageVersion) {
+        throw const FormatException('The installed report package changed.');
+      }
       final projection = BuilderReportResultProjection.project(
         moduleId: widget.moduleId,
         report: report,
@@ -1052,6 +1066,21 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                 for (final field in report.detailFields)
                   if (row.values.containsKey(field))
                     Text('$field: ${_formatReportValue(row.values[field])}'),
+              for (final chartMetadata in report.charts)
+                if (Stage086ReportChartDefinition.fromInstalledMetadata(
+                      bundle: installedBundle,
+                      reportId: report.id,
+                      chartId: chartMetadata.id,
+                    )
+                    case final chart?)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Stage086ReportChart(
+                      bundle: installedBundle,
+                      definition: chart,
+                      result: result,
+                    ),
+                  ),
               for (final group in projection.groups) ...[
                 if (projection.groups.length > 1 || group.key != null)
                   Text('Group: ${_formatReportValue(group.key)}'),
@@ -1209,14 +1238,107 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
 
   Future<void> _addPrintFormat() async {
     if (_docTypes.isEmpty) return;
-    final metadata = await showDialog<Map<String, dynamic>>(
+    final selectedDocType = await showModalBottomSheet<String>(
       context: context,
-      builder: (context) => BuilderPrintFormatBuilderDialog(
-        moduleId: widget.moduleId,
-        docTypes: _docTypes,
+      useRootNavigator: false,
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            const ListTile(title: Text('Choose a record type')),
+            for (final item in _docTypes)
+              ListTile(
+                title: Text(item['label'] as String? ?? item['name'] as String),
+                subtitle: Text(item['name'] as String),
+                onTap: () => Navigator.pop(context, item['name'] as String),
+              ),
+          ],
+        ),
       ),
     );
-    if (metadata == null) return;
+    if (!mounted || selectedDocType == null) return;
+    await _openPrintFormatEditor(selectedDocType);
+  }
+
+  Future<void> _editPrintFormat(Map<String, dynamic> metadata) async {
+    final docTypeName = metadata['docType'];
+    if (docTypeName is! String) return;
+    await _openPrintFormatEditor(docTypeName, initialMetadata: metadata);
+  }
+
+  Future<void> _openPrintFormatEditor(
+    String docTypeName, {
+    Map<String, dynamic>? initialMetadata,
+  }) async {
+    final matches = _docTypes.where((item) => item['name'] == docTypeName);
+    if (matches.length != 1) {
+      _message('The saved layout record type is unavailable.');
+      return;
+    }
+    final docType = DocTypeDefinition.fromJson(
+      Map<String, dynamic>.from(matches.single),
+    );
+    final session = widget.store.authenticatedLocalSession;
+    if (session == null) {
+      _message('Sign in to edit print layouts.');
+      return;
+    }
+    final permissionContext = jsonEncode([
+      session.workspaceId,
+      session.userId,
+      widget.moduleId,
+      docTypeName,
+      widget.scope.organizationId,
+      widget.scope.companyId,
+      widget.scope.branchId,
+    ]);
+    final metadata = await showDialog<Map<String, dynamic>>(
+      context: context,
+      useRootNavigator: false,
+      builder: (context) => Stage090PrintLayoutEditorDialog(
+        moduleId: widget.moduleId,
+        docType: docType,
+        previewContextKey: permissionContext,
+        loadCurrentPermittedFields: () async {
+          if (!identical(session, widget.store.authenticatedLocalSession)) {
+            return const <String>{};
+          }
+          final permitted = await widget.store.readableLocalPrintFieldPaths(
+            moduleId: widget.moduleId,
+            docTypeName: docTypeName,
+          );
+          if (!identical(session, widget.store.authenticatedLocalSession)) {
+            return const <String>{};
+          }
+          return permitted;
+        },
+        loadAuthorizedPreviewData: () async {
+          if (!identical(session, widget.store.authenticatedLocalSession)) {
+            throw const ExtensionStoreException(
+              'PRINT_PREVIEW_UNAVAILABLE',
+              'The current local identity changed.',
+            );
+          }
+          final records = await _applications.listRecords(
+            moduleId: widget.moduleId,
+            docTypeName: docTypeName,
+            scope: widget.scope,
+            limit: 1,
+          );
+          if (!identical(session, widget.store.authenticatedLocalSession)) {
+            throw const ExtensionStoreException(
+              'PRINT_PREVIEW_UNAVAILABLE',
+              'The current local identity changed.',
+            );
+          }
+          return records.isEmpty
+              ? <String, dynamic>{}
+              : Map<String, dynamic>.from(records.first.values);
+        },
+        initialMetadata: initialMetadata,
+      ),
+    );
+    if (!mounted || metadata == null) return;
     await _run(() async {
       await _applications.savePrintFormatDefinition(
         moduleId: widget.moduleId,
@@ -2445,6 +2567,15 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                             ),
                             subtitle: Text(
                               '${format['id']} · ${format['docType']} · ${format['pageSize']} · ${format['orientation']}',
+                            ),
+                            trailing: IconButton(
+                              tooltip: 'Edit print layout',
+                              onPressed: _busy
+                                  ? null
+                                  : () => _editPrintFormat(
+                                      Map<String, dynamic>.from(format),
+                                    ),
+                              icon: const Icon(Icons.edit_outlined),
                             ),
                           ),
                         ),

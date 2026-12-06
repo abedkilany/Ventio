@@ -54,6 +54,7 @@ import '../workflows/local_workflow_session_access.dart';
 import '../workflows/local_workflow_approval_repository.dart';
 import '../jobs/local_job_queue.dart';
 import '../jobs/local_workflow_transition_job_handler.dart';
+import '../jobs/stage079_local_schedule.dart';
 import '../tasks/local_task_repository.dart';
 import '../tasks/local_task_models.dart';
 import '../tasks/local_task_target_access_adapter.dart';
@@ -283,7 +284,8 @@ class LocalExtensionStore
         LocalUserAdministrationPort,
         LocalRoleAdministrationPort,
         LocalOwnerSecurityPort,
-        LocalJobAuthorizationPort {
+        LocalJobAuthorizationPort,
+        LocalScheduleAuthorizationPort {
   LocalExtensionStore._(
     this._database,
     this._transactions,
@@ -507,8 +509,19 @@ class LocalExtensionStore
         newId: _identity.newLocalIdentityId,
         clock: clock,
       );
+      _scheduleJobTypes = Set.unmodifiable(handlers.keys);
+      _schedules = LocalScheduleService(
+        transactions: _transactions,
+        authorization: this,
+        timeZones: const IanaLocalScheduleTimeZoneRules(),
+        jobQueue: _jobQueue!,
+        newId: _identity.newLocalIdentityId,
+        clock: clock,
+      );
     } else {
       _jobQueue = null;
+      _scheduleJobTypes = const <String>{};
+      _schedules = null;
     }
     _localDataMappingExecutor = LocalDataMappingExecutor(
       transactions: _transactions,
@@ -637,6 +650,8 @@ class LocalExtensionStore
   late final LocalWorkflowApprovalRepository? _workflowApprovals;
   late final LocalTaskRepository? _tasks;
   late final LocalJobQueue? _jobQueue;
+  late final LocalScheduleService? _schedules;
+  late final Set<String> _scheduleJobTypes;
   late final LocalDataMappingExecutor _localDataMappingExecutor;
   late final LocalDataMappingReferenceBindingRepository _localDataMappingBindings;
   late final LocalRecordDeletionRepository _recordDeletion;
@@ -651,6 +666,39 @@ class LocalExtensionStore
   /// Workspace-owned currency and rate persistence on this store's
   /// transaction boundary.
   LocalMultipleCurrencyService get currencies => _currencyService;
+
+  /// Authenticated, owner-scoped local schedules backed by the durable S078
+  /// queue. No operating-system or closed-app execution is installed.
+  LocalScheduleService get schedules => _requireSchedules();
+
+  LocalScheduleService _requireSchedules() {
+    _ensureOpen();
+    final service = _schedules;
+    if (service == null) {
+      throw const ExtensionStoreException(
+        'LOCAL_IDENTITY_REQUIRED',
+        'Local schedules require an authenticated identity-enabled workspace.',
+      );
+    }
+    return service;
+  }
+
+  Set<String> get supportedLocalScheduleJobTypes =>
+      Set.unmodifiable(_scheduleJobTypes);
+
+  /// Enqueues due schedules and runs a bounded number of durable jobs only
+  /// while the caller explicitly dispatches from the foreground.
+  Future<List<LocalJobRunResult>> dispatchDueLocalSchedulesForeground({
+    int maxSchedules = 100,
+    int maxJobs = 20,
+  }) async {
+    final schedules = _requireSchedules();
+    if (maxJobs < 1 || maxJobs > 20) {
+      throw ArgumentError.value(maxJobs, 'maxJobs');
+    }
+    await schedules.enqueueDue(limit: maxSchedules);
+    return runLocalJobsForeground(maxJobs: maxJobs);
+  }
 
   /// Executes bounded aggregates through authorized local record projections.
   LocalDataAggregationService get aggregates => _aggregateService;
@@ -1534,6 +1582,27 @@ class LocalExtensionStore
   }
 
   @override
+  Future<LocalJobActor> requireScheduleManagementWithin(
+    Transaction transaction,
+  ) => requireQueuePermissionWithin(transaction);
+
+  @override
+  Future<void> authorizeScheduledExecutionWithin(
+    Transaction transaction, {
+    required String workspaceId,
+    required String userId,
+    required String jobType,
+  }) async {
+    if (!_scheduleJobTypes.contains(jobType)) {
+      throw const LocalScheduleException('SCHEDULE_JOB_TYPE_DENIED');
+    }
+    final actor = await requireQueuePermissionWithin(transaction);
+    if (actor.workspaceId != workspaceId || actor.userId != userId) {
+      throw const LocalJobAuthorizationDenied();
+    }
+  }
+
+  @override
   Future<void> reauthorizeWithin(
     Transaction transaction,
     LocalDurableJob job,
@@ -2185,6 +2254,7 @@ class LocalExtensionStore
       await LocalDataMappingReferenceBindingRepository.createTables(transaction);
       await createWorkflowTables(transaction);
       await LocalJobQueue.createTable(transaction);
+      await LocalScheduleService.createTable(transaction);
       await LocalTaskRepository.createTables(transaction);
       await LocalRecordCommentRepository.createSchema(transaction);
     });
@@ -2999,6 +3069,10 @@ class LocalExtensionStore
         transaction,
         'platform.extensions.manage',
       );
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.records.read',
+      );
       final storedBase = await _storedBaseBundle(transaction, moduleId);
       final baseDigest = sha256
           .convert(utf8.encode(canonicalJson(storedBase.toJson())))
@@ -3551,6 +3625,18 @@ class LocalExtensionStore
           );
         }
         addLabel(aggregate['labelKey'], aggregate['label']);
+      }
+      final charts = report['charts'];
+      if (charts is List) {
+        for (final chart in charts) {
+          if (chart is! Map<String, dynamic>) {
+            throw const ExtensionStoreException(
+              'INVALID_BUNDLE_METADATA',
+              'A report chart has an invalid definition.',
+            );
+          }
+          addLabel(chart['titleKey'], chart['title']);
+        }
       }
     }
     final exportPrintFormats = extension.printFormatDefinitions
@@ -4150,6 +4236,10 @@ class LocalExtensionStore
         transaction,
         'platform.extensions.manage',
       );
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.records.read',
+      );
       final snapshot = await _loadExtensionDefinitionSnapshot(
         transaction,
         moduleId,
@@ -4213,6 +4303,30 @@ class LocalExtensionStore
         moduleId: moduleId,
         docTypes: snapshot.definitions,
       );
+      // Recheck every field and child-field binding in the same write
+      // transaction as the package update. The editor's earlier permission
+      // projection is only for authoring; it cannot survive a revocation.
+      for (final block in format.blocks) {
+        final paths = <String>{
+          if (block.field != null) block.field!,
+          if (block.type == 'table' && block.field != null)
+            for (final column in block.columns) '${block.field}.$column',
+        };
+        for (final path in paths) {
+          if (!await _recordFieldPermissions.allowsFieldWithin(
+            transaction,
+            moduleId: moduleId,
+            docTypeName: format.docType,
+            fieldPath: path,
+            operation: 'read',
+          )) {
+            throw const ExtensionStoreException(
+              'LOCAL_PERMISSION_DENIED',
+              'The current identity cannot publish a restricted print field.',
+            );
+          }
+        }
+      }
       final formats = snapshot.extension.printFormatDefinitions
           .map((item) => Map<String, dynamic>.from(item))
           .toList();
@@ -5918,6 +6032,56 @@ extension LocalExtensionStoreInternalFieldChoices on LocalExtensionStore {
       }
     }
     return Set.unmodifiable(readable);
+  }
+
+  /// Current read-authorized scalar and child-field paths used by the S090
+  /// layout editor. This projection is not an authorization substitute; the
+  /// record query used for every preview applies row and field policy again.
+  Future<Set<String>> readableLocalPrintFieldPaths({
+    required String moduleId,
+    required String docTypeName,
+  }) async {
+    _transactions.ensureOpen();
+    try {
+      return await _transactions.runReadTransaction((transaction) async {
+        await _identity.requireLocalPermissionWithin(
+          transaction,
+          'platform.records.read',
+        );
+        final definition = DocTypeDefinition.fromJson(
+          await _schema.loadActiveDocType(transaction, moduleId, docTypeName),
+        );
+        final readable = <String>{};
+        Future<void> collect(
+          List<FieldDefinition> fields,
+          String prefix,
+        ) async {
+          for (final field in fields) {
+            final path = prefix.isEmpty ? field.name : '$prefix.${field.name}';
+            if (!await _recordFieldPermissions.allowsFieldWithin(
+              transaction,
+              moduleId: moduleId,
+              docTypeName: docTypeName,
+              fieldPath: path,
+              operation: 'read',
+            )) {
+              continue;
+            }
+            readable.add(path);
+            if (field.childDocType case final child?) {
+              await collect(child.fields, path);
+            }
+          }
+        }
+
+        await collect(definition.fields, '');
+        return Set.unmodifiable(readable);
+      });
+    } on Object {
+      // A stale session, missing schema, or policy error means no fields are
+      // available to this visual editor.
+      return const <String>{};
+    }
   }
 }
 

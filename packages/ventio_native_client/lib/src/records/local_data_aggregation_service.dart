@@ -288,6 +288,66 @@ class LocalDataAggregationService {
       readableFields[tableName] = needed;
     }
     if (report != null) {
+      // The endpoint queries above are individually authorized, but they do
+      // not share a database snapshot. Re-read every endpoint under the
+      // current actor and policy after the last endpoint has been fetched.
+      // Reject if revocation, scope visibility, or any selected value changed
+      // while the cross-module join inputs were being assembled.
+      for (final tableName in usedTables) {
+        final binding = byTable[tableName]!;
+        final prior = data.singleWhere((table) => table.tableName == tableName);
+        final current = await _records.queryRecords(
+          moduleId: binding.moduleId,
+          docTypeName: binding.docTypeName,
+          scope: binding.scope,
+          limit: maxRows + 1,
+          readableFields: storedByTable[tableName]!,
+        );
+        if (current.records.length > maxRows ||
+            current.records.length != prior.rows.length) {
+          throw const ContractError(
+            'PERMISSION_DENIED',
+            'A report endpoint changed during authorized execution.',
+          );
+        }
+        final byId = {for (final row in current.records) row.recordId: row};
+        if (byId.length != prior.rows.length) {
+          throw const ContractError(
+            'PERMISSION_DENIED',
+            'A report endpoint changed during authorized execution.',
+          );
+        }
+        final bindingFields = binding.fieldNames;
+        for (final priorRow in prior.rows) {
+          final currentRow = byId[priorRow.id];
+          if (currentRow == null ||
+              (currentRow.readableFields != null &&
+                  !currentRow.readableFields!.containsAll(
+                    storedByTable[tableName]!,
+                  ))) {
+            throw const ContractError(
+              'PERMISSION_DENIED',
+              'A report endpoint changed during authorized execution.',
+            );
+          }
+          for (final field in neededByTable[tableName]!) {
+            final stored = bindingFields[field]!;
+            final priorValue = priorRow.values[field];
+            final comparablePrior = priorValue is MoneyAmount
+                ? priorValue.toJson()
+                : priorValue;
+            if (canonicalJson(currentRow.values[stored]) !=
+                canonicalJson(comparablePrior)) {
+              throw const ContractError(
+                'PERMISSION_DENIED',
+                'A report endpoint changed during authorized execution.',
+              );
+            }
+          }
+        }
+      }
+    }
+    if (report != null) {
       final metadata = _metadata as LocalReportAggregateMetadataPort;
       final current = await metadata.resolveReport(
         moduleId: moduleId,

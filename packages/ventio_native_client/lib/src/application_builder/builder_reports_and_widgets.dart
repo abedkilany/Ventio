@@ -214,6 +214,8 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
   String? _docType;
   String? _filter;
   String? _group;
+  String? _chartType;
+  String _chartAggregateId = 'row_count';
   final Set<String> _sumFields = {};
   String _reportType = 'summary';
   final Set<String> _selectedDetailFields = {};
@@ -247,6 +249,10 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
 
   void _save() {
     if (!_formKey.currentState!.validate()) return;
+    if (_chartType != null && _group == null) {
+      setState(() => _summaryFieldsError = 'Choose a group field for the chart.');
+      return;
+    }
     if (_reportType == 'detail' && _selectedDetailFields.isEmpty) {
       setState(() => _detailFieldsError = 'Choose at least one detail field.');
       return;
@@ -278,6 +284,19 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
               },
           ]
         : <Map<String, dynamic>>[];
+    final charts = _chartType == null
+        ? <Map<String, dynamic>>[]
+        : <Map<String, dynamic>>[
+            {
+              'schemaVersion': 1,
+              'id': 'chart',
+              'aggregateId': _chartAggregateId,
+              'type': _chartType,
+              'title': _label.text.trim(),
+              'titleKey': '$key.chart',
+              'maximumPoints': 100,
+            },
+          ];
     final detailFields = _reportType == 'detail'
         ? _fields
               .map((field) => field['name'] as String)
@@ -289,6 +308,7 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
       'docType': _docType,
       'label': _label.text.trim(),
       'labelKey': key,
+      'schemaVersion': ReportDefinition.currentSchemaVersion,
       'reportType': _reportType,
       'detailFields': detailFields,
       if (_filter != null) 'filters': [_filter!],
@@ -297,6 +317,7 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
         'sortBy': 'sum_1',
       'descending': true,
       'aggregates': aggregates,
+      if (charts.isNotEmpty) 'charts': charts,
     });
   }
 
@@ -384,10 +405,15 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
                 _fieldDropdown(
                   'native.ui.group_by_field',
                   _group,
-                  (value) => _group = value,
+                  (value) => setState(() {
+                    _group = value;
+                    if (value == null) _chartType = null;
+                    _summaryFieldsError = null;
+                  }),
                   nullable: true,
                 ),
                 _summarySumFieldPicker(),
+                _chartPicker(),
               ],
               if (_reportType == 'detail') _detailFieldPicker(),
             ],
@@ -474,6 +500,7 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
                   } else {
                     _sumFields.remove(name);
                   }
+                  _chartAggregateId = 'row_count';
                   _summaryFieldsError = null;
                 });
               },
@@ -482,6 +509,40 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
       ),
     );
   }
+
+  Widget _chartPicker() => Column(
+    children: [
+      DropdownButtonFormField<String>(
+        key: const ValueKey('report.chart.type'),
+        initialValue: _chartType,
+        decoration: const InputDecoration(labelText: 'Chart'),
+        items: const [
+          DropdownMenuItem<String>(value: null, child: Text('No chart')),
+          DropdownMenuItem(value: 'bar', child: Text('Bar')),
+          DropdownMenuItem(value: 'line', child: Text('Line')),
+          DropdownMenuItem(value: 'pie', child: Text('Pie')),
+        ],
+        onChanged: (value) => setState(() => _chartType = value),
+      ),
+      if (_chartType != null)
+        DropdownButtonFormField<String>(
+          key: const ValueKey('report.chart.aggregate'),
+          initialValue: _chartAggregateId,
+          decoration: const InputDecoration(labelText: 'Chart value'),
+          items: [
+            const DropdownMenuItem(value: 'row_count', child: Text('Count')),
+            for (var index = 0; index < _sumFields.length; index++)
+              DropdownMenuItem(
+                value: 'sum_${index + 1}',
+                child: Text('Sum ${index + 1}'),
+              ),
+          ],
+          onChanged: (value) => setState(() {
+            if (value != null) _chartAggregateId = value;
+          }),
+        ),
+    ],
+  );
 
   Widget _detailFieldPicker() {
     final fields = _fields;

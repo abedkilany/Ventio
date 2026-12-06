@@ -34,7 +34,7 @@ class _Auth implements LocalJobAuthorizationPort,
     required String userId,
     required String jobType,
   }) async {
-    if (!allowed || workspaceId != 'w1' || userId != 'u1') {
+    if (!allowed || workspaceId != 'w1' || userId != 'u1' || jobType != 'fake.run') {
       throw const LocalJobAuthorizationDenied();
     }
   }
@@ -116,6 +116,17 @@ void main() {
     final service = LocalScheduleService(transactions: transactions,
       authorization: auth, timeZones: _ZoneRules(), jobQueue: queue,
       newId: () => 'schedule_${++id}', clock: () => now);
+    await expectLater(
+      service.create(
+        jobType: 'unsupported.run',
+        payload: const {},
+        idempotencyPrefix: 'unsupported',
+        timeZoneId: 'Test/Zone',
+        firstOccurrenceLocal: DateTime(2026, 12, 6, 12),
+        missedRunPolicy: LocalMissedRunPolicy.runOnce,
+      ),
+      throwsA(isA<LocalJobAuthorizationDenied>()),
+    );
     addTearDown(() async {
       await transactions.close();
       await dir.delete(recursive: true);
@@ -355,7 +366,7 @@ void main() {
     expect(jobs.single.idempotencyKey, startsWith('schedule_'));
   });
 
-  test('S079-SCHEDULE-08 SKIP executes only at the exact scheduled instant', () async {
+  test('S079-SCHEDULE-08 SKIP executes through the inclusive 60-second grace', () async {
     final dir = await Directory.systemTemp.createTemp('s079-skip-exact-');
     final path = '${dir.path}${Platform.pathSeparator}db.sqlite';
     final db = await databaseFactoryFfi.openDatabase(path);
@@ -363,7 +374,7 @@ void main() {
     await LocalJobQueue.createTable(db);
     await LocalScheduleService.createTable(db);
     final auth = _Auth();
-    final now = DateTime.utc(2026, 12, 6, 12);
+    var now = DateTime.utc(2026, 12, 6, 12);
     var id = 0;
     final queue = LocalJobQueue(transactions: transactions,
       authorization: auth, handlers: const {'fake.run': _Handler()},
@@ -376,12 +387,27 @@ void main() {
       await dir.delete(recursive: true);
     });
 
-    await service.create(jobType: 'fake.run', payload: const {},
-      idempotencyPrefix: 'skip-exact', timeZoneId: 'Test/Zone',
-      firstOccurrenceLocal: DateTime(2026, 12, 6, 12),
-      missedRunPolicy: LocalMissedRunPolicy.skip);
-    expect(await service.enqueueDue(), 1);
-    expect(await queue.list(), hasLength(1));
+    Future<void> createAt(String key) async {
+      await service.create(jobType: 'fake.run', payload: const {},
+        idempotencyPrefix: key, timeZoneId: 'Test/Zone',
+        firstOccurrenceLocal: DateTime(2026, 12, 6, 12),
+        missedRunPolicy: LocalMissedRunPolicy.skip);
+    }
+    await createAt('skip-exact');
+    expect(await service.enqueueDue(), 1, reason: 'exactly due is eligible');
+
+    now = DateTime.utc(2026, 12, 6, 12, 0, 30);
+    await createAt('skip-within');
+    expect(await service.enqueueDue(), 1, reason: 'inside grace is eligible');
+
+    now = DateTime.utc(2026, 12, 6, 12, 1);
+    await createAt('skip-boundary');
+    expect(await service.enqueueDue(), 1, reason: 'the 60-second boundary is inclusive');
+
+    now = DateTime.utc(2026, 12, 6, 12, 1, 1);
+    await createAt('skip-outside');
+    expect(await service.enqueueDue(), 0, reason: 'one second outside grace is missed');
+    expect((await queue.list()), hasLength(3));
   });
 
   test('S079-SCHEDULE-09 SKIP advances past missed occurrences without enqueue', () async {
@@ -392,7 +418,7 @@ void main() {
     await LocalJobQueue.createTable(db);
     await LocalScheduleService.createTable(db);
     final auth = _Auth();
-    final now = DateTime.utc(2026, 12, 6, 12);
+    var now = DateTime.utc(2026, 12, 6, 12);
     var id = 0;
     final queue = LocalJobQueue(transactions: transactions,
       authorization: auth, handlers: const {'fake.run': _Handler()},
@@ -416,6 +442,12 @@ void main() {
     final rows = await db.query(localSchedulesTableName);
     expect(rows.single['next_run_utc'], DateTime.utc(2026, 12, 7, 8).toIso8601String());
     expect(rows.single['state'], 'ACTIVE');
+    now = DateTime.utc(2026, 12, 4, 7);
+    expect(await service.enqueueDue(), 0,
+      reason: 'clock rollback cannot rewind the persisted schedule cursor');
+    final afterRollback = await db.query(localSchedulesTableName);
+    expect(afterRollback.single['next_run_utc'],
+      DateTime.utc(2026, 12, 7, 8).toIso8601String());
   });
 
   test('S079-SCHEDULE-10 IANA rules resolve DST gaps and overlaps deterministically', () {
@@ -434,6 +466,114 @@ void main() {
     expect(localAfterGap.isUtc, isFalse);
     expect(() => rules.resolveLocal(timeZoneId: 'Not/A_Real_Zone',
       local: DateTime(2026, 1, 1)), throwsA(isA<LocalScheduleException>()));
+  });
+
+  test('S079-SCHEDULE-11 listOwned scopes before limit and omits payload data', () async {
+    final dir = await Directory.systemTemp.createTemp('s079-list-owned-');
+    final path = '${dir.path}${Platform.pathSeparator}db.sqlite';
+    final db = await databaseFactoryFfi.openDatabase(path);
+    final transactions = LocalStoreTransactionCoordinator(db, path);
+    await LocalJobQueue.createTable(db);
+    await LocalScheduleService.createTable(db);
+    final auth = _Auth();
+    final now = DateTime.utc(2026, 12, 6, 12);
+    var id = 0;
+    final queue = LocalJobQueue(transactions: transactions,
+      authorization: auth, handlers: const {'fake.run': _Handler()},
+      newId: () => 'job_${++id}', clock: () => now);
+    final service = LocalScheduleService(transactions: transactions,
+      authorization: auth, timeZones: _ZoneRules(), jobQueue: queue,
+      newId: () => 'schedule_${++id}', clock: () => now);
+    addTearDown(() async {
+      await transactions.close();
+      await dir.delete(recursive: true);
+    });
+
+    auth.workspaceId = 'w2';
+    auth.userId = 'u2';
+    await service.create(jobType: 'fake.run', payload: const {'secret': 'foreign'},
+      idempotencyPrefix: 'foreign-list', timeZoneId: 'Test/Zone',
+      firstOccurrenceLocal: DateTime(2026, 12, 6, 8),
+      missedRunPolicy: LocalMissedRunPolicy.runOnce);
+    auth.workspaceId = 'w1';
+    auth.userId = 'u1';
+    final ownedId = await service.create(jobType: 'fake.run',
+      payload: const {'secret': 'owned'}, idempotencyPrefix: 'owned-list',
+      timeZoneId: 'Test/Zone', firstOccurrenceLocal: DateTime(2026, 12, 6, 9),
+      missedRunPolicy: LocalMissedRunPolicy.runOnce);
+
+    final visible = await service.listOwned(limit: 1);
+    expect(visible, hasLength(1));
+    expect(visible.single.scheduleId, ownedId);
+    expect(visible.single.jobType, 'fake.run');
+    expect(visible.single.state, LocalScheduleState.active);
+    await expectLater(service.listOwned(limit: 1001), throwsArgumentError);
+  });
+
+  test('S079-SCHEDULE-12 workflow transition payload binds the durable occurrence id', () async {
+    final dir = await Directory.systemTemp.createTemp('s079-workflow-payload-');
+    final path = '${dir.path}${Platform.pathSeparator}db.sqlite';
+    final db = await databaseFactoryFfi.openDatabase(path);
+    final transactions = LocalStoreTransactionCoordinator(db, path);
+    await LocalJobQueue.createTable(db);
+    await LocalScheduleService.createTable(db);
+    final auth = _Auth();
+    final now = DateTime.utc(2026, 12, 6, 12);
+    var id = 0;
+    final queue = LocalJobQueue(
+      transactions: transactions,
+      authorization: auth,
+      handlers: const {'workflow.transition': _Handler()},
+      newId: () => 'job_${++id}',
+      clock: () => now,
+    );
+    final service = LocalScheduleService(
+      transactions: transactions,
+      authorization: auth,
+      timeZones: _ZoneRules(),
+      jobQueue: queue,
+      newId: () => 'schedule_${++id}',
+      clock: () => now,
+    );
+    addTearDown(() async {
+      await transactions.close();
+      await dir.delete(recursive: true);
+    });
+
+    final scheduleId = await service.create(
+      jobType: 'workflow.transition',
+      payload: const {
+        'instanceId': 'instance_1',
+        'transitionId': 'approve',
+        'expectedRevision': 2,
+      },
+      idempotencyPrefix: 'workflow-once',
+      timeZoneId: 'Test/Zone',
+      firstOccurrenceLocal: DateTime(2026, 12, 6, 12),
+      missedRunPolicy: LocalMissedRunPolicy.runOnce,
+    );
+    expect(await service.enqueueDue(), 1);
+    final job = (await queue.list()).single;
+    expect(job.idempotencyKey, startsWith('$scheduleId:'));
+    expect(job.payload['eventId'], job.idempotencyKey);
+    expect(job.payload['occurredAtUtc'], now.toIso8601String());
+
+    await expectLater(
+      service.create(
+        jobType: 'workflow.transition',
+        payload: const {
+          'instanceId': 'instance_1',
+          'transitionId': 'approve',
+          'expectedRevision': 2,
+          'eventId': 'caller-forged-id',
+        },
+        idempotencyPrefix: 'workflow-invalid',
+        timeZoneId: 'Test/Zone',
+        firstOccurrenceLocal: DateTime(2026, 12, 6, 12),
+        missedRunPolicy: LocalMissedRunPolicy.runOnce,
+      ),
+      throwsA(isA<LocalScheduleException>()),
+    );
   });
 
 }

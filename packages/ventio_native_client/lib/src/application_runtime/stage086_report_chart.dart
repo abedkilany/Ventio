@@ -38,6 +38,38 @@ class Stage086ReportChartDefinition {
   final String? yAxisLabel;
   final int maximumPoints;
 
+  /// Resolves only a chart declared by an installed extension report. Callers
+  /// should load [bundle] through the trusted local extension store.
+  static Stage086ReportChartDefinition? fromInstalledMetadata({
+    required ExtensionBundle bundle,
+    required String reportId,
+    required String chartId,
+  }) {
+    final reports = bundle.reports.where((report) => report.id == reportId);
+    if (reports.length != 1 || reports.single.moduleId != bundle.moduleId) {
+      return null;
+    }
+    final report = reports.single;
+    final charts = report.charts.where((chart) => chart.id == chartId);
+    if (charts.length != 1) return null;
+    final chart = charts.single;
+    final title = bundle.englishCatalog[chart.titleKey];
+    final type = Stage086ChartType.values.where((value) => value.name == chart.type);
+    if (title == null || type.length != 1) return null;
+    return Stage086ReportChartDefinition(
+      id: chart.id,
+      moduleId: bundle.moduleId,
+      packageVersion: bundle.version,
+      reportId: report.id,
+      aggregateId: chart.aggregateId,
+      title: title,
+      type: type.single,
+      xAxisLabel: chart.xAxisLabel,
+      yAxisLabel: chart.yAxisLabel,
+      maximumPoints: chart.maximumPoints,
+    );
+  }
+
   bool get isValid =>
       _validId(id) &&
       RegExp(r'^[a-z][a-z0-9_.-]{0,127}$').hasMatch(moduleId) &&
@@ -72,6 +104,7 @@ class Stage086ReportChartDefinition {
     try {
       final decoded = jsonDecode(source);
       if (decoded is! Map<String, dynamic> ||
+          decoded['schemaVersion'] is! int ||
           decoded['schemaVersion'] != 1 ||
           decoded.keys.any((key) => !const {
                 'schemaVersion', 'id', 'moduleId', 'packageVersion',
@@ -138,11 +171,22 @@ class Stage086ChartProjection {
   final List<Stage086ChartPoint> points;
   final String? message;
 
+  /// Projects only an S083 result obtained through the authorized local report
+  /// service; this adapter never queries records or expands field access.
   static Stage086ChartProjection project({
+    required ExtensionBundle bundle,
     required Stage086ReportChartDefinition definition,
     required LocalSampleReportResult result,
   }) {
-    if (!definition.isValid ||
+    final installedDefinition = Stage086ReportChartDefinition.fromInstalledMetadata(
+      bundle: bundle,
+      reportId: definition.reportId,
+      chartId: definition.id,
+    );
+    if (installedDefinition == null ||
+        canonicalJson(installedDefinition.toJson()) !=
+            canonicalJson(definition.toJson()) ||
+        !definition.isValid ||
         result.moduleId != definition.moduleId ||
         result.packageVersion != definition.packageVersion ||
         result.reportId != definition.reportId) {
@@ -259,19 +303,25 @@ double? _chartNumber(Object? raw) {
 }
 
 /// Responsive local chart surface consumed by dashboards and report screens.
+Color _stage086PieColor(int index) =>
+    HSLColor.fromAHSL(1, (index * 137.508) % 360, 0.62, 0.5).toColor();
+
 class Stage086ReportChart extends StatelessWidget {
   const Stage086ReportChart({
+    required this.bundle,
     required this.definition,
     required this.result,
     super.key,
   });
 
+  final ExtensionBundle bundle;
   final Stage086ReportChartDefinition definition;
   final LocalSampleReportResult result;
 
   @override
   Widget build(BuildContext context) {
     final projection = Stage086ChartProjection.project(
+      bundle: bundle,
       definition: definition,
       result: result,
     );
@@ -307,16 +357,41 @@ class Stage086ReportChart extends StatelessWidget {
                     alignment: Alignment.bottomCenter,
                     child: Padding(
                       padding: const EdgeInsets.all(8),
-                      child: Text(
-                        '${definition.xAxisLabel ?? 'Category'} · ${definition.yAxisLabel ?? definition.aggregateId}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                      child: definition.type == Stage086ChartType.pie
+                          ? const SizedBox.shrink()
+                          : Text(
+                              '${definition.xAxisLabel ?? 'Category'} · ${definition.yAxisLabel ?? definition.aggregateId}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                     ),
                   ),
                 ),
               ),
             ),
+            if (definition.type == Stage086ChartType.pie)
+              SizedBox(
+                height: 24,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < projection.points.length; i++)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              CircleAvatar(radius: 4, backgroundColor: _stage086PieColor(i)),
+                              const SizedBox(width: 4),
+                              Text(projection.points[i].label),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -398,8 +473,7 @@ class _Stage086ChartPainter extends CustomPainter {
     var start = -1.5707963267948966;
     for (var i = 0; i < points.length; i++) {
       final sweep = points[i].value / total * 6.283185307179586;
-      final hue = (i * 137.508) % 360;
-      final paint = Paint()..color = HSLColor.fromAHSL(1, hue, 0.62, 0.5).toColor();
+      final paint = Paint()..color = _stage086PieColor(i);
       canvas.drawArc(rect, start, sweep, true, paint);
       start += sweep;
     }
