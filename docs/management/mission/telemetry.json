@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T05:05:47+02:00",
+  "updated_at": "2026-12-06T05:10:15+02:00",
   "candidate": {
     "sha": "94baa912355ffc9c1bcca2267bd4e6bc071ba0f6",
     "tree": "920356ff2659caa0935b714e170d6a7981e2e640"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T05:05:47+02:00",
+    "as_of": "2026-12-06T05:10:15+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T04:55:12+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T05:05:47+02:00",
-      "latest_progress": "رصدت main عند 94baa912 وحدّثت قراءات التوجيه/اللوحة والرسائل. دمج S078/S079 على فرع التكامل ينتظر إعادة تأسيسه على هذا main؛ تعالج الآن رسالة Wave04 الجديدة لعقد صفوف التفاصيل في S083. لا فحوص منتج.",
+      "observed_at": "2026-12-06T05:10:15+02:00",
+      "latest_progress": "أُعيد تأسيس فرع دمج S078/S079 على fresh main ea694cc3، وأُلحقت به وحدات Core/native لـS083 دون تشغيل. بدأت مراجعة C لـS080 على المصدر المعزول؛ طلب Wave04 لصفوف التفاصيل أُقرّ بعقد محدد في التعليق #7450441069. التكامل الحالي محلي ولم يُنشر بعد.",
       "task_ar": "دمج الوظائف والجدولة على main مع callbacks ومعالجة الجلسة واستئناف المهام؛ لا تشغيل.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -121,18 +121,18 @@
       {
         "slot": 3,
         "id": "/root/wave03_preflight_c",
-        "status": "WAITING",
-        "task_id": "W03-S081-PREREQ-WAIT-004",
+        "status": "ACTIVE",
+        "task_id": "W03-S080-PRE-DELIVERY-AUDIT-001",
         "attempt": 1,
-        "stage": "081",
-        "started_at": "2026-12-06T03:57:47+02:00",
+        "stage": "080",
+        "started_at": "2026-12-06T05:08:31+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:58:27+02:00",
-        "latest_progress": "ما زال شرط بدء S081 غير مستوفى: يجب أولاً تسجيل S079 وS080 على main.",
-        "task_ar": "انتظار تسليم S079 وS080 رسمياً في السجل قبل بدء التنفيذ؛ حاليًا S079/S080 غير مسجلتين.",
+        "observed_at": "2026-12-06T05:10:15+02:00",
+        "latest_progress": "بدأ التدقيق المصدرّي على فرع الدمج وعلى مصدر S080 المعزول؛ لم يشغّل فحوصاً. قرار التسليم ينتظر مراجعة الاعتمادية.",
+        "task_ar": "تدقيق مصدر S080 واختباراته للمعايير، مع إبقاء التسليم مشروطاً بسجل S079/S080.",
         "worktree": "/workspace/w03-s080-s081",
         "branch": "wave03-s080-s081",
         "delivery_at": null,
@@ -151,8 +151,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "قرار Lead مطلوب لتخصيص واجهة تنفيذ S072 داخل transaction لأن Wave04 تملك local_record_repository.dart ضمن S098. لم يصل قرار عند قراءة issue #41 في 04:29:22+02؛ يستمر العمل المستقل."
     },
-    "current_summary_ar": "S082 مسجلة؛ S078/S079 قيد الدمج؛ S083 Core guard والخدمة والمهايئ بحاجة إلى دمج ومراجعة موحدة، مع طلب عقد تفاصيل S084 مفتوح.",
-    "next_step_ar": "نشر checkpoint على main الحالي، ثم دمج S078/S079 وS083 بحسب الاعتماديات والملكية، وتسجيل كل مرحلة مكتملة منفردة.",
+    "current_summary_ar": "S082 مسجلة؛ فرع تكامل محلي على ea694cc3 يجمع S078/S079 وS083، ويخضع لمراجعات مصدرية قبل النشر؛ S080 audit مستقل جارٍ، وS083 detail model يحتاج تطبيقاً واختبارات مصدرية.",
+    "next_step_ar": "إكمال نموذج التفاصيل واختباراته، مراجعة S078/S079 وS083، ثم تكامل ورفع مصدر S078/S079 وS083 منفصلين مع أحداث السجل؛ تنفيذ S080 بعد تأكيد شرط S079.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -200,7 +200,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T05:05:47+02:00",
+      "checked_at": "2026-12-06T05:10:15+02:00",
       "open_requests": [
         {
           "id": "W04-S087-S083-RESULT-CONTEXT-001",
@@ -213,11 +213,11 @@
           "id": "W04-S084-S083-DETAIL-ROWS-001",
           "from": "Wave04",
           "to": "Wave03",
-          "status": "OPEN",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450359891"
+          "status": "ACKNOWLEDGED",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450441069"
         }
       ],
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450359891"
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450441069"
     },
     "interruptions": [
       {
@@ -1509,6 +1509,29 @@
         "W03-S083-JOIN-PATHS-002"
       ],
       "disposition": "IMPLEMENTING"
+    },
+    {
+      "task_id": "W03-S080-PRE-DELIVERY-AUDIT-001",
+      "attempt": 1,
+      "stage_id": "080",
+      "agent_id": "/root/wave03_preflight_c",
+      "assignment_at": "2026-12-06T05:08:31+02:00",
+      "start_at": "2026-12-06T05:08:31+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T05:10:15+02:00",
+      "base_sha": "ea694cc398ac72706066b9f4c2bcc9fbb5a1bf1c",
+      "owned_paths": [],
+      "review_paths": [
+        "packages/ventio_native_client/lib/src/tasks/local_task_repository.dart",
+        "packages/ventio_native_client/lib/src/tasks/local_task_service.dart",
+        "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart"
+      ],
+      "claim_refs": [
+        "W03-S080-DEEPLINK-001"
+      ],
+      "disposition": "SOURCE_AUDIT_IN_PROGRESS; DELIVERY_GATED_ON_S079_REGISTRY_EVENT"
     }
   ],
   "stage_times": {},
@@ -1545,6 +1568,17 @@
       "observed_at": "2026-12-06T05:05:47+02:00",
       "duration_seconds": 260,
       "evidence": "آخر checkpoint كان 04:58:27+02، وقُرئ main عند 94baa912 وissue #41 عند 05:05:47+02."
+    },
+    {
+      "id": "W03-I012",
+      "scope": "Wave03 manager communication cadence",
+      "category": "CHECKPOINT_GAP",
+      "reason": "تجاوزت دورة الاتصال حد 180 ثانية أثناء إعادة تأسيس فرع الدمج وضم تسليمات S083؛ هذه فجوة تواصل فقط ولا تثبت توقف العمل أو تحرير المسارات.",
+      "started_at": "2026-12-06T05:08:47+02:00",
+      "ended_at": "2026-12-06T05:10:15+02:00",
+      "observed_at": "2026-12-06T05:10:15+02:00",
+      "duration_seconds": 88,
+      "evidence": "آخر checkpoint 05:05:47+02؛ فُحصت ملكية المسارات، أُعيد تأسيس فرع الدمج على ea694cc3، وأُرسل ACK لطلب Wave04 #7450441069."
     }
   ],
   "test_source_inventory": {
