@@ -162,4 +162,52 @@ void main() async {
       'Workflow instance reference did not round trip generated UUID values.',
     );
   });
+
+  await cases.run(
+    'S076-CORE06',
+    'S076',
+    'Legacy and partial action graph references are handled safely',
+    () {
+      final legacy = workflow();
+      final legacyTransition = (legacy['transitions'] as List)[1] as Map;
+      legacyTransition.remove('actionGraphId');
+      legacyTransition.remove('actionGraphVersion');
+
+      final parsedLegacy = WorkflowDefinition.fromJson(legacy);
+      final transition = parsedLegacy.transition('accept')!;
+      w2Equal(
+        transition.actionGraphId,
+        null,
+        'Legacy workflow gained an action graph ID.',
+      );
+      w2Equal(
+        transition.actionGraphVersion,
+        null,
+        'Legacy workflow gained an action graph version.',
+      );
+      final serializedLegacyTransition =
+          (parsedLegacy.toJson()['transitions'] as List)[1] as Map;
+      w2Expect(
+        !serializedLegacyTransition.containsKey('actionGraphId') &&
+            !serializedLegacyTransition.containsKey('actionGraphVersion'),
+        'Legacy serialization unexpectedly added action graph metadata.',
+      );
+
+      final idOnly = workflow();
+      ((idOnly['transitions'] as List)[1] as Map)
+          .remove('actionGraphVersion');
+      w2Contract(
+        () => WorkflowDefinition.fromJson(idOnly),
+        code: 'INVALID_WORKFLOW',
+      );
+
+      final versionOnly = workflow();
+      ((versionOnly['transitions'] as List)[1] as Map)
+          .remove('actionGraphId');
+      w2Contract(
+        () => WorkflowDefinition.fromJson(versionOnly),
+        code: 'INVALID_WORKFLOW',
+      );
+    },
+  );
 }
