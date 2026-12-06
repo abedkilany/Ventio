@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T07:56:12+02:00",
+  "updated_at": "2026-12-06T07:57:58+02:00",
   "candidate": {
-    "sha": "9fe8cf787fa7eb6363c6ca0f2cf8f65bb490368b",
-    "tree": "c1a6757a75133c46d77290d52a95d914f09eab70"
+    "sha": "6eef60e198d93a5a13979a1fbda1dec10cb0bc7f",
+    "tree": "f83a65ba129fd85191d61d658ecda94f9a3748c8"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "9fe8cf787fa7eb6363c6ca0f2cf8f65bb490368b",
-    "candidate_tree": "c1a6757a75133c46d77290d52a95d914f09eab70",
+    "candidate_sha": "6eef60e198d93a5a13979a1fbda1dec10cb0bc7f",
+    "candidate_tree": "f83a65ba129fd85191d61d658ecda94f9a3748c8",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:56:12+02:00",
+    "as_of": "2026-12-06T07:57:58+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T06:53:53+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:56:12+02:00",
-      "latest_progress": "Page handoff source/test integrated on main at 9fe8cf787fa7eb6363c6ca0f2cf8f65bb490368b after A reviews 064/066/068; fixes typed boolean/decimal filters, projection-before-display, exact MoneyAmount/AggregateDecimal formatting, pre-dialog malformed scale validation. PAGE01–05 authored, NOT_RUN. No S084 registry event.",
+      "observed_at": "2026-12-06T07:57:58+02:00",
+      "latest_progress": "Page S084 handoff integrated on main at actual rebased source 6eef60e1/tree f83a65ba after 3 independent source reviews; telemetry now corrected to rebased SHA. Issue #41 updated 7452651013; tests not run. S077 policy resolver commit and S080 row/idempotency fixes remain local; no Lead answer yet.",
       "task_ar": "مراجعة projection المعتمد ثم تمرير filters المعلنة وعرض detail/summary عبر read mask الحالي، وإضافة regressions للصفحة.",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
@@ -57,11 +57,11 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:56:12+02:00",
+        "observed_at": "2026-12-06T07:57:58+02:00",
         "task_ar": "نقل فحوص الهوية والصلاحية العامة قبل استعلام instance لتقليل إفشاء وجود المعرف؛ بلا تشغيل.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "PAGE05 validation fix reviewed: preflight now runs synchronously before showDialog inside async try/catch; fail-closed test expected behavior, no checks.",
+        "latest_progress": "PAGE05 pre-dialog validation review passed 07:56:02; source handoff integrated, no tests run.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T07:32:19+02:00",
         "delivery_sha": "82c8cebd8a71ae7e8eeb35ab04ab657a8491d4b7"
@@ -78,9 +78,9 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:56:12+02:00",
+        "observed_at": "2026-12-06T07:57:58+02:00",
         "task_ar": "مراجعة مستقلة لمسودة page/projector والاختبارات المصدرية دون تشغيل.",
-        "latest_progress": "Delivered resolver patch 0f80d4a5 local; trusted provider decision escalated to Lead 7452607215, NOT_RUN.",
+        "latest_progress": "Local fix 0f80d4a5 delivered; trusted source for resolver still needs Lead decision at #41 comment 7452607215.",
         "owned_paths": [
           "packages/ventio_core/test/stage077_approval_policy_test.dart"
         ],
@@ -99,8 +99,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:56:12+02:00",
-        "latest_progress": "Delivered 62a925a8 local: replay-after-reassign uses revision-one immutable assignee; test source authored, NOT_RUN.",
+        "observed_at": "2026-12-06T07:57:58+02:00",
+        "latest_progress": "Local commit 62a925a8 delivered; replay after reassignment compares immutable revision-one assignee and adds test, NOT_RUN.",
         "task_ar": "كتابة تصحيح adapter الإنتاجي واختبار LocalExtensionStore.tasks على المسارين المحجوزين؛ workflow target يعتمد S076.",
         "worktree": "/workspace/w03-s080-s081",
         "branch": "wave03-s080-s081",
@@ -114,13 +114,13 @@
     ],
     "owner_attention": {
       "status": "REQUIRED",
-      "stage_id": "076",
-      "request_ar": "W03-S076-W04-S072-TX-PORT-026; W03-S078-JOB-HANDLER-SCOPE-001",
-      "requested_at": "2026-12-06T07:40:28+02:00",
-      "message_ar": "حدّثت Lead في issue #41 comments 7452448069 و7452449021 بطلب تحديد مسار/مالك transaction-aware S072 لـS076، وحسم ما إذا كان handler injection كافياً لـS078 أو تحديد نوع job محلي محدد. القرار يحدد إكمال S076/S077 وS078–S081."
+      "stage_id": "077",
+      "request_ar": "W03-S076-W04-S072-TX-PORT-026; W03-S078-JOB-HANDLER-SCOPE-001; W03-S077-TRUSTED-POLICY-SOURCE-001",
+      "requested_at": "2026-12-06T07:47:16+02:00",
+      "message_ar": "قرارات Lead الثلاثة ما زالت مفتوحة في #41: API S072 transaction-aware لـS076، handler type/allowlist S078، ومصدر موثوق لـallowRequesterDecision في S077. تعليقات 7452448069، 7452449021، 7452607215."
     },
-    "current_summary_ar": "Wave03 registry remains 24 events; only S082/S083 delivered from this team (2/8; 77/99 overall) and 55/99 accepted. Integrated S076 partial Core action references/legacy test and a separately scoped S084 page handoff without stage credit. S076 execution/S072, S077 trusted policy source, S078 handler decision, and dependent S079–S081 remain open/blocking.",
-    "next_step_ar": "Send Wave04 exact page handoff SHA/tree and test blob on issue #41. Continue B/C source fixes and reviews, then integrate only safe partial source on fresh main; do not credit S084 or blocked Wave03 stages. No tests/checks/build/analyzer/formatter.",
+    "current_summary_ar": "main 451b2c52, registry 24. Wave03 recorded 2/8 stages only (S082/S083); total 77/99, accepted 55/99. Page projection handoff is integrated as Wave04 prerequisite work only, no registry event. S076 still lacks transaction-aware action execution; S077 awaits trusted policy source; S078 awaits Lead scope decision and migration/auth/real handler. S079–S081 cannot be delivered until prerequisites.",
+    "next_step_ar": "Review/fix S077 resolver source and S080 idempotency/row authorization locally, then integrate only exact, compatible partial sources after checking path ownership and prerequisites. Follow up #41 for Lead decisions. Continue no-run rule; no Wave05.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -168,7 +168,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T07:56:12+02:00",
+      "checked_at": "2026-12-06T07:57:58+02:00",
       "open_requests": [
         {
           "id": "W03-S084-PROJECTION-SIGNATURE-040",
@@ -218,9 +218,16 @@
           "to": "Lead",
           "status": "ESCALATED_TO_LEAD",
           "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452449021"
+        },
+        {
+          "id": "W03-S077-TRUSTED-POLICY-SOURCE-001",
+          "from": "Wave03",
+          "to": "Lead",
+          "status": "ESCALATED_TO_LEAD",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452607215"
         }
       ],
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452607215"
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452651013"
     },
     "interruptions": [
       {
@@ -2068,7 +2075,7 @@
       "delivery_at": "2026-12-06T07:56:12+02:00",
       "review_at": "2026-12-06T07:56:12+02:00",
       "integration_at": "2026-12-06T07:56:12+02:00",
-      "observed_at": "2026-12-06T07:56:12+02:00",
+      "observed_at": "2026-12-06T07:57:58+02:00",
       "base_sha": "e6498897",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
@@ -2076,9 +2083,9 @@
       ],
       "disposition": "W04_PAGE_HANDOFF_INTEGRATED_NO_STAGE_CREDIT",
       "task_ar": "توصيل filters المعلنة إلى S083 report runner وعرض detail rows/summary groups بالـprojection، مع اختبارات صفحة مصدرية؛ handoff إلى Wave04 فقط، لا stage 084 delivery.",
-      "evidence": "Integrated W04 page handoff in 9fe8cf787fa7eb6363c6ca0f2cf8f65bb490368b; test blob 67b3bfd397608e1332a14edc8f7503fe5b39b915. Uses current projection f7c5c6b9, declared/readable filter set, typed text/integer/boolean/decimal filters, fail-closed result projection, exact MoneyAmount/AggregateDecimal formatting and pre-dialog display validation. Five authored widget tests PAGE01–05 incl permission denial, large/excess decimal rejection and cancel, malformed decimal scale. All NOT_RUN. S084 not a Wave03 delivery; no registry event.",
-      "candidate_sha": "9fe8cf787fa7eb6363c6ca0f2cf8f65bb490368b",
-      "candidate_tree": "c1a6757a75133c46d77290d52a95d914f09eab70"
+      "evidence": "Exact rebased main source 6eef60e198d93a5a13979a1fbda1dec10cb0bc7f/tree f83a65ba129fd85191d61d658ecda94f9a3748c8; test blob 67b3bfd397608e1332a14edc8f7503fe5b39b915. Cross-team update #41 comment 7452651013. A reviewed final source. S084 handoff only, no W03 registry event, tests NOT_RUN.",
+      "candidate_sha": "6eef60e198d93a5a13979a1fbda1dec10cb0bc7f",
+      "candidate_tree": "f83a65ba129fd85191d61d658ecda94f9a3748c8"
     },
     {
       "task_id": "W03-S076-CORE-CONTRACT-INTEGRATION-041",
@@ -2391,7 +2398,7 @@
       "delivery_at": "2026-12-06T07:53:32+02:00",
       "review_at": "2026-12-06T07:53:32+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T07:54:12+02:00",
+      "observed_at": "2026-12-06T07:57:58+02:00",
       "base_sha": "0ab1cb457943d48cfdc2ee24cb0c72bb634f9def",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/workflows/local_workflow_approval_repository.dart",
@@ -2433,7 +2440,7 @@
       "delivery_at": "2026-12-06T07:53:21+02:00",
       "review_at": "2026-12-06T07:53:21+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T07:54:12+02:00",
+      "observed_at": "2026-12-06T07:57:58+02:00",
       "base_sha": "df7a86d245f460907e61547cd241b6d37a76fb0d",
       "owned_paths": [],
       "disposition": "READ_ONLY_REVIEW_COMPLETE_GAPS_FOUND",
