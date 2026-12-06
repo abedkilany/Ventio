@@ -397,6 +397,8 @@ class _Stage079ScheduleControlsState extends State<Stage079ScheduleControls> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(schedule.jobType, style: Theme.of(context).textTheme.titleSmall),
           Text('Status: ${schedule.state.name}'),
+          if (schedule.lastErrorCode != null)
+            Text('Paused reason: ${schedule.lastErrorCode}'),
           Text('Time zone: ${schedule.timeZoneId}'),
           Text('Next run (UTC): ${schedule.nextRunUtc.toIso8601String()}'),
           Text(schedule.intervalDays == null

@@ -9,11 +9,13 @@ import 'package:ventio_native_client/src/local_data/local_store_transaction.dart
 
 class _JobAuthorization implements LocalJobAuthorizationPort {
   bool denyExecution = false;
+  String workspaceId = 'workspace_1';
+  String userId = 'user_1';
 
   @override
   Future<LocalJobActor> requireQueuePermissionWithin(
     Transaction transaction,
-  ) async => const LocalJobActor(workspaceId: 'workspace_1', userId: 'user_1');
+  ) async => LocalJobActor(workspaceId: workspaceId, userId: userId);
 
   @override
   Future<void> reauthorizeWithin(
@@ -27,6 +29,8 @@ class _JobAuthorization implements LocalJobAuthorizationPort {
     }
   }
 }
+
+final class _RollbackQueueWrite implements Exception {}
 
 class _JobHandler implements LocalJobHandler {
   bool failRetryably = false;
@@ -288,5 +292,133 @@ void main() {
     expect(await queue.runNext(workerId: 'foreground_1'), LocalJobRunResult.failed);
     expect(await database.query('job_effects'), isEmpty);
     expect((await queue.list()).single.status, LocalJobStatus.failed);
+  });
+
+  test('S079-R01-QUEUE01 public and transaction-bound enqueue share auth, idempotency, and rollback', () async {
+    final directory = await Directory.systemTemp.createTemp('s079-r01-queue-');
+    final path = '${directory.path}${Platform.pathSeparator}workspace.sqlite';
+    final database = await databaseFactoryFfi.openDatabase(path);
+    final transactions = LocalStoreTransactionCoordinator(database, path);
+    await LocalJobQueue.createTable(database);
+    final authorization = _JobAuthorization();
+    var nextId = 0;
+    final queue = LocalJobQueue(
+      transactions: transactions,
+      authorization: authorization,
+      handlers: {'fake.apply': _JobHandler()},
+      newId: () => 'r01_${++nextId}',
+      clock: () => DateTime.utc(2026, 12, 6),
+    );
+    addTearDown(() async {
+      await transactions.close();
+      await directory.delete(recursive: true);
+    });
+
+    final inserted = await transactions.runRetryingWrite((transaction) =>
+      queue.enqueueWithin(
+        transaction,
+        jobType: 'fake.apply',
+        payload: const {'value': 'same-transaction'},
+        idempotencyKey: 'r01:atomic:1',
+      ),
+    );
+    final publicDuplicate = await queue.enqueue(
+      jobType: 'fake.apply',
+      payload: const {'value': 'same-transaction'},
+      idempotencyKey: 'r01:atomic:1',
+    );
+    expect(publicDuplicate.id, inserted.id);
+    await expectLater(
+      queue.enqueue(
+        jobType: 'fake.apply',
+        payload: const {'value': 'different'},
+        idempotencyKey: 'r01:atomic:1',
+      ),
+      throwsA(isA<LocalJobQueueException>().having(
+        (error) => error.code,
+        'code',
+        'JOB_IDEMPOTENCY_CONFLICT',
+      )),
+    );
+
+    await expectLater(
+      transactions.runRetryingWrite((transaction) async {
+        await queue.enqueueWithin(
+          transaction,
+          jobType: 'fake.apply',
+          payload: const {'value': 'must-rollback'},
+          idempotencyKey: 'r01:rollback:1',
+        );
+        throw _RollbackQueueWrite();
+      }),
+      throwsA(isA<_RollbackQueueWrite>()),
+    );
+    expect(
+      (await queue.list()).where((job) => job.idempotencyKey == 'r01:rollback:1'),
+      isEmpty,
+    );
+
+    authorization.userId = 'user_2';
+    await expectLater(
+      queue.enqueue(
+        jobType: 'fake.apply',
+        payload: const {'value': 'same-transaction'},
+        idempotencyKey: 'r01:atomic:1',
+      ),
+      throwsA(isA<LocalJobQueueException>().having(
+        (error) => error.code,
+        'code',
+        'JOB_IDEMPOTENCY_CONFLICT',
+      )),
+    );
+  });
+
+  test('S079-R01-QUEUE02 enforces the actor pending queue bound for enqueueWithin', () async {
+    final directory = await Directory.systemTemp.createTemp('s079-r01-limit-');
+    final path = '${directory.path}${Platform.pathSeparator}workspace.sqlite';
+    final database = await databaseFactoryFfi.openDatabase(path);
+    final transactions = LocalStoreTransactionCoordinator(database, path);
+    await LocalJobQueue.createTable(database);
+    final queue = LocalJobQueue(
+      transactions: transactions,
+      authorization: _JobAuthorization(),
+      handlers: {'fake.apply': _JobHandler()},
+      newId: () => 'r01_new',
+      clock: () => DateTime.utc(2026, 12, 6),
+    );
+    addTearDown(() async {
+      await transactions.close();
+      await directory.delete(recursive: true);
+    });
+    final batch = database.batch();
+    for (var index = 0; index < localJobMaximumPendingPerActor; index++) {
+      batch.insert(localDurableJobsTableName, {
+        'job_id': 'pending_$index',
+        'workspace_id': 'workspace_1',
+        'job_type': 'fake.apply',
+        'payload_json': '{}',
+        'idempotency_key': 'pending:$index',
+        'execution_user_id': 'user_1',
+        'status': 'PENDING',
+        'attempts': 0,
+        'max_attempts': 3,
+        'created_at_utc': '2026-12-06T00:00:00.000Z',
+        'available_at_utc': '2026-12-06T00:00:00.000Z',
+      });
+    }
+    await batch.commit(noResult: true);
+    await expectLater(
+      transactions.runRetryingWrite((transaction) => queue.enqueueWithin(
+        transaction,
+        jobType: 'fake.apply',
+        payload: const {},
+        idempotencyKey: 'r01:over-limit:1',
+      )),
+      throwsA(isA<LocalJobQueueException>().having(
+        (error) => error.code,
+        'code',
+        'JOB_QUEUE_FULL',
+      )),
+    );
   });
 }

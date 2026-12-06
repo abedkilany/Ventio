@@ -365,4 +365,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Ada'), findsNothing);
   });
+
+  testWidgets('S090-R04-EDITOR01 drops a row revoked before preview display',
+      (tester) async {
+    var rowReadable = true;
+    var permissionReads = 0;
+    await _mountEditor(
+      tester,
+      permittedFields: const {'customer'},
+      loadAuthorizedPreviewData: () async => rowReadable
+          ? const {'customer': 'Ada'}
+          : const <String, dynamic>{},
+      loadCurrentPermittedFields: () async {
+        permissionReads++;
+        // Simulate row/child-row access being revoked after the first
+        // authorized projection but before the editor displays it.
+        rowReadable = false;
+        return const {'customer'};
+      },
+      initialMetadata: _existingLayout(),
+      onResult: (_) {},
+    );
+
+    await tester.ensureVisible(find.text('Preview authorized data'));
+    await tester.tap(find.text('Preview authorized data'));
+    await tester.pumpAndSettle();
+    expect(permissionReads, 1);
+    expect(find.text('Preview unavailable: PERMISSION_DENIED'), findsOneWidget);
+    expect(find.text('Ada'), findsNothing);
+  });
 }

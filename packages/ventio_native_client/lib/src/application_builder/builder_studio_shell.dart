@@ -17,6 +17,7 @@ import '../applications/local_application_navigation_catalog.dart';
 import '../platform/applications/local_application_service.dart';
 import '../application_runtime/local_global_search_page.dart';
 import '../application_runtime/stage079_schedule_management_page.dart';
+import '../jobs/stage079_local_schedule.dart';
 import '../host/host_credentials.dart';
 import '../host/host_diagnostics.dart';
 import '../host/host_device_management.dart';
@@ -134,6 +135,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
   Timer? _workspaceTimer;
   Timer? _scheduleDispatchTimer;
   bool _scheduleDispatchRunning = false;
+  String? _scheduleDispatchWarning;
   int _identityRequest = 0;
   bool _identityChecking = false;
   bool _backupBusy = false;
@@ -543,9 +545,8 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
   }
 
   Future<void> _dispatchSchedulesIfIdle() async {
-    if (!mounted ||
-        _scheduleDispatchRunning ||
-        widget.store.authenticatedLocalSession == null) {
+    final session = widget.store.authenticatedLocalSession;
+    if (!mounted || _scheduleDispatchRunning || session == null) {
       return;
     }
     _scheduleDispatchRunning = true;
@@ -554,12 +555,29 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
         maxSchedules: 100,
         maxJobs: 5,
       );
+      if (!identical(session, widget.store.authenticatedLocalSession)) {
+        throw const LocalScheduleException('SCHEDULE_SESSION_REVOKED');
+      }
     } on Object {
-      // The durable queue records handler failures; permission or storage
-      // errors leave schedules due for a later authorized foreground pass.
+      // Global identity/storage failures stop polling until explicit refresh
+      // or app resume. Per-schedule failures are quarantined by LocalScheduleService.
+      _scheduleDispatchTimer?.cancel();
+      _scheduleDispatchTimer = null;
+      if (mounted) {
+        setState(() {
+          _scheduleDispatchWarning =
+              'Scheduled work paused after an authorization or storage issue. Refresh to retry.';
+        });
+      }
     } finally {
       _scheduleDispatchRunning = false;
     }
+  }
+
+  void _retryScheduleDispatch() {
+    if (!mounted) return;
+    setState(() => _scheduleDispatchWarning = null);
+    _startForegroundScheduleDispatch();
   }
 
   Future<void> _load() async {
@@ -568,6 +586,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
       final localSession = widget.store.authenticatedLocalSession;
       _localAuthorizationRevision = _localSessionFingerprint(localSession);
       if (widget.standaloneMode && localSession != null) {
+        _scheduleDispatchWarning = null;
         _startForegroundScheduleDispatch();
       } else if (localSession == null) {
         _scheduleDispatchTimer?.cancel();
@@ -2310,6 +2329,17 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
             onPressed: _retryAttachmentCleanup,
             icon: const Icon(Icons.refresh),
             label: const VentioText('native.ui.local_retry_cleanup'),
+          ),
+        ),
+      if (widget.standaloneMode && _scheduleDispatchWarning != null)
+        BuilderStateCard(
+          icon: Icons.warning_amber_outlined,
+          title: 'Scheduled work needs attention',
+          body: _scheduleDispatchWarning!,
+          action: TextButton.icon(
+            onPressed: _retryScheduleDispatch,
+            icon: const Icon(Icons.refresh),
+            label: const Text('Retry scheduled work'),
           ),
         ),
       if (!widget.standaloneMode && _queueRecoveryWarning != null)

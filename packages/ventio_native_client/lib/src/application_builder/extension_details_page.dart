@@ -1275,6 +1275,8 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       _message('The saved layout record type is unavailable.');
       return;
     }
+    final previewScope = widget.scope;
+    String? previewRecordId;
     final docType = DocTypeDefinition.fromJson(
       Map<String, dynamic>.from(matches.single),
     );
@@ -1300,20 +1302,32 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         docType: docType,
         previewContextKey: permissionContext,
         loadCurrentPermittedFields: () async {
-          if (!identical(session, widget.store.authenticatedLocalSession)) {
+          if (!identical(session, widget.store.authenticatedLocalSession) ||
+              widget.moduleId != docType.moduleId ||
+              widget.scope.organizationId != previewScope.organizationId ||
+              widget.scope.companyId != previewScope.companyId ||
+              widget.scope.branchId != previewScope.branchId) {
             return const <String>{};
           }
           final permitted = await widget.store.readableLocalPrintFieldPaths(
             moduleId: widget.moduleId,
             docTypeName: docTypeName,
           );
-          if (!identical(session, widget.store.authenticatedLocalSession)) {
+          if (!identical(session, widget.store.authenticatedLocalSession) ||
+              widget.moduleId != docType.moduleId ||
+              widget.scope.organizationId != previewScope.organizationId ||
+              widget.scope.companyId != previewScope.companyId ||
+              widget.scope.branchId != previewScope.branchId) {
             return const <String>{};
           }
           return permitted;
         },
         loadAuthorizedPreviewData: () async {
-          if (!identical(session, widget.store.authenticatedLocalSession)) {
+          if (!identical(session, widget.store.authenticatedLocalSession) ||
+              widget.moduleId != docType.moduleId ||
+              widget.scope.organizationId != previewScope.organizationId ||
+              widget.scope.companyId != previewScope.companyId ||
+              widget.scope.branchId != previewScope.branchId) {
             throw const ExtensionStoreException(
               'PRINT_PREVIEW_UNAVAILABLE',
               'The current local identity changed.',
@@ -1322,23 +1336,42 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
           final records = await _applications.listRecords(
             moduleId: widget.moduleId,
             docTypeName: docTypeName,
-            scope: widget.scope,
+            scope: previewScope,
             limit: 1,
           );
-          if (!identical(session, widget.store.authenticatedLocalSession)) {
+          if (!identical(session, widget.store.authenticatedLocalSession) ||
+              widget.moduleId != docType.moduleId ||
+              widget.scope.organizationId != previewScope.organizationId ||
+              widget.scope.companyId != previewScope.companyId ||
+              widget.scope.branchId != previewScope.branchId) {
             throw const ExtensionStoreException(
               'PRINT_PREVIEW_UNAVAILABLE',
               'The current local identity changed.',
             );
           }
-          return records.isEmpty
-              ? <String, dynamic>{}
-              : Map<String, dynamic>.from(records.first.values);
+          if (records.isEmpty ||
+              (previewRecordId != null &&
+                  records.first.recordId != previewRecordId)) {
+            throw const ExtensionStoreException(
+              'PRINT_PREVIEW_UNAVAILABLE',
+              'The authorized preview record changed or is no longer available.',
+            );
+          }
+          previewRecordId ??= records.first.recordId;
+          return Map<String, dynamic>.from(records.first.values);
         },
         initialMetadata: initialMetadata,
       ),
     );
     if (!mounted || metadata == null) return;
+    if (!identical(session, widget.store.authenticatedLocalSession) ||
+        widget.moduleId != docType.moduleId ||
+        widget.scope.organizationId != previewScope.organizationId ||
+        widget.scope.companyId != previewScope.companyId ||
+        widget.scope.branchId != previewScope.branchId) {
+      _message('The active identity or record scope changed. Reopen the layout editor.');
+      return;
+    }
     await _run(() async {
       await _applications.savePrintFormatDefinition(
         moduleId: widget.moduleId,

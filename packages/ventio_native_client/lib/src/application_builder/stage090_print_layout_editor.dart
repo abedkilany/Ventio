@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:ventio_core/ventio_core.dart';
 
@@ -234,6 +236,22 @@ class _Stage090PrintLayoutEditorDialogState
           request != _previewRequest ||
           contextKey != widget.previewContextKey) {
         return;
+      }
+      // Recheck the exact authorized projection after the field policy read.
+      // This closes the gap where a row or child-row grant changes while the
+      // editor is awaiting its field permissions. A changed projection is
+      // discarded instead of being rendered from the earlier read.
+      final confirmedSample = await widget.loadAuthorizedPreviewData();
+      if (!mounted ||
+          request != _previewRequest ||
+          contextKey != widget.previewContextKey) {
+        return;
+      }
+      if (jsonEncode(sample) != jsonEncode(confirmedSample)) {
+        throw const ContractError(
+          'PERMISSION_DENIED',
+          'The authorized preview row changed while it was being loaded.',
+        );
       }
       _permissionRefresh++;
       setState(() => _displayedPermittedFields = permittedFields);

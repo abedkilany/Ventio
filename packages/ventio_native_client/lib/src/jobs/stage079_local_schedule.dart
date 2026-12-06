@@ -160,6 +160,7 @@ final class LocalScheduleSnapshot {
     required this.missedPolicy,
     required this.maxCatchUp,
     required this.state,
+    this.lastErrorCode,
   });
 
   final String scheduleId;
@@ -175,6 +176,7 @@ final class LocalScheduleSnapshot {
   final LocalMissedRunPolicy missedPolicy;
   final int maxCatchUp;
   final LocalScheduleState state;
+  final String? lastErrorCode;
 
   factory LocalScheduleSnapshot.fromRow(Map<String, Object?> row) {
     try {
@@ -207,9 +209,33 @@ final class LocalScheduleSnapshot {
         missedPolicy: missedPolicy,
         maxCatchUp: row['max_catch_up']! as int,
         state: state,
+        lastErrorCode: row['last_error_code'] as String?,
       );
     } on Object {
-      throw const LocalScheduleException('SCHEDULE_RECORD_INVALID');
+      // Keep malformed owner-scoped rows visible as a quarantined, redacted
+      // card so the owner can cancel or explicitly retry them.
+      return LocalScheduleSnapshot(
+        scheduleId: row['schedule_id'] is String
+            ? row['schedule_id']! as String
+            : 'unavailable_schedule',
+        jobType: row['job_type'] is String ? row['job_type']! as String : 'unavailable',
+        timeZoneId: row['time_zone_id'] is String
+            ? row['time_zone_id']! as String
+            : 'unavailable',
+        firstOccurrenceLocal: DateTime(1970),
+        nextRunUtc: DateTime.utc(1970),
+        intervalDays: null,
+        hour: null,
+        minute: null,
+        maximumOccurrences: 1,
+        enqueuedOccurrences: 0,
+        missedPolicy: LocalMissedRunPolicy.runOnce,
+        maxCatchUp: 1,
+        state: LocalScheduleState.paused,
+        lastErrorCode: row['last_error_code'] is String
+            ? row['last_error_code']! as String
+            : 'SCHEDULE_RECORD_INVALID',
+      );
     }
   }
 }
@@ -262,6 +288,8 @@ final class LocalScheduleService {
         state TEXT NOT NULL CHECK(state IN ('ACTIVE', 'PAUSED', 'CANCELLED', 'COMPLETED')),
         created_at_utc TEXT NOT NULL,
         updated_at_utc TEXT NOT NULL,
+        last_error_code TEXT CHECK(last_error_code IS NULL OR
+          last_error_code GLOB '[A-Z]*'),
         CHECK(
           (interval_days IS NULL AND hour IS NULL AND minute IS NULL AND maximum_occurrences IS NULL)
           OR
@@ -273,6 +301,12 @@ final class LocalScheduleService {
         CHECK(maximum_occurrences IS NULL OR enqueued_occurrences <= maximum_occurrences)
       )
     ''');
+    final columns = await db.rawQuery('PRAGMA table_info($localSchedulesTableName)');
+    if (!columns.any((row) => row['name'] == 'last_error_code')) {
+      await db.execute(
+        'ALTER TABLE $localSchedulesTableName ADD COLUMN last_error_code TEXT',
+      );
+    }
     await db.execute('''CREATE INDEX IF NOT EXISTS local_schedules_owner_due_idx
       ON $localSchedulesTableName(workspace_id, owner_user_id, state, next_run_utc, schedule_id)''');
     await db.execute('''CREATE UNIQUE INDEX IF NOT EXISTS local_schedules_idempotency_idx
@@ -389,7 +423,7 @@ final class LocalScheduleService {
           'schedule_id', 'job_type', 'time_zone_id', 'start_local',
           'next_run_utc', 'interval_days', 'hour', 'minute',
           'maximum_occurrences', 'enqueued_occurrences', 'missed_policy',
-          'max_catch_up', 'state',
+          'max_catch_up', 'state', 'last_error_code',
         ],
         where: 'workspace_id = ? AND owner_user_id = ?',
         whereArgs: [actor.workspaceId, actor.userId],
@@ -414,6 +448,7 @@ final class LocalScheduleService {
       if (current == 'COMPLETED' || current == 'CANCELLED') return;
       await tx.update(localSchedulesTableName, {
         'state': state,
+        if (state == 'ACTIVE') 'last_error_code': null,
         'updated_at_utc': _clock().toUtc().toIso8601String(),
       }, where: 'schedule_id = ? AND workspace_id = ? AND owner_user_id = ?',
           whereArgs: [id, actor.workspaceId, actor.userId]);
@@ -429,71 +464,158 @@ final class LocalScheduleService {
     // Resolve the live owner before applying LIMIT so rows belonging to other
     // workspaces/users cannot hide eligible schedules or affect this actor's
     // foreground batch. Revalidate the actor inside each enqueue transaction.
-    final dueRows = await _transactions.runReadTransaction((tx) async {
-      final actor = await _authorization.requireScheduleManagementWithin(tx);
-      return tx.query(
-        localSchedulesTableName,
-        where: "workspace_id = ? AND owner_user_id = ? AND state = 'ACTIVE' AND next_run_utc <= ?",
-        whereArgs: [actor.workspaceId, actor.userId, now.toIso8601String()],
-        orderBy: 'next_run_utc, schedule_id',
-        limit: limit,
-      );
-    });
+    late final ({LocalJobActor actor, List<Map<String, Object?>> rows}) selected;
+    try {
+      selected = await _transactions.runReadTransaction((tx) async {
+        final actor = await _authorization.requireScheduleManagementWithin(tx);
+        final rows = await tx.query(
+          localSchedulesTableName,
+          where: "workspace_id = ? AND owner_user_id = ? AND state = 'ACTIVE' AND next_run_utc <= ?",
+          whereArgs: [actor.workspaceId, actor.userId, now.toIso8601String()],
+          orderBy: 'next_run_utc, schedule_id',
+          limit: limit,
+        );
+        return (actor: actor, rows: rows);
+      });
+    } on LocalJobAuthorizationDenied {
+      throw const LocalScheduleException('SCHEDULE_SESSION_REVOKED');
+    }
+    final selectedActor = selected.actor;
     var enqueued = 0;
-    for (final row in dueRows) {
+    for (final row in selected.rows) {
       try {
         final initial = _ScheduleRow.parse(row);
         final inserted = await _transactions.runRetryingWrite((tx) async {
-        final actor = await _authorization.requireScheduleManagementWithin(tx);
-        final fresh = await tx.query(localSchedulesTableName,
-          where: "schedule_id = ? AND workspace_id = ? AND state = 'ACTIVE' AND next_run_utc <= ?",
-          whereArgs: [initial.id, actor.workspaceId, now.toIso8601String()], limit: 1);
-        if (fresh.isEmpty) return 0;
-        final current = _ScheduleRow.parse(fresh.single);
-        if (current.ownerUserId != actor.userId) return 0;
-        await _authorization.authorizeScheduledExecutionWithin(tx,
-          workspaceId: current.workspaceId, userId: current.ownerUserId,
-          jobType: current.jobType);
-        final occurrences = _dueOccurrences(current, now);
-        for (final occurrence in occurrences) {
-          final key = '${current.id}:${occurrence.toUtc().toIso8601String()}';
-          final payload = _payloadForOccurrence(current, key, occurrence);
-          await _jobQueue.enqueueWithin(tx,
-            jobType: current.jobType,
-            payload: payload,
-            idempotencyKey: key,
+          final actor = await _authorization.requireScheduleManagementWithin(tx);
+          _requireSameActor(selectedActor, actor);
+          final fresh = await tx.query(
+            localSchedulesTableName,
+            where: "schedule_id = ? AND workspace_id = ? AND owner_user_id = ? AND state = 'ACTIVE' AND next_run_utc <= ?",
+            whereArgs: [initial.id, actor.workspaceId, actor.userId, now.toIso8601String()],
+            limit: 1,
           );
-        }
-        final advanced = occurrences.isEmpty
-            ? _nextAfterMiss(current, now)
-            : _afterOccurrences(current, occurrences.last, now, occurrences.length);
-        final values = <String, Object?>{
-          'enqueued_occurrences': current.enqueuedOccurrences + occurrences.length,
-          'updated_at_utc': now.toIso8601String(),
-        };
-        if (advanced == null) {
-          values['state'] = 'COMPLETED';
-        } else {
-          values['next_run_utc'] = advanced.toIso8601String();
-        }
-        final changed = await tx.update(localSchedulesTableName, values,
-          where: "schedule_id = ? AND workspace_id = ? AND owner_user_id = ? AND state = 'ACTIVE' AND next_run_utc = ?",
-          whereArgs: [current.id, actor.workspaceId, actor.userId,
-            current.nextRunUtc.toIso8601String()]);
-        if (changed != 1) {
-          throw const LocalScheduleException('SCHEDULE_CHANGED');
-        }
-        return occurrences.length;
+          if (fresh.isEmpty) return 0;
+          final current = _ScheduleRow.parse(fresh.single);
+          await _authorization.authorizeScheduledExecutionWithin(
+            tx,
+            workspaceId: current.workspaceId,
+            userId: current.ownerUserId,
+            jobType: current.jobType,
+          );
+          final occurrences = _dueOccurrences(current, now);
+          for (final occurrence in occurrences) {
+            final key = '${current.id}:${occurrence.toUtc().toIso8601String()}';
+            final payload = _payloadForOccurrence(current, key, occurrence);
+            await _jobQueue.enqueueWithin(
+              tx,
+              jobType: current.jobType,
+              payload: payload,
+              idempotencyKey: key,
+            );
+          }
+          final advanced = occurrences.isEmpty
+              ? _nextAfterMiss(current, now)
+              : _afterOccurrences(current, occurrences.last, now, occurrences.length);
+          final values = <String, Object?>{
+            'enqueued_occurrences': current.enqueuedOccurrences + occurrences.length,
+            'updated_at_utc': now.toIso8601String(),
+          };
+          if (advanced == null) {
+            values['state'] = 'COMPLETED';
+          } else {
+            values['next_run_utc'] = advanced.toIso8601String();
+          }
+          final changed = await tx.update(
+            localSchedulesTableName,
+            values,
+            where: "schedule_id = ? AND workspace_id = ? AND owner_user_id = ? AND state = 'ACTIVE' AND next_run_utc = ?",
+            whereArgs: [current.id, actor.workspaceId, actor.userId, current.nextRunUtc.toIso8601String()],
+          );
+          if (changed != 1) throw const LocalScheduleException('SCHEDULE_CHANGED');
+          return occurrences.length;
         });
         enqueued += inserted;
-      } on LocalScheduleException {
-        // One corrupt or revoked schedule cannot starve later owner-scoped
-        // schedules in this bounded foreground pass.
+      } on LocalJobAuthorizationDenied {
+        throw const LocalScheduleException('SCHEDULE_SESSION_REVOKED');
+      } on LocalScheduleException catch (error) {
+        if (error.code == 'SCHEDULE_SESSION_REVOKED' ||
+            error.code == 'SCHEDULE_DISPATCH_UNAVAILABLE') {
+          rethrow;
+        }
+        if (error.code == 'SCHEDULE_CHANGED') continue;
+        await _pauseDueSchedule(
+          row['schedule_id'],
+          selectedActor,
+          _scheduleSafeErrorCode(error.code),
+          now,
+        );
+        continue;
+      } on LocalJobQueueException catch (error) {
+        if (error.code == 'JOB_IDENTITY_UNAVAILABLE') {
+          throw const LocalScheduleException('SCHEDULE_SESSION_REVOKED');
+        }
+        final scheduleCode = _scheduleFailureForQueue(error.code);
+        if (scheduleCode == null) {
+          // Unknown queue/storage failures stop this pass. They must not be
+          // converted into successful schedule advancement or hidden retries.
+          throw const LocalScheduleException('SCHEDULE_DISPATCH_UNAVAILABLE');
+        }
+        await _pauseDueSchedule(row['schedule_id'], selectedActor, scheduleCode, now);
         continue;
       }
     }
     return enqueued;
   }
+
+  static void _requireSameActor(LocalJobActor expected, LocalJobActor current) {
+    if (expected.workspaceId != current.workspaceId || expected.userId != current.userId) {
+      throw const LocalJobAuthorizationDenied();
+    }
+  }
+
+  Future<void> _pauseDueSchedule(
+    Object? rawId,
+    LocalJobActor expectedActor,
+    String errorCode,
+    DateTime now,
+  ) async {
+    if (rawId is! String || rawId.isEmpty) return;
+    try {
+      await _transactions.runRetryingWrite((tx) async {
+        final actor = await _authorization.requireScheduleManagementWithin(tx);
+        _requireSameActor(expectedActor, actor);
+        await tx.update(
+          localSchedulesTableName,
+          {
+            'state': 'PAUSED',
+            'last_error_code': errorCode,
+            'updated_at_utc': now.toIso8601String(),
+          },
+          where: "schedule_id = ? AND workspace_id = ? AND owner_user_id = ? AND state = 'ACTIVE'",
+          whereArgs: [rawId, actor.workspaceId, actor.userId],
+        );
+      });
+    } on LocalJobAuthorizationDenied {
+      throw const LocalScheduleException('SCHEDULE_SESSION_REVOKED');
+    }
+  }
+
+  static String _scheduleSafeErrorCode(String code) => switch (code) {
+    'SCHEDULE_RECORD_INVALID' => 'SCHEDULE_RECORD_INVALID',
+    'SCHEDULE_JOB_TYPE_DENIED' => 'SCHEDULE_JOB_TYPE_DENIED',
+    'SCHEDULE_PAYLOAD_INVALID' => 'SCHEDULE_PAYLOAD_INVALID',
+    'SCHEDULE_TIME_ZONE_INVALID' => 'SCHEDULE_TIME_ZONE_INVALID',
+    _ => 'SCHEDULE_DISPATCH_FAILED',
+  };
+
+  static String? _scheduleFailureForQueue(String code) => switch (code) {
+    'JOB_QUEUE_FULL' => 'SCHEDULE_QUEUE_FULL',
+    'JOB_REQUEST_INVALID' => 'SCHEDULE_JOB_REQUEST_INVALID',
+    'JOB_PAYLOAD_TOO_LARGE' => 'SCHEDULE_PAYLOAD_TOO_LARGE',
+    'JOB_IDEMPOTENCY_CONFLICT' => 'SCHEDULE_IDEMPOTENCY_CONFLICT',
+    'JOB_HANDLER_UNAVAILABLE' => 'SCHEDULE_HANDLER_UNAVAILABLE',
+    _ => null,
+  };
 
   List<DateTime> _dueOccurrences(_ScheduleRow s, DateTime now) {
     if (s.missedPolicy == LocalMissedRunPolicy.skip) {

@@ -204,6 +204,55 @@ final class LocalJobQueue {
     int maxAttempts = 3,
   }) {
     _transactions.ensureOpen();
+    final payloadJson = _validateEnqueueRequest(
+      jobType: jobType,
+      payload: payload,
+      idempotencyKey: idempotencyKey,
+      maxAttempts: maxAttempts,
+    );
+    return _transactions.runRetryingWrite((transaction) => _enqueueWithinPrepared(
+      transaction,
+      jobType: jobType,
+      payload: payload,
+      payloadJson: payloadJson,
+      idempotencyKey: idempotencyKey,
+      maxAttempts: maxAttempts,
+    ));
+  }
+
+  /// Enqueues using a transaction already owned by the caller. This method
+  /// never begins, commits, retries, or nests a transaction; callers that
+  /// need atomic effects must invoke it from their own write transaction.
+  Future<LocalDurableJob> enqueueWithin(
+    Transaction transaction, {
+    required String jobType,
+    required Map<String, Object?> payload,
+    required String idempotencyKey,
+    int maxAttempts = 3,
+  }) async {
+    _transactions.ensureOpen();
+    final payloadJson = _validateEnqueueRequest(
+      jobType: jobType,
+      payload: payload,
+      idempotencyKey: idempotencyKey,
+      maxAttempts: maxAttempts,
+    );
+    return _enqueueWithinPrepared(
+      transaction,
+      jobType: jobType,
+      payload: payload,
+      payloadJson: payloadJson,
+      idempotencyKey: idempotencyKey,
+      maxAttempts: maxAttempts,
+    );
+  }
+
+  String _validateEnqueueRequest({
+    required String jobType,
+    required Map<String, Object?> payload,
+    required String idempotencyKey,
+    required int maxAttempts,
+  }) {
     final handler = _handlers[jobType];
     if (handler == null ||
         !_validIdempotencyKey(idempotencyKey) ||
@@ -221,29 +270,39 @@ final class LocalJobQueue {
         'The local job payload exceeds its storage bound.',
       );
     }
-    return _transactions.runRetryingWrite((transaction) async {
-      final actor = await _authorization.requireQueuePermissionWithin(transaction);
-      _requireActor(actor);
-      final now = _clock().toUtc();
-      final existingRows = await transaction.query(
+    return payloadJson;
+  }
+
+  Future<LocalDurableJob> _enqueueWithinPrepared(
+    Transaction transaction, {
+    required String jobType,
+    required Map<String, Object?> payload,
+    required String payloadJson,
+    required String idempotencyKey,
+    required int maxAttempts,
+  }) async {
+    final actor = await _authorization.requireQueuePermissionWithin(transaction);
+    _requireActor(actor);
+    final now = _clock().toUtc();
+    final existingRows = await transaction.query(
         localDurableJobsTableName,
         where: 'workspace_id = ? AND job_type = ? AND idempotency_key = ?',
         whereArgs: [actor.workspaceId, jobType, idempotencyKey],
         limit: 1,
       );
-      if (existingRows.isNotEmpty) {
-        final existing = LocalDurableJob.fromRow(existingRows.single);
-        if (existing.executionUserId != actor.userId ||
-            existing.maxAttempts != maxAttempts ||
-            canonicalJson(existing.payload) != payloadJson) {
-          throw const LocalJobQueueException(
-            'JOB_IDEMPOTENCY_CONFLICT',
-            'This local job key is already bound to different work.',
-          );
-        }
-        return existing;
+    if (existingRows.isNotEmpty) {
+      final existing = LocalDurableJob.fromRow(existingRows.single);
+      if (existing.executionUserId != actor.userId ||
+          existing.maxAttempts != maxAttempts ||
+          canonicalJson(existing.payload) != payloadJson) {
+        throw const LocalJobQueueException(
+          'JOB_IDEMPOTENCY_CONFLICT',
+          'This local job key is already bound to different work.',
+        );
       }
-      final activeRows = await transaction.query(
+      return existing;
+    }
+    final activeRows = await transaction.query(
         localDurableJobsTableName,
         columns: const ['job_id'],
         where: '''workspace_id = ? AND execution_user_id = ?
@@ -251,20 +310,20 @@ final class LocalJobQueue {
         whereArgs: [actor.workspaceId, actor.userId],
         limit: localJobMaximumPendingPerActor,
       );
-      if (activeRows.length >= localJobMaximumPendingPerActor) {
-        throw const LocalJobQueueException(
-          'JOB_QUEUE_FULL',
-          'The local job queue has reached its storage bound.',
-        );
-      }
-      final id = _newId();
-      if (!_validOpaqueId(id)) {
-        throw const LocalJobQueueException(
-          'JOB_ID_GENERATION_FAILED',
-          'A local job could not be created.',
-        );
-      }
-      await transaction.insert(localDurableJobsTableName, {
+    if (activeRows.length >= localJobMaximumPendingPerActor) {
+      throw const LocalJobQueueException(
+        'JOB_QUEUE_FULL',
+        'The local job queue has reached its storage bound.',
+      );
+    }
+    final id = _newId();
+    if (!_validOpaqueId(id)) {
+      throw const LocalJobQueueException(
+        'JOB_ID_GENERATION_FAILED',
+        'A local job could not be created.',
+      );
+    }
+    await transaction.insert(localDurableJobsTableName, {
         'job_id': id,
         'workspace_id': actor.workspaceId,
         'job_type': jobType,
@@ -277,20 +336,19 @@ final class LocalJobQueue {
         'created_at_utc': now.toIso8601String(),
         'available_at_utc': now.toIso8601String(),
       });
-      final row = await transaction.query(
+    final row = await transaction.query(
         localDurableJobsTableName,
         where: 'job_id = ?',
         whereArgs: [id],
         limit: 1,
       );
-      if (row.length != 1) {
-        throw const LocalJobQueueException(
-          'JOB_CREATE_FAILED',
-          'A local job could not be created.',
-        );
-      }
-      return LocalDurableJob.fromRow(row.single);
-    });
+    if (row.length != 1) {
+      throw const LocalJobQueueException(
+        'JOB_CREATE_FAILED',
+        'A local job could not be created.',
+      );
+    }
+    return LocalDurableJob.fromRow(row.single);
   }
 
   Future<LocalJobRunResult> runNext({required String workerId}) async {
