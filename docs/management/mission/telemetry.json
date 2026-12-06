@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T04:02:15+02:00",
+  "updated_at": "2026-12-06T04:04:49+02:00",
   "candidate": {
     "sha": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
     "tree": "0a500688d90a4595153e675cb63ccc3e8499991e"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:02:15+02:00",
+    "as_of": "2026-12-06T04:04:49+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:02:15+02:00",
-      "latest_progress": "A delivered S079 cancellation fix 488825ff after source review; identified remaining S078/S079 store management API wiring blockers. B delivered bounded S083 join-path engine 9a2cbb5d (authored S083-SVC04, NOT_RUN); root's active metadata adapter still lacks trusted join bindings. Local branch rebased non-force onto fresh main 07147889; no source pushed or registry credit.",
+      "observed_at": "2026-12-06T04:04:49+02:00",
+      "latest_progress": "A's S079 cancellation fix 488825ff is source-ready, but review also found store management API gap for queue/schedule list/cancel/pause/resume. A completed S076 review and found blockers: transition actions absent/no-op, condition graph dead, builder only lists/forms and unreachable, production evaluator alias mismatch, S077 approvals not bound to a live workflow state/record. B delivered bounded join service 9a2cbb5d and confirmed store adapter still rejects joins; reference targets need a trusted key contract. No checks ran.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -71,11 +71,11 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:02:15+02:00",
+        "observed_at": "2026-12-06T04:04:49+02:00",
         "task_ar": "مراجعة عقود وتنفيذ workflow والاختبارات المصدرية؛ لا تشغّلها.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "Assigned W03-S076-S077-WORKFLOW-REVIEW-002; awaiting start for read-only review. Authored tests stay NOT_RUN.",
+        "latest_progress": "S079 fix 488825ff delivered; S076 review complete with action/no-op, condition evaluator, builder reachability and S077 approval binding gaps. Waiting for Coordinator's next disjoint task; NOT_RUN.",
         "owned_paths": [],
         "delivery_at": null,
         "delivery_sha": null
@@ -92,9 +92,9 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:02:15+02:00",
+        "observed_at": "2026-12-06T04:04:49+02:00",
         "task_ar": "مراجعة محدد التجميع وربطه بالبيانات الفعلية ومسارات join؛ لا تعدّل الملفات المشتركة.",
-        "latest_progress": "Assigned W03-S083-STORE-METADATA-REVIEW-002; awaiting start for read-only review. Authored tests stay NOT_RUN.",
+        "latest_progress": "S083 join engine 9a2cbb5d delivered; adapter review complete and confirms trusted metadata join binding gap. Waiting on coordinator-owned adapter contract; NOT_RUN.",
         "owned_paths": [],
         "delivery_at": null,
         "delivery_sha": null
@@ -129,8 +129,8 @@
       "status": "NONE",
       "message_ar": "لا قرار مطلوب؛ لا تزال Wave04 handoff W04-S095-S098 acknowledged ومجدولة بعد عملية S078/S079 المشتركة."
     },
-    "current_summary_ar": "سلّم A إصلاح إلغاء S079، وسلّم B محرك joins محدوداً لـS083 مع اختبار مصدري. ما زال ربط المتجر وتهيئة joins الموثوقة قيد المراجعة؛ لم يُسجل أي تسليم.",
-    "next_step_ar": "مراجعة محرك joins وواجهات إدارة الوظائف، ثم تطبيق ربط المتجر الآمن ودمج المراحل المستوفية منفردة على main.",
+    "current_summary_ar": "مراجعتا المصدر أكملتا: S079 يحتاج واجهات إدارة من المتجر؛ S076 يحتاج أفعالاً وشروطاً قابلة للاستخدام وربطاً بالواجهة؛ S083 محرك الربط موجود لكن محدد المتجر يرفضه. لا تسليمات مسجلة بعد.",
+    "next_step_ar": "تنفيذ واجهات إدارة الوظائف في المتجر، معالجة عقود S076 وأفعال الانتقال، وتصميم ربط join مستنداً إلى metadata دون قبول endpoints من المستخدم.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -270,9 +270,9 @@
   "stage_status": [
     {
       "stage_id": "076",
-      "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T02:51:39+02:00",
-      "detail": "Core graph/approval contracts and native transactional repositories are authored; exact native tests added and remain NOT_RUN. Native UI/deployment wiring and review/integration pending."
+      "status": "BLOCKED",
+      "updated_at": "2026-12-06T04:04:49+02:00",
+      "detail": "Source review found no executable transition action, dead condition-graph path and unreachable form-only builder; coordinator is resolving contract/wiring before delivery. Tests NOT_RUN."
     },
     {
       "stage_id": "077",
@@ -312,9 +312,9 @@
     },
     {
       "stage_id": "083",
-      "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T03:09:12+02:00",
-      "detail": "Distinct native integration follow-up active with exact claims; Core sources are on main but no stage delivery credit until native persistence/authorization/runtime review. Tests NOT_RUN."
+      "status": "BLOCKED",
+      "updated_at": "2026-12-06T04:04:49+02:00",
+      "detail": "Bounded service joins authored at 9a2cbb5d, but the trusted store adapter still rejects joins and reference target-key binding is absent. Tests NOT_RUN."
     }
   ],
   "tasks": [
@@ -1024,9 +1024,9 @@
       "assignment_at": "2026-12-06T04:02:15+02:00",
       "start_at": null,
       "delivery_at": null,
-      "review_at": null,
+      "review_at": "2026-12-06T04:04:49+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T04:02:15+02:00",
+      "observed_at": "2026-12-06T04:04:49+02:00",
       "base_sha": "27465e631980eb7a180be5f8561b484f219d2240",
       "owned_paths": [],
       "review_paths": [
@@ -1038,7 +1038,7 @@
         "packages/ventio_native_client/test/workflows/stage076_workflow_runtime_test.dart",
         "packages/ventio_native_client/test/workflows/stage076_workflow_builder_page_test.dart"
       ],
-      "disposition": "WAITING_FOR_READ_ONLY_SOURCE_REVIEW"
+      "disposition": "SOURCE_REVIEW_COMPLETE; S076_BLOCKED_ON_ACTION_AND_UI_CONTRACT"
     },
     {
       "task_id": "W03-S083-STORE-METADATA-REVIEW-002",
@@ -1048,9 +1048,9 @@
       "assignment_at": "2026-12-06T04:02:15+02:00",
       "start_at": null,
       "delivery_at": null,
-      "review_at": null,
+      "review_at": "2026-12-06T04:04:20+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T04:02:15+02:00",
+      "observed_at": "2026-12-06T04:04:49+02:00",
       "base_sha": "27465e631980eb7a180be5f8561b484f219d2240",
       "owned_paths": [],
       "review_paths": [
@@ -1058,7 +1058,7 @@
         "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart",
         "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart"
       ],
-      "disposition": "WAITING_FOR_READ_ONLY_SOURCE_REVIEW"
+      "disposition": "SOURCE_REVIEW_COMPLETE; S083_BLOCKED_ON_TRUSTED_JOIN_METADATA"
     }
   ],
   "stage_times": {},
