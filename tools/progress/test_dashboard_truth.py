@@ -75,6 +75,21 @@ assert.equal(managerHeartbeat(r,false,true,at-1).status,'UNKNOWN');
 """
         subprocess.run(["node", "-e", js + checks], check=True)
 
+    def test_concurrent_directive_receipt_is_not_inferred(self):
+        template = TEMPLATE.read_text(encoding="utf-8")
+        js = template[template.index("function directiveReceipt("):
+                      template.index("function receiptText(")]
+        checks = r"""
+const assert=require('node:assert/strict');
+const at='2026-12-06T00:00:00Z';
+const ledger={updated_at:at,runtime:{directive_acks:[{directive_id:'D-PAR-001',observed_sha:'a'.repeat(40),observed_at:at,disposition:'ACKNOWLEDGED_AND_EXECUTING'}]}};
+assert.equal(directiveReceipt(ledger,'D-PAR-002').confirmed,false);
+assert.equal(directiveReceipt(ledger,'D-PAR-001').confirmed,true);
+assert.equal(directiveReceipt(null,'D-PAR-002').confirmed,false);
+assert.equal(directiveReceipt(ledger,null).confirmed,null);
+"""
+        subprocess.run(["node", "-e", js+checks], check=True)
+
     def test_browser_registry_immutable_review_document(self):
         template = TEMPLATE.read_text(encoding="utf-8")
         js = template[template.index("function decisionCommit("):
