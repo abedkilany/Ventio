@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T05:40:06+02:00",
+  "updated_at": "2026-12-06T05:41:55+02:00",
   "candidate": {
-    "sha": "2bd3f18e3714dde56299fba6dc60180c322f2524",
-    "tree": "d7131b553608187d267e929df7e7e8f4f8daf8d4"
+    "sha": "15614249bbf7492b4db1d9703b34b1ccfda2b061",
+    "tree": "bd3a0dd89056b37b4eff238cbf8660f7e638b65b"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "2bd3f18e3714dde56299fba6dc60180c322f2524",
-    "candidate_tree": "d7131b553608187d267e929df7e7e8f4f8daf8d4",
+    "candidate_sha": "15614249bbf7492b4db1d9703b34b1ccfda2b061",
+    "candidate_tree": "bd3a0dd89056b37b4eff238cbf8660f7e638b65b",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T05:40:06+02:00",
+    "as_of": "2026-12-06T05:41:55+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T05:35:31+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T05:40:06+02:00",
-      "latest_progress": "Fresh main 2bd3f18e and both checkpoints/inbox observed. Slot 2 actively implements S084 builder/details tests on its exact two-path claim. Slot 3 started S085 metadata tests at 05:39:33+02 on the sole reserved Core test path. No changes to W03-owned production metadata/S083 paths. All new tests remain NOT_RUN; S083 is still local and unregistered.",
+      "observed_at": "2026-12-06T05:41:55+02:00",
+      "latest_progress": "Fresh main 15614249 and issue #41 polled. Slot 1 started read-only S088 source review at 05:41:31+02 on local commits fef07cb3 and width correction 2835b0ad, no edits/checks. Slot 2 remains active on S084 builder/tests; slot 3 remains active on S085 metadata tests. W03 S083 is still not registered; dependent stage integration is blocked.",
       "task_ar": "أتابع تنفيذ باني S084 على مساريه المحجوزين بعد بدء العامل؛ أراجع توافقه مع عقد صفوف التفاصيل المعتمد.",
       "assignment_at": "2026-12-06T05:00:58+02:00"
     },
@@ -45,20 +45,20 @@
       {
         "slot": 1,
         "id": "/root/w04_preflight_s095",
-        "status": "DONE",
-        "task_id": "W04-S095-REVIEW-009",
+        "status": "ACTIVE",
+        "task_id": "W04-S088-REVIEW-016",
         "attempt": 1,
-        "stage": "095",
-        "assignment_at": "2026-12-06T04:54:52+02:00",
-        "started_at": "2026-12-06T05:13:50+02:00",
+        "stage": "088",
+        "assignment_at": null,
+        "started_at": "2026-12-06T05:41:31+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T05:18:16+02:00",
-        "worktree": "/workspace/Ventio-W04-s095-s098",
-        "branch": "wave04-s095-s098",
-        "task_ar": "يراجع مصدر واجهة وتعليقات S095 واختباراتها دون تعديل أو تشغيل أدوات.",
-        "latest_progress": "Source review complete at 05:15:51+02. No UI defects; all relevant product tests remain NOT_RUN. Stage waits for Wave03 storage/schema/current-session/row authorization service integration.",
+        "observed_at": "2026-12-06T05:41:55+02:00",
+        "worktree": "/workspace/Ventio-W04-s088-ui",
+        "branch": "wave04-s088-ui",
+        "task_ar": "يراجع مصدر لوحة S088 واختباراتها قراءةً فقط دون تعديل أو تشغيل.",
+        "latest_progress": "Read-only audit active for local dashboard builder/width correction; prerequisite gaps tracked separately.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T04:55:54+02:00",
         "delivery_sha": "4aeec78ec3233963c9751000821fe68bb8fd70f3",
@@ -121,8 +121,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "العامل slot 2 ينفذ S084، والعامل slot 3 بدأ تقوية اختبارات ميتاداتا S085 على ملف اختبار محجوز. لا تعديل في ملفات Wave03 المشتركة ولا تشغيل للاختبارات.",
-    "next_step_ar": "تابع مسودتي S084/S085؛ راجع كل تسليم على المسارات المخصصة فقط، وسجّل القيود والتبعيات دون اعتماد مرحلة قبل السجل.",
+    "current_summary_ar": "العمال الثلاثة موزعون الآن: S084 باني، S085 اختبار ميتاداتا، وS088 مراجعة مصدرية فقط. لا اختبارات منفذة، وS083 لا يزال غير مسجل.",
+    "next_step_ar": "استلم مراجعة S088 وسلّمي S084/S085، راجع الاختبارات كتابةً فقط، وتابع تسليم Wave03 لـS083 قبل أي تكامل تابع.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -173,10 +173,10 @@
     ],
     "observation_kind": "COORDINATOR_HEARTBEAT_AND_INBOX_REVIEW",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T05:40:06+02:00",
+    "observed_at": "2026-12-06T05:41:55+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T05:40:06+02:00",
+      "checked_at": "2026-12-06T05:41:55+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450791732",
       "open_requests": [
         {
@@ -1425,6 +1425,24 @@
       ],
       "disposition": "ACTIVE",
       "detail": "Worker confirmed start on fresh main worktree; edits limited to reserved test path. Test cases authored only; no execution or production metadata edits."
+    },
+    {
+      "task_id": "W04-S088-REVIEW-016",
+      "attempt": 1,
+      "stage_id": "088",
+      "agent_id": "/root/w04_preflight_s095",
+      "assignment_at": null,
+      "start_at": "2026-12-06T05:41:31+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T05:41:55+02:00",
+      "base_sha": "15614249bbf7492b4db1d9703b34b1ccfda2b061",
+      "worktree": "/workspace/Ventio-W04-s088-ui",
+      "branch": "wave04-s088-ui",
+      "owned_paths": [],
+      "disposition": "ACTIVE_READ_ONLY_REVIEW",
+      "detail": "Audit S088 source commit fef07cb3 and width correction 2835b0ad against dashboard composition/filter/refresh/layout/package round-trip/role criteria. Read-only; no test execution or edits. S084/S086/S087 prerequisite deliveries absent."
     }
   ],
   "stage_times": {
