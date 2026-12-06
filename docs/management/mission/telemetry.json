@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T07:37:19+02:00",
+  "updated_at": "2026-12-06T07:40:28+02:00",
   "candidate": {
     "sha": "bb38d932cd7aa10af52b41a15f845b1dfc291283",
     "tree": "e7118320df082e79e9ece0ec50f52782d0f8fe0d"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:37:19+02:00",
+    "as_of": "2026-12-06T07:40:28+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T06:53:53+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:37:19+02:00",
-      "latest_progress": "قرأت main والأوامر وissue #41؛ لا توجد رسائل Wave04 أحدث بعد 7452248099. جرى تحديث checkpoint على main حديث، وتسجيل انقطاع نبضة 300 ثانية منذ آخر checkpoint. مسودة الصفحة واختبارها باقية محلياً للمراجعة؛ لا تشغيل.",
+      "observed_at": "2026-12-06T07:40:28+02:00",
+      "latest_progress": "A راجع commit 82c8cebd للعمل actionGraph دون blocker تنفيذي؛ أشار لتغطية مصدرية ناقصة للـlegacy JSON والزوج الجزئي. أرسلت تحديثي blocker S076/S072 وS078 إلى Lead في #41. B وC بدأتا مراجعات source-only جديدة لصفحة S084 ولـS080. لا تشغيل.",
       "task_ar": "مراجعة projection المعتمد ثم تمرير filters المعلنة وعرض detail/summary عبر read mask الحالي، وإضافة regressions للصفحة.",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
@@ -49,19 +49,19 @@
         "slot": 1,
         "id": "/root/wave03_preflight_a",
         "status": "WAITING",
-        "task_id": "W03-S076-ACTION-REFERENCE-054",
+        "task_id": "W03-S076-ACTION-REVIEW-055",
         "attempt": 1,
         "stage": "076",
-        "started_at": "2026-12-06T07:31:07+02:00",
+        "started_at": "2026-12-06T07:39:25+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:32:19+02:00",
+        "observed_at": "2026-12-06T07:40:28+02:00",
         "task_ar": "نقل فحوص الهوية والصلاحية العامة قبل استعلام instance لتقليل إفشاء وجود المعرف؛ بلا تشغيل.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "سلّم actionGraphId/version وround-trip/rejection tests عند 07:32:19؛ local only, NOT_RUN.",
+        "latest_progress": "انتهت المراجعة 07:40:00؛ لا blocker تنفيذي، مع فجوتي test-source للـlegacy JSON وpartial pair. لم تُشغّل checks.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T07:32:19+02:00",
         "delivery_sha": "82c8cebd8a71ae7e8eeb35ab04ab657a8491d4b7"
@@ -69,18 +69,18 @@
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
-        "status": "WAITING",
-        "task_id": "W03-S083-PAGE-HANDOFF-REVIEW-053",
+        "status": "ACTIVE",
+        "task_id": "W03-S084-PAGE-HANDOFF-REVIEW-056",
         "attempt": 1,
         "stage": "083",
-        "started_at": "2026-12-06T07:27:53+02:00",
+        "started_at": "2026-12-06T07:39:27+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:32:19+02:00",
+        "observed_at": "2026-12-06T07:40:28+02:00",
         "task_ar": "مراجعة مستقلة لمسودة page/projector والاختبارات المصدرية دون تشغيل.",
-        "latest_progress": "المراجعة انتهت 07:31:09؛ لا تسريب، مع ملاحظة MoneyAmount/decimal exactness وغياب typed/cancel coverage. لم تعدّل ولم تشغّل.",
+        "latest_progress": "بدأت مراجعة read-only للـpage/test diff مقابل projection f7c5c6b9؛ بدون تعديل أو تشغيل.",
         "owned_paths": [
           "packages/ventio_core/test/stage077_approval_policy_test.dart"
         ],
@@ -90,17 +90,17 @@
       {
         "slot": 3,
         "id": "/root/wave03_preflight_c",
-        "status": "WAITING",
-        "task_id": "W03-S080-COMPOSED-TARGET-ACCESS-035",
+        "status": "ACTIVE",
+        "task_id": "W03-S080-STORE-ADAPTER-REVIEW-057",
         "attempt": 1,
         "stage": "080",
-        "started_at": null,
+        "started_at": "2026-12-06T07:39:39+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:23:31+02:00",
-        "latest_progress": "تسليم S080 محلي عند 06:47:58، بانتظار مراجعة coordinator؛ مسار store حصري لها.",
+        "observed_at": "2026-12-06T07:40:28+02:00",
+        "latest_progress": "بدأت مراجعة read-only لتسليم C 6912cbaf وإمكانية إدخال diff صغير من parent مختلف؛ بدون تعديل أو تشغيل.",
         "task_ar": "كتابة تصحيح adapter الإنتاجي واختبار LocalExtensionStore.tasks على المسارين المحجوزين؛ workflow target يعتمد S076.",
         "worktree": "/workspace/w03-s080-s081",
         "branch": "wave03-s080-s081",
@@ -115,12 +115,12 @@
     "owner_attention": {
       "status": "REQUIRED",
       "stage_id": "076",
-      "request_ar": "W03-S076-S072-TX-ACTION-001",
-      "requested_at": "2026-12-06T04:12:14+02:00",
-      "message_ar": "S076: Wave04 escalated transaction-aware S072 API to Lead (#7451544770), no Lead reply. S078 handler-scope request remains required (#7451452796). Routine Wave04 page handoff #7451795908 acknowledged #7451815802; projection signature requested #7451844711."
+      "request_ar": "W03-S076-W04-S072-TX-PORT-026; W03-S078-JOB-HANDLER-SCOPE-001",
+      "requested_at": "2026-12-06T07:40:28+02:00",
+      "message_ar": "حدّثت Lead في issue #41 comments 7452448069 و7452449021 بطلب تحديد مسار/مالك transaction-aware S072 لـS076، وحسم ما إذا كان handler injection كافياً لـS078 أو تحديد نوع job محلي محدد. القرار يحدد إكمال S076/S077 وS078–S081."
     },
-    "current_summary_ar": "قرأت أحدث أوامر main وWave04 checkpoint وissue #41؛ Wave03 مستمرة والنطاق S076–S083 فقط. صفحة S083 لديها مسودة محلية بانتظار إكمال المراجعة والإدماج؛ S076 actionGraph وauth fixes وS080 تنتظر مراجعات/إدماجاً. سجلت انقطاع التواصل بين 07:32:19 و07:37:19؛ لم تُشغّل اختبارات أو فحوص.",
-    "next_step_ar": "إكمال مراجعة صفحة S083 وتسليمها بعد التحقق المصدرّي فقط، ثم مراجعة تسليمات S076 وS080 على main حديث؛ إبقاء جميع الاختبارات NOT_RUN وعدم بدء Wave05.",
+    "current_summary_ar": "التحقق الحالي من main: التسجيل 24 حدثاً، S082 وS083 هما تسليم Wave03 الوحيدين، والإجمالي 77/99 مع قبول 55/99. توجد 6 مراحل S076–S081 غير مسلّمة؛ S076/S077 تنتظران حسم API S072 والـapproval، وS078–S081 خلف قرار handler/prerequisites. أرسلت تحديثات القرار إلى Lead عبر #41؛ B وC تراجعان المصدر محلياً دون تشغيل.",
+    "next_step_ar": "إكمال مراجعات B للصفحة وC لـS080 ثم تحديث المستودع/اللوحة على main؛ استكمال تسليم الصفحة كhandoff للموجة 04 دون تسجيل S084. متابعة قرارات Lead، ومواصلة الأجزاء المستقلة لـS076–S081 دون تجاوز الاعتماديات أو تشغيل أي اختبار/تحقق.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -168,7 +168,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T07:37:19+02:00",
+      "checked_at": "2026-12-06T07:40:28+02:00",
       "open_requests": [
         {
           "id": "W03-S084-PROJECTION-SIGNATURE-040",
@@ -204,9 +204,23 @@
           "to": "Wave03",
           "status": "ACKNOWLEDGED",
           "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451072188"
+        },
+        {
+          "id": "W03-S076-W04-S072-TX-PORT-026",
+          "from": "Wave03",
+          "to": "Lead",
+          "status": "ESCALATED_TO_LEAD",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452448069"
+        },
+        {
+          "id": "W03-S078-JOB-HANDLER-SCOPE-001",
+          "from": "Wave03",
+          "to": "Lead",
+          "status": "ESCALATED_TO_LEAD",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452449021"
         }
       ],
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452248099"
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452449021"
     },
     "interruptions": [
       {
@@ -324,6 +338,15 @@
         "cause": "Coordinator exceeded D-PAR-005 three-minute command/inbox/checkpoint cycle after the last published checkpoint.",
         "work_stopped": false,
         "remediation": "Fetched fresh main, read current directives, both team checkpoints, registry and issue #41, then published this checkpoint; cadence reset."
+      },
+      {
+        "id": "W03-I015",
+        "started_at": "2026-12-06T07:37:19+02:00",
+        "ended_at": "2026-12-06T07:40:28+02:00",
+        "duration_seconds": 189,
+        "cause": "Coordinator exceeded D-PAR-005 three-minute command/inbox/checkpoint cycle while reviewing push-race recovery and issuing two decision updates.",
+        "work_stopped": false,
+        "remediation": "Refetched fresh main and read both team checkpoints, current directives, registry and issue #41, then published this checkpoint."
       }
     ],
     "path_claims": [
@@ -2217,17 +2240,65 @@
       "assignment_at": "2026-12-06T07:31:07+02:00",
       "start_at": "2026-12-06T07:31:07+02:00",
       "delivery_at": "2026-12-06T07:32:19+02:00",
-      "review_at": null,
+      "review_at": "2026-12-06T07:40:00+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T07:32:19+02:00",
+      "observed_at": "2026-12-06T07:40:28+02:00",
       "base_sha": "e64988971ae5dbdc3db18ed02735eb0d5367fca3",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
         "packages/ventio_core/test/stage076_workflow_contract_test.dart"
       ],
-      "disposition": "LOCAL_SOURCE_DELIVERED_WAITING_FOR_REVIEW",
+      "disposition": "LOCAL_SOURCE_REVIEW_COMPLETE_NO_BLOCKER",
       "task_ar": "إضافة actionGraphId/version اختيارية ومقترنة في عقد transition وتغطية round-trip/رفض invalid values؛ لا تنفيذ S072 بعد.",
       "evidence": "Commit 82c8cebd8a71ae7e8eeb35ab04ab657a8491d4b7, worker time 1m12s, tests NOT_RUN."
+    },
+    {
+      "task_id": "W03-S076-ACTION-REVIEW-055",
+      "attempt": 1,
+      "stage_id": "076",
+      "agent_id": "/root/wave03_preflight_a",
+      "assignment_at": null,
+      "start_at": "2026-12-06T07:39:25+02:00",
+      "delivery_at": "2026-12-06T07:40:00+02:00",
+      "review_at": "2026-12-06T07:40:00+02:00",
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:40:28+02:00",
+      "base_sha": "366a518ca8ba9a4fe4b3bc410aa85e8569817a7d",
+      "owned_paths": [],
+      "disposition": "READ_ONLY_REVIEW_COMPLETE_NO_BLOCKER",
+      "evidence": "Reviewed 82c8cebd8a71ae7e8eeb35ab04ab657a8491d4b7: paired optional actionGraph refs validate/serialize; old JSON parses. CORE01/03 source coverage present; missing explicit legacy JSON and partial pair cases. Tests NOT_RUN."
+    },
+    {
+      "task_id": "W03-S084-PAGE-HANDOFF-REVIEW-056",
+      "attempt": 1,
+      "stage_id": "083",
+      "agent_id": "/root/wave03_preflight_b",
+      "assignment_at": null,
+      "start_at": "2026-12-06T07:39:27+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:40:28+02:00",
+      "base_sha": "366a518ca8ba9a4fe4b3bc410aa85e8569817a7d",
+      "owned_paths": [],
+      "disposition": "READ_ONLY_REVIEW_ACTIVE",
+      "task_ar": "مراجعة handoff الصفحة/اختبارها مقابل projection على main، دون تعديل أو تشغيل."
+    },
+    {
+      "task_id": "W03-S080-STORE-ADAPTER-REVIEW-057",
+      "attempt": 1,
+      "stage_id": "080",
+      "agent_id": "/root/wave03_preflight_c",
+      "assignment_at": null,
+      "start_at": "2026-12-06T07:39:39+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:40:28+02:00",
+      "base_sha": "366a518ca8ba9a4fe4b3bc410aa85e8569817a7d",
+      "owned_paths": [],
+      "disposition": "READ_ONLY_REVIEW_ACTIVE",
+      "task_ar": "مراجعة source S080 وتسليم local السابق مقابل main حالي؛ دون تعديل أو تشغيل."
     }
   ],
   "stage_times": {},
