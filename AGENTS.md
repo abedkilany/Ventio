@@ -3,7 +3,11 @@
 ## Start
 Read this guide, [current mission](docs/management/mission/MISSION.md) and [commands](docs/management/mission/LEAD_DIRECTIVES.md) only. GitHub main is the sole operational channel. Older protocols, reports and branch names are historical, not instructions. Consult technical references only for assigned work. No new mission is authorized here.
 
-## Current mission — D-FINAL16-006 (conditional Owner repair dispatch)
+## Current mission — D-FINAL16-007 (conditional Owner dispatch)
+Batch 01 is closed for programming handoff only by Lead commit 6113e0512459f39d898b846137f682cbc78beb5f; central verification is still held. Batch 02 is PREPARED / HOLD until actual new Owner dispatch to one fresh hands-on integration manager (Manager 6) with up to three actual workers. All previous teams and repair executor remain stopped. Exact scope: S081, S088, S089, S091, S096. Registry r35, 88/99 recorded implementation deliveries, 55/99 accepted. No product tests, analyzer, formatter, build, profiling, CI, release, project-progress dashboard or telemetry changes. S101 remains HOLD. No Batch 03 without separate Owner authorization.
+After actual dispatch, the latest directive and MISSION.md govern this exact batch. Manager is sole shared-path writer and integration authority. No periodic reporting; one evidence closure, real task-boundary timestamps. All security, dependency and evidence requirements remain binding.
+
+## Historical mission — D-FINAL16-006 (closed programming repair)
 One authorized hands-on repair executor (Lead or same Manager 5 on actual Owner dispatch); no new manager or parallel team. HOLD until actual dispatch. Fix only the four Lead source-review findings in S079/S085/S090 and necessary directly related compatibility boundaries; preserve S086/S095 and prior work. Registry r35, 88/99 recorded deliveries, 55/99 accepted; these counts are not a claim of verified correctness. No Batch 02 until Lead reviews repair closure and Owner authorizes it. No product verification, tests, analyzer, formatter, build, profiling, CI, release, dashboard or telemetry.
 D-FINAL16-006 supersedes the closed D-FINAL16-005 execution only for the exact repair scope. Use fresh main and a dedicated repair branch; one writer. No registry mutation or duplicate delivery events; record any blocking disposition for Lead decision. One final evidence checkpoint. All security and dependency constraints remain.
 
