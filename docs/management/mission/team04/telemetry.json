@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T05:02:58+02:00",
+  "updated_at": "2026-12-06T05:05:07+02:00",
   "candidate": {
-    "sha": "344b6cc1ab2f60267ba107ef281a099aa0c07d70",
-    "tree": "b74b23465e5a3df4b1f3018586f4a52a692d0e47"
+    "sha": "9f7427d1963d9318eb66e1bef3237a63509febe8",
+    "tree": "3c0b4a96e19ebafc58533530072c7f37505dceea"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "344b6cc1ab2f60267ba107ef281a099aa0c07d70",
-    "candidate_tree": "b74b23465e5a3df4b1f3018586f4a52a692d0e47",
+    "candidate_sha": "9f7427d1963d9318eb66e1bef3237a63509febe8",
+    "candidate_tree": "3c0b4a96e19ebafc58533530072c7f37505dceea",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T05:02:58+02:00",
+    "as_of": "2026-12-06T05:05:07+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T05:00:58+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T05:02:58+02:00",
-      "latest_progress": "Fresh main 344b6cc1, both checkpoints, directives a89833860afe4cb31a3d0b30c6ff70d19daa353d, registry revision 23, and issue #41 polled. Wave03 S082 delivered; S083 remains unregistered. W03 ACKed the S087 context request: separate validated AggregateQueryPlan/Result pairs per period, with exact plans caller-owned; currency conversion remains typed S082 caller input. W04 ACK sent 7450359891. S089 native Windows publisher work is active; agent reports one inadvertent git diff --check invocation with no output, no product tests/analyzer/formatter/build.",
+      "observed_at": "2026-12-06T05:05:07+02:00",
+      "latest_progress": "Fresh main 9f7427d1, both reports, directives a89833860afe4cb31a3d0b30c6ff70d19daa353d, registry revision 23, and issue #41 polled. Wave03 S082 delivered; S083 guard/service remain local/integration. W03 ACKed S087 context; coordinator is adapting typed plan/result plus caller-owned S082 conversion. S089 Windows MoveFileW source draft 84b17f16 reviewed; follow-up C++ include/path validation assigned. Agent disclosed one incidental git diff --check with no output.",
       "task_ar": "أضيف عقد سياق typed للفترة والمقارنة والتحويل إلى S087، مع انتظار عقد صفوف التفاصيل المطلوب لـS084.",
       "assignment_at": "2026-12-06T05:00:58+02:00"
     },
@@ -69,28 +69,22 @@
       {
         "slot": 2,
         "id": "/root/w04_preflight_reports",
-        "status": "ACTIVE",
-        "task_id": "W04-S089-WIN-NOREPLACE-008",
+        "status": "WAITING",
+        "task_id": "W04-S089-WIN-HEADER-010",
         "attempt": 1,
         "stage": "089",
-        "assignment_at": "2026-12-06T04:49:24+02:00",
-        "started_at": "2026-12-06T04:49:40+02:00",
+        "assignment_at": "2026-12-06T05:05:07+02:00",
+        "started_at": null,
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T05:02:58+02:00",
+        "observed_at": "2026-12-06T05:05:07+02:00",
         "worktree": "/workspace/Ventio-W04-s089-atomic",
         "branch": "wave04-s089-atomic",
-        "task_ar": "بانتظار بدء تنفيذ نشر Windows ذري يمنع استبدال الوجهة عبر MoveFileW.",
-        "latest_progress": "Native Windows MoveFileW/method-channel changes are now reported in the seven claimed paths; source-only review underway. Worker separately disclosed one inadvertent `git diff --check` with no output; no product checks were run.",
+        "task_ar": "يضيف ترويسة StandardMethodCodec صريحة ويتحقق من مسارات UTF-8 قبل MoveFileW؛ بلا فحوص.",
+        "latest_progress": "Previous native publisher draft 84b17f16 source-reviewed; coordinator assigned a minimal include/path validation correction on the already reserved native source path. No checks.",
         "owned_paths": [
-          "packages/ventio_native_client/windows/runner/flutter_window.cpp",
-          "packages/ventio_native_client/windows/runner/flutter_window.h",
-          "packages/ventio_native_client/windows/runner/CMakeLists.txt",
-          "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.cpp",
-          "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.h",
-          "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
-          "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
+          "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.cpp"
         ]
       },
       {
@@ -178,10 +172,10 @@
     ],
     "observation_kind": "COORDINATOR_DELIVERY_REVIEW_HEARTBEAT",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T05:02:58+02:00",
+    "observed_at": "2026-12-06T05:05:07+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T05:02:58+02:00",
+      "checked_at": "2026-12-06T05:05:07+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450359891",
       "open_requests": [
         {
@@ -270,8 +264,8 @@
     {
       "stage_id": "089",
       "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T05:02:58+02:00",
-      "detail": "Windows native no-replace publisher/method channel now authored locally on reserved paths; review pending. Worker disclosed one accidental git diff --check (no output), no product tests/analyzer/formatter/build. S084/S085 prereqs absent."
+      "updated_at": "2026-12-06T05:05:07+02:00",
+      "detail": "Windows no-replace adapter draft 84b17f16 source-reviewed; minimal C++ include/path validation correction is assigned. No Windows compile/runtime or product tests run; S084/S085 prerequisites remain undelivered."
     },
     {
       "stage_id": "095",
@@ -1226,10 +1220,10 @@
       "agent_id": "/root/w04_preflight_reports",
       "assignment_at": "2026-12-06T04:49:24+02:00",
       "start_at": null,
-      "delivery_at": null,
-      "review_at": null,
+      "delivery_at": "2026-12-06T05:02:43+02:00",
+      "review_at": "2026-12-06T05:05:07+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T05:02:58+02:00",
+      "observed_at": "2026-12-06T05:05:07+02:00",
       "base_sha": "db8f1049561c3179cfc86815e8794d364fd17399",
       "worktree": "/workspace/Ventio-W04-s089-atomic",
       "owned_paths": [
@@ -1241,8 +1235,14 @@
         "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
         "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
       ],
-      "disposition": "IMPLEMENTING_SOURCE_REVIEW_ACTIVE",
-      "detail": "Implementing native MoveFileW no-replace publisher via injected Dart platform seam. Agent reports one inadvertent git diff --check with no output; no product tests, analyzer, formatter or build run. Await source refs/review."
+      "disposition": "DELIVERED_LOCAL_SOURCE_REVIEW_PASS_WINDOWS_ONLY",
+      "detail": "Source review passed for Windows MoveFileW no-replace method channel, typed Dart bridge, temp cleanup and authored handoff success/failure tests. Linux/macOS remain rename-only and no-clobber is not claimed there. Windows compile/runtime unverified. Agent reported one accidental git diff --check (no output); no product tests/analyzer/formatter/build.",
+      "delivery_sha": "84b17f16413d7869be9e50cf535b06fd422e26dc",
+      "delivery_tree": "de139d9383cd067422b09286f9e38e09fe07fb5e",
+      "source_path": "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
+      "source_sha": "7b19b68d6a1721772c700c2bde906cf56630a4ab",
+      "test_source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+      "test_source_sha": "6065da210839fecc0647a1db3ff8d678e5df6a99"
     },
     {
       "task_id": "W04-S084-CONTRACT-MAP-004",
@@ -1306,6 +1306,25 @@
       ],
       "disposition": "ACTIVE",
       "detail": "Adapt S087 to caller-owned typed AggregateQueryPlan/Result context for distinct periods and explicit S082 CurrencyRateSnapshot/ConversionResult. Use only reserved KPI source/test paths; no checks."
+    },
+    {
+      "task_id": "W04-S089-WIN-HEADER-010",
+      "attempt": 1,
+      "stage_id": "089",
+      "agent_id": "/root/w04_preflight_reports",
+      "assignment_at": "2026-12-06T05:05:07+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T05:05:07+02:00",
+      "base_sha": "9f7427d1963d9318eb66e1bef3237a63509febe8",
+      "worktree": "/workspace/Ventio-W04-s089-atomic",
+      "owned_paths": [
+        "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.cpp"
+      ],
+      "disposition": "ASSIGNED_AWAITING_WORKER_START",
+      "detail": "Add direct include for StandardMethodCodec and reject embedded NUL path bytes before Win32 MoveFileW. Only the already-reserved C++ adapter path; no compile/tests/other checks."
     }
   ],
   "stage_times": {
@@ -1364,6 +1383,14 @@
       "started_at": "2026-12-06T04:55:05+02:00",
       "ended_at": "2026-12-06T04:55:54+02:00",
       "duration_seconds": 49
+    },
+    "S089-WIN-NOREPLACE-008": {
+      "stage_id": "089",
+      "task_id": "W04-S089-WIN-NOREPLACE-008",
+      "agent_id": "/root/w04_preflight_reports",
+      "started_at": "2026-12-06T04:49:40+02:00",
+      "ended_at": "2026-12-06T05:02:43+02:00",
+      "duration_seconds": 783
     }
   },
   "interruptions": [
@@ -1692,6 +1719,28 @@
         "source_sha": "2cc0c76ca03369891891bce09a49d90c9526cdca",
         "source_ref": "git:4aeec78ec3233963c9751000821fe68bb8fd70f3/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
         "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S089-WIN-HANDOFF-01",
+        "key": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart::S089-WINDOWS-PUBLISH hands source and destination to native code",
+        "stage_id": "089",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "test_name": "S089-WINDOWS-PUBLISH hands source and destination to native code",
+        "source_sha": "6065da210839fecc0647a1db3ff8d678e5df6a99",
+        "source_ref": "git:84b17f16413d7869be9e50cf535b06fd422e26dc/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S089-WIN-ERROR-02",
+        "key": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart::S089-WINDOWS-PUBLISH maps native failure and cleans the source temp",
+        "stage_id": "089",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "test_name": "S089-WINDOWS-PUBLISH maps native failure and cleans the source temp",
+        "source_sha": "6065da210839fecc0647a1db3ff8d678e5df6a99",
+        "source_ref": "git:84b17f16413d7869be9e50cf535b06fd422e26dc/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "new_or_materially_updated": true
       }
     ]
   },
@@ -1863,6 +1912,14 @@
         "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.h",
         "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
         "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
+      ],
+      "state": "ACTIVE"
+    },
+    {
+      "task_id": "W04-S089-WIN-HEADER-010",
+      "stage_id": "089",
+      "paths": [
+        "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.cpp"
       ],
       "state": "ACTIVE"
     }
