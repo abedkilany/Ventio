@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T04:53:33+02:00",
+  "updated_at": "2026-12-06T04:54:52+02:00",
   "candidate": {
-    "sha": "d351ed75c813f47ff603e47825b2e855b92c15e5",
-    "tree": "b756f80cbf86cd9eaba4009edbb039a5fb3195c0"
+    "sha": "002f4067d4bcc4754e8c64ce699fa1c00f2f37ff",
+    "tree": "b3424c5a018744b140e1986630277babe2746461"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "d351ed75c813f47ff603e47825b2e855b92c15e5",
-    "candidate_tree": "b756f80cbf86cd9eaba4009edbb039a5fb3195c0",
+    "candidate_sha": "002f4067d4bcc4754e8c64ce699fa1c00f2f37ff",
+    "candidate_tree": "b3424c5a018744b140e1986630277babe2746461",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:53:33+02:00",
+    "as_of": "2026-12-06T04:54:52+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T04:51:33+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:53:33+02:00",
-      "latest_progress": "Fresh main d351ed75, both reports, directives a89833860afe4cb31a3d0b30c6ff70d19daa353d, registry revision 23 and issue #41 polled. Wave03 S082 integrated at e4affd62; S083 still being implemented. S087 local commit d73e99b8/source-review complete; stage blocked pending S083/S084; tests NOT_RUN.",
+      "observed_at": "2026-12-06T04:54:52+02:00",
+      "latest_progress": "Fresh main 002f4067, both checkpoints, directive blob a8983386, registry rev23 and issue #41 read. W03 reports S082 delivered and local S083 target validation guard 6cff0a8a; no S083 event yet. Coordinator S087 local source/test commit d73e99b8, source-reviewed, prerequisites pending. Assigning S095 add-denial regression test on existing reserved panel-test path.",
       "task_ar": "أعدّ خريطة عقد S084 واختباراته مع انتظار تسليم S083.",
       "assignment_at": "2026-12-06T04:51:33+02:00"
     },
@@ -45,20 +45,20 @@
       {
         "slot": 1,
         "id": "/root/w04_preflight_s095",
-        "status": "DONE",
-        "task_id": "W04-S095-PANEL-ERRORS-007",
+        "status": "WAITING",
+        "task_id": "W04-S095-ADD-DENIAL-008",
         "attempt": 1,
         "stage": "095",
-        "assignment_at": "2026-12-06T04:27:31+02:00",
-        "started_at": "2026-12-06T04:27:31+02:00",
+        "assignment_at": "2026-12-06T04:54:52+02:00",
+        "started_at": null,
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:30:01+02:00",
+        "observed_at": "2026-12-06T04:54:52+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
-        "task_ar": "سلّم اختبارات رسائل الأخطاء العامة ومنع الاستدعاءات بعد الرفض.",
-        "latest_progress": "S095 panel failure/denial test cases delivered locally in 3a053c19/tree a804a037, 2m18s; source-reviewed. No checks.",
+        "task_ar": "يضيف اختبار رفض إضافة تعليق برسالة عامة ويحافظ على النص دون استدعاءات إضافية.",
+        "latest_progress": "Assigned on the already reserved S095 panel test path; waiting for actual worker start.",
         "owned_paths": [
           "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
         ],
@@ -125,7 +125,7 @@
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
     "current_summary_ar": "S082 سُلّمت في Wave03؛ إجمالي التسليم 76/99 والاعتماد 55/99. S087 مكتوبة محلياً، وبقية مراحل التقارير تنتظر S083/S084.",
-    "next_step_ar": "إكمال مراجعة واجهة S083 ثم متابعة S084، ومراجعة تنفيذ Windows دون استبدال للوجهة في S089.",
+    "next_step_ar": "مراجعة S083 ونتيجة الطلب في S095، ومتابعة S089 محول Windows؛ استئناف S084 عند تسليم S083.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -176,10 +176,10 @@
     ],
     "observation_kind": "COORDINATOR_DELIVERY_REVIEW_HEARTBEAT",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T04:53:33+02:00",
+    "observed_at": "2026-12-06T04:54:52+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:53:33+02:00",
+      "checked_at": "2026-12-06T04:54:52+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449942726",
       "open_requests": [
         {
@@ -1245,6 +1245,25 @@
       ],
       "disposition": "ACTIVE_WAITING_S083_STABLE_RESULT_CONTRACT",
       "detail": "Read-only contract map and test planning; no S084 shared model edit while S083 lacks delivery."
+    },
+    {
+      "task_id": "W04-S095-ADD-DENIAL-008",
+      "attempt": 1,
+      "stage_id": "095",
+      "agent_id": "/root/w04_preflight_s095",
+      "assignment_at": "2026-12-06T04:54:52+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T04:54:52+02:00",
+      "base_sha": "002f4067d4bcc4754e8c64ce699fa1c00f2f37ff",
+      "worktree": "/workspace/Ventio-W04-s095-s098",
+      "owned_paths": [
+        "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
+      ],
+      "disposition": "ASSIGNED_AWAITING_START",
+      "detail": "Add one denied-add callback case asserting generic feedback and plain text retention; no source edits, no checks. Existing panel test path claim remains active."
     }
   ],
   "stage_times": {
