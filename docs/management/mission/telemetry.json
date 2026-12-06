@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T03:13:01+02:00",
+  "updated_at": "2026-12-06T03:18:49+02:00",
   "candidate": {
     "sha": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
     "tree": "0a500688d90a4595153e675cb63ccc3e8499991e"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T03:13:01+02:00",
+    "as_of": "2026-12-06T03:18:49+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,7 +36,7 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T03:13:01+02:00",
+      "observed_at": "2026-12-06T03:18:49+02:00",
       "latest_progress": "Acknowledged D-PAR-004 (LEAD_DIRECTIVES SHA 6cc31c4d); polled issue #41, only Lead activation comment present, then posted Wave03 ACK at https://github.com/abedkilany/Ventio/issues/41#issuecomment-7448989932. Waiting for Wave04's first S083 request; continue independent work. D-PAR-003 queue/roster remains current.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
       "owned_paths": [
@@ -61,8 +61,8 @@
       {
         "slot": 1,
         "id": "/root/wave03_preflight_a",
-        "status": "ACTIVE",
-        "task_id": "W03-S078-S079-HANDOFF-001",
+        "status": "WAITING",
+        "task_id": "W03-S078-S079-INTEGRATION-REVIEW-001",
         "attempt": 1,
         "stage": "078",
         "started_at": null,
@@ -70,11 +70,11 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:12:15+02:00",
+        "observed_at": "2026-12-06T03:18:49+02:00",
         "task_ar": "سلّم S078/S079 محلياً؛ الاختبارات لم تُشغّل، والربط المركزي متبقٍ.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "Foreground runner follow-up delivered locally at c27e77c3 (S078-FG01/02/04/05, S079-FG03 all NOT_RUN). New read-only integration handoff task starts after claim update; exact actual start pending agent heartbeat.",
+        "latest_progress": "S078/S079 integration handoff delivered read-only at 03:11:25+02. New review-preparation task waits for Coordinator's fresh-main migration/foreground integration candidate; no shared files edited.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/jobs/**",
           "packages/ventio_native_client/test/jobs/**"
@@ -85,18 +85,18 @@
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
-        "status": "ACTIVE",
-        "task_id": "W03-S082-S083-NATIVE-001",
+        "status": "WAITING",
+        "task_id": "W03-S082-STORE-ADAPTER-HANDOFF-001",
         "attempt": 1,
         "stage": "082",
-        "started_at": "2026-12-06T03:03:00+02:00",
+        "started_at": null,
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:09:12+02:00",
+        "observed_at": "2026-12-06T03:18:49+02:00",
         "task_ar": "تم دمج عقود S082/S083؛ الربط التشغيلي والتدقيق التاريخي قيد الاستكمال.",
-        "latest_progress": "Distinct native integration follow-up; writes only S082/S083 services/tests and exact Core metadata/report/extension claims. Store/composition integration remains with Coordinator.",
+        "latest_progress": "S082/S083 native source delivered at 405d9175; S083 API handoff complete. New read-only S082 store-adapter handoff assigned, awaiting actual worker start. Store/composition paths remain Coordinator-owned.",
         "owned_paths": [
           "packages/ventio_core/lib/src/multiple_currencies.dart",
           "packages/ventio_core/test/stage082_multiple_currencies_test.dart",
@@ -110,16 +110,16 @@
         "slot": 3,
         "id": "/root/wave03_preflight_c",
         "status": "WAITING",
-        "task_id": "W03-S080-DEEPLINK-001",
+        "task_id": "W03-S081-PREREQ-WAIT-001",
         "attempt": 1,
-        "stage": "080",
+        "stage": "081",
         "started_at": null,
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:12:15+02:00",
-        "latest_progress": "New S080 follow-up assigned to add safe getTask(taskId) for S081 deep-link use; waiting for claim ownership update acknowledgement before editing. S081 implementation remains gated on S079/S080 registry delivery events.",
+        "observed_at": "2026-12-06T03:18:49+02:00",
+        "latest_progress": "S080 getTask follow-up delivered at 74be6274; stage S081 remains blocked until canonical registry events for S079 and S080 appear on main. No S081 source changes.",
         "task_ar": "استأنف S080 في مساحة مستقلة؛ S081 ينتظر عقد المجدول.",
         "worktree": "/workspace/w03-s080-s081",
         "branch": "wave03-s080-s081",
@@ -131,8 +131,8 @@
       "status": "NONE",
       "message_ar": "D-PAR-003 resolved internal coordination; no owner decision required."
     },
-    "current_summary_ar": "أُقرّ D-PAR-004 ونُشر ACK Wave03 في issue #41؛ فُحصت التعليقات حتى 03:12:41+02 ولم يصل طلب من Wave04 بعد. تستمر الأعمال المستقلة حسب طابور D-PAR-003، وجميع الفحوص NOT_RUN.",
-    "next_step_ar": "استلام handoffs وتكامل ترحيل/foreground ثم تسليم 078 و079؛ دمج follow-up S080 ثم فتح S081 عند تحقق السجل؛ استقبال خدمات العملة/التجميع ومراجعتها.",
+    "current_summary_ar": "أُقرّ D-PAR-005 وأجبت Wave04 مباشرة على طلبي S083 وS095/S098 في #41. تسليمات محلية جديدة: S080 getTask عند 74be6274 وS082/S083 native عند 405d9175؛ لم تُسجل تسليمات رسمية. S078/S079 تكامل المنسق مستمر، وS081 ينتظر أحداث السجل.",
+    "next_step_ar": "إكمال تكامل 078/079 على main، ثم تسجيلهما؛ مراجعة/تكامل S080 وتسجيله؛ فتح S081 بعد تحقق 079/080. تطبيق handoffs المسارات المشتركة حسب ترتيب D-PAR-003.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -163,6 +163,12 @@
         "observed_sha": "6cc31c4d97a4f8898a26f944d584dab0906135b6",
         "observed_at": "2026-12-06T03:13:01+02:00",
         "disposition": "ACKNOWLEDGED_AND_EXECUTING"
+      },
+      {
+        "directive_id": "D-PAR-005",
+        "observed_sha": "a89833860afe4cb31a3d0b30c6ff70d19daa353d",
+        "observed_at": "2026-12-06T03:18:49+02:00",
+        "disposition": "ACKNOWLEDGED_AND_EXECUTING"
       }
     ],
     "observation_kind": "COORDINATOR_CROSS_TEAM_PATH_CLAIMS",
@@ -174,9 +180,24 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T03:13:01+02:00",
-      "open_requests": [],
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7448989932"
+      "checked_at": "2026-12-06T03:18:49+02:00",
+      "open_requests": [
+        {
+          "id": "W04-S083-001",
+          "from": "Wave04",
+          "to": "Wave03",
+          "status": "ACKNOWLEDGED",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449026724"
+        },
+        {
+          "id": "W04-S095-S098-STORE-001",
+          "from": "Wave04",
+          "to": "Wave03",
+          "status": "ACKNOWLEDGED",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449047248"
+        }
+      ],
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449047248"
     }
   },
   "stage_status": [
@@ -555,7 +576,7 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T03:12:15+02:00",
+      "observed_at": "2026-12-06T03:18:49+02:00",
       "base_sha": "30537ba79e8747584e1292d3592fc651389ce589",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/notifications/**",
@@ -570,10 +591,10 @@
       "agent_id": "/root/wave03_preflight_c",
       "assignment_at": "2026-12-06T03:12:15+02:00",
       "start_at": null,
-      "delivery_at": null,
+      "delivery_at": "2026-12-06T03:14:16+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T03:12:15+02:00",
+      "observed_at": "2026-12-06T03:18:49+02:00",
       "base_sha": "30537ba79e8747584e1292d3592fc651389ce589",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/tasks/local_task_repository.dart",
@@ -581,7 +602,100 @@
         "packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart"
       ],
       "claim_ref": "W03-S080-001",
+      "disposition": "SOURCE_DELIVERED_REVIEW_PENDING_NOT_RUN",
+      "delivery_sha": "74be62748905b7a7288ae681e7f14b323d7974a4"
+    },
+    {
+      "task_id": "W03-S078-S079-HANDOFF-001",
+      "attempt": 1,
+      "stage_id": "078",
+      "agent_id": "/root/wave03_preflight_a",
+      "assignment_at": null,
+      "start_at": "2026-12-06T03:11:25+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T03:18:49+02:00",
+      "base_sha": "30537ba79e8747584e1292d3592fc651389ce589",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/jobs/**"
+      ],
+      "claim_ref": "W03-S078-S079-001",
+      "disposition": "HANDOFF_COMPLETE"
+    },
+    {
+      "task_id": "W03-S083-HANDOFF-001",
+      "attempt": 1,
+      "stage_id": "083",
+      "agent_id": "/root/wave03_preflight_b",
+      "assignment_at": null,
+      "start_at": "2026-12-06T03:14:25+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T03:18:49+02:00",
+      "base_sha": "405d9175a7a759ce7159b70d120885c0246459ac",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart"
+      ],
+      "claim_ref": "W03-S082-S083-NATIVE-001",
+      "disposition": "HANDOFF_COMPLETE"
+    },
+    {
+      "task_id": "W03-S078-S079-INTEGRATION-REVIEW-001",
+      "attempt": 1,
+      "stage_id": "078",
+      "agent_id": "/root/wave03_preflight_a",
+      "assignment_at": "2026-12-06T03:18:49+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T03:18:49+02:00",
+      "base_sha": "30537ba79e8747584e1292d3592fc651389ce589",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/jobs/**",
+        "packages/ventio_native_client/test/jobs/**"
+      ],
+      "claim_ref": "W03-S078-S079-001",
+      "disposition": "WAITING_FOR_COORDINATOR_INTEGRATION_CANDIDATE"
+    },
+    {
+      "task_id": "W03-S082-STORE-ADAPTER-HANDOFF-001",
+      "attempt": 1,
+      "stage_id": "082",
+      "agent_id": "/root/wave03_preflight_b",
+      "assignment_at": "2026-12-06T03:18:49+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T03:18:49+02:00",
+      "base_sha": "405d9175a7a759ce7159b70d120885c0246459ac",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/records/local_multiple_currency_service.dart"
+      ],
+      "claim_ref": "W03-S082-S083-NATIVE-001",
       "disposition": "ASSIGNED_AWAITING_START"
+    },
+    {
+      "task_id": "W03-S081-PREREQ-WAIT-001",
+      "attempt": 1,
+      "stage_id": "081",
+      "agent_id": "/root/wave03_preflight_c",
+      "assignment_at": "2026-12-06T03:18:49+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T03:18:49+02:00",
+      "base_sha": "main",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/notifications/**",
+        "packages/ventio_native_client/test/notifications/**"
+      ],
+      "claim_ref": "W03-S081-001",
+      "disposition": "WAITING_FOR_079_080_REGISTRY_EVENTS"
     }
   ],
   "stage_times": {},
@@ -597,6 +711,16 @@
       "ended_at": "2026-12-06T02:24:56+02:00",
       "observed_at": "2026-12-06T02:24:56+02:00",
       "evidence": "Worker confirmed no edits; separate clean worktree /workspace/w03-s080-s081 at 6922648c7f1d90fb7e390172cdc2902cae04aa1a; assignment resumed."
+    },
+    {
+      "id": "W03-I002",
+      "scope": "Wave03 manager communication cadence",
+      "category": "CHECKPOINT_GAP",
+      "reason": "D-PAR-005 reduced the cadence to 180 seconds; the first checkpoint after acknowledgement was posted after the new limit while the manager replied to Wave04 handoffs. This records a communication gap only; work and path ownership continued.",
+      "started_at": "2026-12-06T03:16:02+02:00",
+      "ended_at": "2026-12-06T03:18:49+02:00",
+      "observed_at": "2026-12-06T03:18:49+02:00",
+      "evidence": "Previous checkpoint 2026-12-06T03:13:01+02:00; D-PAR-005 observed and acknowledged at issue #41; replies to W04-S083-001 and W04-S095-S098-STORE-001 posted before this checkpoint."
     }
   ],
   "test_source_inventory": {
