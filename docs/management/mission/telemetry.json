@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T08:20:34+02:00",
+  "updated_at": "2026-12-06T08:22:14+02:00",
   "candidate": {
     "sha": "998d935acb8880209fdcdfebd97280a46b83fc58",
     "tree": "7738fd8d85c113d2ec28e920e10d01695ff9307a"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T08:20:34+02:00",
+    "as_of": "2026-12-06T08:22:14+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T08:12:43+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T08:20:34+02:00",
-      "latest_progress": "Fresh main remains at 02d95f32, containing the reviewed S084 correction handoff and released exact paths; registry revision 24. Re-read current Lead directives, Wave04 checkpoint, and issue #41; no Lead decision or Wave04 review reply has arrived. Asked Worker C for read-only S080 adapter-path mapping; no source/checks executed.",
+      "observed_at": "2026-12-06T08:22:14+02:00",
+      "latest_progress": "Worker C finished a read-only S080 integration map at 08:21:48: only a new record-target access adapter/test pair is disjoint and safe. Workflow targets must fail closed until a live native workflow-instance resolver exists. Refreshed main/directives/Wave04 checkpoint/registry/inbox at 08:22:14; no Lead/Wave04 reply. Reserved only the new adapter/test paths; store/composition paths remain claimed.",
       "task_ar": "إصلاح projection للحقول المعلنة ومطابقة appliedFilters، وإضافة حالات انحدار للمسارات المحجوزة؛ فحص إعادة حل read mask بعد الحوار. دون تشغيل.",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/tasks/local_task_models.dart",
@@ -93,7 +93,7 @@
         "slot": 3,
         "id": "/root/wave03_preflight_c",
         "status": "WAITING",
-        "task_id": "W03-S080-TASK-SOURCE-REBASE-071",
+        "task_id": "W03-S080-TARGET-ACCESS-ADAPTER-054",
         "attempt": 1,
         "stage": "080",
         "started_at": "2026-12-06T08:00:27+02:00",
@@ -101,9 +101,9 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:08:10+02:00",
+        "observed_at": "2026-12-06T08:22:14+02:00",
         "latest_progress": "مكوّنات S080 native 4-file baseline integrated, commit deabf852. No checks.",
-        "task_ar": "كتابة تصحيح adapter الإنتاجي واختبار LocalExtensionStore.tasks على المسارين المحجوزين؛ workflow target يعتمد S076.",
+        "task_ar": "تنفيذ محول S080 مستقل للتحقق من الوصول إلى record targets ضمن executor والسياسة الحالية؛ workflow targets ترفض بأمان. كتابة اختبارات مصدرية فقط.",
         "worktree": "/workspace/w03-s080-s081",
         "branch": "wave03-s080-s081",
         "delivery_at": "2026-12-06T06:47:58+02:00",
@@ -121,8 +121,8 @@
       "requested_at": "2026-12-06T07:47:16+02:00",
       "message_ar": "ما زالت قرارات Lead الثلاثة بشأن S076/S077/S078 مفتوحة، وأضيف طلب قرار توافق validator للحدث append-only 24 حتى يمكن تشغيل dashboard workflow. يواصل الفريق العمل المستقل."
     },
-    "current_summary_ar": "حالة main الحالية 02d95f32؛ أُدمج handoff إصلاح S084 وسُجلت المراجع والمسارات المحررة. لم يصل قرار Lead أو رد مراجعة Wave04 بعد. يراجع العامل C مسار محول S080 قراءةً فقط لتحديد عمل مستقل آمن. السجل 24 حدثاً؛ موجة W03 سجلت 2/8، الإجمالي 77/99، والاعتماد 55/99.",
-    "next_step_ar": "استمرار مراجعة/تنفيذ مسار S080 بعد تحديد adapter/path آمن، مع عدم تجاوز متطلبات S076 وS078 السابقة؛ إعادة فحص قرار Lead وطلب Wave04 في دورة التواصل التالية.",
+    "current_summary_ar": "العامل C أكمل خريطة S080؛ مسارا adapter واختباره جديدان ومنفصلان ويمكن تنفيذهما دون لمس مسارات التخزين المحجوزة. حُجز المساران في checkpoint على أساس main 8e5718cd، بانتظار إقرار بدء العامل. S080 يبقى بلا تسليم لحين تحقق تبعيات S076/S078. لا رد من Lead أو Wave04.",
+    "next_step_ar": "انتظار إقرار العامل C ثم مراجعة محول record target واختباراته المصدرية. يظل Workflow target fail-closed. لا تشغيل اختبارات/بناء/تحقق؛ لا تسليم S080 قبل أحداث التبعيات في السجل.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -170,7 +170,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T08:20:34+02:00",
+      "checked_at": "2026-12-06T08:22:14+02:00",
       "open_requests": [
         {
           "id": "W03-S084-PROJECTION-SIGNATURE-040",
@@ -808,8 +808,8 @@
     {
       "stage_id": "080",
       "status": "BLOCKED",
-      "updated_at": "2026-12-06T08:08:10+02:00",
-      "detail": "Partial native models/repository/service/repository tests integrated at deabf852. A review passed the 4 files; 12 source cases are in canonical inventory as NOT_RUN. Store/composition/target-adapter/migration, UI, and hard S076/S078 prerequisites remain. No S080 delivery."
+      "updated_at": "2026-12-06T08:22:14+02:00",
+      "detail": "S076/S078 remain hard canonical prerequisites for S080 delivery. A bounded independent implementation slice is authorized on newly reserved adapter/test paths only; composition paths remain separately claimed. Tests NOT_RUN."
     },
     {
       "stage_id": "081",
@@ -2589,6 +2589,25 @@
       "duration_seconds": 30,
       "disposition": "SOURCE_REVIEW_PASSED_NO_DEFECT",
       "evidence": "Reviewed exact projection/page/test paths in candidate 998d935acb8880209fdcdfebd97280a46b83fc58; confirmed missing-field rejection, exact appliedFilters comparison, mask refresh and PAGE06–08 coverage. No checks run; tests NOT_RUN."
+    },
+    {
+      "task_id": "W03-S080-TARGET-ACCESS-ADAPTER-054",
+      "attempt": 1,
+      "stage_id": "080",
+      "agent_id": "/root/wave03_preflight_c",
+      "assignment_at": "2026-12-06T08:22:14+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T08:22:14+02:00",
+      "base_sha": "8e5718cd4977422eb0b0e707494ebb83134048d8",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/tasks/local_task_target_access_adapter.dart",
+        "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart"
+      ],
+      "disposition": "ASSIGNED_WAITING_FOR_WORKER_ACK",
+      "evidence": "Fresh main 8e5718cd, current Wave03/Wave04 path claims and issue #41 checked. C read-only mapping 08:19:47–08:21:48+02 identified new disjoint adapter/test files as safe. Workflow target remains fail-closed; S080 delivery awaits S076/S078 registry events."
     }
   ],
   "stage_times": {},
@@ -3774,6 +3793,15 @@
         "packages/ventio_core/lib/src/extension_bundle.dart"
       ],
       "state": "RELEASED"
+    },
+    {
+      "task_id": "W03-S080-TARGET-ACCESS-ADAPTER-054",
+      "stage_id": "080",
+      "paths": [
+        "packages/ventio_native_client/lib/src/tasks/local_task_target_access_adapter.dart",
+        "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart"
+      ],
+      "state": "ACTIVE"
     }
   ],
   "test_inventory_summary": {
