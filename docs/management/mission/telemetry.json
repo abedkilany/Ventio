@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T03:58:01+02:00",
+  "updated_at": "2026-12-06T03:59:18+02:00",
   "candidate": {
     "sha": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
     "tree": "0a500688d90a4595153e675cb63ccc3e8499991e"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T03:58:01+02:00",
+    "as_of": "2026-12-06T03:59:18+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T03:58:01+02:00",
-      "latest_progress": "Fresh directives, both team checkpoint, registry, and issue #41 read before follow-up assignments. Local source bundle 27465e63 remains unpublished. Three workers assigned disjoint review/implementation follow-ups; no tests/builds/checks run.",
+      "observed_at": "2026-12-06T03:59:18+02:00",
+      "latest_progress": "Worker A source review found S079 SCH07 cancellation bug: one-time schedule is marked COMPLETED when enqueued, but cancel() only accepts ACTIVE/PAUSED and therefore cannot cancel its pending job. Worker A is implementing the exact-path fix/test in an isolated worktree; no tests run.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -71,11 +71,11 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:58:01+02:00",
+        "observed_at": "2026-12-06T03:59:18+02:00",
         "task_ar": "مراجعة مصدر الطوابير والجدولة وعامل التنفيذ؛ الاختبارات NOT_RUN.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "Started read-only source review against assigned roadmap criteria; no checks run.",
+        "latest_progress": "Review identified S079 one-time cancellation state mismatch (SCH07); implementing source/test correction in isolated worktree, NOT_RUN.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/jobs/local_job_queue.dart",
           "packages/ventio_native_client/lib/src/jobs/local_job_worker.dart",
@@ -140,8 +140,8 @@
       "status": "NONE",
       "message_ar": "لا قرار مطلوب؛ لا تزال Wave04 handoff W04-S095-S098 acknowledged ومجدولة بعد عملية S078/S079 المشتركة."
     },
-    "current_summary_ar": "بدأ العمال الثلاثة المتابعات المعيّنة؛ مراجعتا S078/S079 وS080 جارٍتان، وتنفيذ دعم joins في S083 جارٍ بمساحة معزولة. لا اختبارات.",
-    "next_step_ar": "مراجعة تنفيذ الجداول والمهام والتجميع، معالجة فجوات المعايير، ثم دمج كل مرحلة مستقلة على main وتسجيلها منفردة دون فحوص.",
+    "current_summary_ar": "مراجعة S079 كشفت خللاً بإلغاء موعد لمرة واحدة بعد توليد المهمة؛ الإصلاح والاختبار المصدري قيد التنفيذ في مساحة العامل. جميع الفحوص NOT_RUN.",
+    "next_step_ar": "مراجعة الإصلاح عند تسليمه، ثم إعادة مراجعة بقية معايير S078/S079؛ لا دمج قبل استيفاء الإلغاء.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -975,7 +975,7 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T03:58:01+02:00",
+      "observed_at": "2026-12-06T03:59:18+02:00",
       "base_sha": "27465e63",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/jobs/local_job_queue.dart",
@@ -986,7 +986,7 @@
         "packages/ventio_native_client/test/jobs/stage079_local_job_scheduler_test.dart",
         "packages/ventio_native_client/test/jobs/stage078_079_foreground_runner_test.dart"
       ],
-      "disposition": "SOURCE_REVIEW_IN_PROGRESS"
+      "disposition": "BLOCKED_S079_SCH07_FIX_IN_PROGRESS"
     },
     {
       "task_id": "W03-S083-JOIN-PATHS-002",
