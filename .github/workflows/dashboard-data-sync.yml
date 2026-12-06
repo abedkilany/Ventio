@@ -92,16 +92,16 @@ jobs:
                 git fetch --no-tags --unshallow origin main
               fi
               report=$(git log -1 --format=%H HEAD -- docs/management/mission/telemetry.json)
-              candidate=$(python3 -c 'import json,re; b=json.load(open("docs/management/mission/telemetry.json"))["candidate"]["sha"]; assert re.fullmatch(r"[0-9a-f]{40}",b); print(b)')
-              tree=$(python3 -c 'import json,re; b=json.load(open("docs/management/mission/telemetry.json"))["candidate"]["tree"]; assert re.fullmatch(r"[0-9a-f]{40}",b); print(b)')
-              git merge-base --is-ancestor "$candidate" HEAD
-              test "$(git rev-parse "$candidate^{tree}")" = "$tree"
+              # Candidate verification is in the isolated primary projector.
             else
               echo "::error::Unknown reporting mode"
               exit 1
             fi
             python3 tools/progress/sync_report.py "$report"
             python3 tools/progress/parallel_projection.py
+            if [ "$mode" = MAIN_ACTIVE ]; then
+              candidate=$(python3 -c 'import json; print(json.load(open("tools/progress/progress-data.json"))["owner_view"]["telemetry"]["ledger"]["candidate"]["sha"])')
+            fi
             if [ -f tools/progress/parallel-wave.json ]; then candidate=$(git rev-parse HEAD); fi
             git fetch --no-tags --depth=1 origin ff05f26016d56b379de7cc1f6c048ce4f78a8a9e
             python3 tools/progress/vims.py --archive-ref HEAD --candidate-ref "$candidate"
