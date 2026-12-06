@@ -17,6 +17,7 @@ import '../platform/applications/local_ui_action_dispatcher.dart';
 import '../platform/attachments/local_record_attachment_service.dart';
 import '../platform/attachments/local_record_attachments_panel.dart';
 import 'local_record_comments_panel.dart';
+import 'stage096_internal_notes_panel.dart';
 import '../platform/localization/app_localization.dart';
 import 'dynamic_record_conflict_page.dart';
 import 'dynamic_record_form_page.dart';
@@ -1592,6 +1593,38 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
                   child: Padding(
                     padding: const EdgeInsets.all(20),
                     child: Text(_attachmentError!),
+                  ),
+                ),
+              if (commentTarget != null &&
+                  record.authorityState == 'LOCAL_ONLY' &&
+                  record.pendingCommandId == null &&
+                  record.documentStatus != 2 &&
+                  !record.isDeleted)
+                Stage096InternalNotesPanel(
+                  key: ValueKey(
+                    'record-internal-notes-${commentSession.userId}-${commentTarget.workspaceId}-${record.moduleId}-${record.docTypeName}-${record.recordId}-${widget.scope.organizationId}-${widget.scope.companyId}-${widget.scope.branchId}',
+                  ),
+                  loadNotes: () => widget.store.internalNotes.listNotes(
+                    target: commentTarget,
+                    visibilityScopeId: 'internal',
+                  ),
+                  addNote: (body) async {
+                    await widget.store.internalNotes.addNote(
+                      target: commentTarget,
+                      visibilityScopeId: 'internal',
+                      body: body,
+                    );
+                  },
+                  editNote: (noteId, body) async {
+                    await widget.store.internalNotes.editNote(
+                      target: commentTarget,
+                      noteId: noteId,
+                      body: body,
+                    );
+                  },
+                  deleteNote: (noteId) => widget.store.internalNotes.deleteNote(
+                    target: commentTarget,
+                    noteId: noteId,
                   ),
                 ),
               if (commentTarget != null &&

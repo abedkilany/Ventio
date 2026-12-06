@@ -18,6 +18,9 @@ const localOperationPermissionKeys = <String>{
   'platform.records.create',
   'platform.records.update',
   'platform.records.delete',
+  'platform.records.internal_notes.read',
+  'platform.records.internal_notes.manage',
+  'platform.records.internal_notes.export',
   'platform.extensions.read',
   'platform.extensions.manage',
 };

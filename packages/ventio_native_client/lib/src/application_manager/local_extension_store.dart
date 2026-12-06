@@ -35,6 +35,8 @@ import '../records/local_record_field_permissions_repository.dart';
 import '../records/local_record_revision_history_repository.dart';
 import '../records/local_record_comment_models.dart';
 import '../records/local_record_comment_repository.dart';
+import '../records/stage096_internal_note_repository.dart';
+import '../records/stage096_internal_note_models.dart';
 import '../records/local_data_mapping_executor.dart';
 import '../records/local_data_mapping_live_source_refresh.dart';
 import '../records/local_data_mapping_reference_binding_repository.dart';
@@ -94,6 +96,8 @@ export '../records/local_record_comment_models.dart'
         LocalRecordComment,
         LocalRecordCommentTarget,
         LocalRecordCommentHistoryEntry;
+export '../records/stage096_internal_note_models.dart'
+    show LocalInternalNote, LocalInternalNoteAuditEntry;
 export '../records/local_business_rule_models.dart'
     show
         LocalBusinessRuleRecordBinding,
@@ -350,6 +354,19 @@ class LocalExtensionStore
         identity: _identity,
         schema: _schemaReads,
         rowPermissions: _recordPermissions,
+      ),
+      clock: clock,
+      idGenerator: _identity.newLocalIdentityId,
+    );
+    _internalNotes = Stage096InternalNoteRepository(
+      transactions: _transactions,
+      authorization: _LocalInternalNoteAuthorizationAdapter(
+        identity: _identity,
+        recordAuthorization: _LocalRecordCommentAuthorizationAdapter(
+          identity: _identity,
+          schema: _schemaReads,
+          rowPermissions: _recordPermissions,
+        ),
       ),
       clock: clock,
       idGenerator: _identity.newLocalIdentityId,
@@ -638,6 +655,7 @@ class LocalExtensionStore
   late final LocalRecordPermissionsRepository _recordPermissions;
   late final LocalRecordFieldPermissionsRepository _recordFieldPermissions;
   late final LocalRecordCommentRepository _recordComments;
+  late final Stage096InternalNoteRepository _internalNotes;
   late final LocalRecordRevisionHistoryRepository _recordRevisionHistory;
   late final LocalGridPreferencesRepository _gridPreferences;
   late final LocalCalendarPreferencesRepository _calendarPreferences;
@@ -1790,6 +1808,7 @@ class LocalExtensionStore
   );
 
   LocalRecordCommentRepository get recordComments => _recordComments;
+  Stage096InternalNoteRepository get internalNotes => _internalNotes;
 
   Future<void> resetDocumentNumberSequence({
     required String moduleId,
@@ -2309,6 +2328,7 @@ class LocalExtensionStore
       await LocalScheduleService.createTable(transaction);
       await LocalTaskRepository.createTables(transaction);
       await LocalRecordCommentRepository.createSchema(transaction);
+      await Stage096InternalNoteRepository.createSchema(transaction);
     });
     return LocalExtensionStore._(
       database,
@@ -5969,6 +5989,111 @@ final class _LocalRecordCommentAuthorizationAdapter
         session.userId == actorUserId &&
         actorUserId == authorUserId &&
         const {'edit', 'delete'}.contains(operation);
+  }
+}
+
+final class _LocalInternalNoteAuthorizationAdapter
+    implements Stage096InternalNoteAuthorizationPort {
+  const _LocalInternalNoteAuthorizationAdapter({
+    required this.identity,
+    required this.recordAuthorization,
+  });
+
+  final LocalIdentityRepository identity;
+  final LocalRecordCommentAuthorizationPort recordAuthorization;
+
+  @override
+  Future<String> requireRecordAccess(
+    DatabaseExecutor executor,
+    LocalRecordCommentTarget target, {
+    required String operation,
+  }) => recordAuthorization.requireRecordAccess(
+    executor,
+    target,
+    operation: switch (operation) {
+      'note.read' || 'note.audit' || 'note.export' => 'comment.read',
+      'note.create' || 'note.edit' || 'note.delete' => 'comment.edit',
+      _ => throw const ExtensionStoreException(
+        'LOCAL_RECORD_PERMISSION_DENIED',
+        'Internal note access is denied.',
+      ),
+    },
+  );
+
+  Future<bool> _hasPermission(
+    DatabaseExecutor executor, {
+    required String permission,
+  }) async {
+    try {
+      await identity.requireLocalPermissionWithin(executor, permission);
+      return true;
+    } on ExtensionStoreException {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> mayViewInternalNotes(
+    DatabaseExecutor executor, {
+    required LocalRecordCommentTarget target,
+    required String actorUserId,
+    required String visibilityScopeId,
+    required String operation,
+  }) async {
+    final session = identity.authenticatedLocalSession;
+    final requiredPermission = switch (operation) {
+      'note.export' => 'platform.records.internal_notes.export',
+      'note.edit' || 'note.delete' =>
+        'platform.records.internal_notes.manage',
+      _ => 'platform.records.internal_notes.read',
+    };
+    return visibilityScopeId == 'internal' &&
+        session != null &&
+        session.workspaceId == target.workspaceId &&
+        session.userId == actorUserId &&
+        await _hasPermission(
+          executor,
+          permission: requiredPermission,
+        );
+  }
+
+  @override
+  Future<bool> mayWriteInternalNotes(
+    DatabaseExecutor executor, {
+    required LocalRecordCommentTarget target,
+    required String actorUserId,
+    required String visibilityScopeId,
+  }) async {
+    final session = identity.authenticatedLocalSession;
+    return visibilityScopeId == 'internal' &&
+        session != null &&
+        session.workspaceId == target.workspaceId &&
+        session.userId == actorUserId &&
+        await _hasPermission(
+          executor,
+          permission: 'platform.records.internal_notes.manage',
+        );
+  }
+
+  @override
+  Future<bool> mayManageInternalNote(
+    DatabaseExecutor executor, {
+    required LocalRecordCommentTarget target,
+    required String actorUserId,
+    required String authorUserId,
+    required String visibilityScopeId,
+    required String operation,
+  }) async {
+    final session = identity.authenticatedLocalSession;
+    return visibilityScopeId == 'internal' &&
+        session != null &&
+        session.workspaceId == target.workspaceId &&
+        session.userId == actorUserId &&
+        const {'edit', 'delete'}.contains(operation) &&
+        await _hasPermission(
+          executor,
+          permission: 'platform.records.internal_notes.manage',
+        );
   }
 }
 
