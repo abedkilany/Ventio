@@ -11,10 +11,10 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T09:38:48+02:00",
+  "updated_at": "2026-12-06T09:39:59+02:00",
   "candidate": {
-    "sha": "e839204b8403ce55c065d94bfc4ecd9dd16f114c",
-    "tree": "a2dc5ad56393ab5768bf8fcd65d44f80d33e0871"
+    "sha": "419962041f946fee10d09d16787abe1d684ac3b7",
+    "tree": "9698cf73520e744aca596568ec04f716027a6f82"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T09:38:48+02:00",
+    "as_of": "2026-12-06T09:39:59+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T09:38:48+02:00",
-      "latest_progress": "Fresh main e839204b8403ce55c065d94bfc4ecd9dd16f114c; B is actively authoring the reserved S075 event-bound API on four exact paths since 09:36:15 Beirut. A started independent read-only S078/S079 review of the five remaining job schema/worker/foreground paths at 09:38:48; C final S076/S077 review passed. Event-bound execution will use existing S075 runner/receipt, not the S072 workflow-transition port. Lead decision on condition result semantics still pending. Tests NOT_RUN.",
+      "observed_at": "2026-12-06T09:39:59+02:00",
+      "latest_progress": "Wave04 ACKed the exact S075 API and recognizes Wave03/B as sole writer; they will review immutable handoff after source delivery. Main is 419962041f946fee10d09d16787abe1d684ac3b7/9698cf73520e744aca596568ec04f716027a6f82. B is active on reserved paths; A independently reviews the remaining S078/S079 source. S076/S077 review passed but waits for S072 ports. Condition-result semantics remains a genuine Lead decision request. Tests NOT_RUN.",
       "task_ar": "أوصل مساري S076/S077 إلى واجهات S072 المعتمدة، وأراجع العقد الشرطي؛ الاختبارات غير مشغلة.",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/workflows/local_workflow_repository.dart",
@@ -184,21 +184,21 @@
     "observation_kind": "COORDINATOR_CROSS_TEAM_PATH_CLAIMS",
     "mission_activity": {
       "disposition": "IMPLEMENTATION_ACTIVE",
-      "latest_main": "e839204b8403ce55c065d94bfc4ecd9dd16f114c",
-      "candidate_sha": "e839204b8403ce55c065d94bfc4ecd9dd16f114c",
-      "published_issue_comment": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453763574",
+      "latest_main": "419962041f946fee10d09d16787abe1d684ac3b7",
+      "candidate_sha": "419962041f946fee10d09d16787abe1d684ac3b7",
+      "published_issue_comment": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453828962",
       "central_progress": "77/99",
       "accepted": "55/99",
-      "candidate_tree": "a2dc5ad56393ab5768bf8fcd65d44f80d33e0871"
+      "candidate_tree": "9698cf73520e744aca596568ec04f716027a6f82"
     },
     "selected_concurrency": 4,
     "candidate": {
-      "sha": "e839204b8403ce55c065d94bfc4ecd9dd16f114c",
-      "tree": "a2dc5ad56393ab5768bf8fcd65d44f80d33e0871"
+      "sha": "419962041f946fee10d09d16787abe1d684ac3b7",
+      "tree": "9698cf73520e744aca596568ec04f716027a6f82"
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T09:38:48+02:00",
+      "checked_at": "2026-12-06T09:39:59+02:00",
       "open_requests": [
         {
           "id": "W03-S084-PROJECTION-SIGNATURE-040",
@@ -289,8 +289,8 @@
           "id": "W03-S078-S075-EVENT-BOUND-HANDLER-076",
           "from": "Wave03",
           "to": "Wave04",
-          "status": "API_CONFIRMED_PATHS_RESERVED_START_ACK_PENDING",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453763574"
+          "status": "W04_ACK_SINGLE_WRITER_NO_W04_EDITS; B_IMPLEMENTING",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453803411"
         },
         {
           "id": "W04-S072-CONDITION-RESULT-SEMANTICS-001",
@@ -300,7 +300,7 @@
           "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453753846"
         }
       ],
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453802712"
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453828962"
     },
     "interruptions": [
       {
@@ -533,7 +533,7 @@
         "state": "ACTIVE"
       }
     ],
-    "observed_at": "2026-12-06T09:38:48+02:00",
+    "observed_at": "2026-12-06T09:39:59+02:00",
     "tasks": [
       {
         "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
