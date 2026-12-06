@@ -11,33 +11,33 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T05:45:26+02:00",
+  "updated_at": "2026-12-06T05:48:37+02:00",
   "candidate": {
-    "sha": "f66b0e3040b7618e674be2095cd3f40e417dd17e",
-    "tree": "3530e2c06c9e4f86fbff984e24686bf3565b2430"
+    "sha": "391c642bb8a9906015a6bc30a6fe1fe84cd7d40e",
+    "tree": "dc3459cf607f68482d5e505ad610dbb8141eaaf8"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "f66b0e3040b7618e674be2095cd3f40e417dd17e",
-    "candidate_tree": "3530e2c06c9e4f86fbff984e24686bf3565b2430",
+    "candidate_sha": "391c642bb8a9906015a6bc30a6fe1fe84cd7d40e",
+    "candidate_tree": "dc3459cf607f68482d5e505ad610dbb8141eaaf8",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T05:45:26+02:00",
+    "as_of": "2026-12-06T05:48:37+02:00",
     "manager": {
       "id": "/root",
-      "status": "ACTIVE",
+      "status": "WAITING",
       "task_id": "W04-S084-DETAIL-BUILDER-012",
       "attempt": 1,
       "stage": "084",
       "started_at": "2026-12-06T05:35:31+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T05:45:26+02:00",
-      "latest_progress": "Fresh main f66b0e30 and both checkpoints/issue #41 polled. Slot 2 reports S084 local builder now supports detail/summary selections and bounded count+7 sums; test source is authored NOT_RUN, but Core reportType/detailFields are not yet on main, so no saved-report integration. Slot 1 S088 review found null-filter UI/model mismatch and missing refresh/value/restart/role tests. Slot 3 S085 test draft delivered at 7aac1efb; source review requires a legacy no-reportType default case and confirmation of the chosen 32-field bound. No edits to W03 paths.",
+      "observed_at": "2026-12-06T05:48:37+02:00",
+      "latest_progress": "Fresh main 391c642b and issue #41 polled. S084 draft delivered locally at 451930d1/tree 57e27ba9 and source-reviewed: builder emits detail/summary metadata, bounded 1–32 fields and count+up-to-seven sums; detail projection retains row IDs and intersects declared/source-scalar/current-permitted fields. No tests run. S085 draft 7aac1efb reviewed; 32 field cap now queried from W03 at comment 7450978682; missing legacy omitted-reportType default case remains. S083 Core/runner still unintegrated, no stage credit.",
       "task_ar": "أتابع تنفيذ باني S084 على مساريه المحجوزين بعد بدء العامل؛ أراجع توافقه مع عقد صفوف التفاصيل المعتمد.",
       "assignment_at": "2026-12-06T05:00:58+02:00"
     },
@@ -54,7 +54,7 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T05:45:26+02:00",
+        "observed_at": "2026-12-06T05:48:37+02:00",
         "worktree": "/workspace/Ventio-W04-s088-ui",
         "branch": "wave04-s088-ui",
         "task_ar": "يراجع مصدر لوحة S088 واختباراتها قراءةً فقط دون تعديل أو تشغيل.",
@@ -67,7 +67,7 @@
       {
         "slot": 2,
         "id": "/root/w04_preflight_reports",
-        "status": "ACTIVE",
+        "status": "DONE",
         "task_id": "W04-S084-DETAIL-BUILDER-012",
         "attempt": 1,
         "stage": "084",
@@ -76,11 +76,11 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T05:45:26+02:00",
+        "observed_at": "2026-12-06T05:48:37+02:00",
         "worktree": "/workspace/Ventio-W04-s084-builder",
         "branch": "wave04-s084-builder",
         "task_ar": "بدأ تنفيذ S084 على الباني والاختبار المحجوزين فقط؛ يقرأ العقد قبل التحرير.",
-        "latest_progress": "S084 builder draft in progress: detail/summary selector, detail fields/projection, summary count+7 sums, authored tests NOT_RUN; Core model dependency unintegrated.",
+        "latest_progress": "S084 local source review passed: report type/field selection, bounds, stable row identities and current field permission intersection present; S083/Core model and save/run integrations remain pending. Tests NOT_RUN.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/application_builder/builder_reports_and_widgets.dart",
           "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart"
@@ -101,11 +101,11 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T05:45:26+02:00",
+        "observed_at": "2026-12-06T05:48:37+02:00",
         "worktree": "/workspace/Ventio-W04-s085-test",
         "branch": "wave04-s085-test",
         "task_ar": "بدأ كتابة اختبارات عقد ميتاداتا التقرير على مسار الاختبار المحجوز؛ لن يشغّلها.",
-        "latest_progress": "S085 local metadata test source delivered/reviewed; legacy default case correction and 32-field limit confirmation are required before integration. Tests NOT_RUN.",
+        "latest_progress": "S085 test draft reviewed; correction for legacy default reportType needed. 32 field cap confirmation requested from W03.",
         "owned_paths": [
           "packages/ventio_core/test/stage085_custom_report_metadata_test.dart"
         ],
@@ -121,8 +121,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "مسودة S084 تدعم اختيار التفصيلي/الملخص وأعمدته، والاختبارات لم تُشغّل؛ نموذج Core لا يزال غير مدمج. مراجعة S088 كشفت تعارض null في المرشح وفجوات تفاعل/تخزين. اختبار S085 محلي ومراجع مع تصحيح مطلوب.",
-    "next_step_ar": "استلم التسليم النهائي لـS084؛ صحح اختبار S085 لحالة التعريف القديم وحدّ 32، ثم راجع تعديلات S088/S087/S086 دون تجاوز تبعيات السجل.",
+    "current_summary_ar": "مراجعة مصدر S084 المحلية اجتازت سلوك الباني والإسقاط المأذون، لكن Core/S083 غير مدمجين والتخزين/التشغيل غير مثبتين. S085 يحتاج اختبار التعريف القديم وتأكيد حد 32 من Wave03. الاختبارات NOT_RUN.",
+    "next_step_ar": "أصلح حالة S085 القديمة بعد تثبيت الحجز، ثم وجّه عاملاً لتكييف S086 مع AggregateQueryResult؛ انتظر إدماج S083 قبل ربط المراحل.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -173,11 +173,11 @@
     ],
     "observation_kind": "COORDINATOR_HEARTBEAT_AND_INBOX_REVIEW",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T05:45:26+02:00",
+    "observed_at": "2026-12-06T05:48:37+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T05:45:26+02:00",
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450791732",
+      "checked_at": "2026-12-06T05:48:37+02:00",
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450978682",
       "open_requests": [
         {
           "id": "W04-S095-S098-STORE-001",
@@ -226,6 +226,14 @@
           "status": "ACKNOWLEDGED",
           "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450330870",
           "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450522421"
+        },
+        {
+          "id": "W04-S085-DETAIL-BOUND-001",
+          "from": "Wave04",
+          "to": "Wave03",
+          "status": "OPEN",
+          "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450978682",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450978682"
         }
       ]
     },
@@ -234,21 +242,21 @@
   "stage_status": [
     {
       "stage_id": "084",
-      "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T05:32:08+02:00",
-      "detail": "W03 detail rows contract is ACKed; Wave04 continues isolated builder/test authoring on its reserved paths. W03 main reports S083 implementation still local with source-review blockers; no S083 delivery."
+      "status": "AUDITING",
+      "updated_at": "2026-12-06T05:48:37+02:00",
+      "detail": "Local source review passes at 451930d1: builder authors detail/summary definitions, bounded selection and safe row projection per W03 ACK. Authored tests NOT_RUN; main still lacks shared reportType/detailFields and S083 detail runner, so no report save/run integration or registry delivery."
     },
     {
       "stage_id": "085",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T05:45:26+02:00",
-      "detail": "S085 test source local-reviewed at 7aac1efb; typed parameters and new detail/summary shape tests present. Needs legacy omitted-reportType default test and confirmation of 32-field bound. Tests NOT_RUN; W03 Core implementation and S083/S084 registry prerequisites absent."
+      "updated_at": "2026-12-06T05:48:37+02:00",
+      "detail": "Local test draft reviewed at 7aac1efb; new detail/summary cases and prior typed parameter cases are present. Add legacy omission default test and await W03 response confirming max 32 via issue #41 7450978682. Tests NOT_RUN; S083/S084 not registered."
     },
     {
       "stage_id": "086",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T04:40:40+02:00",
-      "detail": "Local result-binding implementation passes coordinator source review at ac347a02; declared count/sum identity checks are present. Tests NOT_RUN; S083/S084 not registry-delivered."
+      "updated_at": "2026-12-06T05:48:37+02:00",
+      "detail": "Coordinator audit found current local chart adapter still consumes legacy LocalSampleReportResult; S083 stable contract is AggregateQueryPlan/AggregateQueryResult. Rework W04-reserved chart paths before integration to accept typed result and exact plan context, including BigInt/AggregateDecimal/MoneyAmount as permitted; tests NOT_RUN; S083/S084 prerequisites absent."
     },
     {
       "stage_id": "087",
@@ -1392,10 +1400,10 @@
       "agent_id": "/root/w04_preflight_reports",
       "assignment_at": null,
       "start_at": "2026-12-06T05:35:31+02:00",
-      "delivery_at": null,
-      "review_at": null,
+      "delivery_at": "2026-12-06T05:46:03+02:00",
+      "review_at": "2026-12-06T05:48:37+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T05:45:26+02:00",
+      "observed_at": "2026-12-06T05:48:37+02:00",
       "base_sha": "742d8872986afb088f7a1f9dbfd30e5487d75cd6",
       "worktree": "/workspace/Ventio-W04-s084-builder",
       "branch": "wave04-s084-builder",
@@ -1403,8 +1411,14 @@
         "packages/ventio_native_client/lib/src/application_builder/builder_reports_and_widgets.dart",
         "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart"
       ],
-      "disposition": "ACTIVE",
-      "detail": "Worker reports local builder work in progress on the two reserved paths: detail/summary type and detail-field selection/projection, summary count+7 sums, tests authored NOT_RUN. Main still lacks Core reportType/detailFields and requires non-empty aggregates; no shared/Core edit or integration until W03 handoff lands."
+      "disposition": "DELIVERED_LOCAL_SOURCE_REVIEW_PASS_PREREQUISITE_PENDING",
+      "detail": "Coordinator source-reviewed exact claim: detail/summary selector, 1–32 metadata scalar detail fields, summary count+up to 7 numeric sums, no detail aggregates/group/sort, safe detail projection retains unique recordId and intersects declared/source/current-permitted fields; source result shape matches ACK 7450441069. Tests authored NOT_RUN. Runtime builder save/reopen/actual S083 runner integration still missing; 32 cap confirmation is requested from W03.",
+      "delivery_sha": "451930d115302c29efd9dd38def12d6351a84f07",
+      "delivery_tree": "57e27ba91ff509a46cee4e05c09d08306351cf13",
+      "source_path": "packages/ventio_native_client/lib/src/application_builder/builder_reports_and_widgets.dart",
+      "source_sha": "82e84583379175e395ef5c59c2e11a72f74ea3bf",
+      "test_source_path": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+      "test_source_sha": "f18a5afcb974d8adfc72ba89e0fd444283a0e603"
     },
     {
       "task_id": "W04-S085-META-TEST-014",
@@ -1414,9 +1428,9 @@
       "assignment_at": null,
       "start_at": "2026-12-06T05:39:33+02:00",
       "delivery_at": "2026-12-06T05:42:53+02:00",
-      "review_at": "2026-12-06T05:45:26+02:00",
+      "review_at": "2026-12-06T05:48:37+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T05:45:26+02:00",
+      "observed_at": "2026-12-06T05:48:37+02:00",
       "base_sha": "4b6aff9a148189f494696eb43a05c0ffff0ecc68",
       "worktree": "/workspace/Ventio-W04-s085-test",
       "branch": "wave04-s085-test",
@@ -1424,7 +1438,7 @@
         "packages/ventio_core/test/stage085_custom_report_metadata_test.dart"
       ],
       "disposition": "DELIVERED_LOCAL_REVIEW_CORRECTION_REQUIRED",
-      "detail": "Local test source review found added reportType/detailFields cases consistent with ACKed shape. Correction needed: missing legacy-definition test proving omitted reportType defaults to summary. Chosen max detailFields=32 was not yet confirmed in W03 contract; request confirmation before integration. Test names/other typed parameter cases inventoried; NOT_RUN. No S083/S084 integration or package export/runtime coverage.",
+      "detail": "Test source commit 7aac1efb/tree 272a2aa5 covers the agreed detail/summary shapes, scalar fields, parameter/filter metadata and round-trip. Missing legacy no-reportType defaults-to-summary case; the 32 field cap remains under W03 confirmation via issue #41 request 7450978682. Tests NOT_RUN; no runtime/package export coverage.",
       "delivery_sha": "7aac1efbe2deeb4cf89aab8ced966cfee0f5e945",
       "delivery_tree": "272a2aa52ebbb4c414a2905957bb5406b92d162b",
       "test_source_path": "packages/ventio_core/test/stage085_custom_report_metadata_test.dart",
@@ -1440,7 +1454,7 @@
       "delivery_at": null,
       "review_at": "2026-12-06T05:44:03+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T05:45:26+02:00",
+      "observed_at": "2026-12-06T05:48:37+02:00",
       "base_sha": "15614249bbf7492b4db1d9703b34b1ccfda2b061",
       "worktree": "/workspace/Ventio-W04-s088-ui",
       "branch": "wave04-s088-ui",
@@ -1968,6 +1982,94 @@
         "source_sha": "92fbc5496bb34d77e437ced6fe33780fe1914dd6",
         "source_ref": "git:7aac1efbe2deeb4cf89aab8ced966cfee0f5e945/packages/ventio_core/test/stage085_custom_report_metadata_test.dart",
         "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S084-UI-DETAIL-01",
+        "key": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart::detail definition has bounded fields and no aggregates",
+        "stage_id": "084",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "test_name": "detail definition has bounded fields and no aggregates",
+        "source_sha": "f18a5afcb974d8adfc72ba89e0fd444283a0e603",
+        "source_ref": "git:451930d115302c29efd9dd38def12d6351a84f07/packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S084-UI-DETAIL-02",
+        "key": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart::detail definition requires at least one field",
+        "stage_id": "084",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "test_name": "detail definition requires at least one field",
+        "source_sha": "f18a5afcb974d8adfc72ba89e0fd444283a0e603",
+        "source_ref": "git:451930d115302c29efd9dd38def12d6351a84f07/packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S084-UI-SUMMARY-01",
+        "key": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart::summary can contain one count aggregate",
+        "stage_id": "084",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "test_name": "summary can contain one count aggregate",
+        "source_sha": "f18a5afcb974d8adfc72ba89e0fd444283a0e603",
+        "source_ref": "git:451930d115302c29efd9dd38def12d6351a84f07/packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S084-UI-SUMMARY-02",
+        "key": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart::summary retains bounded metadata-backed aggregates",
+        "stage_id": "084",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "test_name": "summary retains bounded metadata-backed aggregates",
+        "source_sha": "f18a5afcb974d8adfc72ba89e0fd444283a0e603",
+        "source_ref": "git:451930d115302c29efd9dd38def12d6351a84f07/packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S084-UI-SUMMARY-03",
+        "key": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart::summary bounds output to count plus seven sum aggregates",
+        "stage_id": "084",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "test_name": "summary bounds output to count plus seven sum aggregates",
+        "source_sha": "f18a5afcb974d8adfc72ba89e0fd444283a0e603",
+        "source_ref": "git:451930d115302c29efd9dd38def12d6351a84f07/packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S084-UI-ROWS-01",
+        "key": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart::retains stable record IDs and only declared permitted fields",
+        "stage_id": "084",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "test_name": "retains stable record IDs and only declared permitted fields",
+        "source_sha": "f18a5afcb974d8adfc72ba89e0fd444283a0e603",
+        "source_ref": "git:451930d115302c29efd9dd38def12d6351a84f07/packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S084-UI-ROWS-02",
+        "key": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart::rejects invalid and repeated stable record IDs",
+        "stage_id": "084",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "test_name": "rejects invalid and repeated stable record IDs",
+        "source_sha": "f18a5afcb974d8adfc72ba89e0fd444283a0e603",
+        "source_ref": "git:451930d115302c29efd9dd38def12d6351a84f07/packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S084-UI-ROWS-03",
+        "key": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart::rejects duplicate definitions and non-scalar field values",
+        "stage_id": "084",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "test_name": "rejects duplicate definitions and non-scalar field values",
+        "source_sha": "f18a5afcb974d8adfc72ba89e0fd444283a0e603",
+        "source_ref": "git:451930d115302c29efd9dd38def12d6351a84f07/packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "new_or_materially_updated": true
       }
     ]
   },
@@ -2060,6 +2162,46 @@
       },
       {
         "case_id": "S085-CORE05",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S084-UI-DETAIL-01",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S084-UI-DETAIL-02",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S084-UI-SUMMARY-01",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S084-UI-SUMMARY-02",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S084-UI-SUMMARY-03",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S084-UI-ROWS-01",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S084-UI-ROWS-02",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S084-UI-ROWS-03",
         "status": "NOT_RUN",
         "reason": "D-W02-010"
       }
