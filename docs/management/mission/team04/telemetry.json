@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T05:18:16+02:00",
+  "updated_at": "2026-12-06T05:28:21+02:00",
   "candidate": {
-    "sha": "a6bfe0ec1822204110efeb1a757439d2d528538e",
-    "tree": "67cde14902f53c7bb2aafe98ff990393d29f1e18"
+    "sha": "f4e4e44454f112f11a1686b1e5958fa8e55c2d74",
+    "tree": "dbea95a923639ce27d860cd492472ee12e6e2124"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "a6bfe0ec1822204110efeb1a757439d2d528538e",
-    "candidate_tree": "67cde14902f53c7bb2aafe98ff990393d29f1e18",
+    "candidate_sha": "f4e4e44454f112f11a1686b1e5958fa8e55c2d74",
+    "candidate_tree": "dbea95a923639ce27d860cd492472ee12e6e2124",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T05:18:16+02:00",
+    "as_of": "2026-12-06T05:28:21+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,9 +36,9 @@
       "started_at": "2026-12-06T05:00:58+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T05:18:16+02:00",
-      "latest_progress": "Fresh main a6bfe0ec, both checkpoints, D-PAR-005 directives and all issue #41 comments polled. Wave03 checkpoint reports S083 detail/summary model and authorized rows as a local, unreviewed draft; S083 remains unregistered. W04 ACKed the exact detail rows contract. S095 UI source review passed with only Wave03 store/schema/authorization wiring pending; S089 Windows handoff review passed with mock-only/native-platform limits; S098 revoke logic review passed but permission allowlist and production wiring remain absent. S087 local context adapter work continues. No checks or stage deliveries.",
-      "task_ar": "أكمل ربط السياق typed في S087 على المسارات المحجوزة، وأعدّل باني S084 وفق عقد صفوف التفاصيل الذي وافق عليه Wave03.",
+      "observed_at": "2026-12-06T05:28:21+02:00",
+      "latest_progress": "Fresh main f4e4e44, both checkpoints, directives and issue #41 polled. Wave03 has now reserved exact S078/S083 remediation paths; S083 remains unregistered and its detail runner/join gaps are still under W03 ownership. Wave04 S087 draft is active on its reserved KPI paths and now consumes typed AggregateQueryPlan/Result with distinct comparison filters and MoneyAmount under explicit MoneyAggregatePolicy snapshots. Tests are authored, NOT_RUN; source review and delivery pending. No files outside S087 source/test modified.",
+      "task_ar": "أكمل مراجعة مسودة S087 المرتبطة مباشرة بنتيجة التجميع typed وخطة المعدلات، مع اختبارات مكتوبة لمقارنة الفترات والعملة.",
       "assignment_at": "2026-12-06T05:00:58+02:00"
     },
     "developers": [
@@ -121,8 +121,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "أُقرت واجهة صفوف S083، لكن تنفيذ Wave03 ما زال محلياً وغير مسجل. انتهت مراجعة S095/S089/S098 المصدرية مع حواجز الدمج المذكورة. تعديل S087 جارٍ محلياً؛ لا فحوص ولا تسليمات جديدة.",
-    "next_step_ar": "أكمل S087 واختباراته دون تشغيل، نفذ تغييرات باني S084 على المسارات المحجوزة وفق العقد، واحتفظ بحالة S095/S098 في انتظار تكامل التخزين والتفويض من Wave03.",
+    "current_summary_ar": "Wave03 حجز مسارات إصلاح S083 ولم يسجل التسليم بعد. تعديل S087 المحلي يستهلك AggregateQueryPlan/Result ويطابق مقارنة الفترات ومخرجات العملة مع خطة التقييم typed؛ الاختبارات مكتوبة ولم تُشغل.",
+    "next_step_ar": "راجع مسودة S087 واختباراتها، احفظ مصدرها محلياً دون دمج قبل اكتمال S083/S084، ثم حدّث باني S084 ضمن حجوزاته.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -173,10 +173,10 @@
     ],
     "observation_kind": "COORDINATOR_HEARTBEAT_AND_INBOX_REVIEW",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T05:18:16+02:00",
+    "observed_at": "2026-12-06T05:28:21+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T05:18:16+02:00",
+      "checked_at": "2026-12-06T05:28:21+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450522421",
       "open_requests": [
         {
@@ -235,8 +235,8 @@
     {
       "stage_id": "084",
       "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T05:18:16+02:00",
-      "detail": "Wave03 supplied the detail/summary ReportDefinition and authorized row shape at issue #41 comment 7450441069; Wave04 ACKed at 7450522421. W03 implementation is local/unreviewed and S083 is not registered. Wave04 may author on its reserved builder/test paths only."
+      "updated_at": "2026-12-06T05:28:21+02:00",
+      "detail": "W03 exact detail-row contract acknowledged; W03 now owns reserved shared S083/Core paths. W04 continues only isolated builder/test authoring; S083 still undelivered and source blockers remain."
     },
     {
       "stage_id": "085",
@@ -253,8 +253,8 @@
     {
       "stage_id": "087",
       "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T05:18:16+02:00",
-      "detail": "Manager adapting KPI on reserved paths to caller-owned plan/result pairs, periods and explicit S082 conversion provenance. S083/S084 delivery prerequisites absent; tests NOT_RUN."
+      "updated_at": "2026-12-06T05:28:21+02:00",
+      "detail": "Source and test draft active on reserved paths; KPI consumes exact caller-owned AggregateQueryPlan/AggregateQueryResult pairs, validates distinct current/comparison period contexts and converts typed BigInt/AggregateDecimal/MoneyAmount outputs. MoneyAmount currency must match declared MoneyAggregatePolicy, including typed S082 rate snapshots. Tests NOT_RUN; review/prerequisite delivery pending."
     },
     {
       "stage_id": "088",
@@ -1547,6 +1547,16 @@
       "ended_at": "2026-12-06T05:18:16+02:00",
       "observed_at": "2026-12-06T05:18:16+02:00",
       "evidence_ref": "Issue #41 polled through comment 7450522421; main heartbeat published at commit to follow, based on fresh main a6bfe0ec1822204110efeb1a757439d2d528538e."
+    },
+    {
+      "id": "W04-COMMS-GAP-20261206-052116",
+      "scope": "Wave04 coordinator checkpoint and issue #41 polling",
+      "category": "CONFIRMED_COMMUNICATION_GAP",
+      "reason": "The 05:18:16+02 heartbeat was not followed within 180 seconds while source review work continued; coding activity and ownership are not inferred from the gap.",
+      "started_at": "2026-12-06T05:21:16+02:00",
+      "ended_at": "2026-12-06T05:28:21+02:00",
+      "observed_at": "2026-12-06T05:28:21+02:00",
+      "evidence_ref": "Fetched latest main f4e4e44 and read both checkpoints and issue #41 before publishing this checkpoint."
     }
   ],
   "test_source_inventory": {
