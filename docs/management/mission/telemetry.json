@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T07:06:19+02:00",
+  "updated_at": "2026-12-06T07:07:27+02:00",
   "candidate": {
     "sha": "bb38d932cd7aa10af52b41a15f845b1dfc291283",
     "tree": "e7118320df082e79e9ece0ec50f52782d0f8fe0d"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:06:19+02:00",
+    "as_of": "2026-12-06T07:07:27+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,32 +36,35 @@
       "started_at": "2026-12-06T07:06:19+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:06:19+02:00",
+      "observed_at": "2026-12-06T07:07:27+02:00",
       "latest_progress": "دمج عقد Core workflow والاعتماد مع اختبارات UUID في bb38d932 بعد مراجعة B؛ الاختبارات NOT_RUN. أنتقل لمراجعة runtime/native لسير العمل، مع بقاء دمج الإجراء المعاملي معلقاً.",
       "task_ar": "مراجعة وإدخال runtime/native لسير العمل على المسارات المحجوزة؛ مواصلة العناصر المستقلة مع بقاء إجراء S072 المعاملي بانتظار قرار/واجهة Wave04.",
       "owned_paths": [
-        "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
-        "packages/ventio_native_client/test/application_builder/stage083_report_detail_preview_test.dart"
+        "packages/ventio_native_client/lib/src/workflows/local_workflow_repository.dart",
+        "packages/ventio_native_client/lib/src/workflows/local_workflow_session_access.dart",
+        "packages/ventio_native_client/lib/src/workflows/local_workflow_builder_page.dart",
+        "packages/ventio_native_client/test/workflows/stage076_workflow_runtime_test.dart",
+        "packages/ventio_native_client/test/workflows/stage076_workflow_builder_page_test.dart"
       ]
     },
     "developers": [
       {
         "slot": 1,
         "id": "/root/wave03_preflight_a",
-        "status": "WAITING",
-        "task_id": "W03-S078-CONCRETE-HANDLER-DECISION-WAIT-017",
+        "status": "ACTIVE",
+        "task_id": "W03-S076-NATIVE-SOURCE-REVIEW-046",
         "attempt": 1,
-        "stage": "078",
-        "started_at": null,
+        "stage": "076",
+        "started_at": "2026-12-06T07:07:27+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T06:36:30+02:00",
-        "task_ar": "انتظار إسناد integration للـS079 fixes أو قرار S078؛ ملفات المرشح لا تُسلم قبل إضافة migration/auth/lifecycle.",
+        "observed_at": "2026-12-06T07:07:27+02:00",
+        "task_ar": "مراجعة read-only لمرشح runtime/builder وtests لسير العمل على 27465e63؛ تحديد نقاط الأمان والمعاملات واعتماد S072 دون تعديل أو تشغيل.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "اكتملت مراجعة المرشح عند 06:35:09: queue/worker/runner أساس جيد؛ scheduler فيه عيبا replace/cancel مصلحان في commits منفصلة، مع غياب store schema/auth/lifecycle integration. لا checks.",
+        "latest_progress": "بدأت المراجعة فعلياً 07:07:27 Beirut؛ التحقق من SHA ومسارات المرشح قيد العمل.",
         "owned_paths": [],
         "delivery_at": null,
         "delivery_sha": null
@@ -168,7 +171,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T07:06:19+02:00",
+      "checked_at": "2026-12-06T07:07:27+02:00",
       "open_requests": [
         {
           "id": "W03-S084-PROJECTION-SIGNATURE-040",
@@ -2066,6 +2069,46 @@
       "disposition": "SOURCE_REVIEW_PASSED_INTEGRATED",
       "task_ar": "إدخال عقد Core لسير workflow وapproval وقبول UUID الواقعي؛ الاختبارات تُكتب ولا تُشغّل.",
       "evidence": "Integrated main commit bb38d932cd7aa10af52b41a15f845b1dfc291283; B read-only review ended 07:04:43 Beirut, no blocking findings. UUID contract limited to canonical lowercase v4 to match generateLocalIdentityId(). Tests NOT_RUN."
+    },
+    {
+      "task_id": "W03-S076-TRANSITION-RUNTIME-045",
+      "attempt": 1,
+      "stage_id": "076",
+      "agent_id": "/root",
+      "assignment_at": "2026-12-06T07:06:19+02:00",
+      "start_at": "2026-12-06T07:06:19+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:07:27+02:00",
+      "base_sha": "b966a6b1",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/workflows/local_workflow_repository.dart",
+        "packages/ventio_native_client/lib/src/workflows/local_workflow_session_access.dart",
+        "packages/ventio_native_client/lib/src/workflows/local_workflow_builder_page.dart",
+        "packages/ventio_native_client/test/workflows/stage076_workflow_runtime_test.dart",
+        "packages/ventio_native_client/test/workflows/stage076_workflow_builder_page_test.dart"
+      ],
+      "disposition": "SOURCE_REVIEW_IN_PROGRESS",
+      "task_ar": "مراجعة وإدخال runtime لسير workflow وواجهة builder على مسارات S076 المحجوزة؛ لا دمج قبل المراجعة والاعتماد.",
+      "evidence": "Active parent path claim W03-S076-001; candidate source review underway."
+    },
+    {
+      "task_id": "W03-S076-NATIVE-SOURCE-REVIEW-046",
+      "attempt": 1,
+      "stage_id": "076",
+      "agent_id": "/root/wave03_preflight_a",
+      "assignment_at": "2026-12-06T07:07:27+02:00",
+      "start_at": "2026-12-06T07:07:27+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:07:27+02:00",
+      "base_sha": "27465e63",
+      "owned_paths": [],
+      "disposition": "READ_ONLY_SOURCE_REVIEW_IN_PROGRESS",
+      "task_ar": "مراجعة read-only لملفات LocalWorkflowRepository وSessionAccess وbuilder واختباراتهما، بلا تعديل أو تشغيل.",
+      "evidence": "Immutable local candidate 27465e63; assigned after S076 Core integration."
     }
   ],
   "stage_times": {},
