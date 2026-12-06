@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T05:00:58+02:00",
+  "updated_at": "2026-12-06T05:02:58+02:00",
   "candidate": {
-    "sha": "da6fc0ba75804e33c21ef7942abe136aaf5e2f61",
-    "tree": "5d9ca0ec7662b7983f22dec5e59c4f66429d8c86"
+    "sha": "344b6cc1ab2f60267ba107ef281a099aa0c07d70",
+    "tree": "b74b23465e5a3df4b1f3018586f4a52a692d0e47"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "da6fc0ba75804e33c21ef7942abe136aaf5e2f61",
-    "candidate_tree": "5d9ca0ec7662b7983f22dec5e59c4f66429d8c86",
+    "candidate_sha": "344b6cc1ab2f60267ba107ef281a099aa0c07d70",
+    "candidate_tree": "b74b23465e5a3df4b1f3018586f4a52a692d0e47",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T05:00:58+02:00",
+    "as_of": "2026-12-06T05:02:58+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T05:00:58+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T05:00:58+02:00",
-      "latest_progress": "Fresh main da6fc0ba, both reports, D-PAR-005 a8983386, registry rev23 and issue #41 read. Wave03 ACK 7450340175 confirms Core AggregateQueryPlan filters/values paired with separate results; current/comparison plans stay caller-owned. S082 provides CurrencyRateSnapshot/CurrencyConversionResult. S087 plan/context adapter assigned on existing reserved paths. S084 detail rows remain unresolved. No checks.",
+      "observed_at": "2026-12-06T05:02:58+02:00",
+      "latest_progress": "Fresh main 344b6cc1, both checkpoints, directives a89833860afe4cb31a3d0b30c6ff70d19daa353d, registry revision 23, and issue #41 polled. Wave03 S082 delivered; S083 remains unregistered. W03 ACKed the S087 context request: separate validated AggregateQueryPlan/Result pairs per period, with exact plans caller-owned; currency conversion remains typed S082 caller input. W04 ACK sent 7450359891. S089 native Windows publisher work is active; agent reports one inadvertent git diff --check invocation with no output, no product tests/analyzer/formatter/build.",
       "task_ar": "أضيف عقد سياق typed للفترة والمقارنة والتحويل إلى S087، مع انتظار عقد صفوف التفاصيل المطلوب لـS084.",
       "assignment_at": "2026-12-06T05:00:58+02:00"
     },
@@ -78,11 +78,11 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:53:33+02:00",
+        "observed_at": "2026-12-06T05:02:58+02:00",
         "worktree": "/workspace/Ventio-W04-s089-atomic",
         "branch": "wave04-s089-atomic",
         "task_ar": "بانتظار بدء تنفيذ نشر Windows ذري يمنع استبدال الوجهة عبر MoveFileW.",
-        "latest_progress": "Reserved stage-specific C++ publisher and exact existing Windows registration paths after fresh W03/W04 claim review; assignment is pending worker start confirmation.",
+        "latest_progress": "Native Windows MoveFileW/method-channel changes are now reported in the seven claimed paths; source-only review underway. Worker separately disclosed one inadvertent `git diff --check` with no output; no product checks were run.",
         "owned_paths": [
           "packages/ventio_native_client/windows/runner/flutter_window.cpp",
           "packages/ventio_native_client/windows/runner/flutter_window.h",
@@ -126,8 +126,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "أكد Wave03 عقد S083: الخطة والنتيجة لكل فترة منفصلتان، والتحويل عبر بيانات S082 صريحة. أبدأ تكييف S087؛ S084 التفاصيل ما زالت بلا عقد.",
-    "next_step_ar": "تنفيذ السياق typed لـS087 واختباراته، ومراجعة محول Windows لـS089؛ متابعة عقد detailFields وصفوف S084.",
+    "current_summary_ar": "S087 لديه عقد سياق من Wave03 ويجري تكييفه. يعمل العامل على منع الاستبدال في Windows لـS089؛ سُجل تشغيل عرضي لـgit diff --check بلا مخرجات.",
+    "next_step_ar": "إكمال S087 typed context والاختبارات دون تشغيلها، ومراجعة S089 C++/MethodChannel؛ انتظار رد detailRows من Wave03 لـS084.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -178,10 +178,10 @@
     ],
     "observation_kind": "COORDINATOR_DELIVERY_REVIEW_HEARTBEAT",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T05:00:58+02:00",
+    "observed_at": "2026-12-06T05:02:58+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T05:00:58+02:00",
+      "checked_at": "2026-12-06T05:02:58+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450359891",
       "open_requests": [
         {
@@ -270,8 +270,8 @@
     {
       "stage_id": "089",
       "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T04:49:24+02:00",
-      "detail": "Portable Dart File.rename can replace a target created after marker verification. Reserved stage-specific Windows native MoveFileW adapter and exact runner registration paths for atomic no-replace; worker assignment awaiting start. S084/S085 prerequisites absent."
+      "updated_at": "2026-12-06T05:02:58+02:00",
+      "detail": "Windows native no-replace publisher/method channel now authored locally on reserved paths; review pending. Worker disclosed one accidental git diff --check (no output), no product tests/analyzer/formatter/build. S084/S085 prereqs absent."
     },
     {
       "stage_id": "095",
@@ -1229,7 +1229,7 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T04:49:24+02:00",
+      "observed_at": "2026-12-06T05:02:58+02:00",
       "base_sha": "db8f1049561c3179cfc86815e8794d364fd17399",
       "worktree": "/workspace/Ventio-W04-s089-atomic",
       "owned_paths": [
@@ -1241,8 +1241,8 @@
         "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
         "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
       ],
-      "disposition": "RESERVED_AWAITING_WORKER_START",
-      "detail": "Implement no-replace atomic publication on native Windows via MoveFileW; hand off Dart workflow through a method channel; test injection/error handling. Do not claim cross-platform support; no checks."
+      "disposition": "IMPLEMENTING_SOURCE_REVIEW_ACTIVE",
+      "detail": "Implementing native MoveFileW no-replace publisher via injected Dart platform seam. Agent reports one inadvertent git diff --check with no output; no product tests, analyzer, formatter or build run. Await source refs/review."
     },
     {
       "task_id": "W04-S084-CONTRACT-MAP-004",
