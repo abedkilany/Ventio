@@ -74,7 +74,8 @@ def main():
     candidate=ledger["candidate"]
     subprocess.run(["git","merge-base","--is-ancestor",candidate["sha"],"HEAD"],cwd=ROOT,check=True)
     require(git("rev-parse",candidate["sha"]+"^{tree}")==candidate["tree"],"Secondary candidate tree mismatch")
-    registry=json.loads((ROOT/"tools/progress/project-state.json").read_text(encoding="utf-8"))
+    # Use exactly the validated revision selected by the primary projector.
+    registry=data["project_state"]
     result=project_secondary(data,cfg,ledger,report,registry)
     # The active concurrent directive is independent of the reports acknowledging it.
     import re
