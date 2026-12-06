@@ -11,7 +11,7 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T10:10:15+02:00",
+  "updated_at": "2026-12-06T10:11:45+02:00",
   "candidate": {
     "sha": "549d4fc74837c70596432625f135760412b67eed",
     "tree": "e8575bd1a854b644400511d585c4097c9a3c0e41"
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T10:10:15+02:00",
+    "as_of": "2026-12-06T10:11:45+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T09:27:32+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T10:10:15+02:00",
-      "latest_progress": "اكتمل تدقيق S085 المستقل (3m05s): Core metadata والتحقق من شكل التعريف سليمان، لكن runner لا يستدعي validateRelationshipSchema؛ joins العابرة للتطبيقات آمنة fail-closed لكنها غير مقبولة بعد. نُشر دليل وطلب handoff محدد لـWave03 في #41/7454189266. S072 التسليم المحلي قيد تدقيق مستقل.",
+      "observed_at": "2026-12-06T10:11:45+02:00",
+      "latest_progress": "تدقيق S072 اجتاز التثبيت/الترابط/المعاملات/row auth، لكنه اكتشف أن API الخاص بملف النشر يطلب أيضاً platform.records.read؛ فصل الصلاحيات في قرار Wave03 يقتضي manage عند النشر وread الفعلي وقت التشغيل، لذلك أعيدت المهمة لتصحيح محدود واختبار مصدر جديد. لم يُدمج S072 بعد.",
       "task_ar": "أحجز إضافة تصريح واحد في واجهة LocalRecordOperationsPort لتوصيل تنفيذ S072 إلى callback لدى Wave03، دون تعديل واجهات أخرى.",
       "assignment_at": "2026-12-06T09:04:28+02:00"
     },
@@ -92,7 +92,7 @@
       {
         "slot": 3,
         "id": "/root/w04_preflight_s098",
-        "status": "ACTIVE",
+        "status": "WAITING",
         "task_id": "W04-S072-INTEGRATION-REVIEW-102",
         "attempt": 1,
         "stage": "072",
@@ -101,11 +101,11 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T10:09:01+02:00",
+        "observed_at": "2026-12-06T10:11:45+02:00",
         "worktree": "/workspace/Ventio-W04-s072-tx-port-impl",
         "branch": "wave04-s072-tx-port-impl",
         "task_ar": "نفذ API المعاملة الواحدة لـS072 وأضف اختبارات مصدرية للمسارين المحجوزين؛ لا تشغّل الاختبارات.",
-        "latest_progress": "سلّم تنفيذ S072 المحلي؛ بدأ مراجعة مستقلة قراءة فقط 10:08:59 لتأكيد D-PAR-008 وقرار Wave03.",
+        "latest_progress": "اكتمل التسليم وتدقيق مستقل (1m39): profile pin/schema/topology وruntime row/field auth ضمن المعاملة سليمة. عيب: publish-only validator يفرض platform.records.read رغم عدم وجود target row؛ إعادة للكاتب لتصحيح split مع regression. لم تُشغل اختبارات.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
           "packages/ventio_native_client/test/records/stage072_local_record_transaction_action_test.dart"
@@ -120,8 +120,8 @@
       "request_ar": "لا قرار مالك مفتوح. دلالات D-PAR-008 ومسؤولية Wave03 وفق D-PAR-009 واضحتان.",
       "message_ar": "قرار Wave03 W03-S076-CONDITION-PROFILE-BINDING-001 ضمن تفويضه التقني، ومُقرّ ومسجل للتنفيذ."
     },
-    "current_summary_ar": "S085 Core correction/runtime drafts pass the independent source review except live cross-app schema binding, now escalated to Wave03 Senior with exact evidence; no S085 stage delivery. S072 implementation delivered locally and awaits review. S086 charts still lack portable/persisted config; S087 needs period/filter context review. Tests remain NOT_RUN.",
-    "next_step_ar": "Await Wave03 decision while continuing S072/S086/S087 and dependency-independent work. Integrate S085 metadata/runtime only as partial fail-closed implementation if refreshed-main review remains clear; do not mark S085 complete until authorized join path is wired and reviewed.",
+    "current_summary_ar": "S072 source review finds one permission-separation correction before integration: publish profile validation must not require records.read, while runtime continues full row/field read authorization. S085 authorized cross-app join stays blocked awaiting Wave03 handoff. S086/S087 acceptance gaps remain.",
+    "next_step_ar": "Publish reserved-path transfer, have same writer correct S072 publish/runtime auth boundary, then independent review and integration. Continue S086/S087 and other safe work. No tests/build/Wave05.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -238,7 +238,7 @@
     ],
     "observation_kind": "COORDINATOR_HEARTBEAT_AND_INBOX_REVIEW",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T10:10:15+02:00",
+    "observed_at": "2026-12-06T10:11:45+02:00",
     "coordination": {
       "issue_number": 41,
       "checked_at": "2026-12-06T09:59:51+02:00",
@@ -709,6 +709,47 @@
         "owned_paths": [],
         "disposition": "REVIEW_COMPLETE_CROSS_APP_BINDING_BLOCKED",
         "detail": "Core report metadata and schema validation are structurally sound. Runtime passes joinPath and dependency semver but omits call to validateRelationshipSchema due unavailable resolved-schema handoff. Current cross-app adapter fails closed, which does not satisfy authorized join. Issue #41 comment 7454189266 asks W03 for single writer/handoff. No tests/checks run."
+      },
+      {
+        "task_id": "W04-S072-INTEGRATION-REVIEW-102",
+        "attempt": 1,
+        "stage_id": "072",
+        "agent_id": "/root/w04_preflight_s098",
+        "assignment_at": "2026-12-06T10:07:46+02:00",
+        "start_at": "2026-12-06T10:08:59+02:00",
+        "delivery_at": "2026-12-06T10:10:38+02:00",
+        "review_at": "2026-12-06T10:10:38+02:00",
+        "integration_at": null,
+        "observed_at": "2026-12-06T10:11:45+02:00",
+        "base_sha": "2b678365e9b4734f223c5f0e5d7aca998e27caea",
+        "candidate_sha": "2b678365e9b4734f223c5f0e5d7aca998e27caea",
+        "candidate_tree": "049879e488ffbd22055ffe2a2bece4bb02b76d46",
+        "worktree": "/workspace/Ventio-W04-s072-tx-port-impl",
+        "branch": "wave04-s072-tx-port-impl",
+        "owned_paths": [],
+        "disposition": "REVIEW_COMPLETE_ONE_AUTHORIZATION_BOUNDARY_FIX_REQUIRED",
+        "detail": "Independent review confirms graph pinning/fingerprint/type/topology, same-transaction read-only evaluator and runtime row/field auth. Profile-only validation unnecessarily requires platform.records.read; correct to separate publish manage authorization from runtime record authorization. Tests NOT_RUN."
+      },
+      {
+        "task_id": "W04-S072-PUBLISH-AUTH-CORRECTION-103",
+        "attempt": 1,
+        "stage_id": "072",
+        "agent_id": "/root/w04_preflight_s098",
+        "assignment_at": "2026-12-06T10:11:45+02:00",
+        "start_at": null,
+        "delivery_at": null,
+        "review_at": null,
+        "integration_at": null,
+        "observed_at": "2026-12-06T10:11:45+02:00",
+        "base_sha": "df1ff40876c93eab4baa73ba6592f4f261ec34d5",
+        "worktree": "/workspace/Ventio-W04-s072-tx-port-impl",
+        "branch": "wave04-s072-tx-port-impl",
+        "owned_paths": [
+          "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
+          "packages/ventio_native_client/test/records/stage072_local_record_transaction_action_test.dart"
+        ],
+        "disposition": "WAITING_FOR_START_ACK",
+        "detail": "Remove global records.read requirement from profile-only publish validation while preserving runtime getRecord/field read checks; add regression that validates caller manage boundary without row read, plus runtime denial. No checks/tests run."
       }
     ],
     "owner_confirmation_ack": {
@@ -5553,8 +5594,18 @@
         "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
         "packages/ventio_native_client/test/records/stage072_local_record_transaction_action_test.dart"
       ],
+      "state": "RELEASED",
+      "reason": "Delivery reviewed; same exact paths transferred to targeted publish/runtime permission-split correction W04-S072-PUBLISH-AUTH-CORRECTION-103."
+    },
+    {
+      "task_id": "W04-S072-PUBLISH-AUTH-CORRECTION-103",
+      "stage_id": "072",
+      "paths": [
+        "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
+        "packages/ventio_native_client/test/records/stage072_local_record_transaction_action_test.dart"
+      ],
       "state": "ACTIVE",
-      "reason": "Follow-up by same writer after the coordinator published profile-validator method in LocalRecordOperationsPort; refresh/review main before edits."
+      "reason": "Fresh follow-up after independent review identified publish-only validator incorrectly requiring platform.records.read; preserve runtime row/field auth while applying D-PAR-008 split."
     }
   ],
   "shared_path_handoffs": [
