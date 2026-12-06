@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T04:51:45+02:00",
+  "updated_at": "2026-12-06T04:53:12+02:00",
   "candidate": {
     "sha": "e4affd621edc3d6ac7b37ea53635c4f755b05216",
     "tree": "74b14459eb6bca99869fe95eb22ae405145d9195"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:51:45+02:00",
+    "as_of": "2026-12-06T04:53:12+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:51:45+02:00",
-      "latest_progress": "Environment is available again. Re-read main commands, both checkpoint status, registry revision 23 and issue #41. S082 remains delivered; A reported S078 transaction callback integration/session pinning and contradictory migration assertion blockers. B delivered local S083 Core target guard 6cff0a8a. Coordinator resumes source corrections and combined integration; no product checks.",
+      "observed_at": "2026-12-06T04:53:12+02:00",
+      "latest_progress": "S082 remains registered. Coordinator fixed S078 session pinning and inconsistent migration assertion locally in ba935104 after A found blockers; callback implementation from d95c4d is now part of the local candidate. Assigned A a second source-only review of combined refs; waiting on worker start. B Core S083 fix remains local at 6cff0a8a pending integration.",
       "task_ar": "دمج خدمة ومهايئ التقارير S083 بعد إصلاح Core ومراجعتها على main.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -75,7 +75,7 @@
         "slot": 1,
         "id": "/root/wave03_preflight_a",
         "status": "WAITING",
-        "task_id": "W03-S078-CALLBACK-INTEGRATION-WAIT-008",
+        "task_id": "W03-S078-CANDIDATE-REVIEW-010",
         "attempt": 1,
         "stage": "078",
         "started_at": null,
@@ -83,11 +83,11 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:51:45+02:00",
-        "task_ar": "أنتظر دمج API التفويض في الطابور والجدولة مع إصلاح الجلسة في المرشح الموحد قبل إعادة المراجعة.",
+        "observed_at": "2026-12-06T04:53:12+02:00",
+        "task_ar": "مراجعة مرشح محلي موحد لتفويض الطابور والجدولة، تثبيت الجلسة وإعادة الاستئناف؛ لا تشغيل.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "مراجعة 87d8f374 وجدت أن مرشح المراجعة لا يحتوي d95c4d6، لذا named args غير معرفة بعد؛ يلزم دمج d95 والـsession pinning وإصلاح assertion ثم إعادة التدقيق.",
+        "latest_progress": "بدأ المنسق دمج callback API وتصحيح session pinning واختبار الإعادة محلياً؛ أُسندت مراجعة مصدرية للمرشح بعد ثبات مراجع commits.",
         "owned_paths": [],
         "delivery_at": null,
         "delivery_sha": null
@@ -104,7 +104,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:51:45+02:00",
+        "observed_at": "2026-12-06T04:53:12+02:00",
         "task_ar": "أنتظر تركيب Core 24e مع إصلاح 6cff وخدمة f15 والمهايئ 5a في مرشح واحد لإجراء تدقيق تكاملي.",
         "latest_progress": "سلّم 6cff0a8a: Core يرفض target غير المعلن ويضيف S083-CORE08؛ التغيير محلي على المسارين المحجوزين، وبانتظار مراجعة/دمج المنسق.",
         "owned_paths": [
@@ -126,7 +126,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:51:45+02:00",
+        "observed_at": "2026-12-06T04:53:12+02:00",
         "latest_progress": "ما زال شرط بدء S081 غير مستوفى: يجب أولاً تسجيل S079 وS080 على main.",
         "task_ar": "انتظار تسليم S079 وS080 رسمياً في السجل قبل بدء التنفيذ؛ حاليًا S079/S080 غير مسجلتين.",
         "worktree": "/workspace/w03-s080-s081",
@@ -147,8 +147,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "قرار Lead مطلوب لتخصيص واجهة تنفيذ S072 داخل transaction لأن Wave04 تملك local_record_repository.dart ضمن S098. لم يصل قرار عند قراءة issue #41 في 04:29:22+02؛ يستمر العمل المستقل."
     },
-    "current_summary_ar": "استؤنف العمل بعد جاهزية البيئة؛ S082 مسجلة. يجري إصلاح عوائق S078 وتجهيز دمج S083 المتكامل.",
-    "next_step_ar": "إصلاح S078 في المصدر، ثم مراجعة/دمج S083 Core والخدمة والمهايئ ضمن مرشح واحد.",
+    "current_summary_ar": "S082 مسجلة؛ عالجتُ محلياً مشاكل S078 التي كشفها التدقيق وأعدت إسناد مراجعة مستقلة. إصلاح S083 Core بانتظار الدمج.",
+    "next_step_ar": "مراجعة المرشح المصحح لـS078 ثم دمج مصادر الوظائف على main؛ بعدها دمج مرشح S083 المشترك.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -196,7 +196,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:51:45+02:00",
+      "checked_at": "2026-12-06T04:53:12+02:00",
       "open_requests": [
         {
           "id": "W04-S083-001",
@@ -475,6 +475,19 @@
         "integration_at": null,
         "evidence": null,
         "disposition": "WAITING_FOR_W03_S079_AND_S080_REGISTRY_EVENTS"
+      },
+      {
+        "task_id": "W03-S078-CANDIDATE-REVIEW-010",
+        "attempt": 1,
+        "stage_id": "078",
+        "agent_id": "/root/wave03_preflight_a",
+        "assignment_at": "2026-12-06T04:53:12+02:00",
+        "start_at": null,
+        "delivery_at": null,
+        "review_at": null,
+        "integration_at": null,
+        "evidence": "d95c4d636131e1dbe7391fe812d306f41839e01f;87d8f374e1893d1fa6f07d92f09e007eeb63cf32;ba9351045f89ce4bfd776a26c75056ad10489279",
+        "disposition": "ASSIGNED_READ_ONLY_SOURCE_REVIEW"
       }
     ],
     "stage_status": [
