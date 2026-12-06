@@ -1,53 +1,6 @@
 name: Dashboard data sync (no product verification)
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'docs/management/mission/telemetry.json'
-      - 'docs/management/mission/team04/telemetry.json'
-      - 'docs/management/mission/LEAD_DIRECTIVES.md'
-      - 'tools/progress/parallel-wave.json'
-      - 'tools/progress/parallel_projection.py'
-      - 'tools/progress/test_parallel_projection.py'
-      - 'docs/management/mission/TASK_QUEUE.md'
-      - 'docs/management/mission/WORKER_REPORT.md'
-      - '.github/workflows/dashboard-data-sync.yml'
-      - 'tools/progress/sync_report.py'
-      - 'tools/progress/project_state.py'
-      - 'tools/progress/project-state.json'
-      - 'tools/progress/active-wave.json'
-      - 'tools/progress/test_wave_transition.py'
-      - 'tools/progress/interruptions.py'
-      - 'tools/progress/test_sync_report.py'
-      - 'tools/progress/build_dashboard.py'
-      - 'tools/progress/vims.py'
-      - 'tools/progress/metrics_evidence.py'
-      - 'tools/progress/test_metrics_evidence.py'
-      - 'tools/verification/vito_metrics_record.py'
-      - 'tools/verification/test_vito_metrics_record.py'
-      - 'tools/verification/vito-history.json'
-      - 'tools/verification/vito-runs/**'
-      - 'tools/progress/test_vims.py'
-      - 'tools/progress/test_dashboard_truth.py'
-      - 'tools/progress/dashboard.template.html'
-      - 'docs/archive/branch-manifest.json'
-      # Real source/evidence changes can affect VIMS even without a report edit.
-      - 'packages/**'
-      - 'contracts/**'
-      - 'installer/**'
-      - 'localization/**'
-      - 'migrations/**'
-      - 'security/**'
-      - 'spec/**'
-      - 'tests/**'
-      - 'scripts/**'
-      - 'global.json'
-      - 'tools/verification/*.py'
-      - 'tools/verification/*.ps1'
-      # Never trigger from generated dashboard publications.
-      - '!tools/progress/progress-data.json'
-      - '!Progress.html'
-  # Event-driven only. Manual dispatch is the recovery path for missed events.
+  # Owner policy: no automatic dashboard updates. Explicit manual dispatch only.
   workflow_dispatch:
 permissions:
   contents: write
