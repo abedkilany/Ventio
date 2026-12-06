@@ -11,7 +11,7 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T10:03:38+02:00",
+  "updated_at": "2026-12-06T10:04:45+02:00",
   "candidate": {
     "sha": "549d4fc74837c70596432625f135760412b67eed",
     "tree": "e8575bd1a854b644400511d585c4097c9a3c0e41"
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T10:03:38+02:00",
+    "as_of": "2026-12-06T10:04:45+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T09:27:32+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T10:03:38+02:00",
-      "latest_progress": "تم نشر واجهات S072 الثلاث على main في 4014e930؛ أكّد Wave03 قرار حد التحقق عند النشر والتقييم وقت الانتقال (7454072407/ACK 7454102670). بدأ العامل 3 فعلياً تنفيذ validator على مسارات S072 المحجوزة بعد rebase إلى main؛ S085/S086 قيد العمل/المراجعة. لا اختبارات أو بناء.",
+      "observed_at": "2026-12-06T10:04:45+02:00",
+      "latest_progress": "S085 worker سلّم commit محلي 3f011e6d/tree 62147cf3 بعد 13m17s؛ يجري تدقيق المصدر والاختبارات المؤلفة قبل دمجها. قرار profile auth من Wave03 سُجل وأُقر؛ S072 validator قيد التنفيذ بعد تحديث main df1ff408.",
       "task_ar": "أحجز إضافة تصريح واحد في واجهة LocalRecordOperationsPort لتوصيل تنفيذ S072 إلى callback لدى Wave03، دون تعديل واجهات أخرى.",
       "assignment_at": "2026-12-06T09:04:28+02:00"
     },
@@ -70,7 +70,7 @@
       {
         "slot": 2,
         "id": "/root/w04_preflight_reports",
-        "status": "ACTIVE",
+        "status": "WAITING",
         "task_id": "W04-S085-RUNTIME-BRIDGE-097",
         "attempt": 1,
         "stage": "085",
@@ -79,18 +79,18 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T10:03:38+02:00",
+        "observed_at": "2026-12-06T10:04:45+02:00",
         "worktree": null,
         "branch": null,
         "task_ar": "أصلح بيانات S085 في المسارات المحجوزة، مع التوافق مع S084 واختبارات مصدرية فقط؛ لا تشغّل.",
-        "latest_progress": "S085 runtime bridge مستمر في المسارات المحددة؛ ربط parameters/calculations يعتمد S083 المحرك الحالي ويحجب joins العابرة للتطبيقات fail-closed بانتظار قرار الكاتب الواحد من Wave03.",
+        "latest_progress": "سلّم S085 runtime bridge محلياً: 3f011e6d/tree 62147cf3 عند 10:04:17، المساران المحجوزان فقط. ربط parameters/calculations عبر محرك S083، والـcross-app joins fail-closed لغياب resolved schema handoff. الاختبارات NOT_RUN.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/platform/applications/local_sample_report_service.dart",
           "packages/ventio_native_client/test/records/stage085_custom_report_runtime_test.dart"
         ],
-        "delivery_at": "2026-12-06T09:14:40+02:00",
-        "delivery_sha": "1e2611c4072dc2f22660c82b7e72800f6dd5b147",
-        "delivery_tree": "734954fd7baa46c27d0422fc581ce2925f761fbc"
+        "delivery_at": "2026-12-06T10:04:17+02:00",
+        "delivery_sha": "3f011e6d2ed65968c62d20ab7db3b546c04a9f8d",
+        "delivery_tree": "62147cf3516b0cdaa22660dd58a9c3af0845f0b7"
       },
       {
         "slot": 3,
@@ -123,8 +123,8 @@
       "request_ar": "لا قرار مالك مفتوح. دلالات D-PAR-008 ومسؤولية Wave03 وفق D-PAR-009 واضحتان.",
       "message_ar": "قرار Wave03 W03-S076-CONDITION-PROFILE-BINDING-001 ضمن تفويضه التقني، ومُقرّ ومسجل للتنفيذ."
     },
-    "current_summary_ar": "أُقرت واجهات S072 على main، وبدأ الآن تنفيذ validator بعد قرار Wave03 بشأن فصل صلاحيات النشر عن تفويض الصف وقت التشغيل. S085 يواصل الربط المسموح؛ joins العابرة للتطبيقات معلقة بقرار مالك المسارات من Wave03. S086 جاهز محلياً للمراجعة. لا اختبارات أو بناء، ولا تغيير في القبول أو النطاق.",
-    "next_step_ar": "مراجعة مصادر S072/S085/S086 وتسجيل أي قرار Wave03 جديد؛ تحديث checkpoint قبل 180 ثانية. لا اختبارات أو بناء ولا إطلاق Wave05.",
+    "current_summary_ar": "تسليم S085 محلياً للمراجعة؛ اختبارات مصدرية فقط وNOT_RUN. عقد S083 لا يعرض المخطط المحلول للـcross-app، لذا التنفيذ يبقيها fail-closed وينتظر قرار Wave03 حول handoff والمسارات. S072 validator يعمل على المسارين المحجوزين. S086 جاهز للمراجعة. لا اختبارات أو بناء.",
+    "next_step_ar": "تدقيق S085/S086 محلياً ودمج ما يجتاز المراجعة على main وفق الترتيب غير القسري، مع متابعة قرار Wave03 لمسار adapter؛ استمرار S072/S084/S087/S088/S089/S095/S098 حسب التبعيات. checkpoint خلال 180 ثانية.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -241,7 +241,7 @@
     ],
     "observation_kind": "COORDINATOR_HEARTBEAT_AND_INBOX_REVIEW",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T10:03:38+02:00",
+    "observed_at": "2026-12-06T10:04:45+02:00",
     "coordination": {
       "issue_number": 41,
       "checked_at": "2026-12-06T09:59:51+02:00",
