@@ -46,3 +46,12 @@ Limitation: the existing list/read API does not expose a single transaction-boun
 - `git diff --check` reported no whitespace errors (ordinary source diff inspection; not a product test).
 - Immutable commit/tree, final stop time, and remote push result are recorded in the appended publication receipt below.
 - Because R03 remains blocked and R04 is partial, this is a repair-branch handoff, not a claim that all four repairs are complete. Reopen R03 and R04 to the Lead for a transaction-aware design/review. Do not advance to Batch 02 without Lead review and separate Owner authorization.
+
+## Publication receipt
+
+- Actual stop/push time: `2026-12-06T13:55:35Z` (elapsed `15m15s` from observed start).
+- Source and closure commit: `620d8bf609a4dc22f693933469f4d3e4094e5716`.
+- Tree: `ee28416b0ec625c686dcd3e92c3d970cccd85e9f`.
+- Published successfully to `origin/final16/batch01-focused-repair`; remote ref observed at the same commit.
+- `origin/main` remained `69938fd94c567777bbb0f434bf286fd41e865e8f`; no main or registry change was pushed.
+- Working tree was clean after the published commit.
