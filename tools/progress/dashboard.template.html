@@ -61,6 +61,7 @@
 <p id="live-status" class="owner-status-line" role="status">جارٍ الاتصال بمصدر البيانات…</p>
 <section class="owner-goal"><div class="owner-goal-line">هدف المشروع: <b id="owner-goal">النسخة المستقلة من Ventio</b><span id="owner-goal-text">99 مرحلة وظيفية</span></div><div class="owner-now"><div><div class="small muted">المرحلة الحالية حسب السجل</div><h3 id="owner-stage">—</h3><p id="owner-task">—</p><p class="small muted" id="owner-report-integrity"></p><div class="owner-next" id="owner-next"></div></div><span id="owner-stage-status" class="status">—</span></div></section>
 <section class="owner-kpis" id="owner-kpis" aria-label="نسب الإنجاز"></section><section class="owner-wave" id="owner-wave"></section>
+<section class="owner-section" id="final16-current" hidden aria-label="تقارير FINAL16 المدققة"></section>
 <div class="owner-lower"><section class="owner-section"><div class="row"><h2>فريق العمل</h2><span class="small muted" id="owner-team-count"></span></div><div id="owner-team-primary-heading"></div><div id="owner-team"></div><div id="secondary-team" hidden></div><p class="owner-note">حسب آخر تقرير موثق، وليس اتصالاً مباشراً بالعمال.</p></section>
 <section class="owner-section" id="owner-interruption-panel"><h2>العقبات وأسباب التعطّل</h2><div id="owner-current-blockers" class="owner-current-blockers"></div><p class="small muted">حوادث موثقة في الدفعة؛ نميز تعطّل مرحلة عن توقف المشروع وعن أعطال التقارير.</p><div id="owner-interruption-stats"></div><div id="owner-interruption-causes"></div><details class="owner-extra-timings"><summary>تفاصيل الحوادث والإجراءات الوقائية</summary><div id="owner-interruption-events"></div></details><div id="owner-interruptions-team04" hidden></div><p class="owner-note" id="owner-interruption-note"></p></section>
 </div>
@@ -308,6 +309,30 @@ function renderSecondaryTeam(){
  const observation=chooseDecision(secondaryDecision,readDecision(v.telemetry?.ledger?.runtime,v.telemetry?.ledger?.updated_at));secondaryDecision=observation;
  const required=observation?.status==='REQUIRED',decisionCurrent=current&&observation?.at===r.as_of;attention.className='owner-attention '+(required?'required':decisionCurrent?'clear':'uncertain');attention.innerHTML='<div class="owner-decision-content"><b>'+esc(required?(decisionCurrent?'الفريق الثاني: قرار مطلوب منك':'الفريق الثاني: آخر طلب قرار لم يؤكد إغلاقه'):closed?'الفريق الثاني مغلق':decisionCurrent&&observation?.status==='NONE'?'الفريق الثاني: لا طلب قرار':'الفريق الثاني: حالة القرار غير مؤكدة')+'</b><p>'+esc(observation?.status==='NONE'?(decisionCurrent?'لا يوجد طلب قرار في التقرير الحالي.':'آخر تقرير لا يتضمن طلب قرار؛ تحديث الحالة لم يصل بعد.'):(observation?.message||'راجع تقرير المدير الثاني.'))+'</p><a href="https://github.com/abedkilany/Ventio/blob/main/docs/management/mission/team04/telemetry.json">تقرير المدير الثاني</a></div>';
 }
+
+function final16Current(){const f=data?.final16_snapshot;return f?.schema_version===1&&f.mission==='FINAL16'&&f.registry_revision===data.project_state?.revision?f:null;}
+function renderFinal16(){
+ const f=final16Current(),panel=$('final16-current');
+ const oldPanels=[document.querySelector('.owner-lower'),$('candidate-source-evidence')?.closest('.owner-section'),$('owner-duration')?.closest('.owner-section'),document.querySelector('.owner-metric-secondary')];
+ oldPanels.forEach(el=>{if(el)el.style.display=f?'none':'';});
+ panel.hidden=!f;panel.style.display=f?'':'none';if(!f)return;
+ const q=f.totals,stat=f.stage_totals,when=x=>ownerTime(x),num=x=>String(x),status={PARTIAL:'جزئية',BLOCKED:'متعطلة',CANDIDATE_READY:'مرشحة للتسليم'},tone={PARTIAL:'warn',BLOCKED:'bad',CANDIDATE_READY:'info'};
+ const row=(a,b)=>'<div class="owner-team-row"><div class="owner-person">'+esc(a)+'</div><b>'+esc(b)+'</b></div>';
+ const metric=(a,b,c)=>metricCard([a,b,c]);
+ $('owner-attention').className='owner-attention clear';$('owner-attention').innerHTML='<div class="owner-decision-content"><b>FINAL16 — التقارير الأربعة مدققة؛ الفرق متوقفة</b><p>المدير الخامس HOLD · المراجعة الهندسية والدمج والإصلاحات تحتاج تفويضاً منفصلاً.</p></div>';
+ $('secondary-attention').hidden=true;$('owner-updated').textContent='لقطة FINAL16 المدققة · '+when(f.as_of)+' · سجل الإنجاز r'+f.registry_revision;
+ $('owner-stage').textContent='FINAL16 — 16 مرحلة';$('owner-task').textContent='4 مدراء و16 عاملاً؛ لا عمل نشط بحسب تقارير الإيقاف. التسليمات مرشحة وغير مدمجة.';
+ $('owner-next').textContent='التالي: قرار المالك بشأن المراجعة الهندسية والتكامل.';$('owner-stage-status').textContent='متوقف — HOLD';$('owner-stage-status').className='status warn';$('owner-report-integrity').textContent='83/99 تسليماً و55/99 اعتماداً في السجل؛ المرشحات لا تضيف رصيداً.';
+ $('owner-wave').innerHTML='<div class="row"><b>FINAL16 — حالة المرشحات</b><b dir="ltr">0 / 16 تسليم رسمي جديد</b></div>'+bar(0,16)+'<div class="small muted">مرشحة: '+stat.CANDIDATE_READY+' · جزئية: '+stat.PARTIAL+' · متعطلة: '+stat.BLOCKED+'</div>';
+ const links=t=>'<a href="https://github.com/abedkilany/Ventio/blob/'+esc(t.report_sha)+'/'+esc(t.report_path)+'" target="_blank" rel="noopener noreferrer">التقرير الثابت</a> · <a href="https://github.com/abedkilany/Ventio/compare/'+esc(f.base_sha)+'...'+esc(t.candidate_sha)+'" target="_blank" rel="noopener noreferrer">مقارنة Git</a>';
+ panel.innerHTML='<h2>فريق العمل — FINAL16</h2><p class="small muted">4/4 تقارير · 0/4 مدراء نشطين · 0/16 عمال نشطين حسب التقارير، لا قياس مباشر للنشاط. لا heartbeat دوري.</p>'+f.teams.map(t=>'<div class="owner-stat" style="margin-bottom:10px"><div class="row"><b>المدير '+esc(t.team)+' — '+esc(t.name_ar)+'</b><span class="status warn">متوقف</span></div><div class="small muted">تقرير: '+esc(when(t.as_of))+' · '+links(t)+'</div>'+t.stages.map(s=>'<div class="owner-team-row"><div class="owner-person"><b>'+esc(s.id)+'</b><div class="small muted">'+esc(s.remaining_ar)+'</div></div><span class="status '+tone[s.status]+'">'+status[s.status]+'</span></div>').join('')+'<div class="small muted">العمال الأربعة: '+(t.worker_status==='STOPPED'?'متوقفون':'أتموا مهامهم؛ الفرق متوقفة')+' · المرشح '+esc(t.candidate_sha.slice(0,12))+'</div></div>').join('')+
+ '<h2>الإحصاءات المدققة — الفروع غير المدمجة</h2><div class="owner-grid">'+[['Commits',q.commits],['الملفات المتغيرة',q.files],['الأسطر المضافة',q.added],['الأسطر المحذوفة',q.deleted],['أسطر الكود الإنتاجي المضافة',q.product_added],['أسطر الاختبارات المضافة',q.test_added],['أسطر الرقع غير المطبقة',q.patch_added],['الرقع غير المطبقة',q.patch_files]].map(([a,b])=>'<div class="owner-stat"><div class="small muted">'+esc(a)+'</div><b>'+esc(num(b))+'</b></div>').join('')+'</div><p class="small muted">مجموع فروق أربعة فروع مستقلة؛ ليس كوداً مدمجاً. لا تداخل مباشر في مسارات الملفات المعدلة.</p>'+
+ f.teams.map(t=>row('المدير '+t.team,t.commits+' commits · '+t.files+' ملفات · +'+t.added+' / −'+t.deleted+' · '+t.test_files+' ملفات اختبار · '+t.patch_files+' رقع')).join('')+
+ '<h2>حالات الاختبار المكتوبة — NOT_RUN</h2>'+row('الحالات المبلّغ عنها',q.reported_cases)+row('تعريفات اختبار مستقلة',q.independent_cases)+row('تحققات في دالة واحدة (S090)',q.script_checks)+row('حالات ضمن رقع غير مطبقة',q.patch_cases)+row('الاختبارات المنفذة / الناجحة / الفاشلة بحسب التقارير','0 / 0 / 0')+'<p class="small muted">لا يُحتسب أي منها دليلاً على نجاح الاختبارات أو اعتماد المرحلة.</p>'+
+ '<h2>البيانات الزمنية</h2><p class="small muted">أول وآخر commit للمرشح — ليس وقت عمل أو انتظار.</p>'+f.teams.map(t=>row('المدير '+t.team,when(t.first_commit_at)+' — '+when(t.last_commit_at)+' · '+Math.floor(t.git_span_seconds/60)+'د '+t.git_span_seconds%60+'ث')).join('')+row('بدء / انتهاء / مدة / انتظار موثقة','0 / 20 لكل حقل')+row('محاولات استرجاع البيانات','20 / 20')+'<p class="small muted">'+esc(f.timing.limitations_ar)+'</p><p class="small muted">'+esc(f.audit.note_ar)+'</p><p class="small"><a href="'+esc(f.review_ref)+'" target="_blank" rel="noopener noreferrer">نقطة الاستئناف</a></p>';
+ $('owner-footer').textContent='FINAL16 · لقطة مراجعة ثابتة · تحديث يدوي فقط · لا دمج أو قبول جديد';
+}
+
 function renderOwner(){
  renderVims();renderCandidateData();
  const v=data.owner_view||{},local=data.stages.filter(s=>s.scope==='Local'),accepted=local.filter(verified).length,done=local.filter(ownerComplete).length;
@@ -387,6 +412,7 @@ function renderOwner(){
  if(!data.secondary_view){for(const id of ['owner-team-primary-heading','owner-metrics-primary-heading','owner-metrics-team04','owner-interruptions-team04','owner-duration-team04'])$(id).innerHTML='';}
  renderSecondaryTeam();
  $('owner-footer').textContent=(data.secondary_view?'الفريق الأول: '+ownerTime(asof)+' · الفريق الثاني: '+ownerTime(data.secondary_view.as_of):closed?'آخر موجة مغلقة · التقرير: '+ownerTime(asof):fresh?'آخر تقرير: '+ownerTime(asof):'الحالة غير مؤكدة · آخر تقرير فريق: '+ownerTime(teamAt))+(onlineMode?' · التحديث يدوي فقط':' · لقطة محلية؛ حدّث الملف من Git');
+ renderFinal16();
 }
 
 function render(snapshot){data=snapshot||JSON.parse($('progress-data').textContent);active=data.stages.find(s=>s.id===data.active_stage);if(!active)throw Error('Active stage not found');const local=data.stages.filter(s=>s.scope==='Local'),future=data.stages.filter(s=>s.scope==='Deferred'),done=local.filter(verified).length,pending=local.filter(s=>!verified(s)&&(implementationDelivered(s)||internallyAccepted(s))).length,delivered=done+pending,human=local.filter(s=>s.status==='HUMAN-ACCEPTED').length,checks=active.checks||[],passed=checks.filter(c=>c.status==='PASS').length;const blockers=data.issues.filter(i=>i.status==='BLOCKED').length;
@@ -524,6 +550,7 @@ function renderCandidateData(){const x=candidateEvidence(data),c=data.vims?.cand
 function canonicalReport(x){if(Array.isArray(x))return '['+x.map(canonicalReport).join(',')+']';if(x!==null&&typeof x==='object')return '{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canonicalReport(x[k])).join(',')+'}';return JSON.stringify(x);}
 function showConnection(){
  const el=$('live-status');
+ if(final16Current()){el.textContent=connectionFailed?'تعذر جلب البيانات؛ لقطة FINAL16 المدققة محفوظة':'FINAL16 · تقارير ثابتة؛ التحديث يدوي فقط';return;}
  if(!onlineMode){el.textContent='لقطة محلية محفوظة؛ ليست اتصالاً مباشراً. لتحديثها اجلب Progress.html من main عبر Git.';return;}
  if(connectionFailed){el.textContent='تعذر جلب أحدث البيانات؛ المعروض آخر لقطة محفوظة · آخر اتصال ناجح: '+ownerTime(lastContact)+' · حدّث Progress.html من main إذا استمر التعذر';return;}
  if(!lastContact){el.textContent=liveBusy?'جارٍ جلب البيانات بطلب يدوي…':'التحديث الآلي متوقف · المعروض لقطة محفوظة؛ اضغط تحديث لجلب البيانات';return;}

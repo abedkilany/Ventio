@@ -273,6 +273,31 @@ def main() -> None:
     parser.add_argument("--data", type=pathlib.Path, default=BASE / "progress-data.json")
     parser.add_argument("--output", type=pathlib.Path, default=REPO_ROOT / "Progress.html")
     arguments = parser.parse_args()
+    # FINAL16 is a Lead-reviewed, manual-only dashboard observation. It never
+    # modifies the authoritative registry or awards delivery credit.
+    if arguments.data.resolve() == (BASE / "progress-data.json").resolve():
+        source = BASE / "final16-audited.json"
+        if source.is_file():
+            data = json.loads(arguments.data.read_text(encoding="utf-8"))
+            observation = json.loads(source.read_text(encoding="utf-8"))
+            revision = data.get("project_state", {}).get("revision")
+            if revision == observation.get("registry_revision"):
+                local = [s for s in data["stages"] if s["scope"] == "Local"]
+                accepted = sum(s["status"] in {"AUTO-VERIFIED", "HUMAN-ACCEPTED"} for s in local)
+                delivered = sum(s["status"] in {"AUTO-VERIFIED", "HUMAN-ACCEPTED"} or bool(s.get("implementation_delivery")) or bool(s.get("internal_acceptance")) for s in local)
+                if (len(local), delivered, accepted) != (observation["canonical"]["local"], observation["canonical"]["delivered"], observation["canonical"]["accepted"]):
+                    raise ValueError("FINAL16 audit does not match projected authoritative registry")
+                if observation.get("schema_version") != 1 or len(observation["teams"]) != 4 or sum(len(t["stages"]) for t in observation["teams"]) != 16:
+                    raise ValueError("Invalid FINAL16 audit snapshot")
+                if data.get("final16_snapshot") != observation:
+                    data["final16_snapshot"] = observation
+                    validate(data)
+                    write_atomically(arguments.data, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+            elif "final16_snapshot" in data:
+                # Never present the prior snapshot as a new mission.
+                del data["final16_snapshot"]
+                validate(data)
+                write_atomically(arguments.data, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
     write_atomically(arguments.output, render(arguments.data))
     print(f"Generated {arguments.output} (123 stage records)")
 
