@@ -436,4 +436,125 @@ void main() {
       throwsA(isA<ContractError>().having((error) => error.code, 'code', 'AGGREGATE_LIMIT')),
     );
   });
+
+  test('S083-SVC05 joins by internal target ID without projecting or authorizing it as a field', () async {
+    final idJoinSchema = AggregateSchema(
+      tables: [
+        AggregateTableDefinition(name: 'orders', fields: [
+          AggregateFieldDefinition(name: 'customer_ref', type: AggregateFieldType.text),
+          AggregateFieldDefinition(name: 'amount', type: AggregateFieldType.decimal, decimalScale: 2),
+        ]),
+        AggregateTableDefinition(name: 'customers', fields: [
+          AggregateFieldDefinition(name: 'region', type: AggregateFieldType.text),
+        ]),
+      ],
+      joins: [
+        AggregateJoinDefinition(
+          id: 'order_customer_by_id',
+          fromTable: 'orders',
+          fromField: 'customer_ref',
+          toTable: 'customers',
+          toField: aggregateRecordIdJoinKey,
+          maxMatches: 1,
+        ),
+      ],
+    );
+    final idJoinPlan = AggregateQueryPlan(
+      sourceTable: 'orders',
+      joinPath: const ['order_customer_by_id'],
+      groupBy: const [
+        AggregateGroupKey(
+          id: 'region',
+          field: AggregateFieldRef(table: 'customers', field: 'region'),
+        ),
+      ],
+      measures: const [
+        AggregateMeasure(
+          id: 'amount_total',
+          operation: AggregateOperation.sum,
+          field: AggregateFieldRef(table: 'orders', field: 'amount'),
+        ),
+      ],
+    );
+    final idJoinSources = [
+      LocalAggregateSourceBinding(
+        tableName: 'orders', moduleId: 'sample', docTypeName: 'Invoice', scope: scope,
+        fieldNames: const {'customer_ref': 'customerRef', 'amount': 'netAmount'},
+      ),
+      LocalAggregateSourceBinding(
+        tableName: 'customers', moduleId: 'sample', docTypeName: 'Customer', scope: scope,
+        // The row ID is supplied by LocalExtensionRecord.recordId, not a field mapping.
+        fieldNames: const {'region': 'salesRegion'},
+      ),
+    ];
+    LocalExtensionRecord row({
+      required String id,
+      required String docType,
+      required Map<String, Object?> values,
+      required List<String> readable,
+    }) => LocalExtensionRecord(
+      recordId: id,
+      moduleId: 'sample',
+      docTypeName: docType,
+      scope: scope,
+      schemaVersion: 1,
+      revision: 1,
+      values: values,
+      updatedAtUtc: DateTime.utc(2026),
+      readableFields: readable,
+    );
+
+    final records = _Records(const [], rowsByDocType: {
+      'Invoice': [
+        row(id: 'order-1', docType: 'Invoice', values: {
+          'customerRef': 'customer-1', 'netAmount': 12.25,
+        }, readable: ['customerRef', 'netAmount']),
+        row(id: 'order-2', docType: 'Invoice', values: {
+          'customerRef': 'customer-2', 'netAmount': 4.50,
+        }, readable: ['customerRef', 'netAmount']),
+      ],
+      'Customer': [
+        row(id: 'customer-1', docType: 'Customer', values: {
+          'salesRegion': 'north',
+        }, readable: ['salesRegion']),
+        row(id: 'customer-2', docType: 'Customer', values: {
+          'salesRegion': 'south',
+        }, readable: ['salesRegion']),
+      ],
+    });
+    final authorization = _FieldAuthorization();
+    final result = await LocalDataAggregationService(
+      records: records,
+      fieldAuthorization: authorization,
+      metadata: _Metadata(idJoinSchema, idJoinSources),
+    ).execute(
+      moduleId: 'sample',
+      docTypeName: 'Invoice',
+      scope: scope,
+      plan: idJoinPlan,
+    );
+
+    final totalsByRegion = {
+      for (final group in result.groups)
+        group['region'] as String: group['amount_total'] as AggregateDecimal,
+    };
+    expect(totalsByRegion['north']!.coefficient, BigInt.from(1225));
+    expect(totalsByRegion['south']!.coefficient, BigInt.from(450));
+    expect(records.requestedFieldsByDocType, {
+      'Invoice': {'customerRef', 'netAmount'},
+      'Customer': {'salesRegion'},
+    });
+    expect(authorization.checkedByDocType, {
+      'Invoice': {'customerRef', 'netAmount'},
+      'Customer': {'salesRegion'},
+    });
+    expect(records.requestedFieldsByDocType.values.expand((fields) => fields ?? const <String>[]),
+        isNot(contains(aggregateRecordIdJoinKey)));
+    expect(authorization.checkedByDocType.values.expand((fields) => fields),
+        isNot(contains(aggregateRecordIdJoinKey)));
+    for (final group in result.groups) {
+      expect(group.keys.toSet(), {'region', 'amount_total'});
+      expect(group.keys, isNot(contains(aggregateRecordIdJoinKey)));
+    }
+  });
 }

@@ -263,7 +263,9 @@ class LocalDataAggregationService {
     for (final joinId in plan.joinPath) {
       final join = schema.join(joinId)!;
       if (join.fromTable == table) fields.add(join.fromField);
-      if (join.toTable == table) fields.add(join.toField);
+      if (join.toTable == table && join.toField != aggregateRecordIdJoinKey) {
+        fields.add(join.toField);
+      }
     }
     for (final filter in plan.filters.where((item) => item.field.table == table)) {
       fields.add(filter.field.field);
