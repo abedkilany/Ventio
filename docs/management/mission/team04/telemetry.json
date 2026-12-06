@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T02:25:45+02:00",
+  "updated_at": "2026-12-06T02:31:18+02:00",
   "candidate": {
-    "sha": "2c20c0357dee429ec41a41141f25cf0f85d78a40",
-    "tree": "32f34f69a3d617f6f79504d80a786ce1ed6ad3af"
+    "sha": "d92be2cfb28c9c44d792c237cd7f074b8bdca2ef",
+    "tree": "a1e316a53ff9def91bd192418f1b83afb4737a16"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "2c20c0357dee429ec41a41141f25cf0f85d78a40",
-    "candidate_tree": "32f34f69a3d617f6f79504d80a786ce1ed6ad3af",
+    "candidate_sha": "d92be2cfb28c9c44d792c237cd7f074b8bdca2ef",
+    "candidate_tree": "a1e316a53ff9def91bd192418f1b83afb4737a16",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T02:25:45+02:00",
+    "as_of": "2026-12-06T02:31:18+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -44,20 +44,20 @@
       {
         "slot": 1,
         "id": "/root/w04_preflight_s095",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W04-S095-S098-001",
         "attempt": 1,
         "stage": "095",
         "assignment_at": "2026-12-06T02:25:45+02:00",
-        "started_at": null,
+        "started_at": "2026-12-06T02:31:04+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T02:25:45+02:00",
+        "observed_at": "2026-12-06T02:31:18+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
-        "task_ar": "كُلّف بموديولات جديدة لـ S095/S098؛ بانتظار بدء العمل.",
-        "latest_progress": "Read-only S095 preflight complete; stage-specific source/test paths reserved; do not edit existing store, permissions, repository, or detail UI files until ownership release.",
+        "task_ar": "بدأ تنفيذ ملفات S095/S098 الجديدة المعزولة؛ التكامل القائم محجوز.",
+        "latest_progress": "Fetched and fast-forwarded the clean worktree to d92be2cf; confirmed all exact path claims and began authoring S095/S098 stage files. Existing integration paths untouched.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/records/local_record_comment_models.dart",
           "packages/ventio_native_client/lib/src/records/local_record_comment_repository.dart",
@@ -120,8 +120,8 @@
       "request_ar": "تحديد ملكية Wave03 للمسارات القائمة المشتركة قبل أن يدمج Wave04 تكاملات التخزين/التفويض/واجهة السجل أو يعدل نموذج التقارير وواجهة البناء.",
       "message_ar": "Wave04 يواصل الملفات الجديدة المستقلة؛ التكامل القائم ينتظر إعلان owned_paths مكتمل من Wave03 أو قرار Lead بتحرير/تخصيص المسارات."
     },
-    "current_summary_ar": "تأكد تشغيل ثلاثة عمال جدد وقراءة D-PAR-001؛ انطلقت المهام المعزولة، مع حجز ملفات جديدة لـ S095/S098 وS086/S087. لم تُشغّل أي اختبارات.",
-    "next_step_ar": "نشر حجوزات المسارات، ثم بدء العمال في الملفات الجديدة؛ يواصل المدير خريطة عقد S084/S085، ويكمل العامل الثالث تخطيط S088/S089. انتظار تكامل S083 وقرار ملكية الملفات القائمة.",
+    "current_summary_ar": "بدأ عامل 1 تنفيذ ملفات S095/S098 المعزولة على أحدث main؛ بقية مسارات التقرير ما زالت في التحضير التابع للتبعيات.",
+    "next_step_ar": "مراجعة عقد S084/S085 وواجهة LocalSampleReportResult؛ انتظار بدء العامل 2، ثم استمرار خريطة S088/S089 دون تجاوز التبعيات.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -205,11 +205,11 @@
         "stage_id": "095",
         "agent_id": "/root/w04_preflight_s095",
         "assignment_at": "2026-12-06T02:25:45+02:00",
-        "start_at": null,
+        "start_at": "2026-12-06T02:31:04+02:00",
         "delivery_at": null,
         "review_at": null,
         "integration_at": null,
-        "observed_at": "2026-12-06T02:25:45+02:00",
+        "observed_at": "2026-12-06T02:31:18+02:00",
         "base_sha": "2c20c0357dee429ec41a41141f25cf0f85d78a40",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
@@ -225,7 +225,7 @@
           "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
           "packages/ventio_native_client/test/application_runtime/stage098_record_sharing_dialog_test.dart"
         ],
-        "disposition": "ASSIGNED_WAITING_FOR_START"
+        "disposition": "IMPLEMENTING_ISOLATED_STAGE_FILES"
       },
       {
         "task_id": "W04-S086-087-B01",
@@ -307,15 +307,15 @@
     },
     {
       "stage_id": "095",
-      "status": "NOT_STARTED",
-      "updated_at": "2026-12-06T02:25:45+02:00",
-      "detail": "Reserved distinct new source/test files; implementation assignment queued; UI/store/authorization integration awaits shared-path release."
+      "status": "IMPLEMENTING",
+      "updated_at": "2026-12-06T02:31:18+02:00",
+      "detail": "Authoring in reserved new stage-specific source/test files only; existing store, repository, permission and UI integration awaits shared-path release."
     },
     {
       "stage_id": "098",
-      "status": "NOT_STARTED",
-      "updated_at": "2026-12-06T02:25:45+02:00",
-      "detail": "Reserved distinct new source/test files; implementation assignment queued; UI/store/authorization integration awaits shared-path release."
+      "status": "IMPLEMENTING",
+      "updated_at": "2026-12-06T02:31:18+02:00",
+      "detail": "Authoring in reserved new stage-specific source/test files only; existing store, repository, permission and UI integration awaits shared-path release."
     }
   ],
   "tasks": [
