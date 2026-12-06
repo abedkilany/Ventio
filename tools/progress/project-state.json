@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 31,
+  "revision": 35,
   "events": [
     {
       "sequence": 1,
@@ -569,6 +569,80 @@
       ],
       "decision_ref": "https://github.com/abedkilany/Ventio/commit/e69c38d41661c1007096cdbb2c428bca4c6b3f20",
       "reason": "Manager 5 source-reviewed the production SQLite schema/store, live-session and record-policy authorization, detail-page wiring, plain-text rendering, authorship edit/delete history, reopen persistence, archive denial and inaccessible direct-ID behavior. Integrated regression sources are authored and NOT_RUN; programming delivery only, with no acceptance implied."
+    },
+    {
+      "sequence": 32,
+      "event_id": "FINAL16-I01-S079-DELIVERY-001",
+      "wave_id": "FINAL16-I01",
+      "stage_id": "079",
+      "status": "IMPLEMENTATION_DELIVERED",
+      "authority": "COORDINATOR",
+      "recorded_at": "2026-12-06T14:59:21+02:00",
+      "candidate_sha": "f991e0574ef36e28de1a327ab5f513a12d3f6639",
+      "candidate_tree": "190e46c7f908c93cb742775b1bc750e59d2a7a8d",
+      "criteria_ref": "https://github.com/abedkilany/Ventio/blob/f991e0574ef36e28de1a327ab5f513a12d3f6639/VENTIO_ROADMAP.md#L1016-1025",
+      "test_source_refs": [
+        "https://github.com/abedkilany/Ventio/blob/f991e0574ef36e28de1a327ab5f513a12d3f6639/packages/ventio_native_client/test/jobs/stage079_local_schedule_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/f991e0574ef36e28de1a327ab5f513a12d3f6639/packages/ventio_native_client/test/application_runtime/stage079_schedule_controls_test.dart"
+      ],
+      "decision_ref": "https://github.com/abedkilany/Ventio/commit/f991e0574ef36e28de1a327ab5f513a12d3f6639",
+      "reason": "Source review confirms authenticated owner/workspace filtering before LIMIT, transactional S078 enqueue and schedule advancement, current-handler authorization at creation/execution, foreground-only lifecycle dispatch and controls, durable per-occurrence deduplication, bounded recurrence/catch-up, 60-second foreground SKIP grace, host-independent IANA tzdb rules with deterministic gap/overlap handling, and corruption isolation so one due schedule does not starve later schedules. Source regression definitions are present and NOT_RUN; programming delivery only."
+    },
+    {
+      "sequence": 33,
+      "event_id": "FINAL16-I01-S085-DELIVERY-001",
+      "wave_id": "FINAL16-I01",
+      "stage_id": "085",
+      "status": "IMPLEMENTATION_DELIVERED",
+      "authority": "COORDINATOR",
+      "recorded_at": "2026-12-06T14:59:21+02:00",
+      "candidate_sha": "f991e0574ef36e28de1a327ab5f513a12d3f6639",
+      "candidate_tree": "190e46c7f908c93cb742775b1bc750e59d2a7a8d",
+      "criteria_ref": "https://github.com/abedkilany/Ventio/blob/f991e0574ef36e28de1a327ab5f513a12d3f6639/VENTIO_ROADMAP.md#L1084-1093",
+      "test_source_refs": [
+        "https://github.com/abedkilany/Ventio/blob/f991e0574ef36e28de1a327ab5f513a12d3f6639/packages/ventio_native_client/test/records/stage085_cross_module_report_runtime_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/f991e0574ef36e28de1a327ab5f513a12d3f6639/packages/ventio_native_client/test/records/stage085_custom_report_runtime_test.dart"
+      ],
+      "decision_ref": "https://github.com/abedkilany/Ventio/commit/f991e0574ef36e28de1a327ab5f513a12d3f6639",
+      "reason": "Source review confirms exact active installed report/dependency/DocType/schema binding, supported cross-module relationships, endpoint row and field authorization through the existing record-query boundary, and a post-read endpoint recheck that rejects changed row sets or selected values before aggregation. Invalid/denied/dependency mismatch/revocation/round-trip source cases are authored and NOT_RUN; no alternate report engine or S084 duplicate event."
+    },
+    {
+      "sequence": 34,
+      "event_id": "FINAL16-I01-S086-DELIVERY-001",
+      "wave_id": "FINAL16-I01",
+      "stage_id": "086",
+      "status": "IMPLEMENTATION_DELIVERED",
+      "authority": "COORDINATOR",
+      "recorded_at": "2026-12-06T14:59:21+02:00",
+      "candidate_sha": "f991e0574ef36e28de1a327ab5f513a12d3f6639",
+      "candidate_tree": "190e46c7f908c93cb742775b1bc750e59d2a7a8d",
+      "criteria_ref": "https://github.com/abedkilany/Ventio/blob/f991e0574ef36e28de1a327ab5f513a12d3f6639/VENTIO_ROADMAP.md#L1095-1104",
+      "test_source_refs": [
+        "https://github.com/abedkilany/Ventio/blob/f991e0574ef36e28de1a327ab5f513a12d3f6639/packages/ventio_core/test/stage086_report_chart_metadata_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/f991e0574ef36e28de1a327ab5f513a12d3f6639/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/f991e0574ef36e28de1a327ab5f513a12d3f6639/packages/ventio_native_client/test/application_builder/extension_studio_test.dart"
+      ],
+      "decision_ref": "https://github.com/abedkilany/Ventio/commit/f991e0574ef36e28de1a327ab5f513a12d3f6639",
+      "reason": "Source review confirms versioned portable chart metadata bound to declared grouped-summary aggregate outputs, trusted installed-package resolution, report-builder authoring and export/import label persistence, production rendering only from current authorized report results, bounded points and explicit invalid/empty/negative pie states. Constructor/metadata handoff for S088 is retained; S088 is not implemented. Source regressions are authored and NOT_RUN."
+    },
+    {
+      "sequence": 35,
+      "event_id": "FINAL16-I01-S090-DELIVERY-001",
+      "wave_id": "FINAL16-I01",
+      "stage_id": "090",
+      "status": "IMPLEMENTATION_DELIVERED",
+      "authority": "COORDINATOR",
+      "recorded_at": "2026-12-06T14:59:21+02:00",
+      "candidate_sha": "f991e0574ef36e28de1a327ab5f513a12d3f6639",
+      "candidate_tree": "190e46c7f908c93cb742775b1bc750e59d2a7a8d",
+      "criteria_ref": "https://github.com/abedkilany/Ventio/blob/f991e0574ef36e28de1a327ab5f513a12d3f6639/VENTIO_ROADMAP.md#L1139-1148",
+      "test_source_refs": [
+        "https://github.com/abedkilany/Ventio/blob/f991e0574ef36e28de1a327ab5f513a12d3f6639/packages/ventio_core/test/stage090_print_layout_metadata_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/f991e0574ef36e28de1a327ab5f513a12d3f6639/packages/ventio_native_client/test/application_builder/stage090_print_layout_editor_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/f991e0574ef36e28de1a327ab5f513a12d3f6639/packages/ventio_native_client/test/application_manager/extension_store_test.dart"
+      ],
+      "decision_ref": "https://github.com/abedkilany/Ventio/commit/f991e0574ef36e28de1a327ab5f513a12d3f6639",
+      "reason": "Source review confirms visual declarative editing, version/DocType preservation, authorized current-scope preview, nested child-field policy resolution, in-transaction field and child-field permission recheck on package save, persistence/reopen/export wiring, and bounded text/table/page metadata. Regression sources are authored and NOT_RUN; no S091/S092 scope."
     }
   ],
   "candidate_observation": {
