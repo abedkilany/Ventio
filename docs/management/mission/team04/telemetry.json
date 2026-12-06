@@ -11,10 +11,10 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T08:25:19+02:00",
+  "updated_at": "2026-12-06T08:28:23+02:00",
   "candidate": {
-    "sha": "8b49305b47503a4fa93394321ae60c8e4c91daa1",
-    "tree": "9418fff4f80a7484a2d1bb099f9bd2e52fe788fa"
+    "sha": "e97f737883f4075179cbaea8aab5fe9e7d7d94eb",
+    "tree": "4e309fb03ec6c241599053f354dfedba27053452"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
@@ -26,43 +26,45 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T08:25:19+02:00",
+    "as_of": "2026-12-06T08:28:23+02:00",
     "manager": {
       "id": "/root",
-      "status": "WAITING",
-      "task_id": "W04-S084-REVIEW-FOLLOWUP-065",
+      "status": "ACTIVE",
+      "task_id": "W04-S088-DASHBOARD-REVIEW-073",
       "attempt": 1,
-      "stage": "084",
-      "started_at": "2026-12-06T08:10:20+02:00",
+      "stage": "088",
+      "started_at": "2026-12-06T08:28:23+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T08:25:19+02:00",
-      "latest_progress": "Reviewed the 998d935 correction and PAGE06–08 source tests; no defects. Wave03 latest claim still ACTIVE on page/test paths; awaiting exact release to reserve/integrate S084.",
+      "observed_at": "2026-12-06T08:28:23+02:00",
+      "latest_progress": "Reviewing the local dashboard builder draft against S088 acceptance: card/filter binding, refresh, persistence/export portability, and permission denial. No tests/checks.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
-      "assignment_at": "2026-12-06T08:10:20+02:00"
+      "assignment_at": "2026-12-06T08:28:23+02:00"
     },
     "developers": [
       {
         "slot": 1,
         "id": "/root/w04_preflight_s095",
-        "status": "DONE",
-        "task_id": "W04-S086-REVIEW-066",
+        "status": "WAITING",
+        "task_id": "W04-S095-MODERATOR-TEST-074",
         "attempt": 1,
-        "stage": "086",
-        "assignment_at": "2026-12-06T08:12:04+02:00",
-        "started_at": "2026-12-06T08:13:07+02:00",
+        "stage": "095",
+        "assignment_at": "2026-12-06T08:28:23+02:00",
+        "started_at": null,
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:25:19+02:00",
+        "observed_at": "2026-12-06T08:28:23+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
-        "task_ar": "راجع إصلاحات مصدر واختبارات S086 محلياً مقابل عقد S083 وS084؛ قراءة فقط ومن دون تشغيل اختبارات أو فحوص.",
-        "latest_progress": "Review complete in 3m35s: 839+fff align with S083 decimal String/int BigInt and exactness; divergent 6cde breaks contract. S083 ungrouped empty bucket shape and portable chart config persistence remain open. No checks run.",
-        "owned_paths": [],
-        "delivery_at": "2026-12-06T07:58:11+02:00",
-        "delivery_sha": "6d1add387afd92f75ea6b82ced449ae622396361",
-        "delivery_tree": "c0c5565db2ff1dc69499fad90ef4674cac5f2196"
+        "task_ar": "أضف اختبارات مصدرية لسياسة المشرف: يسمح التعديل/الحذف لصاحب صلاحية موثقة، ويُرفض بعد سحبها؛ لا تشغّل الاختبارات.",
+        "latest_progress": "مراجعة S086 انتهت؛ مهمة اختبار moderator أُسندت على مسار مصدر اختبارات S095 المنفصل، وتنتظر نجاح الحجز على main.",
+        "owned_paths": [
+          "packages/ventio_native_client/test/records/stage095_record_comments_test.dart"
+        ],
+        "delivery_at": null,
+        "delivery_sha": null,
+        "delivery_tree": null
       },
       {
         "slot": 2,
@@ -76,11 +78,11 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:25:19+02:00",
+        "observed_at": "2026-12-06T08:28:23+02:00",
         "worktree": "/workspace/Ventio-W04-s098-grant-boundaries",
         "branch": "wave04-s098-grant-boundaries",
         "task_ar": "أضف امتداد S085 لتعريف التقرير وحزمة الامتداد على المسارين المحررين؛ حافظ على reportType/detailFields وأضف تمرير تبعيات الوحدات والتحقق من التسميات والاختبارات المصدرية فقط.",
-        "latest_progress": "Source draft 8197699c delivered locally. Test path is included in this checkpoint reservation; worker awaits successful push before authoring tests. No checks/tests.",
+        "latest_progress": "S085 source draft committed locally at 8197699c; test-path claim published on main e97f7378. Awaiting fresh confirmation of actual test editing start; no checks/tests.",
         "owned_paths": [
           "packages/ventio_core/test/stage085_report_metadata_test.dart"
         ],
@@ -91,20 +93,20 @@
       {
         "slot": 3,
         "id": "/root/w04_preflight_s098",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W04-S087-RESULT-BIND-FIX-070",
         "attempt": 1,
         "stage": "087",
         "assignment_at": "2026-12-06T08:16:18+02:00",
-        "started_at": null,
+        "started_at": "2026-12-06T08:26:52+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:25:19+02:00",
+        "observed_at": "2026-12-06T08:28:23+02:00",
         "worktree": "/workspace/Ventio-W04-s089-atomic",
         "branch": "wave04-s089-atomic-publish",
         "task_ar": "أصلح قبول decimal string وBigInt الدقيق، واربط فترة/مرشحات KPI بنتيجة التقرير الفعلية، وأضف fixture مطابقة لخرج S083؛ اكتب اختبارات دون تشغيلها.",
-        "latest_progress": "Review 067 complete; source/test corrections reserved under new task in this checkpoint and await successful path transfer push.",
+        "latest_progress": "Started after e97f7378 reservation; fetching fresh main and creating isolated worktree before editing exact S087 paths. Tests authored only, NOT_RUN.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/application_runtime/stage087_report_kpi.dart",
           "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart"
@@ -121,8 +123,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "S085 source commit 8197699c delivered locally in 8m31s; test path still awaits successful reservation. S087 review found contract gaps; ownership transfer is queued. S084 fix reviewed at 998d935 with no defect, waiting for Wave03 path release.",
-    "next_step_ar": "Publish path reservations/transfer on fresh main; then have S085 author tests and S087 correct result binding. Continue S086 evidence review and deliver S084 only after Wave03 releases page/test paths.",
+    "current_summary_ar": "S085/S087 paths محجوزة على main والعمل مستمر محلياً؛ S086/S087 reviews سجلت فجوات contract. S084 source fix reviewed، لكن Wave03 لم يحرر بعد مسارات الصفحة والاختبار. أراجع S088 للمقارنة مع متطلبات الحفظ والتصدير.",
+    "next_step_ar": "أكمل مراجعة S088، انشر مهمة اختبار moderator لـS095 على مسار W04 المحجوز، ثم تابع S085/S087 دون تشغيل الاختبارات وانتظر تحرير S084.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -186,10 +188,10 @@
     ],
     "observation_kind": "COORDINATOR_HEARTBEAT_AND_INBOX_REVIEW",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T08:25:19+02:00",
+    "observed_at": "2026-12-06T08:28:23+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T08:25:19+02:00",
+      "checked_at": "2026-12-06T08:28:23+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452884090",
       "open_requests": [
         {
@@ -428,8 +430,8 @@
     {
       "stage_id": "088",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T06:03:22+02:00",
-      "detail": "Local S088 fix bbc3da6 source-reviewed: hasSelection and explicit onClear distinguish selected null from no selection; null is retained; both operations publish projected values. Test S088-UI03 covers initial selection, null, update, clear, refreshes and unchanged saved filter definitions. Tests NOT_RUN; S084/S086/S087 prerequisites remain."
+      "updated_at": "2026-12-06T08:28:23+02:00",
+      "detail": "S088 local draft bbc3da6 reviewed against roadmap. Bounded declarative cards/filter projection and nullable-vs-clear behavior exist; production persistence/export/package round-trip/role-denied integration remain to be verified. Read-only review active; S084/S086/S087 prerequisites not delivered."
     },
     {
       "stage_id": "089",
@@ -439,9 +441,9 @@
     },
     {
       "stage_id": "095",
-      "status": "BLOCKED",
-      "updated_at": "2026-12-06T08:10:20+02:00",
-      "detail": "Read-only source review completed on main b1227b7b in 2m02s. Repository threads full-context row predicates and same executor through authorization/mutations; no production authorization adapter/store construction, archive schema integration or dynamic record detail page panel wiring is on main. Historical detail integration test absent. Author denial uses a fake; moderator grant/revocation is not modeled. Panel renders literal markup with Text; test source checks literal display. Tests NOT_RUN."
+      "status": "IMPLEMENTING",
+      "updated_at": "2026-12-06T08:28:23+02:00",
+      "detail": "Read-only source review completed on main b1227b7b in 2m02s. Repository threads full-context row predicates and same executor through authorization/mutations; no production authorization adapter/store construction, archive schema integration or dynamic record detail page panel wiring is on main. Historical detail integration test absent. Author denial uses a fake; moderator grant/revocation is not modeled. Panel renders literal markup with Text; test source checks literal display. Tests NOT_RUN. Moderator permission/revocation regression is assigned on exact existing test path; reservation pending successful checkpoint. Production authorization adapter and store/detail wiring remain absent, so no delivery."
     },
     {
       "stage_id": "098",
@@ -2501,6 +2503,44 @@
       ],
       "disposition": "ASSIGNED_WAITING_FOR_RESERVATION_CHECKPOINT",
       "detail": "Author Core tests for metadata defaults/roundtrip and S084 compatibility; parameter bounds/types; calculated labels/operand allowlists; dependency module propagation through ExtensionBundle. Leave tests NOT_RUN."
+    },
+    {
+      "task_id": "W04-S088-DASHBOARD-REVIEW-073",
+      "attempt": 1,
+      "stage_id": "088",
+      "agent_id": "/root",
+      "assignment_at": "2026-12-06T08:28:23+02:00",
+      "start_at": "2026-12-06T08:28:23+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "candidate_sha": "e97f737883f4075179cbaea8aab5fe9e7d7d94eb",
+      "evidence_refs": [
+        "git:bbc3da6ee9d94b15705f76d81647dd1257b25a39"
+      ],
+      "owned_paths": [],
+      "disposition": "READ_ONLY_REVIEW_ACTIVE",
+      "detail": "Review local dashboard source/tests against S088 requirements for shared-filter binding/refresh, persistent versioned layout, role denial, package round-trip and missing/error behavior. No edits/tests/checks."
+    },
+    {
+      "task_id": "W04-S095-MODERATOR-TEST-074",
+      "attempt": 1,
+      "stage_id": "095",
+      "agent_id": "/root/w04_preflight_s095",
+      "assignment_at": "2026-12-06T08:28:23+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "candidate_sha": "e97f737883f4075179cbaea8aab5fe9e7d7d94eb",
+      "evidence_refs": [
+        "git:bfc2dadc3475e9c4f101c5ba5ec908afa11d9086"
+      ],
+      "owned_paths": [
+        "packages/ventio_native_client/test/records/stage095_record_comments_test.dart"
+      ],
+      "disposition": "ASSIGNED_WAITING_FOR_RESERVATION_PUSH",
+      "detail": "Add NOT_RUN source regression proving the configured moderator can edit/soft-delete another author’s comment and loses both permissions when the live authorization fake is revoked. Existing test adapter exposes allowModeration but tests never enable it. Do not claim production role wiring."
     }
   ],
   "stage_times": {
@@ -2916,6 +2956,16 @@
       "ended_at": "2026-12-06T08:25:19+02:00",
       "observed_at": "2026-12-06T08:25:19+02:00",
       "evidence": "Previous successful checkpoint 08:12:04+02; fresh main 8b49305b, both reports, registry revision 24, directives a8983386 and issue #41 read before current checkpoint. S085 test reservation and S087 transfer recorded."
+    },
+    {
+      "id": "W04-COMMS-GAP-20261206-082820",
+      "scope": "Wave04 coordinator three-minute checkpoint/inbox cycle",
+      "category": "COMMUNICATION_GAP",
+      "reason": "Observed just beyond D-PAR-005 maximum three-minute cadence while reviewing code and following up worker status; no coding stop or path release implied.",
+      "started_at": "2026-12-06T08:28:20+02:00",
+      "ended_at": null,
+      "observed_at": "2026-12-06T08:28:23+02:00",
+      "evidence": "Last successful checkpoint 08:25:19+02; fresh main e97f7378, both reports, registry revision 24, directive a8983386 and issue #41 read."
     }
   ],
   "test_source_inventory": {
@@ -4674,6 +4724,14 @@
       "stage_id": "085",
       "paths": [
         "packages/ventio_core/test/stage085_report_metadata_test.dart"
+      ],
+      "state": "ACTIVE"
+    },
+    {
+      "task_id": "W04-S095-MODERATOR-TEST-074",
+      "stage_id": "095",
+      "paths": [
+        "packages/ventio_native_client/test/records/stage095_record_comments_test.dart"
       ],
       "state": "ACTIVE"
     }
