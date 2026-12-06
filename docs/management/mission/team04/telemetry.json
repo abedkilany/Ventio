@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T03:56:52+02:00",
+  "updated_at": "2026-12-06T03:59:19+02:00",
   "candidate": {
-    "sha": "a669c7509861457012790d1909b69c3e1c86cb61",
-    "tree": "f618c2de94dd2636b6714b0b6e281e921b78bdeb"
+    "sha": "f554493488208876fca1b679c52287ade26f6aea",
+    "tree": "1cff50c3648863ad53acefeb78e38258e79cf37d"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "a669c7509861457012790d1909b69c3e1c86cb61",
-    "candidate_tree": "f618c2de94dd2636b6714b0b6e281e921b78bdeb",
+    "candidate_sha": "f554493488208876fca1b679c52287ade26f6aea",
+    "candidate_tree": "1cff50c3648863ad53acefeb78e38258e79cf37d",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T03:56:52+02:00",
+    "as_of": "2026-12-06T03:59:19+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,16 +36,16 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T03:56:52+02:00",
-      "latest_progress": "Fresh main a669c75, both team checkpoints, directives, registry rev22 and issue #41 reread. ACK D-PAR-005 posted. Repaired a literal truncation in the S088 task record from preserved commit/test evidence; recorded Wave03 API/identity ACKs and S098 local delivery. S089 cell-cap and S084 contract audits are active in parallel. No product checks run.",
-      "task_ar": "أصلح سجل التتبع، أكتب اختبارات S085 وأراجع التكامل؛ يعمل عاملان الآن على S089 وS084.",
+      "observed_at": "2026-12-06T03:59:19+02:00",
+      "latest_progress": "Fresh main f554493, issue #41, current commands/checkpoints and registry reviewed. Worker completed S089 emitted-cell UTF-8 byte cap fix and boundary-test source in the two reserved paths (local commit f99fc00a, 2m25s); source review pending. S084 contract audit remains active. S098 source review remains pending. No product checks run.",
+      "task_ar": "وصل إصلاح حد CSV مع اختبارات حدّية؛ أراجعه وأتابع تدقيق عقد S084 وS098.",
       "assignment_at": null
     },
     "developers": [
       {
         "slot": 1,
         "id": "/root/w04_preflight_s095",
-        "status": "ACTIVE",
+        "status": "DONE",
         "task_id": "W04-S089-ENCODED-CAP-003-FU-001",
         "attempt": 1,
         "stage": "089",
@@ -54,16 +54,16 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:56:52+02:00",
+        "observed_at": "2026-12-06T03:59:19+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
-        "task_ar": "يصلح حد الخلية بعد الهروب والاقتباس، ويضيف اختبارات مصدرية دون تشغيلها.",
-        "latest_progress": "Started exact-path S089 CSV cell-cap correction and boundary-test authoring; no tools run.",
+        "task_ar": "سلّم إصلاح حدّ الخلية واختبارات المصدر دون تشغيلها.",
+        "latest_progress": "S089 post-escape cell byte cap and two boundary test cases committed locally at f99fc00a/tree 29ee8329; no checks run.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/application_runtime/stage089_report_csv_exporter.dart",
           "packages/ventio_native_client/test/application_runtime/stage089_report_csv_exporter_test.dart"
         ],
-        "delivery_at": "2026-12-06T02:48:58+02:00"
+        "delivery_at": "2026-12-06T03:58:55+02:00"
       },
       {
         "slot": 2,
@@ -119,8 +119,8 @@
       "requested_at": null,
       "stage_id": null
     },
-    "current_summary_ar": "تسليم S098 المحلي موثق، ومراجعتا S089 وS084 بدأتا بالتوازي. لا يوجد اعتماد برمجي جديد؛ جميع الاختبارات غير مشغلة.",
-    "next_step_ar": "أراجع مصدر S098، وأكمل مسودة اختبارات S085 وعقد handoff؛ أتحقق من تقدم العاملين خلال نبضة 180 ثانية.",
+    "current_summary_ar": "تسليم S089 المحلي اكتمل ويخضع للمراجعة؛ S084/S085 وS095/S098 ما زالت محكومة بتبعياتها.",
+    "next_step_ar": "مراجعة S089 ثم S098؛ استلام تدقيق عقد S084، وتحديث النبضة التالية ضمن 180 ثانية.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -171,10 +171,10 @@
     ],
     "observation_kind": "COORDINATOR_DELIVERY_REVIEW_HEARTBEAT",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T03:56:52+02:00",
+    "observed_at": "2026-12-06T03:59:19+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T03:56:52+02:00",
+      "checked_at": "2026-12-06T03:59:19+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449554054",
       "open_requests": [
         {
@@ -230,9 +230,9 @@
     },
     {
       "stage_id": "089",
-      "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T03:56:52+02:00",
-      "detail": "Read-only review delivered 03:50:26; serialized cell bound must apply after CSV quoting/formula prefix. Exact-path corrective implementation and tests started 03:56:30. No product checks."
+      "status": "AUDITING",
+      "updated_at": "2026-12-06T03:59:19+02:00",
+      "detail": "S089 serializer review found post-escape cell byte cap gap; worker corrected it in local commit f99fc00a with source tests. Coordinator source review pending; no tests run."
     },
     {
       "stage_id": "095",
@@ -765,21 +765,27 @@
       "attempt": 1,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T03:56:52+02:00",
+      "observed_at": "2026-12-06T03:59:19+02:00",
       "task_id": "W04-S089-ENCODED-CAP-003-FU-001",
       "stage_id": "089",
       "agent_id": "/root/w04_preflight_s095",
       "assignment_at": "2026-12-06T03:56:52+02:00",
       "start_at": "2026-12-06T03:56:30+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-06T03:58:55+02:00",
       "base_sha": "a669c7509861457012790d1909b69c3e1c86cb61",
       "worktree": "/workspace/Ventio-W04-s095-s098",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/application_runtime/stage089_report_csv_exporter.dart",
         "packages/ventio_native_client/test/application_runtime/stage089_report_csv_exporter_test.dart"
       ],
-      "disposition": "ACTIVE",
-      "detail": "Apply serialized UTF-8 cell limit after CSV quoting and formula-safety prefix; author boundary cases; no checks."
+      "disposition": "DELIVERED_LOCAL_SOURCE_REVIEW_PENDING",
+      "detail": "Rechecks emitted UTF-8 byte count after formula prefix and CSV quoting/quote doubling; early exits before escaped-cell construction. Added exact/over-limit prefix and escaping source cases. No product checks run.",
+      "delivery_sha": "f99fc00a918b9abf3bd320dbc0bb57bb03f1d546",
+      "delivery_tree": "29ee83298838e7615b624e2d21a5c88915acf9a2",
+      "source_path": "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
+      "source_sha": "df0e8a80b66bca15276483d5a529a64b4d68a275",
+      "test_source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+      "test_source_sha": "9d961b20af090bcad86273428473d71bee4f2ba1"
     },
     {
       "attempt": 1,
@@ -918,6 +924,28 @@
         "test_name": "S086 renders negative values and enforces finite chart height bounds",
         "source_sha": "1d67d582b87ee7de2da9083821b0d81d7ab46170",
         "source_ref": "https://github.com/abedkilany/Ventio/blob/00a5f1fdff5124478e9c04b5949afbb795cb05ce/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "089",
+        "source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "case_id": "S089-CSV-CAP-ESCAPE01",
+        "test_name": "S089 enforces the cell byte limit after formula-prefix escaping",
+        "key": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart::S089 enforces the cell byte limit after formula-prefix escaping",
+        "package": "ventio_native_client",
+        "source_sha": "9d961b20af090bcad86273428473d71bee4f2ba1",
+        "source_ref": "git:f99fc00a918b9abf3bd320dbc0bb57bb03f1d546/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "089",
+        "source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "case_id": "S089-CSV-CAP-QUOTE01",
+        "test_name": "S089 enforces the cell byte limit after CSV quote doubling",
+        "key": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart::S089 enforces the cell byte limit after CSV quote doubling",
+        "package": "ventio_native_client",
+        "source_sha": "9d961b20af090bcad86273428473d71bee4f2ba1",
+        "source_ref": "git:f99fc00a918b9abf3bd320dbc0bb57bb03f1d546/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
         "new_or_materially_updated": true
       }
     ]
