@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T10:13:43+02:00",
+  "updated_at": "2026-12-06T10:15:50+02:00",
   "candidate": {
-    "sha": "d233987d66ced76ac897a368a24deac93c621480",
-    "tree": "37478f2a5cc607c1008df7d80dff8a91de7f5c18"
+    "sha": "897f914b722e08bf62eeb860aba353636bb28462",
+    "tree": "775bdef874a29971bbd8d69df08f751ec243d5d2"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "d233987d66ced76ac897a368a24deac93c621480",
-    "candidate_tree": "37478f2a5cc607c1008df7d80dff8a91de7f5c18",
+    "candidate_sha": "897f914b722e08bf62eeb860aba353636bb28462",
+    "candidate_tree": "775bdef874a29971bbd8d69df08f751ec243d5d2",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T10:13:43+02:00",
+    "as_of": "2026-12-06T10:15:50+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T10:13:43+02:00",
-      "latest_progress": "Fresh main d233987d/37478f2a; C started S078/S079 regressions 10:10:35 Beirut, explicitly released its blocked S081 notification path claim to A; S081 source may be prepared but cannot be delivered until S079/S080 registry prerequisites. A started S080 resolver adapter 10:10:29. B continues event/job handler. S085 decision #41 7454182476. No checks run.",
+      "observed_at": "2026-12-06T10:15:50+02:00",
+      "latest_progress": "Root is implementing BOOLEAN_CONDITION_ONLY graph profile metadata and same-transaction workflow reference resolution in an isolated worktree based on fresh main source. A S080 adapter and C S078/S079 regressions have both acknowledged starts; B reports handler allowlist in progress on exact reserved paths. S081 paths transferred to A but gated on prerequisite events. No checks run.",
       "task_ar": "أوصل مساري S076/S077 إلى واجهات S072 المعتمدة، وأراجع العقد الشرطي؛ الاختبارات غير مشغلة.",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/workflows/local_workflow_repository.dart",
@@ -149,8 +149,8 @@
       "requested_at": null,
       "message_ar": null
     },
-    "current_summary_ar": "A وC أقرّا بدء المهام 10:10، وانتقلت ملكية مسارات إشعارات S081 من C إلى A مع بوابة تسليم صريحة تنتظر S079/S080. B يعمل على ربط أحداث S075 بسير S078. main d233987d؛ 77/99 و55/99؛ لا تشغيل.",
-    "next_step_ar": "root ينجز marker والتحقق الشرطي/resolver في S076، ويكمل تكامل S076/S077. A ينفذ S080 ويحضّر S081 دون تسليم قبل prerequisites؛ B ينفذ S078/S079؛ C يكتب regressions. ثم مراجعة ودمج وregistry.",
+    "current_summary_ar": "يجري root تنفيذ metadata الشرط boolean-only وresolver لسير العمل في نسخة مبنية على مصدر main حديث. بدأ A وC مهام S080 وS078/S079؛ B يربط المعالج على المسارات المحجوزة. مسارات S081 لدى A لكن التسليم ينتظر prereqs. main 897f914b؛ 77/99 و55/99، بلا تشغيل.",
+    "next_step_ar": "إكمال marker والتحقق ضمن transaction وresolver؛ استلام مراجعات A/B/C وتدقيقها؛ دمج المصدر على main وإلحاق أحداث registry عند استيفاء prerequisites. لا اختبارات/بناء ولا Wave05.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -216,12 +216,12 @@
     "observation_kind": "COORDINATOR_CROSS_TEAM_PATH_CLAIMS",
     "mission_activity": {
       "disposition": "IMPLEMENTATION_ACTIVE",
-      "latest_main": "d233987d66ced76ac897a368a24deac93c621480",
-      "candidate_sha": "d233987d66ced76ac897a368a24deac93c621480",
+      "latest_main": "897f914b722e08bf62eeb860aba353636bb28462",
+      "candidate_sha": "897f914b722e08bf62eeb860aba353636bb28462",
       "published_issue_comment": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7454072407",
       "central_progress": "77/99",
       "accepted": "55/99",
-      "candidate_tree": "37478f2a5cc607c1008df7d80dff8a91de7f5c18"
+      "candidate_tree": "775bdef874a29971bbd8d69df08f751ec243d5d2"
     },
     "selected_concurrency": 4,
     "candidate": {
@@ -230,7 +230,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T10:13:43+02:00",
+      "checked_at": "2026-12-06T10:15:50+02:00",
       "open_requests": [
         {
           "id": "W03-S084-PROJECTION-SIGNATURE-040",
@@ -607,7 +607,7 @@
         "state": "ACTIVE"
       }
     ],
-    "observed_at": "2026-12-06T10:13:43+02:00",
+    "observed_at": "2026-12-06T10:15:50+02:00",
     "tasks": [
       {
         "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
