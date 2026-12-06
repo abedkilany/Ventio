@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T04:40:40+02:00",
+  "updated_at": "2026-12-06T04:41:16+02:00",
   "candidate": {
-    "sha": "f867784c4e3043d10016d71209f0f84ab43922f7",
-    "tree": "a2e0fb847cfea1ab691302ae3166e04b2d805aef"
+    "sha": "a563a04b033fd17b731ef16724e60fbed0634c20",
+    "tree": "af280ee23adfa072ec247a9eaeddf80a65ea3e14"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "f867784c4e3043d10016d71209f0f84ab43922f7",
-    "candidate_tree": "a2e0fb847cfea1ab691302ae3166e04b2d805aef",
+    "candidate_sha": "a563a04b033fd17b731ef16724e60fbed0634c20",
+    "candidate_tree": "af280ee23adfa072ec247a9eaeddf80a65ea3e14",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:40:40+02:00",
+    "as_of": "2026-12-06T04:41:16+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,7 +36,7 @@
       "started_at": "2026-12-06T04:40:40+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:40:40+02:00",
+      "observed_at": "2026-12-06T04:41:16+02:00",
       "latest_progress": "Fresh main f867784c, both checkpoints, directives blob a8983386 and registry rev22 read; issue #41 latest comment 7449942726. S086 result-binding source review passed in local commit ac347a02; dependent S083/S084 deliveries absent. S089 destination-guard task delivered in fc0740f1, then follow-up 23bc0a28 confirmed Dart File.rename can overwrite a different file replacing the reservation; source comment now accurately states limitation. No tests/checks.",
       "task_ar": "أراجع تصميم KPI في S087 لربط القيم بتعريف التقرير وحدوده، مع إبقاء المتطلبات التابعة محجوبة حتى استقرار S084/S083.",
       "assignment_at": "2026-12-06T04:40:40+02:00"
@@ -171,10 +171,10 @@
     ],
     "observation_kind": "COORDINATOR_DELIVERY_REVIEW_HEARTBEAT",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T04:40:40+02:00",
+    "observed_at": "2026-12-06T04:41:16+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:40:40+02:00",
+      "checked_at": "2026-12-06T04:41:16+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449942726",
       "open_requests": [
         {
@@ -1297,6 +1297,16 @@
       "ended_at": "2026-12-06T04:36:23+02:00",
       "observed_at": "2026-12-06T04:36:23+02:00",
       "evidence_ref": "prior Wave04 checkpoint 04:30:01+02; S086 delivery 04:33:08+02; S089 worker update 04:34+02"
+    },
+    {
+      "id": "W04-COMMS-2026-12-06-043623-01",
+      "scope": "Wave04 coordinator communication",
+      "category": "HEARTBEAT_GAP",
+      "reason": "Checkpoint publication exceeded the 180-second interval while reviewing the S089 destination race, recording the delivered correction and refreshing main; this is a reporting gap only, with worker source work continuing.",
+      "started_at": "2026-12-06T04:36:23+02:00",
+      "ended_at": "2026-12-06T04:41:16+02:00",
+      "observed_at": "2026-12-06T04:41:16+02:00",
+      "evidence_ref": "prior Wave04 checkpoint commit 9b3faaf; S089 follow-up commit 23bc0a2"
     }
   ],
   "test_source_inventory": {
