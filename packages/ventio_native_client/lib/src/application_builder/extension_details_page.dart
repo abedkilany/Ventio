@@ -15,6 +15,7 @@ import '../database/local_command_queue.dart';
 import '../host/host_credentials.dart';
 import '../platform/applications/local_application_service.dart';
 import '../platform/applications/stage089_report_csv_export_service.dart';
+import '../platform/applications/stage092_report_pdf_export.dart';
 import '../platform/localization/app_localization.dart';
 import 'builder_reports_and_widgets.dart'
     show
@@ -1158,6 +1159,21 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
               icon: const Icon(Icons.download_outlined),
               label: const Text('Export CSV'),
             ),
+            TextButton.icon(
+              key: const ValueKey('report.export.pdf'),
+              onPressed: () async {
+                Navigator.pop(context);
+                await _exportLocalReportPdf(
+                  report: report,
+                  source: source,
+                  filters: filters,
+                  initialContext: initialExportContext,
+                  resolvedFilters: result.appliedFilters,
+                );
+              },
+              icon: const Icon(Icons.picture_as_pdf),
+              label: const Text('Export PDF'),
+            ),
             TextButton(
               onPressed: () => Navigator.pop(context),
               child: const VentioText('native.ui.close'),
@@ -1370,6 +1386,179 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       );
       if (mounted && outcome.isSuccess) {
         _message('CSV exported to ${outcome.file!.path}');
+      }
+    } on Object {
+      if (mounted) {
+        _message('The report could not be exported under the current policy.');
+      }
+    }
+  }
+
+  Future<void> _exportLocalReportPdf({
+    required ReportDefinition report,
+    required DocTypeDefinition source,
+    required Map<String, Object?> filters,
+    required LocalReportCsvExportContext initialContext,
+    required Map<String, Object?> resolvedFilters,
+  }) async {
+    try {
+      final suggested = '${report.id}-${DateTime.now().microsecondsSinceEpoch}';
+      final nameController = TextEditingController(text: suggested);
+      final selectedName = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Export report as PDF'),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Text('The authorized report is rechecked before local publication.'),
+            TextField(
+              controller: nameController,
+              autofocus: true,
+              maxLength: 120,
+              decoration: const InputDecoration(labelText: 'File name (without extension)'),
+            ),
+          ]),
+          actions: [
+            TextButton(
+              key: const ValueKey('report.export.pdf.cancel'),
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, nameController.text.trim()),
+              child: const Text('Export'),
+            ),
+          ],
+        ),
+      );
+      nameController.dispose();
+      if (!mounted || selectedName == null) return;
+      if (!RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$').hasMatch(selectedName) ||
+          !_reportContextIsCurrent(
+            initialContext.sessionIdentity,
+            initialContext.moduleId,
+            initialContext.scopeIdentity,
+          )) {
+        throw const LocalReportCsvExportContextChanged();
+      }
+      final columns = report.reportType == 'detail'
+          ? [
+              ...report.detailFields.map(
+                (name) => LocalReportCsvColumn.detailField(
+                  fieldName: name,
+                  label: source.fields.singleWhere((field) => field.name == name).label,
+                ),
+              ),
+              for (final calculated in report.calculatedColumns)
+                LocalReportCsvColumn.detailField(
+                  fieldName: calculated.id,
+                  label: calculated.label,
+                ),
+            ]
+          : [
+              if (report.groupBy case final groupBy?)
+                LocalReportCsvColumn.groupKey(
+                  label: source.fields.singleWhere((field) => field.name == groupBy).label,
+                ),
+              for (final aggregate in report.aggregates)
+                LocalReportCsvColumn.aggregate(
+                  aggregateId: aggregate.id,
+                  label: aggregate.label,
+                ),
+              for (final calculated in report.calculatedColumns)
+                LocalReportCsvColumn.aggregate(
+                  aggregateId: calculated.id,
+                  label: calculated.label,
+                ),
+            ];
+      final documents = await getApplicationDocumentsDirectory();
+      if (!_reportContextIsCurrent(
+        initialContext.sessionIdentity,
+        initialContext.moduleId,
+        initialContext.scopeIdentity,
+      )) throw const LocalReportCsvExportContextChanged();
+      final outputDirectory = Directory(
+        '${documents.path}${Platform.pathSeparator}Ventio Reports',
+      );
+      await outputDirectory.create(recursive: true);
+      final destination = File(
+        '${outputDirectory.path}${Platform.pathSeparator}$selectedName.pdf',
+      );
+      final outcome = await const LocalReportPdfExportWorkflow().export(
+        title: report.label,
+        initialContext: initialContext,
+        readCurrentContext: () async {
+          final currentSession = widget.store.authenticatedLocalSession;
+          if (currentSession == null) {
+            throw const LocalReportCsvExportContextChanged();
+          }
+          final bundle = await widget.store.readInstalledBundle(widget.moduleId);
+          final reports = bundle.reports.where((item) => item.id == report.id).toList();
+          if (reports.length != 1 ||
+              canonicalJson(reports.single.toJson()) != initialContext.reportMetadataIdentity) {
+            throw const LocalReportCsvExportContextChanged();
+          }
+          final readable = await _applications.listReadableLocalFields(
+            moduleId: widget.moduleId,
+            docTypeName: report.docType,
+          );
+          if (requiredReportCsvSourceFields(reports.single)
+              .any((field) => !readable.contains(field))) {
+            throw const LocalReportCsvExportContextChanged();
+          }
+          if (!_reportContextIsCurrent(
+                initialContext.sessionIdentity,
+                initialContext.moduleId,
+                initialContext.scopeIdentity,
+              ) ||
+              !identical(currentSession, initialContext.sessionIdentity)) {
+            throw const LocalReportCsvExportContextChanged();
+          }
+          return LocalReportCsvExportContext(
+            sessionIdentity: currentSession,
+            moduleId: widget.moduleId,
+            scopeIdentity: _reportScopeIdentity(widget.scope),
+            packageVersion: bundle.version,
+            reportId: report.id,
+            reportMetadataIdentity: canonicalJson(reports.single.toJson()),
+            resolvedFilters: resolvedFilters,
+          );
+        },
+        pickDestination: () async => destination,
+        loadAuthorizedResult: () async {
+          final readable = await _applications.listReadableLocalFields(
+            moduleId: widget.moduleId,
+            docTypeName: report.docType,
+          );
+          if (requiredReportCsvSourceFields(report)
+              .any((field) => !readable.contains(field))) {
+            throw const FormatException('A report field is unavailable.');
+          }
+          final bundle = await widget.store.readInstalledBundle(widget.moduleId);
+          final current = bundle.reports.where((item) => item.id == report.id).toList();
+          if (bundle.version.isEmpty || current.length != 1 ||
+              canonicalJson(current.single.toJson()) != canonicalJson(report.toJson())) {
+            throw const FormatException('The installed report package changed.');
+          }
+          final currentSource = bundle.docTypes.singleWhere((item) => item.name == report.docType);
+          if (currentSource.name != source.name) {
+            throw const FormatException('The report source changed.');
+          }
+          final result = await _applications.runLocalReport(
+            moduleId: widget.moduleId,
+            reportId: report.id,
+            scope: widget.scope,
+            filters: filters,
+          );
+          if (bundle.version != result.packageVersion ||
+              !initialContext.matchesResult(result)) {
+            throw const FormatException('The report context has changed.');
+          }
+          return result;
+        },
+        columns: columns,
+      );
+      if (mounted && outcome.isSuccess) {
+        _message('PDF exported to ${outcome.file!.path}');
       }
     } on Object {
       if (mounted) {
