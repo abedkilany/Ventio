@@ -9,6 +9,7 @@ import 'stage088_dashboard_composition.dart';
 import 'stage088_dashboard_layout.dart';
 import 'stage086_report_chart.dart';
 import 'stage087_report_kpi.dart';
+import 'stage088_dashboard_editor.dart';
 
 /// Immutable async-result guard. A query result is only publishable while the
 /// actor, module, scope, portable layout and request generation all match.
@@ -300,6 +301,10 @@ class _Stage088DashboardPageState extends State<Stage088DashboardPage>
     try {
       final bundle = await widget.store.readInstalledBundle(moduleId);
       if (!continueRequest() || bundle.moduleId != moduleId) return;
+      final catalog = Stage088DashboardEditor.catalogForPackage(bundle);
+      if (!Stage088DashboardEditor.validateLayout(widget.layout, catalog.components)) {
+        throw const FormatException('Dashboard components are unavailable.');
+      }
       final application = LocalApplicationService(widget.store);
       final cards = <String, Stage088DashboardReportCard>{};
       final charts = <String, Stage086ReportChart>{};
@@ -307,7 +312,7 @@ class _Stage088DashboardPageState extends State<Stage088DashboardPage>
       final sources = <String, Stage088DashboardDataSource>{};
       for (final card in widget.layout.cards) {
         final kpi = card.kind == Stage088DashboardCardKind.kpi
-            ? widget.kpiDefinitions[card.componentId]
+            ? catalog.kpis[card.componentId]
             : null;
         if (card.kind == Stage088DashboardCardKind.kpi &&
             (kpi == null ||

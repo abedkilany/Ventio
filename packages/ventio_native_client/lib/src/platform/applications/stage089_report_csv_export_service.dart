@@ -7,8 +7,21 @@ import 'dart:typed_data';
 import 'package:ffi/ffi.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
+import 'package:ventio_core/ventio_core.dart';
 
 import 'local_sample_report_service.dart';
+
+/// Physical source fields required by a validated report. Calculated operands
+/// are report output identifiers, not extra DocType fields. The canonical
+/// report engine validates their dependency graph and access.
+Set<String> requiredReportCsvSourceFields(ReportDefinition report) => {
+  ...report.filterFields,
+  ...report.parameters.map((parameter) => parameter.field),
+  ...report.detailFields,
+  if (report.groupBy != null) report.groupBy!,
+  for (final aggregate in report.aggregates)
+    if (aggregate.field != null) aggregate.field!,
+};
 
 /// A column in the already-authorized local report result being serialized.
 ///

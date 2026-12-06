@@ -2,11 +2,35 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ventio_core/ventio_core.dart';
 import 'package:flutter/services.dart';
 import 'package:ventio_native_client/src/platform/applications/local_sample_report_service.dart';
 import 'package:ventio_native_client/src/platform/applications/stage089_report_csv_export_service.dart';
 
 void main() {
+  test('S089-LEAD01 calculated output IDs are not physical source fields', () {
+    const report = ReportDefinition(
+      id: 'revenue', docType: 'Invoice',
+      label: 'Revenue', labelKey: 'extension.sales.revenue',
+      filterFields: ['region'], descending: false,
+      aggregates: [
+        ReportAggregateDefinition(id: 'total', operation: 'sum',
+          field: 'amount', label: 'Total', labelKey: 'extension.sales.total'),
+        ReportAggregateDefinition(id: 'count', operation: 'count',
+          label: 'Count', labelKey: 'extension.sales.count'),
+      ],
+      calculatedColumns: [
+        ReportCalculatedColumnDefinition(id: 'mean', label: 'Mean',
+          labelKey: 'extension.sales.mean', operation: 'divide',
+          left: 'total', right: 'count', resultScale: 9),
+        ReportCalculatedColumnDefinition(id: 'twice_mean', label: 'Twice mean',
+          labelKey: 'extension.sales.twice_mean', operation: 'add',
+          left: 'mean', right: 'mean', resultScale: 9),
+      ],
+    );
+    expect(requiredReportCsvSourceFields(report), {'region', 'amount'});
+  });
+
   group('S089 local report CSV serialization', () {
     const serializer = LocalReportCsvExportService();
 

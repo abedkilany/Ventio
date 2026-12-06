@@ -1033,15 +1033,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         entryModuleId,
         entryScopeIdentity,
       )) throw const LocalReportCsvExportContextChanged();
-      final requiredFields = <String>{
-        ...report.filterFields,
-        ...report.detailFields,
-        if (report.groupBy != null) report.groupBy!,
-        for (final aggregate in report.aggregates)
-          if (aggregate.field != null) aggregate.field!,
-        for (final calculated in report.calculatedColumns)
-          ...calculated.operandIds,
-      };
+      final requiredFields = requiredReportCsvSourceFields(report);
       if (requiredFields.any((field) => !readableFields.contains(field))) {
         throw const FormatException('A report field is unavailable.');
       }
@@ -1309,16 +1301,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
             moduleId: widget.moduleId,
             docTypeName: report.docType,
           );
-          final currentRequired = <String>{
-            ...currentReports.single.filterFields,
-            ...currentReports.single.detailFields,
-            if (currentReports.single.groupBy != null)
-              currentReports.single.groupBy!,
-            for (final aggregate in currentReports.single.aggregates)
-              if (aggregate.field != null) aggregate.field!,
-            for (final calculated in currentReports.single.calculatedColumns)
-              ...calculated.operandIds,
-          };
+          final currentRequired = requiredReportCsvSourceFields(currentReports.single);
           if (currentRequired.any((field) => !currentReadable.contains(field))) {
             throw const LocalReportCsvExportContextChanged();
           }
@@ -1338,15 +1321,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
             moduleId: widget.moduleId,
             docTypeName: report.docType,
           );
-          final requiredFields = <String>{
-            ...report.filterFields,
-            ...report.detailFields,
-            if (report.groupBy != null) report.groupBy!,
-            for (final aggregate in report.aggregates)
-              if (aggregate.field != null) aggregate.field!,
-            for (final calculated in report.calculatedColumns)
-              ...calculated.operandIds,
-          };
+          final requiredFields = requiredReportCsvSourceFields(report);
           if (requiredFields.any((field) => !readableFields.contains(field))) {
             throw const FormatException('A report field is unavailable.');
           }
@@ -1365,16 +1340,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
           final currentSource = installedBundle.docTypes.singleWhere(
             (item) => item.name == report.docType,
           );
-          final currentRequiredFields = <String>{
-            ...currentReport.single.filterFields,
-            ...currentReport.single.detailFields,
-            if (currentReport.single.groupBy != null)
-              currentReport.single.groupBy!,
-            for (final aggregate in currentReport.single.aggregates)
-              if (aggregate.field != null) aggregate.field!,
-            for (final calculated in currentReport.single.calculatedColumns)
-              ...calculated.operandIds,
-          };
+          final currentRequiredFields = requiredReportCsvSourceFields(currentReport.single);
           if (currentSource.name != source.name ||
               currentRequiredFields.any(
                 (field) => !readableFields.contains(field),
@@ -1409,7 +1375,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     Object sessionIdentity,
     String moduleId,
     String scopeIdentity,
-  ) => identical(sessionIdentity, widget.store.authenticatedLocalSession) &&
+  ) => mounted && identical(sessionIdentity, widget.store.authenticatedLocalSession) &&
       moduleId == widget.moduleId &&
       scopeIdentity == _reportScopeIdentity(widget.scope);
 

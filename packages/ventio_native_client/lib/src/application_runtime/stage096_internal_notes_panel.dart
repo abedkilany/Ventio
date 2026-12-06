@@ -30,7 +30,9 @@ class Stage096InternalNotesPanel extends StatefulWidget {
 class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
     with WidgetsBindingObserver {
   final _body = TextEditingController();
-  TextEditingController? _activeEditor;
+  final _editor = TextEditingController();
+  LocalInternalNote? _editingNote;
+  int _editGeneration = 0;
   List<LocalInternalNote> _notes = const [];
   bool _loading = true;
   bool _saving = false;
@@ -67,15 +69,21 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
       _sessionSnapshot = current;
       _clearSensitive();
     }
-    if (current != null) _reload();
+    if (current != null && _routeWasCurrent != false) _reload();
   }
 
   void _clearSensitive() {
     _generation++;
     if (!mounted) return;
     _body.clear();
-    _activeEditor?.clear();
-    setState(() { _notes = const []; _loading = false; _saving = false; });
+    _editor.clear();
+    _editGeneration++;
+    setState(() {
+      _editingNote = null;
+      _notes = const [];
+      _loading = false;
+      _saving = false;
+    });
   }
 
   @override
@@ -87,7 +95,7 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
     if (wasCurrent == true && !isCurrent) {
       _clearSensitive();
     } else if (wasCurrent == false && isCurrent) {
-      _reload();
+      _checkSessionAndReload();
     }
   }
 
@@ -98,16 +106,31 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
       final notes = await widget.loadNotes();
       if (!mounted || generation != _generation ||
           !identical(_sessionSnapshot, widget.currentSession())) return;
-      setState(() { _notes = notes; _loading = false; });
+      final editing = _editingNote;
+      final keepEdit = editing != null && notes.any((note) =>
+          note.noteId == editing.noteId && note.body == editing.body &&
+          widget.canManageNote(note));
+      if (editing != null && !keepEdit) {
+        _editor.clear();
+        _editGeneration++;
+      }
+      setState(() {
+        if (!keepEdit) _editingNote = null;
+        _notes = notes;
+        _loading = false;
+      });
     } catch (_) {
       if (!mounted || generation != _generation) return;
-      _body.clear();
-      _activeEditor?.clear();
-      setState(() { _notes = const []; _loading = false; });
+      _clearSensitive();
     }
   }
 
+  bool get _contextCurrent => mounted && _routeWasCurrent != false &&
+      _sessionSnapshot != null &&
+      identical(_sessionSnapshot, widget.currentSession());
+
   Future<void> _add() async {
+    if (!_contextCurrent || _saving) return;
     final body = _body.text;
     if (body.trim().isEmpty || utf8.encode(body).length > Stage096InternalNoteRepository.maxBodyUtf8Bytes) return;
     final session = widget.currentSession();
@@ -120,42 +143,65 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
       _body.clear();
       await _reload();
     } catch (_) {
-      _body.clear();
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Internal note could not be saved.')));
+      if (mounted && generation == _generation && _contextCurrent) {
+        _body.clear();
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Internal note could not be saved.')));
+      }
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted && identical(session, widget.currentSession())) {
+        setState(() => _saving = false);
+      }
     }
   }
 
-  Future<void> _edit(LocalInternalNote note) async {
-    if (!widget.canManageNote(note)) return;
+  // An inline editor does not cover its own record route. Sensitive buffers
+  // are still cleared on actual route, session and lifecycle invalidation.
+  void _edit(LocalInternalNote note) {
+    if (!_contextCurrent || _saving || !widget.canManageNote(note)) return;
+    _editGeneration++;
+    _editor.text = note.body;
+    setState(() => _editingNote = note);
+  }
+
+  void _cancelEdit() {
+    _editGeneration++;
+    _editor.clear();
+    if (mounted) setState(() => _editingNote = null);
+  }
+
+  Future<void> _saveEdit() async {
+    final note = _editingNote;
+    if (!_contextCurrent || _saving || note == null ||
+        !widget.canManageNote(note)) return;
+    final body = _editor.text;
+    if (body.trim().isEmpty ||
+        utf8.encode(body).length > Stage096InternalNoteRepository.maxBodyUtf8Bytes) return;
     final session = widget.currentSession();
-    final generation = _generation;
-    final controller = TextEditingController(text: note.body);
-    _activeEditor = controller;
-    final body = await showDialog<String>(context: context, builder: (context) => AlertDialog(
-      title: const Text('Edit internal note'),
-      content: TextField(controller: controller, autofocus: true, maxLines: 5),
-      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-        FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: const Text('Save'))],
-    ));
-    controller.dispose();
-    if (identical(_activeEditor, controller)) _activeEditor = null;
-    if (generation != _generation || !identical(session, widget.currentSession())) return;
-    if (body == null || body.trim().isEmpty || utf8.encode(body).length > Stage096InternalNoteRepository.maxBodyUtf8Bytes) return;
+    final editGeneration = _editGeneration;
+    setState(() => _saving = true);
     try {
       await widget.editNote(note.noteId, body);
-      if (!mounted || generation != _generation ||
+      if (!_contextCurrent || editGeneration != _editGeneration ||
           !identical(session, widget.currentSession())) return;
+      _cancelEdit();
       await _reload();
     } catch (_) {
-      controller.clear();
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Internal note could not be edited.')));
+      if (_contextCurrent && editGeneration == _editGeneration &&
+          identical(session, widget.currentSession())) {
+        _cancelEdit();
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Internal note could not be edited.'),
+        ));
+      }
+    } finally {
+      if (mounted && identical(session, widget.currentSession())) {
+        setState(() => _saving = false);
+      }
     }
   }
 
   Future<void> _delete(LocalInternalNote note) async {
-    if (!widget.canManageNote(note)) return;
+    if (!_contextCurrent || _saving || !widget.canManageNote(note)) return;
     final session = widget.currentSession();
     final generation = _generation;
     try {
@@ -173,6 +219,7 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
     WidgetsBinding.instance.removeObserver(this);
     _generation++;
     _body.dispose();
+    _editor.dispose();
     super.dispose();
   }
 
@@ -182,15 +229,32 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
     children: [
       const Text('Internal notes', style: TextStyle(fontWeight: FontWeight.bold)),
       const SizedBox(height: 8),
-      TextField(controller: _body, maxLines: 3, maxLength: Stage096InternalNoteRepository.maxBodyUtf8Bytes,
+      TextField(controller: _body, enabled: _contextCurrent && !_saving, maxLines: 3, maxLength: Stage096InternalNoteRepository.maxBodyUtf8Bytes,
         decoration: const InputDecoration(labelText: 'Add an internal note', border: OutlineInputBorder())),
-      Align(alignment: Alignment.centerRight, child: FilledButton(onPressed: _saving ? null : _add, child: const Text('Save note'))),
+      Align(alignment: Alignment.centerRight, child: FilledButton(onPressed: !_contextCurrent || _saving ? null : _add, child: const Text('Save note'))),
       if (_loading) const LinearProgressIndicator(),
+      if (_contextCurrent && _editingNote != null)
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text('Edit internal note'),
+            TextField(
+              key: const ValueKey('stage096-inline-editor'),
+              controller: _editor, enabled: !_saving, maxLines: 5,
+              maxLength: Stage096InternalNoteRepository.maxBodyUtf8Bytes,
+            ),
+            Wrap(children: [
+              TextButton(onPressed: _saving ? null : _cancelEdit, child: const Text('Cancel edit')),
+              FilledButton(onPressed: _saving ? null : _saveEdit, child: const Text('Save edit')),
+            ]),
+          ],
+        ),
+      if (_contextCurrent)
       for (final note in _notes) Card(child: ListTile(
         title: SelectableText(note.body),
         subtitle: Text('Internal • ${note.authorUserId} • ${note.createdAtUtc.toLocal()}'),
-        trailing: widget.canManageNote(note) ? Wrap(children: [IconButton(tooltip: 'Edit internal note', onPressed: () => _edit(note), icon: const Icon(Icons.edit)),
-          IconButton(tooltip: 'Delete internal note', onPressed: () => _delete(note), icon: const Icon(Icons.delete_outline))]) : null,
+        trailing: widget.canManageNote(note) ? Wrap(children: [IconButton(tooltip: 'Edit internal note', onPressed: _saving ? null : () => _edit(note), icon: const Icon(Icons.edit)),
+          IconButton(tooltip: 'Delete internal note', onPressed: _saving ? null : () => _delete(note), icon: const Icon(Icons.delete_outline))]) : null,
       )),
     ],
   );

@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'stage087_report_kpi.dart';
@@ -96,7 +99,6 @@ class Stage088DashboardEditor extends StatefulWidget {
         .map((chart) => chart.id).toList(growable: false);
     var reportOrdinal = 0;
     var chartOrdinal = 0;
-    var kpiOrdinal = 0;
     for (final report in bundle.reports) {
       final sourceTypes = bundle.docTypes
           .where((type) => type.name == report.docType)
@@ -149,9 +151,15 @@ class Stage088DashboardEditor extends StatefulWidget {
           parameters: parameters,
         ));
       }
-      if (report.reportType != 'summary') continue;
-      for (final numerator in report.aggregates) {
-        final numberId = 'kpi_${kpiOrdinal++}';
+      // S087 requires one ungrouped result and exactly the declared
+      // base aggregates. Do not offer unsupported report shapes.
+      if (report.reportType != 'summary' || report.groupBy != null ||
+          report.calculatedColumns.isNotEmpty) continue;
+      final supported = report.aggregates.where(
+        (aggregate) => const {'count', 'sum'}.contains(aggregate.operation),
+      );
+      for (final numerator in supported) {
+        final numberId = _stableKpiId(bundle, report, source, numerator.id);
         final number = Stage087ReportKpiDefinition(
           id: numberId,
           moduleId: bundle.moduleId,
@@ -169,16 +177,18 @@ class Stage088DashboardEditor extends StatefulWidget {
         if (number.isValid) {
           kpis[numberId] = number;
           components.add(Stage088DashboardEditorComponent(
-            id: 'kpi_${kpiOrdinal++}',
+            id: numberId,
             title: number.title,
             kind: Stage088DashboardCardKind.kpi,
             componentId: number.id,
             parameters: parameters,
           ));
         }
-        for (final denominator in report.aggregates) {
+        for (final denominator in supported) {
           if (denominator.id == numerator.id) continue;
-          final percentId = 'kpi_${kpiOrdinal++}';
+          final percentId = _stableKpiId(
+            bundle, report, source, numerator.id, denominator.id,
+          );
           final label = '${report.label} · ${numerator.label} / ${denominator.label}';
           final percent = Stage087ReportKpiDefinition(
             id: percentId,
@@ -193,7 +203,7 @@ class Stage088DashboardEditor extends StatefulWidget {
           if (!percent.isValid) continue;
           kpis[percentId] = percent;
           components.add(Stage088DashboardEditorComponent(
-            id: 'kpi_${kpiOrdinal++}',
+            id: percentId,
             title: percent.title,
             kind: Stage088DashboardCardKind.kpi,
             componentId: percentId,
@@ -206,6 +216,30 @@ class Stage088DashboardEditor extends StatefulWidget {
       components: components,
       kpis: kpis,
     );
+  }
+
+  // A saved KPI is bound to its exact semantic definition, never its ordinal.
+  // Reordering reports preserves identity; incompatible definitions and
+  // historical ordinal IDs fail closed rather than silently rebind.
+  static String _stableKpiId(
+    ExtensionBundle bundle,
+    ReportDefinition report,
+    DocTypeDefinition source,
+    String numeratorId, [
+    String? denominatorId,
+  ]) {
+    final schema = bundle.docTypeJson.singleWhere(
+      (definition) => definition['name'] == source.name,
+    );
+    final digest = sha256.convert(utf8.encode(canonicalJson({
+      'moduleId': bundle.moduleId,
+      'report': report.toJson(),
+      'source': schema,
+      'dependencyVersions': bundle.dependencyVersions,
+      'numerator': numeratorId,
+      'denominator': denominatorId,
+    }))).toString();
+    return 'kpi_${digest.substring(0, 60)}';
   }
 
   /// Shared by the UI and trusted package save/import boundaries. All
