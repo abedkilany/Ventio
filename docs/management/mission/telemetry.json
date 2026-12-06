@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T02:41:39+02:00",
+  "updated_at": "2026-12-06T02:42:30+02:00",
   "candidate": {
     "sha": "98a7a549153013eaf95c01f1b5d62a0bf585981f",
     "tree": "f23c131d0e7eadd6e299827055771d5616128491"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T02:41:39+02:00",
+    "as_of": "2026-12-06T02:42:30+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -206,7 +206,12 @@
       "integration_at": null,
       "observed_at": "2026-12-06T02:19:15+02:00",
       "base_sha": "6922648c7f1d90fb7e390172cdc2902cae04aa1a",
-      "owned_paths": [],
+      "owned_paths": [
+        "packages/ventio_core/lib/src/workflows.dart",
+        "packages/ventio_core/test/stage076_workflow_contract_test.dart",
+        "packages/ventio_native_client/lib/src/workflows/**",
+        "packages/ventio_native_client/test/workflows/**"
+      ],
       "disposition": "IMPLEMENTING"
     },
     {
@@ -221,7 +226,12 @@
       "integration_at": null,
       "observed_at": "2026-12-06T02:19:15+02:00",
       "base_sha": "6922648c7f1d90fb7e390172cdc2902cae04aa1a",
-      "owned_paths": [],
+      "owned_paths": [
+        "packages/ventio_core/lib/src/workflows.dart",
+        "packages/ventio_core/test/stage077_approval_policy_test.dart",
+        "packages/ventio_native_client/lib/src/workflows/**",
+        "packages/ventio_native_client/test/workflows/**"
+      ],
       "disposition": "BLOCKED_ON_S076_CONTRACT"
     },
     {
@@ -263,9 +273,7 @@
       "base_sha": "6922648c7f1d90fb7e390172cdc2902cae04aa1a",
       "owned_paths": [
         "packages/ventio_core/lib/src/multiple_currencies.dart",
-        "packages/ventio_core/test/stage082_multiple_currencies_test.dart",
-        "packages/ventio_core/lib/src/data_aggregation.dart",
-        "packages/ventio_core/test/stage083_data_aggregation_test.dart"
+        "packages/ventio_core/test/stage082_multiple_currencies_test.dart"
       ],
       "requested_model": "gpt-6-luna",
       "requested_effort": "high",
@@ -357,6 +365,77 @@
         "packages/ventio_native_client/test/notifications/**"
       ],
       "disposition": "WAITING_FOR_S079_AND_S080_API_DELIVERY"
+    },
+    {
+      "task_id": "W03-S079-001",
+      "attempt": 1,
+      "stage_id": "079",
+      "agent_id": "/root/wave03_preflight_a",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": "2026-12-06T02:36:32+02:00",
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T02:42:30+02:00",
+      "base_sha": "6922648c7f1d90fb7e390172cdc2902cae04aa1a",
+      "worktree": "/workspace/w03-s078-s079",
+      "branch": "wave03-s078-s079-local",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/jobs/**",
+        "packages/ventio_native_client/test/jobs/**"
+      ],
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "disposition": "SOURCE_DELIVERED_REVIEW_PENDING_NOT_RUN"
+    },
+    {
+      "task_id": "W03-S083-001",
+      "attempt": 1,
+      "stage_id": "083",
+      "agent_id": "/root/wave03_preflight_b",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": "2026-12-06T02:30:51+02:00",
+      "review_at": "2026-12-06T02:38:00+02:00",
+      "integration_at": "2026-12-06T02:38:00+02:00",
+      "observed_at": "2026-12-06T02:42:30+02:00",
+      "base_sha": "6922648c7f1d90fb7e390172cdc2902cae04aa1a",
+      "worktree": "/workspace/Ventio-W03-S082-S083",
+      "branch": "w03-s082-s083-001",
+      "delivery_sha": "94fd8e45e5a05d86f0d652ee999cded0768fe27d",
+      "integrated_sha": "98a7a549153013eaf95c01f1b5d62a0bf585981f",
+      "owned_paths": [
+        "packages/ventio_core/lib/src/data_aggregation.dart",
+        "packages/ventio_core/test/stage083_data_aggregation_test.dart"
+      ],
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "disposition": "CORE_SOURCE_INTEGRATED_TESTING_NOT_RUN_RUNTIME_INTEGRATION_PENDING"
+    },
+    {
+      "task_id": "W03-S083-INTEGRATION-001",
+      "attempt": 1,
+      "stage_id": "083",
+      "agent_id": "/root",
+      "assignment_at": null,
+      "start_at": "2026-12-06T02:38:00+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T02:42:30+02:00",
+      "base_sha": "98a7a549153013eaf95c01f1b5d62a0bf585981f",
+      "owned_paths": [
+        "packages/ventio_core/lib/ventio_core.dart",
+        "packages/ventio_core/lib/src/report_metadata.dart",
+        "packages/ventio_core/lib/src/extension_bundle.dart",
+        "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
+        "packages/ventio_native_client/lib/src/app/app_composition.dart"
+      ],
+      "disposition": "IMPLEMENTING_AGGREGATION_RUNTIME_AUTH_INTEGRATION"
     }
   ],
   "stage_times": {},
@@ -711,7 +790,7 @@
   },
   "path_claims": [
     {
-      "task_id": "W03-S076-S077-001",
+      "task_id": "W03-S076-001",
       "stage_id": "076",
       "paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -722,7 +801,7 @@
       "state": "ACTIVE"
     },
     {
-      "task_id": "W03-S076-S077-001",
+      "task_id": "W03-S077-001",
       "stage_id": "077",
       "paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -742,7 +821,7 @@
       "state": "ACTIVE"
     },
     {
-      "task_id": "W03-S078-S079-001",
+      "task_id": "W03-S079-001",
       "stage_id": "079",
       "paths": [
         "packages/ventio_native_client/lib/src/jobs/**",
@@ -778,7 +857,7 @@
       "state": "ACTIVE"
     },
     {
-      "task_id": "W03-S082-S083-001",
+      "task_id": "W03-S083-001",
       "stage_id": "083",
       "paths": [
         "packages/ventio_core/lib/src/data_aggregation.dart",
@@ -789,20 +868,11 @@
     {
       "task_id": "W03-S082-S083-INTEGRATION-001",
       "stage_id": "082",
-      "paths": [
-        "packages/ventio_core/lib/ventio_core.dart",
-        "packages/ventio_core/lib/src/metadata.dart",
-        "packages/ventio_core/lib/src/report_metadata.dart",
-        "packages/ventio_core/lib/src/extension_bundle.dart",
-        "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
-        "packages/ventio_native_client/lib/src/app/app_composition.dart",
-        "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
-        "packages/ventio_native_client/lib/src/platform/workspaces/parts/workspace_home.part.dart"
-      ],
+      "paths": [],
       "state": "ACTIVE"
     },
     {
-      "task_id": "W03-S082-S083-INTEGRATION-001",
+      "task_id": "W03-S083-INTEGRATION-001",
       "stage_id": "083",
       "paths": [
         "packages/ventio_core/lib/ventio_core.dart",
