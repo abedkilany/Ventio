@@ -11,10 +11,10 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T07:57:30+02:00",
+  "updated_at": "2026-12-06T07:58:44+02:00",
   "candidate": {
-    "sha": "61137dfb3fce6812f0b43a1a4241ca6a035e1c89",
-    "tree": "52ffb03fbbbdf8f8adecd6365c1aae7d3a9b055d"
+    "sha": "451b2c52b706cf8c0101e6d1b3550b20007c623f",
+    "tree": "f83a65ba129fd85191d61d658ecda94f9a3748c8"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:57:30+02:00",
+    "as_of": "2026-12-06T07:58:44+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T07:49:46+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:57:30+02:00",
-      "latest_progress": "S086 BigInt correction reviewed; responsive chart widget test gap reserved. S085 handoff and S098 permission API reviews active.",
+      "observed_at": "2026-12-06T07:58:44+02:00",
+      "latest_progress": "S085 review found pre-S084 shared model draft; S098 review found missing identity/schema/store APIs. Wave03 has now integrated the S084 page handoff on main; coordinator reviews next, S084 registry event remains absent.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
       "assignment_at": "2026-12-06T07:49:46+02:00"
     },
@@ -45,44 +45,44 @@
       {
         "slot": 1,
         "id": "/root/w04_preflight_s095",
-        "status": "WAITING",
+        "status": "DONE",
         "task_id": "W04-S085-METADATA-HANDOFF-REVIEW-055",
         "attempt": 1,
         "stage": "085",
         "assignment_at": "2026-12-06T07:53:54+02:00",
-        "started_at": null,
+        "started_at": "2026-12-06T07:54:28+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:53:54+02:00",
+        "observed_at": "2026-12-06T07:58:44+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
         "task_ar": "Review S098 grant repository/schema, transaction boundaries, unique audit index, and NOT_RUN tests read-only. Return source gaps/integration blockers; no edits/checks.",
-        "latest_progress": "Fresh read-only integration mapping assigned; waiting for actual start.",
+        "latest_progress": "S085 metadata review complete; pre-S084 draft and runtime/bundle integration gaps documented.",
         "owned_paths": [],
-        "delivery_at": "2026-12-06T07:40:52+02:00",
+        "delivery_at": "2026-12-06T07:58:11+02:00",
         "delivery_sha": "6d1add387afd92f75ea6b82ced449ae622396361",
         "delivery_tree": "c0c5565db2ff1dc69499fad90ef4674cac5f2196"
       },
       {
         "slot": 2,
         "id": "/root/w04_preflight_reports",
-        "status": "WAITING",
+        "status": "DONE",
         "task_id": "W04-S098-PERMISSIONS-MAP-REVIEW-056",
         "attempt": 1,
         "stage": "098",
         "assignment_at": "2026-12-06T07:53:54+02:00",
-        "started_at": null,
+        "started_at": "2026-12-06T07:54:31+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:53:54+02:00",
+        "observed_at": "2026-12-06T07:58:44+02:00",
         "worktree": "/workspace/Ventio-W04-s098-grant-boundaries",
         "branch": "wave04-s098-grant-boundaries",
         "task_ar": "راجع مصدر تكامل S098 لصلاحيات الصفوف والحقول قراءة فقط؛ لا تلمس واجهة الهوية أو مسار S072.",
-        "latest_progress": "Fresh read-only integration mapping assigned; waiting for actual start.",
+        "latest_progress": "S098 permission integration map complete; identity/schema/store and row-decision APIs remain missing from main.",
         "owned_paths": [],
-        "delivery_at": "2026-12-06T07:39:42+02:00",
+        "delivery_at": "2026-12-06T07:58:26+02:00",
         "delivery_sha": "6e0cb275c49df041066843bdefcdb43f40c3b933",
         "delivery_tree": "91af20fb1d50328dc6a0e1c8fe6205ef962104b1"
       },
@@ -98,11 +98,11 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:57:30+02:00",
+        "observed_at": "2026-12-06T07:58:44+02:00",
         "worktree": "/workspace/Ventio-W04-s089-atomic",
         "branch": "wave04-s089-atomic-publish",
         "task_ar": "انتظار تسليم Wave03 لصفحة تشغيل التقرير واختباراتها على main لمراجعتها؛ Wave03 يملك المسارات.",
-        "latest_progress": "Reserved responsive S086 chart widget regression; awaiting actual worker start.",
+        "latest_progress": "Responsive S086 test reservation awaits successful fresh-main push.",
         "owned_paths": [
           "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
         ],
@@ -118,8 +118,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "تصحيح BigInt في S086 اجتاز مراجعة المصدر؛ حُجز اختبار استجابة الواجهة. يعمل عاملان على مراجعة فجوات handoff لـS085 وواجهات صلاحيات S098.",
-    "next_step_ar": "إكمال اختبار الاستجابة ومراجعة handoff S085/S098، ثم الدمج المنضبط حسب التبعيات.",
+    "current_summary_ar": "مراجعة S085 كشفت أن المسودة تتجاوز عقد S084 الحالي، ومراجعة S098 كشفت غياب واجهات الهوية/المتجر وسياسة الصف عن main. وصل تسليم صفحة S084 من Wave03 على main لكن الحدث المرجعي لم يُسجل بعد.",
+    "next_step_ar": "مراجعة صفحة S084 على main، وإرسال handoff موجز لـS085 إلى Wave03؛ إعادة دفع حجز اختبار S086 بعد base 451b.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -186,8 +186,8 @@
     "observed_at": "2026-12-06T06:49:32+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T07:57:30+02:00",
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452607215",
+      "checked_at": "2026-12-06T07:58:14+02:00",
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452651013",
       "open_requests": [
         {
           "id": "W04-S095-S098-STORE-001",
@@ -385,14 +385,14 @@
     {
       "stage_id": "084",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T07:19:20+02:00",
-      "detail": "Builder/projection source/test integrated at f7c5c6b and confirmed by W03 at issue #41 comment 7452179892. W03 page/test work remains in progress; no stage event."
+      "updated_at": "2026-12-06T07:58:44+02:00",
+      "detail": "Builder/projection source/test integrated at f7c5c6b and confirmed by W03 at issue #41 comment 7452179892. W03 page/test work remains in progress; no stage event. Wave03 reports page/projection handoff is integrated at 6eef60e1/tree f83a65ba with page tests PAGE01–05. W04 source review and canonical S084 event still pending; tests NOT_RUN."
     },
     {
       "stage_id": "085",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T06:03:22+02:00",
-      "detail": "Local S085 test follow-up e63bba9/test blob 98d66a89 passed coordinator source review: legacy omitted-reportType defaults to summary and round-trips normalized; 32 fields accepted and 33 rejected per W03 confirmation. Tests NOT_RUN. S083/S084 delivery prerequisites absent; no stage delivery."
+      "updated_at": "2026-12-06T07:58:44+02:00",
+      "detail": "Local S085 test follow-up e63bba9/test blob 98d66a89 passed coordinator source review: legacy omitted-reportType defaults to summary and round-trips normalized; 32 fields accepted and 33 rejected per W03 confirmation. Tests NOT_RUN. S083/S084 delivery prerequisites absent; no stage delivery. Read-only handoff review 055 found local model draft based on pre-S084 blob and missing runtime/bundle behavior; exact gaps recorded for Wave03 shared-path handoff. No event."
     },
     {
       "stage_id": "086",
@@ -427,8 +427,8 @@
     {
       "stage_id": "098",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T07:49:46+02:00",
-      "detail": "Independent review defect fixed locally in c8976d31/tree c0c5565d. Zone-less expiry remains fail-closed in duplicate check, and revoke requires exactly one affected row before audit; regressions authored NOT_RUN. Identity allowlist and LocalExtensionStore/composition integration remain blocked pending Lead allocation/production wiring; no stage delivery. Independent row/field review completed at 07:28:32+02:00: optional WRITE port authorization, missing production store/schema wiring, and local_record_repository overlap with W03 S072 remain blockers. Corrected expiry/revoke source awaits independent review; no stage event. Independent task 042 review passed at 07:33:26+02. Optional WRITE authorization port gap is assigned a fail-closed typed-contract fix; identity allowlist and production store/schema wiring remain blocked by W03 ownership/Lead allocation. Task 045 delivered test blob 19590083; worker reports source 445402 already requires and unconditionally invokes WRITE gate, so coordinator is reconciling this exact source against the prior optional-port review. No stage delivery. WRITE-gate source review reconciled: corrected source blob 445402 is mandatory; local denial regression delivered. Earlier optional-port finding was from stale source blob a558. Production permissions/store/identity integration and S072 path decision remain."
+      "updated_at": "2026-12-06T07:58:44+02:00",
+      "detail": "Independent review defect fixed locally in c8976d31/tree c0c5565d. Zone-less expiry remains fail-closed in duplicate check, and revoke requires exactly one affected row before audit; regressions authored NOT_RUN. Identity allowlist and LocalExtensionStore/composition integration remain blocked pending Lead allocation/production wiring; no stage delivery. Independent row/field review completed at 07:28:32+02:00: optional WRITE port authorization, missing production store/schema wiring, and local_record_repository overlap with W03 S072 remain blockers. Corrected expiry/revoke source awaits independent review; no stage event. Independent task 042 review passed at 07:33:26+02. Optional WRITE authorization port gap is assigned a fail-closed typed-contract fix; identity allowlist and production store/schema wiring remain blocked by W03 ownership/Lead allocation. Task 045 delivered test blob 19590083; worker reports source 445402 already requires and unconditionally invokes WRITE gate, so coordinator is reconciling this exact source against the prior optional-port review. No stage delivery. WRITE-gate source review reconciled: corrected source blob 445402 is mandatory; local denial regression delivered. Earlier optional-port finding was from stale source blob a558. Production permissions/store/identity integration and S072 path decision remain. Read-only integration map 056 confirms tri-state permission APIs and share authorization/schema wiring remain absent on main; identity key allowlist lacks platform.records.share, plus circular import in local draft. Keep local_record_repository untouched pending S072 decision."
     }
   ],
   "tasks": [
@@ -2260,14 +2260,15 @@
       "agent_id": "/root/w04_preflight_s095",
       "assignment_at": "2026-12-06T07:53:54+02:00",
       "start_at": "2026-12-06T07:54:28+02:00",
-      "delivery_at": null,
-      "review_at": null,
+      "delivery_at": "2026-12-06T07:58:11+02:00",
+      "review_at": "2026-12-06T07:58:11+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T07:57:30+02:00",
+      "observed_at": "2026-12-06T07:58:44+02:00",
       "base_sha": "5fee02a906f09ff43bf7f1ae909e7d065bfc1d70",
       "owned_paths": [],
-      "disposition": "READ_ONLY_REVIEW_ACTIVE",
-      "detail": "Read-only review the local S085 report_metadata.dart and authored stage085 tests against fresh integrated S084/S083 contracts; prepare exact W03 handoff gaps, no edits/tests/checks."
+      "disposition": "READ_ONLY_REVIEW_COMPLETE_SHARED_HANDOFF_REQUIRED",
+      "detail": "Draft blob 560eb234 is based on pre-S084 ReportDefinition; drops reportType/detailFields and S084 validation/serialization. Bundle parser omits dependency IDs and label checks for calculated columns. No schema version; tests cover model parsing only, not execution/package/permission. Minimal handoff: merge additions preserving S084 contract; separately wire ExtensionBundle dependency/label validation and service parameter/calculation/authorized joins.",
+      "source_ref": "git:407936ea4a1d441de6c0a2b79dd1e97f27b1f1e5"
     },
     {
       "task_id": "W04-S098-PERMISSIONS-MAP-REVIEW-056",
@@ -2276,14 +2277,19 @@
       "agent_id": "/root/w04_preflight_reports",
       "assignment_at": "2026-12-06T07:53:54+02:00",
       "start_at": "2026-12-06T07:54:31+02:00",
-      "delivery_at": null,
-      "review_at": null,
+      "delivery_at": "2026-12-06T07:58:26+02:00",
+      "review_at": "2026-12-06T07:58:26+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T07:57:30+02:00",
+      "observed_at": "2026-12-06T07:58:44+02:00",
       "base_sha": "5fee02a906f09ff43bf7f1ae909e7d065bfc1d70",
       "owned_paths": [],
-      "disposition": "READ_ONLY_REVIEW_ACTIVE",
-      "detail": "Read-only map S098 local_record_permissions_repository.dart changes and authorization test vs fresh main; enumerate required API deltas/dependencies and keep local_record_repository out of scope, no edits/checks."
+      "disposition": "READ_ONLY_REVIEW_COMPLETE_WIRING_AND_IDENTITY_BLOCKERS",
+      "detail": "S098 additions are tri-state row policy, live-share resolver, and grant-authority gate; current main API is void and cannot distinguish NO_ALLOW from explicit DENY. Identity allowlist lacks platform.records.share; schema startup/store adapter is absent; integration test manually creates schema and raw-inserts share permission. Permission repo imports sharing repo for table constant, creating a circular import. local_record_repository path excluded due S072 overlap; no checks.",
+      "source_path": "packages/ventio_native_client/lib/src/records/local_record_permissions_repository.dart",
+      "source_sha": "fde0199fd48d884aef8c62121b53ca85c8577f4e",
+      "test_source_path": "packages/ventio_native_client/test/records/stage098_record_sharing_authorization_integration_test.dart",
+      "test_source_sha": "1c21c0a800029b07ecda0d452237642701b5e8f9",
+      "source_ref": "git:677bba7f21cd663f9bb4ee7782ea142dd32e2399"
     },
     {
       "task_id": "W04-S086-RESPONSIVE-TEST-057",
@@ -2295,13 +2301,13 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T07:57:30+02:00",
-      "base_sha": "61137dfb3fce6812f0b43a1a4241ca6a035e1c89",
+      "observed_at": "2026-12-06T07:58:44+02:00",
+      "base_sha": "451b2c52b706cf8c0101e6d1b3550b20007c623f",
       "owned_paths": [
         "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
       ],
       "disposition": "RESERVED_WAITING_FOR_AGENT_START",
-      "detail": "Add source-only responsive widget regression at narrow and wide constraints for Stage086ReportChart; assert no layout overflow and preserve bounded layout. Do not run tests/checks/build/analyzer/formatter."
+      "detail": "Add source-only responsive widget regression at narrow and wide constraints for Stage086ReportChart; assert no layout overflow and preserve bounded layout. Do not run tests/checks/build/analyzer/formatter. Remote main advanced to 451b2c52 during first non-force push; refreshed both checkpoints/issue and confirmed no overlap before rebase/reservation retry."
     }
   ],
   "stage_times": {
@@ -2631,6 +2637,16 @@
       "ended_at": "2026-12-06T07:51:15+02:00",
       "observed_at": "2026-12-06T07:51:15+02:00",
       "evidence": "Last successful checkpoint 4cafeca5 at 07:46:45+02; non-force push attempts were rejected as main advanced through 2a08b4f2; next successful checkpoint follows this fresh-main rebase."
+    },
+    {
+      "id": "W04-COMMS-GAP-20261206-075806",
+      "scope": "Wave04 coordinator communication",
+      "category": "D-PAR-005 heartbeat gap",
+      "reason": "The responsive-test reservation push raced with Wave03 main updates; the coordinator exceeded 180 seconds while re-reading both reports/inbox and rebasing the path reservation. No coding stop or ownership release inferred.",
+      "started_at": "2026-12-06T07:58:06+02:00",
+      "ended_at": "2026-12-06T07:58:44+02:00",
+      "observed_at": "2026-12-06T07:58:44+02:00",
+      "evidence": "Previous successful checkpoint 61137dfb at 07:55:06+02; non-force push raced with main updates through 451b2c52; this checkpoint records the rebase and new S085/S098 review results."
     }
   ],
   "test_source_inventory": {
