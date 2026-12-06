@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T08:16:50+02:00",
+  "updated_at": "2026-12-06T08:18:15+02:00",
   "candidate": {
-    "sha": "deabf852763ffbd6070f185f5b20592be5375fcb",
-    "tree": "48cd3487ab13b1af12211b5051b22f2b598f4cc8"
+    "sha": "998d935acb8880209fdcdfebd97280a46b83fc58",
+    "tree": "7738fd8d85c113d2ec28e920e10d01695ff9307a"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "deabf852763ffbd6070f185f5b20592be5375fcb",
-    "candidate_tree": "48cd3487ab13b1af12211b5051b22f2b598f4cc8",
+    "candidate_sha": "998d935acb8880209fdcdfebd97280a46b83fc58",
+    "candidate_tree": "7738fd8d85c113d2ec28e920e10d01695ff9307a",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T08:16:50+02:00",
+    "as_of": "2026-12-06T08:18:15+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T08:12:43+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T08:16:50+02:00",
-      "latest_progress": "Projection now rejects detail rows missing declared fields. Page compares the returned appliedFilters map and value types to the submitted map, and re-resolves required field permissions after the dialog before executing. Three page regression cases authored (missing field, changed filters, changed read mask); Worker A review is underway. All tests remain NOT_RUN.",
+      "observed_at": "2026-12-06T08:18:15+02:00",
+      "latest_progress": "Integrated Wave04 S084 projection correction on main 998d935a/tree 7738fd8d. Projection fails on missing declared detail fields; page checks exact returned filters and refreshes read mask after dialog. Added PAGE06–08, source-only review by A passed at 08:16:52, all NOT_RUN. Posted immutable refs to Wave04 and released exactly the three handoff paths. Registry remains revision 24 / W03 2 of 8 / 77 of 99 overall / accepted 55 of 99.",
       "task_ar": "إصلاح projection للحقول المعلنة ومطابقة appliedFilters، وإضافة حالات انحدار للمسارات المحجوزة؛ فحص إعادة حل read mask بعد الحوار. دون تشغيل.",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/tasks/local_task_models.dart",
@@ -121,8 +121,8 @@
       "requested_at": "2026-12-06T07:47:16+02:00",
       "message_ar": "ما زالت قرارات Lead الثلاثة بشأن S076/S077/S078 مفتوحة، وأضيف طلب قرار توافق validator للحدث append-only 24 حتى يمكن تشغيل dashboard workflow. يواصل الفريق العمل المستقل."
     },
-    "current_summary_ar": "وصل طلب W04-S084-DETAIL-PROJECTION-FIX-001 وتم الإقرار به؛ بدء تصحيح projection والاختبارات المصدرية ضمن المسارات المحجوزة. الهدف الجاري 2/8 تسليمين مسجلين (S082/S083)، الإجمالي 77/99، والاعتماد 55/99. موجة W05 تظل HOLD. لم تُشغّل اختبارات أو أدوات تحقق.",
-    "next_step_ar": "تصحيح رفض صفوف التفاصيل الناقصة والتحقق المطابق من appliedFilters، ثم مراجعة مصدرية مستقلة وحفظ الاختبارات NOT_RUN. تابع قرارات Lead المفتوحة وتحديث لوحة الحالة عبر workflow بعد حل عائق validator فقط.",
+    "current_summary_ar": "أُدمج إصلاح handoff الخاص بـS084 في 998d935a، وراجعه العامل A مصدرّياً بلا ملاحظات. أضيفت PAGE06–08 وجميعها NOT_RUN، ونُشرت المراجع إلى Wave04 وأُطلقت المسارات الثلاثة. لا تسجيل تسليم جديد: Wave03 ما زالت 2/8، الإجمالي 77/99، والاعتماد 55/99. عائق لوحة الحالة وقرارات Lead ما تزال مفتوحة.",
+    "next_step_ar": "انتظار مراجعة Wave04 لتسليم projection، ثم مواصلة الأعمال المستقلة لبقية S076–S081. متابعة ردود Lead على منفذ S072 ومصدر سياسة S077 ونطاق S078، وعائق dashboard validator. لا تشغيل اختبارات أو بناء أو تحقق.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -170,7 +170,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T08:16:50+02:00",
+      "checked_at": "2026-12-06T08:18:15+02:00",
       "open_requests": [
         {
           "id": "W03-S084-PROJECTION-SIGNATURE-040",
@@ -239,12 +239,12 @@
           "id": "W04-S084-DETAIL-PROJECTION-FIX-001",
           "from": "Wave04",
           "to": "Wave03",
-          "status": "ACKNOWLEDGED_IN_PROGRESS",
+          "status": "SOURCE_FIX_INTEGRATED_AWAITING_W04_REVIEW",
           "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452791855",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452816468"
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452884090"
         }
       ],
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452816468"
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452884090"
     },
     "interruptions": [
       {
@@ -2563,11 +2563,32 @@
       "agent_id": "/root",
       "assignment_at": "2026-12-06T08:12:43+02:00",
       "start_at": "2026-12-06T08:12:43+02:00",
-      "delivery_at": null,
-      "review_at": null,
+      "delivery_at": "2026-12-06T08:18:15+02:00",
+      "review_at": "2026-12-06T08:16:52+02:00",
+      "integration_at": "2026-12-06T08:18:15+02:00",
+      "evidence": "Integrated 998d935acb8880209fdcdfebd97280a46b83fc58 (tree 7738fd8d85c113d2ec28e920e10d01695ff9307a); blobs: builder_reports_and_widgets.dart 0d6e4617c9c374aa03c052ab47768ef183199643, extension_details_page.dart b142756a9c273ef24871170bcd38b0a42572bd64, stage083_report_detail_preview_test.dart 4418f443e0631d4c98bb46c03636238c5670aacb. Worker A review 08:16:22–08:16:52+02:00 passed; PAGE06–08 authored, NOT_RUN. W04 update comment 7452884090; no S084 delivery event.",
+      "disposition": "SOURCE_HANDOFF_INTEGRATED_REVIEWED_AND_PATHS_RELEASED",
+      "candidate_sha": "998d935acb8880209fdcdfebd97280a46b83fc58",
+      "base_sha": "25207bad",
+      "candidate_tree": "7738fd8d85c113d2ec28e920e10d01695ff9307a",
+      "duration_seconds": 332
+    },
+    {
+      "task_id": "W03-S084-PROJECTION-REVIEW-051",
+      "attempt": 1,
+      "stage_id": "083",
+      "agent_id": "/root/wave03_preflight_a",
+      "assignment_at": "2026-12-06T08:16:22+02:00",
+      "start_at": "2026-12-06T08:16:22+02:00",
+      "delivery_at": "2026-12-06T08:16:52+02:00",
+      "review_at": "2026-12-06T08:16:52+02:00",
       "integration_at": null,
-      "evidence": "Uncommitted source changes on reserved paths; Worker A source-only review started 2026-12-06T08:16:22+02:00; authored S083-PAGE06..08, NOT_RUN.",
-      "disposition": "SOURCE_FIX_AND_REGRESSION_CASES_AUTHORED_REVIEW_PENDING"
+      "observed_at": "2026-12-06T08:18:15+02:00",
+      "base_sha": "998d935acb8880209fdcdfebd97280a46b83fc58",
+      "owned_paths": [],
+      "duration_seconds": 30,
+      "disposition": "SOURCE_REVIEW_PASSED_NO_DEFECT",
+      "evidence": "Reviewed exact projection/page/test paths in candidate 998d935acb8880209fdcdfebd97280a46b83fc58; confirmed missing-field rejection, exact appliedFilters comparison, mask refresh and PAGE06–08 coverage. No checks run; tests NOT_RUN."
     }
   ],
   "stage_times": {},
@@ -3354,6 +3375,45 @@
         "test_name": "tasks and lifecycle history survive reopening the local database",
         "source_sha": "199d56945ea0ef1e5f75add0ec1152e2274c04b7",
         "source_ref": "https://github.com/abedkilany/Ventio/blob/deabf852763ffbd6070f185f5b20592be5375fcb/packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart",
+        "new_or_materially_updated": "NEW",
+        "result_status": "NOT_RUN",
+        "result_reason": "D-W02-010"
+      },
+      {
+        "case_id": "S083-PAGE06",
+        "key": "packages/ventio_native_client/test/application_builder/stage083_report_detail_preview_test.dart::S083-PAGE06 rejects a detail row missing a declared field",
+        "stage_id": "S083",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage083_report_detail_preview_test.dart",
+        "test_name": "S083-PAGE06 rejects a detail row missing a declared field",
+        "source_sha": "4418f443e0631d4c98bb46c03636238c5670aacb",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/998d935acb8880209fdcdfebd97280a46b83fc58/packages/ventio_native_client/test/application_builder/stage083_report_detail_preview_test.dart",
+        "new_or_materially_updated": "NEW",
+        "result_status": "NOT_RUN",
+        "result_reason": "D-W02-010"
+      },
+      {
+        "case_id": "S083-PAGE07",
+        "key": "packages/ventio_native_client/test/application_builder/stage083_report_detail_preview_test.dart::S083-PAGE07 rejects applied filters that differ from submitted values",
+        "stage_id": "S083",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage083_report_detail_preview_test.dart",
+        "test_name": "S083-PAGE07 rejects applied filters that differ from submitted values",
+        "source_sha": "4418f443e0631d4c98bb46c03636238c5670aacb",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/998d935acb8880209fdcdfebd97280a46b83fc58/packages/ventio_native_client/test/application_builder/stage083_report_detail_preview_test.dart",
+        "new_or_materially_updated": "NEW",
+        "result_status": "NOT_RUN",
+        "result_reason": "D-W02-010"
+      },
+      {
+        "case_id": "S083-PAGE08",
+        "key": "packages/ventio_native_client/test/application_builder/stage083_report_detail_preview_test.dart::S083-PAGE08 re-resolves the field mask after filter interaction",
+        "stage_id": "S083",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage083_report_detail_preview_test.dart",
+        "test_name": "S083-PAGE08 re-resolves the field mask after filter interaction",
+        "source_sha": "4418f443e0631d4c98bb46c03636238c5670aacb",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/998d935acb8880209fdcdfebd97280a46b83fc58/packages/ventio_native_client/test/application_builder/stage083_report_detail_preview_test.dart",
         "new_or_materially_updated": "NEW",
         "result_status": "NOT_RUN",
         "result_reason": "D-W02-010"
