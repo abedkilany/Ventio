@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T04:49:24+02:00",
+  "updated_at": "2026-12-06T04:51:45+02:00",
   "candidate": {
     "sha": "e4affd621edc3d6ac7b37ea53635c4f755b05216",
     "tree": "74b14459eb6bca99869fe95eb22ae405145d9195"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:49:24+02:00",
+    "as_of": "2026-12-06T04:51:45+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:49:24+02:00",
-      "latest_progress": "S082 remains delivered/registered (event 23). Worker B delivered Core target-table validation fix 6cff0a8a with S083-CORE08 at 04:49:01+02. Worker A audit found S078 store callback calls require A transaction callback commit d95 in the same candidate, runner should pin its current session, and migration test has contradictory .single assertion. Coordinator will correct/integrate; no checks.",
+      "observed_at": "2026-12-06T04:51:45+02:00",
+      "latest_progress": "Environment is available again. Re-read main commands, both checkpoint status, registry revision 23 and issue #41. S082 remains delivered; A reported S078 transaction callback integration/session pinning and contradictory migration assertion blockers. B delivered local S083 Core target guard 6cff0a8a. Coordinator resumes source corrections and combined integration; no product checks.",
       "task_ar": "دمج خدمة ومهايئ التقارير S083 بعد إصلاح Core ومراجعتها على main.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -83,7 +83,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:49:24+02:00",
+        "observed_at": "2026-12-06T04:51:45+02:00",
         "task_ar": "أنتظر دمج API التفويض في الطابور والجدولة مع إصلاح الجلسة في المرشح الموحد قبل إعادة المراجعة.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
@@ -104,7 +104,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:49:24+02:00",
+        "observed_at": "2026-12-06T04:51:45+02:00",
         "task_ar": "أنتظر تركيب Core 24e مع إصلاح 6cff وخدمة f15 والمهايئ 5a في مرشح واحد لإجراء تدقيق تكاملي.",
         "latest_progress": "سلّم 6cff0a8a: Core يرفض target غير المعلن ويضيف S083-CORE08؛ التغيير محلي على المسارين المحجوزين، وبانتظار مراجعة/دمج المنسق.",
         "owned_paths": [
@@ -126,7 +126,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:49:24+02:00",
+        "observed_at": "2026-12-06T04:51:45+02:00",
         "latest_progress": "ما زال شرط بدء S081 غير مستوفى: يجب أولاً تسجيل S079 وS080 على main.",
         "task_ar": "انتظار تسليم S079 وS080 رسمياً في السجل قبل بدء التنفيذ؛ حاليًا S079/S080 غير مسجلتين.",
         "worktree": "/workspace/w03-s080-s081",
@@ -147,8 +147,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "قرار Lead مطلوب لتخصيص واجهة تنفيذ S072 داخل transaction لأن Wave04 تملك local_record_repository.dart ضمن S098. لم يصل قرار عند قراءة issue #41 في 04:29:22+02؛ يستمر العمل المستقل."
     },
-    "current_summary_ar": "سُلّمت S082؛ أضاف العامل B إصلاح Core لـS083. كشف تدقيق S078 أن API التفويض غير موجود في المرشح بعد وأن اختبار إعادة الفتح يحوي assertion متناقضاً.",
-    "next_step_ar": "دمج d95 مع مصادر الوظائف وتصحيح S078، ثم تكوين مرشح S083 من Core وservice والمهايئ وإجراء مراجعة مصدرية مشتركة.",
+    "current_summary_ar": "استؤنف العمل بعد جاهزية البيئة؛ S082 مسجلة. يجري إصلاح عوائق S078 وتجهيز دمج S083 المتكامل.",
+    "next_step_ar": "إصلاح S078 في المصدر، ثم مراجعة/دمج S083 Core والخدمة والمهايئ ضمن مرشح واحد.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -196,7 +196,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:49:24+02:00",
+      "checked_at": "2026-12-06T04:51:45+02:00",
       "open_requests": [
         {
           "id": "W04-S083-001",
