@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T07:47:10+02:00",
+  "updated_at": "2026-12-06T07:49:24+02:00",
   "candidate": {
-    "sha": "bb38d932cd7aa10af52b41a15f845b1dfc291283",
-    "tree": "e7118320df082e79e9ece0ec50f52782d0f8fe0d"
+    "sha": "cbfb6b25a6604216d6cd64d6dd47727c259ff202",
+    "tree": "2ad6dac9a22ab3e4664a15923407484447e93788"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "bb38d932cd7aa10af52b41a15f845b1dfc291283",
-    "candidate_tree": "e7118320df082e79e9ece0ec50f52782d0f8fe0d",
+    "candidate_sha": "cbfb6b25a6604216d6cd64d6dd47727c259ff202",
+    "candidate_tree": "2ad6dac9a22ab3e4664a15923407484447e93788",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:47:10+02:00",
+    "as_of": "2026-12-06T07:49:24+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T06:53:53+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:47:10+02:00",
-      "latest_progress": "B завершила source review S077: approval policy caller-controlled позволяет self-approval; transition/approval не атомарно связаны, плюс audit rollback/current actor gaps. Lead decision S076/S078 всё ещё без ответа. C завершила read-only ревью 488825ff: корректные replace/cancel source fixes, но baseline S079 и S078 отсутствуют на main. A ревьюет queue/worker S078. Уточнил новые page tests bool/AggregateDecimal; NOT_RUN.",
+      "observed_at": "2026-12-06T07:49:24+02:00",
+      "latest_progress": "راجعت A مرجع actionGraph والاختبارات؛ أُدمج commit 5b0e7e5 الخاص بالمصدر وaaf484b الذي يضيف CORE06 على أحدث main، مع تسجيل source-ref NOT_RUN. Core فقط؛ native action execution ما زال محجوباً بقرار S072. اختبارات الصفحة الحالية أضيف لها boolean/AggregateDecimal ولم تُشغّل.",
       "task_ar": "مراجعة projection المعتمد ثم تمرير filters المعلنة وعرض detail/summary عبر read mask الحالي، وإضافة regressions للصفحة.",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
@@ -119,8 +119,8 @@
       "requested_at": "2026-12-06T07:40:28+02:00",
       "message_ar": "حدّثت Lead في issue #41 comments 7452448069 و7452449021 بطلب تحديد مسار/مالك transaction-aware S072 لـS076، وحسم ما إذا كان handler injection كافياً لـS078 أو تحديد نوع job محلي محدد. القرار يحدد إكمال S076/S077 وS078–S081."
     },
-    "current_summary_ar": "main 48e52691, registry 24, Wave03 deliveries S082/S083=2/8 (77/99 إجمالي) وقبول 55/99. S076 action refs + regression محليتان؛ التنفيذ الفعلي ينتظر قرار S072. S077 المسودة تكشف تجاوز policy trust وغياب atomic approval/transition. S078 decision مفتوح؛ S079 إصلاحاته محلية لكن baseline غير موجود؛ S080 ينتظر APIs S076/S078. لم تُشغّل اختبارات.",
-    "next_step_ar": "مراجعة A لـS078، معالجة S077 policy/atomicity دون افتراضات، ومراجعة C لاختبار S080 إذا أمكن على source الحالي. أكمل regression tests لـpage ثم راجعها. لا تضف أحداث registry قبل تسليم stage كامل وكل dependencies.",
+    "current_summary_ar": "على main الحالي تم إدماج مراجع actionGraph واختبار legacy/partial pair لـS076 بعد مراجعة A؛ candidate محدّث ومسجل في test inventory بنتيجة NOT_RUN. لا تزال مراحل S082/S083 وحدها مسجلة (2/8 Wave03، 77/99 إجمالي، قبول 55/99). S076 native action/S072، S077 trusted approval، وS078 handler scope تمنع اكتمال بقية المراحل.",
+    "next_step_ar": "مواصلة إكمال source S076 ضمن المسارات المتاحة، معالجة review blockers في S077 دون فرض policy، وإكمال مراجعة S078/S080. إكمال handoff page مع test coverage المطلوبة. لا تتجاوز owner decisions ولا تسجل stage delivery قبل كامل الاعتماديات.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -168,7 +168,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T07:47:10+02:00",
+      "checked_at": "2026-12-06T07:49:24+02:00",
       "open_requests": [
         {
           "id": "W03-S084-PROJECTION-SIGNATURE-040",
@@ -750,8 +750,8 @@
     {
       "stage_id": "076",
       "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T07:45:30+02:00",
-      "detail": "ActionGraph reference serialization plus CORE06 legacy/partial-pair tests are locally authored on fresh-main-based worker commits 5b0e7e5/aaf484b; no native action executor/store wiring. S072 transaction-aware API decision still open with Lead. Tests NOT_RUN."
+      "updated_at": "2026-12-06T07:49:24+02:00",
+      "detail": "Core optional actionGraphId/version refs and paired validation integrated and reviewed at cbfb6b25a6604216d6cd64d6dd47727c259ff202; CORE06 legacy/partial pair regression authored (test NOT_RUN). Native action executor/store wiring remains blocked on S072 transaction-aware API decision; S076 not delivered."
     },
     {
       "stage_id": "077",
@@ -2311,17 +2311,18 @@
       "start_at": "2026-12-06T07:42:35+02:00",
       "delivery_at": "2026-12-06T07:44:05+02:00",
       "review_at": null,
-      "integration_at": null,
-      "observed_at": "2026-12-06T07:45:30+02:00",
+      "integration_at": "2026-12-06T07:49:24+02:00",
+      "observed_at": "2026-12-06T07:49:24+02:00",
       "base_sha": "8af951f65aeecf127bc19e02152394b53a23027b",
       "owned_paths": [
         "packages/ventio_core/test/stage076_workflow_contract_test.dart"
       ],
-      "disposition": "LOCAL_SOURCE_DELIVERED_NOT_INTEGRATED",
+      "disposition": "INTEGRATED_PARTIAL_CORE_CONTRACT",
       "task_ar": "إضافة حالات source legacy JSON بلا action refs ورفض كل actionGraphId/version غير المقترن؛ لا تشغيل.",
       "delivery_sha": "aaf484b0ae7aa58887add3fa0bd99137e4732abb",
-      "candidate_tree": "1f7512806e52f84a355a22ccf0522c71303b1f42",
-      "evidence": "Action refs source commit 5b0e7e550745ddef2a769e339d09ce6094afe161 rebased on 8af951f6; follow-up adds CORE06 legacy JSON omission and partial-pair rejection; tests NOT_RUN."
+      "candidate_tree": "2ad6dac9a22ab3e4664a15923407484447e93788",
+      "evidence": "Integrated reviewed source commit 5b0e7e550745ddef2a769e339d09ce6094afe161 and test commit aaf484b0ae7aa58887add3fa0bd99137e4732abb. A reviewed source with no implementation blocker; CORE06 adds legacy JSON + partial pair coverage. Test blob 78df4fc737656f673cde599e7e818d3f8217d367; NOT_RUN. S076 is not delivered; native action execution pending S072 decision.",
+      "candidate_sha": "cbfb6b25a6604216d6cd64d6dd47727c259ff202"
     },
     {
       "task_id": "W03-S077-AUTH-REVIEW-058",
@@ -2333,7 +2334,7 @@
       "delivery_at": "2026-12-06T07:45:27+02:00",
       "review_at": "2026-12-06T07:45:27+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T07:47:10+02:00",
+      "observed_at": "2026-12-06T07:49:24+02:00",
       "base_sha": "ca718512",
       "owned_paths": [],
       "disposition": "READ_ONLY_REVIEW_BLOCKERS_FOUND",
@@ -2368,14 +2369,15 @@
       "agent_id": "/root/wave03_preflight_a",
       "assignment_at": null,
       "start_at": "2026-12-06T07:47:02+02:00",
-      "delivery_at": null,
-      "review_at": null,
+      "delivery_at": "2026-12-06T07:48:16+02:00",
+      "review_at": "2026-12-06T07:48:16+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T07:47:10+02:00",
+      "observed_at": "2026-12-06T07:49:24+02:00",
       "base_sha": "c27e77c3ae972e65784d24bf73459cec63006c06",
       "owned_paths": [],
-      "disposition": "READ_ONLY_REVIEW_ACTIVE",
-      "task_ar": "مراجعة queue/worker وhandler injection في ملفات معزولة، بلا تشغيل."
+      "disposition": "READ_ONLY_REVIEW_COMPLETE_INTEGRATION_BLOCKERS",
+      "task_ar": "مراجعة queue/worker وhandler injection في ملفات معزولة، بلا تشغيل.",
+      "evidence": "A reviewed c27e77c3 queue/worker and 28d8da9f injection: transaction and lease behavior credible; authoritative migration wiring absent, management lacks same-txn auth, and default main registry empty. Tests NOT_RUN."
     },
     {
       "task_id": "W03-S077-TRUSTED-POLICY-FIX-061",
@@ -3023,7 +3025,20 @@
         "result_status": "NOT_RUN",
         "result_reason": "D-W02-010"
       }
-    ]
+    ],
+    "packages/ventio_core/test/stage076_workflow_contract_test.dart::Legacy and partial action graph references are handled safely": {
+      "case_id": "S076-CORE06",
+      "key": "packages/ventio_core/test/stage076_workflow_contract_test.dart::Legacy and partial action graph references are handled safely",
+      "stage_id": "076",
+      "package": "ventio_core",
+      "source_path": "packages/ventio_core/test/stage076_workflow_contract_test.dart",
+      "test_name": "Legacy and partial action graph references are handled safely",
+      "source_sha": "78df4fc737656f673cde599e7e818d3f8217d367",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/cbfb6b25a6604216d6cd64d6dd47727c259ff202/packages/ventio_core/test/stage076_workflow_contract_test.dart",
+      "new_or_materially_updated": "NEW",
+      "result_status": "NOT_RUN",
+      "result_reason": "D-W02-010"
+    }
   },
   "result_ledger": {
     "case_results": [
