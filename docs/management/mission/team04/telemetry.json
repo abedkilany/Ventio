@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T04:19:52+02:00",
+  "updated_at": "2026-12-06T04:21:23+02:00",
   "candidate": {
-    "sha": "3ec3cb6613663ccdc593bc43a61930b148473500",
-    "tree": "c03aa3107f900be9706674c32e48dca9973c4e60"
+    "sha": "25103c1c0ecfbe27641bb8cc53354b8d92dc3744",
+    "tree": "eeea04410485b7b776321900e731b0971d4cb1fc"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "3ec3cb6613663ccdc593bc43a61930b148473500",
-    "candidate_tree": "c03aa3107f900be9706674c32e48dca9973c4e60",
+    "candidate_sha": "25103c1c0ecfbe27641bb8cc53354b8d92dc3744",
+    "candidate_tree": "eeea04410485b7b776321900e731b0971d4cb1fc",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:19:52+02:00",
+    "as_of": "2026-12-06T04:21:23+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,16 +36,16 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:19:52+02:00",
-      "latest_progress": "Fresh main 3ec3cb6, both reports, directives blob a8983386, registry rev22 and issue #41 polled. S095 add-comment UTF-8 guard source review passed. Worker is adding equivalent multibyte protection to the edit dialog on the same reserved paths. S098 production auth adapter remains active. No product checks.",
-      "task_ar": "بدأت متابعة حد UTF-8 في تعديل التعليق؛ محول صلاحيات S098 ما زال قيد التنفيذ.",
+      "observed_at": "2026-12-06T04:21:23+02:00",
+      "latest_progress": "Fresh main 25103c1, both checkpoints, directive blob a8983386, registry rev22 and issue #41 polled. S095 edit-dialog byte guard/test delivered at 708bb657/tree 21684117 in 1m54s; source-reviewed and confirmed recheck before callback, keyed error and disabled Save. Tests remain NOT_RUN. S098 auth adapter implementation remains active on reserved paths.",
+      "task_ar": "اكتمل حد UTF-8 لنافذة تعديل التعليقات واختباره، والمراجعة المصدرية اجتازت الشروط.",
       "assignment_at": null
     },
     "developers": [
       {
         "slot": 1,
         "id": "/root/w04_preflight_s095",
-        "status": "ACTIVE",
+        "status": "DONE",
         "task_id": "W04-S095-EDIT-UTF8-006",
         "attempt": 1,
         "stage": "095",
@@ -54,16 +54,16 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:19:52+02:00",
+        "observed_at": "2026-12-06T04:21:23+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
-        "task_ar": "يطبق حد UTF-8 في نافذة تعديل التعليق ويضيف اختبار حدّي دون تشغيله.",
-        "latest_progress": "Started edit-dialog UTF-8 byte-bound guard/test follow-up on same reserved panel/test paths; no checks.",
+        "task_ar": "سلّم حماية تعديل التعليق من تجاوز حد UTF-8 واختبارها.",
+        "latest_progress": "Edit dialog now enforces UTF-8 bytes with keyed error, disabled Save and callback guard; added exact/over-boundary multibyte test in commit 708bb657/tree 21684117 (1m54s). Source-reviewed; no checks.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/application_runtime/local_record_comments_panel.dart",
           "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
         ],
-        "delivery_at": "2026-12-06T04:16:00+02:00"
+        "delivery_at": "2026-12-06T04:20:45+02:00"
       },
       {
         "slot": 2,
@@ -118,8 +118,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "مهمتا S095 وS098 مستمرتان على مسارات محجوزة؛ لا مرحلة مدخلة في registry.",
-    "next_step_ar": "استلام S095 edit guard وS098 adapter، ومراجعة المصدر ثم تحديد ما يمكن دمجه دون تبعية مفقودة.",
+    "current_summary_ar": "S095 جاهز محلياً على مستوى الواجهة فقط؛ خدمة Wave03 ما زالت لازمة للتكامل الكامل.",
+    "next_step_ar": "استلام محول S098 ومراجعة المصدر؛ متابعة تبعيات S084/S085 وتحديث الحالة ضمن 180 ثانية.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -170,10 +170,10 @@
     ],
     "observation_kind": "COORDINATOR_DELIVERY_REVIEW_HEARTBEAT",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T04:19:52+02:00",
+    "observed_at": "2026-12-06T04:21:23+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:19:52+02:00",
+      "checked_at": "2026-12-06T04:21:23+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449790344",
       "open_requests": [
         {
@@ -251,9 +251,9 @@
     },
     {
       "stage_id": "095",
-      "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T04:19:52+02:00",
-      "detail": "Add and edit comment panels must enforce repository UTF-8 byte limit. Add path fix reviewed; edit-dialog byte cap and multibyte test follow-up active; store adapter still awaits Wave03."
+      "status": "AUDITING",
+      "updated_at": "2026-12-06T04:21:23+02:00",
+      "detail": "S095 UI add/edit paths enforce exact UTF-8 byte limit before callbacks; panel source/test now at 708bb657, coordinator-reviewed. UI route still lacks integrated LocalRecordCommentsService because W03 store adapter is pending. Tests NOT_RUN, no delivery credit."
     },
     {
       "stage_id": "098",
@@ -911,10 +911,10 @@
       "agent_id": "/root/w04_preflight_s095",
       "assignment_at": "2026-12-06T04:12:11+02:00",
       "start_at": "2026-12-06T04:13:25+02:00",
-      "delivery_at": "2026-12-06T04:16:00+02:00",
+      "delivery_at": "2026-12-06T04:20:45+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T04:17:00+02:00",
+      "observed_at": "2026-12-06T04:21:23+02:00",
       "base_sha": "5233c5e5a3e0168c68436db9e2d213543b9b49f8",
       "worktree": "/workspace/Ventio-W04-s095-s098",
       "owned_paths": [
@@ -922,13 +922,13 @@
         "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
       ],
       "disposition": "DELIVERED_LOCAL_SOURCE_REVIEW_PASS",
-      "detail": "Enforce UTF-8 bytes before submit, retain repository validation and plain-text rendering, author multibyte boundary source tests; no checks.",
-      "delivery_sha": "a0b207c13fd1cf285c94a0fb29fb51f640a787e9",
-      "delivery_tree": "9d5bd098800bd7526086f24415af883000a1549c",
+      "detail": "UI enforces exact UTF-8 byte limit for add and edit, blocks callbacks above limit and presents keyed errors; 12,000/12,002 byte multibyte tests authored, NOT_RUN. Store adapter absent on main.",
+      "delivery_sha": "708bb6573220600e4ffacf1c99470cdfab290beb",
+      "delivery_tree": "21684117edf3dceedf9f76dc6997d0f6f2b6098f",
       "source_path": "packages/ventio_native_client/lib/src/application_runtime/local_record_comments_panel.dart",
-      "source_sha": "e576804310b25a2e961bd1448c50a1acd575833b",
+      "source_sha": "b2648b813f0c6ddeb6fd16cc621995bf8be603ae",
       "test_source_path": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
-      "test_source_sha": "785e4f3e7b6660cadc1936309ed5198aee2759ec"
+      "test_source_sha": "7023f5ce8980fc927b80a61d3cbd893ed1f10f87"
     },
     {
       "task_id": "W04-S098-AUTH-ADAPTER-005",
@@ -956,18 +956,24 @@
       "agent_id": "/root/w04_preflight_s095",
       "assignment_at": "2026-12-06T04:19:52+02:00",
       "start_at": "2026-12-06T04:18:51+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-06T04:20:45+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T04:19:52+02:00",
+      "observed_at": "2026-12-06T04:21:23+02:00",
       "base_sha": "3ec3cb6613663ccdc593bc43a61930b148473500",
       "worktree": "/workspace/Ventio-W04-s095-s098",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/application_runtime/local_record_comments_panel.dart",
         "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
       ],
-      "disposition": "ACTIVE",
-      "detail": "Apply UTF-8 byte-bound guard to edit dialog and add multibyte boundary tests; no checks."
+      "disposition": "DELIVERED_LOCAL_SOURCE_REVIEW_PASS",
+      "detail": "UI enforces exact UTF-8 byte limit for add and edit, blocks callbacks above limit and presents keyed errors; 12,000/12,002 byte multibyte tests authored, NOT_RUN. Store adapter absent on main.",
+      "delivery_sha": "708bb6573220600e4ffacf1c99470cdfab290beb",
+      "delivery_tree": "21684117edf3dceedf9f76dc6997d0f6f2b6098f",
+      "source_path": "packages/ventio_native_client/lib/src/application_runtime/local_record_comments_panel.dart",
+      "source_sha": "b2648b813f0c6ddeb6fd16cc621995bf8be603ae",
+      "test_source_path": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+      "test_source_sha": "7023f5ce8980fc927b80a61d3cbd893ed1f10f87"
     }
   ],
   "stage_times": {
