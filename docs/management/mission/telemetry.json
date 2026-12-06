@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T02:38:00+02:00",
+  "updated_at": "2026-12-06T02:40:00+02:00",
   "candidate": {
     "sha": "98a7a549153013eaf95c01f1b5d62a0bf585981f",
     "tree": "f23c131d0e7eadd6e299827055771d5616128491"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T02:38:00+02:00",
+    "as_of": "2026-12-06T02:40:00+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,7 +36,7 @@
       "started_at": "2026-12-06T02:15:53+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T02:38:00+02:00",
+      "observed_at": "2026-12-06T02:40:00+02:00",
       "latest_progress": "S082/S083 Core modules and public exports were source-reviewed and integrated on main at 98a7a549; no delivery registry credit yet because native/runtime persistence and S082 audited revaluation integration remain open. S078/S079 delivered source locally; coordinator review and DB/app wiring pending.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
       "owned_paths": [
@@ -342,7 +342,7 @@
   ],
   "test_source_inventory": {
     "complete": false,
-    "known_subtotal": 27,
+    "known_subtotal": 18,
     "total": null,
     "cases": [
       {
@@ -578,123 +578,6 @@
         "new_or_materially_updated": "NEW",
         "result_status": "NOT_RUN",
         "result_reason": "D-W02-010"
-      },
-      {
-        "case_id": "S076-CORE01",
-        "key": "packages/ventio_core/test/stage077_approval_policy_test.dart::Workflow graph round-trips with version and action reference",
-        "stage_id": "S076",
-        "package": "ventio_core",
-        "source_path": "packages/ventio_core/test/stage077_approval_policy_test.dart",
-        "test_name": "Workflow graph round-trips with version and action reference",
-        "source_sha": "6163264fffcdd69d17a7d9d8500f7d12264faddf",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage077_approval_policy_test.dart",
-        "new_or_materially_updated": "NEW",
-        "result_status": "NOT_RUN",
-        "result_reason": "D-W02-010"
-      },
-      {
-        "case_id": "S076-CORE02",
-        "key": "packages/ventio_core/test/stage077_approval_policy_test.dart::Unreachable states, invalid targets and terminal outgoing edges fail closed",
-        "stage_id": "S076",
-        "package": "ventio_core",
-        "source_path": "packages/ventio_core/test/stage077_approval_policy_test.dart",
-        "test_name": "Unreachable states, invalid targets and terminal outgoing edges fail closed",
-        "source_sha": "6163264fffcdd69d17a7d9d8500f7d12264faddf",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage077_approval_policy_test.dart",
-        "new_or_materially_updated": "NEW",
-        "result_status": "NOT_RUN",
-        "result_reason": "D-W02-010"
-      },
-      {
-        "case_id": "S076-CORE03",
-        "key": "packages/ventio_core/test/stage077_approval_policy_test.dart::Invalid roles, duplicate IDs and executable keys fail closed",
-        "stage_id": "S076",
-        "package": "ventio_core",
-        "source_path": "packages/ventio_core/test/stage077_approval_policy_test.dart",
-        "test_name": "Invalid roles, duplicate IDs and executable keys fail closed",
-        "source_sha": "6163264fffcdd69d17a7d9d8500f7d12264faddf",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage077_approval_policy_test.dart",
-        "new_or_materially_updated": "NEW",
-        "result_status": "NOT_RUN",
-        "result_reason": "D-W02-010"
-      },
-      {
-        "case_id": "S076-CORE04",
-        "key": "packages/ventio_core/test/stage077_approval_policy_test.dart::New deployment version does not alter an in-flight version",
-        "stage_id": "S076",
-        "package": "ventio_core",
-        "source_path": "packages/ventio_core/test/stage077_approval_policy_test.dart",
-        "test_name": "New deployment version does not alter an in-flight version",
-        "source_sha": "6163264fffcdd69d17a7d9d8500f7d12264faddf",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage077_approval_policy_test.dart",
-        "new_or_materially_updated": "NEW",
-        "result_status": "NOT_RUN",
-        "result_reason": "D-W02-010"
-      },
-      {
-        "case_id": "S077-CORE01",
-        "key": "packages/ventio_core/test/stage077_approval_policy_test.dart::Current authorized role can decide; unrelated role cannot",
-        "stage_id": "S077",
-        "package": "ventio_core",
-        "source_path": "packages/ventio_core/test/stage077_approval_policy_test.dart",
-        "test_name": "Current authorized role can decide; unrelated role cannot",
-        "source_sha": "6163264fffcdd69d17a7d9d8500f7d12264faddf",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage077_approval_policy_test.dart",
-        "new_or_materially_updated": "NEW",
-        "result_status": "NOT_RUN",
-        "result_reason": "D-W02-010"
-      },
-      {
-        "case_id": "S077-CORE02",
-        "key": "packages/ventio_core/test/stage077_approval_policy_test.dart::Self approval is denied when separation of duties is configured",
-        "stage_id": "S077",
-        "package": "ventio_core",
-        "source_path": "packages/ventio_core/test/stage077_approval_policy_test.dart",
-        "test_name": "Self approval is denied when separation of duties is configured",
-        "source_sha": "6163264fffcdd69d17a7d9d8500f7d12264faddf",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage077_approval_policy_test.dart",
-        "new_or_materially_updated": "NEW",
-        "result_status": "NOT_RUN",
-        "result_reason": "D-W02-010"
-      },
-      {
-        "case_id": "S077-CORE03",
-        "key": "packages/ventio_core/test/stage077_approval_policy_test.dart::Self approval is permitted only when explicitly configured",
-        "stage_id": "S077",
-        "package": "ventio_core",
-        "source_path": "packages/ventio_core/test/stage077_approval_policy_test.dart",
-        "test_name": "Self approval is permitted only when explicitly configured",
-        "source_sha": "6163264fffcdd69d17a7d9d8500f7d12264faddf",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage077_approval_policy_test.dart",
-        "new_or_materially_updated": "NEW",
-        "result_status": "NOT_RUN",
-        "result_reason": "D-W02-010"
-      },
-      {
-        "case_id": "S077-CORE04",
-        "key": "packages/ventio_core/test/stage077_approval_policy_test.dart::Approval decision is durable-shaped, role-bound, reasoned and revision-checked",
-        "stage_id": "S077",
-        "package": "ventio_core",
-        "source_path": "packages/ventio_core/test/stage077_approval_policy_test.dart",
-        "test_name": "Approval decision is durable-shaped, role-bound, reasoned and revision-checked",
-        "source_sha": "6163264fffcdd69d17a7d9d8500f7d12264faddf",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage077_approval_policy_test.dart",
-        "new_or_materially_updated": "NEW",
-        "result_status": "NOT_RUN",
-        "result_reason": "D-W02-010"
-      },
-      {
-        "case_id": "S077-CORE05",
-        "key": "packages/ventio_core/test/stage077_approval_policy_test.dart::Requester may cancel a pending request once; competing decisions remain rejected",
-        "stage_id": "S077",
-        "package": "ventio_core",
-        "source_path": "packages/ventio_core/test/stage077_approval_policy_test.dart",
-        "test_name": "Requester may cancel a pending request once; competing decisions remain rejected",
-        "source_sha": "6163264fffcdd69d17a7d9d8500f7d12264faddf",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage077_approval_policy_test.dart",
-        "new_or_materially_updated": "NEW",
-        "result_status": "NOT_RUN",
-        "result_reason": "D-W02-010"
       }
     ]
   },
@@ -742,51 +625,6 @@
       },
       {
         "case_id": "S083-CORE05",
-        "status": "NOT_RUN",
-        "reason": "D-W02-010"
-      },
-      {
-        "case_id": "S076-CORE01",
-        "status": "NOT_RUN",
-        "reason": "D-W02-010"
-      },
-      {
-        "case_id": "S076-CORE02",
-        "status": "NOT_RUN",
-        "reason": "D-W02-010"
-      },
-      {
-        "case_id": "S076-CORE03",
-        "status": "NOT_RUN",
-        "reason": "D-W02-010"
-      },
-      {
-        "case_id": "S076-CORE04",
-        "status": "NOT_RUN",
-        "reason": "D-W02-010"
-      },
-      {
-        "case_id": "S077-CORE01",
-        "status": "NOT_RUN",
-        "reason": "D-W02-010"
-      },
-      {
-        "case_id": "S077-CORE02",
-        "status": "NOT_RUN",
-        "reason": "D-W02-010"
-      },
-      {
-        "case_id": "S077-CORE03",
-        "status": "NOT_RUN",
-        "reason": "D-W02-010"
-      },
-      {
-        "case_id": "S077-CORE04",
-        "status": "NOT_RUN",
-        "reason": "D-W02-010"
-      },
-      {
-        "case_id": "S077-CORE05",
         "status": "NOT_RUN",
         "reason": "D-W02-010"
       },
