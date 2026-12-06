@@ -171,6 +171,22 @@ Future<List<int>> buildPrintFormatPdf({
   return document.save();
 }
 
+/// Returns every top-level and child field that the renderer can read from
+/// an authorized print snapshot. Child paths are explicit so a parent table
+/// grant cannot silently expose protected child columns.
+Set<String> requiredPrintFormatFields(PrintFormatDefinition format) {
+  final required = <String>{};
+  for (final block in format.blocks) {
+    final field = block.field;
+    if (field == null) continue;
+    required.add(field);
+    if (block.type == 'table') {
+      required.addAll(block.columns.map((column) => '$field.$column'));
+    }
+  }
+  return Set.unmodifiable(required);
+}
+
 Future<(pw.Font, pw.Font)?> _loadWindowsFonts() =>
     _windowsFontCache ??= _readWindowsFonts();
 

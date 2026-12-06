@@ -1,9 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../application_manager/host_extension_packages.dart';
@@ -871,10 +874,14 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     );
   }
 
-  Future<void> _printRecord() async {
+  Future<void> _printRecord({bool saveToFiles = false}) async {
     final profile = widget.hostProfile;
     final vault = widget.credentialVault;
     final moduleVersion = widget.moduleVersion;
+    final moduleId = widget.moduleId;
+    final recordId = _record.recordId;
+    final recordRevision = _record.hostRevision;
+    final scope = widget.scope;
     if (_printingRecord ||
         _printFormats.isEmpty ||
         _record.authorityState != 'HOST_ACCEPTED' ||
@@ -930,28 +937,32 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
       final page = await client.queryRecords(
         companyId: profile.companyId,
         branchId: profile.branchId,
-        moduleId: widget.moduleId,
+        moduleId: moduleId,
         version: moduleVersion,
         docType: widget.definition.name,
-        recordId: _record.recordId,
+        recordId: recordId,
         sortField: null,
         limit: 1,
       );
-      final requiredFields = selected.blocks
-          .where((block) => block.field != null)
-          .map((block) => block.field!)
-          .toSet();
+      final requiredFields = requiredPrintFormatFields(selected);
+      final fieldPermissionsDeclared = widget.definition.fields.any((field) {
+        if (field.readPermission != null && requiredFields.contains(field.name)) {
+          return true;
+        }
+        final childFields = field.childDocType?.fields ?? const <FieldDefinition>[];
+        return childFields.any(
+          (child) =>
+              child.readPermission != null &&
+              requiredFields.contains('${field.name}.${child.name}'),
+        );
+      });
       final values = verifiedHostPrintValues(
         page: page,
-        recordId: _record.recordId,
-        minimumRevision: _record.hostRevision!,
+        recordId: recordId,
+        minimumRevision: recordRevision!,
         approvedPackageDigest: digest,
         requiredFields: requiredFields,
-        fieldPermissionsDeclared: widget.definition.fields.any(
-          (field) =>
-              requiredFields.contains(field.name) &&
-              field.readPermission != null,
-        ),
+        fieldPermissionsDeclared: fieldPermissionsDeclared,
       );
       final bytes = await buildPrintFormatPdf(
         format: selected,
@@ -960,11 +971,70 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         record: values,
         useSystemFonts: widget.printPdf == null,
       );
-      final safeRecordId = _record.recordId.replaceAll(
+      final safeRecordId = recordId.replaceAll(
         RegExp(r'[^A-Za-z0-9_-]'),
         '_',
       );
       final name = '${selected.id}-$safeRecordId.pdf';
+      // Rendering can take long enough for the account, scope, package, or
+      // record to change. Re-read the exact Host record and require the same
+      // authorized values immediately before handing bytes to the printer.
+      if (!mounted ||
+          widget.moduleId != moduleId ||
+          widget.moduleVersion != moduleVersion ||
+          !identical(widget.credentialVault, vault) ||
+          widget.hostProfile != profile ||
+          widget.scope.organizationId != scope.organizationId ||
+          widget.scope.companyId != scope.companyId ||
+          widget.scope.branchId != scope.branchId ||
+          _record.recordId != recordId ||
+          _record.hostRevision != recordRevision ||
+          _record.pendingCommandId != null ||
+          _record.isDeleted) {
+        throw const HostPackageTransportException(
+          'HOST_PRINT_CONTEXT_CHANGED',
+        );
+      }
+      final latestPage = await client.queryRecords(
+        companyId: profile.companyId,
+        branchId: profile.branchId,
+        moduleId: moduleId,
+        version: moduleVersion,
+        docType: widget.definition.name,
+        recordId: recordId,
+        sortField: null,
+        limit: 1,
+      );
+      final latestValues = verifiedHostPrintValues(
+        page: latestPage,
+        recordId: recordId,
+        minimumRevision: recordRevision,
+        approvedPackageDigest: digest,
+        requiredFields: requiredFields,
+        fieldPermissionsDeclared: fieldPermissionsDeclared,
+      );
+      final currentBundle = await _applications.readInstalledBundle(moduleId);
+      final currentDigest = sha256
+          .convert(utf8.encode(canonicalJson(currentBundle.toJson())))
+          .toString();
+      if (!mounted ||
+          canonicalJson(latestValues) != canonicalJson(values) ||
+          currentDigest != digest ||
+          widget.moduleId != moduleId ||
+          widget.moduleVersion != moduleVersion ||
+          !identical(widget.credentialVault, vault) ||
+          widget.hostProfile != profile ||
+          widget.scope.organizationId != scope.organizationId ||
+          widget.scope.companyId != scope.companyId ||
+          widget.scope.branchId != scope.branchId ||
+          _record.recordId != recordId ||
+          _record.hostRevision != recordRevision ||
+          _record.pendingCommandId != null ||
+          _record.isDeleted) {
+        throw const HostPackageTransportException(
+          'HOST_PRINT_DATA_CHANGED',
+        );
+      }
       final injectedPrint = widget.printPdf;
       final pdfFiles = Stage092PdfFileService(
         printer: injectedPrint == null
@@ -974,7 +1044,22 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
                 return true;
               },
       );
-      await pdfFiles.printPdf(pdfBytes: Uint8List.fromList(bytes));
+      final pdfBytes = Uint8List.fromList(bytes);
+      if (saveToFiles) {
+        final directory = await _safePdfDirectory();
+        final path = p.join(
+          directory.path,
+          '${name.substring(0, name.length - 4)}-${DateTime.now().toUtc().microsecondsSinceEpoch}.pdf',
+        );
+        await pdfFiles.publish(pdfBytes: pdfBytes, destination: File(path));
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: VentioText('native.ui.pdf_saved')),
+          );
+        }
+      } else {
+        await pdfFiles.printPdf(pdfBytes: pdfBytes);
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -984,6 +1069,32 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     } finally {
       if (mounted) setState(() => _printingRecord = false);
     }
+  }
+
+  Future<Directory> _safePdfDirectory() async {
+    final documents = await getApplicationDocumentsDirectory();
+    if (await FileSystemEntity.type(documents.path, followLinks: false) !=
+        FileSystemEntityType.directory) {
+      throw const FileSystemException('The local documents folder is unavailable.');
+    }
+    var current = Directory(await documents.resolveSymbolicLinks());
+    for (final segment in const ['Ventio', 'Reports']) {
+      final next = Directory(p.join(current.path, segment));
+      var kind = await FileSystemEntity.type(next.path, followLinks: false);
+      if (kind == FileSystemEntityType.notFound) {
+        await next.create();
+        kind = await FileSystemEntity.type(next.path, followLinks: false);
+      }
+      if (kind != FileSystemEntityType.directory) {
+        throw const FileSystemException('The local PDF folder is not a safe directory.');
+      }
+      if (p.normalize(await next.resolveSymbolicLinks()) !=
+          p.normalize(next.path)) {
+        throw const FileSystemException('The local PDF folder cannot contain links.');
+      }
+      current = next;
+    }
+    return current;
   }
 
   Future<void> _refreshConflictSnapshot() async {
@@ -1621,6 +1732,19 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.print_outlined),
+            ),
+          if (_printFormats.isNotEmpty)
+            IconButton(
+              tooltip: context.ventioText('native.ui.save_pdf'),
+              onPressed:
+                  !_printingRecord &&
+                      record.authorityState == 'HOST_ACCEPTED' &&
+                      record.pendingCommandId == null &&
+                      record.hostRevision != null &&
+                      !record.isDeleted
+                  ? () => _printRecord(saveToFiles: true)
+                  : null,
+              icon: const Icon(Icons.save_alt),
             ),
           for (final action in widget.definition.actions.where(
             (item) => item.placement == 'recordDetails',

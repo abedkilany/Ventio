@@ -159,6 +159,10 @@ void main() {
       moduleId: 'com.example.inventory',
       docTypes: [lineType],
     );
+    expect(
+      requiredPrintFormatFields(tableFormat),
+      containsAll(const {'total', 'lines', 'lines.product', 'lines.quantity'}),
+    );
     final bytes = await buildPrintFormatPdf(
       format: tableFormat,
       docType: lineType,
