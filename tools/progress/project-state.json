@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 30,
+  "revision": 31,
   "events": [
     {
       "sequence": 1,
@@ -550,6 +550,25 @@
       ],
       "decision_ref": "https://github.com/abedkilany/Ventio/commit/e706b13e4136891feab959660a37b2df03b40464",
       "reason": "Source review completed for durable, workspace-local record/workflow tasks with assignment, due dates, status, revision checks and append-only history; owner/assignee-only management; and current target permission rechecks for visible tasks. LocalExtensionStore now constructs the task repository and exposes create/list/reassign/complete/read/history operations. Workflow targets are accepted only while the exact pinned instance and its locally scoped record exist and current row-read policy permits access. Authored source regressions cover target permission changes and workflow resolution. Tests remain NOT_RUN under D-W02-010; programming delivery only, no central acceptance."
+    },
+    {
+      "sequence": 31,
+      "event_id": "FINAL16-I01-S095-DELIVERY-001",
+      "wave_id": "FINAL16-I01",
+      "stage_id": "095",
+      "status": "IMPLEMENTATION_DELIVERED",
+      "authority": "COORDINATOR",
+      "recorded_at": "2026-12-06T13:41:58+02:00",
+      "candidate_sha": "e69c38d41661c1007096cdbb2c428bca4c6b3f20",
+      "candidate_tree": "51f191bce0a58219c35735642a4d3057f4542f15",
+      "criteria_ref": "https://github.com/abedkilany/Ventio/blob/e69c38d41661c1007096cdbb2c428bca4c6b3f20/VENTIO_ROADMAP.md#L1196-L1205",
+      "test_source_refs": [
+        "https://github.com/abedkilany/Ventio/blob/e69c38d41661c1007096cdbb2c428bca4c6b3f20/packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/e69c38d41661c1007096cdbb2c428bca4c6b3f20/packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/e69c38d41661c1007096cdbb2c428bca4c6b3f20/packages/ventio_native_client/test/records/stage095_record_comments_store_integration_test.dart"
+      ],
+      "decision_ref": "https://github.com/abedkilany/Ventio/commit/e69c38d41661c1007096cdbb2c428bca4c6b3f20",
+      "reason": "Manager 5 source-reviewed the production SQLite schema/store, live-session and record-policy authorization, detail-page wiring, plain-text rendering, authorship edit/delete history, reopen persistence, archive denial and inaccessible direct-ID behavior. Integrated regression sources are authored and NOT_RUN; programming delivery only, with no acceptance implied."
     }
   ],
   "candidate_observation": {
