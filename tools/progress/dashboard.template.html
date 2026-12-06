@@ -512,7 +512,7 @@ function showConnection(){
  if(!onlineMode){el.textContent='لقطة محلية محفوظة؛ ليست اتصالاً مباشراً. لتحديثها اجلب Progress.html من main عبر Git.';return;}
  if(connectionFailed){el.textContent='تعذر جلب أحدث البيانات؛ المعروض آخر لقطة محفوظة · آخر اتصال ناجح: '+ownerTime(lastContact)+' · حدّث Progress.html من main إذا استمر التعذر';return;}
  if(!lastContact){el.textContent='جارٍ جلب البيانات الرسمية…';return;}
- const channelWarnings=[snapshotError,registryError,data.registry_projection?.status==='cached'&&registryState!=='current'?'آخر مراجعة للسجل رفضت بيانات جديدة':null].filter(Boolean);
+ const channelWarnings=[snapshotError,registryError,data.registry_projection?.status==='cached'&&registryState!=='current'?'آخر مراجعة للسجل رفضت بيانات جديدة':null,data.primary_report_projection?.status==='cached'?'نشر تقرير الفريق الأول متأخر':null,data.secondary_report_projection?.status==='cached'?'نشر تقرير الفريق الثاني متأخر':null].filter(Boolean);
  if(channelWarnings.length){el.textContent=channelWarnings.join(' · ')+' · حالة الفريقين تُقرأ مستقلة';el.title=data.registry_projection?.error||'';return;}
  if(syncState!=='current'){el.textContent='تم جلب البيانات المنشورة؛ '+(syncState==='pending'?'هناك اختلاف مع تقرير المصدر':'تعذر التحقق من المصدر')+' · وقت المصدر: '+ownerTime(sourceAt);return;}
  const warnings=data.dashboard_sync?.warnings||[];if(warnings.length){el.textContent='تم جلب اللقطة الرسمية؛ '+warnings.length+' تنبيه في سجل التقارير · وقت جلب اللقطة: '+ownerTime(lastContact);el.title=warnings.join('\n');return;}el.title='';
@@ -529,7 +529,6 @@ async function readLiveText(url){
 async function refreshLive(){
  if(!onlineMode||liveBusy)return;
  liveBusy=true;
- const opts={cache:'no-store',credentials:'omit'};
  try{
   const url=new URL('https://raw.githubusercontent.com/abedkilany/Ventio/main/tools/progress/progress-data.json');
   url.searchParams.set('_',String(Date.now()));
@@ -545,6 +544,9 @@ async function refreshLive(){
    if(saved&&(!previousRegistry||saved.revision>=previousRegistry.revision)){next=applyProjectState(next,saved,previousRegistry);previousRegistry=saved;}
    else if(previousRegistry)next=applyProjectState(next,previousRegistry,saved||null);
   }catch(e){snapshotError='اللقطة المنشورة غير متاحة أو قديمة';next=normalizeSnapshot(data);previousRegistry=data.project_state||null;}
+  const rawPrimary=readLiveText('https://raw.githubusercontent.com/abedkilany/Ventio/'+reportBranch(next.owner_view)+'/docs/management/mission/telemetry.json').then(value=>({value}),error=>({error}));
+  const rawSecondary=next.secondary_view?readLiveText('https://raw.githubusercontent.com/abedkilany/Ventio/main/docs/management/mission/team04/telemetry.json').then(value=>({value}),error=>({error})):null;
+  const rawDirectives=next.secondary_view?readLiveText('https://raw.githubusercontent.com/abedkilany/Ventio/main/docs/management/mission/LEAD_DIRECTIVES.md').then(value=>({value}),error=>({error})):null;
   registryError=null;
   try{
    if(rawRegistry.status!=='fulfilled')throw rawRegistry.reason;
@@ -563,8 +565,8 @@ async function refreshLive(){
   // Decision status is a direct, timestamped observation, independent of report publication.
   let rawTelemetry=null,report=null;
   try{
-   rawTelemetry=await readLiveText(source);report=JSON.parse(rawTelemetry);sourceAt=report.updated_at;
-   if(report.schema_version===1&&report.wave_id===next.owner_view.wave_id&&/^[0-9a-f]{40}$/.test(report.candidate?.sha)&&/^[0-9a-f]{40}$/.test(report.candidate?.tree)&&Date.parse(report.updated_at)>=Date.parse(next.owner_view.telemetry?.ledger?.updated_at||next.owner_view.as_of)){
+   const p=await rawPrimary;if(p.error)throw p.error;rawTelemetry=p.value;report=JSON.parse(rawTelemetry);sourceAt=report.updated_at;
+   if(report.schema_version===1&&report.wave_id===next.owner_view.wave_id&&/^[0-9a-f]{40}$/.test(report.candidate?.sha)&&/^[0-9a-f]{40}$/.test(report.candidate?.tree)&&Date.parse(report.updated_at)>=Math.max(Date.parse(next.owner_view.telemetry?.ledger?.updated_at||next.owner_view.as_of),Date.parse(data.primary_raw_report?.wave_id===report.wave_id?data.primary_raw_report.updated_at:next.owner_view.as_of))){
     directAttention=readDecision(report.runtime,report.updated_at);
     if(directAttention&&Date.parse(directAttention.at)!==Date.parse(report.updated_at))directAttention=null;
     next.primary_raw_report=report;
@@ -581,8 +583,8 @@ async function refreshLive(){
    else if(report.wave_id===next.owner_view.wave_id){syncState=canonicalReport(report)===canonicalReport(next.owner_view.telemetry?.ledger)?'current':'pending';}
   }catch(_){syncState='unchecked';}
   secondaryObservedAt=null;
-  if(next.secondary_view){try{const u=new URL('https://raw.githubusercontent.com/abedkilany/Ventio/main/docs/management/mission/team04/telemetry.json');u.searchParams.set('_',String(Date.now()));const t=JSON.parse(await readLiveText(u)),tmp={owner_view:next.secondary_view};if(readStructuredTelemetry(tmp,t)&&tmp.direct_runtime&&tmp.direct_runtime.as_of===t.updated_at){next.secondary_direct_runtime=tmp.direct_runtime;next.secondary_raw_report=t;secondaryObservedAt=t.updated_at;secondaryDecision=chooseDecision(secondaryDecision,readDecision(t.runtime,t.updated_at));}}catch(e){console.warn('Team04:',e.message);}}
-  if(next.secondary_view){try{const u=new URL('https://raw.githubusercontent.com/abedkilany/Ventio/main/docs/management/mission/LEAD_DIRECTIVES.md');u.searchParams.set('_',String(Date.now()));const raw=await readLiveText(u);{const ids=[...raw.matchAll(/^## (D-PAR-\d+)\s+—/gm)];if(ids.length)next.concurrent_directive=ids.at(-1)[1];}}catch(e){console.warn('Directives:',e.message);}}
+  if(next.secondary_view){try{const u=new URL('https://raw.githubusercontent.com/abedkilany/Ventio/main/docs/management/mission/team04/telemetry.json');u.searchParams.set('_',String(Date.now()));const p=await rawSecondary;if(p.error)throw p.error;const t=JSON.parse(p.value),tmp={owner_view:next.secondary_view};if(Date.parse(t.updated_at)>=Date.parse(data.secondary_raw_report?.wave_id===t.wave_id?data.secondary_raw_report.updated_at:next.secondary_view.as_of)&&readStructuredTelemetry(tmp,t)&&tmp.direct_runtime&&tmp.direct_runtime.as_of===t.updated_at){next.secondary_direct_runtime=tmp.direct_runtime;next.secondary_raw_report=t;secondaryObservedAt=t.updated_at;secondaryDecision=chooseDecision(secondaryDecision,readDecision(t.runtime,t.updated_at));}}catch(e){console.warn('Team04:',e.message);}}
+  if(next.secondary_view){try{const u=new URL('https://raw.githubusercontent.com/abedkilany/Ventio/main/docs/management/mission/LEAD_DIRECTIVES.md');u.searchParams.set('_',String(Date.now()));const p=await rawDirectives;if(p.error)throw p.error;const raw=p.value;{const ids=[...raw.matchAll(/^## (D-PAR-\d+)\s+—/gm)];if(ids.length)next.concurrent_directive=ids.at(-1)[1];}}catch(e){console.warn('Directives:',e.message);}}
   const prior=data;
   connectionFailed=false;
   try{render(next);}catch(err){render(prior);throw err;}
