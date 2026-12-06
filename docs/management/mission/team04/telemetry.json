@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T06:13:51+02:00",
+  "updated_at": "2026-12-06T06:15:40+02:00",
   "candidate": {
-    "sha": "0518e0bc05a8222b7213cb64805132cceaea5440",
-    "tree": "f7580736c04fc4cb20db020b7942c84e98025098"
+    "sha": "9783d41e125c1fbcfc65ce6ee8764c8ed12990cf",
+    "tree": "2273b85ce20ca8eefee424568cbca3cff07d5fd9"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "0518e0bc05a8222b7213cb64805132cceaea5440",
-    "candidate_tree": "f7580736c04fc4cb20db020b7942c84e98025098",
+    "candidate_sha": "9783d41e125c1fbcfc65ce6ee8764c8ed12990cf",
+    "candidate_tree": "2273b85ce20ca8eefee424568cbca3cff07d5fd9",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T06:13:51+02:00",
+    "as_of": "2026-12-06T06:15:40+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T05:52:37+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T06:13:51+02:00",
-      "latest_progress": "Fresh main f1b23328, both reports and issue #41 reread; no new cross-team inbox comments and S083 remains unregistered. S087 coordinator source/test draft now uses the S083 LocalSampleReportResult wrapper directly instead of a second query plan: validates report identity and the result’s own appliedFilters, keeps current/comparison period bounds caller-owned and distinct, and checks caller-owned CurrencyConversionResult by recomputing its immutable S082 snapshot. Tests authored/modified but NOT_RUN. No product tests/build/analyzer/formatter; prior accidental git diff --check disclosure remains. Latest main advanced to 0518e0bc during push; refreshed the candidate/tree on the rebased checkpoint before non-force retry.",
+      "observed_at": "2026-12-06T06:15:40+02:00",
+      "latest_progress": "Fresh main 9783d41 and both team reports/issue #41 read; Wave03 still marks S083 IMPLEMENTING and registry remains revision 23 with no S083/S084 event. S087 local source/test commit f289d770/tree 418cc862 is manually reviewed on its reserved two files: consumes the S083 LocalSampleReportResult directly, validates its immutable appliedFilters, keeps current/comparison periods and result contexts separate, and recomputes explicit caller-owned S082 CurrencyConversionResult provenance. Tests authored/NOT_RUN. No integration or stage delivery.",
       "task_ar": "أكيّف عقد S087 مع appliedFilters التي يعيدها كل تشغيل من S083، وأحافظ على فصل سياقي الفترة الحالية والمقارنة وإثبات تحويل العملة.",
       "assignment_at": "2026-12-06T05:52:37+02:00"
     },
@@ -124,8 +124,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "تمت إعادة تأسيس نقطة المتابعة على main f1b23328. تكييف S087 أصبح يعتمد مباشرةً على نتيجة S083 ومرشحاتها المطبقة دون خطة استعلام مكررة، ويفصل سياقي المقارنة والفترة والتحويل. الاختبارات NOT_RUN؛ لم يُسجل S083 في السجل بعد.",
-    "next_step_ar": "أكمل مراجعة مصدر S087 واختباراته واكتب التسليم المحلي؛ انتظر S083/S084 قبل دمج التبعيات أو منح أي مرحلة رصيداً.",
+    "current_summary_ar": "اكتمل تحرير ومراجعة مصدر S087 محلياً على ملفيه المحجوزين. يستخدم نتيجة التقرير ومرشحاتها المثبتة، ويفصل سياقي الفترة الحالية والمقارنة وإثبات التحويل. لا يوجد حدث تسليم S083/S084 في السجل؛ S087 والاختبارات ما زالا دون دمج وتشغيل.",
+    "next_step_ar": "احفظ S087 كتسليم محلي موثق، ثم انتظر شروط السجل؛ واصل مراجعة المسارات المستقلة في S095/S098 دون لمس مسارات Wave03.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -176,10 +176,10 @@
     ],
     "observation_kind": "COORDINATOR_HEARTBEAT_AND_INBOX_REVIEW",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T06:13:51+02:00",
+    "observed_at": "2026-12-06T06:15:40+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T06:13:51+02:00",
+      "checked_at": "2026-12-06T06:15:40+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451072188",
       "open_requests": [
         {
@@ -263,9 +263,9 @@
     },
     {
       "stage_id": "087",
-      "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T06:13:27+02:00",
-      "detail": "Adapting S087 directly to LocalSampleReportResult (groups + immutable appliedFilters), with exact result/report identity; period bounds and explicit caller-owned CurrencyConversionResult/S082 rate provenance stay in each run context. Removed the stale duplicate AggregateQueryPlan dependency. Tests authored/NOT_RUN; S083/S084 registry prerequisites absent."
+      "status": "AUDITING",
+      "updated_at": "2026-12-06T06:15:40+02:00",
+      "detail": "Local S087 source/test commit f289d770/tree 418cc862 manually source-reviewed. Reads `LocalSampleReportResult` identity/groups/appliedFilters directly rather than retaining a duplicate query plan; keeps current and comparison result/period contexts distinct; currency values require matching caller-owned `CurrencyConversionResult` and recomputed immutable S082 snapshot. Test inventory updated; all tests NOT_RUN. S083/S084 registry prerequisites are absent; no delivery."
     },
     {
       "stage_id": "088",
@@ -1472,18 +1472,21 @@
       "agent_id": "/root",
       "assignment_at": "2026-12-06T05:52:37+02:00",
       "start_at": "2026-12-06T05:52:37+02:00",
-      "delivery_at": null,
-      "review_at": null,
+      "delivery_at": "2026-12-06T06:15:05+02:00",
+      "review_at": "2026-12-06T06:15:40+02:00",
       "integration_at": null,
       "observed_at": "2026-12-06T05:52:37+02:00",
-      "base_sha": "71d953353a9aa68d6e0132c5318c65a0728dacaf",
+      "base_sha": "9783d41e125c1fbcfc65ce6ee8764c8ed12990cf",
       "worktree": "/workspace/Ventio-W04-s087-coordinator",
       "branch": "wave04-s087-coordinator",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/application_runtime/stage087_report_kpi.dart",
         "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart"
       ],
-      "disposition": "IMPLEMENTING_RESULT_CONTEXT_ADAPTATION"
+      "disposition": "LOCAL_SOURCE_REVIEW_PASSED_AUTHORED_TESTS_NOT_RUN_PREREQUISITES_WAITING",
+      "evidence": "f289d770b73b8e8b97ae28ca0fba0aa35d5df23e;source=516a14a9372d66b43bee2798b971afd85ffc69b8;test=04828dde589b8cdc4dbd4a17fb7211d302ccf805",
+      "duration_seconds": 1348,
+      "rebased_on_sha": "9783d41e125c1fbcfc65ce6ee8764c8ed12990cf"
     },
     {
       "task_id": "W04-S086-RESULT-ADAPT-003",
@@ -1987,23 +1990,25 @@
       },
       {
         "case_id": "S087-IDENTITY-01",
-        "key": "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart::undefined",
+        "key": "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart::KPI component configuration round-trips and rejects unknown fields",
         "stage_id": "087",
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart",
-        "source_sha": "43c9c5ac9cc45b0127f8942b9bcd1fa4d7cf43b2",
-        "source_ref": "git:d73e99b8af148db153b618b9d72f17656f701dff/packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart",
-        "new_or_materially_updated": true
+        "source_sha": "04828dde589b8cdc4dbd4a17fb7211d302ccf805",
+        "source_ref": "git:f289d770b73b8e8b97ae28ca0fba0aa35d5df23e/packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart",
+        "new_or_materially_updated": true,
+        "test_name": "KPI component configuration round-trips and rejects unknown fields"
       },
       {
         "case_id": "S087-FRESH-01",
-        "key": "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart::undefined",
+        "key": "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart::hides stale metric values and requests a refresh",
         "stage_id": "087",
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart",
-        "source_sha": "43c9c5ac9cc45b0127f8942b9bcd1fa4d7cf43b2",
-        "source_ref": "git:d73e99b8af148db153b618b9d72f17656f701dff/packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart",
-        "new_or_materially_updated": true
+        "source_sha": "04828dde589b8cdc4dbd4a17fb7211d302ccf805",
+        "source_ref": "git:f289d770b73b8e8b97ae28ca0fba0aa35d5df23e/packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart",
+        "new_or_materially_updated": true,
+        "test_name": "hides stale metric values and requests a refresh"
       },
       {
         "case_id": "S095-UI-ERROR04",
@@ -2045,30 +2050,30 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart",
         "test_name": "projects exact integer and decimal aggregate values",
-        "source_sha": "8f71694d67cd1cc249c0a9c1fe115205e6f3ac01",
-        "source_ref": "git:e93891eeada0c01aa5612ea88c3e49ed0a82bf95/packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart",
+        "source_sha": "04828dde589b8cdc4dbd4a17fb7211d302ccf805",
+        "source_ref": "git:f289d770b73b8e8b97ae28ca0fba0aa35d5df23e/packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart",
         "new_or_materially_updated": true
       },
       {
         "case_id": "S087-TYPED-CURRENCY-01",
-        "key": "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart::requires typed money output and a matching declared money policy",
+        "key": "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart::requires typed money output and accepts source-currency totals",
         "stage_id": "087",
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart",
-        "test_name": "requires typed money output and a matching declared money policy",
-        "source_sha": "8f71694d67cd1cc249c0a9c1fe115205e6f3ac01",
-        "source_ref": "git:e93891eeada0c01aa5612ea88c3e49ed0a82bf95/packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart",
+        "test_name": "requires typed money output and accepts source-currency totals",
+        "source_sha": "04828dde589b8cdc4dbd4a17fb7211d302ccf805",
+        "source_ref": "git:f289d770b73b8e8b97ae28ca0fba0aa35d5df23e/packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart",
         "new_or_materially_updated": true
       },
       {
         "case_id": "S087-S082-RATE-01",
-        "key": "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart::binds converted money to the plan rate snapshot and target",
+        "key": "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart::binds converted money to caller conversion and immutable rate snapshot",
         "stage_id": "087",
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart",
-        "test_name": "binds converted money to the plan rate snapshot and target",
-        "source_sha": "8f71694d67cd1cc249c0a9c1fe115205e6f3ac01",
-        "source_ref": "git:e93891eeada0c01aa5612ea88c3e49ed0a82bf95/packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart",
+        "test_name": "binds converted money to caller conversion and immutable rate snapshot",
+        "source_sha": "04828dde589b8cdc4dbd4a17fb7211d302ccf805",
+        "source_ref": "git:f289d770b73b8e8b97ae28ca0fba0aa35d5df23e/packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -2078,8 +2083,8 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart",
         "test_name": "binds selected and comparison values to declared report outputs",
-        "source_sha": "8f71694d67cd1cc249c0a9c1fe115205e6f3ac01",
-        "source_ref": "git:e93891eeada0c01aa5612ea88c3e49ed0a82bf95/packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart",
+        "source_sha": "04828dde589b8cdc4dbd4a17fb7211d302ccf805",
+        "source_ref": "git:f289d770b73b8e8b97ae28ca0fba0aa35d5df23e/packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -2257,6 +2262,28 @@
         "source_sha": "066eb3c32c5190f2cd599ed74af46bd322d99b02",
         "source_ref": "git:6cde49dcdab5f82f466bea54ef973623a60e18fa/packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
         "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S087-S082-CONVERSION-CONTEXT-03",
+        "test_name": "rejects missing or mismatched caller currency provenance",
+        "key": "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart::rejects missing or mismatched caller currency provenance",
+        "stage_id": "087",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart",
+        "source_sha": "04828dde589b8cdc4dbd4a17fb7211d302ccf805",
+        "source_ref": "git:f289d770b73b8e8b97ae28ca0fba0aa35d5df23e/packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S087-FILTER-CONTEXT-02",
+        "test_name": "binds selected and comparison values to declared report outputs",
+        "key": "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart::binds selected and comparison values to declared report outputs",
+        "stage_id": "087",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart",
+        "source_sha": "04828dde589b8cdc4dbd4a17fb7211d302ccf805",
+        "source_ref": "git:f289d770b73b8e8b97ae28ca0fba0aa35d5df23e/packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart",
+        "new_or_materially_updated": true
       }
     ]
   },
@@ -2414,6 +2441,16 @@
       },
       {
         "case_id": "S086-CHART-GROUP-05",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S087-S082-CONVERSION-CONTEXT-03",
+        "status": "NOT_RUN",
+        "reason": "D-W02-010"
+      },
+      {
+        "case_id": "S087-FILTER-CONTEXT-02",
         "status": "NOT_RUN",
         "reason": "D-W02-010"
       }
