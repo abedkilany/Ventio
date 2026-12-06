@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T05:51:59+02:00",
+  "updated_at": "2026-12-06T05:54:39+02:00",
   "candidate": {
-    "sha": "71d953353a9aa68d6e0132c5318c65a0728dacaf",
-    "tree": "a750b269f4dfc813fd9a3c71f7597321afee062b"
+    "sha": "365778a6dd145a03fa445656cec230cc6d6e2e47",
+    "tree": "4f6003f6d2fa7201677ff661241cf814f8818b6c"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "71d953353a9aa68d6e0132c5318c65a0728dacaf",
-    "candidate_tree": "a750b269f4dfc813fd9a3c71f7597321afee062b",
+    "candidate_sha": "365778a6dd145a03fa445656cec230cc6d6e2e47",
+    "candidate_tree": "4f6003f6d2fa7201677ff661241cf814f8818b6c",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T05:51:59+02:00",
+    "as_of": "2026-12-06T05:54:39+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,15 +36,17 @@
       "started_at": "2026-12-06T04:55:12+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T05:50:48+02:00",
-      "latest_progress": "أضيف appliedFilters immutable إلى نتيجة التقرير التفصيلي/الملخص، وثُبت حد 32 حقلاً بالتنسيق المباشر مع Wave04. commit a7709c84 يحوي تكامل S083؛ العامل B بدأ مراجعة مصدرية للالتزام والمسارات دون فحوص. لم تُشغّل الاختبارات.",
+      "observed_at": "2026-12-06T05:54:39+02:00",
+      "latest_progress": "أثناء مراجعة المصدر كُشف انحدار محتمل: مسح السجلات المحلية الخام فوق 10000 يرمي ArgumentError غير مطبع في خدمتي التجميع والتفاصيل. تم حجز ملف المنفذ واختباره في هذه النقطة لإصلاح المحدد وكتابة حالة اختبار دون تشغيل. B ما زال يراجع commit a7709c84 المصدر.",
       "task_ar": "مراجعة ودمج مصدر S083 بناء على تقرير العامل B؛ لا تشغيل.",
       "owned_paths": [
         "packages/ventio_core/lib/src/report_metadata.dart",
         "packages/ventio_core/test/all_tests.dart",
         "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
         "packages/ventio_native_client/lib/src/platform/applications/local_sample_report_service.dart",
-        "packages/ventio_native_client/test/records/stage083_local_aggregate_metadata_integration_test.dart"
+        "packages/ventio_native_client/test/records/stage083_local_aggregate_metadata_integration_test.dart",
+        "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart",
+        "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart"
       ]
     },
     "developers": [
@@ -166,7 +168,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T05:51:59+02:00",
+      "checked_at": "2026-12-06T05:54:39+02:00",
       "open_requests": [
         {
           "id": "W04-S087-S083-RESULT-CONTEXT-001",
@@ -190,7 +192,7 @@
           "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450978682"
         }
       ],
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451048692"
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451072188"
     },
     "interruptions": [
       {
@@ -366,12 +368,14 @@
           "packages/ventio_core/test/all_tests.dart",
           "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
           "packages/ventio_native_client/lib/src/platform/applications/local_sample_report_service.dart",
-          "packages/ventio_native_client/test/records/stage083_local_aggregate_metadata_integration_test.dart"
+          "packages/ventio_native_client/test/records/stage083_local_aggregate_metadata_integration_test.dart",
+          "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart",
+          "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart"
         ],
         "state": "ACTIVE"
       }
     ],
-    "observed_at": "2026-12-06T05:51:59+02:00",
+    "observed_at": "2026-12-06T05:54:39+02:00",
     "tasks": [
       {
         "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
@@ -557,8 +561,8 @@
         "delivery_at": null,
         "review_at": null,
         "integration_at": null,
-        "evidence": "Local uncommitted source and test in coordinator worktree; reviewed main ancestor 391c642bb8a9906015a6bc30a6fe1fe84cd7d40e",
-        "disposition": "SOURCE_REVIEW_IN_PROGRESS"
+        "evidence": "a7709c841c1068f09e024bea8cf585e50b7cdc71; newly observed query candidate-bound normalization issue",
+        "disposition": "SOURCE_REVIEW_FIX_IN_PROGRESS"
       },
       {
         "task_id": "W03-S083-INTEGRATED-SOURCE-REVIEW-013",
