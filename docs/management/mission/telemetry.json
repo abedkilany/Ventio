@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T05:31:10+02:00",
+  "updated_at": "2026-12-06T05:32:41+02:00",
   "candidate": {
-    "sha": "5c5e75fc8f82cfb206d1064b076f97764b980db6",
-    "tree": "ba29513bba3066e94b504b84f9e5d964a163310b"
+    "sha": "742d8872986afb088f7a1f9dbfd30e5487d75cd6",
+    "tree": "03ef0ff1497c49a425387e4b1b5323bcfcf52176"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "5c5e75fc8f82cfb206d1064b076f97764b980db6",
-    "candidate_tree": "ba29513bba3066e94b504b84f9e5d964a163310b",
+    "candidate_sha": "742d8872986afb088f7a1f9dbfd30e5487d75cd6",
+    "candidate_tree": "03ef0ff1497c49a425387e4b1b5323bcfcf52176",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T05:31:10+02:00",
+    "as_of": "2026-12-06T05:32:41+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T04:55:12+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T05:31:10+02:00",
-      "latest_progress": "أثناء تنفيذ إصلاح joins من referenceTo في LocalStore adapter و`LocalSampleReportService`، حدّد B أن ReportDefinition يجب أن يُمرر صراحة لـexecuteDetails؛ B يعمل على service/test isolation عند 05:28:14+02. A يعمل على composition handler injection منذ 05:28:12+02. كشف B أن تفاصيل CamelCase تحتاج ربطاً صحيحاً؛ أُبلغ العاملان بعدم تشغيل أي checks. A أبلغ عن git diff --check عرضي أثناء مراجعة patch، دون تعديل. لا product tests/build/analyzer/formatter شُغلت.",
+      "observed_at": "2026-12-06T05:32:41+02:00",
+      "latest_progress": "A سلّم مسار trusted handler registry عبر composition إلى main في commit 28d8da9f (05:28:12–05:31:56+02، 224s)، لكن normal main ما زال بلا handler فعلي؛ رُفع قرار إلى Lead عبر issue #41 comment 7450791732. B ينفذ service/report-bound details في worktree معزول. coordinator كتب resolver joins من referenceTo ويمضي لربط LocalSampleReportService؛ لا تشغيل.",
       "task_ar": "دمج الوظائف والجدولة على main مع callbacks ومعالجة الجلسة واستئناف المهام؛ لا تشغيل.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -78,25 +78,21 @@
       {
         "slot": 1,
         "id": "/root/wave03_preflight_a",
-        "status": "ACTIVE",
-        "task_id": "W03-S078-HANDLER-COMPOSITION-016",
+        "status": "WAITING",
+        "task_id": "W03-S078-CONCRETE-HANDLER-DECISION-WAIT-017",
         "attempt": 1,
         "stage": "078",
-        "started_at": "2026-12-06T05:28:12+02:00",
+        "started_at": null,
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T05:31:10+02:00",
-        "task_ar": "تمرير قائمة local job handlers الموثوقة عبر composition، runtime وVentioClientApp، مع اختبار مصدر؛ no default no-op.",
+        "observed_at": "2026-12-06T05:32:41+02:00",
+        "task_ar": "انتظار قرار Lead حول كفاية trusted-handler injection دون نوع job حقيقي أو تحديد native job type للـmain.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "يعمل في worktree معزول على تمرير trusted localJobHandlers من composition إلى runtime وVentioClientApp واختبار مصدر. أبلغ عن git diff --check عرضي في مراجعة سابقة؛ لا تغييرات نتيجة ذلك.",
-        "owned_paths": [
-          "packages/ventio_native_client/lib/src/app/app_composition.dart",
-          "packages/ventio_native_client/lib/main.dart",
-          "packages/ventio_native_client/test/application_manager/stage078_local_job_application_composition_test.dart"
-        ],
+        "latest_progress": "سلّم 28d8da9f مسار registry immutable وtest؛ لا consumer job type في main. قرار REQUIRED عبر #7450791732؛ الاختبارات NOT_RUN.",
+        "owned_paths": [],
         "delivery_at": null,
         "delivery_sha": null
       },
@@ -151,8 +147,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "قرار Lead مطلوب لتخصيص واجهة تنفيذ S072 داخل transaction لأن Wave04 تملك local_record_repository.dart ضمن S098. لم يصل قرار عند قراءة issue #41 في 04:29:22+02؛ يستمر العمل المستقل."
     },
-    "current_summary_ar": "S082 مسجلة؛ إصلاح joins metadata-backed وreport detail/summary binding قيد العمل، وA/B يعملان على مهام منفصلة. S078 لا يُقبل حتى يمر handler registry إلى التطبيق ويُثبت دعم الاستخدام المسموح، وS083 يتطلب تصحيح report service. S080/S081 ينتظران اعتمادية ومعالج target.",
-    "next_step_ar": "إكمال adapter joins وربط report runner على فرع coordinator؛ مراجعة تسليمي A وB على المسارات المحجوزة، ثم دمج وتسليم كل مرحلة مستوفية فقط.",
+    "current_summary_ar": "S082 مسجلة؛ 7 مراحل Wave03 لم تسجل. S078 ما زالت محجوبة عن الاعتماد حتى يحسم Lead كفاية registry injection أو يحدد job type فعلياً. S083 قيد إصلاح resolver joins وربط التقرير بالتفاصيل. S080/S081 ما زالتا محجوبتين بالاعتماديات وtarget access.",
+    "next_step_ar": "إكمال LocalSampleReportService للـdetail/summary عبر LocalDataAggregationService وربطه بتعريف مثبت، مراجعة B، ثم الاستمرار إلى S080 بعد S079/76/78 events.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -200,7 +196,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T05:31:10+02:00",
+      "checked_at": "2026-12-06T05:32:41+02:00",
       "open_requests": [
         {
           "id": "W04-S087-S083-RESULT-CONTEXT-001",
@@ -217,7 +213,7 @@
           "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450522421"
         }
       ],
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450522421"
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450791732"
     },
     "interruptions": [
       {
@@ -590,6 +586,16 @@
         "updated_at": "2026-12-06T04:49:24+02:00",
         "detail": "Core fix 6cff0a8a delivered locally with S083-CORE08, target must exist in AggregateSchema; coordinator review and combined integration pending."
       }
+    ],
+    "decision_requests": [
+      {
+        "id": "W03-S078-JOB-HANDLER-SCOPE-001",
+        "status": "REQUIRED",
+        "stage_id": "078",
+        "issue_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450791732",
+        "requested_at": "2026-12-06T05:32:41+02:00",
+        "summary_ar": "تقرير ما إذا كانت بنية registry الموثوقة تكفي لقبول S078 دون consumer job type، أو تحديد job type محلي وآثاره."
+      }
     ]
   },
   "stage_status": [
@@ -607,9 +613,9 @@
     },
     {
       "stage_id": "078",
-      "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T05:31:10+02:00",
-      "detail": "A يربط trusted handler map عبر application composition على مسارات منفصلة؛ لا handler افتراضي بلا semantics. review blocker remains until runtime caller can register a supported type. Tests NOT_RUN."
+      "status": "BLOCKED",
+      "updated_at": "2026-12-06T05:32:41+02:00",
+      "detail": "Trusted immutable handler registry injection delivered in isolated commit 28d8da9f; normal main still has empty registry and no concrete product handler. Lead decision REQUIRED on acceptance boundary; no-op handler not invented. Tests NOT_RUN."
     },
     {
       "stage_id": "079",
@@ -1613,13 +1619,19 @@
       "agent_id": "/root/wave03_preflight_a",
       "assignment_at": "2026-12-06T05:22:20+02:00",
       "start_at": "2026-12-06T05:28:12+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-06T05:31:56+02:00",
       "review_at": null,
       "integration_at": null,
       "observed_at": "2026-12-06T05:31:10+02:00",
       "base_sha": "5e03e925e5283b945ece18409ad9c794dd03bef7",
-      "owned_paths": [],
-      "disposition": "IMPLEMENTING_IN_ISOLATED_WORKTREE; NO_CHECKS"
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/app/app_composition.dart",
+        "packages/ventio_native_client/lib/main.dart",
+        "packages/ventio_native_client/test/architecture/app_composition_test.dart"
+      ],
+      "disposition": "SOURCE_DELIVERED_ISOLATED; TRUSTED_REGISTRY_WIRED; NO_CONCRETE_MAIN_HANDLER; BLOCKED_PENDING_LEAD_SCOPE_DECISION; TESTS_NOT_RUN; ACCIDENTAL_DIFF_CHECK_RECORDED",
+      "delivery_sha": "28d8da9f3aaf781a794cbdfe3f2f8ce11ad42b78",
+      "duration_seconds": 224
     },
     {
       "task_id": "W03-S083-REPORT-RUNNER-REMEDIATION-009",
@@ -1653,6 +1665,21 @@
         "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart"
       ],
       "disposition": "IMPLEMENTING_IN_ISOLATED_WORKTREE; NO_CHECKS"
+    },
+    {
+      "task_id": "W03-S078-CONCRETE-HANDLER-DECISION-WAIT-017",
+      "attempt": 1,
+      "stage_id": "078",
+      "agent_id": "/root/wave03_preflight_a",
+      "assignment_at": "2026-12-06T05:32:41+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T05:32:41+02:00",
+      "base_sha": "742d8872986afb088f7a1f9dbfd30e5487d75cd6",
+      "owned_paths": [],
+      "disposition": "WAITING_FOR_LEAD_DECISION_W03-S078-JOB-HANDLER-SCOPE-001"
     }
   ],
   "stage_times": {},
@@ -2302,7 +2329,7 @@
       "paths": [
         "packages/ventio_native_client/lib/src/app/app_composition.dart",
         "packages/ventio_native_client/lib/main.dart",
-        "packages/ventio_native_client/test/application_manager/stage078_local_job_application_composition_test.dart"
+        "packages/ventio_native_client/test/architecture/app_composition_test.dart"
       ],
       "state": "ACTIVE"
     }
