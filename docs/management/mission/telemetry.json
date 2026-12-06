@@ -37,7 +37,7 @@
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
       "observed_at": "2026-12-06T08:38:22+02:00",
-      "latest_progress": "C confirmed fresh main 4a95110b and the active parent claim before editing, then started S080 session-race follow-up at 08:37:42. A review concern remains open until the exact-session check and in-flight switch regression are reviewed. B has been directed to fail closed when authorization is omitted while preserving the unowned store callsite; exact implementation start/base is still pending. Latest issue inbox has no new response.",
+      "latest_progress": "B confirmed implementation on isolated queue-auth worktree, source candidate 4e648525/tree b515239b, current paths under active claim W03-S078-S079-TRANSACTION-AUTH-005. Exact first-edit time unknown; work underway no later than 08:38:14. C continues S080 session guard. Fresh main checkpoint published at 2d30c871.",
       "task_ar": "إصلاح projection للحقول المعلنة ومطابقة appliedFilters، وإضافة حالات انحدار للمسارات المحجوزة؛ فحص إعادة حل read mask بعد الحوار. دون تشغيل.",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/tasks/local_task_models.dart",
@@ -80,9 +80,9 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:38:22+02:00",
+        "observed_at": "2026-12-06T08:38:14+02:00",
         "task_ar": "إضافة تفويض إلزامي لجميع عمليات queue/scheduler التي تقرأ أو تكتسب lease أو تستعيد/تصرف jobs، واختبارات مصدرية للتغيير والجلسات.",
-        "latest_progress": "S078 auth fix remains assigned; source-edit start and base/worktree confirmation not yet reported. Authorization defaults must deny; no store/composition path changes.",
+        "latest_progress": "Implementation underway by 08:38:14 in isolated /workspace/W03-S078-Queue-Auth-Fix at source candidate 4e648525e6045284d7a9b1011db459eb773207a/tree b515239b6c95082e024933e219e1d292bb86621d. Exact first-edit time was not captured; start_at remains unknown, no estimate recorded.",
         "owned_paths": [
           "packages/ventio_core/test/stage077_approval_policy_test.dart"
         ],
@@ -2651,7 +2651,7 @@
       "review_at": null,
       "integration_at": null,
       "observed_at": "2026-12-06T08:38:22+02:00",
-      "base_sha": "e97f737883f4075179cbaea8aab5fe9e7d7d94eb",
+      "base_sha": "2d30c871",
       "candidate_sha": "4e648525e6045284d7a9b1011db459eb773207a2",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/jobs/local_job_queue.dart",
@@ -2659,8 +2659,9 @@
         "packages/ventio_native_client/test/jobs/stage078_local_job_queue_test.dart",
         "packages/ventio_native_client/test/jobs/stage079_local_job_scheduler_test.dart"
       ],
-      "disposition": "ASSIGNED_AGENT_MAPPING_START_PENDING",
-      "evidence": "Fresh active parent claim is W03-S078-S079-TRANSACTION-AUTH-005 (also overlapping historical same-team claims 001 and REVIEW-003). B confirmed isolated worktree /workspace/W03-S078-Queue-Auth-Fix at candidate 4e648525, no edits yet. Coordinator directed fail-closed default authorizer for unowned foreground-runner callsite; protected reads/claim/reclaim/scheduler paths must deny before payload/state access. No tests run. Directed fail-closed defaults on 2026-12-06T08:35:45+02:00; preserve existing call sites, deny before protected DB access. Await explicit source-edit start/base."
+      "disposition": "IMPLEMENTING_FAIL_CLOSED_QUEUE_AUTH",
+      "evidence": "B confirmed isolated /workspace/W03-S078-Queue-Auth-Fix starting from candidate 4e648525e6045284d7a9b1011db459eb773207a2/tree b515239b6c95082e024933e219e1d292bb86621d; fresh main reference 2d30c871. Exact active parent claim W03-S078-S079-TRANSACTION-AUTH-005. Setup completed 08:33:29; implementation underway by 08:38:14; exact first-edit time unknown and left null. No edits inspected; checks NOT_RUN.",
+      "candidate_tree": "b515239b6c95082e024933e219e1d292bb86621d"
     },
     {
       "task_id": "W03-S080-ADAPTER-REVIEW-058",
