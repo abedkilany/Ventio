@@ -4,6 +4,7 @@ import 'package:ventio_core/ventio_core.dart';
 import '../records/local_record_condition.dart';
 import '../records/local_business_rule_contracts.dart';
 import '../records/local_condition_action_contracts.dart';
+import '../records/local_condition_action_models.dart';
 import '../records/local_record_models.dart';
 import '../records/local_relationship_models.dart';
 
@@ -156,6 +157,34 @@ abstract interface class LocalRecordOperationsPort
     extends
         LocalBusinessRuleExecutionPort,
         LocalConditionActionExecutionPort {
+  /// Executes one workflow-pinned S072 action graph using the existing caller
+  /// transaction. Implementations must not create or commit another transaction.
+  Future<LocalConditionActionRunReport> executeWorkflowTransitionActionWithin(
+    DatabaseExecutor transaction, {
+    required WorkflowInstanceReference before,
+    required WorkflowInstanceReference after,
+    required WorkflowTransitionDefinition transition,
+    required int expectedRecordRevision,
+    required String eventId,
+  });
+
+  /// Validates the active pinned graph against the bounded condition-only
+  /// profile inside the caller transaction. Generic S072 action graphs remain
+  /// governed by their existing activation/run methods.
+  Future<void> requireConditionOnlyGraphProfileWithin(
+    DatabaseExecutor transaction, {
+    required String graphId,
+    required int graphVersion,
+  });
+
+  /// Evaluates the explicitly pinned, read-only condition profile in the
+  /// caller transaction. Only the validated true terminal can return true.
+  Future<bool> evaluateLocalWorkflowConditionGraphWithin(
+    DatabaseExecutor transaction,
+    WorkflowInstanceReference target,
+    WorkflowTransitionDefinition transition,
+  );
+
   Future<CsvImportApplyReport> applyLocalCsvImport({
     required CsvImportPreview preview,
     required RecordScope scope,
