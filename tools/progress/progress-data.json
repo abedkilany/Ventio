@@ -15523,15 +15523,15 @@
       }
     },
     "current": {
-      "revision": "0494ad62fe7c59fdadba1ab1ed92fb8cd3d2e5f4",
-      "fingerprint": "579a29a11b8feff95808d55f96deb5224ac2d09f2889580f7bf6c035a189f29a",
+      "revision": "419962041f946fee10d09d16787abe1d684ac3b7",
+      "fingerprint": "219b7229579fb13c45106b7eff9ef7f4d0507a8817b0488008f74134c0d54c33",
       "tracked_regular_files": 3365,
-      "tracked_bytes": 44702589,
+      "tracked_bytes": 44706764,
       "categories": {
         "documentation": {
           "files": 281,
-          "bytes": 3633969,
-          "physical_lines": 29635
+          "bytes": 3638144,
+          "physical_lines": 29642
         },
         "manifest": {
           "files": 9,
@@ -15927,13 +15927,13 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "repo_content": "c6f2116fef729390a20518fe46b826408ac2474f685b0c24ff8c94b54807d8e3",
-      "measured_at": "2026-12-06T07:39:33.419086+00:00",
+      "repo_content": "2e4f38740d427cbaa2da1108904c0c8b0051d23e1aa7732d9c716a6ebf4d4d5a",
+      "measured_at": "2026-12-06T07:40:18.923207+00:00",
       "delta": {
         "documentation": {
           "modified_files": 24,
           "added_files": 33,
-          "added_lines": 5012,
+          "added_lines": 5019,
           "deleted_lines": 1639,
           "deleted_files": 0,
           "binary_changes": 0
@@ -18440,7 +18440,7 @@
       "quality_diagnostic": null,
       "execution": {
         "historical_profile": {
-          "archive_revision": "d727f30afe72e47ae04b612249df275f4e49f338",
+          "archive_revision": "419962041f946fee10d09d16787abe1d684ac3b7",
           "files": 128,
           "case_samples": 802,
           "timed_case_samples": 802,
@@ -19191,8 +19191,8 @@
       "VADS-WAVE-03": {
         "wave_id": "VADS-WAVE-03",
         "report_commit": "0494ad62fe7c59fdadba1ab1ed92fb8cd3d2e5f4",
-        "measured_revision": "0494ad62fe7c59fdadba1ab1ed92fb8cd3d2e5f4",
-        "measured_at": "2026-12-06T07:39:33.419086+00:00",
+        "measured_revision": "419962041f946fee10d09d16787abe1d684ac3b7",
+        "measured_at": "2026-12-06T07:40:18.923207+00:00",
         "accepted_count": 55,
         "delivered_count": 77,
         "stage_ids": [
@@ -19309,8 +19309,8 @@
       "VADS-WAVE-04": {
         "wave_id": "VADS-WAVE-04",
         "report_commit": "b4cda8ad3f33c8d59616367274f2c9dc470db823",
-        "measured_revision": "0494ad62fe7c59fdadba1ab1ed92fb8cd3d2e5f4",
-        "measured_at": "2026-12-06T07:39:33.419086+00:00",
+        "measured_revision": "419962041f946fee10d09d16787abe1d684ac3b7",
+        "measured_at": "2026-12-06T07:40:18.923207+00:00",
         "accepted_count": 55,
         "delivered_count": 77,
         "stage_ids": [
@@ -19426,15 +19426,15 @@
       }
     },
     "candidate": {
-      "revision": "d727f30afe72e47ae04b612249df275f4e49f338",
-      "fingerprint": "579a29a11b8feff95808d55f96deb5224ac2d09f2889580f7bf6c035a189f29a",
+      "revision": "419962041f946fee10d09d16787abe1d684ac3b7",
+      "fingerprint": "219b7229579fb13c45106b7eff9ef7f4d0507a8817b0488008f74134c0d54c33",
       "tracked_regular_files": 3365,
-      "tracked_bytes": 44702589,
+      "tracked_bytes": 44706764,
       "categories": {
         "documentation": {
           "files": 281,
-          "bytes": 3633969,
-          "physical_lines": 29635
+          "bytes": 3638144,
+          "physical_lines": 29642
         },
         "manifest": {
           "files": 9,
@@ -19830,7 +19830,7 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "measured_at": "2026-12-06T07:39:50.058552+00:00"
+      "measured_at": "2026-12-06T07:40:19.249210+00:00"
     }
   },
   "project_state": {
@@ -27799,7 +27799,7 @@
       "runtime: invalid worker observation in slot 3"
     ]
   },
-  "concurrent_directive": "D-PAR-007",
+  "concurrent_directive": "D-PAR-008",
   "registry_projection": {
     "status": "current",
     "validated_revision": 24,
