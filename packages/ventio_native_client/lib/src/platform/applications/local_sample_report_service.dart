@@ -56,7 +56,7 @@ class LocalSampleReportService {
   }) async {
     // Snapshot scalar inputs before any asynchronous authorization or storage
     // calls so the result context cannot diverge from the executed query.
-    final appliedFilters = Map<String, Object?>.unmodifiable(filters);
+    final suppliedValues = Map<String, Object?>.unmodifiable(filters);
     // Gate both frozen read operations before looking up the extension or
     // report ID so an extensions-only caller cannot probe saved report IDs.
     // The record repository still rechecks records.read on every query below.
@@ -89,8 +89,21 @@ class LocalSampleReportService {
       (type) => type.name == report.docType,
     );
     if (definition.length != 1) throw _denied();
+    final sourceDocType = definition.single;
+    final Map<String, Object?> appliedFilters;
+    try {
+      appliedFilters = report.resolveParameterFilters(
+        suppliedValues: suppliedValues,
+        sourceDocType: sourceDocType,
+      );
+      await _requireCompatibleRelationshipDependencies(report);
+    } on ContractError {
+      throw _denied();
+    } on ExtensionStoreException {
+      throw _denied();
+    }
     final fields = {
-      for (final field in definition.single.fields) field.name: field,
+      for (final field in sourceDocType.fields) field.name: field,
     };
     final declaredFilters = report.filterFields.toSet();
     if (!declaredFilters.containsAll(appliedFilters.keys) ||
@@ -125,76 +138,67 @@ class LocalSampleReportService {
           condition: condition,
           maxRows: _maximumRows - 1,
         );
+        final rows = <LocalSampleReportRow>[];
+        for (final row in result.rows) {
+          final values = report.calculatedColumns.isEmpty
+              ? row.values
+              : report.evaluateCalculatedColumns(
+                  declaredOutputs: row.values,
+                  sourceDocType: sourceDocType,
+                  // executeReportDetails authorizes the complete declared
+                  // projection before reading rows and checks each row mask.
+                  readableFields: report.detailFields.toSet(),
+                );
+          rows.add(LocalSampleReportRow(
+            recordId: row.recordId,
+            values: values,
+          ));
+        }
         return LocalSampleReportResult(
           moduleId: moduleId,
           packageVersion: bundle.version,
           reportId: report.id,
           rowCount: result.rows.length,
           appliedFilters: appliedFilters,
-          rows: [
-            for (final row in result.rows)
-              LocalSampleReportRow(recordId: row.recordId, values: row.values),
-          ],
+          rows: List.unmodifiable(rows),
         );
       } on ContractError {
         throw _denied();
       }
     }
 
-    final table = report.docType.toLowerCase();
-    String? groupKeyId;
-    if (report.groupBy != null) {
-      groupKeyId = 'ventio_group';
-      final aggregateIds = report.aggregates.map((item) => item.id).toSet();
-      while (aggregateIds.contains(groupKeyId)) {
-        groupKeyId = '${groupKeyId}_';
-      }
+    final AggregateQueryPlan reportPlan;
+    try {
+      reportPlan = report.buildAggregatePlan(
+        suppliedValues: suppliedValues,
+        sourceDocType: sourceDocType,
+      );
+    } on ContractError {
+      throw _denied();
     }
+    // The S083 execute API currently owns schema resolution and does not
+    // expose its resolved AggregateSchema. Keep its joinPath intact and let
+    // that trusted executor fail closed for an unresolved path; do not create
+    // a report-local join/schema resolver here. The Core relationship-binding
+    // validator can be wired once Wave03 supplies a schema handoff.
+    final groupKeyId = reportPlan.groupBy.isEmpty
+        ? null
+        : reportPlan.groupBy.single.id;
     var rowCountId = 'ventio_row_count';
-    final usedIds = report.aggregates.map((item) => item.id).toSet();
-    if (groupKeyId != null) usedIds.add(groupKeyId);
+    final usedIds = <String>{
+      ...reportPlan.measures.map((measure) => measure.id),
+      ...reportPlan.groupBy.map((group) => group.id),
+    };
     while (usedIds.contains(rowCountId)) {
       rowCountId = '${rowCountId}_';
     }
     final plan = AggregateQueryPlan(
-      sourceTable: table,
-      filters: [
-        for (final entry in appliedFilters.entries)
-          AggregateFilter(
-            field: AggregateFieldRef(
-              table: table,
-              field: _aggregateFieldName(entry.key),
-            ),
-            equals: entry.value,
-          ),
-      ],
-      groupBy: report.groupBy == null
-          ? const []
-          : [
-              AggregateGroupKey(
-                id: groupKeyId!,
-                field: AggregateFieldRef(
-                  table: table,
-                  field: _aggregateFieldName(report.groupBy!),
-                ),
-              ),
-            ],
+      sourceTable: reportPlan.sourceTable,
+      joinPath: reportPlan.joinPath,
+      filters: reportPlan.filters,
+      groupBy: reportPlan.groupBy,
       measures: [
-        for (final aggregate in report.aggregates)
-          AggregateMeasure(
-            id: aggregate.id,
-            operation: switch (aggregate.operation) {
-              'count' => AggregateOperation.count,
-              'sum' => AggregateOperation.sum,
-              _ => throw _denied(),
-            },
-            field: aggregate.field == null
-                ? null
-                : AggregateFieldRef(
-                    table: table,
-                    field: _aggregateFieldName(aggregate.field!),
-                  ),
-          ),
+        ...reportPlan.measures,
         AggregateMeasure(id: rowCountId, operation: AggregateOperation.count),
       ],
     );
@@ -228,12 +232,38 @@ class LocalSampleReportService {
     var rowCount = 0;
     for (final group in rawGroups) {
       rowCount += group[rowCountId] as int;
+      final aggregates = <String, Object?>{
+        for (final aggregate in report.aggregates)
+          aggregate.id: _reportValue(group[aggregate.id]),
+      };
+      if (report.calculatedColumns.isNotEmpty) {
+        try {
+          final declaredOutputs = <String, Object?>{
+            if (report.groupBy != null)
+              report.groupBy!: group[groupKeyId],
+            ...aggregates,
+          };
+          final evaluated = report.evaluateCalculatedColumns(
+            declaredOutputs: declaredOutputs,
+            sourceDocType: sourceDocType,
+            // The existing S083 executor authorizes every filter, group and
+            // measure source field before returning a result.
+            readableFields: {
+              if (report.groupBy != null) report.groupBy!,
+              for (final aggregate in report.aggregates)
+                if (aggregate.field != null) aggregate.field!,
+            },
+          );
+          for (final column in report.calculatedColumns) {
+            aggregates[column.id] = evaluated[column.id];
+          }
+        } on ContractError {
+          throw _denied();
+        }
+      }
       groups.add(LocalSampleReportGroup(
         key: groupKeyId == null ? null : group[groupKeyId],
-        aggregates: {
-          for (final aggregate in report.aggregates)
-            aggregate.id: _reportValue(group[aggregate.id]),
-        },
+        aggregates: aggregates,
       ));
     }
     return LocalSampleReportResult(
@@ -244,6 +274,34 @@ class LocalSampleReportService {
       groups: List.unmodifiable(groups),
       appliedFilters: appliedFilters,
     );
+  }
+
+  Future<void> _requireCompatibleRelationshipDependencies(
+    ReportDefinition report,
+  ) async {
+    if (report.relationshipJoins.isEmpty) return;
+    final dependencyIds = <String>{
+      for (final join in report.relationshipJoins)
+        if (join.fromModuleId != report.moduleId) join.fromModuleId,
+      for (final join in report.relationshipJoins)
+        if (join.toModuleId != report.moduleId) join.toModuleId,
+    };
+    for (final dependencyId in dependencyIds) {
+      final requiredVersion = report.dependencyVersions[dependencyId];
+      if (requiredVersion == null) throw _denied();
+      final extension = await _store.getExtension(dependencyId);
+      if (extension == null ||
+          !extension.isInstalled ||
+          extension.state != ExtensionState.active) {
+        throw _denied();
+      }
+      final dependencyBundle = await _store.readInstalledBundle(dependencyId);
+      if (dependencyBundle.moduleId != dependencyId ||
+          dependencyBundle.version != extension.version ||
+          compareSemver(dependencyBundle.version, requiredVersion) < 0) {
+        throw _denied();
+      }
+    }
   }
 
   static bool _isUnsupportedFilterValue(Object? value) =>
@@ -261,13 +319,6 @@ class LocalSampleReportService {
           : {'op': 'and', 'children': conditions},
     );
   }
-
-  static String _aggregateFieldName(String name) => name
-      .replaceAllMapped(
-        RegExp(r'[A-Z]'),
-        (match) => '_${match[0]!.toLowerCase()}',
-      )
-      .toLowerCase();
 
   static Object? _reportValue(Object? value) {
     if (value is BigInt && value >= BigInt.from(-9007199254740991) &&
