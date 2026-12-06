@@ -184,7 +184,10 @@ def validate(data: dict) -> None:
             report_commit = telemetry.get("report_commit")
             if not isinstance(report_commit, str) or not re.fullmatch(r"[0-9a-f]{40}", report_commit):
                 raise ValueError("Telemetry requires an immutable report commit")
-            expected_ref = "https://github.com/abedkilany/Ventio/blob/" + report_commit + "/docs/management/mission/telemetry.json"
+            report_path = owner.get("report_path", "docs/management/mission/telemetry.json")
+            if report_path not in {"docs/management/mission/telemetry.json", "docs/management/mission/team04/telemetry.json"}:
+                raise ValueError("Invalid team report path")
+            expected_ref = "https://github.com/abedkilany/Ventio/blob/" + report_commit + "/" + report_path
             if telemetry.get("source_ref") != expected_ref:
                 raise ValueError("Telemetry reference must match the report commit")
             ledger = telemetry.get("ledger")

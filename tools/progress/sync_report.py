@@ -413,7 +413,7 @@ def structured_queue(ledger):
     return "\n".join(lines)
 
 
-def project(data, ledger, queue, report, markdown):
+def project(data, ledger, queue, report, markdown, report_subdir=""):
     before = copy.deepcopy(data)
     owner = data["owner_view"]
     wave, ids = owner["wave_id"], owner["stage_ids"]
@@ -429,7 +429,7 @@ def project(data, ledger, queue, report, markdown):
     require(SHA.fullmatch(candidate["sha"]) and SHA.fullmatch(candidate["tree"]), "Invalid candidate")
     rows = stage_rows(queue, wave, ids, warnings, report_at=at)
     inventory = ledger["test_source_inventory"]
-    evidence = URL + report + "/" + REPORT
+    evidence = URL + report + "/" + REPORT + report_subdir
     team = runtime_view(ledger, ids, markdown, owner, warnings)
     # Integrated tasks are useful progress, but cannot establish complete stage
     # delivery or acceptance without the explicit stage trace and evidence.
@@ -693,10 +693,10 @@ def main():
     print("Dashboard reconciled from report "+report)
 
 
-def finalize_active_projection(result, ledger, report, config):
+def finalize_active_projection(result, ledger, report, config, report_subdir=""):
         worker = result["workers"]["wave"+config["wave_id"][-2:]+"_coordinator"]
-        worker["report_urls"] = {"report":URL+report+"/"+REPORT+"telemetry.json","queue":URL+report+"/"+REPORT+"telemetry.json","decisions":URL+report+"/"+REPORT+"LEAD_DIRECTIVES.md"}
-        result["owner_view"]["metrics"]["evidence_refs"] = [URL+report+"/"+REPORT+"telemetry.json"]
+        worker["report_urls"] = {"report":URL+report+"/"+REPORT+report_subdir+"telemetry.json","queue":URL+report+"/"+REPORT+report_subdir+"telemetry.json","decisions":URL+report+"/"+REPORT+"LEAD_DIRECTIVES.md"}
+        result["owner_view"]["metrics"]["evidence_refs"] = [URL+report+"/"+REPORT+report_subdir+"telemetry.json"]
         owner = result["owner_view"]
         stages = {x["id"]:x for x in result["stages"]}
         remaining = [i for i in owner["stage_ids"] if stages[i]["status"] not in CENTRAL and not stages[i].get("implementation_delivery")]
@@ -711,7 +711,7 @@ def finalize_active_projection(result, ledger, report, config):
                 start = timing.get("started_at")
                 if end and stamp(end) <= stamp(ledger["updated_at"]) and (not start or stamp(end) >= stamp(start)):
                     timing["completed_at"] = end
-                    timing["evidence_refs"] = [URL+report+"/"+REPORT+"telemetry.json"]
+                    timing["evidence_refs"] = [URL+report+"/"+REPORT+report_subdir+"telemetry.json"]
             else:
                 timing["completed_at"] = None
         for transient in ("direct_runtime", "direct_telemetry", "direct_decision"):

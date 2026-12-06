@@ -1,7 +1,12 @@
-# Current mission — VADS-WAVE-03
+# Current mission — concurrent Wave03 and Wave04
 
-Owner-authorized programming-only scope S076–S083 (8 stages). Baseline main `3ab5f52a481453704dbe9508cc7fb3e65912a142`, tree `3cca080eb9715b1884de38044759ceb67aaa41dd`. Starting delivery 75/99, central acceptance 55/99; target delivery 83/99. Wave02 is closed; immutable prior report b3f93dfef2a5009191c8d6c39211c36060c13a07 remains archived.
+Owner-authorized programming-only development on main. Each team has one hands-on Coordinator and three fresh developers; target two stages per participant, adjust for dependency complexity. One team report each, one append-only delivery registry, one dashboard.
 
-Read AGENTS.md and LEAD_DIRECTIVES.md. D-W03-001 authorizes the new Coordinator to perform runtime preflight and then implementation under the stated constraints. Use three fresh developers and hands-on Coordinator; target two stages per participant, dependency-safe parallel work, no overlapping path ownership. No product verification or build. Wave04 and Wave05 remain HOLD until separate Lead activation; the Wave04 manager must not start or write current telemetry.
+| Team | Authorized stages | Checkpoint |
+| --- | --- | --- |
+| Wave03 / first Manager | S076–S083 (unchanged) | docs/management/mission/telemetry.json |
+| Wave04 / second Manager | S084–S089 + S095 + S098 | docs/management/mission/team04/telemetry.json |
 
-The Lead initialization records UNKNOWN for all team members until actual confirmation. Only the assigned Coordinator publishes the real checkpoint. Close after all eight source-reviewed deliveries, record terminal roster and actual evidence, then stop.
+D-W03-001 remains effective for Wave03 except its Wave04 HOLD; D-PAR-001 authorizes both teams concurrently. Wave03 baseline unchanged; Wave04 baseline main 10e0240046211fa4d487e0e1fbb9da4ea7800daa, tree ac68544d3d105e1009b779bba10488997b8303f2. Shared starting delivery 75/99, central acceptance 55/99, combined target 91/99. Scope is disjoint. Wave04 starts S095 and S098 after real runtime/ownership preflight; parallel contract mapping, isolated model/UI/test authoring can proceed for report stages, without bypassing real prerequisites. Prioritize Wave03 S082 → S083, then Wave04 S084 and its dependents. No stage is credited before its required implementation and prerequisites are integrated. S090/S091 transferred to the final held scope together with S092–S094, S096/S097/S101.
+
+Read AGENTS.md and LEAD_DIRECTIVES.md; obey shared path reservations, fresh-main compare-and-update, and ten-minute checkpoints. Do not run product tests, analyzers, formatter, build, verification or release. Each manager independently closes its own eight stages, stops its team, and preserves terminal evidence. No subsequent scope starts until Lead has reviewed both closures. Wave05 remains HOLD.

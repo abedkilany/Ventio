@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "wave_id": "VADS-WAVE-04",
+  "stage_ids": [
+    "084",
+    "085",
+    "086",
+    "087",
+    "088",
+    "089",
+    "095",
+    "098"
+  ],
+  "updated_at": "2026-12-06T02:17:28+02:00",
+  "candidate": {
+    "sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
+    "tree": "ac68544d3d105e1009b779bba10488997b8303f2"
+  },
+  "mission_activity": {
+    "mission_id": "VADS-WAVE-04",
+    "disposition": "AUTHORIZED_AWAITING_RUNTIME_PREFLIGHT",
+    "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
+    "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
+    "candidate_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
+    "candidate_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
+    "authorization": "D-PAR-001"
+  },
+  "runtime": {
+    "as_of": "2026-12-06T02:17:28+02:00",
+    "manager": {
+      "id": null,
+      "status": "UNKNOWN",
+      "task_ar": "بانتظار تأكيد المدير الثاني",
+      "started_at": null,
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED"
+    },
+    "developers": [
+      {
+        "slot": 1,
+        "id": null,
+        "status": "UNKNOWN",
+        "stage": null,
+        "started_at": null,
+        "task_ar": "لم يثبت التشغيل بعد"
+      },
+      {
+        "slot": 2,
+        "id": null,
+        "status": "UNKNOWN",
+        "stage": null,
+        "started_at": null,
+        "task_ar": "لم يثبت التشغيل بعد"
+      },
+      {
+        "slot": 3,
+        "id": null,
+        "status": "UNKNOWN",
+        "stage": null,
+        "started_at": null,
+        "task_ar": "لم يثبت التشغيل بعد"
+      }
+    ],
+    "owner_attention": {
+      "status": "NONE",
+      "message_ar": "تم التفعيل؛ لم يصل تأكيد المدير الثاني."
+    },
+    "current_summary_ar": "تم تفعيل الفريق الثاني بالتوازي؛ بانتظار تأكيد المدير.",
+    "next_step_ar": "S095 وS098 مستقلتان؛ تحضير عقود التقارير إلى حين تسليم S083.",
+    "directive_acks": [],
+    "observation_kind": "LEAD_INITIALIZATION_NOT_MANAGER_HEARTBEAT"
+  },
+  "stage_status": [
+    {
+      "stage_id": "084",
+      "status": "NOT_STARTED",
+      "updated_at": "2026-12-06T02:17:28+02:00",
+      "detail": "Authorized; awaiting runtime confirmation and dependency-safe assignment."
+    },
+    {
+      "stage_id": "085",
+      "status": "NOT_STARTED",
+      "updated_at": "2026-12-06T02:17:28+02:00",
+      "detail": "Authorized; awaiting runtime confirmation and dependency-safe assignment."
+    },
+    {
+      "stage_id": "086",
+      "status": "NOT_STARTED",
+      "updated_at": "2026-12-06T02:17:28+02:00",
+      "detail": "Authorized; awaiting runtime confirmation and dependency-safe assignment."
+    },
+    {
+      "stage_id": "087",
+      "status": "NOT_STARTED",
+      "updated_at": "2026-12-06T02:17:28+02:00",
+      "detail": "Authorized; awaiting runtime confirmation and dependency-safe assignment."
+    },
+    {
+      "stage_id": "088",
+      "status": "NOT_STARTED",
+      "updated_at": "2026-12-06T02:17:28+02:00",
+      "detail": "Authorized; awaiting runtime confirmation and dependency-safe assignment."
+    },
+    {
+      "stage_id": "089",
+      "status": "NOT_STARTED",
+      "updated_at": "2026-12-06T02:17:28+02:00",
+      "detail": "Authorized; awaiting runtime confirmation and dependency-safe assignment."
+    },
+    {
+      "stage_id": "095",
+      "status": "NOT_STARTED",
+      "updated_at": "2026-12-06T02:17:28+02:00",
+      "detail": "Authorized; awaiting runtime confirmation and dependency-safe assignment."
+    },
+    {
+      "stage_id": "098",
+      "status": "NOT_STARTED",
+      "updated_at": "2026-12-06T02:17:28+02:00",
+      "detail": "Authorized; awaiting runtime confirmation and dependency-safe assignment."
+    }
+  ],
+  "tasks": [],
+  "stage_times": {},
+  "interruptions": [],
+  "test_source_inventory": {
+    "complete": false,
+    "known_subtotal": 0,
+    "total": null,
+    "cases": []
+  },
+  "result_ledger": {
+    "case_results": []
+  },
+  "path_claims": []
+}

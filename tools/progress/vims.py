@@ -329,6 +329,11 @@ def update(data, head, before, after, archive=None):
                            product=cur["categories"]["product"],tests=cur["categories"]["tests"],
                            task_accounting=task,
                            execution=(archive or {}).get("waves",{}).get(wave))
+    second=data.get("secondary_view")
+    if second:
+        w=second["wave_id"]
+        waves[w]=dict(wave_id=w,report_commit=second.get("report_commit"),measured_revision=cur["revision"],measured_at=cur["measured_at"],accepted_count=len(p["accepted"]),delivered_count=len(p["delivered"]),stage_ids=second["stage_ids"],product=cur["categories"]["product"],tests=cur["categories"]["tests"],task_accounting=evidence.task_metrics(second),execution=(archive or {}).get("waves",{}).get(w))
+        account["secondary_team_tasks"]=evidence.task_metrics(second)
     data["vims"] = {"schema":1,"baseline":b,"current":cur,"progress":p,"checkpoints":history,
                     "evidence_accounting":account,"wave_snapshots":waves}
     return data

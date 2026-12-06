@@ -4,6 +4,10 @@ on:
     branches: [main]
     paths:
       - 'docs/management/mission/telemetry.json'
+      - 'docs/management/mission/team04/telemetry.json'
+      - 'tools/progress/parallel-wave.json'
+      - 'tools/progress/parallel_projection.py'
+      - 'tools/progress/test_parallel_projection.py'
       - 'docs/management/mission/TASK_QUEUE.md'
       - 'docs/management/mission/WORKER_REPORT.md'
       - '.github/workflows/dashboard-data-sync.yml'
@@ -96,6 +100,8 @@ jobs:
               exit 1
             fi
             python3 tools/progress/sync_report.py "$report"
+            python3 tools/progress/parallel_projection.py
+            if [ -f tools/progress/parallel-wave.json ]; then candidate=$(git rev-parse HEAD); fi
             git fetch --no-tags --depth=1 origin ff05f26016d56b379de7cc1f6c048ce4f78a8a9e
             python3 tools/progress/vims.py --archive-ref HEAD --candidate-ref "$candidate"
             python3 tools/progress/build_dashboard.py
@@ -108,6 +114,7 @@ jobs:
             # Validate only a changed publication. These are dashboard-only checks.
             python3 tools/progress/test_sync_report.py
             python3 tools/progress/test_wave_transition.py
+            python3 tools/progress/test_parallel_projection.py
             python3 tools/progress/test_vims.py
             python3 tools/progress/test_metrics_evidence.py
             python3 tools/verification/test_vito_metrics_record.py
