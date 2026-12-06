@@ -4,10 +4,10 @@
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
   "snapshot_label": "Wave01 CLOSED — reconciled standalone evidence; VITO engineering trial retained",
-  "updated_at": "2026-12-06T04:10:59+02:00",
+  "updated_at": "2026-12-06T04:12:14+02:00",
   "active_stage": "076",
-  "active_task": "أضفت واجهات إدارة الوظائف على فرع دمج حديث من main مع اختبار مصدري غير مشغّل؛ العامل B بدأ تطوير هدف join داخلي آمن. لا تسليمات نُشرت.",
-  "next_action": "مراجعة التنفيذ المصدرية، ثم دفع الإصلاحات إلى main بعد مراجعة العمال؛ أستمر في حل محدد joins وعقد أفعال workflow.",
+  "active_task": "قرار Lead مطلوب بشأن ملكية مسار تشغيل أفعال S072 الذرية لـS076؛ أكدت عدم تعديل ملف Wave04. الأعمال الأخرى مستمرة.",
+  "next_action": "متابعة تطوير المسارات المملوكة لـWave03، ورصد جواب Lead، ثم تطبيق handoff المعتمد دون تجاوز الحجز.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -9755,21 +9755,21 @@
       "status_tone": "info",
       "stage": "076",
       "status": "ACTIVE",
-      "current_task": "أضفت واجهات إدارة الوظائف على فرع دمج حديث من main مع اختبار مصدري غير مشغّل؛ العامل B بدأ تطوير هدف join داخلي آمن. لا تسليمات نُشرت.",
+      "current_task": "قرار Lead مطلوب بشأن ملكية مسار تشغيل أفعال S072 الذرية لـS076؛ أكدت عدم تعديل ملف Wave04. الأعمال الأخرى مستمرة.",
       "commit": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
-      "last_activity": "2026-12-06T04:10:59+02:00",
-      "report_commit": "a586678db6c50d0e36a07a35e752326d99796e83",
-      "report_observed_at": "2026-12-06T04:10:59+02:00",
-      "report_worker_updated_at": "2026-12-06T04:10:59+02:00",
-      "report_status": "أضفت واجهات إدارة الوظائف على فرع دمج حديث من main مع اختبار مصدري غير مشغّل؛ العامل B بدأ تطوير هدف join داخلي آمن. لا تسليمات نُشرت.",
+      "last_activity": "2026-12-06T04:12:14+02:00",
+      "report_commit": "c8494370caff60ea49bd23293182f8a7fa25032d",
+      "report_observed_at": "2026-12-06T04:12:14+02:00",
+      "report_worker_updated_at": "2026-12-06T04:12:14+02:00",
+      "report_status": "قرار Lead مطلوب بشأن ملكية مسار تشغيل أفعال S072 الذرية لـS076؛ أكدت عدم تعديل ملف Wave04. الأعمال الأخرى مستمرة.",
       "report_open_issues": "See current stage ledger",
       "report_resolved_issues": "See current report",
       "directive_id": null,
       "directive_ack": "See current report",
       "report_urls": {
-        "report": "https://github.com/abedkilany/Ventio/blob/a586678db6c50d0e36a07a35e752326d99796e83/docs/management/mission/telemetry.json",
-        "queue": "https://github.com/abedkilany/Ventio/blob/a586678db6c50d0e36a07a35e752326d99796e83/docs/management/mission/telemetry.json",
-        "decisions": "https://github.com/abedkilany/Ventio/blob/a586678db6c50d0e36a07a35e752326d99796e83/docs/management/mission/LEAD_DIRECTIVES.md"
+        "report": "https://github.com/abedkilany/Ventio/blob/c8494370caff60ea49bd23293182f8a7fa25032d/docs/management/mission/telemetry.json",
+        "queue": "https://github.com/abedkilany/Ventio/blob/c8494370caff60ea49bd23293182f8a7fa25032d/docs/management/mission/telemetry.json",
+        "decisions": "https://github.com/abedkilany/Ventio/blob/c8494370caff60ea49bd23293182f8a7fa25032d/docs/management/mission/LEAD_DIRECTIVES.md"
       }
     },
     "wave04_coordinator": {
@@ -9856,14 +9856,14 @@
       "082": "تعدد العملات",
       "083": "تجميع البيانات وتحليلها"
     },
-    "as_of": "2026-12-06T04:10:59+02:00",
-    "report_commit": "a586678db6c50d0e36a07a35e752326d99796e83",
+    "as_of": "2026-12-06T04:12:14+02:00",
+    "report_commit": "c8494370caff60ea49bd23293182f8a7fa25032d",
     "report_branch": "main",
     "candidate_branch": "main",
     "goal_ar": "إنجاز النسخة المستقلة من Ventio: منصة لإنشاء التطبيقات وإدارة البيانات والصلاحيات محلياً، عبر استكمال 99 مرحلة وظيفية.",
     "current_stage": "076",
-    "current_summary_ar": "أضفت واجهات إدارة الوظائف على فرع دمج حديث من main مع اختبار مصدري غير مشغّل؛ العامل B بدأ تطوير هدف join داخلي آمن. لا تسليمات نُشرت.",
-    "next_step_ar": "مراجعة التنفيذ المصدرية، ثم دفع الإصلاحات إلى main بعد مراجعة العمال؛ أستمر في حل محدد joins وعقد أفعال workflow.",
+    "current_summary_ar": "قرار Lead مطلوب بشأن ملكية مسار تشغيل أفعال S072 الذرية لـS076؛ أكدت عدم تعديل ملف Wave04. الأعمال الأخرى مستمرة.",
+    "next_step_ar": "متابعة تطوير المسارات المملوكة لـWave03، ورصد جواب Lead، ثم تطبيق handoff المعتمد دون تجاوز الحجز.",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -9873,8 +9873,8 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:10:59+02:00",
-      "latest_progress": "On fresh-main delivery branch, Coordinator added job/schedule visibility and scoped management APIs (list jobs/schedules, cancel job, pause/resume/cancel/replace schedule) with current session + manage permission; test source extends v28 migration reopen case. Local commit 1e380a745cce58cd50ef519a2c19fe7ed0d8990a, tests NOT_RUN, not pushed. Worker B started reserved Core record-ID join task at 04:10:01.",
+      "observed_at": "2026-12-06T04:12:14+02:00",
+      "latest_progress": "Wave04 replied that it cannot edit/release local_record_repository.dart under its active S098 scope and escalated to Lead; Wave03 ACKed Wave04's path ownership and posted separate escalation 7449757990 requesting decision A wait for explicit release after S098 vs B narrow Wave04 transaction-aware S072 handoff. Wave03 will not edit the claimed path and continues independent source tasks.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -9966,17 +9966,20 @@
       }
     ],
     "owner_attention": {
-      "status": "NONE",
-      "message_ar": "لا قرار مطلوب؛ لا تزال Wave04 handoff W04-S095-S098 acknowledged ومجدولة بعد عملية S078/S079 المشتركة."
+      "status": "REQUIRED",
+      "stage_id": "076",
+      "requested_at": "2026-12-06T04:12:14+02:00",
+      "request_ar": "حسم تخصيص مسار local_record_repository.dart لدعم تشغيل أفعال S072 ذرياً داخل انتقال S076.",
+      "message_ar": "المسار محجوز لـWave04/S098. الخياران على issue #41: الانتظار حتى تحريره صراحةً بعد S098، أو تكليف Wave04 بواجهة S072 transaction-aware ضيقة. لا نعدل الملف قبل القرار."
     },
     "metrics": {
       "scope": "VADS-WAVE-03",
       "written_cases": null,
       "known_written_cases": 18,
       "inventory_complete": false,
-      "counted_at": "2026-12-06T04:10:59+02:00",
+      "counted_at": "2026-12-06T04:12:14+02:00",
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/blob/a586678db6c50d0e36a07a35e752326d99796e83/docs/management/mission/telemetry.json"
+        "https://github.com/abedkilany/Ventio/blob/c8494370caff60ea49bd23293182f8a7fa25032d/docs/management/mission/telemetry.json"
       ],
       "workflow_runs": {
         "success": null,
@@ -10072,17 +10075,17 @@
       "integrated_task_stage_ids": [],
       "stale_stage_rows": [],
       "roster_current": true,
-      "report_checkpoint": "2026-12-06T04:10:59+02:00",
-      "telemetry_checkpoint": "2026-12-06T04:10:59+02:00",
+      "report_checkpoint": "2026-12-06T04:12:14+02:00",
+      "telemetry_checkpoint": "2026-12-06T04:12:14+02:00",
       "mission_candidate": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9"
     },
-    "runtime_as_of": "2026-12-06T04:10:59+02:00",
+    "runtime_as_of": "2026-12-06T04:12:14+02:00",
     "runtime_source": "telemetry",
     "notes_ar": "جرد الاختبارات من سجل المدير؛ لا يُستنتج نجاح أو تنفيذ من كتابة الاختبار.",
     "telemetry": {
       "version": 1,
-      "report_commit": "a586678db6c50d0e36a07a35e752326d99796e83",
-      "source_ref": "https://github.com/abedkilany/Ventio/blob/a586678db6c50d0e36a07a35e752326d99796e83/docs/management/mission/telemetry.json",
+      "report_commit": "c8494370caff60ea49bd23293182f8a7fa25032d",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/c8494370caff60ea49bd23293182f8a7fa25032d/docs/management/mission/telemetry.json",
       "ledger": {
         "schema_version": 1,
         "wave_id": "VADS-WAVE-03",
@@ -10096,7 +10099,7 @@
           "082",
           "083"
         ],
-        "updated_at": "2026-12-06T04:10:59+02:00",
+        "updated_at": "2026-12-06T04:12:14+02:00",
         "candidate": {
           "sha": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
           "tree": "0a500688d90a4595153e675cb63ccc3e8499991e"
@@ -10111,7 +10114,7 @@
           "authorization": "D-W03-001"
         },
         "runtime": {
-          "as_of": "2026-12-06T04:10:59+02:00",
+          "as_of": "2026-12-06T04:12:14+02:00",
           "manager": {
             "id": "/root",
             "status": "ACTIVE",
@@ -10121,8 +10124,8 @@
             "started_at": "2026-12-06T02:38:00+02:00",
             "effective_model": "UNVERIFIED",
             "effective_effort": "UNVERIFIED",
-            "observed_at": "2026-12-06T04:10:59+02:00",
-            "latest_progress": "On fresh-main delivery branch, Coordinator added job/schedule visibility and scoped management APIs (list jobs/schedules, cancel job, pause/resume/cancel/replace schedule) with current session + manage permission; test source extends v28 migration reopen case. Local commit 1e380a745cce58cd50ef519a2c19fe7ed0d8990a, tests NOT_RUN, not pushed. Worker B started reserved Core record-ID join task at 04:10:01.",
+            "observed_at": "2026-12-06T04:12:14+02:00",
+            "latest_progress": "Wave04 replied that it cannot edit/release local_record_repository.dart under its active S098 scope and escalated to Lead; Wave03 ACKed Wave04's path ownership and posted separate escalation 7449757990 requesting decision A wait for explicit release after S098 vs B narrow Wave04 transaction-aware S072 handoff. Wave03 will not edit the claimed path and continues independent source tasks.",
             "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
             "owned_paths": [
               "packages/ventio_core/lib/src/workflows.dart",
@@ -10214,11 +10217,14 @@
             }
           ],
           "owner_attention": {
-            "status": "NONE",
-            "message_ar": "لا قرار مطلوب؛ لا تزال Wave04 handoff W04-S095-S098 acknowledged ومجدولة بعد عملية S078/S079 المشتركة."
+            "status": "REQUIRED",
+            "stage_id": "076",
+            "requested_at": "2026-12-06T04:12:14+02:00",
+            "request_ar": "حسم تخصيص مسار local_record_repository.dart لدعم تشغيل أفعال S072 ذرياً داخل انتقال S076.",
+            "message_ar": "المسار محجوز لـWave04/S098. الخياران على issue #41: الانتظار حتى تحريره صراحةً بعد S098، أو تكليف Wave04 بواجهة S072 transaction-aware ضيقة. لا نعدل الملف قبل القرار."
           },
-          "current_summary_ar": "أضفت واجهات إدارة الوظائف على فرع دمج حديث من main مع اختبار مصدري غير مشغّل؛ العامل B بدأ تطوير هدف join داخلي آمن. لا تسليمات نُشرت.",
-          "next_step_ar": "مراجعة التنفيذ المصدرية، ثم دفع الإصلاحات إلى main بعد مراجعة العمال؛ أستمر في حل محدد joins وعقد أفعال workflow.",
+          "current_summary_ar": "قرار Lead مطلوب بشأن ملكية مسار تشغيل أفعال S072 الذرية لـS076؛ أكدت عدم تعديل ملف Wave04. الأعمال الأخرى مستمرة.",
+          "next_step_ar": "متابعة تطوير المسارات المملوكة لـWave03، ورصد جواب Lead، ثم تطبيق handoff المعتمد دون تجاوز الحجز.",
           "directive_acks": [
             {
               "directive_id": "D-W03-001",
@@ -10266,7 +10272,7 @@
           },
           "coordination": {
             "issue_number": 41,
-            "checked_at": "2026-12-06T04:09:18+02:00",
+            "checked_at": "2026-12-06T04:12:14+02:00",
             "open_requests": [
               {
                 "id": "W04-S083-001",
@@ -10293,11 +10299,11 @@
                 "id": "W03-S076-S072-TX-ACTION-001",
                 "from": "Wave03",
                 "to": "Wave04",
-                "status": "REQUESTED",
-                "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449692049"
+                "status": "ESCALATED",
+                "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449757990"
               }
             ],
-            "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449692049"
+            "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449757990"
           },
           "interruptions": [
             {
@@ -11721,7 +11727,7 @@
     "interruptions": {
       "version": 1,
       "wave_id": "VADS-WAVE-03",
-      "as_of": "2026-12-06T04:10:59+02:00",
+      "as_of": "2026-12-06T04:12:14+02:00",
       "coverage": "PARTIAL",
       "count": 4,
       "open_count": 3,
@@ -11828,7 +11834,7 @@
           "observed_at": "2026-12-06T02:24:56+02:00",
           "basis": "REPORTED",
           "evidence_refs": [
-            "https://github.com/abedkilany/Ventio/blob/a586678db6c50d0e36a07a35e752326d99796e83/docs/management/mission/telemetry.json"
+            "https://github.com/abedkilany/Ventio/blob/c8494370caff60ea49bd23293182f8a7fa25032d/docs/management/mission/telemetry.json"
           ],
           "duration_seconds": 59,
           "status": "CLOSED"
@@ -11841,16 +11847,16 @@
   },
   "dashboard_sync": {
     "version": 14,
-    "source_report": "a586678db6c50d0e36a07a35e752326d99796e83",
-    "source_at": "2026-12-06T04:10:59+02:00",
-    "telemetry_at": "2026-12-06T04:10:59+02:00",
+    "source_report": "c8494370caff60ea49bd23293182f8a7fa25032d",
+    "source_at": "2026-12-06T04:12:14+02:00",
+    "telemetry_at": "2026-12-06T04:12:14+02:00",
     "worker_report_at": null,
     "warnings": [],
     "mode": "automatic",
     "historical_advanced_fields": true,
     "source_branch": "main",
     "source_hashes": {
-      "telemetry.json": "e85c722056b6dd12637a494e2e031e417fad8b4c067a48a26daaa7b0e1f54ec9"
+      "telemetry.json": "5b77c823698a54bd307c8198cd692a999cb1c021607ea653a79168b6cd1d3e56"
     }
   },
   "vims": {
@@ -12260,10 +12266,10 @@
       }
     },
     "current": {
-      "revision": "a95bfd02112fbc81591f0d2059f56496257b36e0",
+      "revision": "c8494370caff60ea49bd23293182f8a7fa25032d",
       "fingerprint": "f393bcc2dbba23d920bd40317f24e9dd513f58526039ee4aa9cdba978a5bfcd6",
       "tracked_regular_files": 3333,
-      "tracked_bytes": 43792066,
+      "tracked_bytes": 43792324,
       "categories": {
         "documentation": {
           "files": 281,
@@ -12664,8 +12670,8 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "repo_content": "04cec0691c52ee67b8acdf24e172f9c019f4a5fc88264cc3de3a720cd9e4228e",
-      "measured_at": "2026-12-06T02:12:02.269192+00:00",
+      "repo_content": "1795fe66590f192227425f1927dbb9693b3d01e0cc22ea0c614f9185dbd42b9b",
+      "measured_at": "2026-12-06T02:12:51.066934+00:00",
       "delta": {
         "documentation": {
           "modified_files": 24,
@@ -14919,7 +14925,7 @@
         "known_repeated_tasks": 1,
         "known_repeat_attempts": 0,
         "coverage": "unknown",
-        "report_commit": "a586678db6c50d0e36a07a35e752326d99796e83",
+        "report_commit": "c8494370caff60ea49bd23293182f8a7fa25032d",
         "wave_id": "VADS-WAVE-03",
         "phase_intervals": {
           "assignment_wait": {
@@ -14996,7 +15002,7 @@
       "quality_diagnostic": null,
       "execution": {
         "historical_profile": {
-          "archive_revision": "a95bfd02112fbc81591f0d2059f56496257b36e0",
+          "archive_revision": "c8494370caff60ea49bd23293182f8a7fa25032d",
           "files": 128,
           "case_samples": 802,
           "timed_case_samples": 802,
@@ -15746,9 +15752,9 @@
       },
       "VADS-WAVE-03": {
         "wave_id": "VADS-WAVE-03",
-        "report_commit": "a586678db6c50d0e36a07a35e752326d99796e83",
-        "measured_revision": "a95bfd02112fbc81591f0d2059f56496257b36e0",
-        "measured_at": "2026-12-06T02:12:02.269192+00:00",
+        "report_commit": "c8494370caff60ea49bd23293182f8a7fa25032d",
+        "measured_revision": "c8494370caff60ea49bd23293182f8a7fa25032d",
+        "measured_at": "2026-12-06T02:12:51.066934+00:00",
         "accepted_count": 55,
         "delivered_count": 75,
         "stage_ids": [
@@ -15786,7 +15792,7 @@
           "known_repeated_tasks": 1,
           "known_repeat_attempts": 0,
           "coverage": "unknown",
-          "report_commit": "a586678db6c50d0e36a07a35e752326d99796e83",
+          "report_commit": "c8494370caff60ea49bd23293182f8a7fa25032d",
           "wave_id": "VADS-WAVE-03",
           "phase_intervals": {
             "assignment_wait": {
@@ -15865,8 +15871,8 @@
       "VADS-WAVE-04": {
         "wave_id": "VADS-WAVE-04",
         "report_commit": "a95bfd02112fbc81591f0d2059f56496257b36e0",
-        "measured_revision": "a95bfd02112fbc81591f0d2059f56496257b36e0",
-        "measured_at": "2026-12-06T02:12:02.269192+00:00",
+        "measured_revision": "c8494370caff60ea49bd23293182f8a7fa25032d",
+        "measured_at": "2026-12-06T02:12:51.066934+00:00",
         "accepted_count": 55,
         "delivered_count": 75,
         "stage_ids": [
@@ -15982,10 +15988,10 @@
       }
     },
     "candidate": {
-      "revision": "a95bfd02112fbc81591f0d2059f56496257b36e0",
+      "revision": "c8494370caff60ea49bd23293182f8a7fa25032d",
       "fingerprint": "f393bcc2dbba23d920bd40317f24e9dd513f58526039ee4aa9cdba978a5bfcd6",
       "tracked_regular_files": 3333,
-      "tracked_bytes": 43792066,
+      "tracked_bytes": 43792324,
       "categories": {
         "documentation": {
           "files": 281,
@@ -16386,7 +16392,7 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "measured_at": "2026-12-06T02:12:02.547403+00:00"
+      "measured_at": "2026-12-06T02:12:51.310620+00:00"
     }
   },
   "project_state": {
