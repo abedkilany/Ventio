@@ -11,7 +11,7 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T09:57:18+02:00",
+  "updated_at": "2026-12-06T09:59:51+02:00",
   "candidate": {
     "sha": "549d4fc74837c70596432625f135760412b67eed",
     "tree": "e8575bd1a854b644400511d585c4097c9a3c0e41"
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T09:57:18+02:00",
+    "as_of": "2026-12-06T09:59:51+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T09:27:32+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T09:57:18+02:00",
-      "latest_progress": "Published ACK to Wave03's S072 profile-binding request and asked senior coordinator to resolve the S085 cross-application adapter owner/path. No edits to Wave03 paths; S085 worker continues parameter/calculation work and fails unresolved cross-app joins closed. The S072 port path remains manager-owned.",
+      "observed_at": "2026-12-06T09:59:51+02:00",
+      "latest_progress": "Implemented and published the three additive S072 declarations on LocalRecordOperationsPort: action execution, condition-only profile validation, and condition evaluation (main commit 4014e930..., blob 92a6cefb...). S072 repository draft now needs the validator implementation and runtime reuse. Cross-app S085 adapter remains with Wave03 Senior Coordinator for exact owner/path choice.",
       "task_ar": "أحجز إضافة تصريح واحد في واجهة LocalRecordOperationsPort لتوصيل تنفيذ S072 إلى callback لدى Wave03، دون تعديل واجهات أخرى.",
       "assignment_at": "2026-12-06T09:04:28+02:00"
     },
@@ -96,19 +96,19 @@
         "slot": 3,
         "id": "/root/w04_preflight_s098",
         "status": "WAITING",
-        "task_id": "W04-S072-TX-PORT-IMPL-083",
+        "task_id": "W04-S072-PROFILE-IMPL-100",
         "attempt": 1,
         "stage": "072",
         "assignment_at": "2026-12-06T08:50:54+02:00",
-        "started_at": "2026-12-06T08:55:20+02:00",
+        "started_at": null,
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T09:52:14+02:00",
+        "observed_at": "2026-12-06T09:59:51+02:00",
         "worktree": "/workspace/Ventio-W04-s072-tx-port-impl",
         "branch": "wave04-s072-tx-port-impl",
         "task_ar": "نفذ API المعاملة الواحدة لـS072 وأضف اختبارات مصدرية للمسارين المحجوزين؛ لا تشغّل الاختبارات.",
-        "latest_progress": "سلّم مسودة S072 للمراجعة عند 09:51:31؛ `fd7dc7b73104d12bb47dd66d91d65f4e2d517cd7` / tree `5ba55ba992a5f1426dac2bd07891af77c6542d3e`. تشمل ملف D-PAR-008 وتراجعاً ذرّياً عند رفض الحقل الثاني وتكرار الحدث بنفس الإيصال. بانتظار واجهة LocalRecordOperationsPort ومراجعة المدير. Tests NOT_RUN.",
+        "latest_progress": "Assigned follow-up to implement the port declarations now published on main; awaiting actual start acknowledgement. No new edits claimed yet.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
           "packages/ventio_native_client/test/records/stage072_local_record_transaction_action_test.dart"
@@ -123,8 +123,8 @@
       "request_ar": "لا قرار مالك مفتوح. دلالات D-PAR-008 ومسؤولية Wave03 وفق D-PAR-009 واضحتان.",
       "message_ar": "قرار Wave03 W03-S076-CONDITION-PROFILE-BINDING-001 ضمن تفويضه التقني، ومُقرّ ومسجل للتنفيذ."
     },
-    "current_summary_ar": "S072 ينفذ profile validator إضافياً ضمن نفس المعاملة وفق قرار Wave03؛ مراجعة المصدر المحلي قيد انتظار الواجهة. S085 كشف أن طبقة S083 لا تصل حالياً لمرجع cross-app داخل المخطط المحلّل؛ طلبت من Wave03 senior تعيين كاتب المسارات المشتركة، مع استمرار ربط المعاملات والحسابات وفشل joins غير المدعومة مغلقاً. S086 مسودة محلية للمراجعة.",
-    "next_step_ar": "تحديث واجهة S072 ومراجعة repository/test، متابعة S085 في مساراته المحجوزة فقط، ودمج S086 بعد المراجعة. انتظار حسم Wave03 لملكية adapter؛ ثم مراجعة handoff S075 على مصدره المحجوز دون تحريره.",
+    "current_summary_ar": "تم دمج واجهات S072 الثلاث المضافة على main؛ يبقى تنفيذ validator ومراجعة repository/test. S085 runtime يعمل على المسارات المحجوزة؛ cross-app aggregate adapter يتطلب تخصيص Wave03 لمسار مشترك. S086 جاهز محلياً للمراجعة. S075 وS078 يظل Wave03/B الكاتب الوحيد لهما.",
+    "next_step_ar": "نشر heartbeat، ثم نقل claim S072 إلى follow-up قبل تعديل الملفات، مراجعة/دمج مسودات S072/S085/S086، وانتظار قرار Wave03 لمسار adapter. لا تشغيل اختبارات أو بناء.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -235,10 +235,10 @@
     ],
     "observation_kind": "COORDINATOR_HEARTBEAT_AND_INBOX_REVIEW",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T09:57:18+02:00",
+    "observed_at": "2026-12-06T09:59:51+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T09:57:18+02:00",
+      "checked_at": "2026-12-06T09:59:51+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7454033030",
       "open_requests": [
         {
@@ -436,7 +436,7 @@
           "id": "W03-S076-CONDITION-PROFILE-BINDING-001",
           "from": "Wave03",
           "to": "Wave04",
-          "status": "ACKNOWLEDGED_INTERFACE_ADDITION_PENDING",
+          "status": "PORT_DECLARATIONS_ON_MAIN_IMPLEMENTATION_PENDING",
           "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453989835",
           "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7454001456"
         },
@@ -2891,7 +2891,7 @@
       "agent_id": "/root/w04_preflight_s098",
       "assignment_at": "2026-12-06T08:50:54+02:00",
       "start_at": "2026-12-06T08:55:20+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-06T09:51:31+02:00",
       "review_at": null,
       "integration_at": null,
       "observed_at": "2026-12-06T09:29:30+02:00",
@@ -2902,8 +2902,10 @@
         "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
         "packages/ventio_native_client/test/records/stage072_local_record_transaction_action_test.dart"
       ],
-      "disposition": "ACTIVE_CONDITION_RESULT_SEMANTICS_REVIEW",
-      "detail": "D-PAR-006 bounded backward integration for Wave03 S076. Implement the exact transaction-scoped repository API from issue #41 comment 7453226116, add source regressions for authorization/effect/idempotency/revision rollback behavior; no tests or checks run. The Coordinator separately reserves local_data/local_store_contracts.dart for the additive LocalRecordOperationsPort declaration; this worker must not edit that path. Current draft no longer equates WorkflowInstanceReference.revision to local record expectedRevision; Lead decision is pending. Worker reported one `git diff --check` during source inspection; no tests, analyzer, formatter, build or product verification were run (time not supplied). Worker reports source method draft uncommitted, no tests authored yet. The WorkflowInstanceReference.revision is not mapped to record row expectedRevision pending Lead; one git diff --check was reported during inspection, no product tests/analyzer/formatter/build ran. Lead selected option A at 7453487088: require expectedRecordRevision separately; Wave03 supplies it from same-transaction read. Preserve row CAS, identity/auth, effects and idempotency on same executor. No condition evaluator. Tests NOT_RUN."
+      "disposition": "LOCAL_DRAFT_DELIVERED_REVIEW_PENDING",
+      "detail": "D-PAR-006 bounded backward integration for Wave03 S076. Implement the exact transaction-scoped repository API from issue #41 comment 7453226116, add source regressions for authorization/effect/idempotency/revision rollback behavior; no tests or checks run. The Coordinator separately reserves local_data/local_store_contracts.dart for the additive LocalRecordOperationsPort declaration; this worker must not edit that path. Current draft no longer equates WorkflowInstanceReference.revision to local record expectedRevision; Lead decision is pending. Worker reported one `git diff --check` during source inspection; no tests, analyzer, formatter, build or product verification were run (time not supplied). Worker reports source method draft uncommitted, no tests authored yet. The WorkflowInstanceReference.revision is not mapped to record row expectedRevision pending Lead; one git diff --check was reported during inspection, no product tests/analyzer/formatter/build ran. Lead selected option A at 7453487088: require expectedRecordRevision separately; Wave03 supplies it from same-transaction read. Preserve row CAS, identity/auth, effects and idempotency on same executor. No condition evaluator. Tests NOT_RUN.",
+      "candidate_sha": "fd7dc7b73104d12bb47dd66d91d65f4e2d517cd7",
+      "candidate_tree": "5ba55ba992a5f1426dac2bd07891af77c6542d3e"
     },
     {
       "task_id": "W04-S098-IDENTITY-BOUNDARY-MAP-083",
@@ -2949,7 +2951,7 @@
       "agent_id": "/root",
       "assignment_at": "2026-12-06T09:04:28+02:00",
       "start_at": null,
-      "delivery_at": null,
+      "delivery_at": "2026-12-06T09:59:09+02:00",
       "review_at": null,
       "integration_at": null,
       "observed_at": "2026-12-06T09:11:05+02:00",
@@ -2959,8 +2961,12 @@
       "owned_paths": [
         "packages/ventio_native_client/lib/src/local_data/local_store_contracts.dart"
       ],
-      "disposition": "RESERVED_READY_FOR_MANAGER_IMPLEMENTATION",
-      "detail": "Implement only one additive Future<void> LocalRecordOperationsPort action declaration on the reserved local_data/local_store_contracts.dart path. Lead chose option A: include required expectedRecordRevision distinct from workflow reference revisions, supplied by Wave03 from its same-transaction record read. No condition evaluator or condition-only API; separate condition decision remains pending/fail-closed."
+      "disposition": "INTERFACE_INTEGRATED_MAIN",
+      "detail": "Implement only one additive Future<void> LocalRecordOperationsPort action declaration on the reserved local_data/local_store_contracts.dart path. Lead chose option A: include required expectedRecordRevision distinct from workflow reference revisions, supplied by Wave03 from its same-transaction record read. No condition evaluator or condition-only API; separate condition decision remains pending/fail-closed.",
+      "candidate_sha": "4014e9304804abe9a97bc9d9a393ce15354091d3",
+      "evidence_refs": [
+        "92a6cefb59c16639123fbf04c9fb8bf01d296a5a"
+      ]
     },
     {
       "task_id": "W04-S085-META-REVIEW-091",
@@ -3076,6 +3082,27 @@
       ],
       "disposition": "ACTIVE_IMPLEMENTATION",
       "detail": "Connect parameter, bound relationship, calculated-column and authorization-mask metadata to the existing S083 AggregateQueryPlan/engine; no second engine. S084 registry event remains stage-delivery gate; tests NOT_RUN."
+    },
+    {
+      "task_id": "W04-S072-PROFILE-IMPL-100",
+      "attempt": 1,
+      "stage_id": "072",
+      "agent_id": "/root/w04_preflight_s098",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T09:59:51+02:00",
+      "base_sha": "4014e9304804abe9a97bc9d9a393ce15354091d3",
+      "worktree": "/workspace/Ventio-W04-s072-tx-port-impl",
+      "branch": "wave04-s072-tx-port-impl",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
+        "packages/ventio_native_client/test/records/stage072_local_record_transaction_action_test.dart"
+      ],
+      "disposition": "ASSIGNED_WAITING_FOR_START_ACK",
+      "detail": "Implement the new same-executor `requireConditionOnlyGraphProfileWithin` method and have evaluator reuse it; no Wave03 paths, no checks."
     }
   ],
   "stage_times": {
@@ -5365,8 +5392,8 @@
         "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
         "packages/ventio_native_client/test/records/stage072_local_record_transaction_action_test.dart"
       ],
-      "state": "ACTIVE",
-      "reason": "D-PAR-006 bounded backward integration: Wave04 implements S072 transaction-scoped repository action required by Wave03 S076; one executor, pinned transition graph identity, live auth/revision checks, atomic effect+idempotency; source regression authored, not run."
+      "state": "RELEASED",
+      "reason": "Initial S072 repository/test draft delivered locally; fresh follow-up W04-S072-PROFILE-IMPL-100 takes the same exact paths to implement the newly published profile-validator port."
     },
     {
       "task_id": "W04-S072-TX-PORT-INTERFACE-085",
@@ -5407,6 +5434,16 @@
       ],
       "state": "ACTIVE",
       "reason": "Fresh-main Wave03/Wave04 reports confirm no conflicting Wave03 claim; exact previously Wave04-owned source/test paths transferred for source corrections."
+    },
+    {
+      "task_id": "W04-S072-PROFILE-IMPL-100",
+      "stage_id": "072",
+      "paths": [
+        "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
+        "packages/ventio_native_client/test/records/stage072_local_record_transaction_action_test.dart"
+      ],
+      "state": "ACTIVE",
+      "reason": "Follow-up by same writer after the coordinator published profile-validator method in LocalRecordOperationsPort; refresh/review main before edits."
     }
   ],
   "shared_path_handoffs": [
