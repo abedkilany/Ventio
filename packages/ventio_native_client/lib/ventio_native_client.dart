@@ -2,6 +2,14 @@ library;
 
 export 'src/platform/localization/app_localization.dart';
 export 'src/database/local_command_queue.dart';
+export 'src/jobs/local_job_queue.dart'
+    show
+        LocalDurableJob,
+        LocalJobHandler,
+        LocalJobHandlerFailure,
+        LocalJobQueueException,
+        LocalJobRunResult,
+        LocalJobStatus;
 export 'src/application_manager/local_extension_store.dart'
     hide
         LocalExtensionStoreInternalAuthentication,

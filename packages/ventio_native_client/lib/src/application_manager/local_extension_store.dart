@@ -49,6 +49,8 @@ import '../events/local_lifecycle_event_reauthorization.dart';
 import '../events/local_lifecycle_event_recovery.dart';
 import '../workflows/local_workflow_repository.dart';
 import '../workflows/local_workflow_session_access.dart';
+import '../jobs/local_job_queue.dart';
+import '../jobs/local_workflow_transition_job_handler.dart';
 import '../records/local_relationship_repository.dart';
 import '../records/local_relationship_models.dart';
 export '../records/local_relationship_models.dart'
@@ -269,7 +271,8 @@ class LocalExtensionStore
         LocalIdentityStorePort,
         LocalUserAdministrationPort,
         LocalRoleAdministrationPort,
-        LocalOwnerSecurityPort {
+        LocalOwnerSecurityPort,
+        LocalJobAuthorizationPort {
   LocalExtensionStore._(
     this._database,
     this._transactions,
@@ -277,6 +280,7 @@ class LocalExtensionStore
     DateTime Function() clock,
     this.platformApiVersion,
     bool enforceLocalIdentity,
+    Map<String, LocalJobHandler> jobHandlers,
   ) : _clock = clock,
       enforceLocalIdentity = enforceLocalIdentity {
     _identity = LocalIdentityRepository(
@@ -445,6 +449,23 @@ class LocalExtensionStore
                 ),
           )
         : null;
+    if (enforceLocalIdentity) {
+      final handlers = <String, LocalJobHandler>{
+        ...jobHandlers,
+        'workflow.transition': LocalWorkflowTransitionJobHandler(
+          _workflowRepository!,
+        ),
+      };
+      _jobQueue = LocalJobQueue(
+        transactions: _transactions,
+        authorization: this,
+        handlers: handlers,
+        newId: _identity.newLocalIdentityId,
+        clock: clock,
+      );
+    } else {
+      _jobQueue = null;
+    }
     _localDataMappingExecutor = LocalDataMappingExecutor(
       transactions: _transactions,
       adapter: recordRepository,
@@ -568,6 +589,7 @@ class LocalExtensionStore
   late final LocalRecordOperationsPort _recordOperations;
   late final LocalRecordRepository _recordRepository;
   late final LocalWorkflowRepository? _workflowRepository;
+  late final LocalJobQueue? _jobQueue;
   late final LocalDataMappingExecutor _localDataMappingExecutor;
   late final LocalDataMappingReferenceBindingRepository _localDataMappingBindings;
   late final LocalRecordDeletionRepository _recordDeletion;
@@ -1195,6 +1217,128 @@ class LocalExtensionStore
     );
   }
 
+  Future<LocalDurableJob> enqueueLocalJob({
+    required String jobType,
+    required Map<String, Object?> payload,
+    required String idempotencyKey,
+    int maxAttempts = 3,
+  }) {
+    _ensureOpen();
+    final queue = _jobQueue;
+    if (queue == null) {
+      throw const LocalJobQueueException(
+        'JOB_HANDLER_UNAVAILABLE',
+        'No approved local job handler is available.',
+      );
+    }
+    return queue.enqueue(
+      jobType: jobType,
+      payload: payload,
+      idempotencyKey: idempotencyKey,
+      maxAttempts: maxAttempts,
+    );
+  }
+
+  /// Queues an authenticated, pinned transition for explicit foreground
+  /// processing. The event ID is the queue idempotency key.
+  Future<LocalDurableJob> enqueueLocalWorkflowTransition({
+    required String instanceId,
+    required String transitionId,
+    required int expectedRevision,
+    required String eventId,
+  }) => enqueueLocalJob(
+    jobType: 'workflow.transition',
+    payload: {
+      'instanceId': instanceId,
+      'transitionId': transitionId,
+      'expectedRevision': expectedRevision,
+      'eventId': eventId,
+      'occurredAtUtc': _clock().toUtc().toIso8601String(),
+    },
+    idempotencyKey: eventId,
+  );
+
+  /// Runs bounded work only when explicitly called on an open, authenticated
+  /// store. Startup and background timers never dispatch jobs.
+  Future<List<LocalJobRunResult>> runLocalJobsForeground({
+    int maxJobs = 5,
+  }) async {
+    _ensureOpen();
+    if (maxJobs < 1 || maxJobs > 20) {
+      throw ArgumentError.value(maxJobs, 'maxJobs');
+    }
+    final queue = _jobQueue;
+    if (queue == null || _identity.authenticatedLocalSession == null) {
+      throw const ExtensionStoreException(
+        'LOCAL_IDENTITY_REQUIRED',
+        'Local job execution requires an authenticated open workspace.',
+      );
+    }
+    final results = <LocalJobRunResult>[];
+    for (var index = 0; index < maxJobs; index++) {
+      final result = await queue.runNext(
+        workerId: _identity.newLocalIdentityId(),
+      );
+      if (result == LocalJobRunResult.idle) break;
+      results.add(result);
+    }
+    return List.unmodifiable(results);
+  }
+
+  Future<List<LocalDurableJob>> listLocalJobs({int limit = 100}) {
+    _ensureOpen();
+    final queue = _jobQueue;
+    if (queue == null) {
+      throw const LocalJobQueueException(
+        'JOB_HANDLER_UNAVAILABLE',
+        'No approved local job handler is available.',
+      );
+    }
+    return queue.list(limit: limit);
+  }
+
+  Future<bool> cancelLocalJob(String jobId) {
+    _ensureOpen();
+    final queue = _jobQueue;
+    if (queue == null) return Future.value(false);
+    return queue.cancel(jobId);
+  }
+
+  @override
+  Future<LocalJobActor> requireQueuePermissionWithin(
+    Transaction transaction,
+  ) async {
+    final session = _identity.authenticatedLocalSession;
+    if (session == null) throw const LocalJobAuthorizationDenied();
+    try {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.records.update',
+      );
+    } on Object {
+      throw const LocalJobAuthorizationDenied();
+    }
+    if (!identical(session, _identity.authenticatedLocalSession)) {
+      throw const LocalJobAuthorizationDenied();
+    }
+    return LocalJobActor(
+      workspaceId: session.workspaceId,
+      userId: session.userId,
+    );
+  }
+
+  @override
+  Future<void> reauthorizeWithin(
+    Transaction transaction,
+    LocalDurableJob job,
+  ) async {
+    final actor = await requireQueuePermissionWithin(transaction);
+    if (actor.workspaceId != job.workspaceId ||
+        actor.userId != job.executionUserId) {
+      throw const LocalJobAuthorizationDenied();
+    }
+  }
+
   /// Manually dispatches a bounded number of durable local after-commit
   /// lifecycle events. This method is never invoked during store open or from
   /// a timer/background worker.
@@ -1410,6 +1554,7 @@ class LocalExtensionStore
     String platformApiVersion = currentPlatformApiVersion,
     bool enforceLocalIdentity = true,
     bool singleInstance = true,
+    Map<String, LocalJobHandler> jobHandlers = const {},
   }) async {
     semverParts(platformApiVersion);
     final database = await factory.openDatabase(
@@ -1831,6 +1976,7 @@ class LocalExtensionStore
       await LocalLifecycleAutomationBindingRepository.createTables(transaction);
       await LocalDataMappingReferenceBindingRepository.createTables(transaction);
       await createWorkflowTables(transaction);
+      await LocalJobQueue.createTable(transaction);
     });
     return LocalExtensionStore._(
       database,
@@ -1839,6 +1985,7 @@ class LocalExtensionStore
       clock ?? DateTime.now,
       platformApiVersion,
       enforceLocalIdentity,
+      jobHandlers,
     );
   }
 

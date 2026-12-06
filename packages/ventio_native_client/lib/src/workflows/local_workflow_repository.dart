@@ -334,106 +334,130 @@ final class LocalWorkflowRepository {
     required String eventId,
     required DateTime occurredAtUtc,
   }) async {
+    return _database.transaction(
+      (transaction) => transitionWithin(
+        transaction,
+        instanceId: instanceId,
+        transitionId: transitionId,
+        expectedRevision: expectedRevision,
+        actorUserId: actorUserId,
+        eventId: eventId,
+        occurredAtUtc: occurredAtUtc,
+      ),
+      exclusive: true,
+    );
+  }
+
+  /// Executes a pinned transition on the caller's transaction. Durable job
+  /// handlers use this seam so effects, event, and queue acknowledgement can
+  /// commit atomically without a nested transaction.
+  Future<WorkflowInstanceReference> transitionWithin(
+    Transaction transaction, {
+    required String instanceId,
+    required String transitionId,
+    required int expectedRevision,
+    required String actorUserId,
+    required String eventId,
+    required DateTime occurredAtUtc,
+  }) async {
     if (actorUserId.trim().isEmpty || eventId.trim().isEmpty || !occurredAtUtc.isUtc) {
       throw const ContractError(
         'INVALID_WORKFLOW_ACTOR',
         'A current local actor, event identity and UTC timestamp are required.',
       );
     }
-    return _database.transaction((txn) async {
-      await _access.requireCurrentUser(txn, actorUserId);
-      await _access.requirePermission(txn, 'platform.records.update');
-      final rows = await txn.query(
-        'local_workflow_instances',
-        where: 'instance_id = ?',
-        whereArgs: [instanceId],
-        limit: 1,
-      );
-      if (rows.isEmpty) {
-        throw const ContractError('WORKFLOW_INSTANCE_MISSING', 'Workflow instance was not found.');
-      }
-      final before = _referenceFromRow(rows.single);
-      await _access.requireRecordPermission(
-        txn,
-        before,
-        'platform.records.update',
-      );
-      if (before.revision != expectedRevision) {
-        throw const ContractError('STALE_WORKFLOW_INSTANCE', 'Workflow instance has changed.');
-      }
-      final definitionRows = await txn.query(
-        'local_workflow_definitions',
-        columns: ['definition_json'],
-        where: 'workflow_id = ? AND version = ?',
-        whereArgs: [before.workflowId, before.workflowVersion],
-        limit: 1,
-      );
-      if (definitionRows.isEmpty) {
-        throw const ContractError('WORKFLOW_VERSION_MISSING', 'Pinned workflow definition is missing.');
-      }
-      final raw = jsonDecode(definitionRows.single['definition_json']! as String);
-      final definition = WorkflowDefinition.fromJson(raw as Map<String, dynamic>);
-      final edge = definition.transition(transitionId);
-      if (edge == null || edge.fromStateId != before.stateId) {
-        throw const ContractError('INVALID_WORKFLOW_TRANSITION', 'Transition does not leave the current state.');
-      }
-      final roles = await _access.currentRoleIds(txn, actorUserId);
-      if (!edge.requiredRoleIds.any(roles.contains)) {
-        throw const ContractError('WORKFLOW_TRANSITION_DENIED', 'Current user lacks a transition role.');
-      }
-      if (edge.condition != null &&
-          !await _evaluateCondition(txn, before, edge)) {
-        throw const ContractError('WORKFLOW_CONDITION_FAILED', 'Workflow condition is not satisfied.');
-      }
-      if ((edge.conditionGraphId != null ||
-              edge.conditionGraphVersion != null) &&
-          !await _evaluateConditionGraph(txn, before, edge)) {
-        throw const ContractError('WORKFLOW_CONDITION_FAILED', 'Workflow condition is not satisfied.');
-      }
-      if (before.revision >= 2147483647) {
-        throw const ContractError('WORKFLOW_REVISION_EXHAUSTED', 'Workflow revision limit was reached.');
-      }
-      final after = WorkflowInstanceReference(
-        instanceId: before.instanceId,
-        workflowId: before.workflowId,
-        workflowVersion: before.workflowVersion,
-        stateId: edge.toStateId,
-        revision: before.revision + 1,
-        moduleId: before.moduleId,
-        docTypeName: before.docTypeName,
-        recordId: before.recordId,
-        organizationId: before.organizationId,
-        companyId: before.companyId,
-        branchId: before.branchId,
-      )..validate();
-      await _runAction(txn, before, after, edge, eventId);
-      final updated = await txn.update(
-        'local_workflow_instances',
-        {
-          'state_id': after.stateId,
-          'revision': after.revision,
-          'updated_at_utc': occurredAtUtc.toIso8601String(),
-        },
-        where: 'instance_id = ? AND revision = ?',
-        whereArgs: [instanceId, expectedRevision],
-      );
-      if (updated != 1) {
-        throw const ContractError('STALE_WORKFLOW_INSTANCE', 'Workflow instance changed concurrently.');
-      }
-      await txn.insert('local_workflow_events', {
-        'event_id': eventId,
-        'instance_id': instanceId,
-        'workflow_version': before.workflowVersion,
-        'transition_id': edge.id,
-        'from_state_id': before.stateId,
-        'to_state_id': after.stateId,
-        'actor_user_id': actorUserId,
-        'prior_revision': before.revision,
-        'resulting_revision': after.revision,
-        'occurred_at_utc': occurredAtUtc.toIso8601String(),
-      });
-      return after;
-    }, exclusive: true);
+    await _access.requireCurrentUser(transaction, actorUserId);
+    await _access.requirePermission(transaction, 'platform.records.update');
+    final rows = await transaction.query(
+      'local_workflow_instances',
+      where: 'instance_id = ?',
+      whereArgs: [instanceId],
+      limit: 1,
+    );
+    if (rows.isEmpty) {
+      throw const ContractError('WORKFLOW_INSTANCE_MISSING', 'Workflow instance was not found.');
+    }
+    final before = _referenceFromRow(rows.single);
+    await _access.requireRecordPermission(
+      transaction,
+      before,
+      'platform.records.update',
+    );
+    if (before.revision != expectedRevision) {
+      throw const ContractError('STALE_WORKFLOW_INSTANCE', 'Workflow instance has changed.');
+    }
+    final definitionRows = await transaction.query(
+      'local_workflow_definitions',
+      columns: ['definition_json'],
+      where: 'workflow_id = ? AND version = ?',
+      whereArgs: [before.workflowId, before.workflowVersion],
+      limit: 1,
+    );
+    if (definitionRows.isEmpty) {
+      throw const ContractError('WORKFLOW_VERSION_MISSING', 'Pinned workflow definition is missing.');
+    }
+    final raw = jsonDecode(definitionRows.single['definition_json']! as String);
+    final definition = WorkflowDefinition.fromJson(raw as Map<String, dynamic>);
+    final edge = definition.transition(transitionId);
+    if (edge == null || edge.fromStateId != before.stateId) {
+      throw const ContractError('INVALID_WORKFLOW_TRANSITION', 'Transition does not leave the current state.');
+    }
+    final roles = await _access.currentRoleIds(transaction, actorUserId);
+    if (!edge.requiredRoleIds.any(roles.contains)) {
+      throw const ContractError('WORKFLOW_TRANSITION_DENIED', 'Current user lacks a transition role.');
+    }
+    if (edge.condition != null &&
+        !await _evaluateCondition(transaction, before, edge)) {
+      throw const ContractError('WORKFLOW_CONDITION_FAILED', 'Workflow condition is not satisfied.');
+    }
+    if ((edge.conditionGraphId != null ||
+            edge.conditionGraphVersion != null) &&
+        !await _evaluateConditionGraph(transaction, before, edge)) {
+      throw const ContractError('WORKFLOW_CONDITION_FAILED', 'Workflow condition is not satisfied.');
+    }
+    if (before.revision >= 2147483647) {
+      throw const ContractError('WORKFLOW_REVISION_EXHAUSTED', 'Workflow revision limit was reached.');
+    }
+    final after = WorkflowInstanceReference(
+      instanceId: before.instanceId,
+      workflowId: before.workflowId,
+      workflowVersion: before.workflowVersion,
+      stateId: edge.toStateId,
+      revision: before.revision + 1,
+      moduleId: before.moduleId,
+      docTypeName: before.docTypeName,
+      recordId: before.recordId,
+      organizationId: before.organizationId,
+      companyId: before.companyId,
+      branchId: before.branchId,
+    )..validate();
+    await _runAction(transaction, before, after, edge, eventId);
+    final updated = await transaction.update(
+      'local_workflow_instances',
+      {
+        'state_id': after.stateId,
+        'revision': after.revision,
+        'updated_at_utc': occurredAtUtc.toIso8601String(),
+      },
+      where: 'instance_id = ? AND revision = ?',
+      whereArgs: [instanceId, expectedRevision],
+    );
+    if (updated != 1) {
+      throw const ContractError('STALE_WORKFLOW_INSTANCE', 'Workflow instance changed concurrently.');
+    }
+    await transaction.insert('local_workflow_events', {
+      'event_id': eventId,
+      'instance_id': instanceId,
+      'workflow_version': before.workflowVersion,
+      'transition_id': edge.id,
+      'from_state_id': before.stateId,
+      'to_state_id': after.stateId,
+      'actor_user_id': actorUserId,
+      'prior_revision': before.revision,
+      'resulting_revision': after.revision,
+      'occurred_at_utc': occurredAtUtc.toIso8601String(),
+    });
+    return after;
   }
 
   Future<List<Map<String, Object?>>> events({
