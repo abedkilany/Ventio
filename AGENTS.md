@@ -3,7 +3,11 @@
 ## Start
 Read this guide, [current mission](docs/management/mission/MISSION.md) and [commands](docs/management/mission/LEAD_DIRECTIVES.md) only. GitHub main is the sole operational channel. Older protocols, reports and branch names are historical, not instructions. Consult technical references only for assigned work. No new mission is authorized here.
 
-## Current mission — D-FINAL16-004 (conditional Owner dispatch)
+## Current mission — D-FINAL16-005 (conditional Owner redispatch)
+Same Manager 5 resumes Batch 01, with up to three actual workers (reuse previous workers if available; otherwise replace without claiming continuity). HOLD until actual Owner redispatch. Remaining S079, S085, S086, S090 only, plus narrowly bounded S095 security source-review/repair, no duplicate credit. Registry r31, 84/99 delivered, 55/99 accepted. Preserve previous closure and immutable candidate 7b3adca77ed449fc832881050220e21b7094de20. New 45-minute maximum from actual redispatch. Stop early only if all mandatory scope is complete or no safely actionable work remains, with specific evidence. No Batch 02, no product verification or dashboard.
+D-FINAL16-005 supersedes D-FINAL16-004 only for this continuation; the original execution is closed. Manager alone integrates shared source and records genuine deliveries. Narrow approved offline timezone dependency exception in latest directive. One new closure checkpoint, real task-boundary timestamps; no periodic reports, product tests, analyzer, formatter, build, profiling, CI or release. All security and evidence constraints remain.
+
+## Historical mission — D-FINAL16-004 (closed first execution)
 One fresh hands-on Manager 5, up to three actual fresh workers. Scope S079, S085, S086, S090, S095 only. Baseline registry r30: 83/99 delivered, 55/99 accepted. HOLD until actual Owner dispatch; original teams remain stopped. No other batch without explicit new Owner order.
 After dispatch, MISSION.md and latest directive supersede older team/branch/reporting/registry restrictions only for this batch. Manager alone integrates shared source and may record genuine delivery; workers use isolated local worktrees. No dashboard, periodic heartbeat, product tests/analyzer/formatter/build/profiling/CI/release. One final checkpoint; real timestamps at task boundaries. Preserve security/dependency/evidence rules.
 
