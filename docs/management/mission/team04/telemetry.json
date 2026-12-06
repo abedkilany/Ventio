@@ -11,10 +11,10 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T08:01:22+02:00",
+  "updated_at": "2026-12-06T08:03:35+02:00",
   "candidate": {
-    "sha": "977759389d522767f17dbd82524e79c77dcd40c8",
-    "tree": "6014cc8523d9e9a877fbe72692c10201309c1634"
+    "sha": "efc63a48fac29a490bf86ace3202c59f0571cbff",
+    "tree": "d97ef66ef45fb8eed9a56888824ec50b6ec4f6aa"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T08:01:22+02:00",
+    "as_of": "2026-12-06T08:03:35+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T08:01:22+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T08:01:22+02:00",
-      "latest_progress": "Beginning independent review of W03 page handoff 6eef60e1; S085 handoff request posted to W03, S098 source audit complete but shared wiring/Lead decision remain blocked.",
+      "observed_at": "2026-12-06T08:03:35+02:00",
+      "latest_progress": "S084 page review active; W03 acknowledged S085 request and will publish exact path plan. S086 responsive test delivered locally for integration review.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
       "assignment_at": "2026-12-06T08:01:22+02:00"
     },
@@ -45,20 +45,20 @@
       {
         "slot": 1,
         "id": "/root/w04_preflight_s095",
-        "status": "DONE",
-        "task_id": "W04-S085-METADATA-HANDOFF-REVIEW-055",
+        "status": "WAITING",
+        "task_id": "W04-S084-PAGE-REVIEW-062",
         "attempt": 1,
-        "stage": "085",
-        "assignment_at": "2026-12-06T07:53:54+02:00",
-        "started_at": "2026-12-06T07:54:28+02:00",
+        "stage": "084",
+        "assignment_at": "2026-12-06T08:03:35+02:00",
+        "started_at": null,
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:58:44+02:00",
+        "observed_at": "2026-12-06T08:03:35+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
         "task_ar": "Review S098 grant repository/schema, transaction boundaries, unique audit index, and NOT_RUN tests read-only. Return source gaps/integration blockers; no edits/checks.",
-        "latest_progress": "S085 metadata review complete; pre-S084 draft and runtime/bundle integration gaps documented.",
+        "latest_progress": "Fresh read-only review assigned; waiting for actual agent start.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T07:58:11+02:00",
         "delivery_sha": "6d1add387afd92f75ea6b82ced449ae622396361",
@@ -67,20 +67,20 @@
       {
         "slot": 2,
         "id": "/root/w04_preflight_reports",
-        "status": "DONE",
-        "task_id": "W04-S098-PERMISSIONS-MAP-REVIEW-056",
+        "status": "WAITING",
+        "task_id": "W04-S095-PANEL-REVIEW-063",
         "attempt": 1,
-        "stage": "098",
-        "assignment_at": "2026-12-06T07:53:54+02:00",
-        "started_at": "2026-12-06T07:54:31+02:00",
+        "stage": "095",
+        "assignment_at": "2026-12-06T08:03:35+02:00",
+        "started_at": null,
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:58:44+02:00",
+        "observed_at": "2026-12-06T08:03:35+02:00",
         "worktree": "/workspace/Ventio-W04-s098-grant-boundaries",
         "branch": "wave04-s098-grant-boundaries",
         "task_ar": "راجع مصدر تكامل S098 لصلاحيات الصفوف والحقول قراءة فقط؛ لا تلمس واجهة الهوية أو مسار S072.",
-        "latest_progress": "S098 permission integration map complete; identity/schema/store and row-decision APIs remain missing from main.",
+        "latest_progress": "Fresh read-only review assigned; waiting for actual agent start.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T07:58:26+02:00",
         "delivery_sha": "6e0cb275c49df041066843bdefcdb43f40c3b933",
@@ -89,7 +89,7 @@
       {
         "slot": 3,
         "id": "/root/w04_preflight_s098",
-        "status": "ACTIVE",
+        "status": "DONE",
         "task_id": "W04-S086-RESPONSIVE-TEST-057",
         "attempt": 1,
         "stage": "086",
@@ -98,16 +98,16 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T08:01:22+02:00",
+        "observed_at": "2026-12-06T08:03:35+02:00",
         "worktree": "/workspace/Ventio-W04-s089-atomic",
         "branch": "wave04-s089-atomic-publish",
         "task_ar": "انتظار تسليم Wave03 لصفحة تشغيل التقرير واختباراتها على main لمراجعتها؛ Wave03 يملك المسارات.",
-        "latest_progress": "Started responsive S086 widget test on reserved test path; no checks.",
+        "latest_progress": "S086 responsive chart test delivered locally; NOT_RUN.",
         "owned_paths": [
           "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
         ],
-        "delivery_at": "2026-12-06T07:54:50+02:00",
-        "delivery_sha": "fff3a209806255ebada15138d434c2197e8b511f",
+        "delivery_at": "2026-12-06T08:02:21+02:00",
+        "delivery_sha": "370211ae4f6406e2b0e378631d866e2844740daa",
         "delivery_tree": "6f9ef7e291b55dd6dd5a95f47de1dd715d5e57f6"
       }
     ],
@@ -118,8 +118,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "تكامل صفحة S084 من Wave03 وصل على main وبدأت مراجعته المستقلة. أُرسل handoff لعقد S085 إلى Wave03. مراجعة S098 اكتملت مع بقاء تكاملات الهوية والمتجر وقرار المسار مفتوحة.",
-    "next_step_ar": "مراجعة صفحة S084 ونتائج اختباراتها دون تشغيل، وانتظار ACK على handoff S085 وتصحيح S086 المحجوز.",
+    "current_summary_ar": "Wave03 أقرّ handoff S085 وسيحدد مسارات الكتابة على main. بدأت مراجعة صفحة S084 بالتوازي؛ اختبار استجابة S086 وصل محلياً ولم يُشغّل.",
+    "next_step_ar": "إكمال مراجعتَي S084 وS095، وانتظار خطة مسارات S085 من Wave03، ثم استكمال S086 بعد event S084.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -186,8 +186,8 @@
     "observed_at": "2026-12-06T06:49:32+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T08:01:22+02:00",
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452685239",
+      "checked_at": "2026-12-06T08:03:35+02:00",
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452711778",
       "open_requests": [
         {
           "id": "W04-S095-S098-STORE-001",
@@ -304,9 +304,9 @@
           "id": "W04-S085-METADATA-HANDOFF-001",
           "from": "Wave04",
           "to": "Wave03",
-          "status": "SENT_PENDING_W03_ACK",
+          "status": "ACKNOWLEDGED_WAITING_W03_PATH_PLAN",
           "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452685239",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452685239"
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452711778"
         }
       ]
     },
@@ -393,20 +393,20 @@
     {
       "stage_id": "084",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T08:01:22+02:00",
-      "detail": "Builder/projection source/test integrated at f7c5c6b and confirmed by W03 at issue #41 comment 7452179892. W03 page/test work remains in progress; no stage event. Wave03 reports page/projection handoff is integrated at 6eef60e1/tree f83a65ba with page tests PAGE01–05. W04 source review and canonical S084 event still pending; tests NOT_RUN. Coordinator begins independent review of W03 page/test handoff 6eef60e1 after W03 reported integration; no event yet."
+      "updated_at": "2026-12-06T08:03:35+02:00",
+      "detail": "Builder/projection source/test integrated at f7c5c6b and confirmed by W03 at issue #41 comment 7452179892. W03 page/test work remains in progress; no stage event. Wave03 reports page/projection handoff is integrated at 6eef60e1/tree f83a65ba with page tests PAGE01–05. W04 source review and canonical S084 event still pending; tests NOT_RUN. Coordinator begins independent review of W03 page/test handoff 6eef60e1 after W03 reported integration; no event yet. W03 acknowledged S085 handoff #7452685239 at #7452711778 and will reconcile shared path plan; S084 page review proceeds independently."
     },
     {
       "stage_id": "085",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T08:01:22+02:00",
-      "detail": "Local S085 test follow-up e63bba9/test blob 98d66a89 passed coordinator source review: legacy omitted-reportType defaults to summary and round-trips normalized; 32 fields accepted and 33 rejected per W03 confirmation. Tests NOT_RUN. S083/S084 delivery prerequisites absent; no stage delivery. Read-only handoff review 055 found local model draft based on pre-S084 blob and missing runtime/bundle behavior; exact gaps recorded for Wave03 shared-path handoff. No event. W04-S085-METADATA-HANDOFF-001 sent to Wave03 in issue #41 comment 7452685239; pending owner response/release/reservation plan."
+      "updated_at": "2026-12-06T08:03:35+02:00",
+      "detail": "Local S085 test follow-up e63bba9/test blob 98d66a89 passed coordinator source review: legacy omitted-reportType defaults to summary and round-trips normalized; 32 fields accepted and 33 rejected per W03 confirmation. Tests NOT_RUN. S083/S084 delivery prerequisites absent; no stage delivery. Read-only handoff review 055 found local model draft based on pre-S084 blob and missing runtime/bundle behavior; exact gaps recorded for Wave03 shared-path handoff. No event. W04-S085-METADATA-HANDOFF-001 sent to Wave03 in issue #41 comment 7452685239; pending owner response/release/reservation plan. Wave03 acknowledged request #7452711778 and will publish exact current path plan/reservation; local pre-S084 draft remains isolated."
     },
     {
       "stage_id": "086",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T07:57:30+02:00",
-      "detail": "Local S086 follow-up commit 6cde49dc/source b8557127/test 066eb3c3 passed manual source review: handles int/BigInt/AggregateDecimal/MoneyAmount chart values, rejects malformed scales/non-scalar keys and group outputs when ReportDefinition has no groupBy; aggregate IDs remain restricted to declarations. Authored 3 regressions, NOT_RUN. S083/S084 registry prerequisites absent. Independent S086 review at 07:36:11+02 found actual contract mismatch: S083 emits decimal canonical strings, which chart rejected; S086 accepts MoneyAmount despite S084 integer/decimal-only aggregate metadata. Source/test correction reserved, NOT_RUN. Contract-fix source/test delivered locally at 839708e9; canonical decimal string validation by field precision, removes MoneyAmount, type regressions authored. Await coordinator review/integration; S084 prerequisite event absent, tests NOT_RUN. Local corrective source/test commit 839708e9 delivered; coordinator review/integration pending, tests NOT_RUN. Coordinator review found BigInt-to-double rounding can silently alter chart values; assigned exact representability guard and regression. S086 remains local until blocker fixed; no event. BigInt exact-conversion correction delivered locally at fff3a209; test covers exact 2^53 and rejects 2^53+1. Await coordinator review/integration; S084 registry prerequisite absent; tests NOT_RUN. Manual source review passed the BigInt exactness guard; chart tests cover empty state/height bounds but lack responsive narrow/wide widget layout coverage. Test path reserved for authored regression; S084 dependency still blocks delivery."
+      "updated_at": "2026-12-06T08:03:35+02:00",
+      "detail": "Local S086 follow-up commit 6cde49dc/source b8557127/test 066eb3c3 passed manual source review: handles int/BigInt/AggregateDecimal/MoneyAmount chart values, rejects malformed scales/non-scalar keys and group outputs when ReportDefinition has no groupBy; aggregate IDs remain restricted to declarations. Authored 3 regressions, NOT_RUN. S083/S084 registry prerequisites absent. Independent S086 review at 07:36:11+02 found actual contract mismatch: S083 emits decimal canonical strings, which chart rejected; S086 accepts MoneyAmount despite S084 integer/decimal-only aggregate metadata. Source/test correction reserved, NOT_RUN. Contract-fix source/test delivered locally at 839708e9; canonical decimal string validation by field precision, removes MoneyAmount, type regressions authored. Await coordinator review/integration; S084 prerequisite event absent, tests NOT_RUN. Local corrective source/test commit 839708e9 delivered; coordinator review/integration pending, tests NOT_RUN. Coordinator review found BigInt-to-double rounding can silently alter chart values; assigned exact representability guard and regression. S086 remains local until blocker fixed; no event. BigInt exact-conversion correction delivered locally at fff3a209; test covers exact 2^53 and rejects 2^53+1. Await coordinator review/integration; S084 registry prerequisite absent; tests NOT_RUN. Manual source review passed the BigInt exactness guard; chart tests cover empty state/height bounds but lack responsive narrow/wide widget layout coverage. Test path reserved for authored regression; S084 dependency still blocks delivery. Responsive chart widget test delivered locally at 370211ae (320px/1200px, 200 points); source/test integration awaits coordinator review and S084 registry delivery."
     },
     {
       "stage_id": "087",
@@ -2305,17 +2305,22 @@
       "stage_id": "086",
       "agent_id": "/root/w04_preflight_s098",
       "assignment_at": "2026-12-06T07:57:30+02:00",
-      "start_at": null,
-      "delivery_at": null,
+      "start_at": "2026-12-06T08:00:27+02:00",
+      "delivery_at": "2026-12-06T08:02:21+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T07:59:59+02:00",
+      "observed_at": "2026-12-06T08:03:35+02:00",
       "base_sha": "22011dd1580c37e900c933ac0888d24ea9ad978a",
       "owned_paths": [
         "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
       ],
-      "disposition": "RESERVED_WAITING_FOR_AGENT_START",
-      "detail": "Add source-only responsive widget regression at narrow and wide constraints for Stage086ReportChart; assert no layout overflow and preserve bounded layout. Do not run tests/checks/build/analyzer/formatter. Remote main advanced to 451b2c52 during first non-force push; refreshed both checkpoints/issue and confirmed no overlap before rebase/reservation retry. Refreshed after main advanced to 3175addc; W03 path claims remain disjoint. Reservation boundary is the successful push of this checkpoint."
+      "disposition": "LOCAL_RESPONSIVE_WIDGET_TEST_DELIVERED_COORDINATOR_REVIEW_PENDING",
+      "detail": "Adds widget regression at 320 and 1200 logical widths using 200-point projection, checks bounded canvas dimensions and no Flutter layout exception. Test source NOT_RUN.",
+      "delivery_sha": "370211ae4f6406e2b0e378631d866e2844740daa",
+      "delivery_tree": "102096ba9b900b67c2377eeb7bfb253baa4a2819",
+      "source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
+      "source_sha": "d552edab26215e04a8aa5d74e01a845383d2830e",
+      "source_ref": "git:370211ae4f6406e2b0e378631d866e2844740daa"
     },
     {
       "task_id": "W04-S084-PAGE-REVIEW-058",
@@ -2333,6 +2338,38 @@
       "source_ref": "git:6eef60e198d93a5a13979a1fbda1dec10cb0bc7f",
       "disposition": "READ_ONLY_REVIEW_ACTIVE",
       "detail": "Independently review W03-integrated S084 details-page source/test on fresh main against builder projection, declared filters, current read mask, detail/summary rendering, permission and malformed output rules. No edits/tests/checks."
+    },
+    {
+      "task_id": "W04-S084-PAGE-REVIEW-062",
+      "attempt": 1,
+      "stage_id": "084",
+      "agent_id": "/root/w04_preflight_s095",
+      "assignment_at": "2026-12-06T08:03:35+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T08:03:35+02:00",
+      "base_sha": "efc63a48fac29a490bf86ace3202c59f0571cbff",
+      "owned_paths": [],
+      "disposition": "ASSIGNED_WAITING_FOR_AGENT_START",
+      "detail": "Independently review W03-integrated S084 details page and PAGE01–05 test source at 6eef60e against builder projection, declared filters/current read mask, detail/summary, malformed values and cancellation. Read-only; no checks."
+    },
+    {
+      "task_id": "W04-S095-PANEL-REVIEW-063",
+      "attempt": 1,
+      "stage_id": "095",
+      "agent_id": "/root/w04_preflight_reports",
+      "assignment_at": "2026-12-06T08:03:35+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T08:03:35+02:00",
+      "base_sha": "efc63a48fac29a490bf86ace3202c59f0571cbff",
+      "owned_paths": [],
+      "disposition": "ASSIGNED_WAITING_FOR_AGENT_START",
+      "detail": "Read-only review the S095 comment repository, panel, and integrated tests on current main for full-context transaction authorization, author/moderator mutation policy, and literal hostile-text rendering. Do not edit/check/test."
     }
   ],
   "stage_times": {
