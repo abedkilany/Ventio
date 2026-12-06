@@ -1,0 +1,162 @@
+// S082 multiple-currency Core contract tests. Source-only; NOT_RUN.
+import '../lib/src/contracts.dart';
+import '../lib/src/multiple_currencies.dart';
+import 'support/wave2_cases.dart';
+
+final _usd = CurrencyDefinition(code: 'USD', decimalScale: 2);
+final _jpy = CurrencyDefinition(code: 'JPY', decimalScale: 0);
+final _eur = CurrencyDefinition(code: 'EUR', decimalScale: 2);
+
+CurrencyRateRecord _rate({
+  String id = 'usd_eur_2026',
+  BigInt? coefficient,
+  int scale = 2,
+  DateTime? effectiveAt,
+}) => CurrencyRateRecord(
+      id: id,
+      baseCurrency: 'USD',
+      quoteCurrency: 'EUR',
+      rateCoefficient: coefficient ?? BigInt.from(92),
+      rateScale: scale,
+      effectiveAt: effectiveAt ?? DateTime.utc(2026, 1, 1),
+      source: 'approved ledger import',
+    );
+
+Future<void> main() async {
+  final cases = W2Cases();
+
+  await cases.run(
+    'S082-CORE01',
+    'S082',
+    'Currency definitions and posted money retain configurable scale and exact minor units',
+    () {
+      final currency = CurrencyDefinition.fromJson(_usd.toJson());
+      final amount = MoneyAmount.fromMajorUnits(1234.56, currency);
+      w2Equal(amount.minorUnits, BigInt.from(123456), 'Money must use integer minor units.');
+      w2Equal(MoneyAmount.fromJson(amount.toJson()).toJson(), amount.toJson(), 'Money export/import changed its exact amount.');
+      w2Expect(CurrencyCatalog([_usd, _jpy]).require('JPY').decimalScale == 0, 'Configured zero-scale currency was lost.');
+      w2Contract(() => MoneyAmount.fromMajorUnits(1.001, _usd), code: 'INVALID_CURRENCY');
+      w2Contract(() => CurrencyCatalog([_usd, _usd]), code: 'INVALID_CURRENCY');
+    },
+  );
+
+  await cases.run(
+    'S082-CORE02',
+    'S082',
+    'Rate snapshots convert with exact decimals and explicit signed rounding',
+    () {
+      final rate = _rate(coefficient: BigInt.from(35), scale: 1);
+      final snapshot = rate.snapshot(capturedAt: DateTime.utc(2026, 1, 2));
+      final source = MoneyAmount.fromMajorUnits(1.23, _usd);
+      final converted = CurrencyConversionResult.convert(
+        amount: source,
+        targetCurrency: _eur,
+        rate: snapshot,
+        roundingMode: CurrencyRoundingMode.halfAwayFromZero,
+      );
+      w2Equal(converted.converted.minorUnits, BigInt.from(431), 'Exact 4.305 conversion must round to 4.31.');
+
+      final oneMinor = MoneyAmount.fromMajorUnits(0.01, _usd);
+      final halfCentRate = _rate(coefficient: BigInt.from(50), scale: 3)
+          .snapshot(capturedAt: DateTime.utc(2026, 1, 2));
+      final positiveHalf = CurrencyConversionResult.convert(
+        amount: oneMinor,
+        targetCurrency: _eur,
+        rate: halfCentRate,
+        roundingMode: CurrencyRoundingMode.halfAwayFromZero,
+      );
+      w2Equal(positiveHalf.converted.minorUnits, BigInt.one, 'Positive half minor unit must round away from zero.');
+      final negativeHalf = CurrencyConversionResult.convert(
+        amount: MoneyAmount.fromMajorUnits(-0.01, _usd),
+        targetCurrency: _eur,
+        rate: halfCentRate,
+        roundingMode: CurrencyRoundingMode.halfAwayFromZero,
+      );
+      w2Equal(negativeHalf.converted.minorUnits, -BigInt.one, 'Negative half minor unit must round away from zero.');
+      final towardZero = CurrencyConversionResult.convert(
+        amount: oneMinor,
+        targetCurrency: _eur,
+        rate: halfCentRate,
+        roundingMode: CurrencyRoundingMode.towardZero,
+      );
+      w2Equal(towardZero.converted.minorUnits, BigInt.zero, 'Toward-zero rounding must be explicit and deterministic.');
+    },
+  );
+
+  await cases.run(
+    'S082-CORE03',
+    'S082',
+    'Rate book resolves only an effective configured rate and rejects absent invalid or mismatched rates',
+    () {
+      final book = CurrencyRateBook([
+        _rate(id: 'usd_eur_old', coefficient: BigInt.from(90)),
+        _rate(id: 'usd_eur_new', coefficient: BigInt.from(95), effectiveAt: DateTime.utc(2026, 2, 1)),
+      ]);
+      final old = book.resolve(
+        baseCurrency: 'USD',
+        quoteCurrency: 'EUR',
+        effectiveAt: DateTime.utc(2026, 1, 15),
+        capturedAt: DateTime.utc(2026, 2, 2),
+      );
+      final newer = book.resolve(
+        baseCurrency: 'USD',
+        quoteCurrency: 'EUR',
+        effectiveAt: DateTime.utc(2026, 2, 3),
+        capturedAt: DateTime.utc(2026, 2, 4),
+      );
+      w2Equal(old.rateCoefficient, BigInt.from(90), 'Historical transaction must resolve the older effective rate.');
+      w2Equal(newer.rateCoefficient, BigInt.from(95), 'Later transaction must resolve the newer rate.');
+      w2Equal(old.rateCoefficient, BigInt.from(90), 'A rate update must not mutate an existing snapshot.');
+      w2Contract(
+        () => CurrencyRateBook(const []).resolve(
+          baseCurrency: 'USD',
+          quoteCurrency: 'EUR',
+          effectiveAt: DateTime.utc(2026, 3),
+          capturedAt: DateTime.utc(2026, 3, 2),
+        ),
+        code: 'CURRENCY_RATE_MISSING',
+      );
+      w2Contract(() => _rate(coefficient: BigInt.zero), code: 'INVALID_CURRENCY');
+      w2Contract(() => _rate(coefficient: -BigInt.one), code: 'INVALID_CURRENCY');
+      w2Contract(
+        () => CurrencyConversionResult.convert(
+          amount: MoneyAmount.fromMajorUnits(1, _usd),
+          targetCurrency: _jpy,
+          rate: old,
+          roundingMode: CurrencyRoundingMode.floor,
+        ),
+        code: 'INVALID_CURRENCY',
+      );
+    },
+  );
+
+  await cases.run(
+    'S082-CORE04',
+    'S082',
+    'Rate and transaction conversion snapshots preserve source provenance across serialization',
+    () {
+      final record = _rate();
+      w2Equal(
+        CurrencyRateRecord.fromJson(record.toJson()).toJson(),
+        record.toJson(),
+        'Rate record import/export must preserve its effective time and source.',
+      );
+      final conversion = CurrencyConversionResult.convert(
+        amount: MoneyAmount.fromMajorUnits(10.25, _usd),
+        targetCurrency: _eur,
+        rate: record.snapshot(capturedAt: DateTime.utc(2026, 1, 2)),
+        roundingMode: CurrencyRoundingMode.halfAwayFromZero,
+      );
+      final restored = CurrencyConversionResult.fromJson(conversion.toJson());
+      w2Equal(restored.toJson(), conversion.toJson(), 'Conversion import/export must preserve the posted value and rate snapshot.');
+      w2Equal(restored.converted.minorUnits, BigInt.from(943), 'Historical converted amount changed after import/export.');
+      w2Contract(
+        () => CurrencyRateSnapshot.fromJson({
+          ...record.snapshot(capturedAt: DateTime.utc(2026, 1, 2)).toJson(),
+          'automaticFetch': true,
+        }),
+        code: 'INVALID_CURRENCY',
+      );
+    },
+  );
+}
