@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T03:31:54+02:00",
+  "updated_at": "2026-12-06T03:33:51+02:00",
   "candidate": {
     "sha": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
     "tree": "0a500688d90a4595153e675cb63ccc3e8499991e"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T03:31:54+02:00",
+    "as_of": "2026-12-06T03:33:51+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T03:31:54+02:00",
-      "latest_progress": "After checkpoint 03:27:05, implemented local-store migration hooks for job queue/schedules and currencies inside the existing v28 post-open transaction; added store currency/aggregate service bindings, session-bound local job queue/scheduler/runner APIs with identity/permission reauthorization, app lifecycle runner gate, and migration test (all authored only). Source reviews found/fixed S079 replace/DST and S082 forged-conversion issues on worker commits. No checks run.",
+      "observed_at": "2026-12-06T03:33:51+02:00",
+      "latest_progress": "Published store/service binding and app lifecycle edits remain in local integration tree; fixed worker commits f3fc95de and 675a622f are cherry-picked. S078 schemas and currency tables are called inside existing v28 transaction; aggregate service uses store query adapter and per-field authorization; local job APIs bind the active session and managed handler allowlist. Added migration test; all tests NOT_RUN. A new Wave04 comment 7449268364 has been answered with API contract and UI ownership.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -62,8 +62,8 @@
       {
         "slot": 1,
         "id": "/root/wave03_preflight_a",
-        "status": "ACTIVE",
-        "task_id": "W03-S079-SCHEDULE-REPLACE-FIX-001",
+        "status": "WAITING",
+        "task_id": "W03-S078-S079-INTEGRATION-REVIEW-001",
         "attempt": 1,
         "stage": "078",
         "started_at": "2026-12-06T03:27:05+02:00",
@@ -71,11 +71,11 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:27:05+02:00",
+        "observed_at": "2026-12-06T03:33:51+02:00",
         "task_ar": "سلّم S078/S079 محلياً؛ الاختبارات لم تُشغّل، والربط المركزي متبقٍ.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "Source-only review of 05dbb21 completed at 03:25:55+02 (1m48s; prior wait 4m23s). Found stale generation jobs after schedule replace and missing DST gap-crossing assertion. Follow-up fix active from 03:26:24+02; edits only scheduler and jobs tests.",
+        "latest_progress": "Completed fresh source-only review; follow-up commit f3fc95de cancels READY/LEASED occurrences from prior schedule generations and adds replacement + DST gap coverage, tests NOT_RUN.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/jobs/**",
           "packages/ventio_native_client/test/jobs/**"
@@ -95,9 +95,9 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:27:05+02:00",
+        "observed_at": "2026-12-06T03:33:51+02:00",
         "task_ar": "تم دمج عقود S082/S083؛ الربط التشغيلي والتدقيق التاريخي قيد الاستكمال.",
-        "latest_progress": "Waited for fresh-main candidate; source commits now cherry-picked into candidate 33dbfb94 on main 091b42e8. B to begin source-only review of S082/S083 files now.",
+        "latest_progress": "S082/S083 source review completed; correction 8449b129 applied locally as 675a622f to validate conversions by fromJson round-trip and add forged-conversion test. S083 adapter/facade wiring continues with coordinator.",
         "owned_paths": [
           "packages/ventio_core/lib/src/multiple_currencies.dart",
           "packages/ventio_core/test/stage082_multiple_currencies_test.dart",
@@ -132,8 +132,8 @@
       "status": "NONE",
       "message_ar": "لا قرار مطلوب؛ لا تزال Wave04 handoff W04-S095-S098 acknowledged ومجدولة بعد عملية S078/S079 المشتركة."
     },
-    "current_summary_ar": "أُضيفت تكاملات مخطط الوظائف والعملات ضمن ترحيل v28 القائم، وربطت خدمات S082/S083 وتفويض الحقول، وأضفت بوابة تشغيل الوظائف بعد تسجيل الدخول وعند استئناف التطبيق، واختبار ترحيل؛ لم تُشغّل فحوص. مراجعة A/B كشفت عيوباً وصارت إصلاحاتها محلية بانتظار الدمج.",
-    "next_step_ar": "مزامنة إصلاحي A/B مع المرشح، إكمال خدمة التقارير الموثوقة وS080/S076/S077، ثم مراجعة المصدر ودمج على fresh main مع تسجيل أحداث المراحل واحدةً واحدة.",
+    "current_summary_ar": "أُدمجت إصلاحات A وB محلياً؛ ربطت إنشاء المخططات وخدمات S082/S083 ودورة تشغيل S078/S079 في مسارات المنسق، وأُجيب طلب Wave04 بعقد خدمة التعليقات وتحديد ملكية تركيب الواجهة. لا فحوص؛ لم تُدمج التغييرات البرمجية على main بعد.",
+    "next_step_ar": "مراجعة التغييرات المصدرية دون تشغيلها، دمج S078/S079/S080/S082/S083 على main بالتتابع بعد مراجعة العاملين، ثم تفعيل S081 بعد تسليمات التبعيات الرسمية، وإكمال S076/S077.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -181,7 +181,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T03:31:54+02:00",
+      "checked_at": "2026-12-06T03:33:51+02:00",
       "open_requests": [
         {
           "id": "W04-S083-001",
@@ -195,10 +195,10 @@
           "from": "Wave04",
           "to": "Wave03",
           "status": "ACKNOWLEDGED",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449078416"
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449268715"
         }
       ],
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41"
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449268715"
     },
     "interruptions": [
       {
