@@ -11,10 +11,10 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T08:49:48+02:00",
+  "updated_at": "2026-12-06T08:50:05+02:00",
   "candidate": {
     "sha": "45fcbc7a",
-    "tree": "e761a0b5ec621fb5f15010c4bc820e9d7bf66bcc"
+    "tree": "d2a1e39fe13b4e5f3854f1b09bd4020cba36f42f"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
@@ -22,11 +22,11 @@
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
     "candidate_sha": "45fcbc7a",
-    "candidate_tree": "e761a0b5ec621fb5f15010c4bc820e9d7bf66bcc",
+    "candidate_tree": "d2a1e39fe13b4e5f3854f1b09bd4020cba36f42f",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T08:49:48+02:00",
+    "as_of": "2026-12-06T08:50:05+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,7 +36,7 @@
       "started_at": "2026-12-06T08:43:17+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T08:49:48+02:00",
+      "observed_at": "2026-12-06T08:50:05+02:00",
       "latest_progress": "Integrated the reviewed S080 session-bound adapter and NOT_RUN tests as source commit 45fcbc7a on fresh main. Main advanced concurrently with dashboard-only changes; rebased cleanly over cb3348c3 without editing any dashboard/validator/workflow paths, then checkpointed telemetry. Posted concrete D-PAR-006 handoff on #41 comment 7453226116. S080 remains blocked pending canonical S076/S078; overall 77/99, accepted 55/99, tests NOT_RUN.",
       "task_ar": "إصلاح projection للحقول المعلنة ومطابقة appliedFilters، وإضافة حالات انحدار للمسارات المحجوزة؛ فحص إعادة حل read mask بعد الحوار. دون تشغيل.",
       "owned_paths": [
@@ -2777,7 +2777,7 @@
       "observed_at": "2026-12-06T08:48:20+02:00",
       "base_sha": "373e3e34192bfa4853f8b690d9b13762efdc8339",
       "candidate_sha": "45fcbc7a",
-      "candidate_tree": "e761a0b5ec621fb5f15010c4bc820e9d7bf66bcc",
+      "candidate_tree": "d2a1e39fe13b4e5f3854f1b09bd4020cba36f42f",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/tasks/local_task_target_access_adapter.dart",
         "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart"
