@@ -11,7 +11,7 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T02:41:12+02:00",
+  "updated_at": "2026-12-06T02:41:03+02:00",
   "candidate": {
     "sha": "d92be2cfb28c9c44d792c237cd7f074b8bdca2ef",
     "tree": "b5258364f09f79c8b4f4bc4a0a0f05ce5cdeb648"
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T02:41:12+02:00",
+    "as_of": "2026-12-06T02:41:03+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,7 +36,7 @@
       "started_at": "2026-12-06T02:23:58+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T02:41:12+02:00",
+      "observed_at": "2026-12-06T02:41:03+02:00",
       "latest_progress": "D-PAR-001 acknowledged; connected cloud runtime, GitHub read/write and main fetch proven. Three fresh agents returned preflight; local isolated worktrees created from 2c20c035. S095/S098 implementation can start in reserved new files; their existing integration paths are held pending Wave03 ownership clarification. Report track stage-specific work is dependency-gated.",
       "task_ar": "أدير موجة Wave04؛ خصصت ملفات جديدة معزولة للمرحلتين S095 وS098، والتكامل القائم ينتظر توضيح ملكية Wave03."
     },
@@ -107,7 +107,7 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T02:41:12+02:00",
+        "observed_at": "2026-12-06T02:41:03+02:00",
         "worktree": "/workspace/Ventio-W04-s088-s089",
         "branch": "wave04-s088-s089",
         "task_ar": "بدأت كتابة ملفات مصدّر CSV لـ S089؛ وقت البدء الفعلي لم يصل بعد.",
@@ -401,7 +401,7 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T02:41:12+02:00",
+      "observed_at": "2026-12-06T02:41:03+02:00",
       "base_sha": "d92be2cfb28c9c44d792c237cd7f074b8bdca2ef",
       "worktree": "/workspace/Ventio-W04-s088-s089",
       "branch": "wave04-s088-s089",
