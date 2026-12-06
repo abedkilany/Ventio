@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T02:24:23+02:00",
+  "updated_at": "2026-12-06T02:24:56+02:00",
   "candidate": {
     "sha": "6922648c7f1d90fb7e390172cdc2902cae04aa1a",
     "tree": "1a27f5b7cc290625a960095801eed5ae29aebe65"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T02:24:23+02:00",
+    "as_of": "2026-12-06T02:24:56+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,7 +36,7 @@
       "started_at": "2026-12-06T02:15:53+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T02:24:23+02:00",
+      "observed_at": "2026-12-06T02:24:56+02:00",
       "latest_progress": "S080 worker was paused immediately when its task started in the shared coordinator worktree; instructed to establish a separate clean worktree before resuming. Other work packages remain active.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية."
     },
@@ -89,25 +89,27 @@
         "slot": 3,
         "id": "/root/wave03_preflight_c",
         "status": "WAITING",
-        "task_id": null,
-        "attempt": null,
-        "stage": null,
+        "task_id": "W03-S080-001",
+        "attempt": 1,
+        "stage": "080",
         "started_at": null,
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T02:24:23+02:00",
-        "latest_progress": "S080 implementation paused for isolated-worktree correction; no task-owned edits confirmed. Awaiting clean separate worktree before resuming.",
-        "task_ar": "أنهى مراجعة S080/S081؛ ينتظر تثبيت واجهات الاعتماد."
+        "observed_at": "2026-12-06T02:24:56+02:00",
+        "latest_progress": "Isolated worktree confirmed clean at authorized base; S080 implementation assigned, awaiting observed start. S081 awaits S079 API.",
+        "task_ar": "أنهى مراجعة S080/S081؛ ينتظر تثبيت واجهات الاعتماد.",
+        "worktree": "/workspace/w03-s080-s081",
+        "branch": "wave03-s080-s081"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار؛ تنفيذ التفويض القائم."
     },
-    "current_summary_ar": "توقّف S080 مؤقتاً لتصحيح عزل مساحة العمل؛ بقيت S076/S078/S082 قيد التنفيذ.",
-    "next_step_ar": "تأكيد مساحة عمل مستقلة لـ S080 ثم استئنافه؛ تستمر المهام الأخرى بالتوازي.",
+    "current_summary_ar": "تم تصحيح عزل S080 والتحقق من مساحة عمل مستقلة نظيفة؛ استئناف التنفيذ بانتظار نبض البدء.",
+    "next_step_ar": "انتظار تأكيد بدء S080، بينما تواصل S076/S078/S082 أعمالها.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -152,8 +154,8 @@
     {
       "stage_id": "080",
       "status": "NOT_STARTED",
-      "updated_at": "2026-12-06T02:24:23+02:00",
-      "detail": "Implementation paused before edits until worker has a separate isolated worktree."
+      "updated_at": "2026-12-06T02:24:56+02:00",
+      "detail": "Clean isolated worktree confirmed; implementation assigned, start heartbeat pending."
     },
     {
       "stage_id": "081",
@@ -269,6 +271,30 @@
         "read-only review"
       ],
       "disposition": "CONTRACT_REVIEW_COMPLETE_NO_DELIVERY_CREDIT"
+    },
+    {
+      "task_id": "W03-S080-001",
+      "attempt": 1,
+      "stage_id": "080",
+      "agent_id": "/root/wave03_preflight_c",
+      "assignment_at": "2026-12-06T02:24:56+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T02:24:56+02:00",
+      "base_sha": "6922648c7f1d90fb7e390172cdc2902cae04aa1a",
+      "worktree": "/workspace/w03-s080-s081",
+      "branch": "wave03-s080-s081",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/tasks/**",
+        "packages/ventio_native_client/test/tasks/**"
+      ],
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "disposition": "ASSIGNED_WAITING_FOR_START"
     }
   ],
   "stage_times": {},
@@ -281,9 +307,9 @@
       "category": "WORKTREE_ISOLATION",
       "reason": "Worker task was routed to the coordinator worktree; paused before edits and asked to create a separate worktree at the exact base.",
       "started_at": "2026-12-06T02:23:57+02:00",
-      "ended_at": null,
-      "observed_at": "2026-12-06T02:24:23+02:00",
-      "evidence": "Coordinator message to /root/wave03_preflight_c; no task-owned changes confirmed."
+      "ended_at": "2026-12-06T02:24:56+02:00",
+      "observed_at": "2026-12-06T02:24:56+02:00",
+      "evidence": "Worker confirmed no edits; separate clean worktree /workspace/w03-s080-s081 at 6922648c7f1d90fb7e390172cdc2902cae04aa1a; assignment resumed."
     }
   ],
   "test_source_inventory": {
