@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T05:05:07+02:00",
+  "updated_at": "2026-12-06T05:07:39+02:00",
   "candidate": {
-    "sha": "9f7427d1963d9318eb66e1bef3237a63509febe8",
-    "tree": "3c0b4a96e19ebafc58533530072c7f37505dceea"
+    "sha": "ea694cc398ac72706066b9f4c2bcc9fbb5a1bf1c",
+    "tree": "cc6e07eb81514cb34735a9eebd33b2a54af3625c"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "9f7427d1963d9318eb66e1bef3237a63509febe8",
-    "candidate_tree": "3c0b4a96e19ebafc58533530072c7f37505dceea",
+    "candidate_sha": "ea694cc398ac72706066b9f4c2bcc9fbb5a1bf1c",
+    "candidate_tree": "cc6e07eb81514cb34735a9eebd33b2a54af3625c",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T05:05:07+02:00",
+    "as_of": "2026-12-06T05:07:39+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T05:00:58+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T05:05:07+02:00",
-      "latest_progress": "Fresh main 9f7427d1, both reports, directives a89833860afe4cb31a3d0b30c6ff70d19daa353d, registry revision 23, and issue #41 polled. Wave03 S082 delivered; S083 guard/service remain local/integration. W03 ACKed S087 context; coordinator is adapting typed plan/result plus caller-owned S082 conversion. S089 Windows MoveFileW source draft 84b17f16 reviewed; follow-up C++ include/path validation assigned. Agent disclosed one incidental git diff --check with no output.",
+      "observed_at": "2026-12-06T05:07:39+02:00",
+      "latest_progress": "Fresh main ea694cc3, both checkpoints, directives a89833860afe4cb31a3d0b30c6ff70d19daa353d, registry r23, and issue #41 polled. W03 S082 remains registered; S083 guard/service are local, no delivery event. W03 contract ACK for S087 recorded and acknowledged. S089 Windows no-replace source plus NUL/include correction delivered locally at 84b17f16 and 3a6c23d5, reviewed; no Windows compile/runtime or product tests.",
       "task_ar": "أضيف عقد سياق typed للفترة والمقارنة والتحويل إلى S087، مع انتظار عقد صفوف التفاصيل المطلوب لـS084.",
       "assignment_at": "2026-12-06T05:00:58+02:00"
     },
@@ -69,23 +69,26 @@
       {
         "slot": 2,
         "id": "/root/w04_preflight_reports",
-        "status": "WAITING",
+        "status": "DONE",
         "task_id": "W04-S089-WIN-HEADER-010",
         "attempt": 1,
         "stage": "089",
         "assignment_at": "2026-12-06T05:05:07+02:00",
-        "started_at": null,
+        "started_at": "2026-12-06T05:05:29+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T05:05:07+02:00",
+        "observed_at": "2026-12-06T05:07:39+02:00",
         "worktree": "/workspace/Ventio-W04-s089-atomic",
         "branch": "wave04-s089-atomic",
         "task_ar": "يضيف ترويسة StandardMethodCodec صريحة ويتحقق من مسارات UTF-8 قبل MoveFileW؛ بلا فحوص.",
-        "latest_progress": "Previous native publisher draft 84b17f16 source-reviewed; coordinator assigned a minimal include/path validation correction on the already reserved native source path. No checks.",
+        "latest_progress": "Added explicit StandardMethodCodec header and embedded-NUL path rejection in the reserved Windows adapter source, 63s. No Windows compile/tests/checks.",
         "owned_paths": [
           "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.cpp"
-        ]
+        ],
+        "delivery_at": "2026-12-06T05:06:32+02:00",
+        "delivery_sha": "3a6c23d5bfade949fa6fb6e840fd313c06855888",
+        "delivery_tree": "d274f397ad4bb116dabdd9ccaaf0080e441f5a20"
       },
       {
         "slot": 3,
@@ -120,8 +123,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "S087 لديه عقد سياق من Wave03 ويجري تكييفه. يعمل العامل على منع الاستبدال في Windows لـS089؛ سُجل تشغيل عرضي لـgit diff --check بلا مخرجات.",
-    "next_step_ar": "إكمال S087 typed context والاختبارات دون تشغيلها، ومراجعة S089 C++/MethodChannel؛ انتظار رد detailRows من Wave03 لـS084.",
+    "current_summary_ar": "اكتمل تصحيح محول Windows محلياً مع منع الاستبدال؛ S089 محجوبة حتى تسليم S084/S085. يستمر تكييف S087 مع خطة ونتيجة S083 الموثوقتين.",
+    "next_step_ar": "إكمال typed plan/result وبيانات تحويل S087 على المسارات المحجوزة؛ متابعة عقد تفاصيل S084 والدمج من Wave03.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -172,10 +175,10 @@
     ],
     "observation_kind": "COORDINATOR_DELIVERY_REVIEW_HEARTBEAT",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T05:05:07+02:00",
+    "observed_at": "2026-12-06T05:07:39+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T05:05:07+02:00",
+      "checked_at": "2026-12-06T05:07:39+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450359891",
       "open_requests": [
         {
@@ -263,9 +266,9 @@
     },
     {
       "stage_id": "089",
-      "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T05:05:07+02:00",
-      "detail": "Windows no-replace adapter draft 84b17f16 source-reviewed; minimal C++ include/path validation correction is assigned. No Windows compile/runtime or product tests run; S084/S085 prerequisites remain undelivered."
+      "status": "BLOCKED",
+      "updated_at": "2026-12-06T05:07:39+02:00",
+      "detail": "Windows MoveFileW no-replace publisher and Dart bridge are locally source-reviewed at 3a6c23d5/84b17f16. Authored native handoff success/failure tests NOT_RUN. Windows compile/runtime unverified; Linux/macOS remain rename-only without no-replace guarantee. Stage blocked on S084/S085 registry prerequisites."
     },
     {
       "stage_id": "095",
@@ -1313,18 +1316,22 @@
       "stage_id": "089",
       "agent_id": "/root/w04_preflight_reports",
       "assignment_at": "2026-12-06T05:05:07+02:00",
-      "start_at": null,
-      "delivery_at": null,
+      "start_at": "2026-12-06T05:05:29+02:00",
+      "delivery_at": "2026-12-06T05:06:32+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T05:05:07+02:00",
+      "observed_at": "2026-12-06T05:07:39+02:00",
       "base_sha": "9f7427d1963d9318eb66e1bef3237a63509febe8",
       "worktree": "/workspace/Ventio-W04-s089-atomic",
       "owned_paths": [
         "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.cpp"
       ],
-      "disposition": "ASSIGNED_AWAITING_WORKER_START",
-      "detail": "Add direct include for StandardMethodCodec and reject embedded NUL path bytes before Win32 MoveFileW. Only the already-reserved C++ adapter path; no compile/tests/other checks."
+      "disposition": "DELIVERED_LOCAL_SOURCE_REVIEW_PASS",
+      "detail": "Explicit StandardMethodCodec include and embedded NUL rejection; only reserved .cpp changed. No Windows compile, tests or checks.",
+      "delivery_sha": "3a6c23d5bfade949fa6fb6e840fd313c06855888",
+      "delivery_tree": "d274f397ad4bb116dabdd9ccaaf0080e441f5a20",
+      "source_path": "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.cpp",
+      "source_sha": "a4be4dcaf06a41f7c22a1af70b2aa64a66a83cd1"
     }
   ],
   "stage_times": {
@@ -1391,6 +1398,14 @@
       "started_at": "2026-12-06T04:49:40+02:00",
       "ended_at": "2026-12-06T05:02:43+02:00",
       "duration_seconds": 783
+    },
+    "S089-WIN-HEADER-010": {
+      "stage_id": "089",
+      "task_id": "W04-S089-WIN-HEADER-010",
+      "agent_id": "/root/w04_preflight_reports",
+      "started_at": "2026-12-06T05:05:29+02:00",
+      "ended_at": "2026-12-06T05:06:32+02:00",
+      "duration_seconds": 63
     }
   },
   "interruptions": [
