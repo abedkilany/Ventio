@@ -322,7 +322,7 @@ void main() {
     await tester.ensureVisible(find.text('Preview authorized data'));
     await tester.tap(find.text('Preview authorized data'));
     await tester.pumpAndSettle();
-    expect(loadCount, 2);
+    expect(loadCount, 4);
     expect(find.text('Preview unavailable: PRINT_PREVIEW_FIELD_MISSING'), findsOneWidget);
     expect(find.text('Ada'), findsNothing);
   });
@@ -382,7 +382,7 @@ void main() {
         permissionReads++;
         // Simulate row/child-row access being revoked after the first
         // authorized projection but before the editor displays it.
-        rowReadable = false;
+        if (permissionReads > 1) rowReadable = false;
         return const {'customer'};
       },
       initialMetadata: _existingLayout(),
@@ -392,7 +392,7 @@ void main() {
     await tester.ensureVisible(find.text('Preview authorized data'));
     await tester.tap(find.text('Preview authorized data'));
     await tester.pumpAndSettle();
-    expect(permissionReads, 1);
+    expect(permissionReads, 2);
     expect(find.text('Preview unavailable: PERMISSION_DENIED'), findsOneWidget);
     expect(find.text('Ada'), findsNothing);
   });

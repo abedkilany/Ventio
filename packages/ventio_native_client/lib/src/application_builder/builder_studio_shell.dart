@@ -532,8 +532,9 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
   }
 
   void _startForegroundScheduleDispatch() {
-    if (!widget.standaloneMode ||
+    if (!mounted || !widget.standaloneMode ||
         widget.sandboxMode ||
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed ||
         widget.store.authenticatedLocalSession == null) {
       return;
     }
@@ -546,7 +547,8 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
 
   Future<void> _dispatchSchedulesIfIdle() async {
     final session = widget.store.authenticatedLocalSession;
-    if (!mounted || _scheduleDispatchRunning || session == null) {
+    if (!mounted || _scheduleDispatchRunning || session == null ||
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
       return;
     }
     _scheduleDispatchRunning = true;

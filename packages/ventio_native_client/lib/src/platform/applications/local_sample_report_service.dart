@@ -68,6 +68,7 @@ class LocalSampleReportService {
     await _store.requireLocalPermission('platform.records.read');
     scope.validate();
 
+    requireCurrentSession();
     // These store boundaries also re-resolve the current session; no caller
     // subject or permission result is accepted or retained by this service.
     final extension = await _store.getExtension(moduleId);

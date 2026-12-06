@@ -181,7 +181,8 @@ class _Stage090PrintLayoutEditorDialogState
       final current = await widget.loadCurrentPermittedFields();
       if (!mounted || refresh != _permissionRefresh) return;
       setState(() {
-        _displayedPermittedFields = Set.unmodifiable(current);
+        _displayedPermittedFields = _contextCurrent ? Set.unmodifiable(current) : const {};
+        if (!_contextCurrent) _preview = null;
       });
     } catch (_) {
       if (!mounted || refresh != _permissionRefresh) return;
@@ -587,7 +588,7 @@ class _Stage090PrintLayoutEditorDialogState
                   if (_previewError != null)
                     Text('Preview unavailable: $_previewError',
                         style: TextStyle(color: Theme.of(context).colorScheme.error)),
-                  if (_preview != null) _buildPreview(_preview!),
+                  if (_contextCurrent && _preview != null) _buildPreview(_preview!),
                 ],
               ),
             ),

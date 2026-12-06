@@ -697,7 +697,12 @@ class LocalExtensionStore
     if (maxJobs < 1 || maxJobs > 20) {
       throw ArgumentError.value(maxJobs, 'maxJobs');
     }
+    final session = _identity.authenticatedLocalSession;
+    if (session == null) throw const LocalJobAuthorizationDenied();
     await schedules.enqueueDue(limit: maxSchedules);
+    if (!identical(session, _identity.authenticatedLocalSession)) {
+      throw const LocalJobAuthorizationDenied();
+    }
     return runLocalJobsForeground(maxJobs: maxJobs);
   }
 
@@ -1559,11 +1564,18 @@ class LocalExtensionStore
         'Local job execution requires an authenticated open workspace.',
       );
     }
+    final session = _identity.authenticatedLocalSession;
     final results = <LocalJobRunResult>[];
     for (var index = 0; index < maxJobs; index++) {
+      if (!identical(session, _identity.authenticatedLocalSession)) {
+        throw const LocalJobAuthorizationDenied();
+      }
       final result = await queue.runNext(
         workerId: _identity.newLocalIdentityId(),
       );
+      if (!identical(session, _identity.authenticatedLocalSession)) {
+        throw const LocalJobAuthorizationDenied();
+      }
       if (result == LocalJobRunResult.idle) break;
       results.add(result);
     }
@@ -6252,6 +6264,16 @@ final class _LocalAggregateFieldAuthorizationAdapter
         throw const ExtensionStoreException(
           'LOCAL_PERMISSION_DENIED', 'The local identity cannot read an aggregate field.',
         );
+      }
+      for (final fieldName in fieldNames) {
+        if (!await _fieldPermissions.allowsFieldWithin(
+          tx, moduleId: moduleId, docTypeName: docTypeName,
+          fieldPath: fieldName, operation: 'read',
+        )) {
+          throw const ExtensionStoreException(
+            'LOCAL_PERMISSION_DENIED', 'The local identity cannot read an aggregate field.',
+          );
+        }
       }
       return;
     }

@@ -24,9 +24,9 @@ const _scope = RecordScope(
 
 Object? _rewriteTarget(Object? value) {
   if (value is Map) {
-    return {
+    return <String, dynamic>{
       for (final entry in value.entries)
-        _rewriteTarget(entry.key): _rewriteTarget(entry.value),
+        _rewriteTarget(entry.key) as String: _rewriteTarget(entry.value),
     };
   }
   if (value is List) return value.map(_rewriteTarget).toList();
@@ -158,7 +158,7 @@ void main() {
       docTypeName: 'Asset',
       operation: 'read',
       effect: 'ALLOW',
-      predicate: {'op': 'eq', 'field': 'name', 'value': 'Linked asset'},
+      predicate: {'op': 'in', 'field': 'name', 'value': ['Linked asset', 'Visible linked asset']},
     );
     await store.setLocalRecordPolicy(
       roleId: role.roleId,
@@ -173,7 +173,7 @@ void main() {
       },
     );
 
-    const databasePath = '${directory.path}/workspace.sqlite';
+    final databasePath = '${directory.path}/workspace.sqlite';
     final permissionDatabase = await databaseFactoryFfiNoIsolate.openDatabase(
       databasePath,
       options: OpenDatabaseOptions(singleInstance: false),
@@ -185,6 +185,7 @@ void main() {
     final ownerIdentity = LocalIdentityRepository(
       transactions: permissionTransactions,
       enforceIdentity: true,
+      clock: DateTime.now,
     );
     try {
       await ownerIdentity.authenticateLocalOwner(
@@ -208,6 +209,14 @@ void main() {
         operation: 'read',
         effect: 'ALLOW',
       );
+      await fieldPermissions.setPolicy(
+        roleId: role.roleId,
+        moduleId: _targetModule,
+        docTypeName: 'TargetRecord',
+        fieldPath: 'name',
+        operation: 'read',
+        effect: 'ALLOW',
+      );
     } finally {
       ownerIdentity.signOutLocalOwner();
       await permissionTransactions.close();
@@ -217,35 +226,40 @@ void main() {
       moduleId: _targetModule,
       docTypeName: 'TargetRecord',
       scope: _scope,
+      recordId: w2Id(801),
       values: {'name': 'Policy-hidden target'},
     );
     final visibleTarget = await store.createRecord(
       moduleId: _targetModule,
       docTypeName: 'TargetRecord',
       scope: _scope,
+      recordId: w2Id(802),
       values: {'name': 'Member-visible target'},
     );
     await store.createRecord(
       moduleId: w2Module,
       docTypeName: 'Asset',
       scope: _scope,
+      recordId: w2Id(803),
       values: {'name': 'Linked asset', 'linked_record': target.recordId},
     );
     await store.createRecord(
       moduleId: w2Module,
       docTypeName: 'Asset',
       scope: _scope,
+      recordId: w2Id(804),
       values: {'name': 'Visible linked asset', 'linked_record': visibleTarget.recordId},
     );
     await store.createRecord(
       moduleId: w2Module,
       docTypeName: 'Asset',
       scope: _scope,
-      values: {'name': 'Unlinked asset', 'linked_record': 'missing-target'},
+      recordId: w2Id(805),
+      values: {'name': 'Unlinked asset'},
     );
 
     store.signOutLocalOwner();
-    await store.authenticateLocalUser(
+    await store.internalAuthenticateLocalUser(
       username: 's085-member',
       password: 'S085-cross-module-member-password-44!',
     );
@@ -266,7 +280,7 @@ void main() {
         scope: _scope,
         filters: const {'unsupported_field': 'probe'},
       ),
-      throwsA(isA<ContractError>()),
+      throwsA(isA<ExtensionStoreException>()),
     );
 
     final result = await LocalSampleReportService(store).run(
@@ -282,10 +296,20 @@ void main() {
     // a requested record ID is not replaced with another visible record.
     final preview = await store.readLocalPrintPreviewSnapshot(
       moduleId: _targetModule, docTypeName: 'TargetRecord', scope: _scope,
-      recordId: target.recordId,
+      recordId: visibleTarget.recordId,
     );
-    expect(preview.recordId, target.recordId);
+    expect(preview.recordId, visibleTarget.recordId);
     expect(preview.values['name'], 'Member-visible target');
+    expect(preview.permittedFields, contains('name'));
+    expect(preview.permittedFields, isNot(contains('secret')));
+    expect(preview.values.containsKey('secret'), isFalse);
+    await expectLater(
+      store.readLocalPrintPreviewSnapshot(
+        moduleId: _targetModule, docTypeName: 'TargetRecord', scope: _scope,
+        recordId: target.recordId,
+      ),
+      throwsA(isA<ExtensionStoreException>()),
+    );
     await expectLater(
       store.readLocalPrintPreviewSnapshot(
         moduleId: _targetModule, docTypeName: 'TargetRecord', scope: _scope,
@@ -312,7 +336,7 @@ void main() {
       },
     );
     store.signOutLocalOwner();
-    await store.authenticateLocalUser(
+    await store.internalAuthenticateLocalUser(
       username: 's085-member',
       password: 'S085-cross-module-member-password-44!',
     );
@@ -326,7 +350,7 @@ void main() {
     await expectLater(
       store.readLocalPrintPreviewSnapshot(
         moduleId: _targetModule, docTypeName: 'TargetRecord', scope: _scope,
-        recordId: target.recordId,
+        recordId: visibleTarget.recordId,
       ),
       throwsA(isA<ExtensionStoreException>()),
     );

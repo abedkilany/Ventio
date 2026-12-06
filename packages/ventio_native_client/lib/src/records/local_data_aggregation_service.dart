@@ -1,6 +1,6 @@
 import 'package:ventio_core/ventio_core.dart';
 
-import '../../local_data/local_store_contracts.dart';
+import '../local_data/local_store_contracts.dart';
 import 'local_record_condition.dart';
 import 'local_record_models.dart';
 

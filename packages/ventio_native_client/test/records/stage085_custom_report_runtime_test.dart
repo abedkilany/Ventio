@@ -127,9 +127,9 @@ Map<String, dynamic> _reportBundleJson() {
 
 Object? _rewriteTargetPackage(Object? value) {
   if (value is Map) {
-    return {
+    return <String, dynamic>{
       for (final entry in value.entries)
-        _rewriteTargetPackage(entry.key): _rewriteTargetPackage(entry.value),
+        _rewriteTargetPackage(entry.key) as String: _rewriteTargetPackage(entry.value),
     };
   }
   if (value is List) return value.map(_rewriteTargetPackage).toList();
@@ -240,12 +240,14 @@ void main() {
       moduleId: w2Module,
       docTypeName: 'Asset',
       scope: scope,
+      recordId: w2Id(811),
       values: {'name': 'Alpha', 'amount': 1.50},
     );
     final beta = await store.createRecord(
       moduleId: w2Module,
       docTypeName: 'Asset',
       scope: scope,
+      recordId: w2Id(812),
       values: {'name': 'Beta', 'amount': 2.50},
     );
     final reports = LocalSampleReportService(store);

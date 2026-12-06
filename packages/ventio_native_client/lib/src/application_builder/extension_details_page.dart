@@ -1347,44 +1347,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
           }
           return permitted;
         },
-        loadAuthorizedPreviewData: () async {
-          if (!identical(session, widget.store.authenticatedLocalSession) ||
-              widget.moduleId != docType.moduleId ||
-              widget.scope.organizationId != previewScope.organizationId ||
-              widget.scope.companyId != previewScope.companyId ||
-              widget.scope.branchId != previewScope.branchId) {
-            throw const ExtensionStoreException(
-              'PRINT_PREVIEW_UNAVAILABLE',
-              'The current local identity changed.',
-            );
-          }
-          final records = await _applications.listRecords(
-            moduleId: widget.moduleId,
-            docTypeName: docTypeName,
-            scope: previewScope,
-            limit: 1,
-          );
-          if (!identical(session, widget.store.authenticatedLocalSession) ||
-              widget.moduleId != docType.moduleId ||
-              widget.scope.organizationId != previewScope.organizationId ||
-              widget.scope.companyId != previewScope.companyId ||
-              widget.scope.branchId != previewScope.branchId) {
-            throw const ExtensionStoreException(
-              'PRINT_PREVIEW_UNAVAILABLE',
-              'The current local identity changed.',
-            );
-          }
-          if (records.isEmpty ||
-              (previewRecordId != null &&
-                  records.first.recordId != previewRecordId)) {
-            throw const ExtensionStoreException(
-              'PRINT_PREVIEW_UNAVAILABLE',
-              'The authorized preview record changed or is no longer available.',
-            );
-          }
-          previewRecordId ??= records.first.recordId;
-          return Map<String, dynamic>.from(records.first.values);
-        },
+        loadAuthorizedPreviewData: () async => throw StateError(
+          'Production preview requires its authorized snapshot.',
+        ),
         initialMetadata: initialMetadata,
       ),
     );
