@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T04:37:10+02:00",
+  "updated_at": "2026-12-06T04:38:22+02:00",
   "candidate": {
     "sha": "9dca43f7ea00453b704142dfdfea951b218d8e5c",
     "tree": "57d10724465e5519db218b0a983df50d99fb961e"
@@ -26,19 +26,19 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:37:10+02:00",
+    "as_of": "2026-12-06T04:38:22+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
-      "task_id": "W03-S078-S079-INTEGRATION-001",
+      "task_id": "W03-S082-MAIN-INTEGRATION-008",
       "attempt": 1,
-      "stage": "078",
+      "stage": "082",
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:37:10+02:00",
-      "latest_progress": "Worker B completed S083 source audit (04:33:07–04:37:10+02): adapter requires Core 24e873a and service f15b1165 in one candidate ancestry; fix Core synthetic-target schema existence validation. Worker A found S082 ready. S078 store transaction authorization and restart reauthorization fix committed locally as 87d8f374; not integrated. No product checks.",
-      "task_ar": "أنسق المراجعة المصدرية ودمج S078/S079 وS082/S083؛ أتابع عائق S076.",
+      "observed_at": "2026-12-06T04:38:22+02:00",
+      "latest_progress": "Fresh main, both team checkpoints, directives, registry revision 22 and issue #41 re-read. S082 source audit has no blockers; reserved exact S082 Core/native/store paths for integration. S083 waits on combined ancestry and Core target-table validation fix. S076 Lead allocation remains REQUIRED.",
+      "task_ar": "دمج S082 على main بعد التدقيق المصدري وتسجيل التسليم قبل البدء بالمرحلة التابعة.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
         "packages/ventio_core/test/stage076_workflow_contract_test.dart",
@@ -61,7 +61,13 @@
         "packages/ventio_native_client/test/jobs/stage078_local_job_queue_test.dart",
         "packages/ventio_native_client/test/jobs/stage079_local_job_scheduler_test.dart",
         "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart",
-        "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart"
+        "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart",
+        "packages/ventio_core/lib/src/metadata.dart",
+        "packages/ventio_core/lib/src/multiple_currencies.dart",
+        "packages/ventio_core/test/stage082_multiple_currencies_test.dart",
+        "packages/ventio_native_client/lib/src/records/local_multiple_currency_service.dart",
+        "packages/ventio_native_client/test/records/stage082_local_multiple_currency_service_test.dart",
+        "packages/ventio_native_client/test/application_manager/stage082_local_currency_store_test.dart"
       ]
     },
     "developers": [
@@ -77,7 +83,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:37:10+02:00",
+        "observed_at": "2026-12-06T04:38:22+02:00",
         "task_ar": "مراجعة مصدر S082 فقط: دقة تحويل العملة وترتيب سعر الصرف واختباراته؛ دون تشغيل أو تعديل.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
@@ -98,7 +104,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:37:10+02:00",
+        "observed_at": "2026-12-06T04:38:22+02:00",
         "task_ar": "مراجعة عقد Core ومهايئ metadata لربط تقارير S083، دون تعديل أو تشغيل الاختبارات.",
         "latest_progress": "Completed read-only S083 audit 04:33:07–04:37:10+02. Integration blocker: adapter commit 5a2cb8e lacks Core 24e873a and service f15b1165 in ancestry; Core synthetic target schema validation gap identified. No edits/checks.",
         "owned_paths": [],
@@ -117,7 +123,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:37:10+02:00",
+        "observed_at": "2026-12-06T04:38:22+02:00",
         "latest_progress": "S080 review completed with nonblocking coverage gap in production target adapter; S081 remains blocked until registry delivery events for S079 and S080.",
         "task_ar": "اكتملت مراجعة S080؛ أنتظر تسليم S079/S080 الرسمي لبدء تنفيذ S081.",
         "worktree": "/workspace/w03-s080-s081",
@@ -138,8 +144,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "قرار Lead مطلوب لتخصيص واجهة تنفيذ S072 داخل transaction لأن Wave04 تملك local_record_repository.dart ضمن S098. لم يصل قرار عند قراءة issue #41 في 04:29:22+02؛ يستمر العمل المستقل."
     },
-    "current_summary_ar": "أكملت مراجعة S083 وكشفت تبعية دمج واضحة وفجوة تحقق في Core؛ S082 جاهزة للدمج. أصلحت تفويض معاملات S078 محلياً، دون تشغيل اختبارات.",
-    "next_step_ar": "إصلاح تحقق جدول الهدف في Core وإضافة اختبار مصدري، ثم دمج عقد Core وخدمة S083 والمهايئ في خط واحد. دمج S082 أولاً على أساس main.",
+    "current_summary_ar": "حُجزت مسارات S082 الدقيقة على main بعد مراجعة المصدر، تمهيداً لدمجها. نتائج S083 ما زالت تمنع دمج المهايئ منفرداً.",
+    "next_step_ar": "دمج تغييرات Core والعملات والخدمة ومهايئ المتجر لـS082، ثم مراجعة المرشح وإلحاق حدث التسليم قبل أي عمل تابع.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -187,7 +193,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:37:10+02:00",
+      "checked_at": "2026-12-06T04:38:22+02:00",
       "open_requests": [
         {
           "id": "W04-S083-001",
@@ -287,6 +293,20 @@
           "packages/ventio_native_client/test/application_manager/stage078_local_job_foreground_test.dart"
         ],
         "state": "ACTIVE"
+      },
+      {
+        "task_id": "W03-S082-MAIN-INTEGRATION-008",
+        "stage_id": "082",
+        "paths": [
+          "packages/ventio_core/lib/src/metadata.dart",
+          "packages/ventio_core/lib/src/multiple_currencies.dart",
+          "packages/ventio_core/test/stage082_multiple_currencies_test.dart",
+          "packages/ventio_native_client/lib/src/records/local_multiple_currency_service.dart",
+          "packages/ventio_native_client/test/records/stage082_local_multiple_currency_service_test.dart",
+          "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
+          "packages/ventio_native_client/test/application_manager/stage082_local_currency_store_test.dart"
+        ],
+        "state": "ACTIVE"
       }
     ],
     "observed_at": "2026-12-06T04:29:22+02:00",
@@ -342,6 +362,19 @@
         "integration_at": null,
         "evidence": "24e873a71fd3c0943ad50c4fc1fa9b528d1589fc;f15b1165c41719fbc193bf6033c1d9617e0c2aff;5a2cb8eac5237109621ed874541772beed12c406",
         "disposition": "BLOCKED_PENDING_LINEAR_INTEGRATION_AND_CORE_VALIDATION_FIX"
+      },
+      {
+        "task_id": "W03-S082-MAIN-INTEGRATION-008",
+        "attempt": 1,
+        "stage_id": "082",
+        "agent_id": "/root",
+        "assignment_at": "2026-12-06T04:38:22+02:00",
+        "start_at": null,
+        "delivery_at": null,
+        "review_at": null,
+        "integration_at": null,
+        "evidence": null,
+        "disposition": "RESERVED_MAIN_INTEGRATION"
       }
     ],
     "stage_status": [
@@ -384,8 +417,8 @@
       {
         "stage_id": "082",
         "status": "AUDITING",
-        "updated_at": "2026-12-06T04:31:26+02:00",
-        "detail": "S082 source review found no blockers; ready for integration subject to coordinator review; gaps documented; no registry delivery yet."
+        "updated_at": "2026-12-06T04:38:22+02:00",
+        "detail": "Source audit ready; exact S082 Core/native/store integration paths reserved in this checkpoint before edits. Tests NOT_RUN."
       },
       {
         "stage_id": "083",
