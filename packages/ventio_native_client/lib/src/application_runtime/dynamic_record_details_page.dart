@@ -4,7 +4,6 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
-import 'package:printing/printing.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../application_manager/host_extension_packages.dart';
@@ -15,6 +14,7 @@ import '../synchronization/command_id.dart';
 import '../host/host_credentials.dart';
 import '../platform/applications/local_application_service.dart';
 import '../platform/applications/local_ui_action_dispatcher.dart';
+import '../platform/applications/stage092_pdf_file_service.dart';
 import '../platform/attachments/local_record_attachment_service.dart';
 import '../platform/attachments/local_record_attachments_panel.dart';
 import 'local_record_comments_panel.dart';
@@ -965,14 +965,16 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         '_',
       );
       final name = '${selected.id}-$safeRecordId.pdf';
-      if (widget.printPdf case final printPdf?) {
-        await printPdf(name, bytes);
-      } else {
-        await Printing.layoutPdf(
-          name: name,
-          onLayout: (_) async => Uint8List.fromList(bytes),
-        );
-      }
+      final injectedPrint = widget.printPdf;
+      final pdfFiles = Stage092PdfFileService(
+        printer: injectedPrint == null
+            ? null
+            : (pdfBytes) async {
+                await injectedPrint(name, pdfBytes);
+                return true;
+              },
+      );
+      await pdfFiles.printPdf(pdfBytes: Uint8List.fromList(bytes));
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
