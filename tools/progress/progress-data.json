@@ -9965,7 +9965,7 @@
     "metrics": {
       "scope": "VADS-WAVE-03",
       "written_cases": null,
-      "known_written_cases": 0,
+      "known_written_cases": 18,
       "inventory_complete": false,
       "counted_at": "2026-12-06T02:51:39+02:00",
       "evidence_refs": [
@@ -9978,15 +9978,36 @@
         "active": null
       },
       "scoped_evidence": {
-        "known_written": 0,
+        "known_written": 18,
         "pass_evidence": 0,
         "executed": 0,
         "failure_evidence": 0,
         "without_pass_after_failure": 0,
         "skip_evidence": 0,
-        "stages": {},
+        "stages": {
+          "082": {
+            "written": 4,
+            "pass_evidence": 0,
+            "executed": 0
+          },
+          "083": {
+            "written": 5,
+            "pass_evidence": 0,
+            "executed": 0
+          },
+          "076": {
+            "written": 4,
+            "pass_evidence": 0,
+            "executed": 0
+          },
+          "077": {
+            "written": 5,
+            "pass_evidence": 0,
+            "executed": 0
+          }
+        },
         "coverage": "partial; observed distinct case evidence across recorded revisions, not final candidate acceptance",
-        "rejected": 18,
+        "rejected": 0,
         "observed": true,
         "complete": false
       },
@@ -10528,10 +10549,244 @@
         ],
         "test_source_inventory": {
           "complete": false,
-          "known_subtotal": 0,
+          "known_subtotal": 18,
           "total": null,
-          "cases": [],
-          "coverage_note": "Partial normalized inventory: 0 evidenced unique definitions; source claims 18."
+          "cases": [
+            {
+              "case_id": "S082-CORE01",
+              "key": "packages/ventio_core/test/stage082_multiple_currencies_test.dart::Currency definitions and posted money retain configurable scale and exact minor units",
+              "stage_id": "082",
+              "package": "ventio_core",
+              "source_path": "packages/ventio_core/test/stage082_multiple_currencies_test.dart",
+              "test_name": "Currency definitions and posted money retain configurable scale and exact minor units",
+              "source_sha": "47e584ed5f75b6d141ef63b6dcfdac7c2c9f213b",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage082_multiple_currencies_test.dart",
+              "new_or_materially_updated": true,
+              "result_status": "NOT_RUN",
+              "result_reason": "D-W02-010"
+            },
+            {
+              "case_id": "S082-CORE02",
+              "key": "packages/ventio_core/test/stage082_multiple_currencies_test.dart::Rate snapshots convert with exact decimals and explicit signed rounding",
+              "stage_id": "082",
+              "package": "ventio_core",
+              "source_path": "packages/ventio_core/test/stage082_multiple_currencies_test.dart",
+              "test_name": "Rate snapshots convert with exact decimals and explicit signed rounding",
+              "source_sha": "47e584ed5f75b6d141ef63b6dcfdac7c2c9f213b",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage082_multiple_currencies_test.dart",
+              "new_or_materially_updated": true,
+              "result_status": "NOT_RUN",
+              "result_reason": "D-W02-010"
+            },
+            {
+              "case_id": "S082-CORE03",
+              "key": "packages/ventio_core/test/stage082_multiple_currencies_test.dart::Rate book resolves only an effective configured rate and rejects absent invalid or mismatched rates",
+              "stage_id": "082",
+              "package": "ventio_core",
+              "source_path": "packages/ventio_core/test/stage082_multiple_currencies_test.dart",
+              "test_name": "Rate book resolves only an effective configured rate and rejects absent invalid or mismatched rates",
+              "source_sha": "47e584ed5f75b6d141ef63b6dcfdac7c2c9f213b",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage082_multiple_currencies_test.dart",
+              "new_or_materially_updated": true,
+              "result_status": "NOT_RUN",
+              "result_reason": "D-W02-010"
+            },
+            {
+              "case_id": "S082-CORE04",
+              "key": "packages/ventio_core/test/stage082_multiple_currencies_test.dart::Rate and transaction conversion snapshots preserve source provenance across serialization",
+              "stage_id": "082",
+              "package": "ventio_core",
+              "source_path": "packages/ventio_core/test/stage082_multiple_currencies_test.dart",
+              "test_name": "Rate and transaction conversion snapshots preserve source provenance across serialization",
+              "source_sha": "47e584ed5f75b6d141ef63b6dcfdac7c2c9f213b",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage082_multiple_currencies_test.dart",
+              "new_or_materially_updated": true,
+              "result_status": "NOT_RUN",
+              "result_reason": "D-W02-010"
+            },
+            {
+              "case_id": "S083-CORE01",
+              "key": "packages/ventio_core/test/stage083_data_aggregation_test.dart::Authorized bounded join groups fixture counts and exact decimal totals with nulls",
+              "stage_id": "083",
+              "package": "ventio_core",
+              "source_path": "packages/ventio_core/test/stage083_data_aggregation_test.dart",
+              "test_name": "Authorized bounded join groups fixture counts and exact decimal totals with nulls",
+              "source_sha": "6d50f0b39ba9caa51816e53f2f5755374cbbe9e8",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage083_data_aggregation_test.dart",
+              "new_or_materially_updated": true,
+              "result_status": "NOT_RUN",
+              "result_reason": "D-W02-010"
+            },
+            {
+              "case_id": "S083-CORE02",
+              "key": "packages/ventio_core/test/stage083_data_aggregation_test.dart::Denied fields and rows are enforced before aggregate evaluation",
+              "stage_id": "083",
+              "package": "ventio_core",
+              "source_path": "packages/ventio_core/test/stage083_data_aggregation_test.dart",
+              "test_name": "Denied fields and rows are enforced before aggregate evaluation",
+              "source_sha": "6d50f0b39ba9caa51816e53f2f5755374cbbe9e8",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage083_data_aggregation_test.dart",
+              "new_or_materially_updated": true,
+              "result_status": "NOT_RUN",
+              "result_reason": "D-W02-010"
+            },
+            {
+              "case_id": "S083-CORE03",
+              "key": "packages/ventio_core/test/stage083_data_aggregation_test.dart::Money SUM rejects mixed currencies unless explicit snapshots convert to a declared target",
+              "stage_id": "083",
+              "package": "ventio_core",
+              "source_path": "packages/ventio_core/test/stage083_data_aggregation_test.dart",
+              "test_name": "Money SUM rejects mixed currencies unless explicit snapshots convert to a declared target",
+              "source_sha": "6d50f0b39ba9caa51816e53f2f5755374cbbe9e8",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage083_data_aggregation_test.dart",
+              "new_or_materially_updated": true,
+              "result_status": "NOT_RUN",
+              "result_reason": "D-W02-010"
+            },
+            {
+              "case_id": "S083-CORE04",
+              "key": "packages/ventio_core/test/stage083_data_aggregation_test.dart::Injection-shaped text remains a typed literal and undeclared joins are rejected",
+              "stage_id": "083",
+              "package": "ventio_core",
+              "source_path": "packages/ventio_core/test/stage083_data_aggregation_test.dart",
+              "test_name": "Injection-shaped text remains a typed literal and undeclared joins are rejected",
+              "source_sha": "6d50f0b39ba9caa51816e53f2f5755374cbbe9e8",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage083_data_aggregation_test.dart",
+              "new_or_materially_updated": true,
+              "result_status": "NOT_RUN",
+              "result_reason": "D-W02-010"
+            },
+            {
+              "case_id": "S083-CORE05",
+              "key": "packages/ventio_core/test/stage083_data_aggregation_test.dart::Input rows groups and declared join fan-out remain bounded",
+              "stage_id": "083",
+              "package": "ventio_core",
+              "source_path": "packages/ventio_core/test/stage083_data_aggregation_test.dart",
+              "test_name": "Input rows groups and declared join fan-out remain bounded",
+              "source_sha": "6d50f0b39ba9caa51816e53f2f5755374cbbe9e8",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage083_data_aggregation_test.dart",
+              "new_or_materially_updated": true,
+              "result_status": "NOT_RUN",
+              "result_reason": "D-W02-010"
+            },
+            {
+              "case_id": "S076-CORE01",
+              "key": "packages/ventio_core/test/stage076_workflow_contract_test.dart::Workflow graph round-trips with version and action reference",
+              "stage_id": "076",
+              "package": "ventio_core",
+              "source_path": "packages/ventio_core/test/stage076_workflow_contract_test.dart",
+              "test_name": "Workflow graph round-trips with version and action reference",
+              "source_sha": "f3b8b777b203708536509e4a577234dd9c0209e6",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage076_workflow_contract_test.dart",
+              "new_or_materially_updated": true,
+              "result_status": "NOT_RUN",
+              "result_reason": "D-W02-010"
+            },
+            {
+              "case_id": "S076-CORE02",
+              "key": "packages/ventio_core/test/stage076_workflow_contract_test.dart::Unreachable states, invalid targets and terminal outgoing edges fail closed",
+              "stage_id": "076",
+              "package": "ventio_core",
+              "source_path": "packages/ventio_core/test/stage076_workflow_contract_test.dart",
+              "test_name": "Unreachable states, invalid targets and terminal outgoing edges fail closed",
+              "source_sha": "f3b8b777b203708536509e4a577234dd9c0209e6",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage076_workflow_contract_test.dart",
+              "new_or_materially_updated": true,
+              "result_status": "NOT_RUN",
+              "result_reason": "D-W02-010"
+            },
+            {
+              "case_id": "S076-CORE03",
+              "key": "packages/ventio_core/test/stage076_workflow_contract_test.dart::Invalid roles, duplicate IDs and executable keys fail closed",
+              "stage_id": "076",
+              "package": "ventio_core",
+              "source_path": "packages/ventio_core/test/stage076_workflow_contract_test.dart",
+              "test_name": "Invalid roles, duplicate IDs and executable keys fail closed",
+              "source_sha": "f3b8b777b203708536509e4a577234dd9c0209e6",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage076_workflow_contract_test.dart",
+              "new_or_materially_updated": true,
+              "result_status": "NOT_RUN",
+              "result_reason": "D-W02-010"
+            },
+            {
+              "case_id": "S076-CORE04",
+              "key": "packages/ventio_core/test/stage076_workflow_contract_test.dart::New deployment version does not alter an in-flight version",
+              "stage_id": "076",
+              "package": "ventio_core",
+              "source_path": "packages/ventio_core/test/stage076_workflow_contract_test.dart",
+              "test_name": "New deployment version does not alter an in-flight version",
+              "source_sha": "f3b8b777b203708536509e4a577234dd9c0209e6",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage076_workflow_contract_test.dart",
+              "new_or_materially_updated": true,
+              "result_status": "NOT_RUN",
+              "result_reason": "D-W02-010"
+            },
+            {
+              "case_id": "S077-CORE01",
+              "key": "packages/ventio_core/test/stage076_workflow_contract_test.dart::Current authorized role can decide; unrelated role cannot",
+              "stage_id": "077",
+              "package": "ventio_core",
+              "source_path": "packages/ventio_core/test/stage076_workflow_contract_test.dart",
+              "test_name": "Current authorized role can decide; unrelated role cannot",
+              "source_sha": "f3b8b777b203708536509e4a577234dd9c0209e6",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage076_workflow_contract_test.dart",
+              "new_or_materially_updated": true,
+              "result_status": "NOT_RUN",
+              "result_reason": "D-W02-010"
+            },
+            {
+              "case_id": "S077-CORE02",
+              "key": "packages/ventio_core/test/stage076_workflow_contract_test.dart::Self approval is denied when separation of duties is configured",
+              "stage_id": "077",
+              "package": "ventio_core",
+              "source_path": "packages/ventio_core/test/stage076_workflow_contract_test.dart",
+              "test_name": "Self approval is denied when separation of duties is configured",
+              "source_sha": "f3b8b777b203708536509e4a577234dd9c0209e6",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage076_workflow_contract_test.dart",
+              "new_or_materially_updated": true,
+              "result_status": "NOT_RUN",
+              "result_reason": "D-W02-010"
+            },
+            {
+              "case_id": "S077-CORE03",
+              "key": "packages/ventio_core/test/stage076_workflow_contract_test.dart::Self approval is permitted only when explicitly configured",
+              "stage_id": "077",
+              "package": "ventio_core",
+              "source_path": "packages/ventio_core/test/stage076_workflow_contract_test.dart",
+              "test_name": "Self approval is permitted only when explicitly configured",
+              "source_sha": "f3b8b777b203708536509e4a577234dd9c0209e6",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage076_workflow_contract_test.dart",
+              "new_or_materially_updated": true,
+              "result_status": "NOT_RUN",
+              "result_reason": "D-W02-010"
+            },
+            {
+              "case_id": "S077-CORE04",
+              "key": "packages/ventio_core/test/stage076_workflow_contract_test.dart::Approval decision is durable-shaped, role-bound, reasoned and revision-checked",
+              "stage_id": "077",
+              "package": "ventio_core",
+              "source_path": "packages/ventio_core/test/stage076_workflow_contract_test.dart",
+              "test_name": "Approval decision is durable-shaped, role-bound, reasoned and revision-checked",
+              "source_sha": "f3b8b777b203708536509e4a577234dd9c0209e6",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage076_workflow_contract_test.dart",
+              "new_or_materially_updated": true,
+              "result_status": "NOT_RUN",
+              "result_reason": "D-W02-010"
+            },
+            {
+              "case_id": "S077-CORE05",
+              "key": "packages/ventio_core/test/stage076_workflow_contract_test.dart::Requester may cancel a pending request once; competing decisions remain rejected",
+              "stage_id": "077",
+              "package": "ventio_core",
+              "source_path": "packages/ventio_core/test/stage076_workflow_contract_test.dart",
+              "test_name": "Requester may cancel a pending request once; competing decisions remain rejected",
+              "source_sha": "f3b8b777b203708536509e4a577234dd9c0209e6",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage076_workflow_contract_test.dart",
+              "new_or_materially_updated": true,
+              "result_status": "NOT_RUN",
+              "result_reason": "D-W02-010"
+            }
+          ]
         },
         "result_ledger": {
           "case_results": [
@@ -10733,56 +10988,63 @@
       "wave_id": "VADS-WAVE-03",
       "as_of": "2026-12-06T02:51:39+02:00",
       "coverage": "PARTIAL",
-      "count": 0,
+      "count": 1,
       "open_count": 0,
-      "known_duration_count": 0,
+      "known_duration_count": 1,
       "project_seconds": null,
       "stage_seconds": {
         "076": null,
         "077": null,
         "078": null,
         "079": null,
-        "080": null,
+        "080": 59,
         "081": null,
         "082": null,
         "083": null
       },
       "reporting_seconds": null,
-      "categories": [],
-      "events": [],
-      "warnings": [
-        "interruption excluded: cannot use 'list' as a set element (unhashable type: 'list')"
-      ]
+      "categories": [
+        {
+          "category": "INFRASTRUCTURE",
+          "label_ar": "البنية التحتية وأدوات التطوير",
+          "count": 1,
+          "known_duration_count": 1,
+          "seconds": 59,
+          "open_count": 0
+        }
+      ],
+      "events": [
+        {
+          "id": "W03-I001",
+          "scope": "STAGE",
+          "stage_ids": [
+            "080"
+          ],
+          "category": "INFRASTRUCTURE",
+          "reason_ar": "Worker task was routed to the coordinator worktree; paused before edits and asked to create a separate worktree at the exact base.",
+          "prevention_ar": "Worker confirmed no edits; separate clean worktree /workspace/w03-s080-s081 at 6922648c7f1d90fb7e390172cdc2902cae04aa1a; assignment resumed.",
+          "started_at": "2026-12-06T02:23:57+02:00",
+          "ended_at": "2026-12-06T02:24:56+02:00",
+          "observed_at": "2026-12-06T02:24:56+02:00",
+          "basis": "REPORTED",
+          "evidence_refs": [
+            "https://github.com/abedkilany/Ventio/blob/b702369ffdf39f4da953bf4bd2a5f6ae4c8d907f/docs/management/mission/telemetry.json"
+          ],
+          "duration_seconds": 59,
+          "status": "CLOSED"
+        }
+      ],
+      "warnings": []
     }
   },
   "dashboard_sync": {
-    "version": 13,
+    "version": 14,
     "source_report": "b702369ffdf39f4da953bf4bd2a5f6ae4c8d907f",
     "source_at": "2026-12-06T02:51:39+02:00",
     "telemetry_at": "2026-12-06T02:51:39+02:00",
     "worker_report_at": null,
     "warnings": [
-      "test case: malformed record excluded",
-      "test case: malformed record excluded",
-      "test case: malformed record excluded",
-      "test case: malformed record excluded",
-      "test case: malformed record excluded",
-      "test case: malformed record excluded",
-      "test case: malformed record excluded",
-      "test case: malformed record excluded",
-      "test case: malformed record excluded",
-      "test case: malformed record excluded",
-      "test case: malformed record excluded",
-      "test case: malformed record excluded",
-      "test case: malformed record excluded",
-      "test case: malformed record excluded",
-      "test case: malformed record excluded",
-      "test case: malformed record excluded",
-      "test case: malformed record excluded",
-      "test case: malformed record excluded",
-      "test inventory: reported subtotal 18 differs from or cannot validate against 0 evidenced definitions",
-      "runtime: invalid worker observation in slot 2",
-      "scoped results: 18 records not matched to canonical identities or conflicting; excluded"
+      "runtime: invalid worker observation in slot 2"
     ],
     "mode": "automatic",
     "historical_advanced_fields": true,
@@ -11198,10 +11460,10 @@
       }
     },
     "current": {
-      "revision": "b702369ffdf39f4da953bf4bd2a5f6ae4c8d907f",
-      "fingerprint": "324da626bfa57deef6decd25de2066259389b141b6e756ba27eeded39b2018f0",
+      "revision": "0f9e722a98fdb6b56df7f24d3d96e2af486dcabe",
+      "fingerprint": "7a63121fe4cc50778d4c5c8421ff9b615a99888f32ad7d1ce00e28c09ef04e21",
       "tracked_regular_files": 3333,
-      "tracked_bytes": 43686830,
+      "tracked_bytes": 43701265,
       "categories": {
         "documentation": {
           "files": 281,
@@ -11214,11 +11476,11 @@
         },
         "tests": {
           "files": 285,
-          "bytes": 4666318,
-          "physical_lines": 136399,
-          "blank_lines": 6323,
+          "bytes": 4669242,
+          "physical_lines": 136447,
+          "blank_lines": 6326,
           "comment_only_lines_estimate": 700,
-          "code_lines_estimate": 129376
+          "code_lines_estimate": 129421
         },
         "product": {
           "files": 333,
@@ -11230,11 +11492,11 @@
         },
         "tools": {
           "files": 125,
-          "bytes": 1219933,
-          "physical_lines": 20298,
+          "bytes": 1231391,
+          "physical_lines": 20380,
           "blank_lines": 1157,
-          "comment_only_lines_estimate": 249,
-          "code_lines_estimate": 18892
+          "comment_only_lines_estimate": 254,
+          "code_lines_estimate": 18969
         }
       },
       "languages": {
@@ -11272,11 +11534,11 @@
         },
         "HTML": {
           "files": 1,
-          "bytes": 108390,
-          "physical_lines": 512,
+          "bytes": 117192,
+          "physical_lines": 557,
           "blank_lines": 21,
           "comment_only_lines_estimate": 0,
-          "code_lines_estimate": 491
+          "code_lines_estimate": 536
         },
         "Inno Setup": {
           "files": 6,
@@ -11304,11 +11566,11 @@
         },
         "Python": {
           "files": 39,
-          "bytes": 324843,
-          "physical_lines": 6022,
-          "blank_lines": 546,
-          "comment_only_lines_estimate": 100,
-          "code_lines_estimate": 5376
+          "bytes": 330423,
+          "physical_lines": 6107,
+          "blank_lines": 549,
+          "comment_only_lines_estimate": 105,
+          "code_lines_estimate": 5453
         },
         "SQL": {
           "files": 64,
@@ -11602,8 +11864,8 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "repo_content": "6a716f5230d1ee43c3a9d9be4a3fce202a6176aee6d133ce381e3c54dbfb0f21",
-      "measured_at": "2026-12-06T00:53:46.625745+00:00",
+      "repo_content": "23559700785e8ef6a4f83ae2e3ec47be1ccb44532b1b1090ea41eee9c01f0f0b",
+      "measured_at": "2026-12-06T00:55:14.957569+00:00",
       "delta": {
         "documentation": {
           "modified_files": 24,
@@ -11624,7 +11886,7 @@
         "tests": {
           "added_files": 65,
           "modified_files": 1,
-          "added_lines": 24246,
+          "added_lines": 24294,
           "deleted_lines": 1,
           "deleted_files": 0,
           "binary_changes": 0
@@ -11640,8 +11902,8 @@
         "tools": {
           "modified_files": 5,
           "added_files": 5,
-          "added_lines": 1519,
-          "deleted_lines": 68,
+          "added_lines": 1606,
+          "deleted_lines": 73,
           "deleted_files": 0,
           "binary_changes": 0
         }
@@ -11792,7 +12054,7 @@
         "unique_total": 934,
         "source": "RECONCILED: 47402237032 + 47407288944 + 47409494176 (not single-run PASS)",
         "wave_written": null,
-        "wave_known_written": 0,
+        "wave_known_written": 18,
         "wave_inventory_complete": false,
         "wave_executed": null,
         "execution_attempts": null,
@@ -13892,8 +14154,8 @@
           "mean_seconds": null
         },
         "incident_duration_coverage": {
-          "known": 0,
-          "recorded": 0
+          "known": 1,
+          "recorded": 1
         },
         "agents": [
           {
@@ -13934,7 +14196,7 @@
       "quality_diagnostic": null,
       "execution": {
         "historical_profile": {
-          "archive_revision": "b702369ffdf39f4da953bf4bd2a5f6ae4c8d907f",
+          "archive_revision": "0f9e722a98fdb6b56df7f24d3d96e2af486dcabe",
           "files": 128,
           "case_samples": 802,
           "timed_case_samples": 802,
@@ -14685,8 +14947,8 @@
       "VADS-WAVE-03": {
         "wave_id": "VADS-WAVE-03",
         "report_commit": "b702369ffdf39f4da953bf4bd2a5f6ae4c8d907f",
-        "measured_revision": "b702369ffdf39f4da953bf4bd2a5f6ae4c8d907f",
-        "measured_at": "2026-12-06T00:53:46.625745+00:00",
+        "measured_revision": "0f9e722a98fdb6b56df7f24d3d96e2af486dcabe",
+        "measured_at": "2026-12-06T00:55:14.957569+00:00",
         "accepted_count": 55,
         "delivered_count": 75,
         "stage_ids": [
@@ -14709,11 +14971,11 @@
         },
         "tests": {
           "files": 285,
-          "bytes": 4666318,
-          "physical_lines": 136399,
-          "blank_lines": 6323,
+          "bytes": 4669242,
+          "physical_lines": 136447,
+          "blank_lines": 6326,
           "comment_only_lines_estimate": 700,
-          "code_lines_estimate": 129376
+          "code_lines_estimate": 129421
         },
         "task_accounting": {
           "known_tasks": 11,
@@ -14759,8 +15021,8 @@
             "mean_seconds": null
           },
           "incident_duration_coverage": {
-            "known": 0,
-            "recorded": 0
+            "known": 1,
+            "recorded": 1
           },
           "agents": [
             {
@@ -14803,8 +15065,8 @@
       "VADS-WAVE-04": {
         "wave_id": "VADS-WAVE-04",
         "report_commit": "e6fbfc69c4ade95d1c15f9870808987063b5ac5b",
-        "measured_revision": "b702369ffdf39f4da953bf4bd2a5f6ae4c8d907f",
-        "measured_at": "2026-12-06T00:53:46.625745+00:00",
+        "measured_revision": "0f9e722a98fdb6b56df7f24d3d96e2af486dcabe",
+        "measured_at": "2026-12-06T00:55:14.957569+00:00",
         "accepted_count": 55,
         "delivered_count": 75,
         "stage_ids": [
@@ -14827,11 +15089,11 @@
         },
         "tests": {
           "files": 285,
-          "bytes": 4666318,
-          "physical_lines": 136399,
-          "blank_lines": 6323,
+          "bytes": 4669242,
+          "physical_lines": 136447,
+          "blank_lines": 6326,
           "comment_only_lines_estimate": 700,
-          "code_lines_estimate": 129376
+          "code_lines_estimate": 129421
         },
         "task_accounting": {
           "known_tasks": 12,
@@ -14920,10 +15182,10 @@
       }
     },
     "candidate": {
-      "revision": "b702369ffdf39f4da953bf4bd2a5f6ae4c8d907f",
-      "fingerprint": "324da626bfa57deef6decd25de2066259389b141b6e756ba27eeded39b2018f0",
+      "revision": "0f9e722a98fdb6b56df7f24d3d96e2af486dcabe",
+      "fingerprint": "7a63121fe4cc50778d4c5c8421ff9b615a99888f32ad7d1ce00e28c09ef04e21",
       "tracked_regular_files": 3333,
-      "tracked_bytes": 43686830,
+      "tracked_bytes": 43701265,
       "categories": {
         "documentation": {
           "files": 281,
@@ -14936,11 +15198,11 @@
         },
         "tests": {
           "files": 285,
-          "bytes": 4666318,
-          "physical_lines": 136399,
-          "blank_lines": 6323,
+          "bytes": 4669242,
+          "physical_lines": 136447,
+          "blank_lines": 6326,
           "comment_only_lines_estimate": 700,
-          "code_lines_estimate": 129376
+          "code_lines_estimate": 129421
         },
         "product": {
           "files": 333,
@@ -14952,11 +15214,11 @@
         },
         "tools": {
           "files": 125,
-          "bytes": 1219933,
-          "physical_lines": 20298,
+          "bytes": 1231391,
+          "physical_lines": 20380,
           "blank_lines": 1157,
-          "comment_only_lines_estimate": 249,
-          "code_lines_estimate": 18892
+          "comment_only_lines_estimate": 254,
+          "code_lines_estimate": 18969
         }
       },
       "languages": {
@@ -14994,11 +15256,11 @@
         },
         "HTML": {
           "files": 1,
-          "bytes": 108390,
-          "physical_lines": 512,
+          "bytes": 117192,
+          "physical_lines": 557,
           "blank_lines": 21,
           "comment_only_lines_estimate": 0,
-          "code_lines_estimate": 491
+          "code_lines_estimate": 536
         },
         "Inno Setup": {
           "files": 6,
@@ -15026,11 +15288,11 @@
         },
         "Python": {
           "files": 39,
-          "bytes": 324843,
-          "physical_lines": 6022,
-          "blank_lines": 546,
-          "comment_only_lines_estimate": 100,
-          "code_lines_estimate": 5376
+          "bytes": 330423,
+          "physical_lines": 6107,
+          "blank_lines": 549,
+          "comment_only_lines_estimate": 105,
+          "code_lines_estimate": 5453
         },
         "SQL": {
           "files": 64,
@@ -15324,7 +15586,7 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "measured_at": "2026-12-06T00:53:47.008624+00:00"
+      "measured_at": "2026-12-06T00:55:15.329663+00:00"
     }
   },
   "project_state": {
@@ -17468,6 +17730,8 @@
       "categories": [],
       "events": [],
       "warnings": []
-    }
-  }
+    },
+    "projection_warnings": []
+  },
+  "concurrent_directive": "D-PAR-002"
 }
