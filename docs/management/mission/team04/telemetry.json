@@ -11,10 +11,10 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T07:49:46+02:00",
+  "updated_at": "2026-12-06T07:51:15+02:00",
   "candidate": {
-    "sha": "8fdeb905addc2b4f88ef7d3dc4e3e676fed06249",
-    "tree": "4de5197e4ca985dbb2abed618cd5d00c54a60eb2"
+    "sha": "2a08b4f2efb4331edea5f6e256d57aada1e77473",
+    "tree": "1afc3c0116d912e122f60c31640fe06550dce423"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:49:46+02:00",
+    "as_of": "2026-12-06T07:51:15+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,7 +36,7 @@
       "started_at": "2026-12-06T07:49:46+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:49:46+02:00",
+      "observed_at": "2026-12-06T07:51:15+02:00",
       "latest_progress": "S089 independent implementation integrated; now auditing the full S098 dependency chain against fresh main, with no S072-overlapping edits.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
       "assignment_at": "2026-12-06T07:49:46+02:00"
@@ -124,8 +124,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "تكامل S089 على main اكتمل كمصدر واختبارات مكتوبة، لكن لا يُحتسب حتى تسليم S084 وS085. راجعت مصدر S098؛ تصحيح صلاحية WRITE إلزامي في النسخة الحالية، وتبقى تكاملات المتجر والهوية.",
-    "next_step_ar": "مراجعة ودمج تصحيح S086، ومتابعة واجهات S095/S098 مع Wave03 وقرار Lead؛ لا تشغيل للاختبارات.",
+    "current_summary_ar": "تم إدماج مصدر واختبارات S089 على main عند 8fdeb905؛ لا يحسب الحدث لغياب تسليمي S084 وS085. أعيدت مزامنة التليمتري مع main بعد سباقي دفع غير قسريين.",
+    "next_step_ar": "مراجعة تصحيح S086 ثم معالجة اعتماد S095/S098 على المتجر والهوية وقرارات Lead؛ الاختبارات باقية دون تشغيل.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -2205,7 +2205,7 @@
       "delivery_at": "2026-12-06T07:47:51+02:00",
       "review_at": "2026-12-06T07:49:46+02:00",
       "integration_at": "2026-12-06T07:47:51+02:00",
-      "observed_at": "2026-12-06T07:49:46+02:00",
+      "observed_at": "2026-12-06T07:51:15+02:00",
       "base_sha": "48e52691d1228d61d1dfec39f5a6618dd5662040",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
@@ -2216,7 +2216,7 @@
         "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.cpp",
         "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.h"
       ],
-      "disposition": "SOURCE_AND_TEST_INTEGRATED; S084_S085_PREREQUISITES_PENDING",
+      "disposition": "INTEGRATED_MAIN_8FDEB905; S084_S085_PREREQUISITES_PENDING",
       "source_ref": "git:6f9ef7e291b55dd6dd5a95f47de1dd715d5e57f6; test fix git:6e0cb275c49df041066843bdefcdb43f40c3b933",
       "detail": "Integrated seven reserved paths on main 8fdeb905/tree 4de5197e: bounded CSV serialization/workflow, POSIX atomic hard link, Windows MoveFileW channel/registration and platform-neutral workflow test. Source review passed; one low-severity POSIX cleanup caveat remains (published destination may coexist with temp if unlink fails). S084/S085 registry events are absent, so no S089 stage delivery/event. Tests NOT_RUN.",
       "delivery_sha": "8fdeb905addc2b4f88ef7d3dc4e3e676fed06249",
@@ -2549,11 +2549,11 @@
       "id": "W04-COMMS-GAP-20261206-074945",
       "scope": "Wave04 coordinator communication",
       "category": "D-PAR-005 heartbeat gap",
-      "reason": "Coordinator exceeded the 180-second maximum by 1 second while reviewing and integrating the seven S089 source/test paths and recording their test-source evidence; no coding stop or ownership release inferred.",
+      "reason": "Coordinator exceeded the 180-second maximum while reviewing/integrating S089 and resolving two non-fast-forward telemetry push races with fresh-main rechecks; no coding stop or ownership release inferred.",
       "started_at": "2026-12-06T07:49:45+02:00",
-      "ended_at": "2026-12-06T07:49:46+02:00",
-      "observed_at": "2026-12-06T07:49:46+02:00",
-      "evidence": "Previous successful checkpoint 4cafeca5 at 07:46:45+02; source integration commit 8fdeb905 at 07:47:51+02; next checkpoint records integration and test inventory."
+      "ended_at": "2026-12-06T07:51:15+02:00",
+      "observed_at": "2026-12-06T07:51:15+02:00",
+      "evidence": "Last successful checkpoint 4cafeca5 at 07:46:45+02; non-force push attempts were rejected as main advanced through 2a08b4f2; next successful checkpoint follows this fresh-main rebase."
     }
   ],
   "test_source_inventory": {
