@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T07:16:32+02:00",
+  "updated_at": "2026-12-06T07:17:36+02:00",
   "candidate": {
     "sha": "bb38d932cd7aa10af52b41a15f845b1dfc291283",
     "tree": "e7118320df082e79e9ece0ec50f52782d0f8fe0d"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:16:32+02:00",
+    "as_of": "2026-12-06T07:17:36+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T07:06:19+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:16:32+02:00",
-      "latest_progress": "B أنهى المراجعة المستقلة لتسليم A: التحصينات صحيحة؛ ملاحظة واحدة غير مانعة عن ترتيب auth قبل query، وأسندت A تصحيحاً 051. Wave04 أكدت أنها ستنشر projector/detail-row على main؛ أرسلنا ACK #7452151894.",
+      "observed_at": "2026-12-06T07:17:36+02:00",
+      "latest_progress": "A سلّم تصحيح ترتيب 7b59421c عند 07:17:08: actor + global update permission يسبقان query. B بدأ مراجعة 052 عند 07:17:36. Wave04 سجّل حجز source projection؛ الصفحة تنتظر SHA المتكامل.",
       "task_ar": "مراجعة وإدخال runtime/native لسير العمل؛ متابعة عناصر S072 المستقلة مع بقاء API المعاملي بانتظار Lead/Wave04.",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/workflows/local_workflow_repository.dart",
@@ -51,7 +51,7 @@
       {
         "slot": 1,
         "id": "/root/wave03_preflight_a",
-        "status": "ACTIVE",
+        "status": "WAITING",
         "task_id": "W03-S076-NATIVE-AUTH-FIX-051",
         "attempt": 1,
         "stage": "076",
@@ -60,30 +60,30 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:16:32+02:00",
+        "observed_at": "2026-12-06T07:17:36+02:00",
         "task_ar": "نقل فحوص الهوية والصلاحية العامة قبل استعلام instance لتقليل إفشاء وجود المعرف؛ بلا تشغيل.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "بدأ تصحيح ترتيب التحقق فعلياً 07:16:17.",
+        "latest_progress": "سلّم 7b59421c عند 07:17:08؛ نقل actor/global update check قبل query وأكد فشل same for missing instance IDs. بانتظار مراجعة B.",
         "owned_paths": [],
-        "delivery_at": "2026-12-06T07:14:15+02:00",
-        "delivery_sha": "0031ba2c1c9e4357500d14c23d0ca6233fc3e80a"
+        "delivery_at": "2026-12-06T07:17:08+02:00",
+        "delivery_sha": "7b59421c362a82109e189a620e195dc8a74360f3"
       },
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
-        "status": "WAITING",
-        "task_id": "W03-S076-NATIVE-AUTH-REVIEW-050",
+        "status": "ACTIVE",
+        "task_id": "W03-S076-NATIVE-AUTH-FIX-REVIEW-052",
         "attempt": 1,
         "stage": "076",
-        "started_at": "2026-12-06T07:14:46+02:00",
+        "started_at": "2026-12-06T07:17:36+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:16:32+02:00",
-        "task_ar": "مراجعة مستقلة لتسليم A native authorization واختباراته المصدرية؛ بلا تعديل أو تشغيل.",
-        "latest_progress": "مراجعة 0031ba2c انتهت 07:15:46: permission rechecks/read gates صحيحة؛ سجّل ملاحظة ترتيب auth قبل instance query، وأعيدت A لمهمة تصحيح منفصلة.",
+        "observed_at": "2026-12-06T07:17:36+02:00",
+        "task_ar": "مراجعة ترتيب التحقق واختبار منع instance existence probing في التصحيح الأخير.",
+        "latest_progress": "بدأت المراجعة عند 07:17:36 Beirut.",
         "owned_paths": [
           "packages/ventio_core/test/stage077_approval_policy_test.dart"
         ],
@@ -122,8 +122,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "S076: Wave04 escalated transaction-aware S072 API to Lead (#7451544770), no Lead reply. S078 handler-scope request remains required (#7451452796). Routine Wave04 page handoff #7451795908 acknowledged #7451815802; projection signature requested #7451844711."
     },
-    "current_summary_ar": "عقد Core workflow + UUID v4 integrated؛ A سلّم auth patch 0031ba2c وB راجعه بنجاح مع تصحيح ترتيب صغير قيد التنفيذ من A. Core tests NOT_RUN. Wave04 ستنشر projector/detail-row على main، والصفحة تنتظر commit. C سلّم S080 store patch محلياً للمراجعة. لا مرحلة جديدة مكتملة.",
-    "next_step_ar": "استلام تصحيح A ثم مراجعته ودمجه على main؛ مراجعة/دمج projector Wave04 عند وصول commit ثم استكمال صفحة S084 handoff. مواصلة طلب S072 API وS078 handler القرار؛ لا اختبارات تشغيل.",
+    "current_summary_ar": "S076 Core + UUID v4 contract integrated؛ native auth patch 7b59421c محلي بعد مراجعة B الأولى، وB يتحقق من إصلاح ترتيب auth. S076 لا يزال ناقص action graph/S072/store. Page handoff ينتظر projector Wave04 على main. C S080 source لا يزال بانتظار مراجعة المنسق. اختبارات NOT_RUN.",
+    "next_step_ar": "استكمال مراجعة B لتصحيح auth، ثم دمج الملفات الثلاثة من 7b59421c على fresh main؛ بعدها متابعة action metadata وS072. دمج projector فقط بعد وصول commit Wave04. لا تشغيل اختبارات.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -171,7 +171,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T07:16:32+02:00",
+      "checked_at": "2026-12-06T07:17:36+02:00",
       "open_requests": [
         {
           "id": "W03-S084-PROJECTION-SIGNATURE-040",
@@ -721,8 +721,8 @@
     {
       "stage_id": "076",
       "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T07:16:32+02:00",
-      "detail": "Core contract at bb38d932; native auth patch 0031ba2c is independently reviewed. A is making a small ordering correction from B review before coordinator integration. Action metadata/action/condition adapters and S072 executor contract remain incomplete. Tests NOT_RUN."
+      "updated_at": "2026-12-06T07:17:36+02:00",
+      "detail": "Core workflow contract integrated; native authorization fixes delivered locally in 0031ba2c plus 7b59421c ordering correction. Independent review 052 active. Action metadata/action/condition adapters, Store migration/composition and exact S072 executor contract remain incomplete. Tests NOT_RUN."
     },
     {
       "stage_id": "077",
@@ -2039,8 +2039,8 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T07:16:32+02:00",
-      "base_sha": "dd7e5c3b",
+      "observed_at": "2026-12-06T07:17:36+02:00",
+      "base_sha": "eacaba94",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
         "packages/ventio_native_client/test/application_builder/stage083_report_detail_preview_test.dart"
@@ -2081,8 +2081,8 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T07:16:32+02:00",
-      "base_sha": "f55cc1b4",
+      "observed_at": "2026-12-06T07:17:36+02:00",
+      "base_sha": "eacaba94",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/workflows/local_workflow_repository.dart",
         "packages/ventio_native_client/lib/src/workflows/local_workflow_session_access.dart",
@@ -2121,16 +2121,16 @@
       "delivery_at": "2026-12-06T07:14:15+02:00",
       "review_at": "2026-12-06T07:15:46+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T07:16:32+02:00",
+      "observed_at": "2026-12-06T07:17:36+02:00",
       "base_sha": "27465e631980eb7a180be5f8561b484f219d2240",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/workflows/local_workflow_repository.dart",
         "packages/ventio_native_client/lib/src/workflows/local_workflow_session_access.dart",
         "packages/ventio_native_client/test/workflows/stage076_workflow_runtime_test.dart"
       ],
-      "disposition": "INDEPENDENT_REVIEW_PASSED_PENDING_SMALL_AUTH_ORDER_FIX",
+      "disposition": "REVIEWED_WITH_SMALL_FIX_APPLIED_LOCALLY",
       "task_ar": "إعادة فحص صلاحيات update/read داخل المعاملة في workflow runtime واختبارها مصدرياً، دون لمس store أو UI.",
-      "evidence": "Commit 0031ba2c1c9e4357500d14c23d0ca6233fc3e80a on /workspace/W03-S076-Native-Auth-Harden, based 27465e63; exact assigned 3 paths only; tests NOT_RUN. Independent B review task 050 active. B review 050 passed policy paths; low severity existence leak note sent to A for fix 051."
+      "evidence": "Commit 0031ba2c1c9e4357500d14c23d0ca6233fc3e80a on /workspace/W03-S076-Native-Auth-Harden, based 27465e63; exact assigned 3 paths only; tests NOT_RUN. Independent B review task 050 active. B review 050 passed policy paths; low severity existence leak note sent to A for fix 051. Follow-up fix 7b59421c applied by A after the low-severity review note; final diff under B review 052."
     },
     {
       "task_id": "W03-S076-NATIVE-AUTH-REVIEW-050",
@@ -2142,10 +2142,10 @@
       "delivery_at": "2026-12-06T07:15:46+02:00",
       "review_at": "2026-12-06T07:15:46+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T07:16:32+02:00",
+      "observed_at": "2026-12-06T07:17:36+02:00",
       "base_sha": "0031ba2c1c9e4357500d14c23d0ca6233fc3e80a",
       "owned_paths": [],
-      "disposition": "REVIEW_PASSED_WITH_LOW_SEVERITY_ORDERING_NOTE",
+      "disposition": "REVIEW_PASSED_LOW_SEVERITY_NOTE_FIXED_IN_7B59421C",
       "task_ar": "مراجعة مستقلة لhardening الصلاحيات في workflow repository وsession access واختبارات S076-NATIVE04/05؛ بلا تعديل أو تشغيل.",
       "evidence": "B read-only review found required permission checks and coverage correct; recommended moving current actor/global update checks before instance lookup to avoid existence oracle; no checks run."
     },
@@ -2156,18 +2156,35 @@
       "agent_id": "/root/wave03_preflight_a",
       "assignment_at": "2026-12-06T07:15:46+02:00",
       "start_at": "2026-12-06T07:16:17+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-06T07:17:08+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T07:16:32+02:00",
+      "observed_at": "2026-12-06T07:17:36+02:00",
       "base_sha": "0031ba2c1c9e4357500d14c23d0ca6233fc3e80a",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/workflows/local_workflow_repository.dart",
         "packages/ventio_native_client/test/workflows/stage076_workflow_runtime_test.dart"
       ],
-      "disposition": "AUTH_ORDER_FIX_IN_PROGRESS",
+      "disposition": "LOCAL_SOURCE_DELIVERED_WAITING_FOR_REVIEW",
       "task_ar": "ترتيب فحوص session/update قبل قراءة instance ومنع اختلاف أخطاء يكشف وجود instanceId.",
-      "evidence": "Follow-up from B independent review 050; no checks and no push."
+      "evidence": "Commit 7b59421c362a82109e189a620e195dc8a74360f3 based on 0031ba2c; only repository and runtime test changed; tests NOT_RUN. B review 052 active."
+    },
+    {
+      "task_id": "W03-S076-NATIVE-AUTH-FIX-REVIEW-052",
+      "attempt": 1,
+      "stage_id": "076",
+      "agent_id": "/root/wave03_preflight_b",
+      "assignment_at": "2026-12-06T07:17:36+02:00",
+      "start_at": "2026-12-06T07:17:36+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:17:36+02:00",
+      "base_sha": "7b59421c362a82109e189a620e195dc8a74360f3",
+      "owned_paths": [],
+      "disposition": "READ_ONLY_REVIEW_IN_PROGRESS",
+      "task_ar": "مراجعة التحقق قبل lookup واختبار NATIVE04 المحدث فقط؛ لا تعديل أو تشغيل.",
+      "evidence": "Follow-up after B review 050; A fix 051, no product checks."
     }
   ],
   "stage_times": {},
