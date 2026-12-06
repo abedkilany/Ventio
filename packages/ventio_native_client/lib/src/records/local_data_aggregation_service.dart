@@ -47,10 +47,16 @@ class LocalResolvedAggregateMetadata {
   LocalResolvedAggregateMetadata({
     required this.schema,
     required Iterable<LocalAggregateSourceBinding> sources,
-  }) : sources = List.unmodifiable(sources);
+    Map<String, String> tablesByModuleAndDocType = const <String, String>{},
+    Map<String, String> installedModuleVersions = const <String, String>{},
+  }) : sources = List.unmodifiable(sources),
+       tablesByModuleAndDocType = Map.unmodifiable(tablesByModuleAndDocType),
+       installedModuleVersions = Map.unmodifiable(installedModuleVersions);
 
   final AggregateSchema schema;
   final List<LocalAggregateSourceBinding> sources;
+  final Map<String, String> tablesByModuleAndDocType;
+  final Map<String, String> installedModuleVersions;
 }
 
 /// Resolves an aggregate request against active, trusted extension metadata.
@@ -62,6 +68,16 @@ abstract interface class LocalAggregateMetadataPort {
     required String docTypeName,
     required RecordScope scope,
     required AggregateQueryPlan plan,
+  });
+}
+
+abstract interface class LocalReportAggregateMetadataPort {
+  Future<LocalResolvedAggregateMetadata> resolveReport({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    required AggregateQueryPlan plan,
+    required ReportDefinition report,
   });
 }
 
@@ -102,16 +118,41 @@ class LocalDataAggregationService {
     required String docTypeName,
     required RecordScope scope,
     required AggregateQueryPlan plan,
+    ReportDefinition? report,
     int maxRows = maxLocalAggregateRows,
     int maxGroups = maxAggregateOutputGroups,
   }) async {
     _validateLocalLimits(maxRows, maxGroups);
-    final resolved = await _metadata.resolve(
-      moduleId: moduleId,
-      docTypeName: docTypeName,
-      scope: scope,
-      plan: plan,
-    );
+    final LocalResolvedAggregateMetadata resolved;
+    if (report == null) {
+      resolved = await _metadata.resolve(
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        scope: scope,
+        plan: plan,
+      );
+    } else {
+      final metadata = _metadata;
+      if (metadata is! LocalReportAggregateMetadataPort) {
+        throw const ContractError(
+          'INVALID_AGGREGATE',
+          'Report relationships require trusted report metadata.',
+        );
+      }
+      resolved = await metadata.resolveReport(
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        scope: scope,
+        plan: plan,
+        report: report,
+      );
+      report.validateRelationshipSchema(
+        schema: resolved.schema,
+        plan: plan,
+        tablesByModuleAndDocType: resolved.tablesByModuleAndDocType,
+        installedDependencyVersions: resolved.installedModuleVersions,
+      );
+    }
     final schema = resolved.schema;
     final sourceList = resolved.sources;
     final byTable = {for (final source in sourceList) source.tableName: source};
@@ -246,6 +287,25 @@ class LocalDataAggregationService {
       allowedRowIds[tableName] = rows.map((row) => row.id).toSet();
       readableFields[tableName] = needed;
     }
+    if (report != null) {
+      final metadata = _metadata as LocalReportAggregateMetadataPort;
+      final current = await metadata.resolveReport(
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        scope: scope,
+        plan: plan,
+        report: report,
+      );
+      if (!_sameStringMap(
+        resolved.installedModuleVersions,
+        current.installedModuleVersions,
+      )) {
+        throw const ContractError(
+          'INVALID_AGGREGATE',
+          'A report dependency changed while authorized rows were read.',
+        );
+      }
+    }
     return _executor.execute(
       schema: schema,
       plan: plan,
@@ -257,6 +317,12 @@ class LocalDataAggregationService {
       limits: AggregateExecutionLimits(maxRows: maxRows, maxGroups: maxGroups),
     );
   }
+
+  static bool _sameStringMap(
+    Map<String, String> left,
+    Map<String, String> right,
+  ) => left.length == right.length &&
+      left.entries.every((entry) => right[entry.key] == entry.value);
 
   /// Reads the detail projection declared by a ReportDefinition resolved from
   /// the current active installed bundle. The store applies row access before
@@ -275,6 +341,8 @@ class LocalDataAggregationService {
     final filters = report.filterFields;
     final sortField = report.sortBy;
     if (report.reportType != 'detail' ||
+        report.relationshipJoinPath.isNotEmpty ||
+        report.relationshipJoins.isNotEmpty ||
         report.docType != docTypeName ||
         report.groupBy != null ||
         report.aggregates.isNotEmpty ||

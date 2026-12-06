@@ -85,16 +85,6 @@ class LocalSampleReportService {
     final matches = bundle.reports.where((report) => report.id == reportId);
     if (matches.length != 1) throw _denied();
     final report = matches.single;
-    if (report.relationshipJoins.any(
-      (join) =>
-          join.fromModuleId != moduleId || join.toModuleId != moduleId,
-    )) {
-      // The installed dependency/version check below is necessary, but the
-      // aggregate schema resolver has no cross-module source bindings yet.
-      // Reject both detail and summary execution until it can authorize every
-      // joined module and field on the same bounded query path.
-      throw _denied();
-    }
     final definition = bundle.docTypes.where(
       (type) => type.name == report.docType,
     );
@@ -219,6 +209,7 @@ class LocalSampleReportService {
         docTypeName: report.docType,
         scope: scope,
         plan: plan,
+        report: report,
         maxRows: _maximumRows - 1,
       );
     } on ContractError {

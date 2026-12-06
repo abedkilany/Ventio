@@ -6008,9 +6008,9 @@ final class _LocalAggregateFieldAuthorizationAdapter
   }
 }
 
-/// Resolves same-module join edges only from the active installed metadata.
+/// Resolves aggregate sources from active installed metadata and dependencies.
 final class _LocalAggregateMetadataAdapter
-    implements LocalAggregateMetadataPort {
+    implements LocalAggregateMetadataPort, LocalReportAggregateMetadataPort {
   const _LocalAggregateMetadataAdapter(this._store);
 
   final LocalExtensionStore _store;
@@ -6021,6 +6021,34 @@ final class _LocalAggregateMetadataAdapter
     required String docTypeName,
     required RecordScope scope,
     required AggregateQueryPlan plan,
+  }) => _resolve(
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    scope: scope,
+    plan: plan,
+  );
+
+  @override
+  Future<LocalResolvedAggregateMetadata> resolveReport({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    required AggregateQueryPlan plan,
+    required ReportDefinition report,
+  }) => _resolve(
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    scope: scope,
+    plan: plan,
+    report: report,
+  );
+
+  Future<LocalResolvedAggregateMetadata> _resolve({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    required AggregateQueryPlan plan,
+    ReportDefinition? report,
   }) async {
     _store._ensureOpen();
     scope.validate();
@@ -6044,46 +6072,149 @@ final class _LocalAggregateMetadataAdapter
         'Aggregate source metadata is unavailable.',
       );
     }
+    final installedModuleVersions = <String, String>{moduleId: bundle.version};
+    final dependencyDocTypes = <String, Set<String>>{};
+    final dependencyBundles = <String, ExtensionBundle>{};
+    final referencedModules = <String, Set<String>>{};
+    if (report != null) {
+      final installedReports = bundle.reports
+          .where((item) => item.id == report.id)
+          .toList(growable: false);
+      if (report.moduleId != moduleId ||
+          report.docType != docTypeName ||
+          installedReports.length != 1 ||
+          canonicalJson(installedReports.single.toJson()) !=
+              canonicalJson(report.toJson())) {
+        throw const ContractError(
+          'INVALID_AGGREGATE',
+          'The report is not the exact active installed definition.',
+        );
+      }
+      for (final join in report.relationshipJoins) {
+        for (final endpoint in [
+          (join.fromModuleId, join.fromDocType),
+          (join.toModuleId, join.toDocType),
+        ]) {
+          referencedModules.putIfAbsent(endpoint.$1, () => <String>{})
+            ..add(endpoint.$2);
+        }
+      }
+      final externalModules = referencedModules.keys
+          .where((id) => id != moduleId)
+          .toList()
+        ..sort();
+      for (final dependencyId in externalModules) {
+        final minimum = report.dependencyVersions[dependencyId];
+        if (minimum == null ||
+            bundle.dependencyVersions[dependencyId] != minimum ||
+            !bundle.manifest.dependencies.contains(dependencyId)) {
+          throw const ContractError(
+            'INVALID_AGGREGATE',
+            'A report relationship is outside its declared package dependencies.',
+          );
+        }
+        final dependency = await _store.getExtension(dependencyId);
+        if (dependency == null ||
+            !dependency.isInstalled ||
+            dependency.state != ExtensionState.active) {
+          throw const ContractError(
+            'INVALID_AGGREGATE',
+            'A report relationship dependency is not active.',
+          );
+        }
+        final dependencyBundle = await _store.readInstalledBundle(dependencyId);
+        if (dependencyBundle.moduleId != dependencyId ||
+            dependencyBundle.version != dependency.version ||
+            compareSemver(dependencyBundle.version, minimum) < 0) {
+          throw const ContractError(
+            'INVALID_AGGREGATE',
+            'A report relationship dependency version is incompatible.',
+          );
+        }
+        final referencedTypes = referencedModules[dependencyId]!;
+        if (referencedTypes.any(
+          (name) => !dependencyBundle.manifest.docTypes.contains(name),
+        )) {
+          throw const ContractError(
+            'INVALID_AGGREGATE',
+            'A report relationship DocType is not declared by its dependency.',
+          );
+        }
+        dependencyDocTypes[dependencyId] = referencedTypes;
+        dependencyBundles[dependencyId] = dependencyBundle;
+        installedModuleVersions[dependencyId] = dependencyBundle.version;
+      }
+    }
+    final packages = <String, ExtensionBundle>{
+      moduleId: bundle,
+      ...dependencyBundles,
+    };
+    final requested = <String, Set<String>>{
+      moduleId: report == null
+          ? bundle.docTypes.map((item) => item.name).toSet()
+          : <String>{
+              docTypeName,
+              for (final join in report.relationshipJoins)
+                if (join.fromModuleId == moduleId) join.fromDocType,
+              for (final join in report.relationshipJoins)
+                if (join.toModuleId == moduleId) join.toDocType,
+            },
+      ...dependencyDocTypes,
+    };
     final definitions = await _store._transactions.withDatabaseExecutor(
       (executor) async {
         final loaded = <DocTypeDefinition>[];
-        for (final declared in bundle.docTypes) {
-          final definition = DocTypeDefinition.fromJson(
-            await _store._schema.loadActiveDocType(
-              executor,
-              moduleId,
-              declared.name,
-            ),
-          );
-          if (definition.moduleId != moduleId ||
-              definition.name != declared.name) {
-            throw const ContractError(
-              'INVALID_AGGREGATE',
-              'Aggregate source metadata is unavailable.',
+        for (final entry in requested.entries) {
+          final package = packages[entry.key]!;
+          for (final name in entry.value) {
+            final declared = package.docTypes
+                .where((item) => item.name == name)
+                .toList(growable: false);
+            if (declared.length != 1 ||
+                !package.manifest.docTypes.contains(name)) {
+              throw const ContractError(
+                'INVALID_AGGREGATE',
+                'A report relationship DocType is not declared by its package.',
+              );
+            }
+            final definition = DocTypeDefinition.fromJson(
+              await _store._schema.loadActiveDocType(executor, entry.key, name),
             );
+            if (definition.moduleId != entry.key || definition.name != name ||
+                canonicalJson(definition.toJson()) !=
+                    canonicalJson(declared.single.toJson())) {
+              throw const ContractError(
+                'INVALID_AGGREGATE',
+                'Active DocType metadata does not match its installed package.',
+              );
+            }
+            loaded.add(definition);
           }
-          loaded.add(definition);
         }
         return loaded;
       },
     );
-    final definitionsByName = {
-      for (final definition in definitions) definition.name: definition,
+    final definitionsByEndpoint = {
+      for (final definition in definitions)
+        '${definition.moduleId}/${definition.name}': definition,
     };
-    if (definitionsByName.length != definitions.length ||
-        !definitionsByName.containsKey(docTypeName)) {
+    if (definitionsByEndpoint.length != definitions.length ||
+        !definitionsByEndpoint.containsKey('$moduleId/$docTypeName')) {
       throw const ContractError(
         'INVALID_AGGREGATE',
         'Aggregate source metadata is unavailable.',
       );
     }
-    final tableByDocType = <String, String>{};
+    final tableByEndpoint = <String, String>{};
     final tableDefinitions = <AggregateTableDefinition>[];
-    final fieldNamesByDocType = <String, Map<String, String>>{};
+    final fieldNamesByEndpoint = <String, Map<String, String>>{};
     for (final definition in definitions) {
-      final tableName = _aggregateTableName(definition.name);
+      final endpoint = '${definition.moduleId}/${definition.name}';
+      final tableName = definition.moduleId == moduleId
+          ? _aggregateTableName(definition.name)
+          : 'dep_${sha256.convert(utf8.encode(endpoint)).toString().substring(0, 24)}';
       if (!RegExp(r'^[a-z][a-z0-9_]{0,63}$').hasMatch(tableName) ||
-          tableByDocType.values.contains(tableName)) {
+          tableByEndpoint.values.contains(tableName)) {
         throw const ContractError(
           'INVALID_AGGREGATE',
           'Active DocType names collide in the aggregate schema.',
@@ -6114,14 +6245,14 @@ final class _LocalAggregateMetadataAdapter
         fieldNames[aggregateName] = field.name;
       }
       if (fields.isEmpty) continue;
-      tableByDocType[definition.name] = tableName;
+      tableByEndpoint[endpoint] = tableName;
       tableDefinitions.add(AggregateTableDefinition(
         name: tableName,
         fields: fields,
       ));
-      fieldNamesByDocType[definition.name] = fieldNames;
+      fieldNamesByEndpoint[endpoint] = fieldNames;
     }
-    final sourceTable = tableByDocType[docTypeName];
+    final sourceTable = tableByEndpoint['$moduleId/$docTypeName'];
     if (sourceTable == null || plan.sourceTable != sourceTable) {
       throw const ContractError(
         'INVALID_AGGREGATE',
@@ -6129,46 +6260,81 @@ final class _LocalAggregateMetadataAdapter
       );
     }
     final joins = <AggregateJoinDefinition>[];
-    for (final definition in definitions) {
-      final fromTable = tableByDocType[definition.name];
-      final fromFields = fieldNamesByDocType[definition.name];
-      if (fromTable == null || fromFields == null) continue;
-      for (final field in definition.fields.where(
-        (field) => field.type == 'reference' && field.referenceTo != null,
-      )) {
-        final targetModuleId = field.referenceModuleId ?? moduleId;
-        final targetTable = tableByDocType[field.referenceTo];
-        if (targetModuleId != moduleId || targetTable == null) continue;
-        final digest = sha256
-            .convert(utf8.encode(
-              '${definition.name}.${field.name}->${field.referenceTo}',
-            ))
-            .toString();
-        final fromField = _aggregateFieldName(field.name);
-        if (!fromFields.containsKey(fromField)) continue;
+    if (report != null) {
+      for (final binding in report.relationshipJoins) {
+        final fromEndpoint = '${binding.fromModuleId}/${binding.fromDocType}';
+        final toEndpoint = '${binding.toModuleId}/${binding.toDocType}';
+        final fromTable = tableByEndpoint[fromEndpoint];
+        final toTable = tableByEndpoint[toEndpoint];
+        final fromFields = fieldNamesByEndpoint[fromEndpoint];
+        final toFields = fieldNamesByEndpoint[toEndpoint];
+        final fromField = _aggregateFieldName(binding.fromField);
+        final toField = binding.toField == aggregateRecordIdJoinKey
+            ? aggregateRecordIdJoinKey
+            : _aggregateFieldName(binding.toField);
+        if (fromTable == null || toTable == null || fromFields == null ||
+            toFields == null || !fromFields.containsKey(fromField) ||
+            (toField != aggregateRecordIdJoinKey && !toFields.containsKey(toField))) {
+          throw const ContractError(
+            'INVALID_AGGREGATE',
+            'A report relationship field is not present in the trusted schema.',
+          );
+        }
         joins.add(AggregateJoinDefinition(
-          id: 'ref_${digest.substring(0, 32)}',
+          id: binding.id,
           fromTable: fromTable,
           fromField: fromField,
-          toTable: targetTable,
-          toField: aggregateRecordIdJoinKey,
+          toTable: toTable,
+          toField: toField,
           maxMatches: 1,
         ));
+      }
+    } else {
+      for (final definition in definitions) {
+        final endpoint = '${definition.moduleId}/${definition.name}';
+        final fromTable = tableByEndpoint[endpoint];
+        final fromFields = fieldNamesByEndpoint[endpoint];
+        if (fromTable == null || fromFields == null) continue;
+        for (final field in definition.fields.where(
+          (field) => field.type == 'reference' && field.referenceTo != null,
+        )) {
+          final targetModuleId = field.referenceModuleId ?? definition.moduleId!;
+          final targetEndpoint = '$targetModuleId/${field.referenceTo}';
+          final targetTable = tableByEndpoint[targetEndpoint];
+          if (targetTable == null) continue;
+          final digest = sha256
+              .convert(utf8.encode(
+                '$endpoint.${field.name}->${field.referenceTo}',
+              ))
+              .toString();
+          final fromField = _aggregateFieldName(field.name);
+          if (!fromFields.containsKey(fromField)) continue;
+          joins.add(AggregateJoinDefinition(
+            id: 'ref_${digest.substring(0, 32)}',
+            fromTable: fromTable,
+            fromField: fromField,
+            toTable: targetTable,
+            toField: aggregateRecordIdJoinKey,
+            maxMatches: 1,
+          ));
+        }
       }
     }
     return LocalResolvedAggregateMetadata(
       schema: AggregateSchema(tables: tableDefinitions, joins: joins),
       sources: [
         for (final definition in definitions)
-          if (tableByDocType[definition.name] case final tableName?)
+          if (tableByEndpoint['${definition.moduleId}/${definition.name}'] case final tableName?)
             LocalAggregateSourceBinding(
               tableName: tableName,
-              moduleId: moduleId,
+              moduleId: definition.moduleId!,
               docTypeName: definition.name,
               scope: scope,
-              fieldNames: fieldNamesByDocType[definition.name]!,
+              fieldNames: fieldNamesByEndpoint['${definition.moduleId}/${definition.name}']!,
             ),
       ],
+      tablesByModuleAndDocType: tableByEndpoint,
+      installedModuleVersions: installedModuleVersions,
     );
   }
 

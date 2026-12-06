@@ -330,7 +330,7 @@ void main() {
     );
   });
 
-  test('S085-RUNTIME-02 unresolved cross-application join metadata fails closed', () async {
+  test('S085-RUNTIME-02 resolves declared cross-application joins', () async {
     final directory = await Directory.systemTemp.createTemp('s085-join-');
     final store = await LocalExtensionStore.open(
       factory: databaseFactoryFfi,
@@ -355,28 +355,33 @@ void main() {
     expect(target, isNotNull);
     expect(target!.isInstalled, isTrue);
 
-    final reports = LocalSampleReportService(store);
-    await expectLater(
-      reports.run(
-        moduleId: w2Module,
-        reportId: 'asset_external_summary',
-        scope: const RecordScope(
-          organizationId: 'org-s085-join',
-          companyId: 'co-s085-join',
-          branchId: 'branch-s085-join',
-        ),
-      ),
-      throwsA(
-        isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_REPORT_UNAVAILABLE',
-        ),
-      ),
+    const scope = RecordScope(
+      organizationId: 'org-s085-join',
+      companyId: 'co-s085-join',
+      branchId: 'branch-s085-join',
     );
-    // The current installed-metadata adapter resolves same-module joins only.
-    // Keep this fail-closed until Wave03's released adapter path gains the
-    // cross-application schema handoff; the report service must not synthesize
-    // a second join schema or read through an unresolved target.
+    final targetRecord = await store.createRecord(
+      moduleId: _targetModule,
+      docTypeName: 'TargetRecord',
+      scope: scope,
+      values: {'name': 'Authorized target'},
+      recordId: 's085_target_record',
+    );
+    await store.createRecord(
+      moduleId: w2Module,
+      docTypeName: 'Asset',
+      scope: scope,
+      values: {'name': 'Linked asset', 'linked_record': targetRecord.recordId},
+      recordId: 's085_linked_asset',
+    );
+
+    final reports = LocalSampleReportService(store);
+    final joined = await reports.run(
+      moduleId: w2Module,
+      reportId: 'asset_external_summary',
+      scope: scope,
+    );
+    expect(joined.rowCount, 1);
+    expect(joined.groups.single.aggregates, {'count': 1});
   });
 }
