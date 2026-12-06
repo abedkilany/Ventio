@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T07:49:24+02:00",
+  "updated_at": "2026-12-06T07:51:22+02:00",
   "candidate": {
     "sha": "cbfb6b25a6604216d6cd64d6dd47727c259ff202",
     "tree": "2ad6dac9a22ab3e4664a15923407484447e93788"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:49:24+02:00",
+    "as_of": "2026-12-06T07:51:22+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T06:53:53+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:49:24+02:00",
-      "latest_progress": "راجعت A مرجع actionGraph والاختبارات؛ أُدمج commit 5b0e7e5 الخاص بالمصدر وaaf484b الذي يضيف CORE06 على أحدث main، مع تسجيل source-ref NOT_RUN. Core فقط؛ native action execution ما زال محجوباً بقرار S072. اختبارات الصفحة الحالية أضيف لها boolean/AggregateDecimal ولم تُشغّل.",
+      "observed_at": "2026-12-06T07:51:22+02:00",
+      "latest_progress": "C أضاف 0e9b0431 لاختبار source محلي S080 لإزالة row policy وسحب records.read لسجلي record/workflow؛ اختبارات غير مشغلة، والاختبار غير قابل للإدماج قبل baseline. B تعمل على trusted policy fix S077. A تراجع page diff الأخير بما فيه PAGE04. C بدأت مراجعة إضافية لمسودة task repository/service S080.",
       "task_ar": "مراجعة projection المعتمد ثم تمرير filters المعلنة وعرض detail/summary عبر read mask الحالي، وإضافة regressions للصفحة.",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
@@ -49,19 +49,19 @@
         "slot": 1,
         "id": "/root/wave03_preflight_a",
         "status": "ACTIVE",
-        "task_id": "W03-S078-QUEUE-REVIEW-062",
+        "task_id": "W03-S083-PAGE-FINAL-REVIEW-064",
         "attempt": 1,
-        "stage": "078",
-        "started_at": "2026-12-06T07:47:02+02:00",
+        "stage": "083",
+        "started_at": "2026-12-06T07:50:47+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:47:10+02:00",
+        "observed_at": "2026-12-06T07:51:22+02:00",
         "task_ar": "نقل فحوص الهوية والصلاحية العامة قبل استعلام instance لتقليل إفشاء وجود المعرف؛ بلا تشغيل.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "بدأ مراجعة read-only لـqueue/worker c27e77c3 وhandler injection 28d8da9f، لا تشغيل.",
+        "latest_progress": "بدأت مراجعة read-only للصفحة والاختبار مع PAGE04 مقابل projection f7c5c6b9، بلا checks.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T07:32:19+02:00",
         "delivery_sha": "82c8cebd8a71ae7e8eeb35ab04ab657a8491d4b7"
@@ -69,18 +69,18 @@
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W03-S077-TRUSTED-POLICY-FIX-061",
         "attempt": 1,
         "stage": "077",
-        "started_at": null,
+        "started_at": "2026-12-06T07:47:16+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:47:10+02:00",
+        "observed_at": "2026-12-06T07:51:22+02:00",
         "task_ar": "مراجعة مستقلة لمسودة page/projector والاختبارات المصدرية دون تشغيل.",
-        "latest_progress": "انتهت مراجعة 058 07:45:27؛ وجدت caller-controlled WorkflowApprovalPolicy يسمح self-approval إذا maker له دور approver، وS076 approval/transition غير ذري. كلّفتها بمحاولة تصحيح آمن مع tests أو تحديد contract gate؛ بانتظار start.",
+        "latest_progress": "بدأت فحص سياسة approval trusted في المسودة ثم تصحيح آمن واختبار maker-as-approver إن أمكن، لا push/فحوص.",
         "owned_paths": [
           "packages/ventio_core/test/stage077_approval_policy_test.dart"
         ],
@@ -91,7 +91,7 @@
         "slot": 3,
         "id": "/root/wave03_preflight_c",
         "status": "WAITING",
-        "task_id": "W03-S080-ROW-AUTH-TEST-063",
+        "task_id": "W03-S080-SOURCE-REVIEW-065",
         "attempt": 1,
         "stage": "080",
         "started_at": null,
@@ -99,8 +99,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:47:10+02:00",
-        "latest_progress": "انتهت مراجعة 060 07:45:56؛ fixes S079 في المسودة سليمة، لكن baseline غير موجود على main وS078 يمنع التسجيل. كُلّفت باختبار row authorization عبر store.tasks إن سمحت API الحالية، وإلا تقرير dependency.",
+        "observed_at": "2026-12-06T07:51:22+02:00",
+        "latest_progress": "أكملت 063 عند 07:50:27؛ أُسندت مراجعة read-only لمسودة task repo/service df7a86d2 بانتظار start.",
         "task_ar": "كتابة تصحيح adapter الإنتاجي واختبار LocalExtensionStore.tasks على المسارين المحجوزين؛ workflow target يعتمد S076.",
         "worktree": "/workspace/w03-s080-s081",
         "branch": "wave03-s080-s081",
@@ -119,8 +119,8 @@
       "requested_at": "2026-12-06T07:40:28+02:00",
       "message_ar": "حدّثت Lead في issue #41 comments 7452448069 و7452449021 بطلب تحديد مسار/مالك transaction-aware S072 لـS076، وحسم ما إذا كان handler injection كافياً لـS078 أو تحديد نوع job محلي محدد. القرار يحدد إكمال S076/S077 وS078–S081."
     },
-    "current_summary_ar": "على main الحالي تم إدماج مراجع actionGraph واختبار legacy/partial pair لـS076 بعد مراجعة A؛ candidate محدّث ومسجل في test inventory بنتيجة NOT_RUN. لا تزال مراحل S082/S083 وحدها مسجلة (2/8 Wave03، 77/99 إجمالي، قبول 55/99). S076 native action/S072، S077 trusted approval، وS078 handler scope تمنع اكتمال بقية المراحل.",
-    "next_step_ar": "مواصلة إكمال source S076 ضمن المسارات المتاحة، معالجة review blockers في S077 دون فرض policy، وإكمال مراجعة S078/S080. إكمال handoff page مع test coverage المطلوبة. لا تتجاوز owner decisions ولا تسجل stage delivery قبل كامل الاعتماديات.",
+    "current_summary_ar": "main 2a08b4f2، registry 24؛ المنجز 2/8 Wave03 (S082/S083 فقط)، 77/99 إجمالياً، 55/99 accepted. S076 action metadata/legacy tests الآن مدمجة جزئياً، لكن التنفيذ يحتاج قرار S072. S077 policy fix قيد المحاولة. S078 لا migration/auth/real handler بعد، وهو prerequisite لـS079–S081. S080 تستمر اختبارات المصدر محلياً فقط.",
+    "next_step_ar": "انتظار/مراجعة تسليمات A/B/C ثم إدماج فقط ما له قاعدة API واعتماديات صحيحة؛ إكمال page handoff بعد مراجعة A. حسم S072 وS078 عند Lead قائم دون رد. لا تسليم مبكر، ولا تشغيل اختبارات/build/analyzer/formatter.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -168,7 +168,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T07:49:24+02:00",
+      "checked_at": "2026-12-06T07:51:22+02:00",
       "open_requests": [
         {
           "id": "W03-S084-PROJECTION-SIGNATURE-040",
@@ -756,8 +756,8 @@
     {
       "stage_id": "077",
       "status": "BLOCKED",
-      "updated_at": "2026-12-06T07:47:10+02:00",
-      "detail": "Read-only review of S077 draft found caller-controlled approval policy can bypass self-approval when maker has approver role; approval not atomic with S076 transition and current actor/audit failure coverage gaps. Fix task queued. Delivery blocked on S076; tests NOT_RUN."
+      "updated_at": "2026-12-06T07:51:22+02:00",
+      "detail": "S077 draft reviewed: caller-controlled WorkflowApprovalPolicy can bypass separation when maker has approver role; approval and S076 transition not atomic. B is assigned trusted-policy fix and regression, only in isolated candidate; tests NOT_RUN. Stage blocked on S076."
     },
     {
       "stage_id": "078",
@@ -774,8 +774,8 @@
     {
       "stage_id": "080",
       "status": "BLOCKED",
-      "updated_at": "2026-12-06T06:48:44+02:00",
-      "detail": "C locally delivered production ACL fix plus LocalExtensionStore.tasks record/workflow integration test in 6912cbaf on draft afceb0ab. Coordinator review pending. Hard S076/S078 prerequisites remain unmet; tests NOT_RUN."
+      "updated_at": "2026-12-06T07:51:22+02:00",
+      "detail": "C local test commit 0e9b0431 covers row policy removal and records.read revocation for record/workflow targets via LocalExtensionStore; tests NOT_RUN. Current main does not contain task repository/store API baseline, and hard S076/S078 prerequisites still block integration/delivery."
     },
     {
       "stage_id": "081",
@@ -792,8 +792,8 @@
     {
       "stage_id": "083",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T06:20:56+02:00",
-      "detail": "Canonical registry event 24 (W03-S083-DELIVERY-001) records implementation delivery on main at source candidate 9783d41e/tree 2273b85c; source review reconciled, central acceptance remains 55/99. Product checks NOT_RUN."
+      "updated_at": "2026-12-06T07:51:22+02:00",
+      "detail": "S083 delivery is canonical event 24. Separate Wave04 page handoff remains local/uncommitted; filter typing/display and security regressions authored including invalid precision/cancel, bool and AggregateDecimal; A final source review active. No S084 stage credit; tests NOT_RUN."
     }
   ],
   "tasks": [
@@ -2312,7 +2312,7 @@
       "delivery_at": "2026-12-06T07:44:05+02:00",
       "review_at": null,
       "integration_at": "2026-12-06T07:49:24+02:00",
-      "observed_at": "2026-12-06T07:49:24+02:00",
+      "observed_at": "2026-12-06T07:51:22+02:00",
       "base_sha": "8af951f65aeecf127bc19e02152394b53a23027b",
       "owned_paths": [
         "packages/ventio_core/test/stage076_workflow_contract_test.dart"
@@ -2385,17 +2385,17 @@
       "stage_id": "077",
       "agent_id": "/root/wave03_preflight_b",
       "assignment_at": null,
-      "start_at": null,
+      "start_at": "2026-12-06T07:47:16+02:00",
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T07:47:10+02:00",
+      "observed_at": "2026-12-06T07:51:22+02:00",
       "base_sha": "0ab1cb457943d48cfdc2ee24cb0c72bb634f9def",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/workflows/local_workflow_approval_repository.dart",
         "packages/ventio_native_client/test/workflows/stage077_workflow_approvals_test.dart"
       ],
-      "disposition": "WAITING_FOR_AGENT_START",
+      "disposition": "IMPLEMENTING_TRUSTED_POLICY_FIX_LOCAL",
       "task_ar": "محاولة ربط سياسة الموافقة الموثوقة واختبار maker-as-approver؛ لا تغيير غير آمن."
     },
     {
@@ -2405,16 +2405,35 @@
       "agent_id": "/root/wave03_preflight_c",
       "assignment_at": null,
       "start_at": null,
-      "delivery_at": null,
-      "review_at": null,
+      "delivery_at": "2026-12-06T07:50:27+02:00",
+      "review_at": "2026-12-06T07:50:27+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T07:47:10+02:00",
+      "observed_at": "2026-12-06T07:51:22+02:00",
       "base_sha": "6912cbaf5a8ec57cdfb5435be1939e2672f48aa0",
       "owned_paths": [
         "packages/ventio_native_client/test/application_manager/stage080_local_task_target_access_integration_test.dart"
       ],
+      "disposition": "LOCAL_SOURCE_DELIVERED_NOT_INTEGRATED",
+      "task_ar": "تغطية row policy/permission revocation لـS080؛ تتوقف إذا لم توفر dependencies الحالية الواجهة.",
+      "delivery_sha": "0e9b0431c79f3004f1d7604dddfae119c258e198",
+      "candidate_tree": "unknown",
+      "evidence": "Added integration source tests for record/workflow target row-policy removal and platform.records.read revocation; authored tests NOT_RUN. Main lacks S080 task/store baseline; cannot integrate standalone."
+    },
+    {
+      "task_id": "W03-S080-SOURCE-REVIEW-065",
+      "attempt": 1,
+      "stage_id": "080",
+      "agent_id": "/root/wave03_preflight_c",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:51:22+02:00",
+      "base_sha": "df7a86d245f460907e61547cd241b6d37a76fb0d",
+      "owned_paths": [],
       "disposition": "WAITING_FOR_AGENT_START",
-      "task_ar": "تغطية row policy/permission revocation لـS080؛ تتوقف إذا لم توفر dependencies الحالية الواجهة."
+      "task_ar": "مراجعة مصدر task repository/service والاعتماديات؛ لا تعديل أو تشغيل."
     }
   ],
   "stage_times": {},
