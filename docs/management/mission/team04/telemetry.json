@@ -11,7 +11,7 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T07:00:08+02:00",
+  "updated_at": "2026-12-06T07:01:22+02:00",
   "candidate": {
     "sha": "1ee24c6efa123b8b77a630572bfdb1f45f238d4b",
     "tree": "2906b38c4429c786705e83608adb0e4062dc102d"
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:00:08+02:00",
+    "as_of": "2026-12-06T07:01:22+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T06:55:20+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:00:08+02:00",
-      "latest_progress": "Fresh main and both team reports/registry re-read. Assigned three isolated follow-ups: S095 safe-text rendering, S098 grant-schema API/tests, S089 cross-platform no-replace publish. Reservations are now on main; no product tests/checks run.",
+      "observed_at": "2026-12-06T07:01:22+02:00",
+      "latest_progress": "Fresh main 52e46774, both team reports and registry revision 24 re-read; issue #41 polled (no Lead decision yet). All three reserved follow-ups have actual starts and are now active on isolated paths. No tests/checks run.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
       "assignment_at": "2026-12-06T06:55:20+02:00"
     },
@@ -45,20 +45,20 @@
       {
         "slot": 1,
         "id": "/root/w04_preflight_s095",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W04-S095-SAFE-TEXT-023",
         "attempt": 1,
         "stage": "095",
         "assignment_at": "2026-12-06T07:00:08+02:00",
-        "started_at": null,
+        "started_at": "2026-12-06T07:01:02+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:00:08+02:00",
+        "observed_at": "2026-12-06T07:01:22+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
         "task_ar": "أضف تغطية تعرض وسوم HTML كنص خامل ولا تنفذها في تعليقات S095؛ لا تشغّل الاختبارات.",
-        "latest_progress": "Reserved on fresh main; awaiting actual worker follow-up start. No checks run.",
+        "latest_progress": "Worker confirmed follow-up start and fresh-main refresh; edits confined to reserved paths.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/application_runtime/local_record_comments_panel.dart",
           "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
@@ -70,20 +70,20 @@
       {
         "slot": 2,
         "id": "/root/w04_preflight_s098",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W04-S098-SCHEMA-023",
         "attempt": 1,
         "stage": "098",
         "assignment_at": "2026-12-06T07:00:08+02:00",
-        "started_at": null,
+        "started_at": "2026-12-06T07:01:06+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:00:08+02:00",
+        "observed_at": "2026-12-06T07:01:22+02:00",
         "worktree": "/workspace/Ventio-W04-s098-grant-boundaries",
         "branch": "wave04-s098-grant-boundaries",
         "task_ar": "أضف منشئ مخطط idempotent قابل للاستدعاء ضمن DatabaseExecutor واختبارات مصدرية للحفظ/الاستعادة؛ لا تلمس واجهة الهوية أو المخزن.",
-        "latest_progress": "Reserved on fresh main; awaiting actual worker follow-up start. No checks run.",
+        "latest_progress": "Worker confirmed follow-up start and fresh-main refresh; edits confined to reserved paths.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
           "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart"
@@ -95,20 +95,20 @@
       {
         "slot": 3,
         "id": "/root/w04_preflight_reports",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W04-S089-CROSSPLATFORM-NOREPLACE-023",
         "attempt": 1,
         "stage": "089",
         "assignment_at": "2026-12-06T07:00:08+02:00",
-        "started_at": null,
+        "started_at": "2026-12-06T07:01:13+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:00:08+02:00",
+        "observed_at": "2026-12-06T07:01:22+02:00",
         "worktree": "/workspace/Ventio-W04-s089-atomic",
         "branch": "wave04-s089-atomic-publish",
         "task_ar": "أكمل النشر الذري دون استبدال على المنصات غير Windows مع معالجة تضارب الوجهة وتنظيف الملف المؤقت واختبارات مصدرية؛ لا تشغّل أي فحص.",
-        "latest_progress": "Reserved on fresh main; awaiting actual worker follow-up start. No checks run.",
+        "latest_progress": "Worker confirmed follow-up start and fresh-main refresh; edits confined to reserved paths.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
           "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
@@ -130,8 +130,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "حجزت على main ثلاث متابعات مستقلة: سلامة عرض تعليقات S095، ومخطط منح S098، والنشر دون استبدال في S089.",
-    "next_step_ar": "بعد تثبيت الحجز، يبدأ العمال على مساراتهم المعزولة؛ مراجعة كل تسليم على main الطازج، مع انتظار S080 وقرار تخصيص الهوية.",
+    "current_summary_ar": "بدأ العمال الثلاثة فعلياً على مسارات S095 وS098 وS089 المحجوزة؛ لم يظهر قرار Lead بعد.",
+    "next_step_ar": "مراجعة التغييرات المحلية دون تشغيل، وتحديث التقرير خلال 180 ثانية؛ متابعة تسليم S080 وقرار مسار الهوية.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -198,7 +198,7 @@
     "observed_at": "2026-12-06T06:49:32+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T07:00:08+02:00",
+      "checked_at": "2026-12-06T07:01:22+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451887178",
       "open_requests": [
         {
@@ -1720,11 +1720,11 @@
       "stage_id": "095",
       "agent_id": "/root/w04_preflight_s095",
       "assignment_at": "2026-12-06T07:00:08+02:00",
-      "start_at": null,
+      "start_at": "2026-12-06T07:01:02+02:00",
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T07:00:08+02:00",
+      "observed_at": "2026-12-06T07:01:22+02:00",
       "base_sha": "66865dfec90bc24db07f1ff415214909446bc7cf",
       "worktree": "/workspace/Ventio-W04-s095-s098",
       "branch": "wave04-s095-s098",
@@ -1732,7 +1732,7 @@
         "packages/ventio_native_client/lib/src/application_runtime/local_record_comments_panel.dart",
         "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
       ],
-      "disposition": "RESERVED_WAITING_FOR_AGENT_START"
+      "disposition": "IMPLEMENTING_RESERVED_FOLLOWUP"
     },
     {
       "task_id": "W04-S098-SCHEMA-023",
@@ -1740,11 +1740,11 @@
       "stage_id": "098",
       "agent_id": "/root/w04_preflight_s098",
       "assignment_at": "2026-12-06T07:00:08+02:00",
-      "start_at": null,
+      "start_at": "2026-12-06T07:01:06+02:00",
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T07:00:08+02:00",
+      "observed_at": "2026-12-06T07:01:22+02:00",
       "base_sha": "66865dfec90bc24db07f1ff415214909446bc7cf",
       "worktree": "/workspace/Ventio-W04-s098-grant-boundaries",
       "branch": "wave04-s098-grant-boundaries",
@@ -1752,7 +1752,7 @@
         "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
         "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart"
       ],
-      "disposition": "RESERVED_WAITING_FOR_AGENT_START"
+      "disposition": "IMPLEMENTING_RESERVED_FOLLOWUP"
     },
     {
       "task_id": "W04-S089-CROSSPLATFORM-NOREPLACE-023",
@@ -1760,11 +1760,11 @@
       "stage_id": "089",
       "agent_id": "/root/w04_preflight_reports",
       "assignment_at": "2026-12-06T07:00:08+02:00",
-      "start_at": null,
+      "start_at": "2026-12-06T07:01:13+02:00",
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T07:00:08+02:00",
+      "observed_at": "2026-12-06T07:01:22+02:00",
       "base_sha": "66865dfec90bc24db07f1ff415214909446bc7cf",
       "worktree": "/workspace/Ventio-W04-s089-atomic",
       "branch": "wave04-s089-atomic-publish",
@@ -1777,7 +1777,7 @@
         "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.cpp",
         "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.h"
       ],
-      "disposition": "RESERVED_WAITING_FOR_AGENT_START"
+      "disposition": "IMPLEMENTING_RESERVED_FOLLOWUP"
     }
   ],
   "stage_times": {
@@ -2084,9 +2084,9 @@
       "category": "D-PAR-005 heartbeat gap",
       "reason": "Successful checkpoint landed after the 180-second maximum while source review and coordination replies were being processed; no coding stop or ownership release inferred.",
       "started_at": "2026-12-06T06:58:20+02:00",
-      "ended_at": "2026-12-06T06:58:33+02:00",
-      "observed_at": "2026-12-06T06:58:29+02:00",
-      "evidence": "Prior checkpoint 645f9efd at 06:55:20+02; successful follow-up push 66865df at 06:58:33+02. No coding stop or ownership release inferred."
+      "ended_at": "2026-12-06T06:59:07+02:00",
+      "observed_at": "2026-12-06T07:01:22+02:00",
+      "evidence": "Previous heartbeat 645f9efd at 06:55:20+02; next successful checkpoint 66865dfe committed at 06:59:07+02. No coding stop or ownership release inferred."
     }
   ],
   "test_source_inventory": {
