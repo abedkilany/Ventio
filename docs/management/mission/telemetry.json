@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T04:21:15+02:00",
+  "updated_at": "2026-12-06T04:22:43+02:00",
   "candidate": {
     "sha": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
     "tree": "0a500688d90a4595153e675cb63ccc3e8499991e"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:21:15+02:00",
+    "as_of": "2026-12-06T04:22:43+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:21:15+02:00",
-      "latest_progress": "Worker A found the newly authored store API migration test constructs schedule firstLocalDateTime using DateTime.now()+days with seconds/microseconds, while scheduler validation requires minute precision. A is completing read-only API review; Coordinator will fix the fixture after review. No checks run.",
+      "observed_at": "2026-12-06T04:22:43+02:00",
+      "latest_progress": "Fresh directives, both team reports, registry and inbox read; no Lead decision yet on S076 transaction-aware S072 execution path. A completed read-only store review, identifying authorization/session check outside queue/schedule data transaction; assigned A a transaction-aware authorization callback in its already-owned queue/scheduler paths. Coordinator will bind store wrappers and fix migration fixture separately.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -62,21 +62,26 @@
       {
         "slot": 1,
         "id": "/root/wave03_preflight_a",
-        "status": "ACTIVE",
-        "task_id": "W03-S078-S079-STORE-MGMT-REVIEW-004",
+        "status": "WAITING",
+        "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
         "attempt": 1,
         "stage": "078",
-        "started_at": "2026-12-06T04:19:55+02:00",
+        "started_at": null,
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:21:15+02:00",
-        "task_ar": "مراجعة واجهات إدارة الوظائف المحلية على المتجر؛ لا تشغّل الاختبارات.",
+        "observed_at": "2026-12-06T04:22:43+02:00",
+        "task_ar": "إضافة تفويض مقيد بمعاملة قاعدة البيانات للطابور والجدولة وإضافة اختبارات مصدرية، دون تشغيلها.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "Found schedule migration fixture with second/microsecond precision rejected by scheduler; completing read-only review, tests NOT_RUN.",
-        "owned_paths": [],
+        "latest_progress": "Assigned transaction-bound queue/schedule authorization callback in exact reserved paths; waiting for start.",
+        "owned_paths": [
+          "packages/ventio_native_client/lib/src/jobs/local_job_queue.dart",
+          "packages/ventio_native_client/lib/src/jobs/local_job_scheduler.dart",
+          "packages/ventio_native_client/test/jobs/stage078_local_job_queue_test.dart",
+          "packages/ventio_native_client/test/jobs/stage079_local_job_scheduler_test.dart"
+        ],
         "delivery_at": null,
         "delivery_sha": null
       },
@@ -135,8 +140,8 @@
       "request_ar": "حسم تخصيص مسار local_record_repository.dart لدعم تشغيل أفعال S072 ذرياً داخل انتقال S076.",
       "message_ar": "المسار محجوز لـWave04/S098. الخياران على issue #41: الانتظار حتى تحريره صراحةً بعد S098، أو تكليف Wave04 بواجهة S072 transaction-aware ضيقة. لا نعدل الملف قبل القرار."
     },
-    "current_summary_ar": "مراجعة A كشفت دقة وقت غير صالحة في اختبار واجهات الجدولة؛ سأصلحها بعد انتهاء المراجعة. الفحوص لم تُشغّل.",
-    "next_step_ar": "إكمال مراجعة واجهات الوظائف وإصلاح fixture الدقائق، مع مراجعة الترتيب الزمني لأسعار العملة.",
+    "current_summary_ar": "مراجعة واجهات الوظائف وجدت سباق صلاحية/جلسة بين الفحص وعملية قاعدة البيانات. أسندت ضمان التفويض داخل معاملة الطابور/الجدولة لمالك تلك الملفات.",
+    "next_step_ar": "تطبيق authorization callback داخل عمليات queue/scheduler، وربطه بالجلسة في المتجر، وتصحيح اختبار الجدولة المحاذي للدقيقة.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -184,7 +189,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:17:32+02:00",
+      "checked_at": "2026-12-06T04:22:43+02:00",
       "open_requests": [
         {
           "id": "W04-S083-001",
@@ -1157,6 +1162,30 @@
       ],
       "claim_ref": "W03-S082-S083-NATIVE-001",
       "disposition": "IMPLEMENTING"
+    },
+    {
+      "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
+      "attempt": 1,
+      "stage_id": "078",
+      "agent_id": "/root/wave03_preflight_a",
+      "assignment_at": "2026-12-06T04:22:43+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T04:22:43+02:00",
+      "base_sha": "1e380a745cce58cd50ef519a2c19fe7ed0d8990a",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/jobs/local_job_queue.dart",
+        "packages/ventio_native_client/lib/src/jobs/local_job_scheduler.dart",
+        "packages/ventio_native_client/test/jobs/stage078_local_job_queue_test.dart",
+        "packages/ventio_native_client/test/jobs/stage079_local_job_scheduler_test.dart"
+      ],
+      "claim_refs": [
+        "W03-S078-S079-001",
+        "W03-S079-001"
+      ],
+      "disposition": "WAITING_FOR_TRANSACTION_BOUND_AUTHORIZATION_FIX"
     }
   ],
   "stage_times": {},
@@ -1694,6 +1723,17 @@
       "paths": [
         "packages/ventio_core/lib/src/data_aggregation.dart",
         "packages/ventio_core/test/stage083_data_aggregation_test.dart"
+      ],
+      "state": "ACTIVE"
+    },
+    {
+      "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
+      "stage_id": "078",
+      "paths": [
+        "packages/ventio_native_client/lib/src/jobs/local_job_queue.dart",
+        "packages/ventio_native_client/lib/src/jobs/local_job_scheduler.dart",
+        "packages/ventio_native_client/test/jobs/stage078_local_job_queue_test.dart",
+        "packages/ventio_native_client/test/jobs/stage079_local_job_scheduler_test.dart"
       ],
       "state": "ACTIVE"
     }
