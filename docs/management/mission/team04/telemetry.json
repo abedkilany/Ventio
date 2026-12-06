@@ -11,7 +11,7 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T02:44:02+02:00",
+  "updated_at": "2026-12-06T02:44:45+02:00",
   "candidate": {
     "sha": "1d0c61fb6398385060b0bef7212369d95b2e7e9e",
     "tree": "e2a3ff89b868a0b252b6fa2119527c0dad648978"
@@ -26,7 +26,7 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T02:44:02+02:00",
+    "as_of": "2026-12-06T02:44:45+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,7 +36,7 @@
       "started_at": "2026-12-06T02:23:58+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T02:44:02+02:00",
+      "observed_at": "2026-12-06T02:44:45+02:00",
       "latest_progress": "D-PAR-001 acknowledged; connected cloud runtime, GitHub read/write and main fetch proven. Three fresh agents returned preflight; local isolated worktrees created from 2c20c035. S095/S098 implementation can start in reserved new files; their existing integration paths are held pending Wave03 ownership clarification. Report track stage-specific work is dependency-gated.",
       "task_ar": "أدير موجة Wave04؛ خصصت ملفات جديدة معزولة للمرحلتين S095 وS098، والتكامل القائم ينتظر توضيح ملكية Wave03."
     },
@@ -44,7 +44,7 @@
       {
         "slot": 1,
         "id": "/root/w04_preflight_s095",
-        "status": "ACTIVE",
+        "status": "DONE",
         "task_id": "W04-S095-001",
         "attempt": 1,
         "stage": "095",
@@ -53,11 +53,11 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T02:32:19+02:00",
+        "observed_at": "2026-12-06T02:44:45+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
-        "task_ar": "بدأ تنفيذ ملفات S095/S098 الجديدة المعزولة؛ التكامل القائم محجوز.",
-        "latest_progress": "Fetched and fast-forwarded the clean worktree to d92be2cf; confirmed all exact path claims and began authoring S095/S098 stage files. Existing integration paths untouched.",
+        "task_ar": "سلّم موديولات واختبارات S095/S098 في commit محلي؛ المراجعة والتكامل لم يكتملَا.",
+        "latest_progress": "Delivered S095/S098 source and test modules in local commit 42bd3190; exact 10 reserved paths only. Commit timestamp 02:43:11+02:00; local review pending; existing store/permission/UI integration blocked.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/records/local_record_comment_models.dart",
           "packages/ventio_native_client/lib/src/records/local_record_comment_repository.dart",
@@ -69,7 +69,8 @@
           "packages/ventio_native_client/lib/src/application_runtime/local_record_sharing_dialog.dart",
           "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
           "packages/ventio_native_client/test/application_runtime/stage098_record_sharing_dialog_test.dart"
-        ]
+        ],
+        "delivery_at": "2026-12-06T02:43:11+02:00"
       },
       {
         "slot": 2,
@@ -125,8 +126,8 @@
       "requested_at": "2026-12-06T02:32:19+02:00",
       "stage_id": "084"
     },
-    "current_summary_ar": "اجتازت مسودة مصدّر S089 المعزولة مراجعة المصدر؛ لم تُدمج ولم تُشغّل اختبارات. يعمل عاملان على S095/S098 وS086/S087.",
-    "next_step_ar": "مراجعة تسليمات S095/S098 وS086/S087 فور اكتمالها، ومتابعة متطلبات S083 والملكية قبل تكامل التقارير.",
+    "current_summary_ar": "وصل مصدر S095/S098 في commit محلي، وتجري مراجعته؛ تسليم S089 روجع معزولاً. لم تُدمج هذه المسودات ولم تُشغّل الاختبارات.",
+    "next_step_ar": "مراجعة S095/S098 وS086/S087، ثم تثبيت طلب ملكية المسارات ودمج المراحل فقط بعد تحقق التبعيات.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -141,7 +142,7 @@
         "disposition": "ACKNOWLEDGED_AND_EXECUTING"
       }
     ],
-    "observation_kind": "COORDINATOR_SOURCE_REVIEW_HEARTBEAT",
+    "observation_kind": "COORDINATOR_DELIVERY_REVIEW_HEARTBEAT",
     "selected_concurrency": 4,
     "observed_at": "2026-12-06T02:32:52+02:00"
   },
@@ -184,15 +185,15 @@
     },
     {
       "stage_id": "095",
-      "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T02:31:18+02:00",
-      "detail": "Authoring in reserved new stage-specific source/test files only; existing store, repository, permission and UI integration awaits shared-path release."
+      "status": "AUDITING",
+      "updated_at": "2026-12-06T02:44:45+02:00",
+      "detail": "Local source/tests authored in reserved stage files (commit 42bd3190, tree 8abdf49); coordinator review pending; integration into existing storage/authorization/UI remains blocked by path ownership."
     },
     {
       "stage_id": "098",
-      "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T02:31:18+02:00",
-      "detail": "Authoring in reserved new stage-specific source/test files only; existing store, repository, permission and UI integration awaits shared-path release."
+      "status": "AUDITING",
+      "updated_at": "2026-12-06T02:44:45+02:00",
+      "detail": "Local source/tests authored in reserved stage files (commit 42bd3190, tree 8abdf49); coordinator review pending; integration into existing storage/authorization/UI remains blocked by path ownership."
     }
   ],
   "tasks": [
@@ -295,10 +296,10 @@
       "agent_id": "/root/w04_preflight_s095",
       "assignment_at": "2026-12-06T02:34:25+02:00",
       "start_at": "2026-12-06T02:31:04+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-06T02:43:11+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T02:34:25+02:00",
+      "observed_at": "2026-12-06T02:44:45+02:00",
       "base_sha": "d92be2cfb28c9c44d792c237cd7f074b8bdca2ef",
       "task_id": "W04-S095-001",
       "stage_id": "095",
@@ -311,17 +312,22 @@
         "packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
         "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart"
       ],
-      "disposition": "IMPLEMENTING_ISOLATED_STAGE_FILES"
+      "disposition": "SOURCE_DELIVERED_LOCAL_REVIEW_PENDING",
+      "delivery_sha": "42bd31902cb62542e3fc10717d9a9201330e2f3c",
+      "delivery_tree": "8abdf4964730bce57b8c1fdf11e0b776446df058",
+      "test_source_path": "packages/ventio_native_client/test/records/stage095_record_comments_test.dart",
+      "test_source_sha": "9dcfbf5f41de430e3bbedae0a8b2ad25ff67ac05",
+      "test_source_ref": "git:42bd31902cb62542e3fc10717d9a9201330e2f3c/packages/ventio_native_client/test/records/stage095_record_comments_test.dart"
     },
     {
       "attempt": 1,
       "agent_id": "/root/w04_preflight_s095",
       "assignment_at": "2026-12-06T02:34:25+02:00",
       "start_at": "2026-12-06T02:31:04+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-06T02:43:11+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T02:34:25+02:00",
+      "observed_at": "2026-12-06T02:44:45+02:00",
       "base_sha": "d92be2cfb28c9c44d792c237cd7f074b8bdca2ef",
       "task_id": "W04-S098-001",
       "stage_id": "098",
@@ -334,7 +340,12 @@
         "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
         "packages/ventio_native_client/test/application_runtime/stage098_record_sharing_dialog_test.dart"
       ],
-      "disposition": "IMPLEMENTING_ISOLATED_STAGE_FILES"
+      "disposition": "SOURCE_DELIVERED_LOCAL_REVIEW_PENDING",
+      "delivery_sha": "42bd31902cb62542e3fc10717d9a9201330e2f3c",
+      "delivery_tree": "8abdf4964730bce57b8c1fdf11e0b776446df058",
+      "test_source_path": "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
+      "test_source_sha": "ef17ef9a42ee4c90d35252869310e7612835f1a1",
+      "test_source_ref": "git:42bd31902cb62542e3fc10717d9a9201330e2f3c/packages/ventio_native_client/test/records/stage098_record_sharing_test.dart"
     },
     {
       "attempt": 1,
