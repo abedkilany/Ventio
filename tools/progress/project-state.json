@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 24,
+  "revision": 25,
   "events": [
     {
       "sequence": 1,
@@ -442,6 +442,25 @@
       ],
       "decision_ref": "https://github.com/abedkilany/Ventio/commit/9783d41e125c1fbcfc65ce6ee8764c8ed12990cf",
       "reason": "Coordinator and Worker B reviewed the exact integrated S083 candidate. Integrated the bounded typed aggregate engine path, same-module installed-metadata joins with row/field authorization, explicit MoneyAggregatePolicy semantics, and saved detail/summary report execution with immutable filter context. Authored Core, native service, metadata/report, and installed-store integration tests are present. Product tests, analyzer, formatter, build, CI, and verification remain NOT_RUN under D-W02-010; programming delivery only, central acceptance remains 55/99."
+    },
+    {
+      "sequence": 25,
+      "event_id": "W03-S084-DELIVERY-001",
+      "wave_id": "VADS-WAVE-03",
+      "stage_id": "084",
+      "status": "IMPLEMENTATION_DELIVERED",
+      "authority": "COORDINATOR",
+      "recorded_at": "2026-12-06T11:05:22+02:00",
+      "candidate_sha": "07c25368910883b251999fe91fc99e038010752e",
+      "candidate_tree": "55fe1940bb6371adde8bed151b57e2fdc323e9a9",
+      "criteria_ref": "https://github.com/abedkilany/Ventio/blob/07c25368910883b251999fe91fc99e038010752e/VENTIO_ROADMAP.md#L1073-L1082",
+      "test_source_refs": [
+        "https://github.com/abedkilany/Ventio/blob/07c25368910883b251999fe91fc99e038010752e/packages/ventio_native_client/test/application_builder/stage084_report_builder_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/07c25368910883b251999fe91fc99e038010752e/packages/ventio_native_client/test/application_builder/stage083_report_detail_preview_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/07c25368910883b251999fe91fc99e038010752e/packages/ventio_native_client/test/records/stage083_local_aggregate_metadata_integration_test.dart"
+      ],
+      "decision_ref": "https://github.com/abedkilany/Ventio/commit/07c25368910883b251999fe91fc99e038010752e",
+      "reason": "Source review against S084 requirements completed. The native builder creates bounded detail and grouped summary definitions on the shared declarative ReportDefinition model; the details page prompts for declared filters, rechecks current read permissions before execution, rejects mismatched applied filters, and displays bounded detail rows or aggregate groups. Store persistence reopens saved report metadata, package fixtures cover installed detail and summary reports, and source regressions cover projection authorization, invalid bindings, grouping and round-trip. All product tests remain NOT_RUN under D-W02-010; programming delivery only, central acceptance remains 55/99."
     }
   ],
   "candidate_observation": {
