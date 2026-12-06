@@ -14956,7 +14956,7 @@
       "quality_diagnostic": null,
       "execution": {
         "historical_profile": {
-          "archive_revision": "8675c22a1ca351e4d0e64ef2c39ba4479a7a1ce5",
+          "archive_revision": "bc4a176086f63cb4c3d6c9da7513c23dbc07974a",
           "files": 128,
           "case_samples": 802,
           "timed_case_samples": 802,
@@ -15942,7 +15942,7 @@
       }
     },
     "candidate": {
-      "revision": "8675c22a1ca351e4d0e64ef2c39ba4479a7a1ce5",
+      "revision": "bc4a176086f63cb4c3d6c9da7513c23dbc07974a",
       "fingerprint": "f393bcc2dbba23d920bd40317f24e9dd513f58526039ee4aa9cdba978a5bfcd6",
       "tracked_regular_files": 3333,
       "tracked_bytes": 43787539,
@@ -16346,7 +16346,7 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "measured_at": "2026-12-06T02:05:58.916926+00:00"
+      "measured_at": "2026-12-06T02:06:15.971777+00:00"
     }
   },
   "project_state": {
