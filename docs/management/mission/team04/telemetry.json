@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T06:36:59+02:00",
+  "updated_at": "2026-12-06T06:39:31+02:00",
   "candidate": {
-    "sha": "be45cd9febdede3cb6df5e97b287fcb1bfc2ea20",
-    "tree": "c28b4a34b7ad89cc5725d821d5826d07a90cb108"
+    "sha": "8c60ff8cf0ccf89960ff53ff3d0d20017fbc8e35",
+    "tree": "e4574ae519db4140a732e0cea79e1be0b516bfd2"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "be45cd9febdede3cb6df5e97b287fcb1bfc2ea20",
-    "candidate_tree": "c28b4a34b7ad89cc5725d821d5826d07a90cb108",
+    "candidate_sha": "8c60ff8cf0ccf89960ff53ff3d0d20017fbc8e35",
+    "candidate_tree": "e4574ae519db4140a732e0cea79e1be0b516bfd2",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T06:36:59+02:00",
+    "as_of": "2026-12-06T06:39:31+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T06:27:26+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T06:36:59+02:00",
-      "latest_progress": "Main 886f1a6 is freshly read; directive blob remains a8983386 and issue #41 has no newer comment. S095 worker reports fresh worktree at d0dd3bbc and local changes limited to reserved paths: deletedAtUtc reads, fail-closed actor/update checks, direct-ID denial, archived-record reopen, and UTF-8 boundary coverage; no checks run, and the W03-owned store/current-session adapter remains untouched. S098 worker is tightening write authority and authored grant boundary coverage on five reserved paths; no checks run. S084 worker is aligning to S083 detail/summary result contract. No new code is integrated yet; workers are active.",
+      "observed_at": "2026-12-06T06:39:31+02:00",
+      "latest_progress": "S098 worker completed at 06:38:37+02: commit 10b30b5a/tree ab18135c, actual elapsed 409s. Exact reserved changes only; tests NOT_RUN; source review pending. Main advanced to 8c60ff8 with Wave03 path reservations; no path overlap reported.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
       "assignment_at": "2026-12-06T06:27:26+02:00"
     },
@@ -96,7 +96,7 @@
       {
         "slot": 3,
         "id": "/root/w04_preflight_s098",
-        "status": "ACTIVE",
+        "status": "DONE",
         "task_id": "W04-S098-GRANT-BOUNDARIES-020",
         "attempt": 1,
         "stage": "098",
@@ -105,11 +105,11 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T06:36:16+02:00",
+        "observed_at": "2026-12-06T06:39:31+02:00",
         "worktree": "/workspace/Ventio-W04-s085-test",
         "branch": "wave04-s085-test",
         "task_ar": "يضيف اختبار التوافق للتعريف القديم الذي يغفل reportType ويتحقق من حد 32 المؤكد؛ لا يشغّل الاختبارات.",
-        "latest_progress": "Worker reports grant write-authority guard and authored grant boundary coverage for scope, read/write, delegation, revoke, expiry, role change and field/immutable constraints. No tests/checks.",
+        "latest_progress": "Completed local S098 grant boundary follow-up; manager source review pending. Author confirmed tests/checks NOT_RUN.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/records/local_record_sharing_models.dart",
           "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
@@ -117,9 +117,9 @@
           "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
           "packages/ventio_native_client/test/application_runtime/stage098_record_sharing_dialog_test.dart"
         ],
-        "delivery_at": "2026-12-06T05:57:38+02:00",
-        "delivery_sha": "e63bba9b79b90e03ccb2bec6586180d5bfc2fecf",
-        "delivery_tree": "1e757731c8391e832b396d3139de4bbb4135cbf1"
+        "delivery_at": "2026-12-06T06:38:37+02:00",
+        "delivery_sha": "10b30b5ab93d2c6c0e7382fe7fef8b6c0ae126e2",
+        "delivery_tree": "ab18135cbf8476def36a93fa58a7d85e3a782999"
       }
     ],
     "owner_attention": {
@@ -129,8 +129,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "S095 يحرز تعديلات محلية على الحذف والهوية والحدود، وS098 على صلاحية المنح وحدود الوصول؛ وS084 يكيّف البناء مع نتيجة S083. جميع العمال نشطون، ولا اختبارات أُجريت أو تغييرات دُمجت.",
-    "next_step_ar": "راجع التسليمات النهائية ومراجع الاختبار على مسارات الحجز، عالج handoff التخزين/الهوية مع Wave03، وادمج على main وفق تبعيات كل مرحلة.",
+    "current_summary_ar": "اكتمل تسليم S098 المحلي، والمراجعة اليدوية جارية قبل أي دمج. S084 وS095 ما زالا قيد العمل؛ الاختبارات مكتوبة ولم تُشغّل. قرار Lead لمسار S072/S098 ما زال مطلوباً.",
+    "next_step_ar": "راجع مصدر S098 واختباراته يدوياً، ثم تابع تسليمات S084/S095 وحدث التقرير ضمن 180 ثانية.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -194,10 +194,10 @@
     ],
     "observation_kind": "COORDINATOR_HEARTBEAT_AND_INBOX_REVIEW",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T06:36:59+02:00",
+    "observed_at": "2026-12-06T06:39:31+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T06:36:16+02:00",
+      "checked_at": "2026-12-06T06:38:35+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451544770",
       "open_requests": [
         {
@@ -317,10 +317,10 @@
         "agent_id": "/root/w04_preflight_s098",
         "assignment_at": "2026-12-06T06:27:26+02:00",
         "start_at": "2026-12-06T06:31:48+02:00",
-        "delivery_at": null,
+        "delivery_at": "2026-12-06T06:38:37+02:00",
         "review_at": null,
         "integration_at": null,
-        "observed_at": "2026-12-06T06:36:16+02:00",
+        "observed_at": "2026-12-06T06:39:31+02:00",
         "base_sha": "55e9998816459f9761c421a003d67af2871b7421",
         "worktree": "/workspace/Ventio-W04-s098-fresh",
         "branch": "wave04-s098-fresh",
@@ -331,8 +331,11 @@
           "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
           "packages/ventio_native_client/test/application_runtime/stage098_record_sharing_dialog_test.dart"
         ],
-        "disposition": "ACTIVE",
-        "detail": "Worker reports grant write-authority guard and authored grant boundary coverage for scope, read/write, delegation, revoke, expiry, role change and field/immutable constraints. No tests/checks."
+        "disposition": "DELIVERED_LOCAL_PENDING_MANAGER_SOURCE_REVIEW",
+        "detail": "Worker reports grant write-authority guard and authored grant boundary coverage for scope, read/write, delegation, revoke, expiry, role change and field/immutable constraints. No tests/checks.",
+        "delivery_sha": "10b30b5ab93d2c6c0e7382fe7fef8b6c0ae126e2",
+        "delivery_tree": "ab18135cbf8476def36a93fa58a7d85e3a782999",
+        "evidence": "Exact five reserved paths; blobs models=634b31e4be097da71eaadc24f472d8d8b9f038a7, repository=018cd52db29810c317626715691e958108155500, dialog=cfc680acd80815ee63e7a68758fc0c0079517fc7, repo_test=29b2d1b655af4fd04ac209144dc73aa5ba17da54, dialog_test=77614620298e05e3c13a3b8"
       }
     ]
   },
@@ -381,9 +384,9 @@
     },
     {
       "stage_id": "098",
-      "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T06:27:26+02:00",
-      "detail": "Revoke adapter source review passes; assignment/production wiring missing: normal permission API lacks platform.records.share and no composition constructs adapter. Identity/store integration and S076/S072 allocation remain open. No checks. Fresh independent follow-up path reservations W04-S095-PERSIST-ADAPTER-019 / W04-S098-GRANT-BOUNDARIES-020 are disjoint from W03 claims; tasks waiting for start. S098 owner decision remains REQUIRED."
+      "status": "AUDITING",
+      "updated_at": "2026-12-06T06:39:31+02:00",
+      "detail": "Follow-up commit 10b30b5a/tree ab18135c delivered locally on exact reserved paths. Makes WRITE authority mandatory and covers scope, grantor/delegate revocation, live roles, expiry, read/write separation and field/immutable constraints. Tests authored, NOT_RUN; manager source review pending. S072 path remains untouched and Lead decision REQUIRED."
     }
   ],
   "tasks": [
@@ -1738,6 +1741,14 @@
       "started_at": "2026-12-06T05:05:29+02:00",
       "ended_at": "2026-12-06T05:06:32+02:00",
       "duration_seconds": 63
+    },
+    "S098-GRANT-BOUNDARIES-020": {
+      "stage_id": "098",
+      "task_id": "W04-S098-GRANT-BOUNDARIES-020",
+      "agent_id": "/root/w04_preflight_s098",
+      "started_at": "2026-12-06T06:31:48+02:00",
+      "ended_at": "2026-12-06T06:38:37+02:00",
+      "duration_seconds": 409
     }
   },
   "interruptions": [
