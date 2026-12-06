@@ -1,0 +1,168 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ventio_native_client/src/platform/applications/stage089_report_csv_export_service.dart';
+import 'package:ventio_native_client/src/platform/applications/stage092_pdf_file_service.dart';
+
+Uint8List _pdfBytes() => Uint8List.fromList(
+  '%PDF-1.7\n1 0 obj\n<<>>\nendobj\nstartxref\n0\n%%EOF\n'.codeUnits,
+);
+
+void main() {
+  late Directory directory;
+
+  setUp(() async {
+    directory = await Directory.systemTemp.createTemp('ventio-stage092-');
+  });
+
+  tearDown(() async {
+    if (await directory.exists()) await directory.delete(recursive: true);
+  });
+
+  test('publishes a complete PDF to a new local destination', () async {
+    File? observedSource;
+    var printInvoked = false;
+    final service = Stage092PdfFileService(
+      printer: (_) async {
+        printInvoked = true;
+        return true;
+      },
+      publisher: (source, destination) async {
+        observedSource = source;
+        expect(await source.readAsBytes(), _pdfBytes());
+        await source.rename(destination.path);
+      },
+    );
+    final destination = File('${directory.path}/receipt.pdf');
+
+    final published = await service.publish(
+      pdfBytes: _pdfBytes(),
+      destination: destination,
+    );
+
+    expect(published.path, destination.path);
+    expect(await published.readAsBytes(), _pdfBytes());
+    expect(await observedSource!.exists(), isFalse);
+    expect(printInvoked, isFalse);
+  });
+
+  test('explicit print returns false when the user cancels', () async {
+    Uint8List? receivedBytes;
+    final service = Stage092PdfFileService(
+      printer: (bytes) async {
+        receivedBytes = bytes;
+        return null;
+      },
+    );
+    final bytes = _pdfBytes();
+
+    final printed = await service.printPdf(pdfBytes: bytes);
+
+    expect(printed, isFalse);
+    expect(receivedBytes, same(bytes));
+  });
+
+  test('invalid PDF bytes never reach the printer', () async {
+    var printInvoked = false;
+    final service = Stage092PdfFileService(
+      printer: (_) async {
+        printInvoked = true;
+        return true;
+      },
+    );
+
+    await expectLater(
+      service.printPdf(
+        pdfBytes: Uint8List.fromList([0x4e, 0x4f, 0x54, 0x50, 0x44, 0x46]),
+      ),
+      throwsFormatException,
+    );
+    expect(printInvoked, isFalse);
+  });
+
+  test('rejects a non-PDF signature before touching the destination', () async {
+    final destination = File('${directory.path}/receipt.pdf');
+    final service = Stage092PdfFileService(
+      publisher: (_, _) async => fail('publisher must not run'),
+    );
+
+    await expectLater(
+      service.publish(
+        pdfBytes: Uint8List.fromList([0x4e, 0x4f, 0x54, 0x50, 0x44, 0x46]),
+        destination: destination,
+      ),
+      throwsFormatException,
+    );
+    expect(await destination.exists(), isFalse);
+  });
+
+  test('rejects a PDF header without a trailer before publication', () async {
+    final destination = File('${directory.path}/incomplete.pdf');
+    final service = Stage092PdfFileService(
+      publisher: (_, _) async => fail('publisher must not run'),
+    );
+
+    await expectLater(
+      service.publish(
+        pdfBytes: Uint8List.fromList('%PDF-1.7\n'.codeUnits),
+        destination: destination,
+      ),
+      throwsFormatException,
+    );
+    expect(await destination.exists(), isFalse);
+  });
+
+  test('preserves an existing destination', () async {
+    final destination = File('${directory.path}/receipt.pdf');
+    await destination.writeAsString('existing');
+    final service = Stage092PdfFileService(
+      publisher: (_, _) async => fail('publisher must not run'),
+    );
+
+    await expectLater(
+      service.publish(
+        pdfBytes: _pdfBytes(),
+        destination: destination,
+      ),
+      throwsA(isA<Stage092PdfDestinationExists>()),
+    );
+    expect(await destination.readAsString(), 'existing');
+  });
+
+  test('maps a publication race to the PDF destination error', () async {
+    final destination = File('${directory.path}/receipt.pdf');
+    final service = Stage092PdfFileService(
+      publisher: (_, _) async =>
+          throw const LocalReportCsvDestinationAlreadyExists(),
+    );
+
+    await expectLater(
+      service.publish(
+        pdfBytes: _pdfBytes(),
+        destination: destination,
+      ),
+      throwsA(isA<Stage092PdfDestinationExists>()),
+    );
+    expect(await destination.exists(), isFalse);
+    expect(directory.listSync(), isEmpty);
+  });
+
+  test('removes an incomplete temporary file after a write failure', () async {
+    final destination = File('${directory.path}/receipt.pdf');
+    final service = Stage092PdfFileService(
+      tempWriter: (_, _) async => throw const FileSystemException('disk full'),
+      publisher: (_, _) async => fail('publisher must not run'),
+    );
+
+    await expectLater(
+      service.publish(
+        pdfBytes: _pdfBytes(),
+        destination: destination,
+      ),
+      throwsA(isA<FileSystemException>()),
+    );
+    expect(await destination.exists(), isFalse);
+    expect(directory.listSync(), isEmpty);
+  });
+}
