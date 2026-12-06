@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T06:29:49+02:00",
+  "updated_at": "2026-12-06T06:31:31+02:00",
   "candidate": {
     "sha": "9783d41e125c1fbcfc65ce6ee8764c8ed12990cf",
     "tree": "2273b85ce20ca8eefee424568cbca3cff07d5fd9"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T06:29:49+02:00",
+    "as_of": "2026-12-06T06:31:31+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T06:20:56+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T06:29:49+02:00",
-      "latest_progress": "Worker B أكمل تحليل S076/S077 عند 06:27:39: runAction callback فارغ وS072 manual API يفتح معاملة منفصلة. أُرسل handoff REQ إلى Wave04 #7451528583؛ S078 القرار لا يزال REQUIRED. Worker C بدأ تنفيذ adapter S080 على مسارين جديدين محجوزين عند 06:27:58. A اكتمل: S078/S079 modules غير موجودة على main.",
+      "observed_at": "2026-12-06T06:31:31+02:00",
+      "latest_progress": "Issue #41 polled after assigning B; Wave04 escalated W03-S076-W04-S072-TX-PORT-026 to Lead at #7451544770 with three concrete options, no Lead reply yet. B now reviews S077 source. C is writing S080 adapter on reserved new paths. Main remains 8b92894b; registry revision 24.",
       "task_ar": "متابعة تحليل مسار إجراء S072 المعاملي في S076 وتحديد مسار مستقل لا يمس ملف Wave04 المحجوز.",
       "owned_paths": []
     },
@@ -66,18 +66,18 @@
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
-        "status": "WAITING",
-        "task_id": "W03-S076-TX-PORT-HANDOFF-WAIT-027",
+        "status": "ACTIVE",
+        "task_id": "W03-S077-APPROVAL-SOURCE-REVIEW-028",
         "attempt": 1,
-        "stage": "076",
-        "started_at": null,
+        "stage": "077",
+        "started_at": "2026-12-06T06:30:53+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T06:29:49+02:00",
-        "task_ar": "انتظار handoff Wave04 لواجهة S072 ضمن executor الحالي، بعد REQ #7451528583؛ لا تعديل في local_record_repository.dart.",
-        "latest_progress": "اكتملت خريطة S076/S077 عند 06:27:39؛ وجدت callback فارغاً في composition وغياب API S072 executor-scoped. أُرسل REQ W03-S076-W04-S072-TX-PORT-026 إلى Wave04؛ ينتظر handoff exact path/base/API.",
+        "observed_at": "2026-12-06T06:31:31+02:00",
+        "task_ar": "مراجعة مصدرية لمسودة S077 على S077؛ التركيز على صلاحية الهدف، maker/checker، السباقات، الإلغاء وربط الانتقال بـS076.",
+        "latest_progress": "بدأ بعد تسليم خريطة S076؛ قرأ تسليمات S077 على الفرع المعزول قراءة فقط، لا يدمج أو يشغل.",
         "owned_paths": [],
         "delivery_at": null,
         "delivery_sha": null
@@ -94,8 +94,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T06:29:49+02:00",
-        "latest_progress": "بدأ على worktree منفصل عند الأساس 12cdc106 بعد أن وجد worktree السابق عند df7a86d2؛ يكتب فقط ملفي adapter المحجوزين. workflow target يبقى fail-closed.",
+        "observed_at": "2026-12-06T06:31:31+02:00",
+        "latest_progress": "بدأ على worktree منفصل من أساس الحجز 12cdc106 بعد اكتشاف أن commit الحجز وحده لا يحتوي task models؛ يكتب فقط ملفي adapter واختباره المحجوزين، ويتكامل لاحقاً مع عقد S080.",
         "task_ar": "تنفيذ adapter مستقل لصلاحية أهداف السجلات واختباراته على أساس 12cdc106؛ لا تشغيل اختبارات.",
         "worktree": "/workspace/w03-s080-s081",
         "branch": "wave03-s080-s081",
@@ -112,10 +112,10 @@
       "stage_id": "076",
       "request_ar": "W03-S076-S072-TX-ACTION-001",
       "requested_at": "2026-12-06T04:12:14+02:00",
-      "message_ar": "طلبت قراراً عبر #7451453537 بشأن تحرير مسار S072/بديل transaction executor؛ لا رد من Lead حتى آخر poll. أرسلت Wave03 handoff محدداً إلى Wave04 عبر #7451528583 للـAPI executor-scoped. لا يُعدل ملف Wave04."
+      "message_ar": "Wave04 ردت وصعّدت الطلب إلى Lead في #7451544770: الخيارات A تفويض Wave04 لإنشاء executor-scoped S072 API في الملف المحجوز، B تخصيص مسار/مالك جديد، أو C إبقاء المسار لـS098 واختيار تنفيذ Wave03 بديل. لا يوجد قرار Lead عند آخر poll؛ Wave03 لا تلمس الملف."
     },
-    "current_summary_ar": "S082/S083 مسجلتان؛ S076–S081 لم تسجل بعد. مراجعة B حدّدت واجهة S072 المعاملية المفقودة وأرسلت handoff إلى Wave04. C يكتب adapter S080 في مسارين جديدين مع إبقاء delivery محجوباً حتى S076/S078. A أكد غياب modules S078/S079. لا product checks.",
-    "next_step_ar": "مراجعة adapter S080 ومصدر اختباره عند التسليم؛ استلام handoff S072 من Wave04 أو تصعيده، ومتابعة قرار job S078 من Lead. لا دمج Stage 080 قبل prereqs في registry.",
+    "current_summary_ar": "S082/S083 فقط وصلتا لسجل التنفيذ. S076 ينتظر قرار Lead بعد تصعيد Wave04 في #7451544770؛ S078 ينتظر قراراً مستقلاً على نوع job. B يراجع S077، وC يكتب adapter S080 في مسارات جديدة؛ تسليم S080 يبقى محجوباً بالتبعيات.",
+    "next_step_ar": "مراجعة تسليم C دون تشغيل الاختبارات، استلام تدقيق B لـS077، ومتابعة رد Lead على خيارات S076/S078؛ لا تسليم تابع قبل أحداث registry.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -698,8 +698,8 @@
     {
       "stage_id": "077",
       "status": "BLOCKED",
-      "updated_at": "2026-12-06T06:29:49+02:00",
-      "detail": "Core approval and native approval repository source exists in isolated draft, but S077 depends on S076; atomic integration of approval decision with transition/action is unresolved. No delivery until S076 registry prerequisite; tests NOT_RUN."
+      "updated_at": "2026-12-06T06:31:31+02:00",
+      "detail": "B is reviewing the isolated S077 approval contract/repository source. S077 remains gated on S076 delivery; the current design may also need an atomic decision-to-transition path. Tests NOT_RUN."
     },
     {
       "stage_id": "078",
@@ -1886,7 +1886,7 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T06:29:49+02:00",
+      "observed_at": "2026-12-06T06:31:31+02:00",
       "base_sha": "55e9998816459f9761c421a003d67af2871b7421",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/tasks/local_task_target_access_adapter.dart",
@@ -1905,11 +1905,27 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T06:29:49+02:00",
+      "observed_at": "2026-12-06T06:31:31+02:00",
       "base_sha": "12cdc106",
       "owned_paths": [],
-      "disposition": "WAITING_FOR_WAVE04_S072_TX_HANDOFF",
+      "disposition": "WAITING_FOR_LEAD_AND_WAVE04_HANDOFF",
       "task_ar": "ينتظر واجهة تنفيذ S072 على DatabaseExecutor نفسه؛ #41 REQ W03-S076-W04-S072-TX-PORT-026 comment 7451528583."
+    },
+    {
+      "task_id": "W03-S077-APPROVAL-SOURCE-REVIEW-028",
+      "attempt": 1,
+      "stage_id": "077",
+      "agent_id": "/root/wave03_preflight_b",
+      "assignment_at": null,
+      "start_at": "2026-12-06T06:30:53+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T06:31:31+02:00",
+      "base_sha": "8b92894b3b18095c892c2d3cdc9aa2e2ba9bc0ff",
+      "owned_paths": [],
+      "disposition": "READ_ONLY_SOURCE_REVIEW",
+      "task_ar": "مراجعة عقد/مستودع موافقات S077 وتحديد نقص التفويض/الذرية مقابل S076؛ بلا تعديلات أو فحوص."
     }
   ],
   "stage_times": {},
