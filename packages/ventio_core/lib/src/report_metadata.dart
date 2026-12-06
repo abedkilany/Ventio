@@ -85,6 +85,8 @@ class ReportDefinition {
     required this.filterFields,
     required this.aggregates,
     required this.descending,
+    this.reportType = 'summary',
+    this.detailFields = const [],
     this.groupBy,
     this.sortBy,
   });
@@ -92,6 +94,7 @@ class ReportDefinition {
   static const maxReportsPerBundle = 32;
   static const maxFilters = 10;
   static const maxAggregates = 8;
+  static const maxDetailFields = 32;
 
   final String id;
   final String docType;
@@ -101,6 +104,8 @@ class ReportDefinition {
   final String? groupBy;
   final String? sortBy;
   final bool descending;
+  final String reportType;
+  final List<String> detailFields;
   final List<ReportAggregateDefinition> aggregates;
 
   factory ReportDefinition.fromJson(
@@ -118,12 +123,15 @@ class ReportDefinition {
       'sortBy',
       'descending',
       'aggregates',
+      'reportType',
+      'detailFields',
     });
     final id = requireString(json, 'id');
     final docTypeName = requireString(json, 'docType');
     final label = requireString(json, 'label');
     final labelKey = requireString(json, 'labelKey');
     final descending = json['descending'];
+    final reportType = json['reportType'] ?? 'summary';
     if (!_reportIdentifier.hasMatch(id) ||
         !RegExp(r'^[A-Z][A-Za-z0-9_]{0,79}$').hasMatch(docTypeName) ||
         label.trim().isEmpty ||
@@ -132,6 +140,10 @@ class ReportDefinition {
         descending is! bool ||
         !labelKey.startsWith(_reportNamespace(moduleId))) {
       throw const ContractError('INVALID_REPORT', 'Invalid report metadata.');
+    }
+    if (reportType is! String ||
+        !{'detail', 'summary'}.contains(reportType)) {
+      throw const ContractError('INVALID_REPORT', 'Invalid report type.');
     }
     final matchingDocTypes = docTypes.where(
       (type) => type.name == docTypeName,
@@ -175,10 +187,35 @@ class ReportDefinition {
     final sortValue = json['sortBy'];
     final sortBy = sortValue == null ? null : requireString(json, 'sortBy');
     final rawAggregates = requireList(json, 'aggregates');
-    if (rawAggregates.isEmpty || rawAggregates.length > maxAggregates) {
+    final rawDetailFields = json['detailFields'] ?? const <Object>[];
+    if (rawDetailFields is! List ||
+        rawDetailFields.length > maxDetailFields ||
+        rawDetailFields.any(
+          (field) => field is! String || !fields.containsKey(field),
+        ) ||
+        rawDetailFields.toSet().length != rawDetailFields.length) {
       throw const ContractError(
         'INVALID_REPORT',
-        'A report must define between one and eight aggregates.',
+        'Report detail fields must be unique source DocType fields.',
+      );
+    }
+    for (final fieldName in rawDetailFields.cast<String>()) {
+      if (fields[fieldName]!.type == 'table') {
+        throw const ContractError(
+          'INVALID_REPORT',
+          'A report detail field must be scalar.',
+        );
+      }
+    }
+    final detailFields = rawDetailFields.cast<String>();
+    if (rawAggregates.length > maxAggregates ||
+        (reportType == 'summary' && rawAggregates.isEmpty) ||
+        (reportType == 'detail' &&
+            (detailFields.isEmpty || rawAggregates.isNotEmpty || groupBy != null)) ||
+        (reportType == 'summary' && detailFields.isNotEmpty)) {
+      throw const ContractError(
+        'INVALID_REPORT',
+        'Detail reports require scalar columns and no aggregates; summary reports require one to eight aggregates.',
       );
     }
     final aggregates = rawAggregates
@@ -197,7 +234,10 @@ class ReportDefinition {
       );
     }
     final aggregateIds = aggregates.map((aggregate) => aggregate.id).toSet();
-    if (sortBy != null && sortBy != groupBy && !aggregateIds.contains(sortBy)) {
+    if (sortBy != null &&
+        (reportType == 'detail'
+            ? !detailFields.contains(sortBy)
+            : sortBy != groupBy && !aggregateIds.contains(sortBy))) {
       throw const ContractError(
         'INVALID_REPORT',
         'Report sorting must use the grouping field or an aggregate output.',
@@ -212,6 +252,8 @@ class ReportDefinition {
       groupBy: groupBy,
       sortBy: sortBy,
       descending: descending,
+      reportType: reportType,
+      detailFields: List.unmodifiable(detailFields),
       aggregates: List.unmodifiable(aggregates),
     );
   }
@@ -225,6 +267,8 @@ class ReportDefinition {
         if (groupBy != null) 'groupBy': groupBy,
         if (sortBy != null) 'sortBy': sortBy,
         'descending': descending,
+        if (reportType != 'summary') 'reportType': reportType,
+        if (detailFields.isNotEmpty) 'detailFields': detailFields,
         'aggregates':
             aggregates.map((aggregate) => aggregate.toJson()).toList(),
       };

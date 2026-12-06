@@ -6,6 +6,21 @@ import 'local_record_models.dart';
 
 const int maxLocalAggregateRows = 999;
 
+class LocalAggregateDetailRow {
+  LocalAggregateDetailRow({required this.recordId, required Map<String, Object?> values})
+      : values = Map.unmodifiable(values);
+
+  final String recordId;
+  final Map<String, Object?> values;
+}
+
+class LocalAggregateDetailResult {
+  LocalAggregateDetailResult(Iterable<LocalAggregateDetailRow> rows)
+      : rows = List.unmodifiable(rows);
+
+  final List<LocalAggregateDetailRow> rows;
+}
+
 /// A schema table backed by a DocType query. The store applies record, row,
 /// field and scope permissions while resolving this binding.
 class LocalAggregateSourceBinding {
@@ -232,6 +247,107 @@ class LocalDataAggregationService {
       ),
       limits: AggregateExecutionLimits(maxRows: maxRows, maxGroups: maxGroups),
     );
+  }
+
+  /// Reads a bounded detail projection declared by trusted report metadata.
+  /// The store applies row access before returning records; this service
+  /// authorizes every projected/filter/sort field and emits no undeclared data.
+  Future<LocalAggregateDetailResult> executeDetails({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    required String sourceTable,
+    required Iterable<String> detailFields,
+    Iterable<String> filterFields = const [],
+    LocalRecordCondition? condition,
+    String? sortField,
+    bool ascending = true,
+    int maxRows = maxLocalAggregateRows,
+  }) async {
+    _validateLocalLimits(maxRows, 1);
+    final details = List<String>.of(detailFields);
+    final filters = List<String>.of(filterFields);
+    if (details.isEmpty || details.length > ReportDefinition.maxDetailFields ||
+        details.toSet().length != details.length ||
+        filters.length > ReportDefinition.maxFilters ||
+        filters.toSet().length != filters.length ||
+        (sortField != null && !details.contains(sortField))) {
+      throw const ContractError('INVALID_REPORT', 'Detail report projection is invalid.');
+    }
+    final filterReferences = condition?.referencedFields ?? const <String>{};
+    if (!filters.toSet().containsAll(filterReferences)) {
+      throw const ContractError('INVALID_REPORT', 'Detail filters are not declared by the report.');
+    }
+
+    // A count-only typed plan resolves the same trusted source schema without
+    // introducing a second query language for detail rows.
+    final resolved = await _metadata.resolve(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      scope: scope,
+      plan: AggregateQueryPlan(
+        sourceTable: sourceTable,
+        measures: const [AggregateMeasure(id: 'detail_rows', operation: AggregateOperation.count)],
+      ),
+    );
+    final bindings = resolved.sources.where((item) => item.tableName == sourceTable).toList();
+    if (bindings.length != 1 || bindings.single.moduleId != moduleId ||
+        bindings.single.docTypeName != docTypeName ||
+        !_sameScope(bindings.single.scope, scope)) {
+      throw const ContractError('INVALID_REPORT', 'Detail source is not bound to the requested DocType and scope.');
+    }
+    final binding = bindings.single;
+    final table = resolved.schema.table(sourceTable);
+    if (table == null) {
+      throw const ContractError('INVALID_REPORT', 'Detail source table is not declared.');
+    }
+    final needed = <String>{...details, ...filters, if (sortField != null) sortField};
+    final stored = <String>{};
+    for (final fieldName in needed) {
+      final field = table.field(fieldName);
+      final storedField = binding.fieldNames[fieldName];
+      if (field == null || storedField == null ||
+          !RegExp(r'^[a-z][A-Za-z0-9_]{0,79}$').hasMatch(storedField)) {
+        throw const ContractError('INVALID_REPORT', 'Detail field is not a declared scalar field.');
+      }
+      stored.add(storedField);
+    }
+    await _fieldAuthorization.requireReadableFields(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      scope: scope,
+      fieldNames: stored,
+    );
+    final records = await _records.queryRecords(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      scope: scope,
+      limit: maxRows + 1,
+      readableFields: stored,
+      condition: condition,
+      sortTerms: sortField == null
+          ? const []
+          : [LocalRecordSortTerm(fieldName: binding.fieldNames[sortField]!, ascending: ascending)],
+    );
+    if (records.records.length > maxRows) {
+      throw const ContractError('AGGREGATE_LIMIT', 'Authorized detail rows exceed the requested bound.');
+    }
+    final result = <LocalAggregateDetailRow>[];
+    for (final record in records.records) {
+      final values = <String, Object?>{};
+      for (final fieldName in details) {
+        final storedField = binding.fieldNames[fieldName]!;
+        if (record.readableFields != null && !record.readableFields!.contains(storedField)) {
+          throw const ContractError('PERMISSION_DENIED', 'Detail field is not readable.');
+        }
+        final raw = record.values[storedField];
+        values[fieldName] = table.field(fieldName)!.type == AggregateFieldType.money && raw != null
+            ? MoneyAmount.fromJson(raw)
+            : raw;
+      }
+      result.add(LocalAggregateDetailRow(recordId: record.recordId, values: values));
+    }
+    return LocalAggregateDetailResult(result);
   }
 
   static void _validateLocalLimits(int maxRows, int maxGroups) {

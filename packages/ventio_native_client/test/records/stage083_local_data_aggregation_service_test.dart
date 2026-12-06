@@ -16,6 +16,8 @@ class _Records implements LocalRecordOperationsPort {
   int? requestedLimit;
   final requestedFieldsByDocType = <String, Set<String>?>{};
   final requestedLimitsByDocType = <String, int>{};
+  LocalRecordCondition? requestedCondition;
+  List<LocalRecordSortTerm> requestedSortTerms = const [];
   bool deny = false;
 
   @override
@@ -38,6 +40,8 @@ class _Records implements LocalRecordOperationsPort {
     requestedLimit = limit;
     requestedFieldsByDocType[docTypeName] = readableFields;
     requestedLimitsByDocType[docTypeName] = limit;
+    requestedCondition = condition;
+    requestedSortTerms = sortTerms;
     if (deny) throw const ContractError('PERMISSION_DENIED', 'Store denied the aggregate query.');
     return LocalRecordQueryResult(
       records: (rowsByDocType[docTypeName] ?? rows).take(limit),
@@ -153,6 +157,41 @@ void main() {
     expect(records.requestedLimit, maxLocalAggregateRows + 1);
     expect(fieldAuthorization.checkedFields, {'area', 'gross'});
     expect(metadata.resolutions, 1);
+  });
+
+  test('S083-SVC06 detail projection returns stable IDs and only authorized declared fields', () async {
+    final records = _Records([
+      LocalExtensionRecord(
+        recordId: 'inv-detail-1', moduleId: 'sample', docTypeName: 'Invoice', scope: scope,
+        schemaVersion: 1, revision: 1,
+        values: {'area': 'west', 'gross': MoneyAmount.fromMajorUnits(3.20, usd).toJson()},
+        updatedAtUtc: DateTime.utc(2026), readableFields: ['area', 'gross'],
+      ),
+    ]);
+    final fieldAuthorization = _FieldAuthorization();
+    final result = await LocalDataAggregationService(
+      records: records,
+      fieldAuthorization: fieldAuthorization,
+      metadata: _Metadata(schema, sources),
+    ).executeDetails(
+      moduleId: 'sample',
+      docTypeName: 'Invoice',
+      scope: scope,
+      sourceTable: 'invoices',
+      detailFields: const ['region'],
+      filterFields: const ['region'],
+      condition: LocalRecordCondition.parse(
+        {'op': 'eq', 'field': 'region', 'value': 'west'},
+      ),
+      sortField: 'region',
+    );
+    expect(result.rows.single.recordId, 'inv-detail-1');
+    expect(result.rows.single.values, {'region': 'west'});
+    expect(result.rows.single.values, isNot(contains('amount')));
+    expect(fieldAuthorization.checkedFields, {'area'});
+    expect(records.requestedFields, {'area'});
+    expect(records.requestedCondition?.referencedFields, {'region'});
+    expect(records.requestedSortTerms.single.fieldName, 'area');
   });
 
   test('S083-SVC02 propagates store denial and bounds candidate rows', () async {

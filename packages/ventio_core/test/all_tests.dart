@@ -2290,6 +2290,56 @@ void main() {
       () => ExtensionBundle.fromJson(invalidSum),
       'A report was allowed to sum a text field',
     );
+
+    final detailSource = changed(source);
+    final detailCatalog = detailSource['englishCatalog'] as Map<String, String>;
+    const detailLabelKey =
+        'extension.com_example_assets.report.asset_detail';
+    detailCatalog[detailLabelKey] = 'Asset details';
+    detailSource['reports'] = [
+      {
+        'id': 'asset_detail',
+        'docType': 'Asset',
+        'label': 'Asset details',
+        'labelKey': detailLabelKey,
+        'filters': ['name'],
+        'sortBy': 'name',
+        'descending': false,
+        'reportType': 'detail',
+        'detailFields': ['name'],
+        'aggregates': <Object>[],
+      },
+    ];
+    final detailBundle = ExtensionBundle.fromJson(detailSource);
+    final detail = detailBundle.reports.single;
+    final detailRoundTrip = ExtensionBundle.fromJson(detailBundle.toJson());
+    check(
+      detail.reportType == 'detail' &&
+          detail.detailFields.single == 'name' &&
+          detail.aggregates.isEmpty &&
+          detailRoundTrip.reports.single.detailFields.single == 'name',
+      'A bounded detail report did not validate and round-trip',
+    );
+
+    final invalidDetailField = changed(detailSource);
+    (((invalidDetailField['reports'] as List).single
+        as Map<String, dynamic>)['detailFields'] as List)[0] = 'unknownField';
+    checkThrows(
+      () => ExtensionBundle.fromJson(invalidDetailField),
+      'A detail report was allowed to expose an undeclared field',
+    );
+    final invalidDetailAggregate = changed(detailSource);
+    (((invalidDetailAggregate['reports'] as List).single
+        as Map<String, dynamic>)['aggregates'] as List).add({
+      'id': 'count',
+      'operation': 'count',
+      'label': 'Count',
+      'labelKey': detailLabelKey,
+    });
+    checkThrows(
+      () => ExtensionBundle.fromJson(invalidDetailAggregate),
+      'A detail report was allowed to execute aggregates',
+    );
   });
 
   test('Print formats are bounded, data-only, namespaced and round trip', () {
