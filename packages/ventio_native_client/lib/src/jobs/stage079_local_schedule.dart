@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:sqflite_common/sqlite_api.dart';
+import 'package:timezone/data/latest_all.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
 import 'package:ventio_core/ventio_core.dart';
 
 import '../local_data/local_store_contracts.dart';
@@ -49,6 +51,79 @@ abstract interface class LocalScheduleTimeZoneRules {
 
   /// Returns local wall-clock fields (`isUtc == false`), not a UTC instant.
   DateTime toLocal({required String timeZoneId, required DateTime utc});
+}
+
+/// Offline IANA rules backed by timezone 0.11.2 (BSD-2-Clause license).
+/// Its embedded database identifies itself as IANA tzdb 2026e.
+///
+/// Nonexistent local minutes advance to the first valid wall-clock minute
+/// after the gap. Repeated local minutes select the earlier UTC instant.
+final class IanaLocalScheduleTimeZoneRules implements LocalScheduleTimeZoneRules {
+  const IanaLocalScheduleTimeZoneRules();
+
+  static void _ensureDatabase() {
+    if (!tz.timeZoneDatabase.isInitialized) {
+      tzdata.initializeTimeZones();
+    }
+  }
+
+  tz.Location _location(String id) {
+    _ensureDatabase();
+    try {
+      return tz.getLocation(id);
+    } on tz.LocationNotFoundException {
+      throw const LocalScheduleException('SCHEDULE_TIME_ZONE_INVALID');
+    }
+  }
+
+  @override
+  DateTime resolveLocal({required String timeZoneId, required DateTime local}) {
+    final location = _location(timeZoneId);
+    final wall = DateTime.utc(local.year, local.month, local.day, local.hour,
+      local.minute, local.second, local.millisecond, local.microsecond);
+    // IANA transitions can skip a full civil day (for example, dateline
+    // changes). Bound the search to 48 hours, in wall-clock minute increments.
+    for (var minute = 0; minute <= 48 * 60; minute++) {
+      final candidateWall = wall.add(Duration(minutes: minute));
+      final candidates = _utcCandidates(location, candidateWall);
+      if (candidates.isNotEmpty) {
+        candidates.sort();
+        return DateTime.fromMicrosecondsSinceEpoch(candidates.first, isUtc: true);
+      }
+    }
+    throw const LocalScheduleException('SCHEDULE_TIME_ZONE_INVALID');
+  }
+
+  @override
+  DateTime toLocal({required String timeZoneId, required DateTime utc}) {
+    final location = _location(timeZoneId);
+    return tz.TZDateTime.from(utc.toUtc(), location);
+  }
+
+  static List<int> _utcCandidates(tz.Location location, DateTime wall) {
+    final wallMicros = DateTime.utc(wall.year, wall.month, wall.day, wall.hour,
+      wall.minute, wall.second, wall.millisecond, wall.microsecond)
+      .microsecondsSinceEpoch;
+    final offsets = location.zones
+        .map((zone) => zone.offset.inMicroseconds).toSet();
+    final matches = <int>[];
+    for (final offset in offsets) {
+      final instant = wallMicros - offset;
+      final utc = DateTime.fromMicrosecondsSinceEpoch(instant, isUtc: true);
+      if (location.timeZone(utc.millisecondsSinceEpoch).offset.inMicroseconds != offset) {
+        continue;
+      }
+      final resolved = tz.TZDateTime.from(utc, location);
+      if (resolved.year == wall.year && resolved.month == wall.month &&
+          resolved.day == wall.day && resolved.hour == wall.hour &&
+          resolved.minute == wall.minute && resolved.second == wall.second &&
+          resolved.millisecond == wall.millisecond &&
+          resolved.microsecond == wall.microsecond) {
+        matches.add(instant);
+      }
+    }
+    return matches;
+  }
 }
 
 abstract interface class LocalScheduleAuthorizationPort {

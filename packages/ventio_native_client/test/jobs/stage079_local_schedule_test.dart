@@ -7,6 +7,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_native_client/src/jobs/local_job_queue.dart';
 import 'package:ventio_native_client/src/jobs/stage079_local_schedule.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
+import 'package:timezone/data/latest_all.dart' as tzdata;
 
 class _Auth implements LocalJobAuthorizationPort,
     LocalScheduleAuthorizationPort {
@@ -415,6 +416,24 @@ void main() {
     final rows = await db.query(localSchedulesTableName);
     expect(rows.single['next_run_utc'], DateTime.utc(2026, 12, 7, 8).toIso8601String());
     expect(rows.single['state'], 'ACTIVE');
+  });
+
+  test('S079-SCHEDULE-10 IANA rules resolve DST gaps and overlaps deterministically', () {
+    tzdata.initializeTimeZones();
+    const rules = IanaLocalScheduleTimeZoneRules();
+    expect(rules.resolveLocal(timeZoneId: 'America/New_York',
+      local: DateTime(2026, 3, 8, 2, 30)), DateTime.utc(2026, 3, 8, 7),
+      reason: 'gap times advance to the first valid wall-clock minute (03:00)');
+    expect(rules.resolveLocal(timeZoneId: 'America/New_York',
+      local: DateTime(2026, 11, 1, 1, 30)), DateTime.utc(2026, 11, 1, 5, 30),
+      reason: 'overlap times select the earlier UTC instant');
+    final localAfterGap = rules.toLocal(timeZoneId: 'America/New_York',
+      utc: DateTime.utc(2026, 3, 8, 7));
+    expect([localAfterGap.year, localAfterGap.month, localAfterGap.day,
+      localAfterGap.hour, localAfterGap.minute], [2026, 3, 8, 3, 0]);
+    expect(localAfterGap.isUtc, isFalse);
+    expect(() => rules.resolveLocal(timeZoneId: 'Not/A_Real_Zone',
+      local: DateTime(2026, 1, 1)), throwsA(isA<LocalScheduleException>()));
   });
 
 }
