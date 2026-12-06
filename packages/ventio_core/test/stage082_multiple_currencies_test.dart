@@ -1,5 +1,6 @@
 // S082 multiple-currency Core contract tests. Source-only; NOT_RUN.
 import '../lib/src/contracts.dart';
+import '../lib/src/metadata.dart';
 import '../lib/src/multiple_currencies.dart';
 import 'support/wave2_cases.dart';
 
@@ -35,6 +36,22 @@ Future<void> main() async {
       w2Equal(amount.minorUnits.toString(), '123456', 'Money must use integer minor units.');
       w2Equal(MoneyAmount.fromJson(amount.toJson()).toJson(), amount.toJson(), 'Money export/import changed its exact amount.');
       w2Expect(CurrencyCatalog([_usd, _jpy]).require('JPY').decimalScale == 0, 'Configured zero-scale currency was lost.');
+      final registered = CurrencyCatalog([_usd]).withRegisteredCurrency(_eur);
+      w2Expect(registered.require('EUR').decimalScale == 2, 'New configured currency was not registered.');
+      final moneyField = FieldDefinition(
+        name: 'total', type: 'currency', required: true, label: 'Total',
+        labelKey: 'extension.s082.total', maxLength: null,
+        enumValues: const [], referenceTo: null,
+      );
+      w2Expect(
+        moneyField.validate(amount.toJson()) == null,
+        'Currency DocType fields must accept exact S082 money values.',
+      );
+      w2Expect(
+        moneyField.validate({'currencyCode': 'USD', 'minorUnits': 1}) == 'INVALID_CURRENCY',
+        'Currency DocType fields must reject malformed money values.',
+      );
+      w2Contract(() => registered.withRegisteredCurrency(_eur), code: 'INVALID_CURRENCY');
       w2Contract(() => MoneyAmount.fromMajorUnits(1.001, _usd), code: 'INVALID_CURRENCY');
       w2Contract(() => CurrencyCatalog([_usd, _usd]), code: 'INVALID_CURRENCY');
     },
@@ -155,6 +172,56 @@ Future<void> main() async {
           ...record.snapshot(capturedAt: DateTime.utc(2026, 1, 2)).toJson(),
           'automaticFetch': true,
         }),
+        code: 'INVALID_CURRENCY',
+      );
+    },
+  );
+
+  await cases.run(
+    'S082-CORE05',
+    'S082',
+    'Historical revaluation is explicit audited and leaves the posted conversion unchanged',
+    () {
+      final previous = CurrencyConversionResult.convert(
+        amount: MoneyAmount.fromMajorUnits(10.25, _usd),
+        targetCurrency: _eur,
+        rate: _rate(coefficient: BigInt.from(92), id: 'usd_eur_previous')
+            .snapshot(capturedAt: DateTime.utc(2026, 1, 2)),
+        roundingMode: CurrencyRoundingMode.halfAwayFromZero,
+      );
+      final newRate = _rate(
+        coefficient: BigInt.from(95),
+        id: 'usd_eur_revalued',
+        effectiveAt: DateTime.utc(2026, 2, 1),
+      ).snapshot(capturedAt: DateTime.utc(2026, 2, 2));
+      final audit = CurrencyRevaluationAudit.create(
+        id: 'revalue_invoice_1',
+        transactionId: 'invoice-1',
+        actorId: 'owner-1',
+        revaluedAt: DateTime.utc(2026, 2, 3),
+        reason: 'Approved period-end revaluation',
+        previous: previous,
+        replacementRate: newRate,
+        roundingMode: CurrencyRoundingMode.halfAwayFromZero,
+      );
+      w2Equal(previous.converted.minorUnits.toString(), '943', 'Revaluation mutated the posted historical value.');
+      w2Equal(audit.replacement.converted.minorUnits.toString(), '974', 'Replacement value did not use the new rate.');
+      w2Equal(
+        CurrencyRevaluationAudit.fromJson(audit.toJson()).toJson(),
+        audit.toJson(),
+        'Revaluation audit import/export changed the actor, reason or historical values.',
+      );
+      w2Contract(
+        () => CurrencyRevaluationAudit.create(
+          id: 'revalue_invoice_2',
+          transactionId: 'invoice-1',
+          actorId: 'owner-1',
+          revaluedAt: DateTime.utc(2026, 2, 3),
+          reason: '   ',
+          previous: previous,
+          replacementRate: newRate,
+          roundingMode: CurrencyRoundingMode.halfAwayFromZero,
+        ),
         code: 'INVALID_CURRENCY',
       );
     },

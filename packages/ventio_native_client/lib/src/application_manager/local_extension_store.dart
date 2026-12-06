@@ -10,6 +10,7 @@ import 'package:ventio_core/ventio_core.dart';
 import 'local_customization_package.dart';
 import '../audit/local_audit_event_repository.dart';
 import '../local_data/local_store_transaction.dart';
+import '../records/local_multiple_currency_service.dart';
 import '../local_data/local_store_contracts.dart';
 import '../identity/local_identity_repository.dart';
 import '../applications/local_extension.dart';
@@ -280,6 +281,11 @@ class LocalExtensionStore
       enforceIdentity: enforceLocalIdentity,
       clock: clock,
     );
+    _currencyService = LocalMultipleCurrencyService(
+      transactions: _transactions,
+      authorization: _LocalCurrencyAuthorizationAdapter(_identity),
+      utcNow: () => clock().toUtc(),
+    );
     _auditEvents = LocalAuditEventRepository(
       transactions: _transactions,
       identity: _identity,
@@ -481,6 +487,7 @@ class LocalExtensionStore
   final String platformApiVersion;
   final bool enforceLocalIdentity;
   late final LocalIdentityRepository _identity;
+  late final LocalMultipleCurrencyService _currencyService;
   late final LocalAuditEventRepository _auditEvents;
   late final LocalLifecycleEventOutboxRepository _lifecycleOutbox;
   late final LocalLifecycleAutomationBindingRepository _lifecycleBindings;
@@ -510,6 +517,10 @@ class LocalExtensionStore
   @override
   Future<LocalWorkspaceInfo?> getLocalWorkspaceInfo() =>
       _identity.getLocalWorkspaceInfo();
+
+  /// Workspace-owned currency and rate persistence on this store's
+  /// transaction boundary.
+  LocalMultipleCurrencyService get currencies => _currencyService;
 
   @override
   Future<LocalWorkspaceSession> createLocalWorkspace({
@@ -1665,6 +1676,7 @@ class LocalExtensionStore
     // existing S020 restore admission intentionally supports v28 archives,
     // and restore copies the authoritative workspace.
     await database.transaction((transaction) async {
+      await LocalMultipleCurrencyService.createTables(transaction);
       await _createLocalRecordPoliciesTable(transaction);
       await _createLocalRecordFieldPoliciesTable(transaction);
       await LocalAuditEventRepository.createTable(transaction);
@@ -5271,4 +5283,20 @@ extension LocalExtensionStoreInternalGridFieldChoices on LocalExtensionStore {
       return const <String>{};
     }
   }
+}
+
+final class _LocalCurrencyAuthorizationAdapter
+    implements LocalCurrencyAuthorizationPort {
+  const _LocalCurrencyAuthorizationAdapter(this._identity);
+
+  final LocalIdentityRepository _identity;
+
+  @override
+  String? get localAuditActorUserId => _identity.localAuditActorUserId;
+
+  @override
+  Future<void> requirePermission(
+    DatabaseExecutor executor,
+    String permission,
+  ) => _identity.requireLocalPermissionWithin(executor, permission);
 }

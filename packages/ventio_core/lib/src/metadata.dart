@@ -2,6 +2,7 @@ import 'contracts.dart';
 import 'business_operations.dart';
 import 'document_lifecycle.dart';
 import 'exact_decimal.dart';
+import 'multiple_currencies.dart';
 import 'safe_text_pattern.dart';
 
 final RegExp _docTypeIdentifier = RegExp(r'^[A-Z][A-Za-z0-9_]*$');
@@ -112,6 +113,7 @@ class FieldDefinition {
       'table',
       'integer',
       'decimal',
+      'currency',
       'boolean',
       'date',
       'datetime',
@@ -496,6 +498,14 @@ class FieldDefinition {
           return 'INVALID_PRECISION';
         }
         return _validateNumberBounds(value);
+      case 'currency':
+        if (value is! Map) return 'INVALID_CURRENCY';
+        try {
+          MoneyAmount.fromJson(value);
+          return null;
+        } on ContractError {
+          return 'INVALID_CURRENCY';
+        }
       case 'boolean':
         return value is bool ? null : 'INVALID_BOOLEAN';
       case 'date':

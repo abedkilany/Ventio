@@ -83,6 +83,11 @@ class CurrencyCatalog {
 
   CurrencyDefinition require(String code) => _currencies[code] ??
       (throw ContractError('UNKNOWN_CURRENCY', 'Currency $code is not configured.'));
+
+  /// Returns a new configuration with [currency]. Existing codes and scales
+  /// are immutable so registering a code cannot reinterpret posted amounts.
+  CurrencyCatalog withRegisteredCurrency(CurrencyDefinition currency) =>
+      CurrencyCatalog([..._currencies.values, currency]);
 }
 
 /// A posted amount stored as signed integer minor units, never a binary float.
@@ -488,6 +493,157 @@ class CurrencyConversionResult {
       _invalidCurrency('Stored conversion does not match its rate snapshot.');
     }
     return result;
+  }
+}
+
+/// Immutable audit detail for a deliberate historical conversion change.
+/// [previous] remains unchanged; persisting this value as an append-only event
+/// is the caller's responsibility.
+class CurrencyRevaluationAudit {
+  factory CurrencyRevaluationAudit.create({
+    required String id,
+    required String transactionId,
+    required String actorId,
+    required DateTime revaluedAt,
+    required String reason,
+    required CurrencyConversionResult previous,
+    required CurrencyRateSnapshot replacementRate,
+    required CurrencyRoundingMode roundingMode,
+  }) {
+    _validateRevaluationFields(
+      id: id,
+      transactionId: transactionId,
+      actorId: actorId,
+      revaluedAt: revaluedAt,
+      reason: reason,
+    );
+    if (replacementRate.baseCurrency != previous.source.currencyCode ||
+        replacementRate.quoteCurrency != previous.converted.currencyCode ||
+        replacementRate.capturedAt.isAfter(revaluedAt)) {
+      _invalidCurrency('Replacement rate does not match the transaction or audit time.');
+    }
+    if (_sameRate(replacementRate, previous.rateSnapshot)) {
+      _invalidCurrency('Revaluation must use a changed rate snapshot.');
+    }
+    final replacement = CurrencyConversionResult.convert(
+      amount: previous.source,
+      targetCurrency: CurrencyDefinition(
+        code: previous.converted.currencyCode,
+        decimalScale: previous.converted.decimalScale,
+      ),
+      rate: replacementRate,
+      roundingMode: roundingMode,
+    );
+    return CurrencyRevaluationAudit._(
+      id: id,
+      transactionId: transactionId,
+      actorId: actorId,
+      revaluedAt: revaluedAt,
+      reason: reason,
+      previous: previous,
+      replacement: replacement,
+    );
+  }
+
+  const CurrencyRevaluationAudit._({
+    required this.id,
+    required this.transactionId,
+    required this.actorId,
+    required this.revaluedAt,
+    required this.reason,
+    required this.previous,
+    required this.replacement,
+  });
+
+  final String id;
+  final String transactionId;
+  final String actorId;
+  final DateTime revaluedAt;
+  final String reason;
+  final CurrencyConversionResult previous;
+  final CurrencyConversionResult replacement;
+
+  Map<String, Object> toJson() => {
+        'id': id,
+        'transactionId': transactionId,
+        'actorId': actorId,
+        'revaluedAt': revaluedAt.toIso8601String(),
+        'reason': reason,
+        'previous': previous.toJson(),
+        'replacement': replacement.toJson(),
+      };
+
+  factory CurrencyRevaluationAudit.fromJson(Object? value) {
+    final json = requireMap(value, 'revaluation');
+    const keys = {
+      'id', 'transactionId', 'actorId', 'revaluedAt', 'reason',
+      'previous', 'replacement',
+    };
+    if (json.keys.toSet().difference(keys).isNotEmpty ||
+        json.length != keys.length ||
+        json['id'] is! String ||
+        json['transactionId'] is! String ||
+        json['actorId'] is! String ||
+        json['reason'] is! String) {
+      _invalidCurrency('Currency revaluation audit has an invalid shape.');
+    }
+    final previous = CurrencyConversionResult.fromJson(json['previous']);
+    final replacement = CurrencyConversionResult.fromJson(json['replacement']);
+    final revaluedAt = _utcDateTime(json['revaluedAt'], 'revaluedAt');
+    final reason = json['reason'] as String;
+    _validateRevaluationFields(
+      id: json['id'] as String,
+      transactionId: json['transactionId'] as String,
+      actorId: json['actorId'] as String,
+      revaluedAt: revaluedAt,
+      reason: reason,
+    );
+    final before = previous.source;
+    final after = replacement.source;
+    if (before.currencyCode != after.currencyCode ||
+        before.decimalScale != after.decimalScale ||
+        before.minorUnits != after.minorUnits ||
+        previous.converted.currencyCode != replacement.converted.currencyCode ||
+        previous.converted.decimalScale != replacement.converted.decimalScale ||
+        replacement.rateSnapshot.capturedAt.isAfter(revaluedAt) ||
+        _sameRate(previous.rateSnapshot, replacement.rateSnapshot)) {
+      _invalidCurrency('Revaluation audit does not describe a changed rate for the same transaction.');
+    }
+    return CurrencyRevaluationAudit._(
+      id: json['id'] as String,
+      transactionId: json['transactionId'] as String,
+      actorId: json['actorId'] as String,
+      revaluedAt: revaluedAt,
+      reason: reason,
+      previous: previous,
+      replacement: replacement,
+    );
+  }
+}
+
+bool _sameRate(CurrencyRateSnapshot left, CurrencyRateSnapshot right) =>
+    left.rateId == right.rateId &&
+    left.baseCurrency == right.baseCurrency &&
+    left.quoteCurrency == right.quoteCurrency &&
+    left.rateCoefficient == right.rateCoefficient &&
+    left.rateScale == right.rateScale;
+
+void _validateRevaluationFields({
+  required String id,
+  required String transactionId,
+  required String actorId,
+  required DateTime revaluedAt,
+  required String reason,
+}) {
+  if (!_currencyRateId.hasMatch(id) ||
+      transactionId.trim().isEmpty ||
+      transactionId.length > 128 ||
+      actorId.trim().isEmpty ||
+      actorId.length > 128 ||
+      !revaluedAt.isUtc ||
+      reason.trim().isEmpty ||
+      reason.length > 500) {
+    _invalidCurrency('Currency revaluation audit fields are invalid.');
   }
 }
 
