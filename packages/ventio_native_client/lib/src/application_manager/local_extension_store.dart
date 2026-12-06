@@ -5707,14 +5707,23 @@ final class _LocalRecordCommentAuthorizationAdapter
         'LOCAL_AUTH_REQUIRED', 'Sign in to access this record.',
       );
     }
+    final recordOperation = switch (operation) {
+      'comment.read' => 'read',
+      'comment.create' || 'comment.edit' || 'comment.delete' => 'update',
+      _ => throw const ExtensionStoreException(
+        'LOCAL_RECORD_PERMISSION_DENIED', 'Comment access is denied.',
+      ),
+    };
     await identity.requireLocalPermissionWithin(
       executor,
-      'platform.records.read',
+      recordOperation == 'read'
+          ? 'platform.records.read'
+          : 'platform.records.update',
     );
     final metadata = DocTypeDefinition.fromJson(
       await schema.loadActiveDocType(executor, target.moduleId, target.docTypeName),
     );
-    if (!metadata.operations.contains('read')) {
+    if (!metadata.operations.contains(recordOperation)) {
       throw const ExtensionStoreException(
         'LOCAL_RECORD_PERMISSION_DENIED', 'Record access is denied.',
       );
@@ -5750,15 +5759,9 @@ final class _LocalRecordCommentAuthorizationAdapter
       executor,
       moduleId: target.moduleId,
       docTypeName: target.docTypeName,
-      operation: 'read',
+      operation: recordOperation,
       values: Map<String, dynamic>.from(decoded),
     );
-    if (!const {'comment.read', 'comment.create', 'comment.edit', 'comment.delete'}
-        .contains(operation)) {
-      throw const ExtensionStoreException(
-        'LOCAL_RECORD_PERMISSION_DENIED', 'Comment access is denied.',
-      );
-    }
     return session.userId;
   }
 

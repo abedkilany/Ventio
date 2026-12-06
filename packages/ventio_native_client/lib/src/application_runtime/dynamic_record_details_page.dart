@@ -1601,7 +1601,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
                   !record.isDeleted)
                 LocalRecordCommentsPanel(
                   key: ValueKey(
-                    'record-comments-${commentTarget.workspaceId}-${record.moduleId}-${record.docTypeName}-${record.recordId}',
+                    'record-comments-${commentSession.userId}-${commentTarget.workspaceId}-${record.moduleId}-${record.docTypeName}-${record.recordId}-${widget.scope.organizationId}-${widget.scope.companyId}-${widget.scope.branchId}',
                   ),
                   loadComments: () =>
                       widget.store.recordComments.listComments(commentTarget),

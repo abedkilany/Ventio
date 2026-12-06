@@ -186,6 +186,66 @@ void main() {
     expect(addCalls, 1);
   });
 
+  testWidgets('clears cached comments while covered and reauthorizes on return', (
+    tester,
+  ) async {
+    final comment = LocalRecordComment(
+      commentId: 'route-comment',
+      target: _target,
+      authorUserId: 'member-one',
+      body: 'Visible before route change',
+      createdAtUtc: DateTime.utc(2026, 12, 6),
+      updatedAtUtc: DateTime.utc(2026, 12, 6),
+    );
+    var mayRead = true;
+    var loadCount = 0;
+    final navigatorKey = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: navigatorKey,
+        home: Scaffold(
+          body: Column(
+            children: [
+              LocalRecordCommentsPanel(
+                loadComments: () async {
+                  loadCount++;
+                  if (!mayRead) throw StateError('permission revoked');
+                  return [comment];
+                },
+                addComment: (_) async {},
+                editComment: (_, _) async {},
+                deleteComment: (_) async {},
+              ),
+              TextButton(
+                onPressed: () {
+                  mayRead = false;
+                  navigatorKey.currentState!.push<void>(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const Scaffold(body: Text('Settings')),
+                    ),
+                  );
+                },
+                child: const Text('Open settings'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Visible before route change'), findsOneWidget);
+
+    await tester.tap(find.text('Open settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsOneWidget);
+
+    navigatorKey.currentState!.pop();
+    await tester.pumpAndSettle();
+    expect(loadCount, 2);
+    expect(find.text('Visible before route change'), findsNothing);
+    expect(find.byKey(const ValueKey('comments-error')), findsOneWidget);
+  });
+
   testWidgets('panel enforces the UTF-8 byte limit before edit dispatch', (
     tester,
   ) async {

@@ -160,4 +160,64 @@ void main() {
       throwsA(isA<ExtensionStoreException>()),
     );
   });
+
+  test('read-only record access does not authorize comment mutations', () async {
+    final ownerSession = store.authenticatedLocalSession!;
+    final target = LocalRecordCommentTarget(
+      workspaceId: ownerSession.workspaceId,
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: 'asset-one',
+      scope: _scope,
+    );
+    final existingComment = await store.recordComments.addComment(
+      target: target,
+      body: 'Owner comment',
+    );
+    final member = await store.createLocalUser(
+      username: 'stage095-reader',
+      displayName: 'Read Only Member',
+      password: 'S095-reader-password-2026!',
+    );
+    final role = await store.createLocalRole(name: 'S095 Comment Reader');
+    await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
+    await store.setLocalRolePermission(
+      roleId: role.roleId,
+      permission: 'platform.records.read',
+      effect: LocalPermissionEffect.allow,
+    );
+    await store.setLocalRecordPolicy(
+      roleId: role.roleId,
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      operation: 'read',
+      effect: 'ALLOW',
+      predicate: {'op': 'true'},
+    );
+    await store.internalAuthenticateLocalUser(
+      username: 'stage095-reader',
+      password: 'S095-reader-password-2026!',
+    );
+    expect((await store.recordComments.listComments(target)).single.body,
+        'Owner comment');
+    await expectLater(
+      store.recordComments.addComment(target: target, body: 'Must be denied'),
+      throwsA(isA<ExtensionStoreException>()),
+    );
+    await expectLater(
+      store.recordComments.editComment(
+        target: target,
+        commentId: existingComment.commentId,
+        body: 'Must be denied',
+      ),
+      throwsA(isA<ExtensionStoreException>()),
+    );
+    await expectLater(
+      store.recordComments.deleteComment(
+        target: target,
+        commentId: existingComment.commentId,
+      ),
+      throwsA(isA<ExtensionStoreException>()),
+    );
+  });
 }

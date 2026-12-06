@@ -45,6 +45,7 @@ class _LocalRecordCommentsPanelState extends State<LocalRecordCommentsPanel>
   bool _saving = false;
   String? _error;
   int _reloadGeneration = 0;
+  bool? _routeWasCurrent;
 
   bool _exceedsBodyByteLimit(String body) =>
       utf8.encode(body).length > LocalRecordCommentRepository.maxBodyUtf8Bytes;
@@ -61,6 +62,28 @@ class _LocalRecordCommentsPanelState extends State<LocalRecordCommentsPanel>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) _reload();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final isCurrent = ModalRoute.of(context)?.isCurrent ?? true;
+    final wasCurrent = _routeWasCurrent;
+    _routeWasCurrent = isCurrent;
+    if (wasCurrent == true && !isCurrent) {
+      // A covered page must not retain comment text while permissions may
+      // change in another route. Invalidate any in-flight result as well.
+      _reloadGeneration++;
+      if (mounted) {
+        setState(() {
+          _comments = const [];
+          _loading = false;
+          _error = null;
+        });
+      }
+    } else if (wasCurrent == false && isCurrent) {
+      _reload();
+    }
   }
 
   @override
