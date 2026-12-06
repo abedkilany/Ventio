@@ -109,6 +109,19 @@ applyProjectState(data,registry,null);
 assert.equal(data.stages[0].implementation_delivery.report_commit,sha);
 assert.equal(data.project_state.events[0].decision_ref,review);
 assert.equal(decisionCommit(root+'commit/'+'c'.repeat(40),sha),'c'.repeat(40));
+const road={...e,criteria_ref:prefix+'VENTIO_ROADMAP.md#L1-L6'};
+const text=['#### Stage 071 — Rules','','**Implementation requirements:** x','**Acceptance criteria:** y','**Minimum automated tests:** z','#### Stage 072 — next'].join('\n');
+assert.equal(criteriaRefValid(road.criteria_ref,'071',sha),true);
+verifyRoadmapSection(road,text);
+assert.throws(()=>verifyRoadmapSection({...road,stage_id:'072'},text));
+assert.throws(()=>verifyRoadmapSection({...road,criteria_ref:prefix+'VENTIO_ROADMAP.md#L1-L3'},text));
+assert.equal(criteriaRefValid(prefix.replace(sha,'main')+'VENTIO_ROADMAP.md#L1-L6','071',sha),false);
+const candidate={owner_view:{wave_id:e.wave_id,stage_ids:['071']},stages:[{id:'071',status:'IMPLEMENTING'}]};
+applyProjectState(candidate,{...registry,events:[road]},null);
+assert.equal(candidate.stages[0].implementation_delivery.criteria_ref,road.criteria_ref);
+assert.throws(()=>applyProjectState(candidate,{...registry,events:[{...road,reason:'rewrite'}]},candidate.project_state));
+assert.equal(candidate.project_state.events[0].reason,road.reason);
+
 for(const invalid of [review.replace(sha,'b'.repeat(40)),review.replace(sha,'main'),prefix+'README.md',root+'commit/invalid']){
  assert.throws(()=>decisionCommit(invalid,sha));
 }
