@@ -206,13 +206,22 @@ class LocalDataAggregationService {
       final binding = byTable[tableName]!;
       final needed = neededByTable[tableName]!;
       final storedFields = storedByTable[tableName]!;
-      final page = await _records.queryRecords(
-        moduleId: binding.moduleId,
-        docTypeName: binding.docTypeName,
-        scope: binding.scope,
-        limit: maxRows + 1,
-        readableFields: storedFields,
-      );
+      final LocalRecordQueryResult page;
+      try {
+        page = await _records.queryRecords(
+          moduleId: binding.moduleId,
+          docTypeName: binding.docTypeName,
+          scope: binding.scope,
+          limit: maxRows + 1,
+          readableFields: storedFields,
+        );
+      } on ArgumentError catch (error) {
+        if (!_isRawCandidateLimit(error)) rethrow;
+        throw const ContractError(
+          'AGGREGATE_LIMIT',
+          'Authorized rows exceed the supported processing limit.',
+        );
+      }
       if (page.records.length > maxRows) {
         throw const ContractError('AGGREGATE_LIMIT', 'Authorized rows exceed the requested aggregate bound.');
       }
@@ -332,19 +341,28 @@ class LocalDataAggregationService {
       scope: scope,
       fieldNames: stored,
     );
-    final records = await _records.queryRecords(
-      moduleId: moduleId,
-      docTypeName: docTypeName,
-      scope: scope,
-      limit: maxRows + 1,
-      readableFields: stored,
-      // ReportDefinition and LocalRecordCondition use physical DocType names;
-      // only the detail output map is keyed by those report-declared names.
-      condition: condition,
-      sortTerms: sortField == null
-          ? const []
-          : [LocalRecordSortTerm(fieldName: sortField, ascending: !report.descending)],
-    );
+    final LocalRecordQueryResult records;
+    try {
+      records = await _records.queryRecords(
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        scope: scope,
+        limit: maxRows + 1,
+        readableFields: stored,
+        // ReportDefinition and LocalRecordCondition use physical DocType names;
+        // only the detail output map is keyed by those report-declared names.
+        condition: condition,
+        sortTerms: sortField == null
+            ? const []
+            : [LocalRecordSortTerm(fieldName: sortField, ascending: !report.descending)],
+      );
+    } on ArgumentError catch (error) {
+      if (!_isRawCandidateLimit(error)) rethrow;
+      throw const ContractError(
+        'AGGREGATE_LIMIT',
+        'Authorized rows exceed the supported processing limit.',
+      );
+    }
     if (records.records.length > maxRows) {
       throw const ContractError('AGGREGATE_LIMIT', 'Authorized detail rows exceed the requested bound.');
     }
@@ -413,6 +431,9 @@ class LocalDataAggregationService {
       left.organizationId == right.organizationId &&
       left.companyId == right.companyId &&
       left.branchId == right.branchId;
+
+  static bool _isRawCandidateLimit(ArgumentError error) =>
+      error.message == 'The query exceeds the supported processing limit.';
 
   static Set<String> _fieldsUsedByPlan(
     AggregateSchema schema,

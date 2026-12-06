@@ -54,6 +54,9 @@ class LocalSampleReportService {
     required RecordScope scope,
     Map<String, Object?> filters = const {},
   }) async {
+    // Snapshot scalar inputs before any asynchronous authorization or storage
+    // calls so the result context cannot diverge from the executed query.
+    final appliedFilters = Map<String, Object?>.unmodifiable(filters);
     // Gate both frozen read operations before looking up the extension or
     // report ID so an extensions-only caller cannot probe saved report IDs.
     // The record repository still rechecks records.read on every query below.
@@ -90,8 +93,9 @@ class LocalSampleReportService {
       for (final field in definition.single.fields) field.name: field,
     };
     final declaredFilters = report.filterFields.toSet();
-    if (!declaredFilters.containsAll(filters.keys) ||
-        filters.values.any(_isUnsupportedFilterValue)) {
+    if (!declaredFilters.containsAll(appliedFilters.keys) ||
+        appliedFilters.keys.any((field) => fields[field]!.type == 'currency') ||
+        appliedFilters.values.any(_isUnsupportedFilterValue)) {
       throw _denied();
     }
 
@@ -99,7 +103,6 @@ class LocalSampleReportService {
       ...report.filterFields,
       ...report.detailFields,
       ?report.groupBy,
-      ?report.sortBy,
       for (final aggregate in report.aggregates) ?aggregate.field,
     };
     if (projectedFieldNames.any((field) => !fields.containsKey(field)) ||
@@ -109,7 +112,7 @@ class LocalSampleReportService {
     if (report.reportType == 'detail') {
       final LocalRecordCondition? condition;
       try {
-        condition = _filterCondition(filters);
+        condition = _filterCondition(appliedFilters);
       } on ContractError {
         throw _denied();
       }
@@ -127,7 +130,7 @@ class LocalSampleReportService {
           packageVersion: bundle.version,
           reportId: report.id,
           rowCount: result.rows.length,
-          appliedFilters: filters,
+          appliedFilters: appliedFilters,
           rows: [
             for (final row in result.rows)
               LocalSampleReportRow(recordId: row.recordId, values: row.values),
@@ -156,7 +159,7 @@ class LocalSampleReportService {
     final plan = AggregateQueryPlan(
       sourceTable: table,
       filters: [
-        for (final entry in filters.entries)
+        for (final entry in appliedFilters.entries)
           AggregateFilter(
             field: AggregateFieldRef(
               table: table,
@@ -239,12 +242,12 @@ class LocalSampleReportService {
       reportId: report.id,
       rowCount: rowCount,
       groups: List.unmodifiable(groups),
-      appliedFilters: filters,
+      appliedFilters: appliedFilters,
     );
   }
 
   static bool _isUnsupportedFilterValue(Object? value) =>
-      value != null && value is! String && value is! num && value is! bool;
+      value == null || value is! String && value is! num && value is! bool;
 
   static LocalRecordCondition? _filterCondition(Map<String, Object?> filters) {
     if (filters.isEmpty) return null;

@@ -168,10 +168,11 @@ class ReportDefinition {
       );
     }
     for (final fieldName in filters.cast<String>()) {
-      if (fields[fieldName]!.type == 'table') {
+      if (fields[fieldName]!.type == 'table' ||
+          fields[fieldName]!.type == 'currency') {
         throw const ContractError(
           'INVALID_REPORT',
-          'A report filter must reference a scalar field.',
+          'A report filter must reference a supported scalar field.',
         );
       }
     }

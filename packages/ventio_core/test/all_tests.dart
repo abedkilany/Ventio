@@ -2281,6 +2281,24 @@ void main() {
       () => ExtensionBundle.fromJson(invalidFilter),
       'A report was allowed to filter on an unknown field',
     );
+    final currencyFilter = changed(source);
+    final currencyAsset =
+        (currencyFilter['docTypes'] as List).single as Map<String, dynamic>;
+    (currencyAsset['fields'] as List).add({
+      'name': 'settledAmount',
+      'type': 'currency',
+      'required': false,
+      'label': 'Settled amount',
+      'labelKey': 'extension.com_example_assets.asset.settled_amount',
+    });
+    (currencyFilter['englishCatalog'] as Map<String, String>)[
+        'extension.com_example_assets.asset.settled_amount'] = 'Settled amount';
+    (((currencyFilter['reports'] as List).single
+        as Map<String, dynamic>)['filters'] as List)[0] = 'settledAmount';
+    checkThrows(
+      () => ExtensionBundle.fromJson(currencyFilter),
+      'A report was allowed to declare an unsupported money filter',
+    );
     final invalidSum = changed(source);
     final report =
         (invalidSum['reports'] as List).single as Map<String, dynamic>;

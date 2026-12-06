@@ -169,12 +169,15 @@ void main() {
     expect(joined.groups.single['count'], 1);
 
     final reports = LocalSampleReportService(store);
-    final details = await reports.run(
+    final detailFilters = {'customerRef': customer.recordId};
+    final detailsFuture = reports.run(
       moduleId: w2Module,
       reportId: 'asset_details',
       scope: scope,
-      filters: {'customerRef': customer.recordId},
+      filters: detailFilters,
     );
+    detailFilters['customerRef'] = 'changed-before-query-completes';
+    final details = await detailsFuture;
     expect(details.rowCount, 1);
     expect(details.appliedFilters, {'customerRef': customer.recordId});
     expect(details.rows.single.recordId, asset.recordId);
@@ -182,6 +185,15 @@ void main() {
       'name': 'Forklift',
       'customerRef': customer.recordId,
     });
+    await expectLater(
+      reports.run(
+        moduleId: w2Module,
+        reportId: 'asset_details',
+        scope: scope,
+        filters: const {'customerRef': null},
+      ),
+      throwsA(isA<Exception>()),
+    );
 
     final summary = await reports.run(
       moduleId: w2Module,

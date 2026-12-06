@@ -19,6 +19,7 @@ class _Records implements LocalRecordOperationsPort {
   LocalRecordCondition? requestedCondition;
   List<LocalRecordSortTerm> requestedSortTerms = const [];
   bool deny = false;
+  bool rawCandidateLimit = false;
 
   @override
   Future<LocalRecordQueryResult> queryRecords({
@@ -42,6 +43,9 @@ class _Records implements LocalRecordOperationsPort {
     requestedLimitsByDocType[docTypeName] = limit;
     requestedCondition = condition;
     requestedSortTerms = sortTerms;
+    if (rawCandidateLimit) {
+      throw ArgumentError('The query exceeds the supported processing limit.');
+    }
     if (deny) throw const ContractError('PERMISSION_DENIED', 'Store denied the aggregate query.');
     return LocalRecordQueryResult(
       records: (rowsByDocType[docTypeName] ?? rows).take(limit),
@@ -345,6 +349,57 @@ void main() {
       throwsA(isA<ContractError>().having((error) => error.code, 'code', 'AGGREGATE_LIMIT')),
     );
     expect(boundedRecords.requestedLimit, 2);
+  });
+
+  test('S083-SVC09 maps raw scoped candidate exhaustion to the aggregate limit', () async {
+    final aggregateRecords = _Records(const [])..rawCandidateLimit = true;
+    await expectLater(
+      LocalDataAggregationService(
+        records: aggregateRecords,
+        fieldAuthorization: _FieldAuthorization(),
+        metadata: _Metadata(schema, sources),
+      ).execute(
+        moduleId: 'sample',
+        docTypeName: 'Invoice',
+        scope: scope,
+        plan: plan,
+      ),
+      throwsA(isA<ContractError>().having((error) => error.code, 'code', 'AGGREGATE_LIMIT')),
+    );
+
+    final detailSchema = AggregateSchema(tables: [
+      AggregateTableDefinition(name: 'invoice', fields: [
+        AggregateFieldDefinition(name: 'region', type: AggregateFieldType.text),
+      ]),
+    ]);
+    final detailSources = [LocalAggregateSourceBinding(
+      tableName: 'invoice', moduleId: 'sample', docTypeName: 'Invoice', scope: scope,
+      fieldNames: const {'region': 'area'},
+    )];
+    final detailRecords = _Records(const [])..rawCandidateLimit = true;
+    await expectLater(
+      LocalDataAggregationService(
+        records: detailRecords,
+        fieldAuthorization: _FieldAuthorization(),
+        metadata: _Metadata(detailSchema, detailSources),
+      ).executeReportDetails(
+        moduleId: 'sample',
+        docTypeName: 'Invoice',
+        scope: scope,
+        report: ReportDefinition(
+          id: 'invoice_detail',
+          docType: 'Invoice',
+          label: 'Invoice details',
+          labelKey: 'extension.sample.report.invoice_detail',
+          filterFields: const [],
+          aggregates: const [],
+          descending: false,
+          reportType: 'detail',
+          detailFields: const ['area'],
+        ),
+      ),
+      throwsA(isA<ContractError>().having((error) => error.code, 'code', 'AGGREGATE_LIMIT')),
+    );
   });
 
   test('S083-SVC02 propagates store denial and bounds candidate rows', () async {
