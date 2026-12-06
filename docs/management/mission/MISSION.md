@@ -1,12 +1,7 @@
-# Current mission — concurrent Wave03 and Wave04
+# Current mission — one-hour solo recovery (D-SOLO-001)
 
-Owner-authorized programming-only development on main. Each team has one hands-on Coordinator and three fresh developers; target two stages per participant, adjust for dependency complexity. One team report each, one append-only delivery registry, one dashboard.
+Owner-authorized 2026-12-06. W03 and W04 were paused by their own checkpoints at 10:33:42 and 10:36:10 Beirut. Those teams stay stopped. One NEW hands-on manager only, no subagents/workers, no further assignments. Activation begins when that manager receives the owner's task in a real runtime; the clock is 60 minutes from that actual start. Stop safely at the deadline or on completion, whichever comes first. No automatic next wave.
 
-| Team | Authorized stages | Checkpoint |
-| --- | --- | --- |
-| Wave03 / first Manager | S076–S083 (unchanged) | docs/management/mission/telemetry.json |
-| Wave04 / second Manager | S084–S089 + S095 + S098 | docs/management/mission/team04/telemetry.json |
+Baseline main 942a1b2f57d97be3319e1e1478bb29de352a8db8, tree dd3ca30b9af743acb26fdc28dbe69ef1e80f2724; registry revision 24, 77/99 implementation deliveries, 55/99 accepted. Target 91/99 programming deliveries, not a guaranteed outcome. Authorized unfinished scope S076–S081, S084–S089, S095, S098; bounded prerequisite repairs S072/S075 and existing S083 handoff only. S082/S083 remain delivered. Wave05 and its tail remain HOLD.
 
-D-W03-001 remains effective for Wave03 except its Wave04 HOLD; D-PAR-001 authorizes both teams concurrently. Wave03 baseline unchanged; Wave04 baseline main 10e0240046211fa4d487e0e1fbb9da4ea7800daa, tree ac68544d3d105e1009b779bba10488997b8303f2. Shared starting delivery 75/99, central acceptance 55/99, combined target 91/99. Scope is disjoint. Wave04 starts S095 and S098 after real runtime/ownership preflight; parallel contract mapping, isolated model/UI/test authoring can proceed for report stages, without bypassing real prerequisites. Prioritize Wave03 S082 → S083, then Wave04 S084 and its dependents. No stage is credited before its required implementation and prerequisites are integrated. S090/S091 transferred to the final held scope together with S092–S094, S096/S097/S101.
-
-Read AGENTS.md and LEAD_DIRECTIVES.md; obey shared path reservations, fresh-main compare-and-update, and three-minute checkpoints and issue #41 polling (D-PAR-005). Do not run product tests, analyzers, formatter, build, verification or release. Each manager independently closes its own eight stages, stops its team, and preserves terminal evidence. No subsequent scope starts until Lead has reviewed both closures. Wave05 remains HOLD.
+Execute the ordered priorities in D-SOLO-001. Move directly to the next priority when complete, without requesting approval or issuing worker tasks. No periodic or final prose report, telemetry updates, heartbeats, dashboard update, inbox polling or status-message workflow. Preserve both old checkpoints unchanged as evidence. Use actual commits, reviewed source, test definitions and the append-only canonical delivery registry as the only progress evidence. No product tests, analyzer, formatter, build, CI, release or central acceptance.
