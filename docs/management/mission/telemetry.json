@@ -37,7 +37,7 @@
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
       "observed_at": "2026-12-06T04:13:04+02:00",
-      "latest_progress": "Worker B delivered Core S083 record-ID join support commit 24e873a71fd3c0943ad50c4fc1fa9b528d1589fc on reserved Core paths, adding aggregateRecordIdJoinKey and S083-CORE07; tests NOT_RUN. Trusted metadata adapter still needs to derive only permitted relationships and map target to this synthetic key.",
+      "latest_progress": "Fresh commands/team reports/registry/inbox read. B's S083 Core record-ID join source is committed in isolated source at 24e873a7 and pending coordinator review/integration. Assigning A independent S082 currency source review against local candidate; S081 stays gated.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -63,19 +63,19 @@
         "slot": 1,
         "id": "/root/wave03_preflight_a",
         "status": "WAITING",
-        "task_id": "W03-S076-S077-WORKFLOW-REVIEW-002",
+        "task_id": "W03-S082-CURRENCY-REVIEW-002",
         "attempt": 1,
-        "stage": "076",
+        "stage": "082",
         "started_at": null,
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:04:49+02:00",
-        "task_ar": "مراجعة عقود وتنفيذ workflow والاختبارات المصدرية؛ لا تشغّلها.",
+        "observed_at": "2026-12-06T04:13:04+02:00",
+        "task_ar": "مراجعة دقة التحويلات وسجل الأسعار وإعادة التقييم S082؛ لا تشغّل الاختبارات.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "S079 fix 488825ff delivered; S076 review complete with action/no-op, condition evaluator, builder reachability and S077 approval binding gaps. Waiting for Coordinator's next disjoint task; NOT_RUN.",
+        "latest_progress": "Assigned read-only S082 Core/service/test source review against local candidate 1e380a74; waiting for actual start.",
         "owned_paths": [],
         "delivery_at": null,
         "delivery_sha": null
@@ -184,7 +184,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:12:14+02:00",
+      "checked_at": "2026-12-06T04:13:04+02:00",
       "open_requests": [
         {
           "id": "W04-S083-001",
@@ -1091,6 +1091,27 @@
       ],
       "disposition": "SOURCE_DELIVERED_PENDING_REVIEW_AND_STORE_ADAPTER",
       "delivery_sha": "24e873a71fd3c0943ad50c4fc1fa9b528d1589fc"
+    },
+    {
+      "task_id": "W03-S082-CURRENCY-REVIEW-002",
+      "attempt": 1,
+      "stage_id": "082",
+      "agent_id": "/root/wave03_preflight_a",
+      "assignment_at": "2026-12-06T04:13:04+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T04:13:04+02:00",
+      "base_sha": "1e380a745cce58cd50ef519a2c19fe7ed0d8990a",
+      "owned_paths": [],
+      "review_paths": [
+        "packages/ventio_core/lib/src/multiple_currencies.dart",
+        "packages/ventio_core/test/stage082_multiple_currencies_test.dart",
+        "packages/ventio_native_client/lib/src/records/local_multiple_currency_service.dart",
+        "packages/ventio_native_client/test/records/stage082_local_multiple_currency_service_test.dart"
+      ],
+      "disposition": "WAITING_FOR_SOURCE_REVIEW"
     }
   ],
   "stage_times": {},
