@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T04:58:27+02:00",
+  "updated_at": "2026-12-06T05:05:47+02:00",
   "candidate": {
-    "sha": "e4affd621edc3d6ac7b37ea53635c4f755b05216",
-    "tree": "74b14459eb6bca99869fe95eb22ae405145d9195"
+    "sha": "94baa912355ffc9c1bcca2267bd4e6bc071ba0f6",
+    "tree": "920356ff2659caa0935b714e170d6a7981e2e640"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "e4affd621edc3d6ac7b37ea53635c4f755b05216",
-    "candidate_tree": "74b14459eb6bca99869fe95eb22ae405145d9195",
+    "candidate_sha": "94baa912355ffc9c1bcca2267bd4e6bc071ba0f6",
+    "candidate_tree": "920356ff2659caa0935b714e170d6a7981e2e640",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:58:27+02:00",
+    "as_of": "2026-12-06T05:05:47+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T04:55:12+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:58:27+02:00",
-      "latest_progress": "A أكملت تدقيق S078 للمرشح المحلي afceb0ab (04:54:13–04:56:20+02، 127 ثانية) وأكدت معالجة callback/session/assertion. يبدأ المنسق دمج وحدات jobs وstore على fresh main. B سلّم Core guard S083 6cff0a8a؛ W04 تلقى contract ACK #7450340175. لا اختبارات/تحقق.",
+      "observed_at": "2026-12-06T05:05:47+02:00",
+      "latest_progress": "رصدت main عند 94baa912 وحدّثت قراءات التوجيه/اللوحة والرسائل. دمج S078/S079 على فرع التكامل ينتظر إعادة تأسيسه على هذا main؛ تعالج الآن رسالة Wave04 الجديدة لعقد صفوف التفاصيل في S083. لا فحوص منتج.",
       "task_ar": "دمج الوظائف والجدولة على main مع callbacks ومعالجة الجلسة واستئناف المهام؛ لا تشغيل.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -151,8 +151,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "قرار Lead مطلوب لتخصيص واجهة تنفيذ S072 داخل transaction لأن Wave04 تملك local_record_repository.dart ضمن S098. لم يصل قرار عند قراءة issue #41 في 04:29:22+02؛ يستمر العمل المستقل."
     },
-    "current_summary_ar": "S082 مسجلة؛ تدقيق S078 أكد صلاحية الإصلاحات للدمج، وبدأ دمج الوظائف على main. أُرسل عقد S083 إلى Wave04؛ Core guard بانتظار المراجعة.",
-    "next_step_ar": "دمج queue/scheduler وStore S078/S079 على main ومراجعة المصادر، ثم تركيب Core/service/adapter لـS083.",
+    "current_summary_ar": "S082 مسجلة؛ S078/S079 قيد الدمج؛ S083 Core guard والخدمة والمهايئ بحاجة إلى دمج ومراجعة موحدة، مع طلب عقد تفاصيل S084 مفتوح.",
+    "next_step_ar": "نشر checkpoint على main الحالي، ثم دمج S078/S079 وS083 بحسب الاعتماديات والملكية، وتسجيل كل مرحلة مكتملة منفردة.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -200,45 +200,24 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:58:27+02:00",
+      "checked_at": "2026-12-06T05:05:47+02:00",
       "open_requests": [
         {
-          "id": "W04-S083-001",
-          "from": "Wave04",
-          "to": "Wave03",
-          "status": "RESOLVED",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449084639"
-        },
-        {
-          "id": "W04-S095-S098-STORE-001",
+          "id": "W04-S087-S083-RESULT-CONTEXT-001",
           "from": "Wave04",
           "to": "Wave03",
           "status": "ACKNOWLEDGED",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449300194"
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450340175"
         },
         {
-          "id": "W04-S098-IDENTITY-001",
+          "id": "W04-S084-S083-DETAIL-ROWS-001",
           "from": "Wave04",
           "to": "Wave03",
-          "status": "ACKNOWLEDGED",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449367197"
-        },
-        {
-          "id": "W03-S076-S072-TX-ACTION-001",
-          "from": "Wave03",
-          "to": "Wave04",
-          "status": "ESCALATED",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449757990"
-        },
-        {
-          "id": "W04-S084-S085-REPORT-HANDOFF-001",
-          "from": "Wave04",
-          "to": "Wave03",
-          "status": "ACKNOWLEDGED",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450223718"
+          "status": "OPEN",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450359891"
         }
       ],
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450340175"
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450359891"
     },
     "interruptions": [
       {
@@ -1555,6 +1534,17 @@
       "ended_at": "2026-12-06T03:18:49+02:00",
       "observed_at": "2026-12-06T03:18:49+02:00",
       "evidence": "Previous checkpoint 2026-12-06T03:13:01+02:00; D-PAR-005 observed and acknowledged at issue #41; replies to W04-S083-001 and W04-S095-S098-STORE-001 posted before this checkpoint."
+    },
+    {
+      "id": "W03-I011",
+      "scope": "Wave03 manager communication cadence",
+      "category": "CHECKPOINT_GAP",
+      "reason": "تجاوزت دورة الاتصال مهلة D-PAR-005 البالغة 180 ثانية أثناء استئناف الدمج بعد تقدم main ومراجعة طلب Wave04؛ يسجل ذلك فجوة تواصل ولا يثبت توقف البرمجة أو تحرير المسارات.",
+      "started_at": "2026-12-06T05:01:27+02:00",
+      "ended_at": "2026-12-06T05:05:47+02:00",
+      "observed_at": "2026-12-06T05:05:47+02:00",
+      "duration_seconds": 260,
+      "evidence": "آخر checkpoint كان 04:58:27+02، وقُرئ main عند 94baa912 وissue #41 عند 05:05:47+02."
     }
   ],
   "test_source_inventory": {
