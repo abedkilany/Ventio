@@ -131,11 +131,11 @@ class Stage092PdfFileService {
             bytes[7] >= 0x30 &&
             bytes[7] <= 0x37) ||
         (bytes[5] == 0x32 && bytes[6] == 0x2e && bytes[7] == 0x30);
-    final xrefIndex = _indexOfSequence(
+    final xrefIndex = _lastIndexOfSequence(
       bytes,
       const [0x73, 0x74, 0x61, 0x72, 0x74, 0x78, 0x72, 0x65, 0x66],
     );
-    final eofIndex = _indexOfSequence(
+    final eofIndex = _lastIndexOfSequence(
       bytes,
       const [0x25, 0x25, 0x45, 0x4f, 0x46],
     );
@@ -149,8 +149,8 @@ class Stage092PdfFileService {
     }
   }
 
-  static int _indexOfSequence(Uint8List bytes, List<int> sequence) {
-    for (var start = 0; start <= bytes.length - sequence.length; start++) {
+  static int _lastIndexOfSequence(Uint8List bytes, List<int> sequence) {
+    for (var start = bytes.length - sequence.length; start >= 0; start--) {
       var matches = true;
       for (var offset = 0; offset < sequence.length; offset++) {
         if (bytes[start + offset] != sequence[offset]) {
