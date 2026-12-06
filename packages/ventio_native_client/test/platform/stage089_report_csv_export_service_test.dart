@@ -10,6 +10,46 @@ void main() {
   group('S089 local report CSV serialization', () {
     const serializer = LocalReportCsvExportService();
 
+    test('S089-CSV-DETAIL preserves authorized projected field order', () {
+      final result = LocalSampleReportResult(
+        moduleId: 'sales',
+        packageVersion: '1.0.0',
+        reportId: 'invoice_details',
+        rowCount: 2,
+        rows: [
+          LocalSampleReportRow(
+            recordId: 'invoice_1',
+            values: const {'number': 'INV-1', 'total': 12.5},
+          ),
+          LocalSampleReportRow(
+            recordId: 'invoice_2',
+            values: const {'number': 'INV-2', 'total': 9},
+          ),
+        ],
+      );
+
+      final output = utf8.decode(
+        serializer.serialize(
+          result,
+          columns: const [
+            LocalReportCsvColumn.detailField(
+              fieldName: 'number',
+              label: 'Invoice',
+            ),
+            LocalReportCsvColumn.detailField(
+              fieldName: 'total',
+              label: 'Total',
+            ),
+          ],
+        ),
+      );
+
+      expect(
+        output,
+        '\uFEFF"Invoice","Total"\r\n"INV-1","12.5"\r\n"INV-2","9"\r\n',
+      );
+    });
+
     test('S089-CSV-GROUPS preserves report group and aggregate order', () {
       final result = _result(
         rowCount: 5,

@@ -17,17 +17,27 @@ import 'local_sample_report_service.dart';
 /// or decides which fields a user may read.
 class LocalReportCsvColumn {
   const LocalReportCsvColumn.groupKey({required this.label})
-    : aggregateId = null;
+    : aggregateId = null,
+      fieldName = null;
 
   const LocalReportCsvColumn.aggregate({
     required String aggregateId,
     required this.label,
-  }) : aggregateId = aggregateId;
+  }) : aggregateId = aggregateId,
+       fieldName = null;
+
+  const LocalReportCsvColumn.detailField({
+    required String fieldName,
+    required this.label,
+  }) : aggregateId = null,
+       fieldName = fieldName;
 
   final String label;
   final String? aggregateId;
+  final String? fieldName;
 
-  bool get isGroupKey => aggregateId == null;
+  bool get isGroupKey => aggregateId == null && fieldName == null;
+  bool get isDetailField => fieldName != null;
 }
 
 /// Raised when a valid report result would exceed the export size bound.
@@ -87,11 +97,22 @@ class LocalReportCsvExportService {
     }
 
     appendRow(columns.map((column) => column.label));
-    for (final group in result.groups) {
-      appendRow([
-        for (final column in columns)
-          if (column.isGroupKey) group.key else group.aggregates[column.aggregateId],
-      ]);
+    if (columns.any((column) => column.isDetailField)) {
+      for (final row in result.rows) {
+        appendRow([
+          for (final column in columns) row.values[column.fieldName],
+        ]);
+      }
+    } else {
+      for (final group in result.groups) {
+        appendRow([
+          for (final column in columns)
+            if (column.isGroupKey)
+              group.key
+            else
+              group.aggregates[column.aggregateId],
+        ]);
+      }
     }
     return output.takeBytes();
   }
@@ -110,13 +131,37 @@ class LocalReportCsvExportService {
         'The report has an unsupported number of export columns.',
       );
     }
+    final detailColumns = columns.where((column) => column.isDetailField);
+    final aggregateColumns = columns.where(
+      (column) => !column.isGroupKey && !column.isDetailField,
+    );
+    final detailFields = detailColumns
+        .map((column) => column.fieldName!)
+        .toList(growable: false);
+    if (detailFields.any((field) => field.isEmpty) ||
+        detailFields.toSet().length != detailFields.length ||
+        (detailColumns.isNotEmpty &&
+            (detailColumns.length != columns.length ||
+                result.groups.isNotEmpty ||
+                result.rows.length != result.rowCount ||
+                result.rows.any((row) =>
+                    detailFields.any((field) => !row.values.containsKey(field))))) {
+      throw const LocalReportCsvSerializationException(
+        'Detail export columns do not match the authorized report rows.',
+      );
+    }
     if (columns.where((column) => column.isGroupKey).length > 1) {
       throw const LocalReportCsvSerializationException(
         'A report can export at most one group key column.',
       );
     }
-    final aggregateIds = columns
-        .where((column) => !column.isGroupKey)
+    if (columns.any((column) => column.label.trim().isEmpty)) {
+      throw const LocalReportCsvSerializationException(
+        'Report export column labels must not be empty.',
+      );
+    }
+    if (detailColumns.isNotEmpty) return;
+    final aggregateIds = aggregateColumns
         .map((column) => column.aggregateId!)
         .toList(growable: false);
     if (aggregateIds.isEmpty ||
@@ -124,11 +169,6 @@ class LocalReportCsvExportService {
         aggregateIds.toSet().length != aggregateIds.length) {
       throw const LocalReportCsvSerializationException(
         'Report aggregate columns must have distinct IDs.',
-      );
-    }
-    if (columns.any((column) => column.label.trim().isEmpty)) {
-      throw const LocalReportCsvSerializationException(
-        'Report export column labels must not be empty.',
       );
     }
 
