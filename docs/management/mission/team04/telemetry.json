@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T05:38:55+02:00",
+  "updated_at": "2026-12-06T05:40:06+02:00",
   "candidate": {
-    "sha": "4b6aff9a148189f494696eb43a05c0ffff0ecc68",
-    "tree": "f193af7ade5869d597b585bb930f91009d4fb41a"
+    "sha": "2bd3f18e3714dde56299fba6dc60180c322f2524",
+    "tree": "d7131b553608187d267e929df7e7e8f4f8daf8d4"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "4b6aff9a148189f494696eb43a05c0ffff0ecc68",
-    "candidate_tree": "f193af7ade5869d597b585bb930f91009d4fb41a",
+    "candidate_sha": "2bd3f18e3714dde56299fba6dc60180c322f2524",
+    "candidate_tree": "d7131b553608187d267e929df7e7e8f4f8daf8d4",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T05:38:55+02:00",
+    "as_of": "2026-12-06T05:40:06+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T05:35:31+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T05:38:55+02:00",
-      "latest_progress": "Fresh main 4b6aff9a, both reports and issue #41 polled. W03 S083 remains unregistered and is still integrating authorized detail joins/runner binding; its current claims do not include the S085 test path. Coordinator released the not-started S085 path claim and reserved it for W04-S085-META-TEST-014; no S085 source edits yet. Slot 2 S084 builder remains active on distinct paths.",
+      "observed_at": "2026-12-06T05:40:06+02:00",
+      "latest_progress": "Fresh main 2bd3f18e and both checkpoints/inbox observed. Slot 2 actively implements S084 builder/details tests on its exact two-path claim. Slot 3 started S085 metadata tests at 05:39:33+02 on the sole reserved Core test path. No changes to W03-owned production metadata/S083 paths. All new tests remain NOT_RUN; S083 is still local and unregistered.",
       "task_ar": "أتابع تنفيذ باني S084 على مساريه المحجوزين بعد بدء العامل؛ أراجع توافقه مع عقد صفوف التفاصيل المعتمد.",
       "assignment_at": "2026-12-06T05:00:58+02:00"
     },
@@ -92,20 +92,20 @@
       {
         "slot": 3,
         "id": "/root/w04_preflight_s098",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W04-S085-META-TEST-014",
         "attempt": 1,
         "stage": "085",
         "assignment_at": null,
-        "started_at": null,
+        "started_at": "2026-12-06T05:39:33+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T05:38:55+02:00",
+        "observed_at": "2026-12-06T05:40:06+02:00",
         "worktree": "/workspace/Ventio-W04-s085-test",
         "branch": "wave04-s085-test",
-        "task_ar": "ينتظر بدء تقوية اختبارات عقد S085 على ملف الاختبار المحجوز فقط.",
-        "latest_progress": "الحجز نشط؛ التكليف يبدأ بعد نجاح دفع الحجز.",
+        "task_ar": "بدأ كتابة اختبارات عقد ميتاداتا التقرير على مسار الاختبار المحجوز؛ لن يشغّلها.",
+        "latest_progress": "Started authoring report metadata contract tests on its single reserved test path; tests remain NOT_RUN.",
         "owned_paths": [
           "packages/ventio_core/test/stage085_custom_report_metadata_test.dart"
         ],
@@ -121,8 +121,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "حُجز مسار اختبار S085 للعامل slot 3 بعد فحص main وحجوزات Wave03؛ لا تعديل بعد. Wave03 ما زال يدمج محرك تفاصيل S083. العامل slot 2 ينفذ باني S084 على مسارات منفصلة.",
-    "next_step_ar": "ثبّت حجز S085 ثم أسند اختبار العقد للعامل slot 3؛ راجع تسليمي S084/S085 دون تشغيل الاختبارات.",
+    "current_summary_ar": "العامل slot 2 ينفذ S084، والعامل slot 3 بدأ تقوية اختبارات ميتاداتا S085 على ملف اختبار محجوز. لا تعديل في ملفات Wave03 المشتركة ولا تشغيل للاختبارات.",
+    "next_step_ar": "تابع مسودتي S084/S085؛ راجع كل تسليم على المسارات المخصصة فقط، وسجّل القيود والتبعيات دون اعتماد مرحلة قبل السجل.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -173,10 +173,10 @@
     ],
     "observation_kind": "COORDINATOR_HEARTBEAT_AND_INBOX_REVIEW",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T05:38:55+02:00",
+    "observed_at": "2026-12-06T05:40:06+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T05:38:55+02:00",
+      "checked_at": "2026-12-06T05:40:06+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450791732",
       "open_requests": [
         {
@@ -1412,19 +1412,19 @@
       "stage_id": "085",
       "agent_id": "/root/w04_preflight_s098",
       "assignment_at": null,
-      "start_at": null,
+      "start_at": "2026-12-06T05:39:33+02:00",
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T05:38:55+02:00",
+      "observed_at": "2026-12-06T05:40:06+02:00",
       "base_sha": "4b6aff9a148189f494696eb43a05c0ffff0ecc68",
       "worktree": "/workspace/Ventio-W04-s085-test",
       "branch": "wave04-s085-test",
       "owned_paths": [
         "packages/ventio_core/test/stage085_custom_report_metadata_test.dart"
       ],
-      "disposition": "RESERVED_AWAITING_WORKER_ASSIGNMENT",
-      "detail": "Strengthen only the reserved S085 metadata test path against the confirmed single ReportDefinition contract. Reuse local reviewed draft 407936ea/0a57409d as reference; author negative cases for invalid detail/summary combinations, typed parameter/filter declarations and relationship/formula authorization boundaries as applicable. No Core/shared production paths or product test execution."
+      "disposition": "ACTIVE",
+      "detail": "Worker confirmed start on fresh main worktree; edits limited to reserved test path. Test cases authored only; no execution or production metadata edits."
     }
   ],
   "stage_times": {
