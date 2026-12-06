@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T06:08:19+02:00",
+  "updated_at": "2026-12-06T06:11:16+02:00",
   "candidate": {
-    "sha": "0206bc41078dfd273677f2f87af413222cb15af2",
-    "tree": "de94d1e1e67748f0b2f07cb47a15b054b7044644"
+    "sha": "a8c71d6e0853653e763711e373fa674dc2e5f98b",
+    "tree": "e22091ec0b035e4cb886affce8812d5e57bc398b"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "0206bc41078dfd273677f2f87af413222cb15af2",
-    "candidate_tree": "de94d1e1e67748f0b2f07cb47a15b054b7044644",
+    "candidate_sha": "a8c71d6e0853653e763711e373fa674dc2e5f98b",
+    "candidate_tree": "e22091ec0b035e4cb886affce8812d5e57bc398b",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T06:08:19+02:00",
+    "as_of": "2026-12-06T06:11:16+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T04:55:12+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T06:08:19+02:00",
-      "latest_progress": "المراجع B أكد أن المرشح f8d9b444 لا يحتوي مسارات غير S083، ويستكمل تحديد أثر عقد تلخيص currency على شروط المرحلة. أوضحت له المقارنة بين MoneyAggregatePolicy في المحرك وسطح ReportDefinition المقيّد، ولا تسليم قبل مراجعته النهائية.",
+      "observed_at": "2026-12-06T06:11:16+02:00",
+      "latest_progress": "B أبلغ بوجود تضارب S083-CORE06/moneyPolicy. فحص coordinator للـimmutable tree f8d9b444 أظهر أن ملف S083 aggregation يحتوي CORE03 typed money policy وCORE07 فقط، ولا يحتوي CORE06 أو ReportAggregateDefinition. أُعيد تكليف B للتحقق من evidence/object قبل أي تغيير. لا registry delivery ولا فحوص.",
       "task_ar": "مراجعة ودمج مصدر S083 بناء على تقرير العامل B؛ لا تشغيل.",
       "owned_paths": [
         "packages/ventio_core/lib/src/report_metadata.dart",
@@ -74,18 +74,18 @@
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
-        "status": "ACTIVE",
-        "task_id": "W03-S083-FRESH-MAIN-REVIEW-017",
+        "status": "WAITING",
+        "task_id": "W03-S083-REVIEW-EVIDENCE-RECONCILE-018",
         "attempt": 1,
         "stage": "083",
-        "started_at": "2026-12-06T06:04:29+02:00",
+        "started_at": null,
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T06:08:19+02:00",
-        "task_ar": "مراجعة source-only لمرشح S083 integrated على main base 833f5009؛ لا فحوص.",
-        "latest_progress": "مراجعة f8d9b444 تؤكد حدود تغييرات S083 فقط؛ يراجع الآن عقد currency summary مقارنة بمتطلب S083 ومخطط ReportDefinition. لا تعديل ولا تشغيل.",
+        "observed_at": "2026-12-06T06:11:16+02:00",
+        "task_ar": "انتظار بدء مراجعة مطابقة CORE06 على object المرشح بعد تكليف clarification؛ لا فحوص.",
+        "latest_progress": "مراجعة f8d9 انتهت بتقرير CORE06، لكن التحقق المحلي للـcommit لا يجد ذلك الاختبار. أُرسل follow-up للتحقق من object/path؛ لم تُلاحظ بداية بعد.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T04:49:01+02:00",
         "delivery_sha": "6cff0a8a1302b430c59a2621b7cc9ecb9ca89fa0"
@@ -119,8 +119,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "قرار Lead مطلوب لتخصيص واجهة تنفيذ S072 داخل transaction لأن Wave04 تملك local_record_repository.dart ضمن S098. لم يصل قرار عند قراءة issue #41 في 04:29:22+02؛ يستمر العمل المستقل."
     },
-    "current_summary_ar": "مرشح S083-only fresh-main تحت مراجعة مستقلة. المراجع وجد نقطة متعلقة بتلخيص حقول العملة؛ يجري حسم علاقتها بمتطلب semantics الصريحة في S083. لا تشغيل ولا registry delivery.",
-    "next_step_ar": "استلام تحديد المراجع حول currency summary، إغلاق أي blocker/تسجيل قرار النطاق، ثم دمج المصدر وتحديث registry إذا استوفى معايير S083.",
+    "current_summary_ar": "المرشح S083-only f8d9b444 reviewed مبدئياً؛ توجد ملاحظة مراجعة لا تطابق محتوى object immutable بحسب git show/grep. أعيد فحص المراجعة؛ لا يُعد ذلك blocker مؤكداً حتى مطابقة المصدر. الاستمرار متوقف على مصدر موثوق للملاحظة.",
+    "next_step_ar": "الحصول على تصحيح B لمسار وSHA ملاحظة CORE06؛ إذا كانت غير موجودة في المرشح، إكمال المراجعة وإدماج S083 على آخر main.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -168,7 +168,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T06:08:19+02:00",
+      "checked_at": "2026-12-06T06:11:16+02:00",
       "open_requests": [
         {
           "id": "W04-S087-S083-RESULT-CONTEXT-001",
@@ -390,7 +390,7 @@
         "state": "ACTIVE"
       }
     ],
-    "observed_at": "2026-12-06T06:08:19+02:00",
+    "observed_at": "2026-12-06T06:11:16+02:00",
     "tasks": [
       {
         "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
@@ -612,11 +612,24 @@
         "agent_id": "/root/wave03_preflight_b",
         "assignment_at": null,
         "start_at": "2026-12-06T06:04:29+02:00",
+        "delivery_at": "2026-12-06T06:09:18+02:00",
+        "review_at": "2026-12-06T06:09:18+02:00",
+        "integration_at": null,
+        "evidence": "f8d9b4445774cfd6b829b1507acbaec11c4273c1; review reported CORE06 moneyPolicy inconsistency, but coordinator inspection of the same immutable object found no CORE06 or ReportAggregateDefinition reference.",
+        "disposition": "REVIEW_EVIDENCE_NEEDS_RECONCILIATION"
+      },
+      {
+        "task_id": "W03-S083-REVIEW-EVIDENCE-RECONCILE-018",
+        "attempt": 1,
+        "stage_id": "083",
+        "agent_id": "/root/wave03_preflight_b",
+        "assignment_at": null,
+        "start_at": null,
         "delivery_at": null,
         "review_at": null,
         "integration_at": null,
-        "evidence": "f8d9b4445774cfd6b829b1507acbaec11c4273c1; base 833f50099c7ed4c6a468c145c91d9d64bb0d7ccb",
-        "disposition": "READ_ONLY_INTEGRATED_SOURCE_REVIEW_ACTIVE"
+        "evidence": "f8d9b4445774cfd6b829b1507acbaec11c4273c1; coordinator git show/grep shows no S083-CORE06 or ReportAggregateDefinition in the cited file",
+        "disposition": "WAITING_FOR_REVIEWER_RECONCILIATION"
       }
     ],
     "stage_status": [
@@ -665,8 +678,8 @@
       {
         "stage_id": "083",
         "status": "AUDITING",
-        "updated_at": "2026-12-06T06:08:19+02:00",
-        "detail": "Fresh-main source review active. Review confirms S083-only paths; currency summary semantics are being resolved against the roadmap requirement. No delivery event or product execution."
+        "updated_at": "2026-12-06T06:11:16+02:00",
+        "detail": "Coordinator source-inspected immutable candidate f8d9b444 and could not find the reported S083-CORE06/ReportAggregateDefinition test; exact-tree review evidence reconciliation is pending before integration."
       }
     ],
     "decision_requests": [
