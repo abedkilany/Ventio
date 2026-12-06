@@ -146,7 +146,9 @@ class AggregateSchema {
       final to = targetsRecordId ? null : target?.field(join.toField);
       if (from == null ||
           (targetsRecordId
-              ? from.type != AggregateFieldType.text || join.maxMatches != 1
+              ? target == null ||
+                  from.type != AggregateFieldType.text ||
+                  join.maxMatches != 1
               : to == null ||
                   from.type != to.type ||
                   from.decimalScale != to.decimalScale ||

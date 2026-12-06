@@ -447,4 +447,31 @@ Future<void> main() async {
       );
     },
   );
+
+  await cases.run(
+    'S083-CORE08',
+    'S083',
+    'Internal record-ID joins require a declared target table',
+    () {
+      w2Contract(
+        () => AggregateSchema(
+          tables: [
+            AggregateTableDefinition(name: 'invoice', fields: [
+              AggregateFieldDefinition(name: 'customer_ref', type: AggregateFieldType.text),
+            ]),
+          ],
+          joins: [
+            AggregateJoinDefinition(
+              id: 'invoice_missing_customer',
+              fromTable: 'invoice',
+              fromField: 'customer_ref',
+              toTable: 'missing_customer',
+              toField: aggregateRecordIdJoinKey,
+            ),
+          ],
+        ),
+        code: 'INVALID_AGGREGATE',
+      );
+    },
+  );
 }
