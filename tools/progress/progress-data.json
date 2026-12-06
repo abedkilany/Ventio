@@ -3735,8 +3735,8 @@
       "classification": "Essential",
       "group": 6,
       "order": 86,
-      "status": "NOT-STARTED",
-      "evidence": "Report-track preflight/isolated authoring only; prerequisites and shared-file ownership gate integration.",
+      "status": "IMPLEMENTING",
+      "evidence": "Isolated source/test drafts underway in reserved new stage-specific files; integration and delivery credit wait for S083/S084 and shared-path clearance.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -3744,9 +3744,9 @@
       "checks": [],
       "limitations": [],
       "obligations": [],
-      "next_action": "NOT_STARTED",
+      "next_action": "IMPLEMENTING",
       "result_ref": "",
-      "updated_at": "2026-12-06T02:25:45+02:00"
+      "updated_at": "2026-12-06T02:32:19+02:00"
     },
     {
       "id": "087",
@@ -3756,8 +3756,8 @@
       "classification": "Essential",
       "group": 6,
       "order": 87,
-      "status": "NOT-STARTED",
-      "evidence": "Report-track preflight/isolated authoring only; prerequisites and shared-file ownership gate integration.",
+      "status": "IMPLEMENTING",
+      "evidence": "Isolated source/test drafts underway in reserved new stage-specific files; integration and delivery credit wait for S083/S084 and shared-path clearance.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -3765,9 +3765,9 @@
       "checks": [],
       "limitations": [],
       "obligations": [],
-      "next_action": "NOT_STARTED",
+      "next_action": "IMPLEMENTING",
       "result_ref": "",
-      "updated_at": "2026-12-06T02:25:45+02:00"
+      "updated_at": "2026-12-06T02:32:19+02:00"
     },
     {
       "id": "088",
@@ -3924,8 +3924,8 @@
       "classification": "Optional",
       "group": 7,
       "order": 95,
-      "status": "NOT-STARTED",
-      "evidence": "Reserved distinct new source/test files; implementation assignment queued; UI/store/authorization integration awaits shared-path release.",
+      "status": "IMPLEMENTING",
+      "evidence": "Authoring in reserved new stage-specific source/test files only; existing store, repository, permission and UI integration awaits shared-path release.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -3933,9 +3933,9 @@
       "checks": [],
       "limitations": [],
       "obligations": [],
-      "next_action": "NOT_STARTED",
+      "next_action": "IMPLEMENTING",
       "result_ref": "",
-      "updated_at": "2026-12-06T02:25:45+02:00"
+      "updated_at": "2026-12-06T02:31:18+02:00"
     },
     {
       "id": "096",
@@ -3987,8 +3987,8 @@
       "classification": "Optional",
       "group": 7,
       "order": 98,
-      "status": "NOT-STARTED",
-      "evidence": "Reserved distinct new source/test files; implementation assignment queued; UI/store/authorization integration awaits shared-path release.",
+      "status": "IMPLEMENTING",
+      "evidence": "Authoring in reserved new stage-specific source/test files only; existing store, repository, permission and UI integration awaits shared-path release.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -3996,9 +3996,9 @@
       "checks": [],
       "limitations": [],
       "obligations": [],
-      "next_action": "NOT_STARTED",
+      "next_action": "IMPLEMENTING",
       "result_ref": "",
-      "updated_at": "2026-12-06T02:25:45+02:00"
+      "updated_at": "2026-12-06T02:31:18+02:00"
     },
     {
       "id": "099",
@@ -9779,23 +9779,23 @@
       "branch": "main",
       "status_label": "نشط حسب آخر تقرير",
       "status_tone": "info",
-      "stage": "084",
+      "stage": "086",
       "status": "ACTIVE",
-      "current_task": "تأكد تشغيل ثلاثة عمال جدد وقراءة D-PAR-001؛ انطلقت المهام المعزولة، مع حجز ملفات جديدة لـ S095/S098 وS086/S087. لم تُشغّل أي اختبارات.",
-      "commit": "2c20c0357dee429ec41a41141f25cf0f85d78a40",
-      "last_activity": "2026-12-06T02:25:45+02:00",
-      "report_commit": "ba10b7715293287dc21b08d96086ee894f12638c",
-      "report_observed_at": "2026-12-06T02:25:45+02:00",
-      "report_worker_updated_at": "2026-12-06T02:25:45+02:00",
-      "report_status": "تأكد تشغيل ثلاثة عمال جدد وقراءة D-PAR-001؛ انطلقت المهام المعزولة، مع حجز ملفات جديدة لـ S095/S098 وS086/S087. لم تُشغّل أي اختبارات.",
+      "current_task": "بدأ عاملان تنفيذ ملفات جديدة لـ S095/S098 وS086/S087؛ خريطة S088/S089 اكتملت، والتكامل ينتظر التبعيات وحجوزات المسارات القائمة.",
+      "commit": "d92be2cfb28c9c44d792c237cd7f074b8bdca2ef",
+      "last_activity": "2026-12-06T02:32:19+02:00",
+      "report_commit": "052143bc21c705ebbd17fd8fa73d192556d0f37d",
+      "report_observed_at": "2026-12-06T02:32:19+02:00",
+      "report_worker_updated_at": "2026-12-06T02:32:19+02:00",
+      "report_status": "بدأ عاملان تنفيذ ملفات جديدة لـ S095/S098 وS086/S087؛ خريطة S088/S089 اكتملت، والتكامل ينتظر التبعيات وحجوزات المسارات القائمة.",
       "report_open_issues": "See current stage ledger",
       "report_resolved_issues": "See current report",
       "directive_id": null,
       "directive_ack": "See current report",
       "report_urls": {
-        "report": "https://github.com/abedkilany/Ventio/blob/ba10b7715293287dc21b08d96086ee894f12638c/docs/management/mission/team04/telemetry.json",
-        "queue": "https://github.com/abedkilany/Ventio/blob/ba10b7715293287dc21b08d96086ee894f12638c/docs/management/mission/team04/telemetry.json",
-        "decisions": "https://github.com/abedkilany/Ventio/blob/ba10b7715293287dc21b08d96086ee894f12638c/docs/management/mission/LEAD_DIRECTIVES.md"
+        "report": "https://github.com/abedkilany/Ventio/blob/052143bc21c705ebbd17fd8fa73d192556d0f37d/docs/management/mission/team04/telemetry.json",
+        "queue": "https://github.com/abedkilany/Ventio/blob/052143bc21c705ebbd17fd8fa73d192556d0f37d/docs/management/mission/team04/telemetry.json",
+        "decisions": "https://github.com/abedkilany/Ventio/blob/052143bc21c705ebbd17fd8fa73d192556d0f37d/docs/management/mission/LEAD_DIRECTIVES.md"
       }
     }
   },
@@ -10813,10 +10813,10 @@
       }
     },
     "current": {
-      "revision": "ba10b7715293287dc21b08d96086ee894f12638c",
+      "revision": "052143bc21c705ebbd17fd8fa73d192556d0f37d",
       "fingerprint": "dfb605ab1e12e3557888dc41c2a70adf71b438ee2d9ff0db878e9c3062de292d",
       "tracked_regular_files": 3329,
-      "tracked_bytes": 43582752,
+      "tracked_bytes": 43582924,
       "categories": {
         "documentation": {
           "files": 281,
@@ -11217,8 +11217,8 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "repo_content": "a01b1a9df671bf17dceac2190ec81f699bb7e4ebf9c586857687faa19e31b5e5",
-      "measured_at": "2026-12-06T00:29:15.355933+00:00",
+      "repo_content": "f440de0360ea6a7e5e4eb8fb4b5d867dd3f5374dbf7e4162b2d7cd1766678ae0",
+      "measured_at": "2026-12-06T00:33:03.046187+00:00",
       "delta": {
         "documentation": {
           "modified_files": 24,
@@ -13549,7 +13549,7 @@
       "quality_diagnostic": null,
       "execution": {
         "historical_profile": {
-          "archive_revision": "ba10b7715293287dc21b08d96086ee894f12638c",
+          "archive_revision": "052143bc21c705ebbd17fd8fa73d192556d0f37d",
           "files": 128,
           "case_samples": 802,
           "timed_case_samples": 802,
@@ -13601,7 +13601,7 @@
         "known_repeated_tasks": 0,
         "known_repeat_attempts": 0,
         "coverage": "unknown",
-        "report_commit": "ba10b7715293287dc21b08d96086ee894f12638c",
+        "report_commit": "052143bc21c705ebbd17fd8fa73d192556d0f37d",
         "wave_id": "VADS-WAVE-04",
         "phase_intervals": {
           "assignment_wait": {
@@ -14300,8 +14300,8 @@
       "VADS-WAVE-03": {
         "wave_id": "VADS-WAVE-03",
         "report_commit": "4edb24f9d4f1c4960a4de53b737634aad83201b2",
-        "measured_revision": "ba10b7715293287dc21b08d96086ee894f12638c",
-        "measured_at": "2026-12-06T00:29:15.355933+00:00",
+        "measured_revision": "052143bc21c705ebbd17fd8fa73d192556d0f37d",
+        "measured_at": "2026-12-06T00:33:03.046187+00:00",
         "accepted_count": 55,
         "delivered_count": 75,
         "stage_ids": [
@@ -14417,9 +14417,9 @@
       },
       "VADS-WAVE-04": {
         "wave_id": "VADS-WAVE-04",
-        "report_commit": "ba10b7715293287dc21b08d96086ee894f12638c",
-        "measured_revision": "ba10b7715293287dc21b08d96086ee894f12638c",
-        "measured_at": "2026-12-06T00:29:15.355933+00:00",
+        "report_commit": "052143bc21c705ebbd17fd8fa73d192556d0f37d",
+        "measured_revision": "052143bc21c705ebbd17fd8fa73d192556d0f37d",
+        "measured_at": "2026-12-06T00:33:03.046187+00:00",
         "accepted_count": 55,
         "delivered_count": 75,
         "stage_ids": [
@@ -14457,7 +14457,7 @@
           "known_repeated_tasks": 0,
           "known_repeat_attempts": 0,
           "coverage": "unknown",
-          "report_commit": "ba10b7715293287dc21b08d96086ee894f12638c",
+          "report_commit": "052143bc21c705ebbd17fd8fa73d192556d0f37d",
           "wave_id": "VADS-WAVE-04",
           "phase_intervals": {
             "assignment_wait": {
@@ -14535,10 +14535,10 @@
       }
     },
     "candidate": {
-      "revision": "ba10b7715293287dc21b08d96086ee894f12638c",
+      "revision": "052143bc21c705ebbd17fd8fa73d192556d0f37d",
       "fingerprint": "dfb605ab1e12e3557888dc41c2a70adf71b438ee2d9ff0db878e9c3062de292d",
       "tracked_regular_files": 3329,
-      "tracked_bytes": 43582752,
+      "tracked_bytes": 43582924,
       "categories": {
         "documentation": {
           "files": 281,
@@ -14939,7 +14939,7 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "measured_at": "2026-12-06T00:29:15.656327+00:00"
+      "measured_at": "2026-12-06T00:33:03.412323+00:00"
     }
   },
   "project_state": {
@@ -16334,13 +16334,13 @@
       "095": "تعليقات السجلات",
       "098": "مشاركة المستندات"
     },
-    "as_of": "2026-12-06T02:25:45+02:00",
-    "report_commit": "ba10b7715293287dc21b08d96086ee894f12638c",
+    "as_of": "2026-12-06T02:32:19+02:00",
+    "report_commit": "052143bc21c705ebbd17fd8fa73d192556d0f37d",
     "report_branch": "main",
     "candidate_branch": "main",
     "ref_mode": "MAIN_ACTIVE",
     "report_path": "docs/management/mission/team04/telemetry.json",
-    "current_stage": "084",
+    "current_stage": "086",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -16358,20 +16358,20 @@
       {
         "slot": 1,
         "id": "/root/w04_preflight_s095",
-        "status": "WAITING",
+        "status": "UNKNOWN",
         "task_id": "W04-S095-S098-001",
         "attempt": 1,
         "stage": "095",
         "assignment_at": "2026-12-06T02:25:45+02:00",
-        "started_at": null,
+        "started_at": "2026-12-06T02:31:04+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T02:25:45+02:00",
+        "observed_at": "2026-12-06T02:32:19+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
-        "task_ar": "كُلّف بموديولات جديدة لـ S095/S098؛ بانتظار بدء العمل.",
-        "latest_progress": "Read-only S095 preflight complete; stage-specific source/test paths reserved; do not edit existing store, permissions, repository, or detail UI files until ownership release.",
+        "task_ar": "حالة العامل أو تكليفه غير مؤكد",
+        "latest_progress": "Fetched and fast-forwarded the clean worktree to d92be2cf; confirmed all exact path claims and began authoring S095/S098 stage files. Existing integration paths untouched.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/records/local_record_comment_models.dart",
           "packages/ventio_native_client/lib/src/records/local_record_comment_repository.dart",
@@ -16388,20 +16388,20 @@
       {
         "slot": 2,
         "id": "/root/w04_preflight_reports",
-        "status": "WAITING",
+        "status": "UNKNOWN",
         "task_id": "W04-S086-S087-001",
         "attempt": 1,
         "stage": "086",
         "assignment_at": "2026-12-06T02:25:45+02:00",
-        "started_at": null,
+        "started_at": "2026-12-06T02:31:08+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T02:25:45+02:00",
+        "observed_at": "2026-12-06T02:32:19+02:00",
         "worktree": "/workspace/Ventio-W04-s086-s087",
         "branch": "wave04-s086-s087",
-        "task_ar": "كُلّف بملفات جديدة معزولة لمكوّنات S086/S087؛ بانتظار بدء العمل.",
-        "latest_progress": "S084–S089 contract preflight complete; author only stage-specific chart/KPI modules and tests, waiting for S084/S083 interfaces before integration.",
+        "task_ar": "حالة العامل أو تكليفه غير مؤكد",
+        "latest_progress": "Fast-forwarded clean worktree to d92be2cf; confirmed exact claims and began isolated S086/S087 chart/KPI source and test drafts. No existing report files edited.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
           "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
@@ -16421,26 +16421,28 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T02:25:45+02:00",
+        "observed_at": "2026-12-06T02:32:19+02:00",
         "worktree": "/workspace/Ventio-W04-s088-s089",
         "branch": "wave04-s088-s089",
-        "task_ar": "يجهز خريطة عقود S088/S089 للقراءة فقط؛ ينتظر تسليم مكونات S086/S087.",
-        "latest_progress": "S098 security preflight complete; now mapping S088/S089 read-only, no edits until dependency APIs and ownership are clear.",
+        "task_ar": "أنجز خريطة S088/S089 للقراءة فقط؛ ينتظر اعتماد واجهات المتطلبات السابقة.",
+        "latest_progress": "Completed read-only S088/S089 contract and path mapping; awaiting S084/S085/S086/S087 prerequisites.",
         "owned_paths": []
       }
     ],
     "owner_attention": {
       "status": "REQUIRED",
-      "request_ar": "تحديد ملكية Wave03 للمسارات القائمة المشتركة قبل أن يدمج Wave04 تكاملات التخزين/التفويض/واجهة السجل أو يعدل نموذج التقارير وواجهة البناء.",
-      "message_ar": "Wave04 يواصل الملفات الجديدة المستقلة؛ التكامل القائم ينتظر إعلان owned_paths مكتمل من Wave03 أو قرار Lead بتحرير/تخصيص المسارات."
+      "request_ar": "تزويد owned_paths الدقيقة لكل مهمة Wave03 النشطة، وتحديد/تحرير ملكية الملفات القائمة التي يحتاجها تكامل Wave04.",
+      "message_ar": "Wave04 يواصل الملفات الجديدة المستقلة؛ التكامل القائم ينتظر إعلان owned_paths مكتمل من Wave03 أو قرار Lead بتحرير/تخصيص المسارات.",
+      "requested_at": "2026-12-06T02:32:19+02:00",
+      "stage_id": "084"
     },
     "metrics": {
       "written_cases": null,
       "known_written_cases": 0,
       "inventory_complete": false,
-      "counted_at": "2026-12-06T02:25:45+02:00",
+      "counted_at": "2026-12-06T02:32:19+02:00",
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/blob/ba10b7715293287dc21b08d96086ee894f12638c/docs/management/mission/team04/telemetry.json"
+        "https://github.com/abedkilany/Ventio/blob/052143bc21c705ebbd17fd8fa73d192556d0f37d/docs/management/mission/team04/telemetry.json"
       ],
       "workflow_runs": {
         "success": null,
@@ -16514,19 +16516,19 @@
       "integrated_task_stage_ids": [],
       "stale_stage_rows": [],
       "roster_current": true,
-      "report_checkpoint": "2026-12-06T02:25:45+02:00",
-      "telemetry_checkpoint": "2026-12-06T02:25:45+02:00",
-      "mission_candidate": "2c20c0357dee429ec41a41141f25cf0f85d78a40"
+      "report_checkpoint": "2026-12-06T02:32:19+02:00",
+      "telemetry_checkpoint": "2026-12-06T02:32:19+02:00",
+      "mission_candidate": "d92be2cfb28c9c44d792c237cd7f074b8bdca2ef"
     },
-    "current_summary_ar": "تأكد تشغيل ثلاثة عمال جدد وقراءة D-PAR-001؛ انطلقت المهام المعزولة، مع حجز ملفات جديدة لـ S095/S098 وS086/S087. لم تُشغّل أي اختبارات.",
-    "next_step_ar": "نشر حجوزات المسارات، ثم بدء العمال في الملفات الجديدة؛ يواصل المدير خريطة عقد S084/S085، ويكمل العامل الثالث تخطيط S088/S089. انتظار تكامل S083 وقرار ملكية الملفات القائمة.",
-    "runtime_as_of": "2026-12-06T02:25:45+02:00",
+    "current_summary_ar": "بدأ عاملان تنفيذ ملفات جديدة لـ S095/S098 وS086/S087؛ خريطة S088/S089 اكتملت، والتكامل ينتظر التبعيات وحجوزات المسارات القائمة.",
+    "next_step_ar": "استمرار الملفات المعزولة، وتثبيت واجهة تقرير S083/S084؛ لا دمج لأي اعتماد قبل استيفاء التبعيات وإذن المسارات.",
+    "runtime_as_of": "2026-12-06T02:32:19+02:00",
     "runtime_source": "telemetry",
     "notes_ar": "جرد الاختبارات من سجل المدير؛ لا يُستنتج نجاح أو تنفيذ من كتابة الاختبار.",
     "telemetry": {
       "version": 1,
-      "report_commit": "ba10b7715293287dc21b08d96086ee894f12638c",
-      "source_ref": "https://github.com/abedkilany/Ventio/blob/ba10b7715293287dc21b08d96086ee894f12638c/docs/management/mission/team04/telemetry.json",
+      "report_commit": "052143bc21c705ebbd17fd8fa73d192556d0f37d",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/052143bc21c705ebbd17fd8fa73d192556d0f37d/docs/management/mission/team04/telemetry.json",
       "ledger": {
         "schema_version": 1,
         "wave_id": "VADS-WAVE-04",
@@ -16540,22 +16542,22 @@
           "095",
           "098"
         ],
-        "updated_at": "2026-12-06T02:25:45+02:00",
+        "updated_at": "2026-12-06T02:32:19+02:00",
         "candidate": {
-          "sha": "2c20c0357dee429ec41a41141f25cf0f85d78a40",
-          "tree": "32f34f69a3d617f6f79504d80a786ce1ed6ad3af"
+          "sha": "d92be2cfb28c9c44d792c237cd7f074b8bdca2ef",
+          "tree": "b5258364f09f79c8b4f4bc4a0a0f05ce5cdeb648"
         },
         "mission_activity": {
           "mission_id": "VADS-WAVE-04",
           "disposition": "IMPLEMENTATION_ACTIVE",
           "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
           "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-          "candidate_sha": "2c20c0357dee429ec41a41141f25cf0f85d78a40",
-          "candidate_tree": "32f34f69a3d617f6f79504d80a786ce1ed6ad3af",
+          "candidate_sha": "d92be2cfb28c9c44d792c237cd7f074b8bdca2ef",
+          "candidate_tree": "b5258364f09f79c8b4f4bc4a0a0f05ce5cdeb648",
           "authorization": "D-PAR-001"
         },
         "runtime": {
-          "as_of": "2026-12-06T02:25:45+02:00",
+          "as_of": "2026-12-06T02:32:19+02:00",
           "manager": {
             "id": "/root",
             "status": "ACTIVE",
@@ -16573,20 +16575,20 @@
             {
               "slot": 1,
               "id": "/root/w04_preflight_s095",
-              "status": "WAITING",
+              "status": "ACTIVE",
               "task_id": "W04-S095-S098-001",
               "attempt": 1,
               "stage": "095",
               "assignment_at": "2026-12-06T02:25:45+02:00",
-              "started_at": null,
+              "started_at": "2026-12-06T02:31:04+02:00",
               "requested_model": "UNVERIFIED",
               "effective_model": "UNVERIFIED",
               "effective_effort": "UNVERIFIED",
-              "observed_at": "2026-12-06T02:25:45+02:00",
+              "observed_at": "2026-12-06T02:32:19+02:00",
               "worktree": "/workspace/Ventio-W04-s095-s098",
               "branch": "wave04-s095-s098",
-              "task_ar": "كُلّف بموديولات جديدة لـ S095/S098؛ بانتظار بدء العمل.",
-              "latest_progress": "Read-only S095 preflight complete; stage-specific source/test paths reserved; do not edit existing store, permissions, repository, or detail UI files until ownership release.",
+              "task_ar": "بدأ تنفيذ ملفات S095/S098 الجديدة المعزولة؛ التكامل القائم محجوز.",
+              "latest_progress": "Fetched and fast-forwarded the clean worktree to d92be2cf; confirmed all exact path claims and began authoring S095/S098 stage files. Existing integration paths untouched.",
               "owned_paths": [
                 "packages/ventio_native_client/lib/src/records/local_record_comment_models.dart",
                 "packages/ventio_native_client/lib/src/records/local_record_comment_repository.dart",
@@ -16603,20 +16605,20 @@
             {
               "slot": 2,
               "id": "/root/w04_preflight_reports",
-              "status": "WAITING",
+              "status": "ACTIVE",
               "task_id": "W04-S086-S087-001",
               "attempt": 1,
               "stage": "086",
               "assignment_at": "2026-12-06T02:25:45+02:00",
-              "started_at": null,
+              "started_at": "2026-12-06T02:31:08+02:00",
               "requested_model": "UNVERIFIED",
               "effective_model": "UNVERIFIED",
               "effective_effort": "UNVERIFIED",
-              "observed_at": "2026-12-06T02:25:45+02:00",
+              "observed_at": "2026-12-06T02:32:19+02:00",
               "worktree": "/workspace/Ventio-W04-s086-s087",
               "branch": "wave04-s086-s087",
-              "task_ar": "كُلّف بملفات جديدة معزولة لمكوّنات S086/S087؛ بانتظار بدء العمل.",
-              "latest_progress": "S084–S089 contract preflight complete; author only stage-specific chart/KPI modules and tests, waiting for S084/S083 interfaces before integration.",
+              "task_ar": "بدأ كتابة وحدتي المخططات ومؤشرات الأداء في ملفات S086/S087 الجديدة فقط.",
+              "latest_progress": "Fast-forwarded clean worktree to d92be2cf; confirmed exact claims and began isolated S086/S087 chart/KPI source and test drafts. No existing report files edited.",
               "owned_paths": [
                 "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
                 "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
@@ -16636,21 +16638,23 @@
               "requested_model": "UNVERIFIED",
               "effective_model": "UNVERIFIED",
               "effective_effort": "UNVERIFIED",
-              "observed_at": "2026-12-06T02:25:45+02:00",
+              "observed_at": "2026-12-06T02:32:19+02:00",
               "worktree": "/workspace/Ventio-W04-s088-s089",
               "branch": "wave04-s088-s089",
-              "task_ar": "يجهز خريطة عقود S088/S089 للقراءة فقط؛ ينتظر تسليم مكونات S086/S087.",
-              "latest_progress": "S098 security preflight complete; now mapping S088/S089 read-only, no edits until dependency APIs and ownership are clear.",
+              "task_ar": "أنجز خريطة S088/S089 للقراءة فقط؛ ينتظر اعتماد واجهات المتطلبات السابقة.",
+              "latest_progress": "Completed read-only S088/S089 contract and path mapping; awaiting S084/S085/S086/S087 prerequisites.",
               "owned_paths": []
             }
           ],
           "owner_attention": {
             "status": "REQUIRED",
-            "request_ar": "تحديد ملكية Wave03 للمسارات القائمة المشتركة قبل أن يدمج Wave04 تكاملات التخزين/التفويض/واجهة السجل أو يعدل نموذج التقارير وواجهة البناء.",
-            "message_ar": "Wave04 يواصل الملفات الجديدة المستقلة؛ التكامل القائم ينتظر إعلان owned_paths مكتمل من Wave03 أو قرار Lead بتحرير/تخصيص المسارات."
+            "request_ar": "تزويد owned_paths الدقيقة لكل مهمة Wave03 النشطة، وتحديد/تحرير ملكية الملفات القائمة التي يحتاجها تكامل Wave04.",
+            "message_ar": "Wave04 يواصل الملفات الجديدة المستقلة؛ التكامل القائم ينتظر إعلان owned_paths مكتمل من Wave03 أو قرار Lead بتحرير/تخصيص المسارات.",
+            "requested_at": "2026-12-06T02:32:19+02:00",
+            "stage_id": "084"
           },
-          "current_summary_ar": "تأكد تشغيل ثلاثة عمال جدد وقراءة D-PAR-001؛ انطلقت المهام المعزولة، مع حجز ملفات جديدة لـ S095/S098 وS086/S087. لم تُشغّل أي اختبارات.",
-          "next_step_ar": "نشر حجوزات المسارات، ثم بدء العمال في الملفات الجديدة؛ يواصل المدير خريطة عقد S084/S085، ويكمل العامل الثالث تخطيط S088/S089. انتظار تكامل S083 وقرار ملكية الملفات القائمة.",
+          "current_summary_ar": "بدأ عاملان تنفيذ ملفات جديدة لـ S095/S098 وS086/S087؛ خريطة S088/S089 اكتملت، والتكامل ينتظر التبعيات وحجوزات المسارات القائمة.",
+          "next_step_ar": "استمرار الملفات المعزولة، وتثبيت واجهة تقرير S083/S084؛ لا دمج لأي اعتماد قبل استيفاء التبعيات وإذن المسارات.",
           "directive_acks": [
             {
               "directive_id": "D-W03-001",
@@ -16734,11 +16738,11 @@
               "stage_id": "095",
               "agent_id": "/root/w04_preflight_s095",
               "assignment_at": "2026-12-06T02:25:45+02:00",
-              "start_at": null,
+              "start_at": "2026-12-06T02:31:04+02:00",
               "delivery_at": null,
               "review_at": null,
               "integration_at": null,
-              "observed_at": "2026-12-06T02:25:45+02:00",
+              "observed_at": "2026-12-06T02:31:18+02:00",
               "base_sha": "2c20c0357dee429ec41a41141f25cf0f85d78a40",
               "worktree": "/workspace/Ventio-W04-s095-s098",
               "branch": "wave04-s095-s098",
@@ -16754,7 +16758,7 @@
                 "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
                 "packages/ventio_native_client/test/application_runtime/stage098_record_sharing_dialog_test.dart"
               ],
-              "disposition": "ASSIGNED_WAITING_FOR_START"
+              "disposition": "IMPLEMENTING_ISOLATED_STAGE_FILES"
             },
             {
               "task_id": "W04-S086-087-B01",
@@ -16762,11 +16766,11 @@
               "stage_id": "086",
               "agent_id": "/root/w04_preflight_reports",
               "assignment_at": "2026-12-06T02:25:45+02:00",
-              "start_at": null,
+              "start_at": "2026-12-06T02:31:08+02:00",
               "delivery_at": null,
               "review_at": null,
               "integration_at": null,
-              "observed_at": "2026-12-06T02:25:45+02:00",
+              "observed_at": "2026-12-06T02:32:19+02:00",
               "base_sha": "2c20c0357dee429ec41a41141f25cf0f85d78a40",
               "worktree": "/workspace/Ventio-W04-s086-s087",
               "branch": "wave04-s086-s087",
@@ -16776,7 +16780,7 @@
                 "packages/ventio_native_client/lib/src/application_runtime/stage087_report_kpi.dart",
                 "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart"
               ],
-              "disposition": "ASSIGNED_WAITING_FOR_START"
+              "disposition": "IMPLEMENTING_ISOLATED_STAGE_FILES"
             },
             {
               "task_id": "W04-S088-089-C01",
@@ -16812,15 +16816,15 @@
           },
           {
             "stage_id": "086",
-            "status": "NOT_STARTED",
-            "updated_at": "2026-12-06T02:25:45+02:00",
-            "detail": "Report-track preflight/isolated authoring only; prerequisites and shared-file ownership gate integration."
+            "status": "IMPLEMENTING",
+            "updated_at": "2026-12-06T02:32:19+02:00",
+            "detail": "Isolated source/test drafts underway in reserved new stage-specific files; integration and delivery credit wait for S083/S084 and shared-path clearance."
           },
           {
             "stage_id": "087",
-            "status": "NOT_STARTED",
-            "updated_at": "2026-12-06T02:25:45+02:00",
-            "detail": "Report-track preflight/isolated authoring only; prerequisites and shared-file ownership gate integration."
+            "status": "IMPLEMENTING",
+            "updated_at": "2026-12-06T02:32:19+02:00",
+            "detail": "Isolated source/test drafts underway in reserved new stage-specific files; integration and delivery credit wait for S083/S084 and shared-path clearance."
           },
           {
             "stage_id": "088",
@@ -16836,15 +16840,15 @@
           },
           {
             "stage_id": "095",
-            "status": "NOT_STARTED",
-            "updated_at": "2026-12-06T02:25:45+02:00",
-            "detail": "Reserved distinct new source/test files; implementation assignment queued; UI/store/authorization integration awaits shared-path release."
+            "status": "IMPLEMENTING",
+            "updated_at": "2026-12-06T02:31:18+02:00",
+            "detail": "Authoring in reserved new stage-specific source/test files only; existing store, repository, permission and UI integration awaits shared-path release."
           },
           {
             "stage_id": "098",
-            "status": "NOT_STARTED",
-            "updated_at": "2026-12-06T02:25:45+02:00",
-            "detail": "Reserved distinct new source/test files; implementation assignment queued; UI/store/authorization integration awaits shared-path release."
+            "status": "IMPLEMENTING",
+            "updated_at": "2026-12-06T02:31:18+02:00",
+            "detail": "Authoring in reserved new stage-specific source/test files only; existing store, repository, permission and UI integration awaits shared-path release."
           }
         ],
         "tasks": [
@@ -16971,7 +16975,7 @@
     "interruptions": {
       "version": 1,
       "wave_id": "VADS-WAVE-04",
-      "as_of": "2026-12-06T02:25:45+02:00",
+      "as_of": "2026-12-06T02:32:19+02:00",
       "coverage": "PARTIAL",
       "count": 0,
       "open_count": 0,
