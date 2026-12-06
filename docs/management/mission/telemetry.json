@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T03:45:53+02:00",
+  "updated_at": "2026-12-06T03:46:39+02:00",
   "candidate": {
     "sha": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
     "tree": "0a500688d90a4595153e675cb63ccc3e8499991e"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T03:45:53+02:00",
+    "as_of": "2026-12-06T03:46:39+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,7 +36,7 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T03:45:53+02:00",
+      "observed_at": "2026-12-06T03:46:39+02:00",
       "latest_progress": "Since the 03:41:15 checkpoint: B delivered S083 trusted metadata provider commit 634350a9, cherry-picked as 2ea76f49; C's S080 owner/access test commit 05d1e68e and root Core S076/S077 commits are in local candidate; native workflow files have been copied into the integration tree. Root added initial active-DocType aggregate metadata adapter to the store and hardened signout/migration test, but these are still uncommitted and not yet reviewed. Directives SHA read remains a8983386.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
       "owned_paths": [
@@ -882,7 +882,7 @@
       "delivery_at": "2026-12-06T03:40:24+02:00",
       "delivery_sha": "634350a9beea77d721f87d55e96fd1a73f4603d0",
       "elapsed_seconds": 152,
-      "integration_at": "2026-12-06T03:41:??+02:00"
+      "integration_at": null
     },
     {
       "task_id": "W03-S080-OWNER-ACCESS-TEST-001",
