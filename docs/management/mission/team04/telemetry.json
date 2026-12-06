@@ -11,35 +11,35 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T04:36:23+02:00",
+  "updated_at": "2026-12-06T04:40:40+02:00",
   "candidate": {
-    "sha": "18df5f7ab262af2e33dedbcdfa487c9294cfa8f2",
-    "tree": "dc90e0b2425d61862141e06da3d5088466ff3ef8"
+    "sha": "f867784c4e3043d10016d71209f0f84ab43922f7",
+    "tree": "a2e0fb847cfea1ab691302ae3166e04b2d805aef"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "18df5f7ab262af2e33dedbcdfa487c9294cfa8f2",
-    "candidate_tree": "dc90e0b2425d61862141e06da3d5088466ff3ef8",
+    "candidate_sha": "f867784c4e3043d10016d71209f0f84ab43922f7",
+    "candidate_tree": "a2e0fb847cfea1ab691302ae3166e04b2d805aef",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:36:23+02:00",
+    "as_of": "2026-12-06T04:40:40+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
-      "task_id": "W04-S086-S089-COORD-REVIEW-002",
+      "task_id": "W04-S087-COORD-HARDEN-003",
       "attempt": 1,
-      "stage": "086",
-      "started_at": null,
+      "stage": "087",
+      "started_at": "2026-12-06T04:40:40+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:36:23+02:00",
-      "latest_progress": "Fresh main 18df5f7a, both checkpoints, D-PAR-005 blob a8983386, registry revision 22 and issue #41 read through comment 7449942726. S086 result binding delivered locally at ac347a02 (04:28:57–04:33:08+02), pending coordinator source review. S089 atomic publication delivered at 04:29:51+02; destination guard regression and exclusive reservation hardening active from 04:32:02+02. No checks; no delivery credit. Coordinator review is active.",
-      "task_ar": "مراجعة المصدر واختبارات S086 وتسليم S089.",
-      "assignment_at": null
+      "observed_at": "2026-12-06T04:40:40+02:00",
+      "latest_progress": "Fresh main f867784c, both checkpoints, directives blob a8983386 and registry rev22 read; issue #41 latest comment 7449942726. S086 result-binding source review passed in local commit ac347a02; dependent S083/S084 deliveries absent. S089 destination-guard task delivered in fc0740f1, then follow-up 23bc0a28 confirmed Dart File.rename can overwrite a different file replacing the reservation; source comment now accurately states limitation. No tests/checks.",
+      "task_ar": "أراجع تصميم KPI في S087 لربط القيم بتعريف التقرير وحدوده، مع إبقاء المتطلبات التابعة محجوبة حتى استقرار S084/S083.",
+      "assignment_at": "2026-12-06T04:40:40+02:00"
     },
     "developers": [
       {
@@ -67,20 +67,20 @@
       {
         "slot": 2,
         "id": "/root/w04_preflight_reports",
-        "status": "ACTIVE",
-        "task_id": "W04-S089-DESTINATION-GUARD-005",
+        "status": "DONE",
+        "task_id": "W04-S089-NO-REPLACE-REVIEW-006",
         "attempt": 1,
         "stage": "089",
         "assignment_at": null,
-        "started_at": "2026-12-06T04:32:02+02:00",
+        "started_at": "2026-12-06T04:37:36+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:36:23+02:00",
+        "observed_at": "2026-12-06T04:40:40+02:00",
         "worktree": "/workspace/Ventio-W04-s089-atomic",
         "branch": "wave04-s089-atomic",
-        "task_ar": "يضيف رفض الوجهة الموجودة وحجزاً حصرياً لمنع الاستبدال؛ دون تشغيل الفحوص.",
-        "latest_progress": "Found POSIX check-then-rename TOCTOU overwrite gap; adding exclusive destination reservation, symlink/existing-file refusal, owned-marker cleanup and regression preserving original bytes without invoking loader. No checks.",
+        "task_ar": "أكد قيد File.rename؛ أوقف ادعاء ضمان عدم الاستبدال، وذكر البدائل الآمنة.",
+        "latest_progress": "Source follow-up complete: Dart File.rename removes existing target; replacement after marker check remains an overwrite race. Updated comment; safe alternatives require platform no-replace rename or exclusive final write without atomic visibility. No checks.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
           "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
@@ -102,7 +102,7 @@
         "worktree": "/workspace/Ventio-W04-s088-s089",
         "branch": "wave04-s088-s089",
         "task_ar": "سلّم ربط الرسم البياني بتعريف التقرير ونتيجة S083؛ مراجعة المنسق جارية.",
-        "latest_progress": "Delivered local commit ac347a02917db399bf3e1fb6c00103bc4af1d2de/tree e1300586 at 04:33:08+02; matching identities and declared count/sum checks. Tests authored, NOT_RUN; coordinator source review pending.",
+        "latest_progress": "Coordinator source review of ac347a02 passes: chart ties package/report/result identities and validates declared aggregate keys/values. Tests NOT_RUN; prerequisites absent.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
           "packages/ventio_native_client/test/records/stage098_record_sharing_authorization_integration_test.dart"
@@ -119,8 +119,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "تسليم S086 محلي للمراجعة؛ يجري تحصين S089 ضد استبدال الوجهة والتسابق. لا تغيّر في سجل التسليم أو الاعتماد.",
-    "next_step_ar": "مراجعة مصادر S086 وS089 وتحديث نتائج المهام؛ متابعة تبعيات S083/S084 وتكامل S095/S098 مع Wave03.",
+    "current_summary_ar": "مراجعة S086 ناجحة محلياً؛ S089 ما زال محجوباً عن اعتماد النشر الآمن بسبب قيد File.rename؛ أبدأ ربط KPI بالتقرير والبيانات المعلنة في S087.",
+    "next_step_ar": "تحصين S087 على المسارات المحجوزة وتوثيق حالات الاختبار؛ متابعة تسليمات S083/S084 وتكامل S095/S098.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -171,10 +171,10 @@
     ],
     "observation_kind": "COORDINATOR_DELIVERY_REVIEW_HEARTBEAT",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T04:36:23+02:00",
+    "observed_at": "2026-12-06T04:40:40+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:36:23+02:00",
+      "checked_at": "2026-12-06T04:40:40+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449942726",
       "open_requests": [
         {
@@ -229,8 +229,8 @@
     {
       "stage_id": "086",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T04:36:23+02:00",
-      "detail": "S086 local binding commit ac347a02 requires resolved ReportDefinition and matching S083 result identity; validates declared count/sum keys and values. Tests NOT_RUN. Coordinator source review pending; S083/S084 registry prerequisites absent."
+      "updated_at": "2026-12-06T04:40:40+02:00",
+      "detail": "Local result-binding implementation passes coordinator source review at ac347a02; declared count/sum identity checks are present. Tests NOT_RUN; S083/S084 not registry-delivered."
     },
     {
       "stage_id": "087",
@@ -246,9 +246,9 @@
     },
     {
       "stage_id": "089",
-      "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T04:36:23+02:00",
-      "detail": "Atomic exporter/task delivered locally; coordinator found check-then-rename overwrite race. Worker adds exclusive reservation and destination-preservation regression. No checks; S084/S085 prerequisites absent."
+      "status": "BLOCKED",
+      "updated_at": "2026-12-06T04:40:40+02:00",
+      "detail": "Destination guard regression preserves an existing file, but portable Dart File.rename can still overwrite a file replacing the reservation after marker check. Safe atomic no-replace requires native per-platform API; exclusive final-write alternative is non-atomic. No checks; S084/S085 prereqs absent."
     },
     {
       "stage_id": "095",
@@ -1105,18 +1105,24 @@
       "agent_id": "/root/w04_preflight_reports",
       "assignment_at": null,
       "start_at": "2026-12-06T04:32:02+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-06T04:36:04+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T04:36:23+02:00",
+      "observed_at": "2026-12-06T04:40:40+02:00",
       "base_sha": null,
       "worktree": "/workspace/Ventio-W04-s089-atomic",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
         "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
       ],
-      "disposition": "ACTIVE",
-      "detail": "Source review found check/rename overwrite race. Worker adds exclusive destination reservation, no-follow symlink checks, marker ownership verification and existing-destination regression; no checks."
+      "disposition": "DELIVERED_LOCAL_REVIEWED_LIMITATION_FOUND",
+      "detail": "Adds existing-destination typed failure, preserves original bytes, avoids report load and removes temp. Coordinator review found race in marker-then-rename.",
+      "delivery_sha": "fc0740f1149880212d3ff66d12433ce323e46426",
+      "delivery_tree": "e4c795e4c3823ed7bd60da67d776ba4e8dcb1c21",
+      "source_path": "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
+      "source_sha": "feada75b3db7a3541dafcf73c1975d9d662ccff8",
+      "test_source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+      "test_source_sha": "5c12ee29d2c14f4a87f2e5f7b376e52e27247385"
     },
     {
       "task_id": "W04-S086-RESULT-BIND-007",
@@ -1143,6 +1149,52 @@
       "test_source_path": "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart",
       "test_source_sha": "829a2934a0e273bfc7cfa8b7caa6ae069b9c6b1e",
       "detail": "Resolved ReportDefinition and result identity are bound to chart; declared count/sum aggregate keys/values are checked and arbitrary keys rejected. Tests authored, NOT_RUN; coordinator review pending."
+    },
+    {
+      "task_id": "W04-S089-NO-REPLACE-REVIEW-006",
+      "attempt": 1,
+      "stage_id": "089",
+      "agent_id": "/root/w04_preflight_reports",
+      "assignment_at": null,
+      "start_at": "2026-12-06T04:37:36+02:00",
+      "delivery_at": "2026-12-06T04:39:17+02:00",
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T04:40:40+02:00",
+      "base_sha": "18df5f7ab262af2e33dedbcdfa487c9294cfa8f2",
+      "worktree": "/workspace/Ventio-W04-s089-atomic",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
+        "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
+      ],
+      "disposition": "DELIVERED_LOCAL_LIMITATION_CONFIRMED",
+      "delivery_sha": "23bc0a28574a5b61e4b198e726969ae648e02ac8",
+      "delivery_tree": "7ad8af534d74084c48b5e0ed34ce674010bdd0cd",
+      "source_path": "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
+      "source_sha": "894d53d7a2959bef200e629dc21b8ddfcc1f5a2c",
+      "test_source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+      "test_source_sha": "5c12ee29d2c14f4a87f2e5f7b376e52e27247385",
+      "detail": "Confirmed official Dart File.rename removes existing target; marker recheck cannot close final replacement race. Source comment now states this. Native no-replace platform API preserves atomicity; exclusive final-file creation/write prevents overwrite but loses atomic visibility. No checks."
+    },
+    {
+      "task_id": "W04-S087-COORD-HARDEN-003",
+      "attempt": 1,
+      "stage_id": "087",
+      "agent_id": "/root",
+      "assignment_at": "2026-12-06T04:40:40+02:00",
+      "start_at": "2026-12-06T04:40:40+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T04:40:40+02:00",
+      "base_sha": "f867784c4e3043d10016d71209f0f84ab43922f7",
+      "worktree": "/workspace/Ventio-W04-s086-s087",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/application_runtime/stage087_report_kpi.dart",
+        "packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart"
+      ],
+      "disposition": "ACTIVE",
+      "detail": "Coordinator is hardening KPI projections to bind aggregate disclosure and result identity to resolved S084 report metadata; stage remains dependency-blocked and work is an isolated local draft."
     }
   ],
   "stage_times": {
@@ -1177,6 +1229,22 @@
       "started_at": "2026-12-06T04:23:07+02:00",
       "ended_at": "2026-12-06T04:29:51+02:00",
       "duration_seconds": 404
+    },
+    "S089-DESTINATION-GUARD-005": {
+      "stage_id": "089",
+      "task_id": "W04-S089-DESTINATION-GUARD-005",
+      "agent_id": "/root/w04_preflight_reports",
+      "started_at": "2026-12-06T04:32:02+02:00",
+      "ended_at": "2026-12-06T04:36:04+02:00",
+      "duration_seconds": 242
+    },
+    "S089-NO-REPLACE-REVIEW-006": {
+      "stage_id": "089",
+      "task_id": "W04-S089-NO-REPLACE-REVIEW-006",
+      "agent_id": "/root/w04_preflight_reports",
+      "started_at": "2026-12-06T04:37:36+02:00",
+      "ended_at": "2026-12-06T04:39:17+02:00",
+      "duration_seconds": 101
     }
   },
   "interruptions": [
@@ -1692,8 +1760,8 @@
       ],
       "writer": "Wave04 isolated source; coordinator review",
       "dependency": "S084,S085",
-      "disposition": "Atomic exporter delivered locally; coordinator found check/rename overwrite race; destination reservation correction underway.",
-      "next_action": "Review exclusive reservation and existing-destination regression; keep delivery local until source-reviewed and S084/S085 prerequisites delivered."
+      "disposition": "Destination guard source/test delivered locally; source review confirms Dart rename race remains, so atomic no-clobber cannot be claimed.",
+      "next_action": "Decide/build a native no-replace platform adapter or explicitly choose exclusive final-file write with documented non-atomic visibility; do not integrate unsafe rename."
     },
     {
       "stage_id": "085",
