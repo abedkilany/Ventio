@@ -178,10 +178,12 @@ class ReportDefinition {
     final groupValue = json['groupBy'];
     final groupBy = groupValue == null ? null : requireString(json, 'groupBy');
     if (groupBy != null &&
-        (!fields.containsKey(groupBy) || fields[groupBy]!.type == 'table')) {
+        (!fields.containsKey(groupBy) ||
+            fields[groupBy]!.type == 'table' ||
+            fields[groupBy]!.type == 'currency')) {
       throw const ContractError(
         'INVALID_REPORT',
-        'Report grouping must reference a scalar source field.',
+        'Report grouping must reference a supported non-money scalar source field.',
       );
     }
     final sortValue = json['sortBy'];

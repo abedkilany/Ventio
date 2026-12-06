@@ -2340,6 +2340,15 @@ void main() {
       () => ExtensionBundle.fromJson(invalidDetailAggregate),
       'A detail report was allowed to execute aggregates',
     );
+
+    final invalidDetailGrouping = changed(detailSource);
+    final detailReport = (invalidDetailGrouping['reports'] as List).single
+        as Map<String, dynamic>;
+    detailReport['groupBy'] = 'name';
+    checkThrows(
+      () => ExtensionBundle.fromJson(invalidDetailGrouping),
+      'A detail report was allowed to declare summary grouping',
+    );
   });
 
   test('Print formats are bounded, data-only, namespaced and round trip', () {

@@ -1,6 +1,15 @@
 import 'package:ventio_core/ventio_core.dart';
 
 import '../../application_manager/local_extension_store.dart';
+import '../../records/local_record_condition.dart';
+
+class LocalSampleReportRow {
+  LocalSampleReportRow({required this.recordId, required Map<String, Object?> values})
+      : values = Map.unmodifiable(values);
+
+  final String recordId;
+  final Map<String, Object?> values;
+}
 
 /// One grouped row returned by the internal local sample-report boundary.
 class LocalSampleReportGroup {
@@ -17,14 +26,18 @@ class LocalSampleReportResult {
     required this.packageVersion,
     required this.reportId,
     required this.rowCount,
-    required this.groups,
-  });
+    this.groups = const [],
+    this.rows = const [],
+    Map<String, Object?> appliedFilters = const {},
+  }) : appliedFilters = Map.unmodifiable(appliedFilters);
 
   final String moduleId;
   final String packageVersion;
   final String reportId;
   final int rowCount;
   final List<LocalSampleReportGroup> groups;
+  final List<LocalSampleReportRow> rows;
+  final Map<String, Object?> appliedFilters;
 }
 
 /// Executes only package-declared bounded reports over already authorized
@@ -84,144 +97,212 @@ class LocalSampleReportService {
 
     final projectedFieldNames = <String>{
       ...report.filterFields,
+      ...report.detailFields,
       ?report.groupBy,
+      ?report.sortBy,
       for (final aggregate in report.aggregates) ?aggregate.field,
     };
     if (projectedFieldNames.any((field) => !fields.containsKey(field)) ||
         projectedFieldNames.any((field) => fields[field]!.type == 'table')) {
       throw _denied();
     }
+    if (report.reportType == 'detail') {
+      final LocalRecordCondition? condition;
+      try {
+        condition = _filterCondition(filters);
+      } on ContractError {
+        throw _denied();
+      }
+      try {
+        final result = await _store.aggregates.executeReportDetails(
+          moduleId: moduleId,
+          docTypeName: report.docType,
+          scope: scope,
+          report: report,
+          condition: condition,
+          maxRows: _maximumRows - 1,
+        );
+        return LocalSampleReportResult(
+          moduleId: moduleId,
+          packageVersion: bundle.version,
+          reportId: report.id,
+          rowCount: result.rows.length,
+          appliedFilters: filters,
+          rows: [
+            for (final row in result.rows)
+              LocalSampleReportRow(recordId: row.recordId, values: row.values),
+          ],
+        );
+      } on ContractError {
+        throw _denied();
+      }
+    }
 
-    // listRecords is the trusted S041/S042/S043 boundary. Its projected values
-    // are the only values consulted below. A sort-only preflight makes each
-    // report input field fail closed under current field policy, even when the
-    // current scope contains no visible records.
-    for (final field in projectedFieldNames) {
-      await _listRecords(
+    final table = report.docType.toLowerCase();
+    String? groupKeyId;
+    if (report.groupBy != null) {
+      groupKeyId = 'ventio_group';
+      final aggregateIds = report.aggregates.map((item) => item.id).toSet();
+      while (aggregateIds.contains(groupKeyId)) {
+        groupKeyId = '${groupKeyId}_';
+      }
+    }
+    var rowCountId = 'ventio_row_count';
+    final usedIds = report.aggregates.map((item) => item.id).toSet();
+    if (groupKeyId != null) usedIds.add(groupKeyId);
+    while (usedIds.contains(rowCountId)) {
+      rowCountId = '${rowCountId}_';
+    }
+    final plan = AggregateQueryPlan(
+      sourceTable: table,
+      filters: [
+        for (final entry in filters.entries)
+          AggregateFilter(
+            field: AggregateFieldRef(
+              table: table,
+              field: _aggregateFieldName(entry.key),
+            ),
+            equals: entry.value,
+          ),
+      ],
+      groupBy: report.groupBy == null
+          ? const []
+          : [
+              AggregateGroupKey(
+                id: groupKeyId!,
+                field: AggregateFieldRef(
+                  table: table,
+                  field: _aggregateFieldName(report.groupBy!),
+                ),
+              ),
+            ],
+      measures: [
+        for (final aggregate in report.aggregates)
+          AggregateMeasure(
+            id: aggregate.id,
+            operation: switch (aggregate.operation) {
+              'count' => AggregateOperation.count,
+              'sum' => AggregateOperation.sum,
+              _ => throw _denied(),
+            },
+            field: aggregate.field == null
+                ? null
+                : AggregateFieldRef(
+                    table: table,
+                    field: _aggregateFieldName(aggregate.field!),
+                  ),
+          ),
+        AggregateMeasure(id: rowCountId, operation: AggregateOperation.count),
+      ],
+    );
+    final AggregateQueryResult result;
+    try {
+      result = await _store.aggregates.execute(
         moduleId: moduleId,
         docTypeName: report.docType,
         scope: scope,
-        sortField: field,
-        limit: 1,
-        readableFields: {field},
+        plan: plan,
+        maxRows: _maximumRows - 1,
       );
+    } on ContractError {
+      throw _denied();
     }
-    final records = await _listRecords(
-      moduleId: moduleId,
-      docTypeName: report.docType,
-      scope: scope,
-      limit: _maximumRows,
-      readableFields: projectedFieldNames,
-    );
-    // The store API has a hard limit but no continuation token. Refuse to
-    // return potentially truncated totals or aggregates at that boundary.
-    if (records.length == _maximumRows) throw _denied();
-
-    final selected = records
-        .where((record) {
-          for (final entry in filters.entries) {
-            if (record.values[entry.key] != entry.value) return false;
-          }
-          return true;
-        })
-        .toList(growable: false);
-    final grouped = <Object?, List<LocalExtensionRecord>>{};
-    if (report.groupBy == null) {
-      grouped[null] = selected;
-    } else {
-      for (final record in selected) {
-        final key = record.values[report.groupBy];
-        grouped.putIfAbsent(key, () => <LocalExtensionRecord>[]).add(record);
-      }
-    }
-
-    final groups = <LocalSampleReportGroup>[];
-    for (final entry in grouped.entries) {
-      final aggregates = <String, Object?>{};
-      for (final aggregate in report.aggregates) {
-        if (aggregate.operation == 'count') {
-          aggregates[aggregate.id] = entry.value.length;
-          continue;
-        }
-        final field = aggregate.field;
-        if (field == null) throw _denied();
-        num total = 0;
-        for (final record in entry.value) {
-          final value = record.values[field];
-          if (value == null) continue;
-          if (value is! num) throw _denied();
-          total += value;
-        }
-        aggregates[aggregate.id] = total;
-      }
-      groups.add(
-        LocalSampleReportGroup(
-          key: entry.key,
-          aggregates: Map.unmodifiable(aggregates),
-        ),
-      );
-    }
-
+    final rawGroups = result.groups.toList();
     final sortBy = report.sortBy;
     if (sortBy != null) {
-      int compare(Object? left, Object? right) {
-        if (left == null) return right == null ? 0 : -1;
-        if (right == null) return 1;
-        if (left is num && right is num) return left.compareTo(right);
-        return left.toString().compareTo(right.toString());
-      }
-
-      groups.sort((left, right) {
+      rawGroups.sort((left, right) {
         final leftValue = sortBy == report.groupBy
-            ? left.key
-            : left.aggregates[sortBy];
+            ? left[groupKeyId]
+            : left[sortBy];
         final rightValue = sortBy == report.groupBy
-            ? right.key
-            : right.aggregates[sortBy];
-        final result = compare(leftValue, rightValue);
-        return report.descending ? -result : result;
+            ? right[groupKeyId]
+            : right[sortBy];
+        final comparison = _compareReportValues(leftValue, rightValue);
+        return report.descending ? -comparison : comparison;
       });
+    }
+    final groups = <LocalSampleReportGroup>[];
+    var rowCount = 0;
+    for (final group in rawGroups) {
+      rowCount += group[rowCountId] as int;
+      groups.add(LocalSampleReportGroup(
+        key: groupKeyId == null ? null : group[groupKeyId],
+        aggregates: {
+          for (final aggregate in report.aggregates)
+            aggregate.id: _reportValue(group[aggregate.id]),
+        },
+      ));
     }
     return LocalSampleReportResult(
       moduleId: moduleId,
       packageVersion: bundle.version,
       reportId: report.id,
-      rowCount: selected.length,
+      rowCount: rowCount,
       groups: List.unmodifiable(groups),
+      appliedFilters: filters,
     );
   }
 
   static bool _isUnsupportedFilterValue(Object? value) =>
       value != null && value is! String && value is! num && value is! bool;
 
-  Future<List<LocalExtensionRecord>> _listRecords({
-    required String moduleId,
-    required String docTypeName,
-    required RecordScope scope,
-    String? sortField,
-    required int limit,
-    required Set<String> readableFields,
-  }) async {
-    try {
-      return await _store.listRecords(
-        moduleId: moduleId,
-        docTypeName: docTypeName,
-        scope: scope,
-        sortField: sortField,
-        limit: limit,
-        readableFields: readableFields,
-      );
-    } on ArgumentError catch (error) {
-      // The trusted query boundary can reject a scope whose raw candidate
-      // count exceeds its scan bound. A report cannot summarize that partial
-      // input, so normalize this bounded-query failure to the same generic
-      // unavailable result used when the report result cap is reached.
-      if (error.message !=
-          'The query exceeds the supported processing limit.') {
-        rethrow;
-      }
-      throw _denied();
+  static LocalRecordCondition? _filterCondition(Map<String, Object?> filters) {
+    if (filters.isEmpty) return null;
+    final conditions = [
+      for (final entry in filters.entries)
+        {'op': 'eq', 'field': entry.key, 'value': entry.value},
+    ];
+    return LocalRecordCondition.parse(
+      conditions.length == 1
+          ? conditions.single
+          : {'op': 'and', 'children': conditions},
+    );
+  }
+
+  static String _aggregateFieldName(String name) => name
+      .replaceAllMapped(
+        RegExp(r'[A-Z]'),
+        (match) => '_${match[0]!.toLowerCase()}',
+      )
+      .toLowerCase();
+
+  static Object? _reportValue(Object? value) {
+    if (value is BigInt && value >= BigInt.from(-9007199254740991) &&
+        value <= BigInt.from(9007199254740991)) {
+      return value.toInt();
     }
+    if (value is AggregateDecimal) {
+      final negative = value.coefficient.isNegative;
+      var digits = value.coefficient.abs().toString();
+      if (value.scale == 0) return value.coefficient.toString();
+      digits = digits.padLeft(value.scale + 1, '0');
+      final split = digits.length - value.scale;
+      final fraction = digits.substring(split).replaceFirst(RegExp(r'0+$'), '');
+      final whole = digits.substring(0, split);
+      return '${negative ? '-' : ''}$whole${fraction.isEmpty ? '' : '.$fraction'}';
+    }
+    return value;
+  }
+
+  static int _compareReportValues(Object? left, Object? right) {
+    if (left == null) return right == null ? 0 : -1;
+    if (right == null) return 1;
+    if (left is BigInt && right is BigInt) return left.compareTo(right);
+    if (left is AggregateDecimal && right is AggregateDecimal) {
+      final scale = left.scale > right.scale ? left.scale : right.scale;
+      final leftValue = left.coefficient * BigInt.from(10).pow(scale - left.scale);
+      final rightValue = right.coefficient * BigInt.from(10).pow(scale - right.scale);
+      return leftValue.compareTo(rightValue);
+    }
+    if (left is MoneyAmount && right is MoneyAmount) {
+      final code = left.currencyCode.compareTo(right.currencyCode);
+      if (code != 0) return code;
+      final scale = left.decimalScale.compareTo(right.decimalScale);
+      if (scale != 0) return scale;
+      return left.minorUnits.compareTo(right.minorUnits);
+    }
+    if (left is num && right is num) return left.compareTo(right);
+    return left.toString().compareTo(right.toString());
   }
 
   static ExtensionStoreException _denied() => const ExtensionStoreException(
