@@ -1,0 +1,17 @@
+# FINAL16 Batch 02 — Lead final focused source repairs
+
+Owner authorized the Lead to fix the remaining source-review findings after Manager 6's D-FINAL16-008 continuation. Preserve the original integration branch, immutable candidate and manager closure. No new manager or workers dispatched.
+
+- Previous main / manager registry publication: 171e9f6245bed93af902063ef747be04886d5085.
+- Reviewed repair source: 8caf801ff2a65e06480169ddbe17c2f5ded2f254, tree c94b2bf37a9fd0a478832e62cfa949fd63784cf8; prior repair commit 8ffddd3c8ee2ca67962398151365a898a738a0ab.
+- Actual source delta versus previous main: 9 paths, +301/-98 lines (5 production and 4 regression-source files). All repository-local Dart import/export/part targets of the changed paths were checked against the candidate tree; none missing. Source review only, not Dart compilation or runtime verification.
+
+## Dispositions
+
+1. S089: corrected all four references to the nonexistent calculated-column operandIds member in extension_details_page.dart, including report execution and export. The shared requiredReportCsvSourceFields helper in stage089_report_csv_export_service.dart identifies physical filter/parameter/detail/group/aggregate fields. Calculated operands refer to already validated declared outputs, not extra physical fields; the canonical report engine handles their graph and authorization. Added final current-session/scope/mounted guard after asynchronous context resolution. Authored S089-LEAD01 regression source, NOT_RUN.
+2. S088: replaced ordinal KPI IDs with bounded deterministic SHA-256-derived semantic IDs binding module, report metadata, source schema, dependency versions, numerator and denominator. Reordering reports cannot silently remap an existing KPI. Old ordinal IDs and incompatible changed definitions deliberately fail closed: recreate those cards rather than guess migration. Catalog only offers ungrouped summary reports with the base-output shape supported by S087 and count/sum operations. Grouped and calculated-output report cards remain available as reports/charts where supported, not unsupported KPI cards. Dashboard runtime resolves the current package catalog again; existing save/load/import validation remains. Added S088-LEAD01 source case for reorder/unsupported shapes/legacy IDs and corrected the store persistence fixture to install a real report. NOT_RUN.
+3. S096: replaced the self-invalidating edit dialog with an inline editor, retaining actual route, session and foreground invalidation. Controllers belong to the panel State and are disposed once; edit/cancel/save use a distinct generation and live context, revalidate note presence/manage policy on reload and clear sensitive contents when invalidated. Existing transactional note authorization remains. Added S096-LEAD01 source widget case for normal editing. NOT_RUN.
+
+S081 and S091 prior fixes remain untouched. No new stage delivery events; registry r40, 93/99 programming deliveries and 55/99 accepted unchanged. Neither code compilation nor test/analyzer/formatter/build/profiling/CI/release operations have been performed. No project progress dashboard/telemetry change. Source repairs address the four specifically identified findings; runtime and complete security acceptance remain pending. Exact active work duration was not instrumented; do not infer from Git timestamps.
+
+Disposition: close Batch 02 programming handoff only after fresh-head non-force main publication. Hold Batch 03 and S101 until a separate Owner dispatch. No verification or formal acceptance claimed.
