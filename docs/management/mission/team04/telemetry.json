@@ -11,64 +11,107 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T02:17:28+02:00",
+  "updated_at": "2026-12-06T02:24:23+02:00",
   "candidate": {
-    "sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
-    "tree": "ac68544d3d105e1009b779bba10488997b8303f2"
+    "sha": "08d4a21cd67fa65c2e449ba30519bfbf988b214e",
+    "tree": "22e88fce3f51ecde0bad81f369e7d120119fdba5"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
-    "disposition": "AUTHORIZED_AWAITING_RUNTIME_PREFLIGHT",
+    "disposition": "RUNTIME_PREFLIGHT_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
-    "candidate_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
+    "candidate_sha": "08d4a21cd67fa65c2e449ba30519bfbf988b214e",
+    "candidate_tree": "22e88fce3f51ecde0bad81f369e7d120119fdba5",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T02:17:28+02:00",
+    "as_of": "2026-12-06T02:24:23+02:00",
     "manager": {
-      "id": null,
-      "status": "UNKNOWN",
-      "task_ar": "بانتظار تأكيد المدير الثاني",
-      "started_at": null,
+      "id": "/root",
+      "status": "ACTIVE",
+      "task_id": "W04-PREFLIGHT-001",
+      "attempt": 1,
+      "stage": "084",
+      "started_at": "2026-12-06T02:24:23+02:00",
       "effective_model": "UNVERIFIED",
-      "effective_effort": "UNVERIFIED"
+      "effective_effort": "UNVERIFIED",
+      "observed_at": "2026-12-06T02:24:23+02:00",
+      "latest_progress": "D-PAR-001 acknowledged. Cloud environment connected; GitHub reads and fresh fetch of main verified. Three fresh read-only preflight agents started; no product edits. S084 waits on S083; Wave03 exact open path claims are incomplete.",
+      "task_ar": "استلمت D-PAR-001 وأثبتت اتصال البيئة وجلب main؛ يجري فحص القراءة فقط قبل التنفيذ."
     },
     "developers": [
       {
         "slot": 1,
-        "id": null,
-        "status": "UNKNOWN",
-        "stage": null,
+        "id": "/root/w04_preflight_s095",
+        "status": "WAITING",
+        "task_id": "W04-PREFLIGHT-S095",
+        "attempt": 1,
+        "stage": "095",
         "started_at": null,
-        "task_ar": "لم يثبت التشغيل بعد"
+        "requested_model": "UNVERIFIED",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-06T02:24:23+02:00",
+        "task_ar": "مراجعة S095 للقراءة فقط؛ انتظار تسليم مسارات الملكية.",
+        "latest_progress": "Preflight response received; candidate files are stage-specific, existing record UI/store integration needs ownership release.",
+        "owned_paths": []
       },
       {
         "slot": 2,
-        "id": null,
-        "status": "UNKNOWN",
-        "stage": null,
+        "id": "/root/w04_preflight_s098",
+        "status": "WAITING",
+        "task_id": "W04-PREFLIGHT-S098",
+        "attempt": 1,
+        "stage": "098",
         "started_at": null,
-        "task_ar": "لم يثبت التشغيل بعد"
+        "requested_model": "UNVERIFIED",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-06T02:24:23+02:00",
+        "task_ar": "مراجعة S098 للقراءة فقط؛ انتظار تسليم مسارات الملكية.",
+        "latest_progress": "Read-only preflight in progress.",
+        "owned_paths": []
       },
       {
         "slot": 3,
-        "id": null,
-        "status": "UNKNOWN",
-        "stage": null,
+        "id": "/root/w04_preflight_reports",
+        "status": "DONE",
+        "task_id": "W04-PREFLIGHT-REPORTS",
+        "attempt": 1,
+        "stage": "084",
         "started_at": null,
-        "task_ar": "لم يثبت التشغيل بعد"
+        "requested_model": "UNVERIFIED",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-06T02:24:23+02:00",
+        "task_ar": "أنجز فحص S084–S089 للقراءة فقط؛ S084 ينتظر S083.",
+        "latest_progress": "S084–S089 dependency map returned; only read-only mapping / distinct stage files allowed before prerequisites and ownership claims.",
+        "owned_paths": []
       }
     ],
     "owner_attention": {
       "status": "NONE",
-      "message_ar": "تم التفعيل؛ لم يصل تأكيد المدير الثاني."
+      "message_ar": "لا يوجد طلب قرار؛ S084 ينتظر S083 ومسارات Wave03 الدقيقة لم تُنشر بعد."
     },
-    "current_summary_ar": "تم تفعيل الفريق الثاني بالتوازي؛ بانتظار تأكيد المدير.",
-    "next_step_ar": "S095 وS098 مستقلتان؛ تحضير عقود التقارير إلى حين تسليم S083.",
-    "directive_acks": [],
-    "observation_kind": "LEAD_INITIALIZATION_NOT_MANAGER_HEARTBEAT"
+    "current_summary_ar": "استلم مدير Wave04 D-PAR-001 وبدأ الفحص التمهيدي؛ البيئة وجلب main متاحان. لم تُجرَ تعديلات منتج.",
+    "next_step_ar": "تثبيت نتائج فحص المسارات على main، ثم حجز الملفات الجديدة المستقلة لـ S095/S098؛ انتظار claims الدقيقة من Wave03 قبل تعديل أي ملف قائم.",
+    "directive_acks": [
+      {
+        "directive_id": "D-W03-001",
+        "observed_sha": "56e8d22a93cd421f2598be605a429445d710f851",
+        "observed_at": "2026-12-06T02:24:23+02:00",
+        "disposition": "ACKNOWLEDGED_CROSS_TEAM_CONSTRAINTS"
+      },
+      {
+        "directive_id": "D-PAR-001",
+        "observed_sha": "f541a75e42d1d8780a6bdbe16c95462b127a8ba2",
+        "observed_at": "2026-12-06T02:24:23+02:00",
+        "disposition": "ACKNOWLEDGED_AND_PREFLIGHTING"
+      }
+    ],
+    "observation_kind": "COORDINATOR_PREFLIGHT_HEARTBEAT",
+    "selected_concurrency": 4
   },
   "stage_status": [
     {
@@ -120,7 +163,68 @@
       "detail": "Authorized; awaiting runtime confirmation and dependency-safe assignment."
     }
   ],
-  "tasks": [],
+  "tasks": [
+    {
+      "task_id": "W04-PREFLIGHT-001",
+      "attempt": 1,
+      "stage_id": "084",
+      "agent_id": "/root",
+      "assignment_at": "2026-12-06T02:24:23+02:00",
+      "start_at": "2026-12-06T02:24:23+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T02:24:23+02:00",
+      "base_sha": "08d4a21cd67fa65c2e449ba30519bfbf988b214e",
+      "owned_paths": [],
+      "disposition": "PREFLIGHT_ACTIVE"
+    },
+    {
+      "task_id": "W04-PREFLIGHT-S095",
+      "attempt": 1,
+      "stage_id": "095",
+      "agent_id": "/root/w04_preflight_s095",
+      "assignment_at": "2026-12-06T02:24:23+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T02:24:23+02:00",
+      "base_sha": "08d4a21cd67fa65c2e449ba30519bfbf988b214e",
+      "owned_paths": [],
+      "disposition": "READ_ONLY_PREFLIGHT"
+    },
+    {
+      "task_id": "W04-PREFLIGHT-S098",
+      "attempt": 1,
+      "stage_id": "098",
+      "agent_id": "/root/w04_preflight_s098",
+      "assignment_at": "2026-12-06T02:24:23+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T02:24:23+02:00",
+      "base_sha": "08d4a21cd67fa65c2e449ba30519bfbf988b214e",
+      "owned_paths": [],
+      "disposition": "READ_ONLY_PREFLIGHT"
+    },
+    {
+      "task_id": "W04-PREFLIGHT-REPORTS",
+      "attempt": 1,
+      "stage_id": "084",
+      "agent_id": "/root/w04_preflight_reports",
+      "assignment_at": "2026-12-06T02:24:23+02:00",
+      "start_at": null,
+      "delivery_at": "2026-12-06T02:24:23+02:00",
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T02:24:23+02:00",
+      "base_sha": "08d4a21cd67fa65c2e449ba30519bfbf988b214e",
+      "owned_paths": [],
+      "disposition": "READ_ONLY_PREFLIGHT_COMPLETE"
+    }
+  ],
   "stage_times": {},
   "interruptions": [],
   "test_source_inventory": {
