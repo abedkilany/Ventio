@@ -2,7 +2,7 @@
 import unittest
 from sync_report import runtime_view, stage_rows, normalize_ledger, scoped_result_evidence, structured_queue
 from interruptions import summarize_interruptions
-from project_state import validate_registry, apply_registry
+from project_state import validate_registry, apply_registry, select_registry, verify_roadmap_criteria
 
 AT="2026-12-02T12:15:16+02:00"
 OLD="2026-12-02T11:43:30+02:00"
@@ -72,6 +72,45 @@ class DashboardProjectionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_registry(dict(registry,events=[dict(event,decision_ref=invalid)]))
         validate_registry(dict(registry,events=[dict(event,decision_ref=root+"commit/"+"c"*40)]))
+
+    def test_roadmap_registry_and_invalid_suffix_isolation(self):
+        sha = "a"*40
+        prefix = "https://github.com/abedkilany/Ventio/blob/"+sha+"/"
+        base = dict(sequence=1,event_id="R1",wave_id="VADS-WAVE-03",stage_id="082",
+                    status="IMPLEMENTATION_DELIVERED",authority="COORDINATOR",recorded_at=AT,
+                    candidate_sha=sha,candidate_tree="b"*40,criteria_ref=prefix+"VENTIO_ROADMAP.md#L1-L6",
+                    test_source_refs=[prefix+"packages/ventio_core/test/stage082_test.dart"],
+                    decision_ref="https://github.com/abedkilany/Ventio/commit/"+sha,reason="Source review")
+        roadmap = "\n".join(["#### Stage 082 — Multiple currencies", "", "**Implementation requirements:** x",
+                             "**Acceptance criteria:** y", "**Minimum automated tests:** z", "#### Stage 083 — next"])
+        prior = dict(schema_version=1,revision=0,events=[])
+        good = dict(schema_version=1,revision=1,events=[base])
+        got, status = select_registry(prior,lambda:good,lambda _:roadmap)
+        self.assertEqual(got,good)
+        self.assertEqual(status["status"],"current")
+        bad = dict(schema_version=1,revision=2,events=[base,dict(base,sequence=2,event_id="R2",stage_id="083")])
+        got, status = select_registry(good,lambda:bad,lambda _:roadmap)
+        self.assertEqual(got,good)
+        self.assertEqual(status["status"],"cached")
+        self.assertEqual(status["observed_revision"],2)
+        self.assertEqual(status["validated_revision"],1)
+        self.assertIn("mismatch",status["error"])
+        # A bad source does not stop the independent report projection.
+        ledger=fixture()
+        ledger["runtime"]={"as_of":AT,"manager":{"status":"ACTIVE"},"developers":[],"owner_attention":{"status":"NONE"}}
+        self.assertTrue(runtime_view(ledger,IDS,"",{},[])["runtime_current"])
+        for ref in (prefix+"VENTIO_ROADMAP.md#L2-L6", prefix+"VENTIO_ROADMAP.md#L1-L3",
+                    prefix.replace(sha,"main")+"VENTIO_ROADMAP.md#L1-L6"):
+            invalid=dict(base,criteria_ref=ref)
+            candidate=dict(good,events=[invalid])
+            got,status=select_registry(prior,lambda:candidate,lambda _:roadmap)
+            self.assertEqual(got,prior)
+            self.assertEqual(status["status"],"cached")
+        # A rewrite of the validated prefix is rejected, not silently repaired.
+        changed=dict(good,events=[dict(base,reason="changed")])
+        got,status=select_registry(good,lambda:changed,lambda _:roadmap)
+        self.assertEqual(got,good)
+        self.assertIn("append-only",status["error"])
 
     def test_scoped_evidence_unique_pass_not_compile_or_acceptance(self):
         c=dict(key="file::name",case_id="S044-CASE01",package="ventio_core",source_path="file",test_name="name",stage_id="044")
