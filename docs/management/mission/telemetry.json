@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T05:50:48+02:00",
+  "updated_at": "2026-12-06T05:51:59+02:00",
   "candidate": {
-    "sha": "828e74c93af3dd4612f0a3fb9de9fe01b9b8b22a",
-    "tree": "cafc69f9fdf1cd27a7e105aeb9118b868eb89fa3"
+    "sha": "71d953353a9aa68d6e0132c5318c65a0728dacaf",
+    "tree": "a750b269f4dfc813fd9a3c71f7597321afee062b"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "828e74c93af3dd4612f0a3fb9de9fe01b9b8b22a",
-    "candidate_tree": "cafc69f9fdf1cd27a7e105aeb9118b868eb89fa3",
+    "candidate_sha": "71d953353a9aa68d6e0132c5318c65a0728dacaf",
+    "candidate_tree": "a750b269f4dfc813fd9a3c71f7597321afee062b",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T05:50:48+02:00",
+    "as_of": "2026-12-06T05:51:59+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -166,7 +166,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T05:50:48+02:00",
+      "checked_at": "2026-12-06T05:51:59+02:00",
       "open_requests": [
         {
           "id": "W04-S087-S083-RESULT-CONTEXT-001",
@@ -190,7 +190,7 @@
           "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450978682"
         }
       ],
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451030000"
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451048692"
     },
     "interruptions": [
       {
@@ -371,7 +371,7 @@
         "state": "ACTIVE"
       }
     ],
-    "observed_at": "2026-12-06T05:50:48+02:00",
+    "observed_at": "2026-12-06T05:51:59+02:00",
     "tasks": [
       {
         "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
@@ -565,7 +565,7 @@
         "attempt": 1,
         "stage_id": "083",
         "agent_id": "/root/wave03_preflight_b",
-        "assignment_at": "2026-12-06T05:49:58+02:00",
+        "assignment_at": null,
         "start_at": "2026-12-06T05:50:02+02:00",
         "delivery_at": null,
         "review_at": null,
