@@ -103,7 +103,13 @@ class Stage088DashboardLayout {
     this.version = stage088DashboardLayoutVersion,
   }) : cards = List.unmodifiable(cards),
        filters = List.unmodifiable(
-         filters.map((filter) => Map<String, Object?>.unmodifiable(filter)),
+         filters.map((filter) => Map<String, Object?>.unmodifiable({
+           ...filter,
+           if (filter['allowedValues'] is List)
+             'allowedValues': List.unmodifiable(
+               (filter['allowedValues']! as List).cast<Object?>(),
+             ),
+         })),
        ),
        filterBindings = List.unmodifiable(
          filterBindings.map(
@@ -136,13 +142,15 @@ class Stage088DashboardLayout {
     final ids = <String>{};
     for (final filter in filters) {
       if (filter.keys.toSet().difference(
-            const {'id', 'label', 'initialValue', 'allowedValues'},
+            const {'id', 'label', 'valueType', 'initialValue', 'allowedValues'},
           ).isNotEmpty ||
           !_isId(filter['id'] is String ? filter['id']! as String : '') ||
           !ids.add(filter['id']! as String) ||
           filter['label'] is! String ||
           (filter['label']! as String).trim().isEmpty ||
           (filter['label']! as String).length > 120 ||
+          (filter['valueType'] != null &&
+              !_dashboardFilterTypes.contains(filter['valueType'])) ||
           !_isDashboardScalar(filter['initialValue'])) {
         return false;
       }
@@ -152,7 +160,8 @@ class Stage088DashboardLayout {
           rawValues.length > 64 ||
           rawValues.any((value) => !_isDashboardScalar(value)) ||
           rawValues.toSet().length != rawValues.length ||
-          !rawValues.contains(filter['initialValue'])) {
+          !rawValues.contains(filter['initialValue']) ||
+          !_matchesDeclaredDashboardType(filter['valueType'], rawValues)) {
         return false;
       }
     }
@@ -281,6 +290,24 @@ bool _isDashboardScalar(Object? value) =>
     value is bool ||
     value is int ||
     value is double && value.isFinite;
+
+const _dashboardFilterTypes = {
+  'text', 'long_text', 'enum', 'integer', 'decimal', 'boolean', 'date', 'datetime',
+};
+
+bool _matchesDashboardType(String type, Object? value) => switch (type) {
+  'text' || 'long_text' || 'enum' || 'date' || 'datetime' => value is String,
+  'integer' => value is int,
+  'decimal' => value is num && value.isFinite,
+  'boolean' => value is bool,
+  _ => false,
+};
+
+bool _matchesDeclaredDashboardType(Object? type, List<dynamic> values) {
+  if (type == null) return true;
+  if (type is! String) return false;
+  return values.every((value) => _matchesDashboardType(type, value));
+}
 
 bool _isId(String value) =>
     RegExp(r'^[a-z][a-z0-9_-]{0,63}$').hasMatch(value);

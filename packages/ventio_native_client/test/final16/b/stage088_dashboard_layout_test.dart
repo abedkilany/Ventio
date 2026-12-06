@@ -139,15 +139,15 @@ void main() {
       expect(overlap.isValid, isFalse);
     });
 
-    test('round trips bounded shared filters and card bindings', () {
+    test('round trips typed shared filters, defaults and card bindings', () {
       final layout = Stage088DashboardLayout(
         id: 'sales',
         title: 'Sales',
         cards: const [
           Stage088DashboardCardLayout(
-            id: 'sales_report',
-            kind: Stage088DashboardCardKind.report,
-            componentId: 'sales_report',
+            id: 'summary',
+            kind: Stage088DashboardCardKind.chart,
+            componentId: 'sales_trend',
             column: 0,
             row: 0,
             columnSpan: 12,
@@ -156,40 +156,37 @@ void main() {
         ],
         filters: const [
           {
-            'id': 'region',
-            'label': 'Region',
-            'initialValue': 'north',
-            'allowedValues': ['north', 'south'],
+            'id': 'period',
+            'label': 'Period',
+            'valueType': 'text',
+            'initialValue': 'Q1',
+            'allowedValues': ['Q1', 'Q2'],
           },
         ],
         filterBindings: const [
-          {
-            'filterId': 'region',
-            'cardId': 'sales_report',
-            'parameterId': 'region',
-          },
+          {'filterId': 'period', 'cardId': 'summary', 'parameterId': 'period_key'},
         ],
       );
-
       expect(layout.isValid, isTrue);
       expect(Stage088DashboardLayout.decode(layout.encode()).toJson(),
           layout.toJson());
-      expect(
-        Stage088DashboardLayout(
-          id: 'sales',
-          title: 'Sales',
-          cards: layout.cards,
-          filters: layout.filters,
-          filterBindings: const [
-            {
-              'filterId': 'region',
-              'cardId': 'sales_report',
-              'parameterId': 'missing_filter',
-            },
-          ],
-        ).isValid,
-        isFalse,
+
+      final wrongDefaultType = Stage088DashboardLayout(
+        id: layout.id,
+        title: layout.title,
+        cards: layout.cards,
+        filters: const [
+          {
+            'id': 'period',
+            'label': 'Period',
+            'valueType': 'integer',
+            'initialValue': 'Q1',
+            'allowedValues': ['Q1', 'Q2'],
+          },
+        ],
+        filterBindings: layout.filterBindings,
       );
+      expect(wrongDefaultType.isValid, isFalse);
     });
   });
 }

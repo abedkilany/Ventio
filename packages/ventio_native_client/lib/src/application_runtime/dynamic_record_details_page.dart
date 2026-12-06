@@ -18,6 +18,7 @@ import '../platform/attachments/local_record_attachment_service.dart';
 import '../platform/attachments/local_record_attachments_panel.dart';
 import 'local_record_comments_panel.dart';
 import 'stage096_internal_notes_panel.dart';
+import 'stage091_optional_template_state.dart';
 import '../platform/localization/app_localization.dart';
 import 'dynamic_record_conflict_page.dart';
 import 'dynamic_record_form_page.dart';
@@ -101,6 +102,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
 
   late LocalExtensionRecord _record;
   List<PrintFormatDefinition> _printFormats = const [];
+  bool _printTemplateUnavailable = false;
   List<LocalRelationshipDefinition> _relationships = const [];
   final Map<String, List<LocalExtensionRecord>> _relationshipTargets = {};
   final Map<String, List<LocalExtensionRecord>> _relationshipChoices = {};
@@ -195,6 +197,10 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
 
   Future<void> _loadRecord() async {
     final generation = ++_recordLoadGeneration;
+    final requestSession = widget.store.authenticatedLocalSession;
+    bool currentRequest() => mounted &&
+        generation == _recordLoadGeneration &&
+        identical(requestSession, widget.store.authenticatedLocalSession);
     try {
       final latest = await _applications.getRecord(
         moduleId: widget.moduleId,
@@ -202,32 +208,44 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
         recordId: _record.recordId,
         scope: widget.scope,
       );
-      if (!mounted || generation != _recordLoadGeneration) return;
+      if (!currentRequest()) return;
       if (latest == null) {
         _clearAuthorizationProjection();
         return;
       }
       final extension = await _applications.getExtension(widget.moduleId);
-      if (!mounted || generation != _recordLoadGeneration) return;
+      if (!currentRequest()) return;
       final typeDefinitions = (await _applications.listDocTypes(
         widget.moduleId,
       )).map(DocTypeDefinition.fromJson).toList(growable: false);
-      if (!mounted || generation != _recordLoadGeneration) return;
-      final templateState = await widget.store.printTemplateStates.read(
-        moduleId: widget.moduleId,
-        docTypeName: widget.definition.name,
+      if (!currentRequest()) return;
+      final templateResult = await loadOptionalStage091TemplateState(
+        load: () => widget.store.printTemplateStates.read(
+          moduleId: widget.moduleId,
+          docTypeName: widget.definition.name,
+        ),
+        isRequestContextCurrent: currentRequest,
       );
-      if (!mounted || generation != _recordLoadGeneration) return;
+      if (templateResult.status == Stage091OptionalTemplateLoadStatus.staleContext) {
+        _clearAuthorizationProjection();
+        return;
+      }
+      final templateUnavailable =
+          templateResult.status == Stage091OptionalTemplateLoadStatus.unavailable;
       PrintFormatDefinition? defaultTemplate;
-      for (final instance in templateState.instances) {
-        if (instance.format.id == templateState.defaultInstanceId) {
-          defaultTemplate = instance.format;
-          break;
+      final templateState = templateResult.state;
+      if (templateState != null) {
+        for (final instance in templateState.instances) {
+          if (instance.format.id == templateState.defaultInstanceId) {
+            defaultTemplate = instance.format;
+            break;
+          }
         }
       }
+      if (!currentRequest()) return;
       final permittedLifecycleTransitionIds =
           await _loadPermittedLifecycleTransitionIds(latest);
-      if (!mounted || generation != _recordLoadGeneration) return;
+      if (!currentRequest()) return;
       final formats = <PrintFormatDefinition>[
         ...?extension?.printFormatDefinitions
               .map(
@@ -254,20 +272,21 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
           attachmentError = 'Local attachments could not be opened.';
         }
       }
-      if (!mounted || generation != _recordLoadGeneration) return;
+      if (!currentRequest()) return;
       setState(() {
         _record = latest;
         _permittedLifecycleTransitionIds =
             permittedLifecycleTransitionIds;
         _lifecycleTransitionPending = false;
         _printFormats = formats;
+        _printTemplateUnavailable = templateUnavailable;
         _recordAttachments = attachments;
         _attachmentError = attachmentError;
         _recordProjectionLoading = false;
         _authorizationInvalidated = false;
       });
       await _loadRelationships(generation);
-      if (generation != _recordLoadGeneration) return;
+      if (!currentRequest()) return;
       if (latest.authorityState == 'CONFLICT' &&
           latest.conflictValues == null) {
         await _refreshConflictSnapshot();
@@ -618,6 +637,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
       _recordProjectionLoading = !authorizationInvalidated;
       _record = _withoutValues(source);
       _printFormats = const [];
+      _printTemplateUnavailable = false;
       _relationships = const [];
       _relationshipTargets.clear();
       _relationshipChoices.clear();
@@ -1575,6 +1595,10 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
                     ? Icons.verified_user_outlined
                     : Icons.info_outline,
               ),
+              if (_printTemplateUnavailable) ...[
+                const SizedBox(height: 8),
+                const Text('The optional print template is unavailable.'),
+              ],
               if (_availableLifecycleTransitions.isNotEmpty ||
                   _lifecycleTransitionPending) ...[
                 const SizedBox(height: 12),

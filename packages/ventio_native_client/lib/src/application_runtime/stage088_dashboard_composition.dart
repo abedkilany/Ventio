@@ -161,12 +161,15 @@ class Stage088DashboardFilter {
     required this.label,
     required this.initialValue,
     required List<Object> allowedValues,
+    this.valueType,
   }) : allowedValues = List.unmodifiable(allowedValues);
 
   final String id;
   final String label;
   final Object initialValue;
   final List<Object> allowedValues;
+  /// Canonical FieldDefinition type carried by the portable layout.
+  final String? valueType;
 
   bool get isValid =>
       RegExp(r'^[a-z][a-z0-9_-]{0,63}$').hasMatch(id) &&
@@ -176,7 +179,10 @@ class Stage088DashboardFilter {
       allowedValues.length <= 64 &&
       allowedValues.toSet().length == allowedValues.length &&
       allowedValues.contains(initialValue) &&
-      allowedValues.every(_isScalar);
+      allowedValues.every(_isScalar) &&
+      (valueType == null || {
+        'text', 'long_text', 'enum', 'integer', 'decimal', 'boolean', 'date', 'datetime',
+      }.contains(valueType));
 }
 
 /// Maps a dashboard filter to a declared S084 report parameter on one card.
@@ -437,6 +443,16 @@ class _Stage088DashboardCompositionState
     String parameterId,
     Object? selectedValue,
   ) {
+    final source = widget.dataSources[card.id];
+    if (source == null || !source.isValid) return false;
+    final parameters = source.report.parameters
+        .where((parameter) => parameter.id == parameterId);
+    final fieldName = source.report.parameters.isEmpty
+        ? parameterId
+        : parameters.length == 1
+            ? parameters.single.field
+            : null;
+    if (fieldName == null) return false;
     final result = switch (card.kind) {
       Stage088DashboardCardKind.report => widget.reports[card.id]?.result,
       Stage088DashboardCardKind.chart => widget.charts[card.id]?.result,
@@ -444,7 +460,7 @@ class _Stage088DashboardCompositionState
     };
     return result != null &&
         selectedValue != null &&
-        result.appliedFilters[parameterId] == selectedValue;
+        result.appliedFilters[fieldName] == selectedValue;
   }
 
   Future<void> _refreshForFilters() async {
@@ -496,6 +512,7 @@ class _Stage088DashboardCompositionState
         .where((field) => field.name == fieldName)
         .toList(growable: false);
     return fields.length == 1 &&
+        (filter.valueType == null || fields.single.type == filter.valueType) &&
         filter.allowedValues.every((value) => fields.single.validate(value) == null);
   }
 

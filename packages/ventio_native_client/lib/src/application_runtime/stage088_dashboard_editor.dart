@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ventio_core/ventio_core.dart';
 
 import 'stage088_dashboard_layout.dart';
 
@@ -10,19 +11,49 @@ class Stage088DashboardEditorComponent {
     required this.title,
     required this.kind,
     required this.componentId,
+    this.parameters = const [],
   });
 
   final String id;
   final String title;
   final Stage088DashboardCardKind kind;
   final String componentId;
+  final List<Stage088DashboardEditorParameter> parameters;
 
   bool get isValid =>
       RegExp(r'^[a-z][a-z0-9_-]{0,63}$').hasMatch(id) &&
       RegExp(r'^[a-z][a-z0-9_-]{0,63}$').hasMatch(componentId) &&
       title.trim().isNotEmpty &&
-      title.length <= 120;
+      title.length <= 120 &&
+      parameters.map((parameter) => parameter.id).toSet().length ==
+          parameters.length;
 }
+
+class Stage088DashboardEditorParameter {
+  const Stage088DashboardEditorParameter({
+    required this.id,
+    required this.label,
+    required this.field,
+  });
+
+  final String id;
+  final String label;
+  final FieldDefinition field;
+
+  bool get isValid =>
+      RegExp(r'^[a-z][a-z0-9_-]{0,63}$').hasMatch(id) &&
+      label.trim().isNotEmpty &&
+      label.length <= 120 &&
+      field.type != 'table' &&
+      field.type != 'currency' &&
+      field.type != 'reference';
+}
+
+typedef _Stage088ParameterTarget = ({
+  Stage088DashboardCardLayout card,
+  Stage088DashboardEditorComponent component,
+  Stage088DashboardEditorParameter parameter,
+});
 
 /// Edits a bounded dashboard layout using only references supplied by the
 /// authorized application-builder caller. Persistence, package export/import,
@@ -39,6 +70,63 @@ class Stage088DashboardEditor extends StatefulWidget {
   final List<Stage088DashboardEditorComponent> components;
   final Future<void> Function(Stage088DashboardLayout layout) onSave;
 
+  /// Shared by the UI and trusted package save/import boundaries. All
+  /// component identities are resolved by kind, and parameter bindings are
+  /// checked against the current typed parameter catalog.
+  static bool validateLayout(
+    Stage088DashboardLayout layout,
+    List<Stage088DashboardEditorComponent> components,
+  ) {
+    if (!layout.isValid ||
+        components.any((component) =>
+            !component.isValid ||
+            component.parameters.any((parameter) => !parameter.isValid)) ||
+        components.map((component) => component.id).toSet().length !=
+            components.length) return false;
+    try {
+      layout.encode();
+    } on Object {
+      return false;
+    }
+    final componentFor = <String, Stage088DashboardEditorComponent>{};
+    for (final card in layout.cards) {
+      final matches = components.where((component) =>
+          component.kind == card.kind &&
+          component.componentId == card.componentId);
+      if (matches.length != 1) return false;
+      componentFor[card.id] = matches.single;
+    }
+    final filters = {
+      for (final filter in layout.filters)
+        if (filter['id'] is String) filter['id']! as String: filter,
+    };
+    final used = <String>{};
+    for (final binding in layout.filterBindings) {
+      final filterId = binding['filterId'];
+      final cardId = binding['cardId'];
+      final parameterId = binding['parameterId'];
+      if (filterId is! String || cardId is! String || parameterId is! String) {
+        return false;
+      }
+      final filter = filters[filterId];
+      final component = componentFor[cardId];
+      final parameters = component?.parameters
+          .where((parameter) => parameter.id == parameterId)
+          .toList(growable: false);
+      if (filter == null || component == null || parameters?.length != 1) {
+        return false;
+      }
+      final parameter = parameters!.single;
+      final values = filter['allowedValues'];
+      if (filter['valueType'] != parameter.field.type ||
+          values is! List ||
+          values.any((value) => parameter.field.validate(value) != null) ||
+          parameter.field.validate(filter['initialValue']) != null) return false;
+      used.add(filterId);
+    }
+    return used.containsAll(filters.keys);
+  }
+
   @override
   State<Stage088DashboardEditor> createState() =>
       _Stage088DashboardEditorState();
@@ -47,6 +135,8 @@ class Stage088DashboardEditor extends StatefulWidget {
 class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
   late final TextEditingController _title;
   late List<Stage088DashboardCardLayout> _cards;
+  late List<Map<String, Object?>> _filters;
+  late List<Map<String, Object?>> _filterBindings;
   String? _selectedComponentId;
   bool _saving = false;
   String? _error;
@@ -56,6 +146,10 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
     super.initState();
     _title = TextEditingController(text: widget.initial.title);
     _cards = List.of(widget.initial.cards);
+    _filters = _upgradeLegacyFilterTypes(widget.initial);
+    _filterBindings = [
+      for (final item in widget.initial.filterBindings) Map.of(item),
+    ];
     if (widget.components.isNotEmpty) {
       _selectedComponentId = widget.components.first.id;
     }
@@ -82,15 +176,293 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
   bool get _allCurrentCardsAvailable =>
       _cards.every((card) => _componentFor(card) != null);
 
+  List<_Stage088ParameterTarget> get _parameterTargets => [
+        for (final card in _cards)
+          if (_componentFor(card) case final component?)
+            for (final parameter in component.parameters)
+              if (parameter.isValid)
+                (card: card, component: component, parameter: parameter),
+      ];
+
+  List<Map<String, Object?>> _upgradeLegacyFilterTypes(
+    Stage088DashboardLayout layout,
+  ) => [
+        for (final source in layout.filters)
+          _legacyFilterType(source, layout),
+      ];
+
+  Map<String, Object?> _legacyFilterType(
+    Map<String, Object?> source,
+    Stage088DashboardLayout layout,
+  ) {
+    final filter = Map<String, Object?>.of(source);
+    if (filter['valueType'] is String) return filter;
+    final filterId = filter['id'];
+    final types = <String>{};
+    for (final binding in layout.filterBindings.where(
+      (item) => item['filterId'] == filterId,
+    )) {
+      final card = layout.cards.where((item) => item.id == binding['cardId']);
+      if (card.length != 1) continue;
+      final component = _componentFor(card.single);
+      final parameters = component?.parameters.where(
+        (item) => item.id == binding['parameterId'],
+      );
+      if (parameters != null && parameters.length == 1) {
+        types.add(parameters.single.field.type);
+      }
+    }
+    if (types.length == 1) filter['valueType'] = types.single;
+    return filter;
+  }
+
+  String _targetKey(_Stage088ParameterTarget target) =>
+      '${target.card.id}:${target.parameter.id}';
+
+  Object? _parseFilterValue(String type, String raw) {
+    final value = raw.trim();
+    if (value.isEmpty) return null;
+    return switch (type) {
+      'integer' => int.tryParse(value),
+      'decimal' => double.tryParse(value),
+      'boolean' => value == 'true' ? true : value == 'false' ? false : null,
+      'text' || 'long_text' || 'enum' || 'date' || 'datetime' => value,
+      _ => null,
+    };
+  }
+
+  String _newFilterId() {
+    var suffix = 1;
+    while (_filters.any((filter) => filter['id'] == 'dashboard_filter_$suffix')) {
+      suffix++;
+    }
+    return 'dashboard_filter_$suffix';
+  }
+
+  Future<void> _authorFilter() async {
+    if (_filters.length >= 10 || _parameterTargets.isEmpty) return;
+    final targets = _parameterTargets;
+    final selectedTarget = TextEditingController(text: _targetKey(targets.first));
+    final label = TextEditingController(text: targets.first.parameter.label);
+    final allowed = TextEditingController(
+      text: targets.first.parameter.field.enumValues.join(', '),
+    );
+    final defaultValue = TextEditingController(
+      text: targets.first.parameter.field.defaultValue?.toString() ??
+          (targets.first.parameter.field.enumValues.isEmpty
+              ? ''
+              : targets.first.parameter.field.enumValues.first),
+    );
+    final draft = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, refresh) => AlertDialog(
+          title: const Text('Add a shared filter'),
+          content: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              DropdownButtonFormField<String>(
+                value: selectedTarget.text,
+                decoration: const InputDecoration(labelText: 'Report parameter'),
+                items: [
+                  for (final target in targets)
+                    DropdownMenuItem(
+                      value: _targetKey(target),
+                      child: Text('${target.component.title}: ${target.parameter.label}'),
+                    ),
+                ],
+                onChanged: (value) {
+                  if (value == null) return;
+                  final target = targets.firstWhere(
+                    (item) => _targetKey(item) == value,
+                  );
+                  selectedTarget.text = value;
+                  label.text = target.parameter.label;
+                  allowed.text = target.parameter.field.enumValues.join(', ');
+                  defaultValue.text = target.parameter.field.defaultValue?.toString() ??
+                      (target.parameter.field.enumValues.isEmpty
+                          ? ''
+                          : target.parameter.field.enumValues.first);
+                  refresh(() {});
+                },
+              ),
+              TextField(
+                controller: label,
+                maxLength: 120,
+                decoration: const InputDecoration(labelText: 'Filter label'),
+              ),
+              TextField(
+                controller: allowed,
+                decoration: const InputDecoration(
+                  labelText: 'Allowed values (comma separated)',
+                ),
+              ),
+              TextField(
+                controller: defaultValue,
+                decoration: const InputDecoration(labelText: 'Default value'),
+              ),
+            ]),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, {
+                'targetKey': selectedTarget.text,
+                'label': label.text,
+                'allowed': allowed.text,
+                'default': defaultValue.text,
+              }),
+              child: const Text('Add filter'),
+            ),
+          ],
+        ),
+      ),
+    );
+    selectedTarget.dispose();
+    label.dispose();
+    allowed.dispose();
+    defaultValue.dispose();
+    if (draft == null || !mounted) return;
+    final matches = targets.where((target) =>
+        _targetKey(target) == draft['targetKey']);
+    if (matches.length != 1) return;
+    final target = matches.single;
+    final field = target.parameter.field;
+    final parsed = draft['allowed']!
+        .split(',')
+        .map((raw) => _parseFilterValue(field.type, raw))
+        .toList(growable: false);
+    final initial = _parseFilterValue(field.type, draft['default']!);
+    if (draft['label']!.trim().isEmpty ||
+        parsed.isEmpty || parsed.length > 64 ||
+        parsed.any((value) => value == null || field.validate(value) != null) ||
+        parsed.toSet().length != parsed.length ||
+        initial == null || field.validate(initial) != null ||
+        !parsed.contains(initial)) {
+      setState(() => _error = 'Filter values do not match the declared report field.');
+      return;
+    }
+    setState(() {
+      final id = _newFilterId();
+      _filters.add({
+        'id': id,
+        'label': draft['label']!.trim(),
+        'valueType': field.type,
+        'initialValue': initial,
+        'allowedValues': parsed,
+      });
+      _filterBindings.add({
+        'filterId': id,
+        'cardId': target.card.id,
+        'parameterId': target.parameter.id,
+      });
+      _error = null;
+    });
+  }
+
+  Future<void> _bindExistingFilter() async {
+    if (_filters.isEmpty || _filterBindings.length >= 64) return;
+    final targets = _parameterTargets.where((target) => !_filterBindings.any(
+      (binding) => binding['cardId'] == target.card.id &&
+          binding['parameterId'] == target.parameter.id,
+    )).toList(growable: false);
+    if (targets.isEmpty) return;
+    String filterId = _filters.first['id']! as String;
+    String targetKey = _targetKey(targets.first);
+    final selected = await showDialog<({String filterId, String targetKey})>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, refresh) => AlertDialog(
+          title: const Text('Link a shared filter'),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            DropdownButtonFormField<String>(
+              value: filterId,
+              decoration: const InputDecoration(labelText: 'Filter'),
+              items: [
+                for (final filter in _filters)
+                  DropdownMenuItem(
+                    value: filter['id']! as String,
+                    child: Text(filter['label']! as String),
+                  ),
+              ],
+              onChanged: (value) => refresh(() => filterId = value ?? filterId),
+            ),
+            DropdownButtonFormField<String>(
+              value: targetKey,
+              decoration: const InputDecoration(labelText: 'Report parameter'),
+              items: [
+                for (final target in targets)
+                  DropdownMenuItem(
+                    value: _targetKey(target),
+                    child: Text('${target.component.title}: ${target.parameter.label}'),
+                  ),
+              ],
+              onChanged: (value) => refresh(() => targetKey = value ?? targetKey),
+            ),
+          ]),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, (
+                filterId: filterId,
+                targetKey: targetKey,
+              )),
+              child: const Text('Link filter'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (selected == null || !mounted) return;
+    final filterMatches = _filters.where((filter) => filter['id'] == selected.filterId);
+    final targetMatches = targets.where((target) => _targetKey(target) == selected.targetKey);
+    if (filterMatches.length != 1 || targetMatches.length != 1) return;
+    final filter = filterMatches.single;
+    final target = targetMatches.single;
+    final field = target.parameter.field;
+    final filterValues = filter['allowedValues'];
+    if (filter['valueType'] != field.type ||
+        filterValues is! List ||
+        filterValues.any((value) => field.validate(value) != null) ||
+        field.validate(filter['initialValue']) != null) {
+      setState(() => _error = 'The shared filter type does not match this report field.');
+      return;
+    }
+    setState(() {
+      _filterBindings.add({
+        'filterId': selected.filterId,
+        'cardId': target.card.id,
+        'parameterId': target.parameter.id,
+      });
+      _error = null;
+    });
+  }
+
+  void _removeFilter(String id) => setState(() {
+        _filters.removeWhere((filter) => filter['id'] == id);
+        _filterBindings.removeWhere((binding) => binding['filterId'] == id);
+      });
+
   Stage088DashboardLayout? get _draft {
     final value = Stage088DashboardLayout(
       id: widget.initial.id,
       title: _title.text.trim(),
       cards: _cards,
-      filters: widget.initial.filters,
-      filterBindings: widget.initial.filterBindings,
+      filters: _filters,
+      filterBindings: _filterBindings,
     );
-    return value.isValid ? value : null;
+    if (!value.isValid) return null;
+    try {
+      value.encode();
+      return value;
+    } on Object {
+      return null;
+    }
   }
 
   void _addSelected() {
@@ -170,7 +542,8 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
 
   Future<void> _save() async {
     final draft = _draft;
-    if (draft == null || !_allCurrentCardsAvailable || _saving) {
+    if (draft == null || !_allCurrentCardsAvailable || _saving ||
+        !Stage088DashboardEditor.validateLayout(draft, widget.components)) {
       setState(() => _error = 'The dashboard layout is unavailable.');
       return;
     }
@@ -276,6 +649,37 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
               ),
             ),
           ),
+        if (_parameterTargets.isNotEmpty && _filters.length < 10)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: _authorFilter,
+              icon: const Icon(Icons.filter_alt_outlined),
+              label: const Text('Add shared filter'),
+            ),
+          ),
+        if (_filters.isNotEmpty && _filterBindings.length < 64)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: _bindExistingFilter,
+              icon: const Icon(Icons.link),
+              label: const Text('Link filter to another card'),
+            ),
+          ),
+        for (final filter in _filters)
+          ListTile(
+            leading: const Icon(Icons.filter_alt),
+            title: Text(filter['label']! as String),
+            subtitle: Text(
+              '${filter['valueType']} · Default ${filter['initialValue']} · ${(_filterBindings.where((binding) => binding['filterId'] == filter['id'])).length} card(s)',
+            ),
+            trailing: IconButton(
+              tooltip: 'Remove filter',
+              onPressed: () => _removeFilter(filter['id']! as String),
+              icon: const Icon(Icons.delete_outline),
+            ),
+          ),
         if (_cards.isEmpty)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
@@ -289,7 +693,8 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
         Align(
           alignment: Alignment.centerRight,
           child: FilledButton.icon(
-            onPressed: _saving || _draft == null || !_allCurrentCardsAvailable
+            onPressed: _saving || _draft == null || !_allCurrentCardsAvailable ||
+                    !Stage088DashboardEditor.validateLayout(_draft!, widget.components)
                 ? null
                 : _save,
             icon: _saving
