@@ -627,6 +627,86 @@ void main() {
       expect(directory.listSync(), isEmpty);
     });
 
+    test('S089-CONTEXT rejects metadata or resolved-filter changes', () async {
+      final directory = await Directory.systemTemp.createTemp('s089-metadata-');
+      addTearDown(() => directory.delete(recursive: true));
+      final destination = File('${directory.path}/report.csv');
+      var current = context;
+      var loadCalls = 0;
+
+      await expectLater(
+        const LocalReportCsvExportWorkflow().export(
+          initialContext: context,
+          readCurrentContext: () async => current,
+          pickDestination: () async {
+            current = _testExportContext(
+              reportMetadataIdentity: 'new-metadata',
+              resolvedFilters: const {'status': 'open'},
+            );
+            return destination;
+          },
+          loadAuthorizedResult: () async {
+            loadCalls++;
+            return _result(
+              rowCount: 1,
+              groups: const [
+                LocalSampleReportGroup(key: 'North', aggregates: {'count': 1}),
+              ],
+            );
+          },
+          columns: columns,
+        ),
+        throwsA(
+          isA<LocalReportCsvExportFailure>()
+              .having((failure) => failure.stage, 'stage', LocalReportCsvExportFailureStage.context)
+              .having((failure) => failure.cause, 'cause', isA<LocalReportCsvExportContextChanged>()),
+        ),
+      );
+
+      expect(loadCalls, 0);
+      expect(directory.listSync(), isEmpty);
+    });
+
+    test('S089-CONTEXT checks field authorization again after report reload', () async {
+      final directory = await Directory.systemTemp.createTemp('s089-revoke-');
+      addTearDown(() => directory.delete(recursive: true));
+      final destination = File('${directory.path}/report.csv');
+      var authorizationCurrent = true;
+
+      await expectLater(
+        const LocalReportCsvExportWorkflow().export(
+          initialContext: context,
+          readCurrentContext: () async {
+            if (!authorizationCurrent) {
+              throw StateError('required field permission was revoked');
+            }
+            return context;
+          },
+          pickDestination: () async => destination,
+          loadAuthorizedResult: () async {
+            authorizationCurrent = false;
+            return _result(
+              rowCount: 1,
+              groups: const [
+                LocalSampleReportGroup(key: 'North', aggregates: {'count': 1}),
+              ],
+            );
+          },
+          columns: columns,
+        ),
+        throwsA(
+          isA<LocalReportCsvExportFailure>().having(
+            (failure) => failure.stage,
+            'stage',
+            LocalReportCsvExportFailureStage.context,
+          ),
+        ),
+      );
+
+      expect(destination.existsSync(), isFalse);
+      expect(directory.listSync(), isEmpty);
+    });
+
     test('S089-WORKFLOW-SERIALIZE failure leaves no destination or partial file', () async {
       final directory = await Directory.systemTemp.createTemp('s089-serialize-');
       addTearDown(() => directory.delete(recursive: true));
@@ -895,6 +975,8 @@ LocalReportCsvExportContext _testExportContext({
   String scopeIdentity = 'scope-a',
   String packageVersion = '1.0.0',
   String reportId = 'summary',
+  String? reportMetadataIdentity,
+  Map<String, Object?> resolvedFilters = const {},
 }) =>
     LocalReportCsvExportContext(
       sessionIdentity: sessionIdentity,
@@ -902,8 +984,8 @@ LocalReportCsvExportContext _testExportContext({
       scopeIdentity: scopeIdentity,
       packageVersion: packageVersion,
       reportId: reportId,
-      reportMetadataIdentity: 'metadata-$reportId',
-      resolvedFilters: const {},
+      reportMetadataIdentity: reportMetadataIdentity ?? 'metadata-$reportId',
+      resolvedFilters: resolvedFilters,
     );
 
 LocalSampleReportResult _result({
