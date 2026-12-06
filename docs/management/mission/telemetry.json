@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T04:13:04+02:00",
+  "updated_at": "2026-12-06T04:15:01+02:00",
   "candidate": {
     "sha": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
     "tree": "0a500688d90a4595153e675cb63ccc3e8499991e"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:13:04+02:00",
+    "as_of": "2026-12-06T04:15:01+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:13:04+02:00",
-      "latest_progress": "Fresh commands/team reports/registry/inbox read. B's S083 Core record-ID join source is committed in isolated source at 24e873a7 and pending coordinator review/integration. Assigning A independent S082 currency source review against local candidate; S081 stays gated.",
+      "observed_at": "2026-12-06T04:15:01+02:00",
+      "latest_progress": "Wave03 ACKed Wave04's S085 audit update in issue #41 (comment 7449790344), committing to trusted metadata-backed bindings only. Agent A started S082 currency source review at 04:15:01+02 on local candidate; tests NOT_RUN. Lead decision for S076/S072 shared path remains required.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -62,20 +62,20 @@
       {
         "slot": 1,
         "id": "/root/wave03_preflight_a",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W03-S082-CURRENCY-REVIEW-002",
         "attempt": 1,
         "stage": "082",
-        "started_at": null,
+        "started_at": "2026-12-06T04:15:01+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:13:04+02:00",
+        "observed_at": "2026-12-06T04:15:01+02:00",
         "task_ar": "مراجعة دقة التحويلات وسجل الأسعار وإعادة التقييم S082؛ لا تشغّل الاختبارات.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "Assigned read-only S082 Core/service/test source review against local candidate 1e380a74; waiting for actual start.",
+        "latest_progress": "Started read-only S082 Core/service/test review on local candidate 1e380a74; no tests or checks.",
         "owned_paths": [],
         "delivery_at": null,
         "delivery_sha": null
@@ -135,8 +135,8 @@
       "request_ar": "حسم تخصيص مسار local_record_repository.dart لدعم تشغيل أفعال S072 ذرياً داخل انتقال S076.",
       "message_ar": "المسار محجوز لـWave04/S098. الخياران على issue #41: الانتظار حتى تحريره صراحةً بعد S098، أو تكليف Wave04 بواجهة S072 transaction-aware ضيقة. لا نعدل الملف قبل القرار."
     },
-    "current_summary_ar": "سلّم B دعماً آمناً للربط إلى معرّف السجل الداخلي في Core واختبار S083-CORE07؛ بقي ربط metadata النشط في المتجر.",
-    "next_step_ar": "مراجعة Core join source ثم تطبيق محدد metadata للروابط المسموح بها على المتجر؛ بعد ذلك يمكن تدقيق تسليم S083.",
+    "current_summary_ar": "بدأت مراجعة S082، ورددت على handoff S085 بتأكيد ربط metadata والصلاحيات فقط. قرار مسار أفعال S076 ما زال لدى Lead.",
+    "next_step_ar": "مراجعة S082، إكمال واجهة joins metadata في المتجر، انتظار قرار Lead لمسار S072، وعدم تشغيل الفحوص.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -184,7 +184,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:13:04+02:00",
+      "checked_at": "2026-12-06T04:14:49+02:00",
       "open_requests": [
         {
           "id": "W04-S083-001",
@@ -213,9 +213,16 @@
           "to": "Wave04",
           "status": "ESCALATED",
           "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449757990"
+        },
+        {
+          "id": "W04-S084-S085-REPORT-HANDOFF-001",
+          "from": "Wave04",
+          "to": "Wave03",
+          "status": "ACKNOWLEDGED",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449790344"
         }
       ],
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449757990"
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449790344"
     },
     "interruptions": [
       {
@@ -1098,11 +1105,11 @@
       "stage_id": "082",
       "agent_id": "/root/wave03_preflight_a",
       "assignment_at": "2026-12-06T04:13:04+02:00",
-      "start_at": null,
+      "start_at": "2026-12-06T04:15:01+02:00",
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T04:13:04+02:00",
+      "observed_at": "2026-12-06T04:15:01+02:00",
       "base_sha": "1e380a745cce58cd50ef519a2c19fe7ed0d8990a",
       "owned_paths": [],
       "review_paths": [
@@ -1111,7 +1118,7 @@
         "packages/ventio_native_client/lib/src/records/local_multiple_currency_service.dart",
         "packages/ventio_native_client/test/records/stage082_local_multiple_currency_service_test.dart"
       ],
-      "disposition": "WAITING_FOR_SOURCE_REVIEW"
+      "disposition": "SOURCE_REVIEW_IN_PROGRESS"
     }
   ],
   "stage_times": {},
