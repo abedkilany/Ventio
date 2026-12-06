@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T03:46:39+02:00",
+  "updated_at": "2026-12-06T03:51:01+02:00",
   "candidate": {
     "sha": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
     "tree": "0a500688d90a4595153e675cb63ccc3e8499991e"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T03:46:39+02:00",
+    "as_of": "2026-12-06T03:51:01+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T03:46:39+02:00",
-      "latest_progress": "Since the 03:41:15 checkpoint: B delivered S083 trusted metadata provider commit 634350a9, cherry-picked as 2ea76f49; C's S080 owner/access test commit 05d1e68e and root Core S076/S077 commits are in local candidate; native workflow files have been copied into the integration tree. Root added initial active-DocType aggregate metadata adapter to the store and hardened signout/migration test, but these are still uncommitted and not yet reviewed. Directives SHA read remains a8983386.",
+      "observed_at": "2026-12-06T03:51:01+02:00",
+      "latest_progress": "After 03:45:53: implemented initial workflow and approval service wiring in LocalExtensionStore with `createWorkflowTables` migration, current-session access and scoped row snapshot; added LocalTaskService store binding and target authorization through live record/workflow row policy. Added conservative expression evaluator (S072 graph refs fail closed). Aggregate adapter still deliberately allows one DocType/no joins pending source review; long_text now mapped as text. Local root paths uncommitted. Directives unchanged SHA a8983386.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -132,8 +132,8 @@
       "status": "NONE",
       "message_ar": "لا قرار مطلوب؛ لا تزال Wave04 handoff W04-S095-S098 acknowledged ومجدولة بعد عملية S078/S079 المشتركة."
     },
-    "current_summary_ar": "أُدخلت واجهة S083 وS080 واختبارات الوصول وعقود S076/S077 إلى المرشح المحلي. أضفت resolver أولياً من metadata للامتداد النشط؛ التعديلات المشتركة لا تزال غير ملتزمة ولم تراجع بعد.",
-    "next_step_ar": "إكمال إنشاء مخطط workflow ومهايئات السجل، إكمال واجهة metadata للتجميع والتفويض، مراجعة كل ملفات المصدر، ثم إعادة التأسيس على main الحديث ودمج مستقل لكل مرحلة.",
+    "current_summary_ar": "أضفت ربط workflow/approvals وLocalTaskService في المتجر مع ترحيل الجداول وتفويض الصفوف؛ graph conditions غير المدعومة تُرفض بأمان. Resolver S083 يدعم حالياً DocType واحداً بلا joins.",
+    "next_step_ar": "الحصول على مراجعة S083 لهذا المحدِّد، إكمال واجهة الاستخدام والاختبارات المصدرية، ثم تجميع S078/S079 ونشرها منفصلة قبل عملية handoff المشتركة التالية.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -181,7 +181,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T03:45:53+02:00",
+      "checked_at": "2026-12-06T03:51:01+02:00",
       "open_requests": [
         {
           "id": "W04-S083-001",
@@ -234,6 +234,15 @@
         "cause": "Coordinator delayed next directive/inbox/checkpoint cycle while handling aggregate metadata and source integrations.",
         "work_stopped": false,
         "remediation": "Fresh directives and issue #41 read; checkpoint published and cadence re-armed."
+      },
+      {
+        "id": "W03-I006",
+        "started_at": "2026-12-06T03:45:53+02:00",
+        "ended_at": "2026-12-06T03:51:01+02:00",
+        "duration_seconds": 308,
+        "cause": "Coordinator worked through workflow/task adapter wiring before next 180-second poll/checkpoint.",
+        "work_stopped": false,
+        "remediation": "Fresh directives and issue #41 read; telemetry published and cadence re-armed."
       }
     ],
     "path_claims": [
