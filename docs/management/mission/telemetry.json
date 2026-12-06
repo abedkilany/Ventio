@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T03:20:29+02:00",
+  "updated_at": "2026-12-06T03:21:31+02:00",
   "candidate": {
     "sha": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
     "tree": "0a500688d90a4595153e675cb63ccc3e8499991e"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T03:20:29+02:00",
+    "as_of": "2026-12-06T03:21:31+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T03:20:29+02:00",
-      "latest_progress": "Fresh main read: AGENTS SHA cd7ee711, MISSION SHA 200a5136, LEAD_DIRECTIVES SHA a8983386 (D-PAR-005), team04 checkpoint SHA 896b0e72 and registry revision 22 SHA c7e0768a. Polled issue #41; W04-S083-001 confirmed RESOLVED at 03:19:30, W04-S095-S098-STORE-001 ACKNOWLEDGED. No path release. Updated next tasks: A waits for source review candidate, B prepares S082 adapter handoff, C waits for 079/080 registry events.",
+      "observed_at": "2026-12-06T03:21:31+02:00",
+      "latest_progress": "Fresh main at 7a58670b (tree 9ba9d3b9); directives SHA a8983386, team04 checkpoint SHA 896b0e72, registry revision 22 SHA c7e0768a. Issue #41 read at 03:20:52: W04-S083-001 RESOLVED by requester; W04-S095-S098-STORE-001 acknowledged. No delivery event yet.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -86,7 +86,7 @@
         "slot": 2,
         "id": "/root/wave03_preflight_b",
         "status": "WAITING",
-        "task_id": "W03-S082-STORE-ADAPTER-HANDOFF-001",
+        "task_id": "W03-S082-S083-INTEGRATION-REVIEW-001",
         "attempt": 1,
         "stage": "082",
         "started_at": null,
@@ -94,9 +94,9 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:20:29+02:00",
+        "observed_at": "2026-12-06T03:21:31+02:00",
         "task_ar": "تم دمج عقود S082/S083؛ الربط التشغيلي والتدقيق التاريخي قيد الاستكمال.",
-        "latest_progress": "Assigned read-only S082 store adapter handoff from immutable local 405d9175; awaiting actual start. No shared-file edit.",
+        "latest_progress": "S082 store-adapter handoff completed read-only at 03:19:54+02; now waits for Coordinator's fresh-main integration candidate before source-only service review.",
         "owned_paths": [
           "packages/ventio_core/lib/src/multiple_currencies.dart",
           "packages/ventio_core/test/stage082_multiple_currencies_test.dart",
@@ -131,8 +131,8 @@
       "status": "NONE",
       "message_ar": "D-PAR-003 resolved internal coordination; no owner decision required."
     },
-    "current_summary_ar": "أُجيب عن handoff S083 وأكدت Wave04 حل الطلب؛ طلب S095/S098 ما زال ACKNOWLEDGED بلا نقل ملكية. تكليف العامل A انتظار مراجعة مرشح 078/079، والعامل B handoff ربط العملة، والعامل C ينتظر حدثي 079/080.",
-    "next_step_ar": "أعيد تأسيس فرع التكامل على main الحالي 7fdabcc4، ثم أطبق ترحيل 078/079 ومشغل foreground واختبار المصدر، وأسجل التسليمات بعد المراجعة؛ لا أفتح S081 قبل أحداث السجل.",
+    "current_summary_ar": "اكتمل handoff S082، وحُدد للعامل B انتظار مرشح دمج 082/083 لمراجعته. أُعيد فحص inbox إلى 03:20:52: طلب S083 محلول بطلب المؤلف، وS095/S098 acknowledged. السجل revision 22؛ لم يبدأ أي تسليم برمجي في الموجة.",
+    "next_step_ar": "مراجعة تعليمات/ادعاءات main 7a586، إعادة تأسيس المرشح، ثم دمج S078/S079 مع الترحيل والـforeground. بعد ذلك أرسل المرشح للعاملين A/B للمراجعة المصدرية.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -180,7 +180,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T03:19:30+02:00",
+      "checked_at": "2026-12-06T03:20:52+02:00",
       "open_requests": [
         {
           "id": "W04-S083-001",
@@ -665,18 +665,18 @@
       "attempt": 1,
       "stage_id": "082",
       "agent_id": "/root/wave03_preflight_b",
-      "assignment_at": "2026-12-06T03:20:29+02:00",
-      "start_at": null,
+      "assignment_at": "2026-12-06T03:18:49+02:00",
+      "start_at": "2026-12-06T03:19:54+02:00",
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T03:20:29+02:00",
+      "observed_at": "2026-12-06T03:21:31+02:00",
       "base_sha": "405d9175a7a759ce7159b70d120885c0246459ac",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/records/local_multiple_currency_service.dart"
       ],
       "claim_ref": "W03-S082-S083-NATIVE-001",
-      "disposition": "ASSIGNED_AWAITING_START"
+      "disposition": "HANDOFF_COMPLETE"
     },
     {
       "task_id": "W03-S081-PREREQ-WAIT-001",
@@ -696,6 +696,25 @@
       ],
       "claim_ref": "W03-S081-001",
       "disposition": "WAITING_FOR_079_080_REGISTRY_EVENTS"
+    },
+    {
+      "task_id": "W03-S082-S083-INTEGRATION-REVIEW-001",
+      "attempt": 1,
+      "stage_id": "082",
+      "agent_id": "/root/wave03_preflight_b",
+      "assignment_at": "2026-12-06T03:21:31+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T03:21:31+02:00",
+      "base_sha": "7a58670ba6b2d27d6df624a8ca571c675f0566db",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/records/local_multiple_currency_service.dart",
+        "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart"
+      ],
+      "claim_ref": "W03-S082-S083-NATIVE-001",
+      "disposition": "WAITING_FOR_COORDINATOR_INTEGRATION_CANDIDATE"
     }
   ],
   "stage_times": {},
