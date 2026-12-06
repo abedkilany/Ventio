@@ -11664,15 +11664,15 @@
       }
     },
     "current": {
-      "revision": "e1c18c239bcb02a409f9d0fdf380664f7c53b801",
-      "fingerprint": "15d3b50065a5205a5d4b0892ac14680f317ec500d867569a28c09b963bfe5493",
+      "revision": "6727e2f661ae33ad93af62a95eb75291cb08ac37",
+      "fingerprint": "f393bcc2dbba23d920bd40317f24e9dd513f58526039ee4aa9cdba978a5bfcd6",
       "tracked_regular_files": 3333,
-      "tracked_bytes": 43724024,
+      "tracked_bytes": 43726786,
       "categories": {
         "documentation": {
           "files": 281,
-          "bytes": 3617255,
-          "physical_lines": 29604
+          "bytes": 3620024,
+          "physical_lines": 29611
         },
         "manifest": {
           "files": 9,
@@ -11680,7 +11680,7 @@
         },
         "tests": {
           "files": 285,
-          "bytes": 4669242,
+          "bytes": 4669241,
           "physical_lines": 136447,
           "blank_lines": 6326,
           "comment_only_lines_estimate": 700,
@@ -11696,7 +11696,7 @@
         },
         "tools": {
           "files": 125,
-          "bytes": 1231611,
+          "bytes": 1231605,
           "physical_lines": 20380,
           "blank_lines": 1157,
           "comment_only_lines_estimate": 254,
@@ -11738,7 +11738,7 @@
         },
         "HTML": {
           "files": 1,
-          "bytes": 117412,
+          "bytes": 117406,
           "physical_lines": 557,
           "blank_lines": 21,
           "comment_only_lines_estimate": 0,
@@ -11770,7 +11770,7 @@
         },
         "Python": {
           "files": 39,
-          "bytes": 330423,
+          "bytes": 330422,
           "physical_lines": 6107,
           "blank_lines": 549,
           "comment_only_lines_estimate": 105,
@@ -12068,13 +12068,13 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "repo_content": "03a477b32e8f885c46f6ac207a3b9020e411765f1c495f979ab551a924a0b0e2",
-      "measured_at": "2026-12-06T01:13:17.353358+00:00",
+      "repo_content": "e21681f12719d8e5c7558e64d836f70610ed2c2d15b636a2f303c475f22581c7",
+      "measured_at": "2026-12-06T01:14:58.187202+00:00",
       "delta": {
         "documentation": {
           "modified_files": 24,
           "added_files": 33,
-          "added_lines": 4981,
+          "added_lines": 4988,
           "deleted_lines": 1639,
           "deleted_files": 0,
           "binary_changes": 0
@@ -14400,7 +14400,7 @@
       "quality_diagnostic": null,
       "execution": {
         "historical_profile": {
-          "archive_revision": "e1c18c239bcb02a409f9d0fdf380664f7c53b801",
+          "archive_revision": "6727e2f661ae33ad93af62a95eb75291cb08ac37",
           "files": 128,
           "case_samples": 802,
           "timed_case_samples": 802,
@@ -15151,8 +15151,8 @@
       "VADS-WAVE-03": {
         "wave_id": "VADS-WAVE-03",
         "report_commit": "e1c18c239bcb02a409f9d0fdf380664f7c53b801",
-        "measured_revision": "e1c18c239bcb02a409f9d0fdf380664f7c53b801",
-        "measured_at": "2026-12-06T01:13:17.353358+00:00",
+        "measured_revision": "6727e2f661ae33ad93af62a95eb75291cb08ac37",
+        "measured_at": "2026-12-06T01:14:58.187202+00:00",
         "accepted_count": 55,
         "delivered_count": 75,
         "stage_ids": [
@@ -15175,7 +15175,7 @@
         },
         "tests": {
           "files": 285,
-          "bytes": 4669242,
+          "bytes": 4669241,
           "physical_lines": 136447,
           "blank_lines": 6326,
           "comment_only_lines_estimate": 700,
@@ -15269,8 +15269,8 @@
       "VADS-WAVE-04": {
         "wave_id": "VADS-WAVE-04",
         "report_commit": "eea94cce489003e1bfd4dce25833a70f813cd21b",
-        "measured_revision": "e1c18c239bcb02a409f9d0fdf380664f7c53b801",
-        "measured_at": "2026-12-06T01:13:17.353358+00:00",
+        "measured_revision": "6727e2f661ae33ad93af62a95eb75291cb08ac37",
+        "measured_at": "2026-12-06T01:14:58.187202+00:00",
         "accepted_count": 55,
         "delivered_count": 75,
         "stage_ids": [
@@ -15293,7 +15293,7 @@
         },
         "tests": {
           "files": 285,
-          "bytes": 4669242,
+          "bytes": 4669241,
           "physical_lines": 136447,
           "blank_lines": 6326,
           "comment_only_lines_estimate": 700,
@@ -15386,15 +15386,15 @@
       }
     },
     "candidate": {
-      "revision": "e1c18c239bcb02a409f9d0fdf380664f7c53b801",
-      "fingerprint": "15d3b50065a5205a5d4b0892ac14680f317ec500d867569a28c09b963bfe5493",
+      "revision": "6727e2f661ae33ad93af62a95eb75291cb08ac37",
+      "fingerprint": "f393bcc2dbba23d920bd40317f24e9dd513f58526039ee4aa9cdba978a5bfcd6",
       "tracked_regular_files": 3333,
-      "tracked_bytes": 43724024,
+      "tracked_bytes": 43726786,
       "categories": {
         "documentation": {
           "files": 281,
-          "bytes": 3617255,
-          "physical_lines": 29604
+          "bytes": 3620024,
+          "physical_lines": 29611
         },
         "manifest": {
           "files": 9,
@@ -15402,7 +15402,7 @@
         },
         "tests": {
           "files": 285,
-          "bytes": 4669242,
+          "bytes": 4669241,
           "physical_lines": 136447,
           "blank_lines": 6326,
           "comment_only_lines_estimate": 700,
@@ -15418,7 +15418,7 @@
         },
         "tools": {
           "files": 125,
-          "bytes": 1231611,
+          "bytes": 1231605,
           "physical_lines": 20380,
           "blank_lines": 1157,
           "comment_only_lines_estimate": 254,
@@ -15460,7 +15460,7 @@
         },
         "HTML": {
           "files": 1,
-          "bytes": 117412,
+          "bytes": 117406,
           "physical_lines": 557,
           "blank_lines": 21,
           "comment_only_lines_estimate": 0,
@@ -15492,7 +15492,7 @@
         },
         "Python": {
           "files": 39,
-          "bytes": 330423,
+          "bytes": 330422,
           "physical_lines": 6107,
           "blank_lines": 549,
           "comment_only_lines_estimate": 105,
@@ -15790,7 +15790,7 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "measured_at": "2026-12-06T01:13:17.584222+00:00"
+      "measured_at": "2026-12-06T01:14:58.492867+00:00"
     }
   },
   "project_state": {
@@ -18001,5 +18001,5 @@
       "runtime: invalid worker observation in slot 3"
     ]
   },
-  "concurrent_directive": "D-PAR-004"
+  "concurrent_directive": "D-PAR-005"
 }
