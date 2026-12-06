@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T04:25:14+02:00",
+  "updated_at": "2026-12-06T04:30:27+02:00",
   "candidate": {
-    "sha": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
-    "tree": "0a500688d90a4595153e675cb63ccc3e8499991e"
+    "sha": "c6722e094edd42f60a9adb72825dfe60277dfba4",
+    "tree": "181c38c23295dd4f8e2519545cc62a26b8f75499"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
-    "candidate_tree": "0a500688d90a4595153e675cb63ccc3e8499991e",
+    "candidate_sha": "c6722e094edd42f60a9adb72825dfe60277dfba4",
+    "candidate_tree": "181c38c23295dd4f8e2519545cc62a26b8f75499",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:25:14+02:00",
+    "as_of": "2026-12-06T04:30:27+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,9 +36,9 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:25:14+02:00",
-      "latest_progress": "B started S083 service mapping for Core's synthetic ID join key at 04:25:14+02. A continues transaction-bound queue/schedule authorization implementation. No product checks run.",
-      "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
+      "observed_at": "2026-12-06T04:30:27+02:00",
+      "latest_progress": "Worker A delivered transaction-bound authorization for S078/S079 at 04:27:51+02 (4m20s); Worker B delivered S083 synthetic-ID service binding at 04:27:23+02 (2m09s). Both authored tests remain NOT_RUN. Re-read main, directives, and issue #41; S076 atomic S072 transaction API remains an escalated Lead decision. Independent source reviews continue.",
+      "task_ar": "أراجع تسليمات S078/S079 وS083 وأجهز دمجها المتدرج على main.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
         "packages/ventio_core/test/stage076_workflow_contract_test.dart",
@@ -55,14 +55,20 @@
         "packages/ventio_native_client/test/application_manager/stage078_local_job_store_migration_test.dart",
         "packages/ventio_native_client/lib/main.dart",
         "packages/ventio_native_client/test/application_manager/stage078_local_job_foreground_test.dart",
-        "packages/ventio_native_client/lib/src/identity/local_identity_repository.dart"
+        "packages/ventio_native_client/lib/src/identity/local_identity_repository.dart",
+        "packages/ventio_native_client/lib/src/jobs/local_job_queue.dart",
+        "packages/ventio_native_client/lib/src/jobs/local_job_scheduler.dart",
+        "packages/ventio_native_client/test/jobs/stage078_local_job_queue_test.dart",
+        "packages/ventio_native_client/test/jobs/stage079_local_job_scheduler_test.dart",
+        "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart",
+        "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart"
       ]
     },
     "developers": [
       {
         "slot": 1,
         "id": "/root/wave03_preflight_a",
-        "status": "ACTIVE",
+        "status": "WAITING",
         "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
         "attempt": 1,
         "stage": "078",
@@ -71,24 +77,24 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:23:31+02:00",
+        "observed_at": "2026-12-06T04:30:27+02:00",
         "task_ar": "إضافة تفويض مقيد بمعاملة قاعدة البيانات للطابور والجدولة وإضافة اختبارات مصدرية، دون تشغيلها.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "Started transaction-bound queue/scheduler authorization implementation on exact reserved paths; tests NOT_RUN.",
+        "latest_progress": "Delivered W03-S078-S079-TRANSACTION-AUTH-005; transaction-bound authorization callback and denial/session-change test sources. Await coordinator review/integration; checks NOT_RUN.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/jobs/local_job_queue.dart",
           "packages/ventio_native_client/lib/src/jobs/local_job_scheduler.dart",
           "packages/ventio_native_client/test/jobs/stage078_local_job_queue_test.dart",
           "packages/ventio_native_client/test/jobs/stage079_local_job_scheduler_test.dart"
         ],
-        "delivery_at": null,
-        "delivery_sha": null
+        "delivery_at": "2026-12-06T04:27:51+02:00",
+        "delivery_sha": "d95c4d636131e1dbe7391fe812d306f41839e01f"
       },
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
-        "status": "ACTIVE",
+        "status": "WAITING",
         "task_id": "W03-S083-SERVICE-INTERNAL-ID-003",
         "attempt": 1,
         "stage": "083",
@@ -97,15 +103,15 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:25:14+02:00",
+        "observed_at": "2026-12-06T04:30:27+02:00",
         "task_ar": "ربط مفتاح join الداخلي في خدمة التجميع دون تحميله كحقل أو كشفه في الناتج؛ اختبار مصدري فقط.",
-        "latest_progress": "Started service mapping for synthetic record-ID joins on assigned service/test paths; no checks.",
+        "latest_progress": "Delivered W03-S083-SERVICE-INTERNAL-ID-003; excludes synthetic record-ID key from field projection/authorization and adds S083-SVC05. Requires Core API 24e873a integration before review; checks NOT_RUN.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart",
           "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart"
         ],
-        "delivery_at": null,
-        "delivery_sha": null
+        "delivery_at": "2026-12-06T04:27:23+02:00",
+        "delivery_sha": "f15b1165c41719fbc193bf6033c1d9617e0c2aff"
       },
       {
         "slot": 3,
@@ -119,8 +125,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:59:46+02:00",
-        "latest_progress": "S080 source review complete at 03:59:46+02. S081 implementation is hard-blocked by absent S079/S080 registry events; preserved read-only test map. No edits/checks.",
+        "observed_at": "2026-12-06T04:30:27+02:00",
+        "latest_progress": "S080 source review complete; S081 implementation remains dependency-blocked until real S079 and S080 registry deliveries. Continue read-only case mapping; no edits/checks.",
         "task_ar": "اكتملت مراجعة S080؛ أنتظر تسليم S079/S080 الرسمي لبدء تنفيذ S081.",
         "worktree": "/workspace/w03-s080-s081",
         "branch": "wave03-s080-s081",
@@ -136,12 +142,12 @@
     "owner_attention": {
       "status": "REQUIRED",
       "stage_id": "076",
+      "request_ar": "W03-S076-S072-TX-ACTION-001",
       "requested_at": "2026-12-06T04:12:14+02:00",
-      "request_ar": "حسم تخصيص مسار local_record_repository.dart لدعم تشغيل أفعال S072 ذرياً داخل انتقال S076.",
-      "message_ar": "المسار محجوز لـWave04/S098. الخياران على issue #41: الانتظار حتى تحريره صراحةً بعد S098، أو تكليف Wave04 بواجهة S072 transaction-aware ضيقة. لا نعدل الملف قبل القرار."
+      "message_ar": "قرار Lead مطلوب لتخصيص واجهة تنفيذ S072 داخل transaction لأن Wave04 تملك local_record_repository.dart ضمن S098. لم يصل قرار عند قراءة issue #41 في 04:29:22+02؛ يستمر العمل المستقل."
     },
-    "current_summary_ar": "بدأ B ربط مفتاح معرّف السجل الداخلي في خدمة التجميع؛ A يواصل جعل تفويض الجدولة والطابور ضمن المعاملة نفسها.",
-    "next_step_ar": "إصلاح اختبار migration ذي الدقة الزمنية، ومراجعة تسليمَي A/B عند اكتمالهما دون تشغيل الفحوص.",
+    "current_summary_ar": "تسلّم الفريق إصلاحي S078/S079 وS083 واختباراتهما المصدرية، وتبدأ مراجعتها ودمجها بحسب التبعيات. ما زالت اختبارات المنتج NOT_RUN وS076 ينتظر قرار ملكية المسار.",
+    "next_step_ar": "مراجعة callback التفويض وربط المعرف الداخلي، ثم دمج كل مرحلة على main وتسجيل حدثها قبل فتح التبعيات. إبقاء S081 بانتظار تسليم S079 وS080 رسمياً.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -184,12 +190,12 @@
     "mission_activity": {},
     "selected_concurrency": 4,
     "candidate": {
-      "sha": "98a7a549153013eaf95c01f1b5d62a0bf585981f",
-      "tree": "f23c131d0e7eadd6e299827055771d5616128491"
+      "sha": "c6722e094edd42f60a9adb72825dfe60277dfba4",
+      "tree": "181c38c23295dd4f8e2519545cc62a26b8f75499"
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:24:40+02:00",
+      "checked_at": "2026-12-06T04:30:27+02:00",
       "open_requests": [
         {
           "id": "W04-S083-001",
@@ -227,7 +233,7 @@
           "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449790344"
         }
       ],
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449790344"
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449942726"
     },
     "interruptions": [
       {
@@ -290,7 +296,8 @@
         ],
         "state": "ACTIVE"
       }
-    ]
+    ],
+    "observed_at": "2026-12-06T04:29:22+02:00"
   },
   "stage_status": [
     {
