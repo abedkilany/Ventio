@@ -6326,6 +6326,10 @@ final class _LocalInternalNoteAuthorizationAdapter
   final LocalRecordCommentAuthorizationPort recordAuthorization;
 
   @override
+  Object? get authenticatedSessionIdentity =>
+      identity.authenticatedLocalSession;
+
+  @override
   Future<String> requireRecordAccess(
     DatabaseExecutor executor,
     LocalRecordCommentTarget target, {
@@ -6364,19 +6368,25 @@ final class _LocalInternalNoteAuthorizationAdapter
     required String operation,
   }) async {
     final session = identity.authenticatedLocalSession;
-    final requiredPermission = switch (operation) {
-      'note.export' => 'platform.records.internal_notes.export',
-      'note.edit' || 'note.delete' =>
-        'platform.records.internal_notes.manage',
-      _ => 'platform.records.internal_notes.read',
+    final permittedOperation = switch (operation) {
+      'note.read' || 'note.audit' => true,
+      'note.export' => await _hasPermission(
+        executor,
+        permission: 'platform.records.internal_notes.export',
+      ),
+      'note.edit' || 'note.delete' => await _hasPermission(
+        executor,
+        permission: 'platform.records.internal_notes.manage',
+      ),
+      _ => false,
     };
-    return visibilityScopeId == 'internal' &&
+    return permittedOperation && visibilityScopeId == 'internal' &&
         session != null &&
         session.workspaceId == target.workspaceId &&
         session.userId == actorUserId &&
         await _hasPermission(
           executor,
-          permission: requiredPermission,
+          permission: 'platform.records.internal_notes.read',
         );
   }
 
@@ -6408,11 +6418,15 @@ final class _LocalInternalNoteAuthorizationAdapter
     required String operation,
   }) async {
     final session = identity.authenticatedLocalSession;
+    // Delegated management is intentionally disabled for this release:
+    // manage permission is necessary, but authors retain ownership of their
+    // own notes. Record/comment manage rights do not transfer note ownership.
     return visibilityScopeId == 'internal' &&
         session != null &&
         session.workspaceId == target.workspaceId &&
         session.userId == actorUserId &&
         const {'edit', 'delete'}.contains(operation) &&
+        actorUserId == authorUserId &&
         await _hasPermission(
           executor,
           permission: 'platform.records.internal_notes.manage',

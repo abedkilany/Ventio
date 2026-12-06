@@ -14,6 +14,9 @@ const stage096InternalNoteAuditTableName = 'stage096_internal_note_audit';
 /// note audience inside the same transaction as each operation. Implementors
 /// must not infer note visibility from access to the parent record.
 abstract interface class Stage096InternalNoteAuthorizationPort {
+  /// Stable object identity for the authenticated session; changes on every
+  /// sign-out, reauthentication or workspace switch, including same-user login.
+  Object? get authenticatedSessionIdentity;
   Future<String> requireRecordAccess(
     DatabaseExecutor executor,
     LocalRecordCommentTarget target, {
@@ -124,7 +127,9 @@ class Stage096InternalNoteRepository {
     target.validate();
     _validateScopeId(visibilityScopeId);
     final safeBody = _sanitizePlainText(body);
+    final pinnedSession = _requireSession();
     return _transactions.runRetryingWrite((transaction) async {
+      _checkSession(pinnedSession);
       final actorId = await _requireActor(transaction, target, 'note.create');
       if (!await _authorization.mayWriteInternalNotes(
         transaction,
@@ -147,6 +152,7 @@ class Stage096InternalNoteRepository {
         'deleted_at_utc': null,
       });
       await _appendAudit(transaction, noteId, actorId, 'CREATED', now);
+      _checkSession(pinnedSession);
       return LocalInternalNote(
         noteId: noteId,
         target: target,
@@ -187,7 +193,9 @@ class Stage096InternalNoteRepository {
     _transactions.ensureOpen();
     target.validate();
     _validateScopeId(visibilityScopeId);
+    final pinnedSession = _requireSession();
     return _transactions.runReadTransaction((transaction) async {
+      _checkSession(pinnedSession);
       final actorId = await _requireActor(transaction, target, operation);
       await _requireNoteVisibility(
         transaction,
@@ -205,7 +213,9 @@ class Stage096InternalNoteRepository {
         whereArgs: [...target.databaseKey, visibilityScopeId],
         orderBy: 'created_at_utc ASC, note_id ASC',
       );
-      return rows.map(_noteFromRow).toList(growable: false);
+      final result = rows.take(500).map(_noteFromRow).toList(growable: false);
+      _checkSession(pinnedSession);
+      return result;
     });
   }
 
@@ -217,7 +227,9 @@ class Stage096InternalNoteRepository {
     _transactions.ensureOpen();
     target.validate();
     final safeBody = _sanitizePlainText(body);
+    final pinnedSession = _requireSession();
     return _transactions.runRetryingWrite((transaction) async {
+      _checkSession(pinnedSession);
       final actorId = await _requireActor(transaction, target, 'note.edit');
       final row = await _findRow(transaction, target, noteId);
       if (row == null) throw _unavailable();
@@ -252,6 +264,7 @@ class Stage096InternalNoteRepository {
       if (row['body'] != safeBody) {
         await _appendAudit(transaction, noteId, actorId, 'EDITED', now);
       }
+      _checkSession(pinnedSession);
       return _noteFromRow({...row, 'body': safeBody, 'updated_at_utc': now});
     });
   }
@@ -262,7 +275,9 @@ class Stage096InternalNoteRepository {
   }) {
     _transactions.ensureOpen();
     target.validate();
+    final pinnedSession = _requireSession();
     return _transactions.runRetryingWrite((transaction) async {
+      _checkSession(pinnedSession);
       final actorId = await _requireActor(transaction, target, 'note.delete');
       final row = await _findRow(transaction, target, noteId);
       if (row == null) throw _unavailable();
@@ -295,6 +310,7 @@ class Stage096InternalNoteRepository {
       );
       if (changed != 1) throw _unavailable();
       await _appendAudit(transaction, noteId, actorId, 'DELETED', now);
+      _checkSession(pinnedSession);
     });
   }
 
@@ -304,7 +320,9 @@ class Stage096InternalNoteRepository {
   }) {
     _transactions.ensureOpen();
     target.validate();
+    final pinnedSession = _requireSession();
     return _transactions.runReadTransaction((transaction) async {
+      _checkSession(pinnedSession);
       final actorId = await _requireActor(transaction, target, 'note.audit');
       final row = await _findRow(transaction, target, noteId, includeDeleted: true);
       if (row == null) throw _unavailable();
@@ -321,13 +339,15 @@ class Stage096InternalNoteRepository {
         whereArgs: [noteId],
         orderBy: 'occurred_at_utc ASC, event_id ASC',
       );
-      return rows.map((row) => LocalInternalNoteAuditEntry(
+      final result = rows.take(1000).map((row) => LocalInternalNoteAuditEntry(
         eventId: row['event_id']! as String,
         noteId: row['note_id']! as String,
         actorUserId: row['actor_user_id']! as String,
         action: row['action']! as String,
         occurredAtUtc: DateTime.parse(row['occurred_at_utc']! as String),
       )).toList(growable: false);
+      _checkSession(pinnedSession);
+      return result;
     });
   }
 
@@ -354,13 +374,25 @@ class Stage096InternalNoteRepository {
     LocalRecordCommentTarget target,
     String operation,
   ) async {
+    final session = _authorization.authenticatedSessionIdentity;
+    if (session == null) throw _unavailable();
     final actorId = await _authorization.requireRecordAccess(
       executor, target, operation: operation,
     );
+    _checkSession(session);
     if (actorId.isEmpty || actorId != actorId.trim() || actorId.length > 256) {
       throw _unavailable();
     }
     return actorId;
+  }
+
+  Object _requireSession() =>
+      _authorization.authenticatedSessionIdentity ?? (throw _unavailable());
+
+  void _checkSession(Object expected) {
+    if (!identical(expected, _authorization.authenticatedSessionIdentity)) {
+      throw _unavailable();
+    }
   }
 
   Future<void> _requireNoteVisibility(

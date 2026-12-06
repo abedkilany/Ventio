@@ -1759,7 +1759,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
                   !record.isDeleted)
                 Stage096InternalNotesPanel(
                   key: ValueKey(
-                    'record-internal-notes-${commentSession.userId}-${commentTarget.workspaceId}-${record.moduleId}-${record.docTypeName}-${record.recordId}-${widget.scope.organizationId}-${widget.scope.companyId}-${widget.scope.branchId}',
+                    'record-internal-notes-${identityHashCode(commentSession)}-${commentTarget.workspaceId}-${record.moduleId}-${record.docTypeName}-${record.recordId}-${widget.scope.organizationId}-${widget.scope.companyId}-${widget.scope.branchId}',
                   ),
                   loadNotes: () => widget.store.internalNotes.listNotes(
                     target: commentTarget,
@@ -1783,6 +1783,10 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
                     target: commentTarget,
                     noteId: noteId,
                   ),
+                  currentSession: () => widget.store.authenticatedLocalSession,
+                  canManageNote: (note) =>
+                      widget.store.authenticatedLocalSession?.userId ==
+                      note.authorUserId,
                 ),
               if (commentTarget != null &&
                   record.authorityState == 'LOCAL_ONLY' &&

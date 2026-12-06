@@ -22,13 +22,22 @@ const _target = LocalRecordCommentTarget(
 
 class _Authorization implements Stage096InternalNoteAuthorizationPort {
   String actor = 'owner';
+  Object session = Object();
+  bool replaceSessionDuringRecordCheck = false;
   final Set<String> visibleAudiences = {'finance'};
   final Set<String> writableAudiences = {'finance'};
   bool exportAllowed = true;
 
   @override
+  Object? get authenticatedSessionIdentity => session;
+
+  @override
   Future<String> requireRecordAccess(DatabaseExecutor executor,
-      LocalRecordCommentTarget target, {required String operation}) async => actor;
+      LocalRecordCommentTarget target, {required String operation}) async {
+    final current = actor;
+    if (replaceSessionDuringRecordCheck) session = Object();
+    return current;
+  }
 
   @override
   Future<bool> mayViewInternalNotes(DatabaseExecutor executor, {
@@ -115,6 +124,38 @@ void main() {
     authorization.exportAllowed = false;
     await expectLater(
       repository.listNotesForExport(target: _target, visibilityScopeId: 'finance'),
+      throwsStateError,
+    );
+  });
+
+  test('session replacement during a repository read is denied', () async {
+    await repository.addNote(
+      target: _target,
+      visibilityScopeId: 'finance',
+      body: 'Confidential',
+    );
+    authorization.replaceSessionDuringRecordCheck = true;
+
+    await expectLater(
+      repository.listNotes(target: _target, visibilityScopeId: 'finance'),
+      throwsStateError,
+    );
+  });
+
+  test('delegated manager cannot edit another author by default', () async {
+    final note = await repository.addNote(
+      target: _target,
+      visibilityScopeId: 'finance',
+      body: 'Author owned',
+    );
+    authorization.actor = 'delegated-manager';
+
+    await expectLater(
+      repository.editNote(
+        target: _target,
+        noteId: note.noteId,
+        body: 'Unauthorized change',
+      ),
       throwsStateError,
     );
   });
