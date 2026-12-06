@@ -5,6 +5,7 @@ on:
     paths:
       - 'docs/management/mission/telemetry.json'
       - 'docs/management/mission/team04/telemetry.json'
+      - 'docs/management/mission/LEAD_DIRECTIVES.md'
       - 'tools/progress/parallel-wave.json'
       - 'tools/progress/parallel_projection.py'
       - 'tools/progress/test_parallel_projection.py'
