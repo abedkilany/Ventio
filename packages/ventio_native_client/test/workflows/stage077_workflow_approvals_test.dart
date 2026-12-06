@@ -211,6 +211,24 @@ void main() {
       ),
       throwsA(isA<ContractError>()),
     );
+    access.deniedRecordPermission = 'platform.records.update';
+    await expectLater(
+      approvals.cancel(
+        requestId: request.requestId,
+        actorUserId: 'maker',
+        expectedRevision: 1,
+        occurredAtUtc: DateTime.utc(2026, 1, 4),
+        eventId: 'approval_event_cancel_denied',
+      ),
+      throwsA(
+        isA<ContractError>().having(
+          (error) => error.code,
+          'code',
+          'RECORD_ACCESS_DENIED',
+        ),
+      ),
+    );
+    access.deniedRecordPermission = null;
     final cancelled = await approvals.cancel(
       requestId: request.requestId,
       actorUserId: 'maker',
@@ -229,6 +247,49 @@ void main() {
         eventId: 'approval_event_stale',
       ),
       throwsA(isA<ContractError>()),
+    );
+  });
+
+  test('S077-NATIVE05 decision rejects invalid event identity and non-UTC time', () async {
+    final request = WorkflowApprovalRequest(
+      requestId: 'approval_invalid_decision_identity',
+      workflowInstanceId: 'approval_instance',
+      workflowVersion: 1,
+      transitionId: 'approve',
+      requesterUserId: 'maker',
+      assignedRoleId: 'approver',
+      createdAtUtc: DateTime.utc(2026, 1, 3),
+    );
+    await approvals.submit(request: request, actorUserId: 'maker', occurredAtUtc: DateTime.utc(2026, 1, 3));
+    for (final invalid in [
+      (eventId: '   ', decidedAtUtc: DateTime.utc(2026, 1, 4)),
+      (eventId: 'approval_event_non_utc', decidedAtUtc: DateTime(2026, 1, 4)),
+    ]) {
+      await expectLater(
+        approvals.decide(
+          requestId: request.requestId,
+          decision: WorkflowApprovalDecision.approve,
+          actorUserId: 'checker',
+          expectedRevision: 1,
+          decidedAtUtc: invalid.decidedAtUtc,
+          eventId: invalid.eventId,
+        ),
+        throwsA(
+          isA<ContractError>().having(
+            (error) => error.code,
+            'code',
+            'INVALID_WORKFLOW_APPROVAL',
+          ),
+        ),
+      );
+    }
+    expect(
+      (await approvals.get(requestId: request.requestId, actorUserId: 'checker'))!.status,
+      WorkflowApprovalStatus.pending,
+    );
+    expect(
+      (await approvals.events(requestId: request.requestId, actorUserId: 'checker')).length,
+      1,
     );
   });
 

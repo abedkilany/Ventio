@@ -163,6 +163,9 @@ final class LocalWorkflowApprovalRepository {
     return _database.transaction((txn) async {
       await _access.requireCurrentUser(txn, actorUserId);
       await _access.requirePermission(txn, 'platform.records.update');
+      if (!decidedAtUtc.isUtc || eventId.trim().isEmpty) {
+        throw const ContractError('INVALID_WORKFLOW_APPROVAL', 'Approval decision timestamp or event identity is invalid.');
+      }
       final rows = await txn.query(
         'local_workflow_approvals',
         where: 'request_id = ?',
@@ -278,6 +281,7 @@ final class LocalWorkflowApprovalRepository {
       }
       final raw = jsonDecode(rows.single['request_json']! as String);
       final request = WorkflowApprovalRequest.fromJson(raw as Map<String, dynamic>);
+      await _requireTargetPermission(txn, request, 'platform.records.update');
       final cancelled = request.cancel(actorUserId: actorUserId, expectedRevision: expectedRevision);
       final changed = await txn.update(
         'local_workflow_approvals',
