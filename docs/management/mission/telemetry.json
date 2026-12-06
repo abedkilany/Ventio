@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T04:46:08+02:00",
+  "updated_at": "2026-12-06T04:48:29+02:00",
   "candidate": {
     "sha": "e4affd621edc3d6ac7b37ea53635c4f755b05216",
     "tree": "74b14459eb6bca99869fe95eb22ae405145d9195"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:46:08+02:00",
+    "as_of": "2026-12-06T04:48:29+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:46:08+02:00",
-      "latest_progress": "S082 code integrated at e4affd62 and canonical event W03-S082-DELIVERY-001 appended (registry revision 23); baseline acceptance remains 55/99. S083 now dependency-ready; assigned B the Core schema guard and coordinator the native adapter integration. A assigned independent S078 source review. No checks.",
+      "observed_at": "2026-12-06T04:48:29+02:00",
+      "latest_progress": "S082 is registered on main as event W03-S082-DELIVERY-001 (revision 23, candidate e4affd62). A started read-only S078 recovery/authorization audit at 04:47:27+02; B started the reserved S083 Core guard on fresh db8f1049 at 04:47:31+02 after a corrected-worktree cherry-pick. Cross-team issue updated with the delivery and S083 interface plan. No product checks.",
       "task_ar": "دمج خدمة ومهايئ التقارير S083 بعد إصلاح Core ومراجعتها على main.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -74,20 +74,20 @@
       {
         "slot": 1,
         "id": "/root/wave03_preflight_a",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W03-S078-TRANSACTION-RESUME-AUDIT-007",
         "attempt": 1,
         "stage": "078",
-        "started_at": null,
+        "started_at": "2026-12-06T04:47:27+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:46:08+02:00",
+        "observed_at": "2026-12-06T04:48:29+02:00",
         "task_ar": "مراجعة مصدرية لتفويض المعاملات واستئناف الوظائف بعد إعادة فتح المتجر؛ لا تعديل ولا تشغيل.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "أكملت مراجعة S082؛ أُسندت مراجعة مستقلة لتعديل S078 المحلي 87d8f374، بانتظار بدء العمل.",
+        "latest_progress": "Started source-only review of S078 transaction authorization/session binding and job recovery after store reopen; no checks.",
         "owned_paths": [],
         "delivery_at": null,
         "delivery_sha": null
@@ -95,18 +95,18 @@
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W03-S083-CORE-TARGET-VALIDATION-005",
         "attempt": 1,
         "stage": "083",
-        "started_at": null,
+        "started_at": "2026-12-06T04:47:31+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:46:08+02:00",
+        "observed_at": "2026-12-06T04:48:29+02:00",
         "task_ar": "إضافة تحقق أن جدول هدف join الداخلي معلن في AggregateSchema، مع اختبار مصدري؛ لا تشغيل.",
-        "latest_progress": "أكملت تدقيق S083؛ أُسند إصلاح ضيق في Core لمساراته المحجوزة قبل دمج المهايئ والخدمة.",
+        "latest_progress": "After correcting worktree, cherry-picked reviewed Core synthetic-ID join commit 24e873a onto db8f1049 as 1b422450; adding undeclared-target schema guard and test only on reserved paths.",
         "owned_paths": [
           "packages/ventio_core/lib/src/data_aggregation.dart",
           "packages/ventio_core/test/stage083_data_aggregation_test.dart"
@@ -126,7 +126,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:46:08+02:00",
+        "observed_at": "2026-12-06T04:48:29+02:00",
         "latest_progress": "S080 review completed with nonblocking coverage gap in production target adapter; S081 remains blocked until registry delivery events for S079 and S080.",
         "task_ar": "اكتملت مراجعة S080؛ أنتظر تسليم S079/S080 الرسمي لبدء تنفيذ S081.",
         "worktree": "/workspace/w03-s080-s081",
@@ -147,8 +147,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "قرار Lead مطلوب لتخصيص واجهة تنفيذ S072 داخل transaction لأن Wave04 تملك local_record_repository.dart ضمن S098. لم يصل قرار عند قراءة issue #41 في 04:29:22+02؛ يستمر العمل المستقل."
     },
-    "current_summary_ar": "سُلّمت S082 رسمياً في السجل (23/99) دون تغيير الاعتماد 55/99. فُتحت S083 بعد استيفاء تبعيتها؛ إصلاح Core ومراجعة S078 موزعان.",
-    "next_step_ar": "استكمال إصلاح Core والتحقق المصدري لـS078، ثم دمج Core وخدمة ومهايئ S083 كمرشح واحد قبل تسجيله.",
+    "current_summary_ar": "سُجل تسليم S082 رسمياً؛ بدأ تدقيق S078 وإصلاح تحقق Core لـS083 بالتوازي، والاختبارات ما زالت NOT_RUN.",
+    "next_step_ar": "دمج إصلاح S083 بعد المراجعة، ثم إضافة الخدمة والمهايئ في مرشح موحد وتسجيل التسليم قبل الانتقال.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -196,7 +196,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:46:08+02:00",
+      "checked_at": "2026-12-06T04:48:29+02:00",
       "open_requests": [
         {
           "id": "W04-S083-001",
@@ -231,10 +231,10 @@
           "from": "Wave04",
           "to": "Wave03",
           "status": "ACKNOWLEDGED",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449790344"
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450223718"
         }
       ],
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449942726"
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7450223718"
     },
     "interruptions": [
       {
@@ -415,12 +415,12 @@
         "stage_id": "078",
         "agent_id": "/root/wave03_preflight_a",
         "assignment_at": "2026-12-06T04:46:08+02:00",
-        "start_at": null,
+        "start_at": "2026-12-06T04:47:27+02:00",
         "delivery_at": null,
         "review_at": null,
         "integration_at": null,
         "evidence": "87d8f374e1893d1fa6f07d92f09e007eeb63cf32",
-        "disposition": "ASSIGNED_READ_ONLY_REVIEW"
+        "disposition": "ACTIVE_READ_ONLY_REVIEW"
       },
       {
         "task_id": "W03-S083-CORE-TARGET-VALIDATION-005",
@@ -428,12 +428,12 @@
         "stage_id": "083",
         "agent_id": "/root/wave03_preflight_b",
         "assignment_at": "2026-12-06T04:46:08+02:00",
-        "start_at": null,
+        "start_at": "2026-12-06T04:47:31+02:00",
         "delivery_at": null,
         "review_at": null,
         "integration_at": null,
-        "evidence": null,
-        "disposition": "ASSIGNED_CORE_FIX"
+        "evidence": "1b422450",
+        "disposition": "ACTIVE_CORE_FIX"
       }
     ],
     "stage_status": [
