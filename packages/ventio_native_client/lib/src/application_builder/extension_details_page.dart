@@ -23,6 +23,7 @@ import 'builder_reports_and_widgets.dart'
         BuilderMetadataText,
         BuilderPrintFormatBuilderDialog,
         BuilderReportBuilderDialog,
+        BuilderReportResultProjection,
         BuilderStateCard,
         BuilderStatusPill,
         builderDependencyVersionRange;
@@ -190,6 +191,51 @@ Map<String, dynamic> _syntheticPreviewValues(Map<String, dynamic> metadata) {
 }
 
 enum _RemovalDisposition { keepData, purgeData }
+
+String _formatReportValue(Object? value) {
+  if (value == null) return '—';
+  if (value is MoneyAmount) {
+    return '${value.currencyCode} ${_formatScaledReportDecimal(value.minorUnits, value.decimalScale)}';
+  }
+  if (value is AggregateDecimal) {
+    return _formatScaledReportDecimal(value.coefficient, value.scale);
+  }
+  if (value is DateTime) return value.toIso8601String();
+  return value.toString();
+}
+
+String _formatScaledReportDecimal(BigInt coefficient, int scale) {
+  if (scale < 0 || scale > 9) {
+    throw const FormatException('Report decimal scale is outside its bound.');
+  }
+  final negative = coefficient.isNegative;
+  final digits = coefficient.abs().toString().padLeft(scale + 1, '0');
+  if (scale == 0) return '${negative ? '-' : ''}$digits';
+  final split = digits.length - scale;
+  return '${negative ? '-' : ''}${digits.substring(0, split)}.${digits.substring(split)}';
+}
+
+void _validateReportProjectionForDisplay(
+  BuilderReportResultProjection projection,
+  ReportDefinition report,
+) {
+  for (final value in projection.appliedFilters.values) {
+    _formatReportValue(value);
+  }
+  for (final row in projection.rows) {
+    for (final field in report.detailFields) {
+      if (row.values.containsKey(field)) {
+        _formatReportValue(row.values[field]);
+      }
+    }
+  }
+  for (final group in projection.groups) {
+    _formatReportValue(group.key);
+    for (final value in group.aggregates.values) {
+      _formatReportValue(value);
+    }
+  }
+}
 
 class ExtensionDetailsPage extends StatefulWidget {
   const ExtensionDetailsPage({
@@ -830,11 +876,41 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     if (_busy) return;
     setState(() => _busy = true);
     try {
+      final docTypes = _docTypes
+          .map((item) => DocTypeDefinition.fromJson(item))
+          .toList(growable: false);
+      final report = ReportDefinition.fromJson(
+        Map<String, dynamic>.from(metadata),
+        moduleId: widget.moduleId,
+        docTypes: docTypes,
+      );
+      final source = docTypes.singleWhere((item) => item.name == report.docType);
+      final readableFields = await _applications.listReadableLocalFields(
+        moduleId: widget.moduleId,
+        docTypeName: report.docType,
+      );
+      if (report.filterFields.any((field) => !readableFields.contains(field))) {
+        throw const FormatException('A report filter is unavailable.');
+      }
+      final filters = await _collectDeclaredReportFilters(report, source);
+      if (filters == null) return;
       final result = await _applications.runLocalReport(
         moduleId: widget.moduleId,
-        reportId: metadata['id'] as String,
+        reportId: report.id,
         scope: widget.scope,
+        filters: filters,
       );
+      final projection = BuilderReportResultProjection.project(
+        moduleId: widget.moduleId,
+        report: report,
+        result: result,
+        sourceScalarFields: {
+          for (final field in source.fields)
+            if (field.type != 'table') field.name,
+        },
+        permittedFields: readableFields,
+      );
+      _validateReportProjectionForDisplay(projection, report);
       if (!mounted) return;
       _reportDialogOpen = true;
       await showDialog<void>(
@@ -854,11 +930,20 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
             children: [
               Text('${result.rowCount} rows · ${result.packageVersion}'),
               const SizedBox(height: 12),
-              for (final group in result.groups) ...[
-                if (result.groups.length > 1 || group.key != null)
-                  Text('Group: ${group.key ?? '—'}'),
+              if (projection.appliedFilters.isNotEmpty)
+                for (final filter in projection.appliedFilters.entries)
+                  Text('${filter.key}: ${_formatReportValue(filter.value)}'),
+              for (final row in projection.rows)
+                for (final field in report.detailFields)
+                  if (row.values.containsKey(field))
+                    Text('$field: ${_formatReportValue(row.values[field])}'),
+              for (final group in projection.groups) ...[
+                if (projection.groups.length > 1 || group.key != null)
+                  Text('Group: ${_formatReportValue(group.key)}'),
                 for (final aggregate in group.aggregates.entries)
-                  Text('${aggregate.key}: ${aggregate.value}'),
+                  Text(
+                    '${aggregate.key}: ${_formatReportValue(aggregate.value)}',
+                  ),
                 const SizedBox(height: 8),
               ],
             ],
@@ -885,6 +970,125 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       }
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<Map<String, Object?>?> _collectDeclaredReportFilters(
+    ReportDefinition report,
+    DocTypeDefinition source,
+  ) async {
+    if (report.filterFields.isEmpty) return const {};
+    final fields = {for (final field in source.fields) field.name: field};
+    final controllers = {
+      for (final name in report.filterFields) name: TextEditingController(),
+    };
+    try {
+      return await showDialog<Map<String, Object?>>(
+        context: context,
+        builder: (dialogContext) {
+          String? error;
+          return StatefulBuilder(
+            builder: (context, setDialogState) => AlertDialog(
+              title: const Text('Report filters'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final name in report.filterFields)
+                    TextField(
+                      key: ValueKey('report.filter.$name'),
+                      controller: controllers[name],
+                      decoration: InputDecoration(
+                        labelText: fields[name]?.label ?? name,
+                      ),
+                      keyboardType: switch (fields[name]?.type) {
+                        'integer' => TextInputType.number,
+                        'decimal' => const TextInputType.numberWithOptions(
+                          decimal: true,
+                          signed: true,
+                        ),
+                        _ => TextInputType.text,
+                      },
+                    ),
+                  if (error != null)
+                    Text(
+                      error!,
+                      style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  key: const ValueKey('report.filters.apply'),
+                  onPressed: () {
+                    final values = <String, Object?>{};
+                    for (final name in report.filterFields) {
+                      final raw = controllers[name]!.text.trim();
+                      if (raw.isEmpty) continue;
+                      final field = fields[name];
+                      Object? value = raw;
+                      switch (field?.type) {
+                        case 'integer':
+                          value = int.tryParse(raw);
+                          break;
+                        case 'decimal':
+                          value = _parseExactDecimalFilter(raw, field?.precision);
+                          break;
+                        case 'boolean':
+                          value = raw == 'true'
+                              ? true
+                              : raw == 'false'
+                              ? false
+                              : null;
+                          break;
+                      }
+                      if (value == null) {
+                        setDialogState(
+                          () => error = 'Enter a valid value for $name.',
+                        );
+                        return;
+                      }
+                      values[name] = value;
+                    }
+                    Navigator.pop(dialogContext, Map.unmodifiable(values));
+                  },
+                  child: const Text('Run report'),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    } finally {
+      for (final controller in controllers.values) {
+        controller.dispose();
+      }
+    }
+  }
+
+  Object? _parseExactDecimalFilter(String value, int? scale) {
+    if (scale == null) return null;
+    final match = RegExp(r'^([+-]?)(\d+)(?:\.(\d*))?$').firstMatch(value);
+    if (match == null) return null;
+    final fraction = match.group(3) ?? '';
+    if (fraction.length > scale &&
+        fraction.substring(scale).contains(RegExp(r'[1-9]'))) {
+      return null;
+    }
+    final scaledFraction = fraction.padRight(scale, '0').substring(0, scale);
+    var expected = BigInt.parse('${match.group(2)}$scaledFraction');
+    if (match.group(1) == '-') expected = -expected;
+    final parsed = double.tryParse(value);
+    if (parsed == null || !parsed.isFinite) return null;
+    try {
+      return ExactDecimal.toScaledInteger(parsed, scale) == expected
+          ? parsed
+          : null;
+    } on FormatException {
+      return null;
     }
   }
 

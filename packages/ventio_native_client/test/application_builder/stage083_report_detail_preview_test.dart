@@ -1,0 +1,502 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:ventio_core/ventio_core.dart';
+import 'package:ventio_native_client/src/application_builder/extension_details_page.dart';
+import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
+import 'package:ventio_native_client/src/platform/applications/local_sample_report_service.dart';
+
+const _moduleId = 'com.example.s083_report_preview';
+const _username = 's083.report.preview.owner';
+const _password = 'S083-report-preview-owner-2026!';
+const _scope = RecordScope(
+  organizationId: 's083-report-preview-org',
+  companyId: 's083-report-preview-company',
+  branchId: 's083-report-preview-branch',
+);
+
+Map<String, dynamic> _docType() => {
+  'name': 'Invoice',
+  'moduleId': _moduleId,
+  'schemaVersion': 1,
+  'kind': 'operational',
+  'label': 'Invoice',
+  'labelKey': 'extension.com_example_s083_report_preview.invoice.name',
+  'permissions': {
+    'read': 'extension.com_example_s083_report_preview.invoice.read',
+    'create': 'extension.com_example_s083_report_preview.invoice.create',
+    'update': 'extension.com_example_s083_report_preview.invoice.update',
+  },
+  'operations': ['read', 'create', 'update'],
+  'fields': [
+    {
+      'name': 'customer',
+      'type': 'text',
+      'required': true,
+      'maxLength': 80,
+      'label': 'Customer',
+      'labelKey': 'extension.com_example_s083_report_preview.invoice.customer',
+    },
+    {
+      'name': 'amount',
+      'type': 'integer',
+      'required': true,
+      'label': 'Amount',
+      'labelKey': 'extension.com_example_s083_report_preview.invoice.amount',
+    },
+    {
+      'name': 'unitPrice',
+      'type': 'decimal',
+      'precision': 2,
+      'required': true,
+      'label': 'Unit price',
+      'labelKey': 'extension.com_example_s083_report_preview.invoice.unit_price',
+    },
+    {
+      'name': 'total',
+      'type': 'currency',
+      'required': true,
+      'label': 'Total',
+      'labelKey': 'extension.com_example_s083_report_preview.invoice.total',
+    },
+    {
+      'name': 'active',
+      'type': 'boolean',
+      'required': true,
+      'label': 'Active',
+      'labelKey': 'extension.com_example_s083_report_preview.invoice.active',
+    },
+  ],
+  'ui': {
+    'listColumns': ['customer', 'amount'],
+    'formFields': ['customer', 'amount', 'unitPrice', 'total'],
+    'detailFields': ['customer', 'amount', 'unitPrice', 'total'],
+  },
+};
+
+Map<String, dynamic> _detailReport() => {
+  'id': 'invoice_detail',
+  'docType': 'Invoice',
+  'label': 'Invoice detail',
+  'labelKey': 'extension.com_example_s083_report_preview.report.invoice_detail',
+  'filters': ['customer', 'unitPrice', 'active'],
+  'descending': false,
+  'reportType': 'detail',
+  'detailFields': ['customer', 'amount', 'unitPrice', 'total'],
+  'aggregates': <Object>[],
+};
+
+Map<String, dynamic> _summaryReport() => {
+  'id': 'invoice_summary',
+  'docType': 'Invoice',
+  'label': 'Invoice summary',
+  'labelKey': 'extension.com_example_s083_report_preview.report.invoice_summary',
+  'filters': <String>[],
+  'groupBy': 'customer',
+  'sortBy': 'customer',
+  'descending': false,
+  'aggregates': [
+    {
+      'id': 'invoice_count',
+      'operation': 'count',
+      'label': 'Invoice count',
+      'labelKey': 'extension.com_example_s083_report_preview.report.invoice_count',
+    },
+    {
+      'id': 'unit_price_sum',
+      'operation': 'sum',
+      'field': 'unitPrice',
+      'label': 'Unit price sum',
+      'labelKey': 'extension.com_example_s083_report_preview.report.unit_price_sum',
+    },
+  ],
+};
+
+class _ReportPreviewService extends LocalApplicationService {
+  _ReportPreviewService(
+    LocalExtensionStore store, {
+    required this.readableFields,
+    required this.resultFor,
+  }) : super(store);
+
+  final Set<String> readableFields;
+  final LocalSampleReportResult Function(String reportId, Map<String, Object?> filters)
+  resultFor;
+  Map<String, Object?>? lastFilters;
+  String? lastReportId;
+  String? lastDocTypeName;
+
+  @override
+  Future<Set<String>> listReadableLocalFields({
+    required String moduleId,
+    required String docTypeName,
+  }) async {
+    lastDocTypeName = docTypeName;
+    return readableFields;
+  }
+
+  @override
+  Future<LocalSampleReportResult> runLocalReport({
+    required String moduleId,
+    required String reportId,
+    required RecordScope scope,
+    Map<String, Object?> filters = const {},
+  }) async {
+    lastReportId = reportId;
+    lastFilters = Map.unmodifiable(filters);
+    return resultFor(reportId, filters);
+  }
+}
+
+class _Fixture {
+  const _Fixture(this.directory, this.store);
+
+  final Directory directory;
+  final LocalExtensionStore store;
+}
+
+Future<_Fixture> _openFixture({required List<Map<String, dynamic>> reports}) async {
+  final directory = await Directory.systemTemp.createTemp('s083_report_preview_');
+  final store = await LocalExtensionStore.open(
+    factory: databaseFactoryFfiNoIsolate,
+    path: '${directory.path}${Platform.pathSeparator}workspace.sqlite3',
+    enforceLocalIdentity: true,
+    singleInstance: false,
+  );
+  await store.createLocalWorkspace(
+    workspaceName: 'S083 report preview workspace',
+    ownerDisplayName: 'Report Preview Owner',
+    username: _username,
+    password: _password,
+  );
+  await store.createExtension(
+    moduleId: _moduleId,
+    displayName: 'S083 report preview',
+    description: 'Synthetic report preview source fixture.',
+  );
+  await store.saveDocType(_docType());
+  for (final report in reports) {
+    await store.saveReportDefinition(moduleId: _moduleId, metadata: report);
+  }
+  final package = await store.exportLocalPackage(_moduleId);
+  await store.remove(_moduleId);
+  await store.installLocalPackage(package);
+  await store.activate(_moduleId);
+  return _Fixture(directory, store);
+}
+
+Future<void> _closeFixture(_Fixture fixture) async {
+  fixture.store.signOutLocalOwner();
+  await fixture.store.close();
+  await fixture.directory.delete(recursive: true);
+}
+
+Future<void> _waitFor(WidgetTester tester, Finder finder) async {
+  for (var attempt = 0; attempt < 100; attempt++) {
+    if (finder.evaluate().isNotEmpty) return;
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump(const Duration(milliseconds: 20));
+  }
+  expect(finder, findsOneWidget);
+}
+
+void main() {
+  setUpAll(sqfliteFfiInit);
+
+  testWidgets(
+    'S083-PAGE01 sends only declared filter values and renders projected detail rows',
+    (tester) async {
+      final fixture = await _openFixture(reports: [_detailReport()]);
+      addTearDown(() => _closeFixture(fixture));
+      final service = _ReportPreviewService(
+        fixture.store,
+        readableFields: const {
+          'customer',
+          'amount',
+          'unitPrice',
+          'total',
+          'active',
+        },
+        resultFor: (reportId, filters) => LocalSampleReportResult(
+          moduleId: _moduleId,
+          packageVersion: '1.0.0',
+          reportId: reportId,
+          rowCount: 1,
+          appliedFilters: filters,
+          rows: [
+            LocalSampleReportRow(
+              recordId: 'invoice-1',
+              values: {
+                'customer': 'Acme',
+                'amount': 42,
+                'unitPrice': 12.34,
+                'total': MoneyAmount(
+                  currencyCode: 'USD',
+                  decimalScale: 2,
+                  minorUnits: BigInt.from(1234),
+                ),
+              },
+            ),
+          ],
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ExtensionDetailsPage(
+            store: fixture.store,
+            applicationService: service,
+            moduleId: _moduleId,
+            scope: _scope,
+          ),
+        ),
+      );
+      await _waitFor(tester, find.byTooltip('Run local report'));
+      await tester.tap(find.byTooltip('Run local report'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('report.filter.customer')),
+        'Acme',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('report.filter.unitPrice')),
+        '12.34',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('report.filter.active')),
+        'true',
+      );
+      await tester.tap(find.byKey(const ValueKey('report.filters.apply')));
+      await tester.pumpAndSettle();
+
+      expect(service.lastReportId, 'invoice_detail');
+      expect(service.lastDocTypeName, 'Invoice');
+      expect(service.lastFilters, const {
+        'customer': 'Acme',
+        'unitPrice': 12.34,
+        'active': true,
+      });
+      expect(find.text('customer: Acme'), findsOneWidget);
+      expect(find.text('amount: 42'), findsOneWidget);
+      expect(find.text('unitPrice: 12.34'), findsOneWidget);
+      expect(find.text('total: USD 12.34'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'S083-PAGE02 renders projected summary groups',
+    (tester) async {
+      final fixture = await _openFixture(reports: [_summaryReport()]);
+      addTearDown(() => _closeFixture(fixture));
+      final service = _ReportPreviewService(
+        fixture.store,
+        readableFields: const {'customer', 'unitPrice'},
+        resultFor: (reportId, _) => LocalSampleReportResult(
+          moduleId: _moduleId,
+          packageVersion: '1.0.0',
+          reportId: reportId,
+          rowCount: 1,
+          groups: [
+            LocalSampleReportGroup(
+              key: 'Acme',
+              aggregates: {
+                'invoice_count': 1,
+                'unit_price_sum': AggregateDecimal(BigInt.from(1234), 2),
+              },
+            ),
+          ],
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ExtensionDetailsPage(
+            store: fixture.store,
+            applicationService: service,
+            moduleId: _moduleId,
+            scope: _scope,
+          ),
+        ),
+      );
+      await _waitFor(tester, find.byTooltip('Run local report'));
+      await tester.tap(find.byTooltip('Run local report'));
+      await tester.pumpAndSettle();
+
+      expect(service.lastFilters, isEmpty);
+      expect(find.text('Group: Acme'), findsOneWidget);
+      expect(find.text('invoice_count: 1'), findsOneWidget);
+      expect(find.text('unit_price_sum: 12.34'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'S083-PAGE03 rejects a result whose declared detail field is hidden',
+    (tester) async {
+      final fixture = await _openFixture(reports: [_detailReport()]);
+      addTearDown(() => _closeFixture(fixture));
+      final service = _ReportPreviewService(
+        fixture.store,
+        readableFields: const {'customer', 'unitPrice', 'total', 'active'},
+        resultFor: (reportId, filters) => LocalSampleReportResult(
+          moduleId: _moduleId,
+          packageVersion: '1.0.0',
+          reportId: reportId,
+          rowCount: 1,
+          appliedFilters: filters,
+          rows: [
+            LocalSampleReportRow(
+              recordId: 'invoice-1',
+              values: {
+                'customer': 'Acme',
+                'amount': 42,
+                'unitPrice': 12.34,
+                'total': MoneyAmount(
+                  currencyCode: 'USD',
+                  decimalScale: 2,
+                  minorUnits: BigInt.from(1234),
+                ),
+              },
+            ),
+          ],
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ExtensionDetailsPage(
+            store: fixture.store,
+            applicationService: service,
+            moduleId: _moduleId,
+            scope: _scope,
+          ),
+        ),
+      );
+      await _waitFor(tester, find.byTooltip('Run local report'));
+      await tester.tap(find.byTooltip('Run local report'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('report.filter.customer')),
+        'Acme',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('report.filter.unitPrice')),
+        '12.34',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('report.filter.active')),
+        'true',
+      );
+      await tester.tap(find.byKey(const ValueKey('report.filters.apply')));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('LOCAL_REPORT_UNAVAILABLE'), findsNothing);
+      expect(find.text('amount: 42'), findsNothing);
+      expect(find.text('total: USD 12.34'), findsNothing);
+      expect(find.text('customer: Acme'), findsNothing);
+      expect(find.text('The local report is unavailable under the current policy.'),
+          findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'S083-PAGE04 rejects inexact decimal filters and cancel skips the report',
+    (tester) async {
+      final fixture = await _openFixture(reports: [_detailReport()]);
+      addTearDown(() => _closeFixture(fixture));
+      final service = _ReportPreviewService(
+        fixture.store,
+        readableFields: const {'customer', 'unitPrice', 'active'},
+        resultFor: (reportId, filters) => LocalSampleReportResult(
+          moduleId: _moduleId,
+          packageVersion: '1.0.0',
+          reportId: reportId,
+          rowCount: 0,
+          appliedFilters: filters,
+          rows: const [],
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ExtensionDetailsPage(
+            store: fixture.store,
+            applicationService: service,
+            moduleId: _moduleId,
+            scope: _scope,
+          ),
+        ),
+      );
+      await _waitFor(tester, find.byTooltip('Run local report'));
+      await tester.tap(find.byTooltip('Run local report'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('report.filter.unitPrice')),
+        '12.345',
+      );
+      await tester.tap(find.byKey(const ValueKey('report.filters.apply')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Enter a valid value for unitPrice.'), findsOneWidget);
+      expect(service.lastReportId, isNull);
+      await tester.enterText(
+        find.byKey(const ValueKey('report.filter.unitPrice')),
+        '9007199254740993.12',
+      );
+      await tester.tap(find.byKey(const ValueKey('report.filters.apply')));
+      await tester.pumpAndSettle();
+      expect(find.text('Enter a valid value for unitPrice.'), findsOneWidget);
+      expect(service.lastReportId, isNull);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(service.lastReportId, isNull);
+    },
+  );
+
+  testWidgets(
+    'S083-PAGE05 rejects malformed aggregate decimal scale safely',
+    (tester) async {
+      final fixture = await _openFixture(reports: [_summaryReport()]);
+      addTearDown(() => _closeFixture(fixture));
+      final service = _ReportPreviewService(
+        fixture.store,
+        readableFields: const {'customer', 'unitPrice'},
+        resultFor: (reportId, _) => LocalSampleReportResult(
+          moduleId: _moduleId,
+          packageVersion: '1.0.0',
+          reportId: reportId,
+          rowCount: 1,
+          groups: [
+            LocalSampleReportGroup(
+              key: 'Acme',
+              aggregates: {
+                'invoice_count': 1,
+                'unit_price_sum': AggregateDecimal(BigInt.from(1), 10),
+              },
+            ),
+          ],
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ExtensionDetailsPage(
+            store: fixture.store,
+            applicationService: service,
+            moduleId: _moduleId,
+            scope: _scope,
+          ),
+        ),
+      );
+      await _waitFor(tester, find.byTooltip('Run local report'));
+      await tester.tap(find.byTooltip('Run local report'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('The local report is unavailable under the current policy.'),
+        findsOneWidget,
+      );
+      expect(find.text('unit_price_sum: 0.0000000001'), findsNothing);
+    },
+  );
+}
