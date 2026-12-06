@@ -11,10 +11,10 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T07:32:04+02:00",
+  "updated_at": "2026-12-06T07:34:17+02:00",
   "candidate": {
-    "sha": "e64988971ae5dbdc3db18ed02735eb0d5367fca3",
-    "tree": "12865c1b5f54a1f99eb384fdc1a8d3cead46ce1a"
+    "sha": "db0fa5e06f1d7e0c53e5cde501113bf473ca968d",
+    "tree": "f50fea35703e407292aa3ca0686549c625864d6b"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
@@ -26,18 +26,18 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:32:04+02:00",
+    "as_of": "2026-12-06T07:34:17+02:00",
     "manager": {
       "id": "/root",
-      "status": "WAITING",
-      "task_id": "W04-S095-STORE-HANDOFF-WAIT-038",
+      "status": "ACTIVE",
+      "task_id": "W04-S098-WRITE-GATE-COORD-046",
       "attempt": 1,
-      "stage": "095",
-      "started_at": null,
+      "stage": "098",
+      "started_at": "2026-12-06T07:34:17+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:27:39+02:00",
-      "latest_progress": "Fresh main fcd06078, latest W03/W04 reports, directives and registry24 re-read; issue #41 polled. S095 store path remains exclusive to W03 S080; S098 row/field source review task 041 is active. No new product source merged and no tests run.",
+      "observed_at": "2026-12-06T07:34:17+02:00",
+      "latest_progress": "S098 independent correction review passed; required typed WRITE gate fix reserved. Coordinating live authorization integration without touching W03 paths.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
       "assignment_at": "2026-12-06T07:22:12+02:00"
     },
@@ -46,20 +46,23 @@
         "slot": 1,
         "id": "/root/w04_preflight_s095",
         "status": "WAITING",
-        "task_id": "W04-S098-FIX-REVIEW-042",
+        "task_id": "W04-S098-WRITE-GATE-FIX-045",
         "attempt": 1,
         "stage": "098",
-        "assignment_at": "2026-12-06T07:32:04+02:00",
+        "assignment_at": "2026-12-06T07:34:17+02:00",
         "started_at": null,
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:32:04+02:00",
+        "observed_at": "2026-12-06T07:34:17+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
         "task_ar": "Review S098 grant repository/schema, transaction boundaries, unique audit index, and NOT_RUN tests read-only. Return source gaps/integration blockers; no edits/checks.",
-        "latest_progress": "Fresh read-only review assigned; awaiting observed worker start.",
-        "owned_paths": [],
+        "latest_progress": "Reserved correction task for required WRITE authorization contract; waiting for actual start.",
+        "owned_paths": [
+          "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
+          "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart"
+        ],
         "delivery_at": "2026-12-06T07:23:14+02:00",
         "delivery_sha": "c8976d314c97bae08d429fbb487107907d9a412d",
         "delivery_tree": "c0c5565db2ff1dc69499fad90ef4674cac5f2196"
@@ -67,20 +70,20 @@
       {
         "slot": 2,
         "id": "/root/w04_preflight_reports",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W04-S089-PUBLISHER-REVIEW-043",
         "attempt": 1,
         "stage": "089",
         "assignment_at": "2026-12-06T07:32:04+02:00",
-        "started_at": null,
+        "started_at": "2026-12-06T07:33:05+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:32:04+02:00",
+        "observed_at": "2026-12-06T07:34:17+02:00",
         "worktree": "/workspace/Ventio-W04-s098-grant-boundaries",
         "branch": "wave04-s098-grant-boundaries",
         "task_ar": "راجع مصدر تكامل S098 لصلاحيات الصفوف والحقول قراءة فقط؛ لا تلمس واجهة الهوية أو مسار S072.",
-        "latest_progress": "Fresh read-only review assigned; awaiting observed worker start.",
+        "latest_progress": "Read-only cross-platform publisher review active.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T07:15:32+02:00",
         "delivery_sha": "445efbe0cf77a6ae458475c081f6ea356e4061a9",
@@ -89,20 +92,20 @@
       {
         "slot": 3,
         "id": "/root/w04_preflight_s098",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W04-S086-CONTRACT-REVIEW-044",
         "attempt": 1,
         "stage": "086",
         "assignment_at": "2026-12-06T07:32:04+02:00",
-        "started_at": null,
+        "started_at": "2026-12-06T07:33:06+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:32:04+02:00",
+        "observed_at": "2026-12-06T07:34:17+02:00",
         "worktree": "/workspace/Ventio-W04-s089-atomic",
         "branch": "wave04-s089-atomic-publish",
         "task_ar": "انتظار تسليم Wave03 لصفحة تشغيل التقرير واختباراتها على main لمراجعتها؛ Wave03 يملك المسارات.",
-        "latest_progress": "Fresh read-only review assigned; awaiting observed worker start.",
+        "latest_progress": "Read-only S086 contract review active.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T07:16:08+02:00",
         "delivery_sha": "c5d50e2668959d9b306085b5d6d098d6073c1a8d",
@@ -116,8 +119,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "Wave03 ما زال يعمل على تكامل صفحة التقرير. أُغلقت مراجعة S098 للصفوف/الحقول بنتائج وفجوات محددة، وبدأت ثلاث مراجعات متوازية لملفات مستقلة. لا اختبارات أو بناء؛ يبقى قبول 55/99 وسجل المراحل عند 24 حدثاً.",
-    "next_step_ar": "انتظار نتائج المراجعات؛ دمج الملفات المستقلة على main بعد الحجز والمراجعة، مع إبقاء S095/S098 معلقتين على تسليمات المتاجر وقرار Lead.",
+    "current_summary_ar": "نجحت مراجعة تصحيح انتهاء الصلاحية والإلغاء. حُجزت معالجة إلزامية لعقد WRITE في S098، مع استمرار مراجعتَي S086 وS089؛ ولم تُشغّل الاختبارات.",
+    "next_step_ar": "تنفيذ عقد WRITE الإلزامي ومراجعته، ثم دمج الأجزاء المستقلة بعد الحجز؛ انتظار Wave03 وقرار Lead لتكامل الهوية/المتجر.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -417,8 +420,8 @@
     {
       "stage_id": "098",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T07:32:04+02:00",
-      "detail": "Independent review defect fixed locally in c8976d31/tree c0c5565d. Zone-less expiry remains fail-closed in duplicate check, and revoke requires exactly one affected row before audit; regressions authored NOT_RUN. Identity allowlist and LocalExtensionStore/composition integration remain blocked pending Lead allocation/production wiring; no stage delivery. Independent row/field review completed at 07:28:32+02:00: optional WRITE port authorization, missing production store/schema wiring, and local_record_repository overlap with W03 S072 remain blockers. Corrected expiry/revoke source awaits independent review; no stage event."
+      "updated_at": "2026-12-06T07:34:17+02:00",
+      "detail": "Independent review defect fixed locally in c8976d31/tree c0c5565d. Zone-less expiry remains fail-closed in duplicate check, and revoke requires exactly one affected row before audit; regressions authored NOT_RUN. Identity allowlist and LocalExtensionStore/composition integration remain blocked pending Lead allocation/production wiring; no stage delivery. Independent row/field review completed at 07:28:32+02:00: optional WRITE port authorization, missing production store/schema wiring, and local_record_repository overlap with W03 S072 remain blockers. Corrected expiry/revoke source awaits independent review; no stage event. Independent task 042 review passed at 07:33:26+02. Optional WRITE authorization port gap is assigned a fail-closed typed-contract fix; identity allowlist and production store/schema wiring remain blocked by W03 ownership/Lead allocation."
     }
   ],
   "tasks": [
@@ -2058,14 +2061,14 @@
       "agent_id": "/root/w04_preflight_s095",
       "assignment_at": "2026-12-06T07:32:04+02:00",
       "start_at": null,
-      "delivery_at": null,
-      "review_at": null,
+      "delivery_at": "2026-12-06T07:33:26+02:00",
+      "review_at": "2026-12-06T07:33:26+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T07:32:04+02:00",
+      "observed_at": "2026-12-06T07:34:17+02:00",
       "base_sha": "e64988971ae5dbdc3db18ed02735eb0d5367fca3",
       "owned_paths": [],
-      "disposition": "ASSIGNED_WAITING_FOR_AGENT_START",
-      "detail": "Review S098 expiry/revoke correction at c8976d31 and its authored regressions. Read-only; no tests/checks; report any blocker."
+      "disposition": "REVIEWED_NO_DEFECT; NO_TESTS_RUN",
+      "detail": "Independent review passed: zone-less expiries stay malformed/fail-closed and block duplicate grants; revoke writes history only when exactly one row changed. Production integration/wiring remains outstanding."
     },
     {
       "task_id": "W04-S089-PUBLISHER-REVIEW-043",
@@ -2073,14 +2076,14 @@
       "stage_id": "089",
       "agent_id": "/root/w04_preflight_reports",
       "assignment_at": "2026-12-06T07:32:04+02:00",
-      "start_at": null,
+      "start_at": "2026-12-06T07:33:05+02:00",
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T07:32:04+02:00",
+      "observed_at": "2026-12-06T07:34:17+02:00",
       "base_sha": "e64988971ae5dbdc3db18ed02735eb0d5367fca3",
       "owned_paths": [],
-      "disposition": "ASSIGNED_WAITING_FOR_AGENT_START",
+      "disposition": "READ_ONLY_REVIEW_ACTIVE",
       "detail": "Independently review S089 cross-platform no-replace publisher source/tests at c5d50e26, focusing race/failure cleanup and fail-closed platform behavior. Read-only; no execution."
     },
     {
@@ -2089,15 +2092,50 @@
       "stage_id": "086",
       "agent_id": "/root/w04_preflight_s098",
       "assignment_at": "2026-12-06T07:32:04+02:00",
+      "start_at": "2026-12-06T07:33:06+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:34:17+02:00",
+      "base_sha": "e64988971ae5dbdc3db18ed02735eb0d5367fca3",
+      "owned_paths": [],
+      "disposition": "READ_ONLY_REVIEW_ACTIVE",
+      "detail": "Review local S086 chart/result source/tests against S083 report result API on fresh main and local source refs. Read-only; no tests/checks."
+    },
+    {
+      "task_id": "W04-S098-WRITE-GATE-FIX-045",
+      "attempt": 1,
+      "stage_id": "098",
+      "agent_id": "/root/w04_preflight_s095",
+      "assignment_at": "2026-12-06T07:34:17+02:00",
       "start_at": null,
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T07:32:04+02:00",
-      "base_sha": "e64988971ae5dbdc3db18ed02735eb0d5367fca3",
+      "observed_at": "2026-12-06T07:34:17+02:00",
+      "base_sha": "db0fa5e06f1d7e0c53e5cde501113bf473ca968d",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
+        "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart"
+      ],
+      "disposition": "RESERVED_WAITING_FOR_AGENT_START",
+      "detail": "Make stronger update authorization mandatory on the base port so custom ports cannot issue WRITE grants without it. Add a regression for a port that lacks or bypasses the gate. No tests/checks."
+    },
+    {
+      "task_id": "W04-S098-WRITE-GATE-COORD-046",
+      "attempt": 1,
+      "stage_id": "098",
+      "agent_id": "/root",
+      "assignment_at": "2026-12-06T07:34:17+02:00",
+      "start_at": "2026-12-06T07:34:17+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:34:17+02:00",
+      "base_sha": "db0fa5e06f1d7e0c53e5cde501113bf473ca968d",
       "owned_paths": [],
-      "disposition": "ASSIGNED_WAITING_FOR_AGENT_START",
-      "detail": "Review local S086 chart/result source/tests against S083 report result API on fresh main and local source refs. Read-only; no tests/checks."
+      "disposition": "IMPLEMENTATION_REVIEW_AND_WIRING_PLAN_ACTIVE",
+      "detail": "Coordinator isolates fail-closed typed WRITE authorization requirement and plans production wiring handoff; no edits to Wave03-owned identity/store paths pending release/allocation."
     }
   ],
   "stage_times": {
@@ -3797,7 +3835,7 @@
         "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
         "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart"
       ],
-      "state": "ACTIVE"
+      "state": "RELEASED"
     },
     {
       "task_id": "W04-S095-MODULE-INTEGRATE-037",
@@ -3811,6 +3849,15 @@
       ],
       "state": "RELEASED",
       "reason": "Five independent S095 model/repository/panel/test paths integrated on main bfc2dadc; shared detail page/store adapter excluded and remains W03-owned."
+    },
+    {
+      "task_id": "W04-S098-WRITE-GATE-FIX-045",
+      "stage_id": "098",
+      "paths": [
+        "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
+        "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart"
+      ],
+      "state": "ACTIVE"
     }
   ],
   "shared_path_handoffs": [
