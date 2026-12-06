@@ -11,22 +11,22 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T05:54:39+02:00",
+  "updated_at": "2026-12-06T05:55:31+02:00",
   "candidate": {
-    "sha": "365778a6dd145a03fa445656cec230cc6d6e2e47",
-    "tree": "4f6003f6d2fa7201677ff661241cf814f8818b6c"
+    "sha": "44f51dce38cf178677fbf17a7ef630556714d0bf",
+    "tree": "30e5197ad99d1f14f8f6fba83b079ea0d8b6fb7c"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "365778a6dd145a03fa445656cec230cc6d6e2e47",
-    "candidate_tree": "4f6003f6d2fa7201677ff661241cf814f8818b6c",
+    "candidate_sha": "44f51dce38cf178677fbf17a7ef630556714d0bf",
+    "candidate_tree": "30e5197ad99d1f14f8f6fba83b079ea0d8b6fb7c",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T05:54:39+02:00",
+    "as_of": "2026-12-06T05:55:31+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T04:55:12+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T05:54:39+02:00",
-      "latest_progress": "أثناء مراجعة المصدر كُشف انحدار محتمل: مسح السجلات المحلية الخام فوق 10000 يرمي ArgumentError غير مطبع في خدمتي التجميع والتفاصيل. تم حجز ملف المنفذ واختباره في هذه النقطة لإصلاح المحدد وكتابة حالة اختبار دون تشغيل. B ما زال يراجع commit a7709c84 المصدر.",
+      "observed_at": "2026-12-06T05:55:31+02:00",
+      "latest_progress": "مراجعة B اكتملت على a7709c84: blocker في sortBy لتقارير summary (sortBy count يُفحص خطأ كحقل مصدر)، مع ملاحظات عن ArgumentError للمسح، snapshot filters، null/currency filters. كل المسارات اللازمة لمعالجة blockers محجوزة الآن، بما فيها منفذ aggregation واختباره. لا فحوص أُجريت.",
       "task_ar": "مراجعة ودمج مصدر S083 بناء على تقرير العامل B؛ لا تشغيل.",
       "owned_paths": [
         "packages/ventio_core/lib/src/report_metadata.dart",
@@ -74,18 +74,18 @@
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
-        "status": "ACTIVE",
-        "task_id": "W03-S083-INTEGRATED-SOURCE-REVIEW-013",
+        "status": "WAITING",
+        "task_id": "W03-S083-FINAL-CORRECTION-REVIEW-WAIT-014",
         "attempt": 1,
         "stage": "083",
-        "started_at": "2026-12-06T05:50:02+02:00",
+        "started_at": null,
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T05:50:48+02:00",
-        "task_ar": "مراجعة مصدر تكامل S083 قراءة فقط على commit a7709c84؛ لا فحوص.",
-        "latest_progress": "بدأ مراجعة source-only لـa7709c841c1068f09e024bea8cf585e50b7cdc71؛ لا تعديل أو تشغيل.",
+        "observed_at": "2026-12-06T05:55:31+02:00",
+        "task_ar": "انتظار إصلاح blocker المصدر ثم مراجعة commit النهائي دون تشغيل.",
+        "latest_progress": "أنهى مراجعة a7709c84 عند 05:54:48+02؛ وجد blocker sortBy في التقارير الملخصة. تفاصيل المراجعة محفوظة بسجل المهمة، لا تغييرات أو فحوص.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T04:49:01+02:00",
         "delivery_sha": "6cff0a8a1302b430c59a2621b7cc9ecb9ca89fa0"
@@ -119,8 +119,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "قرار Lead مطلوب لتخصيص واجهة تنفيذ S072 داخل transaction لأن Wave04 تملك local_record_repository.dart ضمن S098. لم يصل قرار عند قراءة issue #41 في 04:29:22+02؛ يستمر العمل المستقل."
     },
-    "current_summary_ar": "S082 مسجلة. S083 اكتمل له مصدر detail/summary، joins من metadata المثبتة، حقول 32 كحد أقصى وسياق appliedFilters؛ مراجعة العامل B للمصدر جارية قبل إدماج مصدر المرحلة على main. تبقى S076 بقرار Lead، وS078 بلا consumer job حقيقي بانتظار قرار النطاق، وS079/S080/S081 مرتبطة بتبعيات غير مسجلة.",
-    "next_step_ar": "استلام مراجعة B لـS083، دمج مصدر المرحلة على main fresh بعد مراجعة التعارضات، ثم تسجيل الحدث إذا كانت كل المعايير مستوفاة؛ لا اختبارات أو تحققات.",
+    "current_summary_ar": "مراجعة S083 المستقلة أكدت سلامة تفويض metadata والسياق، وكشفت blocker في sortBy summary المستخدم في اختبار التكامل. حُجزت مسارات إصلاح محددة: summary aggregation، query-limit mapping، تجميد filters، رفض null/currency filter غير المدعومين، واختبار مصدر. لا تسليم بعد.",
+    "next_step_ar": "إصلاح blocker sortBy وملاحظات الحدود/الفلاتر وإضافة اختبارات مصدر؛ ثم إعادة مراجعة مستقلّة، ودمج S083 على fresh main إذا اجتاز المصدر.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -168,7 +168,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T05:54:39+02:00",
+      "checked_at": "2026-12-06T05:55:31+02:00",
       "open_requests": [
         {
           "id": "W04-S087-S083-RESULT-CONTEXT-001",
@@ -375,7 +375,7 @@
         "state": "ACTIVE"
       }
     ],
-    "observed_at": "2026-12-06T05:54:39+02:00",
+    "observed_at": "2026-12-06T05:55:31+02:00",
     "tasks": [
       {
         "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
@@ -571,11 +571,11 @@
         "agent_id": "/root/wave03_preflight_b",
         "assignment_at": null,
         "start_at": "2026-12-06T05:50:02+02:00",
-        "delivery_at": null,
-        "review_at": null,
+        "delivery_at": "2026-12-06T05:54:48+02:00",
+        "review_at": "2026-12-06T05:54:48+02:00",
         "integration_at": null,
-        "evidence": "a7709c841c1068f09e024bea8cf585e50b7cdc71",
-        "disposition": "READ_ONLY_SOURCE_REVIEW_ACTIVE"
+        "evidence": "a7709c841c1068f09e024bea8cf585e50b7cdc71; review found summary sortBy aggregate ID denied as physical source field, plus non-blocking gaps.",
+        "disposition": "SOURCE_REVIEW_COMPLETE_BLOCKER_FOUND"
       }
     ],
     "stage_status": [
@@ -623,9 +623,9 @@
       },
       {
         "stage_id": "083",
-        "status": "AUDITING",
-        "updated_at": "2026-12-06T05:50:48+02:00",
-        "detail": "Source integration commit a7709c84 is under independent read-only review by Worker B; applied filter context and confirmed detail field bound 32. No test execution or registry delivery yet."
+        "status": "IMPLEMENTING",
+        "updated_at": "2026-12-06T05:55:31+02:00",
+        "detail": "Independent review of a7709c84 found a blocker: summary sortBy aggregate ID was wrongly validated against physical source fields. Fixes for that, raw-candidate error normalization, immutable filter snapshot, and unsupported null/currency filters are reserved and pending source update."
       }
     ],
     "decision_requests": [
