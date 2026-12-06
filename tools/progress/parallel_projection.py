@@ -56,6 +56,7 @@ def project_secondary(data,cfg,ledger,report,registry):
         require(set(cfg["dependencies"][sid])<=delivered,"Secondary delivery has missing prerequisite: "+sid)
     data["stages"]=work["stages"]
     data["secondary_view"]=work["owner_view"]
+    data["secondary_view"]["projection_warnings"]=work["dashboard_sync"].get("warnings",[])
     key="wave"+cfg["wave_id"][-2:]+"_coordinator"
     data["workers"][key]=work["workers"][key]
     data["project_state"]=copy.deepcopy(registry)
@@ -75,6 +76,11 @@ def main():
     require(git("rev-parse",candidate["sha"]+"^{tree}")==candidate["tree"],"Secondary candidate tree mismatch")
     registry=json.loads((ROOT/"tools/progress/project-state.json").read_text(encoding="utf-8"))
     result=project_secondary(data,cfg,ledger,report,registry)
+    # The active concurrent directive is independent of the reports acknowledging it.
+    import re
+    directives=(ROOT/"docs/management/mission/LEAD_DIRECTIVES.md").read_text(encoding="utf-8")
+    ids=re.findall(r"^## (D-PAR-\d+)\s+—",directives,re.M)
+    result["concurrent_directive"]=ids[-1] if ids else None
     write_atomically(DATA,json.dumps(result,ensure_ascii=False,indent=2)+"\n")
     print("Secondary team projected from "+report)
 
