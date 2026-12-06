@@ -3,7 +3,11 @@
 ## Start
 Read this guide, [current mission](docs/management/mission/MISSION.md) and [commands](docs/management/mission/LEAD_DIRECTIVES.md) only. GitHub main is the sole operational channel. Older protocols, reports and branch names are historical, not instructions. Consult technical references only for assigned work. No new mission is authorized here.
 
-## Current mission exception — D-FINAL16-001 (Owner authorized)
+## Current mission — D-FINAL16-004 (conditional Owner dispatch)
+One fresh hands-on Manager 5, up to three actual fresh workers. Scope S079, S085, S086, S090, S095 only. Baseline registry r30: 83/99 delivered, 55/99 accepted. HOLD until actual Owner dispatch; original teams remain stopped. No other batch without explicit new Owner order.
+After dispatch, MISSION.md and latest directive supersede older team/branch/reporting/registry restrictions only for this batch. Manager alone integrates shared source and may record genuine delivery; workers use isolated local worktrees. No dashboard, periodic heartbeat, product tests/analyzer/formatter/build/profiling/CI/release. One final checkpoint; real timestamps at task boundaries. Preserve security/dependency/evidence rules.
+
+## Historical mission exception — D-FINAL16-001 (Owner authorized)
 Four independent teams, each a fresh hands-on manager and up to four actual workers (one per assigned stage), may execute concurrently for at most 45 minutes from that manager's actual start. Only the four named branches and exact path-ownership rules in MISSION.md are authorized. No direct main writes, PR merges, registry appends, periodic or final reports, telemetry, heartbeats, inbox polling or dashboard updates by these teams. The previous teams and solo manager remain stopped. All existing common files not expressly assigned are integration-only, with branch-specific unapplied patch artifacts allowed as specified. Manager 5 is HOLD until separately authorized after Lead review; only then may integration and true registry delivery occur. This exception supersedes conflicting earlier team-count, parallelism, local-only branch, reporting, registry publication and coordination instructions for this mission; substantive security, architecture, roadmap and verification restrictions remain. No product test execution, profiler/benchmarks, analyzer, formatter, build, CI or release. Never infer capability, delivery or acceptance from a draft.
 
 ## One-time snapshot exception — D-FINAL16-002

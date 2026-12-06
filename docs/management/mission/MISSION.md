@@ -1,4 +1,14 @@
-# Current mission — FINAL16 isolated parallel implementation
+# Current mission — FINAL16 Integration Batch 01 (D-FINAL16-004)
+One fresh hands-on Manager 5, up to three actual fresh workers. Scope S079, S085, S086, S090, S095 only. Baseline registry r30: 83/99 delivered, 55/99 accepted. HOLD until actual Owner dispatch; original teams remain stopped. No other batch without explicit new Owner order.
+- Worker A S079; Worker B S085 then S086; Worker C S090; Manager personally S095 plus shared integration. Fresh main and manager-owned `final16/integration-batch01`; isolated local worker worktrees. Manager sole writer of integration branch, shared paths and genuine reviewed main deliveries.
+- 45 minutes maximum from actual start; stop early if complete. No periodic reporting or dashboard. One closure checkpoint `docs/evidence/mission/2026-12-06/final16-integration-batch01-closure.md`. No product verification or profiling. See D-FINAL16-004 for precise gates.
+- Maximum 88/99 only if all five genuinely delivered; accepted remains 55/99. No batch 02 automatically.
+
+---
+
+# Historical mission — FINAL16 isolated parallel implementation
+Original team scope/ownership/dependencies below are historical; original teams remain stopped. Manager 5 HOLD is lifted ONLY upon actual Owner dispatch of D-FINAL16-004.
+
 Owner authorized four managers working concurrently, each with four workers, 45 minutes maximum per manager from actual runtime start. Previous teams and D-SOLO-001 manager are stopped. The fifth manager (integration/engineering repair) is HOLD until the Lead reviews all four immutable candidates and the Owner separately authorizes that mission.
 
 Baseline product main 12a6a36c83d96b7c1ea8000bddec5c6ce0d0995f, tree 966d716d011dd20c37643a5b8c29dc6f485222d7; registry revision 30; 83/99 programming delivered, 55/99 accepted. Target remaining 16 local stages. All branches start from the same activation commit (only operating documents changed from baseline). No deferred/Host scope.
