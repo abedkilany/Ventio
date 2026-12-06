@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T03:21:31+02:00",
+  "updated_at": "2026-12-06T03:24:16+02:00",
   "candidate": {
     "sha": "9c2dbdd5490f5977a37afb43e30e2276fa4115b9",
     "tree": "0a500688d90a4595153e675cb63ccc3e8499991e"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T03:21:31+02:00",
+    "as_of": "2026-12-06T03:24:16+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T02:38:00+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T03:21:31+02:00",
-      "latest_progress": "Fresh main at 7a58670b (tree 9ba9d3b9); directives SHA a8983386, team04 checkpoint SHA 896b0e72, registry revision 22 SHA c7e0768a. Issue #41 read at 03:20:52: W04-S083-001 RESOLVED by requester; W04-S095-S098-STORE-001 acknowledged. No delivery event yet.",
+      "observed_at": "2026-12-06T03:24:16+02:00",
+      "latest_progress": "Fresh main `8e000170` reviewed; S078/S079 source rebased without conflict to `05dbb21b7e6ba4be276ac1c97a3ded5be074bdf3`. A began source-only review at 03:24:07; B confirmed S082/S083 native files are not in that candidate and waits for the next fresh-main candidate. No tests/build/checks run; stage deliveries and central acceptance unchanged.",
       "task_ar": "بدأت تنفيذ S076/S077 وتنسيق المهام بعد إثبات الجاهزية.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
@@ -61,7 +61,7 @@
       {
         "slot": 1,
         "id": "/root/wave03_preflight_a",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W03-S078-S079-INTEGRATION-REVIEW-001",
         "attempt": 1,
         "stage": "078",
@@ -70,11 +70,11 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:20:29+02:00",
+        "observed_at": "2026-12-06T03:24:16+02:00",
         "task_ar": "سلّم S078/S079 محلياً؛ الاختبارات لم تُشغّل، والربط المركزي متبقٍ.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "Waiting for Coordinator to provide a fresh-main integration candidate SHA; then source-only review of job paths. No edits/checks.",
+        "latest_progress": "Started source-only review at 03:24:07+02 on candidate 05dbb21b7e6ba4be276ac1c97a3ded5be074bdf3, rebased on main 8e000170; no checks or edits.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/jobs/**",
           "packages/ventio_native_client/test/jobs/**"
@@ -94,9 +94,9 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T03:21:31+02:00",
+        "observed_at": "2026-12-06T03:24:16+02:00",
         "task_ar": "تم دمج عقود S082/S083؛ الربط التشغيلي والتدقيق التاريخي قيد الاستكمال.",
-        "latest_progress": "S082 store-adapter handoff completed read-only at 03:19:54+02; now waits for Coordinator's fresh-main integration candidate before source-only service review.",
+        "latest_progress": "Confirmed candidate 05dbb21b contains only S078/S079 scheduler sources; S082/S083 native integration files are absent. Waiting for next fresh-main candidate.",
         "owned_paths": [
           "packages/ventio_core/lib/src/multiple_currencies.dart",
           "packages/ventio_core/test/stage082_multiple_currencies_test.dart",
@@ -131,8 +131,8 @@
       "status": "NONE",
       "message_ar": "D-PAR-003 resolved internal coordination; no owner decision required."
     },
-    "current_summary_ar": "اكتمل handoff S082، وحُدد للعامل B انتظار مرشح دمج 082/083 لمراجعته. أُعيد فحص inbox إلى 03:20:52: طلب S083 محلول بطلب المؤلف، وS095/S098 acknowledged. السجل revision 22؛ لم يبدأ أي تسليم برمجي في الموجة.",
-    "next_step_ar": "مراجعة تعليمات/ادعاءات main 7a586، إعادة تأسيس المرشح، ثم دمج S078/S079 مع الترحيل والـforeground. بعد ذلك أرسل المرشح للعاملين A/B للمراجعة المصدرية.",
+    "current_summary_ar": "أُعيد تأسيس مصدر S078/S079 على main عند 8e000170 دون تعارض. بدأ العامل A المراجعة المصدرية؛ أكد العامل B أن ملفات S082/S083 التشغيلية لم تدخل المرشح بعد وينتظر تحديثاً لاحقاً. لا اختبارات أو بناء أو تحقق؛ لا توجد تسليمات مسجلة بعد.",
+    "next_step_ar": "إتمام مراجعة S078/S079، إضافة إنشاء المخطط وتركيب دورة تشغيل العامل على مسارات التكامل الحصرية، ثم دمج المصدر على main وإرسال مرشح fresh للعاملين للمراجعة؛ بعدها S080 وS082/S083 بحسب الاعتماديات.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -180,7 +180,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T03:20:52+02:00",
+      "checked_at": "2026-12-06T03:24:16+02:00",
       "open_requests": [
         {
           "id": "W04-S083-001",
@@ -197,7 +197,7 @@
           "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449078416"
         }
       ],
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7449084639"
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41"
     }
   },
   "stage_status": [
