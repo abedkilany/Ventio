@@ -11,10 +11,10 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T07:46:45+02:00",
+  "updated_at": "2026-12-06T07:49:46+02:00",
   "candidate": {
-    "sha": "48e52691d1228d61d1dfec39f5a6618dd5662040",
-    "tree": "711e252ee0e7c04fce7780395ccae86844a0b785"
+    "sha": "8fdeb905addc2b4f88ef7d3dc4e3e676fed06249",
+    "tree": "4de5197e4ca985dbb2abed618cd5d00c54a60eb2"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
@@ -26,20 +26,20 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:46:45+02:00",
+    "as_of": "2026-12-06T07:49:46+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
-      "task_id": "W04-S089-INTEGRATE-050",
+      "task_id": "W04-S098-SOURCE-AUDIT-051",
       "attempt": 1,
-      "stage": "089",
-      "started_at": "2026-12-06T07:45:31+02:00",
+      "stage": "098",
+      "started_at": "2026-12-06T07:49:46+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:46:45+02:00",
-      "latest_progress": "S089 service/native publisher and corrected test paths reserved; integrating on fresh main. S086 and S098 test/source fixes delivered locally for review.",
+      "observed_at": "2026-12-06T07:49:46+02:00",
+      "latest_progress": "S089 independent implementation integrated; now auditing the full S098 dependency chain against fresh main, with no S072-overlapping edits.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
-      "assignment_at": "2026-12-06T07:45:31+02:00"
+      "assignment_at": "2026-12-06T07:49:46+02:00"
     },
     "developers": [
       {
@@ -54,11 +54,11 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:45:31+02:00",
+        "observed_at": "2026-12-06T07:49:46+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
         "task_ar": "Review S098 grant repository/schema, transaction boundaries, unique audit index, and NOT_RUN tests read-only. Return source gaps/integration blockers; no edits/checks.",
-        "latest_progress": "S098 WRITE denial test delivered; source ref reconciliation recorded. No tests run.",
+        "latest_progress": "S098 WRITE gate-denial regression delivered locally; source reviewed, integration waits for current-row/store/identity adapters.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
           "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart"
@@ -79,11 +79,11 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:45:31+02:00",
+        "observed_at": "2026-12-06T07:49:46+02:00",
         "worktree": "/workspace/Ventio-W04-s098-grant-boundaries",
         "branch": "wave04-s098-grant-boundaries",
         "task_ar": "راجع مصدر تكامل S098 لصلاحيات الصفوف والحقول قراءة فقط؛ لا تلمس واجهة الهوية أو مسار S072.",
-        "latest_progress": "S089 platform-neutral workflow test delivered and source reviewed; awaiting coordinator integration.",
+        "latest_progress": "S089 platform-neutral workflow regression integrated on main 8fdeb905; tests NOT_RUN.",
         "owned_paths": [
           "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
         ],
@@ -103,11 +103,11 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:45:31+02:00",
+        "observed_at": "2026-12-06T07:49:46+02:00",
         "worktree": "/workspace/Ventio-W04-s089-atomic",
         "branch": "wave04-s089-atomic-publish",
         "task_ar": "انتظار تسليم Wave03 لصفحة تشغيل التقرير واختباراتها على main لمراجعتها؛ Wave03 يملك المسارات.",
-        "latest_progress": "S086 decimal-result and aggregate-type source/test fix delivered locally; NOT_RUN.",
+        "latest_progress": "S086 contract-alignment source/tests delivered locally; coordinator review pending.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
           "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
@@ -124,8 +124,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "تسلمت تصحيحات S086 وS089 وS098 محلياً؛ حجزت تكامل S089 على مساراته السبعة. توثقت فجوة نبض 180 ثانية. تبعيتا S084/S085 تمنعان احتساب تسليم S089.",
-    "next_step_ar": "دمج مصدر S089 واختباره المكتوب بعد مراجعة الملفات، ثم مراجعة ودمج تصحيحات S086/S098؛ الحفاظ على الاختبارات دون تشغيل.",
+    "current_summary_ar": "تكامل S089 على main اكتمل كمصدر واختبارات مكتوبة، لكن لا يُحتسب حتى تسليم S084 وS085. راجعت مصدر S098؛ تصحيح صلاحية WRITE إلزامي في النسخة الحالية، وتبقى تكاملات المتجر والهوية.",
+    "next_step_ar": "مراجعة ودمج تصحيح S086، ومتابعة واجهات S095/S098 مع Wave03 وقرار Lead؛ لا تشغيل للاختبارات.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -192,8 +192,8 @@
     "observed_at": "2026-12-06T06:49:32+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T07:27:39+02:00",
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452248099",
+      "checked_at": "2026-12-06T07:48:54+02:00",
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452449021",
       "open_requests": [
         {
           "id": "W04-S095-S098-STORE-001",
@@ -395,8 +395,8 @@
     {
       "stage_id": "086",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T07:45:31+02:00",
-      "detail": "Local S086 follow-up commit 6cde49dc/source b8557127/test 066eb3c3 passed manual source review: handles int/BigInt/AggregateDecimal/MoneyAmount chart values, rejects malformed scales/non-scalar keys and group outputs when ReportDefinition has no groupBy; aggregate IDs remain restricted to declarations. Authored 3 regressions, NOT_RUN. S083/S084 registry prerequisites absent. Independent S086 review at 07:36:11+02 found actual contract mismatch: S083 emits decimal canonical strings, which chart rejected; S086 accepts MoneyAmount despite S084 integer/decimal-only aggregate metadata. Source/test correction reserved, NOT_RUN. Contract-fix source/test delivered locally at 839708e9; canonical decimal string validation by field precision, removes MoneyAmount, type regressions authored. Await coordinator review/integration; S084 prerequisite event absent, tests NOT_RUN."
+      "updated_at": "2026-12-06T07:49:46+02:00",
+      "detail": "Local S086 follow-up commit 6cde49dc/source b8557127/test 066eb3c3 passed manual source review: handles int/BigInt/AggregateDecimal/MoneyAmount chart values, rejects malformed scales/non-scalar keys and group outputs when ReportDefinition has no groupBy; aggregate IDs remain restricted to declarations. Authored 3 regressions, NOT_RUN. S083/S084 registry prerequisites absent. Independent S086 review at 07:36:11+02 found actual contract mismatch: S083 emits decimal canonical strings, which chart rejected; S086 accepts MoneyAmount despite S084 integer/decimal-only aggregate metadata. Source/test correction reserved, NOT_RUN. Contract-fix source/test delivered locally at 839708e9; canonical decimal string validation by field precision, removes MoneyAmount, type regressions authored. Await coordinator review/integration; S084 prerequisite event absent, tests NOT_RUN. Local corrective source/test commit 839708e9 delivered; coordinator review/integration pending, tests NOT_RUN."
     },
     {
       "stage_id": "087",
@@ -413,8 +413,8 @@
     {
       "stage_id": "089",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T07:45:31+02:00",
-      "detail": "Cross-platform no-replace source/test draft c5d50e26/tree 6f9ef7e2 source-reviewed. POSIX hard-link publisher fails closed where unsupported; Windows/POSIX runtime unverified. Authored success/race/cleanup regressions, NOT_RUN. Awaiting S084/S085 registry events before integration/delivery. Independent publisher review at 07:35:02+02 found no blocking overwrite race. Cross-platform test portability gap assigned: inject platform-neutral publisher for S089-WORKFLOW-ATOMIC. POSIX hard-link unsupported filesystems fail closed; tests NOT_RUN. Platform-neutral workflow test fix delivered locally at 6e0cb275, blob fc582855; injected File.rename publisher, asserts complete temp bytes before publication and final output/order. Await coordinator review/integration; NOT_RUN. S089 source/native publisher plus platform-neutral workflow test are reserved for coordinator integration; reviewed race semantics POSIX link/Windows MoveFileW. S084/S085 prerequisites still block stage delivery; tests NOT_RUN."
+      "updated_at": "2026-12-06T07:49:46+02:00",
+      "detail": "Cross-platform no-replace source/test draft c5d50e26/tree 6f9ef7e2 source-reviewed. POSIX hard-link publisher fails closed where unsupported; Windows/POSIX runtime unverified. Authored success/race/cleanup regressions, NOT_RUN. Awaiting S084/S085 registry events before integration/delivery. Independent publisher review at 07:35:02+02 found no blocking overwrite race. Cross-platform test portability gap assigned: inject platform-neutral publisher for S089-WORKFLOW-ATOMIC. POSIX hard-link unsupported filesystems fail closed; tests NOT_RUN. Platform-neutral workflow test fix delivered locally at 6e0cb275, blob fc582855; injected File.rename publisher, asserts complete temp bytes before publication and final output/order. Await coordinator review/integration; NOT_RUN. S089 source/native publisher plus platform-neutral workflow test are reserved for coordinator integration; reviewed race semantics POSIX link/Windows MoveFileW. S084/S085 prerequisites still block stage delivery; tests NOT_RUN. Source and test are integrated at main 8fdeb905/tree 4de5197e. Registry still lacks S084/S085 deliveries, so S089 remains AUDITING with no event; authored tests NOT_RUN."
     },
     {
       "stage_id": "095",
@@ -425,8 +425,8 @@
     {
       "stage_id": "098",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T07:40:52+02:00",
-      "detail": "Independent review defect fixed locally in c8976d31/tree c0c5565d. Zone-less expiry remains fail-closed in duplicate check, and revoke requires exactly one affected row before audit; regressions authored NOT_RUN. Identity allowlist and LocalExtensionStore/composition integration remain blocked pending Lead allocation/production wiring; no stage delivery. Independent row/field review completed at 07:28:32+02:00: optional WRITE port authorization, missing production store/schema wiring, and local_record_repository overlap with W03 S072 remain blockers. Corrected expiry/revoke source awaits independent review; no stage event. Independent task 042 review passed at 07:33:26+02. Optional WRITE authorization port gap is assigned a fail-closed typed-contract fix; identity allowlist and production store/schema wiring remain blocked by W03 ownership/Lead allocation. Task 045 delivered test blob 19590083; worker reports source 445402 already requires and unconditionally invokes WRITE gate, so coordinator is reconciling this exact source against the prior optional-port review. No stage delivery."
+      "updated_at": "2026-12-06T07:49:46+02:00",
+      "detail": "Independent review defect fixed locally in c8976d31/tree c0c5565d. Zone-less expiry remains fail-closed in duplicate check, and revoke requires exactly one affected row before audit; regressions authored NOT_RUN. Identity allowlist and LocalExtensionStore/composition integration remain blocked pending Lead allocation/production wiring; no stage delivery. Independent row/field review completed at 07:28:32+02:00: optional WRITE port authorization, missing production store/schema wiring, and local_record_repository overlap with W03 S072 remain blockers. Corrected expiry/revoke source awaits independent review; no stage event. Independent task 042 review passed at 07:33:26+02. Optional WRITE authorization port gap is assigned a fail-closed typed-contract fix; identity allowlist and production store/schema wiring remain blocked by W03 ownership/Lead allocation. Task 045 delivered test blob 19590083; worker reports source 445402 already requires and unconditionally invokes WRITE gate, so coordinator is reconciling this exact source against the prior optional-port review. No stage delivery. WRITE-gate source review reconciled: corrected source blob 445402 is mandatory; local denial regression delivered. Earlier optional-port finding was from stale source blob a558. Production permissions/store/identity integration and S072 path decision remain."
     }
   ],
   "tasks": [
@@ -2115,16 +2115,16 @@
       "assignment_at": "2026-12-06T07:34:17+02:00",
       "start_at": "2026-12-06T07:38:22+02:00",
       "delivery_at": "2026-12-06T07:40:52+02:00",
-      "review_at": "2026-12-06T07:45:31+02:00",
+      "review_at": "2026-12-06T07:49:46+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T07:45:31+02:00",
+      "observed_at": "2026-12-06T07:49:46+02:00",
       "base_sha": "db0fa5e06f1d7e0c53e5cde501113bf473ca968d",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
         "packages/ventio_native_client/test/records/stage098_record_sharing_test.dart"
       ],
-      "disposition": "TEST_SOURCE_REVIEW_PENDING_MAIN_INTEGRATION",
-      "detail": "Worker added gate-denial regression; source blob 445402 includes mandatory method in base auth port and unconditional WRITE invocation on this branch. Prior optional-port review used stale blob a558; integration should use refreshed source ref 445402. Store/schema/identity wiring remains outstanding.",
+      "disposition": "LOCAL_REGRESSION_REVIEWED; INTEGRATION_BLOCKED_ON_DEPENDENCIES",
+      "detail": "Local test 19590083 covers required WRITE gate denial/no grant/no audit. Source ref 445402 has mandatory typed interface and unconditional WRITE invocation; stale review blob a558 was optional. S098 still needs permissions-repository and store/identity wiring; local_record_repository ownership decision remains open.",
       "delivery_sha": "6d1add387afd92f75ea6b82ced449ae622396361",
       "delivery_tree": "f57206c5ac2571758d8e18a20bc4170f607b0f0d",
       "source_path": "packages/ventio_native_client/lib/src/records/local_record_sharing_repository.dart",
@@ -2158,12 +2158,12 @@
       "delivery_at": "2026-12-06T07:39:42+02:00",
       "review_at": "2026-12-06T07:45:31+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T07:45:31+02:00",
+      "observed_at": "2026-12-06T07:49:46+02:00",
       "base_sha": "bc4276dc2b23dc32bb9d9d8d8338efbdf3bc949a",
       "owned_paths": [
         "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart"
       ],
-      "disposition": "SOURCE_REVIEWED; PENDING_MAIN_INTEGRATION",
+      "disposition": "INTEGRATED_ON_MAIN_8FDEB905",
       "detail": "Fix S089-WORKFLOW-ATOMIC test to inject a platform-neutral publisher/mock so Windows Flutter unit tests do not depend on C++ method-channel runner. Keep tests authored only; do not execute.",
       "delivery_sha": "6e0cb275c49df041066843bdefcdb43f40c3b933",
       "delivery_tree": "ec39cecc32da34873bb3f721f2815ff8d0838289",
@@ -2180,13 +2180,13 @@
       "delivery_at": "2026-12-06T07:44:57+02:00",
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T07:45:31+02:00",
+      "observed_at": "2026-12-06T07:49:46+02:00",
       "base_sha": "c3676e123441f403b43bf65251c571506859384e",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/application_runtime/stage086_report_chart.dart",
         "packages/ventio_native_client/test/application_runtime/stage086_report_chart_test.dart"
       ],
-      "disposition": "LOCAL_SOURCE_AND_TEST_DELIVERED_COORDINATOR_REVIEW_PENDING",
+      "disposition": "LOCAL_FIX_DELIVERED_COORDINATOR_REVIEW_PENDING",
       "detail": "Conforms to S083 canonical decimal strings with 128-char grammar and field precision; validates result type by DocType (count int, integer int/BigInt, decimal canonical string); removes MoneyAmount. Added tests for S083 string outputs, overprecision/format/length and type mismatches. NOT_RUN.",
       "delivery_sha": "839708e98af0dbeeddff8cbd9513d19259a68b61",
       "delivery_tree": "52652eca5c24134e0ff268f75d367ba508d7ef22",
@@ -2202,10 +2202,10 @@
       "agent_id": "/root",
       "assignment_at": "2026-12-06T07:45:31+02:00",
       "start_at": "2026-12-06T07:45:31+02:00",
-      "delivery_at": null,
-      "review_at": null,
-      "integration_at": null,
-      "observed_at": "2026-12-06T07:46:45+02:00",
+      "delivery_at": "2026-12-06T07:47:51+02:00",
+      "review_at": "2026-12-06T07:49:46+02:00",
+      "integration_at": "2026-12-06T07:47:51+02:00",
+      "observed_at": "2026-12-06T07:49:46+02:00",
       "base_sha": "48e52691d1228d61d1dfec39f5a6618dd5662040",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
@@ -2216,9 +2216,15 @@
         "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.cpp",
         "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.h"
       ],
-      "disposition": "RESERVED_SOURCE_REVIEW_AND_INTEGRATION_ACTIVE",
+      "disposition": "SOURCE_AND_TEST_INTEGRATED; S084_S085_PREREQUISITES_PENDING",
       "source_ref": "git:6f9ef7e291b55dd6dd5a95f47de1dd715d5e57f6; test fix git:6e0cb275c49df041066843bdefcdb43f40c3b933",
-      "detail": "Coordinator integrates the reviewed POSIX link/Windows MoveFileW publisher, service, native channel registration and corrected platform-neutral workflow test on fresh main; S084/S085 prerequisite events still block S089 delivery. No tests/checks run. Remote-main race at the first reservation push was rechecked at 48e52691; no Wave03 path overlap. Reservation refreshed to the new base before retry."
+      "detail": "Integrated seven reserved paths on main 8fdeb905/tree 4de5197e: bounded CSV serialization/workflow, POSIX atomic hard link, Windows MoveFileW channel/registration and platform-neutral workflow test. Source review passed; one low-severity POSIX cleanup caveat remains (published destination may coexist with temp if unlink fails). S084/S085 registry events are absent, so no S089 stage delivery/event. Tests NOT_RUN.",
+      "delivery_sha": "8fdeb905addc2b4f88ef7d3dc4e3e676fed06249",
+      "delivery_tree": "4de5197e4ca985dbb2abed618cd5d00c54a60eb2",
+      "source_path": "packages/ventio_native_client/lib/src/platform/applications/stage089_report_csv_export_service.dart",
+      "source_sha": "fa34ebb6f329745f24c309370999f34d7f3d42fc",
+      "test_source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+      "test_source_sha": "fc58285506d8dc5c372318303430afe6eca7c63a"
     }
   ],
   "stage_times": {
@@ -2538,6 +2544,16 @@
       "ended_at": "2026-12-06T07:45:31+02:00",
       "observed_at": "2026-12-06T07:45:31+02:00",
       "evidence": "Previous successful checkpoint 8af951f6 at 07:40:52+02; next checkpoint records worker deliveries and path reservations."
+    },
+    {
+      "id": "W04-COMMS-GAP-20261206-074945",
+      "scope": "Wave04 coordinator communication",
+      "category": "D-PAR-005 heartbeat gap",
+      "reason": "Coordinator exceeded the 180-second maximum by 1 second while reviewing and integrating the seven S089 source/test paths and recording their test-source evidence; no coding stop or ownership release inferred.",
+      "started_at": "2026-12-06T07:49:45+02:00",
+      "ended_at": "2026-12-06T07:49:46+02:00",
+      "observed_at": "2026-12-06T07:49:46+02:00",
+      "evidence": "Previous successful checkpoint 4cafeca5 at 07:46:45+02; source integration commit 8fdeb905 at 07:47:51+02; next checkpoint records integration and test inventory."
     }
   ],
   "test_source_inventory": {
@@ -2794,8 +2810,8 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
         "test_name": "S089-WINDOWS-PUBLISH hands source and destination to native code",
-        "source_sha": "6065da210839fecc0647a1db3ff8d678e5df6a99",
-        "source_ref": "git:84b17f16413d7869be9e50cf535b06fd422e26dc/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "source_sha": "fc58285506d8dc5c372318303430afe6eca7c63a",
+        "source_ref": "git:8fdeb905addc2b4f88ef7d3dc4e3e676fed06249/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -2805,8 +2821,8 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
         "test_name": "S089-WINDOWS-PUBLISH maps native failure and cleans the source temp",
-        "source_sha": "6065da210839fecc0647a1db3ff8d678e5df6a99",
-        "source_ref": "git:84b17f16413d7869be9e50cf535b06fd422e26dc/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "source_sha": "fc58285506d8dc5c372318303430afe6eca7c63a",
+        "source_ref": "git:8fdeb905addc2b4f88ef7d3dc4e3e676fed06249/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -3256,8 +3272,8 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
         "test_name": "S089-POSIX-PUBLISH creates the complete destination atomically",
-        "source_sha": "684d2b1c565b4ee8894abead73fd950471a2c997",
-        "source_ref": "git:c5d50e2668959d9b306085b5d6d098d6073c1a8d/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "source_sha": "fc58285506d8dc5c372318303430afe6eca7c63a",
+        "source_ref": "git:8fdeb905addc2b4f88ef7d3dc4e3e676fed06249/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -3267,8 +3283,8 @@
         "package": "ventio_native_client",
         "source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
         "test_name": "S089-POSIX-PUBLISH preserves a destination created during publication and cleans temp",
-        "source_sha": "684d2b1c565b4ee8894abead73fd950471a2c997",
-        "source_ref": "git:c5d50e2668959d9b306085b5d6d098d6073c1a8d/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "source_sha": "fc58285506d8dc5c372318303430afe6eca7c63a",
+        "source_ref": "git:8fdeb905addc2b4f88ef7d3dc4e3e676fed06249/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
         "new_or_materially_updated": true
       },
       {
@@ -3280,6 +3296,193 @@
         "test_name": "revoke omits audit history when its conditional update changes no row",
         "source_sha": "533edd5f0a6e22cf8c8a80b24bc592bb6ecf67a7",
         "source_ref": "git:c8976d314c97bae08d429fbb487107907d9a412d/packages/ventio_native_client/test/records/stage098_record_sharing_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S089-CSV-GROUPS-PRESERVES-REPORT-GROUP-AND-AGGR",
+        "key": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart::S089-CSV-GROUPS preserves report group and aggregate order",
+        "stage_id": "089",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "test_name": "S089-CSV-GROUPS preserves report group and aggregate order",
+        "source_sha": "fc58285506d8dc5c372318303430afe6eca7c63a",
+        "source_ref": "git:8fdeb905addc2b4f88ef7d3dc4e3e676fed06249/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S089-CSV-UNGROUPED-WRITES-ONE-AGGREGATE-ROW",
+        "key": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart::S089-CSV-UNGROUPED writes one aggregate row",
+        "stage_id": "089",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "test_name": "S089-CSV-UNGROUPED writes one aggregate row",
+        "source_sha": "fc58285506d8dc5c372318303430afe6eca7c63a",
+        "source_ref": "git:8fdeb905addc2b4f88ef7d3dc4e3e676fed06249/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S089-CSV-QUOTING-PRESERVES-UNICODE-QUOTES-COMMA",
+        "key": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart::S089-CSV-QUOTING preserves Unicode, quotes, commas, and line breaks",
+        "stage_id": "089",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "test_name": "S089-CSV-QUOTING preserves Unicode, quotes, commas, and line breaks",
+        "source_sha": "fc58285506d8dc5c372318303430afe6eca7c63a",
+        "source_ref": "git:8fdeb905addc2b4f88ef7d3dc4e3e676fed06249/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S089-CSV-FORMULA-NEUTRALIZES-FORMULA-LIKE-TEXT",
+        "key": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart::S089-CSV-FORMULA neutralizes formula-like text cells and labels",
+        "stage_id": "089",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "test_name": "S089-CSV-FORMULA neutralizes formula-like text cells and labels",
+        "source_sha": "fc58285506d8dc5c372318303430afe6eca7c63a",
+        "source_ref": "git:8fdeb905addc2b4f88ef7d3dc4e3e676fed06249/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S089-CSV-EMPTY-PRESERVES-AN-EMPTY-GROUPED-RESUL",
+        "key": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart::S089-CSV-EMPTY preserves an empty grouped result header",
+        "stage_id": "089",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "test_name": "S089-CSV-EMPTY preserves an empty grouped result header",
+        "source_sha": "fc58285506d8dc5c372318303430afe6eca7c63a",
+        "source_ref": "git:8fdeb905addc2b4f88ef7d3dc4e3e676fed06249/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S089-CSV-BOUNDS-REJECTS-AN-OVERSIZED-REPORT-RES",
+        "key": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart::S089-CSV-BOUNDS rejects an oversized report result",
+        "stage_id": "089",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "test_name": "S089-CSV-BOUNDS rejects an oversized report result",
+        "source_sha": "fc58285506d8dc5c372318303430afe6eca7c63a",
+        "source_ref": "git:8fdeb905addc2b4f88ef7d3dc4e3e676fed06249/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S089-CSV-CELL-BOUND-REJECTS-A-CELL-LARGER-THAN",
+        "key": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart::S089-CSV-CELL-BOUND rejects a cell larger than its byte bound",
+        "stage_id": "089",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "test_name": "S089-CSV-CELL-BOUND rejects a cell larger than its byte bound",
+        "source_sha": "fc58285506d8dc5c372318303430afe6eca7c63a",
+        "source_ref": "git:8fdeb905addc2b4f88ef7d3dc4e3e676fed06249/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S089-CSV-CELL-BOUND-INCLUDES-FORMULA-PREFIX-BYT",
+        "key": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart::S089-CSV-CELL-BOUND includes formula prefix bytes",
+        "stage_id": "089",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "test_name": "S089-CSV-CELL-BOUND includes formula prefix bytes",
+        "source_sha": "fc58285506d8dc5c372318303430afe6eca7c63a",
+        "source_ref": "git:8fdeb905addc2b4f88ef7d3dc4e3e676fed06249/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S089-CSV-CELL-BOUND-INCLUDES-DOUBLED-QUOTE-BYTE",
+        "key": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart::S089-CSV-CELL-BOUND includes doubled quote bytes",
+        "stage_id": "089",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "test_name": "S089-CSV-CELL-BOUND includes doubled quote bytes",
+        "source_sha": "fc58285506d8dc5c372318303430afe6eca7c63a",
+        "source_ref": "git:8fdeb905addc2b4f88ef7d3dc4e3e676fed06249/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S089-CSV-OUTPUT-BOUND-REJECTS-OUTPUT-ABOVE-THE",
+        "key": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart::S089-CSV-OUTPUT-BOUND rejects output above the byte limit",
+        "stage_id": "089",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "test_name": "S089-CSV-OUTPUT-BOUND rejects output above the byte limit",
+        "source_sha": "fc58285506d8dc5c372318303430afe6eca7c63a",
+        "source_ref": "git:8fdeb905addc2b4f88ef7d3dc4e3e676fed06249/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S089-CSV-SHAPE-REJECTS-MISSING-OR-EXTRA-AGGREGA",
+        "key": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart::S089-CSV-SHAPE rejects missing or extra aggregate columns",
+        "stage_id": "089",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "test_name": "S089-CSV-SHAPE rejects missing or extra aggregate columns",
+        "source_sha": "fc58285506d8dc5c372318303430afe6eca7c63a",
+        "source_ref": "git:8fdeb905addc2b4f88ef7d3dc4e3e676fed06249/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S089-CSV-SCALARS-REJECTS-UNSTABLE-COLLECTION-VA",
+        "key": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart::S089-CSV-SCALARS rejects unstable collection values",
+        "stage_id": "089",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "test_name": "S089-CSV-SCALARS rejects unstable collection values",
+        "source_sha": "fc58285506d8dc5c372318303430afe6eca7c63a",
+        "source_ref": "git:8fdeb905addc2b4f88ef7d3dc4e3e676fed06249/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S089-WORKFLOW-CANCEL-SKIPS-THE-AUTHORIZED-REPOR",
+        "key": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart::S089-WORKFLOW-CANCEL skips the authorized report load",
+        "stage_id": "089",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "test_name": "S089-WORKFLOW-CANCEL skips the authorized report load",
+        "source_sha": "fc58285506d8dc5c372318303430afe6eca7c63a",
+        "source_ref": "git:8fdeb905addc2b4f88ef7d3dc4e3e676fed06249/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S089-WORKFLOW-DESTINATION-PRESERVES-AN-EXISTING",
+        "key": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart::S089-WORKFLOW-DESTINATION preserves an existing file before loading",
+        "stage_id": "089",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "test_name": "S089-WORKFLOW-DESTINATION preserves an existing file before loading",
+        "source_sha": "fc58285506d8dc5c372318303430afe6eca7c63a",
+        "source_ref": "git:8fdeb905addc2b4f88ef7d3dc4e3e676fed06249/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S089-WORKFLOW-ATOMIC-WRITES-THEN-PUBLISHES-ONLY",
+        "key": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart::S089-WORKFLOW-ATOMIC writes then publishes only the finished file",
+        "stage_id": "089",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "test_name": "S089-WORKFLOW-ATOMIC writes then publishes only the finished file",
+        "source_sha": "fc58285506d8dc5c372318303430afe6eca7c63a",
+        "source_ref": "git:8fdeb905addc2b4f88ef7d3dc4e3e676fed06249/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S089-WORKFLOW-SERIALIZE-FAILURE-LEAVES-NO-DESTI",
+        "key": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart::S089-WORKFLOW-SERIALIZE failure leaves no destination or partial file",
+        "stage_id": "089",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "test_name": "S089-WORKFLOW-SERIALIZE failure leaves no destination or partial file",
+        "source_sha": "fc58285506d8dc5c372318303430afe6eca7c63a",
+        "source_ref": "git:8fdeb905addc2b4f88ef7d3dc4e3e676fed06249/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "case_id": "S089-WORKFLOW-WRITE-FAILURE-REMOVES-THE-PARTIAL",
+        "key": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart::S089-WORKFLOW-WRITE failure removes the partial temporary file",
+        "stage_id": "089",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
+        "test_name": "S089-WORKFLOW-WRITE failure removes the partial temporary file",
+        "source_sha": "fc58285506d8dc5c372318303430afe6eca7c63a",
+        "source_ref": "git:8fdeb905addc2b4f88ef7d3dc4e3e676fed06249/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart",
         "new_or_materially_updated": true
       }
     ]
@@ -3979,7 +4182,7 @@
         "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.cpp",
         "packages/ventio_native_client/windows/runner/stage089_no_replace_file_publisher.h"
       ],
-      "state": "ACTIVE"
+      "state": "RELEASED"
     }
   ],
   "shared_path_handoffs": [
