@@ -11,7 +11,7 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T07:09:35+02:00",
+  "updated_at": "2026-12-06T07:11:31+02:00",
   "candidate": {
     "sha": "1ee24c6efa123b8b77a630572bfdb1f45f238d4b",
     "tree": "2906b38c4429c786705e83608adb0e4062dc102d"
@@ -26,20 +26,20 @@
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:09:35+02:00",
+    "as_of": "2026-12-06T07:11:31+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
-      "task_id": "W04-S095-HANDOFF-REVIEW-022",
+      "task_id": "W04-S084-PROJECTION-HANDOFF-028",
       "attempt": 1,
-      "stage": "095",
-      "started_at": "2026-12-06T06:55:20+02:00",
+      "stage": "084",
+      "started_at": "2026-12-06T07:10:35+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:09:35+02:00",
-      "latest_progress": "W04-S089-CROSSPLATFORM-NOREPLACE-023 delivered locally and source-reviewed: Windows MoveFileW plus POSIX atomic same-directory hard-link, typed no-replace conflict and temporary cleanup. Added success/race tests (NOT_RUN); hard-link unsupported filesystems fail closed. S084/S085 prereqs and runtime remain pending.",
+      "observed_at": "2026-12-06T07:11:31+02:00",
+      "latest_progress": "Replied to Wave03 request 7451844711 with exact S084 BuilderReportResultProjection.project inputs/output, ReportDefinition.parse contract, LocalApplicationService.listReadableLocalFields and runLocalReport signatures at #7452081679. Wave03 page writer has precise source API; tests NOT_RUN, no stage delivery.",
       "task_ar": "أصعّدت تعارض مسار S072/S098 إلى Lead، وأواصل المسارات المستقلة المحجوزة.",
-      "assignment_at": "2026-12-06T06:55:20+02:00"
+      "assignment_at": "2026-12-06T07:10:35+02:00"
     },
     "developers": [
       {
@@ -130,8 +130,8 @@
       "stage_id": "098",
       "requested_at": "2026-12-06T04:08:04+02:00"
     },
-    "current_summary_ar": "اكتمل تسليم S089 محلياً ومراجعته مصدرياً مع نشر ذري دون استبدال؛ الاختبارات غير مشغلة والمراحل السابقة المطلوبة لم تُدمج بعد.",
-    "next_step_ar": "تحديث سجل S089 والاختبارات المصدرية، ثم مراجعة تبادلية مستقلة لـ S095 وS098 قبل دمج وحداتهما على main.",
+    "current_summary_ar": "زوّدت Wave03 بتواقيع إسقاط S084 وواجهات الحقول المسموح بها في التعليق 7452081679؛ طلبهم مؤكد.",
+    "next_step_ar": "متابعة صفحة معاينة S084 بعد استلام Wave03 للتواقيع، ومواصلة مراجعة وحدات S095/S098 وتكامل S089 عند استيفاء التبعيات.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -198,8 +198,8 @@
     "observed_at": "2026-12-06T06:49:32+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T07:09:35+02:00",
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451887178",
+      "checked_at": "2026-12-06T07:11:31+02:00",
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452081679",
       "open_requests": [
         {
           "id": "W04-S095-S098-STORE-001",
@@ -288,6 +288,13 @@
           "status": "ESCALATED_TO_LEAD",
           "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451851354",
           "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451887178"
+        },
+        {
+          "id": "W03-S084-PROJECTION-SIGNATURE-040",
+          "from": "Wave03",
+          "to": "Wave04",
+          "status": "ACKNOWLEDGED_AND_ANSWERED",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452081679"
         }
       ]
     },
@@ -374,8 +381,8 @@
     {
       "stage_id": "084",
       "status": "AUDITING",
-      "updated_at": "2026-12-06T06:49:32+02:00",
-      "detail": "Coordinator source review passes the reserved builder/projection paths at 5cd3b1a. S083 event24 is integrated, but S084 remains blocked from delivery: W03-owned extension_details_page currently drops detail rows and supplies no filter values. Exact handoff requested in issue #41 comment 7451795908; tests NOT_RUN."
+      "updated_at": "2026-12-06T07:11:31+02:00",
+      "detail": "Wave03 requested exact projection/readable-field signatures at #7451844711; coordinator answered at #7452081679 with source API contract. W03 owns details page and is applying the handoff. Builder/projection local source review passed; page integration and registry delivery pending. Tests NOT_RUN."
     },
     {
       "stage_id": "085",
@@ -1826,6 +1833,21 @@
       "test_source_path": "packages/ventio_native_client/test/application_runtime/stage095_record_comments_panel_test.dart",
       "test_source_sha": "177773880c639f76b12c30bf0bd3c1bb1654ced8",
       "detail": "Start 07:04:42; delivery 07:05:25 Beirut (43s). Test covers malicious markup as exact literal Text.data after create and edit; no Image widget; switching record removes it. Panel source unchanged; W03 store/session integration pending."
+    },
+    {
+      "task_id": "W04-S084-PROJECTION-HANDOFF-028",
+      "attempt": 1,
+      "stage_id": "084",
+      "agent_id": "/root",
+      "assignment_at": "2026-12-06T07:10:35+02:00",
+      "start_at": "2026-12-06T07:10:35+02:00",
+      "delivery_at": "2026-12-06T07:11:31+02:00",
+      "review_at": "2026-12-06T07:11:31+02:00",
+      "integration_at": null,
+      "observed_at": "2026-12-06T07:11:31+02:00",
+      "base_sha": "e6259d28bcd923cf4074bd8d796efdcc17d17d8d",
+      "owned_paths": [],
+      "disposition": "SOURCE_API_CONTRACT_SENT_TO_W03"
     }
   ],
   "stage_times": {
