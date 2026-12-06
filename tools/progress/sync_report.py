@@ -20,7 +20,7 @@ URL = "https://github.com/abedkilany/Ventio/blob/"
 SHA = re.compile(r"^[0-9a-f]{40}$")
 CENTRAL = {"AUTO-VERIFIED", "HUMAN-ACCEPTED"}
 TEAM = {"ACTIVE", "WAITING", "BLOCKED", "DONE", "UNKNOWN", "HOLD", "PAUSED"}
-PROJECTION_VERSION = 13
+PROJECTION_VERSION = 14
 
 
 def require(condition, message):
@@ -296,7 +296,25 @@ def normalize_ledger(raw, wave_ids, warnings):
     raw_cases=inv.get("cases")
     if isinstance(raw_cases,list):
         for c in raw_cases:
-            if not isinstance(c,dict) or c.get("key") or c.get("source_ref"):
+            if not isinstance(c,dict):
+                continue
+            sid=c.get("stage_id")
+            # Current producers sometimes prefix the stage and use explicit NEW/UPDATED.
+            # Only normalize a fully identified authored definition, never a result.
+            if (isinstance(sid,str) and re.fullmatch(r"S\d{3}",sid)
+                    and sid[1:] in wave_ids):
+                c["stage_id"]=sid[1:]
+            if c.get("new_or_materially_updated") in ("NEW","UPDATED","MATERIALLY_UPDATED"):
+                p,n,pkg,sha=(c.get(k) for k in ("source_path","test_name","package","source_sha"))
+                ref=c.get("source_ref")
+                if (isinstance(pkg,str) and re.fullmatch(r"ventio_[a-z0-9_]+",pkg)
+                        and isinstance(p,str) and re.fullmatch(r"packages/"+re.escape(pkg)+r"/(?:test|integration_test)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.dart",p)
+                        and text_id(n) and isinstance(sha,str) and SHA.fullmatch(sha)
+                        and c.get("key")==p+"::"+n and isinstance(ref,str)
+                        and re.fullmatch(re.escape(URL)+r"[0-9a-f]{40}/"+re.escape(p),ref)
+                        and c.get("stage_id") in wave_ids):
+                    c["new_or_materially_updated"]=True
+            if c.get("key") or c.get("source_ref"):
                 continue
             path,name,package,sha=(c.get(k) for k in ("source_path","test_name","package","source_sha"))
             if (isinstance(package,str) and re.fullmatch(r"ventio_[a-z0-9_]+",package)
@@ -351,6 +369,10 @@ def scoped_result_evidence(ledger, warnings):
     for r in rows:
         if not isinstance(r,dict):
             rejected+=1
+            continue
+        # NOT_RUN notices are not execution attempts or rejected test outcomes.
+        if (r.get("status")=="NOT_RUN" and not r.get("outcome")
+                and not r.get("run_id") and sum(c.get("case_id")==r.get("case_id") for c in inv["cases"])==1):
             continue
         cs=by_identity.get((r.get("package"),r.get("path"),r.get("case_id")),[])
         sha=r.get("candidate_sha")
