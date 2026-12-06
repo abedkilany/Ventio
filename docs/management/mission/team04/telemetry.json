@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T06:08:40+02:00",
+  "updated_at": "2026-12-06T06:09:15+02:00",
   "candidate": {
-    "sha": "0206bc41078dfd273677f2f87af413222cb15af2",
-    "tree": "de94d1e1e67748f0b2f07cb47a15b054b7044644"
+    "sha": "cfab51e56113e6f93dbd9a0020e78b0dd4af5c9f",
+    "tree": "fb9e7683befe589a12c9794562f8d10abca63ff4"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "0206bc41078dfd273677f2f87af413222cb15af2",
-    "candidate_tree": "de94d1e1e67748f0b2f07cb47a15b054b7044644",
+    "candidate_sha": "cfab51e56113e6f93dbd9a0020e78b0dd4af5c9f",
+    "candidate_tree": "fb9e7683befe589a12c9794562f8d10abca63ff4",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T06:08:40+02:00",
+    "as_of": "2026-12-06T06:09:15+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T05:52:37+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T06:08:40+02:00",
-      "latest_progress": "Fresh main 0206bc41, both checkpoints and issue #41 reread. S085/S086/S088 source reviews are complete; workers have stopped. Coordinator S087 source/test drafts now wrap each LocalSampleReportResult, validate each immutable appliedFilters map against its typed plan, keep periods caller-owned and current/comparison executions separate, and require an explicit typed S082 CurrencyConversionResult for converted money. Tests authored/modified only and NOT_RUN. During local diff inspection, `git diff --check` was invoked once; it returned no output. No product tests/build/analyzer/formatter ran; the check was outside the no-verification instruction and is disclosed.",
+      "observed_at": "2026-12-06T06:09:15+02:00",
+      "latest_progress": "Fresh main 0206bc41, both checkpoints and issue #41 reread. S085/S086/S088 source reviews are complete; workers have stopped. Coordinator S087 source/test drafts now wrap each LocalSampleReportResult, validate each immutable appliedFilters map against its typed plan, keep periods caller-owned and current/comparison executions separate, and require an explicit typed S082 CurrencyConversionResult for converted money. Tests authored/modified only and NOT_RUN. During local diff inspection, `git diff --check` was invoked once; it returned no output. No product tests/build/analyzer/formatter ran; the check was outside the no-verification instruction and is disclosed. A new Wave03 checkpoint landed during the push race; telemetry was rebased non-force onto latest main cfab51e5 and candidate/tree refreshed.",
       "task_ar": "أكيّف عقد S087 مع appliedFilters التي يعيدها كل تشغيل من S083، وأحافظ على فصل سياقي الفترة الحالية والمقارنة وإثبات تحويل العملة.",
       "assignment_at": "2026-12-06T05:52:37+02:00"
     },
@@ -176,10 +176,10 @@
     ],
     "observation_kind": "COORDINATOR_HEARTBEAT_AND_INBOX_REVIEW",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T06:08:40+02:00",
+    "observed_at": "2026-12-06T06:09:15+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T06:08:40+02:00",
+      "checked_at": "2026-12-06T06:09:15+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451072188",
       "open_requests": [
         {
