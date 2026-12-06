@@ -11,43 +11,35 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T06:12:17+02:00",
+  "updated_at": "2026-12-06T06:20:56+02:00",
   "candidate": {
-    "sha": "f1b23328d6c8db16cd232a0e3e39d95a52539d65",
-    "tree": "585e87600672cefa2e2e2850a4261ec30d842793"
+    "sha": "9783d41e125c1fbcfc65ce6ee8764c8ed12990cf",
+    "tree": "2273b85ce20ca8eefee424568cbca3cff07d5fd9"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-03",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "3ab5f52a481453704dbe9508cc7fb3e65912a142",
     "base_tree": "3cca080eb9715b1884de38044759ceb67aaa41dd",
-    "candidate_sha": "f1b23328d6c8db16cd232a0e3e39d95a52539d65",
-    "candidate_tree": "585e87600672cefa2e2e2850a4261ec30d842793",
+    "candidate_sha": "9783d41e125c1fbcfc65ce6ee8764c8ed12990cf",
+    "candidate_tree": "2273b85ce20ca8eefee424568cbca3cff07d5fd9",
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T06:12:17+02:00",
+    "as_of": "2026-12-06T06:20:56+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
-      "task_id": "W03-S083-METADATA-REPORT-INTEGRATION-012",
+      "task_id": "W03-S076-TX-ACTION-PREFLIGHT-020",
       "attempt": 1,
-      "stage": "083",
-      "started_at": "2026-12-06T04:55:12+02:00",
+      "stage": "076",
+      "started_at": "2026-12-06T06:20:56+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T06:12:17+02:00",
-      "latest_progress": "B سحب ملاحظة currency/CORE06 بعد إثبات أنها من worktree غير مطابق. مصدر f8d9b444 يثبت S083-CORE03 typed money policy وCORE07 ID join، دون CORE06؛ no saved-report money gap under S083 roadmap. المستقل لم يجد blockers أخرى.",
-      "task_ar": "مراجعة ودمج مصدر S083 بناء على تقرير العامل B؛ لا تشغيل.",
-      "owned_paths": [
-        "packages/ventio_core/lib/src/report_metadata.dart",
-        "packages/ventio_core/test/all_tests.dart",
-        "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
-        "packages/ventio_native_client/lib/src/platform/applications/local_sample_report_service.dart",
-        "packages/ventio_native_client/test/records/stage083_local_aggregate_metadata_integration_test.dart",
-        "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart",
-        "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart"
-      ]
+      "observed_at": "2026-12-06T06:20:56+02:00",
+      "latest_progress": "S083 source integration is recorded in canonical registry event 24 (commit 9783d41e); S082 is recorded as event 23. Refreshed origin/main to 5a5840af and reread issue #41. Continuing S076 dependency-safe API mapping and escalation; no product checks.",
+      "task_ar": "متابعة تحليل مسار إجراء S072 المعاملي في S076 وتحديد مسار مستقل لا يمس ملف Wave04 المحجوز.",
+      "owned_paths": []
     },
     "developers": [
       {
@@ -119,8 +111,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "قرار Lead مطلوب لتخصيص واجهة تنفيذ S072 داخل transaction لأن Wave04 تملك local_record_repository.dart ضمن S098. لم يصل قرار عند قراءة issue #41 في 04:29:22+02؛ يستمر العمل المستقل."
     },
-    "current_summary_ar": "مراجعة S083-only على المرشح f8d9b444 اجتازت المصدر. ملاحظة المراجع عن CORE06 سُحبت بعد مطابقة object، ولا تتطلب تغييرات. دمج source onto main يبدأ الآن؛ لا delivery event حتى إتمام المراجعة/الدمج.",
-    "next_step_ar": "دمج مرشح S083 مع أحدث main f1b23328، ثم source-review بعد الدمج وتسجيل registry event إذا بقيت المسارات والتبعيات سليمة.",
+    "current_summary_ar": "على main المحدث 5a5840af: تسليم S083 مثبت في السجل (event 24)، وS082 مثبت (event 23). بقيت S076–S081 غير مسلّمة بسبب بوابات التبعيات والقرارات؛ لا يُنسب لها إنجاز. تحديث نبضة عاجل وفجوة اتصال موثقة؛ الاختبارات NOT_RUN.",
+    "next_step_ar": "متابعة S076 دون تعديل المسار المملوك لـWave04، وتثبيت القرارات المطلوبة لـS076 وS078 عبر #41؛ لا تُسلم مراحل تابعة قبل أحداث registry السابقة.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -155,7 +147,7 @@
       {
         "directive_id": "D-PAR-005",
         "observed_sha": "a89833860afe4cb31a3d0b30c6ff70d19daa353d",
-        "observed_at": "2026-12-06T03:18:49+02:00",
+        "observed_at": "2026-12-06T06:20:56+02:00",
         "disposition": "ACKNOWLEDGED_AND_EXECUTING"
       }
     ],
@@ -732,15 +724,15 @@
     },
     {
       "stage_id": "082",
-      "status": "BLOCKED",
-      "updated_at": "2026-12-06T04:17:32+02:00",
-      "detail": "Source review identified lexical ISO-8601 ordering can misorder valid fractional precision; Native rate selection must be fixed/tested before delivery. Tests NOT_RUN."
+      "status": "AUDITING",
+      "updated_at": "2026-12-06T06:20:56+02:00",
+      "detail": "Canonical registry event 23 (W03-S082-DELIVERY-001) records implementation delivery on main; accepted baseline remains 55/99. Product checks NOT_RUN."
     },
     {
       "stage_id": "083",
-      "status": "IMPLEMENTING",
-      "updated_at": "2026-12-06T05:40:26+02:00",
-      "detail": "B isolated commit c875e943 delivers report-bound detail service + tests (NOT_RUN). Coordinator locally wires LocalSampleReportService to typed plans/details and converts installed same-module references into Core joins. Uncommitted; source review pending."
+      "status": "AUDITING",
+      "updated_at": "2026-12-06T06:20:56+02:00",
+      "detail": "Canonical registry event 24 (W03-S083-DELIVERY-001) records implementation delivery on main at source candidate 9783d41e/tree 2273b85c; source review reconciled, central acceptance remains 55/99. Product checks NOT_RUN."
     }
   ],
   "tasks": [
@@ -1800,9 +1792,9 @@
       "agent_id": "/root",
       "assignment_at": "2026-12-06T05:36:59+02:00",
       "start_at": null,
-      "delivery_at": null,
-      "review_at": null,
-      "integration_at": null,
+      "delivery_at": "2026-12-06T06:14:34+02:00",
+      "review_at": "2026-12-06T06:12:17+02:00",
+      "integration_at": "2026-12-06T06:15:31+02:00",
       "observed_at": "2026-12-06T05:42:07+02:00",
       "base_sha": "c7b140e744dbaac716586d6da203980c96f2b7ec",
       "owned_paths": [
@@ -1814,7 +1806,24 @@
         "W03-S078-S079-INTEGRATION-001",
         "W03-S083-REPORT-RUNNER-INTEGRATION-001"
       ],
-      "disposition": "IMPLEMENTING; SOURCE_DIFF_CONFIRMED_AT_05:36:59; NOT_RUN"
+      "disposition": "DELIVERED_REGISTRY_EVENT_24",
+      "candidate_sha": "9783d41e125c1fbcfc65ce6ee8764c8ed12990cf",
+      "candidate_tree": "2273b85ce20ca8eefee424568cbca3cff07d5fd9"
+    },
+    {
+      "task_id": "W03-S076-TX-ACTION-PREFLIGHT-020",
+      "attempt": 1,
+      "stage_id": "076",
+      "agent_id": "/root",
+      "assignment_at": "2026-12-06T06:20:56+02:00",
+      "start_at": "2026-12-06T06:20:56+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T06:20:56+02:00",
+      "base_sha": "5a5840afa82057fbc4671dc4da569eb16c8c6537",
+      "owned_paths": [],
+      "disposition": "IMPLEMENTING_READ_ONLY_API_MAPPING"
     }
   ],
   "stage_times": {},
@@ -1939,11 +1948,22 @@
       "observed_at": "2026-12-06T05:40:26+02:00",
       "duration_seconds": 27,
       "evidence": "آخر checkpoint 05:36:59+02؛ تم فحص issue #41 حتى comment 7450791732؛ تسليم B c875e943 مستوعب على الفرع المحلي."
+    },
+    {
+      "id": "W03-I020",
+      "scope": "Wave03 manager communication cadence",
+      "category": "CHECKPOINT_GAP",
+      "reason": "بعد استئناف المهمة ظهرت تحديثات main واجتماع مراجعة للتسليم؛ تجاوزت فترة إعادة القراءة حد D-PAR-005، فسُجلت فجوة اتصال دون استنتاج توقف العمل أو تحرير المسارات.",
+      "started_at": "2026-12-06T06:12:17+02:00",
+      "ended_at": "2026-12-06T06:20:56+02:00",
+      "observed_at": "2026-12-06T06:20:56+02:00",
+      "duration_seconds": 519,
+      "evidence": "أُعيد جلب origin/main إلى 5a5840af، وقُرئت الأوامر الرسمية وissue #41 في هذا checkpoint؛ تسليم S083 مثبت بالحدث 24."
     }
   ],
   "test_source_inventory": {
     "complete": false,
-    "known_subtotal": 20,
+    "known_subtotal": 30,
     "total": null,
     "cases": [
       {
@@ -2005,8 +2025,8 @@
         "package": "ventio_core",
         "source_path": "packages/ventio_core/test/stage083_data_aggregation_test.dart",
         "test_name": "Authorized bounded join groups fixture counts and exact decimal totals with nulls",
-        "source_sha": "6d50f0b39ba9caa51816e53f2f5755374cbbe9e8",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage083_data_aggregation_test.dart",
+        "source_sha": "2de3aa7a51a3f4ff72d53939a5e9069a1ee02f8a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9783d41e125c1fbcfc65ce6ee8764c8ed12990cf/packages/ventio_core/test/stage083_data_aggregation_test.dart",
         "new_or_materially_updated": "NEW",
         "result_status": "NOT_RUN",
         "result_reason": "D-W02-010"
@@ -2018,8 +2038,8 @@
         "package": "ventio_core",
         "source_path": "packages/ventio_core/test/stage083_data_aggregation_test.dart",
         "test_name": "Denied fields and rows are enforced before aggregate evaluation",
-        "source_sha": "6d50f0b39ba9caa51816e53f2f5755374cbbe9e8",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage083_data_aggregation_test.dart",
+        "source_sha": "2de3aa7a51a3f4ff72d53939a5e9069a1ee02f8a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9783d41e125c1fbcfc65ce6ee8764c8ed12990cf/packages/ventio_core/test/stage083_data_aggregation_test.dart",
         "new_or_materially_updated": "NEW",
         "result_status": "NOT_RUN",
         "result_reason": "D-W02-010"
@@ -2031,8 +2051,8 @@
         "package": "ventio_core",
         "source_path": "packages/ventio_core/test/stage083_data_aggregation_test.dart",
         "test_name": "Money SUM rejects mixed currencies unless explicit snapshots convert to a declared target",
-        "source_sha": "6d50f0b39ba9caa51816e53f2f5755374cbbe9e8",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage083_data_aggregation_test.dart",
+        "source_sha": "2de3aa7a51a3f4ff72d53939a5e9069a1ee02f8a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9783d41e125c1fbcfc65ce6ee8764c8ed12990cf/packages/ventio_core/test/stage083_data_aggregation_test.dart",
         "new_or_materially_updated": "NEW",
         "result_status": "NOT_RUN",
         "result_reason": "D-W02-010"
@@ -2044,8 +2064,8 @@
         "package": "ventio_core",
         "source_path": "packages/ventio_core/test/stage083_data_aggregation_test.dart",
         "test_name": "Injection-shaped text remains a typed literal and undeclared joins are rejected",
-        "source_sha": "6d50f0b39ba9caa51816e53f2f5755374cbbe9e8",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage083_data_aggregation_test.dart",
+        "source_sha": "2de3aa7a51a3f4ff72d53939a5e9069a1ee02f8a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9783d41e125c1fbcfc65ce6ee8764c8ed12990cf/packages/ventio_core/test/stage083_data_aggregation_test.dart",
         "new_or_materially_updated": "NEW",
         "result_status": "NOT_RUN",
         "result_reason": "D-W02-010"
@@ -2057,8 +2077,8 @@
         "package": "ventio_core",
         "source_path": "packages/ventio_core/test/stage083_data_aggregation_test.dart",
         "test_name": "Input rows groups and declared join fan-out remain bounded",
-        "source_sha": "6d50f0b39ba9caa51816e53f2f5755374cbbe9e8",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/98a7a549153013eaf95c01f1b5d62a0bf585981f/packages/ventio_core/test/stage083_data_aggregation_test.dart",
+        "source_sha": "2de3aa7a51a3f4ff72d53939a5e9069a1ee02f8a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9783d41e125c1fbcfc65ce6ee8764c8ed12990cf/packages/ventio_core/test/stage083_data_aggregation_test.dart",
         "new_or_materially_updated": "NEW",
         "result_status": "NOT_RUN",
         "result_reason": "D-W02-010"
@@ -2188,7 +2208,7 @@
         "source_path": "packages/ventio_native_client/test/records/stage083_local_aggregate_metadata_integration_test.dart",
         "test_name": "S083-INTEGRATION01 resolves installed references and runs saved detail/summary reports",
         "source_sha": "62b8a3f462fdc918f9f4bd431023db04d2c4e3f1",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/4e648525e6045284d7a9b1011db459eb773207a2/packages/ventio_native_client/test/records/stage083_local_aggregate_metadata_integration_test.dart",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9783d41e125c1fbcfc65ce6ee8764c8ed12990cf/packages/ventio_native_client/test/records/stage083_local_aggregate_metadata_integration_test.dart",
         "new_or_materially_updated": "NEW",
         "result_status": "NOT_RUN",
         "result_reason": "D-W02-010"
@@ -2201,7 +2221,137 @@
         "source_path": "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart",
         "test_name": "S083-SVC09 maps raw scoped candidate exhaustion to the aggregate limit",
         "source_sha": "96f11e176ea458182d1b471c932c55cd0f3c2be3",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/4e648525e6045284d7a9b1011db459eb773207a2/packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9783d41e125c1fbcfc65ce6ee8764c8ed12990cf/packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart",
+        "new_or_materially_updated": "NEW",
+        "result_status": "NOT_RUN",
+        "result_reason": "D-W02-010"
+      },
+      {
+        "case_id": "S083-CORE07",
+        "key": "packages/ventio_core/test/stage083_data_aggregation_test.dart::Trusted joins may target internal record IDs without making IDs queryable fields",
+        "stage_id": "S083",
+        "package": "ventio_core",
+        "source_path": "packages/ventio_core/test/stage083_data_aggregation_test.dart",
+        "test_name": "Trusted joins may target internal record IDs without making IDs queryable fields",
+        "source_sha": "2de3aa7a51a3f4ff72d53939a5e9069a1ee02f8a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9783d41e125c1fbcfc65ce6ee8764c8ed12990cf/packages/ventio_core/test/stage083_data_aggregation_test.dart",
+        "new_or_materially_updated": "NEW",
+        "result_status": "NOT_RUN",
+        "result_reason": "D-W02-010"
+      },
+      {
+        "case_id": "S083-CORE08",
+        "key": "packages/ventio_core/test/stage083_data_aggregation_test.dart::Internal record-ID joins require a declared target table",
+        "stage_id": "S083",
+        "package": "ventio_core",
+        "source_path": "packages/ventio_core/test/stage083_data_aggregation_test.dart",
+        "test_name": "Internal record-ID joins require a declared target table",
+        "source_sha": "2de3aa7a51a3f4ff72d53939a5e9069a1ee02f8a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9783d41e125c1fbcfc65ce6ee8764c8ed12990cf/packages/ventio_core/test/stage083_data_aggregation_test.dart",
+        "new_or_materially_updated": "NEW",
+        "result_status": "NOT_RUN",
+        "result_reason": "D-W02-010"
+      },
+      {
+        "case_id": "S083-SVC01",
+        "key": "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart::S083-SVC01 aggregates only records returned by the permission checked query port",
+        "stage_id": "S083",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart",
+        "test_name": "S083-SVC01 aggregates only records returned by the permission checked query port",
+        "source_sha": "96f11e176ea458182d1b471c932c55cd0f3c2be3",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9783d41e125c1fbcfc65ce6ee8764c8ed12990cf/packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart",
+        "new_or_materially_updated": "NEW",
+        "result_status": "NOT_RUN",
+        "result_reason": "D-W02-010"
+      },
+      {
+        "case_id": "S083-SVC02",
+        "key": "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart::S083-SVC02 propagates store denial and bounds candidate rows",
+        "stage_id": "S083",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart",
+        "test_name": "S083-SVC02 propagates store denial and bounds candidate rows",
+        "source_sha": "96f11e176ea458182d1b471c932c55cd0f3c2be3",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9783d41e125c1fbcfc65ce6ee8764c8ed12990cf/packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart",
+        "new_or_materially_updated": "NEW",
+        "result_status": "NOT_RUN",
+        "result_reason": "D-W02-010"
+      },
+      {
+        "case_id": "S083-SVC03",
+        "key": "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart::S083-SVC03 rejects invented fields types and joins before querying records",
+        "stage_id": "S083",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart",
+        "test_name": "S083-SVC03 rejects invented fields types and joins before querying records",
+        "source_sha": "96f11e176ea458182d1b471c932c55cd0f3c2be3",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9783d41e125c1fbcfc65ce6ee8764c8ed12990cf/packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart",
+        "new_or_materially_updated": "NEW",
+        "result_status": "NOT_RUN",
+        "result_reason": "D-W02-010"
+      },
+      {
+        "case_id": "S083-SVC04",
+        "key": "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart::S083-SVC04 follows only the declared bounded join after authorizing all tables",
+        "stage_id": "S083",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart",
+        "test_name": "S083-SVC04 follows only the declared bounded join after authorizing all tables",
+        "source_sha": "96f11e176ea458182d1b471c932c55cd0f3c2be3",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9783d41e125c1fbcfc65ce6ee8764c8ed12990cf/packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart",
+        "new_or_materially_updated": "NEW",
+        "result_status": "NOT_RUN",
+        "result_reason": "D-W02-010"
+      },
+      {
+        "case_id": "S083-SVC05",
+        "key": "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart::S083-SVC05 joins by internal target ID without projecting or authorizing it as a field",
+        "stage_id": "S083",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart",
+        "test_name": "S083-SVC05 joins by internal target ID without projecting or authorizing it as a field",
+        "source_sha": "96f11e176ea458182d1b471c932c55cd0f3c2be3",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9783d41e125c1fbcfc65ce6ee8764c8ed12990cf/packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart",
+        "new_or_materially_updated": "NEW",
+        "result_status": "NOT_RUN",
+        "result_reason": "D-W02-010"
+      },
+      {
+        "case_id": "S083-SVC06",
+        "key": "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart::S083-SVC06 saved detail reports return authorized physical fields and typed values",
+        "stage_id": "S083",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart",
+        "test_name": "S083-SVC06 saved detail reports return authorized physical fields and typed values",
+        "source_sha": "96f11e176ea458182d1b471c932c55cd0f3c2be3",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9783d41e125c1fbcfc65ce6ee8764c8ed12990cf/packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart",
+        "new_or_materially_updated": "NEW",
+        "result_status": "NOT_RUN",
+        "result_reason": "D-W02-010"
+      },
+      {
+        "case_id": "S083-SVC07",
+        "key": "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart::S083-SVC07 detail reports reject undeclared fields and filters before querying",
+        "stage_id": "S083",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart",
+        "test_name": "S083-SVC07 detail reports reject undeclared fields and filters before querying",
+        "source_sha": "96f11e176ea458182d1b471c932c55cd0f3c2be3",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9783d41e125c1fbcfc65ce6ee8764c8ed12990cf/packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart",
+        "new_or_materially_updated": "NEW",
+        "result_status": "NOT_RUN",
+        "result_reason": "D-W02-010"
+      },
+      {
+        "case_id": "S083-SVC08",
+        "key": "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart::S083-SVC08 detail reports preauthorize fields and bound output rows",
+        "stage_id": "S083",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart",
+        "test_name": "S083-SVC08 detail reports preauthorize fields and bound output rows",
+        "source_sha": "96f11e176ea458182d1b471c932c55cd0f3c2be3",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9783d41e125c1fbcfc65ce6ee8764c8ed12990cf/packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart",
         "new_or_materially_updated": "NEW",
         "result_status": "NOT_RUN",
         "result_reason": "D-W02-010"
@@ -2457,7 +2607,7 @@
         "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart",
         "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart"
       ],
-      "state": "ACTIVE"
+      "state": "RELEASED"
     },
     {
       "task_id": "W03-S080-S081-REVIEW-003",
@@ -2476,7 +2626,7 @@
         "packages/ventio_core/lib/src/data_aggregation.dart",
         "packages/ventio_core/test/stage083_data_aggregation_test.dart"
       ],
-      "state": "ACTIVE"
+      "state": "RELEASED"
     },
     {
       "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
@@ -2496,7 +2646,7 @@
         "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart",
         "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart"
       ],
-      "state": "ACTIVE"
+      "state": "RELEASED"
     },
     {
       "task_id": "W03-S083-REPORT-RUNNER-INTEGRATION-001",
@@ -2505,7 +2655,7 @@
         "packages/ventio_native_client/lib/src/platform/applications/local_sample_report_service.dart",
         "packages/ventio_native_client/test/records/stage083_local_aggregate_metadata_integration_test.dart"
       ],
-      "state": "ACTIVE"
+      "state": "RELEASED"
     },
     {
       "task_id": "W03-S078-HANDLER-COMPOSITION-016",
@@ -2518,5 +2668,8 @@
       "state": "ACTIVE"
     }
   ],
-  "test_inventory_summary": {}
+  "test_inventory_summary": {
+    "known_subtotal": 30,
+    "complete": false
+  }
 }
