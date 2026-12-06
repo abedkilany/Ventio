@@ -9812,21 +9812,21 @@
       "status_tone": "info",
       "stage": "084",
       "status": "ACTIVE",
-      "current_task": "حُسم تعارض نسخة السجل بخيار A: expectedRecordRevision منفصلة يمررها Wave03 من القراءة داخل المعاملة. بدأ تحديث واجهة S072 بعد الحجز. مقيّم الشروط قرار منفصل معلّق ويظل fail-closed. S085 مستمر؛ S084 ينتظر تحرير مسارات الصفحة لدى Wave03.",
-      "commit": "bfc2dadc3475e9c4f101c5ba5ec908afa11d9086",
-      "last_activity": "2026-12-06T09:11:05+02:00",
-      "report_commit": "d2d80cae7a70dee7dc2ed925fba7ae0d512a500c",
-      "report_observed_at": "2026-12-06T09:11:05+02:00",
-      "report_worker_updated_at": "2026-12-06T09:11:05+02:00",
-      "report_status": "حُسم تعارض نسخة السجل بخيار A: expectedRecordRevision منفصلة يمررها Wave03 من القراءة داخل المعاملة. بدأ تحديث واجهة S072 بعد الحجز. مقيّم الشروط قرار منفصل معلّق ويظل fail-closed. S085 مستمر؛ S084 ينتظر تحرير مسارات الصفحة لدى Wave03.",
+      "current_task": "S085 Core قيد التصحيح وفق مراجعة اكتشفت فجوات إصدار المخطط وربط العلاقات وحماية صيغ الأعمدة. مراجعة S086 للقراءة فقط بدأت بالتوازي. تكامل S072 يضيف التحقق الآمن داخل المعاملة، بينما ينتظر ربط نهاية الرسم بصدق/كذب قرار Lead. لا اختبارات أو بناء.",
+      "commit": "c1a7eab65abef4ff5676ef6f11e4b8db99a3049a",
+      "last_activity": "2026-12-06T09:32:09+02:00",
+      "report_commit": "d8f81d4d393d7a46588f82206f0bf3b7646082e0",
+      "report_observed_at": "2026-12-06T09:32:09+02:00",
+      "report_worker_updated_at": "2026-12-06T09:32:09+02:00",
+      "report_status": "S085 Core قيد التصحيح وفق مراجعة اكتشفت فجوات إصدار المخطط وربط العلاقات وحماية صيغ الأعمدة. مراجعة S086 للقراءة فقط بدأت بالتوازي. تكامل S072 يضيف التحقق الآمن داخل المعاملة، بينما ينتظر ربط نهاية الرسم بصدق/كذب قرار Lead. لا اختبارات أو بناء.",
       "report_open_issues": "See current stage ledger",
       "report_resolved_issues": "See current report",
       "directive_id": null,
       "directive_ack": "See current report",
       "report_urls": {
-        "report": "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json",
-        "queue": "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json",
-        "decisions": "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/LEAD_DIRECTIVES.md"
+        "report": "https://github.com/abedkilany/Ventio/blob/d8f81d4d393d7a46588f82206f0bf3b7646082e0/docs/management/mission/team04/telemetry.json",
+        "queue": "https://github.com/abedkilany/Ventio/blob/d8f81d4d393d7a46588f82206f0bf3b7646082e0/docs/management/mission/team04/telemetry.json",
+        "decisions": "https://github.com/abedkilany/Ventio/blob/d8f81d4d393d7a46588f82206f0bf3b7646082e0/docs/management/mission/LEAD_DIRECTIVES.md"
       }
     }
   },
@@ -15290,10 +15290,10 @@
       }
     },
     "current": {
-      "revision": "a83ef8940a2f7db86323e8f3be6e796f4d7c18c0",
+      "revision": "d8f81d4d393d7a46588f82206f0bf3b7646082e0",
       "fingerprint": "579a29a11b8feff95808d55f96deb5224ac2d09f2889580f7bf6c035a189f29a",
       "tracked_regular_files": 3365,
-      "tracked_bytes": 44627516,
+      "tracked_bytes": 44688485,
       "categories": {
         "documentation": {
           "files": 281,
@@ -15694,8 +15694,8 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "repo_content": "2766942e295954385c407552bac1c06cddc54d7d473036b8e70c3d36a7ec99d9",
-      "measured_at": "2026-12-06T07:26:02.742994+00:00",
+      "repo_content": "31ed64cec865340d483073906e8b2200ace5c7601d7527a2eb431427753b5a3e",
+      "measured_at": "2026-12-06T07:33:14.872447+00:00",
       "delta": {
         "documentation": {
           "modified_files": 24,
@@ -18207,7 +18207,7 @@
       "quality_diagnostic": null,
       "execution": {
         "historical_profile": {
-          "archive_revision": "a83ef8940a2f7db86323e8f3be6e796f4d7c18c0",
+          "archive_revision": "d8f81d4d393d7a46588f82206f0bf3b7646082e0",
           "files": 128,
           "case_samples": 802,
           "timed_case_samples": 802,
@@ -18251,38 +18251,38 @@
       },
       "archive_status": "verified",
       "secondary_team_tasks": {
-        "known_tasks": 104,
-        "known_attempts": 104,
+        "known_tasks": 107,
+        "known_attempts": 107,
         "delivered_observations": 72,
-        "reviewed_observations": 54,
+        "reviewed_observations": 55,
         "integrated_observations": 3,
         "known_repeated_tasks": 0,
         "known_repeat_attempts": 0,
         "coverage": "partial; normalized source with quarantined records",
-        "report_commit": "d2d80cae7a70dee7dc2ed925fba7ae0d512a500c",
+        "report_commit": "d8f81d4d393d7a46588f82206f0bf3b7646082e0",
         "wave_id": "VADS-WAVE-04",
         "phase_intervals": {
           "assignment_wait": {
             "known": 58,
-            "eligible": 104,
+            "eligible": 107,
             "total_seconds": 5539.0,
             "mean_seconds": 95.5
           },
           "implementation": {
             "known": 62,
-            "eligible": 104,
+            "eligible": 107,
             "total_seconds": 18232.0,
             "mean_seconds": 294.065
           },
           "review_wait": {
             "known": 44,
-            "eligible": 104,
+            "eligible": 107,
             "total_seconds": 8192.0,
             "mean_seconds": 186.182
           },
           "integration_wait": {
             "known": 2,
-            "eligible": 104,
+            "eligible": 107,
             "total_seconds": 65.0,
             "mean_seconds": 32.5
           }
@@ -18307,6 +18307,14 @@
             "integrated_observations": 0
           },
           {
+            "agent_id": "/root/w04_preflight_s095",
+            "known_tasks": 28,
+            "known_attempts": 28,
+            "delivered_observations": 20,
+            "reviewed_observations": 15,
+            "integrated_observations": 0
+          },
+          {
             "agent_id": "/root",
             "known_tasks": 26,
             "known_attempts": 26,
@@ -18315,19 +18323,11 @@
             "integrated_observations": 3
           },
           {
-            "agent_id": "/root/w04_preflight_s095",
-            "known_tasks": 26,
-            "known_attempts": 26,
-            "delivered_observations": 20,
-            "reviewed_observations": 15,
-            "integrated_observations": 0
-          },
-          {
             "agent_id": "/root/w04_preflight_reports",
-            "known_tasks": 22,
-            "known_attempts": 22,
+            "known_tasks": 23,
+            "known_attempts": 23,
             "delivered_observations": 16,
-            "reviewed_observations": 12,
+            "reviewed_observations": 13,
             "integrated_observations": 0
           }
         ],
@@ -18958,8 +18958,8 @@
       "VADS-WAVE-03": {
         "wave_id": "VADS-WAVE-03",
         "report_commit": "f44ba942c777dc239e23fa84d7f7a3f492fbe298",
-        "measured_revision": "a83ef8940a2f7db86323e8f3be6e796f4d7c18c0",
-        "measured_at": "2026-12-06T07:26:02.742994+00:00",
+        "measured_revision": "d8f81d4d393d7a46588f82206f0bf3b7646082e0",
+        "measured_at": "2026-12-06T07:33:14.872447+00:00",
         "accepted_count": 55,
         "delivered_count": 77,
         "stage_ids": [
@@ -19075,9 +19075,9 @@
       },
       "VADS-WAVE-04": {
         "wave_id": "VADS-WAVE-04",
-        "report_commit": "d2d80cae7a70dee7dc2ed925fba7ae0d512a500c",
-        "measured_revision": "a83ef8940a2f7db86323e8f3be6e796f4d7c18c0",
-        "measured_at": "2026-12-06T07:26:02.742994+00:00",
+        "report_commit": "d8f81d4d393d7a46588f82206f0bf3b7646082e0",
+        "measured_revision": "d8f81d4d393d7a46588f82206f0bf3b7646082e0",
+        "measured_at": "2026-12-06T07:33:14.872447+00:00",
         "accepted_count": 55,
         "delivered_count": 77,
         "stage_ids": [
@@ -19107,38 +19107,38 @@
           "code_lines_estimate": 135861
         },
         "task_accounting": {
-          "known_tasks": 104,
-          "known_attempts": 104,
+          "known_tasks": 107,
+          "known_attempts": 107,
           "delivered_observations": 72,
-          "reviewed_observations": 54,
+          "reviewed_observations": 55,
           "integrated_observations": 3,
           "known_repeated_tasks": 0,
           "known_repeat_attempts": 0,
           "coverage": "partial; normalized source with quarantined records",
-          "report_commit": "d2d80cae7a70dee7dc2ed925fba7ae0d512a500c",
+          "report_commit": "d8f81d4d393d7a46588f82206f0bf3b7646082e0",
           "wave_id": "VADS-WAVE-04",
           "phase_intervals": {
             "assignment_wait": {
               "known": 58,
-              "eligible": 104,
+              "eligible": 107,
               "total_seconds": 5539.0,
               "mean_seconds": 95.5
             },
             "implementation": {
               "known": 62,
-              "eligible": 104,
+              "eligible": 107,
               "total_seconds": 18232.0,
               "mean_seconds": 294.065
             },
             "review_wait": {
               "known": 44,
-              "eligible": 104,
+              "eligible": 107,
               "total_seconds": 8192.0,
               "mean_seconds": 186.182
             },
             "integration_wait": {
               "known": 2,
-              "eligible": 104,
+              "eligible": 107,
               "total_seconds": 65.0,
               "mean_seconds": 32.5
             }
@@ -19163,6 +19163,14 @@
               "integrated_observations": 0
             },
             {
+              "agent_id": "/root/w04_preflight_s095",
+              "known_tasks": 28,
+              "known_attempts": 28,
+              "delivered_observations": 20,
+              "reviewed_observations": 15,
+              "integrated_observations": 0
+            },
+            {
               "agent_id": "/root",
               "known_tasks": 26,
               "known_attempts": 26,
@@ -19171,19 +19179,11 @@
               "integrated_observations": 3
             },
             {
-              "agent_id": "/root/w04_preflight_s095",
-              "known_tasks": 26,
-              "known_attempts": 26,
-              "delivered_observations": 20,
-              "reviewed_observations": 15,
-              "integrated_observations": 0
-            },
-            {
               "agent_id": "/root/w04_preflight_reports",
-              "known_tasks": 22,
-              "known_attempts": 22,
+              "known_tasks": 23,
+              "known_attempts": 23,
               "delivered_observations": 16,
-              "reviewed_observations": 12,
+              "reviewed_observations": 13,
               "integrated_observations": 0
             }
           ],
@@ -19193,10 +19193,10 @@
       }
     },
     "candidate": {
-      "revision": "a83ef8940a2f7db86323e8f3be6e796f4d7c18c0",
+      "revision": "d8f81d4d393d7a46588f82206f0bf3b7646082e0",
       "fingerprint": "579a29a11b8feff95808d55f96deb5224ac2d09f2889580f7bf6c035a189f29a",
       "tracked_regular_files": 3365,
-      "tracked_bytes": 44627516,
+      "tracked_bytes": 44688485,
       "categories": {
         "documentation": {
           "files": 281,
@@ -19597,7 +19597,7 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "measured_at": "2026-12-06T07:26:03.069542+00:00"
+      "measured_at": "2026-12-06T07:33:15.200652+00:00"
     }
   },
   "project_state": {
@@ -21031,8 +21031,8 @@
       "095": "تعليقات السجلات",
       "098": "مشاركة المستندات"
     },
-    "as_of": "2026-12-06T09:11:05+02:00",
-    "report_commit": "d2d80cae7a70dee7dc2ed925fba7ae0d512a500c",
+    "as_of": "2026-12-06T09:32:09+02:00",
+    "report_commit": "d8f81d4d393d7a46588f82206f0bf3b7646082e0",
     "report_branch": "main",
     "candidate_branch": "main",
     "ref_mode": "MAIN_ACTIVE",
@@ -21044,11 +21044,11 @@
       "task_id": "W04-S072-TX-PORT-INTERFACE-085",
       "attempt": 1,
       "stage": "098",
-      "started_at": null,
+      "started_at": "2026-12-06T09:27:32+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T09:11:05+02:00",
-      "latest_progress": "Lead resolved the S072 row revision question with option A: add required expectedRecordRevision distinct from workflow revision, supplied by Wave03 from its same-transaction row read. I acknowledged and directed the worker. The LocalRecordOperationsPort declaration remains reserved but unedited until a successful fresh-main checkpoint. Condition evaluation is a separate pending Wave03/Lead decision and remains fail-closed.",
+      "observed_at": "2026-12-06T09:32:09+02:00",
+      "latest_progress": "Refetched main at 1739f72b; read updated directives, both team reports, registry rev24 and issue #41. Acknowledged D-PAR-006 and owner 180-second confirmation. Publishing corrected stage timing and structured reporting incidents. S072 transaction API draft remains reserved; no product checks run.",
       "task_ar": "أحجز إضافة تصريح واحد في واجهة LocalRecordOperationsPort لتوصيل تنفيذ S072 إلى callback لدى Wave03، دون تعديل واجهات أخرى.",
       "assignment_at": "2026-12-06T09:04:28+02:00"
     },
@@ -21056,20 +21056,20 @@
       {
         "slot": 1,
         "id": "/root/w04_preflight_s095",
-        "status": "WAITING",
-        "task_id": "W04-S084-PAGE-HANDOFF-REVIEW-084",
+        "status": "ACTIVE",
+        "task_id": "W04-S086-REVIEW-094",
         "attempt": 1,
-        "stage": "084",
+        "stage": "086",
         "assignment_at": "2026-12-06T08:59:06+02:00",
-        "started_at": null,
+        "started_at": "2026-12-06T09:32:09+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T09:11:05+02:00",
+        "observed_at": "2026-12-06T09:32:09+02:00",
         "worktree": "/workspace/Ventio-W04-s095-s098",
         "branch": "wave04-s095-s098",
-        "task_ar": "راجع تسليم صفحة وتقارير S084 للقراءة فقط وحدد فجوات التنفيذ؛ لا تعدل المسارات التي ما زال Wave03 يملكها.",
-        "latest_progress": "Assigned read-only page handoff review; no start acknowledgment yet. Wave03 retains ACTIVE claims on page/projection/test paths.",
+        "task_ar": "مراجعة مصدرية للقراءة فقط لـS086 مقابل مخرجات S083 وعقد S084؛ لا تعديل ولا تشغيل.",
+        "latest_progress": "أقر العامل بدء مراجعة S086 المستقلة عند 09:32:09؛ بلا تعديلات أو فحوصات.",
         "owned_paths": [],
         "delivery_at": null,
         "delivery_sha": null,
@@ -21079,27 +21079,27 @@
         "slot": 2,
         "id": "/root/w04_preflight_reports",
         "status": "ACTIVE",
-        "task_id": "W04-S085-METADATA-HARDEN-078",
+        "task_id": "W04-S085-META-HARDEN-FIX-095",
         "attempt": 1,
         "stage": "085",
         "assignment_at": "2026-12-06T08:37:23+02:00",
-        "started_at": "2026-12-06T08:55:17+02:00",
+        "started_at": "2026-12-06T09:30:49+02:00",
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T09:11:05+02:00",
+        "observed_at": "2026-12-06T09:32:09+02:00",
         "worktree": "/workspace/Ventio-W04-s098-grant-boundaries",
         "branch": "wave04-s098-grant-boundaries",
         "task_ar": "أصلح بيانات S085 في المسارات المحجوزة، مع التوافق مع S084 واختبارات مصدرية فقط؛ لا تشغّل.",
-        "latest_progress": "Actual task start reported 08:55:17; now refreshing current main and re-reading claims before continuing implementation. No tests/checks run.",
+        "latest_progress": "بدأ تصحيح مسودة Core بعد المراجعة المصدرية: إضافة إصدار schema صريح مع توافق v1، وربط مسار العلاقة بالهدف/المخطط، وإضافة تغطية منع الحقول غير المصرح بها. لا تشغيل.",
         "owned_paths": [
           "packages/ventio_core/lib/src/report_metadata.dart",
           "packages/ventio_core/lib/src/extension_bundle.dart",
           "packages/ventio_core/test/stage085_report_metadata_test.dart"
         ],
-        "delivery_at": null,
-        "delivery_sha": null,
-        "delivery_tree": null
+        "delivery_at": "2026-12-06T09:14:40+02:00",
+        "delivery_sha": "1e2611c4072dc2f22660c82b7e72800f6dd5b147",
+        "delivery_tree": "734954fd7baa46c27d0422fc581ce2925f761fbc"
       },
       {
         "slot": 3,
@@ -21113,11 +21113,11 @@
         "requested_model": "UNVERIFIED",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T09:11:05+02:00",
-        "worktree": "/workspace/Ventio-W04-s089-atomic",
-        "branch": "wave04-s089-atomic-publish",
+        "observed_at": "2026-12-06T09:32:09+02:00",
+        "worktree": "/workspace/Ventio-W04-s072-tx-port-impl",
+        "branch": "wave04-s072-tx-port-impl",
         "task_ar": "نفذ API المعاملة الواحدة لـS072 وأضف اختبارات مصدرية للمسارين المحجوزين؛ لا تشغّل الاختبارات.",
-        "latest_progress": "Lead chose separate required expectedRecordRevision, supplied by Wave03 from same-transaction record read. Worker updating source on reserved repository/test paths; LocalRecordOperationsPort is reserved to Coordinator. No condition evaluator and no product tests/checks.",
+        "latest_progress": "أفاد عند 09:26:47 أن الاختبارات المصدرية الثلاثة مكتوبة دون تشغيل. أعاد تطبيق المسودة على main c1a7eab6؛ الرأس المحلي b2c28d4f، والتعديلات محصورة بالمسارين المحجوزين. سيضيف تقييم الشروط بعد تثبيت معنى نتيجة عقد S083.",
         "owned_paths": [
           "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
           "packages/ventio_native_client/test/records/stage072_local_record_transaction_action_test.dart"
@@ -21128,17 +21128,20 @@
       }
     ],
     "owner_attention": {
-      "status": "NONE",
-      "request_ar": "قرار expectedRecordRevision حُسم بالخيار A من Lead في issue #41 comment 7453487088.",
-      "message_ar": "يبقى طلب Wave03 الخاص بمقيّم condition graph منفصلاً ومعلّقاً لدى Lead؛ Wave03 يفشل مغلقاً عند غياب المقيّم. مشكلة dashboard مؤجلة بموجب D-PAR-006، ولا تعديل عليها."
+      "status": "REQUIRED",
+      "request_ar": "تحديد الربط الرسمي بين عقدة نهاية ConditionActionGraph ونتيجة bool المطلوبة في API المقيّم الشرطي.",
+      "message_ar": "أعيد قرار دلالات ناتج condition-only graph إلى Lead وWave03؛ لا يجوز تفسير terminalNodeId أو وجود actionNodes كقيمة bool ضمنية. المقترح المقيّد: رسم بلا أفعال، والنهايتان true/false حصراً، وغير ذلك يفشل مغلقاً. ينتظر تأكيد Lead.",
+      "stage_id": "076",
+      "requested_at": "2026-12-06T09:32:09+02:00",
+      "evidence_ref": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453733859"
     },
     "metrics": {
       "written_cases": null,
       "known_written_cases": 92,
       "inventory_complete": false,
-      "counted_at": "2026-12-06T09:11:05+02:00",
+      "counted_at": "2026-12-06T09:32:09+02:00",
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json"
+        "https://github.com/abedkilany/Ventio/blob/d8f81d4d393d7a46588f82206f0bf3b7646082e0/docs/management/mission/team04/telemetry.json"
       ],
       "workflow_runs": {
         "success": null,
@@ -21207,44 +21210,60 @@
     },
     "stage_times": {
       "084": {
-        "started_at": null,
+        "started_at": "2026-12-06T03:01:23+02:00",
         "completed_at": null,
-        "evidence_refs": []
+        "evidence_refs": [
+          "https://github.com/abedkilany/Ventio/blob/d8f81d4d393d7a46588f82206f0bf3b7646082e0/docs/management/mission/team04/telemetry.json"
+        ]
       },
       "085": {
-        "started_at": null,
+        "started_at": "2026-12-06T05:39:33+02:00",
         "completed_at": null,
-        "evidence_refs": []
+        "evidence_refs": [
+          "https://github.com/abedkilany/Ventio/blob/d8f81d4d393d7a46588f82206f0bf3b7646082e0/docs/management/mission/team04/telemetry.json"
+        ]
       },
       "086": {
-        "started_at": null,
+        "started_at": "2026-12-06T02:31:08+02:00",
         "completed_at": null,
-        "evidence_refs": []
+        "evidence_refs": [
+          "https://github.com/abedkilany/Ventio/blob/d8f81d4d393d7a46588f82206f0bf3b7646082e0/docs/management/mission/team04/telemetry.json"
+        ]
       },
       "087": {
-        "started_at": null,
+        "started_at": "2026-12-06T02:31:08+02:00",
         "completed_at": null,
-        "evidence_refs": []
+        "evidence_refs": [
+          "https://github.com/abedkilany/Ventio/blob/d8f81d4d393d7a46588f82206f0bf3b7646082e0/docs/management/mission/team04/telemetry.json"
+        ]
       },
       "088": {
-        "started_at": null,
+        "started_at": "2026-12-06T03:03:19+02:00",
         "completed_at": null,
-        "evidence_refs": []
+        "evidence_refs": [
+          "https://github.com/abedkilany/Ventio/blob/d8f81d4d393d7a46588f82206f0bf3b7646082e0/docs/management/mission/team04/telemetry.json"
+        ]
       },
       "089": {
-        "started_at": null,
+        "started_at": "2026-12-06T02:38:25+02:00",
         "completed_at": null,
-        "evidence_refs": []
+        "evidence_refs": [
+          "https://github.com/abedkilany/Ventio/blob/d8f81d4d393d7a46588f82206f0bf3b7646082e0/docs/management/mission/team04/telemetry.json"
+        ]
       },
       "095": {
-        "started_at": null,
+        "started_at": "2026-12-06T02:31:04+02:00",
         "completed_at": null,
-        "evidence_refs": []
+        "evidence_refs": [
+          "https://github.com/abedkilany/Ventio/blob/d8f81d4d393d7a46588f82206f0bf3b7646082e0/docs/management/mission/team04/telemetry.json"
+        ]
       },
       "098": {
-        "started_at": null,
+        "started_at": "2026-12-06T02:31:04+02:00",
         "completed_at": null,
-        "evidence_refs": []
+        "evidence_refs": [
+          "https://github.com/abedkilany/Ventio/blob/d8f81d4d393d7a46588f82206f0bf3b7646082e0/docs/management/mission/team04/telemetry.json"
+        ]
       }
     },
     "task_history": [],
@@ -21253,19 +21272,19 @@
       "integrated_task_stage_ids": [],
       "stale_stage_rows": [],
       "roster_current": true,
-      "report_checkpoint": "2026-12-06T09:11:05+02:00",
-      "telemetry_checkpoint": "2026-12-06T09:11:05+02:00",
-      "mission_candidate": "bfc2dadc3475e9c4f101c5ba5ec908afa11d9086"
+      "report_checkpoint": "2026-12-06T09:32:09+02:00",
+      "telemetry_checkpoint": "2026-12-06T09:32:09+02:00",
+      "mission_candidate": "c1a7eab65abef4ff5676ef6f11e4b8db99a3049a"
     },
-    "current_summary_ar": "حُسم تعارض نسخة السجل بخيار A: expectedRecordRevision منفصلة يمررها Wave03 من القراءة داخل المعاملة. بدأ تحديث واجهة S072 بعد الحجز. مقيّم الشروط قرار منفصل معلّق ويظل fail-closed. S085 مستمر؛ S084 ينتظر تحرير مسارات الصفحة لدى Wave03.",
-    "next_step_ar": "نشر checkpoint الحالي؛ بعده تنفيذ واجهة S072 بالنسخة الصريحة وإرسالها للمراجعة، ومتابعة S085 ومراجعة S084 قراءة فقط.",
-    "runtime_as_of": "2026-12-06T09:11:05+02:00",
+    "current_summary_ar": "S085 Core قيد التصحيح وفق مراجعة اكتشفت فجوات إصدار المخطط وربط العلاقات وحماية صيغ الأعمدة. مراجعة S086 للقراءة فقط بدأت بالتوازي. تكامل S072 يضيف التحقق الآمن داخل المعاملة، بينما ينتظر ربط نهاية الرسم بصدق/كذب قرار Lead. لا اختبارات أو بناء.",
+    "next_step_ar": "نشر heartbeat والتحقق من ملكية المسارات على main؛ متابعة تصحيح S085 ومراجعة S086. تنفيذ S072 بأمان دون تفسير bool قبل حسم الدلالة، ثم مراجعة S075 API قبل حجز أي مسار إضافي.",
+    "runtime_as_of": "2026-12-06T09:32:09+02:00",
     "runtime_source": "telemetry",
     "notes_ar": "جرد الاختبارات من سجل المدير؛ لا يُستنتج نجاح أو تنفيذ من كتابة الاختبار.",
     "telemetry": {
       "version": 1,
-      "report_commit": "d2d80cae7a70dee7dc2ed925fba7ae0d512a500c",
-      "source_ref": "https://github.com/abedkilany/Ventio/blob/d2d80cae7a70dee7dc2ed925fba7ae0d512a500c/docs/management/mission/team04/telemetry.json",
+      "report_commit": "d8f81d4d393d7a46588f82206f0bf3b7646082e0",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/d8f81d4d393d7a46588f82206f0bf3b7646082e0/docs/management/mission/team04/telemetry.json",
       "ledger": {
         "schema_version": 1,
         "wave_id": "VADS-WAVE-04",
@@ -21279,33 +21298,33 @@
           "095",
           "098"
         ],
-        "updated_at": "2026-12-06T09:11:05+02:00",
+        "updated_at": "2026-12-06T09:32:09+02:00",
         "candidate": {
-          "sha": "bfc2dadc3475e9c4f101c5ba5ec908afa11d9086",
-          "tree": "04b53a5c7a2768772142cd2e4907bfd4a13e18d7"
+          "sha": "c1a7eab65abef4ff5676ef6f11e4b8db99a3049a",
+          "tree": "4ffde1bcd976c53bfb7995af3f3e06b89750d26a"
         },
         "mission_activity": {
           "mission_id": "VADS-WAVE-04",
           "disposition": "IMPLEMENTATION_ACTIVE",
           "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
           "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-          "candidate_sha": "bfc2dadc3475e9c4f101c5ba5ec908afa11d9086",
-          "candidate_tree": "04b53a5c7a2768772142cd2e4907bfd4a13e18d7",
+          "candidate_sha": "c1a7eab65abef4ff5676ef6f11e4b8db99a3049a",
+          "candidate_tree": "4ffde1bcd976c53bfb7995af3f3e06b89750d26a",
           "authorization": "D-PAR-001"
         },
         "runtime": {
-          "as_of": "2026-12-06T09:11:05+02:00",
+          "as_of": "2026-12-06T09:32:09+02:00",
           "manager": {
             "id": "/root",
             "status": "ACTIVE",
             "task_id": "W04-S072-TX-PORT-INTERFACE-085",
             "attempt": 1,
             "stage": "098",
-            "started_at": null,
+            "started_at": "2026-12-06T09:27:32+02:00",
             "effective_model": "UNVERIFIED",
             "effective_effort": "UNVERIFIED",
-            "observed_at": "2026-12-06T09:11:05+02:00",
-            "latest_progress": "Lead resolved the S072 row revision question with option A: add required expectedRecordRevision distinct from workflow revision, supplied by Wave03 from its same-transaction row read. I acknowledged and directed the worker. The LocalRecordOperationsPort declaration remains reserved but unedited until a successful fresh-main checkpoint. Condition evaluation is a separate pending Wave03/Lead decision and remains fail-closed.",
+            "observed_at": "2026-12-06T09:32:09+02:00",
+            "latest_progress": "Refetched main at 1739f72b; read updated directives, both team reports, registry rev24 and issue #41. Acknowledged D-PAR-006 and owner 180-second confirmation. Publishing corrected stage timing and structured reporting incidents. S072 transaction API draft remains reserved; no product checks run.",
             "task_ar": "أحجز إضافة تصريح واحد في واجهة LocalRecordOperationsPort لتوصيل تنفيذ S072 إلى callback لدى Wave03، دون تعديل واجهات أخرى.",
             "assignment_at": "2026-12-06T09:04:28+02:00"
           },
@@ -21313,20 +21332,20 @@
             {
               "slot": 1,
               "id": "/root/w04_preflight_s095",
-              "status": "WAITING",
-              "task_id": "W04-S084-PAGE-HANDOFF-REVIEW-084",
+              "status": "ACTIVE",
+              "task_id": "W04-S086-REVIEW-094",
               "attempt": 1,
-              "stage": "084",
+              "stage": "086",
               "assignment_at": "2026-12-06T08:59:06+02:00",
-              "started_at": null,
+              "started_at": "2026-12-06T09:32:09+02:00",
               "requested_model": "UNVERIFIED",
               "effective_model": "UNVERIFIED",
               "effective_effort": "UNVERIFIED",
-              "observed_at": "2026-12-06T09:11:05+02:00",
+              "observed_at": "2026-12-06T09:32:09+02:00",
               "worktree": "/workspace/Ventio-W04-s095-s098",
               "branch": "wave04-s095-s098",
-              "task_ar": "راجع تسليم صفحة وتقارير S084 للقراءة فقط وحدد فجوات التنفيذ؛ لا تعدل المسارات التي ما زال Wave03 يملكها.",
-              "latest_progress": "Assigned read-only page handoff review; no start acknowledgment yet. Wave03 retains ACTIVE claims on page/projection/test paths.",
+              "task_ar": "مراجعة مصدرية للقراءة فقط لـS086 مقابل مخرجات S083 وعقد S084؛ لا تعديل ولا تشغيل.",
+              "latest_progress": "أقر العامل بدء مراجعة S086 المستقلة عند 09:32:09؛ بلا تعديلات أو فحوصات.",
               "owned_paths": [],
               "delivery_at": null,
               "delivery_sha": null,
@@ -21336,27 +21355,27 @@
               "slot": 2,
               "id": "/root/w04_preflight_reports",
               "status": "ACTIVE",
-              "task_id": "W04-S085-METADATA-HARDEN-078",
+              "task_id": "W04-S085-META-HARDEN-FIX-095",
               "attempt": 1,
               "stage": "085",
               "assignment_at": "2026-12-06T08:37:23+02:00",
-              "started_at": "2026-12-06T08:55:17+02:00",
+              "started_at": "2026-12-06T09:30:49+02:00",
               "requested_model": "UNVERIFIED",
               "effective_model": "UNVERIFIED",
               "effective_effort": "UNVERIFIED",
-              "observed_at": "2026-12-06T09:11:05+02:00",
+              "observed_at": "2026-12-06T09:32:09+02:00",
               "worktree": "/workspace/Ventio-W04-s098-grant-boundaries",
               "branch": "wave04-s098-grant-boundaries",
               "task_ar": "أصلح بيانات S085 في المسارات المحجوزة، مع التوافق مع S084 واختبارات مصدرية فقط؛ لا تشغّل.",
-              "latest_progress": "Actual task start reported 08:55:17; now refreshing current main and re-reading claims before continuing implementation. No tests/checks run.",
+              "latest_progress": "بدأ تصحيح مسودة Core بعد المراجعة المصدرية: إضافة إصدار schema صريح مع توافق v1، وربط مسار العلاقة بالهدف/المخطط، وإضافة تغطية منع الحقول غير المصرح بها. لا تشغيل.",
               "owned_paths": [
                 "packages/ventio_core/lib/src/report_metadata.dart",
                 "packages/ventio_core/lib/src/extension_bundle.dart",
                 "packages/ventio_core/test/stage085_report_metadata_test.dart"
               ],
-              "delivery_at": null,
-              "delivery_sha": null,
-              "delivery_tree": null
+              "delivery_at": "2026-12-06T09:14:40+02:00",
+              "delivery_sha": "1e2611c4072dc2f22660c82b7e72800f6dd5b147",
+              "delivery_tree": "734954fd7baa46c27d0422fc581ce2925f761fbc"
             },
             {
               "slot": 3,
@@ -21370,11 +21389,11 @@
               "requested_model": "UNVERIFIED",
               "effective_model": "UNVERIFIED",
               "effective_effort": "UNVERIFIED",
-              "observed_at": "2026-12-06T09:11:05+02:00",
-              "worktree": "/workspace/Ventio-W04-s089-atomic",
-              "branch": "wave04-s089-atomic-publish",
+              "observed_at": "2026-12-06T09:32:09+02:00",
+              "worktree": "/workspace/Ventio-W04-s072-tx-port-impl",
+              "branch": "wave04-s072-tx-port-impl",
               "task_ar": "نفذ API المعاملة الواحدة لـS072 وأضف اختبارات مصدرية للمسارين المحجوزين؛ لا تشغّل الاختبارات.",
-              "latest_progress": "Lead chose separate required expectedRecordRevision, supplied by Wave03 from same-transaction record read. Worker updating source on reserved repository/test paths; LocalRecordOperationsPort is reserved to Coordinator. No condition evaluator and no product tests/checks.",
+              "latest_progress": "أفاد عند 09:26:47 أن الاختبارات المصدرية الثلاثة مكتوبة دون تشغيل. أعاد تطبيق المسودة على main c1a7eab6؛ الرأس المحلي b2c28d4f، والتعديلات محصورة بالمسارين المحجوزين. سيضيف تقييم الشروط بعد تثبيت معنى نتيجة عقد S083.",
               "owned_paths": [
                 "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
                 "packages/ventio_native_client/test/records/stage072_local_record_transaction_action_test.dart"
@@ -21385,12 +21404,15 @@
             }
           ],
           "owner_attention": {
-            "status": "NONE",
-            "request_ar": "قرار expectedRecordRevision حُسم بالخيار A من Lead في issue #41 comment 7453487088.",
-            "message_ar": "يبقى طلب Wave03 الخاص بمقيّم condition graph منفصلاً ومعلّقاً لدى Lead؛ Wave03 يفشل مغلقاً عند غياب المقيّم. مشكلة dashboard مؤجلة بموجب D-PAR-006، ولا تعديل عليها."
+            "status": "REQUIRED",
+            "request_ar": "تحديد الربط الرسمي بين عقدة نهاية ConditionActionGraph ونتيجة bool المطلوبة في API المقيّم الشرطي.",
+            "message_ar": "أعيد قرار دلالات ناتج condition-only graph إلى Lead وWave03؛ لا يجوز تفسير terminalNodeId أو وجود actionNodes كقيمة bool ضمنية. المقترح المقيّد: رسم بلا أفعال، والنهايتان true/false حصراً، وغير ذلك يفشل مغلقاً. ينتظر تأكيد Lead.",
+            "stage_id": "076",
+            "requested_at": "2026-12-06T09:32:09+02:00",
+            "evidence_ref": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453733859"
           },
-          "current_summary_ar": "حُسم تعارض نسخة السجل بخيار A: expectedRecordRevision منفصلة يمررها Wave03 من القراءة داخل المعاملة. بدأ تحديث واجهة S072 بعد الحجز. مقيّم الشروط قرار منفصل معلّق ويظل fail-closed. S085 مستمر؛ S084 ينتظر تحرير مسارات الصفحة لدى Wave03.",
-          "next_step_ar": "نشر checkpoint الحالي؛ بعده تنفيذ واجهة S072 بالنسخة الصريحة وإرسالها للمراجعة، ومتابعة S085 ومراجعة S084 قراءة فقط.",
+          "current_summary_ar": "S085 Core قيد التصحيح وفق مراجعة اكتشفت فجوات إصدار المخطط وربط العلاقات وحماية صيغ الأعمدة. مراجعة S086 للقراءة فقط بدأت بالتوازي. تكامل S072 يضيف التحقق الآمن داخل المعاملة، بينما ينتظر ربط نهاية الرسم بصدق/كذب قرار Lead. لا اختبارات أو بناء.",
+          "next_step_ar": "نشر heartbeat والتحقق من ملكية المسارات على main؛ متابعة تصحيح S085 ومراجعة S086. تنفيذ S072 بأمان دون تفسير bool قبل حسم الدلالة، ثم مراجعة S075 API قبل حجز أي مسار إضافي.",
           "directive_acks": [
             {
               "directive_id": "D-W03-001",
@@ -21457,15 +21479,41 @@
               "observed_at": "2026-12-06T08:47:42+02:00",
               "disposition": "ACKNOWLEDGED_AND_EXECUTING",
               "evidence_ref": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453177344"
+            },
+            {
+              "directive_id": "D-PAR-001",
+              "observed_sha": "de808bdb370c2bba656fde282cd108066763b39a",
+              "observed_at": "2026-12-06T09:32:09+02:00",
+              "disposition": "ACKNOWLEDGED_AND_EXECUTING"
+            },
+            {
+              "directive_id": "D-PAR-005",
+              "observed_sha": "de808bdb370c2bba656fde282cd108066763b39a",
+              "observed_at": "2026-12-06T09:32:09+02:00",
+              "disposition": "ACKNOWLEDGED_180_SECOND_HEARTBEAT"
+            },
+            {
+              "directive_id": "D-PAR-006",
+              "observed_sha": "de808bdb370c2bba656fde282cd108066763b39a",
+              "observed_at": "2026-12-06T09:32:09+02:00",
+              "disposition": "ACKNOWLEDGED_AND_EXECUTING",
+              "evidence_ref": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453667972"
+            },
+            {
+              "directive_id": "D-PAR-007",
+              "observed_sha": "de808bdb370c2bba656fde282cd108066763b39a",
+              "observed_at": "2026-12-06T09:32:09+02:00",
+              "disposition": "ACKNOWLEDGED_TRUTHFUL_REPORTING_REPAIR",
+              "evidence_ref": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453565608"
             }
           ],
           "observation_kind": "COORDINATOR_HEARTBEAT_AND_INBOX_REVIEW",
           "selected_concurrency": 4,
-          "observed_at": "2026-12-06T08:40:32+02:00",
+          "observed_at": "2026-12-06T09:32:09+02:00",
           "coordination": {
             "issue_number": 41,
-            "checked_at": "2026-12-06T09:11:05+02:00",
-            "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453494627",
+            "checked_at": "2026-12-06T09:32:09+02:00",
+            "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453733859",
             "open_requests": [
               {
                 "id": "W04-S095-S098-STORE-001",
@@ -21621,10 +21669,26 @@
               {
                 "id": "W03-S076-CONDITION-GRAPH-EVALUATION-001",
                 "from": "Wave03",
-                "to": "Lead",
-                "status": "WAITING_LEAD_SEPARATE_DECISION_FAIL_CLOSED",
-                "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453417284",
-                "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453461631"
+                "to": "Wave04",
+                "status": "LEAD_AUTHORIZED_IMPLEMENTATION_PENDING",
+                "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453414703",
+                "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453621285"
+              },
+              {
+                "id": "W03-S078-S075-JOB-BOUNDARY-001",
+                "from": "Wave03",
+                "to": "Wave04",
+                "status": "LEAD_AUTHORIZED_API_VERIFICATION_PENDING",
+                "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453524672",
+                "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453621285"
+              },
+              {
+                "id": "W04-S072-CONDITION-RESULT-SEMANTICS-001",
+                "from": "Wave04",
+                "to": "Lead + Wave03",
+                "status": "WAITING_FOR_BOOL_RESULT_CONTRACT",
+                "request_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453733859",
+                "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453733859"
               }
             ]
           },
@@ -21800,6 +21864,36 @@
               ],
               "disposition": "RESERVED_READY_FOR_MANAGER_IMPLEMENTATION",
               "detail": "Implement only one additive Future<void> LocalRecordOperationsPort action declaration on the reserved local_data/local_store_contracts.dart path. Lead chose option A: include required expectedRecordRevision distinct from workflow reference revisions, supplied by Wave03 from its same-transaction record read. No condition evaluator or condition-only API; separate condition decision remains pending/fail-closed."
+            }
+          ],
+          "owner_confirmation_ack": {
+            "comment_id": 7453657632,
+            "ack_comment_id": 7453667972,
+            "observed_at": "2026-12-06T09:27:32+02:00",
+            "disposition": "ACKNOWLEDGED_180_SECOND_REPORTING"
+          },
+          "decision_requests": [
+            {
+              "id": "W03-S076-CONDITION-GRAPH-EVALUATION-001",
+              "status": "RESOLVED_BY_LEAD_IMPLEMENTATION_PENDING",
+              "resolved_by": "Lead",
+              "evidence_ref": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453621285",
+              "implementation_status": "PENDING_CONTRACT_SEMANTICS_AND_SOURCE"
+            },
+            {
+              "id": "W03-S078-S075-JOB-BOUNDARY-001",
+              "status": "RESOLVED_BY_LEAD_API_VERIFICATION_PENDING",
+              "resolved_by": "Lead",
+              "evidence_ref": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453621285",
+              "implementation_status": "PENDING_EXISTING_API_AND_PATH_VERIFICATION"
+            },
+            {
+              "id": "W04-S072-CONDITION-RESULT-SEMANTICS-001",
+              "status": "REQUIRED",
+              "requested_at": "2026-12-06T09:32:09+02:00",
+              "request_ar": "اعتماد دلالة صريحة لتحويل terminalNodeId في الرسم إلى نتيجة bool، أو تأكيد عقد قائم.",
+              "evidence_ref": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7453733859",
+              "proposal": "Only branch-only graph with exact terminal IDs true/false; true maps true, false maps false, any action/unknown terminal fails closed."
             }
           ]
         },
@@ -23933,7 +24027,7 @@
             "assignment_at": "2026-12-06T08:37:23+02:00",
             "start_at": "2026-12-06T08:55:17+02:00",
             "delivery_at": null,
-            "review_at": null,
+            "review_at": "2026-12-06T09:32:09+02:00",
             "integration_at": null,
             "candidate_sha": "8fdf5a0fa93bc3dc81269134f3892fb93e973005",
             "evidence_refs": [
@@ -23945,7 +24039,7 @@
               "packages/ventio_core/lib/src/extension_bundle.dart",
               "packages/ventio_core/test/stage085_report_metadata_test.dart"
             ],
-            "disposition": "IMPLEMENTING",
+            "disposition": "LOCAL_DRAFT_REVIEWED_CORRECTIONS_REQUIRED",
             "detail": "Add report schema version with backward-compatible S084 default; implement strict typed runtime parameter validation and bounded calculated-column evaluation over only declared/authorized report outputs; validate formula result types/zero denominator; extend tests for unselected numeric operands, parameter values, calculated outputs and denied fields. Define exact dependency-backed relationship handoff to existing authorized S083 join API; do not add a second query engine. Tests NOT_RUN. Agent reports task started; exact start timestamp pending, no checks run.",
             "observed_at": "2026-12-06T09:11:05+02:00"
           },
@@ -23996,15 +24090,15 @@
             "delivery_at": null,
             "review_at": null,
             "integration_at": null,
-            "observed_at": "2026-12-06T09:11:05+02:00",
-            "base_sha": "396d8bd991e52eff263c8320d8a2bae5c9936c63",
-            "worktree": "/workspace/Ventio-W04-s089-atomic",
-            "branch": "wave04-s089-atomic-publish",
+            "observed_at": "2026-12-06T09:29:30+02:00",
+            "base_sha": "c1a7eab65abef4ff5676ef6f11e4b8db99a3049a",
+            "worktree": "/workspace/Ventio-W04-s072-tx-port-impl",
+            "branch": "wave04-s072-tx-port-impl",
             "owned_paths": [
               "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
               "packages/ventio_native_client/test/records/stage072_local_record_transaction_action_test.dart"
             ],
-            "disposition": "IMPLEMENTING_EXPECTED_RECORD_REVISION_OPTION_A",
+            "disposition": "ACTIVE_CONDITION_RESULT_SEMANTICS_REVIEW",
             "detail": "D-PAR-006 bounded backward integration for Wave03 S076. Implement the exact transaction-scoped repository API from issue #41 comment 7453226116, add source regressions for authorization/effect/idempotency/revision rollback behavior; no tests or checks run. The Coordinator separately reserves local_data/local_store_contracts.dart for the additive LocalRecordOperationsPort declaration; this worker must not edit that path. Current draft no longer equates WorkflowInstanceReference.revision to local record expectedRevision; Lead decision is pending. Worker reported one `git diff --check` during source inspection; no tests, analyzer, formatter, build or product verification were run (time not supplied). Worker reports source method draft uncommitted, no tests authored yet. The WorkflowInstanceReference.revision is not mapped to record row expectedRevision pending Lead; one git diff --check was reported during inspection, no product tests/analyzer/formatter/build ran. Lead selected option A at 7453487088: require expectedRecordRevision separately; Wave03 supplies it from same-transaction read. Preserve row CAS, identity/auth, effects and idempotency on same executor. No condition evaluator. Tests NOT_RUN."
           },
           {
@@ -24063,511 +24157,521 @@
             ],
             "disposition": "RESERVED_READY_FOR_MANAGER_IMPLEMENTATION",
             "detail": "Implement only one additive Future<void> LocalRecordOperationsPort action declaration on the reserved local_data/local_store_contracts.dart path. Lead chose option A: include required expectedRecordRevision distinct from workflow reference revisions, supplied by Wave03 from its same-transaction record read. No condition evaluator or condition-only API; separate condition decision remains pending/fail-closed."
+          },
+          {
+            "task_id": "W04-S085-META-REVIEW-091",
+            "attempt": 1,
+            "stage_id": "085",
+            "agent_id": "/root/w04_preflight_s095",
+            "assignment_at": null,
+            "start_at": "2026-12-06T09:26:51+02:00",
+            "delivery_at": null,
+            "review_at": null,
+            "integration_at": null,
+            "observed_at": "2026-12-06T09:29:30+02:00",
+            "base_sha": "c1a7eab65abef4ff5676ef6f11e4b8db99a3049a",
+            "worktree": "/workspace/Ventio-W04-s095-s098",
+            "owned_paths": [],
+            "disposition": "ACTIVE_READ_ONLY_REVIEW",
+            "detail": "Independent read-only review of S085 metadata draft and its interoperability with S084. No edits/checks."
+          },
+          {
+            "task_id": "W04-S085-META-HARDEN-FIX-095",
+            "attempt": 1,
+            "stage_id": "085",
+            "agent_id": "/root/w04_preflight_reports",
+            "assignment_at": null,
+            "start_at": "2026-12-06T09:30:49+02:00",
+            "delivery_at": null,
+            "review_at": null,
+            "integration_at": null,
+            "observed_at": "2026-12-06T09:32:09+02:00",
+            "base_sha": "c1a7eab65abef4ff5676ef6f11e4b8db99a3049a",
+            "worktree": "/workspace/Ventio-W04-s085-metadata-handoff-064",
+            "owned_paths": [
+              "packages/ventio_core/lib/src/report_metadata.dart",
+              "packages/ventio_core/lib/src/extension_bundle.dart",
+              "packages/ventio_core/test/stage085_report_metadata_test.dart"
+            ],
+            "disposition": "ACTIVE_CORRECTION",
+            "detail": "S085 review gaps: explicit v2 + v1 compatibility, relationship path/target/schema/dependency version binding, and source regression denying inaccessible fields from formula outputs. Tests NOT_RUN."
+          },
+          {
+            "task_id": "W04-S086-REVIEW-094",
+            "attempt": 1,
+            "stage_id": "086",
+            "agent_id": "/root/w04_preflight_s095",
+            "assignment_at": null,
+            "start_at": "2026-12-06T09:32:09+02:00",
+            "delivery_at": null,
+            "review_at": null,
+            "integration_at": null,
+            "observed_at": "2026-12-06T09:32:09+02:00",
+            "base_sha": "c1a7eab65abef4ff5676ef6f11e4b8db99a3049a",
+            "worktree": "/workspace/Ventio-W04-s095-s098",
+            "owned_paths": [],
+            "disposition": "ACTIVE_READ_ONLY_REVIEW",
+            "detail": "Review existing S086 draft against S083 output provenance and S084 metadata; no edits/checks."
           }
         ],
         "stage_times": {
-          "S095-DETAIL-UI-003-FU-001": {
-            "stage_id": "095",
-            "task_id": "W04-S095-DETAIL-UI-003-FU-001",
-            "agent_id": "/root/w04_preflight_s095",
-            "started_at": "2026-12-06T03:34:48+02:00",
-            "ended_at": "2026-12-06T03:41:05+02:00",
-            "duration_seconds": 377
-          },
-          "S086-HARDEN-003": {
-            "stage_id": "086",
-            "task_id": "W04-S086-HARDEN-003",
-            "agent_id": "/root/w04_preflight_s098",
-            "started_at": "2026-12-06T03:36:38+02:00",
-            "ended_at": "2026-12-06T03:41:08+02:00",
-            "duration_seconds": 270
-          },
-          "S086-RESULT-BIND-007": {
-            "stage_id": "086",
-            "task_id": "W04-S086-RESULT-BIND-007",
-            "agent_id": "/root/w04_preflight_s098",
-            "started_at": "2026-12-06T04:28:57+02:00",
-            "ended_at": "2026-12-06T04:33:08+02:00",
-            "duration_seconds": 251
-          },
-          "S089-ATOMIC-PUBLISH-004": {
-            "stage_id": "089",
-            "task_id": "W04-S089-ATOMIC-PUBLISH-004",
-            "agent_id": "/root/w04_preflight_reports",
-            "started_at": "2026-12-06T04:23:07+02:00",
-            "ended_at": "2026-12-06T04:29:51+02:00",
-            "duration_seconds": 404
-          },
-          "S089-DESTINATION-GUARD-005": {
-            "stage_id": "089",
-            "task_id": "W04-S089-DESTINATION-GUARD-005",
-            "agent_id": "/root/w04_preflight_reports",
-            "started_at": "2026-12-06T04:32:02+02:00",
-            "ended_at": "2026-12-06T04:36:04+02:00",
-            "duration_seconds": 242
-          },
-          "S089-NO-REPLACE-REVIEW-006": {
-            "stage_id": "089",
-            "task_id": "W04-S089-NO-REPLACE-REVIEW-006",
-            "agent_id": "/root/w04_preflight_reports",
-            "started_at": "2026-12-06T04:37:36+02:00",
-            "ended_at": "2026-12-06T04:39:17+02:00",
-            "duration_seconds": 101
-          },
-          "S095-ADD-DENIAL-008": {
-            "stage_id": "095",
-            "task_id": "W04-S095-ADD-DENIAL-008",
-            "agent_id": "/root/w04_preflight_s095",
-            "started_at": "2026-12-06T04:55:05+02:00",
-            "ended_at": "2026-12-06T04:55:54+02:00",
-            "duration_seconds": 49
-          },
-          "S089-WIN-NOREPLACE-008": {
-            "stage_id": "089",
-            "task_id": "W04-S089-WIN-NOREPLACE-008",
-            "agent_id": "/root/w04_preflight_reports",
-            "started_at": "2026-12-06T04:49:40+02:00",
-            "ended_at": "2026-12-06T05:02:43+02:00",
-            "duration_seconds": 783
-          },
-          "S089-WIN-HEADER-010": {
-            "stage_id": "089",
-            "task_id": "W04-S089-WIN-HEADER-010",
-            "agent_id": "/root/w04_preflight_reports",
-            "started_at": "2026-12-06T05:05:29+02:00",
-            "ended_at": "2026-12-06T05:06:32+02:00",
-            "duration_seconds": 63
-          },
-          "S098-GRANT-BOUNDARIES-020": {
-            "stage_id": "098",
-            "task_id": "W04-S098-GRANT-BOUNDARIES-020",
-            "agent_id": "/root/w04_preflight_s098",
-            "started_at": "2026-12-06T06:31:48+02:00",
-            "ended_at": "2026-12-06T06:38:37+02:00",
-            "duration_seconds": 409
-          },
-          "S095-PERSIST-ADAPTER-019": {
-            "stage_id": "095",
-            "task_id": "W04-S095-PERSIST-ADAPTER-019",
-            "agent_id": "/root/w04_preflight_s095",
-            "started_at": "2026-12-06T06:31:45+02:00",
-            "ended_at": "2026-12-06T06:39:49+02:00",
-            "duration_seconds": 484
-          },
-          "S084-FRESHMAIN-INTEGRATION-018": {
+          "084": {
             "stage_id": "084",
-            "task_id": "W04-S084-FRESHMAIN-INTEGRATION-018",
-            "agent_id": "/root/w04_preflight_reports",
-            "started_at": "2026-12-06T06:31:37+02:00",
-            "ended_at": "2026-12-06T06:43:28+02:00",
-            "duration_seconds": 711
+            "started_at": "2026-12-06T03:01:23+02:00",
+            "delivery_at": null,
+            "delivery_basis": "No Wave04 implementation delivery event exists in canonical registry revision 24."
           },
-          "W04-S084-PAGE-REVIEW-058": {
-            "stage_id": "084",
-            "task_id": "W04-S084-PAGE-REVIEW-058",
-            "agent_id": "/root",
-            "started_at": "2026-12-06T08:01:22+02:00",
-            "ended_at": "2026-12-06T08:10:20+02:00",
-            "duration_seconds": 538
-          },
-          "W04-S084-PAGE-REVIEW-062": {
-            "stage_id": "084",
-            "task_id": "W04-S084-PAGE-REVIEW-062",
-            "agent_id": "/root/w04_preflight_s095",
-            "started_at": "2026-12-06T08:04:35+02:00",
-            "ended_at": "2026-12-06T08:08:28+02:00",
-            "duration_seconds": 233
-          },
-          "W04-S095-PANEL-REVIEW-063": {
-            "stage_id": "095",
-            "task_id": "W04-S095-PANEL-REVIEW-063",
-            "agent_id": "/root/w04_preflight_reports",
-            "started_at": "2026-12-06T08:04:37+02:00",
-            "ended_at": "2026-12-06T08:06:39+02:00",
-            "duration_seconds": 122
-          },
-          "W04-S087-REVIEW-067": {
-            "stage_id": "087",
-            "task_id": "W04-S087-REVIEW-067",
-            "agent_id": "/root/w04_preflight_s098",
-            "started_at": "2026-12-06T08:13:10+02:00",
-            "ended_at": "2026-12-06T08:14:48+02:00",
-            "duration_seconds": 98
-          },
-          "W04-S086-REVIEW-066": {
-            "stage_id": "086",
-            "task_id": "W04-S086-REVIEW-066",
-            "agent_id": "/root/w04_preflight_s095",
-            "started_at": "2026-12-06T08:13:07+02:00",
-            "ended_at": "2026-12-06T08:16:42+02:00",
-            "duration_seconds": 215
-          },
-          "W04-S085-METADATA-HANDOFF-064": {
+          "085": {
             "stage_id": "085",
-            "task_id": "W04-S085-METADATA-HANDOFF-064",
-            "agent_id": "/root/w04_preflight_reports",
-            "started_at": "2026-12-06T08:14:40+02:00",
-            "ended_at": "2026-12-06T08:23:11+02:00",
-            "duration_seconds": 511
+            "started_at": "2026-12-06T05:39:33+02:00",
+            "delivery_at": null,
+            "delivery_basis": "No Wave04 implementation delivery event exists in canonical registry revision 24."
           },
-          "W04-S084-REVIEW-FOLLOWUP-065": {
-            "stage_id": "084",
-            "task_id": "W04-S084-REVIEW-FOLLOWUP-065",
-            "agent_id": "/root",
-            "started_at": "2026-12-06T08:18:39+02:00",
-            "ended_at": "2026-12-06T08:19:46+02:00",
-            "duration_seconds": 67
+          "086": {
+            "stage_id": "086",
+            "started_at": "2026-12-06T02:31:08+02:00",
+            "delivery_at": null,
+            "delivery_basis": "No Wave04 implementation delivery event exists in canonical registry revision 24."
           },
-          "W04-S088-DASHBOARD-REVIEW-073": {
+          "087": {
+            "stage_id": "087",
+            "started_at": "2026-12-06T02:31:08+02:00",
+            "delivery_at": null,
+            "delivery_basis": "No Wave04 implementation delivery event exists in canonical registry revision 24."
+          },
+          "088": {
             "stage_id": "088",
-            "task_id": "W04-S088-DASHBOARD-REVIEW-073",
-            "agent_id": "/root",
-            "started_at": "2026-12-06T08:28:23+02:00",
-            "ended_at": "2026-12-06T08:32:18+02:00",
-            "duration_seconds": 235
+            "started_at": "2026-12-06T03:03:19+02:00",
+            "delivery_at": null,
+            "delivery_basis": "No Wave04 implementation delivery event exists in canonical registry revision 24."
           },
-          "W04-S085-METADATA-TEST-071": {
-            "stage_id": "085",
-            "task_id": "W04-S085-METADATA-TEST-071",
-            "agent_id": "/root/w04_preflight_reports",
-            "started_at": "2026-12-06T08:26:23+02:00",
-            "ended_at": "2026-12-06T08:31:09+02:00",
-            "duration_seconds": 286
+          "089": {
+            "stage_id": "089",
+            "started_at": "2026-12-06T02:38:25+02:00",
+            "delivery_at": null,
+            "delivery_basis": "No Wave04 implementation delivery event exists in canonical registry revision 24."
           },
-          "W04-S095-MODERATOR-TEST-074": {
+          "095": {
             "stage_id": "095",
-            "task_id": "W04-S095-MODERATOR-TEST-074",
-            "agent_id": "/root/w04_preflight_s095",
-            "started_at": "2026-12-06T08:30:24+02:00",
-            "ended_at": "2026-12-06T08:32:05+02:00",
-            "duration_seconds": 101
+            "started_at": "2026-12-06T02:31:04+02:00",
+            "delivery_at": null,
+            "delivery_basis": "No Wave04 implementation delivery event exists in canonical registry revision 24."
           },
-          "W04-S085-LOCAL-REVIEW-075": {
-            "stage_id": "085",
-            "task_id": "W04-S085-LOCAL-REVIEW-075",
-            "agent_id": "/root",
-            "started_at": "2026-12-06T08:32:18+02:00",
-            "ended_at": "2026-12-06T08:37:23+02:00",
-            "duration_seconds": 305
-          },
-          "W04-S087-RESULT-BIND-FIX-070": {
-            "stage_id": "087",
-            "task_id": "W04-S087-RESULT-BIND-FIX-070",
-            "agent_id": "/root/w04_preflight_s098",
-            "started_at": "2026-12-06T08:26:52+02:00",
-            "ended_at": "2026-12-06T08:37:05+02:00",
-            "duration_seconds": 613
+          "098": {
+            "stage_id": "098",
+            "started_at": "2026-12-06T02:31:04+02:00",
+            "delivery_at": null,
+            "delivery_basis": "No Wave04 implementation delivery event exists in canonical registry revision 24."
           }
         },
         "interruptions": [
           {
             "id": "W04-COMMS-2026-12-06-033114-01",
-            "scope": "Wave04 coordinator communication",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "HEARTBEAT_GAP",
-            "reason": "Checkpoint cadence exceeded while completing the cross-team S095 API exchange and reviewing source deliveries; this records communication timing only, not a coding stop.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "Checkpoint cadence exceeded while completing the cross-team S095 API exchange and reviewing source deliveries; this records communication timing only, not a coding stop.",
             "started_at": "2026-12-06T03:34:14+02:00",
             "ended_at": "2026-12-06T03:36:43+02:00",
             "observed_at": "2026-12-06T03:36:43+02:00",
-            "evidence_ref": "previous Wave04 checkpoint 2026-12-06T03:31:14+02:00; current checkpoint"
+            "basis": "Historical reporting-gap record; detailed basis was not present in the prior checkpoint.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-2026-12-06-034211-01",
-            "scope": "Wave04 coordinator communication",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "HEARTBEAT_GAP",
-            "reason": "Checkpoint publication followed the 180-second boundary while preserving delivery evidence and reviewing current team state; coding status was independently observed.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "Checkpoint publication followed the 180-second boundary while preserving delivery evidence and reviewing current team state; coding status was independently observed.",
             "started_at": "2026-12-06T03:42:10+02:00",
             "ended_at": "2026-12-06T03:43:56+02:00",
             "observed_at": "2026-12-06T03:43:56+02:00",
-            "evidence_ref": "prior Wave04 checkpoint 2026-12-06T03:42:11+02:00; current checkpoint"
+            "basis": "Historical reporting-gap record; detailed basis was not present in the prior checkpoint.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-2026-12-06-034905-01",
-            "scope": "Wave04 coordinator communication",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "HEARTBEAT_GAP",
-            "reason": "Communication interval exceeded 180 seconds while recovering the malformed S088 telemetry record, acknowledging D-PAR-005 and polling Wave03 coordination; this records the observed reporting gap, not a coding stop.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "Communication interval exceeded 180 seconds while recovering the malformed S088 telemetry record, acknowledging D-PAR-005 and polling Wave03 coordination; this records the observed reporting gap, not a coding stop.",
             "started_at": "2026-12-06T03:49:05+02:00",
             "ended_at": "2026-12-06T03:54:38+02:00",
             "observed_at": "2026-12-06T03:56:52+02:00",
-            "evidence_ref": "prior Wave04 checkpoint 2026-12-06T03:49:05+02:00; D-PAR-005 ACK issue comment 7449554054"
+            "basis": "Historical reporting-gap record; detailed basis was not present in the prior checkpoint.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-2026-12-06-041211-01",
-            "scope": "Wave04 coordinator communication",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "HEARTBEAT_GAP",
-            "reason": "Checkpoint publish exceeded the 180-second interval by 18 seconds while completing cross-team S085/S095 coordination and recording the newly reserved task; this records a reporting gap only.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "Checkpoint publish exceeded the 180-second interval by 18 seconds while completing cross-team S085/S095 coordination and recording the newly reserved task; this records a reporting gap only.",
             "started_at": "2026-12-06T04:12:11+02:00",
             "ended_at": "2026-12-06T04:15:29+02:00",
             "observed_at": "2026-12-06T04:15:29+02:00",
-            "evidence_ref": "prior Wave04 checkpoint 0e906457; issue comments 7449757883 and 7449790344"
+            "basis": "Historical reporting-gap record; detailed basis was not present in the prior checkpoint.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-2026-12-06-043001-01",
-            "scope": "Wave04 coordinator communication",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "HEARTBEAT_GAP",
-            "reason": "Checkpoint interval exceeded 180 seconds while receiving S086/S089 delivery reports, reviewing source changes and refreshing main; this records the reporting gap only, while worker work continued.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "Checkpoint interval exceeded 180 seconds while receiving S086/S089 delivery reports, reviewing source changes and refreshing main; this records the reporting gap only, while worker work continued.",
             "started_at": "2026-12-06T04:30:01+02:00",
             "ended_at": "2026-12-06T04:36:23+02:00",
             "observed_at": "2026-12-06T04:36:23+02:00",
-            "evidence_ref": "prior Wave04 checkpoint 04:30:01+02; S086 delivery 04:33:08+02; S089 worker update 04:34+02"
+            "basis": "Historical reporting-gap record; detailed basis was not present in the prior checkpoint.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-2026-12-06-043623-01",
-            "scope": "Wave04 coordinator communication",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "HEARTBEAT_GAP",
-            "reason": "Checkpoint publication exceeded the 180-second interval while reviewing the S089 destination race, recording the delivered correction and refreshing main; this is a reporting gap only, with worker source work continuing.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "Checkpoint publication exceeded the 180-second interval while reviewing the S089 destination race, recording the delivered correction and refreshing main; this is a reporting gap only, with worker source work continuing.",
             "started_at": "2026-12-06T04:36:23+02:00",
             "ended_at": "2026-12-06T04:41:16+02:00",
             "observed_at": "2026-12-06T04:41:16+02:00",
-            "evidence_ref": "prior Wave04 checkpoint commit 9b3faaf; S089 follow-up commit 23bc0a2"
+            "basis": "Historical reporting-gap record; detailed basis was not present in the prior checkpoint.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-2026-12-06-044116-01",
-            "scope": "Wave04 coordinator communication",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "HEARTBEAT_GAP",
-            "reason": "The coordinator heartbeat exceeded 180 seconds while authoring the S087 report-bound KPI draft and preparing the S089 native no-replace path reservation. Source work continued; this records the reporting delay only.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "The coordinator heartbeat exceeded 180 seconds while authoring the S087 report-bound KPI draft and preparing the S089 native no-replace path reservation. Source work continued; this records the reporting delay only.",
             "started_at": "2026-12-06T04:41:16+02:00",
             "ended_at": "2026-12-06T04:49:24+02:00",
             "observed_at": "2026-12-06T04:49:24+02:00",
-            "evidence_ref": "prior Wave04 checkpoint 2938ca5; local S087 source/test draft"
+            "basis": "Historical reporting-gap record; detailed basis was not present in the prior checkpoint.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-2026-12-06-044924-01",
-            "scope": "Wave04 coordinator communication",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "HEARTBEAT_GAP",
-            "reason": "Checkpoint publication exceeded 180 seconds while completing S087 source review and retrying a GitHub telemetry update after an internal tool failure; worker activity continued.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "Checkpoint publication exceeded 180 seconds while completing S087 source review and retrying a GitHub telemetry update after an internal tool failure; worker activity continued.",
             "started_at": "2026-12-06T04:49:24+02:00",
             "ended_at": "2026-12-06T04:53:33+02:00",
             "observed_at": "2026-12-06T04:53:33+02:00",
-            "evidence_ref": "prior checkpoint d19bbe97; local S087 commit d73e99b"
+            "basis": "Historical reporting-gap record; detailed basis was not present in the prior checkpoint.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-GAP-20261206-051039",
-            "scope": "Wave04 coordinator checkpoint and issue #41 polling",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "CONFIRMED_COMMUNICATION_GAP",
-            "reason": "Heartbeat at 05:07:39+02 was not followed within 180 seconds while the manager session was suspended; code activity and ownership are not inferred from this gap.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "Heartbeat at 05:07:39+02 was not followed within 180 seconds while the manager session was suspended; code activity and ownership are not inferred from this gap.",
             "started_at": "2026-12-06T05:10:39+02:00",
             "ended_at": "2026-12-06T05:18:16+02:00",
             "observed_at": "2026-12-06T05:18:16+02:00",
-            "evidence_ref": "Issue #41 polled through comment 7450522421; main heartbeat published at commit to follow, based on fresh main a6bfe0ec1822204110efeb1a757439d2d528538e."
+            "basis": "Historical reporting-gap record; detailed basis was not present in the prior checkpoint.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-GAP-20261206-052116",
-            "scope": "Wave04 coordinator checkpoint and issue #41 polling",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "CONFIRMED_COMMUNICATION_GAP",
-            "reason": "The 05:18:16+02 heartbeat was not followed within 180 seconds while source review work continued; coding activity and ownership are not inferred from the gap.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "The 05:18:16+02 heartbeat was not followed within 180 seconds while source review work continued; coding activity and ownership are not inferred from the gap.",
             "started_at": "2026-12-06T05:21:16+02:00",
             "ended_at": "2026-12-06T05:32:08+02:00",
             "observed_at": "2026-12-06T05:32:08+02:00",
-            "evidence_ref": "Latest main and both checkpoints read; issue #41 polled through 7450522421; publishing fresh checkpoint on 0be91276682574ab46295e53e0894b9798136241."
+            "basis": "Historical reporting-gap record; detailed basis was not present in the prior checkpoint.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-GAP-20261206-054837",
-            "scope": "Wave04 coordinator checkpoint and issue #41 polling",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "CONFIRMED_COMMUNICATION_GAP",
-            "reason": "The 05:48:37+02 checkpoint was not followed within 180 seconds while the manager session was suspended; this records a communication gap only, not coding status or path release.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "The 05:48:37+02 checkpoint was not followed within 180 seconds while the manager session was suspended; this records a communication gap only, not coding status or path release.",
             "started_at": "2026-12-06T05:48:37+02:00",
             "ended_at": "2026-12-06T05:52:37+02:00",
             "observed_at": "2026-12-06T05:52:37+02:00",
-            "duration_seconds": 240,
-            "evidence_ref": "Fresh main 71d95335 and both team checkpoints reviewed; issue #41 polled through 7451029420 and Wave04 replied at 7451046765."
+            "basis": "Historical reporting-gap record; detailed basis was not present in the prior checkpoint.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-GAP-20261206-055732",
-            "scope": "Wave04 coordinator checkpoint and issue #41 polling",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "CONFIRMED_COMMUNICATION_GAP",
-            "reason": "The 05:57:32+02 checkpoint was not followed within 180 seconds while reviewing workers and the newer Wave03 checkpoint; this records reporting delay only, not code status or path release.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "The 05:57:32+02 checkpoint was not followed within 180 seconds while reviewing workers and the newer Wave03 checkpoint; this records reporting delay only, not code status or path release.",
             "started_at": "2026-12-06T05:57:32+02:00",
             "ended_at": "2026-12-06T06:02:18+02:00",
             "observed_at": "2026-12-06T06:02:18+02:00",
-            "duration_seconds": 286,
-            "evidence_ref": "Fresh main 5cf77b85, both team reports and issue #41 reread; S085 and S088 local source reviews completed."
+            "basis": "Historical reporting-gap record; detailed basis was not present in the prior checkpoint.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-GAP-20261206-060510",
-            "scope": "Wave04 coordinator checkpoint and issue #41 polling",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "CONFIRMED_COMMUNICATION_GAP",
-            "reason": "The 06:05:10+02 checkpoint was not followed within 180 seconds while the manager revised S087 source/tests; this records reporting delay only, not code status or path release.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "The 06:05:10+02 checkpoint was not followed within 180 seconds while the manager revised S087 source/tests; this records reporting delay only, not code status or path release.",
             "started_at": "2026-12-06T06:05:10+02:00",
             "ended_at": "2026-12-06T06:08:40+02:00",
             "observed_at": "2026-12-06T06:08:40+02:00",
-            "duration_seconds": 210,
-            "evidence_ref": "Fresh main 0206bc41, both team checkpoints and issue #41 reread; no product tests/build/analyzer/formatter run. A git diff --check was invoked once during local inspection and returned no output."
+            "basis": "Historical reporting-gap record; detailed basis was not present in the prior checkpoint.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-GAP-20261206-060915",
-            "scope": "Wave04 coordinator checkpoint and issue #41 polling",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "CONFIRMED_COMMUNICATION_GAP",
-            "reason": "The 06:09:15+02 checkpoint was not followed within 180 seconds while adapting S087 from the local aggregate plan contract to the Wave03 report-result API; records reporting delay only, not code status or path release.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "The 06:09:15+02 checkpoint was not followed within 180 seconds while adapting S087 from the local aggregate plan contract to the Wave03 report-result API; records reporting delay only, not code status or path release.",
             "started_at": "2026-12-06T06:09:15+02:00",
             "ended_at": "2026-12-06T06:13:27+02:00",
             "observed_at": "2026-12-06T06:13:27+02:00",
-            "duration_seconds": 252,
-            "evidence_ref": "Fresh main f1b23328, both team checkpoints and issue #41 read; registry still lacks S083 delivery; product tests were not run."
+            "basis": "Historical reporting-gap record; detailed basis was not present in the prior checkpoint.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-GAP-20261206-061351",
-            "scope": "Wave04 coordinator checkpoint and issue #41 polling",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "CONFIRMED_COMMUNICATION_GAP",
-            "reason": "The 06:13:51+02 checkpoint was not followed within 180 seconds while the manager completed S087 source/test review and refreshed the latest main/issue state; records reporting delay only, not code status or path release.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "The 06:13:51+02 checkpoint was not followed within 180 seconds while the manager completed S087 source/test review and refreshed the latest main/issue state; records reporting delay only, not code status or path release.",
             "started_at": "2026-12-06T06:13:51+02:00",
             "ended_at": "2026-12-06T06:17:17+02:00",
             "observed_at": "2026-12-06T06:17:17+02:00",
-            "duration_seconds": 206,
-            "evidence_ref": "Fresh main 9c0f88df, both team checkpoints and issue #41 read; Wave03 registry has no S083 delivery event."
+            "basis": "Historical reporting-gap record; detailed basis was not present in the prior checkpoint.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-GAP-20261206-061717",
-            "scope": "Wave04 coordinator checkpoint and issue #41 polling",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "CONFIRMED_COMMUNICATION_GAP",
-            "reason": "The prior checkpoint at 06:17:17+02 was not followed within the 180-second D-PAR-005 interval while the manager resumed the workspace and reread updated mission, directives and issue #41; records reporting delay only, not coding cessation or ownership release.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "The prior checkpoint at 06:17:17+02 was not followed within the 180-second D-PAR-005 interval while the manager resumed the workspace and reread updated mission, directives and issue #41; records reporting delay only, not coding cessation or ownership release.",
             "started_at": "2026-12-06T06:17:17+02:00",
             "ended_at": "2026-12-06T06:21:15+02:00",
             "observed_at": "2026-12-06T06:21:15+02:00",
-            "duration_seconds": 238,
-            "evidence_ref": "Current main 5a5840afa82057fbc4671dc4da569eb16c8c6537; latest directives blob a89833860afe4cb31a3d0b30c6ff70d19daa353d; runtime status running."
+            "basis": "Historical reporting-gap record; detailed basis was not present in the prior checkpoint.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-GAP-20261206-062115",
-            "scope": "Wave04 coordinator checkpoint and issue #41 polling",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "CONFIRMED_COMMUNICATION_GAP",
-            "reason": "The checkpoint at 06:21:15+02 was not refreshed within 180 seconds while the manager read fresh team reports, registry, stage criteria and prepared exact follow-up reservations. Reporting delay only; it does not indicate coding cessation or release ownership.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "The checkpoint at 06:21:15+02 was not refreshed within 180 seconds while the manager read fresh team reports, registry, stage criteria and prepared exact follow-up reservations. Reporting delay only; it does not indicate coding cessation or release ownership.",
             "started_at": "2026-12-06T06:21:15+02:00",
             "ended_at": "2026-12-06T06:25:20+02:00",
             "observed_at": "2026-12-06T06:27:26+02:00",
-            "duration_seconds": 245,
-            "evidence_ref": "Fresh main 55e99988; registry rev24 event24; Wave03 replies 7451491905/7451492786; Wave04 response 7451505400."
+            "basis": "Historical reporting-gap record; detailed basis was not present in the prior checkpoint.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-GAP-20261206-062520",
-            "scope": "Wave04 coordinator checkpoint and issue #41 polling",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "CONFIRMED_COMMUNICATION_GAP",
-            "reason": "Checkpoint commit based on main 55e99988 was rejected as non-fast-forward; manager refetched main and rechecked current Wave03 claims and issue #41 before safely rebasing the Wave04-owned checkpoint update. Reporting delay only, no code stop or ownership release.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "Checkpoint commit based on main 55e99988 was rejected as non-fast-forward; manager refetched main and rechecked current Wave03 claims and issue #41 before safely rebasing the Wave04-owned checkpoint update. Reporting delay only, no code stop or ownership release.",
             "started_at": "2026-12-06T06:25:20+02:00",
             "ended_at": "2026-12-06T06:29:59+02:00",
             "observed_at": "2026-12-06T06:29:59+02:00",
-            "duration_seconds": 279,
-            "evidence_ref": "Push rejection on checkpoint commit fb9799fe; fresh main 12cdc106; claims disjoint; issue #41 request 7451528583 escalated via 7451544770."
+            "basis": "Historical reporting-gap record; detailed basis was not present in the prior checkpoint.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-GAP-20261206-064615",
-            "scope": "Wave04 coordinator checkpoint and issue #41 polling",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "CONFIRMED_COMMUNICATION_GAP",
-            "reason": "The checkpoint at 06:46:15+02 was not refreshed within 180 seconds while the manager reviewed the S084 builder/runtime integration boundary and prepared the exact Wave03-owned page handoff. Records reporting delay only; no coding stop or ownership release.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "The checkpoint at 06:46:15+02 was not refreshed within 180 seconds while the manager reviewed the S084 builder/runtime integration boundary and prepared the exact Wave03-owned page handoff. Records reporting delay only; no coding stop or ownership release.",
             "started_at": "2026-12-06T06:46:15+02:00",
             "ended_at": "2026-12-06T06:49:32+02:00",
             "observed_at": "2026-12-06T06:49:32+02:00",
-            "duration_seconds": 197,
-            "evidence_ref": "Source review found extension_details_page drops rows/filters; request recorded in issue #41 comment 7451795908; current main 1ee24c6e."
+            "basis": "Historical reporting-gap record; detailed basis was not present in the prior checkpoint.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-GAP-20261206-065820",
-            "scope": "Wave04 coordinator communication",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "D-PAR-005 heartbeat gap",
-            "reason": "Successful checkpoint landed after the 180-second maximum while source review and coordination replies were being processed; no coding stop or ownership release inferred.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "Successful checkpoint landed after the 180-second maximum while source review and coordination replies were being processed; no coding stop or ownership release inferred.",
             "started_at": "2026-12-06T06:58:20+02:00",
             "ended_at": "2026-12-06T06:59:07+02:00",
             "observed_at": "2026-12-06T07:01:22+02:00",
-            "evidence": "Previous heartbeat 645f9efd at 06:55:20+02; next successful checkpoint 66865dfe committed at 06:59:07+02. No coding stop or ownership release inferred."
+            "basis": "Previous heartbeat 645f9efd at 06:55:20+02; next successful checkpoint 66865dfe committed at 06:59:07+02. No coding stop or ownership release inferred.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-GAP-20261206-074352",
-            "scope": "Wave04 coordinator communication",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "D-PAR-005 heartbeat gap",
-            "reason": "Coordinator exceeded the 180-second heartbeat by 1m39s while reviewing cross-platform S089 sources and receiving concurrent worker deliveries. No coding stop or ownership release inferred.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "Coordinator exceeded the 180-second heartbeat by 1m39s while reviewing cross-platform S089 sources and receiving concurrent worker deliveries. No coding stop or ownership release inferred.",
             "started_at": "2026-12-06T07:43:52+02:00",
             "ended_at": "2026-12-06T07:45:31+02:00",
             "observed_at": "2026-12-06T07:45:31+02:00",
-            "evidence": "Previous successful checkpoint 8af951f6 at 07:40:52+02; next checkpoint records worker deliveries and path reservations."
+            "basis": "Previous successful checkpoint 8af951f6 at 07:40:52+02; next checkpoint records worker deliveries and path reservations.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-GAP-20261206-074945",
-            "scope": "Wave04 coordinator communication",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "D-PAR-005 heartbeat gap",
-            "reason": "Coordinator exceeded the 180-second maximum while reviewing/integrating S089 and resolving two non-fast-forward telemetry push races with fresh-main rechecks; no coding stop or ownership release inferred.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "Coordinator exceeded the 180-second maximum while reviewing/integrating S089 and resolving two non-fast-forward telemetry push races with fresh-main rechecks; no coding stop or ownership release inferred.",
             "started_at": "2026-12-06T07:49:45+02:00",
             "ended_at": "2026-12-06T07:51:15+02:00",
             "observed_at": "2026-12-06T07:51:15+02:00",
-            "evidence": "Last successful checkpoint 4cafeca5 at 07:46:45+02; non-force push attempts were rejected as main advanced through 2a08b4f2; next successful checkpoint follows this fresh-main rebase."
+            "basis": "Last successful checkpoint 4cafeca5 at 07:46:45+02; non-force push attempts were rejected as main advanced through 2a08b4f2; next successful checkpoint follows this fresh-main rebase.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-GAP-20261206-075806",
-            "scope": "Wave04 coordinator communication",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "D-PAR-005 heartbeat gap",
-            "reason": "Coordinator exceeded the 180-second heartbeat while resolving a second non-fast-forward push race and rechecking latest Wave03 page handoff; no coding stop or ownership release inferred.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "Coordinator exceeded the 180-second heartbeat while resolving a second non-fast-forward push race and rechecking latest Wave03 page handoff; no coding stop or ownership release inferred.",
             "started_at": "2026-12-06T07:58:06+02:00",
             "ended_at": "2026-12-06T07:59:59+02:00",
             "observed_at": "2026-12-06T07:59:59+02:00",
-            "evidence": "Previous successful checkpoint 61137dfb at 07:55:06+02; remote main advanced to 3175addc with Wave03 page handoff update; this successful checkpoint records fresh base and reservation."
+            "basis": "Previous successful checkpoint 61137dfb at 07:55:06+02; remote main advanced to 3175addc with Wave03 page handoff update; this successful checkpoint records fresh base and reservation.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-GAP-20261206-080635",
-            "scope": "Wave04 coordinator three-minute checkpoint/inbox cycle",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "COMMUNICATION_GAP",
-            "reason": "Observed after previous checkpoint at 08:03:35+02 exceeded the D-PAR-005 180-second interval; current read/response/checkpoint resumes at 08:07:53+02. This records a cadence interruption only; it does not imply coding stopped or release any path.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "Observed after previous checkpoint at 08:03:35+02 exceeded the D-PAR-005 180-second interval; current read/response/checkpoint resumes at 08:07:53+02. This records a cadence interruption only; it does not imply coding stopped or release any path.",
             "started_at": "2026-12-06T08:06:36+02:00",
             "ended_at": "2026-12-06T08:12:04+02:00",
             "observed_at": "2026-12-06T08:12:04+02:00",
-            "evidence": "Previous successful checkpoint 08:03:35+02; fresh main, both reports, registry revision 24, directives SHA a8983386, issue #41, and both page/metadata claims rechecked; checkpoint push is being retried safely."
+            "basis": "Previous successful checkpoint 08:03:35+02; fresh main, both reports, registry revision 24, directives SHA a8983386, issue #41, and both page/metadata claims rechecked; checkpoint push is being retried safely.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-GAP-20261206-081505",
-            "scope": "Wave04 coordinator three-minute checkpoint/inbox cycle",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "COMMUNICATION_GAP",
-            "reason": "Observed after successful checkpoint at 08:12:04+02 exceeded D-PAR-005 180-second interval while reconciling ownership discrepancy on fresh main. No path edits occurred before the exact RELEASED path claim was reconfirmed; no work cessation or release is implied.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "Observed after successful checkpoint at 08:12:04+02 exceeded D-PAR-005 180-second interval while reconciling ownership discrepancy on fresh main. No path edits occurred before the exact RELEASED path claim was reconfirmed; no work cessation or release is implied.",
             "started_at": "2026-12-06T08:15:05+02:00",
             "ended_at": "2026-12-06T08:25:19+02:00",
             "observed_at": "2026-12-06T08:25:19+02:00",
-            "evidence": "Previous successful checkpoint 08:12:04+02; fresh main 8b49305b, both reports, registry revision 24, directives a8983386 and issue #41 read before current checkpoint. S085 test reservation and S087 transfer recorded."
+            "basis": "Previous successful checkpoint 08:12:04+02; fresh main 8b49305b, both reports, registry revision 24, directives a8983386 and issue #41 read before current checkpoint. S085 test reservation and S087 transfer recorded.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-GAP-20261206-082820",
-            "scope": "Wave04 coordinator three-minute checkpoint/inbox cycle",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "COMMUNICATION_GAP",
-            "reason": "Observed just beyond D-PAR-005 maximum three-minute cadence while reviewing code and following up worker status; no coding stop or path release implied.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "Observed just beyond D-PAR-005 maximum three-minute cadence while reviewing code and following up worker status; no coding stop or path release implied.",
             "started_at": "2026-12-06T08:28:20+02:00",
             "ended_at": "2026-12-06T08:34:15+02:00",
             "observed_at": "2026-12-06T08:34:15+02:00",
-            "evidence": "Fresh main aee3805b, both reports, registry revision 24, directive SHA a8983386 and issue #41 reread; checkpoint will be published."
+            "basis": "Fresh main aee3805b, both reports, registry revision 24, directive SHA a8983386 and issue #41 reread; checkpoint will be published.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-GAP-20261206-083124",
-            "scope": "Wave04 coordinator three-minute checkpoint/inbox cycle",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "COMMUNICATION_GAP",
-            "reason": "Previous successful checkpoint 08:28:23+02 exceeded D-PAR-005 three-minute cadence while reviewing source deliveries and reconciling concurrent main updates; coding status remained active.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "Previous successful checkpoint 08:28:23+02 exceeded D-PAR-005 three-minute cadence while reviewing source deliveries and reconciling concurrent main updates; coding status remained active.",
             "started_at": "2026-12-06T08:31:24+02:00",
             "ended_at": "2026-12-06T08:37:23+02:00",
             "observed_at": "2026-12-06T08:37:23+02:00",
-            "evidence": "Fresh main 8fdf5a0f, both reports, registry revision 24, directive SHA a8983386 and issue #41 read before this checkpoint."
+            "basis": "Fresh main 8fdf5a0f, both reports, registry revision 24, directive SHA a8983386 and issue #41 read before this checkpoint.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-GAP-20261206-083716",
-            "scope": "Wave04 coordinator three-minute heartbeat",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "COMMUNICATION_GAP",
-            "reason": "Previous successful checkpoint 08:34:15+02 exceeded 180-second D-PAR-005 limit while coordinating worker deliveries and code review; work continued.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "Previous successful checkpoint 08:34:15+02 exceeded 180-second D-PAR-005 limit while coordinating worker deliveries and code review; work continued.",
             "started_at": "2026-12-06T08:37:16+02:00",
             "ended_at": "2026-12-06T08:40:32+02:00",
             "observed_at": "2026-12-06T08:40:32+02:00",
-            "evidence": "Fresh main a080e5e0, both reports, registry revision 24, directive SHA a8983386 and issue #41 re-read after non-fast-forward races; checkpoint now published with the retained exact-path ownership transfer."
+            "basis": "Fresh main a080e5e0, both reports, registry revision 24, directive SHA a8983386 and issue #41 re-read after non-fast-forward races; checkpoint now published with the retained exact-path ownership transfer.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-GAP-20261206-084332",
-            "scope": "Wave04 coordinator three-minute checkpoint/inbox cycle",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "COMMUNICATION_GAP",
-            "reason": "Previous successful checkpoint at 08:40:32+02 exceeded the D-PAR-005 180-second interval while the manager handled fresh-main synchronization, D-PAR-006 acknowledgement and exact path-claim reconciliation; coding did not stop.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "Previous successful checkpoint at 08:40:32+02 exceeded the D-PAR-005 180-second interval while the manager handled fresh-main synchronization, D-PAR-006 acknowledgement and exact path-claim reconciliation; coding did not stop.",
             "started_at": "2026-12-06T08:43:32+02:00",
             "ended_at": "2026-12-06T08:57:47+02:00",
             "observed_at": "2026-12-06T08:59:06+02:00",
-            "evidence": "Current report reconciled from valid local checkpoint and fresh main 373e3e34; D-PAR-006 ACK at issue #41 comment 7453177344. Successful valid-checkpoint push c206dca0 observed at 08:57:47 Beirut."
+            "basis": "Current report reconciled from valid local checkpoint and fresh main 373e3e34; D-PAR-006 ACK at issue #41 comment 7453177344. Successful valid-checkpoint push c206dca0 observed at 08:57:47 Beirut.",
+            "evidence_refs": []
           },
           {
             "id": "W04-COMMS-GAP-20261206-090206",
-            "scope": "Wave04 coordinator three-minute checkpoint/inbox cycle",
+            "scope": "REPORTING",
+            "stage_ids": [],
             "category": "COMMUNICATION_GAP",
-            "reason": "Previous successful checkpoint at 08:59:06+02 exceeded D-PAR-005 180-second cadence while reviewing worker preflights and reconciling the S072 interface dependency; coding remained active.",
+            "reason_ar": "تأخر تحديث التقرير أو فحص صندوق التنسيق؛ تُسجل كفجوة إبلاغ فقط ولا تدل وحدها على توقف العمل أو تحرير المسارات.",
+            "reason_en": "Previous successful checkpoint at 08:59:06+02 exceeded D-PAR-005 180-second cadence while reviewing worker preflights and reconciling the S072 interface dependency; coding remained active.",
             "started_at": "2026-12-06T09:02:06+02:00",
+            "ended_at": "2026-12-06T09:11:48+02:00",
+            "observed_at": "2026-12-06T09:27:32+02:00",
+            "basis": "Fresh main 0a70ad23; Wave03 checkpoint 09:01:20; registry revision 24; directives SHA 1c5cad10; issue #41 read. Closed at verified successful checkpoint push d2d80cae7a70dee7dc2ed925fba7ae0d512a500c (commit time 09:11:48+02).",
+            "evidence_refs": [
+              "d2d80cae7a70dee7dc2ed925fba7ae0d512a500c"
+            ]
+          },
+          {
+            "id": "W04-COMMS-GAP-20261206-091405",
+            "scope": "REPORTING",
+            "stage_ids": [],
+            "category": "COMMUNICATION_GAP",
+            "reason_ar": "لم يُنشر checkpoint خلال مهلة 180 ثانية بعد تحديث 09:11:05؛ السبب التفصيلي للفترة السابقة غير موثق. تُسجل فجوة إبلاغ فقط.",
+            "reason_en": "Checkpoint exceeded the 180-second interval; the detailed cause of the earlier interval is not verified. Reporting gap only.",
+            "started_at": "2026-12-06T09:14:05+02:00",
             "ended_at": null,
-            "observed_at": "2026-12-06T09:11:05+02:00",
-            "evidence": "Fresh main 0a70ad23; Wave03 checkpoint 09:01:20; registry revision 24; directives SHA 1c5cad10; issue #41 read."
+            "observed_at": "2026-12-06T09:32:09+02:00",
+            "basis": "Previous team04 checkpoint updated_at 09:11:05+02; current observation c1a7eab65abef4ff5676ef6f11e4b8db99a3049a; cadence gap remains open until a successful checkpoint publication.",
+            "evidence_refs": [
+              "c1a7eab65abef4ff5676ef6f11e4b8db99a3049a",
+              "4ffde1bcd976c53bfb7995af3f3e06b89750d26a"
+            ]
           }
         ],
         "test_source_inventory": {
@@ -26349,7 +26453,8 @@
               "packages/ventio_core/lib/src/extension_bundle.dart",
               "packages/ventio_core/test/stage085_report_metadata_test.dart"
             ],
-            "state": "ACTIVE"
+            "state": "RELEASED",
+            "reason": "Local draft received; independent review identified required corrections. Same writer continues under fresh follow-up task."
           },
           {
             "task_id": "W04-S072-TX-PORT-IMPL-083",
@@ -26369,6 +26474,27 @@
             ],
             "state": "ACTIVE",
             "reason": "D-PAR-006 bounded backward integration. Fresh Wave03/Wave04 claims show no conflict; Wave03 explicitly confirms no active claim in issue #41 comment 7453403650. Add only the executor-scoped S072 action declaration to LocalRecordOperationsPort so its transaction callback can invoke Wave04 LocalRecordRepository implementation."
+          },
+          {
+            "task_id": "W04-S085-RUNTIME-BRIDGE-093",
+            "stage_id": "085",
+            "paths": [
+              "packages/ventio_native_client/lib/src/platform/applications/local_sample_report_service.dart",
+              "packages/ventio_native_client/test/records/stage085_custom_report_runtime_test.dart"
+            ],
+            "state": "ACTIVE",
+            "basis": "Fresh main c1a7eab6 and Wave03 checkpoint at 09:15:04 mark local_sample_report_service.dart RELEASED; stage-specific test path has no overlapping claim."
+          },
+          {
+            "task_id": "W04-S085-META-HARDEN-FIX-095",
+            "stage_id": "085",
+            "paths": [
+              "packages/ventio_core/lib/src/report_metadata.dart",
+              "packages/ventio_core/lib/src/extension_bundle.dart",
+              "packages/ventio_core/test/stage085_report_metadata_test.dart"
+            ],
+            "state": "ACTIVE",
+            "reason": "Fresh follow-up for same single writer after review found explicit v2 compatibility, relationship binding, and denied-source regression gaps."
           }
         ],
         "shared_path_handoffs": [
@@ -26549,10 +26675,204 @@
             "next_action": "Coordinator review, request Wave03 identity allowlist integration; preserve local_record_repository claim until explicit Lead decision."
           }
         ],
+        "task_time_history": {
+          "S095-DETAIL-UI-003-FU-001": {
+            "stage_id": "095",
+            "task_id": "W04-S095-DETAIL-UI-003-FU-001",
+            "agent_id": "/root/w04_preflight_s095",
+            "started_at": "2026-12-06T03:34:48+02:00",
+            "ended_at": "2026-12-06T03:41:05+02:00",
+            "duration_seconds": 377
+          },
+          "S086-HARDEN-003": {
+            "stage_id": "086",
+            "task_id": "W04-S086-HARDEN-003",
+            "agent_id": "/root/w04_preflight_s098",
+            "started_at": "2026-12-06T03:36:38+02:00",
+            "ended_at": "2026-12-06T03:41:08+02:00",
+            "duration_seconds": 270
+          },
+          "S086-RESULT-BIND-007": {
+            "stage_id": "086",
+            "task_id": "W04-S086-RESULT-BIND-007",
+            "agent_id": "/root/w04_preflight_s098",
+            "started_at": "2026-12-06T04:28:57+02:00",
+            "ended_at": "2026-12-06T04:33:08+02:00",
+            "duration_seconds": 251
+          },
+          "S089-ATOMIC-PUBLISH-004": {
+            "stage_id": "089",
+            "task_id": "W04-S089-ATOMIC-PUBLISH-004",
+            "agent_id": "/root/w04_preflight_reports",
+            "started_at": "2026-12-06T04:23:07+02:00",
+            "ended_at": "2026-12-06T04:29:51+02:00",
+            "duration_seconds": 404
+          },
+          "S089-DESTINATION-GUARD-005": {
+            "stage_id": "089",
+            "task_id": "W04-S089-DESTINATION-GUARD-005",
+            "agent_id": "/root/w04_preflight_reports",
+            "started_at": "2026-12-06T04:32:02+02:00",
+            "ended_at": "2026-12-06T04:36:04+02:00",
+            "duration_seconds": 242
+          },
+          "S089-NO-REPLACE-REVIEW-006": {
+            "stage_id": "089",
+            "task_id": "W04-S089-NO-REPLACE-REVIEW-006",
+            "agent_id": "/root/w04_preflight_reports",
+            "started_at": "2026-12-06T04:37:36+02:00",
+            "ended_at": "2026-12-06T04:39:17+02:00",
+            "duration_seconds": 101
+          },
+          "S095-ADD-DENIAL-008": {
+            "stage_id": "095",
+            "task_id": "W04-S095-ADD-DENIAL-008",
+            "agent_id": "/root/w04_preflight_s095",
+            "started_at": "2026-12-06T04:55:05+02:00",
+            "ended_at": "2026-12-06T04:55:54+02:00",
+            "duration_seconds": 49
+          },
+          "S089-WIN-NOREPLACE-008": {
+            "stage_id": "089",
+            "task_id": "W04-S089-WIN-NOREPLACE-008",
+            "agent_id": "/root/w04_preflight_reports",
+            "started_at": "2026-12-06T04:49:40+02:00",
+            "ended_at": "2026-12-06T05:02:43+02:00",
+            "duration_seconds": 783
+          },
+          "S089-WIN-HEADER-010": {
+            "stage_id": "089",
+            "task_id": "W04-S089-WIN-HEADER-010",
+            "agent_id": "/root/w04_preflight_reports",
+            "started_at": "2026-12-06T05:05:29+02:00",
+            "ended_at": "2026-12-06T05:06:32+02:00",
+            "duration_seconds": 63
+          },
+          "S098-GRANT-BOUNDARIES-020": {
+            "stage_id": "098",
+            "task_id": "W04-S098-GRANT-BOUNDARIES-020",
+            "agent_id": "/root/w04_preflight_s098",
+            "started_at": "2026-12-06T06:31:48+02:00",
+            "ended_at": "2026-12-06T06:38:37+02:00",
+            "duration_seconds": 409
+          },
+          "S095-PERSIST-ADAPTER-019": {
+            "stage_id": "095",
+            "task_id": "W04-S095-PERSIST-ADAPTER-019",
+            "agent_id": "/root/w04_preflight_s095",
+            "started_at": "2026-12-06T06:31:45+02:00",
+            "ended_at": "2026-12-06T06:39:49+02:00",
+            "duration_seconds": 484
+          },
+          "S084-FRESHMAIN-INTEGRATION-018": {
+            "stage_id": "084",
+            "task_id": "W04-S084-FRESHMAIN-INTEGRATION-018",
+            "agent_id": "/root/w04_preflight_reports",
+            "started_at": "2026-12-06T06:31:37+02:00",
+            "ended_at": "2026-12-06T06:43:28+02:00",
+            "duration_seconds": 711
+          },
+          "W04-S084-PAGE-REVIEW-058": {
+            "stage_id": "084",
+            "task_id": "W04-S084-PAGE-REVIEW-058",
+            "agent_id": "/root",
+            "started_at": "2026-12-06T08:01:22+02:00",
+            "ended_at": "2026-12-06T08:10:20+02:00",
+            "duration_seconds": 538
+          },
+          "W04-S084-PAGE-REVIEW-062": {
+            "stage_id": "084",
+            "task_id": "W04-S084-PAGE-REVIEW-062",
+            "agent_id": "/root/w04_preflight_s095",
+            "started_at": "2026-12-06T08:04:35+02:00",
+            "ended_at": "2026-12-06T08:08:28+02:00",
+            "duration_seconds": 233
+          },
+          "W04-S095-PANEL-REVIEW-063": {
+            "stage_id": "095",
+            "task_id": "W04-S095-PANEL-REVIEW-063",
+            "agent_id": "/root/w04_preflight_reports",
+            "started_at": "2026-12-06T08:04:37+02:00",
+            "ended_at": "2026-12-06T08:06:39+02:00",
+            "duration_seconds": 122
+          },
+          "W04-S087-REVIEW-067": {
+            "stage_id": "087",
+            "task_id": "W04-S087-REVIEW-067",
+            "agent_id": "/root/w04_preflight_s098",
+            "started_at": "2026-12-06T08:13:10+02:00",
+            "ended_at": "2026-12-06T08:14:48+02:00",
+            "duration_seconds": 98
+          },
+          "W04-S086-REVIEW-066": {
+            "stage_id": "086",
+            "task_id": "W04-S086-REVIEW-066",
+            "agent_id": "/root/w04_preflight_s095",
+            "started_at": "2026-12-06T08:13:07+02:00",
+            "ended_at": "2026-12-06T08:16:42+02:00",
+            "duration_seconds": 215
+          },
+          "W04-S085-METADATA-HANDOFF-064": {
+            "stage_id": "085",
+            "task_id": "W04-S085-METADATA-HANDOFF-064",
+            "agent_id": "/root/w04_preflight_reports",
+            "started_at": "2026-12-06T08:14:40+02:00",
+            "ended_at": "2026-12-06T08:23:11+02:00",
+            "duration_seconds": 511
+          },
+          "W04-S084-REVIEW-FOLLOWUP-065": {
+            "stage_id": "084",
+            "task_id": "W04-S084-REVIEW-FOLLOWUP-065",
+            "agent_id": "/root",
+            "started_at": "2026-12-06T08:18:39+02:00",
+            "ended_at": "2026-12-06T08:19:46+02:00",
+            "duration_seconds": 67
+          },
+          "W04-S088-DASHBOARD-REVIEW-073": {
+            "stage_id": "088",
+            "task_id": "W04-S088-DASHBOARD-REVIEW-073",
+            "agent_id": "/root",
+            "started_at": "2026-12-06T08:28:23+02:00",
+            "ended_at": "2026-12-06T08:32:18+02:00",
+            "duration_seconds": 235
+          },
+          "W04-S085-METADATA-TEST-071": {
+            "stage_id": "085",
+            "task_id": "W04-S085-METADATA-TEST-071",
+            "agent_id": "/root/w04_preflight_reports",
+            "started_at": "2026-12-06T08:26:23+02:00",
+            "ended_at": "2026-12-06T08:31:09+02:00",
+            "duration_seconds": 286
+          },
+          "W04-S095-MODERATOR-TEST-074": {
+            "stage_id": "095",
+            "task_id": "W04-S095-MODERATOR-TEST-074",
+            "agent_id": "/root/w04_preflight_s095",
+            "started_at": "2026-12-06T08:30:24+02:00",
+            "ended_at": "2026-12-06T08:32:05+02:00",
+            "duration_seconds": 101
+          },
+          "W04-S085-LOCAL-REVIEW-075": {
+            "stage_id": "085",
+            "task_id": "W04-S085-LOCAL-REVIEW-075",
+            "agent_id": "/root",
+            "started_at": "2026-12-06T08:32:18+02:00",
+            "ended_at": "2026-12-06T08:37:23+02:00",
+            "duration_seconds": 305
+          },
+          "W04-S087-RESULT-BIND-FIX-070": {
+            "stage_id": "087",
+            "task_id": "W04-S087-RESULT-BIND-FIX-070",
+            "agent_id": "/root/w04_preflight_s098",
+            "started_at": "2026-12-06T08:26:52+02:00",
+            "ended_at": "2026-12-06T08:37:05+02:00",
+            "duration_seconds": 613
+          }
+        },
         "coverage": {
           "task_ledger": "partial; normalized source with quarantined records",
-          "task_count_known": 104,
-          "task_attempts_known": 104,
+          "task_count_known": 107,
+          "task_attempts_known": 107,
           "task_total": null
         }
       },
@@ -26561,7 +26881,7 @@
     "interruptions": {
       "version": 1,
       "wave_id": "VADS-WAVE-04",
-      "as_of": "2026-12-06T09:11:05+02:00",
+      "as_of": "2026-12-06T09:32:09+02:00",
       "coverage": "PARTIAL",
       "count": 32,
       "open_count": 1,
@@ -27148,7 +27468,39 @@
           "status": "CLOSED"
         }
       ],
-      "warnings": []
+      "warnings": [
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category",
+        "interruption excluded: invalid cause category"
+      ]
     },
     "projection_warnings": [
       "task ('W04-S086-RESULT-BIND-007', 1): conflicting duplicate excluded"
@@ -27168,7 +27520,7 @@
   },
   "secondary_report_projection": {
     "status": "current",
-    "report": "d2d80cae7a70dee7dc2ed925fba7ae0d512a500c",
+    "report": "d8f81d4d393d7a46588f82206f0bf3b7646082e0",
     "error": null
   }
 }
