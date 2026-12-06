@@ -1,3 +1,5 @@
+import '../jobs/stage079_local_schedule.dart';
+
 /// Deterministic, bounded cadence and missed-run policy for local report
 /// schedules. Persistence, report authorization, export and lifecycle wiring
 /// remain owned by their respective application boundaries.
@@ -175,5 +177,53 @@ class LocalReportScheduleDecision {
       throw StateError('A skipped or inactive tick has no occurrence key.');
     }
     return '$scheduleId|${scheduled.toUtc().toIso8601String()}';
+  }
+}
+
+/// Binds the typed S093 payload to the existing authenticated, durable S079
+/// schedule store. It does not create a timer or a second queue. The supplied
+/// output formats must come from handlers actually registered with S078.
+final class Stage093ScheduledReportService {
+  Stage093ScheduledReportService({
+    required LocalScheduleService schedules,
+    required Set<String> registeredOutputFormats,
+  }) : _schedules = schedules,
+       _registeredOutputFormats = Set.unmodifiable(registeredOutputFormats);
+
+  final LocalScheduleService _schedules;
+  final Set<String> _registeredOutputFormats;
+
+  Future<String> create({
+    required Stage093ReportScheduleRequest request,
+    required String idempotencyPrefix,
+    required String timeZoneId,
+    required DateTime firstOccurrenceLocal,
+    required LocalReportMissedRunPolicy missedRunPolicy,
+    int? intervalDays,
+    int maximumOccurrences = 1,
+  }) {
+    if (!_registeredOutputFormats.contains(request.outputFormat)) {
+      throw const LocalScheduleException('SCHEDULE_REPORT_FORMAT_UNAVAILABLE');
+    }
+    final recurrence = intervalDays == null
+        ? null
+        : LocalScheduleRecurrence(
+            intervalDays: intervalDays,
+            hour: firstOccurrenceLocal.hour,
+            minute: firstOccurrenceLocal.minute,
+            maximumOccurrences: maximumOccurrences,
+          );
+    return _schedules.create(
+      jobType: stage093ReportScheduleJobType,
+      payload: request.toPayload(),
+      idempotencyPrefix: idempotencyPrefix,
+      timeZoneId: timeZoneId,
+      firstOccurrenceLocal: firstOccurrenceLocal,
+      missedRunPolicy: switch (missedRunPolicy) {
+        LocalReportMissedRunPolicy.skip => LocalMissedRunPolicy.skip,
+        LocalReportMissedRunPolicy.runOnce => LocalMissedRunPolicy.runOnce,
+      },
+      recurrence: recurrence,
+    );
   }
 }
