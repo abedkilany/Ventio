@@ -32,7 +32,7 @@ Future<void> main() async {
     () {
       final currency = CurrencyDefinition.fromJson(_usd.toJson());
       final amount = MoneyAmount.fromMajorUnits(1234.56, currency);
-      w2Equal(amount.minorUnits, BigInt.from(123456), 'Money must use integer minor units.');
+      w2Equal(amount.minorUnits.toString(), '123456', 'Money must use integer minor units.');
       w2Equal(MoneyAmount.fromJson(amount.toJson()).toJson(), amount.toJson(), 'Money export/import changed its exact amount.');
       w2Expect(CurrencyCatalog([_usd, _jpy]).require('JPY').decimalScale == 0, 'Configured zero-scale currency was lost.');
       w2Contract(() => MoneyAmount.fromMajorUnits(1.001, _usd), code: 'INVALID_CURRENCY');
@@ -54,7 +54,7 @@ Future<void> main() async {
         rate: snapshot,
         roundingMode: CurrencyRoundingMode.halfAwayFromZero,
       );
-      w2Equal(converted.converted.minorUnits, BigInt.from(431), 'Exact 4.305 conversion must round to 4.31.');
+      w2Equal(converted.converted.minorUnits.toString(), '431', 'Exact 4.305 conversion must round to 4.31.');
 
       final oneMinor = MoneyAmount.fromMajorUnits(0.01, _usd);
       final halfCentRate = _rate(coefficient: BigInt.from(50), scale: 3)
@@ -65,21 +65,21 @@ Future<void> main() async {
         rate: halfCentRate,
         roundingMode: CurrencyRoundingMode.halfAwayFromZero,
       );
-      w2Equal(positiveHalf.converted.minorUnits, BigInt.one, 'Positive half minor unit must round away from zero.');
+      w2Equal(positiveHalf.converted.minorUnits.toString(), '1', 'Positive half minor unit must round away from zero.');
       final negativeHalf = CurrencyConversionResult.convert(
         amount: MoneyAmount.fromMajorUnits(-0.01, _usd),
         targetCurrency: _eur,
         rate: halfCentRate,
         roundingMode: CurrencyRoundingMode.halfAwayFromZero,
       );
-      w2Equal(negativeHalf.converted.minorUnits, -BigInt.one, 'Negative half minor unit must round away from zero.');
+      w2Equal(negativeHalf.converted.minorUnits.toString(), '-1', 'Negative half minor unit must round away from zero.');
       final towardZero = CurrencyConversionResult.convert(
         amount: oneMinor,
         targetCurrency: _eur,
         rate: halfCentRate,
         roundingMode: CurrencyRoundingMode.towardZero,
       );
-      w2Equal(towardZero.converted.minorUnits, BigInt.zero, 'Toward-zero rounding must be explicit and deterministic.');
+      w2Equal(towardZero.converted.minorUnits.toString(), '0', 'Toward-zero rounding must be explicit and deterministic.');
     },
   );
 
@@ -104,9 +104,9 @@ Future<void> main() async {
         effectiveAt: DateTime.utc(2026, 2, 3),
         capturedAt: DateTime.utc(2026, 2, 4),
       );
-      w2Equal(old.rateCoefficient, BigInt.from(90), 'Historical transaction must resolve the older effective rate.');
-      w2Equal(newer.rateCoefficient, BigInt.from(95), 'Later transaction must resolve the newer rate.');
-      w2Equal(old.rateCoefficient, BigInt.from(90), 'A rate update must not mutate an existing snapshot.');
+      w2Equal(old.rateCoefficient.toString(), '90', 'Historical transaction must resolve the older effective rate.');
+      w2Equal(newer.rateCoefficient.toString(), '95', 'Later transaction must resolve the newer rate.');
+      w2Equal(old.rateCoefficient.toString(), '90', 'A rate update must not mutate an existing snapshot.');
       w2Contract(
         () => CurrencyRateBook(const []).resolve(
           baseCurrency: 'USD',
@@ -149,7 +149,7 @@ Future<void> main() async {
       );
       final restored = CurrencyConversionResult.fromJson(conversion.toJson());
       w2Equal(restored.toJson(), conversion.toJson(), 'Conversion import/export must preserve the posted value and rate snapshot.');
-      w2Equal(restored.converted.minorUnits, BigInt.from(943), 'Historical converted amount changed after import/export.');
+      w2Equal(restored.converted.minorUnits.toString(), '943', 'Historical converted amount changed after import/export.');
       w2Contract(
         () => CurrencyRateSnapshot.fromJson({
           ...record.snapshot(capturedAt: DateTime.utc(2026, 1, 2)).toJson(),
