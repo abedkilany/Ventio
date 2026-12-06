@@ -11,22 +11,22 @@
     "095",
     "098"
   ],
-  "updated_at": "2026-12-06T06:13:27+02:00",
+  "updated_at": "2026-12-06T06:13:51+02:00",
   "candidate": {
-    "sha": "f1b23328d6c8db16cd232a0e3e39d95a52539d65",
-    "tree": "585e87600672cefa2e2e2850a4261ec30d842793"
+    "sha": "0518e0bc05a8222b7213cb64805132cceaea5440",
+    "tree": "f7580736c04fc4cb20db020b7942c84e98025098"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-04",
     "disposition": "IMPLEMENTATION_ACTIVE",
     "base_sha": "10e0240046211fa4d487e0e1fbb9da4ea7800daa",
     "base_tree": "ac68544d3d105e1009b779bba10488997b8303f2",
-    "candidate_sha": "f1b23328d6c8db16cd232a0e3e39d95a52539d65",
-    "candidate_tree": "585e87600672cefa2e2e2850a4261ec30d842793",
+    "candidate_sha": "0518e0bc05a8222b7213cb64805132cceaea5440",
+    "candidate_tree": "f7580736c04fc4cb20db020b7942c84e98025098",
     "authorization": "D-PAR-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T06:13:27+02:00",
+    "as_of": "2026-12-06T06:13:51+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T05:52:37+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T06:13:27+02:00",
-      "latest_progress": "Fresh main f1b23328, both reports and issue #41 reread; no new cross-team inbox comments and S083 remains unregistered. S087 coordinator source/test draft now uses the S083 LocalSampleReportResult wrapper directly instead of a second query plan: validates report identity and the result’s own appliedFilters, keeps current/comparison period bounds caller-owned and distinct, and checks caller-owned CurrencyConversionResult by recomputing its immutable S082 snapshot. Tests authored/modified but NOT_RUN. No product tests/build/analyzer/formatter; prior accidental git diff --check disclosure remains.",
+      "observed_at": "2026-12-06T06:13:51+02:00",
+      "latest_progress": "Fresh main f1b23328, both reports and issue #41 reread; no new cross-team inbox comments and S083 remains unregistered. S087 coordinator source/test draft now uses the S083 LocalSampleReportResult wrapper directly instead of a second query plan: validates report identity and the result’s own appliedFilters, keeps current/comparison period bounds caller-owned and distinct, and checks caller-owned CurrencyConversionResult by recomputing its immutable S082 snapshot. Tests authored/modified but NOT_RUN. No product tests/build/analyzer/formatter; prior accidental git diff --check disclosure remains. Latest main advanced to 0518e0bc during push; refreshed the candidate/tree on the rebased checkpoint before non-force retry.",
       "task_ar": "أكيّف عقد S087 مع appliedFilters التي يعيدها كل تشغيل من S083، وأحافظ على فصل سياقي الفترة الحالية والمقارنة وإثبات تحويل العملة.",
       "assignment_at": "2026-12-06T05:52:37+02:00"
     },
@@ -176,10 +176,10 @@
     ],
     "observation_kind": "COORDINATOR_HEARTBEAT_AND_INBOX_REVIEW",
     "selected_concurrency": 4,
-    "observed_at": "2026-12-06T06:13:27+02:00",
+    "observed_at": "2026-12-06T06:13:51+02:00",
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T06:13:27+02:00",
+      "checked_at": "2026-12-06T06:13:51+02:00",
       "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451072188",
       "open_requests": [
         {
