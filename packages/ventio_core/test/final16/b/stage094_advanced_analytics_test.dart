@@ -1,0 +1,119 @@
+// S094 advanced analytics source definitions. NOT_RUN.
+import 'package:test/test.dart';
+
+import '../../../lib/src/contracts.dart';
+import '../../../lib/src/data_aggregation.dart';
+import '../../../lib/src/final16/b/stage094_advanced_analytics.dart';
+import '../../../lib/src/multiple_currencies.dart';
+
+void main() {
+  const analytics = Stage094AdvancedAnalytics();
+
+  test('pivot totals preserve empty cells and stable dimensions', () {
+    final result = analytics.pivot(
+      input: AggregateQueryResult([
+        {'region': 'east', 'period': '2026-01', 'orders': 2},
+        {'region': 'east', 'period': '2026-02', 'orders': 3},
+        {'region': 'west', 'period': '2026-02', 'orders': 4},
+      ]),
+      plan: Stage094PivotPlan(rowKey: 'region', columnKey: 'period', measure: 'orders'),
+    );
+
+    expect(result.rowValues, ['east', 'west']);
+    expect(result.columnValues, ['2026-01', '2026-02']);
+    expect(result.cells['east'], {'2026-01': 2, '2026-02': 3});
+    expect(result.cells['west'], {'2026-01': 0, '2026-02': 4});
+  });
+
+  test('pivot orders heterogeneous scalar dimensions without casting failures', () {
+    final result = analytics.pivot(
+      input: AggregateQueryResult([
+        {'region': 'west', 'period': 1, 'orders': 1},
+        {'region': false, 'period': 'later', 'orders': 1},
+        {'region': 2, 'period': true, 'orders': 1},
+      ]),
+      plan: Stage094PivotPlan(rowKey: 'region', columnKey: 'period', measure: 'orders'),
+    );
+
+    expect(result.rowValues, [false, 2, 'west']);
+    expect(result.columnValues, [true, 1, 'later']);
+  });
+
+  test('pivot rejects results beyond the canonical aggregate output bound', () {
+    final groups = List.generate(
+      maxAggregateOutputGroups + 1,
+      (index) => <String, Object?>{
+        'region': 'region_$index',
+        'period': '2026-01',
+        'orders': 1,
+      },
+    );
+
+    expect(
+      () => analytics.pivot(
+        input: AggregateQueryResult(groups),
+        plan: Stage094PivotPlan(rowKey: 'region', columnKey: 'period', measure: 'orders'),
+      ),
+      throwsA(isA<ContractError>()),
+    );
+  });
+
+  test('pivot rejects unconverted or mixed currency cells', () {
+    expect(
+      () => analytics.pivot(
+        input: AggregateQueryResult([
+          {
+            'region': 'east',
+            'period': '2026-01',
+            'revenue': MoneyAmount(currencyCode: 'USD', decimalScale: 2, minorUnits: BigInt.from(100)),
+          },
+          {
+            'region': 'east',
+            'period': '2026-02',
+            'revenue': MoneyAmount(currencyCode: 'EUR', decimalScale: 2, minorUnits: BigInt.from(100)),
+          },
+        ]),
+        plan: Stage094PivotPlan(rowKey: 'region', columnKey: 'period', measure: 'revenue'),
+      ),
+      throwsA(isA<ContractError>()),
+    );
+  });
+
+  test('period comparison emits exact difference and percent change', () {
+    final comparison = Stage094PeriodComparison.compare(
+      previous: AggregateQueryResult([{'total': 40}]),
+      current: AggregateQueryResult([{'total': 50}]),
+      measure: 'total',
+      scale: 0,
+    );
+    expect(comparison['difference'], 10);
+    expect(comparison['percentChange'], 25.0);
+  });
+
+  test('zero baseline is explicit and invalid expressions are rejected', () {
+    final comparison = Stage094PeriodComparison.compare(
+      previous: AggregateQueryResult([{'total': 0}]),
+      current: AggregateQueryResult([{'total': 4}]),
+      measure: 'total',
+      scale: 0,
+    );
+    expect(comparison.containsKey('percentChange'), isTrue);
+    expect(comparison['percentChange'], isNull);
+    expect(
+      () => Stage094PivotPlan(rowKey: 'region', columnKey: 'period', measure: 'amount + secret'),
+      throwsA(isA<ContractError>()),
+    );
+  });
+
+  test('protected dimensions cannot be selected when absent upstream', () {
+    expect(
+      () => analytics.pivot(
+        input: AggregateQueryResult([
+          {'region': 'east', 'period': '2026-01', 'orders': 2},
+        ]),
+        plan: Stage094PivotPlan(rowKey: 'region', columnKey: 'secret', measure: 'orders'),
+      ),
+      throwsA(isA<ContractError>()),
+    );
+  });
+}
