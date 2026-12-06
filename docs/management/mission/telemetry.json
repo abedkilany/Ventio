@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T06:39:06+02:00",
+  "updated_at": "2026-12-06T06:40:16+02:00",
   "candidate": {
     "sha": "9783d41e125c1fbcfc65ce6ee8764c8ed12990cf",
     "tree": "2273b85ce20ca8eefee424568cbca3cff07d5fd9"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T06:39:06+02:00",
+    "as_of": "2026-12-06T06:40:16+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T06:20:56+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T06:39:06+02:00",
-      "latest_progress": "Latest main b75e6a0a read with both checkpoints/registry revision 24 and issue #41; no Lead reply to S076/S078 decisions. A completed source review: S079 needs two known fixes plus store/schema/auth/lifecycle work. B completed S077 security review. C is reviewing the full S080 package. Reserved two native S077 auth paths for B to correct next; no code modified yet.",
+      "observed_at": "2026-12-06T06:40:16+02:00",
+      "latest_progress": "Confirmed fresh main 8c60ff8c and current directives SHA a8983386, both team reports and registry revision 24. Issue #41 remains without Lead response to S076/S078. B began the reserved S077 authorization fixes at 06:39:41; C is reviewing the S080 package after local adapter delivery; A review found concrete S079 fixes and missing integration.",
       "task_ar": "متابعة تحليل مسار إجراء S072 المعاملي في S076 وتحديد مسار مستقل لا يمس ملف Wave04 المحجوز.",
       "owned_paths": []
     },
@@ -66,18 +66,18 @@
       {
         "slot": 2,
         "id": "/root/wave03_preflight_b",
-        "status": "WAITING",
+        "status": "ACTIVE",
         "task_id": "W03-S077-APPROVAL-AUTH-HARDEN-032",
         "attempt": 1,
         "stage": "077",
-        "started_at": null,
+        "started_at": "2026-12-06T06:39:41+02:00",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T06:39:06+02:00",
+        "observed_at": "2026-12-06T06:40:16+02:00",
         "task_ar": "حُجزت ملفات repository/test لعمل تصحيحات authorization وإعادة تحقق الهدف؛ ينتظر بدء المتابعة بعد نشر claim. S077 لا يسلم قبل S076.",
-        "latest_progress": "اكتملت مراجعة source؛ واضح نقص get/events authorization وrevalidation عند decide. تُعاد ملكية ملفي native للتصحيح، ويبقى policy trust وatomic S076 transition منفصلين/غير محلولين.",
+        "latest_progress": "بدأ تنفيذ hardening S077 في worktree معزول عند 8c60ff8c. يقتصر على approval repository/tests؛ policy trust وذرية الانتقال لا تزال خارج المهمة.",
         "owned_paths": [],
         "delivery_at": null,
         "delivery_sha": null
@@ -114,8 +114,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "Wave04 escalated S076 executor-scoped S072 API decision to Lead in #7451544770; options A/B/C are recorded there. No Lead response at last poll. S078 handler-scope decision remains REQUIRED from #7451452796."
     },
-    "current_summary_ar": "سجّل Wave03 مرحلتي S082/S083 فقط. مراجعة S077 كشفت نواقص تخويل واضحة؛ حُجز ملفا native لعمل hardening دون تسليم S077 قبل S076. C يراجع كامل مصدر S080. S076 وS078 بانتظار Lead؛ لا اختبارات شغلت.",
-    "next_step_ar": "إسناد S077 authorization hardening بعد الحجز، ومراجعة مصادر S080/مخرجات A لـS078–079؛ دمج أي مصدر مستقل فقط بعد المراجعة وعلى main حديث.",
+    "current_summary_ar": "على main 8c60ff8c: S082/S083 مسجلتان فقط، والقبول 55/99. B بدأ تصحيحات تخويل S077 في مسارين محجوزين، وC يراجع حزمة S080، وA أتم مراجعة مصدر S078/S079. S076/S078 ينتظران Lead؛ الاختبارات NOT_RUN.",
+    "next_step_ar": "مراجعة تسليم B/C/A، وتطبيق المصادر المستقلة الآمنة على main حديث فقط؛ لا تسجيل لأي stage تابع قبل prerequisites، ولا اختبارات أو بناء.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -1948,17 +1948,17 @@
       "stage_id": "077",
       "agent_id": "/root/wave03_preflight_b",
       "assignment_at": "2026-12-06T06:39:06+02:00",
-      "start_at": null,
+      "start_at": "2026-12-06T06:39:41+02:00",
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T06:39:06+02:00",
-      "base_sha": "b75e6a0a4098d144bfb4efc167015c8cdb81bb29",
+      "observed_at": "2026-12-06T06:40:16+02:00",
+      "base_sha": "8c60ff8cf0ccf89960ff53ff3d0d20017fbc8e35",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/workflows/local_workflow_approval_repository.dart",
         "packages/ventio_native_client/test/workflows/stage077_workflow_approvals_test.dart"
       ],
-      "disposition": "RESERVED_WAITING_FOR_AGENT_START",
+      "disposition": "IMPLEMENTING_ISOLATED_SOURCE_FIX",
       "task_ar": "تحديث authorization لـget/events وإعادة فحص target/state في decide مع tests؛ لا دمج/تشغيل."
     }
   ],
