@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 29,
+  "revision": 30,
   "events": [
     {
       "sequence": 1,
@@ -532,6 +532,24 @@
       ],
       "decision_ref": "https://github.com/abedkilany/Ventio/commit/82e8622ff569df359da6e764d65b332c47611b1c",
       "reason": "Source review completed for declarative metric cards, bounded report aggregate projection, explicit numerator/denominator and currency semantics, optional targets/comparisons, period filters and labels, freshness, empty and zero-denominator states, configuration round-trip, and validation that report results match the declared report, filters, scope and period. The comparison period-field binding correction is present. Source regression definitions cover period boundaries, comparisons, empty/error/zero denominator, currency and stale results. Tests remain NOT_RUN under D-W02-010; programming delivery only, no central acceptance."
+    },
+    {
+      "sequence": 30,
+      "event_id": "W03-S080-DELIVERY-001",
+      "wave_id": "VADS-WAVE-03",
+      "stage_id": "080",
+      "status": "IMPLEMENTATION_DELIVERED",
+      "authority": "COORDINATOR",
+      "recorded_at": "2026-12-06T11:41:53+02:00",
+      "candidate_sha": "e706b13e4136891feab959660a37b2df03b40464",
+      "candidate_tree": "e464d33e56df5d6f5985eda0694375f6dbd25e62",
+      "criteria_ref": "https://github.com/abedkilany/Ventio/blob/e706b13e4136891feab959660a37b2df03b40464/VENTIO_ROADMAP.md#L1027-L1034",
+      "test_source_refs": [
+        "https://github.com/abedkilany/Ventio/blob/e706b13e4136891feab959660a37b2df03b40464/packages/ventio_native_client/test/tasks/stage080_local_task_repository_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/e706b13e4136891feab959660a37b2df03b40464/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart"
+      ],
+      "decision_ref": "https://github.com/abedkilany/Ventio/commit/e706b13e4136891feab959660a37b2df03b40464",
+      "reason": "Source review completed for durable, workspace-local record/workflow tasks with assignment, due dates, status, revision checks and append-only history; owner/assignee-only management; and current target permission rechecks for visible tasks. LocalExtensionStore now constructs the task repository and exposes create/list/reassign/complete/read/history operations. Workflow targets are accepted only while the exact pinned instance and its locally scoped record exist and current row-read policy permits access. Authored source regressions cover target permission changes and workflow resolution. Tests remain NOT_RUN under D-W02-010; programming delivery only, no central acceptance."
     }
   ],
   "candidate_observation": {
