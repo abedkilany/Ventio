@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T07:18:43+02:00",
+  "updated_at": "2026-12-06T07:23:31+02:00",
   "candidate": {
     "sha": "bb38d932cd7aa10af52b41a15f845b1dfc291283",
     "tree": "e7118320df082e79e9ece0ec50f52782d0f8fe0d"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T07:18:43+02:00",
+    "as_of": "2026-12-06T07:23:31+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T06:53:53+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T07:18:43+02:00",
-      "latest_progress": "Wave04 أدمجت projection/detail-row source في f7c5c6b9؛ جلبته على fresh main وACKed #7452179892. أبدأ الآن مراجعة المصدر وربط الصفحة واختباراتها دون تشغيل.",
+      "observed_at": "2026-12-06T07:23:31+02:00",
+      "latest_progress": "راجعت projection source على main f7c5c6b9 وبدأت ربط filters/read mask/detail+summary في الصفحة واختباراتها. W04 أفادت أن S095 core/panel دخل main bfc2dadc؛ ACK #7452248099 مع تأكيد استمرار ملكية C لمسار store حتى إغلاق S080.",
       "task_ar": "مراجعة projection المعتمد ثم تمرير filters المعلنة وعرض detail/summary عبر read mask الحالي، وإضافة regressions للصفحة.",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
@@ -57,11 +57,11 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:18:43+02:00",
+        "observed_at": "2026-12-06T07:23:31+02:00",
         "task_ar": "نقل فحوص الهوية والصلاحية العامة قبل استعلام instance لتقليل إفشاء وجود المعرف؛ بلا تشغيل.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "تمت مراجعة 052 عند 07:17:59 بلا blockers؛ تصحيح auth-before-query مكتمل، التسليم محلي بانتظار دمج المنسق.",
+        "latest_progress": "تصحيح 7b59421c راجعه B بلا blockers عند 07:17:59؛ التسليم محلي وينتظر دمج coordinator.",
         "owned_paths": [],
         "delivery_at": "2026-12-06T07:17:08+02:00",
         "delivery_sha": "7b59421c362a82109e189a620e195dc8a74360f3"
@@ -78,9 +78,9 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:18:43+02:00",
+        "observed_at": "2026-12-06T07:23:31+02:00",
         "task_ar": "مراجعة ترتيب التحقق واختبار منع instance existence probing في التصحيح الأخير.",
-        "latest_progress": "المراجعة المستقلة انتهت بلا blockers؛ تحقق من auth/global update قبل query واختبار منع disclosure.",
+        "latest_progress": "المراجعة المستقلة انتهت بلا blockers، لا checks.",
         "owned_paths": [
           "packages/ventio_core/test/stage077_approval_policy_test.dart"
         ],
@@ -99,8 +99,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T07:15:10+02:00",
-        "latest_progress": "سلّمت C التعديل محلياً عند 06:47:58؛ بانتظار مراجعة المنسق. المسار الحصري store/test باقٍ لديها.",
+        "observed_at": "2026-12-06T07:23:31+02:00",
+        "latest_progress": "تسليم S080 محلي عند 06:47:58، بانتظار مراجعة coordinator؛ مسار store حصري لها.",
         "task_ar": "كتابة تصحيح adapter الإنتاجي واختبار LocalExtensionStore.tasks على المسارين المحجوزين؛ workflow target يعتمد S076.",
         "worktree": "/workspace/w03-s080-s081",
         "branch": "wave03-s080-s081",
@@ -119,8 +119,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "S076: Wave04 escalated transaction-aware S072 API to Lead (#7451544770), no Lead reply. S078 handler-scope request remains required (#7451452796). Routine Wave04 page handoff #7451795908 acknowledged #7451815802; projection signature requested #7451844711."
     },
-    "current_summary_ar": "Native auth patch S076 `7b59421c` راجعه B بلا blockers؛ لا يزال محلياً بانتظار دمج المنسق. Wave04 أدمجت projection S084 في f7c5c6b9؛ root يستأنف الصفحة على المسار المحجوز. عقود Core workflows مندمجة جزئياً فقط؛ S076/S077 غير مكتملتين. Wave03 S082/S083 فقط مسجلتان تسليماً، accepted 55/99.",
-    "next_step_ar": "مراجعة projection Wave04 على fresh main، ثم تطبيق page handoff واختباراته المصدرية فقط. بعده دمج hardening S076 المراجع، ومواصلة S076/S078/S080. لا تشغيل أي اختبارات.",
+    "current_summary_ar": "صفحة S084 handoff قيد العمل بعد وصول projection source إلى f7c5c6b9؛ اختبارات الصفحة ستضاف ولن تشغّل. S076 Core contract مندمج، وnative auth fix 7b59421c راجعه B بلا blockers ويحتاج دمجاً. C ما زال يملك store حصرياً لS080؛ S095 Wave04 module دخل main لكنه ينتظر store. S082/S083 فقط delivered؛ 55/99 acceptance.",
+    "next_step_ar": "إكمال وإدخال صفحة handoff على main fresh ثم مراجعتها؛ بعد ذلك مراجعة تسليم C ودمج S080/S076 حيث يسمح ترتيب المسارات، مع استمرار S072/S078 قرارات Lead. لا تشغيل اختبارات أو بناء.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -168,7 +168,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T07:18:43+02:00",
+      "checked_at": "2026-12-06T07:23:31+02:00",
       "open_requests": [
         {
           "id": "W03-S084-PROJECTION-SIGNATURE-040",
@@ -181,8 +181,8 @@
           "id": "W04-S095-STORE-AUTH-HANDOFF-002",
           "from": "Wave04",
           "to": "Wave03",
-          "status": "ACKNOWLEDGED",
-          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451886443"
+          "status": "ACKNOWLEDGED_WAITING_FOR_S080_RELEASE",
+          "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452248099"
         },
         {
           "id": "W04-S098-IDENTITY-ALLOWLIST-HANDOFF-002",
@@ -206,7 +206,7 @@
           "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7451072188"
         }
       ],
-      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452179892"
+      "last_comment_url": "https://github.com/abedkilany/Ventio/issues/41#issuecomment-7452248099"
     },
     "interruptions": [
       {
@@ -2036,15 +2036,15 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T07:18:43+02:00",
-      "base_sha": "f7c5c6b9",
+      "observed_at": "2026-12-06T07:23:31+02:00",
+      "base_sha": "bfc2dadc",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
         "packages/ventio_native_client/test/application_builder/stage083_report_detail_preview_test.dart"
       ],
-      "disposition": "SOURCE_REVIEW_AND_PAGE_INTEGRATION_IN_PROGRESS",
+      "disposition": "PAGE_SOURCE_IMPLEMENTATION_IN_PROGRESS",
       "task_ar": "توصيل filters المعلنة إلى S083 report runner وعرض detail rows/summary groups بالـprojection، مع اختبارات صفحة مصدرية؛ handoff إلى Wave04 فقط، لا stage 084 delivery.",
-      "evidence": "Wave04 projection commit f7c5c6b925ef9eb1057ed0320bd0e9eb547f52e3 tree cbcd4056; source path builder_reports_and_widgets.dart, tests stage084_report_builder_test.dart. ACK/UPDATE 7452179892; no S084 stage delivery."
+      "evidence": "Projection commit f7c5c6b9 reviewed; current main bfc2dadc includes subsequent Wave04 S095 paths only. Added in-progress page flow in local worktree; tests NOT_RUN, no S084 delivery."
     },
     {
       "task_id": "W03-S076-CORE-CONTRACT-INTEGRATION-041",
@@ -2078,7 +2078,7 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-06T07:18:43+02:00",
+      "observed_at": "2026-12-06T07:23:31+02:00",
       "base_sha": "eacaba94",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/workflows/local_workflow_repository.dart",
@@ -2087,7 +2087,7 @@
         "packages/ventio_native_client/test/workflows/stage076_workflow_runtime_test.dart",
         "packages/ventio_native_client/test/workflows/stage076_workflow_builder_page_test.dart"
       ],
-      "disposition": "PAUSED_WHILE_PAGE_HANDOFF_IN_PROGRESS",
+      "disposition": "PAUSED_FOR_S084_HANDOFF",
       "task_ar": "مراجعة وإدخال runtime لسير workflow وواجهة builder على مسارات S076 المحجوزة؛ لا دمج قبل المراجعة والاعتماد.",
       "evidence": "Active parent path claim W03-S076-001; candidate source review underway."
     },
@@ -2156,13 +2156,13 @@
       "delivery_at": "2026-12-06T07:17:08+02:00",
       "review_at": "2026-12-06T07:17:59+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T07:18:43+02:00",
+      "observed_at": "2026-12-06T07:23:31+02:00",
       "base_sha": "0031ba2c1c9e4357500d14c23d0ca6233fc3e80a",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/workflows/local_workflow_repository.dart",
         "packages/ventio_native_client/test/workflows/stage076_workflow_runtime_test.dart"
       ],
-      "disposition": "INDEPENDENT_REVIEW_PASSED_WAITING_FOR_MAIN_INTEGRATION",
+      "disposition": "INDEPENDENT_REVIEW_PASSED_WAITING_FOR_COORDINATOR_INTEGRATION",
       "task_ar": "ترتيب فحوص session/update قبل قراءة instance ومنع اختلاف أخطاء يكشف وجود instanceId.",
       "evidence": "Commit 7b59421c362a82109e189a620e195dc8a74360f3 based on 0031ba2c; only repository and runtime test changed; tests NOT_RUN. B review 052 active."
     },
@@ -2176,7 +2176,7 @@
       "delivery_at": "2026-12-06T07:17:59+02:00",
       "review_at": "2026-12-06T07:17:59+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-06T07:18:43+02:00",
+      "observed_at": "2026-12-06T07:23:31+02:00",
       "base_sha": "7b59421c362a82109e189a620e195dc8a74360f3",
       "owned_paths": [],
       "disposition": "REVIEW_PASSED_NO_BLOCKERS",
@@ -2335,6 +2335,23 @@
       "ended_at": "2026-12-06T07:12:26+02:00",
       "observed_at": "2026-12-06T07:12:26+02:00",
       "evidence": "Non-fast-forward checkpoint push rejected while main advanced; refetched both team checkpoints, directives and registry and polled issue #41; local checkpoint rebased for safe retry."
+    },
+    {
+      "id": "W03-I003",
+      "scope": [
+        "083"
+      ],
+      "category": "CHECKPOINT_PUSH_RACE",
+      "task_id": "W03-W04-S084-DETAIL-RUN-HANDOFF-039",
+      "stage_id": "083",
+      "paths": [
+        "docs/management/mission/telemetry.json"
+      ],
+      "state": "CLOSED",
+      "started_at": "2026-12-06T07:21:43+02:00",
+      "ended_at": "2026-12-06T07:23:31+02:00",
+      "observed_at": "2026-12-06T07:23:31+02:00",
+      "evidence": "Main advanced through Wave04 projection and S095 integration during page source work; checkpoint publication exceeded D-PAR-005 180-second interval. Fresh main, both team checkpoints, directives, registry and issue #41 were re-read before rebasing this checkpoint."
     }
   ],
   "test_source_inventory": {
