@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T04:53:12+02:00",
+  "updated_at": "2026-12-06T04:55:12+02:00",
   "candidate": {
     "sha": "e4affd621edc3d6ac7b37ea53635c4f755b05216",
     "tree": "74b14459eb6bca99869fe95eb22ae405145d9195"
@@ -26,19 +26,19 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T04:53:12+02:00",
+    "as_of": "2026-12-06T04:55:12+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
-      "task_id": "W03-S083-NATIVE-INTEGRATION-010",
+      "task_id": "W03-S078-S079-MAIN-INTEGRATION-011",
       "attempt": 1,
-      "stage": "083",
-      "started_at": "2026-12-06T02:38:00+02:00",
+      "stage": "078",
+      "started_at": "2026-12-06T04:55:12+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T04:53:12+02:00",
-      "latest_progress": "S082 remains registered. Coordinator fixed S078 session pinning and inconsistent migration assertion locally in ba935104 after A found blockers; callback implementation from d95c4d is now part of the local candidate. Assigned A a second source-only review of combined refs; waiting on worker start. B Core S083 fix remains local at 6cff0a8a pending integration.",
-      "task_ar": "دمج خدمة ومهايئ التقارير S083 بعد إصلاح Core ومراجعتها على main.",
+      "observed_at": "2026-12-06T04:55:12+02:00",
+      "latest_progress": "S082 registered. A found and documented S078 blockers; coordinator has composed d95 transaction callback APIs with store wiring and fixed runner session pinning plus contradictory test assertion in local candidate. A is assigned a fresh source review. Reserving exact S078/S079 integration files on main; S083 native path claim paused until S078 store integration completes.",
+      "task_ar": "دمج الوظائف والجدولة على main مع callbacks ومعالجة الجلسة واستئناف المهام؛ لا تشغيل.",
       "owned_paths": [
         "packages/ventio_core/lib/src/workflows.dart",
         "packages/ventio_core/test/stage076_workflow_contract_test.dart",
@@ -67,7 +67,11 @@
         "packages/ventio_core/test/stage082_multiple_currencies_test.dart",
         "packages/ventio_native_client/lib/src/records/local_multiple_currency_service.dart",
         "packages/ventio_native_client/test/records/stage082_local_multiple_currency_service_test.dart",
-        "packages/ventio_native_client/test/application_manager/stage082_local_currency_store_test.dart"
+        "packages/ventio_native_client/test/application_manager/stage082_local_currency_store_test.dart",
+        "packages/ventio_native_client/lib/src/jobs/local_job_schema.dart",
+        "packages/ventio_native_client/lib/src/jobs/local_job_schedule_schema.dart",
+        "packages/ventio_native_client/lib/src/jobs/local_job_foreground_runner.dart",
+        "packages/ventio_native_client/lib/src/jobs/local_job_worker.dart"
       ]
     },
     "developers": [
@@ -83,7 +87,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:53:12+02:00",
+        "observed_at": "2026-12-06T04:55:12+02:00",
         "task_ar": "مراجعة مرشح محلي موحد لتفويض الطابور والجدولة، تثبيت الجلسة وإعادة الاستئناف؛ لا تشغيل.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
@@ -104,7 +108,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:53:12+02:00",
+        "observed_at": "2026-12-06T04:55:12+02:00",
         "task_ar": "أنتظر تركيب Core 24e مع إصلاح 6cff وخدمة f15 والمهايئ 5a في مرشح واحد لإجراء تدقيق تكاملي.",
         "latest_progress": "سلّم 6cff0a8a: Core يرفض target غير المعلن ويضيف S083-CORE08؛ التغيير محلي على المسارين المحجوزين، وبانتظار مراجعة/دمج المنسق.",
         "owned_paths": [
@@ -126,7 +130,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T04:53:12+02:00",
+        "observed_at": "2026-12-06T04:55:12+02:00",
         "latest_progress": "ما زال شرط بدء S081 غير مستوفى: يجب أولاً تسجيل S079 وS080 على main.",
         "task_ar": "انتظار تسليم S079 وS080 رسمياً في السجل قبل بدء التنفيذ؛ حاليًا S079/S080 غير مسجلتين.",
         "worktree": "/workspace/w03-s080-s081",
@@ -147,8 +151,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "قرار Lead مطلوب لتخصيص واجهة تنفيذ S072 داخل transaction لأن Wave04 تملك local_record_repository.dart ضمن S098. لم يصل قرار عند قراءة issue #41 في 04:29:22+02؛ يستمر العمل المستقل."
     },
-    "current_summary_ar": "S082 مسجلة؛ عالجتُ محلياً مشاكل S078 التي كشفها التدقيق وأعدت إسناد مراجعة مستقلة. إصلاح S083 Core بانتظار الدمج.",
-    "next_step_ar": "مراجعة المرشح المصحح لـS078 ثم دمج مصادر الوظائف على main؛ بعدها دمج مرشح S083 المشترك.",
+    "current_summary_ar": "سُجلت S082؛ أصلحتُ عوائق S078 في المرشح المحلي وحجزت مسارات دمج S078/S079 على main. S083 Core جاهز للمراجعة والدمج لاحقاً.",
+    "next_step_ar": "دمج وحدات الوظائف والجدولة والتفويض على main، ومراجعة الاختبارات المصدرية دون تشغيلها.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -196,7 +200,7 @@
     },
     "coordination": {
       "issue_number": 41,
-      "checked_at": "2026-12-06T04:53:12+02:00",
+      "checked_at": "2026-12-06T04:55:12+02:00",
       "open_requests": [
         {
           "id": "W04-S083-001",
@@ -304,7 +308,7 @@
           "packages/ventio_native_client/test/application_manager/stage078_local_job_store_migration_test.dart",
           "packages/ventio_native_client/test/application_manager/stage078_local_job_foreground_test.dart"
         ],
-        "state": "ACTIVE"
+        "state": "RELEASED"
       },
       {
         "task_id": "W03-S082-MAIN-INTEGRATION-008",
@@ -336,6 +340,38 @@
           "packages/ventio_native_client/lib/src/records/local_data_aggregation_service.dart",
           "packages/ventio_native_client/test/records/stage083_local_data_aggregation_service_test.dart",
           "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart"
+        ],
+        "state": "RELEASED"
+      },
+      {
+        "task_id": "W03-S078-S079-TRANSACTION-AUTH-005",
+        "stage_id": "078",
+        "paths": [
+          "packages/ventio_native_client/lib/src/jobs/local_job_queue.dart",
+          "packages/ventio_native_client/lib/src/jobs/local_job_scheduler.dart",
+          "packages/ventio_native_client/test/jobs/stage078_local_job_queue_test.dart",
+          "packages/ventio_native_client/test/jobs/stage079_local_job_scheduler_test.dart"
+        ],
+        "state": "RELEASED"
+      },
+      {
+        "task_id": "W03-S078-S079-MAIN-INTEGRATION-011",
+        "stage_id": "078",
+        "paths": [
+          "packages/ventio_native_client/lib/src/jobs/local_job_queue.dart",
+          "packages/ventio_native_client/lib/src/jobs/local_job_scheduler.dart",
+          "packages/ventio_native_client/lib/src/jobs/local_job_schema.dart",
+          "packages/ventio_native_client/lib/src/jobs/local_job_schedule_schema.dart",
+          "packages/ventio_native_client/lib/src/jobs/local_job_foreground_runner.dart",
+          "packages/ventio_native_client/lib/src/jobs/local_job_worker.dart",
+          "packages/ventio_native_client/test/jobs/stage078_local_job_queue_test.dart",
+          "packages/ventio_native_client/test/jobs/stage079_local_job_scheduler_test.dart",
+          "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
+          "packages/ventio_native_client/test/application_manager/stage078_local_job_store_migration_test.dart",
+          "packages/ventio_native_client/test/application_manager/stage078_local_job_foreground_test.dart",
+          "packages/ventio_native_client/lib/main.dart",
+          "packages/ventio_native_client/lib/src/app/app_composition.dart",
+          "packages/ventio_native_client/lib/src/identity/local_identity_repository.dart"
         ],
         "state": "ACTIVE"
       }
@@ -488,6 +524,19 @@
         "integration_at": null,
         "evidence": "d95c4d636131e1dbe7391fe812d306f41839e01f;87d8f374e1893d1fa6f07d92f09e007eeb63cf32;ba9351045f89ce4bfd776a26c75056ad10489279",
         "disposition": "ASSIGNED_READ_ONLY_SOURCE_REVIEW"
+      },
+      {
+        "task_id": "W03-S078-S079-MAIN-INTEGRATION-011",
+        "attempt": 1,
+        "stage_id": "078",
+        "agent_id": "/root",
+        "assignment_at": "2026-12-06T04:55:12+02:00",
+        "start_at": "2026-12-06T04:55:12+02:00",
+        "delivery_at": null,
+        "review_at": null,
+        "integration_at": null,
+        "evidence": "fa230bff9fce04f11ee8277475126a5235695499;39bf7637ca1a2308ad60c8518de66d3b75725e21;a60260e8d84121fe70fa263ad7e7ce39f4c1dfaa;30b0f68d42b91082155963322f9c9296c401d156;4ecb6344413a941be381015a2143ec112a34e4d3;1e380a745cce58cd50ef519a2c19fe7ed0d8990a;afceb0ab48301357a5248b9d4a813202bf329c5f;87d8f374e1893d1fa6f07d92f09e007eeb63cf32;ba9351045f89ce4bfd776a26c75056ad10489279",
+        "disposition": "INTEGRATION_SOURCE_REVIEW_IN_PROGRESS"
       }
     ],
     "stage_status": [
@@ -506,14 +555,14 @@
       {
         "stage_id": "078",
         "status": "AUDITING",
-        "updated_at": "2026-12-06T04:31:26+02:00",
-        "detail": "Queue/scheduler lifecycle and foreground wiring authored; management authorization transaction callback delivered by worker A; coordinator review pending."
+        "updated_at": "2026-12-06T04:55:12+02:00",
+        "detail": "Callback API source and session-recovery correction are locally composed; Worker A independent review assigned; fresh-main integration in progress."
       },
       {
         "stage_id": "079",
         "status": "AUDITING",
-        "updated_at": "2026-12-06T04:31:26+02:00",
-        "detail": "Scheduler lifecycle and recovery source/test additions delivered; coordinator review pending; not in registry."
+        "updated_at": "2026-12-06T04:55:12+02:00",
+        "detail": "Scheduler recovery fixes and management API source will integrate with S078 in an ordered fresh-main candidate; no registry delivery yet."
       },
       {
         "stage_id": "080",
