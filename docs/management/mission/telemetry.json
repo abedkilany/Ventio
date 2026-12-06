@@ -11,7 +11,7 @@
     "082",
     "083"
   ],
-  "updated_at": "2026-12-06T06:24:49+02:00",
+  "updated_at": "2026-12-06T06:27:39+02:00",
   "candidate": {
     "sha": "9783d41e125c1fbcfc65ce6ee8764c8ed12990cf",
     "tree": "2273b85ce20ca8eefee424568cbca3cff07d5fd9"
@@ -26,7 +26,7 @@
     "authorization": "D-W03-001"
   },
   "runtime": {
-    "as_of": "2026-12-06T06:24:49+02:00",
+    "as_of": "2026-12-06T06:27:39+02:00",
     "manager": {
       "id": "/root",
       "status": "ACTIVE",
@@ -36,8 +36,8 @@
       "started_at": "2026-12-06T06:20:56+02:00",
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-06T06:24:49+02:00",
-      "latest_progress": "S083 delivery is registered as event 24, S082 as event 23. S076/S078 decision updates posted to issue #41 (comments 7451453537 and 7451452796); no reply as of the latest poll. Three workers have begun disjoint read-only stage-pair reviews; no shared paths edited and no checks run.",
+      "observed_at": "2026-12-06T06:27:39+02:00",
+      "latest_progress": "قُرئت أحدث تقارير Wave03/Wave04 من main 55e99988 والregistry revision 24، وفُحص issue #41 حتى التعليق 7451492786. مراجعتا A/C اكتملتا: S078/S079 modules غائبة، وS080 record adapter مستقل قابل للكتابة بمسارات جديدة؛ حُجزت المسارات قبل إسناد الكود. قرارا S076/S078 لا يزالان بلا رد.",
       "task_ar": "متابعة تحليل مسار إجراء S072 المعاملي في S076 وتحديد مسار مستقل لا يمس ملف Wave04 المحجوز.",
       "owned_paths": []
     },
@@ -45,20 +45,20 @@
       {
         "slot": 1,
         "id": "/root/wave03_preflight_a",
-        "status": "ACTIVE",
-        "task_id": "W03-S078-S079-SOURCE-REVIEW-PREP-022",
+        "status": "WAITING",
+        "task_id": "W03-S078-CONCRETE-HANDLER-DECISION-WAIT-017",
         "attempt": 1,
         "stage": "078",
-        "started_at": "2026-12-06T06:24:07+02:00",
+        "started_at": null,
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T06:24:49+02:00",
-        "task_ar": "مراجعة مصدرية لتسليم S078/S079 وعزل المطلوب عن قرار S078؛ بلا تعديلات أو فحوص.",
+        "observed_at": "2026-12-06T06:27:39+02:00",
+        "task_ar": "ينتظر قرار Lead بشأن قبول injection العام أو اعتماد نوع job حقيقي؛ لا يمكن دمج S079 قبل تسليم S078.",
         "worktree": "/workspace/w03-s078-s079",
         "branch": "wave03-s078-s079-local",
-        "latest_progress": "مراجعة مصدرية لتسليم S078/S079 وعزل المطلوب عن قرار S078؛ بلا تعديلات أو فحوص.",
+        "latest_progress": "اكتمل التحليل المصدرّي 06:26:14: ملفات job وscheduler وواجهة composition غير موجودة في main؛ S078 لا يمكن استكماله قبل قرار النوع/العقد.",
         "owned_paths": [],
         "delivery_at": null,
         "delivery_sha": null
@@ -85,23 +85,26 @@
       {
         "slot": 3,
         "id": "/root/wave03_preflight_c",
-        "status": "ACTIVE",
-        "task_id": "W03-S080-S081-AUTH-ADAPTER-MAP-024",
+        "status": "WAITING",
+        "task_id": "W03-S080-TARGET-ACCESS-ADAPTER-025",
         "attempt": 1,
         "stage": "080",
-        "started_at": "2026-12-06T06:24:17+02:00",
+        "started_at": null,
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-06T06:24:49+02:00",
-        "latest_progress": "تحليل واجهات الصلاحية وأصغر adapter إنتاجي لـS080 مع احترام بوابة S079؛ بلا تعديلات أو فحوص.",
-        "task_ar": "تحليل واجهات الصلاحية وأصغر adapter إنتاجي لـS080 مع احترام بوابة S079؛ بلا تعديلات أو فحوص.",
+        "observed_at": "2026-12-06T06:27:39+02:00",
+        "latest_progress": "اكتملت خريطة المصدر 06:26:16؛ واجهة record authorization موجودة، وworkflow target يبقى fail-closed لغياب تسليم S076.",
+        "task_ar": "حجز مساري adapter واختبار مستقلين؛ ينتظر بدء العامل بعد نشر الحجز. التنفيذ لا يحقق شرط تسليم S080 قبل S076/S078.",
         "worktree": "/workspace/w03-s080-s081",
         "branch": "wave03-s080-s081",
         "delivery_at": null,
         "delivery_sha": null,
-        "owned_paths": []
+        "owned_paths": [
+          "packages/ventio_native_client/lib/src/tasks/local_task_target_access_adapter.dart",
+          "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart"
+        ]
       }
     ],
     "owner_attention": {
@@ -111,8 +114,8 @@
       "requested_at": "2026-12-06T04:12:14+02:00",
       "message_ar": "قرار Lead مطلوب لتخصيص واجهة تنفيذ S072 داخل transaction لأن Wave04 تملك local_record_repository.dart ضمن S098. لم يصل قرار عند قراءة issue #41 في 04:29:22+02؛ يستمر العمل المستقل."
     },
-    "current_summary_ar": "تسليم مرحلتين من الثماني (S082 وS083) مثبت في السجل؛ القبول المركزي 55/99. العمال الثلاثة يراجعون المصدر قراءة فقط عبر S076/077 وS078/079 وS080/081. قرارات S076/S078 مرفوعة إلى Lead في #41؛ الاختبارات NOT_RUN.",
-    "next_step_ar": "استلام خرائط المراجعة المصدرية، تثبيت ما يمكن إنجازه بأمان دون عبور التبعيات، وإعادة سؤال Lead عبر #41 إن لم يصل قرار؛ عدم تحرير أي مسار مشترك.",
+    "current_summary_ar": "S082/S083 فقط من Wave03 مسجلتان (77/99 إجمالاً، 55/99 قبولاً). استخلصت مراجعة A غياب تنفيذ S078/S079؛ ورسم C واجهة adapter مستقلة لـS080. حُجز مساران جديدان لكتابة adapter واختباره مع إبقاء التسليم محجوباً حتى S076/S078. لا اختبارات مشغلة.",
+    "next_step_ar": "إسناد كتابة adapter S080 بعد نشر الحجز، ومراجعة خريطة B لـS076. متابعة قرارات Lead في #41؛ لا تسليم تابع قبل سجل prerequisite ولا تحرير لملفات Wave04.",
     "directive_acks": [
       {
         "directive_id": "D-W03-001",
@@ -1832,13 +1835,13 @@
       "agent_id": "/root/wave03_preflight_a",
       "assignment_at": null,
       "start_at": "2026-12-06T06:24:07+02:00",
-      "delivery_at": null,
-      "review_at": null,
+      "delivery_at": "2026-12-06T06:26:14+02:00",
+      "review_at": "2026-12-06T06:26:14+02:00",
       "integration_at": null,
       "observed_at": "2026-12-06T06:24:49+02:00",
       "base_sha": "1020815ae2501d687401fc090607a12263be6eca",
       "owned_paths": [],
-      "disposition": "READ_ONLY_SOURCE_REVIEW",
+      "disposition": "READ_ONLY_SOURCE_REVIEW_COMPLETE",
       "task_ar": "مراجعة مصدرية لتسليم S078/S079 وعزل المطلوب عن قرار S078؛ بلا تعديلات أو فحوص."
     },
     {
@@ -1864,14 +1867,33 @@
       "agent_id": "/root/wave03_preflight_c",
       "assignment_at": null,
       "start_at": "2026-12-06T06:24:17+02:00",
-      "delivery_at": null,
-      "review_at": null,
+      "delivery_at": "2026-12-06T06:26:16+02:00",
+      "review_at": "2026-12-06T06:26:16+02:00",
       "integration_at": null,
       "observed_at": "2026-12-06T06:24:49+02:00",
       "base_sha": "1020815ae2501d687401fc090607a12263be6eca",
       "owned_paths": [],
-      "disposition": "READ_ONLY_ADAPTER_MAP",
+      "disposition": "READ_ONLY_ADAPTER_MAP_COMPLETE",
       "task_ar": "تحليل واجهات الصلاحية وأصغر adapter إنتاجي لـS080 مع احترام بوابة S079؛ بلا تعديلات أو فحوص."
+    },
+    {
+      "task_id": "W03-S080-TARGET-ACCESS-ADAPTER-025",
+      "attempt": 1,
+      "stage_id": "080",
+      "agent_id": "/root/wave03_preflight_c",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-06T06:27:39+02:00",
+      "base_sha": "55e9998816459f9761c421a003d67af2871b7421",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/tasks/local_task_target_access_adapter.dart",
+        "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart"
+      ],
+      "disposition": "RESERVED_WAITING_FOR_AGENT_START",
+      "task_ar": "كتابة adapter مستقل لصلاحية أهداف السجلات مع اختبارات مصدرية؛ لا تُربط workflow targets قبل S076. لا تشغيل اختبارات."
     }
   ],
   "stage_times": {},
@@ -2712,6 +2734,15 @@
         "packages/ventio_native_client/lib/src/app/app_composition.dart",
         "packages/ventio_native_client/lib/main.dart",
         "packages/ventio_native_client/test/architecture/app_composition_test.dart"
+      ],
+      "state": "ACTIVE"
+    },
+    {
+      "task_id": "W03-S080-TARGET-ACCESS-ADAPTER-025",
+      "stage_id": "080",
+      "paths": [
+        "packages/ventio_native_client/lib/src/tasks/local_task_target_access_adapter.dart",
+        "packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart"
       ],
       "state": "ACTIVE"
     }
