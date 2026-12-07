@@ -4688,12 +4688,10 @@ class LocalRecordRepository
       for (final row in candidates) {
         final record = decodeRecordRow(row);
         try {
-          await _requireRowAccess(
+          await _requireShareAwareRowAccess(
             database,
-            moduleId: record.moduleId,
-            docTypeName: record.docTypeName,
+            record: record,
             operation: 'read',
-            values: record.values,
           );
           final definition = DocTypeDefinition.fromJson(
             await _schema.loadActiveDocType(
@@ -4719,7 +4717,6 @@ class LocalRecordRepository
     return _transactions.withDatabaseExecutor((executor) async {
       final rows = await executor.query(
         _recordsTable,
-        columns: const ['module_id', 'doctype_name', 'data_json'],
         where: 'module_id = ?',
         whereArgs: [moduleId],
       );
@@ -4727,10 +4724,10 @@ class LocalRecordRepository
       for (final row in rows) {
         final values = decodeStoredMap(row['data_json']);
         try {
-          await _requireRowAccess(
+          final record = decodeRecordRow(row);
+          await _requireShareAwareRowAccess(
             executor,
-            moduleId: moduleId,
-            docTypeName: row['doctype_name']! as String,
+            record: record,
             operation: 'read',
             values: values,
           );
