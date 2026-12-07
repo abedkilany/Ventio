@@ -803,4 +803,113 @@ void main() {
     ), isNotNull);
     expect(await store.notifications.inbox(owner.workspaceId, reader.userId), isEmpty);
   });
+
+  // S097 remove/re-add delivery deduplication source; NOT_RUN.
+  test('S097 re-added note recipient sees only the new mention event', () async {
+    final owner = store.authenticatedLocalSession!;
+    final target = LocalRecordCommentTarget(
+      workspaceId: owner.workspaceId,
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: 'asset-one',
+      scope: _scope,
+    );
+    final reader = await store.createLocalUser(
+      username: 'stage097-readd-reader',
+      displayName: 'Mention Re-add Reader',
+      password: 'S097-readd-reader-password-2026!',
+    );
+    final role = await store.createLocalRole(name: 'S097 Mention Re-add Readers');
+    await store.assignLocalRole(userId: reader.userId, roleId: role.roleId);
+    for (final permission in [
+      'platform.records.read',
+      'platform.extensions.read',
+      'platform.records.internal_notes.read',
+    ]) {
+      await store.setLocalRolePermission(
+        roleId: role.roleId,
+        permission: permission,
+        effect: LocalPermissionEffect.allow,
+      );
+    }
+    await store.setLocalRecordPolicy(
+      roleId: role.roleId,
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      operation: 'read',
+      effect: 'ALLOW',
+      predicate: const {'op': 'true'},
+    );
+    const privateText = 'non-public note text never belongs in a mention event';
+    final note = await store.internalNotes.addNote(
+      target: target,
+      visibilityScopeId: 'internal',
+      body: '$privateText @{stage097-readd-reader}',
+      mentionRecipientUserIds: {reader.userId},
+    );
+
+    await store.close();
+    final initialEventId = await _readNoteCreatedEventId(
+      databasePath: path,
+      noteId: note.noteId,
+    );
+    final initialNotificationId = await _readMentionNotificationId(
+      databasePath: path,
+      sourceEventId: initialEventId,
+      recipientUserId: reader.userId,
+    );
+    final initialHistory = await _readMentionRecipientHistory(
+      databasePath: path,
+      noteId: note.noteId,
+    );
+    expect(initialHistory, hasLength(1));
+    expect(initialHistory.single.keys.toSet(), {
+      'workspace_id',
+      'content_kind',
+      'content_id',
+      'visibility_scope_id',
+      'recipient_user_id',
+    });
+    expect(initialHistory.single.values, isNot(contains(privateText)));
+
+    await open();
+    await store.authenticateLocalOwner(
+      username: 'stage096-owner',
+      password: 'S096-owner-password-2026!',
+    );
+    await store.internalNotes.editNote(
+      target: target,
+      noteId: note.noteId,
+      body: 'The recipient was removed.',
+      mentionRecipientUserIds: const {},
+    );
+    await store.internalNotes.editNote(
+      target: target,
+      noteId: note.noteId,
+      body: '$privateText @{stage097-readd-reader}',
+      mentionRecipientUserIds: {reader.userId},
+    );
+
+    await store.close();
+    final readdedHistory = await _readMentionRecipientHistory(
+      databasePath: path,
+      noteId: note.noteId,
+    );
+    expect(readdedHistory, hasLength(1));
+    expect(readdedHistory.single['recipient_user_id'], reader.userId);
+    expect(readdedHistory.single.values, isNot(contains(privateText)));
+    await open();
+    await store.authenticateLocalUser(
+      username: 'stage097-readd-reader',
+      password: 'S097-readd-reader-password-2026!',
+    );
+    final inbox = await store.notifications.inbox(owner.workspaceId, reader.userId);
+    expect(
+      inbox,
+      hasLength(1),
+      reason: 'Re-adding the recipient should create one current alert, not revive the old one.',
+    );
+    expect(inbox.single.notificationId, isNot(initialNotificationId));
+    expect(inbox.single.message, isNot(contains(privateText)));
+  });
 }
