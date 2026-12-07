@@ -122,6 +122,52 @@ void main() {
       ),
       isNull,
     );
+    expect(
+      await repository.markRead(
+        'workspace-1',
+        'user-2',
+        notification.notificationId,
+      ),
+      isFalse,
+    );
+  });
+
+  test('deleted internal-note mention is suppressed from inbox and actions', () async {
+    final notification = await transactions.runRetryingWrite((transaction) =>
+        repository.triggerExplicitMentionWithin(
+          transaction,
+          workspaceId: 'workspace-1',
+          producerUserId: 'user-1',
+          recipientUserId: 'user-2',
+          sourceEventId: 'note-audit-7',
+          sourceContentId: 'note-3',
+          contentKind: 'internal_note',
+          visibilityScopeId: 'internal',
+          target: _target(),
+        ));
+    authorization.currentUserId = 'user-2';
+    expect(await repository.inbox('workspace-1', 'user-2'), hasLength(1));
+
+    // Models a live source resolver rejecting the old event after the note
+    // has been soft-deleted or its recipient audience has been revoked.
+    authorization.liveMentionEvent = false;
+    expect(await repository.inbox('workspace-1', 'user-2'), isEmpty);
+    expect(
+      await repository.authorizedNavigationTarget(
+        workspaceId: 'workspace-1',
+        recipientUserId: 'user-2',
+        notificationId: notification.notificationId,
+      ),
+      isNull,
+    );
+    expect(
+      await repository.markRead(
+        'workspace-1',
+        'user-2',
+        notification.notificationId,
+      ),
+      isFalse,
+    );
   });
 
   test('session replacement during target reauthorization discards navigation', () async {
@@ -434,7 +480,8 @@ class _TestAuthorization implements Stage081NotificationAuthorizationPort,
   }) async =>
       allowedRecipient && workspaceId == target.workspaceId &&
       (recipientUserId == 'user-1' || recipientUserId == 'user-2') &&
-      target.databaseKey.isNotEmpty && visibilityScopeId == null;
+      target.databaseKey.isNotEmpty &&
+      (visibilityScopeId == null || visibilityScopeId == 'internal');
 
   @override
   Future<bool> mayReadExplicitMentionEvent(
@@ -446,7 +493,7 @@ class _TestAuthorization implements Stage081NotificationAuthorizationPort,
   }) async =>
       liveMentionEvent &&
       workspaceId == target.workspaceId &&
-      sourceEventId == 'comment-history-9' &&
+      const {'comment-history-9', 'note-audit-7'}.contains(sourceEventId) &&
       recipientUserId == currentUserId;
 
   @override
@@ -463,8 +510,12 @@ class _TestAuthorization implements Stage081NotificationAuthorizationPort,
   }) async =>
       allowedProducer && workspaceId == currentWorkspaceId &&
       producerUserId == currentUserId && sourceEventId.isNotEmpty &&
-      sourceContentId.isNotEmpty && contentKind == 'comment' &&
-      target.workspaceId == workspaceId && visibilityScopeId == null;
+      sourceContentId.isNotEmpty &&
+      const {'comment', 'internal_note'}.contains(contentKind) &&
+      target.workspaceId == workspaceId &&
+      (contentKind == 'comment'
+          ? visibilityScopeId == null
+          : visibilityScopeId == 'internal');
 }
 
 class _TestTransactions implements LocalStoreTransactionBoundary {
