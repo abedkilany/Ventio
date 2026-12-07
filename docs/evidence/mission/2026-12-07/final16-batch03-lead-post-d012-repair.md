@@ -1,0 +1,9 @@
+# Lead source repairs after D-FINAL16-012 (2026-12-07)
+
+Baseline closure: 63b7dc513d0fedcb2c3a2eb3abd8dae92cd2075a. Source changes 74aab86e310451856c7225e34d4dfc020bcfd717 and 24cb51364296fac193ebdb7d83a85da3519d15e9.
+
+- S092: parsed PDF cases now fail explicitly if pdftotext is missing instead of silently passing. Poppler on PATH is a prerequisite of the future authorized verification run; no dependency install or test execution.
+- S093: pending durable effects of the current execution identity become terminal failures on detected read permission revocation; bookkeeping retains identity and claim boundaries and does not authorize report data or publication. Existing revocation regression now asserts FAILED and error code. Already released bytes cannot be recalled; runtime/concurrent filesystem boundary remains unverified.
+- S098: correct SQLite audit CHECK constraint and migrate existing audit rows/sequence, with a new NOT_RUN migration regression. Owner-only exact-target grant metadata listing/revocation can clean up shares after record authority changes without granting record access. Expiry is denied immediately by the time predicate; expiry audit is recorded once when the owner next manages that target (bounded batch), not at exact expiry while app is closed. Observed expiry is persistent; no delegated management granted. Explicit-recipient read resolver recognizes WRITE as READ consistently. Existing source regressions extended for expiry audit and accepted-record cleanup.
+
+All regression sources NOT_RUN. No analyzer, formatter, build, CI, workflow, registry, telemetry or dashboard changes. No new stage delivery credits. Main product merge and acceptance remain pending independent review. S101 remains HOLD.

@@ -129,11 +129,6 @@ void main() {
     );
 
     final pages = await _extractPdfPagesWithPoppler(bytes);
-    if (pages == null) {
-      // These parsed-PDF assertions require the system `pdftotext` utility.
-      // They remain source-defined for an environment that provides Poppler.
-      return;
-    }
     expect(pages.length, greaterThan(1));
     expect(pages.every((page) => page.contains('SKU')), isTrue);
     expect(pages.join('\n'), contains('SKU-59'));
@@ -162,7 +157,6 @@ void main() {
     );
 
     final pages = await _extractPdfPagesWithPoppler(bytes);
-    if (pages == null) return;
     expect(pages.join('\n'), contains('مخزون-42'));
   });
 
@@ -281,16 +275,14 @@ void main() {
   });
 }
 
-/// Parses page text with Poppler when it is available on the host. This keeps
-/// extraction out of production code and avoids adding a PDF-parser dependency.
-/// Returns null on hosts without the optional system utility.
-Future<List<String>?> _extractPdfPagesWithPoppler(List<int> bytes) async {
-  if (!Platform.isLinux) return null;
+/// Parses page text with Poppler from PATH on the authorized test host.
+/// A missing tool is an explicit prerequisite failure, never a passing test.
+Future<List<String>> _extractPdfPagesWithPoppler(List<int> bytes) async {
   final Process process;
   try {
     process = await Process.start('pdftotext', ['-layout', '-', '-']);
-  } on ProcessException {
-    return null;
+  } on ProcessException catch (error) {
+    throw StateError('PDF verification requires pdftotext (Poppler) on PATH: $error');
   }
   final output = process.stdout.transform(utf8.decoder).join();
   final errors = process.stderr.transform(utf8.decoder).join();
