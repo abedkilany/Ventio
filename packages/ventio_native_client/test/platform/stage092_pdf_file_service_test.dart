@@ -170,6 +170,7 @@ void main() {
     final destination = File('${directory.path}/../receipt.pdf');
     final service = Stage092PdfFileService(
       publisher: (_, _) async => fail('publisher must not run'),
+      tempWriter: (_, _) async => fail('staging must not start'),
     );
 
     await expectLater(
