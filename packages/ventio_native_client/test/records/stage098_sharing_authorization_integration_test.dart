@@ -1,0 +1,339 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:ventio_core/ventio_core.dart';
+import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/records/stage098_local_record_sharing.dart';
+
+const _moduleId = 'com.example.s098_authorization';
+const _scope = RecordScope(
+  organizationId: 'org-one',
+  companyId: 'company-one',
+  branchId: 'branch-one',
+);
+
+Map<String, Object?> _field(String name, {String? readPermission}) => {
+  'name': name,
+  'type': 'text',
+  'required': name == 'name',
+  'maxLength': 100,
+  'label': name,
+  'labelKey': 's098.asset.$name',
+  if (readPermission != null) 'readPermission': readPermission,
+};
+
+Map<String, Object?> _assetType() => {
+  'name': 'Asset',
+  'moduleId': _moduleId,
+  'schemaVersion': 1,
+  'kind': 'operational',
+  'fields': [
+    _field('name'),
+    _field('secret', readPermission: 'extension.s098.secret.read'),
+  ],
+  'permissions': {
+    'read': 'extension.s098.asset.read',
+    'create': 'extension.s098.asset.create',
+    'update': 'extension.s098.asset.update',
+  },
+  'ui': {
+    'listColumns': ['name'],
+    'formFields': ['name', 'secret'],
+  },
+  'label': 'Asset',
+  'labelKey': 's098.asset.name',
+};
+
+void main() {
+  setUpAll(sqfliteFfiInit);
+  late Directory directory;
+  late LocalExtensionStore store;
+  var now = DateTime.utc(2026, 12, 7, 12);
+  const ownerPassword = 'Owner-Share-Password-2026!';
+  const memberPassword = 'Member-Share-Password-2026!';
+
+  setUp(() async {
+    directory = await Directory.systemTemp.createTemp('ventio-s098-integration-');
+    now = DateTime.utc(2026, 12, 7, 12);
+    store = await LocalExtensionStore.open(
+      factory: databaseFactoryFfi,
+      path: '${directory.path}${Platform.pathSeparator}sharing.sqlite3',
+      enforceLocalIdentity: true,
+      clock: () => now,
+    );
+    await store.createLocalWorkspace(
+      workspaceName: 'Sharing authorization workspace',
+      ownerDisplayName: 'Workspace Owner',
+      username: 'sharing-owner',
+      password: ownerPassword,
+    );
+    await store.createExtension(
+      moduleId: _moduleId,
+      displayName: 'Sharing assets',
+      description: 'S098 integrated authorization fixture.',
+    );
+    await store.saveDocType(_assetType());
+    await store.activate(_moduleId);
+  });
+
+  tearDown(() async {
+    await store.close();
+    await directory.delete(recursive: true);
+  });
+
+  test('authenticated owner grants stay scoped, read-only and field projected', () async {
+    final member = await store.createLocalUser(
+      username: 'sharing-reader',
+      displayName: 'Sharing Reader',
+      password: memberPassword,
+    );
+    final role = await store.createLocalRole(name: 'Share Read Only');
+    await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
+    await store.setLocalRolePermission(
+      roleId: role.roleId,
+      permission: 'platform.records.read',
+      effect: LocalPermissionEffect.allow,
+    );
+
+    await store.createRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      scope: _scope,
+      recordId: 'shared-read',
+      values: const {'name': 'Permitted asset', 'secret': 'owner-only value'},
+    );
+    await store.createRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      scope: _scope,
+      recordId: 'shared-write',
+      values: const {'name': 'Write candidate', 'secret': 'owner-only value'},
+    );
+
+    final workspaceId = store.authenticatedLocalSession!.workspaceId;
+    LocalRecordSharingTarget target(String recordId) =>
+        LocalRecordSharingTarget(
+          workspaceId: workspaceId,
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: recordId,
+          scope: _scope,
+        );
+    final readGrant = await store.recordSharing.createGrant(
+      target: target('shared-read'),
+      recipientUserId: member.userId,
+      access: LocalRecordShareAccess.read,
+    );
+    final writeGrant = await store.recordSharing.createGrant(
+      target: target('shared-write'),
+      recipientUserId: member.userId,
+      access: LocalRecordShareAccess.write,
+    );
+    final ownerId = store.authenticatedLocalSession!.userId;
+    expect(readGrant.grantorUserId, ownerId);
+    expect(writeGrant.grantorUserId, ownerId);
+
+    store.signOutLocalOwner();
+    expect(
+      await store.authenticateLocalUser(
+        username: 'sharing-reader',
+        password: memberPassword,
+      ),
+      isNotNull,
+    );
+
+    final readTarget = target('shared-read');
+    expect(
+      await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: readTarget.recordId,
+        scope: _scope,
+      ),
+      isNotNull,
+      reason: 'The current authenticated recipient receives the explicit read grant.',
+    );
+    expect(
+      await store.recordSharing.permitsSharedOperation(
+        target: readTarget,
+        operation: 'write',
+      ),
+      isFalse,
+      reason: 'A READ grant cannot become WRITE through direct ID access.',
+    );
+    await expectLater(
+      store.recordSharing.permitsSharedOperation(
+        target: target('shared-write'),
+        operation: 'write',
+      ),
+      throwsA(isA<ExtensionStoreException>()),
+      reason: 'A WRITE grant does not supply a missing canonical update permission.',
+    );
+
+    store.signOutLocalOwner();
+    await store.authenticateLocalOwner(
+      username: 'sharing-owner',
+      password: ownerPassword,
+    );
+    await store.setLocalRolePermission(
+      roleId: role.roleId,
+      permission: 'platform.records.update',
+      effect: LocalPermissionEffect.allow,
+    );
+    store.signOutLocalOwner();
+    await store.authenticateLocalUser(
+      username: 'sharing-reader',
+      password: memberPassword,
+    );
+    expect(
+      await store.recordSharing.permitsSharedOperation(
+        target: target('shared-write'),
+        operation: 'write',
+      ),
+      isTrue,
+      reason: 'Only the additional current local permission completes write authorization.',
+    );
+    final projected = await store.getRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: 'shared-read',
+      scope: _scope,
+    );
+    expect(projected?.values['name'], 'Permitted asset');
+    expect(
+      projected?.values.containsKey('secret'),
+      isFalse,
+      reason: 'A record share cannot bypass field-level read permission.',
+    );
+  });
+
+  test('non-owner with broad record permissions still cannot grant or revoke', () async {
+    final member = await store.createLocalUser(
+      username: 'sharing-manager-attempt',
+      displayName: 'Sharing Manager Attempt',
+      password: memberPassword,
+    );
+    final role = await store.createLocalRole(name: 'Not a Share Owner');
+    await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
+    for (final permission in const [
+      'platform.records.read',
+      'platform.records.update',
+    ]) {
+      await store.setLocalRolePermission(
+        roleId: role.roleId,
+        permission: permission,
+        effect: LocalPermissionEffect.allow,
+      );
+    }
+    await store.createRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      scope: _scope,
+      recordId: 'owner-managed',
+      values: const {'name': 'Owner managed'},
+    );
+    final target = LocalRecordSharingTarget(
+      workspaceId: store.authenticatedLocalSession!.workspaceId,
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: 'owner-managed',
+      scope: _scope,
+    );
+    final ownerId = store.authenticatedLocalSession!.userId;
+    final grant = await store.recordSharing.createGrant(
+      target: target,
+      recipientUserId: member.userId,
+      access: LocalRecordShareAccess.read,
+    );
+
+    store.signOutLocalOwner();
+    await store.authenticateLocalUser(
+      username: 'sharing-manager-attempt',
+      password: memberPassword,
+    );
+    await expectLater(
+      store.recordSharing.createGrant(
+        target: target,
+        recipientUserId: ownerId,
+        access: LocalRecordShareAccess.read,
+      ),
+      throwsA(isA<ExtensionStoreException>()),
+    );
+    await expectLater(
+      store.recordSharing.revokeGrant(target: target, grantId: grant.grantId),
+      throwsA(isA<ExtensionStoreException>()),
+    );
+    store.signOutLocalOwner();
+    await store.authenticateLocalOwner(
+      username: 'sharing-owner',
+      password: ownerPassword,
+    );
+    expect(
+      await store.recordSharing.listActiveGrants(target),
+      hasLength(1),
+      reason: 'Denied management attempts leave the owner audit trail and grant unchanged.',
+    );
+  });
+
+  test('expired grant stops authorizing a direct record lookup at the boundary', () async {
+    final member = await store.createLocalUser(
+      username: 'sharing-expiry-reader',
+      displayName: 'Expiry Reader',
+      password: memberPassword,
+    );
+    final role = await store.createLocalRole(name: 'Expiry Readers');
+    await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
+    await store.setLocalRolePermission(
+      roleId: role.roleId,
+      permission: 'platform.records.read',
+      effect: LocalPermissionEffect.allow,
+    );
+    await store.createRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      scope: _scope,
+      recordId: 'expires-at-boundary',
+      values: const {'name': 'Short-lived access'},
+    );
+    final target = LocalRecordSharingTarget(
+      workspaceId: store.authenticatedLocalSession!.workspaceId,
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: 'expires-at-boundary',
+      scope: _scope,
+    );
+    await store.recordSharing.createGrant(
+      target: target,
+      recipientUserId: member.userId,
+      access: LocalRecordShareAccess.read,
+      expiresAtUtc: now.add(const Duration(minutes: 1)),
+    );
+
+    store.signOutLocalOwner();
+    await store.authenticateLocalUser(
+      username: 'sharing-expiry-reader',
+      password: memberPassword,
+    );
+    expect(
+      await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: target.recordId,
+        scope: _scope,
+      ),
+      isNotNull,
+    );
+    now = now.add(const Duration(minutes: 1));
+    expect(
+      await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: target.recordId,
+        scope: _scope,
+      ),
+      isNull,
+      reason: 'Expiry is exclusive and takes effect without a new login.',
+    );
+  });
+}
