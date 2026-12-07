@@ -183,6 +183,16 @@ void main() {
       producerUserId: 'author-user',
       nextRecipientUserIds: const {'user-morgan'},
     ));
+    expect(notifications.events, [
+      'workspace-one:user-morgan:history-edit-two:Stage097MentionContentKind.comment',
+    ]);
+    var stored = await db.query(
+      stage097MentionRecipientHistoryTable,
+      where: 'content_id = ?',
+      whereArgs: const ['comment-one'],
+    );
+    expect(stored.single['associated_source_event_id'], 'history-edit-two');
+
     await db.transaction((transaction) => delivery.processEventWithin(
       transaction,
       workspaceId: _target.workspaceId,
@@ -193,6 +203,92 @@ void main() {
       producerUserId: 'author-user',
       nextRecipientUserIds: const {'user-morgan'},
     ));
-    expect(notifications.events, isEmpty);
+    expect(notifications.events, [
+      'workspace-one:user-morgan:history-edit-two:Stage097MentionContentKind.comment',
+    ]);
+    stored = await db.query(
+      stage097MentionRecipientHistoryTable,
+      where: 'content_id = ?',
+      whereArgs: const ['comment-one'],
+    );
+    expect(stored.single['associated_source_event_id'], 'history-edit-two');
+  });
+
+  test('remove and re-add associates only the new mention event', () async {
+    final db = await databaseFactoryFfiNoIsolate.openDatabase(':memory:');
+    addTearDown(db.close);
+    final notifications = _MentionNotifications();
+    final delivery = Stage097LocalMentionDelivery(
+      recipients: _Recipients(),
+      notifications: notifications,
+    );
+    await Stage097MentionRecipientHistory.createSchema(db);
+
+    Future<List<Map<String, Object?>>> history() => db.query(
+      stage097MentionRecipientHistoryTable,
+      where: 'workspace_id = ? AND content_kind = ? AND content_id = ?',
+      whereArgs: const ['workspace-one', 'COMMENT', 'comment-readd'],
+    );
+
+    await db.transaction((transaction) => delivery.processEventWithin(
+      transaction,
+      workspaceId: _target.workspaceId,
+      target: _target,
+      contentKind: Stage097MentionContentKind.comment,
+      sourceContentId: 'comment-readd',
+      sourceEventId: 'history-add-one',
+      producerUserId: 'author-user',
+      nextRecipientUserIds: const {'user-morgan'},
+    ));
+    var rows = await history();
+    expect(rows, hasLength(1));
+    expect(rows.single['recipient_user_id'], 'user-morgan');
+    expect(rows.single['associated_source_event_id'], 'history-add-one');
+    expect(notifications.events, [
+      'workspace-one:user-morgan:history-add-one:Stage097MentionContentKind.comment',
+    ]);
+
+    await db.transaction((transaction) => delivery.processEventWithin(
+      transaction,
+      workspaceId: _target.workspaceId,
+      target: _target,
+      contentKind: Stage097MentionContentKind.comment,
+      sourceContentId: 'comment-readd',
+      sourceEventId: 'history-remove-two',
+      producerUserId: 'author-user',
+      nextRecipientUserIds: const {},
+    ));
+    expect(await history(), isEmpty);
+
+    await db.transaction((transaction) => delivery.processEventWithin(
+      transaction,
+      workspaceId: _target.workspaceId,
+      target: _target,
+      contentKind: Stage097MentionContentKind.comment,
+      sourceContentId: 'comment-readd',
+      sourceEventId: 'history-readd-three',
+      producerUserId: 'author-user',
+      nextRecipientUserIds: const {'user-morgan'},
+    ));
+    rows = await history();
+    expect(rows, hasLength(1));
+    expect(rows.single['recipient_user_id'], 'user-morgan');
+    expect(rows.single['associated_source_event_id'], 'history-readd-three');
+    expect(
+      rows.single.keys.toSet(),
+      {
+        'workspace_id',
+        'content_kind',
+        'content_id',
+        'visibility_scope_id',
+        'recipient_user_id',
+        'associated_source_event_id',
+      },
+    );
+    expect(rows.single.values, isNot(contains('private mention body')));
+    expect(notifications.events, [
+      'workspace-one:user-morgan:history-add-one:Stage097MentionContentKind.comment',
+      'workspace-one:user-morgan:history-readd-three:Stage097MentionContentKind.comment',
+    ]);
   });
 }
