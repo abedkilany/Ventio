@@ -315,6 +315,49 @@ final class Stage098LocalRecordSharingAuthorizationAdapter
     );
   }
 
+  @override
+  Future<bool> permitsSharedOperationForUser(
+    DatabaseExecutor executor, {
+    required LocalRecordSharingTarget target,
+    required String userId,
+    required String operation,
+    required LocalRecordShareAccess grantAccess,
+    String? recipientRoleId,
+  }) async {
+    if (operation != 'read' || grantAccess != LocalRecordShareAccess.read ||
+        userId.trim().isEmpty || userId.length > 256) {
+      return false;
+    }
+    if (!await _identity.userHasPermissionWithin(
+      executor,
+      workspaceId: target.workspaceId,
+      userId: userId,
+      permission: 'platform.records.read',
+    )) return false;
+    final definition = DocTypeDefinition.fromJson(await _schema.loadActiveDocType(
+      executor, target.moduleId, target.docTypeName,
+    ));
+    _schema.requireOperation(definition, 'read');
+    final rows = await executor.query(
+      localRecordsTableName,
+      columns: const ['record_id'],
+      where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+        AND organization_id = ? AND company_id = ? AND branch_id = ?
+        AND is_deleted = 0 AND authority_state = 'LOCAL_ONLY'
+        AND pending_command_id IS NULL''',
+      whereArgs: [
+        target.recordId,
+        target.moduleId,
+        target.docTypeName,
+        target.scope.organizationId,
+        target.scope.companyId,
+        target.scope.branchId,
+      ],
+      limit: 1,
+    );
+    return rows.length == 1;
+  }
+
   static ExtensionStoreException _denied() => const ExtensionStoreException(
     'LOCAL_RECORD_PERMISSION_DENIED', 'The record is not available.',
   );

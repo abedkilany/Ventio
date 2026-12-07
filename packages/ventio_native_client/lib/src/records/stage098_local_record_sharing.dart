@@ -136,6 +136,18 @@ abstract interface class LocalRecordSharingAuthorizationPort {
     required LocalRecordShareAccess grantAccess,
     String? recipientRoleId,
   });
+
+  /// Evaluates a read share for another verified active user in the same
+  /// executor without switching the authenticated session. Intended only for
+  /// trusted in-transaction audience checks such as S097 mentions.
+  Future<bool> permitsSharedOperationForUser(
+    DatabaseExecutor executor, {
+    required LocalRecordSharingTarget target,
+    required String userId,
+    required String operation,
+    required LocalRecordShareAccess grantAccess,
+    String? recipientRoleId,
+  });
 }
 
 /// Local, transactional grant lifecycle. Its access resolver only returns a
@@ -585,6 +597,89 @@ class LocalRecordSharingRepository {
       }
       _ensureSessionCurrent(sessionToken, target.workspaceId, userId);
       return false;
+  }
+
+  Future<bool> permitsSharedOperationForUserWithin(
+    DatabaseExecutor executor, {
+    required LocalRecordSharingTarget target,
+    required String userId,
+    required String operation,
+  }) async {
+    target.validate();
+    if (operation != 'read' || userId.trim().isEmpty || userId.length > 256) {
+      return false;
+    }
+    try {
+      await _authorization.requireEligibleRecipient(
+        executor,
+        workspaceId: target.workspaceId,
+        recipientUserId: userId,
+      );
+    } on Object {
+      return false;
+    }
+    final roleIds = await _authorization.activeRoleIdsForUser(
+      executor,
+      workspaceId: target.workspaceId,
+      userId: userId,
+    );
+    if (roleIds.length > 64 ||
+        roleIds.any((roleId) => roleId.trim().isEmpty || roleId.length > 256)) {
+      return false;
+    }
+    final roleClause = roleIds.isEmpty
+        ? ''
+        : ' OR (recipient_kind = \'ROLE\' AND recipient_id IN (${List.filled(roleIds.length, '?').join(',')}))';
+    final rows = await executor.query(
+      localRecordSharingGrantsTableName,
+      columns: const [
+        'access', 'expires_at_utc', 'recipient_kind', 'recipient_id',
+        'grantor_user_id',
+      ],
+      where: '''workspace_id = ? AND module_id = ? AND doctype_name = ?
+        AND record_id = ? AND organization_id = ? AND company_id = ?
+        AND branch_id = ? AND revoked_at_utc IS NULL
+        AND ((recipient_kind = 'USER' AND recipient_id = ?) $roleClause)''',
+      whereArgs: [...target.databaseKey, userId, ...roleIds],
+      orderBy: 'created_at_utc DESC, grant_id DESC',
+      limit: 257,
+    );
+    if (rows.length > 256) return false;
+    final now = _now();
+    for (final row in rows) {
+      final access = _parseAccess(row['access']);
+      final grantor = row['grantor_user_id'];
+      final recipientKind = row['recipient_kind'];
+      final recipientId = row['recipient_id'];
+      if (access == null || grantor is! String || grantor.trim().isEmpty ||
+          !{'USER', 'ROLE'}.contains(recipientKind) || recipientId is! String ||
+          (recipientKind == 'USER' && recipientId != userId) ||
+          (recipientKind == 'ROLE' && !roleIds.contains(recipientId))) {
+        return false;
+      }
+      if (access != LocalRecordShareAccess.read) continue;
+      final expiresAt = _parseUtc(row['expires_at_utc']);
+      if (expiresAt != null && !expiresAt.isAfter(now)) continue;
+      if (!await _authorization.originalGrantorStillEligible(
+        executor,
+        target: target,
+        grantorUserId: grantor,
+        requestedAccess: access,
+      )) {
+        continue;
+      }
+      if (await _authorization.permitsSharedOperationForUser(
+        executor,
+        target: target,
+        userId: userId,
+        operation: operation,
+        grantAccess: access,
+        recipientRoleId: recipientKind == 'ROLE' ? recipientId : null,
+      )) {
+        return true;
+      }
+    }
+    return false;
   }
 
   DateTime _now() => _clock().toUtc();

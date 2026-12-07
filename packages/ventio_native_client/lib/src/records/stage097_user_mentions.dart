@@ -213,8 +213,8 @@ class Stage097LocalMentionDelivery {
         'recipient_user_id': recipient,
       });
     }
-    for (final recipient in newRecipients) {
-      if (recipient == producerUserId) continue;
+    final eligibleRecipients = <String>{};
+    for (final recipient in selectedRecipients) {
       final mayReceive = await _recipients.mayReceiveMention(
         executor,
         workspaceId: workspaceId,
@@ -225,6 +225,10 @@ class Stage097LocalMentionDelivery {
         visibilityScopeId: visibilityScopeId,
       );
       if (!mayReceive) continue;
+      eligibleRecipients.add(recipient);
+      if (!newRecipients.contains(recipient) || recipient == producerUserId) {
+        continue;
+      }
       await _notifications.notifyMentionWithin(
         executor,
         workspaceId: workspaceId,
@@ -236,6 +240,32 @@ class Stage097LocalMentionDelivery {
         producerUserId: producerUserId,
         visibilityScopeId: visibilityScopeId,
       );
+    }
+    // Store only currently eligible recipients. Staged forged/stale IDs are
+    // removed after the explicit producer has verified any new delivery.
+    await executor.delete(
+      stage097MentionRecipientHistoryTable,
+      where: '''workspace_id = ? AND content_kind = ? AND content_id = ?
+        AND visibility_scope_id = ?''',
+      whereArgs: [
+        workspaceId,
+        contentKind == Stage097MentionContentKind.comment
+            ? 'COMMENT'
+            : 'INTERNAL_NOTE',
+        sourceContentId,
+        scopeKey,
+      ],
+    );
+    for (final recipient in eligibleRecipients) {
+      await executor.insert(stage097MentionRecipientHistoryTable, {
+        'workspace_id': workspaceId,
+        'content_kind': contentKind == Stage097MentionContentKind.comment
+            ? 'COMMENT'
+            : 'INTERNAL_NOTE',
+        'content_id': sourceContentId,
+        'visibility_scope_id': scopeKey,
+        'recipient_user_id': recipient,
+      });
     }
   }
 }

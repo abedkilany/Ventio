@@ -1345,6 +1345,136 @@ class LocalRecordRepository
     return true;
   }
 
+  /// Evaluates whether an active workspace user can navigate to a local
+  /// record without switching the authenticated producer session. Used by
+  /// narrow trusted notification-audience checks, not as a record read API.
+  Future<bool> canReadTargetForUserWithin(
+    DatabaseExecutor executor, {
+    required String workspaceId,
+    required String userId,
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+    String? internalNoteVisibilityScopeId,
+  }) async {
+    final producerSession = _identity.authenticatedLocalSession;
+    final identity = _identity;
+    final permissions = _permissions;
+    final fieldPolicies = fieldPermissions;
+    if (!_enforceLocalIdentity || producerSession == null ||
+        producerSession.workspaceId != workspaceId ||
+        identity is! LocalIdentityRepository || permissions == null ||
+        fieldPolicies is! LocalRecordFieldPermissionsRepository ||
+        userId.trim().isEmpty || userId.length > 256) {
+      return false;
+    }
+    try {
+      scope.validate();
+      if (internalNoteVisibilityScopeId != null &&
+          internalNoteVisibilityScopeId != 'internal') return false;
+      if (!await identity.userHasPermissionWithin(
+        executor,
+        workspaceId: workspaceId,
+        userId: userId,
+        permission: 'platform.records.read',
+      )) return false;
+      if (internalNoteVisibilityScopeId != null &&
+          !await identity.userHasPermissionWithin(
+            executor,
+            workspaceId: workspaceId,
+            userId: userId,
+            permission: 'platform.records.internal_notes.read',
+          )) return false;
+      final definition = DocTypeDefinition.fromJson(
+        await _schema.loadActiveDocType(executor, moduleId, docTypeName),
+      );
+      _schema.requireOperation(definition, 'read');
+      final rows = await executor.query(
+        _recordsTable,
+        where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+          AND organization_id = ? AND company_id = ? AND branch_id = ?
+          AND is_deleted = 0 AND authority_state = 'LOCAL_ONLY'
+          AND pending_command_id IS NULL''',
+        whereArgs: [
+          recordId, moduleId, docTypeName,
+          scope.organizationId, scope.companyId, scope.branchId,
+        ],
+        limit: 1,
+      );
+      if (rows.length != 1) return false;
+      final record = decodeRecordRow(rows.single);
+      final directRowAccess = await permissions.allowsUserRowWithin(
+        executor,
+        workspaceId: workspaceId,
+        userId: userId,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        operation: 'read',
+        values: record.values,
+      );
+      if (!directRowAccess) {
+        final sharing = _sharingRepository;
+        if (sharing == null || !await sharing.permitsSharedOperationForUserWithin(
+          executor,
+          target: LocalRecordSharingTarget(
+            workspaceId: workspaceId,
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+            recordId: recordId,
+            scope: scope,
+          ),
+          userId: userId,
+          operation: 'read',
+        )) return false;
+      }
+
+      Future<bool> hasReadableField(
+        List<FieldDefinition> fields,
+        String prefix,
+        Set<String> parentsAllowed,
+      ) async {
+        for (final field in fields) {
+          if (field.name == childRowIdentityKey) continue;
+          final path = prefix.isEmpty ? field.name : '$prefix.${field.name}';
+          final segments = path.split('.');
+          var pathAllowed = true;
+          var partial = '';
+          for (final segment in segments) {
+            partial = partial.isEmpty ? segment : '$partial.$segment';
+            if (!parentsAllowed.contains(partial) &&
+                !await fieldPolicies.allowsUserFieldWithin(
+                  executor,
+                  workspaceId: workspaceId,
+                  userId: userId,
+                  moduleId: moduleId,
+                  docTypeName: docTypeName,
+                  fieldPath: partial,
+                  operation: 'read',
+                )) {
+              pathAllowed = false;
+              break;
+            }
+          }
+          if (!pathAllowed) continue;
+          if (field.childDocType case final child?) {
+            if (await hasReadableField(child.fields, path, {...parentsAllowed, path})) {
+              return true;
+            }
+          } else if (field.calculation == null) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      final visible = await hasReadableField(definition.fields, '', const {});
+      return visible && identical(producerSession, _identity.authenticatedLocalSession);
+    } on Object {
+      return false;
+    }
+  }
+
   void attachDataMappingLiveSourceRefresh(
     LocalDataMappingLiveSourceRefresh liveSourceRefresh,
   ) {

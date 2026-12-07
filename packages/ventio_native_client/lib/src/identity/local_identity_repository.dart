@@ -1995,6 +1995,55 @@ class LocalIdentityRepository
     await _requireLocalPermission(permission, executor: executor);
   }
 
+  /// Evaluates a permission for another active workspace identity in the
+  /// caller's transaction. This is a pure authorization check; it never
+  /// changes or impersonates the authenticated session.
+  Future<bool> userHasPermissionWithin(
+    DatabaseExecutor executor, {
+    required String workspaceId,
+    required String userId,
+    required String permission,
+  }) async {
+    if (!_enforceIdentity || !localOperationPermissionKeys.contains(permission)) {
+      return false;
+    }
+    final workspace = await executor.query(
+      localWorkspaceTableName,
+      columns: const ['owner_user_id'],
+      where: 'workspace_id = ? AND singleton = 1',
+      whereArgs: [workspaceId],
+      limit: 1,
+    );
+    final user = await executor.query(
+      localUsersTableName,
+      columns: const ['state'],
+      where: 'workspace_id = ? AND user_id = ?',
+      whereArgs: [workspaceId, userId],
+      limit: 1,
+    );
+    if (workspace.isEmpty || user.isEmpty || user.single['state'] != 'ACTIVE') {
+      return false;
+    }
+    if (workspace.single['owner_user_id'] == userId) return true;
+    final rows = await executor.rawQuery('''
+      SELECT p.effect FROM $localRoleAssignmentsTableName a
+      JOIN $localRolePermissionsTableName p
+        ON p.workspace_id = a.workspace_id AND p.role_id = a.role_id
+      JOIN $localRolesTableName r
+        ON r.workspace_id = a.workspace_id AND r.role_id = a.role_id
+      WHERE a.workspace_id = ? AND a.user_id = ?
+        AND r.role_kind IN ('MEMBER', 'CUSTOM')
+        AND p.permission_key = ?
+      ORDER BY a.role_id ASC LIMIT 65
+    ''', [workspaceId, userId, permission]);
+    if (rows.length > 64) return false;
+    if (rows.any((row) => !{'ALLOW', 'DENY'}.contains(row['effect']))) {
+      return false;
+    }
+    if (rows.any((row) => row['effect'] == 'DENY')) return false;
+    return rows.any((row) => row['effect'] == 'ALLOW');
+  }
+
   Future<void> checkLocalPermission(String permission) =>
       _requireLocalPermission(permission);
 

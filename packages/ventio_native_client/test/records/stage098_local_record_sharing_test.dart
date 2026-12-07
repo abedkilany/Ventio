@@ -145,6 +145,21 @@ class _SharingAuthorization implements LocalRecordSharingAuthorizationPort {
       (recipientRoleId == null ||
           (rolesByUser[userId] ?? const <String>{}).contains(recipientRoleId)) &&
       (operation == 'read' || grantAccess == LocalRecordShareAccess.write);
+
+  @override
+  Future<bool> permitsSharedOperationForUser(
+    DatabaseExecutor executor, {
+    required LocalRecordSharingTarget target,
+    required String userId,
+    required String operation,
+    required LocalRecordShareAccess grantAccess,
+    String? recipientRoleId,
+  }) async =>
+      !blockedTargets.contains(target.recordId) &&
+      eligibleUsers.contains(userId) && userId != 'disabled' &&
+      operation == 'read' && grantAccess == LocalRecordShareAccess.read &&
+      (recipientRoleId == null ||
+          (rolesByUser[userId] ?? const <String>{}).contains(recipientRoleId));
 }
 
 void main() {

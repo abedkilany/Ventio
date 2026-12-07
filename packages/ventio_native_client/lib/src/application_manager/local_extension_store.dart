@@ -372,17 +372,43 @@ class LocalExtensionStore
     );
     _stage097MentionAccess = _LocalStage097MentionRecipientAdapter(
       identity: _identity,
-      canReadTargetForUser: (executor, userId, target, visibilityScopeId) =>
-          _recordRepository.canReadTargetForUserWithin(
-            executor,
-            workspaceId: target.workspaceId,
-            userId: userId,
-            moduleId: target.moduleId,
-            docTypeName: target.docTypeName,
-            recordId: target.recordId,
-            scope: target.scope,
-            internalNoteVisibilityScopeId: visibilityScopeId,
-          ),
+      canReadTargetForUser: (executor, userId, target, visibilityScopeId) async {
+        if (executor is! Transaction ||
+            !await _identity.userHasPermissionWithin(
+              executor,
+              workspaceId: target.workspaceId,
+              userId: userId,
+              permission: 'platform.extensions.read',
+            )) return false;
+        final extensionRows = await executor.query(
+          _extensionsTable,
+          where: 'module_id = ?',
+          whereArgs: [target.moduleId],
+          limit: 1,
+        );
+        if (extensionRows.length != 1) return false;
+        final extension = LocalExtension.fromRow(extensionRows.single);
+        if (!extension.isInstalled || extension.state != ExtensionState.active) {
+          return false;
+        }
+        final bundle = await _readInstalledBundleWithin(executor, target.moduleId);
+        if (bundle.moduleId != target.moduleId ||
+            bundle.version != extension.version ||
+            !bundle.manifest.entryPoints.contains(target.docTypeName) ||
+            !bundle.docTypes.any((type) => type.name == target.docTypeName)) {
+          return false;
+        }
+        return _recordRepository.canReadTargetForUserWithin(
+          executor,
+          workspaceId: target.workspaceId,
+          userId: userId,
+          moduleId: target.moduleId,
+          docTypeName: target.docTypeName,
+          recordId: target.recordId,
+          scope: target.scope,
+          internalNoteVisibilityScopeId: visibilityScopeId,
+        );
+      },
     );
     _stage097MentionDelivery = Stage097LocalMentionDelivery(
       recipients: _stage097MentionAccess,
