@@ -5,6 +5,7 @@ import 'package:ventio_core/ventio_core.dart';
 
 import '../application_manager/local_extension_store.dart';
 import '../jobs/stage079_local_schedule.dart';
+import '../jobs/local_job_queue.dart' show LocalJobAuthorizationDenied;
 import '../platform/applications/stage089_report_csv_export_service.dart';
 import '../records/local_record_models.dart';
 import 'stage093_report_schedule_policy.dart';
@@ -38,8 +39,72 @@ final class Stage093ReportScheduleAuthoring extends StatefulWidget {
       _Stage093ReportScheduleAuthoringState();
 }
 
+/// Read-only status panel that accepts only actor-filtered execution snapshots
+/// from [LocalExtensionStore.listScheduledReportExecutions].
+final class Stage093ReportExecutionStatusPanel extends StatelessWidget {
+  const Stage093ReportExecutionStatusPanel({required this.snapshot, super.key});
+
+  final AsyncSnapshot<List<Stage093ReportExecutionSnapshot>> snapshot;
+
+  @override
+  Widget build(BuildContext context) {
+    if (snapshot.connectionState != ConnectionState.done) {
+      return const Padding(
+        padding: EdgeInsets.all(16),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (snapshot.hasError) {
+      return const Text(
+        'Execution status is unavailable under the current sign-in or access policy.',
+        key: ValueKey('stage093-executions-error'),
+      );
+    }
+    final executions = snapshot.data ?? const <Stage093ReportExecutionSnapshot>[];
+    if (executions.isEmpty) {
+      return const Text(
+        'No report executions yet.',
+        key: ValueKey('stage093-executions-empty'),
+      );
+    }
+    return Column(
+      children: [
+        for (final execution in executions)
+          Card(
+            child: ListTile(
+              key: ValueKey('stage093-execution-${execution.eventId}'),
+              title: Text(
+                '${_executionStateLabel(execution.state)} · ${execution.outputFormat.toUpperCase()}',
+              ),
+              subtitle: Text(
+                'Schedule ${execution.scheduleId} · attempt ${execution.attemptCount} · '
+                'updated ${execution.updatedAtUtc.toUtc().toIso8601String()}'
+                '${execution.state == Stage093ReportExecutionState.retry && execution.nextAttemptAtUtc != null ? ' · retry at ${execution.nextAttemptAtUtc!.toUtc().toIso8601String()}' : ''}'
+                '${execution.lastErrorCode == null ? '' : ' · ${_safeExecutionError(execution.lastErrorCode)}'}',
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+String _executionStateLabel(Stage093ReportExecutionState state) => switch (state) {
+  Stage093ReportExecutionState.pending => 'Pending',
+  Stage093ReportExecutionState.running => 'Running',
+  Stage093ReportExecutionState.retry => 'Retry scheduled',
+  Stage093ReportExecutionState.completed => 'Completed',
+  Stage093ReportExecutionState.failed => 'Failed',
+};
+
+String _safeExecutionError(String? code) =>
+    code != null && RegExp(r'^[A-Z0-9_]{1,80}$').hasMatch(code)
+        ? code
+        : 'Execution details unavailable';
+
 class _Stage093ReportScheduleAuthoringState
-    extends State<Stage093ReportScheduleAuthoring> {
+    extends State<Stage093ReportScheduleAuthoring>
+    with WidgetsBindingObserver {
   final _firstOccurrence = TextEditingController();
   final _timeZone = TextEditingController(text: 'UTC');
   final _retentionDays = TextEditingController(text: '30');
@@ -52,16 +117,59 @@ class _Stage093ReportScheduleAuthoringState
   String? _message;
   bool _messageIsError = false;
   late Future<List<LocalScheduleSnapshot>> _ownedSchedules;
+  late Future<List<Stage093ReportExecutionSnapshot>> _ownedExecutions;
+  Object? _observedSession;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _observedSession = widget.store.authenticatedLocalSession;
     _ownedSchedules = widget.store.schedules.listOwned();
+    _ownedExecutions = _loadExecutionStatus();
+  }
+
+  Future<List<Stage093ReportExecutionSnapshot>> _loadExecutionStatus() async {
+    final session = widget.store.authenticatedLocalSession;
+    if (session == null) throw const LocalJobAuthorizationDenied();
+    final executions = await widget.store.listScheduledReportExecutions(limit: 100);
+    if (!identical(session, widget.store.authenticatedLocalSession)) {
+      throw const LocalJobAuthorizationDenied();
+    }
+    return executions;
   }
 
   void _reloadSchedules() {
     if (mounted) {
-      setState(() => _ownedSchedules = widget.store.schedules.listOwned());
+      setState(() {
+        _ownedSchedules = widget.store.schedules.listOwned();
+        _ownedExecutions = _loadExecutionStatus();
+      });
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final session = widget.store.authenticatedLocalSession;
+    if (!identical(session, _observedSession)) {
+      _observedSession = session;
+      _reloadSchedules();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant Stage093ReportScheduleAuthoring oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.store, widget.store) ||
+        oldWidget.moduleId != widget.moduleId ||
+        oldWidget.report.id != widget.report.id ||
+        oldWidget.packageVersion != widget.packageVersion ||
+        oldWidget.scope.organizationId != widget.scope.organizationId ||
+        oldWidget.scope.companyId != widget.scope.companyId ||
+        oldWidget.scope.branchId != widget.scope.branchId) {
+      _observedSession = widget.store.authenticatedLocalSession;
+      _reloadSchedules();
     }
   }
 
@@ -87,6 +195,7 @@ class _Stage093ReportScheduleAuthoringState
       }
       _reloadSchedules();
     } catch (_) {
+      _reloadSchedules();
       if (mounted) {
         setState(() {
           _message = 'The schedule could not be changed under the current policy.';
@@ -98,11 +207,24 @@ class _Stage093ReportScheduleAuthoringState
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _firstOccurrence.dispose();
     _timeZone.dispose();
     _retentionDays.dispose();
     _maximumOccurrences.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _reloadSchedules();
+    } else if (mounted) {
+      setState(() {
+        _ownedSchedules = Future.error(const LocalJobAuthorizationDenied());
+        _ownedExecutions = Future.error(const LocalJobAuthorizationDenied());
+      });
+    }
   }
 
   DateTime? _parseLocalDateTime(String value) {
@@ -443,7 +565,7 @@ class _Stage093ReportScheduleAuthoringState
                       title: Text('${schedule.state.name} · ${schedule.enqueuedOccurrences}/${schedule.maximumOccurrences} runs'),
                       subtitle: Text(
                         '${schedule.scheduleId} · next ${schedule.nextRunUtc.toUtc().toIso8601String()} · ${schedule.timeZoneId}'
-                        '${schedule.lastErrorCode == null ? '' : ' · ${schedule.lastErrorCode}'}',
+                        '${schedule.lastErrorCode == null ? '' : ' · ${_safeExecutionError(schedule.lastErrorCode)}'}',
                       ),
                       trailing: schedule.state == LocalScheduleState.active ||
                               schedule.state == LocalScheduleState.paused
@@ -487,6 +609,14 @@ class _Stage093ReportScheduleAuthoringState
               ],
             );
           },
+        ),
+        const SizedBox(height: 20),
+        Text('Recent report executions',
+            style: Theme.of(context).textTheme.titleMedium),
+        FutureBuilder<List<Stage093ReportExecutionSnapshot>>(
+          future: _ownedExecutions,
+          builder: (context, snapshot) =>
+              Stage093ReportExecutionStatusPanel(snapshot: snapshot),
         ),
       ],
     );
