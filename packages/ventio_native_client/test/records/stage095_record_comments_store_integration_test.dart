@@ -132,6 +132,115 @@ void main() {
     );
   });
 
+  // S097 end-to-end store regression source; NOT_RUN under D-FINAL16-011.
+  test('S097 store-backed comment mentions deduplicate and disappear after deletion', () async {
+    final owner = store.authenticatedLocalSession!;
+    final target = LocalRecordCommentTarget(
+      workspaceId: owner.workspaceId,
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: 'asset-one',
+      scope: _scope,
+    );
+    final member = await store.createLocalUser(
+      username: 'stage097-member',
+      displayName: 'Mention Member',
+      password: 'S097-member-password-2026!',
+    );
+    final role = await store.createLocalRole(name: 'S097 Mention Readers');
+    await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
+    await store.setLocalRolePermission(
+      roleId: role.roleId,
+      permission: 'platform.records.read',
+      effect: LocalPermissionEffect.allow,
+    );
+    await store.setLocalRecordPolicy(
+      roleId: role.roleId,
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      operation: 'read',
+      effect: 'ALLOW',
+      predicate: const {'op': 'true'},
+    );
+
+    final comment = await store.recordComments.addComment(
+      target: target,
+      body: 'Hello @{stage097-member}; private comment body',
+      mentionRecipientUserIds: {member.userId},
+    );
+    store.signOutLocalOwner();
+    expect(
+      await store.authenticateLocalUser(
+        username: 'stage097-member',
+        password: 'S097-member-password-2026!',
+      ),
+      isNotNull,
+    );
+    final firstInbox = await store.notifications.inbox(
+      owner.workspaceId,
+      member.userId,
+    );
+    expect(firstInbox, hasLength(1));
+    expect(firstInbox.single.message, isNot(contains('private comment body')));
+
+    await store.close();
+    await open();
+    expect(
+      await store.authenticateLocalUser(
+        username: 'stage097-member',
+        password: 'S097-member-password-2026!',
+      ),
+      isNotNull,
+    );
+    expect(
+      await store.notifications.inbox(owner.workspaceId, member.userId),
+      hasLength(1),
+      reason: 'The content-free notification survives store restart.',
+    );
+
+    store.signOutLocalOwner();
+    await store.authenticateLocalOwner(
+      username: 'stage095-owner',
+      password: 'S095-owner-password-2026!',
+    );
+    await store.recordComments.editComment(
+      target: target,
+      commentId: comment.commentId,
+      body: 'Edited @{stage097-member}; still private comment body',
+      mentionRecipientUserIds: {member.userId},
+    );
+    store.signOutLocalOwner();
+    await store.authenticateLocalUser(
+      username: 'stage097-member',
+      password: 'S097-member-password-2026!',
+    );
+    expect(
+      await store.notifications.inbox(owner.workspaceId, member.userId),
+      hasLength(1),
+      reason: 'An unchanged recipient is not notified again on edit.',
+    );
+
+    store.signOutLocalOwner();
+    await store.authenticateLocalOwner(
+      username: 'stage095-owner',
+      password: 'S095-owner-password-2026!',
+    );
+    await store.recordComments.deleteComment(
+      target: target,
+      commentId: comment.commentId,
+    );
+    store.signOutLocalOwner();
+    await store.authenticateLocalUser(
+      username: 'stage097-member',
+      password: 'S097-member-password-2026!',
+    );
+    expect(
+      await store.notifications.inbox(owner.workspaceId, member.userId),
+      isEmpty,
+      reason: 'A deleted comment source no longer authorizes its mention event.',
+    );
+  });
+
   test('direct comment ids fail closed for a different record context', () async {
     final session = store.authenticatedLocalSession!;
     final target = LocalRecordCommentTarget(
