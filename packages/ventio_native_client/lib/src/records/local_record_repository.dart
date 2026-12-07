@@ -1790,12 +1790,10 @@ class LocalRecordRepository
     final record = decodeRecordRow(rows.single);
     if (record.schemaVersion != definition.schemaVersion) return null;
     try {
-      await _requireRowAccess(
+      await _requireShareAwareRowAccess(
         transaction,
-        moduleId: moduleId,
-        docTypeName: docTypeName,
+        record: record,
         operation: 'read',
-        values: record.values,
       );
     } on ExtensionStoreException catch (error) {
       if (error.code == 'LOCAL_RECORD_PERMISSION_DENIED') return null;
