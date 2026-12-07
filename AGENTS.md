@@ -3,7 +3,11 @@
 ## Start
 Read this guide, [current mission](docs/management/mission/MISSION.md) and [commands](docs/management/mission/LEAD_DIRECTIVES.md) only. GitHub main is the sole operational channel. Older protocols, reports and branch names are historical, not instructions. Consult technical references only for assigned work. No new mission is authorized here.
 
-## Current mission — FINAL16 batch 03 closed / S101 HOLD
+## Current mission — D-FINAL16-014 (S101 only; conditional Owner dispatch)
+D-FINAL16-014 is PREPARED pending actual Owner dispatch to one fresh hands-on Manager 8 with exactly three real workers A/B/C. The Owner authorized S101 (Caching) only, maximum 90 minutes from actual receipt, including publication and stopping every worker. Manager personally performs engineering work concurrently with all three workers. Baseline main ec329246be80292d2c1949a76bf77e3c128878b3; registry r45, 98/99 implementation delivered and 55/99 accepted. Target 99/99 only after measured evidence and Lead review; no automatic credit. Limited exception to prior execution hold: S101-specific profiling, representative synthetic workload benchmarks and targeted S101 tests only, plus strictly necessary dependency setup/compilation for those commands in the manager's own environment; no full test suite, unrelated validation, standalone release build, GitHub Actions/workflow dispatch, release, dashboard/telemetry edit, deferred scope or registry mutation. No speculative caching or invented numbers. Work on final16/s101-measured-caching from fresh main; non-force publication, no main merge by Manager.
+Read latest directive for exact assignments and exception boundaries.
+
+## Historical mission — FINAL16 batch 03 closed (D-FINAL16-013)
 D-FINAL16-013 records the Owner-authorized source-only programming closure of S092/S093/S094/S097/S098. Registry r45: 98/99 implementation delivered, 55/99 accepted. S101 remains HOLD until a separate explicit Owner activation (including profiling authorization). No active manager assignment, no automatic next mission. No tests, analyzer, formatter, build, CI, profiling, benchmark, release or workflow authorized. Read current mission and latest directive.
 
 ## Historical mission — D-FINAL16-012 (closed)
