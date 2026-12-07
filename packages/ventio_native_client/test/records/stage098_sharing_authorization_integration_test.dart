@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/platform/audit/local_audit_trail_service.dart';
 import 'package:ventio_native_client/src/records/stage098_local_record_sharing.dart';
 
 const _moduleId = 'com.example.s098_authorization';
@@ -103,7 +104,7 @@ void main() {
       recordId: 'shared-read',
       values: const {'name': 'Permitted asset', 'secret': 'owner-only value'},
     );
-    await store.createRecord(
+    final writeRecord = await store.createRecord(
       moduleId: _moduleId,
       docTypeName: 'Asset',
       scope: _scope,
@@ -170,6 +171,27 @@ void main() {
       throwsA(isA<ExtensionStoreException>()),
       reason: 'A WRITE grant does not supply a missing canonical update permission.',
     );
+    await expectLater(
+      store.updateRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'shared-write',
+        scope: _scope,
+        expectedRevision: writeRecord.revision,
+        values: const {'name': 'Denied update'},
+      ),
+      throwsA(isA<ExtensionStoreException>()),
+    );
+    expect(
+      (await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'shared-write',
+        scope: _scope,
+      ))?.values['name'],
+      'Write candidate',
+      reason: 'A denied write grant use leaves persisted values unchanged.',
+    );
 
     store.signOutLocalOwner();
     await store.authenticateLocalOwner(
@@ -186,14 +208,15 @@ void main() {
       username: 'sharing-reader',
       password: memberPassword,
     );
-    expect(
-      await store.recordSharing.permitsSharedOperation(
-        target: target('shared-write'),
-        operation: 'write',
-      ),
-      isTrue,
-      reason: 'Only the additional current local permission completes write authorization.',
+    final updated = await store.updateRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: 'shared-write',
+      scope: _scope,
+      expectedRevision: writeRecord.revision,
+      values: const {'name': 'Updated by write grant'},
     );
+    expect(updated.values['name'], 'Updated by write grant');
     final projected = await store.getRecord(
       moduleId: _moduleId,
       docTypeName: 'Asset',
@@ -274,6 +297,19 @@ void main() {
       hasLength(1),
       reason: 'Denied management attempts leave the owner audit trail and grant unchanged.',
     );
+    await store.recordSharing.revokeGrant(target: target, grantId: grant.grantId);
+    final audit = await LocalAuditTrailService(store).readRecent(limit: 100);
+    final shareAudit = audit
+        .where((event) => event.targetId == grant.grantId)
+        .toList()
+      ..sort((left, right) => left.sequence.compareTo(right.sequence));
+    expect(shareAudit.map((event) => event.action), [
+      'record.share.grant',
+      'record.share.revoke',
+    ]);
+    expect(shareAudit.every((event) => event.actorUserId == ownerId), isTrue);
+    expect(shareAudit.every((event) => event.outcome.name == 'success'), isTrue);
+    expect(await store.recordSharing.listActiveGrants(target), isEmpty);
   });
 
   test('expired grant stops authorizing a direct record lookup at the boundary', () async {
