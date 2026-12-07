@@ -60,7 +60,6 @@ final class Stage098LocalRecordSharingAuthorizationAdapter
     LocalRecordSharingTarget target,
     String actorUserId, {
     LocalRecordShareAccess requestedAccess = LocalRecordShareAccess.read,
-    bool lifecycleOnly = false,
   }) async {
     final session = _identity.authenticatedLocalSession;
     if (session == null || session.workspaceId != target.workspaceId ||
@@ -76,8 +75,6 @@ final class Stage098LocalRecordSharingAuthorizationAdapter
       throw _denied();
     }
     if (await requireAuthenticatedUserId(executor) != actorUserId) throw _denied();
-    // Owner cleanup of exact grant metadata is not record access or creation.
-    if (lifecycleOnly) return;
     await _identity.requireLocalPermissionWithin(executor,
       requestedAccess == LocalRecordShareAccess.write
           ? 'platform.records.update'

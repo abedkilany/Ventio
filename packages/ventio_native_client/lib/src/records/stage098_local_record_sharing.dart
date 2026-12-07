@@ -92,8 +92,14 @@ abstract interface class LocalRecordSharingAuthorizationPort {
     LocalRecordSharingTarget target,
     String actorUserId, {
     LocalRecordShareAccess requestedAccess = LocalRecordShareAccess.read,
-    bool lifecycleOnly = false,
   });
+
+  /// Owner-only grant metadata management, separate from record access.
+  Future<void> requireGrantManagementAuthority(
+    DatabaseExecutor executor,
+    LocalRecordSharingTarget target,
+    String actorUserId,
+  );
 
   /// Revalidates the original grantor without switching to that user's
   /// session. Implementations must check active workspace membership and the

@@ -78,7 +78,6 @@ class _SharingAuthorization implements LocalRecordSharingAuthorizationPort {
     LocalRecordSharingTarget target,
     String actorUserId, {
     LocalRecordShareAccess requestedAccess = LocalRecordShareAccess.read,
-    bool lifecycleOnly = false,
   }) async {
     requestedGrantAccesses.add(requestedAccess);
     if (!mayManageShares || actorUserId != 'owner') {
