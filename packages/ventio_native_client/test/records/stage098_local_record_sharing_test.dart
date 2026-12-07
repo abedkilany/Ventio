@@ -351,6 +351,49 @@ void main() {
     );
   });
 
+  test('cross-user resolver observes active role membership, revocation and disabled users', () async {
+    final userGrant = await repository.createGrant(
+      target: _target,
+      recipientUserId: 'member',
+      access: LocalRecordShareAccess.read,
+    );
+    final roleGrant = await repository.createRoleGrant(
+      target: _target,
+      recipientRoleId: 'reviewers',
+      access: LocalRecordShareAccess.read,
+    );
+    Future<bool> resolve(String userId) => database.transaction(
+      (executor) => repository.permitsSharedOperationForUserWithin(
+        executor,
+        target: _target,
+        userId: userId,
+        operation: 'read',
+      ),
+    );
+
+    expect(authorization.actor, 'owner');
+    expect(await resolve('member'), isTrue);
+    expect(authorization.actor, 'owner');
+    authorization.rolesByUser['member']!.clear();
+    expect(
+      await resolve('member'),
+      isTrue,
+      reason: 'The exact USER grant remains active after role membership changes.',
+    );
+    await repository.revokeGrant(target: _target, grantId: userGrant.grantId);
+    expect(
+      await resolve('member'),
+      isFalse,
+      reason: 'The ROLE grant no longer matches after its live membership is removed.',
+    );
+    authorization.rolesByUser['member']!.add('reviewers');
+    expect(await resolve('member'), isTrue);
+    await repository.revokeGrant(target: _target, grantId: roleGrant.grantId);
+    expect(await resolve('member'), isFalse);
+    expect(await resolve('disabled'), isFalse);
+    expect(authorization.actor, 'owner');
+  });
+
   test('grant list is manager-only and omits revoked and expired entries', () async {
     final active = await repository.createGrant(
       target: _target,
