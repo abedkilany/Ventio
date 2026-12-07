@@ -695,7 +695,7 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
           TextField(
             key: const ValueKey('report.analytics.periods'),
             controller: _analyticsPeriods,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: 'Ordered period keys, comma separated',
               helperText: periodHint,
             ),
