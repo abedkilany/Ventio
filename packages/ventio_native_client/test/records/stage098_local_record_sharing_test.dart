@@ -58,6 +58,15 @@ class _SharingAuthorization implements LocalRecordSharingAuthorizationPort {
   bool mayManageShares = true;
 
   @override
+  Object? captureSessionToken() => actor;
+
+  @override
+  bool isSessionCurrent(Object token, String workspaceId, String userId) =>
+      token == actor &&
+      userId == actor &&
+      workspaceId == _target.workspaceId;
+
+  @override
   Future<String> requireAuthenticatedUserId(DatabaseExecutor executor) async =>
       actor;
 
@@ -290,5 +299,40 @@ void main() {
       await repository.permitsSharedOperation(target: _target, operation: 'read'),
       isFalse,
     );
+  });
+
+  test('grant list is manager-only and omits revoked and expired entries', () async {
+    final active = await repository.createGrant(
+      target: _target,
+      recipientUserId: 'member',
+      access: LocalRecordShareAccess.read,
+    );
+    final expiring = await repository.createRoleGrant(
+      target: _target,
+      recipientRoleId: 'reviewers',
+      access: LocalRecordShareAccess.read,
+      expiresAtUtc: tick.add(const Duration(minutes: 1)),
+    );
+    final revoked = await repository.createRoleGrant(
+      target: LocalRecordSharingTarget(
+        workspaceId: _target.workspaceId,
+        moduleId: _target.moduleId,
+        docTypeName: _target.docTypeName,
+        recordId: 'other-record',
+        scope: _target.scope,
+      ),
+      recipientRoleId: 'reviewers',
+      access: LocalRecordShareAccess.read,
+    );
+    await repository.revokeGrant(
+      target: revoked.target,
+      grantId: revoked.grantId,
+    );
+    expect(
+      (await repository.listActiveGrants(_target)).map((item) => item.grantId),
+      [active.grantId, expiring.grantId],
+    );
+    authorization.mayManageShares = false;
+    await expectLater(repository.listActiveGrants(_target), throwsStateError);
   });
 }
