@@ -113,12 +113,19 @@ Map<String, dynamic> _bundleJson() {
       'label': 'Asset totals by period',
       'labelKey': '$w2Label.report.summary',
       'filters': <String>[],
+      // Keep an ordinary report grouping field alongside the analytics period
+      // field. The runtime plan must preserve both without regenerating or
+      // colliding analytics group IDs.
+      'groupBy': 'name',
       'descending': false,
       'reportType': 'summary',
       'detailFields': <String>[],
       'aggregates': [
         {
-          'id': 'count',
+          // Deliberately collides with the first preferred analytics group
+          // ID so the installed-plan/runtime path exercises the collision
+          // resolution asserted by the Core metadata source cases.
+          'id': 'ventio_group_1',
           'operation': 'count',
           'label': 'Assets',
           'labelKey': '$w2Label.report.summary.count',
@@ -128,7 +135,7 @@ Map<String, dynamic> _bundleJson() {
         'schemaVersion': 1,
         'kind': 'periodComparison',
         'columnField': 'happenedAt',
-        'measureId': 'count',
+        'measureId': 'ventio_group_1',
         'periods': [
           '2026-03-01T00:00:00-05:00',
           '2026-03-02T00:00:00-05:00',
@@ -272,7 +279,7 @@ void main() {
       docTypeName: 'Asset',
       scope: scope,
       values: {
-        'name': 'Early asset',
+        'name': 'Same ordinary group',
         'happenedAt': '2026-03-01T00:00:00-05:00',
       },
     );
@@ -281,7 +288,7 @@ void main() {
       docTypeName: 'Asset',
       scope: scope,
       values: {
-        'name': 'Later asset',
+        'name': 'Same ordinary group',
         'happenedAt': '2026-03-02T00:00:00-05:00',
       },
     );
@@ -293,6 +300,10 @@ void main() {
     );
 
     expect(result.rowCount, 2);
+    expect(result.groups, hasLength(2));
+    expect(result.groups.map((group) => group.key).toSet(), {
+      'Same ordinary group',
+    });
     expect(result.analyticsResult, isNotNull);
     expect(result.analyticsResult!.definition.periods, [
       '2026-03-01T05:00:00.000Z',
