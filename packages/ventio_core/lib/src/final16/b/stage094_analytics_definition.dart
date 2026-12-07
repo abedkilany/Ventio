@@ -163,7 +163,13 @@ class Stage094AnalyticsDefinition {
             kind == Stage094AnalyticsKind.trend
         ? columnField
         : null;
-    final canonicalPeriods = periodFieldTypes[periodField] == 'datetime'
+    final periodType = periodFieldTypes[periodField];
+    if ((periodType == 'date' && periods.any((period) => !_validDatePeriod(period))) ||
+        (periodType == 'datetime' &&
+            periods.any((period) => !_validDateTimePeriod(period)))) {
+      _invalid();
+    }
+    final canonicalPeriods = periodType == 'datetime'
         ? periods.map((period) => DateTime.parse(period).toUtc().toIso8601String())
         : periods;
     return Stage094AnalyticsDefinition(
