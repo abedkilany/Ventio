@@ -1,6 +1,6 @@
 // Bounded synthetic S101 baseline/candidate benchmark for the existing S083
 // core aggregation executor. Build/run outside the timed loop with:
-//   dart run tools/benchmarks/s101_aggregation_benchmark.dart --rows=900 --warmups=3 --repetitions=15
+//   dart run bin/s101_aggregation_benchmark.dart --rows=900 --warmups=20 --repetitions=100
 // Keep this exact workload and command for both immutable source revisions.
 import 'dart:convert';
 import 'dart:io';
