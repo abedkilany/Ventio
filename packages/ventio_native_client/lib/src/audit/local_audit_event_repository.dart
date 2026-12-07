@@ -96,6 +96,8 @@ const _localAuditActions = <String>{
   'record.create',
   'record.update',
   'record.delete',
+  'record.share.grant',
+  'record.share.revoke',
   'user.create',
   'user.enable',
   'user.disable',

@@ -35,6 +35,8 @@ import '../records/local_record_deletion_repository.dart';
 import '../records/local_record_permissions_repository.dart';
 import '../records/local_record_field_permissions_repository.dart';
 import '../records/local_record_revision_history_repository.dart';
+import '../records/stage098_local_record_sharing.dart';
+import '../records/stage098_record_sharing_authorization_adapter.dart';
 import '../records/local_record_comment_models.dart';
 import '../records/local_record_comment_repository.dart';
 import '../records/stage096_internal_note_repository.dart';
@@ -489,6 +491,18 @@ class LocalExtensionStore
       readSnapshot: _LocalAggregateReadSnapshotAdapter(this),
     );
     _recordRepository = recordRepository;
+    _recordSharing = LocalRecordSharingRepository(
+      transactions: _transactions,
+      authorization: Stage098LocalRecordSharingAuthorizationAdapter(
+        identity: _identity,
+        schema: _schemaReads,
+        rowPermissions: _recordPermissions,
+        records: recordRepository,
+      ),
+      auditEvents: _auditEvents,
+      clock: clock,
+      idGenerator: _identity.newLocalIdentityId,
+    );
     _tasks = enforceLocalIdentity
         ? LocalTaskRepository(
             transactions: _transactions,
@@ -711,6 +725,7 @@ class LocalExtensionStore
   late final LocalSchemaRepository _schema;
   late final LocalRecordPermissionsRepository _recordPermissions;
   late final LocalRecordFieldPermissionsRepository _recordFieldPermissions;
+  late final LocalRecordSharingRepository _recordSharing;
   late final LocalRecordCommentRepository _recordComments;
   late final Stage096InternalNoteRepository _internalNotes;
   late final Stage091PrintTemplateStateRepository _printTemplateStates;
@@ -3184,6 +3199,7 @@ class LocalExtensionStore
       ''');
       await LocalTaskRepository.createTables(transaction);
       await LocalRecordCommentRepository.createSchema(transaction);
+      await LocalRecordSharingRepository.createSchema(transaction);
       await Stage096InternalNoteRepository.createSchema(transaction);
       await Stage091PrintTemplateStateRepository.createSchema(transaction);
       await transaction.execute('''
