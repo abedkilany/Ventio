@@ -1,0 +1,179 @@
+// S094 report analytics metadata contract definitions. NOT_RUN under D-FINAL16-010.
+import 'dart:convert';
+
+import 'package:test/test.dart';
+import 'package:ventio_core/ventio_core.dart';
+
+import '../../support/wave2_fixtures.dart';
+
+Map<String, dynamic> _copy(Map<String, dynamic> value) =>
+    jsonDecode(jsonEncode(value)) as Map<String, dynamic>;
+
+Map<String, dynamic> _analyticsBundle({
+  String kind = 'pivot',
+  String? rowField = 'region',
+  String? columnField = 'period',
+  String? measureId = 'count',
+  List<String> periods = const [],
+}) {
+  final bundle = w2BundleJson();
+  final asset = (bundle['docTypes'] as List).single as Map<String, dynamic>;
+  final fields = asset['fields'] as List;
+  fields.addAll([
+    {
+      'name': 'region',
+      'type': 'text',
+      'required': false,
+      'maxLength': 120,
+      'label': 'Region',
+      'labelKey': '$w2Label.region',
+    },
+    {
+      'name': 'period',
+      'type': 'text',
+      'required': false,
+      'maxLength': 64,
+      'label': 'Period',
+      'labelKey': '$w2Label.period',
+    },
+    {
+      'name': 'money',
+      'type': 'currency',
+      'required': false,
+      'label': 'Money',
+      'labelKey': '$w2Label.money',
+    },
+    {
+      'name': 'lines',
+      'type': 'table',
+      'required': false,
+      'label': 'Lines',
+      'labelKey': '$w2Label.lines',
+    },
+  ]);
+  final catalog = bundle['englishCatalog'] as Map<String, dynamic>;
+  catalog.addAll({
+    '$w2Label.region': 'Region',
+    '$w2Label.period': 'Period',
+    '$w2Label.money': 'Money',
+    '$w2Label.lines': 'Lines',
+  });
+  final report = (bundle['reports'] as List).single as Map<String, dynamic>;
+  report
+    ..['schemaVersion'] = ReportDefinition.currentSchemaVersion
+    ..['parameters'] = <Object>[]
+    ..['calculatedColumns'] = <Object>[]
+    ..['analytics'] = {
+      'schemaVersion': 1,
+      'kind': kind,
+      if (rowField != null) 'rowField': rowField,
+      if (columnField != null) 'columnField': columnField,
+      if (measureId != null) 'measureId': measureId,
+      'periods': periods,
+    };
+  return bundle;
+}
+
+void main() {
+  test('typed analytics metadata round-trips on summary reports', () {
+    final source = _analyticsBundle();
+    final parsed = ExtensionBundle.fromJson(source);
+    final serialized = parsed.toJson();
+    final restored = ExtensionBundle.fromJson(serialized);
+
+    expect(
+      (restored.toJson()['reports'] as List).single,
+      (serialized['reports'] as List).single,
+    );
+    expect(
+      ((serialized['reports'] as List).single as Map<String, dynamic>)['analytics'],
+      {
+        'schemaVersion': 1,
+        'kind': 'pivot',
+        'rowField': 'region',
+        'columnField': 'period',
+        'measureId': 'count',
+        'outputScale': 2,
+      },
+    );
+  });
+
+  test('analytics metadata rejects detail reports and undeclared or protected fields', () {
+    final detail = _analyticsBundle();
+    final detailReport = (detail['reports'] as List).single as Map<String, dynamic>;
+    detailReport
+      ..['reportType'] = 'detail'
+      ..['groupBy'] = null
+      ..['sortBy'] = 'name'
+      ..['aggregates'] = <Object>[]
+      ..['detailFields'] = ['name'];
+    expect(() => ExtensionBundle.fromJson(detail), throwsA(isA<ContractError>()));
+
+    final undeclared = _analyticsBundle(rowField: 'missing_field');
+    expect(() => ExtensionBundle.fromJson(undeclared), throwsA(isA<ContractError>()));
+
+    // `secret` is a declared text field but carries field-level read permission.
+    final protected = _analyticsBundle(rowField: 'secret');
+    expect(() => ExtensionBundle.fromJson(protected), throwsA(isA<ContractError>()));
+  });
+
+  test('currency and table fields cannot be analytics dimensions or periods', () {
+    for (final field in ['money', 'lines']) {
+      final dimension = _analyticsBundle(rowField: field);
+      expect(() => ExtensionBundle.fromJson(dimension), throwsA(isA<ContractError>()));
+      final period = _analyticsBundle(
+        kind: 'trend',
+        rowField: null,
+        columnField: field,
+        periods: const ['2026-01', '2026-02'],
+      );
+      expect(() => ExtensionBundle.fromJson(period), throwsA(isA<ContractError>()));
+    }
+  });
+
+  test('period operations require explicit unique keys on declared text fields', () {
+    final valid = ExtensionBundle.fromJson(_analyticsBundle(
+      kind: 'periodComparison',
+      rowField: null,
+      periods: const ['FY26-Q1', 'FY26-Q2'],
+    ));
+    expect(valid.reports.single.toJson()['analytics'], containsPair(
+      'periods', ['FY26-Q1', 'FY26-Q2'],
+    ));
+
+    for (final periods in [<String>[], <String>['FY26-Q1', 'FY26-Q1']]) {
+      final invalid = _analyticsBundle(
+        kind: 'periodComparison',
+        rowField: null,
+        periods: periods,
+      );
+      expect(() => ExtensionBundle.fromJson(invalid), throwsA(isA<ContractError>()));
+    }
+  });
+
+  test('multi-key plans use stable IDs and preserve ordinary groupBy', () {
+    final parsed = ExtensionBundle.fromJson(_analyticsBundle());
+    final report = parsed.reports.single;
+    final first = report.buildAggregatePlan(
+      suppliedValues: const {},
+      sourceDocType: parsed.docTypes.single,
+    );
+    final second = report.buildAggregatePlan(
+      suppliedValues: const {},
+      sourceDocType: parsed.docTypes.single,
+    );
+
+    expect(report.groupBy, 'name');
+    expect(first.groupBy.map((key) => key.id).toList(), [
+      'ventio_group',
+      'ventio_group_1',
+      'ventio_group_2',
+    ]);
+    expect(second.groupBy.map((key) => key.id), first.groupBy.map((key) => key.id));
+    expect(first.groupBy.map((key) => key.field.field).toList(), [
+      'name',
+      'region',
+      'period',
+    ]);
+  });
+}
