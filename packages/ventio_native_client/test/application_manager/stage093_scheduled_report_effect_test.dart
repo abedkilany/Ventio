@@ -458,6 +458,38 @@ void main() {
     expect(await outputFiles(), hasLength(1));
   });
 
+  test('retry after publication but before acknowledgement recognizes existing output', () async {
+    var interruptedOnce = false;
+    effectHook = (point, _) async {
+      if (point == Stage093EffectTestPoint.afterPublishBeforeAck && !interruptedOnce) {
+        interruptedOnce = true;
+        throw const FileSystemException('injected acknowledgement interruption');
+      }
+    };
+    await store.close();
+    await reopenAsOwner();
+    await createSchedule(prefix: 'effect-published-before-ack');
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+    final job = (await store.listLocalJobs(limit: 10)).single;
+    final eventId = job.payload['eventId']! as String;
+    final published = (await outputFiles()).single;
+    final originalBytes = await published.readAsBytes();
+    final pending = await readEffect(eventId);
+    expect(pending?['state'], 'PUBLISHING');
+    expect(pending?['attempt_count'], 1);
+
+    await store.close();
+    await reopenAsOwner();
+    now = now.add(const Duration(seconds: 29));
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+    expect((await readEffect(eventId))?['state'], 'PUBLISHING');
+    now = now.add(const Duration(seconds: 1));
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+    expect((await readEffect(eventId))?['state'], 'COMPLETED');
+    expect(await outputFiles(), hasLength(1));
+    expect(await published.readAsBytes(), originalBytes);
+  });
+
   test('retryable publication failure exhausts on the fifth attempt', () async {
     effectHook = (point, _) async {
       if (point == Stage093EffectTestPoint.beforePublish) {

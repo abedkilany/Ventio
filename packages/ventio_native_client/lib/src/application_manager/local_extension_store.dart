@@ -162,7 +162,11 @@ const _printTemplateCatalogsTable = 'local_print_template_catalogs';
 const _stage081TaskHistorySyncTable = 'stage081_task_history_sync';
 const _stage093ReportEffectsTable = 'stage093_scheduled_report_effects';
 
-enum Stage093EffectTestPoint { beforePublish, beforeRetentionCleanup }
+enum Stage093EffectTestPoint {
+  beforePublish,
+  afterPublishBeforeAck,
+  beforeRetentionCleanup,
+}
 
 typedef Stage093EffectTestHook =
     Future<void> Function(Stage093EffectTestPoint point, String eventId);
@@ -1358,6 +1362,10 @@ class LocalExtensionStore
         },
       );
     }
+    await _stage093EffectTestHook?.call(
+      Stage093EffectTestPoint.afterPublishBeforeAck,
+      eventId,
+    );
     if (!identical(expectedSession, _identity.authenticatedLocalSession)) {
       throw const LocalJobAuthorizationDenied();
     }

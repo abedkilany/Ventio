@@ -11,6 +11,7 @@ final class LocalReportStaging {
 
   final Directory _directory;
   final File file;
+  bool _ownsFile = false;
 
   static Future<LocalReportStaging> create(String targetPath) async {
     final directory = await Directory(p.dirname(targetPath))
@@ -21,6 +22,7 @@ final class LocalReportStaging {
     );
     try {
       await staging.file.create(exclusive: true);
+      staging._ownsFile = true;
       return staging;
     } on Object {
       await staging.dispose();
@@ -29,7 +31,8 @@ final class LocalReportStaging {
   }
 
   Future<RandomAccessFile> openForWrite() async {
-    if (await FileSystemEntity.type(_directory.path, followLinks: false) !=
+    if (!_ownsFile ||
+        await FileSystemEntity.type(_directory.path, followLinks: false) !=
             FileSystemEntityType.directory ||
         await FileSystemEntity.type(file.path, followLinks: false) !=
             FileSystemEntityType.file ||
@@ -50,7 +53,7 @@ final class LocalReportStaging {
       throw const FileSystemException('Report staging directory changed.');
     }
     final type = await FileSystemEntity.type(file.path, followLinks: false);
-    if (type == FileSystemEntityType.file) {
+    if (_ownsFile && type == FileSystemEntityType.file) {
       await file.delete();
     } else if (type != FileSystemEntityType.notFound) {
       throw const FileSystemException('Report staging entry changed.');
