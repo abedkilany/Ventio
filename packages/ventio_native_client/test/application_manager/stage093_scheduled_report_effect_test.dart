@@ -385,7 +385,8 @@ void main() {
       ),
     );
     expect(await outputFiles(), isEmpty);
-    expect((await readEffect(eventId))?['state'], 'PENDING');
+    expect((await readEffect(eventId))?['state'], 'FAILED');
+    expect((await readEffect(eventId))?['last_error_code'], 'SCHEDULE_REPORT_AUTHORIZATION_FAILED');
   });
 
   test('cancelled queued occurrence has no publication effect', () async {

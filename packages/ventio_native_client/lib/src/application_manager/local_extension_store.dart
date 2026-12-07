@@ -1015,6 +1015,12 @@ class LocalExtensionStore
     }
     final session = _identity.authenticatedLocalSession;
     if (session == null) throw const LocalJobAuthorizationDenied();
+    // Failure bookkeeping is scoped to the authenticated execution identity;
+    // it never reads report contents or authorizes publication.
+    if (await _failRevokedScheduledReportEffects(session)) {
+      throw const ExtensionStoreException('LOCAL_PERMISSION_DENIED',
+        'Report execution permission is unavailable.');
+    }
     await schedules.enqueueDue(
       limit: maxSchedules,
       isSessionCurrent: () => identical(session, _identity.authenticatedLocalSession),
@@ -1034,6 +1040,33 @@ class LocalExtensionStore
       canContinue: canContinue,
     );
     return results;
+  }
+
+  Future<bool> _failRevokedScheduledReportEffects(
+    LocalWorkspaceSession session,
+  ) async {
+    return _transactions.runRetryingWrite((transaction) async {
+      if (!identical(session, _identity.authenticatedLocalSession)) {
+        throw const LocalJobAuthorizationDenied();
+      }
+      final permitted = await _identity.userHasPermissionWithin(transaction,
+        workspaceId: session.workspaceId, userId: session.userId,
+        permission: 'platform.records.read');
+      if (!identical(session, _identity.authenticatedLocalSession)) {
+        throw const LocalJobAuthorizationDenied();
+      }
+      if (permitted) return false;
+      await transaction.update(_stage093ReportEffectsTable, {
+        'state': 'FAILED', 'claim_at_utc': null, 'next_attempt_at_utc': null,
+        'last_error_code': 'SCHEDULE_REPORT_AUTHORIZATION_FAILED',
+        'updated_at_utc': _clock().toUtc().toIso8601String(),
+      }, where: "workspace_id = ? AND execution_user_id = ? AND state IN ('PENDING', 'PUBLISHING')",
+        whereArgs: [session.workspaceId, session.userId]);
+      if (!identical(session, _identity.authenticatedLocalSession)) {
+        throw const LocalJobAuthorizationDenied();
+      }
+      return true;
+    });
   }
 
   Future<void> _processPendingScheduledReportEffects({
@@ -1063,6 +1096,10 @@ class LocalExtensionStore
       if (canContinue != null && !canContinue()) return;
       if (!identical(expectedSession, _identity.authenticatedLocalSession)) {
         throw const LocalJobAuthorizationDenied();
+      }
+      if (await _failRevokedScheduledReportEffects(expectedSession)) {
+        throw const ExtensionStoreException('LOCAL_PERMISSION_DENIED',
+          'Report execution permission is unavailable.');
       }
       final claimed = await _claimScheduledReportEffect(
         workspaceId: expectedSession.workspaceId,
@@ -1184,7 +1221,14 @@ class LocalExtensionStore
       if (!identical(session, _identity.authenticatedLocalSession)) {
         throw const LocalJobAuthorizationDenied();
       }
-      await _identity.requireLocalPermissionWithin(transaction, 'platform.records.read');
+      // The permission denial can itself be the reason for failure.
+      // Keep the identity and claim fence; never authorize output here.
+      final mayRead = await _identity.userHasPermissionWithin(transaction,
+        workspaceId: workspaceId, userId: userId,
+        permission: 'platform.records.read');
+      if (!identical(session, _identity.authenticatedLocalSession)) {
+        throw const LocalJobAuthorizationDenied();
+      }
       final rows = await transaction.query(
         _stage093ReportEffectsTable,
         columns: const ['state'],
@@ -1200,11 +1244,11 @@ class LocalExtensionStore
       final changed = await transaction.update(
         _stage093ReportEffectsTable,
         {
-          'state': state == 'PENDING' ? persistedState : state,
+          'state': !mayRead ? 'FAILED' : (state == 'PENDING' ? persistedState : state),
           'attempt_count': attempts,
-          'next_attempt_at_utc': retryAt?.toIso8601String(),
+          'next_attempt_at_utc': mayRead ? retryAt?.toIso8601String() : null,
           'claim_at_utc': null,
-          'last_error_code': errorCode,
+          'last_error_code': mayRead ? errorCode : 'SCHEDULE_REPORT_AUTHORIZATION_FAILED',
           'updated_at_utc': _clock().toUtc().toIso8601String(),
         },
         where: '''workspace_id = ? AND execution_user_id = ? AND event_id = ?
