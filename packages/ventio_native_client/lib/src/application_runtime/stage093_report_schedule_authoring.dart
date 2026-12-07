@@ -1,0 +1,366 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:ventio_core/ventio_core.dart';
+
+import '../application_manager/local_extension_store.dart';
+import '../jobs/stage079_local_schedule.dart';
+import '../records/local_record_models.dart';
+import 'stage093_report_schedule_policy.dart';
+
+/// Typed authoring surface for one already-selected local report.
+///
+/// Filters and scope are supplied by the current report run. They are shown as
+/// read-only context and are never accepted as JSON or a filesystem path.
+final class Stage093ReportScheduleAuthoring extends StatefulWidget {
+  const Stage093ReportScheduleAuthoring({
+    required this.store,
+    required this.moduleId,
+    required this.report,
+    required this.packageVersion,
+    required this.scope,
+    required this.currentFilters,
+    this.onCreated,
+    super.key,
+  });
+
+  final LocalExtensionStore store;
+  final String moduleId;
+  final ReportDefinition report;
+  final String packageVersion;
+  final RecordScope scope;
+  final Map<String, Object?> currentFilters;
+  final ValueChanged<String>? onCreated;
+
+  @override
+  State<Stage093ReportScheduleAuthoring> createState() =>
+      _Stage093ReportScheduleAuthoringState();
+}
+
+class _Stage093ReportScheduleAuthoringState
+    extends State<Stage093ReportScheduleAuthoring> {
+  final _firstOccurrence = TextEditingController();
+  final _timeZone = TextEditingController(text: 'UTC');
+  final _retentionDays = TextEditingController(text: '30');
+  final _maximumOccurrences = TextEditingController(text: '30');
+  String _outputFormat = 'csv';
+  LocalReportMissedRunPolicy _missedRunPolicy =
+      LocalReportMissedRunPolicy.skip;
+  bool _daily = false;
+  bool _saving = false;
+  String? _message;
+  bool _messageIsError = false;
+
+  @override
+  void dispose() {
+    _firstOccurrence.dispose();
+    _timeZone.dispose();
+    _retentionDays.dispose();
+    _maximumOccurrences.dispose();
+    super.dispose();
+  }
+
+  DateTime? _parseLocalDateTime(String value) {
+    final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$')
+        .firstMatch(value.trim());
+    if (match == null) return null;
+    final parts = [for (var index = 1; index <= 5; index++) int.parse(match[index]!)];
+    final valueLocal = DateTime(
+      parts[0], parts[1], parts[2], parts[3], parts[4],
+    );
+    if (valueLocal.year != parts[0] ||
+        valueLocal.month != parts[1] ||
+        valueLocal.day != parts[2] ||
+        valueLocal.hour != parts[3] ||
+        valueLocal.minute != parts[4]) {
+      return null;
+    }
+    return valueLocal;
+  }
+
+  String? _validateInputs() {
+    if (_parseLocalDateTime(_firstOccurrence.text) == null) {
+      return 'Enter a valid local date and time as YYYY-MM-DD HH:MM.';
+    }
+    final zone = _timeZone.text.trim();
+    if (zone.length > 100 ||
+        !RegExp(r'^[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_+.-]+)*$').hasMatch(zone)) {
+      return 'Enter a valid IANA time zone, such as Europe/Beirut.';
+    }
+    final retention = int.tryParse(_retentionDays.text.trim());
+    if (retention == null ||
+        retention < 0 ||
+        retention > Stage093ReportScheduleRequest.maximumRetentionDays) {
+      return 'Retention must be between 0 and '
+          '${Stage093ReportScheduleRequest.maximumRetentionDays} days.';
+    }
+    if (_daily) {
+      final maximum = int.tryParse(_maximumOccurrences.text.trim());
+      if (maximum == null || maximum < 1 || maximum > localScheduleMaxOccurrences) {
+        return 'Daily runs must be bounded to 1–$localScheduleMaxOccurrences occurrences.';
+      }
+    }
+    return null;
+  }
+
+  Future<void> _createSchedule() async {
+    if (_saving) return;
+    final validationError = _validateInputs();
+    if (validationError != null) {
+      setState(() {
+        _message = validationError;
+        _messageIsError = true;
+      });
+      return;
+    }
+    final session = widget.store.authenticatedLocalSession;
+    if (session == null) {
+      setState(() {
+        _message = 'Sign in to the local workspace to create a schedule.';
+        _messageIsError = true;
+      });
+      return;
+    }
+    final moduleId = widget.moduleId;
+    final report = widget.report;
+    final packageVersion = widget.packageVersion;
+    final scope = widget.scope;
+    final filters = Map<String, Object?>.unmodifiable(widget.currentFilters);
+    final firstOccurrence = _parseLocalDateTime(_firstOccurrence.text)!;
+    final timezoneId = _timeZone.text.trim();
+    final retention = int.parse(_retentionDays.text.trim());
+    final maximumOccurrences = _daily
+        ? int.parse(_maximumOccurrences.text.trim())
+        : 1;
+    setState(() {
+      _saving = true;
+      _message = null;
+    });
+    try {
+      bool currentAuthoringContext() =>
+          identical(session, widget.store.authenticatedLocalSession) &&
+          widget.moduleId == moduleId &&
+          widget.report.id == report.id &&
+          widget.packageVersion == packageVersion &&
+          widget.scope.organizationId == scope.organizationId &&
+          widget.scope.companyId == scope.companyId &&
+          widget.scope.branchId == scope.branchId &&
+          canonicalJson(widget.currentFilters) == canonicalJson(filters);
+      if (!currentAuthoringContext()) {
+        throw const FormatException('The report schedule context changed.');
+      }
+      final bundle = await widget.store.readInstalledBundle(moduleId);
+      if (!currentAuthoringContext() ||
+          bundle.moduleId != moduleId ||
+          bundle.version != packageVersion) {
+        throw const FormatException('The installed report changed.');
+      }
+      final currentReports = bundle.reports
+          .where((candidate) => candidate.id == report.id)
+          .toList(growable: false);
+      final sourceTypes = bundle.docTypes
+          .where((type) => type.name == report.docType)
+          .toList(growable: false);
+      if (currentReports.length != 1 ||
+          sourceTypes.length != 1 ||
+          canonicalJson(currentReports.single.toJson()) !=
+              canonicalJson(report.toJson())) {
+        throw const FormatException('The installed report definition changed.');
+      }
+      final validatedFilters = report.resolveParameterFilters(
+        suppliedValues: filters,
+        sourceDocType: sourceTypes.single,
+      );
+      if (validatedFilters.length > ReportDefinition.maxFilters) {
+        throw const FormatException('The report filters are no longer valid.');
+      }
+      final request = Stage093ReportScheduleRequest(
+        moduleId: moduleId,
+        reportId: report.id,
+        reportVersion: packageVersion,
+        outputFormat: _outputFormat,
+        destinationProfileId: stage093DocumentsReportsProfile,
+        scope: scope,
+        filters: filters,
+        retentionDays: retention,
+      );
+      if (!currentAuthoringContext()) {
+        throw const FormatException('The report schedule context changed.');
+      }
+      final scheduleId = await widget.store.reportSchedules.create(
+        request: request,
+        idempotencyPrefix: _newIdempotencyPrefix(),
+        timeZoneId: timezoneId,
+        firstOccurrenceLocal: firstOccurrence,
+        missedRunPolicy: _missedRunPolicy,
+        intervalDays: _daily ? 1 : null,
+        maximumOccurrences: maximumOccurrences,
+      );
+      if (!mounted) return;
+      widget.onCreated?.call(scheduleId);
+      setState(() {
+        _message = 'Report schedule saved.';
+        _messageIsError = false;
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _message = 'The report schedule could not be saved. Check access, time zone, and report details.';
+          _messageIsError = true;
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  String _newIdempotencyPrefix() {
+    final nonce = Random.secure().nextInt(1 << 32).toRadixString(16);
+    return 'report-${DateTime.now().toUtc().microsecondsSinceEpoch}-$nonce';
+  }
+
+  String _displayValue(Object? value) => switch (value) {
+    null => 'Any',
+    bool() || num() || String() => value.toString(),
+    _ => 'Unavailable',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final filterLines = widget.currentFilters.entries.toList(growable: false)
+      ..sort((left, right) => left.key.compareTo(right.key));
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text('Schedule report', style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 8),
+        Text(widget.report.label),
+        Text('Module: ${widget.moduleId} · Package: ${widget.packageVersion}'),
+        Text(
+          'Scope: ${widget.scope.organizationId} / '
+          '${widget.scope.companyId} / ${widget.scope.branchId}',
+        ),
+        if (filterLines.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          const Text('Current report filters'),
+          for (final entry in filterLines)
+            ListTile(
+              dense: true,
+              title: Text(entry.key),
+              subtitle: Text(_displayValue(entry.value)),
+            ),
+        ],
+        const SizedBox(height: 8),
+        DropdownButtonFormField<String>(
+          key: const ValueKey('stage093-output-format'),
+          initialValue: _outputFormat,
+          items: const [
+            DropdownMenuItem(value: 'csv', child: Text('CSV')),
+            DropdownMenuItem(value: 'pdf', child: Text('PDF')),
+          ],
+          onChanged: _saving
+              ? null
+              : (value) {
+                  if (value != null) setState(() => _outputFormat = value);
+                },
+          decoration: const InputDecoration(labelText: 'Output format'),
+        ),
+        TextField(
+          key: const ValueKey('stage093-first-occurrence'),
+          controller: _firstOccurrence,
+          keyboardType: TextInputType.datetime,
+          decoration: const InputDecoration(
+            labelText: 'First local date and time',
+            hintText: '2026-12-07 09:30',
+          ),
+        ),
+        TextField(
+          key: const ValueKey('stage093-time-zone'),
+          controller: _timeZone,
+          decoration: const InputDecoration(
+            labelText: 'IANA time zone',
+            hintText: 'Europe/Beirut',
+          ),
+        ),
+        SwitchListTile(
+          key: const ValueKey('stage093-daily-toggle'),
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Repeat daily'),
+          subtitle: const Text('Daily schedules stop after a fixed number of runs.'),
+          value: _daily,
+          onChanged: _saving ? null : (value) => setState(() => _daily = value),
+        ),
+        if (_daily)
+          TextField(
+            key: const ValueKey('stage093-maximum-occurrences'),
+            controller: _maximumOccurrences,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              labelText: 'Maximum daily occurrences',
+              helperText: 'Between 1 and $localScheduleMaxOccurrences',
+            ),
+          ),
+        DropdownButtonFormField<LocalReportMissedRunPolicy>(
+          key: const ValueKey('stage093-missed-policy'),
+          initialValue: _missedRunPolicy,
+          items: const [
+            DropdownMenuItem(
+              value: LocalReportMissedRunPolicy.skip,
+              child: Text('Skip missed runs'),
+            ),
+            DropdownMenuItem(
+              value: LocalReportMissedRunPolicy.runOnce,
+              child: Text('Run once after a missed time'),
+            ),
+          ],
+          onChanged: _saving
+              ? null
+              : (value) {
+                  if (value != null) setState(() => _missedRunPolicy = value);
+                },
+          decoration: const InputDecoration(labelText: 'Missed-run policy'),
+        ),
+        TextField(
+          key: const ValueKey('stage093-retention-days'),
+          controller: _retentionDays,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(
+            labelText: 'Output retention in days',
+            helperText:
+                'Saved under the approved Ventio reports folder; 0–'
+                '${Stage093ReportScheduleRequest.maximumRetentionDays} days.',
+          ),
+        ),
+        if (_message case final message?)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                message,
+                key: const ValueKey('stage093-authoring-status'),
+                style: TextStyle(
+                  color: _messageIsError
+                      ? Theme.of(context).colorScheme.error
+                      : null,
+                ),
+              ),
+            ),
+          ),
+        const SizedBox(height: 12),
+        FilledButton.icon(
+          key: const ValueKey('stage093-create-schedule'),
+          onPressed: _saving ? null : _createSchedule,
+          icon: _saving
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.schedule),
+          label: Text(_saving ? 'Saving…' : 'Save report schedule'),
+        ),
+      ],
+    );
+  }
+}
