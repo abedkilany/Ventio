@@ -288,7 +288,13 @@ void main() {
     authorization.mayManageShares = true;
     await repository.revokeGrant(target: _target, grantId: grant.grantId);
     expect(audit.actions, ['record.share.grant', 'record.share.revoke']);
-    expect(audit.targetIds.last, grant.grantId);
+    expect(audit.targetIds, [grant.grantId, grant.grantId]);
+    await expectLater(
+      repository.revokeGrant(target: _target, grantId: grant.grantId),
+      throwsStateError,
+    );
+    expect(audit.actions, ['record.share.grant', 'record.share.revoke']);
+    expect(audit.targetIds, [grant.grantId, grant.grantId]);
     authorization.actor = 'member';
     expect(
       await repository.permitsSharedOperation(target: _target, operation: 'write'),
