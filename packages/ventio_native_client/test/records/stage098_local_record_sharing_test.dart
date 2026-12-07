@@ -55,6 +55,7 @@ class _SharingAuthorization implements LocalRecordSharingAuthorizationPort {
   final Set<String> eligibleRoles = {'reviewers'};
   final Map<String, Set<String>> rolesByUser = {'member': {'reviewers'}};
   final Set<String> blockedTargets = {};
+  final Set<String> ineligibleGrantors = {};
   final List<LocalRecordShareAccess> requestedGrantAccesses = [];
   bool mayManageShares = true;
 
@@ -83,6 +84,17 @@ class _SharingAuthorization implements LocalRecordSharingAuthorizationPort {
       throw StateError('Share management is not authorized.');
     }
   }
+
+  @override
+  Future<bool> originalGrantorStillEligible(
+    DatabaseExecutor executor, {
+    required LocalRecordSharingTarget target,
+    required String grantorUserId,
+    required LocalRecordShareAccess requestedAccess,
+  }) async =>
+      grantorUserId == 'owner' &&
+      !ineligibleGrantors.contains(grantorUserId) &&
+      (requestedAccess != LocalRecordShareAccess.write || mayManageShares);
 
   @override
   Future<void> requireEligibleRecipient(
@@ -191,6 +203,24 @@ void main() {
       isFalse,
     );
     tick = tick.add(const Duration(minutes: 5));
+    expect(
+      await repository.permitsSharedOperation(target: _target, operation: 'read'),
+      isFalse,
+    );
+  });
+
+  test('revokes effective access when the original grantor becomes ineligible', () async {
+    await repository.createGrant(
+      target: _target,
+      recipientUserId: 'member',
+      access: LocalRecordShareAccess.read,
+    );
+    authorization.actor = 'member';
+    expect(
+      await repository.permitsSharedOperation(target: _target, operation: 'read'),
+      isTrue,
+    );
+    authorization.ineligibleGrantors.add('owner');
     expect(
       await repository.permitsSharedOperation(target: _target, operation: 'read'),
       isFalse,

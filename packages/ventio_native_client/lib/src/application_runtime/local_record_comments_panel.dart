@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../records/local_record_comment_models.dart';
 import '../records/local_record_comment_repository.dart';
+import 'stage097_mention_composer.dart';
 
 typedef LocalRecordCommentsLoader =
     Future<List<LocalRecordComment>> Function();
@@ -15,6 +16,10 @@ typedef LocalRecordCommentEditor = Future<void> Function(
   String body,
 );
 typedef LocalRecordCommentDeleter = Future<void> Function(String commentId);
+typedef LocalRecordCommentMentionCreator = Future<void> Function(
+  String body,
+  Set<String> recipientUserIds,
+);
 
 /// Standalone detail-section widget. The owning route binds each operation to
 /// its store service and authorized record context.
@@ -24,6 +29,8 @@ class LocalRecordCommentsPanel extends StatefulWidget {
     required this.addComment,
     required this.editComment,
     required this.deleteComment,
+    this.eligibleMentionRecipients = const [],
+    this.addCommentWithMentions,
     super.key,
   });
 
@@ -31,6 +38,8 @@ class LocalRecordCommentsPanel extends StatefulWidget {
   final LocalRecordCommentCreator addComment;
   final LocalRecordCommentEditor editComment;
   final LocalRecordCommentDeleter deleteComment;
+  final List<Stage097MentionRecipient> eligibleMentionRecipients;
+  final LocalRecordCommentMentionCreator? addCommentWithMentions;
 
   @override
   State<LocalRecordCommentsPanel> createState() =>
@@ -44,6 +53,8 @@ class _LocalRecordCommentsPanelState extends State<LocalRecordCommentsPanel>
   bool _loading = true;
   bool _saving = false;
   String? _error;
+  Set<String> _mentionRecipientUserIds = const {};
+  int _composerGeneration = 0;
   int _reloadGeneration = 0;
   bool? _routeWasCurrent;
 
@@ -127,8 +138,14 @@ class _LocalRecordCommentsPanelState extends State<LocalRecordCommentsPanel>
     }
     setState(() => _saving = true);
     try {
-      await widget.addComment(_body.text);
+      if (widget.addCommentWithMentions case final callback?) {
+        await callback(_body.text, _mentionRecipientUserIds);
+      } else {
+        await widget.addComment(_body.text);
+      }
       _body.clear();
+      _mentionRecipientUserIds = const {};
+      _composerGeneration++;
       await _reload();
     } catch (_) {
       if (mounted) {
@@ -219,7 +236,8 @@ class _LocalRecordCommentsPanelState extends State<LocalRecordCommentsPanel>
     children: [
       const Text('Comments', style: TextStyle(fontWeight: FontWeight.bold)),
       const SizedBox(height: 8),
-      TextField(
+      if (widget.eligibleMentionRecipients.isEmpty)
+        TextField(
         controller: _body,
         maxLines: 3,
         maxLength: LocalRecordCommentRepository.maxBodyUtf8Bytes,
@@ -228,7 +246,18 @@ class _LocalRecordCommentsPanelState extends State<LocalRecordCommentsPanel>
           labelText: 'Add a comment',
           border: OutlineInputBorder(),
         ),
-      ),
+        )
+      else
+        Stage097MentionComposer(
+          key: ValueKey('comments-composer-$_composerGeneration'),
+          eligibleRecipients: widget.eligibleMentionRecipients,
+          maxBodyUtf8Bytes: LocalRecordCommentRepository.maxBodyUtf8Bytes,
+          onChanged: (body, recipientIds) {
+            _body.text = body;
+            _mentionRecipientUserIds = recipientIds;
+            setState(() {});
+          },
+        ),
       if (_commentExceedsByteLimit)
         Padding(
           padding: const EdgeInsets.only(top: 4),

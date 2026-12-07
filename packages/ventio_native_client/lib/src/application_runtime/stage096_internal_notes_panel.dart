@@ -4,6 +4,12 @@ import 'package:flutter/material.dart';
 
 import '../records/stage096_internal_note_models.dart';
 import '../records/stage096_internal_note_repository.dart';
+import 'stage097_mention_composer.dart';
+
+typedef Stage096InternalNoteMentionCreator = Future<void> Function(
+  String body,
+  Set<String> recipientUserIds,
+);
 
 class Stage096InternalNotesPanel extends StatefulWidget {
   const Stage096InternalNotesPanel({
@@ -13,6 +19,8 @@ class Stage096InternalNotesPanel extends StatefulWidget {
     required this.deleteNote,
     required this.canManageNote,
     required this.currentSession,
+    this.eligibleMentionRecipients = const [],
+    this.addNoteWithMentions,
     super.key,
   });
 
@@ -22,6 +30,8 @@ class Stage096InternalNotesPanel extends StatefulWidget {
   final Future<void> Function(String id) deleteNote;
   final bool Function(LocalInternalNote note) canManageNote;
   final Object? Function() currentSession;
+  final List<Stage097MentionRecipient> eligibleMentionRecipients;
+  final Stage096InternalNoteMentionCreator? addNoteWithMentions;
 
   @override
   State<Stage096InternalNotesPanel> createState() => _Stage096InternalNotesPanelState();
@@ -39,6 +49,8 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
   int _generation = 0;
   bool? _routeWasCurrent;
   Object? _sessionSnapshot;
+  Set<String> _mentionRecipientUserIds = const {};
+  int _composerGeneration = 0;
   bool _foreground = true;
 
   @override
@@ -79,6 +91,8 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
     if (!mounted) return;
     _body.clear();
     _editor.clear();
+    _mentionRecipientUserIds = const {};
+    _composerGeneration++;
     _editGeneration++;
     setState(() {
       _editingNote = null;
@@ -143,10 +157,16 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
     final generation = _generation;
     setState(() => _saving = true);
     try {
-      await widget.addNote(body);
+      if (widget.addNoteWithMentions case final callback?) {
+        await callback(body, _mentionRecipientUserIds);
+      } else {
+        await widget.addNote(body);
+      }
       if (!mounted || generation != _generation ||
           !identical(session, widget.currentSession())) return;
       _body.clear();
+      _mentionRecipientUserIds = const {};
+      _composerGeneration++;
       await _reload();
     } catch (_) {
       if (mounted && generation == _generation && _contextCurrent) {
@@ -243,8 +263,20 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
     children: [
       const Text('Internal notes', style: TextStyle(fontWeight: FontWeight.bold)),
       const SizedBox(height: 8),
-      TextField(controller: _body, enabled: _contextCurrent && !_saving, maxLines: 3, maxLength: Stage096InternalNoteRepository.maxBodyUtf8Bytes,
-        decoration: const InputDecoration(labelText: 'Add an internal note', border: OutlineInputBorder())),
+      if (widget.eligibleMentionRecipients.isEmpty)
+        TextField(controller: _body, enabled: _contextCurrent && !_saving, maxLines: 3, maxLength: Stage096InternalNoteRepository.maxBodyUtf8Bytes,
+          decoration: const InputDecoration(labelText: 'Add an internal note', border: OutlineInputBorder()))
+      else
+        Stage097MentionComposer(
+          key: ValueKey('notes-composer-$_composerGeneration'),
+          eligibleRecipients: widget.eligibleMentionRecipients,
+          maxBodyUtf8Bytes: Stage096InternalNoteRepository.maxBodyUtf8Bytes,
+          onChanged: (body, recipientIds) {
+            _body.text = body;
+            _mentionRecipientUserIds = recipientIds;
+            setState(() {});
+          },
+        ),
       Align(alignment: Alignment.centerRight, child: FilledButton(onPressed: !_contextCurrent || _saving ? null : _add, child: const Text('Save note'))),
       if (_loading) const LinearProgressIndicator(),
       if (_contextCurrent && _editingNote != null)

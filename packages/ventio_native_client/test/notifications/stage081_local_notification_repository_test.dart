@@ -91,6 +91,26 @@ void main() {
     );
   });
 
+  test('explicit mentions bind event identity and do not switch to recipient session', () async {
+    final notification = await transactions.runRetryingWrite((transaction) =>
+        repository.triggerExplicitMentionWithin(
+          transaction,
+          workspaceId: 'workspace-1',
+          producerUserId: 'user-1',
+          recipientUserId: 'user-2',
+          sourceEventId: 'comment-history-9',
+          sourceContentId: 'comment-3',
+          contentKind: 'comment',
+          visibilityScopeId: null,
+          target: _target(),
+        ));
+    expect(authorization.currentUserId, 'user-1');
+    expect(notification.recipientUserId, 'user-2');
+    expect(notification.title, 'Record mention');
+    expect(notification.message, 'Someone mentioned you in a record you can access.');
+    expect(notification.kind, 'record.mention');
+  });
+
   test('session replacement during target reauthorization discards navigation', () async {
     final notification = await repository.trigger(
       workspaceId: 'workspace-1',
@@ -322,7 +342,8 @@ Future<void> _createUserFixture(Database database) async {
   });
 }
 
-class _TestAuthorization implements Stage081NotificationAuthorizationPort {
+class _TestAuthorization implements Stage081NotificationAuthorizationPort,
+    Stage081ExplicitMentionAuthorizationPort {
   bool allowedRecipient = true;
   bool allowedTarget = true;
   bool allowedProducer = true;
@@ -388,6 +409,35 @@ class _TestAuthorization implements Stage081NotificationAuthorizationPort {
               .contains(notificationKind)
           : notificationKind == 'scheduled.alert') &&
       recipientUserId == currentUserId;
+
+  @override
+  Future<bool> mayReceiveExplicitMention(
+    DatabaseExecutor executor, {
+    required String workspaceId,
+    required String recipientUserId,
+    required String? visibilityScopeId,
+    required Stage081NotificationTarget target,
+  }) async =>
+      allowedRecipient && workspaceId == target.workspaceId &&
+      (recipientUserId == 'user-1' || recipientUserId == 'user-2') &&
+      target.databaseKey.isNotEmpty && visibilityScopeId == null;
+
+  @override
+  Future<bool> mayProduceExplicitMention(
+    DatabaseExecutor executor, {
+    required String workspaceId,
+    required String producerUserId,
+    required String sourceEventId,
+    required String sourceContentId,
+    required String contentKind,
+    required String recipientUserId,
+    required String? visibilityScopeId,
+    required Stage081NotificationTarget target,
+  }) async =>
+      allowedProducer && workspaceId == currentWorkspaceId &&
+      producerUserId == currentUserId && sourceEventId.isNotEmpty &&
+      sourceContentId.isNotEmpty && contentKind == 'comment' &&
+      target.workspaceId == workspaceId && visibilityScopeId == null;
 }
 
 class _TestTransactions implements LocalStoreTransactionBoundary {

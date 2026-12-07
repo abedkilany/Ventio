@@ -94,6 +94,16 @@ abstract interface class LocalRecordSharingAuthorizationPort {
     LocalRecordShareAccess requestedAccess = LocalRecordShareAccess.read,
   });
 
+  /// Revalidates the original grantor without switching to that user's
+  /// session. Implementations must check active workspace membership and the
+  /// same owner/delegated authority class that permitted [requestedAccess].
+  Future<bool> originalGrantorStillEligible(
+    DatabaseExecutor executor, {
+    required LocalRecordSharingTarget target,
+    required String grantorUserId,
+    required LocalRecordShareAccess requestedAccess,
+  });
+
   /// Requires an active same-workspace local user; disabled or unknown users
   /// must not be accepted as share recipients.
   Future<void> requireEligibleRecipient(
@@ -509,7 +519,13 @@ class LocalRecordSharingRepository {
           : ' OR (recipient_kind = \'ROLE\' AND recipient_id IN (${List.filled(roleIds.length, '?').join(',')}))';
       final rows = await executor.query(
         localRecordSharingGrantsTableName,
-        columns: const ['access', 'expires_at_utc', 'recipient_kind', 'recipient_id'],
+        columns: const [
+          'access',
+          'expires_at_utc',
+          'recipient_kind',
+          'recipient_id',
+          'grantor_user_id',
+        ],
         where: '''workspace_id = ? AND module_id = ? AND doctype_name = ?
           AND record_id = ? AND organization_id = ? AND company_id = ?
           AND branch_id = ? AND revoked_at_utc IS NULL
@@ -527,12 +543,31 @@ class LocalRecordSharingRepository {
       final now = _now();
       for (final row in rows) {
         final access = _parseAccess(row['access']);
-        if (access == null) continue;
+        final grantorUserId = row['grantor_user_id'];
+        if (access == null ||
+            grantorUserId is! String ||
+            grantorUserId.trim().isEmpty ||
+            grantorUserId.length > 256 ||
+            !{'USER', 'ROLE'}.contains(row['recipient_kind']) ||
+            row['recipient_id'] is! String) {
+          _ensureSessionCurrent(sessionToken, target.workspaceId, userId);
+          return false;
+        }
         final expiresAt = _parseUtc(row['expires_at_utc']);
         if (expiresAt != null && !expiresAt.isAfter(now)) continue;
         if (operation == 'write' && access != LocalRecordShareAccess.write) {
           continue;
         }
+        if (!await _authorization.originalGrantorStillEligible(
+          executor,
+          target: target,
+          grantorUserId: grantorUserId,
+          requestedAccess: access,
+        )) {
+          _ensureSessionCurrent(sessionToken, target.workspaceId, userId);
+          continue;
+        }
+        _ensureSessionCurrent(sessionToken, target.workspaceId, userId);
         if (await _authorization.permitsSharedOperation(
           executor,
           target: target,

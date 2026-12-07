@@ -5,6 +5,7 @@ import 'package:sqflite_common/sqlite_api.dart';
 
 import '../local_data/local_store_contracts.dart';
 import 'local_record_comment_models.dart';
+import 'stage097_user_mentions.dart';
 
 const localRecordCommentsTableName = 'local_record_comments';
 const localRecordCommentHistoryTableName = 'local_record_comment_history';
@@ -36,10 +37,12 @@ class LocalRecordCommentRepository {
   LocalRecordCommentRepository({
     required LocalStoreTransactionBoundary transactions,
     required LocalRecordCommentAuthorizationPort authorization,
+    Stage097LocalMentionDelivery? mentionDelivery,
     DateTime Function()? clock,
     String Function()? idGenerator,
   }) : _transactions = transactions,
        _authorization = authorization,
+       _mentionDelivery = mentionDelivery,
        _clock = clock ?? DateTime.now,
        _idGenerator = idGenerator ?? _newId;
 
@@ -47,6 +50,7 @@ class LocalRecordCommentRepository {
 
   final LocalStoreTransactionBoundary _transactions;
   final LocalRecordCommentAuthorizationPort _authorization;
+  final Stage097LocalMentionDelivery? _mentionDelivery;
   final DateTime Function() _clock;
   final String Function() _idGenerator;
 
@@ -108,6 +112,7 @@ class LocalRecordCommentRepository {
     required LocalRecordCommentTarget target,
     required String body,
     String? parentCommentId,
+    Set<String> mentionRecipientUserIds = const {},
   }) {
     _transactions.ensureOpen();
     target.validate();
@@ -139,13 +144,23 @@ class LocalRecordCommentRepository {
         'updated_at_utc': now,
         'deleted_at_utc': null,
       });
-      await _appendHistory(
+      final eventId = await _appendHistory(
         transaction,
         commentId: commentId,
         actorUserId: actorId,
         action: 'CREATED',
         occurredAtUtc: now,
         nextBody: safeBody,
+      );
+      await _mentionDelivery?.processEventWithin(
+        transaction,
+        workspaceId: target.workspaceId,
+        target: target,
+        contentKind: Stage097MentionContentKind.comment,
+        sourceContentId: commentId,
+        sourceEventId: eventId,
+        producerUserId: actorId,
+        nextRecipientUserIds: mentionRecipientUserIds,
       );
       return LocalRecordComment(
         commentId: commentId,
@@ -187,6 +202,7 @@ class LocalRecordCommentRepository {
     required LocalRecordCommentTarget target,
     required String commentId,
     required String body,
+    Set<String> mentionRecipientUserIds = const {},
   }) {
     _transactions.ensureOpen();
     target.validate();
@@ -215,7 +231,9 @@ class LocalRecordCommentRepository {
         throw _unavailable();
       }
       final previousBody = row['body']! as String;
-      if (previousBody == safeBody) return _commentFromRow(row);
+      if (previousBody == safeBody && _mentionDelivery == null) {
+        return _commentFromRow(row);
+      }
       final now = _now();
       final changedRows = await transaction.update(
         localRecordCommentsTableName,
@@ -226,14 +244,24 @@ class LocalRecordCommentRepository {
         whereArgs: [commentId, ...target.databaseKey],
       );
       if (changedRows != 1) throw _unavailable();
-      await _appendHistory(
+      final eventId = await _appendHistory(
         transaction,
         commentId: commentId,
         actorUserId: actorId,
         action: 'EDITED',
         occurredAtUtc: now,
-        previousBody: previousBody,
-        nextBody: safeBody,
+        previousBody: previousBody == safeBody ? null : previousBody,
+        nextBody: previousBody == safeBody ? null : safeBody,
+      );
+      await _mentionDelivery?.processEventWithin(
+        transaction,
+        workspaceId: target.workspaceId,
+        target: target,
+        contentKind: Stage097MentionContentKind.comment,
+        sourceContentId: commentId,
+        sourceEventId: eventId,
+        producerUserId: actorId,
+        nextRecipientUserIds: mentionRecipientUserIds,
       );
       return _commentFromRow({...row, 'body': safeBody, 'updated_at_utc': now});
     });
@@ -347,7 +375,7 @@ class LocalRecordCommentRepository {
     return actorId;
   }
 
-  Future<void> _appendHistory(
+  Future<String> _appendHistory(
     DatabaseExecutor executor, {
     required String commentId,
     required String actorUserId,
@@ -356,8 +384,9 @@ class LocalRecordCommentRepository {
     String? previousBody,
     String? nextBody,
   }) async {
+    final eventId = _idGenerator();
     await executor.insert(localRecordCommentHistoryTableName, {
-      'event_id': _idGenerator(),
+      'event_id': eventId,
       'comment_id': commentId,
       'actor_user_id': actorUserId,
       'action': action,
@@ -365,6 +394,7 @@ class LocalRecordCommentRepository {
       'previous_body': previousBody,
       'next_body': nextBody,
     });
+    return eventId;
   }
 
   String _now() => _clock().toUtc().toIso8601String();

@@ -118,6 +118,78 @@ final class Stage098LocalRecordSharingAuthorizationAdapter
   }
 
   @override
+  Future<bool> originalGrantorStillEligible(
+    DatabaseExecutor executor, {
+    required LocalRecordSharingTarget target,
+    required String grantorUserId,
+    required LocalRecordShareAccess requestedAccess,
+  }) async {
+    if (grantorUserId.trim().isEmpty || grantorUserId.length > 256) {
+      return false;
+    }
+    // This adapter's existing grant policy is owner-only. Check the original
+    // principal directly in the current database snapshot; never replace the
+    // recipient's authenticated session or recursively invoke share access.
+    final workspace = await executor.query(
+      localWorkspaceTableName,
+      columns: const ['owner_user_id'],
+      where: 'workspace_id = ? AND singleton = 1',
+      whereArgs: [target.workspaceId],
+      limit: 1,
+    );
+    final user = await executor.query(
+      localUsersTableName,
+      columns: const ['state'],
+      where: 'workspace_id = ? AND user_id = ?',
+      whereArgs: [target.workspaceId, grantorUserId],
+      limit: 1,
+    );
+    if (workspace.isEmpty ||
+        workspace.single['owner_user_id'] != grantorUserId ||
+        user.isEmpty ||
+        user.single['state'] != 'ACTIVE') {
+      return false;
+    }
+    final definition = DocTypeDefinition.fromJson(
+      await _schema.loadActiveDocType(
+        executor,
+        target.moduleId,
+        target.docTypeName,
+      ),
+    );
+    _schema.requireOperation(definition, 'read');
+    if (requestedAccess == LocalRecordShareAccess.write) {
+      _schema.requireOperation(definition, 'update');
+    }
+    final rows = await executor.query(
+      localRecordsTableName,
+      columns: const ['document_status'],
+      where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+        AND organization_id = ? AND company_id = ? AND branch_id = ?
+        AND is_deleted = 0 AND authority_state = 'LOCAL_ONLY'
+        AND pending_command_id IS NULL''',
+      whereArgs: [
+        target.recordId,
+        target.moduleId,
+        target.docTypeName,
+        target.scope.organizationId,
+        target.scope.companyId,
+        target.scope.branchId,
+      ],
+      limit: 1,
+    );
+    if (rows.isEmpty) return false;
+    if (requestedAccess == LocalRecordShareAccess.write &&
+        rows.single['document_status'] != 0) {
+      return false;
+    }
+    // Owners retain the existing platform read/write authority; recipient
+    // row/field/child/workflow restrictions are independently enforced by
+    // permitsSharedOperation and the canonical record path below.
+    return true;
+  }
+
+  @override
   Future<void> requireEligibleRecipient(
     DatabaseExecutor executor, {
     required String workspaceId,

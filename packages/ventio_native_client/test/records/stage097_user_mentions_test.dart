@@ -110,6 +110,7 @@ void main() {
       recipients: recipients,
       notifications: notifications,
     );
+    await Stage097MentionRecipientHistory.createSchema(db);
 
     await db.transaction((transaction) => delivery.processEventWithin(
       transaction,
@@ -119,8 +120,8 @@ void main() {
       sourceContentId: 'comment-one',
       sourceEventId: 'history-create-one',
       producerUserId: 'author-user',
-      previousRecipientUserIds: const {'user-existing'},
       nextRecipientUserIds: const {
+        'user-existing',
         'user-existing',
         'user-morgan',
         'disabled-user',
@@ -145,6 +146,7 @@ void main() {
       recipients: recipients,
       notifications: notifications,
     );
+    await Stage097MentionRecipientHistory.createSchema(db);
     await db.transaction((transaction) => delivery.processEventWithin(
       transaction,
       workspaceId: _target.workspaceId,
@@ -153,7 +155,6 @@ void main() {
       sourceContentId: 'note-one',
       sourceEventId: 'note-audit-one',
       producerUserId: 'author-user',
-      previousRecipientUserIds: const {},
       nextRecipientUserIds: const {'user-morgan'},
       visibilityScopeId: 'internal',
     ));
@@ -171,6 +172,7 @@ void main() {
       recipients: _Recipients(),
       notifications: notifications,
     );
+    await Stage097MentionRecipientHistory.createSchema(db);
     await db.transaction((transaction) => delivery.processEventWithin(
       transaction,
       workspaceId: _target.workspaceId,
@@ -179,7 +181,16 @@ void main() {
       sourceContentId: 'comment-one',
       sourceEventId: 'history-edit-two',
       producerUserId: 'author-user',
-      previousRecipientUserIds: const {'user-morgan'},
+      nextRecipientUserIds: const {'user-morgan'},
+    ));
+    await db.transaction((transaction) => delivery.processEventWithin(
+      transaction,
+      workspaceId: _target.workspaceId,
+      target: _target,
+      contentKind: Stage097MentionContentKind.comment,
+      sourceContentId: 'comment-one',
+      sourceEventId: 'history-edit-three',
+      producerUserId: 'author-user',
       nextRecipientUserIds: const {'user-morgan'},
     ));
     expect(notifications.events, isEmpty);

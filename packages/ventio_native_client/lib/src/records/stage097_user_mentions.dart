@@ -3,6 +3,8 @@ import 'package:sqflite_common/sqlite_api.dart';
 
 import 'local_record_comment_models.dart';
 
+const stage097MentionRecipientHistoryTable = 'stage097_mention_recipient_history';
+
 /// A syntactic mention candidate found in plain comment text.
 ///
 /// This value is not proof that the username resolves to an active account or
@@ -92,6 +94,24 @@ abstract interface class Stage097MentionNotificationPort {
   });
 }
 
+/// Transactional, content-free mention state. The table stores stable user
+/// IDs only; it never stores comment or private-note text.
+abstract final class Stage097MentionRecipientHistory {
+  static Future<void> createSchema(DatabaseExecutor executor) async {
+    await executor.execute('''
+      CREATE TABLE IF NOT EXISTS $stage097MentionRecipientHistoryTable (
+        workspace_id TEXT NOT NULL,
+        content_kind TEXT NOT NULL CHECK (content_kind IN ('COMMENT', 'INTERNAL_NOTE')),
+        content_id TEXT NOT NULL,
+        visibility_scope_id TEXT NOT NULL,
+        recipient_user_id TEXT NOT NULL,
+        PRIMARY KEY (workspace_id, content_kind, content_id,
+          visibility_scope_id, recipient_user_id)
+      )
+    ''');
+  }
+}
+
 /// Runs from the comment/note repository's existing write transaction after
 /// the corresponding history/audit event is stored. Only newly added mention
 /// candidates are resolved. Notification failures escape so event creation
@@ -113,7 +133,6 @@ class Stage097LocalMentionDelivery {
     required String sourceContentId,
     required String sourceEventId,
     required String producerUserId,
-    required Set<String> previousRecipientUserIds,
     required Set<String> nextRecipientUserIds,
     String? visibilityScopeId,
   }) async {
@@ -135,13 +154,38 @@ class Stage097LocalMentionDelivery {
             visibilityScopeId != null)) {
       throw ArgumentError('The mention audience does not match its content.');
     }
-    final oldRecipients = previousRecipientUserIds
-        .where((id) => id.trim().isNotEmpty && id.length <= 256)
+    final scopeKey = visibilityScopeId ?? '';
+    final stored = await executor.query(
+      stage097MentionRecipientHistoryTable,
+      columns: const ['recipient_user_id'],
+      where: '''workspace_id = ? AND content_kind = ? AND content_id = ?
+        AND visibility_scope_id = ?''',
+      whereArgs: [
+        workspaceId,
+        contentKind == Stage097MentionContentKind.comment
+            ? 'COMMENT'
+            : 'INTERNAL_NOTE',
+        sourceContentId,
+        scopeKey,
+      ],
+      limit: 33,
+    );
+    if (stored.length > 32) {
+      throw StateError('The stored mention recipient set exceeds its bound.');
+    }
+    final oldRecipients = stored
+        .map((row) => row['recipient_user_id'])
+        .whereType<String>()
         .toSet();
-    final newRecipients = nextRecipientUserIds
+    final selectedRecipients = nextRecipientUserIds
         .where((id) => id.trim().isNotEmpty && id.length <= 256)
         .toSet()
-        .difference(oldRecipients);
+        .take(32)
+        .toSet();
+    if (nextRecipientUserIds.length > 32 || selectedRecipients.length > 32) {
+      throw ArgumentError('A mention event exceeds its recipient bound.');
+    }
+    final newRecipients = selectedRecipients.difference(oldRecipients);
     for (final recipient in newRecipients) {
       if (recipient == producerUserId) continue;
       final mayReceive = await _recipients.mayReceiveMention(
@@ -165,6 +209,32 @@ class Stage097LocalMentionDelivery {
         producerUserId: producerUserId,
         visibilityScopeId: visibilityScopeId,
       );
+    }
+    // Update the stable set in the caller's content transaction. Retry of
+    // this event cannot duplicate delivery, and private note text is absent.
+    await executor.delete(
+      stage097MentionRecipientHistoryTable,
+      where: '''workspace_id = ? AND content_kind = ? AND content_id = ?
+        AND visibility_scope_id = ?''',
+      whereArgs: [
+        workspaceId,
+        contentKind == Stage097MentionContentKind.comment
+            ? 'COMMENT'
+            : 'INTERNAL_NOTE',
+        sourceContentId,
+        scopeKey,
+      ],
+    );
+    for (final recipient in selectedRecipients) {
+      await executor.insert(stage097MentionRecipientHistoryTable, {
+        'workspace_id': workspaceId,
+        'content_kind': contentKind == Stage097MentionContentKind.comment
+            ? 'COMMENT'
+            : 'INTERNAL_NOTE',
+        'content_id': sourceContentId,
+        'visibility_scope_id': scopeKey,
+        'recipient_user_id': recipient,
+      });
     }
   }
 }
