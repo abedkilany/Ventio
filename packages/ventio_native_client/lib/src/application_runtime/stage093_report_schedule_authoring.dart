@@ -119,14 +119,25 @@ class _Stage093ReportScheduleAuthoringState
   late Future<List<LocalScheduleSnapshot>> _ownedSchedules;
   late Future<List<Stage093ReportExecutionSnapshot>> _ownedExecutions;
   Object? _observedSession;
+  int _sessionGeneration = 0;
+  late final LocalAuthenticatedSessionListener _sessionListener =
+      _onAuthenticatedSessionChanged;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _observedSession = widget.store.authenticatedLocalSession;
-    _ownedSchedules = widget.store.schedules.listOwned();
-    _ownedExecutions = _loadExecutionStatus();
+    widget.store.addAuthenticatedLocalSessionListener(_sessionListener);
+    if (_observedSession == null) {
+      _ownedSchedules = Future.value(const <LocalScheduleSnapshot>[]);
+      _ownedExecutions = Future.value(
+        const <Stage093ReportExecutionSnapshot>[],
+      );
+    } else {
+      _ownedSchedules = _loadOwnedSchedules();
+      _ownedExecutions = _loadExecutionStatus();
+    }
   }
 
   Future<List<Stage093ReportExecutionSnapshot>> _loadExecutionStatus() async {
@@ -139,11 +150,39 @@ class _Stage093ReportScheduleAuthoringState
     return executions;
   }
 
+  Future<List<LocalScheduleSnapshot>> _loadOwnedSchedules() async {
+    final session = widget.store.authenticatedLocalSession;
+    if (session == null) return const <LocalScheduleSnapshot>[];
+    final schedules = await widget.store.schedules.listOwned();
+    if (!identical(session, widget.store.authenticatedLocalSession)) {
+      throw const LocalJobAuthorizationDenied();
+    }
+    return schedules;
+  }
+
+  void _onAuthenticatedSessionChanged(LocalWorkspaceSession? session) {
+    if (!mounted || identical(session, _observedSession)) return;
+    _observedSession = session;
+    _reloadSchedules();
+  }
+
   void _reloadSchedules() {
     if (mounted) {
+      final session = widget.store.authenticatedLocalSession;
       setState(() {
-        _ownedSchedules = widget.store.schedules.listOwned();
-        _ownedExecutions = _loadExecutionStatus();
+        _observedSession = session;
+        _sessionGeneration++;
+        _message = null;
+        _messageIsError = false;
+        if (session == null) {
+          _ownedSchedules = Future.value(const <LocalScheduleSnapshot>[]);
+          _ownedExecutions = Future.value(
+            const <Stage093ReportExecutionSnapshot>[],
+          );
+        } else {
+          _ownedSchedules = _loadOwnedSchedules();
+          _ownedExecutions = _loadExecutionStatus();
+        }
       });
     }
   }
@@ -161,6 +200,10 @@ class _Stage093ReportScheduleAuthoringState
   @override
   void didUpdateWidget(covariant Stage093ReportScheduleAuthoring oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.store, widget.store)) {
+      oldWidget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
+      widget.store.addAuthenticatedLocalSessionListener(_sessionListener);
+    }
     if (!identical(oldWidget.store, widget.store) ||
         oldWidget.moduleId != widget.moduleId ||
         oldWidget.report.id != widget.report.id ||
@@ -208,6 +251,7 @@ class _Stage093ReportScheduleAuthoringState
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    widget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
     _firstOccurrence.dispose();
     _timeZone.dispose();
     _retentionDays.dispose();
@@ -541,6 +585,7 @@ class _Stage093ReportScheduleAuthoringState
         Text('Your report schedules',
             style: Theme.of(context).textTheme.titleMedium),
         FutureBuilder<List<LocalScheduleSnapshot>>(
+          key: ValueKey('stage093-schedules-$_sessionGeneration'),
           future: _ownedSchedules,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
@@ -614,6 +659,7 @@ class _Stage093ReportScheduleAuthoringState
         Text('Recent report executions',
             style: Theme.of(context).textTheme.titleMedium),
         FutureBuilder<List<Stage093ReportExecutionSnapshot>>(
+          key: ValueKey('stage093-executions-$_sessionGeneration'),
           future: _ownedExecutions,
           builder: (context, snapshot) =>
               Stage093ReportExecutionStatusPanel(snapshot: snapshot),

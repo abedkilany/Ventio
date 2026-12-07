@@ -86,6 +86,7 @@ export '../identity/local_identity_repository.dart'
     show
         LocalWorkspaceInfo,
         LocalWorkspaceSession,
+        LocalAuthenticatedSessionListener,
         LocalUserSummary,
         LocalUserAdministrationPort,
         LocalRoleSummary,
@@ -1763,6 +1764,14 @@ class LocalExtensionStore
   @override
   LocalWorkspaceSession? get authenticatedLocalSession =>
       _identity.authenticatedLocalSession;
+
+  void addAuthenticatedLocalSessionListener(
+    LocalAuthenticatedSessionListener listener,
+  ) => _identity.addAuthenticatedSessionListener(listener);
+
+  void removeAuthenticatedLocalSessionListener(
+    LocalAuthenticatedSessionListener listener,
+  ) => _identity.removeAuthenticatedSessionListener(listener);
 
   @override
   LocalWorkspaceSession requireAuthenticatedLocalOwner() =>
@@ -7965,6 +7974,94 @@ final class _LocalNotificationAuthorizationAdapter
       contentId: '__notification_access__',
       visibilityScopeId: visibilityScopeId,
     );
+  }
+
+  @override
+  Future<bool> mayReadExplicitMentionEvent(
+    DatabaseExecutor executor, {
+    required String workspaceId,
+    required String recipientUserId,
+    required String sourceEventId,
+    required Stage081NotificationTarget target,
+  }) async {
+    final session = identity.authenticatedLocalSession;
+    if (session == null || session.workspaceId != workspaceId ||
+        session.userId != recipientUserId || target.workspaceId != workspaceId ||
+        sourceEventId.trim().isEmpty || sourceEventId.length > 256) {
+      return false;
+    }
+    final commentRows = await executor.rawQuery('''
+      SELECT h.actor_user_id, h.action, h.comment_id, h.next_body,
+        c.author_user_id, c.deleted_at_utc, c.workspace_id, c.module_id,
+        c.doctype_name, c.record_id, c.organization_id, c.company_id,
+        c.branch_id, c.body
+      FROM $localRecordCommentHistoryTableName h
+      JOIN $localRecordCommentsTableName c ON c.comment_id = h.comment_id
+      WHERE h.event_id = ? AND c.workspace_id = ?
+    ''', [sourceEventId, workspaceId]);
+    final noteRows = await executor.rawQuery('''
+      SELECT a.actor_user_id, a.action, a.note_id,
+        n.author_user_id, n.visibility_scope_id, n.deleted_at_utc,
+        n.workspace_id, n.module_id, n.doctype_name, n.record_id,
+        n.organization_id, n.company_id, n.branch_id
+      FROM $stage096InternalNoteAuditTableName a
+      JOIN $stage096InternalNotesTableName n ON n.note_id = a.note_id
+      WHERE a.event_id = ? AND n.workspace_id = ?
+    ''', [sourceEventId, workspaceId]);
+    if (commentRows.length + noteRows.length != 1) return false;
+
+    final Stage097MentionContentKind contentKind;
+    final String contentId;
+    final String? visibilityScopeId;
+    if (commentRows.length == 1) {
+      final row = commentRows.single;
+      if (!{'CREATED', 'EDITED'}.contains(row['action']) ||
+          row['actor_user_id'] != row['author_user_id'] ||
+          row['deleted_at_utc'] != null ||
+          (row['next_body'] != null && row['next_body'] != row['body']) ||
+          !_rowMatchesMentionTarget(row, target)) return false;
+      contentKind = Stage097MentionContentKind.comment;
+      contentId = row['comment_id']! as String;
+      visibilityScopeId = null;
+    } else {
+      final row = noteRows.single;
+      if (!{'CREATED', 'EDITED'}.contains(row['action']) ||
+          row['actor_user_id'] != row['author_user_id'] ||
+          row['deleted_at_utc'] != null ||
+          row['visibility_scope_id'] != 'internal' ||
+          !_rowMatchesMentionTarget(row, target)) return false;
+      contentKind = Stage097MentionContentKind.internalNote;
+      contentId = row['note_id']! as String;
+      visibilityScopeId = 'internal';
+    }
+    final selectedRecipient = await executor.query(
+      stage097MentionRecipientHistoryTable,
+      columns: const ['recipient_user_id'],
+      where: '''workspace_id = ? AND content_kind = ? AND content_id = ?
+        AND visibility_scope_id = ? AND recipient_user_id = ?''',
+      whereArgs: [
+        workspaceId,
+        contentKind == Stage097MentionContentKind.comment
+            ? 'COMMENT'
+            : 'INTERNAL_NOTE',
+        contentId,
+        visibilityScopeId ?? '',
+        recipientUserId,
+      ],
+      limit: 1,
+    );
+    if (selectedRecipient.length != 1) return false;
+    return identical(session, identity.authenticatedLocalSession) &&
+        await mentionRecipients.mayReceiveMention(
+          executor,
+          workspaceId: workspaceId,
+          recipientUserId: recipientUserId,
+          target: _commentTargetFromStage081(target),
+          contentKind: contentKind,
+          contentId: contentId,
+          visibilityScopeId: visibilityScopeId,
+        ) &&
+        identical(session, identity.authenticatedLocalSession);
   }
 
   @override

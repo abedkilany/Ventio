@@ -71,6 +71,9 @@ class LocalWorkspaceSession {
   }
 }
 
+typedef LocalAuthenticatedSessionListener =
+    void Function(LocalWorkspaceSession? session);
+
 class LocalWorkspaceSetupResult {
   const LocalWorkspaceSetupResult({
     required this.session,
@@ -297,11 +300,32 @@ class LocalIdentityRepository
   int _sessionGeneration = 0;
   Object? _sessionToken;
   LocalWorkspaceSession? _localSession;
+  final Set<LocalAuthenticatedSessionListener> _sessionListeners = {};
   DateTime? _sessionStartedAtUtc;
   DateTime? _sessionLastActivityAtUtc;
 
   void attachAuditEventPort(LocalAuditEventPort events) {
     _auditEvents = events;
+  }
+
+  void addAuthenticatedSessionListener(
+    LocalAuthenticatedSessionListener listener,
+  ) => _sessionListeners.add(listener);
+
+  void removeAuthenticatedSessionListener(
+    LocalAuthenticatedSessionListener listener,
+  ) => _sessionListeners.remove(listener);
+
+  void _notifyAuthenticatedSessionListeners(LocalWorkspaceSession? session) {
+    for (final listener in List<LocalAuthenticatedSessionListener>.of(
+      _sessionListeners,
+    )) {
+      try {
+        listener(session);
+      } on Object {
+        // A view observer cannot interrupt identity establishment or lockout.
+      }
+    }
   }
 
   Future<T> _recordDeniedAuthorization<T>(
@@ -1840,6 +1864,7 @@ class LocalIdentityRepository
     _sessionStartedAtUtc = now;
     _sessionLastActivityAtUtc = now;
     _registerActiveSession(session);
+    _notifyAuthenticatedSessionListeners(session);
     return session;
   }
 
@@ -1858,6 +1883,7 @@ class LocalIdentityRepository
     _localSession = null;
     _sessionStartedAtUtc = null;
     _sessionLastActivityAtUtc = null;
+    _notifyAuthenticatedSessionListeners(null);
   }
 
   void _registerActiveSession(LocalWorkspaceSession session) {

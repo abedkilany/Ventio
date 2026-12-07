@@ -109,6 +109,19 @@ void main() {
     expect(notification.title, 'Record mention');
     expect(notification.message, 'Someone mentioned you in a record you can access.');
     expect(notification.kind, 'record.mention');
+
+    authorization.currentUserId = 'user-2';
+    expect(await repository.inbox('workspace-1', 'user-2'), hasLength(1));
+    authorization.liveMentionEvent = false;
+    expect(await repository.inbox('workspace-1', 'user-2'), isEmpty);
+    expect(
+      await repository.authorizedNavigationTarget(
+        workspaceId: 'workspace-1',
+        recipientUserId: 'user-2',
+        notificationId: notification.notificationId,
+      ),
+      isNull,
+    );
   });
 
   test('session replacement during target reauthorization discards navigation', () async {
@@ -347,6 +360,7 @@ class _TestAuthorization implements Stage081NotificationAuthorizationPort,
   bool allowedRecipient = true;
   bool allowedTarget = true;
   bool allowedProducer = true;
+  bool liveMentionEvent = true;
   bool replaceSessionDuringTargetCheck = false;
   String? trustedProducerEventId;
   String currentWorkspaceId = 'workspace-1';
@@ -421,6 +435,19 @@ class _TestAuthorization implements Stage081NotificationAuthorizationPort,
       allowedRecipient && workspaceId == target.workspaceId &&
       (recipientUserId == 'user-1' || recipientUserId == 'user-2') &&
       target.databaseKey.isNotEmpty && visibilityScopeId == null;
+
+  @override
+  Future<bool> mayReadExplicitMentionEvent(
+    DatabaseExecutor executor, {
+    required String workspaceId,
+    required String recipientUserId,
+    required String sourceEventId,
+    required Stage081NotificationTarget target,
+  }) async =>
+      liveMentionEvent &&
+      workspaceId == target.workspaceId &&
+      sourceEventId == 'comment-history-9' &&
+      recipientUserId == currentUserId;
 
   @override
   Future<bool> mayProduceExplicitMention(

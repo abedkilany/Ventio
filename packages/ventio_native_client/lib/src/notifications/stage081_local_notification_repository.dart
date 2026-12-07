@@ -86,6 +86,14 @@ abstract interface class Stage081ExplicitMentionAuthorizationPort {
     required String? visibilityScopeId,
     required Stage081NotificationTarget target,
   });
+
+  Future<bool> mayReadExplicitMentionEvent(
+    DatabaseExecutor executor, {
+    required String workspaceId,
+    required String recipientUserId,
+    required String sourceEventId,
+    required Stage081NotificationTarget target,
+  });
 }
 
 /// Durable local notification and alert storage. Schema creation and runtime
@@ -463,6 +471,12 @@ class Stage081LocalNotificationRepository {
           }
           if (!allowed) continue;
         }
+        if (!await _mayReadMentionEvent(
+          transaction,
+          row,
+          recipientUserId,
+          target,
+        )) continue;
         visible.add(_notification(row));
       }
       if (!await _mayReceive(
@@ -523,6 +537,12 @@ class Stage081LocalNotificationRepository {
       )) {
         return null;
       }
+      if (!await _mayReadMentionEvent(
+        transaction,
+        rows.single,
+        recipientUserId,
+        target,
+      )) return null;
       if (!await _mayReceive(
         transaction,
         workspaceId,
@@ -594,6 +614,12 @@ class Stage081LocalNotificationRepository {
           )) {
         return false;
       }
+      if (!await _mayReadMentionEvent(
+        transaction,
+        rows.single,
+        recipientUserId,
+        target,
+      )) return false;
       if (!await _mayReceive(
         transaction,
         workspaceId,
@@ -683,6 +709,31 @@ class Stage081LocalNotificationRepository {
       return false;
     }
     return true;
+  }
+
+  Future<bool> _mayReadMentionEvent(
+    DatabaseExecutor executor,
+    Map<String, Object?> row,
+    String recipientUserId,
+    Stage081NotificationTarget? target,
+  ) async {
+    final isMention = row['producer_kind'] == 'record.mention' ||
+        row['kind'] == 'record.mention';
+    if (!isMention) return true;
+    if (row['producer_kind'] != 'record.mention' ||
+        row['kind'] != 'record.mention' ||
+        target == null ||
+        target.workspaceId != row['workspace_id'] ||
+        row['deduplication_key'] is! String) return false;
+    final authorization = _authorization;
+    if (authorization is! Stage081ExplicitMentionAuthorizationPort) return false;
+    return authorization.mayReadExplicitMentionEvent(
+      executor,
+      workspaceId: target.workspaceId,
+      recipientUserId: recipientUserId,
+      sourceEventId: row['deduplication_key']! as String,
+      target: target,
+    );
   }
 
   Future<void> _insertNotification(
