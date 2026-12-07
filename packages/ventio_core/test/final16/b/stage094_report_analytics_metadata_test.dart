@@ -58,6 +58,14 @@ Map<String, dynamic> _analyticsBundle({
       'labelKey': '$w2Label.money',
     },
     {
+      'name': 'amount',
+      'type': 'decimal',
+      'precision': 3,
+      'required': false,
+      'label': 'Amount',
+      'labelKey': '$w2Label.amount',
+    },
+    {
       'name': 'lines',
       'type': 'table',
       'required': false,
@@ -75,6 +83,14 @@ Map<String, dynamic> _analyticsBundle({
     '$w2Label.lines': 'Lines',
   });
   final report = (bundle['reports'] as List).single as Map<String, dynamic>;
+  (report['aggregates'] as List).add({
+    'id': 'amount_total',
+    'operation': 'sum',
+    'field': 'amount',
+    'label': 'Amount total',
+    'labelKey': '$w2Label.report.amount_total',
+  });
+  catalog['$w2Label.report.amount_total'] = 'Amount total';
   report
     ..['schemaVersion'] = ReportDefinition.currentSchemaVersion
     ..['parameters'] = <Object>[]
@@ -131,6 +147,21 @@ void main() {
     // `secret` is a declared text field but carries field-level read permission.
     final protected = _analyticsBundle(rowField: 'secret');
     expect(() => ExtensionBundle.fromJson(protected), throwsA(isA<ContractError>()));
+  });
+
+  test('currency sums are rejected at installed report metadata validation', () {
+    final bundle = _analyticsBundle();
+    final aggregates =
+        ((bundle['reports'] as List).single as Map<String, dynamic>)['aggregates']
+            as List;
+    aggregates.add({
+      'id': 'money_total',
+      'operation': 'sum',
+      'field': 'money',
+      'label': 'Money total',
+      'labelKey': '$w2Label.money_total',
+    });
+    expect(() => ExtensionBundle.fromJson(bundle), throwsA(isA<ContractError>()));
   });
 
   test('currency and table fields cannot be analytics dimensions or periods', () {
@@ -227,6 +258,11 @@ void main() {
       'region': 'ventio_group_1',
       'period': 'ventio_group_2',
     });
+    expect(first.analyticsMeasureShapesById['count']?.kind,
+        AggregateMeasureResultKind.integer);
+    expect(first.analyticsMeasureShapesById['amount_total']?.kind,
+        AggregateMeasureResultKind.decimal);
+    expect(first.analyticsMeasureShapesById['amount_total']?.scale, 3);
     expect(first.groupBy.map((key) => key.field.field).toList(), [
       'name',
       'region',
@@ -235,7 +271,7 @@ void main() {
 
     final collidedJson = _analyticsBundle();
     final aggregates = ((collidedJson['reports'] as List).single as Map)['aggregates'] as List;
-    (aggregates.single as Map)['id'] = 'ventio_group_1';
+    (aggregates.first as Map)['id'] = 'ventio_group_1';
     final collided = ExtensionBundle.fromJson(collidedJson);
     final collisionPlan = collided.reports.single.buildAggregatePlan(
       suppliedValues: const {},

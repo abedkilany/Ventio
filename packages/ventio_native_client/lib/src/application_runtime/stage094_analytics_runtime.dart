@@ -71,9 +71,10 @@ class Stage094ReportAnalyticsRunner {
   Stage094AnalyticsResult execute({
     required Stage094AnalyticsDefinition definition,
     required AggregateQueryResult aggregateResult,
-    required Map<String, String> groupKeyIdsByField,
+    required AggregateQueryPlan trustedPlan,
     required Set<String> authorizedDimensionFields,
     required Set<String> authorizedPeriodLabelFields,
+    required Map<String, String> authorizedPeriodFieldTypes,
     required Set<String> declaredAggregateIds,
     required String moduleId,
     required String packageVersion,
@@ -84,11 +85,14 @@ class Stage094ReportAnalyticsRunner {
       supportedDimensionFields: authorizedDimensionFields,
       periodLabelFields: authorizedPeriodLabelFields,
       aggregateIds: declaredAggregateIds,
+      periodFieldTypes: authorizedPeriodFieldTypes,
     );
     if (aggregateResult.groups.length > maxAggregateOutputGroups) {
       throw const FormatException('Analytics aggregate result exceeds its bound.');
     }
     final resultGroups = aggregateResult.groups;
+    final groupKeyIdsByField = trustedPlan.analyticsGroupKeyIdsByField;
+    final measureShapesById = trustedPlan.analyticsMeasureShapesById;
     final measureIds = <String>{
       if (definition.measureId != null) definition.measureId!,
       if (definition.numeratorAggregateId != null)
@@ -108,6 +112,7 @@ class Stage094ReportAnalyticsRunner {
         !groupKeyIdsByField.keys.toSet().containsAll(groupedFields) ||
         groupKeyIdsByField.values.toSet().length != groupKeyIdsByField.length ||
         groupKeyIdsByField.values.any(declaredAggregateIds.contains) ||
+        measureShapesById.keys.any((id) => !declaredAggregateIds.contains(id)) ||
         (resultGroups.isEmpty &&
             definition.kind != Stage094AnalyticsKind.pivot) ||
         resultGroups.any((group) =>
@@ -123,12 +128,17 @@ class Stage094ReportAnalyticsRunner {
     final List<Stage094RatioGroup> ratios;
     switch (definition.kind) {
       case Stage094AnalyticsKind.pivot:
+        final measureShape = measureShapesById[definition.measureId];
+        if (measureShape == null) {
+          throw const FormatException('Pivot measure shape is missing from the trusted report plan.');
+        }
         pivot = const Stage094AdvancedAnalytics().pivot(
           input: aggregateResult,
           plan: Stage094PivotPlan(
             rowKey: groupKeyIdsByField[definition.rowField]!,
             columnKey: groupKeyIdsByField[definition.columnField]!,
             measure: definition.measureId!,
+            measureShape: measureShape,
           ),
         );
         comparison = null;

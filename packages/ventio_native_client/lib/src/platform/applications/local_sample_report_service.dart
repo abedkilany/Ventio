@@ -208,6 +208,11 @@ class LocalSampleReportService {
       joinPath: reportPlan.joinPath,
       filters: reportPlan.filters,
       groupBy: reportPlan.groupBy,
+      analyticsGroupKeyIdsByField:
+          reportPlan.analyticsGroupKeyIdsByField,
+      analyticsMeasureShapesById:
+          reportPlan.analyticsMeasureShapesById,
+      canonicalDateTimeFields: reportPlan.canonicalDateTimeFields,
       measures: [
         ...reportPlan.measures,
         AggregateMeasure(id: rowCountId, operation: AggregateOperation.count),
@@ -229,7 +234,9 @@ class LocalSampleReportService {
       throw _denied();
     }
     final Stage094AnalyticsResult? analyticsResult;
-    final analytics = report.analytics;
+    final analytics = report.analytics?.canonicalizedPeriods({
+      for (final field in sourceDocType.fields) field.name: field.type,
+    });
     if (analytics == null) {
       analyticsResult = null;
     } else {
@@ -237,14 +244,13 @@ class LocalSampleReportService {
         if (analytics.rowField != null) analytics.rowField!,
         if (analytics.columnField != null) analytics.columnField!,
       };
-      // Forward the exact mapping embedded in the installed metadata's
-      // trusted AggregateQueryPlan. Never recalculate synthetic IDs here.
-      final groupKeyIds = reportPlan.analyticsGroupKeyIdsByField;
+      // Forward the exact authorized plan and its installed-metadata shape;
+      // the runner never regenerates IDs or trusts a caller-selected scale.
       try {
         analyticsResult = const Stage094ReportAnalyticsRunner().execute(
           definition: analytics,
           aggregateResult: result,
-          groupKeyIdsByField: groupKeyIds,
+          trustedPlan: plan,
           // The authorized aggregate query above includes every dimension as
           // a group key. Its successful return proves current row/field access.
           authorizedDimensionFields: analyticsFields,

@@ -45,6 +45,30 @@ void main() {
     );
   });
 
+  test('datetime period labels normalize to canonical UTC instants', () {
+    final definition = Stage094AnalyticsDefinition(
+      kind: Stage094AnalyticsKind.periodComparison,
+      columnField: 'occurredAt',
+      measureId: 'orders',
+      periods: const [
+        '2026-01-01T03:00:00+03:00',
+        '2026-01-02T00:00:00Z',
+      ],
+    );
+    expect(
+      definition.canonicalizedPeriods({'occurredAt': 'datetime'}).periods,
+      ['2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z'],
+    );
+    expect(
+      () => definition.validateForReport(
+        supportedDimensionFields: {'occurredAt'},
+        periodLabelFields: {'occurredAt'},
+        aggregateIds: {'orders'},
+      ),
+      throwsA(isA<ContractError>()),
+    );
+  });
+
   test('metadata rejects executable expressions and undeclared operands', () {
     expect(
       () => Stage094AnalyticsDefinition.fromJson({

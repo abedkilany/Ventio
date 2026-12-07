@@ -1037,8 +1037,9 @@ class ReportDefinition {
         );
       }
       for (final entry in suppliedValues.entries) {
-        _validateParameterValue(fields[entry.key], entry.value);
-        resolved[entry.key] = entry.value;
+        final field = fields[entry.key];
+        _validateParameterValue(field, entry.value);
+        resolved[entry.key] = _canonicalReportFilterValue(field, entry.value);
       }
       return Map.unmodifiable(resolved);
     }
@@ -1072,7 +1073,7 @@ class ReportDefinition {
       }
       final value = suppliedValues[parameter.id];
       _validateParameterValue(field, value);
-      resolved[parameter.field] = value;
+      resolved[parameter.field] = _canonicalReportFilterValue(field, value);
     }
     return Map.unmodifiable(resolved);
   }
@@ -1159,6 +1160,40 @@ class ReportDefinition {
       fields: analyticsFields,
       occupiedIds: usedIds,
     );
+    final analyticsMeasureShapes = <String, AggregateMeasureResultShape>{};
+    if (analytics != null) {
+      for (final aggregate in aggregates) {
+        if (aggregate.operation == 'count') {
+          analyticsMeasureShapes[aggregate.id] =
+              const AggregateMeasureResultShape.integer();
+          continue;
+        }
+        final fieldMatches = sourceDocType.fields
+            .where((field) => field.name == aggregate.field)
+            .toList(growable: false);
+        if (fieldMatches.length != 1) {
+          throw const ContractError(
+            'INVALID_REPORT',
+            'Analytics aggregate source is unavailable.',
+          );
+        }
+        final field = fieldMatches.single;
+        analyticsMeasureShapes[aggregate.id] = field.type == 'decimal'
+            ? AggregateMeasureResultShape.decimal(scale: field.precision!)
+            : const AggregateMeasureResultShape.integer();
+      }
+    }
+    final referencedSourceFields = <String>{
+      ...filterFields,
+      if (groupBy != null) groupBy!,
+      ...analyticsFields,
+    };
+    final canonicalDateTimeFields = {
+      for (final field in sourceDocType.fields)
+        if (field.type == 'datetime' &&
+            referencedSourceFields.contains(field.name))
+          _aggregateFieldName(field.name),
+    };
     return AggregateQueryPlan(
       sourceTable: sourceTable,
       joinPath: relationshipJoinPath,
@@ -1186,6 +1221,8 @@ class ReportDefinition {
           ),
       ],
       analyticsGroupKeyIdsByField: analyticsKeyIds,
+      analyticsMeasureShapesById: analyticsMeasureShapes,
+      canonicalDateTimeFields: canonicalDateTimeFields,
       measures: [
         for (final aggregate in aggregates)
           AggregateMeasure(
@@ -1446,6 +1483,11 @@ class ReportDefinition {
           'charts': charts.map((chart) => chart.toJson()).toList(),
         if (analytics != null) 'analytics': analytics!.toJson(),
       };
+}
+
+Object? _canonicalReportFilterValue(FieldDefinition? field, Object? value) {
+  if (field?.type != 'datetime' || value is! String) return value;
+  return DateTime.parse(value).toUtc().toIso8601String();
 }
 
 void _checkKeys(Map<String, dynamic> json, Set<String> allowed) {

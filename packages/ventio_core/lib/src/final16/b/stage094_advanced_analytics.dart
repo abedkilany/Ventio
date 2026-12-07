@@ -15,13 +15,18 @@ class Stage094PivotPlan {
     required this.columnKey,
     required this.measure,
     this.maxGroups = stage094MaxPivotGroups,
+    this.measureShape,
   }) {
     if (!_validId(rowKey) ||
         !_validId(columnKey) ||
         !_validId(measure) ||
         rowKey == columnKey ||
         maxGroups < 1 ||
-        maxGroups > stage094MaxPivotGroups) {
+        maxGroups > stage094MaxPivotGroups ||
+        (measureShape != null &&
+            (measureShape!.scale < 0 || measureShape!.scale > 9 ||
+                (measureShape!.kind == AggregateMeasureResultKind.integer &&
+                    measureShape!.scale != 0)))) {
       throw const ContractError('INVALID_ANALYTICS', 'Pivot definition is invalid.');
     }
   }
@@ -30,6 +35,8 @@ class Stage094PivotPlan {
   final String columnKey;
   final String measure;
   final int maxGroups;
+  /// Trusted result shape from the installed aggregate plan, when available.
+  final AggregateMeasureResultShape? measureShape;
 }
 
 /// Immutable pivot cells. Dimension labels are the already-authorized values
@@ -151,7 +158,7 @@ class Stage094AdvancedAnalytics {
     final rows = <Object?>{};
     final columns = <Object?>{};
     final cells = <Object?, Map<Object?, Object>>{};
-    Object? measureShape;
+    var measureShape = _pivotMeasureShapeKey(plan.measureShape);
     for (final group in input.groups) {
       if (!group.containsKey(plan.rowKey) ||
           !group.containsKey(plan.columnKey) ||
@@ -253,9 +260,18 @@ Object _addPivot(Object left, Object right) {
   throw const ContractError('INVALID_ANALYTICS', 'Pivot cells have incompatible numeric types or scales.');
 }
 
+String? _pivotMeasureShapeKey(AggregateMeasureResultShape? shape) {
+  if (shape == null) return null;
+  return shape.kind == AggregateMeasureResultKind.decimal
+      ? 'decimal:${shape.scale}'
+      : 'integer';
+}
+
 Object _zeroFor(Object? shape) => shape is String && shape.startsWith('decimal:')
     ? AggregateDecimal(BigInt.zero, int.parse(shape.substring('decimal:'.length)))
-    : 0;
+    : shape == 'integer'
+        ? BigInt.zero
+        : 0;
 
 BigInt _integer(Object value) => value is BigInt ? value : BigInt.from(value as int);
 

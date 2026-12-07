@@ -9,6 +9,36 @@ import 'package:ventio_native_client/src/application_runtime/stage094_analytics_
 void main() {
   const runner = Stage094ReportAnalyticsRunner();
 
+  AggregateQueryPlan trustedPlan({
+    required Map<String, String> groupKeyIds,
+    required Set<String> aggregateIds,
+    Map<String, AggregateMeasureResultShape> shapes = const {},
+  }) => AggregateQueryPlan(
+    sourceTable: 'sales',
+    groupBy: [
+      for (final entry in groupKeyIds.entries)
+        AggregateGroupKey(
+          id: entry.value,
+          field: AggregateFieldRef(table: 'sales', field: entry.key),
+        ),
+    ],
+    measures: [
+      for (final id in aggregateIds)
+        shapes[id]?.kind == AggregateMeasureResultKind.decimal
+            ? AggregateMeasure(
+                id: id,
+                operation: AggregateOperation.sum,
+                field: AggregateFieldRef(table: 'sales', field: 'amount'),
+              )
+            : AggregateMeasure(id: id, operation: AggregateOperation.count),
+    ],
+    analyticsGroupKeyIdsByField: groupKeyIds,
+    analyticsMeasureShapesById: {
+      for (final id in aggregateIds)
+        id: shapes[id] ?? const AggregateMeasureResultShape.integer(),
+    },
+  );
+
   Stage094AnalyticsResult execute({
     required Stage094AnalyticsDefinition definition,
     required List<Map<String, Object?>> groups,
@@ -19,9 +49,13 @@ void main() {
   }) => runner.execute(
     definition: definition,
     aggregateResult: AggregateQueryResult(groups),
-    groupKeyIdsByField: groupKeyIds,
+    trustedPlan: trustedPlan(
+      groupKeyIds: groupKeyIds,
+      aggregateIds: aggregates,
+    ),
     authorizedDimensionFields: dimensions,
     authorizedPeriodLabelFields: periodFields,
+    authorizedPeriodFieldTypes: {for (final field in periodFields) field: 'text'},
     declaredAggregateIds: aggregates,
     moduleId: 'module_a',
     packageVersion: '1.0.0',

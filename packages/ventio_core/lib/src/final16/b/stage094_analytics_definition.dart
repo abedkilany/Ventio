@@ -144,12 +144,38 @@ class Stage094AnalyticsDefinition {
     }
     if (periodField != null) {
       final type = periodFieldTypes[periodField];
-      if ((type == 'date' && periods.any((period) => !_validDatePeriod(period))) ||
+      if (type == null || !const {'text', 'date', 'datetime'}.contains(type) ||
+          !periodLabelFields.contains(periodField) ||
+          (type == 'date' && periods.any((period) => !_validDatePeriod(period))) ||
           (type == 'datetime' &&
               periods.any((period) => !_validDateTimePeriod(period)))) {
         _invalid();
       }
     }
+  }
+
+  /// Returns an execution-only copy whose datetime period labels use the same
+  /// UTC form as the trusted aggregate grouping boundary.
+  Stage094AnalyticsDefinition canonicalizedPeriods(
+    Map<String, String> periodFieldTypes,
+  ) {
+    final periodField = kind == Stage094AnalyticsKind.periodComparison ||
+            kind == Stage094AnalyticsKind.trend
+        ? columnField
+        : null;
+    final canonicalPeriods = periodFieldTypes[periodField] == 'datetime'
+        ? periods.map((period) => DateTime.parse(period).toUtc().toIso8601String())
+        : periods;
+    return Stage094AnalyticsDefinition(
+      kind: kind,
+      rowField: rowField,
+      columnField: columnField,
+      measureId: measureId,
+      numeratorAggregateId: numeratorAggregateId,
+      denominatorAggregateId: denominatorAggregateId,
+      periods: canonicalPeriods,
+      outputScale: outputScale,
+    );
   }
 
   Map<String, Object?> toJson() => {
