@@ -37,6 +37,20 @@ Map<String, dynamic> _analyticsBundle({
       'labelKey': '$w2Label.period',
     },
     {
+      'name': 'issuedOn',
+      'type': 'date',
+      'required': false,
+      'label': 'Issued on',
+      'labelKey': '$w2Label.issued_on',
+    },
+    {
+      'name': 'issuedAt',
+      'type': 'datetime',
+      'required': false,
+      'label': 'Issued at',
+      'labelKey': '$w2Label.issued_at',
+    },
+    {
       'name': 'money',
       'type': 'currency',
       'required': false,
@@ -55,6 +69,8 @@ Map<String, dynamic> _analyticsBundle({
   catalog.addAll({
     '$w2Label.region': 'Region',
     '$w2Label.period': 'Period',
+    '$w2Label.issued_on': 'Issued on',
+    '$w2Label.issued_at': 'Issued at',
     '$w2Label.money': 'Money',
     '$w2Label.lines': 'Lines',
   });
@@ -149,6 +165,43 @@ void main() {
       );
       expect(() => ExtensionBundle.fromJson(invalid), throwsA(isA<ContractError>()));
     }
+  });
+
+  test('period operations support validated date typed fields', () {
+    final valid = _analyticsBundle(
+      kind: 'periodComparison',
+      rowField: null,
+      columnField: 'issuedOn',
+      periods: const ['2026-01-01', '2026-01-02'],
+    );
+    expect(() => ExtensionBundle.fromJson(valid), returnsNormally);
+
+    final validDateTime = _analyticsBundle(
+      kind: 'trend',
+      rowField: null,
+      columnField: 'issuedAt',
+      periods: const [
+        '2026-01-01T00:00:00Z',
+        '2026-01-02T00:00:00+00:00',
+      ],
+    );
+    expect(() => ExtensionBundle.fromJson(validDateTime), returnsNormally);
+
+    final invalid = _analyticsBundle(
+      kind: 'trend',
+      rowField: null,
+      columnField: 'issuedOn',
+      periods: const ['not-a-date', '2026-01-02'],
+    );
+    expect(() => ExtensionBundle.fromJson(invalid), throwsA(isA<ContractError>()));
+
+    final invalidDateTime = _analyticsBundle(
+      kind: 'trend',
+      rowField: null,
+      columnField: 'issuedAt',
+      periods: const ['2026-01-01T00:00:00', '2026-01-02T00:00:00Z'],
+    );
+    expect(() => ExtensionBundle.fromJson(invalidDateTime), throwsA(isA<ContractError>()));
   });
 
   test('multi-key plans use stable IDs and preserve ordinary groupBy', () {

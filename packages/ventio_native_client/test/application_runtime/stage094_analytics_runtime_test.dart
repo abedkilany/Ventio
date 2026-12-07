@@ -32,6 +32,9 @@ void main() {
 
     expect(result.pivot!.rowValues, ['east', 'west']);
     expect(result.pivot!.cells['west']?['p1'], 0);
+    expect(result.pivot!.rowTotals, {'east': BigInt.from(5), 'west': BigInt.from(4)});
+    expect(result.pivot!.columnTotals, {'p1': BigInt.from(2), 'p2': BigInt.from(7)});
+    expect(result.pivot!.grandTotal, BigInt.from(9));
     expect(result.matchesRun(
       moduleId: 'module_a',
       packageVersion: '1.0.0',

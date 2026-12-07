@@ -87,8 +87,14 @@ class Stage094RatioTrendCalculator {
     }
     try {
       final quotient = numerator.value.divide(denominator.value);
+      final scaled = quotient.multiply(
+        ExactRational.fromInteger(BigInt.from(10).pow(definition.outputScale)),
+      );
+      if (scaled.denominator != BigInt.one) {
+        throw const FormatException('Ratio exceeds exact output scale.');
+      }
       return AggregateDecimal(
-        quotient.quantize(definition.outputScale, halfAwayFromZero: false),
+        scaled.numerator,
         definition.outputScale,
       );
     } on FormatException {
@@ -111,6 +117,12 @@ class Stage094RatioTrendCalculator {
     final first = values.first;
     for (final value in values.skip(1)) {
       _requireSameCurrency(first, value);
+    }
+    if (values.any((value) => !_fitsScale(value, definition.valueScale))) {
+      throw const ContractError(
+        'INVALID_ANALYTICS',
+        'Trend values exceed the declared exact scale.',
+      );
     }
     final output = <Stage094TrendPoint>[];
     for (var i = 0; i < values.length; i++) {
@@ -147,9 +159,16 @@ class Stage094RatioTrendCalculator {
 final _stage094Id = RegExp(r'^[a-z][a-z0-9_]{0,63}$');
 
 class _Stage094Numeric {
-  const _Stage094Numeric(this.value, this.currencyCode);
+  const _Stage094Numeric(
+    this.value,
+    this.currencyCode,
+    this.coefficient,
+    this.sourceScale,
+  );
   final ExactRational value;
   final String? currencyCode;
+  final BigInt coefficient;
+  final int sourceScale;
 }
 
 _Stage094Numeric _readSingle(AggregateQueryResult result, String measure) {
@@ -166,6 +185,8 @@ _Stage094Numeric _readSingle(AggregateQueryResult result, String measure) {
         ExactRational.fromInteger(BigInt.from(10).pow(raw.decimalScale)),
       ),
       raw.currencyCode,
+      raw.minorUnits,
+      raw.decimalScale,
     );
   }
   if (raw is AggregateDecimal) {
@@ -174,18 +195,35 @@ _Stage094Numeric _readSingle(AggregateQueryResult result, String measure) {
         ExactRational.fromInteger(BigInt.from(10).pow(raw.scale)),
       ),
       null,
+      raw.coefficient,
+      raw.scale,
     );
   }
-  if (raw is BigInt) return _Stage094Numeric(ExactRational.fromInteger(raw), null);
-  if (raw is int) return _Stage094Numeric(ExactRational.fromInteger(BigInt.from(raw)), null);
+  if (raw is BigInt) return _Stage094Numeric(ExactRational.fromInteger(raw), null, raw, 0);
+  if (raw is int) {
+    return _Stage094Numeric(ExactRational.fromInteger(BigInt.from(raw)), null, BigInt.from(raw), 0);
+  }
   if (raw is num) {
     try {
-      return _Stage094Numeric(ExactRational.fromScaledJson(raw, 9), null);
+      return _Stage094Numeric(
+        ExactRational.fromScaledJson(raw, 9),
+        null,
+        ExactDecimal.toScaledInteger(raw, 9),
+        9,
+      );
     } on FormatException {
       throw const ContractError('INVALID_ANALYTICS', 'Calculation input is not an exact supported decimal.');
     }
   }
   throw const ContractError('INVALID_ANALYTICS', 'Calculation input is not numeric.');
+}
+
+bool _fitsScale(_Stage094Numeric value, int scale) {
+  if (value.sourceScale <= scale) return true;
+  return value.coefficient.remainder(
+        BigInt.from(10).pow(value.sourceScale - scale),
+      ) ==
+      BigInt.zero;
 }
 
 void _requireSameCurrency(_Stage094Numeric left, _Stage094Numeric right) {

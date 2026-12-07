@@ -729,15 +729,24 @@ class ReportDefinition {
       definition.validateForReport(
         supportedDimensionFields: {
           for (final field in fields.values)
-            if (const {'text', 'integer', 'decimal', 'boolean'}
+            if (const {
+                  'text', 'integer', 'decimal', 'boolean', 'date', 'datetime',
+                }
                     .contains(field.type) &&
                 field.readPermission == null)
               field.name,
         },
         periodLabelFields: {
           for (final field in fields.values)
-            if (field.type == 'text' && field.readPermission == null)
+            if (const {'text', 'date', 'datetime'}.contains(field.type) &&
+                field.readPermission == null)
               field.name,
+        },
+        periodFieldTypes: {
+          for (final field in fields.values)
+            if (const {'text', 'date', 'datetime'}.contains(field.type) &&
+                field.readPermission == null)
+              field.name: field.type,
         },
         aggregateIds: aggregateIds,
       );

@@ -313,6 +313,7 @@ class Stage094AnalyticsResultView extends StatelessWidget {
               const DataColumn(label: Text('Group')),
               for (final column in columns)
                 DataColumn(label: Text(column?.toString() ?? '—')),
+              const DataColumn(label: Text('Total')),
             ],
             rows: [
               for (final row in rows)
@@ -321,13 +322,24 @@ class Stage094AnalyticsResultView extends StatelessWidget {
                     DataCell(Text(row?.toString() ?? '—')),
                     for (final column in columns)
                       DataCell(Text(_formatValue(pivot.cells[row]?[column] ?? 0))),
+                    DataCell(Text(_formatValue(pivot.rowTotals[row] ?? 0))),
                   ],
                 ),
+              DataRow(
+                cells: [
+                  const DataCell(Text('Total')),
+                  for (final column in columns)
+                    DataCell(Text(_formatValue(pivot.columnTotals[column] ?? 0))),
+                  DataCell(Text(_formatValue(pivot.grandTotal))),
+                ],
+              ),
             ],
           ),
           if (pivot.rowValues.length > rows.length ||
               pivot.columnValues.length > columns.length)
-            const Text('Showing a bounded subset of pivot dimensions.'),
+            const Text(
+              'Showing a bounded subset of dimensions; the grand total covers all authorized groups.',
+            ),
         ],
       ),
     );

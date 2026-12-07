@@ -23,6 +23,39 @@ void main() {
     expect(result.columnValues, ['2026-01', '2026-02']);
     expect(result.cells['east'], {'2026-01': 2, '2026-02': 3});
     expect(result.cells['west'], {'2026-01': 0, '2026-02': 4});
+    expect(result.rowTotals, {'east': BigInt.from(5), 'west': BigInt.from(4)});
+    expect(result.columnTotals, {'2026-01': BigInt.from(2), '2026-02': BigInt.from(7)});
+    expect(result.grandTotal, BigInt.from(9));
+  });
+
+  test('pivot registers groups with null measures as missing cells', () {
+    final result = analytics.pivot(
+      input: AggregateQueryResult([
+        {'region': 'east', 'period': 'p1', 'orders': null},
+        {'region': 'west', 'period': 'p2', 'orders': 3},
+      ]),
+      plan: Stage094PivotPlan(rowKey: 'region', columnKey: 'period', measure: 'orders'),
+    );
+
+    expect(result.rowValues, ['east', 'west']);
+    expect(result.columnValues, ['p1', 'p2']);
+    expect(result.cells['east'], {'p1': 0, 'p2': 0});
+    expect(result.cells['west'], {'p1': 0, 'p2': 3});
+    expect(result.grandTotal, BigInt.from(3));
+  });
+
+  test('pivot totals retain exact decimal scales', () {
+    final result = analytics.pivot(
+      input: AggregateQueryResult([
+        {'region': 'east', 'period': 'p1', 'amount': AggregateDecimal(BigInt.from(125), 2)},
+        {'region': 'east', 'period': 'p2', 'amount': AggregateDecimal(BigInt.from(250), 2)},
+        {'region': 'west', 'period': 'p2', 'amount': AggregateDecimal(BigInt.from(125), 2)},
+      ]),
+      plan: Stage094PivotPlan(rowKey: 'region', columnKey: 'period', measure: 'amount'),
+    );
+    expect(result.rowTotals['east'], AggregateDecimal(BigInt.from(375), 2));
+    expect(result.columnTotals['p2'], AggregateDecimal(BigInt.from(375), 2));
+    expect(result.grandTotal, AggregateDecimal(BigInt.from(500), 2));
   });
 
   test('pivot orders heterogeneous scalar dimensions without casting failures', () {
@@ -145,6 +178,16 @@ void main() {
     );
     expect(comparison['difference'], 10);
     expect(comparison['percentChange'], 25.0);
+  });
+
+  test('period comparison rounds percent ties like trend analytics', () {
+    final comparison = Stage094PeriodComparison.compare(
+      previous: AggregateQueryResult([{'total': 2000000000}]),
+      current: AggregateQueryResult([{'total': 2000000010}]),
+      measure: 'total',
+      scale: 0,
+    );
+    expect(comparison['percentChange'], 0.000001);
   });
 
   test('zero baseline is explicit and invalid expressions are rejected', () {

@@ -38,17 +38,25 @@ class Stage094PivotResult {
   Stage094PivotResult({
     required Iterable<Object?> rowValues,
     required Iterable<Object?> columnValues,
-    required Map<Object?, Map<Object?, Object>> cells,
+    required Map<Object?, Map<Object?, Object?>> cells,
+    required Map<Object?, Object?> rowTotals,
+    required Map<Object?, Object?> columnTotals,
+    required this.grandTotal,
   })  : rowValues = List.unmodifiable(rowValues),
         columnValues = List.unmodifiable(columnValues),
         cells = Map.unmodifiable({
           for (final entry in cells.entries)
-            entry.key: Map<Object?, Object>.unmodifiable(entry.value),
-        });
+            entry.key: Map<Object?, Object?>.unmodifiable(entry.value),
+        }),
+        rowTotals = Map.unmodifiable(rowTotals),
+        columnTotals = Map.unmodifiable(columnTotals);
 
   final List<Object?> rowValues;
   final List<Object?> columnValues;
-  final Map<Object?, Map<Object?, Object>> cells;
+  final Map<Object?, Map<Object?, Object?>> cells;
+  final Map<Object?, Object?> rowTotals;
+  final Map<Object?, Object?> columnTotals;
+  final Object? grandTotal;
 }
 
 /// A declarative period comparison. Period selection stays in the producer's
@@ -101,7 +109,7 @@ class Stage094PeriodComparison {
         'percentChange': percentChange == null
             ? null
             : ExactDecimal.fromScaledInteger(
-                percentChange.quantize(6, halfAwayFromZero: false), 6),
+                percentChange.quantize(6, halfAwayFromZero: true), 6),
         if (previousCurrency != null) 'currencyCode': previousCurrency,
       });
     } on FormatException {
@@ -153,12 +161,20 @@ class Stage094AdvancedAnalytics {
       final row = group[plan.rowKey];
       final column = group[plan.columnKey];
       final value = group[plan.measure];
+      _validatePivotScalar(row);
+      _validatePivotScalar(column);
+      rows.add(row);
+      columns.add(column);
+      if (rows.length > plan.maxGroups ||
+          columns.length > plan.maxGroups ||
+          rows.length * columns.length > stage094MaxPivotCells) {
+        throw const ContractError('ANALYTICS_LIMIT', 'Pivot output exceeds its configured bound.');
+      }
+      final rowCells = cells.putIfAbsent(row, () => <Object?, Object>{});
       if (value == null) continue;
       if (value is MoneyAmount) {
         throw const ContractError('INVALID_ANALYTICS', 'Pivot money values require a single converted currency.');
       }
-      _validatePivotScalar(row);
-      _validatePivotScalar(column);
       final numeric = _pivotNumber(value);
       final shape = numeric is AggregateDecimal
           ? 'decimal:${numeric.scale}'
@@ -170,29 +186,45 @@ class Stage094AdvancedAnalytics {
         );
       }
       measureShape = shape;
-      rows.add(row);
-      columns.add(column);
-      final rowCells = cells.putIfAbsent(row, () => <Object?, Object>{});
       final existing = rowCells[column];
       rowCells[column] = existing == null ? numeric : _addPivot(existing, numeric);
-      if (rows.length > plan.maxGroups ||
-          columns.length > plan.maxGroups ||
-          rows.length * columns.length > stage094MaxPivotCells) {
-        throw const ContractError('ANALYTICS_LIMIT', 'Pivot output exceeds its configured bound.');
-      }
     }
     final orderedRows = rows.toList()..sort(_compareDimension);
     final orderedColumns = columns.toList()..sort(_compareDimension);
+    final completedCells = <Object?, Map<Object?, Object?>>{
+      for (final row in orderedRows)
+        row: {
+          for (final column in orderedColumns)
+            column: cells[row]?[column] ?? _zeroFor(measureShape),
+        },
+    };
+    final rowTotals = <Object?, Object?>{};
+    final columnTotals = <Object?, Object?>{};
+    for (final row in orderedRows) {
+      Object? total = _zeroFor(measureShape);
+      for (final column in orderedColumns) {
+        total = _addPivot(total!, completedCells[row]![column]!);
+      }
+      rowTotals[row] = total;
+    }
+    for (final column in orderedColumns) {
+      Object? total = _zeroFor(measureShape);
+      for (final row in orderedRows) {
+        total = _addPivot(total!, completedCells[row]![column]!);
+      }
+      columnTotals[column] = total;
+    }
+    Object? grandTotal = _zeroFor(measureShape);
+    for (final total in rowTotals.values) {
+      grandTotal = _addPivot(grandTotal!, total!);
+    }
     return Stage094PivotResult(
       rowValues: orderedRows,
       columnValues: orderedColumns,
-      cells: {
-        for (final entry in cells.entries)
-          entry.key: {
-            for (final column in orderedColumns)
-              column: entry.value[column] ?? _zeroFor(entry.value.values),
-          },
-      },
+      cells: completedCells,
+      rowTotals: rowTotals,
+      columnTotals: columnTotals,
+      grandTotal: grandTotal,
     );
   }
 }
@@ -221,10 +253,9 @@ Object _addPivot(Object left, Object right) {
   throw const ContractError('INVALID_ANALYTICS', 'Pivot cells have incompatible numeric types or scales.');
 }
 
-Object _zeroFor(Iterable<Object> values) {
-  final first = values.firstOrNull;
-  return first is AggregateDecimal ? AggregateDecimal(BigInt.zero, first.scale) : 0;
-}
+Object _zeroFor(Object? shape) => shape is String && shape.startsWith('decimal:')
+    ? AggregateDecimal(BigInt.zero, int.parse(shape.substring('decimal:'.length)))
+    : 0;
 
 BigInt _integer(Object value) => value is BigInt ? value : BigInt.from(value as int);
 
@@ -283,8 +314,4 @@ Object _render(Object? value, int scale) {
   if (value is BigInt) return value;
   if (value is num) return value;
   throw const ContractError('INVALID_ANALYTICS', 'Period comparison measure is not numeric.');
-}
-
-extension _FirstOrNull<T> on Iterable<T> {
-  T? get firstOrNull => isEmpty ? null : first;
 }

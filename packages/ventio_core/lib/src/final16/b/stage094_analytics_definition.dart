@@ -122,6 +122,7 @@ class Stage094AnalyticsDefinition {
     required Set<String> supportedDimensionFields,
     required Set<String> periodLabelFields,
     required Set<String> aggregateIds,
+    Map<String, String> periodFieldTypes = const {},
   }) {
     final fields = {
       if (rowField != null) rowField!,
@@ -140,6 +141,14 @@ class Stage094AnalyticsDefinition {
         (periodField != null && !periodLabelFields.contains(periodField)) ||
         !aggregateIds.containsAll(aggregates)) {
       _invalid();
+    }
+    if (periodField != null) {
+      final type = periodFieldTypes[periodField];
+      if ((type == 'date' && periods.any((period) => !_validDatePeriod(period))) ||
+          (type == 'datetime' &&
+              periods.any((period) => !_validDateTimePeriod(period)))) {
+        _invalid();
+      }
     }
   }
 
@@ -197,3 +206,18 @@ bool _validField(String? value) =>
 
 bool _validAggregate(String? value) =>
     value != null && RegExp(r'^[a-z][a-z0-9_]{0,63}$').hasMatch(value);
+
+bool _validDatePeriod(String value) {
+  final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(value);
+  if (match == null) return false;
+  final year = int.parse(match[1]!);
+  final month = int.parse(match[2]!);
+  final day = int.parse(match[3]!);
+  final date = DateTime.utc(year, month, day);
+  return date.year == year && date.month == month && date.day == day;
+}
+
+bool _validDateTimePeriod(String value) =>
+    value.contains('T') &&
+    RegExp(r'(Z|[+-]\d\d:\d\d)$').hasMatch(value) &&
+    DateTime.tryParse(value) != null;

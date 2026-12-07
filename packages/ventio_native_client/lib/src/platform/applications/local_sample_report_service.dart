@@ -250,7 +250,8 @@ class LocalSampleReportService {
           authorizedDimensionFields: analyticsFields,
           authorizedPeriodLabelFields: {
             for (final field in sourceDocType.fields)
-              if (field.type == 'text') field.name,
+              if (const {'text', 'date', 'datetime'}.contains(field.type))
+                field.name,
           },
           declaredAggregateIds: report.aggregates
               .map((aggregate) => aggregate.id)
