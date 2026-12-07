@@ -167,8 +167,20 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
       widget.store.addAuthenticatedLocalSessionListener(_sessionListener);
     }
     final routeContextChanged = storeChanged ||
+        !identical(oldWidget.applicationService, widget.applicationService) ||
         oldWidget.moduleId != widget.moduleId ||
         oldWidget.definition.name != widget.definition.name ||
+        oldWidget.moduleVersion != widget.moduleVersion ||
+        !identical(oldWidget.hostProfile, widget.hostProfile) ||
+        !identical(oldWidget.credentialVault, widget.credentialVault) ||
+        !identical(
+          oldWidget.hostPackageClientFactory,
+          widget.hostPackageClientFactory,
+        ) ||
+        !identical(oldWidget.queue, widget.queue) ||
+        !_sameOptionalFieldSet(oldWidget.readableFields, widget.readableFields) ||
+        !_sameOptionalFieldSet(oldWidget.writableFields, widget.writableFields) ||
+        !_sameOptionalFieldSet(oldWidget.creatableFields, widget.creatableFields) ||
         oldWidget.scope.organizationId != widget.scope.organizationId ||
         oldWidget.scope.companyId != widget.scope.companyId ||
         oldWidget.scope.branchId != widget.scope.branchId ||
@@ -1572,6 +1584,10 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     final definition = widget.definition;
     final scope = widget.scope;
     final record = _record;
+    final profile = widget.hostProfile;
+    final vault = widget.credentialVault;
+    final version = widget.moduleVersion;
+    final clientFactory = widget.hostPackageClientFactory;
     bool currentRequest() => mounted &&
         routeGeneration == _recordLoadGeneration &&
         refreshGeneration == _conflictRefreshGeneration &&
@@ -1579,14 +1595,14 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         identical(session, widget.store.authenticatedLocalSession) &&
         moduleId == widget.moduleId &&
         definition.name == widget.definition.name &&
+        version == widget.moduleVersion &&
+        identical(profile, widget.hostProfile) &&
+        identical(vault, widget.credentialVault) &&
+        identical(clientFactory, widget.hostPackageClientFactory) &&
         scope.organizationId == widget.scope.organizationId &&
         scope.companyId == widget.scope.companyId &&
         scope.branchId == widget.scope.branchId &&
         record.recordId == widget.record.recordId;
-    final profile = widget.hostProfile;
-    final vault = widget.credentialVault;
-    final version = widget.moduleVersion;
-    final clientFactory = widget.hostPackageClientFactory;
     if (profile == null || vault == null || version == null) {
       if (!currentRequest()) return;
       setState(() {
@@ -1705,11 +1721,27 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     final definition = widget.definition;
     final scope = widget.scope;
     final record = _record;
+    final queue = widget.queue;
+    final moduleVersion = widget.moduleVersion;
+    final hostProfile = widget.hostProfile;
+    final credentialVault = widget.credentialVault;
+    final hostPackageClientFactory = widget.hostPackageClientFactory;
+    final readableFields = widget.readableFields;
+    final writableFields = widget.writableFields;
+    final creatableFields = widget.creatableFields;
     bool currentRoute() => mounted &&
         identical(store, widget.store) &&
         identical(session, widget.store.authenticatedLocalSession) &&
         moduleId == widget.moduleId &&
         definition.name == widget.definition.name &&
+        moduleVersion == widget.moduleVersion &&
+        identical(hostProfile, widget.hostProfile) &&
+        identical(credentialVault, widget.credentialVault) &&
+        identical(hostPackageClientFactory, widget.hostPackageClientFactory) &&
+        identical(queue, widget.queue) &&
+        _sameOptionalFieldSet(readableFields, widget.readableFields) &&
+        _sameOptionalFieldSet(writableFields, widget.writableFields) &&
+        _sameOptionalFieldSet(creatableFields, widget.creatableFields) &&
         scope.organizationId == widget.scope.organizationId &&
         scope.companyId == widget.scope.companyId &&
         scope.branchId == widget.scope.branchId &&
@@ -1719,17 +1751,17 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         builder: (context) => DynamicRecordFormPage(
           store: store,
           applicationService: applicationService,
-          queue: widget.queue,
+          queue: queue,
           moduleId: moduleId,
           definition: definition,
           scope: scope,
-          moduleVersion: widget.moduleVersion,
-          hostProfile: widget.hostProfile,
-          credentialVault: widget.credentialVault,
-          hostPackageClientFactory: widget.hostPackageClientFactory,
-          readableFields: widget.readableFields,
-          writableFields: widget.writableFields,
-          creatableFields: widget.creatableFields,
+          moduleVersion: moduleVersion,
+          hostProfile: hostProfile,
+          credentialVault: credentialVault,
+          hostPackageClientFactory: hostPackageClientFactory,
+          readableFields: readableFields,
+          writableFields: writableFields,
+          creatableFields: creatableFields,
           record: record,
           initialValues: initialValues,
         ),
