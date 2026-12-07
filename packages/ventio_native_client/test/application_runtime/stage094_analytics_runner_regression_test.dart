@@ -45,6 +45,7 @@ void main() {
     required Map<String, String> groupKeyIds,
     required Set<String> dimensions,
     Set<String> periodFields = const {'period'},
+    String periodFieldType = 'text',
     Set<String> aggregates = const {'sales', 'orders'},
   }) => runner.execute(
     definition: definition,
@@ -55,7 +56,9 @@ void main() {
     ),
     authorizedDimensionFields: dimensions,
     authorizedPeriodLabelFields: periodFields,
-    authorizedPeriodFieldTypes: {for (final field in periodFields) field: 'text'},
+    authorizedPeriodFieldTypes: {
+      for (final field in periodFields) field: periodFieldType,
+    },
     declaredAggregateIds: aggregates,
     moduleId: 'module_a',
     packageVersion: '1.0.0',
@@ -126,6 +129,57 @@ void main() {
     expect(result.trend.map((point) => point.period), ['p1', 'p2']);
     expect(result.trend[0].value.coefficient, BigInt.from(1000));
     expect(result.trend[1].change.coefficient, BigInt.from(500));
+  });
+
+  test('date period selection matches canonical installed date groups', () {
+    final result = execute(
+      definition: Stage094AnalyticsDefinition(
+        kind: Stage094AnalyticsKind.periodComparison,
+        columnField: 'period',
+        measureId: 'sales',
+        periods: const ['2026-03-01', '2026-03-02'],
+      ),
+      groups: const [
+        {'period_key': '2026-03-02', 'sales': 15},
+        {'period_key': '2026-03-01', 'sales': 10},
+      ],
+      groupKeyIds: const {'period': 'period_key'},
+      dimensions: const {'period'},
+      periodFieldType: 'date',
+    );
+
+    expect(result.comparison!['previous'], 10);
+    expect(result.comparison!['current'], 15);
+  });
+
+  test('datetime period selection normalizes offsets to trusted UTC keys', () {
+    final result = execute(
+      definition: Stage094AnalyticsDefinition(
+        kind: Stage094AnalyticsKind.trend,
+        columnField: 'period',
+        measureId: 'sales',
+        periods: const [
+          '2026-03-01T00:00:00-05:00',
+          '2026-03-02T00:00:00-05:00',
+        ],
+      ),
+      groups: const [
+        {'period_key': '2026-03-02T05:00:00.000Z', 'sales': 15},
+        {'period_key': '2026-03-01T05:00:00.000Z', 'sales': 10},
+      ],
+      groupKeyIds: const {'period': 'period_key'},
+      dimensions: const {'period'},
+      periodFieldType: 'datetime',
+    );
+
+    expect(result.trend.map((point) => point.period), [
+      '2026-03-01T05:00:00.000Z',
+      '2026-03-02T05:00:00.000Z',
+    ]);
+    expect(result.trend.map((point) => point.value.coefficient), [
+      BigInt.from(1000),
+      BigInt.from(1500),
+    ]);
   });
 
   test('runner rejects a group mapping that disagrees with the executed plan', () {

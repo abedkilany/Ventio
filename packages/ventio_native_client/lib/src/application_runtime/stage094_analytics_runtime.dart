@@ -87,6 +87,12 @@ class Stage094ReportAnalyticsRunner {
       aggregateIds: declaredAggregateIds,
       periodFieldTypes: authorizedPeriodFieldTypes,
     );
+    // Date/time period selections must use the exact representation emitted by
+    // the trusted aggregate grouping boundary. In particular, datetimes are
+    // canonicalized to UTC there; comparing the user's offset spelling
+    // directly against those keys would incorrectly report a missing period.
+    final executionDefinition =
+        definition.canonicalizedPeriods(authorizedPeriodFieldTypes);
     if (aggregateResult.groups.length > maxAggregateOutputGroups) {
       throw const FormatException('Analytics aggregate result exceeds its bound.');
     }
@@ -150,7 +156,7 @@ class Stage094ReportAnalyticsRunner {
           groups: resultGroups,
           keyId: groupKeyIdsByField[definition.columnField]!,
           measureId: definition.measureId!,
-          periods: definition.periods,
+          periods: executionDefinition.periods,
         );
         comparison = Stage094PeriodComparison.compare(
           previous: AggregateQueryResult([
@@ -171,7 +177,7 @@ class Stage094ReportAnalyticsRunner {
           groups: resultGroups,
           keyId: groupKeyIdsByField[definition.columnField]!,
           measureId: definition.measureId!,
-          periods: definition.periods,
+          periods: executionDefinition.periods,
         );
         trend = const Stage094RatioTrendCalculator().trend(
           results: [
