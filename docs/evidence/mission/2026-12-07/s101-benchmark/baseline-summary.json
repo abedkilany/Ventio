@@ -1,0 +1,46 @@
+{
+  "900": {
+    "process_medians_us": [
+      944,
+      877,
+      950
+    ],
+    "process_p90_us": [
+      3402,
+      2416,
+      3361
+    ],
+    "combined_n": 300,
+    "combined_median_us": 920.0,
+    "combined_p90_us": 3307,
+    "combined_min_us": 746,
+    "combined_max_us": 13259,
+    "rss_before_after_delta_bytes": [
+      3739648,
+      -54415360,
+      -16896000
+    ]
+  },
+  "999": {
+    "process_medians_us": [
+      960,
+      942,
+      950
+    ],
+    "process_p90_us": [
+      2448,
+      1334,
+      1634
+    ],
+    "combined_n": 300,
+    "combined_median_us": 949.5,
+    "combined_p90_us": 1652,
+    "combined_min_us": 815,
+    "combined_max_us": 7453,
+    "rss_before_after_delta_bytes": [
+      -31154176,
+      -35131392,
+      2121728
+    ]
+  }
+}
