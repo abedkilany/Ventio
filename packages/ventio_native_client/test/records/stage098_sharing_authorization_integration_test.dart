@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/platform/applications/local_global_search_service.dart';
 import 'package:ventio_native_client/src/platform/audit/local_audit_trail_service.dart';
 import 'package:ventio_native_client/src/records/stage098_local_record_sharing.dart';
 
@@ -96,20 +97,51 @@ void main() {
       permission: 'platform.records.read',
       effect: LocalPermissionEffect.allow,
     );
+    await store.setLocalRolePermission(
+      roleId: role.roleId,
+      permission: 'platform.extensions.read',
+      effect: LocalPermissionEffect.allow,
+    );
+    await store.setLocalRecordPolicy(
+      roleId: role.roleId,
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      operation: 'read',
+      effect: 'DENY',
+      predicate: const {
+        'op': 'eq',
+        'field': 'name',
+        'value': 'Needle explicitly denied',
+      },
+    );
 
     await store.createRecord(
       moduleId: _moduleId,
       docTypeName: 'Asset',
       scope: _scope,
       recordId: 'shared-read',
-      values: const {'name': 'Permitted asset', 'secret': 'owner-only value'},
+      values: const {'name': 'Needle permitted asset', 'secret': 'owner-only value'},
     );
     final writeRecord = await store.createRecord(
       moduleId: _moduleId,
       docTypeName: 'Asset',
       scope: _scope,
       recordId: 'shared-write',
-      values: const {'name': 'Write candidate', 'secret': 'owner-only value'},
+      values: const {'name': 'Needle write candidate', 'secret': 'owner-only value'},
+    );
+    await store.createRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      scope: _scope,
+      recordId: 'unshared-search',
+      values: const {'name': 'Needle unshared asset'},
+    );
+    await store.createRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      scope: _scope,
+      recordId: 'denied-search',
+      values: const {'name': 'Needle explicitly denied'},
     );
 
     final workspaceId = store.authenticatedLocalSession!.workspaceId;
@@ -130,6 +162,11 @@ void main() {
       target: target('shared-write'),
       recipientUserId: member.userId,
       access: LocalRecordShareAccess.write,
+    );
+    await store.recordSharing.createGrant(
+      target: target('denied-search'),
+      recipientUserId: member.userId,
+      access: LocalRecordShareAccess.read,
     );
     final ownerId = store.authenticatedLocalSession!.userId;
     expect(readGrant.grantorUserId, ownerId);
@@ -154,6 +191,15 @@ void main() {
       ),
       isNotNull,
       reason: 'The current authenticated recipient receives the explicit read grant.',
+    );
+    Future<Set<String>> searchIds() async => (await LocalGlobalSearchService(
+      store: store,
+      scope: _scope,
+    ).search('Needle')).results.map((result) => result.recordId).toSet();
+    expect(
+      await searchIds(),
+      {'shared-read', 'shared-write'},
+      reason: 'Search includes current shares and excludes unshared and explicitly denied rows.',
     );
     expect(
       await store.recordSharing.permitsSharedOperation(
@@ -198,6 +244,10 @@ void main() {
       username: 'sharing-owner',
       password: ownerPassword,
     );
+    await store.recordSharing.revokeGrant(
+      target: target('shared-read'),
+      grantId: readGrant.grantId,
+    );
     await store.setLocalRolePermission(
       roleId: role.roleId,
       permission: 'platform.records.update',
@@ -207,6 +257,11 @@ void main() {
     await store.authenticateLocalUser(
       username: 'sharing-reader',
       password: memberPassword,
+    );
+    expect(
+      await searchIds(),
+      {'shared-write'},
+      reason: 'Request-time global search drops a share after owner revocation.',
     );
     final updated = await store.updateRecord(
       moduleId: _moduleId,
@@ -220,10 +275,10 @@ void main() {
     final projected = await store.getRecord(
       moduleId: _moduleId,
       docTypeName: 'Asset',
-      recordId: 'shared-read',
+      recordId: 'shared-write',
       scope: _scope,
     );
-    expect(projected?.values['name'], 'Permitted asset');
+    expect(projected?.values['name'], 'Updated by write grant');
     expect(
       projected?.values.containsKey('secret'),
       isFalse,
