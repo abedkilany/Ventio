@@ -118,6 +118,71 @@ final class Stage098LocalRecordSharingAuthorizationAdapter
   }
 
   @override
+  Future<void> requireGrantManagementAuthority(
+    DatabaseExecutor executor,
+    LocalRecordSharingTarget target,
+    String actorUserId,
+  ) async {
+    final session = _identity.authenticatedLocalSession;
+    if (session == null || session.workspaceId != target.workspaceId ||
+        session.userId != actorUserId) {
+      throw _denied();
+    }
+    final workspace = await executor.query(
+      localWorkspaceTableName,
+      columns: const ['owner_user_id'],
+      where: 'workspace_id = ? AND singleton = 1',
+      whereArgs: [target.workspaceId],
+      limit: 1,
+    );
+    final users = await executor.query(
+      localUsersTableName,
+      columns: const ['user_id'],
+      where: "workspace_id = ? AND user_id = ? AND state = 'ACTIVE'",
+      whereArgs: [target.workspaceId, actorUserId],
+      limit: 1,
+    );
+    if (workspace.isEmpty || workspace.single['owner_user_id'] != actorUserId ||
+        users.isEmpty) {
+      throw _denied();
+    }
+    await _identity.requireLocalPermissionWithin(
+      executor,
+      'platform.records.read',
+    );
+    final definition = DocTypeDefinition.fromJson(
+      await _schema.loadActiveDocType(
+        executor,
+        target.moduleId,
+        target.docTypeName,
+      ),
+    );
+    _schema.requireOperation(definition, 'read');
+    final rows = await executor.query(
+      localRecordsTableName,
+      columns: const ['record_id'],
+      where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+        AND organization_id = ? AND company_id = ? AND branch_id = ?
+        AND is_deleted = 0''',
+      whereArgs: [
+        target.recordId,
+        target.moduleId,
+        target.docTypeName,
+        target.scope.organizationId,
+        target.scope.companyId,
+        target.scope.branchId,
+      ],
+      limit: 1,
+    );
+    if (rows.isEmpty ||
+        !identical(session, _identity.authenticatedLocalSession) ||
+        session.workspaceId != target.workspaceId ||
+        session.userId != actorUserId) {
+      throw _denied();
+    }
+  }
+
+  @override
   Future<bool> originalGrantorStillEligible(
     DatabaseExecutor executor, {
     required LocalRecordSharingTarget target,
@@ -163,7 +228,6 @@ final class Stage098LocalRecordSharingAuthorizationAdapter
     }
     final rows = await executor.query(
       localRecordsTableName,
-      columns: const ['document_status'],
       where: '''record_id = ? AND module_id = ? AND doctype_name = ?
         AND organization_id = ? AND company_id = ? AND branch_id = ?
         AND is_deleted = 0 AND authority_state = 'LOCAL_ONLY'
@@ -179,13 +243,35 @@ final class Stage098LocalRecordSharingAuthorizationAdapter
       limit: 1,
     );
     if (rows.isEmpty) return false;
-    if (requestedAccess == LocalRecordShareAccess.write &&
-        rows.single['document_status'] != 0) {
+    final record = LocalExtensionRecord.fromRow(rows.single);
+    if (!await _rowPermissions.allowsUserRowWithin(
+      executor,
+      workspaceId: target.workspaceId,
+      userId: grantorUserId,
+      moduleId: target.moduleId,
+      docTypeName: target.docTypeName,
+      operation: 'read',
+      values: record.values,
+    )) {
       return false;
     }
-    // Owners retain the existing platform read/write authority; recipient
-    // row/field/child/workflow restrictions are independently enforced by
-    // permitsSharedOperation and the canonical record path below.
+    if (requestedAccess == LocalRecordShareAccess.write) {
+      if (record.documentStatus != 0 ||
+          !await _rowPermissions.allowsUserRowWithin(
+            executor,
+            workspaceId: target.workspaceId,
+            userId: grantorUserId,
+            moduleId: target.moduleId,
+            docTypeName: target.docTypeName,
+            operation: 'update',
+            values: record.values,
+          )) {
+        return false;
+      }
+    }
+    // The grantor's live read policy is part of continued eligibility. A
+    // WRITE grant also requires live update policy; this resolves the stored
+    // principal directly and never switches the current recipient session.
     return true;
   }
 

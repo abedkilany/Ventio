@@ -86,6 +86,17 @@ class _SharingAuthorization implements LocalRecordSharingAuthorizationPort {
   }
 
   @override
+  Future<void> requireGrantManagementAuthority(
+    DatabaseExecutor executor,
+    LocalRecordSharingTarget target,
+    String actorUserId,
+  ) async {
+    if (!mayManageShares || actorUserId != 'owner') {
+      throw StateError('Share revocation is not authorized.');
+    }
+  }
+
+  @override
   Future<bool> originalGrantorStillEligible(
     DatabaseExecutor executor, {
     required LocalRecordSharingTarget target,
