@@ -771,4 +771,91 @@ void main() {
       isFalse,
     );
   });
+
+  test('post-acceptance grant cleanup remains workspace-owner only', () async {
+    final member = await store.createLocalUser(
+      username: 'sharing-cleanup-non-owner',
+      displayName: 'Cleanup Non Owner',
+      password: memberPassword,
+    );
+    final role = await store.createLocalRole(name: 'Broad Record Managers');
+    await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
+    for (final permission in const [
+      'platform.records.read',
+      'platform.records.update',
+    ]) {
+      await store.setLocalRolePermission(
+        roleId: role.roleId,
+        permission: permission,
+        effect: LocalPermissionEffect.allow,
+      );
+    }
+    final created = await store.createRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      scope: _scope,
+      recordId: 'owner-only-cleanup-target',
+      values: const {'name': 'Owner-only cleanup target'},
+    );
+    final target = LocalRecordSharingTarget(
+      workspaceId: store.authenticatedLocalSession!.workspaceId,
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: created.recordId,
+      scope: _scope,
+    );
+    final grant = await store.recordSharing.createGrant(
+      target: target,
+      recipientUserId: member.userId,
+      access: LocalRecordShareAccess.write,
+    );
+    await store.markRecordPending(
+      recordId: created.recordId,
+      scope: _scope,
+      commandId: 's098-owner-only-cleanup',
+    );
+    await store.applyHostReceipt(
+      recordId: created.recordId,
+      scope: _scope,
+      commandId: 's098-owner-only-cleanup',
+      receipt: CommandReceipt(
+        commandId: 's098-owner-only-cleanup',
+        status: 'ACCEPTED',
+        hostRevision: 1,
+      ),
+      documentStatus: 1,
+    );
+
+    store.signOutLocalOwner();
+    await store.authenticateLocalUser(
+      username: 'sharing-cleanup-non-owner',
+      password: memberPassword,
+    );
+    await expectLater(
+      store.recordSharing.listActiveGrants(target),
+      throwsA(isA<ExtensionStoreException>()),
+      reason: 'Broad record permissions do not authorize owner-only grant management.',
+    );
+    await expectLater(
+      store.recordSharing.revokeGrant(target: target, grantId: grant.grantId),
+      throwsA(isA<StateError>()),
+      reason: 'A recipient cannot revoke the original owner\'s exact grant.',
+    );
+
+    store.signOutLocalOwner();
+    await store.authenticateLocalOwner(
+      username: 'sharing-owner',
+      password: ownerPassword,
+    );
+    final stillActive = await store.recordSharing.listActiveGrants(target);
+    expect(stillActive, hasLength(1));
+    expect(stillActive.single.grantId, grant.grantId);
+    expect(stillActive.single.grantorUserId,
+        store.authenticatedLocalSession!.userId);
+    await store.recordSharing.revokeGrant(
+      target: target,
+      grantId: grant.grantId,
+    );
+    expect(await store.recordSharing.listActiveGrants(target), isEmpty);
+  });
 }
