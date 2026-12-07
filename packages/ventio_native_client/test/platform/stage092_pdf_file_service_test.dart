@@ -60,7 +60,7 @@ void main() {
     final printed = await service.printPdf(pdfBytes: bytes);
 
     expect(printed, isFalse);
-    expect(receivedBytes, same(bytes));
+    expect(receivedBytes, equals(bytes));
   });
 
   test('reauthorizes each injected printer byte release', () async {

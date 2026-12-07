@@ -95,7 +95,10 @@ class Stage092PdfFileService {
             candidate.path,
             followLinks: false,
           );
-          if (candidateType != FileSystemEntityType.notFound || attempt == 15) {
+          // Exclusive-create normally fails because the random name already
+          // exists. Retry that collision; if no entry exists, preserve the
+          // underlying I/O error rather than hiding a permission/device fault.
+          if (candidateType == FileSystemEntityType.notFound || attempt == 15) {
             rethrow;
           }
         }
