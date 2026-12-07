@@ -18,29 +18,26 @@ const _target = LocalRecordCommentTarget(
 );
 
 class _Recipients implements Stage097MentionRecipientPort {
-  final Map<String, String> activeUserIds = {
-    'morgan': 'user-morgan',
-    'morgan.alias': 'user-morgan',
-  };
+  final Set<String> activeUserIds = {'user-morgan'};
   final requests = <String>[];
 
   @override
-  Future<String?> resolveEligibleRecipient(DatabaseExecutor executor, {
+  Future<bool> mayReceiveMention(DatabaseExecutor executor, {
     required String workspaceId,
-    required String normalizedUsername,
+    required String recipientUserId,
     required LocalRecordCommentTarget target,
     required Stage097MentionContentKind contentKind,
     required String contentId,
     required String? visibilityScopeId,
   }) async {
-    requests.add('$contentKind:$normalizedUsername:$visibilityScopeId');
+    requests.add('$contentKind:$recipientUserId:$visibilityScopeId');
     if (workspaceId != target.workspaceId ||
         contentId.isEmpty ||
         (contentKind == Stage097MentionContentKind.internalNote &&
             visibilityScopeId != 'internal')) {
-      return null;
+      return false;
     }
-    return activeUserIds[normalizedUsername];
+    return activeUserIds.contains(recipientUserId);
   }
 }
 
@@ -104,7 +101,7 @@ void main() {
     expect(mentions.map((mention) => mention.username), ['Sasha']);
   });
 
-  test('notifies only newly added eligible recipients with source event identity', () async {
+  test('notifies only explicitly selected new eligible IDs with event identity', () async {
     final db = await databaseFactoryFfiNoIsolate.openDatabase(':memory:');
     addTearDown(db.close);
     final recipients = _Recipients();
@@ -122,14 +119,21 @@ void main() {
       sourceContentId: 'comment-one',
       sourceEventId: 'history-create-one',
       producerUserId: 'author-user',
-      previousBody: 'Hello',
-      nextBody: 'Hello @{Morgan} @{morgan}; mail unknown@example.test and @{disabled}',
+      previousRecipientUserIds: const {'user-existing'},
+      nextRecipientUserIds: const {
+        'user-existing',
+        'user-morgan',
+        'disabled-user',
+      },
     ));
 
     expect(notifications.events, [
       'workspace-one:user-morgan:history-create-one:Stage097MentionContentKind.comment',
     ]);
-    expect(recipients.requests, contains('Stage097MentionContentKind.comment:disabled:null'));
+    expect(
+      recipients.requests,
+      contains('Stage097MentionContentKind.comment:disabled-user:null'),
+    );
   });
 
   test('internal note lookup remains bound to its explicit audience', () async {
@@ -149,15 +153,17 @@ void main() {
       sourceContentId: 'note-one',
       sourceEventId: 'note-audit-one',
       producerUserId: 'author-user',
-      previousBody: '',
-      nextBody: 'For @{Morgan}',
+      previousRecipientUserIds: const {},
+      nextRecipientUserIds: const {'user-morgan'},
       visibilityScopeId: 'internal',
     ));
-    expect(recipients.requests, ['Stage097MentionContentKind.internalNote:morgan:internal']);
+    expect(recipients.requests, [
+      'Stage097MentionContentKind.internalNote:user-morgan:internal',
+    ]);
     expect(notifications.events, hasLength(1));
   });
 
-  test('an alias edit does not redeliver to the same stable recipient', () async {
+  test('an edit does not redeliver to the same stable recipient ID', () async {
     final db = await databaseFactoryFfiNoIsolate.openDatabase(':memory:');
     addTearDown(db.close);
     final notifications = _MentionNotifications();
@@ -173,8 +179,8 @@ void main() {
       sourceContentId: 'comment-one',
       sourceEventId: 'history-edit-two',
       producerUserId: 'author-user',
-      previousBody: 'Hello @{morgan}',
-      nextBody: 'Hello @{morgan.alias}',
+      previousRecipientUserIds: const {'user-morgan'},
+      nextRecipientUserIds: const {'user-morgan'},
     ));
     expect(notifications.events, isEmpty);
   });

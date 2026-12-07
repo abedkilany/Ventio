@@ -63,9 +63,9 @@ enum Stage097MentionContentKind { comment, internalNote }
 /// the exact content audience. For internal notes this must also check the
 /// note visibility scope. Caller-supplied usernames are never identities.
 abstract interface class Stage097MentionRecipientPort {
-  Future<String?> resolveEligibleRecipient(DatabaseExecutor executor, {
+  Future<bool> mayReceiveMention(DatabaseExecutor executor, {
     required String workspaceId,
-    required String normalizedUsername,
+    required String recipientUserId,
     required LocalRecordCommentTarget target,
     required Stage097MentionContentKind contentKind,
     required String contentId,
@@ -113,8 +113,8 @@ class Stage097LocalMentionDelivery {
     required String sourceContentId,
     required String sourceEventId,
     required String producerUserId,
-    required String previousBody,
-    required String nextBody,
+    required Set<String> previousRecipientUserIds,
+    required Set<String> nextRecipientUserIds,
     String? visibilityScopeId,
   }) async {
     target.validate();
@@ -135,33 +135,25 @@ class Stage097LocalMentionDelivery {
             visibilityScopeId != null)) {
       throw ArgumentError('The mention audience does not match its content.');
     }
-    Future<Map<String, String>> resolveRecipients(String body) async {
-      final byUserId = <String, String>{};
-      for (final mention in parseLocalRecordMentionCandidates(body)) {
-        final recipient = await _recipients.resolveEligibleRecipient(
-          executor,
-          workspaceId: workspaceId,
-          normalizedUsername: mention.normalizedUsername,
-          target: target,
-          contentKind: contentKind,
-          contentId: sourceContentId,
-          visibilityScopeId: visibilityScopeId,
-        );
-        if (recipient == null ||
-            recipient.trim().isEmpty ||
-            recipient.length > 256 ||
-            recipient == producerUserId) {
-          continue;
-        }
-        byUserId.putIfAbsent(recipient, () => mention.normalizedUsername);
-      }
-      return byUserId;
-    }
-
-    final oldRecipients = await resolveRecipients(previousBody);
-    final newRecipients = await resolveRecipients(nextBody);
-    for (final recipient in newRecipients.keys) {
-      if (oldRecipients.containsKey(recipient)) continue;
+    final oldRecipients = previousRecipientUserIds
+        .where((id) => id.trim().isNotEmpty && id.length <= 256)
+        .toSet();
+    final newRecipients = nextRecipientUserIds
+        .where((id) => id.trim().isNotEmpty && id.length <= 256)
+        .toSet()
+        .difference(oldRecipients);
+    for (final recipient in newRecipients) {
+      if (recipient == producerUserId) continue;
+      final mayReceive = await _recipients.mayReceiveMention(
+        executor,
+        workspaceId: workspaceId,
+        recipientUserId: recipient,
+        target: target,
+        contentKind: contentKind,
+        contentId: sourceContentId,
+        visibilityScopeId: visibilityScopeId,
+      );
+      if (!mayReceive) continue;
       await _notifications.notifyMentionWithin(
         executor,
         workspaceId: workspaceId,
