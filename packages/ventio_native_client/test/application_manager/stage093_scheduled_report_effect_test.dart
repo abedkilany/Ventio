@@ -1,7 +1,11 @@
 // S093 integrated queue, publication, retry, and retention source cases.
-// NOT_RUN under D-FINAL16-010; execution remains held.
+// NOT_RUN under D-FINAL16-011. This fixture has no deterministic transient
+// publisher or post-publication retention-cleanup fault injection seam; those
+// two effect-level failure branches remain unexercised here.
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -295,6 +299,78 @@ void main() {
     expect(await outputFiles(), hasLength(1));
   });
 
+  test('due scheduling emits one occurrence per due boundary', () async {
+    await createSchedule(
+      prefix: 'due-boundaries',
+      intervalDays: 1,
+      maximumOccurrences: 2,
+    );
+
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+    expect(await outputFiles(), hasLength(1));
+    expect(await store.schedules.enqueueDue(), 0);
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+    expect(await outputFiles(), hasLength(1));
+
+    now = DateTime.utc(2026, 12, 2, 11);
+    expect(await store.schedules.enqueueDue(), 1);
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+    expect(await outputFiles(), hasLength(2));
+    expect((await store.schedules.listOwned()).single.enqueuedOccurrences, 2);
+  });
+
+  test('concurrent store dispatches claim and publish one occurrence once', () async {
+    await createSchedule(prefix: 'parallel-claim');
+    final otherStore = await openStore();
+    expect(
+      await otherStore.authenticateLocalOwner(
+        username: _username,
+        password: _password,
+      ),
+      isNotNull,
+    );
+
+    try {
+      final results = await Future.wait([
+        store.dispatchDueLocalSchedulesForeground(maxJobs: 1),
+        otherStore.dispatchDueLocalSchedulesForeground(maxJobs: 1),
+      ]);
+
+      expect(
+        results.expand((batch) => batch).where(
+          (result) => result == LocalJobRunResult.completed,
+        ),
+        hasLength(1),
+      );
+      expect(await outputFiles(), hasLength(1));
+      await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+      expect(await outputFiles(), hasLength(1));
+    } finally {
+      otherStore.signOutLocalOwner();
+      await otherStore.close();
+    }
+  });
+
+  test('destination collision is terminal and preserves the colliding file', () async {
+    final scheduleId = await createSchedule(prefix: 'terminal-collision');
+    final eventId = '$scheduleId:${DateTime.utc(2026, 12, 1, 10).toIso8601String()}';
+    final eventDigest = sha256.convert(utf8.encode(eventId)).toString();
+    final reports = Directory(
+      '${documents.path}${Platform.pathSeparator}Ventio${Platform.pathSeparator}Reports',
+    );
+    await reports.create(recursive: true);
+    final collision = File('${reports.path}/scheduled-$eventDigest.csv');
+    await collision.writeAsString('preserve this collision');
+
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+    expect(await collision.readAsString(), 'preserve this collision');
+    expect(await outputFiles(), hasLength(1));
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+    expect(await collision.readAsString(), 'preserve this collision');
+    expect(await outputFiles(), hasLength(1));
+    expect((await store.listLocalJobs(limit: 10)).single.status, LocalJobStatus.completed);
+  });
+
   test('changed report version fails the occurrence before any output is owned', () async {
     await createSchedule(prefix: 'version-change');
     await store.updateExtensionDetails(
@@ -309,8 +385,23 @@ void main() {
     expect(results, [LocalJobRunResult.retryScheduled]);
     final job = (await store.listLocalJobs(limit: 10)).single;
     expect(job.lastErrorCode, 'SCHEDULE_REPORT_UNAVAILABLE');
+    expect(job.attempts, 1);
+    expect(job.availableAtUtc, now.add(const Duration(seconds: 5)));
     expect(await outputFiles(), isEmpty);
     expect(await store.schedules.listOwned(), hasLength(1));
+    expect(await store.runLocalJobsForeground(maxJobs: 1), isEmpty);
+
+    now = now.add(const Duration(seconds: 5));
+    expect(
+      await store.runLocalJobsForeground(maxJobs: 1),
+      [LocalJobRunResult.retryScheduled],
+    );
+    expect((await store.listLocalJobs(limit: 10)).single.attempts, 2);
+    expect(
+      (await store.listLocalJobs(limit: 10)).single.availableAtUtc,
+      now.add(const Duration(seconds: 10)),
+    );
+    expect(await outputFiles(), isEmpty);
   });
 
   test('retention removes only older outputs owned by that recurring schedule', () async {
