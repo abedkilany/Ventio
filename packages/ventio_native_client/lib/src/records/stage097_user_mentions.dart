@@ -140,7 +140,8 @@ abstract final class Stage097MentionRecipientHistory {
 
   /// Backfills the current source event for legacy mentions only when one
   /// retained alert can be proven unambiguously. Ambiguous history stays
-  /// unassociated and therefore fails closed at inbox/read time.
+  /// unassociated and therefore fails closed at inbox/read time. A checked
+  /// bit advances past ambiguous rows over bounded store-open batches.
   static Future<void> backfillAssociatedSourceEvents(
     DatabaseExecutor executor,
   ) async {
@@ -154,8 +155,9 @@ abstract final class Stage097MentionRecipientHistory {
         'recipient_user_id',
       ],
       where: 'associated_source_event_checked = 0',
-      orderBy: 'workspace_id, content_kind, content_id, recipient_user_id',
-      limit: 1000,
+      orderBy:
+          'workspace_id, content_kind, content_id, visibility_scope_id, recipient_user_id',
+      limit: 128,
     );
     for (final row in pending) {
       final workspaceId = row['workspace_id'];
