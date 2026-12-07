@@ -60,11 +60,23 @@ final class LocalReportPdfExportWorkflow {
       result: result,
       columns: columns,
     );
-    await _requireCurrentContext(initialContext, readCurrentContext);
-    await _validateDestination(destination);
+    Future<void> reauthorizeForPublication() async {
+      await _requireCurrentContext(initialContext, readCurrentContext);
+      final latest = await loadAuthorizedResult();
+      await _requireCurrentContext(initialContext, readCurrentContext);
+      if (!initialContext.matchesResult(latest) ||
+          _resultIdentity(latest) != _resultIdentity(result)) {
+        throw const LocalReportCsvExportContextChanged();
+      }
+    }
+
     final published = await pdfFiles.publish(
       pdfBytes: Uint8List.fromList(pdf),
       destination: destination,
+      authorizeBeforePublish: () async {
+        await reauthorizeForPublication();
+        await _validateDestination(destination);
+      },
     );
     return LocalReportPdfExportOutcome.succeeded(published);
   }
@@ -90,9 +102,32 @@ final class LocalReportPdfExportWorkflow {
         FileSystemEntityType.directory) {
       throw FileSystemException('The PDF destination folder is unavailable.', parent.path);
     }
+    final canonicalParent = await parent.resolveSymbolicLinks();
+    if (p.normalize(p.absolute(canonicalParent)) !=
+        p.normalize(p.absolute(parent.path))) {
+      throw const LocalReportCsvExportContextChanged();
+    }
     if (await FileSystemEntity.type(path, followLinks: false) !=
         FileSystemEntityType.notFound) {
       throw const Stage092PdfDestinationExists();
     }
   }
+
+  static String _resultIdentity(LocalSampleReportResult result) =>
+      canonicalJson({
+        'rowCount': result.rowCount,
+        'filters': result.appliedFilters,
+        'groups': result.groups
+            .map((group) => {
+                  'key': group.key,
+                  'aggregates': group.aggregates,
+                })
+            .toList(growable: false),
+        'rows': result.rows
+            .map((row) => {
+                  'recordId': row.recordId,
+                  'values': row.values,
+                })
+            .toList(growable: false),
+      });
 }

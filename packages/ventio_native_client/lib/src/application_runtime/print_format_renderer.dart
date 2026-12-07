@@ -133,6 +133,7 @@ Future<List<int>> buildPrintFormatPdf({
         border: pw.TableBorder.all(color: PdfColors.grey600, width: .5),
         children: [
           pw.TableRow(
+            repeat: true,
             decoration: const pw.BoxDecoration(color: PdfColors.grey300),
             children: columns
                 .map(
@@ -298,9 +299,19 @@ Future<List<int>> buildAuthorizedReportPdf({
       pw.Text('${result.appliedFilters.keys.elementAt(index)}: ${filterCells[index]}'),
     pw.SizedBox(height: 12),
   ];
-  final dataRows = rows.length == 1
-      ? <List<String>>[const <String>[]]
-      : rows.skip(1).toList(growable: false);
+  final dataRows = rows.skip(1).toList(growable: false);
+  if (dataRows.isEmpty) {
+    content.add(pw.Table(
+      border: pw.TableBorder.all(color: PdfColors.grey600, width: .5),
+      children: [
+        pw.TableRow(
+          repeat: true,
+          decoration: const pw.BoxDecoration(color: PdfColors.grey300),
+          children: [for (final cell in rows.first) _cell(cell, bold: true)],
+        ),
+      ],
+    ));
+  }
   for (var start = 0; start < dataRows.length; start += rowsPerTable) {
     if (start > 0) content.add(pw.NewPage());
     final slice = dataRows.skip(start).take(rowsPerTable);
@@ -308,6 +319,7 @@ Future<List<int>> buildAuthorizedReportPdf({
       border: pw.TableBorder.all(color: PdfColors.grey600, width: .5),
       children: [
         pw.TableRow(
+          repeat: true,
           decoration: const pw.BoxDecoration(color: PdfColors.grey300),
           children: [for (final cell in rows.first) _cell(cell, bold: true)],
         ),

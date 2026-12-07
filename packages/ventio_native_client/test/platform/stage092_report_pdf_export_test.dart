@@ -1,8 +1,12 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ventio_native_client/src/application_runtime/print_format_renderer.dart';
 import 'package:ventio_native_client/src/platform/applications/local_sample_report_service.dart';
 import 'package:ventio_native_client/src/platform/applications/stage089_report_csv_export_service.dart';
 import 'package:ventio_native_client/src/platform/applications/stage092_report_pdf_export.dart';
+import 'package:ventio_native_client/src/platform/applications/stage092_pdf_file_service.dart';
 
 void main() {
   test('renders bounded authorized detail rows as a local PDF', () async {
@@ -45,6 +49,58 @@ void main() {
       ),
       throwsFormatException,
     );
+  });
+
+  test('supports an empty authorized detail report with its header shape', () async {
+    final result = LocalSampleReportResult(
+      moduleId: 'inventory',
+      packageVersion: '1.2.0',
+      reportId: 'stock',
+      rowCount: 0,
+    );
+    final bytes = await buildAuthorizedReportPdf(
+      title: 'Empty stock report',
+      result: result,
+      columns: const [
+        LocalReportCsvColumn.detailField(fieldName: 'sku', label: 'SKU'),
+      ],
+      useSystemFonts: false,
+    );
+
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    expect(latin1.decode(bytes, allowInvalid: true), contains('%%EOF'));
+  });
+
+  test('bounds and paginates long authorized detail tables', () async {
+    final longCell = List.filled(120, 'x').join();
+    final result = LocalSampleReportResult(
+      moduleId: 'inventory',
+      packageVersion: '1.2.0',
+      reportId: 'stock',
+      rowCount: 500,
+      rows: [
+        for (var index = 0; index < 500; index++)
+          LocalSampleReportRow(
+            recordId: 'row-$index',
+            values: {'sku': '$index-$longCell'},
+          ),
+      ],
+    );
+    final bytes = await buildAuthorizedReportPdf(
+      title: 'Long stock report',
+      result: result,
+      columns: const [
+        LocalReportCsvColumn.detailField(fieldName: 'sku', label: 'SKU'),
+      ],
+      useSystemFonts: false,
+    );
+    final pageObjects = RegExp(r'/Type\s*/Page\b')
+        .allMatches(latin1.decode(bytes, allowInvalid: true))
+        .length;
+
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    expect(pageObjects, greaterThan(1));
+    expect(pageObjects, lessThanOrEqualTo(100));
   });
 
   test('rejects Unicode output when an approved font is unavailable', () async {
@@ -104,5 +160,60 @@ void main() {
       throwsA(isA<LocalReportCsvExportContextChanged>()),
     );
     expect(pickedDestination, isFalse);
+  });
+
+  test('does not publish after the authorized report rows change during staging', () async {
+    final directory = await Directory.systemTemp.createTemp('ventio-pdf-reauth-');
+    try {
+      final session = Object();
+      final context = LocalReportCsvExportContext(
+        sessionIdentity: session,
+        moduleId: 'inventory',
+        scopeIdentity: 'scope-one',
+        packageVersion: '1.2.0',
+        reportId: 'stock',
+        reportMetadataIdentity: 'metadata-one',
+        resolvedFilters: const {'warehouse': 'north'},
+      );
+      LocalSampleReportResult result(String sku) => LocalSampleReportResult(
+        moduleId: 'inventory',
+        packageVersion: '1.2.0',
+        reportId: 'stock',
+        rowCount: 1,
+        appliedFilters: const {'warehouse': 'north'},
+        rows: [LocalSampleReportRow(recordId: 'row-1', values: {'sku': sku})],
+      );
+      var loadCount = 0;
+      var publisherInvoked = false;
+      final workflow = LocalReportPdfExportWorkflow(
+        pdfFiles: Stage092PdfFileService(
+          publisher: (_, _) async {
+            publisherInvoked = true;
+            fail('changed report data must not be published');
+          },
+        ),
+      );
+
+      await expectLater(
+        workflow.export(
+          title: 'Stock report',
+          initialContext: context,
+          readCurrentContext: () async => context,
+          pickDestination: () async => File('${directory.path}/stock.pdf'),
+          loadAuthorizedResult: () async =>
+              result(++loadCount == 1 ? 'A-1' : 'A-2'),
+          columns: const [
+            LocalReportCsvColumn.detailField(fieldName: 'sku', label: 'SKU'),
+          ],
+        ),
+        throwsA(isA<LocalReportCsvExportContextChanged>()),
+      );
+
+      expect(loadCount, 2);
+      expect(publisherInvoked, isFalse);
+      expect(directory.listSync(), isEmpty);
+    } finally {
+      await directory.delete(recursive: true);
+    }
   });
 }

@@ -874,23 +874,49 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     );
   }
 
+  bool _canPrintRecord(LocalExtensionRecord record) {
+    if (_recordProjectionLoading ||
+        _authorizationInvalidated ||
+        _printingRecord ||
+        record.pendingCommandId != null ||
+        record.isDeleted) {
+      return false;
+    }
+    if (record.authorityState == 'LOCAL_ONLY') {
+      return widget.store.authenticatedLocalSession != null;
+    }
+    return record.authorityState == 'HOST_ACCEPTED' &&
+        record.hostRevision != null &&
+        widget.hostProfile != null &&
+        widget.credentialVault != null &&
+        widget.moduleVersion != null;
+  }
+
   Future<void> _printRecord({bool saveToFiles = false}) async {
     final profile = widget.hostProfile;
     final vault = widget.credentialVault;
     final moduleVersion = widget.moduleVersion;
     final moduleId = widget.moduleId;
+    final docTypeName = widget.definition.name;
     final recordId = _record.recordId;
     final recordRevision = _record.hostRevision;
+    final localRecordRevision = _record.revision;
+    final localSession = widget.store.authenticatedLocalSession;
     final scope = widget.scope;
+    final localOnly = _record.authorityState == 'LOCAL_ONLY';
     if (_printingRecord ||
         _printFormats.isEmpty ||
-        _record.authorityState != 'HOST_ACCEPTED' ||
+        _recordProjectionLoading ||
+        _authorizationInvalidated ||
+        !(localOnly || _record.authorityState == 'HOST_ACCEPTED') ||
         _record.pendingCommandId != null ||
-        _record.hostRevision == null ||
         _record.isDeleted ||
-        profile == null ||
-        vault == null ||
-        moduleVersion == null) {
+        (localOnly && localSession == null) ||
+        (!localOnly &&
+            (_record.hostRevision == null ||
+                profile == null ||
+                vault == null ||
+                moduleVersion == null))) {
       return;
     }
     final selected = _printFormats.length == 1
@@ -916,6 +942,22 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     if (selected == null || !mounted) return;
     setState(() => _printingRecord = true);
     try {
+      if (localOnly) {
+        if (!identical(localSession, widget.store.authenticatedLocalSession)) {
+          throw const FormatException('LOCAL_PRINT_CONTEXT_CHANGED');
+        }
+        await _printLocalRecord(
+          selected,
+          saveToFiles: saveToFiles,
+          expectedSession: localSession!,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          recordId: recordId,
+          recordRevision: localRecordRevision,
+          scope: scope,
+        );
+        return;
+      }
       final bundle = await _applications.readInstalledBundle(widget.moduleId);
       if (bundle.version != moduleVersion) {
         throw const HostPackageTransportException(
@@ -976,65 +1018,69 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         '_',
       );
       final name = '${selected.id}-$safeRecordId.pdf';
-      // Rendering can take long enough for the account, scope, package, or
-      // record to change. Re-read the exact Host record and require the same
-      // authorized values immediately before handing bytes to the printer.
-      if (!mounted ||
-          widget.moduleId != moduleId ||
-          widget.moduleVersion != moduleVersion ||
-          !identical(widget.credentialVault, vault) ||
-          widget.hostProfile != profile ||
-          widget.scope.organizationId != scope.organizationId ||
-          widget.scope.companyId != scope.companyId ||
-          widget.scope.branchId != scope.branchId ||
-          _record.recordId != recordId ||
-          _record.hostRevision != recordRevision ||
-          _record.pendingCommandId != null ||
-          _record.isDeleted) {
-        throw const HostPackageTransportException(
-          'HOST_PRINT_CONTEXT_CHANGED',
+      Future<void> reauthorizeHostPrint() async {
+        if (profile == null || vault == null || moduleVersion == null ||
+            !mounted ||
+            widget.moduleId != moduleId ||
+            widget.moduleVersion != moduleVersion ||
+            !identical(widget.credentialVault, vault) ||
+            widget.hostProfile != profile ||
+            widget.scope.organizationId != scope.organizationId ||
+            widget.scope.companyId != scope.companyId ||
+            widget.scope.branchId != scope.branchId ||
+            _record.recordId != recordId ||
+            _record.hostRevision != recordRevision ||
+            _record.pendingCommandId != null ||
+            _record.isDeleted) {
+          throw const HostPackageTransportException(
+            'HOST_PRINT_CONTEXT_CHANGED',
+          );
+        }
+        final latestPage = await client.queryRecords(
+          companyId: profile.companyId,
+          branchId: profile.branchId,
+          moduleId: moduleId,
+          version: moduleVersion,
+          docType: widget.definition.name,
+          recordId: recordId,
+          sortField: null,
+          limit: 1,
         );
-      }
-      final latestPage = await client.queryRecords(
-        companyId: profile.companyId,
-        branchId: profile.branchId,
-        moduleId: moduleId,
-        version: moduleVersion,
-        docType: widget.definition.name,
-        recordId: recordId,
-        sortField: null,
-        limit: 1,
-      );
-      final latestValues = verifiedHostPrintValues(
-        page: latestPage,
-        recordId: recordId,
-        minimumRevision: recordRevision,
-        approvedPackageDigest: digest,
-        requiredFields: requiredFields,
-        fieldPermissionsDeclared: fieldPermissionsDeclared,
-      );
-      final currentBundle = await _applications.readInstalledBundle(moduleId);
-      final currentDigest = sha256
-          .convert(utf8.encode(canonicalJson(currentBundle.toJson())))
-          .toString();
-      if (!mounted ||
-          canonicalJson(latestValues) != canonicalJson(values) ||
-          currentDigest != digest ||
-          widget.moduleId != moduleId ||
-          widget.moduleVersion != moduleVersion ||
-          !identical(widget.credentialVault, vault) ||
-          widget.hostProfile != profile ||
-          widget.scope.organizationId != scope.organizationId ||
-          widget.scope.companyId != scope.companyId ||
-          widget.scope.branchId != scope.branchId ||
-          _record.recordId != recordId ||
-          _record.hostRevision != recordRevision ||
-          _record.pendingCommandId != null ||
-          _record.isDeleted) {
-        throw const HostPackageTransportException(
-          'HOST_PRINT_DATA_CHANGED',
+        final latestValues = verifiedHostPrintValues(
+          page: latestPage,
+          recordId: recordId,
+          minimumRevision: recordRevision!,
+          approvedPackageDigest: digest,
+          requiredFields: requiredFields,
+          fieldPermissionsDeclared: fieldPermissionsDeclared,
         );
+        final currentBundle = await _applications.readInstalledBundle(moduleId);
+        final currentDigest = sha256
+            .convert(utf8.encode(canonicalJson(currentBundle.toJson())))
+            .toString();
+        if (!mounted ||
+            canonicalJson(latestValues) != canonicalJson(values) ||
+            currentDigest != digest ||
+            widget.moduleId != moduleId ||
+            widget.moduleVersion != moduleVersion ||
+            !identical(widget.credentialVault, vault) ||
+            widget.hostProfile != profile ||
+            widget.scope.organizationId != scope.organizationId ||
+            widget.scope.companyId != scope.companyId ||
+            widget.scope.branchId != scope.branchId ||
+            _record.recordId != recordId ||
+            _record.hostRevision != recordRevision ||
+            _record.pendingCommandId != null ||
+            _record.isDeleted) {
+          throw const HostPackageTransportException(
+            'HOST_PRINT_DATA_CHANGED',
+          );
+        }
       }
+
+      // Recheck after rendering and again after filesystem staging immediately
+      // before printer or atomic no-replace publication.
+      await reauthorizeHostPrint();
       final injectedPrint = widget.printPdf;
       final pdfFiles = Stage092PdfFileService(
         printer: injectedPrint == null
@@ -1051,14 +1097,21 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
           directory.path,
           '${name.substring(0, name.length - 4)}-${DateTime.now().toUtc().microsecondsSinceEpoch}.pdf',
         );
-        await pdfFiles.publish(pdfBytes: pdfBytes, destination: File(path));
+        await pdfFiles.publish(
+          pdfBytes: pdfBytes,
+          destination: File(path),
+          authorizeBeforePublish: reauthorizeHostPrint,
+        );
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: VentioText('native.ui.pdf_saved')),
           );
         }
       } else {
-        await pdfFiles.printPdf(pdfBytes: pdfBytes);
+        await pdfFiles.printPdf(
+          pdfBytes: pdfBytes,
+          authorizeBeforePrint: reauthorizeHostPrint,
+        );
       }
     } catch (error) {
       if (mounted) {
@@ -1074,6 +1127,185 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
       }
     } finally {
       if (mounted) setState(() => _printingRecord = false);
+    }
+  }
+
+  Future<void> _printLocalRecord(
+    PrintFormatDefinition selected, {
+    required bool saveToFiles,
+    required Object expectedSession,
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required int recordRevision,
+    required RecordScope scope,
+  }) async {
+    final store = widget.store;
+    if (!identical(expectedSession, store.authenticatedLocalSession)) {
+      throw const FormatException('LOCAL_PRINT_CONTEXT_CHANGED');
+    }
+
+    bool requestContextCurrent() =>
+        mounted &&
+        identical(widget.store, store) &&
+        identical(store.authenticatedLocalSession, expectedSession) &&
+        widget.moduleId == moduleId &&
+        widget.definition.name == docTypeName &&
+        widget.scope.organizationId == scope.organizationId &&
+        widget.scope.companyId == scope.companyId &&
+        widget.scope.branchId == scope.branchId &&
+        _record.recordId == recordId &&
+        _record.revision == recordRevision &&
+        _record.authorityState == 'LOCAL_ONLY' &&
+        _record.pendingCommandId == null &&
+        !_record.isDeleted &&
+        !_authorizationInvalidated;
+
+    Future<({
+      ExtensionBundle bundle,
+      DocTypeDefinition docType,
+      Map<String, dynamic> values,
+      Set<String> permittedFields,
+      String recordIdentity,
+    })> readAuthorizedContext() async {
+      if (!requestContextCurrent()) {
+        throw const FormatException('LOCAL_PRINT_CONTEXT_CHANGED');
+      }
+      final extension = await _applications.getExtension(moduleId);
+      final bundle = await store.readInstalledBundle(moduleId);
+      if (extension == null ||
+          !extension.isInstalled ||
+          extension.state != ExtensionState.active ||
+          bundle.moduleId != moduleId ||
+          bundle.version != extension.version) {
+        throw const FormatException('LOCAL_PRINT_CONTEXT_CHANGED');
+      }
+      final typeDefinitions = (await _applications.listDocTypes(moduleId))
+          .map(DocTypeDefinition.fromJson)
+          .toList(growable: false);
+      final matchingTypes = typeDefinitions
+          .where((type) => type.name == docTypeName)
+          .toList(growable: false);
+      if (matchingTypes.length != 1) {
+        throw const FormatException('LOCAL_PRINT_CONTEXT_CHANGED');
+      }
+      final currentDocType = matchingTypes.single;
+      final currentFormatJson = canonicalJson(selected.toJson());
+      final currentFormats = <PrintFormatDefinition>[
+        ...extension.printFormatDefinitions.map(
+          (raw) => PrintFormatDefinition.fromJson(
+            Map<String, dynamic>.from(raw),
+            moduleId: moduleId,
+            docTypes: typeDefinitions,
+          ),
+        ),
+        ...?bundle.printTemplateCatalog?.templates
+            .where((template) => template.layout.docType == docTypeName)
+            .map((template) => template.layout),
+      ];
+      final templateState = await store.printTemplateStates.read(
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+      );
+      currentFormats.addAll(
+        templateState.instances.map((instance) => instance.format),
+      );
+      if (!currentFormats.any(
+        (format) => canonicalJson(format.toJson()) == currentFormatJson,
+      )) {
+        throw const FormatException('LOCAL_PRINT_TEMPLATE_CHANGED');
+      }
+      final snapshot = await store.readLocalPrintPreviewSnapshot(
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        scope: scope,
+        recordId: recordId,
+      );
+      final currentRecord = await _applications.getRecord(
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        scope: scope,
+        recordId: recordId,
+      );
+      final requiredFields = requiredPrintFormatFields(selected);
+      if (!requestContextCurrent() ||
+          snapshot.recordId != recordId ||
+          currentRecord == null ||
+          currentRecord.recordId != recordId ||
+          currentRecord.revision != recordRevision ||
+          currentRecord.authorityState != 'LOCAL_ONLY' ||
+          currentRecord.pendingCommandId != null ||
+          currentRecord.isDeleted ||
+          !snapshot.permittedFields.containsAll(requiredFields) ||
+          canonicalJson(snapshot.values) != canonicalJson(currentRecord.values)) {
+        throw const FormatException('LOCAL_PRINT_AUTHORIZATION_CHANGED');
+      }
+      return (
+        bundle: bundle,
+        docType: currentDocType,
+        values: snapshot.values,
+        permittedFields: snapshot.permittedFields,
+        recordIdentity: canonicalJson({
+          'recordId': snapshot.recordId,
+          'revision': currentRecord.revision,
+          'values': snapshot.values,
+          'permittedFields': snapshot.permittedFields.toList()..sort(),
+        }),
+      );
+    }
+
+    final initial = await readAuthorizedContext();
+    final bundleIdentity = canonicalJson(initial.bundle.toJson());
+    final bytes = await buildPrintFormatPdf(
+      format: selected,
+      docType: initial.docType,
+      englishCatalog: initial.bundle.englishCatalog,
+      record: initial.values,
+      useSystemFonts: widget.printPdf == null,
+    );
+
+    Future<void> reauthorizeLocalPrint() async {
+      final latest = await readAuthorizedContext();
+      if (canonicalJson(latest.bundle.toJson()) != bundleIdentity ||
+          latest.recordIdentity != initial.recordIdentity) {
+        throw const FormatException('LOCAL_PRINT_AUTHORIZATION_CHANGED');
+      }
+    }
+
+    final pdfFiles = Stage092PdfFileService(
+      printer: widget.printPdf == null
+          ? null
+          : (pdfBytes) async {
+              await widget.printPdf!(
+                '${selected.id}-$recordId.pdf',
+                pdfBytes,
+              );
+              return true;
+            },
+    );
+    final pdfBytes = Uint8List.fromList(bytes);
+    if (saveToFiles) {
+      final directory = await _safePdfDirectory();
+      final safeRecordId = recordId.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
+      final path = p.join(
+        directory.path,
+        '${selected.id}-$safeRecordId-${DateTime.now().toUtc().microsecondsSinceEpoch}.pdf',
+      );
+      await pdfFiles.publish(
+        pdfBytes: pdfBytes,
+        destination: File(path),
+        authorizeBeforePublish: reauthorizeLocalPrint,
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: VentioText('native.ui.pdf_saved')),
+        );
+      }
+    } else {
+      await pdfFiles.printPdf(
+        pdfBytes: pdfBytes,
+        authorizeBeforePrint: reauthorizeLocalPrint,
+      );
     }
   }
 
@@ -1723,14 +1955,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
           if (_printFormats.isNotEmpty)
             IconButton(
               tooltip: context.ventioText('native.ui.print_record'),
-              onPressed:
-                  !_printingRecord &&
-                      record.authorityState == 'HOST_ACCEPTED' &&
-                      record.pendingCommandId == null &&
-                      record.hostRevision != null &&
-                      !record.isDeleted
-                  ? _printRecord
-                  : null,
+              onPressed: _canPrintRecord(record) ? _printRecord : null,
               icon: _printingRecord
                   ? const SizedBox(
                       width: 18,
@@ -1742,12 +1967,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
           if (_printFormats.isNotEmpty)
             IconButton(
               tooltip: context.ventioText('native.ui.save_pdf'),
-              onPressed:
-                  !_printingRecord &&
-                      record.authorityState == 'HOST_ACCEPTED' &&
-                      record.pendingCommandId == null &&
-                      record.hostRevision != null &&
-                      !record.isDeleted
+              onPressed: _canPrintRecord(record)
                   ? () => _printRecord(saveToFiles: true)
                   : null,
               icon: const Icon(Icons.save_alt),

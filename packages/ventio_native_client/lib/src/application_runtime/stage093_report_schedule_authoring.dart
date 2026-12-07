@@ -5,6 +5,7 @@ import 'package:ventio_core/ventio_core.dart';
 
 import '../application_manager/local_extension_store.dart';
 import '../jobs/stage079_local_schedule.dart';
+import '../platform/applications/stage089_report_csv_export_service.dart';
 import '../records/local_record_models.dart';
 import 'stage093_report_schedule_policy.dart';
 
@@ -50,6 +51,50 @@ class _Stage093ReportScheduleAuthoringState
   bool _saving = false;
   String? _message;
   bool _messageIsError = false;
+  late Future<List<LocalScheduleSnapshot>> _ownedSchedules;
+
+  @override
+  void initState() {
+    super.initState();
+    _ownedSchedules = widget.store.schedules.listOwned();
+  }
+
+  void _reloadSchedules() {
+    if (mounted) {
+      setState(() => _ownedSchedules = widget.store.schedules.listOwned());
+    }
+  }
+
+  Future<void> _changeSchedule(
+    String scheduleId,
+    LocalScheduleState state,
+    {bool cancel = false}
+  ) async {
+    try {
+      if (cancel) {
+        if (state == LocalScheduleState.cancelled ||
+            state == LocalScheduleState.completed) return;
+        await widget.store.schedules.cancel(scheduleId);
+      } else {
+        switch (state) {
+          case LocalScheduleState.active:
+            await widget.store.schedules.pause(scheduleId);
+          case LocalScheduleState.paused:
+            await widget.store.schedules.resume(scheduleId);
+          case LocalScheduleState.cancelled || LocalScheduleState.completed:
+            return;
+        }
+      }
+      _reloadSchedules();
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _message = 'The schedule could not be changed under the current policy.';
+          _messageIsError = true;
+        });
+      }
+    }
+  }
 
   @override
   void dispose() {
@@ -174,6 +219,15 @@ class _Stage093ReportScheduleAuthoringState
       if (validatedFilters.length > ReportDefinition.maxFilters) {
         throw const FormatException('The report filters are no longer valid.');
       }
+      final readableFields = await widget.store.readableLocalPrintFieldPaths(
+        moduleId: moduleId,
+        docTypeName: report.docType,
+      );
+      if (!currentAuthoringContext() ||
+          requiredReportCsvSourceFields(report)
+              .any((field) => !readableFields.contains(field))) {
+        throw const FormatException('A report field is unavailable.');
+      }
       final request = Stage093ReportScheduleRequest(
         moduleId: moduleId,
         reportId: report.id,
@@ -197,6 +251,7 @@ class _Stage093ReportScheduleAuthoringState
         maximumOccurrences: maximumOccurrences,
       );
       if (!mounted) return;
+      _reloadSchedules();
       widget.onCreated?.call(scheduleId);
       setState(() {
         _message = 'Report schedule saved.';
@@ -359,6 +414,79 @@ class _Stage093ReportScheduleAuthoringState
                 )
               : const Icon(Icons.schedule),
           label: Text(_saving ? 'Saving…' : 'Save report schedule'),
+        ),
+        const SizedBox(height: 24),
+        Text('Your report schedules',
+            style: Theme.of(context).textTheme.titleMedium),
+        FutureBuilder<List<LocalScheduleSnapshot>>(
+          future: _ownedSchedules,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const Padding(
+                padding: EdgeInsets.all(16),
+                child: Center(child: CircularProgressIndicator()),
+              );
+            }
+            if (snapshot.hasError) {
+              return const Text('Schedules are unavailable under the current policy.');
+            }
+            final schedules = (snapshot.data ?? const <LocalScheduleSnapshot>[])
+                .where((item) => item.jobType == stage093ReportScheduleJobType)
+                .toList(growable: false);
+            if (schedules.isEmpty) return const Text('No report schedules yet.');
+            return Column(
+              children: [
+                for (final schedule in schedules)
+                  Card(
+                    child: ListTile(
+                      key: ValueKey('stage093-schedule-${schedule.scheduleId}'),
+                      title: Text('${schedule.state.name} · ${schedule.enqueuedOccurrences}/${schedule.maximumOccurrences} runs'),
+                      subtitle: Text(
+                        '${schedule.scheduleId} · next ${schedule.nextRunUtc.toUtc().toIso8601String()} · ${schedule.timeZoneId}'
+                        '${schedule.lastErrorCode == null ? '' : ' · ${schedule.lastErrorCode}'}',
+                      ),
+                      trailing: schedule.state == LocalScheduleState.active ||
+                              schedule.state == LocalScheduleState.paused
+                          ? Wrap(
+                              children: [
+                                if (schedule.state == LocalScheduleState.active)
+                                  IconButton(
+                              key: ValueKey('stage093-pause-${schedule.scheduleId}'),
+                              tooltip: 'Pause schedule',
+                              onPressed: () => _changeSchedule(
+                                schedule.scheduleId,
+                                schedule.state,
+                              ),
+                              icon: const Icon(Icons.pause),
+                                  )
+                                else
+                                  IconButton(
+                                  key: ValueKey('stage093-resume-${schedule.scheduleId}'),
+                                  tooltip: 'Resume schedule',
+                                  onPressed: () => _changeSchedule(
+                                    schedule.scheduleId,
+                                    schedule.state,
+                                  ),
+                                  icon: const Icon(Icons.play_arrow),
+                                  ),
+                                IconButton(
+                                  key: ValueKey('stage093-cancel-${schedule.scheduleId}'),
+                                  tooltip: 'Cancel schedule',
+                                  onPressed: () => _changeSchedule(
+                                    schedule.scheduleId,
+                                    schedule.state,
+                                    cancel: true,
+                                  ),
+                                  icon: const Icon(Icons.cancel_outlined),
+                                ),
+                              ],
+                            )
+                          : null,
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
       ],
     );

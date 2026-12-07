@@ -1,5 +1,6 @@
 import 'package:ventio_core/ventio_core.dart';
 
+import '../../application_runtime/stage094_analytics_runtime.dart';
 import '../../application_manager/local_extension_store.dart';
 import '../../records/local_record_condition.dart';
 
@@ -28,6 +29,7 @@ class LocalSampleReportResult {
     required this.rowCount,
     this.groups = const [],
     this.rows = const [],
+    this.analyticsResult,
     Map<String, Object?> appliedFilters = const {},
   }) : appliedFilters = Map.unmodifiable(appliedFilters);
 
@@ -37,6 +39,7 @@ class LocalSampleReportResult {
   final int rowCount;
   final List<LocalSampleReportGroup> groups;
   final List<LocalSampleReportRow> rows;
+  final Stage094AnalyticsResult? analyticsResult;
   final Map<String, Object?> appliedFilters;
 }
 
@@ -189,9 +192,9 @@ class LocalSampleReportService {
     // that trusted executor fail closed for an unresolved path; do not create
     // a report-local join/schema resolver here. The Core relationship-binding
     // validator can be wired once Wave03 supplies a schema handoff.
-    final groupKeyId = reportPlan.groupBy.isEmpty
+    final groupKeyId = report.groupBy == null || reportPlan.groupBy.isEmpty
         ? null
-        : reportPlan.groupBy.single.id;
+        : reportPlan.groupBy.first.id;
     var rowCountId = 'ventio_row_count';
     final usedIds = <String>{
       ...reportPlan.measures.map((measure) => measure.id),
@@ -224,6 +227,48 @@ class LocalSampleReportService {
       );
     } on ContractError {
       throw _denied();
+    }
+    final Stage094AnalyticsResult? analyticsResult;
+    final analytics = report.analytics;
+    if (analytics == null) {
+      analyticsResult = null;
+    } else {
+      final analyticsFields = <String>{
+        if (analytics.rowField != null) analytics.rowField!,
+        if (analytics.columnField != null) analytics.columnField!,
+      };
+      final groupKeyIds = Stage094AnalyticsDefinition.groupKeyIds(
+        fields: analyticsFields,
+        occupiedIds: {
+          ...report.aggregates.map((aggregate) => aggregate.id),
+          ...reportPlan.groupBy.map((group) => group.id),
+        },
+      );
+      try {
+        analyticsResult = const Stage094ReportAnalyticsRunner().execute(
+          definition: analytics,
+          aggregateResult: result,
+          groupKeyIdsByField: groupKeyIds,
+          // The authorized aggregate query above includes every dimension as
+          // a group key. Its successful return proves current row/field access.
+          authorizedDimensionFields: analyticsFields,
+          authorizedPeriodLabelFields: {
+            for (final field in sourceDocType.fields)
+              if (field.type == 'text') field.name,
+          },
+          declaredAggregateIds: report.aggregates
+              .map((aggregate) => aggregate.id)
+              .toSet(),
+          moduleId: moduleId,
+          packageVersion: bundle.version,
+          reportId: report.id,
+          appliedFilters: appliedFilters,
+        );
+      } on ContractError {
+        throw _denied();
+      } on FormatException {
+        throw _denied();
+      }
     }
     final rawGroups = result.groups.toList();
     final sortBy = report.sortBy;
@@ -285,6 +330,7 @@ class LocalSampleReportService {
       rowCount: rowCount,
       groups: List.unmodifiable(groups),
       appliedFilters: appliedFilters,
+      analyticsResult: analyticsResult,
     );
   }
 

@@ -781,10 +781,50 @@ class LocalExtensionStore
   ) async {
     final occurrence = Stage093ReportScheduleRequest.fromJobPayload(job.payload);
     if (job.jobType != stage093ReportScheduleJobType ||
+        job.status != LocalJobStatus.leased ||
+        job.idempotencyKey != idempotencyKey ||
         occurrence.eventId != idempotencyKey ||
         occurrence.request.destinationProfileId !=
             stage093DocumentsReportsProfile) {
       throw const LocalJobHandlerFailure('SCHEDULE_REPORT_INVALID');
+    }
+    final leasedRows = await transaction.query(
+      localDurableJobsTableName,
+      columns: const ['payload_json', 'execution_user_id', 'status'],
+      where: '''job_id = ? AND workspace_id = ? AND idempotency_key = ?
+        AND job_type = ? AND execution_user_id = ? AND status = 'LEASED' ''',
+      whereArgs: [
+        job.id,
+        job.workspaceId,
+        idempotencyKey,
+        stage093ReportScheduleJobType,
+        job.executionUserId,
+      ],
+      limit: 2,
+    );
+    if (leasedRows.length != 1 ||
+        leasedRows.single['payload_json'] != canonicalJson(job.payload)) {
+      throw const LocalJobHandlerFailure('SCHEDULE_LEASE_UNAVAILABLE');
+    }
+    // The handler may record effects only for a real S079 occurrence which
+    // this queue has persisted and leased. Caller supplied payload metadata
+    // alone is never sufficient proof of a schedule execution.
+    final occurrenceRows = await transaction.query(
+      localScheduleOccurrencesTableName,
+      where: '''workspace_id = ? AND schedule_id = ? AND event_id = ?
+        AND job_type = ? AND execution_user_id = ?''',
+      whereArgs: [
+        job.workspaceId,
+        occurrence.scheduleId,
+        occurrence.eventId,
+        job.jobType,
+        job.executionUserId,
+      ],
+      limit: 2,
+    );
+    if (occurrenceRows.length != 1 ||
+        occurrenceRows.single['payload_json'] != canonicalJson(job.payload)) {
+      throw const LocalJobHandlerFailure('SCHEDULE_OCCURRENCE_UNAVAILABLE');
     }
     final extension = await _getExtensionWithin(
       transaction,

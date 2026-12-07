@@ -5,6 +5,7 @@ import '../application_manager/host_extension_packages.dart';
 import '../application_manager/local_extension_store.dart';
 import '../application_runtime/runtime_presentation_support.dart'
     show RuntimeLocalOnlyNotice, runtimeDisplayValue;
+import '../application_runtime/stage094_analytics_runtime.dart';
 import '../platform/applications/local_sample_report_service.dart';
 import '../platform/localization/app_localization.dart';
 import 'builder_support.dart';
@@ -41,6 +42,7 @@ class BuilderReportResultProjection {
     required this.rows,
     required this.groups,
     required this.appliedFilters,
+    required this.analyticsResult,
   });
 
   static const int maximumRows = 1000;
@@ -49,6 +51,7 @@ class BuilderReportResultProjection {
   final List<BuilderReportDetailRow> rows;
   final List<LocalSampleReportGroup> groups;
   final Map<String, Object?> appliedFilters;
+  final Stage094AnalyticsResult? analyticsResult;
 
   static BuilderReportResultProjection project({
     required String moduleId,
@@ -71,6 +74,27 @@ class BuilderReportResultProjection {
         ) ||
         result.appliedFilters.values.any(!_isSupportedFilterValue)) {
       throw const FormatException('The report result does not match its definition.');
+    }
+    final analyticsResult = result.analyticsResult;
+    if ((report.analytics == null) != (analyticsResult == null) ||
+        (analyticsResult != null &&
+            (!analyticsResult.matchesRun(
+                  moduleId: moduleId,
+                  packageVersion: result.packageVersion,
+                  reportId: report.id,
+                  appliedFilters: result.appliedFilters,
+                ) ||
+                canonicalJson(analyticsResult.definition.toJson()) !=
+                    canonicalJson(report.analytics!.toJson()) ||
+                {
+                  if (report.analytics!.rowField != null)
+                    report.analytics!.rowField!,
+                  if (report.analytics!.columnField != null)
+                    report.analytics!.columnField!,
+                }.any((field) =>
+                    !sourceScalarFields.contains(field) ||
+                    !permittedFields.contains(field))))) {
+      throw const FormatException('The analytics result does not match its report context.');
     }
 
     if (report.reportType == 'detail') {
@@ -128,6 +152,7 @@ class BuilderReportResultProjection {
         rows: List.unmodifiable(projectedRows),
         groups: const [],
         appliedFilters: Map.unmodifiable(result.appliedFilters),
+        analyticsResult: null,
       );
     }
 
@@ -173,6 +198,7 @@ class BuilderReportResultProjection {
       rows: const [],
       groups: List.unmodifiable(projectedGroups),
       appliedFilters: Map.unmodifiable(result.appliedFilters),
+      analyticsResult: analyticsResult,
     );
   }
 
@@ -217,6 +243,13 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
   String? _chartType;
   String _chartAggregateId = 'row_count';
   final Set<String> _sumFields = {};
+  String? _analyticsKind;
+  String? _analyticsRowField;
+  String? _analyticsColumnField;
+  String? _analyticsMeasureId = 'row_count';
+  String? _analyticsNumeratorId = 'row_count';
+  String? _analyticsDenominatorId;
+  final _analyticsPeriods = TextEditingController();
   String _reportType = 'summary';
   final Set<String> _selectedDetailFields = {};
   String? _detailFieldsError;
@@ -237,6 +270,7 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
   void dispose() {
     _id.dispose();
     _label.dispose();
+    _analyticsPeriods.dispose();
     super.dispose();
   }
 
@@ -257,6 +291,8 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
       setState(() => _detailFieldsError = 'Choose at least one detail field.');
       return;
     }
+    final analytics = _analyticsMetadata();
+    if (_analyticsKind != null && analytics == null) return;
     final id = _id.text.trim();
     final slug = widget.moduleId.toLowerCase().replaceAll(
       RegExp(r'[^a-z0-9]+'),
@@ -317,6 +353,7 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
         'sortBy': 'sum_1',
       'descending': true,
       'aggregates': aggregates,
+      if (analytics != null) 'analytics': analytics,
       if (charts.isNotEmpty) 'charts': charts,
     });
   }
@@ -414,6 +451,7 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
                 ),
                 _summarySumFieldPicker(),
                 _chartPicker(),
+                _analyticsPicker(),
               ],
               if (_reportType == 'detail') _detailFieldPicker(),
             ],
@@ -465,6 +503,188 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
         ),
       ],
       onChanged: update,
+    );
+  }
+
+  List<String> get _availableAnalyticsAggregateIds => [
+    'row_count',
+    for (var index = 0; index < _sumFields.length; index++) 'sum_${index + 1}',
+  ];
+
+  Map<String, Object?>? _analyticsMetadata() {
+    final kind = _analyticsKind;
+    if (kind == null) return null;
+    final aggregateIds = _availableAnalyticsAggregateIds;
+    String? measure(String? value) =>
+        value != null && aggregateIds.contains(value) ? value : null;
+    final Map<String, Object?> metadata;
+    switch (kind) {
+      case 'pivot':
+        if (_analyticsRowField == null || _analyticsColumnField == null ||
+            _analyticsRowField == _analyticsColumnField ||
+            measure(_analyticsMeasureId) == null) {
+          setState(() => _summaryFieldsError =
+              'Choose two distinct dimensions and a report aggregate for the pivot.');
+          return null;
+        }
+        metadata = {
+          'schemaVersion': 1,
+          'kind': kind,
+          'rowField': _analyticsRowField,
+          'columnField': _analyticsColumnField,
+          'measureId': _analyticsMeasureId,
+          'outputScale': 2,
+        };
+        break;
+      case 'periodComparison':
+      case 'trend':
+        final periods = _analyticsPeriods.text
+            .split(',')
+            .map((value) => value.trim())
+            .where((value) => value.isNotEmpty)
+            .toList(growable: false);
+        final periodsInvalid = kind == 'periodComparison'
+            ? periods.length != 2
+            : periods.length < 2 || periods.length > 120;
+        if (_analyticsColumnField == null ||
+            measure(_analyticsMeasureId) == null ||
+            periodsInvalid ||
+            periods.toSet().length != periods.length ||
+            periods.any((value) => value.length > 64)) {
+          setState(() => _summaryFieldsError =
+              'Choose a text period field, an aggregate, and 2–120 unique period keys.');
+          return null;
+        }
+        metadata = {
+          'schemaVersion': 1,
+          'kind': kind,
+          'columnField': _analyticsColumnField,
+          'measureId': _analyticsMeasureId,
+          'periods': periods,
+          'outputScale': 2,
+        };
+        break;
+      case 'ratio':
+        if (measure(_analyticsNumeratorId) == null ||
+            measure(_analyticsDenominatorId) == null ||
+            _analyticsNumeratorId == _analyticsDenominatorId) {
+          setState(() => _summaryFieldsError =
+              'Choose two different report aggregates for the ratio.');
+          return null;
+        }
+        metadata = {
+          'schemaVersion': 1,
+          'kind': kind,
+          if (_analyticsRowField != null) 'rowField': _analyticsRowField,
+          'numeratorAggregateId': _analyticsNumeratorId,
+          'denominatorAggregateId': _analyticsDenominatorId,
+          'outputScale': 2,
+        };
+        break;
+      default:
+        return null;
+    }
+    return metadata;
+  }
+
+  Widget _analyticsPicker() {
+    final dimensions = _fields
+        .where((field) => const {'text', 'integer', 'decimal', 'boolean'}
+                .contains(field['type']) &&
+            field['readPermission'] == null)
+        .toList(growable: false);
+    final periods = _fields
+        .where((field) =>
+            field['type'] == 'text' && field['readPermission'] == null)
+        .toList(growable: false);
+    final groupItems = (List<Map<String, dynamic>> fields) => fields
+        .map((field) => DropdownMenuItem<String>(
+              value: field['name'] as String,
+              child: Text(field['label'] as String),
+            ))
+        .toList(growable: false);
+    final aggregateItems = _availableAnalyticsAggregateIds
+        .map((id) => DropdownMenuItem(value: id, child: Text(id)))
+        .toList(growable: false);
+    Widget fieldPicker(String key, String? value, List<Map<String, dynamic>> fields,
+        ValueChanged<String?> onChanged, {bool nullable = false}) =>
+        DropdownButtonFormField<String>(
+          key: ValueKey('report.analytics.$key'),
+          initialValue: value,
+          decoration: InputDecoration(labelText: key),
+          items: [
+            if (nullable)
+              const DropdownMenuItem<String>(value: null, child: Text('No row split')),
+            ...groupItems(fields),
+          ],
+          onChanged: onChanged,
+        );
+    Widget aggregatePicker(String key, String? value, ValueChanged<String?> onChanged) =>
+        DropdownButtonFormField<String>(
+          key: ValueKey('report.analytics.$key'),
+          initialValue: value,
+          decoration: InputDecoration(labelText: key),
+          items: aggregateItems,
+          onChanged: onChanged,
+        );
+    return Column(
+      children: [
+        DropdownButtonFormField<String>(
+          key: const ValueKey('report.analytics.kind'),
+          initialValue: _analyticsKind,
+          decoration: const InputDecoration(labelText: 'Advanced analysis'),
+          items: const [
+            DropdownMenuItem<String>(value: null, child: Text('No advanced analysis')),
+            DropdownMenuItem(value: 'pivot', child: Text('Pivot / cross-tab')),
+            DropdownMenuItem(value: 'periodComparison', child: Text('Period comparison')),
+            DropdownMenuItem(value: 'ratio', child: Text('Ratio')),
+            DropdownMenuItem(value: 'trend', child: Text('Trend')),
+          ],
+          onChanged: (value) => setState(() {
+            _analyticsKind = value;
+            _analyticsRowField = null;
+            _analyticsColumnField = null;
+            _summaryFieldsError = null;
+          }),
+        ),
+        if (_analyticsKind == 'pivot') ...[
+          fieldPicker('row dimension', _analyticsRowField, dimensions,
+              (value) => setState(() => _analyticsRowField = value)),
+          fieldPicker('column dimension', _analyticsColumnField, dimensions,
+              (value) => setState(() => _analyticsColumnField = value)),
+          aggregatePicker('pivot measure', _analyticsMeasureId,
+              (value) => setState(() => _analyticsMeasureId = value)),
+        ],
+        if (_analyticsKind == 'periodComparison' || _analyticsKind == 'trend') ...[
+          fieldPicker('text period field', _analyticsColumnField, periods,
+              (value) => setState(() => _analyticsColumnField = value)),
+          aggregatePicker('period measure', _analyticsMeasureId,
+              (value) => setState(() => _analyticsMeasureId = value)),
+          TextField(
+            key: const ValueKey('report.analytics.periods'),
+            controller: _analyticsPeriods,
+            decoration: const InputDecoration(
+              labelText: 'Ordered period keys, comma separated',
+              helperText: 'Use exact text values from the selected field.',
+            ),
+          ),
+        ],
+        if (_analyticsKind == 'ratio') ...[
+          fieldPicker('optional ratio row dimension', _analyticsRowField,
+              dimensions, (value) => setState(() => _analyticsRowField = value),
+              nullable: true),
+          aggregatePicker('ratio numerator', _analyticsNumeratorId,
+              (value) => setState(() => _analyticsNumeratorId = value)),
+          aggregatePicker('ratio denominator', _analyticsDenominatorId,
+              (value) => setState(() => _analyticsDenominatorId = value)),
+        ],
+        if (_summaryFieldsError != null)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(_summaryFieldsError!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          ),
+      ],
     );
   }
 

@@ -34,8 +34,12 @@ class Stage092PdfFileService {
 
   /// Opens the platform print dialog only when explicitly called by the user
   /// flow. A cancelled or declined dialog is reported as `false`.
-  Future<bool> printPdf({required Uint8List pdfBytes}) async {
+  Future<bool> printPdf({
+    required Uint8List pdfBytes,
+    Future<void> Function()? authorizeBeforePrint,
+  }) async {
     _validatePdf(pdfBytes);
+    await authorizeBeforePrint?.call();
     final injectedPrinter = printer;
     final result = injectedPrinter == null
         ? await Printing.layoutPdf(onLayout: (_) async => pdfBytes)
@@ -46,6 +50,7 @@ class Stage092PdfFileService {
   Future<File> publish({
     required Uint8List pdfBytes,
     required File destination,
+    Future<void> Function()? authorizeBeforePublish,
   }) async {
     _validatePdf(pdfBytes);
     final targetPath = p.absolute(destination.path);
@@ -89,6 +94,9 @@ class Stage092PdfFileService {
         }
       }
 
+      // Authorization is checked after staging and immediately before the
+      // atomic no-replace publication boundary.
+      await authorizeBeforePublish?.call();
       try {
         await (publisher ?? _platformPublisher).call(temporary, File(targetPath));
       } on LocalReportCsvDestinationAlreadyExists {

@@ -63,6 +63,52 @@ void main() {
     expect(receivedBytes, same(bytes));
   });
 
+  test('rechecks print authorization immediately before the printer', () async {
+    var authorized = false;
+    var printerInvoked = false;
+    final service = Stage092PdfFileService(
+      printer: (_) async {
+        expect(authorized, isTrue);
+        printerInvoked = true;
+        return true;
+      },
+    );
+
+    await service.printPdf(
+      pdfBytes: _pdfBytes(),
+      authorizeBeforePrint: () async {
+        authorized = true;
+      },
+    );
+
+    expect(printerInvoked, isTrue);
+  });
+
+  test('denied publication authorization removes the staged PDF', () async {
+    final destination = File('${directory.path}/revoked.pdf');
+    var publisherInvoked = false;
+    final service = Stage092PdfFileService(
+      publisher: (_, _) async {
+        publisherInvoked = true;
+        fail('publication must not run after authorization is revoked');
+      },
+    );
+
+    await expectLater(
+      service.publish(
+        pdfBytes: _pdfBytes(),
+        destination: destination,
+        authorizeBeforePublish: () async =>
+            throw StateError('authorization revoked'),
+      ),
+      throwsStateError,
+    );
+
+    expect(publisherInvoked, isFalse);
+    expect(await destination.exists(), isFalse);
+    expect(directory.listSync(), isEmpty);
+  });
+
   test('invalid PDF bytes never reach the printer', () async {
     var printInvoked = false;
     final service = Stage092PdfFileService(

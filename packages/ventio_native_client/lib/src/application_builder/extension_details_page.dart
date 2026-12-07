@@ -46,6 +46,8 @@ import '../application_runtime/dynamic_record_gantt_page.dart';
 import '../application_runtime/dynamic_record_kanban_page.dart';
 import '../application_runtime/dynamic_record_tree_page.dart';
 import '../application_runtime/stage086_report_chart.dart';
+import '../application_runtime/stage094_analytics_runtime.dart';
+import '../application_runtime/stage093_report_schedule_authoring.dart';
 
 class LocalApplicationPreviewPage extends StatelessWidget {
   const LocalApplicationPreviewPage({
@@ -1109,6 +1111,13 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
             mainAxisSize: MainAxisSize.min,
             children: [
               Text('${result.rowCount} rows · ${result.packageVersion}'),
+              if (projection.analyticsResult case final analyticsResult?)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Stage094AnalyticsResultView(
+                    result: analyticsResult,
+                  ),
+                ),
               const SizedBox(height: 12),
               if (projection.appliedFilters.isNotEmpty)
                 for (final filter in projection.appliedFilters.entries)
@@ -1132,7 +1141,8 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                       result: result,
                     ),
                   ),
-              for (final group in projection.groups) ...[
+              if (projection.analyticsResult == null)
+                for (final group in projection.groups) ...[
                 if (projection.groups.length > 1 || group.key != null)
                   Text('Group: ${_formatReportValue(group.key)}'),
                 for (final aggregate in group.aggregates.entries)
@@ -1174,6 +1184,19 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
               icon: const Icon(Icons.picture_as_pdf),
               label: const Text('Export PDF'),
             ),
+            TextButton.icon(
+              key: const ValueKey('report.schedule'),
+              onPressed: () async {
+                Navigator.pop(context);
+                await _scheduleLocalReport(
+                  report: report,
+                  packageVersion: installedBundle.version,
+                  filters: filters,
+                );
+              },
+              icon: const Icon(Icons.schedule),
+              label: const Text('Schedule report'),
+            ),
             TextButton(
               onPressed: () => Navigator.pop(context),
               child: const VentioText('native.ui.close'),
@@ -1196,6 +1219,43 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _scheduleLocalReport({
+    required ReportDefinition report,
+    required String packageVersion,
+    required Map<String, Object?> filters,
+  }) async {
+    final session = widget.store.authenticatedLocalSession;
+    if (session == null) {
+      _message('Sign in to the local workspace to schedule this report.');
+      return;
+    }
+    final moduleId = widget.moduleId;
+    final scopeIdentity = _reportScopeIdentity(widget.scope);
+    if (!_reportContextIsCurrent(session, moduleId, scopeIdentity)) {
+      _message('The report context changed. Run the report again.');
+      return;
+    }
+    await showDialog<void>(
+      context: context,
+      useRootNavigator: false,
+      builder: (context) => Dialog(
+        child: SizedBox(
+          width: 620,
+          height: 720,
+          child: Stage093ReportScheduleAuthoring(
+            store: widget.store,
+            moduleId: moduleId,
+            report: report,
+            packageVersion: packageVersion,
+            scope: widget.scope,
+            currentFilters: filters,
+            onCreated: (_) => _message('Report schedule saved.'),
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _exportLocalReportCsv({
