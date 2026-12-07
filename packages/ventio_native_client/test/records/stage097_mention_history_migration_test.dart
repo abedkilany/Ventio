@@ -8,7 +8,7 @@ import 'package:ventio_native_client/src/records/stage097_user_mentions.dart';
 void main() {
   sqfliteFfiInit();
 
-  test('legacy backfill checks a bounded page and advances past ambiguity', () async {
+  test('legacy backfill checks bounded pages without guessing event generation', () async {
     final db = await databaseFactoryFfiNoIsolate.openDatabase(':memory:');
     addTearDown(db.close);
 
@@ -112,16 +112,16 @@ void main() {
       'branch_id': 'branch-one',
     });
 
-    // Page 1 has two equal-time valid candidates: it must fail closed, but be
-    // marked checked so the next bounded call can progress.
+    // Page 1 has two equal-time candidates, which cannot prove current
+    // recipient-generation membership and must stay unassociated.
     const ambiguousPageOne = 'comment-000';
     await addCommentEvent('event-000-a', ambiguousPageOne);
     await addCommentEvent('event-000-b', ambiguousPageOne);
     await addAlert('event-000-a');
     await addAlert('event-000-b');
 
-    // Page 2 has one exact candidate. Near matches for workspace, recipient,
-    // and content are present but must not affect source-event selection.
+    // Page 2 has one apparently exact candidate. Legacy data still cannot
+    // prove that a remove/re-add did not occur after this old notification.
     const uniquePageTwo = 'comment-128';
     await addCommentEvent('event-128-exact', uniquePageTwo);
     await addAlert('event-128-exact');
@@ -132,7 +132,7 @@ void main() {
     await addCommentEvent('event-128-wrong-recipient', uniquePageTwo);
     await addAlert('event-128-wrong-recipient', recipientId: 'recipient-other');
 
-    // Page 2 also carries an equal-time tie, which must remain unassociated.
+    // Page 2 also carries an equal-time tie, likewise unassociated.
     const ambiguousPageTwo = 'comment-129';
     await addCommentEvent('event-129-a', ambiguousPageTwo);
     await addCommentEvent('event-129-b', ambiguousPageTwo);
@@ -171,7 +171,7 @@ void main() {
     );
     expect(rows[0]['associated_source_event_id'], isNull);
     expect(rows[0]['associated_source_event_checked'], 1);
-    expect(rows[128]['associated_source_event_id'], 'event-128-exact');
+    expect(rows[128]['associated_source_event_id'], isNull);
     expect(rows[128]['associated_source_event_checked'], 1);
     expect(rows[129]['associated_source_event_id'], isNull);
     expect(rows[129]['associated_source_event_checked'], 1);

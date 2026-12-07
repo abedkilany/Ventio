@@ -138,10 +138,10 @@ abstract final class Stage097MentionRecipientHistory {
     }
   }
 
-  /// Backfills the current source event for legacy mentions only when one
-  /// retained alert can be proven unambiguously. Ambiguous history stays
-  /// unassociated and therefore fails closed at inbox/read time. A checked
-  /// bit advances past ambiguous rows over bounded store-open batches.
+  /// Marks legacy rows as checked without assigning an alert event. The old
+  /// schema stored current recipients but not their source-event generation,
+  /// so even one matching retained alert cannot prove the recipient was never
+  /// removed and re-added. Legacy associations therefore fail closed.
   static Future<void> backfillAssociatedSourceEvents(
     DatabaseExecutor executor,
   ) async {
@@ -160,94 +160,20 @@ abstract final class Stage097MentionRecipientHistory {
       limit: 128,
     );
     for (final row in pending) {
-      final workspaceId = row['workspace_id'];
-      final contentKind = row['content_kind'];
-      final contentId = row['content_id'];
-      final scopeId = row['visibility_scope_id'];
-      final recipientId = row['recipient_user_id'];
-      if (workspaceId is! String || contentId is! String ||
-          recipientId is! String || scopeId is! String) {
-        // Legacy tables are not STRICT, so SQLite can retain a BLOB in a
-        // TEXT-affinity identity column. Mark that exact malformed key as
-        // checked; otherwise it would pin every bounded backfill page.
-        await executor.rawUpdate('''
-          UPDATE $stage097MentionRecipientHistoryTable
-          SET associated_source_event_checked = 1
-          WHERE workspace_id IS ? AND content_kind IS ? AND content_id IS ?
-            AND visibility_scope_id IS ? AND recipient_user_id IS ?
-            AND associated_source_event_checked = 0
-        ''', [workspaceId, contentKind, contentId, scopeId, recipientId]);
-        continue;
-      }
-      final notifications = contentKind == 'COMMENT'
-          ? await executor.rawQuery('''
-              SELECT n.deduplication_key, n.created_at_utc
-              FROM stage081_local_notifications n
-              JOIN local_record_comment_history h
-                ON h.event_id = n.deduplication_key AND h.comment_id = ?
-              JOIN local_record_comments c ON c.comment_id = h.comment_id
-              WHERE n.workspace_id = ? AND n.recipient_user_id = ?
-                AND c.workspace_id = n.workspace_id
-                AND n.producer_kind = 'record.mention'
-                AND n.kind = 'record.mention'
-                AND h.action IN ('CREATED', 'EDITED')
-                AND h.actor_user_id = c.author_user_id
-                AND c.deleted_at_utc IS NULL
-                AND n.module_id = c.module_id
-                AND n.doctype_name = c.doctype_name
-                AND n.record_id = c.record_id
-                AND n.organization_id = c.organization_id
-                AND n.company_id = c.company_id
-                AND n.branch_id = c.branch_id
-              ORDER BY n.created_at_utc DESC LIMIT 257
-            ''', [contentId, workspaceId, recipientId])
-          : contentKind == 'INTERNAL_NOTE' && scopeId == 'internal'
-              ? await executor.rawQuery('''
-                  SELECT n.deduplication_key, n.created_at_utc
-                  FROM stage081_local_notifications n
-                  JOIN stage096_internal_note_audit a
-                    ON a.event_id = n.deduplication_key AND a.note_id = ?
-                  JOIN stage096_internal_notes r ON r.note_id = a.note_id
-                  WHERE n.workspace_id = ? AND n.recipient_user_id = ?
-                    AND r.workspace_id = n.workspace_id
-                    AND n.producer_kind = 'record.mention'
-                    AND n.kind = 'record.mention'
-                    AND a.action IN ('CREATED', 'EDITED')
-                    AND a.actor_user_id = r.author_user_id
-                    AND r.visibility_scope_id = 'internal'
-                    AND r.deleted_at_utc IS NULL
-                    AND n.module_id = r.module_id
-                    AND n.doctype_name = r.doctype_name
-                    AND n.record_id = r.record_id
-                    AND n.organization_id = r.organization_id
-                    AND n.company_id = r.company_id
-                    AND n.branch_id = r.branch_id
-                  ORDER BY n.created_at_utc DESC LIMIT 257
-                ''', [contentId, workspaceId, recipientId])
-              : const <Map<String, Object?>>[];
-      String? associatedEventId;
-      if (notifications.isNotEmpty && notifications.length <= 256) {
-        final latestAt = notifications.first['created_at_utc'];
-        if (latestAt is String) {
-          final latest = notifications
-              .where((candidate) => candidate['created_at_utc'] == latestAt)
-              .toList(growable: false);
-          if (latest.length == 1 && latest.single['deduplication_key'] is String) {
-            associatedEventId = latest.single['deduplication_key']! as String;
-          }
-        }
-      }
-      await executor.update(
-        stage097MentionRecipientHistoryTable,
-        {
-          'associated_source_event_id': associatedEventId,
-          'associated_source_event_checked': 1,
-        },
-        where: '''workspace_id = ? AND content_kind = ? AND content_id = ?
-          AND visibility_scope_id = ? AND recipient_user_id = ?
-          AND associated_source_event_checked = 0''',
-        whereArgs: [workspaceId, contentKind, contentId, scopeId, recipientId],
-      );
+      await executor.rawUpdate('''
+        UPDATE $stage097MentionRecipientHistoryTable
+        SET associated_source_event_id = NULL,
+            associated_source_event_checked = 1
+        WHERE workspace_id IS ? AND content_kind IS ? AND content_id IS ?
+          AND visibility_scope_id IS ? AND recipient_user_id IS ?
+          AND associated_source_event_checked = 0
+      ''', [
+        row['workspace_id'],
+        row['content_kind'],
+        row['content_id'],
+        row['visibility_scope_id'],
+        row['recipient_user_id'],
+      ]);
     }
   }
 }

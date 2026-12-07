@@ -122,6 +122,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
   String? _conflictRefreshError;
   bool _printingRecord = false;
   bool _lifecycleTransitionPending = false;
+  int _conflictRefreshGeneration = 0;
   Set<String> _permittedLifecycleTransitionIds = const {};
   LocalRecordAttachmentService? _recordAttachments;
   String? _attachmentError;
@@ -698,8 +699,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     final docTypeName = widget.definition.name;
     final scope = widget.scope;
     final record = _record;
-    bool currentAction() => mounted &&
-        generation == _recordLoadGeneration &&
+    bool currentRoute() => mounted &&
         identical(store, widget.store) &&
         identical(session, widget.store.authenticatedLocalSession) &&
         moduleId == widget.moduleId &&
@@ -708,6 +708,8 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         scope.companyId == widget.scope.companyId &&
         scope.branchId == widget.scope.branchId &&
         record.recordId == widget.record.recordId;
+    bool currentAction() => currentRoute() &&
+        generation == _recordLoadGeneration;
 
     final dispatcher = LocalUiActionDispatcher(store, scope);
     try {
@@ -754,7 +756,9 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
               );
               if (currentAction()) {
                 await _loadRecord();
-                if (changed == true && mounted && !_authorizationInvalidated) {
+                if (changed == true &&
+                    currentRoute() &&
+                    !_authorizationInvalidated) {
                   Navigator.pop(context, true);
                 }
               }
@@ -1559,10 +1563,32 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
   }
 
   Future<void> _refreshConflictSnapshot() async {
+    final routeGeneration = _recordLoadGeneration;
+    final refreshGeneration = ++_conflictRefreshGeneration;
+    final store = widget.store;
+    final applicationService = _applications;
+    final session = store.authenticatedLocalSession;
+    final moduleId = widget.moduleId;
+    final definition = widget.definition;
+    final scope = widget.scope;
+    final record = _record;
+    bool currentRequest() => mounted &&
+        routeGeneration == _recordLoadGeneration &&
+        refreshGeneration == _conflictRefreshGeneration &&
+        identical(store, widget.store) &&
+        identical(session, widget.store.authenticatedLocalSession) &&
+        moduleId == widget.moduleId &&
+        definition.name == widget.definition.name &&
+        scope.organizationId == widget.scope.organizationId &&
+        scope.companyId == widget.scope.companyId &&
+        scope.branchId == widget.scope.branchId &&
+        record.recordId == widget.record.recordId;
     final profile = widget.hostProfile;
     final vault = widget.credentialVault;
     final version = widget.moduleVersion;
+    final clientFactory = widget.hostPackageClientFactory;
     if (profile == null || vault == null || version == null) {
+      if (!currentRequest()) return;
       setState(() {
         _conflictRefreshError =
             'Connect to the authenticated Host to fetch its latest record.';
@@ -1575,7 +1601,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     });
     try {
       final client =
-          widget.hostPackageClientFactory?.call(
+          clientFactory?.call(
             endpoint: Uri.parse(profile.endpoint),
             credentials: vault,
           ) ??
@@ -1583,26 +1609,28 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
             endpoint: Uri.parse(profile.endpoint),
             credentials: vault,
           );
-      final bundle = await _applications.readInstalledBundle(widget.moduleId);
+      final bundle = await applicationService.readInstalledBundle(moduleId);
+      if (!currentRequest()) return;
       final digest = sha256
           .convert(utf8.encode(canonicalJson(bundle.toJson())))
           .toString();
       final page = await client.queryRecords(
         companyId: profile.companyId,
         branchId: profile.branchId,
-        moduleId: widget.moduleId,
+        moduleId: moduleId,
         version: version,
-        docType: widget.definition.name,
-        recordId: _record.recordId,
+        docType: definition.name,
+        recordId: record.recordId,
         sortField: null,
         limit: 1,
       );
+      if (!currentRequest()) return;
       if (page.packageSha256 != digest) {
         throw const HostPackageTransportException(
           'LOCAL_PACKAGE_DIFFERS_FROM_HOST_APPROVED_RELEASE',
         );
       }
-      if (widget.definition.fields.any(
+      if (definition.fields.any(
             (field) =>
                 field.readPermission != null || field.writePermission != null,
           ) &&
@@ -1614,33 +1642,36 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         );
       }
       if (page.records.length != 1 ||
-          page.records.single.recordId != _record.recordId) {
+          page.records.single.recordId != record.recordId) {
         throw const HostPackageTransportException(
           'CONFLICT_RECORD_NOT_AVAILABLE',
         );
       }
       if (page.readableFields != null && page.writableFields != null) {
-        await widget.store.applyHostFieldPermissions(
-          moduleId: widget.moduleId,
-          docTypeName: widget.definition.name,
-          scope: widget.scope,
+        if (!currentRequest()) return;
+        await store.applyHostFieldPermissions(
+          moduleId: moduleId,
+          docTypeName: definition.name,
+          scope: scope,
           readableFields: page.readableFields!,
           writableFields: page.writableFields!,
           creatableFields: page.creatableFields!,
           profile: profile,
         );
       }
+      if (!currentRequest()) return;
       final hostRecord = page.records.single;
-      final minimumRevision = _record.hostRevision ?? 0;
+      final minimumRevision = record.hostRevision ?? 0;
       if (hostRecord.revision < minimumRevision) {
         throw const HostPackageTransportException(
           'HOST_RETURNED_STALE_CONFLICT_SNAPSHOT',
         );
       }
-      await widget.store.applyHostRecord(
-        moduleId: widget.moduleId,
-        docTypeName: widget.definition.name,
-        scope: widget.scope,
+      if (!currentRequest()) return;
+      await store.applyHostRecord(
+        moduleId: moduleId,
+        docTypeName: definition.name,
+        scope: scope,
         recordId: hostRecord.recordId,
         revision: hostRecord.revision,
         values: hostRecord.values,
@@ -1649,30 +1680,49 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         writableFields: page.writableFields,
         creatableFields: page.creatableFields,
       );
-      final latest = await _applications.getRecord(
-        moduleId: widget.moduleId,
-        docTypeName: widget.definition.name,
-        recordId: _record.recordId,
-        scope: widget.scope,
+      if (!currentRequest()) return;
+      final latest = await applicationService.getRecord(
+        moduleId: moduleId,
+        docTypeName: definition.name,
+        recordId: record.recordId,
+        scope: scope,
       );
-      if (mounted && latest != null) setState(() => _record = latest);
+      if (currentRequest() && latest != null) setState(() => _record = latest);
     } catch (error) {
-      if (mounted) setState(() => _conflictRefreshError = error.toString());
+      if (currentRequest()) {
+        setState(() => _conflictRefreshError = error.toString());
+      }
     } finally {
-      if (mounted) setState(() => _refreshingConflict = false);
+      if (currentRequest()) setState(() => _refreshingConflict = false);
     }
   }
 
   Future<void> _editRecord({Map<String, dynamic>? initialValues}) async {
+    final store = widget.store;
+    final applicationService = _applications;
+    final session = store.authenticatedLocalSession;
+    final moduleId = widget.moduleId;
+    final definition = widget.definition;
+    final scope = widget.scope;
+    final record = _record;
+    bool currentRoute() => mounted &&
+        identical(store, widget.store) &&
+        identical(session, widget.store.authenticatedLocalSession) &&
+        moduleId == widget.moduleId &&
+        definition.name == widget.definition.name &&
+        scope.organizationId == widget.scope.organizationId &&
+        scope.companyId == widget.scope.companyId &&
+        scope.branchId == widget.scope.branchId &&
+        record.recordId == widget.record.recordId;
     final changed = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
         builder: (context) => DynamicRecordFormPage(
-          store: widget.store,
-          applicationService: _applications,
+          store: store,
+          applicationService: applicationService,
           queue: widget.queue,
-          moduleId: widget.moduleId,
-          definition: widget.definition,
-          scope: widget.scope,
+          moduleId: moduleId,
+          definition: definition,
+          scope: scope,
           moduleVersion: widget.moduleVersion,
           hostProfile: widget.hostProfile,
           credentialVault: widget.credentialVault,
@@ -1680,14 +1730,14 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
           readableFields: widget.readableFields,
           writableFields: widget.writableFields,
           creatableFields: widget.creatableFields,
-          record: _record,
+          record: record,
           initialValues: initialValues,
         ),
       ),
     );
-    if (!mounted) return;
+    if (!currentRoute()) return;
     await _loadRecord();
-    if (changed == true && mounted && !_authorizationInvalidated) {
+    if (changed == true && currentRoute() && !_authorizationInvalidated) {
       Navigator.pop(context, true);
     }
   }
