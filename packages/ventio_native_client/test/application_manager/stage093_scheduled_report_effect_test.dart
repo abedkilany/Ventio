@@ -1,0 +1,338 @@
+// S093 integrated queue, publication, retry, and retention source cases.
+// NOT_RUN under D-FINAL16-010; execution remains held.
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:ventio_core/ventio_core.dart';
+import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/application_runtime/stage093_report_schedule_policy.dart';
+import 'package:ventio_native_client/src/jobs/local_job_queue.dart';
+import 'package:ventio_native_client/src/records/local_record_models.dart';
+
+const _moduleId = 'com.example.stage093_schedule';
+const _username = 'stage093.schedule.owner';
+const _password = 'Stage093-schedule-owner-2026!';
+const _scope = RecordScope(
+  organizationId: 'stage093-org',
+  companyId: 'stage093-company',
+  branchId: 'stage093-branch',
+);
+const _pathProviderChannel = MethodChannel('plugins.flutter.io/path_provider');
+
+Map<String, dynamic> _docType() => {
+  'name': 'Invoice',
+  'moduleId': _moduleId,
+  'schemaVersion': 1,
+  'kind': 'operational',
+  'label': 'Invoice',
+  'labelKey': 'extension.com_example_stage093_schedule.invoice.name',
+  'permissions': {
+    'read': 'extension.com_example_stage093_schedule.invoice.read',
+    'create': 'extension.com_example_stage093_schedule.invoice.create',
+    'update': 'extension.com_example_stage093_schedule.invoice.update',
+  },
+  'operations': ['read', 'create', 'update'],
+  'fields': [
+    {
+      'name': 'customer',
+      'type': 'text',
+      'required': true,
+      'maxLength': 80,
+      'label': 'Customer',
+      'labelKey': 'extension.com_example_stage093_schedule.invoice.customer',
+    },
+    {
+      'name': 'amount',
+      'type': 'integer',
+      'required': true,
+      'label': 'Amount',
+      'labelKey': 'extension.com_example_stage093_schedule.invoice.amount',
+    },
+  ],
+  'ui': {
+    'listColumns': ['customer', 'amount'],
+    'formFields': ['customer', 'amount'],
+    'detailFields': ['customer', 'amount'],
+  },
+};
+
+Map<String, dynamic> _summaryReport() => {
+  'id': 'invoice_summary',
+  'docType': 'Invoice',
+  'label': 'Invoice summary',
+  'labelKey': 'extension.com_example_stage093_schedule.report.invoice_summary',
+  'filters': <String>[],
+  'groupBy': 'customer',
+  'sortBy': 'customer',
+  'descending': false,
+  'aggregates': [
+    {
+      'id': 'invoice_count',
+      'operation': 'count',
+      'label': 'Invoice count',
+      'labelKey': 'extension.com_example_stage093_schedule.report.invoice_count',
+    },
+    {
+      'id': 'amount_sum',
+      'operation': 'sum',
+      'field': 'amount',
+      'label': 'Amount sum',
+      'labelKey': 'extension.com_example_stage093_schedule.report.amount_sum',
+    },
+  ],
+};
+
+void main() {
+  late Directory temporary;
+  late Directory documents;
+  late String databasePath;
+  late LocalExtensionStore store;
+  late DateTime now;
+
+  setUpAll(sqfliteFfiInit);
+
+  Future<LocalExtensionStore> openStore() => LocalExtensionStore.open(
+    factory: databaseFactoryFfiNoIsolate,
+    path: databasePath,
+    clock: () => now,
+    singleInstance: false,
+  );
+
+  Future<void> reopenAsOwner() async {
+    store = await openStore();
+    expect(
+      await store.authenticateLocalOwner(username: _username, password: _password),
+      isNotNull,
+    );
+  }
+
+  Future<void> installReportFixture() async {
+    await store.createExtension(
+      moduleId: _moduleId,
+      displayName: 'S093 schedule fixture',
+      description: 'Synthetic scheduled report test source.',
+    );
+    await store.saveDocType(_docType());
+    await store.saveReportDefinition(
+      moduleId: _moduleId,
+      metadata: _summaryReport(),
+    );
+    final package = await store.exportLocalPackage(_moduleId);
+    await store.remove(_moduleId);
+    await store.installLocalPackage(package);
+    await store.activate(_moduleId);
+    await store.createRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Invoice',
+      scope: _scope,
+      recordId: 'invoice-1',
+      values: const {'customer': 'Acme', 'amount': 4},
+    );
+  }
+
+  Stage093ReportScheduleRequest request({
+    String format = 'csv',
+    String reportVersion = '0.1.0',
+    int retentionDays = 90,
+    String profile = stage093DocumentsReportsProfile,
+  }) => Stage093ReportScheduleRequest(
+    moduleId: _moduleId,
+    reportId: 'invoice_summary',
+    reportVersion: reportVersion,
+    outputFormat: format,
+    destinationProfileId: profile,
+    scope: _scope,
+    filters: const {},
+    retentionDays: retentionDays,
+  );
+
+  Future<String> createSchedule({
+    required String prefix,
+    String format = 'csv',
+    String reportVersion = '0.1.0',
+    int retentionDays = 90,
+    int? intervalDays,
+    int maximumOccurrences = 1,
+  }) => store.reportSchedules.create(
+    request: request(
+      format: format,
+      reportVersion: reportVersion,
+      retentionDays: retentionDays,
+    ),
+    idempotencyPrefix: prefix,
+    timeZoneId: 'UTC',
+    firstOccurrenceLocal: DateTime(2026, 12, 1, 10),
+    missedRunPolicy: LocalReportMissedRunPolicy.runOnce,
+    intervalDays: intervalDays,
+    maximumOccurrences: maximumOccurrences,
+  );
+
+  Future<List<File>> outputFiles() async {
+    final directory = Directory('${documents.path}${Platform.pathSeparator}Ventio${Platform.pathSeparator}Reports');
+    if (!await directory.exists()) return const [];
+    return directory.list().where((entity) => entity is File).cast<File>().toList();
+  }
+
+  setUp(() async {
+    temporary = await Directory.systemTemp.createTemp('stage093_effect_');
+    documents = Directory('${temporary.path}${Platform.pathSeparator}documents');
+    await documents.create();
+    databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    now = DateTime.utc(2026, 12, 1, 11);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          _pathProviderChannel,
+          (_) async => documents.path,
+        );
+    store = await openStore();
+    await store.createLocalWorkspace(
+      workspaceName: 'S093 schedule workspace',
+      ownerDisplayName: 'Schedule Owner',
+      username: _username,
+      password: _password,
+    );
+    await installReportFixture();
+  });
+
+  tearDown(() async {
+    store.signOutLocalOwner();
+    await store.close();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_pathProviderChannel, null);
+    if (await temporary.exists()) await temporary.delete(recursive: true);
+  });
+
+  test('typed occurrence payload rejects raw paths and unsupported formats', () {
+    final valid = request().toPayload();
+    expect(valid, isNot(contains('userId')));
+    expect(valid, isNot(contains('destinationPath')));
+    expect(
+      () => request(profile: '/tmp/private.csv'),
+      throwsA(isA<FormatException>()),
+    );
+    expect(
+      () => Stage093ReportScheduleRequest.fromPayload({
+        ...valid,
+        'destinationPath': '/tmp/private.csv',
+      }),
+      throwsA(isA<FormatException>()),
+    );
+    expect(
+      () => Stage093ReportScheduleRequest(
+        moduleId: _moduleId,
+        reportId: 'invoice_summary',
+        reportVersion: '0.1.0',
+        outputFormat: 'html',
+        destinationProfileId: stage093DocumentsReportsProfile,
+        scope: _scope,
+        filters: const {},
+        retentionDays: 90,
+      ),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
+  for (final format in const ['csv', 'pdf']) {
+    test('$format occurrence output recovers from the queue commit across restart', () async {
+      await createSchedule(prefix: 'restart-$format', format: format);
+      expect(await store.schedules.enqueueDue(), 1);
+      expect(await store.schedules.enqueueDue(), 0);
+      final jobs = await store.listLocalJobs(limit: 10);
+      expect(jobs, hasLength(1));
+      expect(jobs.single.jobType, stage093ReportScheduleJobType);
+      expect(jobs.single.payload['destinationPath'], isNull);
+      expect(jobs.single.payload['destinationProfileId'], stage093DocumentsReportsProfile);
+      expect(jobs.single.idempotencyKey, jobs.single.payload['eventId']);
+
+      // The queue transaction records the occurrence effect; closing here
+      // models interruption before the filesystem publication phase.
+      expect(
+        await store.runLocalJobsForeground(maxJobs: 1),
+        [LocalJobRunResult.completed],
+      );
+      expect(await outputFiles(), isEmpty);
+      await store.close();
+      await reopenAsOwner();
+
+      await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+      final published = await outputFiles();
+      expect(published, hasLength(1));
+      expect(published.single.path, endsWith('.$format'));
+      final bytes = await published.single.readAsBytes();
+      if (format == 'csv') {
+        expect(String.fromCharCodes(bytes), contains('Acme'));
+        expect(String.fromCharCodes(bytes), contains('4'));
+      } else {
+        expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+      }
+      expect((await store.listLocalJobs(limit: 10)).single.status, LocalJobStatus.completed);
+      await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+      expect(await outputFiles(), hasLength(1));
+    });
+  }
+
+  test('session revocation blocks queued execution until the same owner reauthenticates', () async {
+    await createSchedule(prefix: 'session-revocation');
+    await store.schedules.enqueueDue();
+    store.signOutLocalOwner();
+    await expectLater(
+      store.runLocalJobsForeground(maxJobs: 1),
+      throwsA(isA<LocalJobAuthorizationDenied>()),
+    );
+
+    expect(
+      await store.authenticateLocalOwner(username: _username, password: _password),
+      isNotNull,
+    );
+    expect(
+      await store.runLocalJobsForeground(maxJobs: 1),
+      [LocalJobRunResult.completed],
+    );
+    expect(await outputFiles(), isEmpty);
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+    expect(await outputFiles(), hasLength(1));
+  });
+
+  test('changed report version fails the occurrence before any output is owned', () async {
+    await createSchedule(prefix: 'version-change');
+    await store.updateExtensionDetails(
+      moduleId: _moduleId,
+      displayName: 'S093 schedule fixture',
+      description: 'Changed report version fixture.',
+      version: '0.2.0',
+    );
+    await store.schedules.enqueueDue();
+
+    final results = await store.runLocalJobsForeground(maxJobs: 1);
+    expect(results, [LocalJobRunResult.retryScheduled]);
+    final job = (await store.listLocalJobs(limit: 10)).single;
+    expect(job.lastErrorCode, 'SCHEDULE_REPORT_UNAVAILABLE');
+    expect(await outputFiles(), isEmpty);
+    expect(await store.schedules.listOwned(), hasLength(1));
+  });
+
+  test('retention removes only older outputs owned by that recurring schedule', () async {
+    await createSchedule(
+      prefix: 'retention-owner',
+      retentionDays: 1,
+      intervalDays: 1,
+      maximumOccurrences: 2,
+    );
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+    final firstRunFiles = await outputFiles();
+    expect(firstRunFiles, hasLength(1));
+    final firstOutput = firstRunFiles.single;
+    final unrelated = File('${firstOutput.parent.path}/manual-export.csv');
+    await unrelated.writeAsString('keep this unrelated file');
+
+    now = DateTime.utc(2026, 12, 2, 11, 6);
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+    final retained = await outputFiles();
+    expect(await firstOutput.exists(), isFalse);
+    expect(await unrelated.exists(), isTrue);
+    expect(retained.where((file) => file.path.endsWith('.csv')), hasLength(2));
+    expect((await store.schedules.listOwned()).single.enqueuedOccurrences, 2);
+  });
+}
