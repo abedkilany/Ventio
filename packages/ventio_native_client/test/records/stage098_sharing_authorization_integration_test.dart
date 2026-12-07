@@ -103,6 +103,123 @@ void main() {
     await directory.delete(recursive: true);
   });
 
+  test('read grants scope list, query and count without bypassing row policy', () async {
+    final member = await store.createLocalUser(
+      username: 'sharing-enumerator',
+      displayName: 'Sharing Enumerator',
+      password: memberPassword,
+    );
+    final role = await store.createLocalRole(name: 'Share Enumerator');
+    await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
+    await store.setLocalRolePermission(
+      roleId: role.roleId,
+      permission: 'platform.records.read',
+      effect: LocalPermissionEffect.allow,
+    );
+    await store.setLocalRolePermission(
+      roleId: role.roleId,
+      permission: 'platform.extensions.read',
+      effect: LocalPermissionEffect.allow,
+    );
+    await store.setLocalRecordPolicy(
+      roleId: role.roleId,
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      operation: 'read',
+      effect: 'DENY',
+      predicate: const {
+        'op': 'eq',
+        'field': 'name',
+        'value': 'Explicitly denied row',
+      },
+    );
+
+    await store.createRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      scope: _scope,
+      recordId: 'enumeration-shared',
+      values: const {
+        'name': 'Shared by exact grant',
+        'secret': 'must stay hidden',
+        'contacts': [
+          {'publicLabel': 'Visible child', 'privateLabel': 'must stay hidden'},
+        ],
+      },
+    );
+    await store.createRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      scope: _scope,
+      recordId: 'enumeration-denied',
+      values: const {
+        'name': 'Explicitly denied row',
+        'secret': 'denied value',
+      },
+    );
+    await store.createRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      scope: _scope,
+      recordId: 'enumeration-hidden',
+      values: const {'name': 'No share or row allow'},
+    );
+
+    final workspaceId = store.authenticatedLocalSession!.workspaceId;
+    LocalRecordSharingTarget target(String recordId) =>
+        LocalRecordSharingTarget(
+          workspaceId: workspaceId,
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: recordId,
+          scope: _scope,
+        );
+    await store.recordSharing.createGrant(
+      target: target('enumeration-shared'),
+      recipientUserId: member.userId,
+      access: LocalRecordShareAccess.read,
+    );
+    await store.recordSharing.createGrant(
+      target: target('enumeration-denied'),
+      recipientUserId: member.userId,
+      access: LocalRecordShareAccess.read,
+    );
+
+    store.signOutLocalOwner();
+    await store.authenticateLocalUser(
+      username: 'sharing-enumerator',
+      password: memberPassword,
+    );
+
+    final listed = await store.listRecords(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      scope: _scope,
+    );
+    expect(listed.map((record) => record.recordId), ['enumeration-shared']);
+    expect(listed.single.values.containsKey('secret'), isFalse);
+    final child = (listed.single.values['contacts']! as List).single as Map;
+    expect(child['publicLabel'], 'Visible child');
+    expect(child.containsKey('privateLabel'), isFalse);
+
+    final queried = await store.queryLocalRecordPage(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      scope: _scope,
+      offset: 0,
+    );
+    expect(
+      queried.records.map((record) => record.recordId),
+      ['enumeration-shared'],
+    );
+    expect(queried.records.single.values.containsKey('secret'), isFalse);
+
+    expect(await store.countRecords(_moduleId), 1);
+    final unqueued = await store.listUnqueuedRecords(scope: _scope);
+    expect(unqueued.map((record) => record.recordId), ['enumeration-shared']);
+    expect(unqueued.single.values.containsKey('secret'), isFalse);
+  });
+
   test('authenticated owner grants stay scoped, read-only and field projected', () async {
     final member = await store.createLocalUser(
       username: 'sharing-reader',
