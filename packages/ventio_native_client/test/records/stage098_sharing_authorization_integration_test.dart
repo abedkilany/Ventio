@@ -428,7 +428,7 @@ void main() {
       recordId: 'expires-at-boundary',
       scope: _scope,
     );
-    await store.recordSharing.createGrant(
+    final grant = await store.recordSharing.createGrant(
       target: target,
       recipientUserId: member.userId,
       access: LocalRecordShareAccess.read,
@@ -460,6 +460,15 @@ void main() {
       isNull,
       reason: 'Expiry is exclusive and takes effect without a new login.',
     );
+    store.signOutLocalOwner();
+    await store.authenticateLocalOwner(username: 'sharing-owner', password: ownerPassword);
+    expect(await store.recordSharing.listActiveGrants(target), isEmpty);
+    expect(await store.recordSharing.listActiveGrants(target), isEmpty);
+    final events = await LocalAuditTrailService(store).readRecent(limit: 100);
+    expect(events.where((event) =>
+      event.targetId == grant.grantId && event.action == 'record.share.expire'), hasLength(1));
+    now = now.subtract(const Duration(seconds: 30));
+    expect(await store.recordSharing.listActiveGrants(target), isEmpty);
   });
 
   test('disabled and cross-workspace recipients cannot receive a local grant', () async {
@@ -562,7 +571,7 @@ void main() {
       recordId: created.recordId,
       scope: _scope,
     );
-    await store.recordSharing.createGrant(
+    final grant = await store.recordSharing.createGrant(
       target: target,
       recipientUserId: member.userId,
       access: LocalRecordShareAccess.write,
@@ -617,5 +626,14 @@ void main() {
       isNull,
       reason: 'A share cannot expose a record after it leaves LOCAL_ONLY state.',
     );
+    await expectLater(store.recordSharing.listActiveGrants(target), throwsA(anything));
+    store.signOutLocalOwner();
+    await store.authenticateLocalOwner(username: 'sharing-owner', password: ownerPassword);
+    expect((await store.recordSharing.listActiveGrants(target)).single.grantId, grant.grantId);
+    await store.recordSharing.revokeGrant(target: target, grantId: grant.grantId);
+    expect(await store.recordSharing.listActiveGrants(target), isEmpty);
+    final events = await LocalAuditTrailService(store).readRecent(limit: 100);
+    expect(events.where((event) => event.targetId == grant.grantId &&
+      event.action == 'record.share.revoke'), hasLength(1));
   });
 }
