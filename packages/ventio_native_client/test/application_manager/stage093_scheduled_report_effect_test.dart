@@ -1,6 +1,7 @@
 // S093 integrated queue, publication, retry, and retention source cases.
 // NOT_RUN under D-FINAL16-012. Narrow test-only fault injection covers
 // retryable publication errors, attempt exhaustion and best-effort retention.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -320,6 +321,73 @@ void main() {
     expect(await outputFiles(), hasLength(1));
   });
 
+  test('revoked report-read permission blocks an already durable effect', () async {
+    final member = await store.createLocalUser(
+      username: 'stage093-schedule-reader',
+      displayName: 'Scheduled Report Reader',
+      password: 'Stage093-schedule-reader-2026!',
+    );
+    final role = await store.createLocalRole(name: 'S093 Report Schedulers');
+    await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
+    for (final permission in const [
+      'platform.extensions.read',
+      'platform.records.read',
+      'platform.records.update',
+    ]) {
+      await store.setLocalRolePermission(
+        roleId: role.roleId,
+        permission: permission,
+        effect: LocalPermissionEffect.allow,
+      );
+    }
+
+    store.signOutLocalOwner();
+    expect(
+      await store.authenticateLocalUser(
+        username: 'stage093-schedule-reader',
+        password: 'Stage093-schedule-reader-2026!',
+      ),
+      isNotNull,
+    );
+    await createSchedule(prefix: 'revoked-report-read');
+    expect(await store.schedules.enqueueDue(), 1);
+    expect(
+      await store.runLocalJobsForeground(maxJobs: 1),
+      [LocalJobRunResult.completed],
+    );
+    final job = (await store.listLocalJobs(limit: 10)).single;
+    final eventId = job.payload['eventId']! as String;
+    expect((await readEffect(eventId))?['state'], 'PENDING');
+
+    store.signOutLocalOwner();
+    await store.authenticateLocalOwner(
+      username: _username,
+      password: _password,
+    );
+    await store.removeLocalRolePermission(
+      roleId: role.roleId,
+      permission: 'platform.records.read',
+    );
+    store.signOutLocalOwner();
+    await store.authenticateLocalUser(
+      username: 'stage093-schedule-reader',
+      password: 'Stage093-schedule-reader-2026!',
+    );
+
+    await expectLater(
+      store.dispatchDueLocalSchedulesForeground(maxJobs: 1),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_PERMISSION_DENIED',
+        ),
+      ),
+    );
+    expect(await outputFiles(), isEmpty);
+    expect((await readEffect(eventId))?['state'], 'PENDING');
+  });
+
   test('cancelled queued occurrence has no publication effect', () async {
     await createSchedule(prefix: 'cancel-before-effect');
     expect(await store.schedules.enqueueDue(), 1);
@@ -523,6 +591,85 @@ void main() {
     expect((await readEffect(eventId))?['state'], 'COMPLETED');
     expect(await outputFiles(), hasLength(1));
     expect(await published.readAsBytes(), originalBytes);
+  });
+
+  test('PDF publication before acknowledgement recovers the identical output after restart', () async {
+    var interruptedOnce = false;
+    effectHook = (point, _) async {
+      if (point == Stage093EffectTestPoint.afterPublishBeforeAck && !interruptedOnce) {
+        interruptedOnce = true;
+        throw const FileSystemException('injected PDF acknowledgement interruption');
+      }
+    };
+    await store.close();
+    await reopenAsOwner();
+    await createSchedule(prefix: 'pdf-published-before-ack', format: 'pdf');
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+    final job = (await store.listLocalJobs(limit: 10)).single;
+    final eventId = job.payload['eventId']! as String;
+    final published = (await outputFiles()).single;
+    final originalBytes = await published.readAsBytes();
+    expect((await readEffect(eventId))?['state'], 'PUBLISHING');
+
+    await store.close();
+    await reopenAsOwner();
+    now = now.add(const Duration(seconds: 30));
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+
+    expect((await readEffect(eventId))?['state'], 'COMPLETED');
+    expect(await outputFiles(), hasLength(1));
+    expect(await published.readAsBytes(), originalBytes);
+  });
+
+  test('an expired claimant cannot publish or acknowledge over a recovered claim', () async {
+    final oldClaimEnteredPublish = Completer<void>();
+    final releaseOldClaim = Completer<void>();
+    var pauseFirstClaim = true;
+    effectHook = (point, _) async {
+      if (point == Stage093EffectTestPoint.beforePublish && pauseFirstClaim) {
+        pauseFirstClaim = false;
+        oldClaimEnteredPublish.complete();
+        await releaseOldClaim.future;
+      }
+    };
+    await store.close();
+    await reopenAsOwner();
+    await createSchedule(prefix: 'stale-claim-fencing');
+    final oldRun = store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+    LocalExtensionStore? newerStore;
+    try {
+      await oldClaimEnteredPublish.future;
+      final contender = await openStore();
+      newerStore = contender;
+      expect(
+        await contender.authenticateLocalOwner(
+          username: _username,
+          password: _password,
+        ),
+        isNotNull,
+      );
+      now = now.add(const Duration(minutes: 11));
+      await contender.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+      expect(await outputFiles(), hasLength(1));
+      final recoveredJob = (await store.listLocalJobs(limit: 10)).single;
+      final recovered = await readEffect(recoveredJob.payload['eventId']! as String);
+      expect(recovered?['state'], 'COMPLETED');
+
+      now = now.add(const Duration(seconds: 1));
+      releaseOldClaim.complete();
+      await oldRun;
+      expect(await outputFiles(), hasLength(1));
+      final job = (await store.listLocalJobs(limit: 10)).single;
+      final afterStaleClaim = await readEffect(job.payload['eventId']! as String);
+      expect(afterStaleClaim?['state'], 'COMPLETED');
+      expect(afterStaleClaim?['updated_at_utc'], recovered?['updated_at_utc']);
+      expect(afterStaleClaim?['attempt_count'], recovered?['attempt_count']);
+    } finally {
+      if (!releaseOldClaim.isCompleted) releaseOldClaim.complete();
+      await oldRun;
+      newerStore?.signOutLocalOwner();
+      await newerStore?.close();
+    }
   });
 
   test('retryable publication failure exhausts on the fifth attempt', () async {
