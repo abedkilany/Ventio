@@ -8018,7 +8018,6 @@ final class _LocalNotificationAuthorizationAdapter
       if (!{'CREATED', 'EDITED'}.contains(row['action']) ||
           row['actor_user_id'] != row['author_user_id'] ||
           row['deleted_at_utc'] != null ||
-          (row['next_body'] != null && row['next_body'] != row['body']) ||
           !_rowMatchesMentionTarget(row, target)) return false;
       contentKind = Stage097MentionContentKind.comment;
       contentId = row['comment_id']! as String;

@@ -235,6 +235,30 @@ void main() {
     expect(() => ExtensionBundle.fromJson(invalidDateTime), throwsA(isA<ContractError>()));
   });
 
+  test('datetime report filters canonicalize equal instants to UTC', () {
+    final source = _analyticsBundle();
+    final reportJson = (source['reports'] as List).single as Map<String, dynamic>;
+    reportJson['filters'] = ['issuedAt'];
+    final bundle = ExtensionBundle.fromJson(source);
+    final report = bundle.reports.single;
+    final docType = bundle.docTypes.single;
+
+    expect(
+      report.resolveParameterFilters(
+        suppliedValues: const {'issuedAt': '2026-01-01T03:00:00+03:00'},
+        sourceDocType: docType,
+      )['issuedAt'],
+      '2026-01-01T00:00:00.000Z',
+    );
+    expect(
+      () => report.resolveParameterFilters(
+        suppliedValues: const {'issuedAt': '2026-01-01T03:00:00'},
+        sourceDocType: docType,
+      ),
+      throwsA(isA<ContractError>()),
+    );
+  });
+
   test('multi-key plans use stable IDs and preserve ordinary groupBy', () {
     final parsed = ExtensionBundle.fromJson(_analyticsBundle());
     final report = parsed.reports.single;
