@@ -3352,7 +3352,7 @@ void main() {
         docTypeName: 'Asset',
         recordId: 'asset-share-role',
         scope: _scope,
-      ),
+      )),
       isNull,
       reason: 'Removing live role membership immediately removes direct access.',
     );
