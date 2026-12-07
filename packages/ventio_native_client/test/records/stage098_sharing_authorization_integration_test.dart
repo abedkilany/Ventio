@@ -461,4 +461,72 @@ void main() {
       reason: 'Expiry is exclusive and takes effect without a new login.',
     );
   });
+
+  test('disabled and cross-workspace recipients cannot receive a local grant', () async {
+    final disabled = await store.createLocalUser(
+      username: 'sharing-disabled-recipient',
+      displayName: 'Disabled Recipient',
+      password: memberPassword,
+    );
+    await store.setLocalUserEnabled(userId: disabled.userId, enabled: false);
+    await store.createRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      scope: _scope,
+      recordId: 'recipient-eligibility-target',
+      values: const {'name': 'Eligibility target'},
+    );
+    final target = LocalRecordSharingTarget(
+      workspaceId: store.authenticatedLocalSession!.workspaceId,
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: 'recipient-eligibility-target',
+      scope: _scope,
+    );
+
+    final otherWorkspaceStore = await LocalExtensionStore.open(
+      factory: databaseFactoryFfiNoIsolate,
+      path: '${directory.path}${Platform.pathSeparator}foreign.sqlite3',
+      clock: () => now,
+      singleInstance: false,
+      enforceLocalIdentity: true,
+    );
+    late String foreignUserId;
+    late String foreignWorkspaceId;
+    try {
+      final foreignWorkspace = await otherWorkspaceStore.createLocalWorkspace(
+        workspaceName: 'Separate sharing workspace',
+        ownerDisplayName: 'Separate Owner',
+        username: 'separate-sharing-owner',
+        password: ownerPassword,
+      );
+      foreignWorkspaceId = foreignWorkspace.workspaceId;
+      final foreignUser = await otherWorkspaceStore.createLocalUser(
+        username: 'separate-workspace-user',
+        displayName: 'Separate Workspace User',
+        password: memberPassword,
+      );
+      foreignUserId = foreignUser.userId;
+    } finally {
+      otherWorkspaceStore.signOutLocalOwner();
+      await otherWorkspaceStore.close();
+    }
+    expect(foreignWorkspaceId, isNot(target.workspaceId));
+
+    for (final recipientId in [disabled.userId, foreignUserId]) {
+      await expectLater(
+        store.recordSharing.createGrant(
+          target: target,
+          recipientUserId: recipientId,
+          access: LocalRecordShareAccess.read,
+        ),
+        throwsA(isA<ExtensionStoreException>()),
+      );
+    }
+    expect(
+      await store.recordSharing.listActiveGrants(target),
+      isEmpty,
+      reason: 'Ineligible recipient attempts must not persist share rows.',
+    );
+  });
 }
