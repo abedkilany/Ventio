@@ -10,7 +10,8 @@
 - Preserved prior closure: `006a52e0cc86986131f19aea711e2ab03276b5d3`; retained unchanged.
 - Integrated source head before this report: `431690c427cf14c1dc67650a60c483fae5d90c4c`, tree `d9610b20d9be56cd36b487cdccdf683ad635460f`.
 - Initial published closure commit: `30e60661514e7fa8d58bd9241ccd4e25c91f8032`, tree `c449b3fdb1d9dfb3b5ddfc8a116da2afaf2cbceb`.
-- Work started at `2026-12-07 01:47:47 UTC` (`03:47:47` Beirut, UTC+02). Final manager stop: `2026-12-07 02:32:10 UTC` (`04:32:10` Beirut, UTC+02), elapsed wall time 44m23s. Agent wait time is not counted as active work.
+- Final closure update: `9f213253f9f523f736a34e7ff4946ec32dd64975`, tree `9309db728f14d7ab930006892f2500201499ab21`.
+- Work started at `2026-12-07 01:47:47 UTC` (`03:47:47` Beirut, UTC+02). Final manager stop: `2026-12-07 02:32:31 UTC` (`04:32:31` Beirut, UTC+02), elapsed wall time 44m44s. Agent wait time is not counted as active work.
 - Runtime/model identification was not exposed by the execution environment; recorded as unknown rather than inferred.
 - Publication: existing branch only, fast-forward push, no force push. Final source/report SHA and tree are the commit containing this report.
 
