@@ -69,6 +69,22 @@ void main() {
     );
   });
 
+  test('datetime periods reject naive timestamps before UTC normalization', () {
+    final definition = Stage094AnalyticsDefinition(
+      kind: Stage094AnalyticsKind.periodComparison,
+      columnField: 'occurredAt',
+      measureId: 'orders',
+      periods: const [
+        '2026-01-01T03:00:00',
+        '2026-01-02T00:00:00Z',
+      ],
+    );
+    expect(
+      () => definition.canonicalizedPeriods({'occurredAt': 'datetime'}),
+      throwsA(isA<ContractError>()),
+    );
+  });
+
   test('metadata rejects executable expressions and undeclared operands', () {
     expect(
       () => Stage094AnalyticsDefinition.fromJson({
