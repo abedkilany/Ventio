@@ -126,10 +126,12 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
   LocalRecordAttachmentService? _recordAttachments;
   String? _attachmentError;
   int _recordLoadGeneration = 0;
+  int _actionLabelGeneration = 0;
   bool _recordProjectionLoading = true;
   bool _authorizationInvalidated = false;
   bool _grantCleanupOnly = false;
   Object? _grantCleanupSessionToken;
+  int _historyAdmissionGeneration = 0;
   bool _historyOwnerAdmitted = false;
   List<Stage097MentionRecipient> _commentMentionRecipients = const [];
   List<Stage097MentionRecipient> _noteMentionRecipients = const [];
@@ -158,20 +160,38 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
   @override
   void didUpdateWidget(covariant DynamicRecordDetailsPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.store, widget.store)) {
+    final storeChanged = !identical(oldWidget.store, widget.store);
+    if (storeChanged) {
       oldWidget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
       widget.store.addAuthenticatedLocalSessionListener(_sessionListener);
     }
-    if (!identical(oldWidget.store, widget.store) ||
+    final routeContextChanged = storeChanged ||
         oldWidget.moduleId != widget.moduleId ||
+        oldWidget.definition.name != widget.definition.name ||
         oldWidget.scope.organizationId != widget.scope.organizationId ||
         oldWidget.scope.companyId != widget.scope.companyId ||
         oldWidget.scope.branchId != widget.scope.branchId ||
         !identical(
           oldWidget.store.authenticatedLocalSession,
           widget.store.authenticatedLocalSession,
-        )) {
+        );
+    if (routeContextChanged) {
       _clearNotificationDialog();
+      _actionLabels = const {};
+      _loadActionLabels();
+      if (storeChanged) {
+        final attachments = _recordAttachments;
+        _recordAttachments = null;
+        if (attachments != null) unawaited(attachments.close());
+        // A pending open captures the previous store. The next projection
+        // must be free to open an attachment service for the replacement.
+        _attachmentOpening = null;
+        _historyOwnerAdmitted = false;
+        _refreshHistoryOwnerAdmission();
+      }
+      _clearRecordProjection(widget.record, authorizationInvalidated: false);
+      _loadRecord();
+      return;
     }
     if (_sameRecordProjection(oldWidget.record, widget.record)) return;
 
@@ -179,10 +199,6 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     // the owner values visible while the store resolves the current session.
     _clearRecordProjection(widget.record, authorizationInvalidated: false);
     _loadRecord();
-    if (!identical(oldWidget.store, widget.store)) {
-      _historyOwnerAdmitted = false;
-      _refreshHistoryOwnerAdmission();
-    }
   }
 
   @override
@@ -202,7 +218,9 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
       _authorizationInvalidated = false;
       _recordProjectionLoading = true;
       _record = _withoutValues(_record);
+      _historyOwnerAdmitted = false;
     });
+    _refreshHistoryOwnerAdmission();
     _loadRecord();
   }
 
@@ -576,23 +594,41 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     DocumentLifecycleTransition transition,
   ) async {
     if (_lifecycleTransitionPending || _authorizationInvalidated) return;
+    final generation = _recordLoadGeneration;
+    final store = widget.store;
+    final session = store.authenticatedLocalSession;
+    final moduleId = widget.moduleId;
+    final docTypeName = widget.definition.name;
+    final recordId = _record.recordId;
+    final scope = widget.scope;
+    bool currentRoute() => mounted &&
+        identical(store, widget.store) &&
+        identical(session, widget.store.authenticatedLocalSession) &&
+        moduleId == widget.moduleId &&
+        docTypeName == widget.definition.name &&
+        recordId == widget.record.recordId &&
+        scope.organizationId == widget.scope.organizationId &&
+        scope.companyId == widget.scope.companyId &&
+        scope.branchId == widget.scope.branchId;
+    bool currentRequest() => currentRoute() &&
+        generation == _recordLoadGeneration;
     setState(() => _lifecycleTransitionPending = true);
     try {
-      final changed = await widget.store.transitionDocument(
-        moduleId: widget.moduleId,
-        docTypeName: widget.definition.name,
-        recordId: _record.recordId,
-        scope: widget.scope,
+      final changed = await store.transitionDocument(
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        recordId: recordId,
+        scope: scope,
         transitionId: transition.id,
         expectedRevision: _record.revision,
       );
-      if (!mounted) return;
+      if (!currentRequest()) return;
       setState(() => _record = changed);
       await _loadRecord();
     } on Object catch (error) {
-      if (!mounted) return;
+      if (!currentRequest()) return;
       await _loadRecord();
-      if (!mounted) return;
+      if (!currentRoute()) return;
       if (error is ExtensionStoreException &&
           const {
             'LOCAL_PERMISSION_DENIED',
@@ -628,32 +664,61 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(message)));
     } finally {
-      if (mounted) setState(() => _lifecycleTransitionPending = false);
+      if (currentRoute() && generation == _recordLoadGeneration) {
+        setState(() => _lifecycleTransitionPending = false);
+      }
     }
   }
 
   Future<void> _loadActionLabels() async {
-    if (widget.definition.actions.isEmpty) return;
+    final generation = ++_actionLabelGeneration;
+    final store = widget.store;
+    final moduleId = widget.moduleId;
+    bool currentRequest() => mounted &&
+        generation == _actionLabelGeneration &&
+        identical(store, widget.store) && moduleId == widget.moduleId;
+    if (widget.definition.actions.isEmpty) {
+      if (currentRequest()) setState(() => _actionLabels = const {});
+      return;
+    }
     try {
-      final bundle = await widget.store.readInstalledBundle(widget.moduleId);
-      if (!mounted) return;
+      final bundle = await store.readInstalledBundle(moduleId);
+      if (!currentRequest()) return;
       setState(() => _actionLabels = Map.unmodifiable(bundle.englishCatalog));
     } on Object {
-      if (mounted) setState(() => _actionLabels = const {});
+      if (currentRequest()) setState(() => _actionLabels = const {});
     }
   }
 
   Future<void> _invokeLocalAction(LocalUiActionDefinition action) async {
-    final dispatcher = LocalUiActionDispatcher(widget.store, widget.scope);
+    final generation = _recordLoadGeneration;
+    final store = widget.store;
+    final session = store.authenticatedLocalSession;
+    final moduleId = widget.moduleId;
+    final docTypeName = widget.definition.name;
+    final scope = widget.scope;
+    final record = _record;
+    bool currentAction() => mounted &&
+        generation == _recordLoadGeneration &&
+        identical(store, widget.store) &&
+        identical(session, widget.store.authenticatedLocalSession) &&
+        moduleId == widget.moduleId &&
+        docTypeName == widget.definition.name &&
+        scope.organizationId == widget.scope.organizationId &&
+        scope.companyId == widget.scope.companyId &&
+        scope.branchId == widget.scope.branchId &&
+        record.recordId == widget.record.recordId;
+
+    final dispatcher = LocalUiActionDispatcher(store, scope);
     try {
       await dispatcher.run<void>(
-        moduleId: widget.moduleId,
-        sourceDocType: widget.definition.name,
+        moduleId: moduleId,
+        sourceDocType: docTypeName,
         placement: 'recordDetails',
         action: action,
-        record: _record,
+        record: record,
         perform: (invocation) async {
-          if (!mounted || _authorizationInvalidated) {
+          if (!currentAction() || _authorizationInvalidated) {
             throw LocalUiActionDispatcher.unavailable;
           }
           switch (action.kind) {
@@ -661,11 +726,11 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
               await Navigator.of(context).push<void>(
                 MaterialPageRoute<void>(
                   builder: (context) => DynamicRecordGridPage(
-                    store: widget.store,
+                    store: store,
                     applicationService: _applications,
-                    moduleId: widget.moduleId,
+                    moduleId: moduleId,
                     definition: invocation.target,
-                    scope: widget.scope,
+                    scope: scope,
                   ),
                 ),
               );
@@ -678,16 +743,16 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
               final changed = await Navigator.of(context).push<bool>(
                 MaterialPageRoute<bool>(
                   builder: (context) => DynamicRecordFormPage(
-                    store: widget.store,
+                    store: store,
                     applicationService: _applications,
-                    moduleId: widget.moduleId,
+                    moduleId: moduleId,
                     definition: invocation.target,
-                    scope: widget.scope,
+                    scope: scope,
                     record: targetRecord,
                   ),
                 ),
               );
-              if (mounted) {
+              if (currentAction()) {
                 await _loadRecord();
                 if (changed == true && mounted && !_authorizationInvalidated) {
                   Navigator.pop(context, true);
@@ -716,17 +781,17 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
                   ],
                 ),
               );
-              if (confirmed != true || !mounted) return;
+              if (confirmed != true || !currentAction()) return;
               try {
                 await dispatcher.deleteConfirmed(
-                  moduleId: widget.moduleId,
-                  sourceDocType: widget.definition.name,
+                  moduleId: moduleId,
+                  sourceDocType: docTypeName,
                   placement: 'recordDetails',
                   action: action,
                   record: targetRecord,
                 );
               } on AttachmentCleanupPendingException {
-                if (mounted) {
+                if (currentAction()) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: VentioText(
@@ -736,7 +801,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
                   );
                 }
               }
-              if (mounted) Navigator.pop(context, true);
+              if (currentAction()) Navigator.pop(context, true);
               return;
             default:
               throw LocalUiActionDispatcher.unavailable;
@@ -744,7 +809,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         },
       );
     } on Object {
-      if (mounted) {
+      if (currentAction()) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(const SnackBar(content: Text('Action unavailable.')));
@@ -1628,7 +1693,29 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
   }
 
   Future<void> _deleteRecord() async {
-    if (_record.pendingCommandId != null) return;
+    final generation = _recordLoadGeneration;
+    final store = widget.store;
+    final session = store.authenticatedLocalSession;
+    final applicationService = _applications;
+    final moduleId = widget.moduleId;
+    final definition = widget.definition;
+    final scope = widget.scope;
+    final record = _record;
+    final queue = widget.queue;
+    final moduleVersion = widget.moduleVersion;
+    final hostProfile = widget.hostProfile;
+    bool currentAction() => mounted &&
+        generation == _recordLoadGeneration &&
+        identical(store, widget.store) &&
+        identical(session, widget.store.authenticatedLocalSession) &&
+        moduleId == widget.moduleId &&
+        definition.name == widget.definition.name &&
+        scope.organizationId == widget.scope.organizationId &&
+        scope.companyId == widget.scope.companyId &&
+        scope.branchId == widget.scope.branchId &&
+        record.recordId == widget.record.recordId;
+
+    if (record.pendingCommandId != null) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -1646,30 +1733,28 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         ],
       ),
     );
-    if (confirmed != true || !mounted) return;
+    if (confirmed != true || !currentAction()) return;
     try {
-      if (_record.hostRevision == null) {
-        final session = widget.store.authenticatedLocalSession;
+      if (record.hostRevision == null) {
         if (session != null) {
           final attachments =
               _recordAttachments ?? await _openRecordAttachments();
-          if (!mounted) return;
+          if (!currentAction()) return;
           await attachments.deleteLocalRecord(
-            record: _record,
-            scope: widget.scope,
+            record: record,
+            scope: scope,
           );
         } else {
-          await _applications.deleteLocalRecord(
-            moduleId: widget.moduleId,
-            docTypeName: widget.definition.name,
-            recordId: _record.recordId,
-            scope: widget.scope,
+          await applicationService.deleteLocalRecord(
+            moduleId: moduleId,
+            docTypeName: definition.name,
+            recordId: record.recordId,
+            scope: scope,
           );
         }
       } else {
-        final profile = widget.hostProfile;
-        final queue = widget.queue;
-        final version = widget.moduleVersion;
+        final profile = hostProfile;
+        final version = moduleVersion;
         final actor = profile?.actorId;
         final device = profile?.deviceId;
         if (profile == null ||
@@ -1688,26 +1773,26 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
           tenantId: profile.tenantId,
           companyId: profile.companyId,
           branchId: profile.branchId,
-          recordId: _record.recordId,
-          expectedRevision: _record.hostRevision!,
+          recordId: record.recordId,
+          expectedRevision: record.hostRevision!,
           actorId: actor,
           deviceId: device,
-          moduleId: widget.moduleId,
+          moduleId: moduleId,
           moduleVersion: version,
-          docType: widget.definition.name,
-          schemaVersion: widget.definition.schemaVersion,
+          docType: definition.name,
+          schemaVersion: definition.schemaVersion,
         );
         await queue.enqueue(command.envelope);
-        await widget.store.markRecordPending(
-          recordId: _record.recordId,
-          scope: widget.scope,
+        await store.markRecordPending(
+          recordId: record.recordId,
+          scope: scope,
           commandId: commandId,
           operation: 'delete',
         );
       }
-      if (mounted) Navigator.pop(context, true);
+      if (currentAction()) Navigator.pop(context, true);
     } on AttachmentCleanupPendingException {
-      if (mounted) {
+      if (currentAction()) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: VentioText('native.ui.local_the_record_was_deleted'),
@@ -1716,7 +1801,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         Navigator.pop(context, true);
       }
     } catch (_) {
-      if (mounted) {
+      if (currentAction()) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: VentioText('native.ui.delete_record_failed')),
         );
@@ -1725,13 +1810,19 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
   }
 
   Future<void> _openRevisionHistory() async {
+    final store = widget.store;
+    final session = store.authenticatedLocalSession;
     try {
-      await widget.store.requireLocalOwnerAuthority();
+      await store.requireLocalOwnerAuthority();
     } on Object {
-      if (mounted) setState(() => _historyOwnerAdmitted = false);
+      if (mounted && identical(store, widget.store) &&
+          identical(session, widget.store.authenticatedLocalSession)) {
+        setState(() => _historyOwnerAdmitted = false);
+      }
       return;
     }
-    if (!mounted) return;
+    if (!mounted || !identical(store, widget.store) ||
+        !identical(session, widget.store.authenticatedLocalSession)) return;
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (context) => DynamicRecordRevisionHistoryPage(
@@ -1745,14 +1836,21 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
   }
 
   Future<void> _refreshHistoryOwnerAdmission() async {
+    final generation = ++_historyAdmissionGeneration;
+    final store = widget.store;
+    final session = store.authenticatedLocalSession;
     var admitted = false;
     try {
-      await widget.store.requireLocalOwnerAuthority();
+      await store.requireLocalOwnerAuthority();
       admitted = true;
     } on Object {
       admitted = false;
     }
-    if (mounted && admitted != _historyOwnerAdmitted) {
+    if (mounted &&
+        generation == _historyAdmissionGeneration &&
+        identical(store, widget.store) &&
+        identical(session, widget.store.authenticatedLocalSession) &&
+        admitted != _historyOwnerAdmitted) {
       setState(() => _historyOwnerAdmitted = admitted);
     }
   }
