@@ -7,6 +7,7 @@ import '../records/local_record_models.dart';
 enum LocalReportMissedRunPolicy { skip, runOnce }
 
 const stage093ReportScheduleJobType = 'report.scheduled';
+const stage093DocumentsReportsProfile = 'documents_ventio_reports';
 
 /// Validated, data-only input for one scheduled report. The owner identity is
 /// deliberately absent: S079 binds it to the authenticated schedule owner and
@@ -26,7 +27,7 @@ final class Stage093ReportScheduleRequest {
         !_identifier.hasMatch(reportId) ||
         !_version.hasMatch(reportVersion) ||
         !{'csv', 'pdf'}.contains(outputFormat) ||
-        !_identifier.hasMatch(destinationProfileId) ||
+        destinationProfileId != stage093DocumentsReportsProfile ||
         filters.length > maximumFilters ||
         filters.keys.any((key) => !_identifier.hasMatch(key)) ||
         filters.values.any((value) => !_supportedFilterValue(value)) ||

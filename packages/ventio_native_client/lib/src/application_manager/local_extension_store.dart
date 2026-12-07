@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
@@ -62,6 +64,12 @@ import '../workflows/local_workflow_approval_repository.dart';
 import '../jobs/local_job_queue.dart';
 import '../jobs/local_workflow_transition_job_handler.dart';
 import '../jobs/stage079_local_schedule.dart';
+import '../application_runtime/stage093_report_schedule_policy.dart';
+import '../application_runtime/print_format_renderer.dart';
+import '../platform/applications/local_sample_report_service.dart';
+import '../platform/applications/stage089_report_csv_export_service.dart';
+import '../platform/applications/stage092_pdf_file_service.dart';
+import '../platform/applications/stage092_report_pdf_export.dart';
 import '../tasks/local_task_repository.dart';
 import '../tasks/local_task_models.dart';
 import '../tasks/local_task_target_access_adapter.dart';
@@ -144,6 +152,7 @@ const _updateRecoveryTable = localExtensionUpdateRecoveryTableName;
 const _customizationsTable = localCustomizationsTableName;
 const _printTemplateCatalogsTable = 'local_print_template_catalogs';
 const _stage081TaskHistorySyncTable = 'stage081_task_history_sync';
+const _stage093ReportEffectsTable = 'stage093_scheduled_report_effects';
 
 /// Read-only preview of a DocType schema change and its local data impact.
 class LocalPackageUpdatePreview {
@@ -552,8 +561,16 @@ class LocalExtensionStore
           )
         : null;
     if (enforceLocalIdentity) {
+      if (jobHandlers.containsKey(stage093ReportScheduleJobType)) {
+        throw ArgumentError.value(
+          jobHandlers.keys,
+          'jobHandlers',
+          'The scheduled report handler is registered by the local store.',
+        );
+      }
       final handlers = <String, LocalJobHandler>{
         ...jobHandlers,
+        stage093ReportScheduleJobType: _Stage093ReportQueueHandler(this),
         'workflow.transition': _Stage081ScheduledWorkflowNotificationHandler(
           handler: LocalWorkflowTransitionJobHandler(_workflowRepository!),
           notifications: _notifications,
@@ -732,6 +749,16 @@ class LocalExtensionStore
   /// queue. No operating-system or closed-app execution is installed.
   LocalScheduleService get schedules => _requireSchedules();
 
+  /// Typed S093 schedule authoring over the exact queue handlers registered
+  /// by this authenticated store. Only the built-in CSV/PDF producers are
+  /// accepted; raw paths and executable payloads are never exposed.
+  Stage093ScheduledReportService get reportSchedules =>
+      Stage093ScheduledReportService(
+        schedules: _requireSchedules(),
+        registeredJobTypes: _scheduleJobTypes,
+        registeredOutputFormats: const {'csv', 'pdf'},
+      );
+
   LocalScheduleService _requireSchedules() {
     _ensureOpen();
     final service = _schedules;
@@ -746,6 +773,61 @@ class LocalExtensionStore
 
   Set<String> get supportedLocalScheduleJobTypes =>
       Set.unmodifiable(_scheduleJobTypes);
+
+  Future<void> _recordScheduledReportEffectWithin(
+    Transaction transaction,
+    LocalDurableJob job,
+    String idempotencyKey,
+  ) async {
+    final occurrence = Stage093ReportScheduleRequest.fromJobPayload(job.payload);
+    if (job.jobType != stage093ReportScheduleJobType ||
+        occurrence.eventId != idempotencyKey ||
+        occurrence.request.destinationProfileId !=
+            stage093DocumentsReportsProfile) {
+      throw const LocalJobHandlerFailure('SCHEDULE_REPORT_INVALID');
+    }
+    final extension = await _getExtensionWithin(
+      transaction,
+      occurrence.request.moduleId,
+    );
+    if (extension == null || !extension.isInstalled ||
+        extension.state != ExtensionState.active ||
+        extension.version != occurrence.request.reportVersion) {
+      throw const LocalJobHandlerFailure('SCHEDULE_REPORT_UNAVAILABLE');
+    }
+    final payloadJson = canonicalJson(job.payload);
+    final hash = sha256.convert(utf8.encode(occurrence.eventId)).toString();
+    final outputName = 'scheduled-$hash.${occurrence.request.outputFormat}';
+    final now = _clock().toUtc().toIso8601String();
+    await transaction.insert(
+      _stage093ReportEffectsTable,
+      {
+        'workspace_id': job.workspaceId,
+        'event_id': occurrence.eventId,
+        'schedule_id': occurrence.scheduleId,
+        'execution_user_id': job.executionUserId,
+        'payload_json': payloadJson,
+        'state': 'PENDING',
+        'output_name': outputName,
+        'created_at_utc': now,
+        'updated_at_utc': now,
+      },
+      conflictAlgorithm: ConflictAlgorithm.ignore,
+    );
+    final rows = await transaction.query(
+      _stage093ReportEffectsTable,
+      where: 'workspace_id = ? AND event_id = ?',
+      whereArgs: [job.workspaceId, occurrence.eventId],
+      limit: 1,
+    );
+    if (rows.length != 1 ||
+        rows.single['schedule_id'] != occurrence.scheduleId ||
+        rows.single['execution_user_id'] != job.executionUserId ||
+        rows.single['payload_json'] != payloadJson ||
+        rows.single['output_name'] != outputName) {
+      throw const LocalJobHandlerFailure('SCHEDULE_OCCURRENCE_CONFLICT');
+    }
+  }
 
   /// Enqueues due schedules and runs a bounded number of durable jobs only
   /// while the caller explicitly dispatches from the foreground.
@@ -769,8 +851,407 @@ class LocalExtensionStore
       throw const LocalJobAuthorizationDenied();
     }
     if (canContinue != null && !canContinue()) return const [];
-    return runLocalJobsForeground(maxJobs: maxJobs, canContinue: canContinue);
+    final results = await runLocalJobsForeground(
+      maxJobs: maxJobs,
+      canContinue: canContinue,
+    );
+    await _processPendingScheduledReportEffects(
+      limit: maxJobs,
+      expectedSession: session,
+      canContinue: canContinue,
+    );
+    return results;
   }
+
+  Future<void> _processPendingScheduledReportEffects({
+    required int limit,
+    required LocalWorkspaceSession expectedSession,
+    bool Function()? canContinue,
+  }) async {
+    if (limit < 1 || limit > 20) throw ArgumentError.value(limit, 'limit');
+    if (!identical(expectedSession, _identity.authenticatedLocalSession)) {
+      throw const LocalJobAuthorizationDenied();
+    }
+    final rows = await _transactions.withDatabaseExecutor((executor) =>
+      executor.query(
+        _stage093ReportEffectsTable,
+        where: 'workspace_id = ? AND execution_user_id = ? AND state IN (?, ?)',
+        whereArgs: [expectedSession.workspaceId, expectedSession.userId,
+          'PENDING', 'PUBLISHING'],
+        orderBy: 'created_at_utc ASC, event_id ASC',
+        limit: limit,
+      ),
+    );
+    for (final row in rows) {
+      if (canContinue != null && !canContinue()) return;
+      if (!identical(expectedSession, _identity.authenticatedLocalSession)) {
+        throw const LocalJobAuthorizationDenied();
+      }
+      try {
+        await _publishScheduledReportEffect(row, expectedSession);
+      } on Object catch (error) {
+        final code = switch (error) {
+          ExtensionStoreException() => error.code,
+          LocalJobHandlerFailure() => error.code,
+          ContractError() => error.code,
+          LocalReportCsvExportFailure() => 'SCHEDULE_REPORT_OUTPUT_FAILED',
+          _ => 'SCHEDULE_REPORT_FAILED',
+        };
+        await _setScheduledReportEffectState(
+          workspaceId: expectedSession.workspaceId,
+          userId: expectedSession.userId,
+          eventId: row['event_id']! as String,
+          state: 'FAILED',
+          errorCode: _safeScheduledReportError(code),
+        );
+      }
+    }
+  }
+
+  Future<void> _publishScheduledReportEffect(
+    Map<String, Object?> effect,
+    LocalWorkspaceSession expectedSession,
+  ) async {
+    final eventId = effect['event_id']! as String;
+    final state = effect['state']! as String;
+    final payload = jsonDecode(effect['payload_json']! as String);
+    if (payload is! Map || payload.keys.any((key) => key is! String)) {
+      throw const LocalJobHandlerFailure('SCHEDULE_REPORT_INVALID');
+    }
+    final occurrence = Stage093ReportScheduleRequest.fromJobPayload(
+      Map<String, Object?>.from(payload),
+    );
+    if (occurrence.eventId != eventId ||
+        occurrence.scheduleId != effect['schedule_id'] ||
+        occurrence.request.destinationProfileId != stage093DocumentsReportsProfile) {
+      throw const LocalJobHandlerFailure('SCHEDULE_REPORT_INVALID');
+    }
+    final initial = await _loadScheduledReportSnapshot(
+      occurrence.request,
+      expectedSession,
+    );
+    final target = await _scheduledReportTarget(
+      effect['output_name']! as String,
+      occurrence.request.outputFormat,
+    );
+    final existingType = await FileSystemEntity.type(
+      target.path,
+      followLinks: false,
+    );
+    final priorHash = effect['output_sha256'] as String?;
+    if (state == 'PUBLISHING' && existingType == FileSystemEntityType.file) {
+      if (priorHash == null || await _fileSha256(target) != priorHash) {
+        throw const LocalJobHandlerFailure('SCHEDULE_REPORT_OUTPUT_CONFLICT');
+      }
+      await _setScheduledReportEffectState(
+        workspaceId: expectedSession.workspaceId,
+        userId: expectedSession.userId,
+        eventId: eventId,
+        state: 'COMPLETED',
+        outputSha256: priorHash,
+      );
+      await _pruneScheduledReportOutputs(
+        scheduleId: occurrence.scheduleId,
+        keepAfter: _clock().toUtc().subtract(
+          Duration(days: occurrence.request.retentionDays),
+        ),
+        expectedSession: expectedSession,
+      );
+      return;
+    }
+    if (existingType != FileSystemEntityType.notFound) {
+      throw const LocalJobHandlerFailure('SCHEDULE_REPORT_OUTPUT_CONFLICT');
+    }
+    final bytes = await _scheduledReportBytes(initial, occurrence.request.outputFormat);
+    final digest = sha256.convert(bytes).toString();
+    if (state == 'PUBLISHING' && priorHash != digest) {
+      throw const LocalJobHandlerFailure('SCHEDULE_REPORT_SOURCE_CHANGED');
+    }
+    if (state == 'PENDING') {
+      await _setScheduledReportEffectState(
+        workspaceId: expectedSession.workspaceId,
+        userId: expectedSession.userId,
+        eventId: eventId,
+        state: 'PUBLISHING',
+        outputSha256: digest,
+      );
+    }
+    Future<_Stage093ScheduledReportSnapshot> readAuthorizedSnapshot() async {
+      final current = await _loadScheduledReportSnapshot(
+        occurrence.request,
+        expectedSession,
+      );
+      if (!initial.context.sameAs(current.context) ||
+          _scheduledReportContentIdentity(initial.result) !=
+              _scheduledReportContentIdentity(current.result) ||
+          sha256.convert(await _scheduledReportBytes(
+            current,
+            occurrence.request.outputFormat,
+          )).toString() != digest) {
+        throw const LocalReportCsvExportContextChanged();
+      }
+      return current;
+    }
+    if (occurrence.request.outputFormat == 'csv') {
+      await const LocalReportCsvExportWorkflow().export(
+        initialContext: initial.context,
+        readCurrentContext: () async =>
+            (await readAuthorizedSnapshot()).context,
+        pickDestination: () async => target,
+        loadAuthorizedResult: () async =>
+            (await readAuthorizedSnapshot()).result,
+        columns: initial.columns,
+      );
+    } else {
+      await const Stage092PdfFileService().publish(
+        pdfBytes: Uint8List.fromList(bytes),
+        destination: target,
+        authorizeBeforePublish: () async {
+          await readAuthorizedSnapshot();
+        },
+      );
+    }
+    if (!identical(expectedSession, _identity.authenticatedLocalSession)) {
+      throw const LocalJobAuthorizationDenied();
+    }
+    await _setScheduledReportEffectState(
+      workspaceId: expectedSession.workspaceId,
+      userId: expectedSession.userId,
+      eventId: eventId,
+      state: 'COMPLETED',
+      outputSha256: digest,
+    );
+    await _pruneScheduledReportOutputs(
+      scheduleId: occurrence.scheduleId,
+      keepAfter: _clock().toUtc().subtract(
+        Duration(days: occurrence.request.retentionDays),
+      ),
+      expectedSession: expectedSession,
+    );
+  }
+
+  Future<_Stage093ScheduledReportSnapshot> _loadScheduledReportSnapshot(
+    Stage093ReportScheduleRequest request,
+    LocalWorkspaceSession expectedSession,
+  ) async {
+    if (!identical(expectedSession, _identity.authenticatedLocalSession)) {
+      throw const LocalJobAuthorizationDenied();
+    }
+    final extension = await getExtension(request.moduleId);
+    if (extension == null || !extension.isInstalled ||
+        extension.state != ExtensionState.active ||
+        extension.version != request.reportVersion) {
+      throw const LocalJobHandlerFailure('SCHEDULE_REPORT_UNAVAILABLE');
+    }
+    final bundle = await readInstalledBundle(request.moduleId);
+    if (bundle.moduleId != request.moduleId ||
+        bundle.version != request.reportVersion) {
+      throw const LocalJobHandlerFailure('SCHEDULE_REPORT_UNAVAILABLE');
+    }
+    final reports = bundle.reports.where((value) => value.id == request.reportId);
+    if (reports.length != 1) {
+      throw const LocalJobHandlerFailure('SCHEDULE_REPORT_UNAVAILABLE');
+    }
+    final report = reports.single;
+    final result = await LocalSampleReportService(this).run(
+      moduleId: request.moduleId,
+      reportId: request.reportId,
+      scope: request.scope,
+      filters: request.filters,
+    );
+    if (!identical(expectedSession, _identity.authenticatedLocalSession) ||
+        result.packageVersion != request.reportVersion) {
+      throw const LocalJobAuthorizationDenied();
+    }
+    final docTypes = bundle.docTypes.where((type) => type.name == report.docType);
+    if (docTypes.length != 1) {
+      throw const LocalJobHandlerFailure('SCHEDULE_REPORT_UNAVAILABLE');
+    }
+    final fieldLabels = {
+      for (final field in docTypes.single.fields) field.name: field.label,
+    };
+    final columns = report.reportType == 'detail'
+        ? [for (final field in report.detailFields)
+            LocalReportCsvColumn.detailField(
+              fieldName: field,
+              label: fieldLabels[field] ?? field,
+            )]
+        : [
+            if (report.groupBy != null)
+              LocalReportCsvColumn.groupKey(
+                label: fieldLabels[report.groupBy] ?? report.groupBy!,
+              ),
+            for (final aggregate in report.aggregates)
+              LocalReportCsvColumn.aggregate(
+                aggregateId: aggregate.id,
+                label: aggregate.label,
+              ),
+          ];
+    if (columns.isEmpty) {
+      throw const LocalJobHandlerFailure('SCHEDULE_REPORT_UNAVAILABLE');
+    }
+    final context = LocalReportCsvExportContext(
+      sessionIdentity: expectedSession,
+      moduleId: request.moduleId,
+      scopeIdentity: canonicalJson({
+        'organizationId': request.scope.organizationId,
+        'companyId': request.scope.companyId,
+        'branchId': request.scope.branchId,
+      }),
+      packageVersion: request.reportVersion,
+      reportId: request.reportId,
+      reportMetadataIdentity: canonicalJson(report.toJson()),
+      resolvedFilters: result.appliedFilters,
+    );
+    return _Stage093ScheduledReportSnapshot(
+      result: result,
+      context: context,
+      columns: columns,
+      title: report.label,
+    );
+  }
+
+  Future<Uint8List> _scheduledReportBytes(
+    _Stage093ScheduledReportSnapshot snapshot,
+    String format,
+  ) async => format == 'csv'
+      ? const LocalReportCsvExportService().serialize(
+          snapshot.result,
+          columns: snapshot.columns,
+        )
+      : Uint8List.fromList(await buildAuthorizedReportPdf(
+          title: snapshot.title,
+          result: snapshot.result,
+          columns: snapshot.columns,
+        ));
+
+  Future<File> _scheduledReportTarget(String outputName, String format) async {
+    if (!RegExp(r'^scheduled-[a-f0-9]{64}\.(csv|pdf)$').hasMatch(outputName) ||
+        !outputName.endsWith('.$format')) {
+      throw const LocalJobHandlerFailure('SCHEDULE_REPORT_INVALID');
+    }
+    final documents = await getApplicationDocumentsDirectory();
+    if (await FileSystemEntity.type(documents.path, followLinks: false) !=
+        FileSystemEntityType.directory) {
+      throw const LocalJobHandlerFailure('SCHEDULE_REPORT_DESTINATION_UNAVAILABLE');
+    }
+    var root = Directory(await documents.resolveSymbolicLinks());
+    for (final segment in const ['Ventio', 'Reports']) {
+      final next = Directory(p.join(root.path, segment));
+      var kind = await FileSystemEntity.type(next.path, followLinks: false);
+      if (kind == FileSystemEntityType.notFound) {
+        await next.create();
+        kind = await FileSystemEntity.type(next.path, followLinks: false);
+      }
+      if (kind != FileSystemEntityType.directory ||
+          p.normalize(p.absolute(await next.resolveSymbolicLinks())) !=
+              p.normalize(p.absolute(next.path))) {
+        throw const LocalJobHandlerFailure('SCHEDULE_REPORT_DESTINATION_UNAVAILABLE');
+      }
+      root = next;
+    }
+    return File(p.join(root.path, outputName));
+  }
+
+  Future<String> _fileSha256(File file) async =>
+      sha256.convert(await file.readAsBytes()).toString();
+
+  Future<void> _setScheduledReportEffectState({
+    required String workspaceId,
+    required String userId,
+    required String eventId,
+    required String state,
+    String? outputSha256,
+    String? errorCode,
+  }) async {
+    final session = _identity.authenticatedLocalSession;
+    if (session == null || session.workspaceId != workspaceId ||
+        session.userId != userId) {
+      throw const LocalJobAuthorizationDenied();
+    }
+    await _transactions.runRetryingWrite((transaction) async {
+      if (!identical(session, _identity.authenticatedLocalSession)) {
+        throw const LocalJobAuthorizationDenied();
+      }
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.records.read',
+      );
+      final changed = await transaction.update(
+        _stage093ReportEffectsTable,
+        {
+          'state': state,
+          if (outputSha256 != null) 'output_sha256': outputSha256,
+          'last_error_code': errorCode,
+          'updated_at_utc': _clock().toUtc().toIso8601String(),
+        },
+        where: 'workspace_id = ? AND execution_user_id = ? AND event_id = ?',
+        whereArgs: [workspaceId, userId, eventId],
+      );
+      if (changed != 1) {
+        throw const LocalJobHandlerFailure('SCHEDULE_REPORT_UNAVAILABLE');
+      }
+    });
+  }
+
+  Future<void> _pruneScheduledReportOutputs({
+    required String scheduleId,
+    required DateTime keepAfter,
+    required LocalWorkspaceSession expectedSession,
+  }) async {
+    if (!identical(expectedSession, _identity.authenticatedLocalSession)) {
+      throw const LocalJobAuthorizationDenied();
+    }
+    final rows = await _transactions.withDatabaseExecutor((executor) =>
+      executor.query(
+        _stage093ReportEffectsTable,
+        where: 'workspace_id = ? AND execution_user_id = ? AND schedule_id = ? AND state = ? AND created_at_utc < ?',
+        whereArgs: [expectedSession.workspaceId, expectedSession.userId,
+          scheduleId, 'COMPLETED', keepAfter.toIso8601String()],
+      ),
+    );
+    final target = await _scheduledReportTargetDirectory();
+    for (final row in rows) {
+      final name = row['output_name'];
+      final digest = row['output_sha256'];
+      if (name is! String || digest is! String ||
+          !RegExp(r'^scheduled-[a-f0-9]{64}\.(csv|pdf)$').hasMatch(name)) {
+        continue;
+      }
+      final file = File(p.join(target.path, name));
+      if (await FileSystemEntity.type(file.path, followLinks: false) ==
+              FileSystemEntityType.file &&
+          await _fileSha256(file) == digest) {
+        await file.delete();
+      }
+    }
+  }
+
+  Future<Directory> _scheduledReportTargetDirectory() async {
+    final sample = await _scheduledReportTarget(
+      'scheduled-${List<String>.filled(64, '0').join()}.csv',
+      'csv',
+    );
+    return sample.parent;
+  }
+
+  static String _scheduledReportContentIdentity(LocalSampleReportResult result) =>
+      canonicalJson({
+        'rows': result.rows.map((row) => {
+          'recordId': row.recordId,
+          'values': row.values,
+        }).toList(growable: false),
+        'groups': result.groups.map((group) => {
+          'key': group.key,
+          'aggregates': group.aggregates,
+        }).toList(growable: false),
+        'filters': result.appliedFilters,
+      });
+
+  static String _safeScheduledReportError(String code) =>
+      RegExp(r'^[A-Z][A-Z0-9_]{1,63}$').hasMatch(code)
+          ? code
+          : 'SCHEDULE_REPORT_FAILED';
 
   /// Shared read boundary for reports and print preview. No caller can supply
   /// a session or transaction; identity is pinned before acquisition and
@@ -2638,6 +3119,29 @@ class LocalExtensionStore
       await createWorkflowTables(transaction);
       await LocalJobQueue.createTable(transaction);
       await LocalScheduleService.createTable(transaction);
+      await transaction.execute('''
+        CREATE TABLE IF NOT EXISTS $_stage093ReportEffectsTable (
+          workspace_id TEXT NOT NULL,
+          event_id TEXT NOT NULL,
+          schedule_id TEXT NOT NULL,
+          execution_user_id TEXT NOT NULL,
+          payload_json TEXT NOT NULL CHECK(length(payload_json) <= $localScheduleMaxPayloadBytes),
+          state TEXT NOT NULL CHECK(state IN ('PENDING', 'PUBLISHING', 'COMPLETED', 'FAILED')),
+          output_name TEXT NOT NULL,
+          output_sha256 TEXT,
+          last_error_code TEXT,
+          created_at_utc TEXT NOT NULL,
+          updated_at_utc TEXT NOT NULL,
+          PRIMARY KEY (workspace_id, event_id),
+          FOREIGN KEY (schedule_id) REFERENCES $localSchedulesTableName(schedule_id)
+            ON DELETE RESTRICT,
+          CHECK(output_sha256 IS NULL OR length(output_sha256) = 64)
+        )
+      ''');
+      await transaction.execute('''
+        CREATE INDEX IF NOT EXISTS stage093_report_effects_owner_pending_idx
+        ON $_stage093ReportEffectsTable(workspace_id, execution_user_id, state, created_at_utc)
+      ''');
       await LocalTaskRepository.createTables(transaction);
       await LocalRecordCommentRepository.createSchema(transaction);
       await Stage096InternalNoteRepository.createSchema(transaction);
@@ -7216,6 +7720,37 @@ extension LocalExtensionStoreInternalGridFieldChoices on LocalExtensionStore {
       return const <String>{};
     }
   }
+}
+
+final class _Stage093ScheduledReportSnapshot {
+  const _Stage093ScheduledReportSnapshot({
+    required this.result,
+    required this.context,
+    required this.columns,
+    required this.title,
+  });
+
+  final LocalSampleReportResult result;
+  final LocalReportCsvExportContext context;
+  final List<LocalReportCsvColumn> columns;
+  final String title;
+}
+
+final class _Stage093ReportQueueHandler implements LocalJobHandler {
+  const _Stage093ReportQueueHandler(this._store);
+
+  final LocalExtensionStore _store;
+
+  @override
+  Future<void> executeWithin(
+    Transaction transaction,
+    LocalDurableJob job, {
+    required String idempotencyKey,
+  }) => _store._recordScheduledReportEffectWithin(
+    transaction,
+    job,
+    idempotencyKey,
+  );
 }
 
 final class _LocalCurrencyAuthorizationAdapter
