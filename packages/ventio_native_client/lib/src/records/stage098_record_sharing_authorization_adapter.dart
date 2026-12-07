@@ -58,8 +58,9 @@ final class Stage098LocalRecordSharingAuthorizationAdapter
   Future<void> requireGrantAuthority(
     DatabaseExecutor executor,
     LocalRecordSharingTarget target,
-    String actorUserId,
-  ) async {
+    String actorUserId, {
+    LocalRecordShareAccess requestedAccess = LocalRecordShareAccess.read,
+  }) async {
     final session = _identity.authenticatedLocalSession;
     if (session == null || session.workspaceId != target.workspaceId ||
         session.userId != actorUserId) throw _denied();
@@ -73,9 +74,10 @@ final class Stage098LocalRecordSharingAuthorizationAdapter
     if (workspace.isEmpty || workspace.single['owner_user_id'] != actorUserId) {
       throw _denied();
     }
-    await _identity.requireLocalPermissionWithin(
-      executor, 'platform.records.read',
-    );
+    await _identity.requireLocalPermissionWithin(executor,
+      requestedAccess == LocalRecordShareAccess.write
+          ? 'platform.records.update'
+          : 'platform.records.read');
     final definition = DocTypeDefinition.fromJson(await _schema.loadActiveDocType(
       executor, target.moduleId, target.docTypeName,
     ));
@@ -102,6 +104,17 @@ final class Stage098LocalRecordSharingAuthorizationAdapter
       operation: 'read',
       values: record.values,
     );
+    if (requestedAccess == LocalRecordShareAccess.write) {
+      if (record.documentStatus != 0) throw _denied();
+      _schema.requireOperation(definition, 'update');
+      await _rowPermissions.requireRowAccess(
+        executor,
+        moduleId: target.moduleId,
+        docTypeName: target.docTypeName,
+        operation: 'update',
+        values: record.values,
+      );
+    }
   }
 
   @override
@@ -169,24 +182,32 @@ final class Stage098LocalRecordSharingAuthorizationAdapter
     String? recipientRoleId,
   }) async {
     final session = _identity.authenticatedLocalSession;
-    if (session == null ||
-        session.workspaceId != target.workspaceId ||
+    if (session == null || session.workspaceId != target.workspaceId ||
         session.userId != userId ||
-        operation != 'read' ||
+        (operation != 'read' && operation != 'write') ||
         (grantAccess != LocalRecordShareAccess.read &&
-            grantAccess != LocalRecordShareAccess.write)) {
+            grantAccess != LocalRecordShareAccess.write) ||
+        (operation == 'write' && grantAccess != LocalRecordShareAccess.write)) {
       return false;
     }
-    if (executor is! Transaction) return false;
-    // This is intentionally non-expanding: grants become effective only after
-    // the canonical repositories can distinguish absent ALLOW from explicit
-    // DENY and re-run field, state, and row checks for a share.
+    final permission = operation == 'read'
+        ? 'platform.records.read'
+        : 'platform.records.update';
+    await _identity.requireLocalPermissionWithin(executor, permission);
+    final definition = DocTypeDefinition.fromJson(await _schema.loadActiveDocType(
+      executor, target.moduleId, target.docTypeName,
+    ));
+    _schema.requireOperation(definition, operation);
+    // The canonical read path still applies active local state, exact scope,
+    // field projection and explicit DENY policy. Only the absent matching
+    // ALLOW check is deferred to the grant resolver.
     return _records.canReadTargetWithin(
       executor,
       moduleId: target.moduleId,
       docTypeName: target.docTypeName,
       recordId: target.recordId,
       scope: target.scope,
+      allowWithoutMatchingRowPolicy: true,
     );
   }
 

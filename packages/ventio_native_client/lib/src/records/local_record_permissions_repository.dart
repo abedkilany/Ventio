@@ -146,6 +146,29 @@ class LocalRecordPermissionsRepository {
     required Map<String, dynamic> values,
     required Set<String> unknownFields,
   }) async {
+    if (!await rowAccessAllowsShareWithUnknownFields(
+      executor,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      operation: operation,
+      values: values,
+      unknownFields: unknownFields,
+    )) {
+      throw _denied();
+    }
+  }
+
+  /// Returns false only when valid assigned-role policies contain no matching
+  /// ALLOW. Explicit DENY, malformed policies and incomplete identity context
+  /// still throw a generic denial so a grant cannot override them.
+  Future<bool> rowAccessAllowsShareWithUnknownFields(
+    DatabaseExecutor executor, {
+    required String moduleId,
+    required String docTypeName,
+    required String operation,
+    required Map<String, dynamic> values,
+    required Set<String> unknownFields,
+  }) async {
     if (!operations.contains(operation)) throw _denied();
     final session = _identity.authenticatedLocalSession;
     if (session == null) throw _denied();
@@ -157,7 +180,7 @@ class LocalRecordPermissionsRepository {
       limit: 1,
     );
     if (workspaceRows.isEmpty) throw _denied();
-    if (workspaceRows.single['owner_user_id'] == session.userId) return;
+    if (workspaceRows.single['owner_user_id'] == session.userId) return true;
 
     final assignments = await executor.query(
       localRoleAssignmentsTableName,
@@ -165,12 +188,12 @@ class LocalRecordPermissionsRepository {
       where: 'workspace_id = ? AND user_id = ?',
       whereArgs: [session.workspaceId, session.userId],
     );
-    if (assignments.isEmpty) throw _denied();
+    if (assignments.isEmpty) return false;
     final roleIds = assignments
         .map((row) => row['role_id'])
         .whereType<String>()
         .toSet();
-    if (roleIds.isEmpty) throw _denied();
+    if (roleIds.isEmpty) return false;
     final policies = await executor.query(
       localRecordPoliciesTableName,
       columns: const ['role_id', 'policy_json'],
@@ -178,7 +201,6 @@ class LocalRecordPermissionsRepository {
         AND operation = ?''',
       whereArgs: [session.workspaceId, moduleId, docTypeName, operation],
     );
-    if (policies.isEmpty) throw _denied();
     final definition = DocTypeDefinition.fromJson(
       await _schema.loadActiveDocType(executor, moduleId, docTypeName),
     );
@@ -222,7 +244,7 @@ class LocalRecordPermissionsRepository {
         throw _denied();
       }
     }
-    if (!allowed) throw _denied();
+    return allowed;
   }
 
   static void _validateKeys({

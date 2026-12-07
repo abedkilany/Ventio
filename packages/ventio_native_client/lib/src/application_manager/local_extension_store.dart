@@ -503,6 +503,9 @@ class LocalExtensionStore
       clock: clock,
       idGenerator: _identity.newLocalIdentityId,
     );
+    if (enforceLocalIdentity) {
+      recordRepository.attachSharingRepository(_recordSharing);
+    }
     _tasks = enforceLocalIdentity
         ? LocalTaskRepository(
             transactions: _transactions,
@@ -773,6 +776,13 @@ class LocalExtensionStore
         registeredJobTypes: _scheduleJobTypes,
         registeredOutputFormats: const {'csv', 'pdf'},
       );
+
+  /// Owner-authorized lifecycle for workspace-local record share grants.
+  /// Each repository call rechecks the current local session and target.
+  LocalRecordSharingRepository get recordSharing {
+    _ensureOpen();
+    return _recordSharing;
+  }
 
   LocalScheduleService _requireSchedules() {
     _ensureOpen();

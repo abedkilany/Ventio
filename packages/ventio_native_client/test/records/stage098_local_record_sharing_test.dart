@@ -55,6 +55,7 @@ class _SharingAuthorization implements LocalRecordSharingAuthorizationPort {
   final Set<String> eligibleRoles = {'reviewers'};
   final Map<String, Set<String>> rolesByUser = {'member': {'reviewers'}};
   final Set<String> blockedTargets = {};
+  final List<LocalRecordShareAccess> requestedGrantAccesses = [];
   bool mayManageShares = true;
 
   @override
@@ -74,8 +75,10 @@ class _SharingAuthorization implements LocalRecordSharingAuthorizationPort {
   Future<void> requireGrantAuthority(
     DatabaseExecutor executor,
     LocalRecordSharingTarget target,
-    String actorUserId,
+    String actorUserId, {
+    LocalRecordShareAccess requestedAccess = LocalRecordShareAccess.read,
   ) async {
+    requestedGrantAccesses.add(requestedAccess);
     if (!mayManageShares || actorUserId != 'owner') {
       throw StateError('Share management is not authorized.');
     }
@@ -200,6 +203,8 @@ void main() {
       recipientUserId: 'member',
       access: LocalRecordShareAccess.write,
     );
+    expect(authorization.requestedGrantAccesses.last,
+        LocalRecordShareAccess.write);
     authorization.actor = 'member';
     authorization.blockedTargets.add(_target.recordId);
     expect(

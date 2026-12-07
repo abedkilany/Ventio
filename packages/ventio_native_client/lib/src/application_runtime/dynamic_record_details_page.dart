@@ -20,8 +20,10 @@ import '../platform/applications/local_ui_action_dispatcher.dart';
 import '../platform/applications/stage092_pdf_file_service.dart';
 import '../platform/attachments/local_record_attachment_service.dart';
 import '../platform/attachments/local_record_attachments_panel.dart';
+import '../records/stage098_local_record_sharing.dart';
 import 'local_record_comments_panel.dart';
 import 'stage096_internal_notes_panel.dart';
+import 'stage098_record_sharing_panel.dart';
 import 'stage091_optional_template_state.dart';
 import '../platform/localization/app_localization.dart';
 import 'dynamic_record_conflict_page.dart';
@@ -2289,6 +2291,23 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
                         target: commentTarget,
                         commentId: commentId,
                       ),
+                ),
+              if (commentSession != null &&
+                  record.authorityState == 'LOCAL_ONLY' &&
+                  record.pendingCommandId == null &&
+                  !record.isDeleted)
+                Stage098LocalRecordSharingSurface(
+                  key: ValueKey(
+                    'record-sharing-${identityHashCode(commentSession)}-${commentSession.workspaceId}-${record.moduleId}-${record.docTypeName}-${record.recordId}-${widget.scope.organizationId}-${widget.scope.companyId}-${widget.scope.branchId}',
+                  ),
+                  store: widget.store,
+                  target: LocalRecordSharingTarget(
+                    workspaceId: commentSession.workspaceId,
+                    moduleId: record.moduleId,
+                    docTypeName: record.docTypeName,
+                    recordId: record.recordId,
+                    scope: widget.scope,
+                  ),
                 ),
             ],
           ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../application_manager/local_extension_store.dart';
+import '../records/local_record_models.dart';
 import '../records/stage098_local_record_sharing.dart';
 
 /// A recipient returned by the authenticated local identity/role lookup.
@@ -203,4 +205,151 @@ class _Stage098RecordSharingPanelState
       ],
     );
   }
+}
+
+/// Store-backed panel mounted on the authenticated local record details page.
+/// Identity enumeration is attempted only after the target-grant lookup has
+/// passed the repository's current grant-management authorization.
+class Stage098LocalRecordSharingSurface extends StatefulWidget {
+  const Stage098LocalRecordSharingSurface({
+    required this.store,
+    required this.target,
+    super.key,
+  });
+
+  final LocalExtensionStore store;
+  final LocalRecordSharingTarget target;
+
+  @override
+  State<Stage098LocalRecordSharingSurface> createState() =>
+      _Stage098LocalRecordSharingSurfaceState();
+}
+
+class _Stage098LocalRecordSharingSurfaceState
+    extends State<Stage098LocalRecordSharingSurface> {
+  late Future<({
+    List<Stage098ShareRecipientChoice> recipients,
+    List<LocalRecordSharingGrant> grants,
+    Map<String, String> labels,
+  })> _load;
+
+  @override
+  void initState() {
+    super.initState();
+    _load = _read();
+  }
+
+  @override
+  void didUpdateWidget(covariant Stage098LocalRecordSharingSurface oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.store != widget.store ||
+        oldWidget.target.workspaceId != widget.target.workspaceId ||
+        oldWidget.target.moduleId != widget.target.moduleId ||
+        oldWidget.target.docTypeName != widget.target.docTypeName ||
+        oldWidget.target.recordId != widget.target.recordId ||
+        oldWidget.target.scope.organizationId != widget.target.scope.organizationId ||
+        oldWidget.target.scope.companyId != widget.target.scope.companyId ||
+        oldWidget.target.scope.branchId != widget.target.scope.branchId) {
+      _load = _read();
+    }
+  }
+
+  Future<({
+    List<Stage098ShareRecipientChoice> recipients,
+    List<LocalRecordSharingGrant> grants,
+    Map<String, String> labels,
+  })> _read() async {
+    final grants = await widget.store.recordSharing.listActiveGrants(widget.target);
+    final session = widget.store.authenticatedLocalSession;
+    if (session == null || session.workspaceId != widget.target.workspaceId) {
+      throw StateError('The local sharing session changed.');
+    }
+    final users = await widget.store.listLocalUsers();
+    final roles = await widget.store.listLocalRoles();
+    final recipients = <Stage098ShareRecipientChoice>[
+      for (final user in users)
+        if (user.isEnabled && user.userId != session.userId)
+          Stage098ShareRecipientChoice(
+            kind: LocalRecordShareRecipientKind.user,
+            id: user.userId,
+            label: user.displayName,
+          ),
+      for (final role in roles)
+        if (!role.isReserved && role.name.trim().isNotEmpty)
+          Stage098ShareRecipientChoice(
+            kind: LocalRecordShareRecipientKind.role,
+            id: role.roleId,
+            label: 'Role · ${role.name}',
+          ),
+    ];
+    return (
+      recipients: List.unmodifiable(recipients),
+      grants: grants,
+      labels: Map.unmodifiable({
+        for (final user in users)
+          '${LocalRecordShareRecipientKind.user.name}:${user.userId}': user.displayName,
+        for (final role in roles)
+          '${LocalRecordShareRecipientKind.role.name}:${role.roleId}': 'Role · ${role.name}',
+      }),
+    );
+  }
+
+  void _refresh() {
+    if (mounted) setState(() => _load = _read());
+  }
+
+  Future<void> _create(
+    Stage098ShareRecipientChoice recipient,
+    LocalRecordShareAccess access,
+    DateTime? expiry,
+  ) async {
+    if (recipient.kind == LocalRecordShareRecipientKind.user) {
+      await widget.store.recordSharing.createGrant(
+        target: widget.target,
+        recipientUserId: recipient.id,
+        access: access,
+        expiresAtUtc: expiry,
+      );
+    } else {
+      await widget.store.recordSharing.createRoleGrant(
+        target: widget.target,
+        recipientRoleId: recipient.id,
+        access: access,
+        expiresAtUtc: expiry,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<({
+    List<Stage098ShareRecipientChoice> recipients,
+    List<LocalRecordSharingGrant> grants,
+    Map<String, String> labels,
+  })>(
+    future: _load,
+    builder: (context, snapshot) {
+      if (snapshot.connectionState != ConnectionState.done) {
+        return const Padding(
+          padding: EdgeInsets.all(12),
+          child: Center(child: CircularProgressIndicator()),
+        );
+      }
+      if (snapshot.hasError || !snapshot.hasData) {
+        return const Text('Local sharing is unavailable under the current policy.');
+      }
+      final data = snapshot.requireData;
+      return Stage098RecordSharingPanel(
+        eligibleRecipients: data.recipients,
+        grants: data.grants,
+        recipientLabels: data.labels,
+        canManage: true,
+        createGrant: _create,
+        revokeGrant: (grantId) => widget.store.recordSharing.revokeGrant(
+          target: widget.target,
+          grantId: grantId,
+        ),
+        refreshGrants: () async => _refresh(),
+      );
+    },
+  );
 }

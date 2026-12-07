@@ -90,8 +90,9 @@ abstract interface class LocalRecordSharingAuthorizationPort {
   Future<void> requireGrantAuthority(
     DatabaseExecutor executor,
     LocalRecordSharingTarget target,
-    String actorUserId,
-  );
+    String actorUserId, {
+    LocalRecordShareAccess requestedAccess = LocalRecordShareAccess.read,
+  });
 
   /// Requires an active same-workspace local user; disabled or unknown users
   /// must not be accepted as share recipients.
@@ -224,7 +225,9 @@ class LocalRecordSharingRepository {
       if (grantor == recipientUserId) {
         throw ArgumentError('A user cannot grant a record to themselves.');
       }
-      await _authorization.requireGrantAuthority(transaction, target, grantor);
+      await _authorization.requireGrantAuthority(
+        transaction, target, grantor, requestedAccess: access,
+      );
       await _authorization.requireEligibleRecipient(
         transaction,
         workspaceId: target.workspaceId,
@@ -309,7 +312,9 @@ class LocalRecordSharingRepository {
       final grantor = await _authorization.requireAuthenticatedUserId(transaction);
       _requireIdentity(grantor, 'An authenticated local user is required.');
       _ensureSessionCurrent(sessionToken, target.workspaceId, grantor);
-      await _authorization.requireGrantAuthority(transaction, target, grantor);
+      await _authorization.requireGrantAuthority(
+        transaction, target, grantor, requestedAccess: access,
+      );
       await _authorization.requireEligibleRoleRecipient(
         transaction,
         workspaceId: target.workspaceId,
