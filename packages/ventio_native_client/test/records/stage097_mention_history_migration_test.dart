@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -185,5 +187,50 @@ void main() {
       historyColumns.map((column) => column['name']),
       isNot(contains('note_body')),
     );
+  });
+
+  test('legacy backfill advances past malformed identity rows', () async {
+    final db = await databaseFactoryFfiNoIsolate.openDatabase(':memory:');
+    addTearDown(db.close);
+    await db.execute('''
+      CREATE TABLE stage097_mention_recipient_history (
+        workspace_id TEXT NOT NULL,
+        content_kind TEXT NOT NULL,
+        content_id TEXT NOT NULL,
+        visibility_scope_id TEXT NOT NULL,
+        recipient_user_id TEXT NOT NULL,
+        PRIMARY KEY (workspace_id, content_kind, content_id,
+          visibility_scope_id, recipient_user_id)
+      )
+    ''');
+    await Stage097MentionRecipientHistory.createSchema(db);
+
+    for (var index = 0; index < 130; index++) {
+      await db.insert(stage097MentionRecipientHistoryTable, {
+        'workspace_id': 'workspace-one',
+        'content_kind': 'COMMENT',
+        'content_id': Uint8List.fromList([index + 1]),
+        'visibility_scope_id': '',
+        'recipient_user_id': 'recipient-one',
+      });
+    }
+
+    await Stage097MentionRecipientHistory.backfillAssociatedSourceEvents(db);
+    var rows = await db.query(
+      stage097MentionRecipientHistoryTable,
+      columns: const ['associated_source_event_checked'],
+    );
+    expect(rows.where((row) => row['associated_source_event_checked'] == 1),
+        hasLength(128));
+    expect(rows.where((row) => row['associated_source_event_checked'] == 0),
+        hasLength(2));
+
+    await Stage097MentionRecipientHistory.backfillAssociatedSourceEvents(db);
+    rows = await db.query(
+      stage097MentionRecipientHistoryTable,
+      columns: const ['associated_source_event_checked'],
+    );
+    expect(rows.every((row) => row['associated_source_event_checked'] == 1),
+        isTrue);
   });
 }

@@ -283,6 +283,7 @@ void main() {
         'visibility_scope_id',
         'recipient_user_id',
         'associated_source_event_id',
+        'associated_source_event_checked',
       },
     );
     expect(rows.single.values, isNot(contains('private mention body')));

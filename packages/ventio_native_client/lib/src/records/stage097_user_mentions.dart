@@ -167,6 +167,16 @@ abstract final class Stage097MentionRecipientHistory {
       final recipientId = row['recipient_user_id'];
       if (workspaceId is! String || contentId is! String ||
           recipientId is! String || scopeId is! String) {
+        // Legacy tables are not STRICT, so SQLite can retain a BLOB in a
+        // TEXT-affinity identity column. Mark that exact malformed key as
+        // checked; otherwise it would pin every bounded backfill page.
+        await executor.rawUpdate('''
+          UPDATE $stage097MentionRecipientHistoryTable
+          SET associated_source_event_checked = 1
+          WHERE workspace_id IS ? AND content_kind IS ? AND content_id IS ?
+            AND visibility_scope_id IS ? AND recipient_user_id IS ?
+            AND associated_source_event_checked = 0
+        ''', [workspaceId, contentKind, contentId, scopeId, recipientId]);
         continue;
       }
       final notifications = contentKind == 'COMMENT'
