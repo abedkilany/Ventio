@@ -641,4 +641,134 @@ void main() {
       reason: 'The original owner can clean up an exact grant after it becomes ineffective.',
     );
   });
+
+  test('accepted role grant cleanup exposes metadata but never record access', () async {
+    final member = await store.createLocalUser(
+      username: 'sharing-role-cleanup-reader',
+      displayName: 'Role Cleanup Reader',
+      password: memberPassword,
+    );
+    final role = await store.createLocalRole(name: 'Accepted Record Reviewers');
+    await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
+    for (final permission in const [
+      'platform.records.read',
+      'platform.records.update',
+    ]) {
+      await store.setLocalRolePermission(
+        roleId: role.roleId,
+        permission: permission,
+        effect: LocalPermissionEffect.allow,
+      );
+    }
+    final created = await store.createRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      scope: _scope,
+      recordId: 'accepted-role-cleanup',
+      values: const {'name': 'Accepted role grant'},
+    );
+    final target = LocalRecordSharingTarget(
+      workspaceId: store.authenticatedLocalSession!.workspaceId,
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: created.recordId,
+      scope: _scope,
+    );
+    final grant = await store.recordSharing.createRoleGrant(
+      target: target,
+      recipientRoleId: role.roleId,
+      access: LocalRecordShareAccess.write,
+    );
+    await store.markRecordPending(
+      recordId: created.recordId,
+      scope: _scope,
+      commandId: 's098-accept-role-record',
+    );
+    await store.applyHostReceipt(
+      recordId: created.recordId,
+      scope: _scope,
+      commandId: 's098-accept-role-record',
+      receipt: CommandReceipt(
+        commandId: 's098-accept-role-record',
+        status: 'ACCEPTED',
+        hostRevision: 1,
+      ),
+      documentStatus: 1,
+    );
+
+    store.signOutLocalOwner();
+    await store.authenticateLocalUser(
+      username: 'sharing-role-cleanup-reader',
+      password: memberPassword,
+    );
+    expect(
+      await store.recordSharing.permitsSharedOperation(
+        target: target,
+        operation: 'read',
+      ),
+      isFalse,
+      reason: 'Role membership and platform read permission do not override host acceptance.',
+    );
+    expect(
+      await store.recordSharing.permitsSharedOperation(
+        target: target,
+        operation: 'write',
+      ),
+      isFalse,
+      reason: 'A WRITE grant does not override immutable accepted-record policy.',
+    );
+    expect(
+      await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: created.recordId,
+        scope: _scope,
+      ),
+      isNull,
+    );
+    await expectLater(
+      store.updateRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: created.recordId,
+        scope: _scope,
+        expectedRevision: created.revision,
+        values: const {'name': 'Must remain immutable'},
+      ),
+      throwsA(isA<ExtensionStoreException>()),
+    );
+
+    store.signOutLocalOwner();
+    await store.authenticateLocalOwner(
+      username: 'sharing-owner',
+      password: ownerPassword,
+    );
+    final listed = await store.recordSharing.listActiveGrants(target);
+    expect(listed, hasLength(1));
+    expect(listed.single.grantId, grant.grantId);
+    expect(listed.single.recipientKind, LocalRecordShareRecipientKind.role);
+    expect(listed.single.recipientId, role.roleId);
+    await store.recordSharing.revokeGrant(target: target, grantId: grant.grantId);
+    expect(await store.recordSharing.listActiveGrants(target), isEmpty);
+
+    store.signOutLocalOwner();
+    await store.authenticateLocalUser(
+      username: 'sharing-role-cleanup-reader',
+      password: memberPassword,
+    );
+    expect(
+      await store.recordSharing.permitsSharedOperation(
+        target: target,
+        operation: 'read',
+      ),
+      isFalse,
+    );
+    expect(
+      await store.recordSharing.permitsSharedOperation(
+        target: target,
+        operation: 'write',
+      ),
+      isFalse,
+    );
+  });
 }
