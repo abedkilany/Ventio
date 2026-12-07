@@ -940,9 +940,12 @@ class LocalExtensionStore
     final rows = await _transactions.withDatabaseExecutor((executor) =>
       executor.query(
         _stage093ReportEffectsTable,
-        where: 'workspace_id = ? AND execution_user_id = ? AND state IN (?, ?)',
+        where: '''workspace_id = ? AND execution_user_id = ? AND
+          ((state = ? AND (next_attempt_at_utc IS NULL OR next_attempt_at_utc <= ?)) OR
+           (state = ? AND (claim_at_utc IS NULL OR claim_at_utc <= ?)))''',
         whereArgs: [expectedSession.workspaceId, expectedSession.userId,
-          'PENDING', 'PUBLISHING'],
+          'PENDING', _clock().toUtc().toIso8601String(),
+          'PUBLISHING', _clock().toUtc().subtract(const Duration(minutes: 10)).toIso8601String()],
         orderBy: 'created_at_utc ASC, event_id ASC',
         limit: limit,
       ),
@@ -952,25 +955,125 @@ class LocalExtensionStore
       if (!identical(expectedSession, _identity.authenticatedLocalSession)) {
         throw const LocalJobAuthorizationDenied();
       }
+      final claimAt = await _claimScheduledReportEffect(
+        workspaceId: expectedSession.workspaceId,
+        userId: expectedSession.userId,
+        eventId: row['event_id']! as String,
+        state: row['state']! as String,
+      );
+      if (claimAt == null) continue;
       try {
-        await _publishScheduledReportEffect(row, expectedSession);
+        await _publishScheduledReportEffect({...row, 'claim_at_utc': claimAt}, expectedSession);
       } on Object catch (error) {
         final code = switch (error) {
           ExtensionStoreException() => error.code,
           LocalJobHandlerFailure() => error.code,
           ContractError() => error.code,
+          LocalReportCsvExportFailure(stage: LocalReportCsvExportFailureStage.context) =>
+            'SCHEDULE_REPORT_CONTEXT_CHANGED',
+          LocalReportCsvExportFailure(stage: LocalReportCsvExportFailureStage.loadAuthorizedResult) =>
+            'SCHEDULE_REPORT_AUTHORIZATION_FAILED',
+          LocalReportCsvExportFailure(stage: LocalReportCsvExportFailureStage.serialize) =>
+            'SCHEDULE_REPORT_SERIALIZATION_FAILED',
           LocalReportCsvExportFailure() => 'SCHEDULE_REPORT_OUTPUT_FAILED',
           _ => 'SCHEDULE_REPORT_FAILED',
         };
-        await _setScheduledReportEffectState(
+        final attempts = (row['attempt_count'] as int? ?? 0) + 1;
+        final retryable = attempts < 5 && _isRetryableScheduledReportError(error, code);
+        await _finishScheduledReportAttempt(
           workspaceId: expectedSession.workspaceId,
           userId: expectedSession.userId,
           eventId: row['event_id']! as String,
-          state: 'FAILED',
+          claimAt: claimAt,
+          state: retryable ? 'PENDING' : 'FAILED',
+          attempts: attempts,
+          retryAt: retryable
+              ? _clock().toUtc().add(Duration(seconds: 30 * (1 << (attempts - 1))))
+              : null,
           errorCode: _safeScheduledReportError(code),
         );
       }
     }
+  }
+
+  Future<String?> _claimScheduledReportEffect({
+    required String workspaceId,
+    required String userId,
+    required String eventId,
+    required String state,
+  }) async {
+    final now = _clock().toUtc();
+    final session = _identity.authenticatedLocalSession;
+    if (session == null || session.workspaceId != workspaceId || session.userId != userId) {
+      throw const LocalJobAuthorizationDenied();
+    }
+    return _transactions.runRetryingWrite((transaction) async {
+      if (!identical(session, _identity.authenticatedLocalSession)) {
+        throw const LocalJobAuthorizationDenied();
+      }
+      await _identity.requireLocalPermissionWithin(transaction, 'platform.records.read');
+      final changed = await transaction.update(
+        _stage093ReportEffectsTable,
+        {'claim_at_utc': now.toIso8601String(), 'updated_at_utc': now.toIso8601String()},
+        where: '''workspace_id = ? AND execution_user_id = ? AND event_id = ? AND state = ?
+          AND (claim_at_utc IS NULL OR claim_at_utc <= ?)''',
+        whereArgs: [workspaceId, userId, eventId, state,
+          now.subtract(const Duration(minutes: 10)).toIso8601String()],
+      );
+      return changed == 1 ? now.toIso8601String() : null;
+    });
+  }
+
+  bool _isRetryableScheduledReportError(Object error, String code) {
+    if (error is LocalJobAuthorizationDenied ||
+        code.contains('AUTHORIZATION') || code.contains('PERMISSION') ||
+        code.contains('CONFLICT') || code.contains('INVALID') ||
+        code.contains('SOURCE_CHANGED') || code.contains('UNAVAILABLE')) {
+      return false;
+    }
+    return error is FileSystemException ||
+        (error is LocalReportCsvExportFailure &&
+            (error.stage == LocalReportCsvExportFailureStage.destination ||
+                error.stage == LocalReportCsvExportFailureStage.publish)) ||
+        (error is LocalJobHandlerFailure && error.retryable) ||
+        code.contains('OUTPUT_FAILED');
+  }
+
+  Future<void> _finishScheduledReportAttempt({
+    required String workspaceId,
+    required String userId,
+    required String eventId,
+    required String claimAt,
+    required String state,
+    required int attempts,
+    required DateTime? retryAt,
+    required String errorCode,
+  }) async {
+    final session = _identity.authenticatedLocalSession;
+    if (session == null || session.workspaceId != workspaceId || session.userId != userId) {
+      throw const LocalJobAuthorizationDenied();
+    }
+    await _transactions.runRetryingWrite((transaction) async {
+      if (!identical(session, _identity.authenticatedLocalSession)) {
+        throw const LocalJobAuthorizationDenied();
+      }
+      await _identity.requireLocalPermissionWithin(transaction, 'platform.records.read');
+      final changed = await transaction.update(
+        _stage093ReportEffectsTable,
+        {
+          'state': state,
+          'attempt_count': attempts,
+          'next_attempt_at_utc': retryAt?.toIso8601String(),
+          'claim_at_utc': null,
+          'last_error_code': errorCode,
+          'updated_at_utc': _clock().toUtc().toIso8601String(),
+        },
+        where: '''workspace_id = ? AND execution_user_id = ? AND event_id = ?
+          AND state IN ('PENDING', 'PUBLISHING') AND claim_at_utc = ?''',
+        whereArgs: [workspaceId, userId, eventId, claimAt],
+      );
+      if (changed != 1) throw const LocalJobHandlerFailure('SCHEDULE_REPORT_STATE_CHANGED');
+    });
   }
 
   Future<void> _publishScheduledReportEffect(
@@ -1013,15 +1116,21 @@ class LocalExtensionStore
         userId: expectedSession.userId,
         eventId: eventId,
         state: 'COMPLETED',
+        expectedState: 'PUBLISHING',
+        expectedClaimAt: effect['claim_at_utc']! as String,
         outputSha256: priorHash,
       );
-      await _pruneScheduledReportOutputs(
-        scheduleId: occurrence.scheduleId,
-        keepAfter: _clock().toUtc().subtract(
-          Duration(days: occurrence.request.retentionDays),
-        ),
-        expectedSession: expectedSession,
-      );
+      try {
+        await _pruneScheduledReportOutputs(
+          scheduleId: occurrence.scheduleId,
+          keepAfter: _clock().toUtc().subtract(
+            Duration(days: occurrence.request.retentionDays),
+          ),
+          expectedSession: expectedSession,
+        );
+      } on Object {
+        // Retention cleanup is best-effort and cannot invalidate a published report.
+      }
       return;
     }
     if (existingType != FileSystemEntityType.notFound) {
@@ -1038,6 +1147,8 @@ class LocalExtensionStore
         userId: expectedSession.userId,
         eventId: eventId,
         state: 'PUBLISHING',
+        expectedState: 'PENDING',
+        expectedClaimAt: effect['claim_at_utc']! as String,
         outputSha256: digest,
       );
     }
@@ -1084,15 +1195,21 @@ class LocalExtensionStore
       userId: expectedSession.userId,
       eventId: eventId,
       state: 'COMPLETED',
+      expectedState: 'PUBLISHING',
+      expectedClaimAt: effect['claim_at_utc']! as String,
       outputSha256: digest,
     );
-    await _pruneScheduledReportOutputs(
-      scheduleId: occurrence.scheduleId,
-      keepAfter: _clock().toUtc().subtract(
-        Duration(days: occurrence.request.retentionDays),
-      ),
-      expectedSession: expectedSession,
-    );
+    try {
+      await _pruneScheduledReportOutputs(
+        scheduleId: occurrence.scheduleId,
+        keepAfter: _clock().toUtc().subtract(
+          Duration(days: occurrence.request.retentionDays),
+        ),
+        expectedSession: expectedSession,
+      );
+    } on Object {
+      // Retention cleanup is best-effort and cannot invalidate a published report.
+    }
   }
 
   Future<_Stage093ScheduledReportSnapshot> _loadScheduledReportSnapshot(
@@ -1226,6 +1343,8 @@ class LocalExtensionStore
     required String userId,
     required String eventId,
     required String state,
+    required String expectedState,
+    required String expectedClaimAt,
     String? outputSha256,
     String? errorCode,
   }) async {
@@ -1247,11 +1366,14 @@ class LocalExtensionStore
         {
           'state': state,
           if (outputSha256 != null) 'output_sha256': outputSha256,
+          if (state == 'COMPLETED' || state == 'FAILED') 'claim_at_utc': null,
+          if (state != 'PENDING') 'next_attempt_at_utc': null,
           'last_error_code': errorCode,
           'updated_at_utc': _clock().toUtc().toIso8601String(),
         },
-        where: 'workspace_id = ? AND execution_user_id = ? AND event_id = ?',
-        whereArgs: [workspaceId, userId, eventId],
+        where: '''workspace_id = ? AND execution_user_id = ? AND event_id = ?
+          AND state = ? AND claim_at_utc = ?''',
+        whereArgs: [workspaceId, userId, eventId, expectedState, expectedClaimAt],
       );
       if (changed != 1) {
         throw const LocalJobHandlerFailure('SCHEDULE_REPORT_UNAVAILABLE');
@@ -1287,6 +1409,17 @@ class LocalExtensionStore
       if (await FileSystemEntity.type(file.path, followLinks: false) ==
               FileSystemEntityType.file &&
           await _fileSha256(file) == digest) {
+        if (!identical(expectedSession, _identity.authenticatedLocalSession)) {
+          throw const LocalJobAuthorizationDenied();
+        }
+        final currentTarget = await _scheduledReportTargetDirectory();
+        if (p.normalize(p.absolute(currentTarget.path)) !=
+                p.normalize(p.absolute(target.path)) ||
+            await FileSystemEntity.type(file.path, followLinks: false) !=
+                FileSystemEntityType.file ||
+            await _fileSha256(file) != digest) {
+          continue;
+        }
         await file.delete();
       }
     }
@@ -3194,6 +3327,9 @@ class LocalExtensionStore
           state TEXT NOT NULL CHECK(state IN ('PENDING', 'PUBLISHING', 'COMPLETED', 'FAILED')),
           output_name TEXT NOT NULL,
           output_sha256 TEXT,
+          attempt_count INTEGER NOT NULL DEFAULT 0 CHECK(attempt_count BETWEEN 0 AND 5),
+          next_attempt_at_utc TEXT,
+          claim_at_utc TEXT,
           last_error_code TEXT,
           created_at_utc TEXT NOT NULL,
           updated_at_utc TEXT NOT NULL,
@@ -3203,6 +3339,29 @@ class LocalExtensionStore
           CHECK(output_sha256 IS NULL OR length(output_sha256) = 64)
         )
       ''');
+      final effectColumns = await transaction.rawQuery(
+        'PRAGMA table_info($_stage093ReportEffectsTable)',
+      );
+      final effectColumnNames = effectColumns
+          .map((row) => row['name'])
+          .whereType<String>()
+          .toSet();
+      if (!effectColumnNames.contains('attempt_count')) {
+        await transaction.execute('''
+          ALTER TABLE $_stage093ReportEffectsTable
+          ADD COLUMN attempt_count INTEGER NOT NULL DEFAULT 0
+        ''');
+      }
+      if (!effectColumnNames.contains('next_attempt_at_utc')) {
+        await transaction.execute('''
+          ALTER TABLE $_stage093ReportEffectsTable ADD COLUMN next_attempt_at_utc TEXT
+        ''');
+      }
+      if (!effectColumnNames.contains('claim_at_utc')) {
+        await transaction.execute('''
+          ALTER TABLE $_stage093ReportEffectsTable ADD COLUMN claim_at_utc TEXT
+        ''');
+      }
       await transaction.execute('''
         CREATE INDEX IF NOT EXISTS stage093_report_effects_owner_pending_idx
         ON $_stage093ReportEffectsTable(workspace_id, execution_user_id, state, created_at_utc)
