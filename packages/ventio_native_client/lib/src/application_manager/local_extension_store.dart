@@ -777,6 +777,46 @@ class LocalExtensionStore
         registeredOutputFormats: const {'csv', 'pdf'},
       );
 
+  /// Current-actor-only execution status for the report scheduling surface.
+  /// The query exposes bounded display metadata, never the serialized report
+  /// request or report contents.
+  Future<List<Stage093ReportExecutionSnapshot>> listScheduledReportExecutions({
+    String? scheduleId,
+    int limit = 50,
+  }) async {
+    if (limit < 1 || limit > 100) throw ArgumentError.value(limit, 'limit');
+    final session = _identity.authenticatedLocalSession;
+    if (session == null) throw const LocalJobAuthorizationDenied();
+    return _readAuthorizedSnapshot((transaction) async {
+      if (!identical(session, _identity.authenticatedLocalSession)) {
+        throw const LocalJobAuthorizationDenied();
+      }
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.records.read',
+      );
+      final rows = await transaction.query(
+        _stage093ReportEffectsTable,
+        where: scheduleId == null
+            ? 'workspace_id = ? AND execution_user_id = ?'
+            : 'workspace_id = ? AND execution_user_id = ? AND schedule_id = ?',
+        whereArgs: [
+          session.workspaceId,
+          session.userId,
+          if (scheduleId != null) scheduleId,
+        ],
+        orderBy: 'created_at_utc DESC, event_id DESC',
+        limit: limit,
+      );
+      if (!identical(session, _identity.authenticatedLocalSession)) {
+        throw const LocalJobAuthorizationDenied();
+      }
+      return List<Stage093ReportExecutionSnapshot>.unmodifiable(
+        rows.map(Stage093ReportExecutionSnapshot.fromRow),
+      );
+    });
+  }
+
   /// Owner-authorized lifecycle for workspace-local record share grants.
   /// Each repository call rechecks the current local session and target.
   LocalRecordSharingRepository get recordSharing {
@@ -7959,6 +7999,75 @@ final class _Stage093ScheduledReportSnapshot {
   final LocalReportCsvExportContext context;
   final List<LocalReportCsvColumn> columns;
   final String title;
+}
+
+enum Stage093ReportExecutionState {
+  pending,
+  running,
+  retry,
+  completed,
+  failed,
+}
+
+final class Stage093ReportExecutionSnapshot {
+  const Stage093ReportExecutionSnapshot({
+    required this.eventId,
+    required this.scheduleId,
+    required this.state,
+    required this.attemptCount,
+    required this.createdAtUtc,
+    required this.updatedAtUtc,
+    required this.nextAttemptAtUtc,
+    required this.outputFormat,
+    required this.lastErrorCode,
+  });
+
+  final String eventId;
+  final String scheduleId;
+  final Stage093ReportExecutionState state;
+  final int attemptCount;
+  final DateTime createdAtUtc;
+  final DateTime updatedAtUtc;
+  final DateTime? nextAttemptAtUtc;
+  final String outputFormat;
+  final String? lastErrorCode;
+
+  factory Stage093ReportExecutionSnapshot.fromRow(Map<String, Object?> row) {
+    final outputName = row['output_name'];
+    final eventId = row['event_id'];
+    final scheduleId = row['schedule_id'];
+    final createdAt = row['created_at_utc'];
+    final updatedAt = row['updated_at_utc'];
+    final stateValue = row['state'];
+    final attempts = row['attempt_count'];
+    if (outputName is! String || !RegExp(r'^scheduled-[a-f0-9]{64}\.(csv|pdf)$').hasMatch(outputName) ||
+        eventId is! String || scheduleId is! String || createdAt is! String ||
+        updatedAt is! String || stateValue is! String || attempts is! int) {
+      throw const LocalJobHandlerFailure('SCHEDULE_REPORT_STATE_INVALID');
+    }
+    final parsedState = switch (stateValue) {
+      'PENDING' when attempts > 0 && row['next_attempt_at_utc'] is String =>
+        Stage093ReportExecutionState.retry,
+      'PENDING' => Stage093ReportExecutionState.pending,
+      'PUBLISHING' => Stage093ReportExecutionState.running,
+      'COMPLETED' => Stage093ReportExecutionState.completed,
+      'FAILED' => Stage093ReportExecutionState.failed,
+      _ => throw const LocalJobHandlerFailure('SCHEDULE_REPORT_STATE_INVALID'),
+    };
+    final nextAttempt = row['next_attempt_at_utc'];
+    final lastError = row['last_error_code'];
+    return Stage093ReportExecutionSnapshot(
+      eventId: eventId,
+      scheduleId: scheduleId,
+      state: parsedState,
+      attemptCount: attempts,
+      createdAtUtc: DateTime.parse(createdAt).toUtc(),
+      updatedAtUtc: DateTime.parse(updatedAt).toUtc(),
+      nextAttemptAtUtc: nextAttempt is String ? DateTime.parse(nextAttempt).toUtc() : null,
+      outputFormat: outputName.endsWith('.csv') ? 'csv' : 'pdf',
+      lastErrorCode: lastError is String ? lastError : null,
+    );
+  }
 }
 
 final class _Stage093ReportQueueHandler implements LocalJobHandler {
