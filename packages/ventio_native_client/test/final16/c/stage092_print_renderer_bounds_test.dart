@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_runtime/print_format_renderer.dart';
@@ -87,6 +90,51 @@ void main() {
     expect(bytes.length, lessThanOrEqualTo(8 * 1024 * 1024));
   });
 
+  // D-FINAL16-010 / S092 NOT_RUN: empty authorized child tables must render
+  // without constructing an invalid table row shape.
+  test('empty print table produces a valid one-page PDF', () async {
+    final bytes = await buildPrintFormatPdf(
+      format: format(includeTable: true),
+      docType: docType,
+      englishCatalog: const {},
+      record: const {'description': 'Empty receipt', 'lines': []},
+      useSystemFonts: false,
+    );
+    final parsedStructure = latin1.decode(bytes, allowInvalid: true);
+
+    expect(parsedStructure, startsWith('%PDF-'));
+    expect(parsedStructure, contains('%%EOF'));
+    expect(RegExp(r'/Type\s*/Page\b').allMatches(parsedStructure), hasLength(1));
+  });
+
+  // D-FINAL16-010 / S092 NOT_RUN: parse PDF content streams and check that
+  // the table's column heading is emitted again after page breaks.
+  test('multi-page print tables repeat their column heading', () async {
+    final bytes = await buildPrintFormatPdf(
+      format: format(includeTable: true),
+      docType: docType,
+      englishCatalog: const {},
+      record: {
+        'description': 'Long receipt',
+        'lines': [
+          for (var i = 0; i < 500; i++)
+            {'item': 'item-$i-${List.filled(100, 'x').join()}'},
+        ],
+      },
+      useSystemFonts: false,
+    );
+    final parsedStructure = latin1.decode(bytes, allowInvalid: true);
+    final pageCount = RegExp(r'/Type\s*/Page\b')
+        .allMatches(parsedStructure)
+        .length;
+    final parsedText = _extractPdfContentText(bytes);
+
+    expect(pageCount, greaterThan(1));
+    expect(pageCount, lessThanOrEqualTo(100));
+    expect(RegExp(r'\bItem\b').allMatches(parsedText), hasLength(greaterThan(1)));
+    expect(parsedText, contains('item-499'));
+  });
+
   test('Unicode print output requires an available local font', () async {
     await expectLater(
       buildPrintFormatPdf(
@@ -146,4 +194,20 @@ void main() {
       throwsFormatException,
     );
   });
+}
+
+String _extractPdfContentText(List<int> pdfBytes) {
+  final source = latin1.decode(pdfBytes, allowInvalid: true);
+  final content = StringBuffer();
+  for (final match in RegExp(
+    r'stream\r?\n([\s\S]*?)\r?\nendstream',
+  ).allMatches(source)) {
+    final encoded = latin1.encode(match.group(1)!);
+    try {
+      content.write(latin1.decode(const ZLibDecoder().convert(encoded)));
+    } on FormatException {
+      content.write(match.group(1));
+    }
+  }
+  return content.toString();
 }
