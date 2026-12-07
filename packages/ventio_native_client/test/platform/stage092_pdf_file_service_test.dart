@@ -180,6 +180,36 @@ void main() {
     expect(directory.listSync(), isEmpty);
   });
 
+  test('rejects a symlinked destination parent before staging', () async {
+    if (!Platform.isLinux) return;
+    final realParent = Directory('${directory.path}/real-parent');
+    await realParent.create();
+    final linkedParent = Link('${directory.path}/linked-parent');
+    try {
+      await linkedParent.create(realParent.path);
+    } on FileSystemException {
+      // Symlink creation may be unavailable in a restricted test host.
+      return;
+    }
+    var stagingStarted = false;
+    final service = Stage092PdfFileService(
+      tempWriter: (_, _) async {
+        stagingStarted = true;
+      },
+      publisher: (_, _) async => fail('a symlinked parent must be rejected'),
+    );
+
+    await expectLater(
+      service.publish(
+        pdfBytes: _pdfBytes(),
+        destination: File('${linkedParent.path}/receipt.pdf'),
+      ),
+      throwsA(isA<FileSystemException>()),
+    );
+    expect(stagingStarted, isFalse);
+    expect(await File('${realParent.path}/receipt.pdf').exists(), isFalse);
+  });
+
   test('rejects a PDF header without a trailer before publication', () async {
     final destination = File('${directory.path}/incomplete.pdf');
     final service = Stage092PdfFileService(

@@ -103,6 +103,69 @@ void main() {
     expect(pageObjects, lessThanOrEqualTo(100));
   });
 
+  test('parsed multi-page output repeats headers and excludes unselected fields', () async {
+    final result = LocalSampleReportResult(
+      moduleId: 'inventory',
+      packageVersion: '1.2.0',
+      reportId: 'stock',
+      rowCount: 60,
+      rows: [
+        for (var index = 0; index < 60; index++)
+          LocalSampleReportRow(
+            recordId: 'row-$index',
+            values: {
+              'sku': 'SKU-$index',
+              'privateNote': 'private-note-$index',
+            },
+          ),
+      ],
+    );
+    final bytes = await buildAuthorizedReportPdf(
+      title: 'Authorized stock report',
+      result: result,
+      columns: const [
+        LocalReportCsvColumn.detailField(fieldName: 'sku', label: 'SKU'),
+      ],
+    );
+
+    final pages = await _extractPdfPagesWithPoppler(bytes);
+    if (pages == null) {
+      // These parsed-PDF assertions require the system `pdftotext` utility.
+      // They remain source-defined for an environment that provides Poppler.
+      return;
+    }
+    expect(pages.length, greaterThan(1));
+    expect(pages.every((page) => page.contains('SKU')), isTrue);
+    expect(pages.join('\n'), contains('SKU-59'));
+    expect(pages.join('\n'), isNot(contains('private-note-')));
+  });
+
+  test('parsed PDF text preserves authorized Unicode values when fonts exist', () async {
+    final result = LocalSampleReportResult(
+      moduleId: 'inventory',
+      packageVersion: '1.2.0',
+      reportId: 'stock',
+      rowCount: 1,
+      rows: [
+        LocalSampleReportRow(
+          recordId: 'row-1',
+          values: const {'sku': 'مخزون-42'},
+        ),
+      ],
+    );
+    final bytes = await buildAuthorizedReportPdf(
+      title: 'Stock report',
+      result: result,
+      columns: const [
+        LocalReportCsvColumn.detailField(fieldName: 'sku', label: 'SKU'),
+      ],
+    );
+
+    final pages = await _extractPdfPagesWithPoppler(bytes);
+    if (pages == null) return;
+    expect(pages.join('\n'), contains('مخزون-42'));
+  });
+
   test('rejects Unicode output when an approved font is unavailable', () async {
     final result = LocalSampleReportResult(
       moduleId: 'inventory',
@@ -216,4 +279,29 @@ void main() {
       await directory.delete(recursive: true);
     }
   });
+}
+
+/// Parses page text with Poppler when it is available on the host. This keeps
+/// extraction out of production code and avoids adding a PDF-parser dependency.
+/// Returns null on hosts without the optional system utility.
+Future<List<String>?> _extractPdfPagesWithPoppler(List<int> bytes) async {
+  if (!Platform.isLinux) return null;
+  final Process process;
+  try {
+    process = await Process.start('pdftotext', ['-layout', '-', '-']);
+  } on ProcessException {
+    return null;
+  }
+  final output = process.stdout.transform(utf8.decoder).join();
+  final errors = process.stderr.transform(utf8.decoder).join();
+  process.stdin.add(bytes);
+  await process.stdin.close();
+  final exitCode = await process.exitCode;
+  if (exitCode != 0) {
+    throw StateError('pdftotext failed with exit code $exitCode: ${await errors}');
+  }
+  return (await output)
+      .split('\f')
+      .where((page) => page.trim().isNotEmpty)
+      .toList(growable: false);
 }
