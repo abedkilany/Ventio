@@ -4,7 +4,7 @@
 01:24 +0 -1: S101-A profile authorized SQLite query and global search paths [E]
   LOCAL_FIELD_PERMISSION_DENIED: The requested local field operation is unavailable.
   package:ventio_native_client/src/records/local_record_repository.dart 8086:7  LocalRecordRepository._requireQueryFieldReadable
-  
+
 01:24 +0 -1: (tearDownAll)
 01:24 +0 -1: Some tests failed.
 

@@ -4,7 +4,7 @@
 02:32 +0 -1: S101-A profile authorized SQLite query and global search paths [E]
   TimeoutException after 0:00:30.000000: Test timed out after 30 seconds. See https://pub.dev/packages/test#timeouts
   dart:isolate  _RawReceivePort._handleMessage
-  
+
 02:32 +0 -1: (tearDownAll)
 02:32 +0 -1: Some tests failed.
 

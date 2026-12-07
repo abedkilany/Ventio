@@ -1,8 +1,11 @@
 # D-FINAL16-015 / S101 end-to-end closure
 
-**Status: PARTIAL**  
-**Mission branch:** `final16/s101-measured-caching`  
-**Measurement baseline:** `259c6d17c95e01a74ff1e9ff011628edd5c4f0c5`  
+**Status:** PARTIAL
+
+**Mission branch:** `final16/s101-measured-caching`
+
+**Measurement baseline:** `259c6d17c95e01a74ff1e9ff011628edd5c4f0c5`
+
 **Current `main` observed:** `6dc760858e957d9e5a9ff960613781ee23282cfe`
 
 ## Scope and outcome
@@ -35,7 +38,7 @@ The workload used three installed packages, 20 report definitions per package, a
 | Canonical scoped SQLite query | 80.510 / 97.158 ms |
 | `LocalSampleReportService.run` | 144.312 / 168.300 ms |
 
-Process-wide RSS increased from 214,544,384 to 232,308,736 bytes over setup and the run. It includes the test runner and SQLite/native allocations; it is not per-call allocation data. The complete raw measurements, workload, hashes, and environment are in [B run data](s101-e2e/b/lane-b-installed-report-run1.json); the passing targeted log is [B test log](s101-e2e/b/test-run1.log).
+Process-wide RSS increased from 214,544,384 to 232,308,736 bytes (+17,764,352) over setup and the run. It includes the test runner and SQLite/native allocations; it is not per-call allocation data. The complete raw measurements, workload, hashes, and environment are in [B run data](s101-e2e/b/lane-b-installed-report-run1.json); the passing targeted log is [B test log](s101-e2e/b/test-run1.log).
 
 ## C — authorization and memory
 
