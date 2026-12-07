@@ -1,5 +1,5 @@
 // S093 integrated queue, publication, retry, and retention source cases.
-// NOT_RUN under D-FINAL16-011. Narrow test-only fault injection covers
+// NOT_RUN under D-FINAL16-012. Narrow test-only fault injection covers
 // retryable publication errors, attempt exhaustion and best-effort retention.
 import 'dart:convert';
 import 'dart:io';
@@ -12,6 +12,7 @@ import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/application_runtime/stage093_report_schedule_policy.dart';
 import 'package:ventio_native_client/src/jobs/local_job_queue.dart';
+import 'package:ventio_native_client/src/jobs/stage079_local_schedule.dart';
 import 'package:ventio_native_client/src/records/local_record_models.dart';
 
 const _moduleId = 'com.example.stage093_schedule';
@@ -458,6 +459,40 @@ void main() {
     expect(await outputFiles(), hasLength(1));
   });
 
+  test('retry rejects a report whose authorized source changed after staging', () async {
+    var failedOnce = false;
+    effectHook = (point, _) async {
+      if (point == Stage093EffectTestPoint.beforePublish && !failedOnce) {
+        failedOnce = true;
+        throw const FileSystemException('injected transient publication failure');
+      }
+    };
+    await store.close();
+    await reopenAsOwner();
+    await createSchedule(prefix: 'source-changed-after-staging');
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+    final job = (await store.listLocalJobs(limit: 10)).single;
+    final eventId = job.payload['eventId']! as String;
+    expect((await readEffect(eventId))?['state'], 'PUBLISHING');
+    expect(await outputFiles(), isEmpty);
+
+    await store.updateRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Invoice',
+      recordId: 'invoice-1',
+      scope: _scope,
+      expectedRevision: 1,
+      values: const {'customer': 'Changed after staging', 'amount': 4},
+    );
+    now = now.add(const Duration(seconds: 30));
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+
+    expect((await readEffect(eventId))?['state'], 'FAILED');
+    expect((await readEffect(eventId))?['last_error_code'],
+        'SCHEDULE_REPORT_SOURCE_CHANGED');
+    expect(await outputFiles(), isEmpty);
+  });
+
   test('retry after publication but before acknowledgement recognizes existing output', () async {
     var interruptedOnce = false;
     effectHook = (point, _) async {
@@ -563,6 +598,27 @@ void main() {
     expect(effect?['state'], 'FAILED');
     expect(effect?['last_error_code'], 'SCHEDULE_REPORT_CANCELLED');
     expect(await outputFiles(), isEmpty);
+  });
+
+  test('pausing stops future enqueue but permits an already-issued occurrence', () async {
+    final scheduleId = await createSchedule(
+      prefix: 'pause-issued-occurrence',
+      intervalDays: 1,
+      maximumOccurrences: 2,
+    );
+    expect(await store.schedules.enqueueDue(), 1);
+    final job = (await store.listLocalJobs(limit: 10)).single;
+    final eventId = job.payload['eventId']! as String;
+
+    await store.schedules.pause(scheduleId);
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+
+    expect((await readEffect(eventId))?['state'], 'COMPLETED');
+    expect(await outputFiles(), hasLength(1));
+    now = DateTime.utc(2026, 12, 2, 11);
+    expect(await store.schedules.enqueueDue(), 0);
+    expect((await store.schedules.listOwned()).single.state,
+        LocalScheduleState.paused);
   });
 
   test('destination collision is terminal and preserves the colliding file', () async {
