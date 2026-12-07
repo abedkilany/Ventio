@@ -954,7 +954,8 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     final vault = widget.credentialVault;
     final moduleVersion = widget.moduleVersion;
     final moduleId = widget.moduleId;
-    final docTypeName = widget.definition.name;
+    final docType = widget.definition;
+    final docTypeName = docType.name;
     final recordId = _record.recordId;
     final recordRevision = _record.hostRevision;
     final localRecordRevision = _record.revision;
@@ -966,6 +967,8 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         _recordProjectionLoading ||
         _authorizationInvalidated ||
         !(localOnly || _record.authorityState == 'HOST_ACCEPTED') ||
+        _record.moduleId != moduleId ||
+        _record.docTypeName != docTypeName ||
         _record.pendingCommandId != null ||
         _record.isDeleted ||
         (localOnly && localSession == null) ||
@@ -1016,9 +1019,23 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         return;
       }
       final bundle = await _applications.readInstalledBundle(widget.moduleId);
-      if (bundle.version != moduleVersion) {
+      final bundleDocTypes = bundle.docTypes
+          .where((type) => type.name == docTypeName)
+          .toList(growable: false);
+      if (bundle.version != moduleVersion ||
+          bundleDocTypes.length != 1 ||
+          canonicalJson(bundleDocTypes.single.toJson()) !=
+              canonicalJson(docType.toJson()) ||
+          !mounted ||
+          widget.moduleId != moduleId ||
+          widget.definition.name != docTypeName ||
+          canonicalJson(widget.definition.toJson()) !=
+              canonicalJson(docType.toJson()) ||
+          _record.moduleId != moduleId ||
+          _record.docTypeName != docTypeName ||
+          _record.authorityState != 'HOST_ACCEPTED') {
         throw const HostPackageTransportException(
-          'LOCAL_PACKAGE_VERSION_DIFFERS_FROM_HOST_APPROVED_RELEASE',
+          'HOST_PRINT_CONTEXT_CHANGED',
         );
       }
       final digest = sha256
@@ -1038,13 +1055,13 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         branchId: profile.branchId,
         moduleId: moduleId,
         version: moduleVersion,
-        docType: widget.definition.name,
+        docType: docTypeName,
         recordId: recordId,
         sortField: null,
         limit: 1,
       );
       final requiredFields = requiredPrintFormatFields(selected);
-      final fieldPermissionsDeclared = widget.definition.fields.any((field) {
+      final fieldPermissionsDeclared = docType.fields.any((field) {
         if (field.readPermission != null && requiredFields.contains(field.name)) {
           return true;
         }
@@ -1065,7 +1082,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
       );
       final bytes = await buildPrintFormatPdf(
         format: selected,
-        docType: widget.definition,
+        docType: docType,
         englishCatalog: bundle.englishCatalog,
         record: values,
         useSystemFonts: widget.printPdf == null,
@@ -1079,6 +1096,12 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         if (profile == null || vault == null || moduleVersion == null ||
             !mounted ||
             widget.moduleId != moduleId ||
+            widget.definition.name != docTypeName ||
+            canonicalJson(widget.definition.toJson()) !=
+                canonicalJson(docType.toJson()) ||
+            _record.moduleId != moduleId ||
+            _record.docTypeName != docTypeName ||
+            _record.authorityState != 'HOST_ACCEPTED' ||
             widget.moduleVersion != moduleVersion ||
             !identical(widget.credentialVault, vault) ||
             widget.hostProfile != profile ||
@@ -1098,7 +1121,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
           branchId: profile.branchId,
           moduleId: moduleId,
           version: moduleVersion,
-          docType: widget.definition.name,
+          docType: docTypeName,
           recordId: recordId,
           sortField: null,
           limit: 1,
@@ -1119,6 +1142,12 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
             canonicalJson(latestValues) != canonicalJson(values) ||
             currentDigest != digest ||
             widget.moduleId != moduleId ||
+            widget.definition.name != docTypeName ||
+            canonicalJson(widget.definition.toJson()) !=
+                canonicalJson(docType.toJson()) ||
+            _record.moduleId != moduleId ||
+            _record.docTypeName != docTypeName ||
+            _record.authorityState != 'HOST_ACCEPTED' ||
             widget.moduleVersion != moduleVersion ||
             !identical(widget.credentialVault, vault) ||
             widget.hostProfile != profile ||
