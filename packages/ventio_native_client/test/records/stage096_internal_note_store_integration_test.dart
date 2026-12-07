@@ -522,6 +522,18 @@ void main() {
     expect(firstInbox.single.message, isNot(contains('Sensitive note')));
     expect(firstInbox.map((notification) => notification.notificationId), [legitimateNotificationId]);
     expect(firstInbox.single.target?.recordId, 'asset-one');
+    final allowedNavigationTarget = await store.notifications.authorizedNavigationTarget(
+      workspaceId: owner.workspaceId,
+      recipientUserId: privateReader.userId,
+      notificationId: legitimateNotificationId,
+    );
+    expect(allowedNavigationTarget?.workspaceId, target.workspaceId);
+    expect(allowedNavigationTarget?.moduleId, target.moduleId);
+    expect(allowedNavigationTarget?.docTypeName, target.docTypeName);
+    expect(allowedNavigationTarget?.recordId, target.recordId);
+    expect(allowedNavigationTarget?.organizationId, target.scope.organizationId);
+    expect(allowedNavigationTarget?.companyId, target.scope.companyId);
+    expect(allowedNavigationTarget?.branchId, target.scope.branchId);
     expect((await store.internalNotes.listNotes(
       target: target,
       visibilityScopeId: 'internal',
@@ -580,6 +592,15 @@ void main() {
       password: 'S097-private-reader-password-2026!',
     ), isNotNull);
     expect(await store.notifications.inbox(owner.workspaceId, privateReader.userId), isEmpty);
+    expect(
+      await store.notifications.authorizedNavigationTarget(
+        workspaceId: owner.workspaceId,
+        recipientUserId: privateReader.userId,
+        notificationId: legitimateNotificationId,
+      ),
+      isNull,
+      reason: 'A revoked private-note audience cannot resolve a stale mention deep link.',
+    );
     await expectLater(
       store.internalNotes.listNotes(target: target, visibilityScopeId: 'internal'),
       throwsStateError,
