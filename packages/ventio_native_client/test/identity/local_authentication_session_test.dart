@@ -455,6 +455,36 @@ void main() {
     expect(identity.authenticatedLocalSession, isNull);
   });
 
+  test('session listeners observe sign-in, sign-out and timeout invalidation', () async {
+    final changes = <LocalWorkspaceSession?>[];
+    void listener(LocalWorkspaceSession? session) => changes.add(session);
+    identity.addAuthenticatedSessionListener(listener);
+
+    final first = await identity.authenticateLocalOwner(
+      username: 'workspace-owner',
+      password: _ownerPassword,
+    );
+    expect(identical(changes.last, first), isTrue);
+
+    final member = await identity.authenticateLocalUser(
+      username: 'Local.Member',
+      password: _memberPassword,
+    );
+    expect(identical(changes.last, member), isTrue);
+
+    identity.signOutLocalOwner();
+    expect(changes.last, isNull);
+
+    await identity.authenticateLocalOwner(
+      username: 'workspace-owner',
+      password: _ownerPassword,
+    );
+    now = now.add(const Duration(minutes: 30));
+    expect(identity.authenticatedLocalSession, isNull);
+    expect(changes.last, isNull);
+    identity.removeAuthenticatedSessionListener(listener);
+  });
+
   test(
     'absolute expiry wins despite activity and clock reversal expires',
     () async {

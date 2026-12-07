@@ -5,11 +5,16 @@ import 'package:sqflite_common/sqlite_api.dart';
 
 import '../local_data/local_store_contracts.dart';
 import 'local_record_comment_models.dart';
+import 'stage097_user_mentions.dart';
 
 const localRecordCommentsTableName = 'local_record_comments';
 const localRecordCommentHistoryTableName = 'local_record_comment_history';
 
 abstract interface class LocalRecordCommentAuthorizationPort {
+  /// Stable identity for the authenticated session. It changes on sign-out,
+  /// reauthentication, and workspace switch, including same-user login.
+  Object? get authenticatedSessionIdentity;
+
   /// Must resolve the record inside [executor], verify the live session and
   /// authorize the requested operation. Returns the authenticated actor id.
   Future<String> requireRecordAccess(
@@ -36,10 +41,12 @@ class LocalRecordCommentRepository {
   LocalRecordCommentRepository({
     required LocalStoreTransactionBoundary transactions,
     required LocalRecordCommentAuthorizationPort authorization,
+    Stage097LocalMentionDelivery? mentionDelivery,
     DateTime Function()? clock,
     String Function()? idGenerator,
   }) : _transactions = transactions,
        _authorization = authorization,
+       _mentionDelivery = mentionDelivery,
        _clock = clock ?? DateTime.now,
        _idGenerator = idGenerator ?? _newId;
 
@@ -47,6 +54,7 @@ class LocalRecordCommentRepository {
 
   final LocalStoreTransactionBoundary _transactions;
   final LocalRecordCommentAuthorizationPort _authorization;
+  final Stage097LocalMentionDelivery? _mentionDelivery;
   final DateTime Function() _clock;
   final String Function() _idGenerator;
 
@@ -108,11 +116,14 @@ class LocalRecordCommentRepository {
     required LocalRecordCommentTarget target,
     required String body,
     String? parentCommentId,
+    Set<String> mentionRecipientUserIds = const {},
   }) {
     _transactions.ensureOpen();
     target.validate();
     final safeBody = _sanitizePlainText(body);
+    final pinnedSession = _requireSession();
     return _transactions.runRetryingWrite((transaction) async {
+      _checkSession(pinnedSession);
       final actorId = await _requireActor(
         transaction,
         target,
@@ -139,7 +150,7 @@ class LocalRecordCommentRepository {
         'updated_at_utc': now,
         'deleted_at_utc': null,
       });
-      await _appendHistory(
+      final eventId = await _appendHistory(
         transaction,
         commentId: commentId,
         actorUserId: actorId,
@@ -147,6 +158,17 @@ class LocalRecordCommentRepository {
         occurredAtUtc: now,
         nextBody: safeBody,
       );
+      await _mentionDelivery?.processEventWithin(
+        transaction,
+        workspaceId: target.workspaceId,
+        target: target,
+        contentKind: Stage097MentionContentKind.comment,
+        sourceContentId: commentId,
+        sourceEventId: eventId,
+        producerUserId: actorId,
+        nextRecipientUserIds: mentionRecipientUserIds,
+      );
+      _checkSession(pinnedSession);
       return LocalRecordComment(
         commentId: commentId,
         target: target,
@@ -165,7 +187,9 @@ class LocalRecordCommentRepository {
   }) {
     _transactions.ensureOpen();
     target.validate();
+    final pinnedSession = _requireSession();
     return _transactions.runReadTransaction((transaction) async {
+      _checkSession(pinnedSession);
       await _requireActor(
         transaction,
         target,
@@ -179,7 +203,9 @@ class LocalRecordCommentRepository {
         whereArgs: target.databaseKey,
         orderBy: 'created_at_utc ASC, comment_id ASC',
       );
-      return rows.map(_commentFromRow).toList(growable: false);
+      final comments = rows.map(_commentFromRow).toList(growable: false);
+      _checkSession(pinnedSession);
+      return comments;
     });
   }
 
@@ -187,11 +213,14 @@ class LocalRecordCommentRepository {
     required LocalRecordCommentTarget target,
     required String commentId,
     required String body,
+    Set<String> mentionRecipientUserIds = const {},
   }) {
     _transactions.ensureOpen();
     target.validate();
     final safeBody = _sanitizePlainText(body);
+    final pinnedSession = _requireSession();
     return _transactions.runRetryingWrite((transaction) async {
+      _checkSession(pinnedSession);
       final actorId = await _requireActor(
         transaction,
         target,
@@ -215,7 +244,10 @@ class LocalRecordCommentRepository {
         throw _unavailable();
       }
       final previousBody = row['body']! as String;
-      if (previousBody == safeBody) return _commentFromRow(row);
+      if (previousBody == safeBody && _mentionDelivery == null) {
+        _checkSession(pinnedSession);
+        return _commentFromRow(row);
+      }
       final now = _now();
       final changedRows = await transaction.update(
         localRecordCommentsTableName,
@@ -226,15 +258,26 @@ class LocalRecordCommentRepository {
         whereArgs: [commentId, ...target.databaseKey],
       );
       if (changedRows != 1) throw _unavailable();
-      await _appendHistory(
+      final eventId = await _appendHistory(
         transaction,
         commentId: commentId,
         actorUserId: actorId,
         action: 'EDITED',
         occurredAtUtc: now,
-        previousBody: previousBody,
-        nextBody: safeBody,
+        previousBody: previousBody == safeBody ? null : previousBody,
+        nextBody: previousBody == safeBody ? null : safeBody,
       );
+      await _mentionDelivery?.processEventWithin(
+        transaction,
+        workspaceId: target.workspaceId,
+        target: target,
+        contentKind: Stage097MentionContentKind.comment,
+        sourceContentId: commentId,
+        sourceEventId: eventId,
+        producerUserId: actorId,
+        nextRecipientUserIds: mentionRecipientUserIds,
+      );
+      _checkSession(pinnedSession);
       return _commentFromRow({...row, 'body': safeBody, 'updated_at_utc': now});
     });
   }
@@ -246,7 +289,9 @@ class LocalRecordCommentRepository {
   }) {
     _transactions.ensureOpen();
     target.validate();
+    final pinnedSession = _requireSession();
     return _transactions.runRetryingWrite((transaction) async {
+      _checkSession(pinnedSession);
       final actorId = await _requireActor(
         transaction,
         target,
@@ -287,6 +332,7 @@ class LocalRecordCommentRepository {
         occurredAtUtc: now,
         previousBody: row['body']! as String,
       );
+      _checkSession(pinnedSession);
     });
   }
 
@@ -296,7 +342,9 @@ class LocalRecordCommentRepository {
   }) {
     _transactions.ensureOpen();
     target.validate();
+    final pinnedSession = _requireSession();
     return _transactions.runReadTransaction((transaction) async {
+      _checkSession(pinnedSession);
       await _requireActor(
         transaction,
         target,
@@ -310,7 +358,9 @@ class LocalRecordCommentRepository {
           AND c.company_id = ? AND c.branch_id = ?
         ORDER BY h.occurred_at_utc ASC, h.event_id ASC
       ''', [commentId, ...target.databaseKey]);
-      return rows.map(_historyFromRow).toList(growable: false);
+      final entries = rows.map(_historyFromRow).toList(growable: false);
+      _checkSession(pinnedSession);
+      return entries;
     });
   }
 
@@ -347,7 +397,19 @@ class LocalRecordCommentRepository {
     return actorId;
   }
 
-  Future<void> _appendHistory(
+  Object _requireSession() {
+    final session = _authorization.authenticatedSessionIdentity;
+    if (session == null) throw _unavailable();
+    return session;
+  }
+
+  void _checkSession(Object pinnedSession) {
+    if (!identical(pinnedSession, _authorization.authenticatedSessionIdentity)) {
+      throw _unavailable();
+    }
+  }
+
+  Future<String> _appendHistory(
     DatabaseExecutor executor, {
     required String commentId,
     required String actorUserId,
@@ -356,8 +418,9 @@ class LocalRecordCommentRepository {
     String? previousBody,
     String? nextBody,
   }) async {
+    final eventId = _idGenerator();
     await executor.insert(localRecordCommentHistoryTableName, {
-      'event_id': _idGenerator(),
+      'event_id': eventId,
       'comment_id': commentId,
       'actor_user_id': actorUserId,
       'action': action,
@@ -365,6 +428,7 @@ class LocalRecordCommentRepository {
       'previous_body': previousBody,
       'next_body': nextBody,
     });
+    return eventId;
   }
 
   String _now() => _clock().toUtc().toIso8601String();

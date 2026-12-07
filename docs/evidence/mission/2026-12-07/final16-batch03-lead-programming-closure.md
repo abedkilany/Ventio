@@ -1,0 +1,15 @@
+# FINAL16-I03 — Lead programming closure (D-FINAL16-013)
+
+Recorded 2026-12-07 19:11:02 +02:00. Owner explicitly authorized programming closure, not central acceptance or runtime verification.
+
+Source candidate reviewed: 2f685676dd1d5fb72fb4750d3784bd6eed98cb61 (tree 36c2167e513d3128a104c91ebe216495e8ff7af3), preserving D012 redispatch source and Lead repairs. Main baseline 5b47474438c7795dc48a7c4c860010ca4842130a. Source integration retains both histories and current main operational documents; main-only changes since common ancestor dc693632832ac5573b5e615a6a548eda11ceabfe are the three management documents, which are preserved. Final Lead repair reconciles the share management authorization interface and reinstates expiry audit coverage lost during the concurrent merge.
+
+## Delivery decision (source only)
+
+- S092 IMPLEMENTATION_DELIVERED: local authorized PDF/report paths, bounded pagination and repeated headers, font handling, fresh authorization and no-replace publication; parsed text/page regressions are defined. pdftotext on PATH is required for later acceptance. Path-based symlink checks do not constitute OS directory-handle isolation.
+- S093 IMPLEMENTATION_DELIVERED: foreground durable report scheduling, claim/occurrence/retry/recovery, authorized snapshot, output ownership, cancellation and visible failure; current identity revocation closes pending effects. Runtime crash and filesystem behavior still unverified.
+- S094 IMPLEMENTATION_DELIVERED: authorized declarative analytics, consistent trusted group key mapping, period types, exact aggregate shape, pivot/comparison/ratio/trend source and regressions.
+- S097 IMPLEMENTATION_DELIVERED: transactional comment/note mentions, eligible audience checks, source-event association, safe notification payload, legacy migration and deduplication. Source and integrated regressions remain unexecuted.
+- S098 IMPLEMENTATION_DELIVERED: explicit local user/role grants, owner-only grant management (no delegated managers or remote links), live grantor/recipient/expiry checks and immutable/field restrictions; post-acceptance cleanup is metadata-only; expiry event recorded once upon owner management, not at exact expiry while closed. Audit CHECK migration and regression sources present. No security or runtime acceptance claimed.
+
+Remaining verification obligations include actual PDF rendering/Unicode/platform behavior, audit migration against existing databases, concurrency and session revocation, end-to-end role-share through S093/S094 (dedicated combined case remains absent), and the pre-existing transition transaction session-pinning limitation described in D012 addendum. No product tests, analyzer, formatter, build, CI, profiling or benchmark run. All new/changed test sources NOT_RUN. No S101 work authorized. Programming registry may advance r40 to r45 / 98 of 99; accepted count remains 55 of 99. Final acceptance is separate.

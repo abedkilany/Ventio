@@ -1,12 +1,13 @@
 import 'dart:convert';
 import 'dart:ffi';
 import 'dart:io';
-import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
+
+import 'local_report_staging.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import 'local_sample_report_service.dart';
@@ -543,9 +544,7 @@ class LocalReportCsvExportWorkflow {
     required List<LocalReportCsvColumn> columns,
   }) async {
     var stage = LocalReportCsvExportFailureStage.destination;
-    File? temporary;
-    var temporaryOwned = false;
-    var published = false;
+    LocalReportStaging? staging;
     try {
       stage = LocalReportCsvExportFailureStage.context;
       await _requireCurrentContext(initialContext, readCurrentContext);
@@ -576,9 +575,9 @@ class LocalReportCsvExportWorkflow {
       await _requireCurrentContext(initialContext, readCurrentContext);
 
       stage = LocalReportCsvExportFailureStage.publish;
-      temporary = File(_temporaryPath(targetPath));
-      final handle = await temporary.open(mode: FileMode.writeOnlyExclusive);
-      temporaryOwned = true;
+      staging = await LocalReportStaging.create(targetPath);
+      final temporary = staging.file;
+      final handle = await staging.openForWrite();
       final writer = tempWriter;
       try {
         if (writer == null) {
@@ -608,7 +607,6 @@ class LocalReportCsvExportWorkflow {
           targetPath,
         );
       }
-      published = true;
       return LocalReportCsvExportOutcome.succeeded(
         file: File(targetPath),
         exportedRows: columns.any((column) => column.isDetailField)
@@ -624,9 +622,9 @@ class LocalReportCsvExportWorkflow {
         stackTrace: stackTrace,
       );
     } finally {
-      if (!published && temporaryOwned && temporary != null) {
+      if (staging != null) {
         try {
-          if (await temporary.exists()) await temporary.delete();
+          await staging.dispose();
         } on Object catch (error, stackTrace) {
           // Report cleanup failure explicitly instead of implying that no
           // partial artifact remains.
@@ -670,14 +668,5 @@ class LocalReportCsvExportWorkflow {
     return targetPath;
   }
 
-  static String _temporaryPath(String targetPath) {
-    final random = Random.secure();
-    final directory = p.dirname(targetPath);
-    final basename = p.basename(targetPath);
-    return p.join(
-      directory,
-      '.$basename.${DateTime.now().microsecondsSinceEpoch}.${random.nextInt(1 << 32)}.partial',
-    );
-  }
 
 }

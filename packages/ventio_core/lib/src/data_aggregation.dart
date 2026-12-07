@@ -298,6 +298,22 @@ class AggregateMeasure {
   final CurrencyRoundingMode? roundingMode;
 }
 
+enum AggregateMeasureResultKind { integer, decimal }
+
+/// Canonical result representation derived from trusted measure metadata.
+/// Decimal scale is the source field scale, not a display setting.
+class AggregateMeasureResultShape {
+  const AggregateMeasureResultShape.integer()
+      : kind = AggregateMeasureResultKind.integer,
+        scale = 0;
+
+  const AggregateMeasureResultShape.decimal({required this.scale})
+      : kind = AggregateMeasureResultKind.decimal;
+
+  final AggregateMeasureResultKind kind;
+  final int scale;
+}
+
 /// Typed declarative aggregate request. It contains identifiers and literals,
 /// never SQL, code, or string expressions.
 class AggregateQueryPlan {
@@ -307,10 +323,20 @@ class AggregateQueryPlan {
     Iterable<AggregateFilter> filters = const [],
     Iterable<AggregateGroupKey> groupBy = const [],
     required Iterable<AggregateMeasure> measures,
+    Map<String, String> analyticsGroupKeyIdsByField = const {},
+    Map<String, AggregateMeasureResultShape> analyticsMeasureShapesById = const {},
+    Iterable<String> canonicalDateTimeFields = const [],
   })  : joinPath = List.unmodifiable(joinPath),
         filters = List.unmodifiable(filters),
         groupBy = List.unmodifiable(groupBy),
-        measures = List.unmodifiable(measures) {
+        measures = List.unmodifiable(measures),
+        analyticsGroupKeyIdsByField = Map.unmodifiable(
+          analyticsGroupKeyIdsByField,
+        ),
+        analyticsMeasureShapesById = Map.unmodifiable(
+          analyticsMeasureShapesById,
+        ),
+        canonicalDateTimeFields = Set.unmodifiable(canonicalDateTimeFields) {
     if (!_aggregateName.hasMatch(sourceTable) ||
         this.joinPath.length > maxAggregateJoinDepth ||
         this.filters.length > maxAggregatePlanItems ||
@@ -322,6 +348,41 @@ class AggregateQueryPlan {
         this.groupBy.map((key) => key.id).toSet().length != this.groupBy.length) {
       _invalidAggregate('Aggregate plan exceeds its structural bounds.');
     }
+    final groupIds = this.groupBy.map((key) => key.id).toSet();
+    if (this.analyticsGroupKeyIdsByField.keys.toSet().length !=
+            this.analyticsGroupKeyIdsByField.length ||
+        this.analyticsGroupKeyIdsByField.values.any((id) => !groupIds.contains(id)) ||
+        this.analyticsGroupKeyIdsByField.values.toSet().length !=
+            this.analyticsGroupKeyIdsByField.length) {
+      _invalidAggregate('Analytics group keys do not match the aggregate plan.');
+    }
+    final measureIds = this.measures.map((measure) => measure.id).toSet();
+    final measuresById = {for (final measure in this.measures) measure.id: measure};
+    if (this.analyticsMeasureShapesById.keys.any((id) => !measureIds.contains(id)) ||
+        this.analyticsMeasureShapesById.values.any((shape) =>
+          shape.scale < 0 || shape.scale > 9 ||
+          (shape.kind == AggregateMeasureResultKind.integer && shape.scale != 0))) {
+      _invalidAggregate('Analytics measure shapes do not match the aggregate plan.');
+    }
+    if (this.analyticsMeasureShapesById.entries.any((entry) =>
+        measuresById[entry.key]!.operation == AggregateOperation.count &&
+        entry.value.kind != AggregateMeasureResultKind.integer)) {
+      _invalidAggregate('Count measures must have an integer analytics result shape.');
+    }
+    final referencedSourceFields = <String>{
+      for (final filter in this.filters)
+        if (filter.field.table == sourceTable) filter.field.field,
+      for (final group in this.groupBy)
+        if (group.field.table == sourceTable) group.field.field,
+      for (final measure in this.measures)
+        if (measure.field?.table == sourceTable) measure.field!.field,
+    };
+    if (this.canonicalDateTimeFields.any(
+      (field) => !_aggregateName.hasMatch(field) ||
+          !referencedSourceFields.contains(field),
+    )) {
+      _invalidAggregate('Datetime normalization fields do not match the source plan.');
+    }
   }
 
   final String sourceTable;
@@ -329,6 +390,13 @@ class AggregateQueryPlan {
   final List<AggregateFilter> filters;
   final List<AggregateGroupKey> groupBy;
   final List<AggregateMeasure> measures;
+  /// Exact field-to-group-key IDs selected by validated installed analytics
+  /// metadata; the result runtime forwards this mapping without regeneration.
+  final Map<String, String> analyticsGroupKeyIdsByField;
+  final Map<String, AggregateMeasureResultShape> analyticsMeasureShapesById;
+  /// Trusted source-field names whose stored datetime text must be normalized
+  /// to UTC before matching filters or forming aggregate groups.
+  final Set<String> canonicalDateTimeFields;
 }
 
 class AggregateExecutionLimits {
@@ -455,7 +523,12 @@ class AggregateQueryExecutor {
       final groupValues = <String, Object?>{};
       for (final key in plan.groupBy) {
         final def = schema.table(key.field.table)!.field(key.field.field)!;
-        groupValues[key.id] = _readValue(def, rowSet[key.field.table]!.values[key.field.field]);
+        groupValues[key.id] = _readPlanValue(
+          plan,
+          key.field,
+          def,
+          rowSet[key.field.table]!.values[key.field.field],
+        );
       }
       final bucketKey = _canonicalGroupKey(plan, groupValues);
       final bucket = buckets.putIfAbsent(
@@ -627,6 +700,26 @@ String _typedKey(AggregateFieldDefinition field, Object? value) {
   return 'unjoinable';
 }
 
+Object? _readPlanValue(
+  AggregateQueryPlan plan,
+  AggregateFieldRef ref,
+  AggregateFieldDefinition field,
+  Object? value,
+) {
+  if (value == null ||
+      ref.table != plan.sourceTable ||
+      !plan.canonicalDateTimeFields.contains(ref.field)) {
+    return _readValue(field, value);
+  }
+  if (value is! String ||
+      !RegExp(r'(Z|[+-]\d\d:\d\d)$').hasMatch(value)) {
+    _invalidAggregate('Datetime aggregate input is malformed.');
+  }
+  final parsed = DateTime.tryParse(value);
+  if (parsed == null) _invalidAggregate('Datetime aggregate input is malformed.');
+  return parsed.toUtc().toIso8601String();
+}
+
 const AggregateFieldDefinition _recordIdJoinField = AggregateFieldDefinition._(
   aggregateRecordIdJoinKey,
   AggregateFieldType.text,
@@ -640,8 +733,13 @@ bool _matchesFilters(
 ) {
   for (final filter in plan.filters) {
     final definition = schema.table(filter.field.table)!.field(filter.field.field)!;
-    final actual = _readValue(definition, rows[filter.field.table]!.values[filter.field.field]);
-    final expected = _readValue(definition, filter.equals);
+    final actual = _readPlanValue(
+      plan,
+      filter.field,
+      definition,
+      rows[filter.field.table]!.values[filter.field.field],
+    );
+    final expected = _readPlanValue(plan, filter.field, definition, filter.equals);
     if (_canonicalValue(actual) != _canonicalValue(expected)) return false;
   }
   return true;

@@ -146,6 +146,29 @@ class LocalRecordPermissionsRepository {
     required Map<String, dynamic> values,
     required Set<String> unknownFields,
   }) async {
+    if (!await rowAccessAllowsShareWithUnknownFields(
+      executor,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      operation: operation,
+      values: values,
+      unknownFields: unknownFields,
+    )) {
+      throw _denied();
+    }
+  }
+
+  /// Returns false only when valid assigned-role policies contain no matching
+  /// ALLOW. Explicit DENY, malformed policies and incomplete identity context
+  /// still throw a generic denial so a grant cannot override them.
+  Future<bool> rowAccessAllowsShareWithUnknownFields(
+    DatabaseExecutor executor, {
+    required String moduleId,
+    required String docTypeName,
+    required String operation,
+    required Map<String, dynamic> values,
+    required Set<String> unknownFields,
+  }) async {
     if (!operations.contains(operation)) throw _denied();
     final session = _identity.authenticatedLocalSession;
     if (session == null) throw _denied();
@@ -157,7 +180,7 @@ class LocalRecordPermissionsRepository {
       limit: 1,
     );
     if (workspaceRows.isEmpty) throw _denied();
-    if (workspaceRows.single['owner_user_id'] == session.userId) return;
+    if (workspaceRows.single['owner_user_id'] == session.userId) return true;
 
     final assignments = await executor.query(
       localRoleAssignmentsTableName,
@@ -165,12 +188,12 @@ class LocalRecordPermissionsRepository {
       where: 'workspace_id = ? AND user_id = ?',
       whereArgs: [session.workspaceId, session.userId],
     );
-    if (assignments.isEmpty) throw _denied();
+    if (assignments.isEmpty) return false;
     final roleIds = assignments
         .map((row) => row['role_id'])
         .whereType<String>()
         .toSet();
-    if (roleIds.isEmpty) throw _denied();
+    if (roleIds.isEmpty) return false;
     final policies = await executor.query(
       localRecordPoliciesTableName,
       columns: const ['role_id', 'policy_json'],
@@ -178,7 +201,6 @@ class LocalRecordPermissionsRepository {
         AND operation = ?''',
       whereArgs: [session.workspaceId, moduleId, docTypeName, operation],
     );
-    if (policies.isEmpty) throw _denied();
     final definition = DocTypeDefinition.fromJson(
       await _schema.loadActiveDocType(executor, moduleId, docTypeName),
     );
@@ -198,14 +220,14 @@ class LocalRecordPermissionsRepository {
       try {
         final policy = _decodePolicy(row['policy_json'], definition);
         final decision = unknownFields.isEmpty
-            ? (_evaluate(policy.predicate, values, session, roleIds, definition)
+            ? (_evaluate(policy.predicate, values, session.userId, roleIds, definition)
                   ? _RowPolicyTruth.trueValue
                   : _RowPolicyTruth.falseValue)
             : _evaluateWithUnknownFields(
                 policy.predicate,
                 values,
                 unknownFields,
-                session,
+                session.userId,
                 roleIds,
                 definition,
               );
@@ -222,7 +244,92 @@ class LocalRecordPermissionsRepository {
         throw _denied();
       }
     }
-    if (!allowed) throw _denied();
+    return allowed;
+  }
+
+  /// Resolves a complete row policy for a separate active workspace member.
+  /// The subject is supplied by a trusted store adapter and checked against
+  /// current identity tables; no authenticated-session switch occurs.
+  Future<bool> allowsUserRowWithin(
+    DatabaseExecutor executor, {
+    required String workspaceId,
+    required String userId,
+    required String moduleId,
+    required String docTypeName,
+    required String operation,
+    required Map<String, dynamic> values,
+  }) async {
+    if (!operations.contains(operation) || userId.trim().isEmpty ||
+        userId.length > 256) return false;
+    final workspace = await executor.query(
+      localWorkspaceTableName,
+      columns: const ['owner_user_id'],
+      where: 'workspace_id = ? AND singleton = 1',
+      whereArgs: [workspaceId],
+      limit: 1,
+    );
+    final user = await executor.query(
+      localUsersTableName,
+      columns: const ['state'],
+      where: 'workspace_id = ? AND user_id = ?',
+      whereArgs: [workspaceId, userId],
+      limit: 1,
+    );
+    if (workspace.isEmpty || user.isEmpty || user.single['state'] != 'ACTIVE') {
+      return false;
+    }
+    if (workspace.single['owner_user_id'] == userId) return true;
+    final assignmentRows = await executor.rawQuery('''
+      SELECT a.role_id FROM $localRoleAssignmentsTableName a
+      JOIN $localRolesTableName r
+        ON r.workspace_id = a.workspace_id AND r.role_id = a.role_id
+      WHERE a.workspace_id = ? AND a.user_id = ?
+        AND r.role_kind IN ('MEMBER', 'CUSTOM')
+      ORDER BY a.role_id ASC LIMIT 65
+    ''', [workspaceId, userId]);
+    if (assignmentRows.isEmpty || assignmentRows.length > 64) return false;
+    final roleIds = assignmentRows
+        .map((row) => row['role_id'])
+        .whereType<String>()
+        .toSet();
+    if (roleIds.length != assignmentRows.length) return false;
+    final definition = DocTypeDefinition.fromJson(
+      await _schema.loadActiveDocType(executor, moduleId, docTypeName),
+    );
+    final policies = await executor.query(
+      localRecordPoliciesTableName,
+      columns: const ['role_id', 'policy_json'],
+      where: '''workspace_id = ? AND module_id = ? AND doctype_name = ?
+        AND operation = ?''',
+      whereArgs: [workspaceId, moduleId, docTypeName, operation],
+      orderBy: 'role_id ASC',
+      limit: 257,
+    );
+    if (policies.length > 256) return false;
+    var allowed = false;
+    for (final row in policies) {
+      if (row['role_id'] is! String || !roleIds.contains(row['role_id'])) continue;
+      try {
+        final policy = _decodePolicy(row['policy_json'], definition);
+        final decision = _evaluate(
+          policy.predicate,
+          values,
+          userId,
+          roleIds,
+          definition,
+        ) ? _RowPolicyTruth.trueValue : _RowPolicyTruth.falseValue;
+        if (policy.effect == 'DENY') {
+          if (decision != _RowPolicyTruth.falseValue) throw _denied();
+        } else if (policy.effect == 'ALLOW') {
+          if (decision == _RowPolicyTruth.trueValue) allowed = true;
+        } else {
+          throw _denied();
+        }
+      } on ExtensionStoreException {
+        throw _denied();
+      }
+    }
+    return allowed;
   }
 
   static void _validateKeys({
@@ -473,7 +580,7 @@ class LocalRecordPermissionsRepository {
   static bool _evaluate(
     Map<String, dynamic> node,
     Map<String, dynamic> values,
-    LocalWorkspaceSession session,
+    String userId,
     Set<String> roleIds,
     DocTypeDefinition definition,
   ) {
@@ -484,7 +591,7 @@ class LocalRecordPermissionsRepository {
         (child) => _evaluate(
           Map<String, dynamic>.from(child as Map),
           values,
-          session,
+          userId,
           roleIds,
           definition,
         ),
@@ -495,7 +602,7 @@ class LocalRecordPermissionsRepository {
         (child) => _evaluate(
           Map<String, dynamic>.from(child as Map),
           values,
-          session,
+          userId,
           roleIds,
           definition,
         ),
@@ -516,8 +623,8 @@ class LocalRecordPermissionsRepository {
     Object? expected = node['value'];
     if (expected is Map) {
       expected = switch (expected['context']) {
-        'session.userId' when op == 'in' => {session.userId},
-        'session.userId' => session.userId,
+        'session.userId' when op == 'in' => {userId},
+        'session.userId' => userId,
         'session.roleIds' => roleIds,
         _ => throw _invalidPolicy(),
       };
@@ -535,7 +642,7 @@ class LocalRecordPermissionsRepository {
     Map<String, dynamic> node,
     Map<String, dynamic> values,
     Set<String> unknownFields,
-    LocalWorkspaceSession session,
+    String userId,
     Set<String> roleIds,
     DocTypeDefinition definition,
   ) {
@@ -548,7 +655,7 @@ class LocalRecordPermissionsRepository {
           Map<String, dynamic>.from(child as Map),
           values,
           unknownFields,
-          session,
+          userId,
           roleIds,
           definition,
         );
@@ -590,8 +697,8 @@ class LocalRecordPermissionsRepository {
     Object? expected = node['value'];
     if (expected is Map) {
       expected = switch (expected['context']) {
-        'session.userId' when op == 'in' => {session.userId},
-        'session.userId' => session.userId,
+        'session.userId' when op == 'in' => {userId},
+        'session.userId' => userId,
         'session.roleIds' => roleIds,
         _ => throw _invalidPolicy(),
       };

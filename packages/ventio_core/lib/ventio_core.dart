@@ -20,6 +20,7 @@ export 'src/extension_bundle.dart';
 export 'src/extension_commands.dart';
 export 'src/modules.dart';
 export 'src/report_metadata.dart';
+export 'src/final16/b/stage094_analytics_definition.dart';
 export 'src/multiple_currencies.dart';
 export 'src/data_aggregation.dart';
 export 'src/print_format_metadata.dart';

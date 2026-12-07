@@ -71,6 +71,9 @@ class LocalWorkspaceSession {
   }
 }
 
+typedef LocalAuthenticatedSessionListener =
+    void Function(LocalWorkspaceSession? session);
+
 class LocalWorkspaceSetupResult {
   const LocalWorkspaceSetupResult({
     required this.session,
@@ -297,11 +300,71 @@ class LocalIdentityRepository
   int _sessionGeneration = 0;
   Object? _sessionToken;
   LocalWorkspaceSession? _localSession;
+  Timer? _sessionExpiryTimer;
+  final Set<LocalAuthenticatedSessionListener> _sessionListeners = {};
   DateTime? _sessionStartedAtUtc;
   DateTime? _sessionLastActivityAtUtc;
 
   void attachAuditEventPort(LocalAuditEventPort events) {
     _auditEvents = events;
+  }
+
+  void addAuthenticatedSessionListener(
+    LocalAuthenticatedSessionListener listener,
+  ) {
+    if (_sessionListeners.add(listener)) _scheduleSessionExpiry();
+  }
+
+  void removeAuthenticatedSessionListener(
+    LocalAuthenticatedSessionListener listener,
+  ) {
+    _sessionListeners.remove(listener);
+    if (_sessionListeners.isEmpty) {
+      _sessionExpiryTimer?.cancel();
+      _sessionExpiryTimer = null;
+    }
+  }
+
+  void _notifyAuthenticatedSessionListeners(LocalWorkspaceSession? session) {
+    for (final listener in List<LocalAuthenticatedSessionListener>.of(
+      _sessionListeners,
+    )) {
+      try {
+        listener(session);
+      } on Object {
+        // A view observer cannot interrupt identity establishment or lockout.
+      }
+    }
+  }
+
+  void _scheduleSessionExpiry() {
+    _sessionExpiryTimer?.cancel();
+    if (_sessionListeners.isEmpty) return;
+    final session = _localSession;
+    final startedAt = _sessionStartedAtUtc;
+    final lastActivityAt = _sessionLastActivityAtUtc;
+    if (session == null || startedAt == null || lastActivityAt == null) return;
+    final idleExpiry = lastActivityAt.add(_idleTimeout);
+    final absoluteExpiry = startedAt.add(_absoluteTimeout);
+    final expiry = idleExpiry.isBefore(absoluteExpiry)
+        ? idleExpiry
+        : absoluteExpiry;
+    final now = _clock().toUtc();
+    final remaining = expiry.difference(now);
+    _sessionExpiryTimer = Timer(
+      remaining.isNegative ? Duration.zero : remaining,
+      () {
+        if (!identical(session, _localSession)) return;
+        final checkedNow = _clock().toUtc();
+        if (checkedNow.isBefore(startedAt) ||
+            checkedNow.isBefore(lastActivityAt) ||
+            !checkedNow.isBefore(expiry)) {
+          _invalidateLocalSession();
+          return;
+        }
+        _scheduleSessionExpiry();
+      },
+    );
   }
 
   Future<T> _recordDeniedAuthorization<T>(
@@ -1840,6 +1903,8 @@ class LocalIdentityRepository
     _sessionStartedAtUtc = now;
     _sessionLastActivityAtUtc = now;
     _registerActiveSession(session);
+    _scheduleSessionExpiry();
+    _notifyAuthenticatedSessionListeners(session);
     return session;
   }
 
@@ -1858,6 +1923,9 @@ class LocalIdentityRepository
     _localSession = null;
     _sessionStartedAtUtc = null;
     _sessionLastActivityAtUtc = null;
+    _sessionExpiryTimer?.cancel();
+    _sessionExpiryTimer = null;
+    _notifyAuthenticatedSessionListeners(null);
   }
 
   void _registerActiveSession(LocalWorkspaceSession session) {
@@ -1956,6 +2024,7 @@ class LocalIdentityRepository
       return null;
     }
     _sessionLastActivityAtUtc = now;
+    _scheduleSessionExpiry();
     return session;
   }
 
@@ -1993,6 +2062,55 @@ class LocalIdentityRepository
   ) async {
     _transactions.ensureOpen();
     await _requireLocalPermission(permission, executor: executor);
+  }
+
+  /// Evaluates a permission for another active workspace identity in the
+  /// caller's transaction. This is a pure authorization check; it never
+  /// changes or impersonates the authenticated session.
+  Future<bool> userHasPermissionWithin(
+    DatabaseExecutor executor, {
+    required String workspaceId,
+    required String userId,
+    required String permission,
+  }) async {
+    if (!_enforceIdentity || !localOperationPermissionKeys.contains(permission)) {
+      return false;
+    }
+    final workspace = await executor.query(
+      localWorkspaceTableName,
+      columns: const ['owner_user_id'],
+      where: 'workspace_id = ? AND singleton = 1',
+      whereArgs: [workspaceId],
+      limit: 1,
+    );
+    final user = await executor.query(
+      localUsersTableName,
+      columns: const ['state'],
+      where: 'workspace_id = ? AND user_id = ?',
+      whereArgs: [workspaceId, userId],
+      limit: 1,
+    );
+    if (workspace.isEmpty || user.isEmpty || user.single['state'] != 'ACTIVE') {
+      return false;
+    }
+    if (workspace.single['owner_user_id'] == userId) return true;
+    final rows = await executor.rawQuery('''
+      SELECT p.effect FROM $localRoleAssignmentsTableName a
+      JOIN $localRolePermissionsTableName p
+        ON p.workspace_id = a.workspace_id AND p.role_id = a.role_id
+      JOIN $localRolesTableName r
+        ON r.workspace_id = a.workspace_id AND r.role_id = a.role_id
+      WHERE a.workspace_id = ? AND a.user_id = ?
+        AND r.role_kind IN ('MEMBER', 'CUSTOM')
+        AND p.permission_key = ?
+      ORDER BY a.role_id ASC LIMIT 65
+    ''', [workspaceId, userId, permission]);
+    if (rows.length > 64) return false;
+    if (rows.any((row) => !{'ALLOW', 'DENY'}.contains(row['effect']))) {
+      return false;
+    }
+    if (rows.any((row) => row['effect'] == 'DENY')) return false;
+    return rows.any((row) => row['effect'] == 'ALLOW');
   }
 
   Future<void> checkLocalPermission(String permission) =>

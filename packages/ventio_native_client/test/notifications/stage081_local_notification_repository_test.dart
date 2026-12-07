@@ -91,6 +91,85 @@ void main() {
     );
   });
 
+  test('explicit mentions bind event identity and do not switch to recipient session', () async {
+    final notification = await transactions.runRetryingWrite((transaction) =>
+        repository.triggerExplicitMentionWithin(
+          transaction,
+          workspaceId: 'workspace-1',
+          producerUserId: 'user-1',
+          recipientUserId: 'user-2',
+          sourceEventId: 'comment-history-9',
+          sourceContentId: 'comment-3',
+          contentKind: 'comment',
+          visibilityScopeId: null,
+          target: _target(),
+        ));
+    expect(authorization.currentUserId, 'user-1');
+    expect(notification.recipientUserId, 'user-2');
+    expect(notification.title, 'Record mention');
+    expect(notification.message, 'Someone mentioned you in a record you can access.');
+    expect(notification.kind, 'record.mention');
+
+    authorization.currentUserId = 'user-2';
+    expect(await repository.inbox('workspace-1', 'user-2'), hasLength(1));
+    authorization.liveMentionEvent = false;
+    expect(await repository.inbox('workspace-1', 'user-2'), isEmpty);
+    expect(
+      await repository.authorizedNavigationTarget(
+        workspaceId: 'workspace-1',
+        recipientUserId: 'user-2',
+        notificationId: notification.notificationId,
+      ),
+      isNull,
+    );
+    expect(
+      await repository.markRead(
+        'workspace-1',
+        'user-2',
+        notification.notificationId,
+      ),
+      isFalse,
+    );
+  });
+
+  test('deleted internal-note mention is suppressed from inbox and actions', () async {
+    final notification = await transactions.runRetryingWrite((transaction) =>
+        repository.triggerExplicitMentionWithin(
+          transaction,
+          workspaceId: 'workspace-1',
+          producerUserId: 'user-1',
+          recipientUserId: 'user-2',
+          sourceEventId: 'note-audit-7',
+          sourceContentId: 'note-3',
+          contentKind: 'internal_note',
+          visibilityScopeId: 'internal',
+          target: _target(),
+        ));
+    authorization.currentUserId = 'user-2';
+    expect(await repository.inbox('workspace-1', 'user-2'), hasLength(1));
+
+    // Models a live source resolver rejecting the old event after the note
+    // has been soft-deleted or its recipient audience has been revoked.
+    authorization.liveMentionEvent = false;
+    expect(await repository.inbox('workspace-1', 'user-2'), isEmpty);
+    expect(
+      await repository.authorizedNavigationTarget(
+        workspaceId: 'workspace-1',
+        recipientUserId: 'user-2',
+        notificationId: notification.notificationId,
+      ),
+      isNull,
+    );
+    expect(
+      await repository.markRead(
+        'workspace-1',
+        'user-2',
+        notification.notificationId,
+      ),
+      isFalse,
+    );
+  });
+
   test('session replacement during target reauthorization discards navigation', () async {
     final notification = await repository.trigger(
       workspaceId: 'workspace-1',
@@ -322,10 +401,12 @@ Future<void> _createUserFixture(Database database) async {
   });
 }
 
-class _TestAuthorization implements Stage081NotificationAuthorizationPort {
+class _TestAuthorization implements Stage081NotificationAuthorizationPort,
+    Stage081ExplicitMentionAuthorizationPort {
   bool allowedRecipient = true;
   bool allowedTarget = true;
   bool allowedProducer = true;
+  bool liveMentionEvent = true;
   bool replaceSessionDuringTargetCheck = false;
   String? trustedProducerEventId;
   String currentWorkspaceId = 'workspace-1';
@@ -388,6 +469,53 @@ class _TestAuthorization implements Stage081NotificationAuthorizationPort {
               .contains(notificationKind)
           : notificationKind == 'scheduled.alert') &&
       recipientUserId == currentUserId;
+
+  @override
+  Future<bool> mayReceiveExplicitMention(
+    DatabaseExecutor executor, {
+    required String workspaceId,
+    required String recipientUserId,
+    required String? visibilityScopeId,
+    required Stage081NotificationTarget target,
+  }) async =>
+      allowedRecipient && workspaceId == target.workspaceId &&
+      (recipientUserId == 'user-1' || recipientUserId == 'user-2') &&
+      target.databaseKey.isNotEmpty &&
+      (visibilityScopeId == null || visibilityScopeId == 'internal');
+
+  @override
+  Future<bool> mayReadExplicitMentionEvent(
+    DatabaseExecutor executor, {
+    required String workspaceId,
+    required String recipientUserId,
+    required String sourceEventId,
+    required Stage081NotificationTarget target,
+  }) async =>
+      liveMentionEvent &&
+      workspaceId == target.workspaceId &&
+      const {'comment-history-9', 'note-audit-7'}.contains(sourceEventId) &&
+      recipientUserId == currentUserId;
+
+  @override
+  Future<bool> mayProduceExplicitMention(
+    DatabaseExecutor executor, {
+    required String workspaceId,
+    required String producerUserId,
+    required String sourceEventId,
+    required String sourceContentId,
+    required String contentKind,
+    required String recipientUserId,
+    required String? visibilityScopeId,
+    required Stage081NotificationTarget target,
+  }) async =>
+      allowedProducer && workspaceId == currentWorkspaceId &&
+      producerUserId == currentUserId && sourceEventId.isNotEmpty &&
+      sourceContentId.isNotEmpty &&
+      const {'comment', 'internal_note'}.contains(contentKind) &&
+      target.workspaceId == workspaceId &&
+      (contentKind == 'comment'
+          ? visibilityScopeId == null
+          : visibilityScopeId == 'internal');
 }
 
 class _TestTransactions implements LocalStoreTransactionBoundary {

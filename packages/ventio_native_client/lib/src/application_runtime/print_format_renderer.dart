@@ -7,8 +7,10 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:ventio_core/ventio_core.dart';
 
 import '../application_manager/host_extension_packages.dart';
+import '../platform/applications/local_sample_report_service.dart';
+import '../platform/applications/stage089_report_csv_export_service.dart';
 
-Future<(pw.Font, pw.Font)?>? _windowsFontCache;
+Future<(pw.Font, pw.Font)?>? _systemFontCache;
 
 /// Accepts only the exact Host response for a single record and approved
 /// package. Callers must obtain [page] with the authenticated exact-record API.
@@ -63,7 +65,17 @@ Future<List<int>> buildPrintFormatPdf({
   final pageFormat = format.orientation == 'landscape'
       ? page.landscape
       : page.portrait;
-  final fonts = useSystemFonts ? await _loadWindowsFonts() : null;
+  if (!useSystemFonts &&
+      _containsNonAscii(<Object?>[
+        format.label,
+        format.header,
+        format.footer,
+        for (final block in format.blocks) block.text,
+        ...record.values,
+      ])) {
+    throw const FormatException('PDF_FONT_UNAVAILABLE');
+  }
+  final fonts = useSystemFonts ? await _loadSystemFonts() : null;
   final content = <pw.Widget>[
     pw.Text(
       englishCatalog[format.labelKey] ?? format.label,
@@ -121,6 +133,7 @@ Future<List<int>> buildPrintFormatPdf({
         border: pw.TableBorder.all(color: PdfColors.grey600, width: .5),
         children: [
           pw.TableRow(
+            repeat: true,
             decoration: const pw.BoxDecoration(color: PdfColors.grey300),
             children: columns
                 .map(
@@ -171,22 +184,230 @@ Future<List<int>> buildPrintFormatPdf({
   return document.save();
 }
 
-Future<(pw.Font, pw.Font)?> _loadWindowsFonts() =>
-    _windowsFontCache ??= _readWindowsFonts();
+/// Returns every top-level and child field that the renderer can read from
+/// an authorized print snapshot. Child paths are explicit so a parent table
+/// grant cannot silently expose protected child columns.
+Set<String> requiredPrintFormatFields(PrintFormatDefinition format) {
+  final required = <String>{};
+  for (final block in format.blocks) {
+    final field = block.field;
+    if (field == null) continue;
+    required.add(field);
+    if (block.type == 'table') {
+      required.addAll(block.columns.map((column) => '$field.$column'));
+    }
+  }
+  return Set.unmodifiable(required);
+}
 
-Future<(pw.Font, pw.Font)?> _readWindowsFonts() async {
-  if (!Platform.isWindows) return null;
-  final directory = '${Platform.environment['WINDIR'] ?? r'C:\Windows'}\\Fonts';
-  final primary = File('$directory\\segoeui.ttf');
-  final fallback = File('$directory\\ARIALUNI.ttf');
-  if (!await primary.exists()) return null;
-  final primaryFont = pw.Font.ttf(
-    ByteData.sublistView(await primary.readAsBytes()),
+/// Renders an already authorized, bounded local report snapshot. The input is
+/// the S085 result contract; this function has no database or raw-record API.
+Future<List<int>> buildAuthorizedReportPdf({
+  required String title,
+  required LocalSampleReportResult result,
+  required List<LocalReportCsvColumn> columns,
+  bool useSystemFonts = true,
+}) async {
+  if (title.trim().isEmpty || title.length > 160 ||
+      result.rowCount < 0 || result.rowCount > 1000 ||
+      columns.isEmpty || columns.length > 9) {
+    throw const FormatException('The authorized report is outside PDF bounds.');
+  }
+  final detail = columns.any((column) => column.isDetailField);
+  final List<List<String>> rows;
+  if (detail) {
+    final names = columns.map((column) => column.fieldName).toList();
+    if (columns.any((column) => !column.isDetailField) ||
+        names.any((name) => name == null || name.isEmpty) ||
+        names.toSet().length != names.length ||
+        result.groups.isNotEmpty || result.rows.length != result.rowCount ||
+        result.rows.any((row) => names.any((name) => !row.values.containsKey(name)))) {
+      throw const FormatException('The authorized detail result does not match its columns.');
+    }
+    rows = [
+      columns.map((column) => column.label).toList(growable: false),
+      for (final row in result.rows)
+        [for (final name in names) _reportPdfCell(row.values[name])],
+    ];
+  } else {
+    final groupColumns = columns.where((column) => column.isGroupKey).length;
+    final aggregateIds = columns
+        .where((column) => !column.isGroupKey)
+        .map((column) => column.aggregateId)
+        .toList(growable: false);
+    if (groupColumns > 1 || aggregateIds.isEmpty ||
+        aggregateIds.any((id) => id == null || id.isEmpty) ||
+        aggregateIds.toSet().length != aggregateIds.length ||
+        result.groups.length > 1000 ||
+        (groupColumns == 0 && result.groups.length != 1) ||
+        (groupColumns == 1 &&
+            (result.groups.length > result.rowCount ||
+                (result.rowCount == 0) != result.groups.isEmpty))) {
+      throw const FormatException('The authorized summary result does not match its columns.');
+    }
+    for (final group in result.groups) {
+      if (group.aggregates.keys.toSet().length != aggregateIds.length ||
+          !group.aggregates.keys.toSet().containsAll(aggregateIds.cast<String>())) {
+        throw const FormatException('The authorized summary result has an invalid aggregate shape.');
+      }
+    }
+    rows = [
+      columns.map((column) => column.label).toList(growable: false),
+      for (final group in result.groups)
+        [
+          for (final column in columns)
+            _reportPdfCell(column.isGroupKey
+                ? group.key
+                : group.aggregates[column.aggregateId]),
+        ],
+    ];
+  }
+  if (rows.any((row) => row.any((cell) => cell.length > 2048))) {
+    throw const FormatException('An authorized report cell exceeds the PDF text bound.');
+  }
+  final filterCells = result.appliedFilters.entries
+      .map((filter) => _reportPdfCell(filter.value))
+      .toList(growable: false);
+  if (filterCells.any((cell) => cell.length > 2048)) {
+    throw const FormatException('An authorized report filter exceeds the PDF text bound.');
+  }
+  if (!useSystemFonts &&
+      _containsNonAscii(<Object?>[
+        title,
+        ...filterCells,
+        ...rows.expand((row) => row),
+      ])) {
+    throw const FormatException('PDF_FONT_UNAVAILABLE');
+  }
+  final fonts = useSystemFonts ? await _loadSystemFonts() : null;
+  final document = pw.Document(
+    theme: fonts == null
+        ? null
+        : pw.ThemeData.withFont(
+            base: fonts.$1,
+            bold: fonts.$1,
+            italic: fonts.$1,
+            boldItalic: fonts.$1,
+            fontFallback: [fonts.$2],
+          ),
   );
-  final fallbackFont = await fallback.exists()
-      ? pw.Font.ttf(ByteData.sublistView(await fallback.readAsBytes()))
-      : primaryFont;
-  return (primaryFont, fallbackFont);
+  const rowsPerTable = 25;
+  final content = <pw.Widget>[
+    pw.Text(title, style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
+    pw.Text('${result.rowCount} authorized rows · ${result.packageVersion}'),
+    for (var index = 0; index < result.appliedFilters.length; index++)
+      pw.Text('${result.appliedFilters.keys.elementAt(index)}: ${filterCells[index]}'),
+    pw.SizedBox(height: 12),
+  ];
+  final dataRows = rows.skip(1).toList(growable: false);
+  if (dataRows.isEmpty) {
+    content.add(pw.Table(
+      border: pw.TableBorder.all(color: PdfColors.grey600, width: .5),
+      children: [
+        pw.TableRow(
+          repeat: true,
+          decoration: const pw.BoxDecoration(color: PdfColors.grey300),
+          children: [for (final cell in rows.first) _cell(cell, bold: true)],
+        ),
+      ],
+    ));
+  }
+  for (var start = 0; start < dataRows.length; start += rowsPerTable) {
+    if (start > 0) content.add(pw.NewPage());
+    final slice = dataRows.skip(start).take(rowsPerTable);
+    content.add(pw.Table(
+      border: pw.TableBorder.all(color: PdfColors.grey600, width: .5),
+      children: [
+        pw.TableRow(
+          repeat: true,
+          decoration: const pw.BoxDecoration(color: PdfColors.grey300),
+          children: [for (final cell in rows.first) _cell(cell, bold: true)],
+        ),
+        for (final row in slice)
+          pw.TableRow(children: [for (final cell in row) _cell(cell)]),
+      ],
+    ));
+  }
+  document.addPage(pw.MultiPage(
+    pageFormat: PdfPageFormat.a4,
+    maxPages: 100,
+    build: (_) => content,
+  ));
+  return document.save();
+}
+
+String _reportPdfCell(Object? value) {
+  if (value == null) return '';
+  if (value is String) return value;
+  if (value is DateTime) return value.toIso8601String();
+  if (value is bool || value is num || value is BigInt) return value.toString();
+  if (value is AggregateDecimal) {
+    var digits = value.coefficient.abs().toString().padLeft(value.scale + 1, '0');
+    if (value.scale == 0) return value.coefficient.toString();
+    final split = digits.length - value.scale;
+    final fraction = digits.substring(split).replaceFirst(RegExp(r'0+$'), '');
+    return '${value.coefficient.isNegative ? '-' : ''}${digits.substring(0, split)}'
+        '${fraction.isEmpty ? '' : '.$fraction'}';
+  }
+  if (value is MoneyAmount) {
+    final decimal = AggregateDecimal(value.minorUnits, value.decimalScale);
+    return '${_reportPdfCell(decimal)} ${value.currencyCode}';
+  }
+  throw const FormatException('The authorized report contains an unsupported PDF cell.');
+}
+
+Future<(pw.Font, pw.Font)?> _loadSystemFonts() =>
+    _systemFontCache ??= _readSystemFonts();
+
+Future<(pw.Font, pw.Font)?> _readSystemFonts() async {
+  final candidates = Platform.isWindows
+      ? [
+          '${Platform.environment['WINDIR'] ?? r'C:\Windows'}\\Fonts\\segoeui.ttf',
+          '${Platform.environment['WINDIR'] ?? r'C:\Windows'}\\Fonts\\arial.ttf',
+        ]
+      : Platform.isLinux
+      ? const [
+          '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
+          '/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf',
+        ]
+      : Platform.isMacOS
+      ? const [
+          '/System/Library/Fonts/Supplemental/Arial.ttf',
+          '/System/Library/Fonts/Supplemental/Arial Unicode.ttf',
+        ]
+      : Platform.isAndroid
+      ? const [
+          '/system/fonts/Roboto-Regular.ttf',
+          '/system/fonts/NotoSansArabic-Regular.ttf',
+        ]
+      : const <String>[];
+  File? primary;
+  for (final candidate in candidates) {
+    final file = File(candidate);
+    if (await file.exists()) {
+      primary = file;
+      break;
+    }
+  }
+  if (primary == null) throw const FormatException('PDF_FONT_UNAVAILABLE');
+  final font = pw.Font.ttf(ByteData.sublistView(await primary.readAsBytes()));
+  final fallbackPath = Platform.isWindows
+      ? '${Platform.environment['WINDIR'] ?? r'C:\Windows'}\\Fonts\\ARIALUNI.ttf'
+      : null;
+  final fallbackFile = fallbackPath == null ? null : File(fallbackPath);
+  final fallback = fallbackFile != null && await fallbackFile.exists()
+      ? pw.Font.ttf(ByteData.sublistView(await fallbackFile.readAsBytes()))
+      : font;
+  return (font, fallback);
+}
+
+bool _containsNonAscii(Iterable<Object?> values) {
+  for (final value in values) {
+    if (value is String && value.runes.any((rune) => rune > 0x7f)) return true;
+    if (value is Iterable && _containsNonAscii(value.cast<Object?>())) return true;
+    if (value is Map && _containsNonAscii(value.values.cast<Object?>())) return true;
+  }
+  return false;
 }
 
 pw.Widget _fieldValue(String label, Object? value) => pw.Row(

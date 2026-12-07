@@ -159,6 +159,10 @@ void main() {
       moduleId: 'com.example.inventory',
       docTypes: [lineType],
     );
+    expect(
+      requiredPrintFormatFields(tableFormat),
+      containsAll(const {'total', 'lines', 'lines.product', 'lines.quantity'}),
+    );
     final bytes = await buildPrintFormatPdf(
       format: tableFormat,
       docType: lineType,
@@ -216,6 +220,17 @@ void main() {
           minimumRevision: 7,
           approvedPackageDigest: approvedDigest,
           requiredFields: const {'name'},
+          fieldPermissionsDeclared: true,
+        ),
+        throwsA(isA<HostPackageTransportException>()),
+      );
+      expect(
+        () => verifiedHostPrintValues(
+          page: page(readable: {'name'}),
+          recordId: 'record-one',
+          minimumRevision: 7,
+          approvedPackageDigest: approvedDigest,
+          requiredFields: const {'name', 'lines.secret_value'},
           fieldPermissionsDeclared: true,
         ),
         throwsA(isA<HostPackageTransportException>()),

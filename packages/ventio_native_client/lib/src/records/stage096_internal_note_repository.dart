@@ -6,6 +6,7 @@ import 'package:sqflite_common/sqlite_api.dart';
 import '../local_data/local_store_contracts.dart';
 import 'local_record_comment_models.dart';
 import 'stage096_internal_note_models.dart';
+import 'stage097_user_mentions.dart';
 
 const stage096InternalNotesTableName = 'stage096_internal_notes';
 const stage096InternalNoteAuditTableName = 'stage096_internal_note_audit';
@@ -55,16 +56,19 @@ class Stage096InternalNoteRepository {
   Stage096InternalNoteRepository({
     required LocalStoreTransactionBoundary transactions,
     required Stage096InternalNoteAuthorizationPort authorization,
+    Stage097LocalMentionDelivery? mentionDelivery,
     DateTime Function()? clock,
     String Function()? idGenerator,
   }) : _transactions = transactions,
        _authorization = authorization,
+       _mentionDelivery = mentionDelivery,
        _clock = clock ?? DateTime.now,
        _idGenerator = idGenerator ?? _newId;
 
   static const int maxBodyUtf8Bytes = 12000;
   final LocalStoreTransactionBoundary _transactions;
   final Stage096InternalNoteAuthorizationPort _authorization;
+  final Stage097LocalMentionDelivery? _mentionDelivery;
   final DateTime Function() _clock;
   final String Function() _idGenerator;
 
@@ -122,6 +126,7 @@ class Stage096InternalNoteRepository {
     required LocalRecordCommentTarget target,
     required String visibilityScopeId,
     required String body,
+    Set<String> mentionRecipientUserIds = const {},
   }) {
     _transactions.ensureOpen();
     target.validate();
@@ -151,7 +156,18 @@ class Stage096InternalNoteRepository {
         'updated_at_utc': now,
         'deleted_at_utc': null,
       });
-      await _appendAudit(transaction, noteId, actorId, 'CREATED', now);
+      final eventId = await _appendAudit(transaction, noteId, actorId, 'CREATED', now);
+      await _mentionDelivery?.processEventWithin(
+        transaction,
+        workspaceId: target.workspaceId,
+        target: target,
+        contentKind: Stage097MentionContentKind.internalNote,
+        sourceContentId: noteId,
+        sourceEventId: eventId,
+        producerUserId: actorId,
+        nextRecipientUserIds: mentionRecipientUserIds,
+        visibilityScopeId: visibilityScopeId,
+      );
       _checkSession(pinnedSession);
       return LocalInternalNote(
         noteId: noteId,
@@ -224,6 +240,7 @@ class Stage096InternalNoteRepository {
     required LocalRecordCommentTarget target,
     required String noteId,
     required String body,
+    Set<String> mentionRecipientUserIds = const {},
   }) {
     _transactions.ensureOpen();
     target.validate();
@@ -262,8 +279,19 @@ class Stage096InternalNoteRepository {
         whereArgs: [noteId, ...target.databaseKey],
       );
       if (changed != 1) throw _unavailable();
-      if (row['body'] != safeBody) {
-        await _appendAudit(transaction, noteId, actorId, 'EDITED', now);
+      if (row['body'] != safeBody || _mentionDelivery != null) {
+        final eventId = await _appendAudit(transaction, noteId, actorId, 'EDITED', now);
+        await _mentionDelivery?.processEventWithin(
+          transaction,
+          workspaceId: target.workspaceId,
+          target: target,
+          contentKind: Stage097MentionContentKind.internalNote,
+          sourceContentId: noteId,
+          sourceEventId: eventId,
+          producerUserId: actorId,
+          nextRecipientUserIds: mentionRecipientUserIds,
+          visibilityScopeId: scopeId,
+        );
       }
       _checkSession(pinnedSession);
       return _noteFromRow({...row, 'body': safeBody, 'updated_at_utc': now});
@@ -415,20 +443,22 @@ class Stage096InternalNoteRepository {
     }
   }
 
-  Future<void> _appendAudit(
+  Future<String> _appendAudit(
     DatabaseExecutor executor,
     String noteId,
     String actorId,
     String action,
     String occurredAt,
   ) async {
+    final eventId = _idGenerator();
     await executor.insert(stage096InternalNoteAuditTableName, {
-      'event_id': _idGenerator(),
+      'event_id': eventId,
       'note_id': noteId,
       'actor_user_id': actorId,
       'action': action,
       'occurred_at_utc': occurredAt,
     });
+    return eventId;
   }
 
   String _now() => _clock().toUtc().toIso8601String();

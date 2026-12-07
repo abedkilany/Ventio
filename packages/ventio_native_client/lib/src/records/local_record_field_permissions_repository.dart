@@ -246,6 +246,79 @@ final class LocalRecordFieldPermissionsRepository
     return allowed;
   }
 
+  /// Evaluates field read eligibility for a separately identified active
+  /// user using live workspace role assignments, without changing session.
+  Future<bool> allowsUserFieldWithin(
+    DatabaseExecutor executor, {
+    required String workspaceId,
+    required String userId,
+    required String moduleId,
+    required String docTypeName,
+    required String fieldPath,
+    required String operation,
+  }) async {
+    if (!operations.contains(operation) || userId.trim().isEmpty ||
+        userId.length > 256) return false;
+    final workspace = await executor.query(
+      localWorkspaceTableName,
+      columns: const ['owner_user_id'],
+      where: 'workspace_id = ? AND singleton = 1',
+      whereArgs: [workspaceId],
+      limit: 1,
+    );
+    final user = await executor.query(
+      localUsersTableName,
+      columns: const ['state'],
+      where: 'workspace_id = ? AND user_id = ?',
+      whereArgs: [workspaceId, userId],
+      limit: 1,
+    );
+    if (workspace.isEmpty || user.isEmpty || user.single['state'] != 'ACTIVE') {
+      return false;
+    }
+    try {
+      final definition = DocTypeDefinition.fromJson(
+        await _schema.loadActiveDocType(executor, moduleId, docTypeName),
+      );
+      if (!_isCanonicalFieldPath(definition, fieldPath)) return false;
+    } on Object {
+      return false;
+    }
+    if (workspace.single['owner_user_id'] == userId) return true;
+    final assignments = await executor.rawQuery('''
+      SELECT a.role_id FROM $localRoleAssignmentsTableName a
+      JOIN $localRolesTableName r
+        ON r.workspace_id = a.workspace_id AND r.role_id = a.role_id
+      WHERE a.workspace_id = ? AND a.user_id = ?
+        AND r.role_kind IN ('MEMBER', 'CUSTOM')
+      ORDER BY a.role_id ASC LIMIT 65
+    ''', [workspaceId, userId]);
+    if (assignments.isEmpty || assignments.length > 64) return false;
+    final roleIds = assignments.map((row) => row['role_id']).whereType<String>().toSet();
+    if (roleIds.length != assignments.length) return false;
+    final rows = await executor.query(
+      localRecordFieldPoliciesTableName,
+      columns: const ['role_id', 'effect'],
+      where: '''workspace_id = ? AND module_id = ? AND doctype_name = ?
+        AND field_path = ? AND operation = ?''',
+      whereArgs: [workspaceId, moduleId, docTypeName, fieldPath, operation],
+      orderBy: 'role_id ASC',
+      limit: 65,
+    );
+    if (rows.length > 64) return false;
+    var allowed = false;
+    for (final row in rows) {
+      if (!roleIds.contains(row['role_id'])) continue;
+      if (row['effect'] == 'DENY') return false;
+      if (row['effect'] == 'ALLOW') {
+        allowed = true;
+      } else {
+        return false;
+      }
+    }
+    return allowed;
+  }
+
   static void _validateKey({
     required String roleId,
     required String moduleId,

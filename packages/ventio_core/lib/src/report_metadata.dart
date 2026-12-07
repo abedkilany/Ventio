@@ -2,6 +2,7 @@ import 'contracts.dart';
 import 'data_aggregation.dart';
 import 'exact_decimal.dart';
 import 'metadata.dart';
+import 'final16/b/stage094_analytics_definition.dart';
 
 final RegExp _reportIdentifier = RegExp(r'^[a-z][a-z0-9_]{0,63}$');
 
@@ -512,6 +513,7 @@ class ReportDefinition {
     this.detailFields = const [],
     this.groupBy,
     this.sortBy,
+    this.analytics,
   });
 
   static const maxReportsPerBundle = 32;
@@ -544,6 +546,7 @@ class ReportDefinition {
   final List<ReportRelationshipJoinDefinition> relationshipJoins;
   final Map<String, String> dependencyVersions;
   final List<ReportChartDefinition> charts;
+  final Stage094AnalyticsDefinition? analytics;
 
   factory ReportDefinition.fromJson(
     Map<String, dynamic> json, {
@@ -570,6 +573,7 @@ class ReportDefinition {
       'relationshipJoinPath',
       'relationshipJoins',
       'charts',
+      'analytics',
       'schemaVersion',
     });
     final id = requireString(json, 'id');
@@ -708,6 +712,46 @@ class ReportDefinition {
       );
     }
     final aggregateIds = aggregates.map((aggregate) => aggregate.id).toSet();
+    final rawAnalytics = json['analytics'];
+    final Stage094AnalyticsDefinition? analytics;
+    if (rawAnalytics == null) {
+      analytics = null;
+    } else {
+      final definition = Stage094AnalyticsDefinition.fromJson(
+        requireMap(rawAnalytics, 'analytics'),
+      );
+      if (reportType != 'summary') {
+        throw const ContractError(
+          'INVALID_ANALYTICS',
+          'Advanced analytics requires an aggregate report.',
+        );
+      }
+      definition.validateForReport(
+        supportedDimensionFields: {
+          for (final field in fields.values)
+            if (const {
+                  'text', 'integer', 'decimal', 'boolean', 'date', 'datetime',
+                }
+                    .contains(field.type) &&
+                field.readPermission == null)
+              field.name,
+        },
+        periodLabelFields: {
+          for (final field in fields.values)
+            if (const {'text', 'date', 'datetime'}.contains(field.type) &&
+                field.readPermission == null)
+              field.name,
+        },
+        periodFieldTypes: {
+          for (final field in fields.values)
+            if (const {'text', 'date', 'datetime'}.contains(field.type) &&
+                field.readPermission == null)
+              field.name: field.type,
+        },
+        aggregateIds: aggregateIds,
+      );
+      analytics = definition;
+    }
     if (sortBy != null &&
         (reportType == 'detail'
             ? !detailFields.contains(sortBy)
@@ -948,6 +992,7 @@ class ReportDefinition {
       filterFields: List.unmodifiable(filters.cast<String>()),
       groupBy: groupBy,
       sortBy: sortBy,
+      analytics: analytics,
       descending: descending,
       reportType: reportType,
       detailFields: List.unmodifiable(detailFields),
@@ -992,8 +1037,9 @@ class ReportDefinition {
         );
       }
       for (final entry in suppliedValues.entries) {
-        _validateParameterValue(fields[entry.key], entry.value);
-        resolved[entry.key] = entry.value;
+        final field = fields[entry.key];
+        _validateParameterValue(field, entry.value);
+        resolved[entry.key] = _canonicalReportFilterValue(field, entry.value);
       }
       return Map.unmodifiable(resolved);
     }
@@ -1027,7 +1073,7 @@ class ReportDefinition {
       }
       final value = suppliedValues[parameter.id];
       _validateParameterValue(field, value);
-      resolved[parameter.field] = value;
+      resolved[parameter.field] = _canonicalReportFilterValue(field, value);
     }
     return Map.unmodifiable(resolved);
   }
@@ -1104,6 +1150,50 @@ class ReportDefinition {
     while (usedIds.contains(groupKeyId)) {
       groupKeyId = '${groupKeyId}_';
     }
+    final analyticsFields = analytics == null
+        ? const <String>[]
+        : <String>{
+            if (analytics!.rowField != null) analytics!.rowField!,
+            if (analytics!.columnField != null) analytics!.columnField!,
+          }.toList(growable: false);
+    final analyticsKeyIds = Stage094AnalyticsDefinition.groupKeyIds(
+      fields: analyticsFields,
+      occupiedIds: usedIds,
+    );
+    final analyticsMeasureShapes = <String, AggregateMeasureResultShape>{};
+    if (analytics != null) {
+      for (final aggregate in aggregates) {
+        if (aggregate.operation == 'count') {
+          analyticsMeasureShapes[aggregate.id] =
+              const AggregateMeasureResultShape.integer();
+          continue;
+        }
+        final fieldMatches = sourceDocType.fields
+            .where((field) => field.name == aggregate.field)
+            .toList(growable: false);
+        if (fieldMatches.length != 1) {
+          throw const ContractError(
+            'INVALID_REPORT',
+            'Analytics aggregate source is unavailable.',
+          );
+        }
+        final field = fieldMatches.single;
+        analyticsMeasureShapes[aggregate.id] = field.type == 'decimal'
+            ? AggregateMeasureResultShape.decimal(scale: field.precision!)
+            : const AggregateMeasureResultShape.integer();
+      }
+    }
+    final referencedSourceFields = <String>{
+      ...filterFields,
+      if (groupBy != null) groupBy!,
+      ...analyticsFields,
+    };
+    final canonicalDateTimeFields = {
+      for (final field in sourceDocType.fields)
+        if (field.type == 'datetime' &&
+            referencedSourceFields.contains(field.name))
+          _aggregateFieldName(field.name),
+    };
     return AggregateQueryPlan(
       sourceTable: sourceTable,
       joinPath: relationshipJoinPath,
@@ -1112,17 +1202,27 @@ class ReportDefinition {
         sourceDocType: sourceDocType,
         sourceTable: sourceTable,
       ),
-      groupBy: groupBy == null
-          ? const []
-          : [
-              AggregateGroupKey(
-                id: groupKeyId,
-                field: AggregateFieldRef(
-                  table: sourceTable,
-                  field: _aggregateFieldName(groupBy!),
-                ),
-              ),
-            ],
+      groupBy: [
+        if (groupBy != null)
+          AggregateGroupKey(
+            id: groupKeyId,
+            field: AggregateFieldRef(
+              table: sourceTable,
+              field: _aggregateFieldName(groupBy!),
+            ),
+          ),
+        for (final fieldName in analyticsFields)
+          AggregateGroupKey(
+            id: analyticsKeyIds[fieldName]!,
+            field: AggregateFieldRef(
+              table: sourceTable,
+              field: _aggregateFieldName(fieldName),
+            ),
+          ),
+      ],
+      analyticsGroupKeyIdsByField: analyticsKeyIds,
+      analyticsMeasureShapesById: analyticsMeasureShapes,
+      canonicalDateTimeFields: canonicalDateTimeFields,
       measures: [
         for (final aggregate in aggregates)
           AggregateMeasure(
@@ -1381,7 +1481,23 @@ class ReportDefinition {
               relationshipJoins.map((join) => join.toJson()).toList(),
         if (charts.isNotEmpty)
           'charts': charts.map((chart) => chart.toJson()).toList(),
+        if (analytics != null) 'analytics': analytics!.toJson(),
       };
+}
+
+Object? _canonicalReportFilterValue(FieldDefinition? field, Object? value) {
+  if (field?.type != 'datetime' || value is! String) return value;
+  if (!RegExp(r'(Z|[+-]\d\d:\d\d)$').hasMatch(value)) {
+    throw const ContractError(
+      'INVALID_REPORT',
+      'A datetime filter must include an explicit UTC offset.',
+    );
+  }
+  final parsed = DateTime.tryParse(value);
+  if (parsed == null) {
+    throw const ContractError('INVALID_REPORT', 'A datetime filter is invalid.');
+  }
+  return parsed.toUtc().toIso8601String();
 }
 
 void _checkKeys(Map<String, dynamic> json, Set<String> allowed) {

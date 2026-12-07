@@ -96,6 +96,9 @@ const _localAuditActions = <String>{
   'record.create',
   'record.update',
   'record.delete',
+  'record.share.grant',
+  'record.share.revoke',
+  'record.share.expire',
   'user.create',
   'user.enable',
   'user.disable',
@@ -168,6 +171,23 @@ class LocalAuditEventRepository implements LocalAuditEventPort {
   }
 
   static Future<void> createTable(DatabaseExecutor executor) async {
+    // Called within the store's schema transaction. Preserve the complete
+    // existing audit log and AUTOINCREMENT high water during CHECK migration.
+    final existing = await executor.rawQuery(
+      "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?",
+      [localAuditEventsTableName],
+    );
+    final sql = existing.isEmpty ? null : existing.single['sql'] as String?;
+    const legacyTable = 'local_audit_events_pre_share_actions';
+    final migrate = sql != null && !sql.contains("'record.share.expire'");
+    int? previousSequence;
+    if (migrate) {
+      final sequences = await executor.query('sqlite_sequence',
+        columns: const ['seq'], where: 'name = ?',
+        whereArgs: [localAuditEventsTableName], limit: 1);
+      previousSequence = sequences.isEmpty ? null : sequences.single['seq'] as int?;
+      await executor.execute('ALTER TABLE $localAuditEventsTableName RENAME TO $legacyTable');
+    }
     await executor.execute('''
       CREATE TABLE IF NOT EXISTS $localAuditEventsTableName (
         sequence INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -176,6 +196,7 @@ class LocalAuditEventRepository implements LocalAuditEventPort {
         actor_user_id TEXT,
         action TEXT NOT NULL CHECK (action IN (
           'record.create', 'record.update', 'record.delete',
+          'record.share.grant', 'record.share.revoke', 'record.share.expire',
           'user.create', 'user.enable', 'user.disable',
           'role.create', 'role.update', 'role.delete', 'role.assign',
           'role.revoke', 'permission.grant', 'permission.deny',
@@ -198,6 +219,26 @@ class LocalAuditEventRepository implements LocalAuditEventPort {
           (outcome = 'denied' AND reason_code IS NOT NULL))
       )
     ''');
+    if (migrate) {
+      const columns = 'sequence, event_id, occurred_at_utc, actor_user_id, '
+          'action, target_kind, target_id, outcome, reason_code, correlation_id';
+      await executor.execute('INSERT INTO $localAuditEventsTableName ($columns) '
+        'SELECT $columns FROM $legacyTable ORDER BY sequence');
+      await executor.execute('DROP TABLE $legacyTable');
+      if (previousSequence != null) {
+        final sequences = await executor.query('sqlite_sequence',
+          columns: const ['seq'], where: 'name = ?',
+          whereArgs: [localAuditEventsTableName], limit: 1);
+        if (sequences.isEmpty) {
+          await executor.insert('sqlite_sequence', {
+            'name': localAuditEventsTableName, 'seq': previousSequence,
+          });
+        } else if ((sequences.single['seq'] as int) < previousSequence) {
+          await executor.update('sqlite_sequence', {'seq': previousSequence},
+            where: 'name = ?', whereArgs: [localAuditEventsTableName]);
+        }
+      }
+    }
     await executor.execute('''
       CREATE INDEX IF NOT EXISTS local_audit_events_occurred_at
       ON $localAuditEventsTableName(occurred_at_utc)

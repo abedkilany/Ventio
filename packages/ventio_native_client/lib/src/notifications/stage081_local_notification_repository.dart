@@ -61,6 +61,41 @@ abstract interface class Stage081NotificationAuthorizationPort {
   );
 }
 
+/// Separate authority for record mention delivery. Implementations must prove
+/// the event against the real comment history or note audit row, bind it to
+/// the authenticated producer and exact content/visibility, and validate an
+/// active recipient in the same workspace. This path deliberately has no
+/// recipient-session impersonation API.
+abstract interface class Stage081ExplicitMentionAuthorizationPort {
+  Future<bool> mayProduceExplicitMention(
+    DatabaseExecutor executor, {
+    required String workspaceId,
+    required String producerUserId,
+    required String sourceEventId,
+    required String sourceContentId,
+    required String contentKind,
+    required String recipientUserId,
+    required String? visibilityScopeId,
+    required Stage081NotificationTarget target,
+  });
+
+  Future<bool> mayReceiveExplicitMention(
+    DatabaseExecutor executor, {
+    required String workspaceId,
+    required String recipientUserId,
+    required String? visibilityScopeId,
+    required Stage081NotificationTarget target,
+  });
+
+  Future<bool> mayReadExplicitMentionEvent(
+    DatabaseExecutor executor, {
+    required String workspaceId,
+    required String recipientUserId,
+    required String sourceEventId,
+    required Stage081NotificationTarget target,
+  });
+}
+
 /// Durable local notification and alert storage. Schema creation and runtime
 /// registration belong to the owning application store; this class does not
 /// open a second database or retain an executor.
@@ -269,6 +304,128 @@ class Stage081LocalNotificationRepository {
     return _notification(row);
   }
 
+  /// Narrow producer path for comment/internal-note mentions. Unlike
+  /// [triggerWithin], this does not require the current session to be the
+  /// recipient. The source authorization port proves the current producer and
+  /// recipient eligibility without changing identity; payload is fixed and
+  /// contains no comment or note text.
+  Future<Stage081Notification> triggerExplicitMentionWithin(
+    Transaction transaction, {
+    required String workspaceId,
+    required String producerUserId,
+    required String recipientUserId,
+    required String sourceEventId,
+    required String sourceContentId,
+    required String contentKind,
+    required String? visibilityScopeId,
+    required Stage081NotificationTarget target,
+  }) async {
+    _validateIdentity(workspaceId, 'workspaceId');
+    _validateIdentity(producerUserId, 'producerUserId');
+    _validateIdentity(recipientUserId, 'recipientUserId');
+    _validateIdentity(sourceEventId, 'sourceEventId');
+    _validateIdentity(sourceContentId, 'sourceContentId');
+    if (contentKind != 'comment' && contentKind != 'internal_note') {
+      throw ArgumentError.value(contentKind, 'contentKind');
+    }
+    if (contentKind == 'internal_note' &&
+        (visibilityScopeId == null || visibilityScopeId.trim().isEmpty ||
+            visibilityScopeId.length > 256)) {
+      throw ArgumentError('An internal-note visibility scope is required.');
+    }
+    if (contentKind == 'comment' && visibilityScopeId != null) {
+      throw ArgumentError('Comments cannot carry an internal-note scope.');
+    }
+    target.validate();
+    if (target.workspaceId != workspaceId) {
+      throw const Stage081NotificationAccessDeniedException(
+        Stage081NotificationDenial.target,
+      );
+    }
+    final session = _authorization.captureSessionToken();
+    final explicit = _authorization;
+    if (session == null ||
+        explicit is! Stage081ExplicitMentionAuthorizationPort ||
+        !_authorization.isSessionCurrent(session, workspaceId, producerUserId)) {
+      throw const Stage081NotificationAccessDeniedException(
+        Stage081NotificationDenial.producer,
+      );
+    }
+    final recipientAllowed = await explicit.mayReceiveExplicitMention(
+      transaction,
+      workspaceId: workspaceId,
+      recipientUserId: recipientUserId,
+      visibilityScopeId: visibilityScopeId,
+      target: target,
+    );
+    final producerAllowed = recipientAllowed &&
+        await explicit.mayProduceExplicitMention(
+          transaction,
+          workspaceId: workspaceId,
+          producerUserId: producerUserId,
+          sourceEventId: sourceEventId,
+          sourceContentId: sourceContentId,
+          contentKind: contentKind,
+          recipientUserId: recipientUserId,
+          visibilityScopeId: visibilityScopeId,
+          target: target,
+        );
+    if (!_authorization.isSessionCurrent(session, workspaceId, producerUserId)) {
+      throw const Stage081NotificationAccessDeniedException(
+        Stage081NotificationDenial.producer,
+      );
+    }
+    if (!recipientAllowed) {
+      throw const Stage081NotificationAccessDeniedException(
+        Stage081NotificationDenial.recipient,
+      );
+    }
+    if (!producerAllowed) {
+      throw const Stage081NotificationAccessDeniedException(
+        Stage081NotificationDenial.producer,
+      );
+    }
+    const kind = 'record.mention';
+    const title = 'Record mention';
+    const message = 'Someone mentioned you in a record you can access.';
+    await _insertNotification(
+      transaction,
+      workspaceId: workspaceId,
+      recipientUserId: recipientUserId,
+      deduplicationKey: sourceEventId,
+      producerKind: 'record.mention',
+      kind: kind,
+      title: title,
+      message: message,
+      target: target,
+    );
+    final rows = await transaction.query(
+      stage081NotificationsTable,
+      where: 'workspace_id = ? AND recipient_user_id = ? AND deduplication_key = ?',
+      whereArgs: [workspaceId, recipientUserId, sourceEventId],
+      limit: 1,
+    );
+    if (rows.isEmpty || !_sameNotificationRequest(
+      rows.single,
+      workspaceId: workspaceId,
+      recipientUserId: recipientUserId,
+      deduplicationKey: sourceEventId,
+      producerKind: 'record.mention',
+      kind: kind,
+      title: title,
+      message: message,
+      target: target,
+    )) {
+      throw Stage081NotificationConflictException(sourceEventId);
+    }
+    if (!_authorization.isSessionCurrent(session, workspaceId, producerUserId)) {
+      throw const Stage081NotificationAccessDeniedException(
+        Stage081NotificationDenial.producer,
+      );
+    }
+    return _notification(rows.single);
+  }
+
   Future<List<Stage081Notification>> inbox(
     String workspaceId,
     String recipientUserId,
@@ -314,6 +471,12 @@ class Stage081LocalNotificationRepository {
           }
           if (!allowed) continue;
         }
+        if (!await _mayReadMentionEvent(
+          transaction,
+          row,
+          recipientUserId,
+          target,
+        )) continue;
         visible.add(_notification(row));
       }
       if (!await _mayReceive(
@@ -374,6 +537,12 @@ class Stage081LocalNotificationRepository {
       )) {
         return null;
       }
+      if (!await _mayReadMentionEvent(
+        transaction,
+        rows.single,
+        recipientUserId,
+        target,
+      )) return null;
       if (!await _mayReceive(
         transaction,
         workspaceId,
@@ -445,6 +614,12 @@ class Stage081LocalNotificationRepository {
           )) {
         return false;
       }
+      if (!await _mayReadMentionEvent(
+        transaction,
+        rows.single,
+        recipientUserId,
+        target,
+      )) return false;
       if (!await _mayReceive(
         transaction,
         workspaceId,
@@ -534,6 +709,31 @@ class Stage081LocalNotificationRepository {
       return false;
     }
     return true;
+  }
+
+  Future<bool> _mayReadMentionEvent(
+    DatabaseExecutor executor,
+    Map<String, Object?> row,
+    String recipientUserId,
+    Stage081NotificationTarget? target,
+  ) async {
+    final isMention = row['producer_kind'] == 'record.mention' ||
+        row['kind'] == 'record.mention';
+    if (!isMention) return true;
+    if (row['producer_kind'] != 'record.mention' ||
+        row['kind'] != 'record.mention' ||
+        target == null ||
+        target.workspaceId != row['workspace_id'] ||
+        row['deduplication_key'] is! String) return false;
+    final authorization = _authorization;
+    if (authorization is! Stage081ExplicitMentionAuthorizationPort) return false;
+    return authorization.mayReadExplicitMentionEvent(
+      executor,
+      workspaceId: target.workspaceId,
+      recipientUserId: recipientUserId,
+      sourceEventId: row['deduplication_key']! as String,
+      target: target,
+    );
   }
 
   Future<void> _insertNotification(

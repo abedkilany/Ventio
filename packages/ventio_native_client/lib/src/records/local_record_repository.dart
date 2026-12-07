@@ -23,6 +23,7 @@ import 'local_record_condition.dart';
 import 'local_record_field_permissions_repository.dart';
 import 'local_record_models.dart';
 import 'local_record_permissions_repository.dart';
+import 'stage098_local_record_sharing.dart';
 import 'local_record_revision_history_repository.dart';
 import 'local_data_mapping_executor.dart';
 import 'local_data_mapping_live_source_refresh.dart';
@@ -1169,6 +1170,7 @@ class LocalRecordRepository
     required LocalIdentityGenerationPort identityIds,
     required LocalSchemaReadPort schema,
     LocalRecordPermissionsRepository? permissions,
+    LocalRecordSharingRepository? sharingRepository,
     this.fieldPermissions,
     required bool enforceLocalIdentity,
     required LocalNumberingPort numbering,
@@ -1187,6 +1189,7 @@ class LocalRecordRepository
        _identityIds = identityIds,
        _schema = schema,
        _permissions = permissions,
+       _sharingRepository = sharingRepository,
        _enforceLocalIdentity = enforceLocalIdentity,
        _numbering = numbering,
        _clock = clock,
@@ -1201,6 +1204,14 @@ class LocalRecordRepository
   /// Direct repository fixtures used by earlier S041 operation-boundary tests
   /// may omit this collaborator. Production composition always supplies it.
   final LocalRecordPermissionsRepository? _permissions;
+  LocalRecordSharingRepository? _sharingRepository;
+
+  void attachSharingRepository(LocalRecordSharingRepository repository) {
+    if (_sharingRepository != null) {
+      throw StateError('The local record sharing router is already attached.');
+    }
+    _sharingRepository = repository;
+  }
 
   /// Local role-derived field rights. This remains separate from per-record
   /// Host field masks and is absent only in explicit compatibility fixtures.
@@ -1227,6 +1238,7 @@ class LocalRecordRepository
         identityIds: _identityIds,
         schema: _schema,
         permissions: _permissions,
+        sharingRepository: _sharingRepository,
         fieldPermissions: fieldPermissions,
         enforceLocalIdentity: _enforceLocalIdentity,
         numbering: _numbering,
@@ -1271,11 +1283,12 @@ class LocalRecordRepository
   /// Reauthorizes one notification target using the same current DocType,
   /// row policy and field projection used by the normal record reader.
   Future<bool> canReadTargetWithin(
-    Transaction transaction, {
+    DatabaseExecutor transaction, {
     required String moduleId,
     required String docTypeName,
     required String recordId,
     required RecordScope scope,
+    bool allowWithoutMatchingRowPolicy = false,
   }) async {
     scope.validate();
     await _identity.requireLocalPermissionWithin(
@@ -1303,7 +1316,17 @@ class LocalRecordRepository
     );
     if (rows.isEmpty) return false;
     final record = decodeRecordRow(rows.single);
-    try {
+    final rowAllowed = await (_permissions?.rowAccessAllowsShareWithUnknownFields(
+          transaction,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          operation: 'read',
+          values: record.values,
+          unknownFields: const {},
+        ) ??
+        Future<bool>.value(true));
+    if (!rowAllowed && !allowWithoutMatchingRowPolicy) return false;
+    if (_permissions == null) {
       await _requireRowAccess(
         transaction,
         moduleId: moduleId,
@@ -1311,9 +1334,6 @@ class LocalRecordRepository
         operation: 'read',
         values: record.values,
       );
-    } on ExtensionStoreException catch (error) {
-      if (error.code == 'LOCAL_RECORD_PERMISSION_DENIED') return false;
-      rethrow;
     }
     final session = _identity.authenticatedLocalSession;
     await _projectRecord(
@@ -1323,6 +1343,136 @@ class LocalRecordRepository
       formSession: session,
     );
     return true;
+  }
+
+  /// Evaluates whether an active workspace user can navigate to a local
+  /// record without switching the authenticated producer session. Used by
+  /// narrow trusted notification-audience checks, not as a record read API.
+  Future<bool> canReadTargetForUserWithin(
+    DatabaseExecutor executor, {
+    required String workspaceId,
+    required String userId,
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+    String? internalNoteVisibilityScopeId,
+  }) async {
+    final producerSession = _identity.authenticatedLocalSession;
+    final identity = _identity;
+    final permissions = _permissions;
+    final fieldPolicies = fieldPermissions;
+    if (!_enforceLocalIdentity || producerSession == null ||
+        producerSession.workspaceId != workspaceId ||
+        identity is! LocalIdentityRepository || permissions == null ||
+        fieldPolicies is! LocalRecordFieldPermissionsRepository ||
+        userId.trim().isEmpty || userId.length > 256) {
+      return false;
+    }
+    try {
+      scope.validate();
+      if (internalNoteVisibilityScopeId != null &&
+          internalNoteVisibilityScopeId != 'internal') return false;
+      if (!await identity.userHasPermissionWithin(
+        executor,
+        workspaceId: workspaceId,
+        userId: userId,
+        permission: 'platform.records.read',
+      )) return false;
+      if (internalNoteVisibilityScopeId != null &&
+          !await identity.userHasPermissionWithin(
+            executor,
+            workspaceId: workspaceId,
+            userId: userId,
+            permission: 'platform.records.internal_notes.read',
+          )) return false;
+      final definition = DocTypeDefinition.fromJson(
+        await _schema.loadActiveDocType(executor, moduleId, docTypeName),
+      );
+      _schema.requireOperation(definition, 'read');
+      final rows = await executor.query(
+        _recordsTable,
+        where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+          AND organization_id = ? AND company_id = ? AND branch_id = ?
+          AND is_deleted = 0 AND authority_state = 'LOCAL_ONLY'
+          AND pending_command_id IS NULL''',
+        whereArgs: [
+          recordId, moduleId, docTypeName,
+          scope.organizationId, scope.companyId, scope.branchId,
+        ],
+        limit: 1,
+      );
+      if (rows.length != 1) return false;
+      final record = decodeRecordRow(rows.single);
+      final directRowAccess = await permissions.allowsUserRowWithin(
+        executor,
+        workspaceId: workspaceId,
+        userId: userId,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        operation: 'read',
+        values: record.values,
+      );
+      if (!directRowAccess) {
+        final sharing = _sharingRepository;
+        if (sharing == null || !await sharing.permitsSharedOperationForUserWithin(
+          executor,
+          target: LocalRecordSharingTarget(
+            workspaceId: workspaceId,
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+            recordId: recordId,
+            scope: scope,
+          ),
+          userId: userId,
+          operation: 'read',
+        )) return false;
+      }
+
+      Future<bool> hasReadableField(
+        List<FieldDefinition> fields,
+        String prefix,
+        Set<String> parentsAllowed,
+      ) async {
+        for (final field in fields) {
+          if (field.name == childRowIdentityKey) continue;
+          final path = prefix.isEmpty ? field.name : '$prefix.${field.name}';
+          final segments = path.split('.');
+          var pathAllowed = true;
+          var partial = '';
+          for (final segment in segments) {
+            partial = partial.isEmpty ? segment : '$partial.$segment';
+            if (!parentsAllowed.contains(partial) &&
+                !await fieldPolicies.allowsUserFieldWithin(
+                  executor,
+                  workspaceId: workspaceId,
+                  userId: userId,
+                  moduleId: moduleId,
+                  docTypeName: docTypeName,
+                  fieldPath: partial,
+                  operation: 'read',
+                )) {
+              pathAllowed = false;
+              break;
+            }
+          }
+          if (!pathAllowed) continue;
+          if (field.childDocType case final child?) {
+            if (await hasReadableField(child.fields, path, {...parentsAllowed, path})) {
+              return true;
+            }
+          } else if (field.calculation == null) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      final visible = await hasReadableField(definition.fields, '', const {});
+      return visible && identical(producerSession, _identity.authenticatedLocalSession);
+    } on Object {
+      return false;
+    }
   }
 
   void attachDataMappingLiveSourceRefresh(
@@ -1487,12 +1637,10 @@ class LocalRecordRepository
       if (rows.isEmpty) return null;
       final record = decodeRecordRow(rows.single);
       try {
-        await _requireRowAccess(
+        await _requireShareAwareRowAccess(
           database,
-          moduleId: moduleId,
-          docTypeName: docTypeName,
+          record: record,
           operation: 'read',
-          values: record.values,
         );
       } on ExtensionStoreException catch (error) {
         if (error.code == 'LOCAL_RECORD_PERMISSION_DENIED') return null;
@@ -1642,12 +1790,10 @@ class LocalRecordRepository
     final record = decodeRecordRow(rows.single);
     if (record.schemaVersion != definition.schemaVersion) return null;
     try {
-      await _requireRowAccess(
+      await _requireShareAwareRowAccess(
         transaction,
-        moduleId: moduleId,
-        docTypeName: docTypeName,
+        record: record,
         operation: 'read',
-        values: record.values,
       );
     } on ExtensionStoreException catch (error) {
       if (error.code == 'LOCAL_RECORD_PERMISSION_DENIED') return null;
@@ -4540,12 +4686,10 @@ class LocalRecordRepository
       for (final row in candidates) {
         final record = decodeRecordRow(row);
         try {
-          await _requireRowAccess(
+          await _requireShareAwareRowAccess(
             database,
-            moduleId: record.moduleId,
-            docTypeName: record.docTypeName,
+            record: record,
             operation: 'read',
-            values: record.values,
           );
           final definition = DocTypeDefinition.fromJson(
             await _schema.loadActiveDocType(
@@ -4571,7 +4715,6 @@ class LocalRecordRepository
     return _transactions.withDatabaseExecutor((executor) async {
       final rows = await executor.query(
         _recordsTable,
-        columns: const ['module_id', 'doctype_name', 'data_json'],
         where: 'module_id = ?',
         whereArgs: [moduleId],
       );
@@ -4579,10 +4722,10 @@ class LocalRecordRepository
       for (final row in rows) {
         final values = decodeStoredMap(row['data_json']);
         try {
-          await _requireRowAccess(
+          final record = decodeRecordRow(row);
+          await _requireShareAwareRowAccess(
             executor,
-            moduleId: moduleId,
-            docTypeName: row['doctype_name']! as String,
+            record: record,
             operation: 'read',
             values: values,
           );
@@ -4891,12 +5034,10 @@ class LocalRecordRepository
       for (final row in candidates) {
         final record = decodeRecordRow(row);
         try {
-          await _requireRowAccess(
+          await _requireShareAwareRowAccess(
             executor,
-            moduleId: moduleId,
-            docTypeName: docTypeName,
+            record: record,
             operation: 'read',
-            values: record.values,
           );
         } on ExtensionStoreException catch (error) {
           if (error.code == 'LOCAL_RECORD_PERMISSION_DENIED') continue;
@@ -5421,12 +5562,10 @@ class LocalRecordRepository
       throw StateError('Record is not available in this scope.');
     }
     final current = decodeRecordRow(rows.single);
-    await _requireRowAccess(
+    await _requireShareAwareRowAccess(
       transaction,
-      moduleId: moduleId,
-      docTypeName: docTypeName,
+      record: current,
       operation: 'update',
-      values: current.values,
     );
     if (current.pendingCommandId != null) {
       throw const ExtensionStoreException(
@@ -5605,10 +5744,9 @@ class LocalRecordRepository
         throw ExtensionStoreException('INVALID_RECORD', issues.join(', '));
       }
     }
-    await _requireRowAccess(
+    await _requireShareAwareRowAccess(
       transaction,
-      moduleId: moduleId,
-      docTypeName: docTypeName,
+      record: current,
       operation: 'update',
       values: completeCandidate,
     );
@@ -6837,6 +6975,45 @@ class LocalRecordRepository
       }
     }
     return List.unmodifiable(result);
+  }
+
+  Future<void> _requireShareAwareRowAccess(
+    DatabaseExecutor executor, {
+    required LocalExtensionRecord record,
+    required String operation,
+    Map<String, dynamic>? values,
+  }) async {
+    final permissions = _permissions;
+    if (permissions == null) return;
+    final allowed = await permissions.rowAccessAllowsShareWithUnknownFields(
+      executor,
+      moduleId: record.moduleId,
+      docTypeName: record.docTypeName,
+      operation: operation,
+      values: values ?? record.values,
+      unknownFields: const {},
+    );
+    if (allowed) return;
+    final sharing = _sharingRepository;
+    final session = _identity.authenticatedLocalSession;
+    if (sharing != null && session != null &&
+        await sharing.permitsSharedOperationWithin(
+          executor,
+          target: LocalRecordSharingTarget(
+            workspaceId: session.workspaceId,
+            moduleId: record.moduleId,
+            docTypeName: record.docTypeName,
+            recordId: record.recordId,
+            scope: record.scope,
+          ),
+          operation: operation == 'read' ? 'read' : 'write',
+        )) {
+      return;
+    }
+    throw const ExtensionStoreException(
+      'LOCAL_RECORD_PERMISSION_DENIED',
+      'The record is not available.',
+    );
   }
 
   Future<void> _requireRowAccess(

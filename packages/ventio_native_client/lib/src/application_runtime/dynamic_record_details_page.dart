@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
-import 'package:printing/printing.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../application_manager/host_extension_packages.dart';
@@ -13,12 +15,18 @@ import '../database/local_command_queue.dart';
 import '../notifications/stage081_local_notification_models.dart';
 import '../synchronization/command_id.dart';
 import '../host/host_credentials.dart';
+import '../identity/local_identity_repository.dart'
+    show LocalAuthenticatedSessionListener, LocalWorkspaceSession;
 import '../platform/applications/local_application_service.dart';
 import '../platform/applications/local_ui_action_dispatcher.dart';
+import '../platform/applications/stage092_pdf_file_service.dart';
 import '../platform/attachments/local_record_attachment_service.dart';
 import '../platform/attachments/local_record_attachments_panel.dart';
+import '../records/stage098_local_record_sharing.dart';
 import 'local_record_comments_panel.dart';
 import 'stage096_internal_notes_panel.dart';
+import 'stage097_mention_composer.dart';
+import 'stage098_record_sharing_panel.dart';
 import 'stage091_optional_template_state.dart';
 import '../platform/localization/app_localization.dart';
 import 'dynamic_record_conflict_page.dart';
@@ -114,24 +122,34 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
   String? _conflictRefreshError;
   bool _printingRecord = false;
   bool _lifecycleTransitionPending = false;
+  int _conflictRefreshGeneration = 0;
   Set<String> _permittedLifecycleTransitionIds = const {};
   LocalRecordAttachmentService? _recordAttachments;
   String? _attachmentError;
   int _recordLoadGeneration = 0;
+  int _actionLabelGeneration = 0;
   bool _recordProjectionLoading = true;
   bool _authorizationInvalidated = false;
+  bool _grantCleanupOnly = false;
+  Object? _grantCleanupSessionToken;
+  int _historyAdmissionGeneration = 0;
   bool _historyOwnerAdmitted = false;
+  List<Stage097MentionRecipient> _commentMentionRecipients = const [];
+  List<Stage097MentionRecipient> _noteMentionRecipients = const [];
   Map<String, String> _actionLabels = const {};
   StateSetter? _notificationDialogSetState;
   List<Stage081Notification>? _notificationDialogItems;
   Object? _notificationDialogSession;
   String? _notificationDialogModuleId;
   String? _notificationDialogScopeIdentity;
+  late final LocalAuthenticatedSessionListener _sessionListener =
+      _onAuthenticatedSessionChanged;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    widget.store.addAuthenticatedLocalSessionListener(_sessionListener);
     // The route input may be a snapshot authorized under a previous session.
     // Never render it before this store session supplies a fresh projection.
     _record = _withoutValues(widget.record);
@@ -143,16 +161,50 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
   @override
   void didUpdateWidget(covariant DynamicRecordDetailsPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.store, widget.store) ||
+    final storeChanged = !identical(oldWidget.store, widget.store);
+    if (storeChanged) {
+      oldWidget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
+      widget.store.addAuthenticatedLocalSessionListener(_sessionListener);
+    }
+    final routeContextChanged = storeChanged ||
+        !identical(oldWidget.applicationService, widget.applicationService) ||
         oldWidget.moduleId != widget.moduleId ||
+        oldWidget.definition.name != widget.definition.name ||
+        oldWidget.moduleVersion != widget.moduleVersion ||
+        !identical(oldWidget.hostProfile, widget.hostProfile) ||
+        !identical(oldWidget.credentialVault, widget.credentialVault) ||
+        !identical(
+          oldWidget.hostPackageClientFactory,
+          widget.hostPackageClientFactory,
+        ) ||
+        !identical(oldWidget.queue, widget.queue) ||
+        !_sameOptionalFieldSet(oldWidget.readableFields, widget.readableFields) ||
+        !_sameOptionalFieldSet(oldWidget.writableFields, widget.writableFields) ||
+        !_sameOptionalFieldSet(oldWidget.creatableFields, widget.creatableFields) ||
         oldWidget.scope.organizationId != widget.scope.organizationId ||
         oldWidget.scope.companyId != widget.scope.companyId ||
         oldWidget.scope.branchId != widget.scope.branchId ||
         !identical(
           oldWidget.store.authenticatedLocalSession,
           widget.store.authenticatedLocalSession,
-        )) {
+        );
+    if (routeContextChanged) {
       _clearNotificationDialog();
+      _actionLabels = const {};
+      _loadActionLabels();
+      if (storeChanged) {
+        final attachments = _recordAttachments;
+        _recordAttachments = null;
+        if (attachments != null) unawaited(attachments.close());
+        // A pending open captures the previous store. The next projection
+        // must be free to open an attachment service for the replacement.
+        _attachmentOpening = null;
+        _historyOwnerAdmitted = false;
+        _refreshHistoryOwnerAdmission();
+      }
+      _clearRecordProjection(widget.record, authorizationInvalidated: false);
+      _loadRecord();
+      return;
     }
     if (_sameRecordProjection(oldWidget.record, widget.record)) return;
 
@@ -160,15 +212,29 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     // the owner values visible while the store resolves the current session.
     _clearRecordProjection(widget.record, authorizationInvalidated: false);
     _loadRecord();
-    if (!identical(oldWidget.store, widget.store)) {
-      _historyOwnerAdmitted = false;
-      _refreshHistoryOwnerAdmission();
-    }
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) _clearNotificationDialog();
+  }
+
+  void _onAuthenticatedSessionChanged(LocalWorkspaceSession? session) {
+    if (!mounted) return;
+    _clearNotificationDialog();
+    if (_grantCleanupOnly && identical(session, _grantCleanupSessionToken)) {
+      return;
+    }
+    setState(() {
+      _grantCleanupOnly = false;
+      _grantCleanupSessionToken = null;
+      _authorizationInvalidated = false;
+      _recordProjectionLoading = true;
+      _record = _withoutValues(_record);
+      _historyOwnerAdmitted = false;
+    });
+    _refreshHistoryOwnerAdmission();
+    _loadRecord();
   }
 
   void _clearNotificationDialog() {
@@ -187,6 +253,29 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         'companyId': widget.scope.companyId,
         'branchId': widget.scope.branchId,
       });
+
+  Future<Set<String>> _filterCurrentMentionRecipientIds({
+    required LocalRecordCommentTarget target,
+    required Stage097MentionContentKind contentKind,
+    required Set<String> recipientUserIds,
+    String? visibilityScopeId,
+  }) async {
+    if (recipientUserIds.length > 32) return const {};
+    final session = widget.store.authenticatedLocalSession;
+    if (session == null || session.workspaceId != target.workspaceId) {
+      return const {};
+    }
+    final eligible = await widget.store.listRecordMentionRecipients(
+      target: target,
+      contentKind: contentKind,
+      visibilityScopeId: visibilityScopeId,
+    );
+    if (!identical(session, widget.store.authenticatedLocalSession)) {
+      return const {};
+    }
+    final eligibleIds = eligible.map((recipient) => recipient.userId).toSet();
+    return Set.unmodifiable(recipientUserIds.intersection(eligibleIds));
+  }
 
   bool _sameRecordProjection(
     LocalExtensionRecord previous,
@@ -222,6 +311,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    widget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
     _notificationDialogSetState = null;
     _notificationDialogItems = null;
     final attachments = _recordAttachments;
@@ -254,8 +344,71 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
       );
       if (!currentRequest()) return;
       if (latest == null) {
+        final routeSnapshot = widget.record;
+        if (requestSession != null &&
+            routeSnapshot.moduleId == widget.moduleId &&
+            routeSnapshot.docTypeName == widget.definition.name &&
+            routeSnapshot.recordId == widget.record.recordId &&
+            routeSnapshot.scope.organizationId == widget.scope.organizationId &&
+            routeSnapshot.scope.companyId == widget.scope.companyId &&
+            routeSnapshot.scope.branchId == widget.scope.branchId &&
+            routeSnapshot.authorityState == 'HOST_ACCEPTED' &&
+            routeSnapshot.hostRevision != null &&
+            routeSnapshot.pendingCommandId == null &&
+            !routeSnapshot.isDeleted) {
+          final target = LocalRecordSharingTarget(
+            workspaceId: requestSession.workspaceId,
+            moduleId: widget.moduleId,
+            docTypeName: widget.definition.name,
+            recordId: widget.record.recordId,
+            scope: widget.scope,
+          );
+          try {
+            // A host-accepted row is intentionally unavailable to the local
+            // value projection. An owner may still reach the exact-target
+            // grant cleanup view, which returns grant metadata only.
+            await widget.store.recordSharing.listActiveGrants(target);
+            if (!currentRequest()) return;
+            setState(() {
+              _record = _withoutValues(routeSnapshot);
+              _grantCleanupOnly = true;
+              _grantCleanupSessionToken = requestSession;
+              _authorizationInvalidated = false;
+              _recordProjectionLoading = false;
+            });
+            return;
+          } on Object {
+            // Non-owners and stale targets fall through to the ordinary
+            // fail-closed detail view without exposing grant metadata.
+          }
+        }
         _clearAuthorizationProjection();
         return;
+      }
+      final sessionForMentions = requestSession;
+      var commentMentionRecipients = const <Stage097MentionRecipient>[];
+      var noteMentionRecipients = const <Stage097MentionRecipient>[];
+      if (sessionForMentions != null && latest.authorityState == 'LOCAL_ONLY' &&
+          latest.pendingCommandId == null && !latest.isDeleted &&
+          latest.documentStatus != 2) {
+        final target = LocalRecordCommentTarget(
+          workspaceId: sessionForMentions.workspaceId,
+          moduleId: latest.moduleId,
+          docTypeName: latest.docTypeName,
+          recordId: latest.recordId,
+          scope: widget.scope,
+        );
+        commentMentionRecipients = await widget.store.listRecordMentionRecipients(
+          target: target,
+          contentKind: Stage097MentionContentKind.comment,
+        );
+        if (!currentRequest()) return;
+        noteMentionRecipients = await widget.store.listRecordMentionRecipients(
+          target: target,
+          contentKind: Stage097MentionContentKind.internalNote,
+          visibilityScopeId: 'internal',
+        );
+        if (!currentRequest()) return;
       }
       final extension = await _applications.getExtension(widget.moduleId);
       if (!currentRequest()) return;
@@ -349,6 +502,10 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
       if (!currentRequest()) return;
       setState(() {
         _record = latest;
+        _grantCleanupOnly = false;
+        _grantCleanupSessionToken = null;
+        _commentMentionRecipients = commentMentionRecipients;
+        _noteMentionRecipients = noteMentionRecipients;
         _permittedLifecycleTransitionIds =
             permittedLifecycleTransitionIds;
         _lifecycleTransitionPending = false;
@@ -450,23 +607,41 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     DocumentLifecycleTransition transition,
   ) async {
     if (_lifecycleTransitionPending || _authorizationInvalidated) return;
+    final generation = _recordLoadGeneration;
+    final store = widget.store;
+    final session = store.authenticatedLocalSession;
+    final moduleId = widget.moduleId;
+    final docTypeName = widget.definition.name;
+    final recordId = _record.recordId;
+    final scope = widget.scope;
+    bool currentRoute() => mounted &&
+        identical(store, widget.store) &&
+        identical(session, widget.store.authenticatedLocalSession) &&
+        moduleId == widget.moduleId &&
+        docTypeName == widget.definition.name &&
+        recordId == widget.record.recordId &&
+        scope.organizationId == widget.scope.organizationId &&
+        scope.companyId == widget.scope.companyId &&
+        scope.branchId == widget.scope.branchId;
+    bool currentRequest() => currentRoute() &&
+        generation == _recordLoadGeneration;
     setState(() => _lifecycleTransitionPending = true);
     try {
-      final changed = await widget.store.transitionDocument(
-        moduleId: widget.moduleId,
-        docTypeName: widget.definition.name,
-        recordId: _record.recordId,
-        scope: widget.scope,
+      final changed = await store.transitionDocument(
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        recordId: recordId,
+        scope: scope,
         transitionId: transition.id,
         expectedRevision: _record.revision,
       );
-      if (!mounted) return;
+      if (!currentRequest()) return;
       setState(() => _record = changed);
       await _loadRecord();
     } on Object catch (error) {
-      if (!mounted) return;
+      if (!currentRequest()) return;
       await _loadRecord();
-      if (!mounted) return;
+      if (!currentRoute()) return;
       if (error is ExtensionStoreException &&
           const {
             'LOCAL_PERMISSION_DENIED',
@@ -502,32 +677,62 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(message)));
     } finally {
-      if (mounted) setState(() => _lifecycleTransitionPending = false);
+      if (currentRoute() && generation == _recordLoadGeneration) {
+        setState(() => _lifecycleTransitionPending = false);
+      }
     }
   }
 
   Future<void> _loadActionLabels() async {
-    if (widget.definition.actions.isEmpty) return;
+    final generation = ++_actionLabelGeneration;
+    final store = widget.store;
+    final moduleId = widget.moduleId;
+    bool currentRequest() => mounted &&
+        generation == _actionLabelGeneration &&
+        identical(store, widget.store) && moduleId == widget.moduleId;
+    if (widget.definition.actions.isEmpty) {
+      if (currentRequest()) setState(() => _actionLabels = const {});
+      return;
+    }
     try {
-      final bundle = await widget.store.readInstalledBundle(widget.moduleId);
-      if (!mounted) return;
+      final bundle = await store.readInstalledBundle(moduleId);
+      if (!currentRequest()) return;
       setState(() => _actionLabels = Map.unmodifiable(bundle.englishCatalog));
     } on Object {
-      if (mounted) setState(() => _actionLabels = const {});
+      if (currentRequest()) setState(() => _actionLabels = const {});
     }
   }
 
   Future<void> _invokeLocalAction(LocalUiActionDefinition action) async {
-    final dispatcher = LocalUiActionDispatcher(widget.store, widget.scope);
+    final generation = _recordLoadGeneration;
+    final store = widget.store;
+    final session = store.authenticatedLocalSession;
+    final moduleId = widget.moduleId;
+    final docTypeName = widget.definition.name;
+    final scope = widget.scope;
+    final record = _record;
+    bool currentRoute() => mounted &&
+        identical(store, widget.store) &&
+        identical(session, widget.store.authenticatedLocalSession) &&
+        moduleId == widget.moduleId &&
+        docTypeName == widget.definition.name &&
+        scope.organizationId == widget.scope.organizationId &&
+        scope.companyId == widget.scope.companyId &&
+        scope.branchId == widget.scope.branchId &&
+        record.recordId == widget.record.recordId;
+    bool currentAction() => currentRoute() &&
+        generation == _recordLoadGeneration;
+
+    final dispatcher = LocalUiActionDispatcher(store, scope);
     try {
       await dispatcher.run<void>(
-        moduleId: widget.moduleId,
-        sourceDocType: widget.definition.name,
+        moduleId: moduleId,
+        sourceDocType: docTypeName,
         placement: 'recordDetails',
         action: action,
-        record: _record,
+        record: record,
         perform: (invocation) async {
-          if (!mounted || _authorizationInvalidated) {
+          if (!currentAction() || _authorizationInvalidated) {
             throw LocalUiActionDispatcher.unavailable;
           }
           switch (action.kind) {
@@ -535,11 +740,11 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
               await Navigator.of(context).push<void>(
                 MaterialPageRoute<void>(
                   builder: (context) => DynamicRecordGridPage(
-                    store: widget.store,
+                    store: store,
                     applicationService: _applications,
-                    moduleId: widget.moduleId,
+                    moduleId: moduleId,
                     definition: invocation.target,
-                    scope: widget.scope,
+                    scope: scope,
                   ),
                 ),
               );
@@ -552,18 +757,20 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
               final changed = await Navigator.of(context).push<bool>(
                 MaterialPageRoute<bool>(
                   builder: (context) => DynamicRecordFormPage(
-                    store: widget.store,
+                    store: store,
                     applicationService: _applications,
-                    moduleId: widget.moduleId,
+                    moduleId: moduleId,
                     definition: invocation.target,
-                    scope: widget.scope,
+                    scope: scope,
                     record: targetRecord,
                   ),
                 ),
               );
-              if (mounted) {
+              if (currentAction()) {
                 await _loadRecord();
-                if (changed == true && mounted && !_authorizationInvalidated) {
+                if (changed == true &&
+                    currentRoute() &&
+                    !_authorizationInvalidated) {
                   Navigator.pop(context, true);
                 }
               }
@@ -590,17 +797,17 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
                   ],
                 ),
               );
-              if (confirmed != true || !mounted) return;
+              if (confirmed != true || !currentAction()) return;
               try {
                 await dispatcher.deleteConfirmed(
-                  moduleId: widget.moduleId,
-                  sourceDocType: widget.definition.name,
+                  moduleId: moduleId,
+                  sourceDocType: docTypeName,
                   placement: 'recordDetails',
                   action: action,
                   record: targetRecord,
                 );
               } on AttachmentCleanupPendingException {
-                if (mounted) {
+                if (currentAction()) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: VentioText(
@@ -610,7 +817,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
                   );
                 }
               }
-              if (mounted) Navigator.pop(context, true);
+              if (currentAction()) Navigator.pop(context, true);
               return;
             default:
               throw LocalUiActionDispatcher.unavailable;
@@ -618,7 +825,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         },
       );
     } on Object {
-      if (mounted) {
+      if (currentAction()) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(const SnackBar(content: Text('Action unavailable.')));
@@ -707,9 +914,13 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     _recordAttachments = null;
     if (attachments != null) unawaited(attachments.close());
     setState(() {
+      _grantCleanupOnly = false;
+      _grantCleanupSessionToken = null;
       _authorizationInvalidated = authorizationInvalidated;
       _recordProjectionLoading = !authorizationInvalidated;
       _record = _withoutValues(source);
+      _commentMentionRecipients = const [];
+      _noteMentionRecipients = const [];
       _printFormats = const [];
       _printTemplateUnavailable = false;
       _relationships = const [];
@@ -871,19 +1082,52 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     );
   }
 
-  Future<void> _printRecord() async {
+  bool _canPrintRecord(LocalExtensionRecord record) {
+    if (_recordProjectionLoading ||
+        _authorizationInvalidated ||
+        _printingRecord ||
+        record.pendingCommandId != null ||
+        record.isDeleted) {
+      return false;
+    }
+    if (record.authorityState == 'LOCAL_ONLY') {
+      return widget.store.authenticatedLocalSession != null;
+    }
+    return record.authorityState == 'HOST_ACCEPTED' &&
+        record.hostRevision != null &&
+        widget.hostProfile != null &&
+        widget.credentialVault != null &&
+        widget.moduleVersion != null;
+  }
+
+  Future<void> _printRecord({bool saveToFiles = false}) async {
     final profile = widget.hostProfile;
     final vault = widget.credentialVault;
     final moduleVersion = widget.moduleVersion;
+    final moduleId = widget.moduleId;
+    final docType = widget.definition;
+    final docTypeName = docType.name;
+    final recordId = _record.recordId;
+    final recordRevision = _record.hostRevision;
+    final localRecordRevision = _record.revision;
+    final localSession = widget.store.authenticatedLocalSession;
+    final scope = widget.scope;
+    final localOnly = _record.authorityState == 'LOCAL_ONLY';
     if (_printingRecord ||
         _printFormats.isEmpty ||
-        _record.authorityState != 'HOST_ACCEPTED' ||
+        _recordProjectionLoading ||
+        _authorizationInvalidated ||
+        !(localOnly || _record.authorityState == 'HOST_ACCEPTED') ||
+        _record.moduleId != moduleId ||
+        _record.docTypeName != docTypeName ||
         _record.pendingCommandId != null ||
-        _record.hostRevision == null ||
         _record.isDeleted ||
-        profile == null ||
-        vault == null ||
-        moduleVersion == null) {
+        (localOnly && localSession == null) ||
+        (!localOnly &&
+            (_record.hostRevision == null ||
+                profile == null ||
+                vault == null ||
+                moduleVersion == null))) {
       return;
     }
     final selected = _printFormats.length == 1
@@ -909,10 +1153,40 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     if (selected == null || !mounted) return;
     setState(() => _printingRecord = true);
     try {
+      if (localOnly) {
+        if (!identical(localSession, widget.store.authenticatedLocalSession)) {
+          throw const FormatException('LOCAL_PRINT_CONTEXT_CHANGED');
+        }
+        await _printLocalRecord(
+          selected,
+          saveToFiles: saveToFiles,
+          expectedSession: localSession!,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          recordId: recordId,
+          recordRevision: localRecordRevision,
+          scope: scope,
+        );
+        return;
+      }
       final bundle = await _applications.readInstalledBundle(widget.moduleId);
-      if (bundle.version != moduleVersion) {
+      final bundleDocTypes = bundle.docTypes
+          .where((type) => type.name == docTypeName)
+          .toList(growable: false);
+      if (bundle.version != moduleVersion ||
+          bundleDocTypes.length != 1 ||
+          canonicalJson(bundleDocTypes.single.toJson()) !=
+              canonicalJson(docType.toJson()) ||
+          !mounted ||
+          widget.moduleId != moduleId ||
+          widget.definition.name != docTypeName ||
+          canonicalJson(widget.definition.toJson()) !=
+              canonicalJson(docType.toJson()) ||
+          _record.moduleId != moduleId ||
+          _record.docTypeName != docTypeName ||
+          _record.authorityState != 'HOST_ACCEPTED') {
         throw const HostPackageTransportException(
-          'LOCAL_PACKAGE_VERSION_DIFFERS_FROM_HOST_APPROVED_RELEASE',
+          'HOST_PRINT_CONTEXT_CHANGED',
         );
       }
       final digest = sha256
@@ -930,53 +1204,163 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
       final page = await client.queryRecords(
         companyId: profile.companyId,
         branchId: profile.branchId,
-        moduleId: widget.moduleId,
+        moduleId: moduleId,
         version: moduleVersion,
-        docType: widget.definition.name,
-        recordId: _record.recordId,
+        docType: docTypeName,
+        recordId: recordId,
         sortField: null,
         limit: 1,
       );
-      final requiredFields = selected.blocks
-          .where((block) => block.field != null)
-          .map((block) => block.field!)
-          .toSet();
+      final requiredFields = requiredPrintFormatFields(selected);
+      final fieldPermissionsDeclared = docType.fields.any((field) {
+        if (field.readPermission != null && requiredFields.contains(field.name)) {
+          return true;
+        }
+        final childFields = field.childDocType?.fields ?? const <FieldDefinition>[];
+        return childFields.any(
+          (child) =>
+              child.readPermission != null &&
+              requiredFields.contains('${field.name}.${child.name}'),
+        );
+      });
       final values = verifiedHostPrintValues(
         page: page,
-        recordId: _record.recordId,
-        minimumRevision: _record.hostRevision!,
+        recordId: recordId,
+        minimumRevision: recordRevision!,
         approvedPackageDigest: digest,
         requiredFields: requiredFields,
-        fieldPermissionsDeclared: widget.definition.fields.any(
-          (field) =>
-              requiredFields.contains(field.name) &&
-              field.readPermission != null,
-        ),
+        fieldPermissionsDeclared: fieldPermissionsDeclared,
       );
       final bytes = await buildPrintFormatPdf(
         format: selected,
-        docType: widget.definition,
+        docType: docType,
         englishCatalog: bundle.englishCatalog,
         record: values,
         useSystemFonts: widget.printPdf == null,
       );
-      final safeRecordId = _record.recordId.replaceAll(
+      final safeRecordId = recordId.replaceAll(
         RegExp(r'[^A-Za-z0-9_-]'),
         '_',
       );
       final name = '${selected.id}-$safeRecordId.pdf';
-      if (widget.printPdf case final printPdf?) {
-        await printPdf(name, bytes);
+      Future<void> reauthorizeHostPrint() async {
+        if (profile == null || vault == null || moduleVersion == null ||
+            !mounted ||
+            widget.moduleId != moduleId ||
+            widget.definition.name != docTypeName ||
+            canonicalJson(widget.definition.toJson()) !=
+                canonicalJson(docType.toJson()) ||
+            _record.moduleId != moduleId ||
+            _record.docTypeName != docTypeName ||
+            _record.authorityState != 'HOST_ACCEPTED' ||
+            widget.moduleVersion != moduleVersion ||
+            !identical(widget.credentialVault, vault) ||
+            widget.hostProfile != profile ||
+            widget.scope.organizationId != scope.organizationId ||
+            widget.scope.companyId != scope.companyId ||
+            widget.scope.branchId != scope.branchId ||
+            _record.recordId != recordId ||
+            _record.hostRevision != recordRevision ||
+            _record.pendingCommandId != null ||
+            _record.isDeleted) {
+          throw const HostPackageTransportException(
+            'HOST_PRINT_CONTEXT_CHANGED',
+          );
+        }
+        final latestPage = await client.queryRecords(
+          companyId: profile.companyId,
+          branchId: profile.branchId,
+          moduleId: moduleId,
+          version: moduleVersion,
+          docType: docTypeName,
+          recordId: recordId,
+          sortField: null,
+          limit: 1,
+        );
+        final latestValues = verifiedHostPrintValues(
+          page: latestPage,
+          recordId: recordId,
+          minimumRevision: recordRevision!,
+          approvedPackageDigest: digest,
+          requiredFields: requiredFields,
+          fieldPermissionsDeclared: fieldPermissionsDeclared,
+        );
+        final currentBundle = await _applications.readInstalledBundle(moduleId);
+        final currentDigest = sha256
+            .convert(utf8.encode(canonicalJson(currentBundle.toJson())))
+            .toString();
+        if (!mounted ||
+            canonicalJson(latestValues) != canonicalJson(values) ||
+            currentDigest != digest ||
+            widget.moduleId != moduleId ||
+            widget.definition.name != docTypeName ||
+            canonicalJson(widget.definition.toJson()) !=
+                canonicalJson(docType.toJson()) ||
+            _record.moduleId != moduleId ||
+            _record.docTypeName != docTypeName ||
+            _record.authorityState != 'HOST_ACCEPTED' ||
+            widget.moduleVersion != moduleVersion ||
+            !identical(widget.credentialVault, vault) ||
+            widget.hostProfile != profile ||
+            widget.scope.organizationId != scope.organizationId ||
+            widget.scope.companyId != scope.companyId ||
+            widget.scope.branchId != scope.branchId ||
+            _record.recordId != recordId ||
+            _record.hostRevision != recordRevision ||
+            _record.pendingCommandId != null ||
+            _record.isDeleted) {
+          throw const HostPackageTransportException(
+            'HOST_PRINT_DATA_CHANGED',
+          );
+        }
+      }
+
+      // Recheck after rendering and again after filesystem staging immediately
+      // before printer or atomic no-replace publication.
+      await reauthorizeHostPrint();
+      final injectedPrint = widget.printPdf;
+      final pdfFiles = Stage092PdfFileService(
+        printer: injectedPrint == null
+            ? null
+            : (provideAuthorizedPdfBytes) async {
+                final pdfBytes = await provideAuthorizedPdfBytes();
+                await injectedPrint(name, pdfBytes);
+                return true;
+              },
+      );
+      final pdfBytes = Uint8List.fromList(bytes);
+      if (saveToFiles) {
+        final directory = await _safePdfDirectory();
+        final path = p.join(
+          directory.path,
+          '${name.substring(0, name.length - 4)}-${DateTime.now().toUtc().microsecondsSinceEpoch}.pdf',
+        );
+        await pdfFiles.publish(
+          pdfBytes: pdfBytes,
+          destination: File(path),
+          authorizeBeforePublish: reauthorizeHostPrint,
+        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: VentioText('native.ui.pdf_saved')),
+          );
+        }
       } else {
-        await Printing.layoutPdf(
-          name: name,
-          onLayout: (_) async => Uint8List.fromList(bytes),
+        await pdfFiles.printPdf(
+          pdfBytes: pdfBytes,
+          authorizeBeforePrint: reauthorizeHostPrint,
         );
       }
-    } catch (_) {
+    } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: VentioText('native.ui.print_failed')),
+          SnackBar(
+            content: VentioText(
+              error is FormatException && error.message == 'PDF_FONT_UNAVAILABLE'
+                  ? 'native.ui.print_font_unavailable'
+                  : 'native.ui.print_failed',
+            ),
+          ),
         );
       }
     } finally {
@@ -984,11 +1368,243 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     }
   }
 
+  Future<void> _printLocalRecord(
+    PrintFormatDefinition selected, {
+    required bool saveToFiles,
+    required Object expectedSession,
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required int recordRevision,
+    required RecordScope scope,
+  }) async {
+    final store = widget.store;
+    if (!identical(expectedSession, store.authenticatedLocalSession)) {
+      throw const FormatException('LOCAL_PRINT_CONTEXT_CHANGED');
+    }
+
+    bool requestContextCurrent() =>
+        mounted &&
+        identical(widget.store, store) &&
+        identical(store.authenticatedLocalSession, expectedSession) &&
+        widget.moduleId == moduleId &&
+        widget.definition.name == docTypeName &&
+        widget.scope.organizationId == scope.organizationId &&
+        widget.scope.companyId == scope.companyId &&
+        widget.scope.branchId == scope.branchId &&
+        _record.recordId == recordId &&
+        _record.revision == recordRevision &&
+        _record.authorityState == 'LOCAL_ONLY' &&
+        _record.pendingCommandId == null &&
+        !_record.isDeleted &&
+        !_authorizationInvalidated;
+
+    Future<({
+      ExtensionBundle bundle,
+      DocTypeDefinition docType,
+      Map<String, dynamic> values,
+      Set<String> permittedFields,
+      String recordIdentity,
+    })> readAuthorizedContext() async {
+      if (!requestContextCurrent()) {
+        throw const FormatException('LOCAL_PRINT_CONTEXT_CHANGED');
+      }
+      final extension = await _applications.getExtension(moduleId);
+      final bundle = await store.readInstalledBundle(moduleId);
+      if (extension == null ||
+          !extension.isInstalled ||
+          extension.state != ExtensionState.active ||
+          bundle.moduleId != moduleId ||
+          bundle.version != extension.version) {
+        throw const FormatException('LOCAL_PRINT_CONTEXT_CHANGED');
+      }
+      final typeDefinitions = (await _applications.listDocTypes(moduleId))
+          .map(DocTypeDefinition.fromJson)
+          .toList(growable: false);
+      final matchingTypes = typeDefinitions
+          .where((type) => type.name == docTypeName)
+          .toList(growable: false);
+      if (matchingTypes.length != 1) {
+        throw const FormatException('LOCAL_PRINT_CONTEXT_CHANGED');
+      }
+      final currentDocType = matchingTypes.single;
+      final currentFormatJson = canonicalJson(selected.toJson());
+      final currentFormats = <PrintFormatDefinition>[
+        ...extension.printFormatDefinitions.map(
+          (raw) => PrintFormatDefinition.fromJson(
+            Map<String, dynamic>.from(raw),
+            moduleId: moduleId,
+            docTypes: typeDefinitions,
+          ),
+        ),
+        ...?bundle.printTemplateCatalog?.templates
+            .where((template) => template.layout.docType == docTypeName)
+            .map((template) => template.layout),
+      ];
+      final templateState = await store.printTemplateStates.read(
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+      );
+      currentFormats.addAll(
+        templateState.instances.map((instance) => instance.format),
+      );
+      if (!currentFormats.any(
+        (format) => canonicalJson(format.toJson()) == currentFormatJson,
+      )) {
+        throw const FormatException('LOCAL_PRINT_TEMPLATE_CHANGED');
+      }
+      final snapshot = await store.readLocalPrintPreviewSnapshot(
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        scope: scope,
+        recordId: recordId,
+      );
+      final currentRecord = await _applications.getRecord(
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        scope: scope,
+        recordId: recordId,
+      );
+      final requiredFields = requiredPrintFormatFields(selected);
+      if (!requestContextCurrent() ||
+          snapshot.recordId != recordId ||
+          currentRecord == null ||
+          currentRecord.recordId != recordId ||
+          currentRecord.revision != recordRevision ||
+          currentRecord.authorityState != 'LOCAL_ONLY' ||
+          currentRecord.pendingCommandId != null ||
+          currentRecord.isDeleted ||
+          !snapshot.permittedFields.containsAll(requiredFields) ||
+          canonicalJson(snapshot.values) != canonicalJson(currentRecord.values)) {
+        throw const FormatException('LOCAL_PRINT_AUTHORIZATION_CHANGED');
+      }
+      return (
+        bundle: bundle,
+        docType: currentDocType,
+        values: snapshot.values,
+        permittedFields: snapshot.permittedFields,
+        recordIdentity: canonicalJson({
+          'recordId': snapshot.recordId,
+          'revision': currentRecord.revision,
+          'values': snapshot.values,
+          'permittedFields': snapshot.permittedFields.toList()..sort(),
+        }),
+      );
+    }
+
+    final initial = await readAuthorizedContext();
+    final bundleIdentity = canonicalJson(initial.bundle.toJson());
+    final bytes = await buildPrintFormatPdf(
+      format: selected,
+      docType: initial.docType,
+      englishCatalog: initial.bundle.englishCatalog,
+      record: initial.values,
+      useSystemFonts: widget.printPdf == null,
+    );
+
+    Future<void> reauthorizeLocalPrint() async {
+      final latest = await readAuthorizedContext();
+      if (canonicalJson(latest.bundle.toJson()) != bundleIdentity ||
+          latest.recordIdentity != initial.recordIdentity) {
+        throw const FormatException('LOCAL_PRINT_AUTHORIZATION_CHANGED');
+      }
+    }
+
+    final pdfFiles = Stage092PdfFileService(
+      printer: widget.printPdf == null
+          ? null
+          : (provideAuthorizedPdfBytes) async {
+              final pdfBytes = await provideAuthorizedPdfBytes();
+              await widget.printPdf!(
+                '${selected.id}-$recordId.pdf',
+                pdfBytes,
+              );
+              return true;
+            },
+    );
+    final pdfBytes = Uint8List.fromList(bytes);
+    if (saveToFiles) {
+      final directory = await _safePdfDirectory();
+      final safeRecordId = recordId.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
+      final path = p.join(
+        directory.path,
+        '${selected.id}-$safeRecordId-${DateTime.now().toUtc().microsecondsSinceEpoch}.pdf',
+      );
+      await pdfFiles.publish(
+        pdfBytes: pdfBytes,
+        destination: File(path),
+        authorizeBeforePublish: reauthorizeLocalPrint,
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: VentioText('native.ui.pdf_saved')),
+        );
+      }
+    } else {
+      await pdfFiles.printPdf(
+        pdfBytes: pdfBytes,
+        authorizeBeforePrint: reauthorizeLocalPrint,
+      );
+    }
+  }
+
+  Future<Directory> _safePdfDirectory() async {
+    final documents = await getApplicationDocumentsDirectory();
+    if (await FileSystemEntity.type(documents.path, followLinks: false) !=
+        FileSystemEntityType.directory) {
+      throw const FileSystemException('The local documents folder is unavailable.');
+    }
+    var current = Directory(await documents.resolveSymbolicLinks());
+    for (final segment in const ['Ventio', 'Reports']) {
+      final next = Directory(p.join(current.path, segment));
+      var kind = await FileSystemEntity.type(next.path, followLinks: false);
+      if (kind == FileSystemEntityType.notFound) {
+        await next.create();
+        kind = await FileSystemEntity.type(next.path, followLinks: false);
+      }
+      if (kind != FileSystemEntityType.directory) {
+        throw const FileSystemException('The local PDF folder is not a safe directory.');
+      }
+      if (p.normalize(await next.resolveSymbolicLinks()) !=
+          p.normalize(next.path)) {
+        throw const FileSystemException('The local PDF folder cannot contain links.');
+      }
+      current = next;
+    }
+    return current;
+  }
+
   Future<void> _refreshConflictSnapshot() async {
+    final routeGeneration = _recordLoadGeneration;
+    final refreshGeneration = ++_conflictRefreshGeneration;
+    final store = widget.store;
+    final applicationService = _applications;
+    final session = store.authenticatedLocalSession;
+    final moduleId = widget.moduleId;
+    final definition = widget.definition;
+    final scope = widget.scope;
+    final record = _record;
     final profile = widget.hostProfile;
     final vault = widget.credentialVault;
     final version = widget.moduleVersion;
+    final clientFactory = widget.hostPackageClientFactory;
+    bool currentRequest() => mounted &&
+        routeGeneration == _recordLoadGeneration &&
+        refreshGeneration == _conflictRefreshGeneration &&
+        identical(store, widget.store) &&
+        identical(session, widget.store.authenticatedLocalSession) &&
+        moduleId == widget.moduleId &&
+        definition.name == widget.definition.name &&
+        version == widget.moduleVersion &&
+        identical(profile, widget.hostProfile) &&
+        identical(vault, widget.credentialVault) &&
+        identical(clientFactory, widget.hostPackageClientFactory) &&
+        scope.organizationId == widget.scope.organizationId &&
+        scope.companyId == widget.scope.companyId &&
+        scope.branchId == widget.scope.branchId &&
+        record.recordId == widget.record.recordId;
     if (profile == null || vault == null || version == null) {
+      if (!currentRequest()) return;
       setState(() {
         _conflictRefreshError =
             'Connect to the authenticated Host to fetch its latest record.';
@@ -1001,7 +1617,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     });
     try {
       final client =
-          widget.hostPackageClientFactory?.call(
+          clientFactory?.call(
             endpoint: Uri.parse(profile.endpoint),
             credentials: vault,
           ) ??
@@ -1009,26 +1625,28 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
             endpoint: Uri.parse(profile.endpoint),
             credentials: vault,
           );
-      final bundle = await _applications.readInstalledBundle(widget.moduleId);
+      final bundle = await applicationService.readInstalledBundle(moduleId);
+      if (!currentRequest()) return;
       final digest = sha256
           .convert(utf8.encode(canonicalJson(bundle.toJson())))
           .toString();
       final page = await client.queryRecords(
         companyId: profile.companyId,
         branchId: profile.branchId,
-        moduleId: widget.moduleId,
+        moduleId: moduleId,
         version: version,
-        docType: widget.definition.name,
-        recordId: _record.recordId,
+        docType: definition.name,
+        recordId: record.recordId,
         sortField: null,
         limit: 1,
       );
+      if (!currentRequest()) return;
       if (page.packageSha256 != digest) {
         throw const HostPackageTransportException(
           'LOCAL_PACKAGE_DIFFERS_FROM_HOST_APPROVED_RELEASE',
         );
       }
-      if (widget.definition.fields.any(
+      if (definition.fields.any(
             (field) =>
                 field.readPermission != null || field.writePermission != null,
           ) &&
@@ -1040,33 +1658,36 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         );
       }
       if (page.records.length != 1 ||
-          page.records.single.recordId != _record.recordId) {
+          page.records.single.recordId != record.recordId) {
         throw const HostPackageTransportException(
           'CONFLICT_RECORD_NOT_AVAILABLE',
         );
       }
       if (page.readableFields != null && page.writableFields != null) {
-        await widget.store.applyHostFieldPermissions(
-          moduleId: widget.moduleId,
-          docTypeName: widget.definition.name,
-          scope: widget.scope,
+        if (!currentRequest()) return;
+        await store.applyHostFieldPermissions(
+          moduleId: moduleId,
+          docTypeName: definition.name,
+          scope: scope,
           readableFields: page.readableFields!,
           writableFields: page.writableFields!,
           creatableFields: page.creatableFields!,
           profile: profile,
         );
       }
+      if (!currentRequest()) return;
       final hostRecord = page.records.single;
-      final minimumRevision = _record.hostRevision ?? 0;
+      final minimumRevision = record.hostRevision ?? 0;
       if (hostRecord.revision < minimumRevision) {
         throw const HostPackageTransportException(
           'HOST_RETURNED_STALE_CONFLICT_SNAPSHOT',
         );
       }
-      await widget.store.applyHostRecord(
-        moduleId: widget.moduleId,
-        docTypeName: widget.definition.name,
-        scope: widget.scope,
+      if (!currentRequest()) return;
+      await store.applyHostRecord(
+        moduleId: moduleId,
+        docTypeName: definition.name,
+        scope: scope,
         recordId: hostRecord.recordId,
         revision: hostRecord.revision,
         values: hostRecord.values,
@@ -1075,51 +1696,108 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         writableFields: page.writableFields,
         creatableFields: page.creatableFields,
       );
-      final latest = await _applications.getRecord(
-        moduleId: widget.moduleId,
-        docTypeName: widget.definition.name,
-        recordId: _record.recordId,
-        scope: widget.scope,
+      if (!currentRequest()) return;
+      final latest = await applicationService.getRecord(
+        moduleId: moduleId,
+        docTypeName: definition.name,
+        recordId: record.recordId,
+        scope: scope,
       );
-      if (mounted && latest != null) setState(() => _record = latest);
+      if (currentRequest() && latest != null) setState(() => _record = latest);
     } catch (error) {
-      if (mounted) setState(() => _conflictRefreshError = error.toString());
+      if (currentRequest()) {
+        setState(() => _conflictRefreshError = error.toString());
+      }
     } finally {
-      if (mounted) setState(() => _refreshingConflict = false);
+      if (currentRequest()) setState(() => _refreshingConflict = false);
     }
   }
 
   Future<void> _editRecord({Map<String, dynamic>? initialValues}) async {
+    final store = widget.store;
+    final applicationService = _applications;
+    final session = store.authenticatedLocalSession;
+    final moduleId = widget.moduleId;
+    final definition = widget.definition;
+    final scope = widget.scope;
+    final record = _record;
+    final queue = widget.queue;
+    final moduleVersion = widget.moduleVersion;
+    final hostProfile = widget.hostProfile;
+    final credentialVault = widget.credentialVault;
+    final hostPackageClientFactory = widget.hostPackageClientFactory;
+    final readableFields = widget.readableFields;
+    final writableFields = widget.writableFields;
+    final creatableFields = widget.creatableFields;
+    bool currentRoute() => mounted &&
+        identical(store, widget.store) &&
+        identical(session, widget.store.authenticatedLocalSession) &&
+        moduleId == widget.moduleId &&
+        definition.name == widget.definition.name &&
+        moduleVersion == widget.moduleVersion &&
+        identical(hostProfile, widget.hostProfile) &&
+        identical(credentialVault, widget.credentialVault) &&
+        identical(hostPackageClientFactory, widget.hostPackageClientFactory) &&
+        identical(queue, widget.queue) &&
+        _sameOptionalFieldSet(readableFields, widget.readableFields) &&
+        _sameOptionalFieldSet(writableFields, widget.writableFields) &&
+        _sameOptionalFieldSet(creatableFields, widget.creatableFields) &&
+        scope.organizationId == widget.scope.organizationId &&
+        scope.companyId == widget.scope.companyId &&
+        scope.branchId == widget.scope.branchId &&
+        record.recordId == widget.record.recordId;
     final changed = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
         builder: (context) => DynamicRecordFormPage(
-          store: widget.store,
-          applicationService: _applications,
-          queue: widget.queue,
-          moduleId: widget.moduleId,
-          definition: widget.definition,
-          scope: widget.scope,
-          moduleVersion: widget.moduleVersion,
-          hostProfile: widget.hostProfile,
-          credentialVault: widget.credentialVault,
-          hostPackageClientFactory: widget.hostPackageClientFactory,
-          readableFields: widget.readableFields,
-          writableFields: widget.writableFields,
-          creatableFields: widget.creatableFields,
-          record: _record,
+          store: store,
+          applicationService: applicationService,
+          queue: queue,
+          moduleId: moduleId,
+          definition: definition,
+          scope: scope,
+          moduleVersion: moduleVersion,
+          hostProfile: hostProfile,
+          credentialVault: credentialVault,
+          hostPackageClientFactory: hostPackageClientFactory,
+          readableFields: readableFields,
+          writableFields: writableFields,
+          creatableFields: creatableFields,
+          record: record,
           initialValues: initialValues,
         ),
       ),
     );
-    if (!mounted) return;
+    if (!currentRoute()) return;
     await _loadRecord();
-    if (changed == true && mounted && !_authorizationInvalidated) {
+    if (changed == true && currentRoute() && !_authorizationInvalidated) {
       Navigator.pop(context, true);
     }
   }
 
   Future<void> _deleteRecord() async {
-    if (_record.pendingCommandId != null) return;
+    final generation = _recordLoadGeneration;
+    final store = widget.store;
+    final session = store.authenticatedLocalSession;
+    final applicationService = _applications;
+    final moduleId = widget.moduleId;
+    final definition = widget.definition;
+    final scope = widget.scope;
+    final record = _record;
+    final queue = widget.queue;
+    final moduleVersion = widget.moduleVersion;
+    final hostProfile = widget.hostProfile;
+    bool currentAction() => mounted &&
+        generation == _recordLoadGeneration &&
+        identical(store, widget.store) &&
+        identical(session, widget.store.authenticatedLocalSession) &&
+        moduleId == widget.moduleId &&
+        definition.name == widget.definition.name &&
+        scope.organizationId == widget.scope.organizationId &&
+        scope.companyId == widget.scope.companyId &&
+        scope.branchId == widget.scope.branchId &&
+        record.recordId == widget.record.recordId;
+
+    if (record.pendingCommandId != null) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -1137,30 +1815,28 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         ],
       ),
     );
-    if (confirmed != true || !mounted) return;
+    if (confirmed != true || !currentAction()) return;
     try {
-      if (_record.hostRevision == null) {
-        final session = widget.store.authenticatedLocalSession;
+      if (record.hostRevision == null) {
         if (session != null) {
           final attachments =
               _recordAttachments ?? await _openRecordAttachments();
-          if (!mounted) return;
+          if (!currentAction()) return;
           await attachments.deleteLocalRecord(
-            record: _record,
-            scope: widget.scope,
+            record: record,
+            scope: scope,
           );
         } else {
-          await _applications.deleteLocalRecord(
-            moduleId: widget.moduleId,
-            docTypeName: widget.definition.name,
-            recordId: _record.recordId,
-            scope: widget.scope,
+          await applicationService.deleteLocalRecord(
+            moduleId: moduleId,
+            docTypeName: definition.name,
+            recordId: record.recordId,
+            scope: scope,
           );
         }
       } else {
-        final profile = widget.hostProfile;
-        final queue = widget.queue;
-        final version = widget.moduleVersion;
+        final profile = hostProfile;
+        final version = moduleVersion;
         final actor = profile?.actorId;
         final device = profile?.deviceId;
         if (profile == null ||
@@ -1179,26 +1855,26 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
           tenantId: profile.tenantId,
           companyId: profile.companyId,
           branchId: profile.branchId,
-          recordId: _record.recordId,
-          expectedRevision: _record.hostRevision!,
+          recordId: record.recordId,
+          expectedRevision: record.hostRevision!,
           actorId: actor,
           deviceId: device,
-          moduleId: widget.moduleId,
+          moduleId: moduleId,
           moduleVersion: version,
-          docType: widget.definition.name,
-          schemaVersion: widget.definition.schemaVersion,
+          docType: definition.name,
+          schemaVersion: definition.schemaVersion,
         );
         await queue.enqueue(command.envelope);
-        await widget.store.markRecordPending(
-          recordId: _record.recordId,
-          scope: widget.scope,
+        await store.markRecordPending(
+          recordId: record.recordId,
+          scope: scope,
           commandId: commandId,
           operation: 'delete',
         );
       }
-      if (mounted) Navigator.pop(context, true);
+      if (currentAction()) Navigator.pop(context, true);
     } on AttachmentCleanupPendingException {
-      if (mounted) {
+      if (currentAction()) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: VentioText('native.ui.local_the_record_was_deleted'),
@@ -1207,7 +1883,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         Navigator.pop(context, true);
       }
     } catch (_) {
-      if (mounted) {
+      if (currentAction()) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: VentioText('native.ui.delete_record_failed')),
         );
@@ -1216,13 +1892,19 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
   }
 
   Future<void> _openRevisionHistory() async {
+    final store = widget.store;
+    final session = store.authenticatedLocalSession;
     try {
-      await widget.store.requireLocalOwnerAuthority();
+      await store.requireLocalOwnerAuthority();
     } on Object {
-      if (mounted) setState(() => _historyOwnerAdmitted = false);
+      if (mounted && identical(store, widget.store) &&
+          identical(session, widget.store.authenticatedLocalSession)) {
+        setState(() => _historyOwnerAdmitted = false);
+      }
       return;
     }
-    if (!mounted) return;
+    if (!mounted || !identical(store, widget.store) ||
+        !identical(session, widget.store.authenticatedLocalSession)) return;
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (context) => DynamicRecordRevisionHistoryPage(
@@ -1236,14 +1918,21 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
   }
 
   Future<void> _refreshHistoryOwnerAdmission() async {
+    final generation = ++_historyAdmissionGeneration;
+    final store = widget.store;
+    final session = store.authenticatedLocalSession;
     var admitted = false;
     try {
-      await widget.store.requireLocalOwnerAuthority();
+      await store.requireLocalOwnerAuthority();
       admitted = true;
     } on Object {
       admitted = false;
     }
-    if (mounted && admitted != _historyOwnerAdmitted) {
+    if (mounted &&
+        generation == _historyAdmissionGeneration &&
+        identical(store, widget.store) &&
+        identical(session, widget.store.authenticatedLocalSession) &&
+        admitted != _historyOwnerAdmitted) {
       setState(() => _historyOwnerAdmitted = admitted);
     }
   }
@@ -1547,6 +2236,42 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     if (_recordProjectionLoading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
+    if (_grantCleanupOnly) {
+      final session = widget.store.authenticatedLocalSession;
+      if (session == null || !identical(session, _grantCleanupSessionToken)) {
+        return Scaffold(
+          appBar: AppBar(title: const VentioText('native.ui.form_save_failed')),
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(context.ventioText('native.ui.form_save_failed')),
+            ),
+          ),
+        );
+      }
+      return Scaffold(
+        appBar: AppBar(title: const Text('Local sharing cleanup')),
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Stage098LocalRecordSharingSurface(
+              key: ValueKey(
+                'record-sharing-cleanup-${identityHashCode(session)}-${session.workspaceId}-${widget.moduleId}-${widget.definition.name}-${widget.record.recordId}-${widget.scope.organizationId}-${widget.scope.companyId}-${widget.scope.branchId}',
+              ),
+              store: widget.store,
+              allowCreate: false,
+              target: LocalRecordSharingTarget(
+                workspaceId: session.workspaceId,
+                moduleId: widget.moduleId,
+                docTypeName: widget.definition.name,
+                recordId: widget.record.recordId,
+                scope: widget.scope,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     if (_authorizationInvalidated) {
       return Scaffold(
         appBar: AppBar(title: const VentioText('native.ui.form_save_failed')),
@@ -1604,14 +2329,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
           if (_printFormats.isNotEmpty)
             IconButton(
               tooltip: context.ventioText('native.ui.print_record'),
-              onPressed:
-                  !_printingRecord &&
-                      record.authorityState == 'HOST_ACCEPTED' &&
-                      record.pendingCommandId == null &&
-                      record.hostRevision != null &&
-                      !record.isDeleted
-                  ? _printRecord
-                  : null,
+              onPressed: _canPrintRecord(record) ? _printRecord : null,
               icon: _printingRecord
                   ? const SizedBox(
                       width: 18,
@@ -1619,6 +2337,14 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.print_outlined),
+            ),
+          if (_printFormats.isNotEmpty)
+            IconButton(
+              tooltip: context.ventioText('native.ui.save_pdf'),
+              onPressed: _canPrintRecord(record)
+                  ? () => _printRecord(saveToFiles: true)
+                  : null,
+              icon: const Icon(Icons.save_alt),
             ),
           for (final action in widget.definition.actions.where(
             (item) => item.placement == 'recordDetails',
@@ -1899,11 +2625,47 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
                       body: body,
                     );
                   },
+                  loadMentionRecipientUserIds: (noteId) =>
+                      widget.store.loadMentionRecipientUserIds(
+                        target: commentTarget,
+                        contentKind: Stage097MentionContentKind.internalNote,
+                        contentId: noteId,
+                        visibilityScopeId: 'internal',
+                      ),
+                  editNoteWithMentions: (noteId, body, recipientIds) async {
+                    final eligibleIds = await _filterCurrentMentionRecipientIds(
+                      target: commentTarget,
+                      contentKind: Stage097MentionContentKind.internalNote,
+                      recipientUserIds: recipientIds,
+                      visibilityScopeId: 'internal',
+                    );
+                    await widget.store.internalNotes.editNote(
+                      target: commentTarget,
+                      noteId: noteId,
+                      body: body,
+                      mentionRecipientUserIds: eligibleIds,
+                    );
+                  },
                   deleteNote: (noteId) => widget.store.internalNotes.deleteNote(
                     target: commentTarget,
                     noteId: noteId,
                   ),
                   currentSession: () => widget.store.authenticatedLocalSession,
+                  eligibleMentionRecipients: _noteMentionRecipients,
+                  addNoteWithMentions: (body, recipientIds) async {
+                    final eligibleIds = await _filterCurrentMentionRecipientIds(
+                      target: commentTarget,
+                      contentKind: Stage097MentionContentKind.internalNote,
+                      recipientUserIds: recipientIds,
+                      visibilityScopeId: 'internal',
+                    );
+                    await widget.store.internalNotes.addNote(
+                      target: commentTarget,
+                      visibilityScopeId: 'internal',
+                      body: body,
+                      mentionRecipientUserIds: eligibleIds,
+                    );
+                  },
                   canManageNote: (note) =>
                       widget.store.authenticatedLocalSession?.userId ==
                       note.authorUserId,
@@ -1925,6 +2687,19 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
                       body: body,
                     );
                   },
+                  eligibleMentionRecipients: _commentMentionRecipients,
+                  addCommentWithMentions: (body, recipientIds) async {
+                    final eligibleIds = await _filterCurrentMentionRecipientIds(
+                      target: commentTarget,
+                      contentKind: Stage097MentionContentKind.comment,
+                      recipientUserIds: recipientIds,
+                    );
+                    await widget.store.recordComments.addComment(
+                      target: commentTarget,
+                      body: body,
+                      mentionRecipientUserIds: eligibleIds,
+                    );
+                  },
                   editComment: (commentId, body) async {
                     await widget.store.recordComments.editComment(
                       target: commentTarget,
@@ -1932,11 +2707,49 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
                       body: body,
                     );
                   },
+                  loadMentionRecipientUserIds: (commentId) =>
+                      widget.store.loadMentionRecipientUserIds(
+                        target: commentTarget,
+                        contentKind: Stage097MentionContentKind.comment,
+                        contentId: commentId,
+                      ),
+                  editCommentWithMentions: (commentId, body, recipientIds) async {
+                    final eligibleIds = await _filterCurrentMentionRecipientIds(
+                      target: commentTarget,
+                      contentKind: Stage097MentionContentKind.comment,
+                      recipientUserIds: recipientIds,
+                    );
+                    await widget.store.recordComments.editComment(
+                      target: commentTarget,
+                      commentId: commentId,
+                      body: body,
+                      mentionRecipientUserIds: eligibleIds,
+                    );
+                  },
                   deleteComment: (commentId) =>
                       widget.store.recordComments.deleteComment(
                         target: commentTarget,
                         commentId: commentId,
                       ),
+                ),
+              if (commentSession != null &&
+                  const {'LOCAL_ONLY', 'HOST_ACCEPTED'}
+                      .contains(record.authorityState) &&
+                  !record.isDeleted)
+                Stage098LocalRecordSharingSurface(
+                  key: ValueKey(
+                    'record-sharing-${identityHashCode(commentSession)}-${commentSession.workspaceId}-${record.moduleId}-${record.docTypeName}-${record.recordId}-${widget.scope.organizationId}-${widget.scope.companyId}-${widget.scope.branchId}',
+                  ),
+                  store: widget.store,
+                  allowCreate: record.authorityState == 'LOCAL_ONLY' &&
+                      record.pendingCommandId == null,
+                  target: LocalRecordSharingTarget(
+                    workspaceId: commentSession.workspaceId,
+                    moduleId: record.moduleId,
+                    docTypeName: record.docTypeName,
+                    recordId: record.recordId,
+                    scope: widget.scope,
+                  ),
                 ),
             ],
           ),
