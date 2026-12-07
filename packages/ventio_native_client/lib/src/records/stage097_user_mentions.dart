@@ -105,10 +105,115 @@ abstract final class Stage097MentionRecipientHistory {
         content_id TEXT NOT NULL,
         visibility_scope_id TEXT NOT NULL,
         recipient_user_id TEXT NOT NULL,
+        associated_source_event_id TEXT,
         PRIMARY KEY (workspace_id, content_kind, content_id,
           visibility_scope_id, recipient_user_id)
       )
     ''');
+    final columns = await executor.rawQuery(
+      'PRAGMA table_info($stage097MentionRecipientHistoryTable)',
+    );
+    if (!columns.any((row) => row['name'] == 'associated_source_event_id')) {
+      await executor.execute('''
+        ALTER TABLE $stage097MentionRecipientHistoryTable
+        ADD COLUMN associated_source_event_id TEXT
+      ''');
+    }
+  }
+
+  /// Backfills the current source event for legacy mentions only when one
+  /// retained alert can be proven unambiguously. Ambiguous history stays
+  /// unassociated and therefore fails closed at inbox/read time.
+  static Future<void> backfillAssociatedSourceEvents(
+    DatabaseExecutor executor,
+  ) async {
+    final pending = await executor.query(
+      stage097MentionRecipientHistoryTable,
+      columns: const [
+        'workspace_id',
+        'content_kind',
+        'content_id',
+        'visibility_scope_id',
+        'recipient_user_id',
+      ],
+      where: 'associated_source_event_id IS NULL',
+      orderBy: 'workspace_id, content_kind, content_id, recipient_user_id',
+      limit: 1000,
+    );
+    for (final row in pending) {
+      final workspaceId = row['workspace_id'];
+      final contentKind = row['content_kind'];
+      final contentId = row['content_id'];
+      final scopeId = row['visibility_scope_id'];
+      final recipientId = row['recipient_user_id'];
+      if (workspaceId is! String || contentId is! String ||
+          recipientId is! String || scopeId is! String) {
+        continue;
+      }
+      final notifications = contentKind == 'COMMENT'
+          ? await executor.rawQuery('''
+              SELECT n.deduplication_key, n.created_at_utc
+              FROM stage081_local_notifications n
+              JOIN local_record_comment_history h
+                ON h.event_id = n.deduplication_key AND h.comment_id = ?
+              JOIN local_record_comments c ON c.comment_id = h.comment_id
+              WHERE n.workspace_id = ? AND n.recipient_user_id = ?
+                AND c.workspace_id = n.workspace_id
+                AND n.producer_kind = 'record.mention'
+                AND n.kind = 'record.mention'
+                AND h.action IN ('CREATED', 'EDITED')
+                AND h.actor_user_id = c.author_user_id
+                AND c.deleted_at_utc IS NULL
+                AND n.module_id = c.module_id
+                AND n.doctype_name = c.doctype_name
+                AND n.record_id = c.record_id
+                AND n.organization_id = c.organization_id
+                AND n.company_id = c.company_id
+                AND n.branch_id = c.branch_id
+              ORDER BY n.created_at_utc DESC LIMIT 257
+            ''', [contentId, workspaceId, recipientId])
+          : contentKind == 'INTERNAL_NOTE' && scopeId == 'internal'
+              ? await executor.rawQuery('''
+                  SELECT n.deduplication_key, n.created_at_utc
+                  FROM stage081_local_notifications n
+                  JOIN stage096_internal_note_audit a
+                    ON a.event_id = n.deduplication_key AND a.note_id = ?
+                  JOIN stage096_internal_notes r ON r.note_id = a.note_id
+                  WHERE n.workspace_id = ? AND n.recipient_user_id = ?
+                    AND r.workspace_id = n.workspace_id
+                    AND n.producer_kind = 'record.mention'
+                    AND n.kind = 'record.mention'
+                    AND a.action IN ('CREATED', 'EDITED')
+                    AND a.actor_user_id = r.author_user_id
+                    AND r.visibility_scope_id = 'internal'
+                    AND r.deleted_at_utc IS NULL
+                    AND n.module_id = r.module_id
+                    AND n.doctype_name = r.doctype_name
+                    AND n.record_id = r.record_id
+                    AND n.organization_id = r.organization_id
+                    AND n.company_id = r.company_id
+                    AND n.branch_id = r.branch_id
+                  ORDER BY n.created_at_utc DESC LIMIT 257
+                ''', [contentId, workspaceId, recipientId])
+              : const <Map<String, Object?>>[];
+      if (notifications.isEmpty || notifications.length > 256) continue;
+      final latestAt = notifications.first['created_at_utc'];
+      if (latestAt is! String) continue;
+      final latest = notifications
+          .where((candidate) => candidate['created_at_utc'] == latestAt)
+          .toList(growable: false);
+      if (latest.length != 1 || latest.single['deduplication_key'] is! String) {
+        continue;
+      }
+      await executor.update(
+        stage097MentionRecipientHistoryTable,
+        {'associated_source_event_id': latest.single['deduplication_key']},
+        where: '''workspace_id = ? AND content_kind = ? AND content_id = ?
+          AND visibility_scope_id = ? AND recipient_user_id = ?
+          AND associated_source_event_id IS NULL''',
+        whereArgs: [workspaceId, contentKind, contentId, scopeId, recipientId],
+      );
+    }
   }
 }
 
@@ -157,7 +262,7 @@ class Stage097LocalMentionDelivery {
     final scopeKey = visibilityScopeId ?? '';
     final stored = await executor.query(
       stage097MentionRecipientHistoryTable,
-      columns: const ['recipient_user_id'],
+      columns: const ['recipient_user_id', 'associated_source_event_id'],
       where: '''workspace_id = ? AND content_kind = ? AND content_id = ?
         AND visibility_scope_id = ?''',
       whereArgs: [
@@ -177,6 +282,13 @@ class Stage097LocalMentionDelivery {
         .map((row) => row['recipient_user_id'])
         .whereType<String>()
         .toSet();
+    final oldEventByRecipient = {
+      for (final row in stored)
+        if (row['recipient_user_id'] is String &&
+            row['associated_source_event_id'] is String)
+          row['recipient_user_id']! as String:
+              row['associated_source_event_id']! as String,
+    };
     final selectedRecipients = nextRecipientUserIds
         .where((id) => id.trim().isNotEmpty && id.length <= 256)
         .toSet()
@@ -211,6 +323,9 @@ class Stage097LocalMentionDelivery {
         'content_id': sourceContentId,
         'visibility_scope_id': scopeKey,
         'recipient_user_id': recipient,
+        'associated_source_event_id': newRecipients.contains(recipient)
+            ? sourceEventId
+            : oldEventByRecipient[recipient],
       });
     }
     final eligibleRecipients = <String>{};
@@ -265,6 +380,9 @@ class Stage097LocalMentionDelivery {
         'content_id': sourceContentId,
         'visibility_scope_id': scopeKey,
         'recipient_user_id': recipient,
+        'associated_source_event_id': newRecipients.contains(recipient)
+            ? sourceEventId
+            : oldEventByRecipient[recipient],
       });
     }
   }

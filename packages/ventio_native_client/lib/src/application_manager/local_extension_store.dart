@@ -3783,6 +3783,9 @@ class LocalExtensionStore
         )
       ''');
       await Stage081LocalNotificationRepository.createSchema(transaction);
+      await Stage097MentionRecipientHistory.backfillAssociatedSourceEvents(
+        transaction,
+      );
       await transaction.execute('''
         CREATE TABLE IF NOT EXISTS $_stage081TaskHistorySyncTable (
           workspace_id TEXT NOT NULL,
@@ -8161,7 +8164,10 @@ final class _LocalNotificationAuthorizationAdapter
     }
     final selectedRecipient = await executor.query(
       stage097MentionRecipientHistoryTable,
-      columns: const ['recipient_user_id'],
+      columns: const [
+        'recipient_user_id',
+        'associated_source_event_id',
+      ],
       where: '''workspace_id = ? AND content_kind = ? AND content_id = ?
         AND visibility_scope_id = ? AND recipient_user_id = ?''',
       whereArgs: [
@@ -8175,35 +8181,8 @@ final class _LocalNotificationAuthorizationAdapter
       ],
       limit: 1,
     );
-    if (selectedRecipient.length != 1) return false;
-    // A recipient removed and later re-added gets a new notification for the
-    // new event. Older alerts for the same content must not become visible
-    // again merely because the recipient is selected now. Existing retained
-    // mentions continue to use their original delivery event until a new
-    // notification is actually inserted.
-    final latestMention = contentKind == Stage097MentionContentKind.comment
-        ? await executor.rawQuery('''
-            SELECT n.deduplication_key
-            FROM $stage081NotificationsTable n
-            JOIN $localRecordCommentHistoryTableName h
-              ON h.event_id = n.deduplication_key AND h.comment_id = ?
-            WHERE n.workspace_id = ? AND n.recipient_user_id = ?
-              AND n.producer_kind = 'record.mention'
-              AND n.kind = 'record.mention'
-            ORDER BY n.rowid DESC LIMIT 1
-          ''', [contentId, workspaceId, recipientUserId])
-        : await executor.rawQuery('''
-            SELECT n.deduplication_key
-            FROM $stage081NotificationsTable n
-            JOIN $stage096InternalNoteAuditTableName a
-              ON a.event_id = n.deduplication_key AND a.note_id = ?
-            WHERE n.workspace_id = ? AND n.recipient_user_id = ?
-              AND n.producer_kind = 'record.mention'
-              AND n.kind = 'record.mention'
-            ORDER BY n.rowid DESC LIMIT 1
-          ''', [contentId, workspaceId, recipientUserId]);
-    if (latestMention.length != 1 ||
-        latestMention.single['deduplication_key'] != sourceEventId) {
+    if (selectedRecipient.length != 1 ||
+        selectedRecipient.single['associated_source_event_id'] != sourceEventId) {
       return false;
     }
     return identical(session, identity.authenticatedLocalSession) &&
@@ -8241,13 +8220,19 @@ final class _LocalNotificationAuthorizationAdapter
     final scopeKey = visibilityScopeId ?? '';
     final selected = await executor.query(
       stage097MentionRecipientHistoryTable,
-      columns: const ['recipient_user_id'],
+      columns: const [
+        'recipient_user_id',
+        'associated_source_event_id',
+      ],
       where: '''workspace_id = ? AND content_kind = ? AND content_id = ?
         AND visibility_scope_id = ? AND recipient_user_id = ?''',
       whereArgs: [workspaceId, historyKind, sourceContentId, scopeKey, recipientUserId],
       limit: 1,
     );
-    if (selected.length != 1) return false;
+    if (selected.length != 1 ||
+        selected.single['associated_source_event_id'] != sourceEventId) {
+      return false;
+    }
     if (contentKind == 'comment') {
       if (visibilityScopeId != null) return false;
       final rows = await executor.rawQuery('''
