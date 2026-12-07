@@ -2447,14 +2447,16 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
                       ),
                 ),
               if (commentSession != null &&
-                  record.authorityState == 'LOCAL_ONLY' &&
-                  record.pendingCommandId == null &&
+                  const {'LOCAL_ONLY', 'HOST_ACCEPTED'}
+                      .contains(record.authorityState) &&
                   !record.isDeleted)
                 Stage098LocalRecordSharingSurface(
                   key: ValueKey(
                     'record-sharing-${identityHashCode(commentSession)}-${commentSession.workspaceId}-${record.moduleId}-${record.docTypeName}-${record.recordId}-${widget.scope.organizationId}-${widget.scope.companyId}-${widget.scope.branchId}',
                   ),
                   store: widget.store,
+                  allowCreate: record.authorityState == 'LOCAL_ONLY' &&
+                      record.pendingCommandId == null,
                   target: LocalRecordSharingTarget(
                     workspaceId: commentSession.workspaceId,
                     moduleId: record.moduleId,
