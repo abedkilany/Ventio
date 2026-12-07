@@ -437,4 +437,148 @@ void main() {
       throwsA(isA<ExtensionStoreException>()),
     );
   });
+
+  // S097 comment recipient removal/re-add lifecycle source regression; NOT_RUN.
+  test('S097 comment mention re-add publishes only the new event alert', () async {
+    final owner = store.authenticatedLocalSession!;
+    final target = LocalRecordCommentTarget(
+      workspaceId: owner.workspaceId,
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: 'asset-one',
+      scope: _scope,
+    );
+    final member = await store.createLocalUser(
+      username: 'stage097-readd-member',
+      displayName: 'Re-added Mention Member',
+      password: 'S097-readd-member-password-2026!',
+    );
+    final role = await store.createLocalRole(name: 'S097 Re-added Mention Readers');
+    await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
+    for (final permission in [
+      'platform.records.read',
+      'platform.extensions.read',
+    ]) {
+      await store.setLocalRolePermission(
+        roleId: role.roleId,
+        permission: permission,
+        effect: LocalPermissionEffect.allow,
+      );
+    }
+    await store.setLocalRecordPolicy(
+      roleId: role.roleId,
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      operation: 'read',
+      effect: 'ALLOW',
+      predicate: const {'op': 'true'},
+    );
+    final comment = await store.recordComments.addComment(
+      target: target,
+      body: 'Hello @{stage097-readd-member}; initial private body',
+      mentionRecipientUserIds: {member.userId},
+    );
+
+    store.signOutLocalOwner();
+    expect(await store.authenticateLocalUser(
+      username: 'stage097-readd-member',
+      password: 'S097-readd-member-password-2026!',
+    ), isNotNull);
+    final firstInbox = await store.notifications.inbox(
+      owner.workspaceId,
+      member.userId,
+    );
+    expect(firstInbox, hasLength(1));
+    final oldAlert = firstInbox.single;
+    expect(oldAlert.message, isNot(contains('initial private body')));
+    expect(
+      await store.notifications.authorizedNavigationTarget(
+        workspaceId: owner.workspaceId,
+        recipientUserId: member.userId,
+        notificationId: oldAlert.notificationId,
+      ),
+      isNotNull,
+    );
+
+    store.signOutLocalOwner();
+    await store.authenticateLocalOwner(
+      username: 'stage095-owner',
+      password: 'S095-owner-password-2026!',
+    );
+    await store.recordComments.editComment(
+      target: target,
+      commentId: comment.commentId,
+      body: 'Mention removed from this edit.',
+      mentionRecipientUserIds: const {},
+    );
+    store.signOutLocalOwner();
+    expect(await store.authenticateLocalUser(
+      username: 'stage097-readd-member',
+      password: 'S097-readd-member-password-2026!',
+    ), isNotNull);
+    expect(
+      await store.notifications.inbox(owner.workspaceId, member.userId),
+      isEmpty,
+      reason: 'A removed mention no longer appears in the live inbox.',
+    );
+    expect(
+      await store.notifications.authorizedNavigationTarget(
+        workspaceId: owner.workspaceId,
+        recipientUserId: member.userId,
+        notificationId: oldAlert.notificationId,
+      ),
+      isNull,
+      reason: 'A removed mention cannot navigate through its stale alert.',
+    );
+    expect(
+      await store.notifications.markRead(
+        owner.workspaceId,
+        member.userId,
+        oldAlert.notificationId,
+      ),
+      isFalse,
+      reason: 'A removed mention cannot mutate the stale alert.',
+    );
+
+    store.signOutLocalOwner();
+    await store.authenticateLocalOwner(
+      username: 'stage095-owner',
+      password: 'S095-owner-password-2026!',
+    );
+    await store.recordComments.editComment(
+      target: target,
+      commentId: comment.commentId,
+      body: 'Mention re-added @{stage097-readd-member}; new private body',
+      mentionRecipientUserIds: {member.userId},
+    );
+    store.signOutLocalOwner();
+    expect(await store.authenticateLocalUser(
+      username: 'stage097-readd-member',
+      password: 'S097-readd-member-password-2026!',
+    ), isNotNull);
+    final readdedInbox = await store.notifications.inbox(
+      owner.workspaceId,
+      member.userId,
+    );
+    expect(
+      readdedInbox,
+      hasLength(1),
+      reason: 'Re-adding a user emits only its new edit-event alert.',
+    );
+    expect(readdedInbox.single.notificationId, isNot(oldAlert.notificationId));
+    expect(readdedInbox.single.deduplicationKey, isNot(oldAlert.deduplicationKey));
+    expect(
+      readdedInbox.single.message,
+      isNot(contains('new private body')),
+    );
+    expect(
+      await store.notifications.authorizedNavigationTarget(
+        workspaceId: owner.workspaceId,
+        recipientUserId: member.userId,
+        notificationId: oldAlert.notificationId,
+      ),
+      isNull,
+      reason: 'A later re-add does not revive the earlier notification row.',
+    );
+  });
 }
