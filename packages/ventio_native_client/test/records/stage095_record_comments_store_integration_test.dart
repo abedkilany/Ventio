@@ -277,6 +277,60 @@ void main() {
       username: 'stage095-owner',
       password: 'S095-owner-password-2026!',
     );
+    await store.recordComments.addComment(
+      target: target,
+      body: 'A reader access change hides this mention.',
+      mentionRecipientUserIds: {member.userId},
+    );
+    store.signOutLocalOwner();
+    await store.authenticateLocalUser(
+      username: 'stage097-member',
+      password: 'S097-member-password-2026!',
+    );
+    final accessRevokedInbox = await store.notifications.inbox(
+      owner.workspaceId,
+      member.userId,
+    );
+    expect(accessRevokedInbox, hasLength(1));
+
+    store.signOutLocalOwner();
+    await store.authenticateLocalOwner(
+      username: 'stage095-owner',
+      password: 'S095-owner-password-2026!',
+    );
+    await store.removeLocalRolePermission(
+      roleId: role.roleId,
+      permission: 'platform.records.read',
+    );
+    store.signOutLocalOwner();
+    await store.authenticateLocalUser(
+      username: 'stage097-member',
+      password: 'S097-member-password-2026!',
+    );
+    expect(
+      await store.notifications.inbox(owner.workspaceId, member.userId),
+      isEmpty,
+      reason: 'A mention is hidden after the recipient loses record-read permission.',
+    );
+    expect(
+      await store.notifications.authorizedNavigationTarget(
+        workspaceId: owner.workspaceId,
+        recipientUserId: member.userId,
+        notificationId: accessRevokedInbox.single.notificationId,
+      ),
+      isNull,
+      reason: 'A stale mention link cannot navigate after record-read revocation.',
+    );
+    await expectLater(
+      store.recordComments.listComments(target),
+      throwsA(isA<ExtensionStoreException>()),
+    );
+
+    store.signOutLocalOwner();
+    await store.authenticateLocalOwner(
+      username: 'stage095-owner',
+      password: 'S095-owner-password-2026!',
+    );
     final wrongWorkspace = LocalRecordCommentTarget(
       workspaceId: 'forged-workspace',
       moduleId: _moduleId,
