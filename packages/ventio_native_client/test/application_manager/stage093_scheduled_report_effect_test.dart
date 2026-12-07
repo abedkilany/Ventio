@@ -179,6 +179,24 @@ void main() {
     return directory.list().where((entity) => entity is File).cast<File>().toList();
   }
 
+  Future<Map<String, Object?>?> readEffect(String eventId) async {
+    final database = await databaseFactoryFfiNoIsolate.openDatabase(
+      databasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    try {
+      final rows = await database.query(
+        'stage093_scheduled_report_effects',
+        where: 'event_id = ?',
+        whereArgs: [eventId],
+        limit: 1,
+      );
+      return rows.isEmpty ? null : rows.single;
+    } finally {
+      await database.close();
+    }
+  }
+
   setUp(() async {
     temporary = await Directory.systemTemp.createTemp('stage093_effect_');
     documents = Directory('${temporary.path}${Platform.pathSeparator}documents');
@@ -299,6 +317,22 @@ void main() {
     expect(await outputFiles(), hasLength(1));
   });
 
+  test('cancelled queued occurrence has no publication effect', () async {
+    await createSchedule(prefix: 'cancel-before-effect');
+    expect(await store.schedules.enqueueDue(), 1);
+    final job = (await store.listLocalJobs(limit: 10)).single;
+
+    expect(await store.cancelLocalJob(job.id), isTrue);
+    expect(await store.listLocalJobs(limit: 10), hasLength(1));
+    expect(
+      (await store.listLocalJobs(limit: 10)).single.status,
+      LocalJobStatus.cancelled,
+    );
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+    expect(await outputFiles(), isEmpty);
+    expect(await readEffect(job.payload['eventId']! as String), isNull);
+  });
+
   test('due scheduling emits one occurrence per due boundary', () async {
     await createSchedule(
       prefix: 'due-boundaries',
@@ -351,6 +385,47 @@ void main() {
     }
   });
 
+  test('pending effect retry waits for its persisted next-attempt time', () async {
+    await createSchedule(prefix: 'effect-retry-due-time');
+    expect(await store.schedules.enqueueDue(), 1);
+    expect(
+      await store.runLocalJobsForeground(maxJobs: 1),
+      [LocalJobRunResult.completed],
+    );
+    final job = (await store.listLocalJobs(limit: 10)).single;
+    final eventId = job.payload['eventId']! as String;
+    final retryAt = now.add(const Duration(seconds: 30));
+    final database = await databaseFactoryFfiNoIsolate.openDatabase(
+      databasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    try {
+      await database.update(
+        'stage093_scheduled_report_effects',
+        {
+          'attempt_count': 1,
+          'next_attempt_at_utc': retryAt.toIso8601String(),
+        },
+        where: 'event_id = ?',
+        whereArgs: [eventId],
+      );
+    } finally {
+      await database.close();
+    }
+
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+    expect(await outputFiles(), isEmpty);
+    expect((await readEffect(eventId))?['state'], 'PENDING');
+    now = retryAt.subtract(const Duration(seconds: 1));
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+    expect(await outputFiles(), isEmpty);
+
+    now = retryAt;
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+    expect((await readEffect(eventId))?['state'], 'COMPLETED');
+    expect(await outputFiles(), hasLength(1));
+  });
+
   test('destination collision is terminal and preserves the colliding file', () async {
     final scheduleId = await createSchedule(prefix: 'terminal-collision');
     final eventId = '$scheduleId:${DateTime.utc(2026, 12, 1, 10).toIso8601String()}';
@@ -369,6 +444,82 @@ void main() {
     expect(await collision.readAsString(), 'preserve this collision');
     expect(await outputFiles(), hasLength(1));
     expect((await store.listLocalJobs(limit: 10)).single.status, LocalJobStatus.completed);
+  });
+
+  test('exhausted effect attempts become terminal on a destination collision', () async {
+    await createSchedule(prefix: 'effect-exhaustion');
+    expect(await store.schedules.enqueueDue(), 1);
+    expect(
+      await store.runLocalJobsForeground(maxJobs: 1),
+      [LocalJobRunResult.completed],
+    );
+    final job = (await store.listLocalJobs(limit: 10)).single;
+    final eventId = job.payload['eventId']! as String;
+    final eventDigest = sha256.convert(utf8.encode(eventId)).toString();
+    final reports = Directory(
+      '${documents.path}${Platform.pathSeparator}Ventio${Platform.pathSeparator}Reports',
+    );
+    await reports.create(recursive: true);
+    final collision = File('${reports.path}/scheduled-$eventDigest.csv');
+    await collision.writeAsString('preserve after exhaustion');
+    final database = await databaseFactoryFfiNoIsolate.openDatabase(
+      databasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    try {
+      await database.update(
+        'stage093_scheduled_report_effects',
+        {'attempt_count': 4},
+        where: 'event_id = ?',
+        whereArgs: [eventId],
+      );
+    } finally {
+      await database.close();
+    }
+
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+    final effect = await readEffect(eventId);
+    expect(effect?['state'], 'FAILED');
+    expect(effect?['attempt_count'], 5);
+    expect(effect?['last_error_code'], 'SCHEDULE_REPORT_OUTPUT_CONFLICT');
+    expect(await collision.readAsString(), 'preserve after exhaustion');
+    expect(await outputFiles(), hasLength(1));
+    expect((await store.schedules.listOwned()), hasLength(1));
+  });
+
+  test('published output completes after recovery from a stale publishing claim', () async {
+    await createSchedule(prefix: 'recover-published-output');
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+    final published = (await outputFiles()).single;
+    final originalBytes = await published.readAsBytes();
+    final job = (await store.listLocalJobs(limit: 10)).single;
+    final eventId = job.payload['eventId']! as String;
+
+    await store.close();
+    final database = await databaseFactoryFfiNoIsolate.openDatabase(
+      databasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    try {
+      await database.update(
+        'stage093_scheduled_report_effects',
+        {
+          'state': 'PUBLISHING',
+          'claim_at_utc': now.subtract(const Duration(minutes: 11)).toIso8601String(),
+        },
+        where: 'event_id = ?',
+        whereArgs: [eventId],
+      );
+    } finally {
+      await database.close();
+    }
+    await reopenAsOwner();
+
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+    final effect = await readEffect(eventId);
+    expect(effect?['state'], 'COMPLETED');
+    expect(await outputFiles(), hasLength(1));
+    expect(await published.readAsBytes(), originalBytes);
   });
 
   test('changed report version fails the occurrence before any output is owned', () async {
