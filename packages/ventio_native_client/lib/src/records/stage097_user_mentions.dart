@@ -4,6 +4,8 @@ import 'package:sqflite_common/sqlite_api.dart';
 import 'local_record_comment_models.dart';
 
 const stage097MentionRecipientHistoryTable = 'stage097_mention_recipient_history';
+const stage097MaxMentionTextLength = 12000;
+const stage097MaxMentionCandidates = 32;
 
 /// A syntactic mention candidate found in plain comment text.
 ///
@@ -39,6 +41,9 @@ class LocalRecordMentionCandidate {
 List<LocalRecordMentionCandidate> parseLocalRecordMentionCandidates(
   String text,
 ) {
+  if (text.length > stage097MaxMentionTextLength) {
+    throw ArgumentError('Mention text exceeds the bounded input size.');
+  }
   final pattern = RegExp(r'(?<![A-Za-z0-9_])@\{([^{}\r\n]{3,64})\}');
   final seen = <String>{};
   final candidates = <LocalRecordMentionCandidate>[];
@@ -47,6 +52,9 @@ List<LocalRecordMentionCandidate> parseLocalRecordMentionCandidates(
     if (!AccountPassword.validUsername(username)) continue;
     final normalized = username.toLowerCase();
     if (!seen.add(normalized)) continue;
+    if (candidates.length >= stage097MaxMentionCandidates) {
+      throw ArgumentError('Mention text exceeds the bounded recipient count.');
+    }
     candidates.add(
       LocalRecordMentionCandidate(
         username: username,
