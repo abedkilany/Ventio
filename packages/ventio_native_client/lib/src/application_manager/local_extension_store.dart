@@ -1138,6 +1138,7 @@ class LocalExtensionStore
       occurrence.request,
       expectedSession,
     );
+    final sourceDigest = _scheduledReportSourceHash(initial);
     final target = await _scheduledReportTarget(
       effect['output_name']! as String,
       occurrence.request.outputFormat,
@@ -1147,6 +1148,7 @@ class LocalExtensionStore
       followLinks: false,
     );
     final priorHash = effect['output_sha256'] as String?;
+    final priorSourceHash = effect['source_sha256'] as String?;
     if (state == 'PUBLISHING' && existingType == FileSystemEntityType.file) {
       if (priorHash == null || await _fileSha256(target) != priorHash) {
         throw const LocalJobHandlerFailure('SCHEDULE_REPORT_OUTPUT_CONFLICT');
@@ -1178,7 +1180,10 @@ class LocalExtensionStore
     }
     final bytes = await _scheduledReportBytes(initial, occurrence.request.outputFormat);
     final digest = sha256.convert(bytes).toString();
-    if (state == 'PUBLISHING' && priorHash != digest) {
+    if (state == 'PUBLISHING' &&
+        (priorSourceHash == null
+            ? priorHash != digest
+            : priorSourceHash != sourceDigest)) {
       throw const LocalJobHandlerFailure('SCHEDULE_REPORT_SOURCE_CHANGED');
     }
     if (state == 'PENDING') {
@@ -1190,6 +1195,21 @@ class LocalExtensionStore
         expectedState: 'PENDING',
         expectedClaimAt: effect['claim_at_utc']! as String,
         outputSha256: digest,
+        sourceSha256: sourceDigest,
+      );
+    } else if (state == 'PUBLISHING' && priorHash != digest) {
+      // The rendered PDF may carry nondeterministic document metadata. The
+      // authorized semantic source and installed report context were matched
+      // above, so refresh only the expected file digest before publication.
+      await _setScheduledReportEffectState(
+        workspaceId: expectedSession.workspaceId,
+        userId: expectedSession.userId,
+        eventId: eventId,
+        state: 'PUBLISHING',
+        expectedState: 'PUBLISHING',
+        expectedClaimAt: effect['claim_at_utc']! as String,
+        outputSha256: digest,
+        sourceSha256: sourceDigest,
       );
     }
     Future<_Stage093ScheduledReportSnapshot> readAuthorizedSnapshot() async {
@@ -1199,11 +1219,7 @@ class LocalExtensionStore
       );
       if (!initial.context.sameAs(current.context) ||
           _scheduledReportContentIdentity(initial.result) !=
-              _scheduledReportContentIdentity(current.result) ||
-          sha256.convert(await _scheduledReportBytes(
-            current,
-            occurrence.request.outputFormat,
-          )).toString() != digest) {
+              _scheduledReportContentIdentity(current.result)) {
         throw const LocalReportCsvExportContextChanged();
       }
       return current;
@@ -1386,6 +1402,7 @@ class LocalExtensionStore
     required String expectedState,
     required String expectedClaimAt,
     String? outputSha256,
+    String? sourceSha256,
     String? errorCode,
   }) async {
     final session = _identity.authenticatedLocalSession;
@@ -1406,6 +1423,7 @@ class LocalExtensionStore
         {
           'state': state,
           if (outputSha256 != null) 'output_sha256': outputSha256,
+          if (sourceSha256 != null) 'source_sha256': sourceSha256,
           if (state == 'COMPLETED' || state == 'FAILED') 'claim_at_utc': null,
           if (state != 'PENDING') 'next_attempt_at_utc': null,
           'last_error_code': errorCode,
@@ -1485,6 +1503,20 @@ class LocalExtensionStore
         }).toList(growable: false),
         'filters': result.appliedFilters,
       });
+
+  static String _scheduledReportSourceHash(
+    _Stage093ScheduledReportSnapshot snapshot,
+  ) => sha256.convert(utf8.encode(canonicalJson({
+        'context': {
+          'moduleId': snapshot.context.moduleId,
+          'scopeIdentity': snapshot.context.scopeIdentity,
+          'packageVersion': snapshot.context.packageVersion,
+          'reportId': snapshot.context.reportId,
+          'reportMetadataIdentity': snapshot.context.reportMetadataIdentity,
+          'resolvedFiltersIdentity': snapshot.context.filtersIdentity,
+        },
+        'result': _scheduledReportContentIdentity(snapshot.result),
+      }))).toString();
 
   static String _safeScheduledReportError(String code) =>
       RegExp(r'^[A-Z][A-Z0-9_]{1,63}$').hasMatch(code)
@@ -3367,6 +3399,7 @@ class LocalExtensionStore
           state TEXT NOT NULL CHECK(state IN ('PENDING', 'PUBLISHING', 'COMPLETED', 'FAILED')),
           output_name TEXT NOT NULL,
           output_sha256 TEXT,
+          source_sha256 TEXT,
           attempt_count INTEGER NOT NULL DEFAULT 0 CHECK(attempt_count BETWEEN 0 AND 5),
           next_attempt_at_utc TEXT,
           claim_at_utc TEXT,
@@ -3400,6 +3433,11 @@ class LocalExtensionStore
       if (!effectColumnNames.contains('claim_at_utc')) {
         await transaction.execute('''
           ALTER TABLE $_stage093ReportEffectsTable ADD COLUMN claim_at_utc TEXT
+        ''');
+      }
+      if (!effectColumnNames.contains('source_sha256')) {
+        await transaction.execute('''
+          ALTER TABLE $_stage093ReportEffectsTable ADD COLUMN source_sha256 TEXT
         ''');
       }
       await transaction.execute('''
