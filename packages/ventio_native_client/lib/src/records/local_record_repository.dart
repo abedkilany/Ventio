@@ -3070,7 +3070,7 @@ class LocalRecordRepository
               recordId.reference.moduleId != target.moduleId ||
               recordId.reference.docTypeName != target.docTypeName ||
               snapshots[targetAlias]?[recordId.reference.fieldName] !=
-                  target.recordId) {
+                  targetRecord.recordId) {
             throw const ExtensionStoreException(
               'CONDITION_ACTION_UPDATE_TARGET_MISMATCH',
               'The automatic update target does not match its event binding.',
@@ -3088,7 +3088,7 @@ class LocalRecordRepository
           final updated = await scopedRepository.updateRecord(
             moduleId: target.moduleId,
             docTypeName: target.docTypeName,
-            recordId: target.recordId,
+            recordId: targetRecord.recordId,
             scope: authorization.scope,
             expectedRevision: latestRevision[targetAlias]!,
             values: patch,

@@ -351,7 +351,7 @@ class Stage081LocalNotificationRepository {
         Stage081NotificationDenial.producer,
       );
     }
-    final recipientAllowed = await explicit.mayReceiveExplicitMention(
+    final recipientAllowed = await (explicit as Stage081ExplicitMentionAuthorizationPort).mayReceiveExplicitMention(
       transaction,
       workspaceId: workspaceId,
       recipientUserId: recipientUserId,
@@ -359,7 +359,7 @@ class Stage081LocalNotificationRepository {
       target: target,
     );
     final producerAllowed = recipientAllowed &&
-        await explicit.mayProduceExplicitMention(
+        await (explicit as Stage081ExplicitMentionAuthorizationPort).mayProduceExplicitMention(
           transaction,
           workspaceId: workspaceId,
           producerUserId: producerUserId,
@@ -727,7 +727,7 @@ class Stage081LocalNotificationRepository {
         row['deduplication_key'] is! String) return false;
     final authorization = _authorization;
     if (authorization is! Stage081ExplicitMentionAuthorizationPort) return false;
-    return authorization.mayReadExplicitMentionEvent(
+    return (authorization as Stage081ExplicitMentionAuthorizationPort).mayReadExplicitMentionEvent(
       executor,
       workspaceId: target.workspaceId,
       recipientUserId: recipientUserId,

@@ -725,7 +725,7 @@ final class LocalScheduleService {
   }
 
   DateTime? _nextAfterMiss(_ScheduleRow s, DateTime now) {
-    var next = s.nextRunUtc;
+    DateTime? next = s.nextRunUtc;
     var skipped = 0;
     final remaining = s.maximumOccurrences - s.enqueuedOccurrences;
     while (next != null && !next.isAfter(now) && skipped < remaining &&

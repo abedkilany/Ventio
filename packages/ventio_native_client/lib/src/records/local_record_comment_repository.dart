@@ -5,6 +5,7 @@ import 'package:sqflite_common/sqlite_api.dart';
 
 import '../local_data/local_store_contracts.dart';
 import 'local_record_comment_models.dart';
+import 'local_record_models.dart';
 import 'stage097_user_mentions.dart';
 
 const localRecordCommentsTableName = 'local_record_comments';

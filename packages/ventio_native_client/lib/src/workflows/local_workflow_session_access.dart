@@ -1,4 +1,5 @@
 import 'package:sqflite_common/sqlite_api.dart';
+import 'package:ventio_core/ventio_core.dart';
 
 import '../identity/local_identity_repository.dart';
 import '../records/local_record_permissions_repository.dart';

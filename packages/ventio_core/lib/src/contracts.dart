@@ -42,10 +42,12 @@ String requireString(Map<String, dynamic> value, String name,
   return raw;
 }
 
-int requireInt(Map<String, dynamic> value, String name, {int min = 0}) {
+int requireInt(Map<String, dynamic> value, String name,
+    {int min = 0, int? max}) {
   final raw = value[name];
-  if (raw is! int || raw < min) {
-    throw ContractError('INVALID_CONTRACT', '$name must be an integer >= $min');
+  if (raw is! int || raw < min || (max != null && raw > max)) {
+    final bounds = max == null ? '>= $min' : 'between $min and $max';
+    throw ContractError('INVALID_CONTRACT', '$name must be an integer $bounds');
   }
   return raw;
 }

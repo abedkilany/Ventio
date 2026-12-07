@@ -3126,7 +3126,7 @@ class LocalExtensionStore
           WHERE h.workspace_id = ? AND h.assignee_user_id = ?
             AND t.assignee_user_id = ?
             AND NOT EXISTS (
-              SELECT 1 FROM $stage081TaskHistorySyncTable s
+              SELECT 1 FROM $_stage081TaskHistorySyncTable s
               WHERE s.workspace_id = h.workspace_id AND s.user_id = ?
                 AND s.event_id = h.event_id
             )
@@ -9120,12 +9120,17 @@ final class _LocalAggregateMetadataAdapter
                 'A report relationship DocType is not declared by its package.',
               );
             }
-            final definition = DocTypeDefinition.fromJson(
-              await _store._schema.loadActiveDocType(executor, entry.key, name),
+            final activeJson = await _store._schema.loadActiveDocType(
+              executor,
+              entry.key,
+              name,
             );
+            final definition = DocTypeDefinition.fromJson(activeJson);
             if (definition.moduleId != entry.key || definition.name != name ||
-                canonicalJson(definition.toJson()) !=
-                    canonicalJson(declared.single.toJson())) {
+                canonicalJson(activeJson) !=
+                    canonicalJson(package.docTypeJson.singleWhere(
+                      (json) => json['name'] == name,
+                    ))) {
               throw const ContractError(
                 'INVALID_AGGREGATE',
                 'Active DocType metadata does not match its installed package.',

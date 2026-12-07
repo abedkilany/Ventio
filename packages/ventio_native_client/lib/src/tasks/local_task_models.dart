@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:ventio_core/ventio_core.dart';
 
+import '../records/local_record_models.dart';
+
 sealed class LocalTaskTarget {
   const LocalTaskTarget();
 

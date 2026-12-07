@@ -211,7 +211,8 @@ class LocalReportCsvExportService {
       null => '',
       String() => value,
       DateTime() => value.toIso8601String(),
-      int() || double() => _number(value),
+      int() => _number(value),
+      double() => _number(value),
       bool() => value ? 'true' : 'false',
       _ => throw const LocalReportCsvSerializationException(
         'Report CSV supports only scalar values.',

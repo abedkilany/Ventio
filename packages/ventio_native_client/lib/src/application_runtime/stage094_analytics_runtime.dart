@@ -3,6 +3,7 @@ import 'package:ventio_core/src/data_aggregation.dart';
 import 'package:ventio_core/src/final16/b/stage094_advanced_analytics.dart';
 import 'package:ventio_core/src/final16/b/stage094_analytics_definition.dart';
 import 'package:ventio_core/src/final16/b/stage094_ratio_trend.dart';
+import 'package:ventio_core/src/multiple_currencies.dart';
 
 class Stage094RatioGroup {
   const Stage094RatioGroup({required this.groupValue, required this.value});

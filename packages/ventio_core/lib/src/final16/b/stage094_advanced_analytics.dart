@@ -94,7 +94,8 @@ class Stage094PeriodComparison {
         'Period comparison currency contexts do not match.',
       );
     }
-    if (!_fitsComparisonScale(previousValue, scale) ||
+    if (previousValue == null || currentValue == null ||
+        !_fitsComparisonScale(previousValue, scale) ||
         !_fitsComparisonScale(currentValue, scale)) {
       throw const ContractError(
         'INVALID_ANALYTICS',

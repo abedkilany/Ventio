@@ -111,9 +111,9 @@ class LocalTaskTargetAccessAdapter implements LocalTaskTargetAccessPort {
         target.recordId,
         target.moduleId,
         target.docTypeName,
-        target.organizationId,
-        target.companyId,
-        target.branchId,
+        target.scope.organizationId,
+        target.scope.companyId,
+        target.scope.branchId,
       ],
       limit: 1,
     );

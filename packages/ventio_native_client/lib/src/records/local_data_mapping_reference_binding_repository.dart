@@ -8,6 +8,7 @@ import '../local_data/local_store_contracts.dart';
 import '../local_data/local_store_transaction.dart';
 import 'local_data_mapping_executor.dart';
 import 'local_data_mapping_live_source_refresh.dart';
+import 'local_record_models.dart';
 
 const localDataMappingActivationsTableName =
     'local_data_mapping_activations';
@@ -463,7 +464,7 @@ final class LocalDataMappingReferenceBindingRepository
     );
     final catalog = await _loadValidatedCatalog(transaction, mapping);
     final identity = _requireMappingIdentity(mapping);
-    if (!_isSourceChangeMapping(mapping)) return;
+    if (!_isSourceChangeMapping(mapping)) return false;
     final schemaVersion = catalog.schemaVersionsByAlias[identity.targetAlias];
     if (schemaVersion == null) throw _invalid('DATA_MAPPING_STALE_TARGET');
     final projection = await _adapter.readAuthorizedProjection(
@@ -567,12 +568,12 @@ final class LocalDataMappingReferenceBindingRepository
     if (existing.length != 1 ||
         existing.single['expected_target_revision'] is! int ||
         result.targetRevision <
-            existing.single['expected_target_revision']! as int) {
+            (existing.single['expected_target_revision']! as int)) {
       throw _invalid('DATA_MAPPING_STALE_TARGET');
     }
     _assertCurrentSession(session);
     if (result.targetRevision ==
-        existing.single['expected_target_revision']! as int) {
+        (existing.single['expected_target_revision']! as int)) {
       return;
     }
     final changed = await transaction.update(
@@ -694,7 +695,8 @@ final class LocalDataMappingReferenceBindingRepository
           currentCatalog.schemaVersionsByAlias[identity.sourceAlias];
       final currentTargetSchema =
           currentCatalog.schemaVersionsByAlias[identity.targetAlias];
-      if (currentSourceSchema != event.sourceSchemaVersion ||
+      if (currentSourceSchema == null ||
+          currentSourceSchema != event.sourceSchemaVersion ||
           currentSourceSchema != parsed.sourceSchemaVersion ||
           currentTargetSchema == null) {
         throw _invalid('DATA_MAPPING_STALE_SOURCE');

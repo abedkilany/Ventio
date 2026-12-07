@@ -700,7 +700,7 @@ double? _metricNumber(
   } else {
     return null;
   }
-  return number.isFinite ? number : null;
+  return number != null && number.isFinite ? number : null;
 }
 
 double? _canonicalDecimalNumber(String value) {
@@ -766,9 +766,10 @@ class Stage087ReportKpiCard extends StatelessWidget {
     final theme = Theme.of(context);
     final observedNow = (now ?? DateTime.now)();
     final age = observedNow.difference(run.executedAt);
-    final comparisonAge = comparisonRun == null
+    final comparison = comparisonRun;
+    final comparisonAge = comparison == null
         ? null
-        : observedNow.difference(comparisonRun.executedAt);
+        : observedNow.difference(comparison.executedAt);
     final comparisonIsStale = definition.comparisonAggregateId != null &&
         (comparisonAge == null ||
             comparisonAge.isNegative ||
