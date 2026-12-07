@@ -1,0 +1,908 @@
+00:00 +0: loading /workspace/Ventio-A/packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart
+lib/src/application_manager/local_extension_store.dart:7998:35: Error: Expected ')' before this.
+    {required Object sessionToken},
+                                  ^
+lib/src/local_data/local_store_contracts.dart:158:39: Error: Each class definition can have at most one extends clause.
+Try choosing one superclass and define your class to implement (or mix in) the others.
+        LocalBusinessRuleExecutionPort,
+                                      ^
+lib/src/records/local_record_repository.dart:134:20: Error: Can't find '}' to match '{'.
+    this._denials, {
+                   ^
+lib/src/notifications/stage081_local_notification_repository.dart:39:35: Error: Expected ')' before this.
+    {required Object sessionToken},
+                                  ^
+lib/src/notifications/stage081_local_notification_repository.dart:432:22: Error: Expected ')' before this.
+    {int limit = 200},
+                     ^
+lib/src/platform/applications/stage089_report_csv_export_service.dart:155:8: Error: Can't find ')' to match '('.
+    if (detailFields.any((field) => field.isEmpty) ||
+       ^
+lib/src/records/local_multiple_currency_service.dart:6:8: Error: Error when reading 'lib/local_data/local_store_contracts.dart': No such file or directory
+import '../../local_data/local_store_contracts.dart';
+       ^
+lib/src/records/local_multiple_currency_service.dart:40:9: Error: Type 'LocalStoreTransactionBoundary' not found.
+  final LocalStoreTransactionBoundary _transactions;
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lib/src/records/local_multiple_currency_service.dart:19:14: Error: Type 'LocalStoreTransactionBoundary' not found.
+    required LocalStoreTransactionBoundary transactions,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lib/src/records/stage098_local_record_sharing.dart:28:9: Error: Type 'RecordScope' not found.
+  final RecordScope scope;
+        ^^^^^^^^^^^
+lib/src/records/stage098_record_sharing_authorization_adapter.dart:28:9: Error: Type 'LocalSchemaReadPort' not found.
+  final LocalSchemaReadPort _schema;
+        ^^^^^^^^^^^^^^^^^^^
+lib/src/records/stage098_record_sharing_authorization_adapter.dart:19:14: Error: Type 'LocalSchemaReadPort' not found.
+    required LocalSchemaReadPort schema,
+             ^^^^^^^^^^^^^^^^^^^
+lib/src/records/stage098_record_sharing_authorization_adapter.dart:449:10: Error: Type 'ExtensionStoreException' not found.
+  static ExtensionStoreException _denied() => const ExtensionStoreException(
+         ^^^^^^^^^^^^^^^^^^^^^^^
+lib/src/records/local_record_comment_models.dart:18:9: Error: Type 'RecordScope' not found.
+  final RecordScope scope;
+        ^^^^^^^^^^^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:140:14: Error: Type 'RecordScope' not found.
+    required RecordScope scope,
+             ^^^^^^^^^^^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:219:14: Error: Type 'RecordScope' not found.
+    required RecordScope scope,
+             ^^^^^^^^^^^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:273:14: Error: Type 'RecordScope' not found.
+    required RecordScope scope,
+             ^^^^^^^^^^^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:296:14: Error: Type 'RecordScope' not found.
+    required RecordScope scope,
+             ^^^^^^^^^^^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:351:14: Error: Type 'RecordScope' not found.
+    required RecordScope scope,
+             ^^^^^^^^^^^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:446:14: Error: Type 'RecordScope' not found.
+    required RecordScope scope,
+             ^^^^^^^^^^^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:516:14: Error: Type 'RecordScope' not found.
+    required RecordScope scope,
+             ^^^^^^^^^^^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:744:14: Error: Type 'RecordScope' not found.
+    required RecordScope scope,
+             ^^^^^^^^^^^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:951:14: Error: Type 'RecordScope' not found.
+    required RecordScope scope,
+             ^^^^^^^^^^^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:963:19: Error: Type 'RecordScope' not found.
+  bool _sameScope(RecordScope left, RecordScope right) =>
+                  ^^^^^^^^^^^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:963:37: Error: Type 'RecordScope' not found.
+  bool _sameScope(RecordScope left, RecordScope right) =>
+                                    ^^^^^^^^^^^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:1050:9: Error: Type 'RecordScope' not found.
+  final RecordScope scope;
+        ^^^^^^^^^^^
+lib/src/events/local_lifecycle_action_executor.dart:205:17: Error: Type 'RecordScope' not found.
+bool _sameScope(RecordScope scope, LocalLifecycleEventTarget target) =>
+                ^^^^^^^^^^^
+lib/src/events/local_lifecycle_before_commit_handler.dart:150:17: Error: Type 'RecordScope' not found.
+bool _sameScope(RecordScope scope, LocalLifecycleEventTarget target) =>
+                ^^^^^^^^^^^
+lib/src/workflows/local_workflow_session_access.dart:9:3: Error: Type 'WorkflowInstanceReference' not found.
+  WorkflowInstanceReference instance,
+  ^^^^^^^^^^^^^^^^^^^^^^^^^
+lib/src/workflows/local_workflow_session_access.dart:82:5: Error: Type 'WorkflowInstanceReference' not found.
+    WorkflowInstanceReference instance,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+lib/src/tasks/local_task_models.dart:11:3: Error: Type 'RecordScope' not found.
+  RecordScope get scope;
+  ^^^^^^^^^^^
+lib/src/tasks/local_task_models.dart:70:3: Error: Type 'RecordScope' not found.
+  RecordScope get scope => RecordScope(
+  ^^^^^^^^^^^
+lib/src/tasks/local_task_models.dart:117:3: Error: Type 'RecordScope' not found.
+  RecordScope get scope => RecordScope(
+  ^^^^^^^^^^^
+lib/src/local_data/local_store_contracts.dart:158:9: Error: The class 'LocalBusinessRuleExecutionPort' can't be extended outside of its library because it's an interface class.
+        LocalBusinessRuleExecutionPort,
+        ^
+lib/src/platform/applications/local_sample_report_service.dart:34:29: Error: Constant expression expected.
+Try inserting 'const'.
+  }) : appliedFilters = Map.unmodifiable(appliedFilters);
+                            ^^^^^^^^^^^^
+lib/src/platform/applications/local_sample_report_service.dart:34:29: Error: Cannot invoke a non-'const' factory where a const expression is expected.
+Try using a constructor or factory that is 'const'.
+  }) : appliedFilters = Map.unmodifiable(appliedFilters);
+                            ^^^^^^^^^^^^
+test/records/s101_query_global_search_benchmark_test.dart:267:11: Error: No named parameter with the name 'sortTerms'.
+          sortTerms: const [LocalRecordSortTerm(fieldName: 'title')],
+          ^^^^^^^^^
+test/records/s101_query_global_search_benchmark_test.dart:271:49: Error: The method 'queryRecords' isn't defined for the type 'LocalExtensionStore'.
+ - 'LocalExtensionStore' is from 'package:ventio_native_client/src/application_manager/local_extension_store.dart' ('lib/src/application_manager/local_extension_store.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'queryRecords'.
+        'queryRecords_search_only': () => store.queryRecords(
+                                                ^^^^^^^^^^^^
+test/records/s101_query_global_search_benchmark_test.dart:279:61: Error: The method 'queryRecords' isn't defined for the type 'LocalExtensionStore'.
+ - 'LocalExtensionStore' is from 'package:ventio_native_client/src/application_manager/local_extension_store.dart' ('lib/src/application_manager/local_extension_store.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'queryRecords'.
+        'queryRecords_search_filter_sort_page': () => store.queryRecords(
+                                                            ^^^^^^^^^^^^
+test/records/s101_query_global_search_benchmark_test.dart:300:23: Error: The method 'authenticateLocalUser' isn't defined for the type 'LocalExtensionStore'.
+ - 'LocalExtensionStore' is from 'package:ventio_native_client/src/application_manager/local_extension_store.dart' ('lib/src/application_manager/local_extension_store.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'authenticateLocalUser'.
+          await store.authenticateLocalUser(
+                      ^^^^^^^^^^^^^^^^^^^^^
+lib/src/application_manager/local_extension_store.dart:2306:27: Error: The method 'activateLocalConditionActionGraph' isn't defined for the type 'LocalRecordOperationsPort'.
+ - 'LocalRecordOperationsPort' is from 'package:ventio_native_client/src/local_data/local_store_contracts.dart' ('lib/src/local_data/local_store_contracts.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'activateLocalConditionActionGraph'.
+  }) => _recordOperations.activateLocalConditionActionGraph(request: request);
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lib/src/application_manager/local_extension_store.dart:2310:27: Error: The method 'runLocalConditionActionGraph' isn't defined for the type 'LocalRecordOperationsPort'.
+ - 'LocalRecordOperationsPort' is from 'package:ventio_native_client/src/local_data/local_store_contracts.dart' ('lib/src/local_data/local_store_contracts.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'runLocalConditionActionGraph'.
+  }) => _recordOperations.runLocalConditionActionGraph(request: request);
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lib/src/application_manager/local_extension_store.dart:3129:30: Error: The getter 'stage081TaskHistorySyncTable' isn't defined for the type 'LocalExtensionStore'.
+ - 'LocalExtensionStore' is from 'package:ventio_native_client/src/application_manager/local_extension_store.dart' ('lib/src/application_manager/local_extension_store.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'stage081TaskHistorySyncTable'.
+              SELECT 1 FROM $stage081TaskHistorySyncTable s
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lib/src/application_manager/local_extension_store.dart:9127:42: Error: The method 'toJson' isn't defined for the type 'DocTypeDefinition'.
+ - 'DocTypeDefinition' is from 'package:ventio_core/src/metadata.dart' ('../ventio_core/lib/src/metadata.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'toJson'.
+                canonicalJson(definition.toJson()) !=
+                                         ^^^^^^
+lib/src/application_manager/local_extension_store.dart:9128:51: Error: The method 'toJson' isn't defined for the type 'DocTypeDefinition'.
+ - 'DocTypeDefinition' is from 'package:ventio_core/src/metadata.dart' ('../ventio_core/lib/src/metadata.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'toJson'.
+                    canonicalJson(declared.single.toJson())) {
+                                                  ^^^^^^
+lib/src/records/local_data_aggregation_service.dart:160:33: Error: The method 'resolveReport' isn't defined for the type 'LocalAggregateMetadataPort'.
+ - 'LocalAggregateMetadataPort' is from 'package:ventio_native_client/src/records/local_data_aggregation_service.dart' ('lib/src/records/local_data_aggregation_service.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'resolveReport'.
+      resolved = await metadata.resolveReport(
+                                ^^^^^^^^^^^^^
+lib/src/records/local_data_aggregation_service.dart:469:26: Error: The method 'resolveReport' isn't defined for the type 'LocalAggregateMetadataPort'.
+ - 'LocalAggregateMetadataPort' is from 'package:ventio_native_client/src/records/local_data_aggregation_service.dart' ('lib/src/records/local_data_aggregation_service.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'resolveReport'.
+        ? await metadata.resolveReport(
+                         ^^^^^^^^^^^^^
+lib/src/records/local_multiple_currency_service.dart:19:14: Error: 'LocalStoreTransactionBoundary' isn't a type.
+    required LocalStoreTransactionBoundary transactions,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lib/src/records/local_multiple_currency_service.dart:40:9: Error: 'LocalStoreTransactionBoundary' isn't a type.
+  final LocalStoreTransactionBoundary _transactions;
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lib/src/records/local_record_repository.dart:3073:26: Error: The getter 'recordId' isn't defined for the type 'ConditionActionTarget'.
+ - 'ConditionActionTarget' is from 'package:ventio_core/src/condition_action_graph.dart' ('../ventio_core/lib/src/condition_action_graph.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'recordId'.
+                  target.recordId) {
+                         ^^^^^^^^
+lib/src/records/local_record_repository.dart:3091:30: Error: The getter 'recordId' isn't defined for the type 'ConditionActionTarget'.
+ - 'ConditionActionTarget' is from 'package:ventio_core/src/condition_action_graph.dart' ('../ventio_core/lib/src/condition_action_graph.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'recordId'.
+            recordId: target.recordId,
+                             ^^^^^^^^
+lib/src/records/local_record_permissions_repository.dart:626:45: Error: Both Iterable and Map spread elements encountered in ambiguous literal.
+        'session.userId' when op == 'in' => {userId},
+                                            ^
+lib/src/records/local_record_permissions_repository.dart:700:45: Error: Both Iterable and Map spread elements encountered in ambiguous literal.
+        'session.userId' when op == 'in' => {userId},
+                                            ^
+lib/src/records/stage098_local_record_sharing.dart:28:9: Error: 'RecordScope' isn't a type.
+  final RecordScope scope;
+        ^^^^^^^^^^^
+lib/src/records/stage098_local_record_sharing.dart:814:16: Error: Method not found: 'RecordScope'.
+        scope: RecordScope(
+               ^^^^^^^^^^^
+lib/src/records/stage098_record_sharing_authorization_adapter.dart:19:14: Error: 'LocalSchemaReadPort' isn't a type.
+    required LocalSchemaReadPort schema,
+             ^^^^^^^^^^^^^^^^^^^
+lib/src/records/stage098_record_sharing_authorization_adapter.dart:28:9: Error: 'LocalSchemaReadPort' isn't a type.
+  final LocalSchemaReadPort _schema;
+        ^^^^^^^^^^^^^^^^^^^
+lib/src/records/stage098_record_sharing_authorization_adapter.dart:449:53: Error: Couldn't find constructor 'ExtensionStoreException'.
+  static ExtensionStoreException _denied() => const ExtensionStoreException(
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^
+lib/src/records/local_record_comment_models.dart:18:9: Error: 'RecordScope' isn't a type.
+  final RecordScope scope;
+        ^^^^^^^^^^^
+lib/src/records/local_record_comment_repository.dart:460:18: Error: Method not found: 'RecordScope'.
+          scope: RecordScope(
+                 ^^^^^^^^^^^
+lib/src/records/stage096_internal_note_repository.dart:489:16: Error: Method not found: 'RecordScope'.
+        scope: RecordScope(
+               ^^^^^^^^^^^
+lib/src/notifications/stage081_local_notification_repository.dart:354:45: Error: The method 'mayReceiveExplicitMention' isn't defined for the type 'Stage081NotificationAuthorizationPort'.
+ - 'Stage081NotificationAuthorizationPort' is from 'package:ventio_native_client/src/notifications/stage081_local_notification_repository.dart' ('lib/src/notifications/stage081_local_notification_repository.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'mayReceiveExplicitMention'.
+    final recipientAllowed = await explicit.mayReceiveExplicitMention(
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+lib/src/notifications/stage081_local_notification_repository.dart:362:24: Error: The method 'mayProduceExplicitMention' isn't defined for the type 'Stage081NotificationAuthorizationPort'.
+ - 'Stage081NotificationAuthorizationPort' is from 'package:ventio_native_client/src/notifications/stage081_local_notification_repository.dart' ('lib/src/notifications/stage081_local_notification_repository.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'mayProduceExplicitMention'.
+        await explicit.mayProduceExplicitMention(
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+lib/src/notifications/stage081_local_notification_repository.dart:730:26: Error: The method 'mayReadExplicitMentionEvent' isn't defined for the type 'Stage081NotificationAuthorizationPort'.
+ - 'Stage081NotificationAuthorizationPort' is from 'package:ventio_native_client/src/notifications/stage081_local_notification_repository.dart' ('lib/src/notifications/stage081_local_notification_repository.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'mayReadExplicitMentionEvent'.
+    return authorization.mayReadExplicitMentionEvent(
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:140:14: Error: 'RecordScope' isn't a type.
+    required RecordScope scope,
+             ^^^^^^^^^^^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:219:14: Error: 'RecordScope' isn't a type.
+    required RecordScope scope,
+             ^^^^^^^^^^^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:273:14: Error: 'RecordScope' isn't a type.
+    required RecordScope scope,
+             ^^^^^^^^^^^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:296:14: Error: 'RecordScope' isn't a type.
+    required RecordScope scope,
+             ^^^^^^^^^^^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:351:14: Error: 'RecordScope' isn't a type.
+    required RecordScope scope,
+             ^^^^^^^^^^^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:446:14: Error: 'RecordScope' isn't a type.
+    required RecordScope scope,
+             ^^^^^^^^^^^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:466:43: Error: A value must be explicitly returned from a non-void async function.
+    if (!_isSourceChangeMapping(mapping)) return;
+                                          ^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:516:14: Error: 'RecordScope' isn't a type.
+    required RecordScope scope,
+             ^^^^^^^^^^^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:570:56: Error: A value of type 'Object' can't be assigned to a variable of type 'num'.
+ - 'Object' is from 'dart:core'.
+            existing.single['expected_target_revision']! as int) {
+                                                       ^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:570:58: Error: A value of type 'int' can't be assigned to a variable of type 'bool'.
+            existing.single['expected_target_revision']! as int) {
+                                                         ^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:730:32: Error: The argument type 'int?' can't be assigned to the parameter type 'int'.
+          sourceSchemaVersion: currentSourceSchema,
+                               ^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:744:14: Error: 'RecordScope' isn't a type.
+    required RecordScope scope,
+             ^^^^^^^^^^^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:854:21: Error: The method 'RecordScope' isn't defined for the type 'LocalDataMappingReferenceBindingRepository'.
+ - 'LocalDataMappingReferenceBindingRepository' is from 'package:ventio_native_client/src/records/local_data_mapping_reference_binding_repository.dart' ('lib/src/records/local_data_mapping_reference_binding_repository.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'RecordScope'.
+      final scope = RecordScope(
+                    ^^^^^^^^^^^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:951:14: Error: 'RecordScope' isn't a type.
+    required RecordScope scope,
+             ^^^^^^^^^^^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:963:19: Error: 'RecordScope' isn't a type.
+  bool _sameScope(RecordScope left, RecordScope right) =>
+                  ^^^^^^^^^^^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:963:37: Error: 'RecordScope' isn't a type.
+  bool _sameScope(RecordScope left, RecordScope right) =>
+                                    ^^^^^^^^^^^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:978:55: Error: No named parameter with the name 'max'.
+      requireInt(mapping.toJson(), 'version', min: 1, max: 1);
+                                                      ^^^
+../ventio_core/lib/src/contracts.dart:45:5: Context: Found this candidate, but the arguments don't match.
+int requireInt(Map<String, dynamic> value, String name, {int min = 0}) {
+    ^^^^^^^^^^
+lib/src/records/local_data_mapping_reference_binding_repository.dart:1050:9: Error: 'RecordScope' isn't a type.
+  final RecordScope scope;
+        ^^^^^^^^^^^
+lib/src/records/local_condition_action_models.dart:253:45: Error: No named parameter with the name 'max'.
+    if (requireInt(json, 'version', min: 1, max: 1) != 1) {
+                                            ^^^
+../ventio_core/lib/src/contracts.dart:45:5: Context: Found this candidate, but the arguments don't match.
+int requireInt(Map<String, dynamic> value, String name, {int min = 0}) {
+    ^^^^^^^^^^
+lib/src/records/local_condition_action_models.dart:262:56: Error: No named parameter with the name 'max'.
+      attempted: requireInt(json, 'attempted', min: 0, max: 100),
+                                                       ^^^
+../ventio_core/lib/src/contracts.dart:45:5: Context: Found this candidate, but the arguments don't match.
+int requireInt(Map<String, dynamic> value, String name, {int min = 0}) {
+    ^^^^^^^^^^
+lib/src/records/local_condition_action_models.dart:263:56: Error: No named parameter with the name 'max'.
+      succeeded: requireInt(json, 'succeeded', min: 0, max: 100),
+                                                       ^^^
+../ventio_core/lib/src/contracts.dart:45:5: Context: Found this candidate, but the arguments don't match.
+int requireInt(Map<String, dynamic> value, String name, {int min = 0}) {
+    ^^^^^^^^^^
+lib/src/records/local_condition_action_models.dart:264:52: Error: No named parameter with the name 'max'.
+      skipped: requireInt(json, 'skipped', min: 0, max: 100),
+                                                   ^^^
+../ventio_core/lib/src/contracts.dart:45:5: Context: Found this candidate, but the arguments don't match.
+int requireInt(Map<String, dynamic> value, String name, {int min = 0}) {
+    ^^^^^^^^^^
+lib/src/records/local_condition_action_models.dart:265:50: Error: No named parameter with the name 'max'.
+      failed: requireInt(json, 'failed', min: 0, max: 100),
+                                                 ^^^
+../ventio_core/lib/src/contracts.dart:45:5: Context: Found this candidate, but the arguments don't match.
+int requireInt(Map<String, dynamic> value, String name, {int min = 0}) {
+    ^^^^^^^^^^
+lib/src/events/local_lifecycle_action_executor.dart:181:30: Error: The method 'executeLocalLifecycleBeforeCommitConditionActionWithin' isn't defined for the type 'LocalLifecycleConditionActionRunnerPort'.
+ - 'LocalLifecycleConditionActionRunnerPort' is from 'package:ventio_native_client/src/events/local_lifecycle_action_executor.dart' ('lib/src/events/local_lifecycle_action_executor.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'executeLocalLifecycleBeforeCommitConditionActionWithin'.
+    await beforeCommitRunner.executeLocalLifecycleBeforeCommitConditionActionWithin(
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lib/src/events/local_lifecycle_action_executor.dart:205:17: Error: 'RecordScope' isn't a type.
+bool _sameScope(RecordScope scope, LocalLifecycleEventTarget target) =>
+                ^^^^^^^^^^^
+lib/src/events/local_lifecycle_before_commit_handler.dart:150:17: Error: 'RecordScope' isn't a type.
+bool _sameScope(RecordScope scope, LocalLifecycleEventTarget target) =>
+                ^^^^^^^^^^^
+lib/src/workflows/local_workflow_session_access.dart:82:5: Error: 'WorkflowInstanceReference' isn't a type.
+    WorkflowInstanceReference instance,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+lib/src/jobs/stage079_local_schedule.dart:734:14: Error: A value of type 'DateTime?' can't be assigned to a variable of type 'DateTime'.
+ - 'DateTime' is from 'dart:core'.
+      next = _next(s, next);
+             ^
+lib/src/platform/applications/stage089_report_csv_export_service.dart:157:10: Error: 'detailColumns.isNotEmpty' can't be used as a type because 'detailColumns' doesn't refer to an import prefix.
+        (detailColumns.isNotEmpty &&
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+lib/src/platform/applications/stage089_report_csv_export_service.dart:157:35: Error: Expected an identifier, but got '&&'.
+Try inserting an identifier before '&&'.
+        (detailColumns.isNotEmpty &&
+                                  ^^
+lib/src/platform/applications/stage089_report_csv_export_service.dart:158:13: Error: Expected ')' before this.
+            (detailColumns.length != columns.length ||
+            ^
+lib/src/platform/applications/stage089_report_csv_export_service.dart:157:9: Error: A value of type 'Never Function()' can't be assigned to a variable of type 'bool'.
+        (detailColumns.isNotEmpty &&
+        ^
+lib/src/platform/applications/stage089_report_csv_export_service.dart:214:36: Error: The argument type 'Object' can't be assigned to the parameter type 'num'.
+ - 'Object' is from 'dart:core'.
+      int() || double() => _number(value),
+                                   ^
+lib/src/tasks/local_task_models.dart:70:28: Error: The method 'RecordScope' isn't defined for the type 'LocalTaskRecordTarget'.
+ - 'LocalTaskRecordTarget' is from 'package:ventio_native_client/src/tasks/local_task_models.dart' ('lib/src/tasks/local_task_models.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'RecordScope'.
+  RecordScope get scope => RecordScope(
+                           ^^^^^^^^^^^
+lib/src/tasks/local_task_models.dart:117:28: Error: The method 'RecordScope' isn't defined for the type 'LocalTaskWorkflowTarget'.
+ - 'LocalTaskWorkflowTarget' is from 'package:ventio_native_client/src/tasks/local_task_models.dart' ('lib/src/tasks/local_task_models.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'RecordScope'.
+  RecordScope get scope => RecordScope(
+                           ^^^^^^^^^^^
+lib/src/tasks/local_task_target_access_adapter.dart:114:16: Error: The getter 'organizationId' isn't defined for the type 'LocalTaskTarget'.
+ - 'LocalTaskTarget' is from 'package:ventio_native_client/src/tasks/local_task_models.dart' ('lib/src/tasks/local_task_models.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'organizationId'.
+        target.organizationId,
+               ^^^^^^^^^^^^^^
+lib/src/tasks/local_task_target_access_adapter.dart:115:16: Error: The getter 'companyId' isn't defined for the type 'LocalTaskTarget'.
+ - 'LocalTaskTarget' is from 'package:ventio_native_client/src/tasks/local_task_models.dart' ('lib/src/tasks/local_task_models.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'companyId'.
+        target.companyId,
+               ^^^^^^^^^
+lib/src/tasks/local_task_target_access_adapter.dart:116:16: Error: The getter 'branchId' isn't defined for the type 'LocalTaskTarget'.
+ - 'LocalTaskTarget' is from 'package:ventio_native_client/src/tasks/local_task_models.dart' ('lib/src/tasks/local_task_models.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'branchId'.
+        target.branchId,
+               ^^^^^^^^
+lib/src/application_runtime/stage087_report_kpi.dart:703:17: Error: Property 'isFinite' cannot be accessed on 'double?' because it is potentially null.
+Try accessing using ?. instead.
+  return number.isFinite ? number : null;
+                ^^^^^^^^
+lib/src/application_runtime/stage087_report_kpi.dart:771:48: Error: Property 'executedAt' cannot be accessed on 'Stage087ReportRunContext?' because it is potentially null.
+ - 'Stage087ReportRunContext' is from 'package:ventio_native_client/src/application_runtime/stage087_report_kpi.dart' ('lib/src/application_runtime/stage087_report_kpi.dart').
+Try accessing using ?. instead.
+        : observedNow.difference(comparisonRun.executedAt);
+                                               ^^^^^^^^^^
+lib/src/application_runtime/stage087_report_kpi.dart:760:35: Context: 'comparisonRun' refers to a public property so it couldn't be promoted.
+See https://dart.dev/go/non-promo-public-field
+  final Stage087ReportRunContext? comparisonRun;
+                                  ^
+lib/src/application_runtime/stage094_analytics_runtime.dart:366:16: Error: 'MoneyAmount' isn't a type.
+  if (value is MoneyAmount) {
+               ^^^^^^^^^^^
+lib/src/application_runtime/stage094_analytics_runtime.dart:367:15: Error: The getter 'decimalScale' isn't defined for the type 'Object?'.
+ - 'Object' is from 'dart:core'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'decimalScale'.
+    if (value.decimalScale < 0 || value.decimalScale > 9) return '—';
+              ^^^^^^^^^^^^
+lib/src/application_runtime/stage094_analytics_runtime.dart:367:41: Error: The getter 'decimalScale' isn't defined for the type 'Object?'.
+ - 'Object' is from 'dart:core'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'decimalScale'.
+    if (value.decimalScale < 0 || value.decimalScale > 9) return '—';
+                                        ^^^^^^^^^^^^
+lib/src/application_runtime/stage094_analytics_runtime.dart:368:26: Error: The getter 'minorUnits' isn't defined for the type 'Object?'.
+ - 'Object' is from 'dart:core'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'minorUnits'.
+    final digits = value.minorUnits.abs().toString().padLeft(value.decimalScale + 1, '0');
+                         ^^^^^^^^^^
+lib/src/application_runtime/stage094_analytics_runtime.dart:368:68: Error: The getter 'decimalScale' isn't defined for the type 'Object?'.
+ - 'Object' is from 'dart:core'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'decimalScale'.
+    final digits = value.minorUnits.abs().toString().padLeft(value.decimalScale + 1, '0');
+                                                                   ^^^^^^^^^^^^
+lib/src/application_runtime/stage094_analytics_runtime.dart:369:24: Error: The getter 'minorUnits' isn't defined for the type 'Object?'.
+ - 'Object' is from 'dart:core'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'minorUnits'.
+    final sign = value.minorUnits.isNegative ? '-' : '';
+                       ^^^^^^^^^^
+lib/src/application_runtime/stage094_analytics_runtime.dart:370:15: Error: The getter 'decimalScale' isn't defined for the type 'Object?'.
+ - 'Object' is from 'dart:core'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'decimalScale'.
+    if (value.decimalScale == 0) return '${value.currencyCode} $sign$digits';
+              ^^^^^^^^^^^^
+lib/src/application_runtime/stage094_analytics_runtime.dart:370:50: Error: The getter 'currencyCode' isn't defined for the type 'Object?'.
+ - 'Object' is from 'dart:core'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'currencyCode'.
+    if (value.decimalScale == 0) return '${value.currencyCode} $sign$digits';
+                                                 ^^^^^^^^^^^^
+lib/src/application_runtime/stage094_analytics_runtime.dart:371:41: Error: The getter 'decimalScale' isn't defined for the type 'Object?'.
+ - 'Object' is from 'dart:core'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'decimalScale'.
+    final split = digits.length - value.decimalScale;
+                                        ^^^^^^^^^^^^
+lib/src/application_runtime/stage094_analytics_runtime.dart:372:21: Error: The getter 'currencyCode' isn't defined for the type 'Object?'.
+ - 'Object' is from 'dart:core'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'currencyCode'.
+    return '${value.currencyCode} $sign${digits.substring(0, split)}.${digits.substring(split)}';
+                    ^^^^^^^^^^^^
+lib/src/application_runtime/stage094_analytics_runtime.dart:372:62: Error: The argument type 'num' can't be assigned to the parameter type 'int?'.
+    return '${value.currencyCode} $sign${digits.substring(0, split)}.${digits.substring(split)}';
+                                                             ^
+lib/src/application_runtime/stage094_analytics_runtime.dart:372:89: Error: The argument type 'num' can't be assigned to the parameter type 'int'.
+    return '${value.currencyCode} $sign${digits.substring(0, split)}.${digits.substring(split)}';
+                                                                                        ^
+../ventio_core/lib/src/final16/b/stage094_advanced_analytics.dart:97:31: Error: The argument type 'Object?' can't be assigned to the parameter type 'Object'.
+ - 'Object' is from 'dart:core'.
+    if (!_fitsComparisonScale(previousValue, scale) ||
+                              ^
+../ventio_core/lib/src/final16/b/stage094_advanced_analytics.dart:98:31: Error: The argument type 'Object?' can't be assigned to the parameter type 'Object'.
+ - 'Object' is from 'dart:core'.
+        !_fitsComparisonScale(currentValue, scale)) {
+                              ^
+00:00 +0 -1: loading /workspace/Ventio-A/packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart [E]
+  Failed to load "/workspace/Ventio-A/packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart":
+  Compilation failed for testPath=/workspace/Ventio-A/packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart: lib/src/application_manager/local_extension_store.dart:7998:35: Error: Expected ')' before this.
+      {required Object sessionToken},
+                                    ^
+  lib/src/local_data/local_store_contracts.dart:158:39: Error: Each class definition can have at most one extends clause.
+  Try choosing one superclass and define your class to implement (or mix in) the others.
+          LocalBusinessRuleExecutionPort,
+                                        ^
+  lib/src/records/local_record_repository.dart:134:20: Error: Can't find '}' to match '{'.
+      this._denials, {
+                     ^
+  lib/src/notifications/stage081_local_notification_repository.dart:39:35: Error: Expected ')' before this.
+      {required Object sessionToken},
+                                    ^
+  lib/src/notifications/stage081_local_notification_repository.dart:432:22: Error: Expected ')' before this.
+      {int limit = 200},
+                       ^
+  lib/src/platform/applications/stage089_report_csv_export_service.dart:155:8: Error: Can't find ')' to match '('.
+      if (detailFields.any((field) => field.isEmpty) ||
+         ^
+  lib/src/records/local_multiple_currency_service.dart:6:8: Error: Error when reading 'lib/local_data/local_store_contracts.dart': No such file or directory
+  import '../../local_data/local_store_contracts.dart';
+         ^
+  lib/src/records/local_multiple_currency_service.dart:40:9: Error: Type 'LocalStoreTransactionBoundary' not found.
+    final LocalStoreTransactionBoundary _transactions;
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  lib/src/records/local_multiple_currency_service.dart:19:14: Error: Type 'LocalStoreTransactionBoundary' not found.
+      required LocalStoreTransactionBoundary transactions,
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  lib/src/records/stage098_local_record_sharing.dart:28:9: Error: Type 'RecordScope' not found.
+    final RecordScope scope;
+          ^^^^^^^^^^^
+  lib/src/records/stage098_record_sharing_authorization_adapter.dart:28:9: Error: Type 'LocalSchemaReadPort' not found.
+    final LocalSchemaReadPort _schema;
+          ^^^^^^^^^^^^^^^^^^^
+  lib/src/records/stage098_record_sharing_authorization_adapter.dart:19:14: Error: Type 'LocalSchemaReadPort' not found.
+      required LocalSchemaReadPort schema,
+               ^^^^^^^^^^^^^^^^^^^
+  lib/src/records/stage098_record_sharing_authorization_adapter.dart:449:10: Error: Type 'ExtensionStoreException' not found.
+    static ExtensionStoreException _denied() => const ExtensionStoreException(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  lib/src/records/local_record_comment_models.dart:18:9: Error: Type 'RecordScope' not found.
+    final RecordScope scope;
+          ^^^^^^^^^^^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:140:14: Error: Type 'RecordScope' not found.
+      required RecordScope scope,
+               ^^^^^^^^^^^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:219:14: Error: Type 'RecordScope' not found.
+      required RecordScope scope,
+               ^^^^^^^^^^^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:273:14: Error: Type 'RecordScope' not found.
+      required RecordScope scope,
+               ^^^^^^^^^^^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:296:14: Error: Type 'RecordScope' not found.
+      required RecordScope scope,
+               ^^^^^^^^^^^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:351:14: Error: Type 'RecordScope' not found.
+      required RecordScope scope,
+               ^^^^^^^^^^^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:446:14: Error: Type 'RecordScope' not found.
+      required RecordScope scope,
+               ^^^^^^^^^^^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:516:14: Error: Type 'RecordScope' not found.
+      required RecordScope scope,
+               ^^^^^^^^^^^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:744:14: Error: Type 'RecordScope' not found.
+      required RecordScope scope,
+               ^^^^^^^^^^^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:951:14: Error: Type 'RecordScope' not found.
+      required RecordScope scope,
+               ^^^^^^^^^^^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:963:19: Error: Type 'RecordScope' not found.
+    bool _sameScope(RecordScope left, RecordScope right) =>
+                    ^^^^^^^^^^^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:963:37: Error: Type 'RecordScope' not found.
+    bool _sameScope(RecordScope left, RecordScope right) =>
+                                      ^^^^^^^^^^^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:1050:9: Error: Type 'RecordScope' not found.
+    final RecordScope scope;
+          ^^^^^^^^^^^
+  lib/src/events/local_lifecycle_action_executor.dart:205:17: Error: Type 'RecordScope' not found.
+  bool _sameScope(RecordScope scope, LocalLifecycleEventTarget target) =>
+                  ^^^^^^^^^^^
+  lib/src/events/local_lifecycle_before_commit_handler.dart:150:17: Error: Type 'RecordScope' not found.
+  bool _sameScope(RecordScope scope, LocalLifecycleEventTarget target) =>
+                  ^^^^^^^^^^^
+  lib/src/workflows/local_workflow_session_access.dart:9:3: Error: Type 'WorkflowInstanceReference' not found.
+    WorkflowInstanceReference instance,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  lib/src/workflows/local_workflow_session_access.dart:82:5: Error: Type 'WorkflowInstanceReference' not found.
+      WorkflowInstanceReference instance,
+      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  lib/src/tasks/local_task_models.dart:11:3: Error: Type 'RecordScope' not found.
+    RecordScope get scope;
+    ^^^^^^^^^^^
+  lib/src/tasks/local_task_models.dart:70:3: Error: Type 'RecordScope' not found.
+    RecordScope get scope => RecordScope(
+    ^^^^^^^^^^^
+  lib/src/tasks/local_task_models.dart:117:3: Error: Type 'RecordScope' not found.
+    RecordScope get scope => RecordScope(
+    ^^^^^^^^^^^
+  lib/src/local_data/local_store_contracts.dart:158:9: Error: The class 'LocalBusinessRuleExecutionPort' can't be extended outside of its library because it's an interface class.
+          LocalBusinessRuleExecutionPort,
+          ^
+  lib/src/platform/applications/local_sample_report_service.dart:34:29: Error: Constant expression expected.
+  Try inserting 'const'.
+    }) : appliedFilters = Map.unmodifiable(appliedFilters);
+                              ^^^^^^^^^^^^
+  lib/src/platform/applications/local_sample_report_service.dart:34:29: Error: Cannot invoke a non-'const' factory where a const expression is expected.
+  Try using a constructor or factory that is 'const'.
+    }) : appliedFilters = Map.unmodifiable(appliedFilters);
+                              ^^^^^^^^^^^^
+  test/records/s101_query_global_search_benchmark_test.dart:267:11: Error: No named parameter with the name 'sortTerms'.
+            sortTerms: const [LocalRecordSortTerm(fieldName: 'title')],
+            ^^^^^^^^^
+  test/records/s101_query_global_search_benchmark_test.dart:271:49: Error: The method 'queryRecords' isn't defined for the type 'LocalExtensionStore'.
+   - 'LocalExtensionStore' is from 'package:ventio_native_client/src/application_manager/local_extension_store.dart' ('lib/src/application_manager/local_extension_store.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'queryRecords'.
+          'queryRecords_search_only': () => store.queryRecords(
+                                                  ^^^^^^^^^^^^
+  test/records/s101_query_global_search_benchmark_test.dart:279:61: Error: The method 'queryRecords' isn't defined for the type 'LocalExtensionStore'.
+   - 'LocalExtensionStore' is from 'package:ventio_native_client/src/application_manager/local_extension_store.dart' ('lib/src/application_manager/local_extension_store.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'queryRecords'.
+          'queryRecords_search_filter_sort_page': () => store.queryRecords(
+                                                              ^^^^^^^^^^^^
+  test/records/s101_query_global_search_benchmark_test.dart:300:23: Error: The method 'authenticateLocalUser' isn't defined for the type 'LocalExtensionStore'.
+   - 'LocalExtensionStore' is from 'package:ventio_native_client/src/application_manager/local_extension_store.dart' ('lib/src/application_manager/local_extension_store.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'authenticateLocalUser'.
+            await store.authenticateLocalUser(
+                        ^^^^^^^^^^^^^^^^^^^^^
+  lib/src/application_manager/local_extension_store.dart:2306:27: Error: The method 'activateLocalConditionActionGraph' isn't defined for the type 'LocalRecordOperationsPort'.
+   - 'LocalRecordOperationsPort' is from 'package:ventio_native_client/src/local_data/local_store_contracts.dart' ('lib/src/local_data/local_store_contracts.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'activateLocalConditionActionGraph'.
+    }) => _recordOperations.activateLocalConditionActionGraph(request: request);
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  lib/src/application_manager/local_extension_store.dart:2310:27: Error: The method 'runLocalConditionActionGraph' isn't defined for the type 'LocalRecordOperationsPort'.
+   - 'LocalRecordOperationsPort' is from 'package:ventio_native_client/src/local_data/local_store_contracts.dart' ('lib/src/local_data/local_store_contracts.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'runLocalConditionActionGraph'.
+    }) => _recordOperations.runLocalConditionActionGraph(request: request);
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  lib/src/application_manager/local_extension_store.dart:3129:30: Error: The getter 'stage081TaskHistorySyncTable' isn't defined for the type 'LocalExtensionStore'.
+   - 'LocalExtensionStore' is from 'package:ventio_native_client/src/application_manager/local_extension_store.dart' ('lib/src/application_manager/local_extension_store.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'stage081TaskHistorySyncTable'.
+                SELECT 1 FROM $stage081TaskHistorySyncTable s
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  lib/src/application_manager/local_extension_store.dart:9127:42: Error: The method 'toJson' isn't defined for the type 'DocTypeDefinition'.
+   - 'DocTypeDefinition' is from 'package:ventio_core/src/metadata.dart' ('../ventio_core/lib/src/metadata.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'toJson'.
+                  canonicalJson(definition.toJson()) !=
+                                           ^^^^^^
+  lib/src/application_manager/local_extension_store.dart:9128:51: Error: The method 'toJson' isn't defined for the type 'DocTypeDefinition'.
+   - 'DocTypeDefinition' is from 'package:ventio_core/src/metadata.dart' ('../ventio_core/lib/src/metadata.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'toJson'.
+                      canonicalJson(declared.single.toJson())) {
+                                                    ^^^^^^
+  lib/src/records/local_data_aggregation_service.dart:160:33: Error: The method 'resolveReport' isn't defined for the type 'LocalAggregateMetadataPort'.
+   - 'LocalAggregateMetadataPort' is from 'package:ventio_native_client/src/records/local_data_aggregation_service.dart' ('lib/src/records/local_data_aggregation_service.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'resolveReport'.
+        resolved = await metadata.resolveReport(
+                                  ^^^^^^^^^^^^^
+  lib/src/records/local_data_aggregation_service.dart:469:26: Error: The method 'resolveReport' isn't defined for the type 'LocalAggregateMetadataPort'.
+   - 'LocalAggregateMetadataPort' is from 'package:ventio_native_client/src/records/local_data_aggregation_service.dart' ('lib/src/records/local_data_aggregation_service.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'resolveReport'.
+          ? await metadata.resolveReport(
+                           ^^^^^^^^^^^^^
+  lib/src/records/local_multiple_currency_service.dart:19:14: Error: 'LocalStoreTransactionBoundary' isn't a type.
+      required LocalStoreTransactionBoundary transactions,
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  lib/src/records/local_multiple_currency_service.dart:40:9: Error: 'LocalStoreTransactionBoundary' isn't a type.
+    final LocalStoreTransactionBoundary _transactions;
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  lib/src/records/local_record_repository.dart:3073:26: Error: The getter 'recordId' isn't defined for the type 'ConditionActionTarget'.
+   - 'ConditionActionTarget' is from 'package:ventio_core/src/condition_action_graph.dart' ('../ventio_core/lib/src/condition_action_graph.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'recordId'.
+                    target.recordId) {
+                           ^^^^^^^^
+  lib/src/records/local_record_repository.dart:3091:30: Error: The getter 'recordId' isn't defined for the type 'ConditionActionTarget'.
+   - 'ConditionActionTarget' is from 'package:ventio_core/src/condition_action_graph.dart' ('../ventio_core/lib/src/condition_action_graph.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'recordId'.
+              recordId: target.recordId,
+                               ^^^^^^^^
+  lib/src/records/local_record_permissions_repository.dart:626:45: Error: Both Iterable and Map spread elements encountered in ambiguous literal.
+          'session.userId' when op == 'in' => {userId},
+                                              ^
+  lib/src/records/local_record_permissions_repository.dart:700:45: Error: Both Iterable and Map spread elements encountered in ambiguous literal.
+          'session.userId' when op == 'in' => {userId},
+                                              ^
+  lib/src/records/stage098_local_record_sharing.dart:28:9: Error: 'RecordScope' isn't a type.
+    final RecordScope scope;
+          ^^^^^^^^^^^
+  lib/src/records/stage098_local_record_sharing.dart:814:16: Error: Method not found: 'RecordScope'.
+          scope: RecordScope(
+                 ^^^^^^^^^^^
+  lib/src/records/stage098_record_sharing_authorization_adapter.dart:19:14: Error: 'LocalSchemaReadPort' isn't a type.
+      required LocalSchemaReadPort schema,
+               ^^^^^^^^^^^^^^^^^^^
+  lib/src/records/stage098_record_sharing_authorization_adapter.dart:28:9: Error: 'LocalSchemaReadPort' isn't a type.
+    final LocalSchemaReadPort _schema;
+          ^^^^^^^^^^^^^^^^^^^
+  lib/src/records/stage098_record_sharing_authorization_adapter.dart:449:53: Error: Couldn't find constructor 'ExtensionStoreException'.
+    static ExtensionStoreException _denied() => const ExtensionStoreException(
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^
+  lib/src/records/local_record_comment_models.dart:18:9: Error: 'RecordScope' isn't a type.
+    final RecordScope scope;
+          ^^^^^^^^^^^
+  lib/src/records/local_record_comment_repository.dart:460:18: Error: Method not found: 'RecordScope'.
+            scope: RecordScope(
+                   ^^^^^^^^^^^
+  lib/src/records/stage096_internal_note_repository.dart:489:16: Error: Method not found: 'RecordScope'.
+          scope: RecordScope(
+                 ^^^^^^^^^^^
+  lib/src/notifications/stage081_local_notification_repository.dart:354:45: Error: The method 'mayReceiveExplicitMention' isn't defined for the type 'Stage081NotificationAuthorizationPort'.
+   - 'Stage081NotificationAuthorizationPort' is from 'package:ventio_native_client/src/notifications/stage081_local_notification_repository.dart' ('lib/src/notifications/stage081_local_notification_repository.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'mayReceiveExplicitMention'.
+      final recipientAllowed = await explicit.mayReceiveExplicitMention(
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^
+  lib/src/notifications/stage081_local_notification_repository.dart:362:24: Error: The method 'mayProduceExplicitMention' isn't defined for the type 'Stage081NotificationAuthorizationPort'.
+   - 'Stage081NotificationAuthorizationPort' is from 'package:ventio_native_client/src/notifications/stage081_local_notification_repository.dart' ('lib/src/notifications/stage081_local_notification_repository.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'mayProduceExplicitMention'.
+          await explicit.mayProduceExplicitMention(
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+  lib/src/notifications/stage081_local_notification_repository.dart:730:26: Error: The method 'mayReadExplicitMentionEvent' isn't defined for the type 'Stage081NotificationAuthorizationPort'.
+   - 'Stage081NotificationAuthorizationPort' is from 'package:ventio_native_client/src/notifications/stage081_local_notification_repository.dart' ('lib/src/notifications/stage081_local_notification_repository.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'mayReadExplicitMentionEvent'.
+      return authorization.mayReadExplicitMentionEvent(
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:140:14: Error: 'RecordScope' isn't a type.
+      required RecordScope scope,
+               ^^^^^^^^^^^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:219:14: Error: 'RecordScope' isn't a type.
+      required RecordScope scope,
+               ^^^^^^^^^^^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:273:14: Error: 'RecordScope' isn't a type.
+      required RecordScope scope,
+               ^^^^^^^^^^^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:296:14: Error: 'RecordScope' isn't a type.
+      required RecordScope scope,
+               ^^^^^^^^^^^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:351:14: Error: 'RecordScope' isn't a type.
+      required RecordScope scope,
+               ^^^^^^^^^^^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:446:14: Error: 'RecordScope' isn't a type.
+      required RecordScope scope,
+               ^^^^^^^^^^^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:466:43: Error: A value must be explicitly returned from a non-void async function.
+      if (!_isSourceChangeMapping(mapping)) return;
+                                            ^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:516:14: Error: 'RecordScope' isn't a type.
+      required RecordScope scope,
+               ^^^^^^^^^^^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:570:56: Error: A value of type 'Object' can't be assigned to a variable of type 'num'.
+   - 'Object' is from 'dart:core'.
+              existing.single['expected_target_revision']! as int) {
+                                                         ^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:570:58: Error: A value of type 'int' can't be assigned to a variable of type 'bool'.
+              existing.single['expected_target_revision']! as int) {
+                                                           ^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:730:32: Error: The argument type 'int?' can't be assigned to the parameter type 'int'.
+            sourceSchemaVersion: currentSourceSchema,
+                                 ^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:744:14: Error: 'RecordScope' isn't a type.
+      required RecordScope scope,
+               ^^^^^^^^^^^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:854:21: Error: The method 'RecordScope' isn't defined for the type 'LocalDataMappingReferenceBindingRepository'.
+   - 'LocalDataMappingReferenceBindingRepository' is from 'package:ventio_native_client/src/records/local_data_mapping_reference_binding_repository.dart' ('lib/src/records/local_data_mapping_reference_binding_repository.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'RecordScope'.
+        final scope = RecordScope(
+                      ^^^^^^^^^^^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:951:14: Error: 'RecordScope' isn't a type.
+      required RecordScope scope,
+               ^^^^^^^^^^^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:963:19: Error: 'RecordScope' isn't a type.
+    bool _sameScope(RecordScope left, RecordScope right) =>
+                    ^^^^^^^^^^^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:963:37: Error: 'RecordScope' isn't a type.
+    bool _sameScope(RecordScope left, RecordScope right) =>
+                                      ^^^^^^^^^^^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:978:55: Error: No named parameter with the name 'max'.
+        requireInt(mapping.toJson(), 'version', min: 1, max: 1);
+                                                        ^^^
+  ../ventio_core/lib/src/contracts.dart:45:5: Context: Found this candidate, but the arguments don't match.
+  int requireInt(Map<String, dynamic> value, String name, {int min = 0}) {
+      ^^^^^^^^^^
+  lib/src/records/local_data_mapping_reference_binding_repository.dart:1050:9: Error: 'RecordScope' isn't a type.
+    final RecordScope scope;
+          ^^^^^^^^^^^
+  lib/src/records/local_condition_action_models.dart:253:45: Error: No named parameter with the name 'max'.
+      if (requireInt(json, 'version', min: 1, max: 1) != 1) {
+                                              ^^^
+  ../ventio_core/lib/src/contracts.dart:45:5: Context: Found this candidate, but the arguments don't match.
+  int requireInt(Map<String, dynamic> value, String name, {int min = 0}) {
+      ^^^^^^^^^^
+  lib/src/records/local_condition_action_models.dart:262:56: Error: No named parameter with the name 'max'.
+        attempted: requireInt(json, 'attempted', min: 0, max: 100),
+                                                         ^^^
+  ../ventio_core/lib/src/contracts.dart:45:5: Context: Found this candidate, but the arguments don't match.
+  int requireInt(Map<String, dynamic> value, String name, {int min = 0}) {
+      ^^^^^^^^^^
+  lib/src/records/local_condition_action_models.dart:263:56: Error: No named parameter with the name 'max'.
+        succeeded: requireInt(json, 'succeeded', min: 0, max: 100),
+                                                         ^^^
+  ../ventio_core/lib/src/contracts.dart:45:5: Context: Found this candidate, but the arguments don't match.
+  int requireInt(Map<String, dynamic> value, String name, {int min = 0}) {
+      ^^^^^^^^^^
+  lib/src/records/local_condition_action_models.dart:264:52: Error: No named parameter with the name 'max'.
+        skipped: requireInt(json, 'skipped', min: 0, max: 100),
+                                                     ^^^
+  ../ventio_core/lib/src/contracts.dart:45:5: Context: Found this candidate, but the arguments don't match.
+  int requireInt(Map<String, dynamic> value, String name, {int min = 0}) {
+      ^^^^^^^^^^
+  lib/src/records/local_condition_action_models.dart:265:50: Error: No named parameter with the name 'max'.
+        failed: requireInt(json, 'failed', min: 0, max: 100),
+                                                   ^^^
+  ../ventio_core/lib/src/contracts.dart:45:5: Context: Found this candidate, but the arguments don't match.
+  int requireInt(Map<String, dynamic> value, String name, {int min = 0}) {
+      ^^^^^^^^^^
+  lib/src/events/local_lifecycle_action_executor.dart:181:30: Error: The method 'executeLocalLifecycleBeforeCommitConditionActionWithin' isn't defined for the type 'LocalLifecycleConditionActionRunnerPort'.
+   - 'LocalLifecycleConditionActionRunnerPort' is from 'package:ventio_native_client/src/events/local_lifecycle_action_executor.dart' ('lib/src/events/local_lifecycle_action_executor.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'executeLocalLifecycleBeforeCommitConditionActionWithin'.
+      await beforeCommitRunner.executeLocalLifecycleBeforeCommitConditionActionWithin(
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  lib/src/events/local_lifecycle_action_executor.dart:205:17: Error: 'RecordScope' isn't a type.
+  bool _sameScope(RecordScope scope, LocalLifecycleEventTarget target) =>
+                  ^^^^^^^^^^^
+  lib/src/events/local_lifecycle_before_commit_handler.dart:150:17: Error: 'RecordScope' isn't a type.
+  bool _sameScope(RecordScope scope, LocalLifecycleEventTarget target) =>
+                  ^^^^^^^^^^^
+  lib/src/workflows/local_workflow_session_access.dart:82:5: Error: 'WorkflowInstanceReference' isn't a type.
+      WorkflowInstanceReference instance,
+      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  lib/src/jobs/stage079_local_schedule.dart:734:14: Error: A value of type 'DateTime?' can't be assigned to a variable of type 'DateTime'.
+   - 'DateTime' is from 'dart:core'.
+        next = _next(s, next);
+               ^
+  lib/src/platform/applications/stage089_report_csv_export_service.dart:157:10: Error: 'detailColumns.isNotEmpty' can't be used as a type because 'detailColumns' doesn't refer to an import prefix.
+          (detailColumns.isNotEmpty &&
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  lib/src/platform/applications/stage089_report_csv_export_service.dart:157:35: Error: Expected an identifier, but got '&&'.
+  Try inserting an identifier before '&&'.
+          (detailColumns.isNotEmpty &&
+                                    ^^
+  lib/src/platform/applications/stage089_report_csv_export_service.dart:158:13: Error: Expected ')' before this.
+              (detailColumns.length != columns.length ||
+              ^
+  lib/src/platform/applications/stage089_report_csv_export_service.dart:157:9: Error: A value of type 'Never Function()' can't be assigned to a variable of type 'bool'.
+          (detailColumns.isNotEmpty &&
+          ^
+  lib/src/platform/applications/stage089_report_csv_export_service.dart:214:36: Error: The argument type 'Object' can't be assigned to the parameter type 'num'.
+   - 'Object' is from 'dart:core'.
+        int() || double() => _number(value),
+                                     ^
+  lib/src/tasks/local_task_models.dart:70:28: Error: The method 'RecordScope' isn't defined for the type 'LocalTaskRecordTarget'.
+   - 'LocalTaskRecordTarget' is from 'package:ventio_native_client/src/tasks/local_task_models.dart' ('lib/src/tasks/local_task_models.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'RecordScope'.
+    RecordScope get scope => RecordScope(
+                             ^^^^^^^^^^^
+  lib/src/tasks/local_task_models.dart:117:28: Error: The method 'RecordScope' isn't defined for the type 'LocalTaskWorkflowTarget'.
+   - 'LocalTaskWorkflowTarget' is from 'package:ventio_native_client/src/tasks/local_task_models.dart' ('lib/src/tasks/local_task_models.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'RecordScope'.
+    RecordScope get scope => RecordScope(
+                             ^^^^^^^^^^^
+  lib/src/tasks/local_task_target_access_adapter.dart:114:16: Error: The getter 'organizationId' isn't defined for the type 'LocalTaskTarget'.
+   - 'LocalTaskTarget' is from 'package:ventio_native_client/src/tasks/local_task_models.dart' ('lib/src/tasks/local_task_models.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'organizationId'.
+          target.organizationId,
+                 ^^^^^^^^^^^^^^
+  lib/src/tasks/local_task_target_access_adapter.dart:115:16: Error: The getter 'companyId' isn't defined for the type 'LocalTaskTarget'.
+   - 'LocalTaskTarget' is from 'package:ventio_native_client/src/tasks/local_task_models.dart' ('lib/src/tasks/local_task_models.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'companyId'.
+          target.companyId,
+                 ^^^^^^^^^
+  lib/src/tasks/local_task_target_access_adapter.dart:116:16: Error: The getter 'branchId' isn't defined for the type 'LocalTaskTarget'.
+   - 'LocalTaskTarget' is from 'package:ventio_native_client/src/tasks/local_task_models.dart' ('lib/src/tasks/local_task_models.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'branchId'.
+          target.branchId,
+                 ^^^^^^^^
+  lib/src/application_runtime/stage087_report_kpi.dart:703:17: Error: Property 'isFinite' cannot be accessed on 'double?' because it is potentially null.
+  Try accessing using ?. instead.
+    return number.isFinite ? number : null;
+                  ^^^^^^^^
+  lib/src/application_runtime/stage087_report_kpi.dart:771:48: Error: Property 'executedAt' cannot be accessed on 'Stage087ReportRunContext?' because it is potentially null.
+   - 'Stage087ReportRunContext' is from 'package:ventio_native_client/src/application_runtime/stage087_report_kpi.dart' ('lib/src/application_runtime/stage087_report_kpi.dart').
+  Try accessing using ?. instead.
+          : observedNow.difference(comparisonRun.executedAt);
+                                                 ^^^^^^^^^^
+  lib/src/application_runtime/stage087_report_kpi.dart:760:35: Context: 'comparisonRun' refers to a public property so it couldn't be promoted.
+  See https://dart.dev/go/non-promo-public-field
+    final Stage087ReportRunContext? comparisonRun;
+                                    ^
+  lib/src/application_runtime/stage094_analytics_runtime.dart:366:16: Error: 'MoneyAmount' isn't a type.
+    if (value is MoneyAmount) {
+                 ^^^^^^^^^^^
+  lib/src/application_runtime/stage094_analytics_runtime.dart:367:15: Error: The getter 'decimalScale' isn't defined for the type 'Object?'.
+   - 'Object' is from 'dart:core'.
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'decimalScale'.
+      if (value.decimalScale < 0 || value.decimalScale > 9) return '—';
+                ^^^^^^^^^^^^
+  lib/src/application_runtime/stage094_analytics_runtime.dart:367:41: Error: The getter 'decimalScale' isn't defined for the type 'Object?'.
+   - 'Object' is from 'dart:core'.
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'decimalScale'.
+      if (value.decimalScale < 0 || value.decimalScale > 9) return '—';
+                                          ^^^^^^^^^^^^
+  lib/src/application_runtime/stage094_analytics_runtime.dart:368:26: Error: The getter 'minorUnits' isn't defined for the type 'Object?'.
+   - 'Object' is from 'dart:core'.
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'minorUnits'.
+      final digits = value.minorUnits.abs().toString().padLeft(value.decimalScale + 1, '0');
+                           ^^^^^^^^^^
+  lib/src/application_runtime/stage094_analytics_runtime.dart:368:68: Error: The getter 'decimalScale' isn't defined for the type 'Object?'.
+   - 'Object' is from 'dart:core'.
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'decimalScale'.
+      final digits = value.minorUnits.abs().toString().padLeft(value.decimalScale + 1, '0');
+                                                                     ^^^^^^^^^^^^
+  lib/src/application_runtime/stage094_analytics_runtime.dart:369:24: Error: The getter 'minorUnits' isn't defined for the type 'Object?'.
+   - 'Object' is from 'dart:core'.
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'minorUnits'.
+      final sign = value.minorUnits.isNegative ? '-' : '';
+                         ^^^^^^^^^^
+  lib/src/application_runtime/stage094_analytics_runtime.dart:370:15: Error: The getter 'decimalScale' isn't defined for the type 'Object?'.
+   - 'Object' is from 'dart:core'.
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'decimalScale'.
+      if (value.decimalScale == 0) return '${value.currencyCode} $sign$digits';
+                ^^^^^^^^^^^^
+  lib/src/application_runtime/stage094_analytics_runtime.dart:370:50: Error: The getter 'currencyCode' isn't defined for the type 'Object?'.
+   - 'Object' is from 'dart:core'.
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'currencyCode'.
+      if (value.decimalScale == 0) return '${value.currencyCode} $sign$digits';
+                                                   ^^^^^^^^^^^^
+  lib/src/application_runtime/stage094_analytics_runtime.dart:371:41: Error: The getter 'decimalScale' isn't defined for the type 'Object?'.
+   - 'Object' is from 'dart:core'.
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'decimalScale'.
+      final split = digits.length - value.decimalScale;
+                                          ^^^^^^^^^^^^
+  lib/src/application_runtime/stage094_analytics_runtime.dart:372:21: Error: The getter 'currencyCode' isn't defined for the type 'Object?'.
+   - 'Object' is from 'dart:core'.
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'currencyCode'.
+      return '${value.currencyCode} $sign${digits.substring(0, split)}.${digits.substring(split)}';
+                      ^^^^^^^^^^^^
+  lib/src/application_runtime/stage094_analytics_runtime.dart:372:62: Error: The argument type 'num' can't be assigned to the parameter type 'int?'.
+      return '${value.currencyCode} $sign${digits.substring(0, split)}.${digits.substring(split)}';
+                                                               ^
+  lib/src/application_runtime/stage094_analytics_runtime.dart:372:89: Error: The argument type 'num' can't be assigned to the parameter type 'int'.
+      return '${value.currencyCode} $sign${digits.substring(0, split)}.${digits.substring(split)}';
+                                                                                          ^
+  ../ventio_core/lib/src/final16/b/stage094_advanced_analytics.dart:97:31: Error: The argument type 'Object?' can't be assigned to the parameter type 'Object'.
+   - 'Object' is from 'dart:core'.
+      if (!_fitsComparisonScale(previousValue, scale) ||
+                                ^
+  ../ventio_core/lib/src/final16/b/stage094_advanced_analytics.dart:98:31: Error: The argument type 'Object?' can't be assigned to the parameter type 'Object'.
+   - 'Object' is from 'dart:core'.
+          !_fitsComparisonScale(currentValue, scale)) {
+                                ^
+  .
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  /workspace/Ventio-A/packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart: loading /workspace/Ventio-A/packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart

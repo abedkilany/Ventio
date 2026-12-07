@@ -1,0 +1,12 @@
+00:00 +0: loading /workspace/Ventio-A/packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: S101-A profile authorized SQLite query and global search paths
+01:24 +0 -1: S101-A profile authorized SQLite query and global search paths [E]
+  LOCAL_FIELD_PERMISSION_DENIED: The requested local field operation is unavailable.
+  package:ventio_native_client/src/records/local_record_repository.dart 8086:7  LocalRecordRepository._requireQueryFieldReadable
+  
+01:24 +0 -1: (tearDownAll)
+01:24 +0 -1: Some tests failed.
+
+Failing tests:
+  /workspace/Ventio-A/packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart: S101-A profile authorized SQLite query and global search paths
