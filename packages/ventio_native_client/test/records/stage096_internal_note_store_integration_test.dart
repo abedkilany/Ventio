@@ -199,4 +199,128 @@ void main() {
       throwsA(isA<ExtensionStoreException>()),
     );
   });
+
+  // S097 production S081 notification integration source; NOT_RUN.
+  test('S097 internal-note mentions recheck the private audience on inbox and read', () async {
+    final owner = store.authenticatedLocalSession!;
+    final target = LocalRecordCommentTarget(
+      workspaceId: owner.workspaceId,
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: 'asset-one',
+      scope: _scope,
+    );
+    final privateReader = await store.createLocalUser(
+      username: 'stage097-private-reader',
+      displayName: 'Private Note Reader',
+      password: 'S097-private-reader-password-2026!',
+    );
+    final recordOnlyReader = await store.createLocalUser(
+      username: 'stage097-record-only-reader',
+      displayName: 'Record Only Reader',
+      password: 'S097-record-only-password-2026!',
+    );
+    final privateRole = await store.createLocalRole(name: 'S097 Private Note Readers');
+    await store.assignLocalRole(userId: privateReader.userId, roleId: privateRole.roleId);
+    await store.setLocalRolePermission(
+      roleId: privateRole.roleId,
+      permission: 'platform.records.read',
+      effect: LocalPermissionEffect.allow,
+    );
+    await store.setLocalRolePermission(
+      roleId: privateRole.roleId,
+      permission: 'platform.records.internal_notes.read',
+      effect: LocalPermissionEffect.allow,
+    );
+    await store.setLocalRecordPolicy(
+      roleId: privateRole.roleId,
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      operation: 'read',
+      effect: 'ALLOW',
+      predicate: const {'op': 'true'},
+    );
+    final recordOnlyRole = await store.createLocalRole(name: 'S097 Record Only Readers');
+    await store.assignLocalRole(userId: recordOnlyReader.userId, roleId: recordOnlyRole.roleId);
+    await store.setLocalRolePermission(
+      roleId: recordOnlyRole.roleId,
+      permission: 'platform.records.read',
+      effect: LocalPermissionEffect.allow,
+    );
+    await store.setLocalRecordPolicy(
+      roleId: recordOnlyRole.roleId,
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      operation: 'read',
+      effect: 'ALLOW',
+      predicate: const {'op': 'true'},
+    );
+    final note = await store.internalNotes.addNote(
+      target: target,
+      visibilityScopeId: 'internal',
+      body: 'Sensitive note @{stage097-private-reader}',
+      mentionRecipientUserIds: {privateReader.userId, recordOnlyReader.userId},
+    );
+
+    store.signOutLocalOwner();
+    expect(await store.authenticateLocalUser(
+      username: 'stage097-private-reader',
+      password: 'S097-private-reader-password-2026!',
+    ), isNotNull);
+    final firstInbox = await store.notifications.inbox(owner.workspaceId, privateReader.userId);
+    expect(firstInbox, hasLength(1));
+    expect(firstInbox.single.message, isNot(contains('Sensitive note')));
+    expect((await store.internalNotes.listNotes(
+      target: target,
+      visibilityScopeId: 'internal',
+    )).single.noteId, note.noteId);
+
+    store.signOutLocalOwner();
+    expect(await store.authenticateLocalUser(
+      username: 'stage097-record-only-reader',
+      password: 'S097-record-only-password-2026!',
+    ), isNotNull);
+    expect(await store.notifications.inbox(owner.workspaceId, recordOnlyReader.userId), isEmpty);
+    await expectLater(
+      store.internalNotes.listNotes(target: target, visibilityScopeId: 'internal'),
+      throwsStateError,
+      reason: 'Parent record access alone does not reveal a private note or its mention.',
+    );
+
+    store.signOutLocalOwner();
+    await store.close();
+    await open();
+    expect(await store.authenticateLocalUser(
+      username: 'stage097-private-reader',
+      password: 'S097-private-reader-password-2026!',
+    ), isNotNull);
+    expect(await store.notifications.inbox(owner.workspaceId, privateReader.userId), hasLength(1));
+
+    store.signOutLocalOwner();
+    await store.authenticateLocalOwner(
+      username: 'stage096-owner',
+      password: 'S096-owner-password-2026!',
+    );
+    await store.internalNotes.editNote(
+      target: target,
+      noteId: note.noteId,
+      body: 'Edited sensitive note @{stage097-private-reader}',
+      mentionRecipientUserIds: {privateReader.userId, recordOnlyReader.userId},
+    );
+    // Revoke the note audience grant while preserving access to the parent record.
+    await store.removeLocalRolePermission(
+      roleId: privateRole.roleId,
+      permission: 'platform.records.internal_notes.read',
+    );
+    store.signOutLocalOwner();
+    expect(await store.authenticateLocalUser(
+      username: 'stage097-private-reader',
+      password: 'S097-private-reader-password-2026!',
+    ), isNotNull);
+    expect(await store.notifications.inbox(owner.workspaceId, privateReader.userId), isEmpty);
+    await expectLater(
+      store.internalNotes.listNotes(target: target, visibilityScopeId: 'internal'),
+      throwsStateError,
+    );
+  });
 }

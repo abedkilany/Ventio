@@ -132,7 +132,7 @@ void main() {
     );
   });
 
-  // S097 end-to-end store regression source; NOT_RUN under D-FINAL16-011.
+  // S097 end-to-end store regression source; NOT_RUN.
   test('S097 store-backed comment mentions deduplicate and disappear after deletion', () async {
     final owner = store.authenticatedLocalSession!;
     final target = LocalRecordCommentTarget(
@@ -146,6 +146,17 @@ void main() {
       username: 'stage097-member',
       displayName: 'Mention Member',
       password: 'S097-member-password-2026!',
+    );
+    final disabled = await store.createLocalUser(
+      username: 'stage097-disabled',
+      displayName: 'Disabled Mention Member',
+      password: 'S097-disabled-password-2026!',
+    );
+    await store.setLocalUserEnabled(userId: disabled.userId, enabled: false);
+    final noRecordAccess = await store.createLocalUser(
+      username: 'stage097-no-record-access',
+      displayName: 'Unauthorized Mention Member',
+      password: 'S097-no-access-password-2026!',
     );
     final role = await store.createLocalRole(name: 'S097 Mention Readers');
     await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
@@ -170,8 +181,12 @@ void main() {
 
     final comment = await store.recordComments.addComment(
       target: target,
-      body: 'Hello @{stage097-member}; private comment body',
-      mentionRecipientUserIds: {member.userId},
+      body: 'Hello @{stage097-member} @{stage097-disabled} @{stage097-no-record-access}; private comment body',
+      mentionRecipientUserIds: {
+        member.userId,
+        disabled.userId,
+        noRecordAccess.userId,
+      },
     );
     store.signOutLocalOwner();
     expect(
@@ -187,6 +202,18 @@ void main() {
     );
     expect(firstInbox, hasLength(1));
     expect(firstInbox.single.message, isNot(contains('private comment body')));
+
+    store.signOutLocalOwner();
+    expect(await store.authenticateLocalUser(
+      username: 'stage097-no-record-access',
+      password: 'S097-no-access-password-2026!',
+    ), isNotNull);
+    expect(await store.notifications.inbox(owner.workspaceId, noRecordAccess.userId), isEmpty);
+    await expectLater(
+      store.recordComments.listComments(target),
+      throwsA(isA<ExtensionStoreException>()),
+      reason: 'A forged or stale recipient ID cannot read a comment without live record access.',
+    );
 
     await store.close();
     await open();
@@ -243,6 +270,28 @@ void main() {
       await store.notifications.inbox(owner.workspaceId, member.userId),
       isEmpty,
       reason: 'A deleted comment source no longer authorizes its mention event.',
+    );
+
+    store.signOutLocalOwner();
+    await store.authenticateLocalOwner(
+      username: 'stage095-owner',
+      password: 'S095-owner-password-2026!',
+    );
+    final wrongWorkspace = LocalRecordCommentTarget(
+      workspaceId: 'forged-workspace',
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: 'asset-one',
+      scope: _scope,
+    );
+    await expectLater(
+      store.recordComments.addComment(
+        target: wrongWorkspace,
+        body: 'Forged cross-workspace @{stage097-member}',
+        mentionRecipientUserIds: {member.userId},
+      ),
+      throwsA(isA<ExtensionStoreException>()),
+      reason: 'Workspace identity is bound to the authenticated source event.',
     );
   });
 
