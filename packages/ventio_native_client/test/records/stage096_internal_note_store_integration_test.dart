@@ -374,6 +374,11 @@ void main() {
     );
     await store.setLocalRolePermission(
       roleId: privateRole.roleId,
+      permission: 'platform.extensions.read',
+      effect: LocalPermissionEffect.allow,
+    );
+    await store.setLocalRolePermission(
+      roleId: privateRole.roleId,
       permission: 'platform.records.internal_notes.read',
       effect: LocalPermissionEffect.allow,
     );
@@ -390,6 +395,11 @@ void main() {
     await store.setLocalRolePermission(
       roleId: recordOnlyRole.roleId,
       permission: 'platform.records.read',
+      effect: LocalPermissionEffect.allow,
+    );
+    await store.setLocalRolePermission(
+      roleId: recordOnlyRole.roleId,
+      permission: 'platform.extensions.read',
       effect: LocalPermissionEffect.allow,
     );
     await store.setLocalRecordPolicy(
