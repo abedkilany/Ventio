@@ -33,6 +33,25 @@ Map<String, Object?> _assetType() => {
   'fields': [
     _field('name'),
     _field('secret', readPermission: 'extension.s098.secret.read'),
+    {
+      'name': 'contacts',
+      'type': 'table',
+      'required': false,
+      'label': 'Contacts',
+      'labelKey': 's098.asset.contacts',
+      'childDocType': {
+        'name': 'Contact',
+        'label': 'Contact',
+        'labelKey': 's098.asset.contact',
+        'fields': [
+          _field('publicLabel'),
+          _field(
+            'privateLabel',
+            readPermission: 'extension.s098.contact.private.read',
+          ),
+        ],
+      },
+    },
   ],
   'permissions': {
     'read': 'extension.s098.asset.read',
@@ -120,7 +139,13 @@ void main() {
       docTypeName: 'Asset',
       scope: _scope,
       recordId: 'shared-read',
-      values: const {'name': 'Needle permitted asset', 'secret': 'owner-only value'},
+      values: const {
+        'name': 'Needle permitted asset',
+        'secret': 'owner-only value',
+        'contacts': [
+          {'publicLabel': 'Visible contact', 'privateLabel': 'Hidden contact'},
+        ],
+      },
     );
     final writeRecord = await store.createRecord(
       moduleId: _moduleId,
@@ -182,15 +207,24 @@ void main() {
     );
 
     final readTarget = target('shared-read');
-    expect(
-      await store.getRecord(
+    final projectedRead = await store.getRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
         recordId: readTarget.recordId,
         scope: _scope,
-      ),
+      );
+    expect(
+      projectedRead,
       isNotNull,
       reason: 'The current authenticated recipient receives the explicit read grant.',
+    );
+    final projectedContacts = projectedRead!.values['contacts']! as List;
+    final projectedContact = projectedContacts.single as Map;
+    expect(projectedContact['publicLabel'], 'Visible contact');
+    expect(
+      projectedContact.containsKey('privateLabel'),
+      isFalse,
+      reason: 'A record share cannot expose a protected child field.',
     );
     Future<Set<String>> searchIds() async => (await LocalGlobalSearchService(
       store: store,
