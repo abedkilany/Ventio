@@ -243,6 +243,11 @@ void main() {
       }
 
       expect(find.text(_privateAcceptedValue), findsNothing);
+      expect(
+        find.text('The record could not be saved. Try again.'),
+        findsWidgets,
+        reason: 'The non-owner route remains on the generic failure surface.',
+      );
       expect(find.text('Local sharing'), findsNothing);
       expect(find.text('S098 Broad Record Member'), findsNothing);
       expect(find.text('Share record'), findsNothing);
