@@ -98,6 +98,27 @@ Future<String> _readNoteCreatedEventId({
   }
 }
 
+Future<void> _rewriteNoteEventActor({
+  required String databasePath,
+  required String sourceEventId,
+  required String actorUserId,
+}) async {
+  final database = await databaseFactoryFfi.openDatabase(
+    databasePath,
+    singleInstance: false,
+  );
+  try {
+    await database.update(
+      'stage096_internal_note_audit',
+      {'actor_user_id': actorUserId},
+      where: 'event_id = ?',
+      whereArgs: [sourceEventId],
+    );
+  } finally {
+    await database.close();
+  }
+}
+
 Future<String> _readMentionNotificationId({
   required String databasePath,
   required String sourceEventId,
@@ -438,7 +459,8 @@ void main() {
     final anotherAuthorsNote = await store.internalNotes.addNote(
       target: target,
       visibilityScopeId: 'internal',
-      body: 'Another authors note without a selected recipient',
+      body: 'Another authors note @{stage097-private-reader}',
+      mentionRecipientUserIds: {privateReader.userId},
     );
     store.signOutLocalOwner();
     await store.authenticateLocalOwner(
@@ -464,6 +486,11 @@ void main() {
       databasePath: path,
       noteId: note.noteId,
     );
+    final anotherAuthorsNotificationId = await _readMentionNotificationId(
+      databasePath: path,
+      sourceEventId: anotherAuthorsEvent,
+      recipientUserId: privateReader.userId,
+    );
     final legitimateNotificationId = await _readMentionNotificationId(
       databasePath: path,
       sourceEventId: selectedEvent,
@@ -478,17 +505,16 @@ void main() {
     );
     await _insertForgedMentionNotification(
       databasePath: path,
-      notificationId: 'forged-other-author-event',
-      recipientUserId: privateReader.userId,
-      sourceEventId: anotherAuthorsEvent,
-      target: target,
-    );
-    await _insertForgedMentionNotification(
-      databasePath: path,
       notificationId: 'forged-unselected-recipient',
       recipientUserId: privateReader.userId,
       sourceEventId: unselectedEvent,
       target: target,
+    );
+    // Keep the real selected-recipient alert, but forge only the audit actor.
+    await _rewriteNoteEventActor(
+      databasePath: path,
+      sourceEventId: anotherAuthorsEvent,
+      actorUserId: 'forged-producer-id',
     );
     await _rewriteNotificationTarget(
       databasePath: path,
@@ -504,7 +530,7 @@ void main() {
     expect(
       await store.notifications.inbox(owner.workspaceId, privateReader.userId),
       isEmpty,
-      reason: 'Unknown, other-author, unselected-recipient, and wrong-target events stay hidden.',
+      reason: 'Unknown, actor-forged, unselected-recipient, and wrong-target events stay hidden.',
     );
     await store.close();
     await _rewriteNotificationTarget(
@@ -521,6 +547,8 @@ void main() {
     expect(firstInbox, hasLength(1));
     expect(firstInbox.single.message, isNot(contains('Sensitive note')));
     expect(firstInbox.map((notification) => notification.notificationId), [legitimateNotificationId]);
+    expect(firstInbox.map((notification) => notification.notificationId),
+        isNot(contains(anotherAuthorsNotificationId)));
     expect(firstInbox.single.target?.recordId, 'asset-one');
     final allowedNavigationTarget = await store.notifications.authorizedNavigationTarget(
       workspaceId: owner.workspaceId,
