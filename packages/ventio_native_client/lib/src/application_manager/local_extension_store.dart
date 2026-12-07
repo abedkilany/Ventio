@@ -7564,6 +7564,10 @@ final class _LocalRecordCommentAuthorizationAdapter
   final LocalRecordPermissionsRepository rowPermissions;
 
   @override
+  Object? get authenticatedSessionIdentity =>
+      identity.authenticatedLocalSession;
+
+  @override
   Future<String> requireRecordAccess(
     DatabaseExecutor executor,
     LocalRecordCommentTarget target, {
@@ -7630,6 +7634,11 @@ final class _LocalRecordCommentAuthorizationAdapter
       operation: recordOperation,
       values: Map<String, dynamic>.from(decoded),
     );
+    if (!identical(session, identity.authenticatedLocalSession)) {
+      throw const ExtensionStoreException(
+        'LOCAL_AUTH_REQUIRED', 'The comment session changed.',
+      );
+    }
     return session.userId;
   }
 

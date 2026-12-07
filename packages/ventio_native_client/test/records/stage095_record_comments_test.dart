@@ -7,6 +7,7 @@ import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
 import 'package:ventio_native_client/src/records/local_record_comment_models.dart';
 import 'package:ventio_native_client/src/records/local_record_comment_repository.dart';
+import 'package:ventio_native_client/src/records/stage097_user_mentions.dart';
 
 const _target = LocalRecordCommentTarget(
   workspaceId: 'workspace-one',
@@ -22,9 +23,15 @@ const _target = LocalRecordCommentTarget(
 
 class _CommentAuthorization implements LocalRecordCommentAuthorizationPort {
   String actor = 'owner';
+  Object session = Object();
   final Set<String> deniedRecords = {};
   final Set<String> archivedRecords = {};
   bool allowModeration = false;
+
+  void replaceSession() => session = Object();
+
+  @override
+  Object? get authenticatedSessionIdentity => session;
 
   @override
   Future<String> requireRecordAccess(
@@ -50,6 +57,39 @@ class _CommentAuthorization implements LocalRecordCommentAuthorizationPort {
       actorUserId == authorUserId || allowModeration;
 }
 
+class _SessionChangingMentionRecipients implements Stage097MentionRecipientPort {
+  const _SessionChangingMentionRecipients(this.onCheck);
+
+  final void Function() onCheck;
+
+  @override
+  Future<bool> mayReceiveMention(DatabaseExecutor executor, {
+    required String workspaceId,
+    required String recipientUserId,
+    required LocalRecordCommentTarget target,
+    required Stage097MentionContentKind contentKind,
+    required String contentId,
+    required String? visibilityScopeId,
+  }) async {
+    onCheck();
+    return true;
+  }
+}
+
+class _NoopMentionNotifications implements Stage097MentionNotificationPort {
+  @override
+  Future<void> notifyMentionWithin(DatabaseExecutor executor, {
+    required String workspaceId,
+    required String recipientUserId,
+    required String sourceEventId,
+    required String sourceContentId,
+    required Stage097MentionContentKind contentKind,
+    required LocalRecordCommentTarget target,
+    required String producerUserId,
+    required String? visibilityScopeId,
+  }) async {}
+}
+
 void main() {
   sqfliteFfiInit();
   late Directory directory;
@@ -65,6 +105,7 @@ void main() {
     database = await databaseFactoryFfiNoIsolate.openDatabase(path);
     transactions = LocalStoreTransactionCoordinator(database, path);
     await LocalRecordCommentRepository.createSchema(database);
+    await Stage097MentionRecipientHistory.createSchema(database);
     repository = LocalRecordCommentRepository(
       transactions: transactions,
       authorization: authorization,
@@ -107,6 +148,62 @@ void main() {
     expect(comments.first.body, '<img src=x onerror=alert(1)>\nKeep this as plain text');
     expect(comments.first.createdAtUtc.isUtc, isTrue);
     expect(comments.last.parentCommentId, first.commentId);
+  });
+
+  test('rolls back create when the pinned session changes during mention delivery', () async {
+    final delivery = Stage097LocalMentionDelivery(
+      recipients: _SessionChangingMentionRecipients(authorization.replaceSession),
+      notifications: _NoopMentionNotifications(),
+    );
+    repository = LocalRecordCommentRepository(
+      transactions: transactions,
+      authorization: authorization,
+      mentionDelivery: delivery,
+      clock: () => tick,
+      idGenerator: () => 'comment-${nextId++}',
+    );
+
+    await expectLater(
+      repository.addComment(
+        target: _target,
+        body: 'Mentioned @{reader}',
+        mentionRecipientUserIds: {'reader-user-id'},
+      ),
+      throwsStateError,
+    );
+    expect(await repository.listComments(_target), isEmpty);
+  });
+
+  test('rolls back edit when the pinned session changes during mention delivery', () async {
+    final original = await repository.addComment(
+      target: _target,
+      body: 'Original body',
+    );
+    repository = LocalRecordCommentRepository(
+      transactions: transactions,
+      authorization: authorization,
+      mentionDelivery: Stage097LocalMentionDelivery(
+        recipients: _SessionChangingMentionRecipients(authorization.replaceSession),
+        notifications: _NoopMentionNotifications(),
+      ),
+      clock: () => tick,
+      idGenerator: () => 'comment-${nextId++}',
+    );
+
+    await expectLater(
+      repository.editComment(
+        target: _target,
+        commentId: original.commentId,
+        body: 'Edited body @{reader}',
+        mentionRecipientUserIds: {'reader-user-id'},
+      ),
+      throwsStateError,
+    );
+    expect((await repository.listComments(_target)).single.body, 'Original body');
+    expect((await repository.history(
+      target: _target,
+      commentId: original.commentId,
+    )).map((event) => event.action), ['CREATED']);
   });
 
   test('rejects comments on a record denied by current authorization', () async {

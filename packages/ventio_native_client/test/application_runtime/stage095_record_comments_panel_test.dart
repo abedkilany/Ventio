@@ -23,6 +23,11 @@ const _target = LocalRecordCommentTarget(
 );
 
 class _Authorization implements LocalRecordCommentAuthorizationPort {
+  final Object _session = Object();
+
+  @override
+  Object? get authenticatedSessionIdentity => _session;
+
   @override
   Future<String> requireRecordAccess(
     DatabaseExecutor executor,
