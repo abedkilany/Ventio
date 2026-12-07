@@ -391,6 +391,7 @@ class WorkflowApprovalRequest {
   final int workflowVersion;
   final String transitionId;
   final String requesterUserId;
+  final DateTime createdAtUtc;
   final String? requestComment;
   final String? assignedUserId;
   final String? assignedRoleId;
