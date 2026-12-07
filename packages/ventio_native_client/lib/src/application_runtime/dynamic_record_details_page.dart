@@ -1087,7 +1087,8 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
       final pdfFiles = Stage092PdfFileService(
         printer: injectedPrint == null
             ? null
-            : (pdfBytes) async {
+            : (provideAuthorizedPdfBytes) async {
+                final pdfBytes = await provideAuthorizedPdfBytes();
                 await injectedPrint(name, pdfBytes);
                 return true;
               },
@@ -1277,7 +1278,8 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     final pdfFiles = Stage092PdfFileService(
       printer: widget.printPdf == null
           ? null
-          : (pdfBytes) async {
+          : (provideAuthorizedPdfBytes) async {
+              final pdfBytes = await provideAuthorizedPdfBytes();
               await widget.printPdf!(
                 '${selected.id}-$recordId.pdf',
                 pdfBytes,
