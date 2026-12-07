@@ -529,4 +529,93 @@ void main() {
       reason: 'Ineligible recipient attempts must not persist share rows.',
     );
   });
+
+  test('an accepted record becomes unavailable to an existing WRITE grant', () async {
+    final member = await store.createLocalUser(
+      username: 'sharing-write-recipient',
+      displayName: 'Sharing Write Recipient',
+      password: memberPassword,
+    );
+    final role = await store.createLocalRole(name: 'Sharing Writers');
+    await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
+    for (final permission in const [
+      'platform.records.read',
+      'platform.records.update',
+    ]) {
+      await store.setLocalRolePermission(
+        roleId: role.roleId,
+        permission: permission,
+        effect: LocalPermissionEffect.allow,
+      );
+    }
+    final created = await store.createRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      scope: _scope,
+      recordId: 'shared-then-accepted',
+      values: const {'name': 'Immutable after acceptance'},
+    );
+    final target = LocalRecordSharingTarget(
+      workspaceId: store.authenticatedLocalSession!.workspaceId,
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: created.recordId,
+      scope: _scope,
+    );
+    await store.recordSharing.createGrant(
+      target: target,
+      recipientUserId: member.userId,
+      access: LocalRecordShareAccess.write,
+    );
+
+    await store.markRecordPending(
+      recordId: created.recordId,
+      scope: _scope,
+      commandId: 's098-accept-record',
+    );
+    await store.applyHostReceipt(
+      recordId: created.recordId,
+      scope: _scope,
+      commandId: 's098-accept-record',
+      receipt: CommandReceipt(
+        commandId: 's098-accept-record',
+        status: 'ACCEPTED',
+        hostRevision: 1,
+      ),
+      documentStatus: 1,
+    );
+
+    store.signOutLocalOwner();
+    await store.authenticateLocalUser(
+      username: 'sharing-write-recipient',
+      password: memberPassword,
+    );
+    await expectLater(
+      store.updateRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: created.recordId,
+        scope: _scope,
+        expectedRevision: created.revision,
+        values: const {'name': 'Must remain unchanged'},
+      ),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_RECORD_PERMISSION_DENIED',
+        ),
+      ),
+    );
+    expect(
+      await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: created.recordId,
+        scope: _scope,
+      ),
+      isNull,
+      reason: 'A share cannot expose a record after it leaves LOCAL_ONLY state.',
+    );
+  });
 }
