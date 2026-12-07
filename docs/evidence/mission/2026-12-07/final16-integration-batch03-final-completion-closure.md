@@ -56,7 +56,7 @@ The baseline delta adds 21 test invocation lines (`test`/`testWidgets`) across t
 
 - The Owner instruction was received at `2026-12-07T15:47:42Z` (`17:47:42+02:00`, Beirut). The 60-minute deadline was `2026-12-07T16:47:42Z` (`18:47:42+02:00`).
 - The latest Lead repair baseline remains `3093feb061c3560659f3ea1a97a81065158f4660`. At redispatch, the existing `final16/integration-batch03` remote was already at `63b7dc513d0fedcb2c3a2eb3abd8dae92cd2075a`, a descendant containing the earlier closure and preserved work. Work continued from that branch tip without reset, rebase, or force-push.
-- Fresh `origin/main` was `5b47474438c7795dc48a7c4c860010ca4842130a`. It was not merged into this branch. The pre-report source candidate is `43e3c5ef28a597cd89d31286b6f7d5ea64cd298c` (tree `6720ada69aeba525041614f143bd1ccce1b3171a`). The final report commit and final branch tip are recorded by Git history.
+- Fresh `origin/main` was `5b47474438c7795dc48a7c4c860010ca4842130a`. It was not merged into this branch. After a non-fast-forward push was rejected, the then-current remote branch tip `6f0ab23500d55121c5d407473e1303feeaff8289` was fetched and merged non-destructively, preserving Lead's post-D012 share/audit, scheduled-report and PDF-evidence repairs. The pre-report integrated source candidate is `5cd4f6ab238ef68eacbbfac1cec3db35c958ab0d` (tree `280a0e5bdc6f8a2afc51f948b15e76c56f719ab2`). The final report commit and final branch tip are recorded by Git history.
 - The three active workers used for this redispatch were `/root/worker_a_s097`, `/root/worker_b_s098`, and `/root/worker_c_crossstage`; no worker process from the prior run was active at start. All three were stopped at `2026-12-07T16:44:55Z`. Task boundary timestamps were not consistently exposed, so missing worker timings are not inferred. A's final accepted-route regression task ran approximately 16:28–16:31 UTC.
 
 ### Scope outcome and evidence limits
@@ -77,11 +77,11 @@ One source-level lifecycle limit remains: a transition already submitted to the 
 
 Compared with the branch tip at redispatch (`63b7dc51`) through the source candidate (report excluded):
 
-| Changed paths | Production files | Test files | Insertions | Deletions | Added test invocation lines |
+| Changed paths | Production files | Test files | Other docs | Insertions | Deletions | Added test invocation lines |
 |---:|---:|---:|---:|---:|---:|
-| 17 | 6 | 11 | 2,484 | 140 | 17 |
+| 23 | 7 | 14 | 2 | 2,731 | 162 | 18 |
 
-The candidate was 122 commits ahead and 2 behind fresh `origin/main`; that graph count includes preserved branch history and is not a count of this redispatch's deliveries. Registry `r40`, 93/99 programming deliveries, and 55/99 accepted remain unchanged.
+The candidate was 127 commits ahead and 2 behind fresh `origin/main`; that graph count includes preserved branch history and is not a count of this redispatch's deliveries. Registry `r40`, 93/99 programming deliveries, and 55/99 accepted remain unchanged.
 
 ### Team closure and prohibited operations
 
