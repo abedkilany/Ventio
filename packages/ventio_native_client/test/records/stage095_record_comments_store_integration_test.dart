@@ -154,6 +154,11 @@ void main() {
       permission: 'platform.records.read',
       effect: LocalPermissionEffect.allow,
     );
+    await store.setLocalRolePermission(
+      roleId: role.roleId,
+      permission: 'platform.extensions.read',
+      effect: LocalPermissionEffect.allow,
+    );
     await store.setLocalRecordPolicy(
       roleId: role.roleId,
       moduleId: _moduleId,
