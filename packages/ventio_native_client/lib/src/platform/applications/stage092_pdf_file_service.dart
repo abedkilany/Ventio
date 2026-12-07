@@ -1,11 +1,11 @@
 import 'dart:io';
-import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:path/path.dart' as p;
 import 'package:printing/printing.dart';
 
 import 'stage089_report_csv_export_service.dart';
+import 'local_report_staging.dart';
 
 /// Raised when the destination already exists. PDF publication never replaces
 /// a file selected by the user or created by another process in the meantime.
@@ -67,39 +67,11 @@ class Stage092PdfFileService {
       throw const Stage092PdfDestinationExists();
     }
 
-    File? temporary;
-    RandomAccessFile? handle;
-    var ownsTemporary = false;
-    var published = false;
+    LocalReportStaging? staging;
     try {
-      // FileMode.writeOnlyExclusive is the pinned dart:io exclusive-create
-      // mode: it atomically fails if the candidate already exists. Retrying
-      // collisions never opens, truncates, or adopts the existing file.
-      for (var attempt = 0; attempt < 16; attempt++) {
-        final candidate = File(_temporaryPath(targetPath));
-        try {
-          handle = await candidate.open(mode: FileMode.writeOnlyExclusive);
-          temporary = candidate;
-          ownsTemporary = true;
-          break;
-        } on FileSystemException {
-          final candidateType = await FileSystemEntity.type(
-            candidate.path,
-            followLinks: false,
-          );
-          // Exclusive-create normally fails because the random name already
-          // exists. Retry that collision; if no entry exists, preserve the
-          // underlying I/O error rather than hiding a permission/device fault.
-          if (candidateType == FileSystemEntityType.notFound || attempt == 15) {
-            rethrow;
-          }
-        }
-      }
-      final stagedFile = temporary;
-      final stagedHandle = handle;
-      if (stagedFile == null || stagedHandle == null || !ownsTemporary) {
-        throw const FileSystemException('Unable to create an exclusive PDF staging file.');
-      }
+      staging = await LocalReportStaging.create(targetPath);
+      final stagedFile = staging.file;
+      final stagedHandle = await staging.openForWrite();
       try {
         final writer = tempWriter;
         if (writer == null) {
@@ -140,13 +112,9 @@ class Stage092PdfFileService {
           targetPath,
         );
       }
-      published = true;
       return File(targetPath);
     } finally {
-      final stagedFile = temporary;
-      if (!published && ownsTemporary && stagedFile != null && await stagedFile.exists()) {
-        await stagedFile.delete();
-      }
+      await staging?.dispose();
     }
   }
 
@@ -221,16 +189,7 @@ class Stage092PdfFileService {
     return targetPath;
   }
 
-  static String _temporaryPath(String targetPath) {
-    final random = Random.secure();
-    final nonce = List<int>.generate(4, (_) => random.nextInt(1 << 32))
-        .map((part) => part.toRadixString(16).padLeft(8, '0'))
-        .join();
-    return p.join(
-      p.dirname(targetPath),
-      '.${p.basename(targetPath)}.${DateTime.now().microsecondsSinceEpoch}.$nonce.partial',
-    );
-  }
+
 }
 
 typedef Stage092PdfTempWriter = Future<void> Function(

@@ -443,13 +443,13 @@ void main() {
     final job = (await store.listLocalJobs(limit: 10)).single;
     final eventId = job.payload['eventId']! as String;
     final retryAt = now.add(const Duration(seconds: 30));
-    expect((await readEffect(eventId))?['state'], 'PENDING');
+    expect((await readEffect(eventId))?['state'], 'PUBLISHING');
     expect((await readEffect(eventId))?['attempt_count'], 1);
     expect(await outputFiles(), isEmpty);
 
     now = retryAt.subtract(const Duration(seconds: 1));
     await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
-    expect((await readEffect(eventId))?['state'], 'PENDING');
+    expect((await readEffect(eventId))?['state'], 'PUBLISHING');
     expect(await outputFiles(), isEmpty);
     now = retryAt;
     await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
@@ -508,6 +508,29 @@ void main() {
     final eventId = job.payload['eventId']! as String;
     expect((await readEffect(eventId))?['state'], 'COMPLETED');
     expect(await outputFiles(), hasLength(1));
+  });
+
+  test('cancelling a recurring schedule before publication stops its queued effect', () async {
+    late String scheduleId;
+    effectHook = (point, _) async {
+      if (point == Stage093EffectTestPoint.beforePublish) {
+        await store.schedules.cancel(scheduleId);
+      }
+    };
+    await store.close();
+    await reopenAsOwner();
+    scheduleId = await createSchedule(
+      prefix: 'cancel-pending-effect',
+      intervalDays: 1,
+      maximumOccurrences: 2,
+    );
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+    final job = (await store.listLocalJobs(limit: 10)).single;
+    final eventId = job.payload['eventId']! as String;
+    final effect = await readEffect(eventId);
+    expect(effect?['state'], 'FAILED');
+    expect(effect?['last_error_code'], 'SCHEDULE_REPORT_CANCELLED');
+    expect(await outputFiles(), isEmpty);
   });
 
   test('destination collision is terminal and preserves the colliding file', () async {

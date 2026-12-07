@@ -259,6 +259,11 @@ class LocalSampleReportService {
               if (const {'text', 'date', 'datetime'}.contains(field.type))
                 field.name,
           },
+          authorizedPeriodFieldTypes: {
+            for (final field in sourceDocType.fields)
+              if (const {'text', 'date', 'datetime'}.contains(field.type))
+                field.name: field.type,
+          },
           declaredAggregateIds: report.aggregates
               .map((aggregate) => aggregate.id)
               .toSet(),

@@ -1045,11 +1045,12 @@ class LocalExtensionStore
       executor.query(
         _stage093ReportEffectsTable,
         where: '''workspace_id = ? AND execution_user_id = ? AND
-          ((state = ? AND (next_attempt_at_utc IS NULL OR next_attempt_at_utc <= ?)) OR
-           (state = ? AND (claim_at_utc IS NULL OR claim_at_utc <= ?)))''',
+          state IN ('PENDING', 'PUBLISHING')
+          AND (next_attempt_at_utc IS NULL OR next_attempt_at_utc <= ?)
+          AND (claim_at_utc IS NULL OR claim_at_utc <= ?)''',
         whereArgs: [expectedSession.workspaceId, expectedSession.userId,
-          'PENDING', _clock().toUtc().toIso8601String(),
-          'PUBLISHING', _clock().toUtc().subtract(const Duration(minutes: 10)).toIso8601String()],
+          _clock().toUtc().toIso8601String(),
+          _clock().toUtc().subtract(const Duration(minutes: 10)).toIso8601String()],
         orderBy: 'created_at_utc ASC, event_id ASC',
         limit: limit,
       ),
@@ -1059,30 +1060,38 @@ class LocalExtensionStore
       if (!identical(expectedSession, _identity.authenticatedLocalSession)) {
         throw const LocalJobAuthorizationDenied();
       }
-      final claimAt = await _claimScheduledReportEffect(
+      final claimed = await _claimScheduledReportEffect(
         workspaceId: expectedSession.workspaceId,
         userId: expectedSession.userId,
         eventId: row['event_id']! as String,
         state: row['state']! as String,
       );
-      if (claimAt == null) continue;
+      if (claimed == null) continue;
+      final claimAt = claimed['claim_at_utc']! as String;
       try {
-        await _publishScheduledReportEffect({...row, 'claim_at_utc': claimAt}, expectedSession);
+        await _publishScheduledReportEffect(claimed, expectedSession);
       } on Object catch (error) {
-        final code = switch (error) {
-          ExtensionStoreException() => error.code,
-          LocalJobHandlerFailure() => error.code,
-          ContractError() => error.code,
-          LocalReportCsvExportFailure(stage: LocalReportCsvExportFailureStage.context) =>
-            'SCHEDULE_REPORT_CONTEXT_CHANGED',
-          LocalReportCsvExportFailure(stage: LocalReportCsvExportFailureStage.loadAuthorizedResult) =>
-            'SCHEDULE_REPORT_AUTHORIZATION_FAILED',
-          LocalReportCsvExportFailure(stage: LocalReportCsvExportFailureStage.serialize) =>
-            'SCHEDULE_REPORT_SERIALIZATION_FAILED',
-          LocalReportCsvExportFailure() => 'SCHEDULE_REPORT_OUTPUT_FAILED',
-          _ => 'SCHEDULE_REPORT_FAILED',
+        final cause = error is LocalReportCsvExportFailure ? error.cause : error;
+        final code = switch (cause) {
+          ExtensionStoreException() => cause.code,
+          LocalJobHandlerFailure() => cause.code,
+          LocalReportCsvDestinationAlreadyExists() ||
+          Stage092PdfDestinationExists() => 'SCHEDULE_REPORT_OUTPUT_CONFLICT',
+          ContractError() => cause.code,
+          LocalJobAuthorizationDenied() => 'SCHEDULE_REPORT_AUTHORIZATION_FAILED',
+          LocalReportCsvExportContextChanged() => 'SCHEDULE_REPORT_CONTEXT_CHANGED',
+          _ => switch (error) {
+            LocalReportCsvExportFailure(stage: LocalReportCsvExportFailureStage.context) =>
+              'SCHEDULE_REPORT_CONTEXT_CHANGED',
+            LocalReportCsvExportFailure(stage: LocalReportCsvExportFailureStage.loadAuthorizedResult) =>
+              'SCHEDULE_REPORT_AUTHORIZATION_FAILED',
+            LocalReportCsvExportFailure(stage: LocalReportCsvExportFailureStage.serialize) =>
+              'SCHEDULE_REPORT_SERIALIZATION_FAILED',
+            LocalReportCsvExportFailure() => 'SCHEDULE_REPORT_OUTPUT_FAILED',
+            _ => 'SCHEDULE_REPORT_FAILED',
+          },
         };
-        final attempts = (row['attempt_count'] as int? ?? 0) + 1;
+        final attempts = (claimed['attempt_count'] as int? ?? 0) + 1;
         final retryable = attempts < 5 && _isRetryableScheduledReportError(error, code);
         await _finishScheduledReportAttempt(
           workspaceId: expectedSession.workspaceId,
@@ -1100,7 +1109,7 @@ class LocalExtensionStore
     }
   }
 
-  Future<String?> _claimScheduledReportEffect({
+  Future<Map<String, Object?>?> _claimScheduledReportEffect({
     required String workspaceId,
     required String userId,
     required String eventId,
@@ -1120,11 +1129,20 @@ class LocalExtensionStore
         _stage093ReportEffectsTable,
         {'claim_at_utc': now.toIso8601String(), 'updated_at_utc': now.toIso8601String()},
         where: '''workspace_id = ? AND execution_user_id = ? AND event_id = ? AND state = ?
-          AND (claim_at_utc IS NULL OR claim_at_utc <= ?)''',
+          AND (claim_at_utc IS NULL OR claim_at_utc <= ?)
+          AND (next_attempt_at_utc IS NULL OR next_attempt_at_utc <= ?)''',
         whereArgs: [workspaceId, userId, eventId, state,
-          now.subtract(const Duration(minutes: 10)).toIso8601String()],
+          now.subtract(const Duration(minutes: 10)).toIso8601String(),
+          now.toIso8601String()],
       );
-      return changed == 1 ? now.toIso8601String() : null;
+      if (changed != 1) return null;
+      final rows = await transaction.query(
+        _stage093ReportEffectsTable,
+        where: 'workspace_id = ? AND execution_user_id = ? AND event_id = ? AND claim_at_utc = ?',
+        whereArgs: [workspaceId, userId, eventId, now.toIso8601String()],
+        limit: 1,
+      );
+      return rows.single;
     });
   }
 
@@ -1132,7 +1150,8 @@ class LocalExtensionStore
     if (error is LocalJobAuthorizationDenied ||
         code.contains('AUTHORIZATION') || code.contains('PERMISSION') ||
         code.contains('CONFLICT') || code.contains('INVALID') ||
-        code.contains('SOURCE_CHANGED') || code.contains('UNAVAILABLE')) {
+        code.contains('SOURCE_CHANGED') || code.contains('UNAVAILABLE') ||
+        code.contains('CANCELLED') || code.contains('CONTEXT_CHANGED')) {
       return false;
     }
     return error is FileSystemException ||
@@ -1162,10 +1181,22 @@ class LocalExtensionStore
         throw const LocalJobAuthorizationDenied();
       }
       await _identity.requireLocalPermissionWithin(transaction, 'platform.records.read');
+      final rows = await transaction.query(
+        _stage093ReportEffectsTable,
+        columns: const ['state'],
+        where: '''workspace_id = ? AND execution_user_id = ? AND event_id = ?
+          AND state IN ('PENDING', 'PUBLISHING') AND claim_at_utc = ?''',
+        whereArgs: [workspaceId, userId, eventId, claimAt],
+        limit: 1,
+      );
+      // A competing/recovered claim or completed effect must never be
+      // overwritten by a stale worker's failure path.
+      if (rows.isEmpty) return;
+      final persistedState = rows.single['state'];
       final changed = await transaction.update(
         _stage093ReportEffectsTable,
         {
-          'state': state,
+          'state': state == 'PENDING' ? persistedState : state,
           'attempt_count': attempts,
           'next_attempt_at_utc': retryAt?.toIso8601String(),
           'claim_at_utc': null,
@@ -1246,6 +1277,12 @@ class LocalExtensionStore
     if (existingType != FileSystemEntityType.notFound) {
       throw const LocalJobHandlerFailure('SCHEDULE_REPORT_OUTPUT_CONFLICT');
     }
+    await _requireScheduledReportPublication(
+      expectedSession: expectedSession,
+      scheduleId: occurrence.scheduleId,
+      eventId: eventId,
+      claimAt: effect['claim_at_utc']! as String,
+    );
     final bytes = await _scheduledReportBytes(initial, occurrence.request.outputFormat);
     final digest = sha256.convert(bytes).toString();
     if (state == 'PUBLISHING' &&
@@ -1290,6 +1327,12 @@ class LocalExtensionStore
               _scheduledReportContentIdentity(current.result)) {
         throw const LocalReportCsvExportContextChanged();
       }
+      await _requireScheduledReportPublication(
+        expectedSession: expectedSession,
+        scheduleId: occurrence.scheduleId,
+        eventId: eventId,
+        claimAt: effect['claim_at_utc']! as String,
+      );
       return current;
     }
     await _stage093EffectTestHook?.call(
@@ -1342,6 +1385,50 @@ class LocalExtensionStore
     } on Object {
       // Retention cleanup is best-effort and cannot invalidate a published report.
     }
+  }
+
+  /// Cancelled schedules cannot publish already queued but unpublished
+  /// occurrences. Completed schedules may finish their final occurrence;
+  /// pausing affects future enqueues, not already-issued occurrences.
+  Future<void> _requireScheduledReportPublication({
+    required LocalWorkspaceSession expectedSession,
+    required String scheduleId,
+    required String eventId,
+    required String claimAt,
+  }) async {
+    if (!identical(expectedSession, _identity.authenticatedLocalSession)) {
+      throw const LocalJobAuthorizationDenied();
+    }
+    await _transactions.runReadTransaction((transaction) async {
+      await _identity.requireLocalPermissionWithin(transaction, 'platform.records.read');
+      final schedules = await transaction.query(
+        localSchedulesTableName,
+        columns: const ['state'],
+        where: 'workspace_id = ? AND owner_user_id = ? AND schedule_id = ? AND job_type = ?',
+        whereArgs: [expectedSession.workspaceId, expectedSession.userId,
+          scheduleId, stage093ReportScheduleJobType],
+        limit: 1,
+      );
+      if (schedules.length != 1 ||
+          !const {'ACTIVE', 'PAUSED', 'COMPLETED'}.contains(schedules.single['state'])) {
+        throw const LocalJobHandlerFailure('SCHEDULE_REPORT_CANCELLED');
+      }
+      final claims = await transaction.query(
+        _stage093ReportEffectsTable,
+        columns: const ['event_id'],
+        where: '''workspace_id = ? AND execution_user_id = ? AND schedule_id = ?
+          AND event_id = ? AND claim_at_utc = ? AND state IN ('PENDING', 'PUBLISHING')''',
+        whereArgs: [expectedSession.workspaceId, expectedSession.userId,
+          scheduleId, eventId, claimAt],
+        limit: 1,
+      );
+      if (claims.length != 1) {
+        throw const LocalJobHandlerFailure('SCHEDULE_REPORT_STATE_CHANGED');
+      }
+      if (!identical(expectedSession, _identity.authenticatedLocalSession)) {
+        throw const LocalJobAuthorizationDenied();
+      }
+    });
   }
 
   Future<_Stage093ScheduledReportSnapshot> _loadScheduledReportSnapshot(
@@ -8625,6 +8712,8 @@ final class Stage093ReportExecutionSnapshot {
       'PENDING' when attempts > 0 && row['next_attempt_at_utc'] is String =>
         Stage093ReportExecutionState.retry,
       'PENDING' => Stage093ReportExecutionState.pending,
+      'PUBLISHING' when row['claim_at_utc'] == null &&
+          row['next_attempt_at_utc'] is String => Stage093ReportExecutionState.retry,
       'PUBLISHING' => Stage093ReportExecutionState.running,
       'COMPLETED' => Stage093ReportExecutionState.completed,
       'FAILED' => Stage093ReportExecutionState.failed,
