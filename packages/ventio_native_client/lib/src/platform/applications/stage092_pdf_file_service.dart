@@ -38,12 +38,19 @@ class Stage092PdfFileService {
     required Uint8List pdfBytes,
     Future<void> Function()? authorizeBeforePrint,
   }) async {
-    _validatePdf(pdfBytes);
-    await authorizeBeforePrint?.call();
+    final validatedBytes = Uint8List.fromList(pdfBytes);
+    _validatePdf(validatedBytes);
     final injectedPrinter = printer;
+    Future<Uint8List> authorizedBytes() async {
+      // The platform may request layout more than once, so authorization is
+      // deliberately inside the callback that releases bytes to the printer.
+      await authorizeBeforePrint?.call();
+      return validatedBytes;
+    }
+
     final result = injectedPrinter == null
-        ? await Printing.layoutPdf(onLayout: (_) async => pdfBytes)
-        : await injectedPrinter(pdfBytes);
+        ? await Printing.layoutPdf(onLayout: (_) => authorizedBytes())
+        : await injectedPrinter(authorizedBytes);
     return result == true;
   }
 
@@ -52,7 +59,8 @@ class Stage092PdfFileService {
     required File destination,
     Future<void> Function()? authorizeBeforePublish,
   }) async {
-    _validatePdf(pdfBytes);
+    final validatedBytes = Uint8List.fromList(pdfBytes);
+    _validatePdf(validatedBytes);
     final targetPath = p.absolute(destination.path);
     if (p.extension(targetPath).toLowerCase() != '.pdf') {
       throw const FormatException('PDF destination must use the .pdf extension.');
@@ -67,29 +75,53 @@ class Stage092PdfFileService {
       throw const Stage092PdfDestinationExists();
     }
 
-    final temporary = File(_temporaryPath(targetPath));
+    File? temporary;
+    RandomAccessFile? handle;
     var ownsTemporary = false;
     var published = false;
     try {
-      final handle = await temporary.open(mode: FileMode.writeOnlyExclusive);
-      ownsTemporary = true;
+      // FileMode.writeOnlyExclusive is the pinned dart:io exclusive-create
+      // mode: it atomically fails if the candidate already exists. Retrying
+      // collisions never opens, truncates, or adopts the existing file.
+      for (var attempt = 0; attempt < 16; attempt++) {
+        final candidate = File(_temporaryPath(targetPath));
+        try {
+          handle = await candidate.open(mode: FileMode.writeOnlyExclusive);
+          temporary = candidate;
+          ownsTemporary = true;
+          break;
+        } on FileSystemException {
+          final candidateType = await FileSystemEntity.type(
+            candidate.path,
+            followLinks: false,
+          );
+          if (candidateType != FileSystemEntityType.notFound || attempt == 15) {
+            rethrow;
+          }
+        }
+      }
+      final stagedFile = temporary;
+      final stagedHandle = handle;
+      if (stagedFile == null || stagedHandle == null || !ownsTemporary) {
+        throw const FileSystemException('Unable to create an exclusive PDF staging file.');
+      }
       try {
         final writer = tempWriter;
         if (writer == null) {
-          await handle.writeFrom(pdfBytes);
+          await stagedHandle.writeFrom(validatedBytes);
         } else {
-          await writer(handle, pdfBytes);
+          await writer(stagedHandle, validatedBytes);
         }
-        await handle.flush();
+        await stagedHandle.flush();
       } finally {
-        await handle.close();
+        await stagedHandle.close();
       }
-      final stagedBytes = await temporary.readAsBytes();
-      if (stagedBytes.length != pdfBytes.length) {
+      final stagedBytes = await stagedFile.readAsBytes();
+      if (stagedBytes.length != validatedBytes.length) {
         throw const FileSystemException('The staged PDF is incomplete.');
       }
       for (var i = 0; i < stagedBytes.length; i++) {
-        if (stagedBytes[i] != pdfBytes[i]) {
+        if (stagedBytes[i] != validatedBytes[i]) {
           throw const FileSystemException('The staged PDF differs from its source.');
         }
       }
@@ -98,13 +130,13 @@ class Stage092PdfFileService {
       // atomic no-replace publication boundary.
       await authorizeBeforePublish?.call();
       try {
-        await (publisher ?? _platformPublisher).call(temporary, File(targetPath));
+        await (publisher ?? _platformPublisher).call(stagedFile, File(targetPath));
       } on LocalReportCsvDestinationAlreadyExists {
         // Keep the public PDF API stable even when a competing writer creates
         // the destination after the earlier existence check.
         throw const Stage092PdfDestinationExists();
       }
-      if (await temporary.exists() ||
+      if (await stagedFile.exists() ||
           await FileSystemEntity.type(targetPath, followLinks: false) !=
               FileSystemEntityType.file) {
         throw FileSystemException(
@@ -115,8 +147,9 @@ class Stage092PdfFileService {
       published = true;
       return File(targetPath);
     } finally {
-      if (!published && ownsTemporary && await temporary.exists()) {
-        await temporary.delete();
+      final stagedFile = temporary;
+      if (!published && ownsTemporary && stagedFile != null && await stagedFile.exists()) {
+        await stagedFile.delete();
       }
     }
   }
@@ -173,9 +206,12 @@ class Stage092PdfFileService {
 
   static String _temporaryPath(String targetPath) {
     final random = Random.secure();
+    final nonce = List<int>.generate(4, (_) => random.nextInt(1 << 32))
+        .map((part) => part.toRadixString(16).padLeft(8, '0'))
+        .join();
     return p.join(
       p.dirname(targetPath),
-      '.${p.basename(targetPath)}.${DateTime.now().microsecondsSinceEpoch}.${random.nextInt(1 << 32)}.partial',
+      '.${p.basename(targetPath)}.${DateTime.now().microsecondsSinceEpoch}.$nonce.partial',
     );
   }
 }
@@ -188,7 +224,9 @@ typedef Stage092PdfFilePublisher = Future<void> Function(
   File source,
   File destination,
 );
-typedef Stage092PdfPrinter = Future<bool?> Function(Uint8List pdfBytes);
+typedef Stage092PdfPrinter = Future<bool?> Function(
+  Future<Uint8List> Function() provideAuthorizedPdfBytes,
+);
 
 Future<void> _platformPublisher(File source, File destination) async {
   if (Platform.isWindows) {

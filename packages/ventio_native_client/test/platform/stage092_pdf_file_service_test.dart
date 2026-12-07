@@ -50,8 +50,8 @@ void main() {
   test('explicit print returns false when the user cancels', () async {
     Uint8List? receivedBytes;
     final service = Stage092PdfFileService(
-      printer: (bytes) async {
-        receivedBytes = bytes;
+      printer: (provideBytes) async {
+        receivedBytes = await provideBytes();
         return null;
       },
     );
@@ -63,12 +63,13 @@ void main() {
     expect(receivedBytes, same(bytes));
   });
 
-  test('rechecks print authorization immediately before the printer', () async {
-    var authorized = false;
+  test('reauthorizes each injected printer byte release', () async {
+    var authorizationCount = 0;
     var printerInvoked = false;
     final service = Stage092PdfFileService(
-      printer: (_) async {
-        expect(authorized, isTrue);
+      printer: (provideBytes) async {
+        expect(await provideBytes(), _pdfBytes());
+        expect(await provideBytes(), _pdfBytes());
         printerInvoked = true;
         return true;
       },
@@ -77,11 +78,33 @@ void main() {
     await service.printPdf(
       pdfBytes: _pdfBytes(),
       authorizeBeforePrint: () async {
-        authorized = true;
+        authorizationCount++;
       },
     );
 
     expect(printerInvoked, isTrue);
+    expect(authorizationCount, 2);
+  });
+
+  test('does not release print bytes when callback authorization is stale', () async {
+    var bytesReleased = false;
+    final service = Stage092PdfFileService(
+      printer: (provideBytes) async {
+        await provideBytes();
+        bytesReleased = true;
+        return true;
+      },
+    );
+
+    await expectLater(
+      service.printPdf(
+        pdfBytes: _pdfBytes(),
+        authorizeBeforePrint: () async =>
+            throw StateError('authorization changed'),
+      ),
+      throwsStateError,
+    );
+    expect(bytesReleased, isFalse);
   });
 
   test('denied publication authorization removes the staged PDF', () async {
