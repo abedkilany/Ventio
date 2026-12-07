@@ -15,6 +15,8 @@ import '../database/local_command_queue.dart';
 import '../notifications/stage081_local_notification_models.dart';
 import '../synchronization/command_id.dart';
 import '../host/host_credentials.dart';
+import '../identity/local_identity_repository.dart'
+    show LocalAuthenticatedSessionListener, LocalWorkspaceSession;
 import '../platform/applications/local_application_service.dart';
 import '../platform/applications/local_ui_action_dispatcher.dart';
 import '../platform/applications/stage092_pdf_file_service.dart';
@@ -137,11 +139,14 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
   Object? _notificationDialogSession;
   String? _notificationDialogModuleId;
   String? _notificationDialogScopeIdentity;
+  late final LocalAuthenticatedSessionListener _sessionListener =
+      _onAuthenticatedSessionChanged;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    widget.store.addAuthenticatedLocalSessionListener(_sessionListener);
     // The route input may be a snapshot authorized under a previous session.
     // Never render it before this store session supplies a fresh projection.
     _record = _withoutValues(widget.record);
@@ -153,6 +158,10 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
   @override
   void didUpdateWidget(covariant DynamicRecordDetailsPage oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.store, widget.store)) {
+      oldWidget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
+      widget.store.addAuthenticatedLocalSessionListener(_sessionListener);
+    }
     if (!identical(oldWidget.store, widget.store) ||
         oldWidget.moduleId != widget.moduleId ||
         oldWidget.scope.organizationId != widget.scope.organizationId ||
@@ -179,6 +188,22 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) _clearNotificationDialog();
+  }
+
+  void _onAuthenticatedSessionChanged(LocalWorkspaceSession? session) {
+    if (!mounted) return;
+    _clearNotificationDialog();
+    if (_grantCleanupOnly && identical(session, _grantCleanupSessionToken)) {
+      return;
+    }
+    setState(() {
+      _grantCleanupOnly = false;
+      _grantCleanupSessionToken = null;
+      _authorizationInvalidated = false;
+      _recordProjectionLoading = true;
+      _record = _withoutValues(_record);
+    });
+    _loadRecord();
   }
 
   void _clearNotificationDialog() {
@@ -255,6 +280,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    widget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
     _notificationDialogSetState = null;
     _notificationDialogItems = null;
     final attachments = _recordAttachments;
@@ -289,15 +315,21 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
       if (latest == null) {
         final routeSnapshot = widget.record;
         if (requestSession != null &&
+            routeSnapshot.moduleId == widget.moduleId &&
+            routeSnapshot.docTypeName == widget.definition.name &&
+            routeSnapshot.recordId == widget.record.recordId &&
+            routeSnapshot.scope.organizationId == widget.scope.organizationId &&
+            routeSnapshot.scope.companyId == widget.scope.companyId &&
+            routeSnapshot.scope.branchId == widget.scope.branchId &&
             routeSnapshot.authorityState == 'HOST_ACCEPTED' &&
             routeSnapshot.hostRevision != null &&
             routeSnapshot.pendingCommandId == null &&
             !routeSnapshot.isDeleted) {
           final target = LocalRecordSharingTarget(
             workspaceId: requestSession.workspaceId,
-            moduleId: routeSnapshot.moduleId,
-            docTypeName: routeSnapshot.docTypeName,
-            recordId: routeSnapshot.recordId,
+            moduleId: widget.moduleId,
+            docTypeName: widget.definition.name,
+            recordId: widget.record.recordId,
             scope: widget.scope,
           );
           try {
@@ -2044,15 +2076,15 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
           children: [
             Stage098LocalRecordSharingSurface(
               key: ValueKey(
-                'record-sharing-cleanup-${identityHashCode(session)}-${session.workspaceId}-${_record.moduleId}-${_record.docTypeName}-${_record.recordId}-${widget.scope.organizationId}-${widget.scope.companyId}-${widget.scope.branchId}',
+                'record-sharing-cleanup-${identityHashCode(session)}-${session.workspaceId}-${widget.moduleId}-${widget.definition.name}-${widget.record.recordId}-${widget.scope.organizationId}-${widget.scope.companyId}-${widget.scope.branchId}',
               ),
               store: widget.store,
               allowCreate: false,
               target: LocalRecordSharingTarget(
                 workspaceId: session.workspaceId,
-                moduleId: _record.moduleId,
-                docTypeName: _record.docTypeName,
-                recordId: _record.recordId,
+                moduleId: widget.moduleId,
+                docTypeName: widget.definition.name,
+                recordId: widget.record.recordId,
                 scope: widget.scope,
               ),
             ),
