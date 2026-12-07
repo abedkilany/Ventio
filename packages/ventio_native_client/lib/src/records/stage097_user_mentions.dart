@@ -186,32 +186,9 @@ class Stage097LocalMentionDelivery {
       throw ArgumentError('A mention event exceeds its recipient bound.');
     }
     final newRecipients = selectedRecipients.difference(oldRecipients);
-    for (final recipient in newRecipients) {
-      if (recipient == producerUserId) continue;
-      final mayReceive = await _recipients.mayReceiveMention(
-        executor,
-        workspaceId: workspaceId,
-        recipientUserId: recipient,
-        target: target,
-        contentKind: contentKind,
-        contentId: sourceContentId,
-        visibilityScopeId: visibilityScopeId,
-      );
-      if (!mayReceive) continue;
-      await _notifications.notifyMentionWithin(
-        executor,
-        workspaceId: workspaceId,
-        recipientUserId: recipient,
-        sourceEventId: sourceEventId,
-        sourceContentId: sourceContentId,
-        contentKind: contentKind,
-        target: target,
-        producerUserId: producerUserId,
-        visibilityScopeId: visibilityScopeId,
-      );
-    }
-    // Update the stable set in the caller's content transaction. Retry of
-    // this event cannot duplicate delivery, and private note text is absent.
+    // Stage the stable selected IDs before notification authorization so the
+    // trusted Stage081 adapter can prove each recipient is actually selected.
+    // The enclosing comment/note transaction rolls this back if delivery fails.
     await executor.delete(
       stage097MentionRecipientHistoryTable,
       where: '''workspace_id = ? AND content_kind = ? AND content_id = ?
@@ -235,6 +212,30 @@ class Stage097LocalMentionDelivery {
         'visibility_scope_id': scopeKey,
         'recipient_user_id': recipient,
       });
+    }
+    for (final recipient in newRecipients) {
+      if (recipient == producerUserId) continue;
+      final mayReceive = await _recipients.mayReceiveMention(
+        executor,
+        workspaceId: workspaceId,
+        recipientUserId: recipient,
+        target: target,
+        contentKind: contentKind,
+        contentId: sourceContentId,
+        visibilityScopeId: visibilityScopeId,
+      );
+      if (!mayReceive) continue;
+      await _notifications.notifyMentionWithin(
+        executor,
+        workspaceId: workspaceId,
+        recipientUserId: recipient,
+        sourceEventId: sourceEventId,
+        sourceContentId: sourceContentId,
+        contentKind: contentKind,
+        target: target,
+        producerUserId: producerUserId,
+        visibilityScopeId: visibilityScopeId,
+      );
     }
   }
 }

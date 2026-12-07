@@ -23,6 +23,7 @@ import '../platform/attachments/local_record_attachments_panel.dart';
 import '../records/stage098_local_record_sharing.dart';
 import 'local_record_comments_panel.dart';
 import 'stage096_internal_notes_panel.dart';
+import 'stage097_mention_composer.dart';
 import 'stage098_record_sharing_panel.dart';
 import 'stage091_optional_template_state.dart';
 import '../platform/localization/app_localization.dart';
@@ -126,6 +127,8 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
   bool _recordProjectionLoading = true;
   bool _authorizationInvalidated = false;
   bool _historyOwnerAdmitted = false;
+  List<Stage097MentionRecipient> _commentMentionRecipients = const [];
+  List<Stage097MentionRecipient> _noteMentionRecipients = const [];
   Map<String, String> _actionLabels = const {};
   StateSetter? _notificationDialogSetState;
   List<Stage081Notification>? _notificationDialogItems;
@@ -262,6 +265,31 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         _clearAuthorizationProjection();
         return;
       }
+      final sessionForMentions = requestSession;
+      var commentMentionRecipients = const <Stage097MentionRecipient>[];
+      var noteMentionRecipients = const <Stage097MentionRecipient>[];
+      if (sessionForMentions != null && latest.authorityState == 'LOCAL_ONLY' &&
+          latest.pendingCommandId == null && !latest.isDeleted &&
+          latest.documentStatus != 2) {
+        final target = LocalRecordCommentTarget(
+          workspaceId: sessionForMentions.workspaceId,
+          moduleId: latest.moduleId,
+          docTypeName: latest.docTypeName,
+          recordId: latest.recordId,
+          scope: widget.scope,
+        );
+        commentMentionRecipients = await widget.store.listRecordMentionRecipients(
+          target: target,
+          contentKind: Stage097MentionContentKind.comment,
+        );
+        if (!currentRequest()) return;
+        noteMentionRecipients = await widget.store.listRecordMentionRecipients(
+          target: target,
+          contentKind: Stage097MentionContentKind.internalNote,
+          visibilityScopeId: 'internal',
+        );
+        if (!currentRequest()) return;
+      }
       final extension = await _applications.getExtension(widget.moduleId);
       if (!currentRequest()) return;
       final typeDefinitions = (await _applications.listDocTypes(
@@ -354,6 +382,8 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
       if (!currentRequest()) return;
       setState(() {
         _record = latest;
+        _commentMentionRecipients = commentMentionRecipients;
+        _noteMentionRecipients = noteMentionRecipients;
         _permittedLifecycleTransitionIds =
             permittedLifecycleTransitionIds;
         _lifecycleTransitionPending = false;
@@ -715,6 +745,8 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
       _authorizationInvalidated = authorizationInvalidated;
       _recordProjectionLoading = !authorizationInvalidated;
       _record = _withoutValues(source);
+      _commentMentionRecipients = const [];
+      _noteMentionRecipients = const [];
       _printFormats = const [];
       _printTemplateUnavailable = false;
       _relationships = const [];
@@ -2260,6 +2292,15 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
                     noteId: noteId,
                   ),
                   currentSession: () => widget.store.authenticatedLocalSession,
+                  eligibleMentionRecipients: _noteMentionRecipients,
+                  addNoteWithMentions: (body, recipientIds) async {
+                    await widget.store.internalNotes.addNote(
+                      target: commentTarget,
+                      visibilityScopeId: 'internal',
+                      body: body,
+                      mentionRecipientUserIds: recipientIds,
+                    );
+                  },
                   canManageNote: (note) =>
                       widget.store.authenticatedLocalSession?.userId ==
                       note.authorUserId,
@@ -2279,6 +2320,14 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
                     await widget.store.recordComments.addComment(
                       target: commentTarget,
                       body: body,
+                    );
+                  },
+                  eligibleMentionRecipients: _commentMentionRecipients,
+                  addCommentWithMentions: (body, recipientIds) async {
+                    await widget.store.recordComments.addComment(
+                      target: commentTarget,
+                      body: body,
+                      mentionRecipientUserIds: recipientIds,
                     );
                   },
                   editComment: (commentId, body) async {

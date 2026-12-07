@@ -41,11 +41,13 @@ import '../records/local_record_comment_models.dart';
 import '../records/local_record_comment_repository.dart';
 import '../records/stage096_internal_note_repository.dart';
 import '../records/stage096_internal_note_models.dart';
+import '../records/stage097_user_mentions.dart';
 import 'stage091_print_template_state_repository.dart';
 import '../application_runtime/stage088_dashboard_layout.dart';
 import '../application_runtime/stage088_dashboard_editor.dart';
 import '../notifications/stage081_local_notification_models.dart';
 import '../notifications/stage081_local_notification_repository.dart';
+import '../application_runtime/stage097_mention_composer.dart';
 import '../records/local_data_mapping_executor.dart';
 import '../records/local_data_mapping_live_source_refresh.dart';
 import '../records/local_data_mapping_reference_binding_repository.dart';
@@ -113,6 +115,8 @@ export '../records/local_record_comment_models.dart'
         LocalRecordCommentHistoryEntry;
 export '../records/stage096_internal_note_models.dart'
     show LocalInternalNote, LocalInternalNoteAuditEntry;
+export '../records/stage097_user_mentions.dart'
+    show Stage097MentionContentKind;
 export '../records/local_business_rule_models.dart'
     show
         LocalBusinessRuleRecordBinding,
@@ -366,6 +370,26 @@ class LocalExtensionStore
       identity: _identity,
       schema: _schema,
     );
+    _stage097MentionAccess = _LocalStage097MentionRecipientAdapter(
+      identity: _identity,
+      canReadTargetForUser: (executor, userId, target, visibilityScopeId) =>
+          _recordRepository.canReadTargetForUserWithin(
+            executor,
+            workspaceId: target.workspaceId,
+            userId: userId,
+            moduleId: target.moduleId,
+            docTypeName: target.docTypeName,
+            recordId: target.recordId,
+            scope: target.scope,
+            internalNoteVisibilityScopeId: visibilityScopeId,
+          ),
+    );
+    _stage097MentionDelivery = Stage097LocalMentionDelivery(
+      recipients: _stage097MentionAccess,
+      notifications: _LocalStage097MentionNotificationAdapter(
+        () => _notifications,
+      ),
+    );
     _recordComments = LocalRecordCommentRepository(
       transactions: _transactions,
       authorization: _LocalRecordCommentAuthorizationAdapter(
@@ -373,6 +397,7 @@ class LocalExtensionStore
         schema: _schemaReads,
         rowPermissions: _recordPermissions,
       ),
+      mentionDelivery: _stage097MentionDelivery,
       clock: clock,
       idGenerator: _identity.newLocalIdentityId,
     );
@@ -386,6 +411,7 @@ class LocalExtensionStore
           rowPermissions: _recordPermissions,
         ),
       ),
+      mentionDelivery: _stage097MentionDelivery,
       clock: clock,
       idGenerator: _identity.newLocalIdentityId,
     );
@@ -405,6 +431,7 @@ class LocalExtensionStore
       transactions: _transactions,
       authorization: _LocalNotificationAuthorizationAdapter(
         identity: _identity,
+        mentionRecipients: _stage097MentionAccess,
         canReadTarget: (executor, target) => _recordRepository.canReadTargetWithin(
           executor as Transaction,
           moduleId: target.moduleId,
@@ -729,6 +756,8 @@ class LocalExtensionStore
   late final LocalRecordPermissionsRepository _recordPermissions;
   late final LocalRecordFieldPermissionsRepository _recordFieldPermissions;
   late final LocalRecordSharingRepository _recordSharing;
+  late final _LocalStage097MentionRecipientAdapter _stage097MentionAccess;
+  late final Stage097LocalMentionDelivery _stage097MentionDelivery;
   late final LocalRecordCommentRepository _recordComments;
   late final Stage096InternalNoteRepository _internalNotes;
   late final Stage091PrintTemplateStateRepository _printTemplateStates;
@@ -2606,6 +2635,59 @@ class LocalExtensionStore
       _printTemplateStates;
   Stage081LocalNotificationRepository get notifications => _notifications;
 
+  Future<List<Stage097MentionRecipient>> listRecordMentionRecipients({
+    required LocalRecordCommentTarget target,
+    required Stage097MentionContentKind contentKind,
+    String? visibilityScopeId,
+  }) async {
+    _ensureOpen();
+    target.validate();
+    final session = _identity.authenticatedLocalSession;
+    if (session == null || session.workspaceId != target.workspaceId) {
+      return const [];
+    }
+    if ((contentKind == Stage097MentionContentKind.internalNote &&
+            (visibilityScopeId == null || visibilityScopeId.trim().isEmpty)) ||
+        (contentKind == Stage097MentionContentKind.comment &&
+            visibilityScopeId != null)) {
+      return const [];
+    }
+    return _transactions.runReadTransaction((executor) async {
+      final rows = await executor.query(
+        localUsersTableName,
+        columns: const ['user_id', 'display_name'],
+        where: "workspace_id = ? AND state = 'ACTIVE'",
+        whereArgs: [target.workspaceId],
+        orderBy: 'display_name COLLATE NOCASE, user_id',
+        limit: 501,
+      );
+      if (rows.length > 500) return const [];
+      final recipients = <Stage097MentionRecipient>[];
+      for (final row in rows) {
+        final userId = row['user_id'];
+        final displayName = row['display_name'];
+        if (userId is! String || displayName is! String) return const [];
+        if (await _stage097MentionAccess.mayReceiveMention(
+          executor,
+          workspaceId: target.workspaceId,
+          recipientUserId: userId,
+          target: target,
+          contentKind: contentKind,
+          contentId: '__recipient_preview__',
+          visibilityScopeId: visibilityScopeId,
+        )) {
+          recipients.add(
+            Stage097MentionRecipient(userId: userId, displayName: displayName),
+          );
+        }
+      }
+      if (!identical(session, _identity.authenticatedLocalSession)) {
+        return const [];
+      }
+      return List.unmodifiable(recipients);
+    });
+  }
+
   Future<Stage088DashboardLayout?> loadDashboardLayout(
     String moduleId,
   ) async {
@@ -3448,6 +3530,7 @@ class LocalExtensionStore
       await LocalRecordCommentRepository.createSchema(transaction);
       await LocalRecordSharingRepository.createSchema(transaction);
       await Stage096InternalNoteRepository.createSchema(transaction);
+      await Stage097MentionRecipientHistory.createSchema(transaction);
       await Stage091PrintTemplateStateRepository.createSchema(transaction);
       await transaction.execute('''
         CREATE TABLE IF NOT EXISTS $_printTemplateCatalogsTable (
@@ -7572,10 +7655,12 @@ final class _Stage081ScheduledWorkflowNotificationHandler
 }
 
 final class _LocalNotificationAuthorizationAdapter
-    implements Stage081NotificationAuthorizationPort {
+    implements Stage081NotificationAuthorizationPort,
+        Stage081ExplicitMentionAuthorizationPort {
   const _LocalNotificationAuthorizationAdapter({
     required this.identity,
     required this.canReadTarget,
+    required this.mentionRecipients,
   });
 
   final LocalIdentityRepository identity;
@@ -7583,6 +7668,7 @@ final class _LocalNotificationAuthorizationAdapter
     DatabaseExecutor executor,
     Stage081NotificationTarget target,
   ) canReadTarget;
+  final _LocalStage097MentionRecipientAdapter mentionRecipients;
 
   @override
   Object? captureSessionToken() => identity.authenticatedLocalSession;
@@ -7742,6 +7828,103 @@ final class _LocalNotificationAuthorizationAdapter
   }
 
   @override
+  Future<bool> mayReceiveExplicitMention(
+    DatabaseExecutor executor, {
+    required String workspaceId,
+    required String recipientUserId,
+    required String? visibilityScopeId,
+    required Stage081NotificationTarget target,
+  }) async {
+    final session = identity.authenticatedLocalSession;
+    if (session == null || session.workspaceId != workspaceId ||
+        target.workspaceId != workspaceId) return false;
+    return mentionRecipients.mayReceiveMention(
+      executor,
+      workspaceId: workspaceId,
+      recipientUserId: recipientUserId,
+      target: _commentTargetFromStage081(target),
+      contentKind: visibilityScopeId == null
+          ? Stage097MentionContentKind.comment
+          : Stage097MentionContentKind.internalNote,
+      contentId: '__notification_access__',
+      visibilityScopeId: visibilityScopeId,
+    );
+  }
+
+  @override
+  Future<bool> mayProduceExplicitMention(
+    DatabaseExecutor executor, {
+    required String workspaceId,
+    required String producerUserId,
+    required String sourceEventId,
+    required String sourceContentId,
+    required String contentKind,
+    required String recipientUserId,
+    required String? visibilityScopeId,
+    required Stage081NotificationTarget target,
+  }) async {
+    final session = identity.authenticatedLocalSession;
+    if (session == null || session.workspaceId != workspaceId ||
+        session.userId != producerUserId || target.workspaceId != workspaceId ||
+        (contentKind != 'comment' && contentKind != 'internal_note')) {
+      return false;
+    }
+    final historyKind = contentKind == 'comment' ? 'COMMENT' : 'INTERNAL_NOTE';
+    final scopeKey = visibilityScopeId ?? '';
+    final selected = await executor.query(
+      stage097MentionRecipientHistoryTable,
+      columns: const ['recipient_user_id'],
+      where: '''workspace_id = ? AND content_kind = ? AND content_id = ?
+        AND visibility_scope_id = ? AND recipient_user_id = ?''',
+      whereArgs: [workspaceId, historyKind, sourceContentId, scopeKey, recipientUserId],
+      limit: 1,
+    );
+    if (selected.length != 1) return false;
+    if (contentKind == 'comment') {
+      if (visibilityScopeId != null) return false;
+      final rows = await executor.rawQuery('''
+        SELECT h.actor_user_id, h.action, h.comment_id, h.next_body,
+          c.author_user_id, c.deleted_at_utc, c.workspace_id, c.module_id,
+          c.doctype_name, c.record_id, c.organization_id, c.company_id,
+          c.branch_id, c.body
+        FROM $localRecordCommentHistoryTableName h
+        JOIN $localRecordCommentsTableName c ON c.comment_id = h.comment_id
+        WHERE h.event_id = ? AND h.comment_id = ?
+      ''', [sourceEventId, sourceContentId]);
+      if (rows.length != 1 ||
+          !{'CREATED', 'EDITED'}.contains(rows.single['action']) ||
+          rows.single['actor_user_id'] != producerUserId ||
+          rows.single['author_user_id'] != producerUserId ||
+          rows.single['deleted_at_utc'] != null ||
+          (rows.single['next_body'] != null &&
+              rows.single['next_body'] != rows.single['body']) ||
+          !_rowMatchesMentionTarget(rows.single, target)) return false;
+    } else {
+      if (visibilityScopeId == null || visibilityScopeId.trim().isEmpty) {
+        return false;
+      }
+      final rows = await executor.rawQuery('''
+        SELECT a.actor_user_id, a.action, a.note_id,
+          n.author_user_id, n.visibility_scope_id, n.deleted_at_utc,
+          n.workspace_id, n.module_id, n.doctype_name, n.record_id,
+          n.organization_id, n.company_id, n.branch_id
+        FROM $stage096InternalNoteAuditTableName a
+        JOIN $stage096InternalNotesTableName n ON n.note_id = a.note_id
+        WHERE a.event_id = ? AND a.note_id = ?
+      ''', [sourceEventId, sourceContentId]);
+      if (rows.length != 1 ||
+          !{'CREATED', 'EDITED'}.contains(rows.single['action']) ||
+          rows.single['actor_user_id'] != producerUserId ||
+          rows.single['author_user_id'] != producerUserId ||
+          rows.single['visibility_scope_id'] != visibilityScopeId ||
+          rows.single['deleted_at_utc'] != null ||
+          !_rowMatchesMentionTarget(rows.single, target)) return false;
+    }
+    if (!identical(session, identity.authenticatedLocalSession)) return false;
+    return true;
+  }
+
+  @override
   Future<bool> mayAccessTarget(
     DatabaseExecutor executor,
     String recipientUserId,
@@ -7763,6 +7946,127 @@ final class _LocalNotificationAuthorizationAdapter
     }
   }
 }
+
+final class _LocalStage097MentionRecipientAdapter
+    implements Stage097MentionRecipientPort {
+  const _LocalStage097MentionRecipientAdapter({
+    required this.identity,
+    required this.canReadTargetForUser,
+  });
+
+  final LocalIdentityRepository identity;
+  final Future<bool> Function(
+    DatabaseExecutor executor,
+    String userId,
+    LocalRecordCommentTarget target,
+    String? internalNoteVisibilityScopeId,
+  ) canReadTargetForUser;
+
+  @override
+  Future<bool> mayReceiveMention(
+    DatabaseExecutor executor, {
+    required String workspaceId,
+    required String recipientUserId,
+    required LocalRecordCommentTarget target,
+    required Stage097MentionContentKind contentKind,
+    required String contentId,
+    required String? visibilityScopeId,
+  }) async {
+    final producerSession = identity.authenticatedLocalSession;
+    if (producerSession == null ||
+        producerSession.workspaceId != workspaceId ||
+        workspaceId != target.workspaceId ||
+        recipientUserId.trim().isEmpty ||
+        recipientUserId.length > 256 ||
+        contentId.trim().isEmpty ||
+        contentId.length > 256 ||
+        (contentKind == Stage097MentionContentKind.internalNote &&
+            visibilityScopeId != 'internal') ||
+        (contentKind == Stage097MentionContentKind.comment &&
+            visibilityScopeId != null)) return false;
+    final readAllowed = await canReadTargetForUser(
+      executor,
+      recipientUserId,
+      target,
+      visibilityScopeId,
+    );
+    if (!identical(producerSession, identity.authenticatedLocalSession)) {
+      return false;
+    }
+    return readAllowed;
+  }
+}
+
+final class _LocalStage097MentionNotificationAdapter
+    implements Stage097MentionNotificationPort {
+  const _LocalStage097MentionNotificationAdapter(this.repository);
+
+  final Stage081LocalNotificationRepository Function() repository;
+
+  @override
+  Future<void> notifyMentionWithin(
+    DatabaseExecutor executor, {
+    required String workspaceId,
+    required String recipientUserId,
+    required String sourceEventId,
+    required String sourceContentId,
+    required Stage097MentionContentKind contentKind,
+    required LocalRecordCommentTarget target,
+    required String producerUserId,
+    required String? visibilityScopeId,
+  }) async {
+    await repository().triggerExplicitMentionWithin(
+      executor as Transaction,
+      workspaceId: workspaceId,
+      producerUserId: producerUserId,
+      recipientUserId: recipientUserId,
+      sourceEventId: sourceEventId,
+      sourceContentId: sourceContentId,
+      contentKind: contentKind == Stage097MentionContentKind.comment
+          ? 'comment'
+          : 'internal_note',
+      visibilityScopeId: visibilityScopeId,
+      target: _stage081TargetFromCommentTarget(target),
+    );
+  }
+}
+
+Stage081NotificationTarget _stage081TargetFromCommentTarget(
+  LocalRecordCommentTarget target,
+) => Stage081NotificationTarget(
+  workspaceId: target.workspaceId,
+  moduleId: target.moduleId,
+  docTypeName: target.docTypeName,
+  recordId: target.recordId,
+  organizationId: target.scope.organizationId,
+  companyId: target.scope.companyId,
+  branchId: target.scope.branchId,
+);
+
+LocalRecordCommentTarget _commentTargetFromStage081(
+  Stage081NotificationTarget target,
+) => LocalRecordCommentTarget(
+  workspaceId: target.workspaceId,
+  moduleId: target.moduleId,
+  docTypeName: target.docTypeName,
+  recordId: target.recordId,
+  scope: RecordScope(
+    organizationId: target.organizationId,
+    companyId: target.companyId,
+    branchId: target.branchId,
+  ),
+);
+
+bool _rowMatchesMentionTarget(
+  Map<String, Object?> row,
+  Stage081NotificationTarget target,
+) => row['workspace_id'] == target.workspaceId &&
+    row['module_id'] == target.moduleId &&
+    row['doctype_name'] == target.docTypeName &&
+    row['record_id'] == target.recordId &&
+    row['organization_id'] == target.organizationId &&
+    row['company_id'] == target.companyId &&
+    row['branch_id'] == target.branchId;
 
 Stage081NotificationTarget _notificationTargetFromTask(
   String workspaceId,
