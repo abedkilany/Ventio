@@ -114,6 +114,8 @@ abstract final class Stage097MentionRecipientHistory {
         visibility_scope_id TEXT NOT NULL,
         recipient_user_id TEXT NOT NULL,
         associated_source_event_id TEXT,
+        associated_source_event_checked INTEGER NOT NULL DEFAULT 0
+          CHECK (associated_source_event_checked IN (0, 1)),
         PRIMARY KEY (workspace_id, content_kind, content_id,
           visibility_scope_id, recipient_user_id)
       )
@@ -125,6 +127,13 @@ abstract final class Stage097MentionRecipientHistory {
       await executor.execute('''
         ALTER TABLE $stage097MentionRecipientHistoryTable
         ADD COLUMN associated_source_event_id TEXT
+      ''');
+    }
+    if (!columns.any((row) => row['name'] == 'associated_source_event_checked')) {
+      await executor.execute('''
+        ALTER TABLE $stage097MentionRecipientHistoryTable
+        ADD COLUMN associated_source_event_checked INTEGER NOT NULL DEFAULT 0
+          CHECK (associated_source_event_checked IN (0, 1))
       ''');
     }
   }
@@ -144,7 +153,7 @@ abstract final class Stage097MentionRecipientHistory {
         'visibility_scope_id',
         'recipient_user_id',
       ],
-      where: 'associated_source_event_id IS NULL',
+      where: 'associated_source_event_checked = 0',
       orderBy: 'workspace_id, content_kind, content_id, recipient_user_id',
       limit: 1000,
     );
@@ -204,21 +213,27 @@ abstract final class Stage097MentionRecipientHistory {
                   ORDER BY n.created_at_utc DESC LIMIT 257
                 ''', [contentId, workspaceId, recipientId])
               : const <Map<String, Object?>>[];
-      if (notifications.isEmpty || notifications.length > 256) continue;
-      final latestAt = notifications.first['created_at_utc'];
-      if (latestAt is! String) continue;
-      final latest = notifications
-          .where((candidate) => candidate['created_at_utc'] == latestAt)
-          .toList(growable: false);
-      if (latest.length != 1 || latest.single['deduplication_key'] is! String) {
-        continue;
+      String? associatedEventId;
+      if (notifications.isNotEmpty && notifications.length <= 256) {
+        final latestAt = notifications.first['created_at_utc'];
+        if (latestAt is String) {
+          final latest = notifications
+              .where((candidate) => candidate['created_at_utc'] == latestAt)
+              .toList(growable: false);
+          if (latest.length == 1 && latest.single['deduplication_key'] is String) {
+            associatedEventId = latest.single['deduplication_key']! as String;
+          }
+        }
       }
       await executor.update(
         stage097MentionRecipientHistoryTable,
-        {'associated_source_event_id': latest.single['deduplication_key']},
+        {
+          'associated_source_event_id': associatedEventId,
+          'associated_source_event_checked': 1,
+        },
         where: '''workspace_id = ? AND content_kind = ? AND content_id = ?
           AND visibility_scope_id = ? AND recipient_user_id = ?
-          AND associated_source_event_id IS NULL''',
+          AND associated_source_event_checked = 0''',
         whereArgs: [workspaceId, contentKind, contentId, scopeId, recipientId],
       );
     }
@@ -334,6 +349,7 @@ class Stage097LocalMentionDelivery {
         'associated_source_event_id': newRecipients.contains(recipient)
             ? sourceEventId
             : oldEventByRecipient[recipient],
+        'associated_source_event_checked': 1,
       });
     }
     final eligibleRecipients = <String>{};
@@ -391,6 +407,7 @@ class Stage097LocalMentionDelivery {
         'associated_source_event_id': newRecipients.contains(recipient)
             ? sourceEventId
             : oldEventByRecipient[recipient],
+        'associated_source_event_checked': 1,
       });
     }
   }
