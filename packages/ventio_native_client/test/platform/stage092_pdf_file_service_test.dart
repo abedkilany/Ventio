@@ -166,6 +166,19 @@ void main() {
     expect(await destination.exists(), isFalse);
   });
 
+  test('rejects parent traversal before creating a staging file', () async {
+    final destination = File('${directory.path}/../receipt.pdf');
+    final service = Stage092PdfFileService(
+      publisher: (_, _) async => fail('publisher must not run'),
+    );
+
+    await expectLater(
+      service.publish(pdfBytes: _pdfBytes(), destination: destination),
+      throwsFormatException,
+    );
+    expect(directory.listSync(), isEmpty);
+  });
+
   test('rejects a PDF header without a trailer before publication', () async {
     final destination = File('${directory.path}/incomplete.pdf');
     final service = Stage092PdfFileService(

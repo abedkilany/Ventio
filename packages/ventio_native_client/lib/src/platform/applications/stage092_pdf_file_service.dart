@@ -61,15 +61,7 @@ class Stage092PdfFileService {
   }) async {
     final validatedBytes = Uint8List.fromList(pdfBytes);
     _validatePdf(validatedBytes);
-    final targetPath = p.absolute(destination.path);
-    if (p.extension(targetPath).toLowerCase() != '.pdf') {
-      throw const FormatException('PDF destination must use the .pdf extension.');
-    }
-    final parentPath = p.dirname(targetPath);
-    if (await FileSystemEntity.type(parentPath, followLinks: false) !=
-        FileSystemEntityType.directory) {
-      throw FileSystemException('PDF destination folder is unavailable.', parentPath);
-    }
+    final targetPath = await _validateSafeDestination(destination);
     if (await FileSystemEntity.type(targetPath, followLinks: false) !=
         FileSystemEntityType.notFound) {
       throw const Stage092PdfDestinationExists();
@@ -131,6 +123,7 @@ class Stage092PdfFileService {
 
       // Authorization is checked after staging and immediately before the
       // atomic no-replace publication boundary.
+      await _validateSafeDestination(destination);
       await authorizeBeforePublish?.call();
       try {
         await (publisher ?? _platformPublisher).call(stagedFile, File(targetPath));
@@ -205,6 +198,27 @@ class Stage092PdfFileService {
       if (matches) return start;
     }
     return -1;
+  }
+
+  static Future<String> _validateSafeDestination(File destination) async {
+    if (p.split(destination.path).contains('..')) {
+      throw const FormatException('PDF destination cannot traverse parent folders.');
+    }
+    final targetPath = p.absolute(destination.path);
+    if (p.extension(targetPath).toLowerCase() != '.pdf') {
+      throw const FormatException('PDF destination must use the .pdf extension.');
+    }
+    final parentPath = p.dirname(targetPath);
+    if (await FileSystemEntity.type(parentPath, followLinks: false) !=
+        FileSystemEntityType.directory) {
+      throw FileSystemException('PDF destination folder is unavailable.', parentPath);
+    }
+    final canonicalParent = await Directory(parentPath).resolveSymbolicLinks();
+    if (p.normalize(p.absolute(canonicalParent)) !=
+        p.normalize(p.absolute(parentPath))) {
+      throw const FormatException('PDF destination folders cannot contain links.');
+    }
+    return targetPath;
   }
 
   static String _temporaryPath(String targetPath) {
