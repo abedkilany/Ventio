@@ -1,0 +1,1339 @@
+diff --git a/packages/ventio_native_client/lib/src/records/local_record_field_permissions_repository.dart b/packages/ventio_native_client/lib/src/records/local_record_field_permissions_repository.dart
+index cbf86fdb..78cc0fd2 100644
+--- a/packages/ventio_native_client/lib/src/records/local_record_field_permissions_repository.dart
++++ b/packages/ventio_native_client/lib/src/records/local_record_field_permissions_repository.dart
+@@ -47,6 +47,36 @@ final class LocalRecordFieldPermissionsRepository
+   final LocalIdentityRepository _identity;
+   final LocalSchemaRepository _schema;
+ 
++  // D016-R1 only: set by the isolated targeted profile test, then reset.
++  static void Function(String phase, int elapsedMicros)? profileObserver;
++
++  static Future<T> _profile<T>(
++    String phase,
++    Future<T> Function() operation,
++  ) async {
++    final observer = profileObserver;
++    if (observer == null) return operation();
++    final watch = Stopwatch()..start();
++    try {
++      return await operation();
++    } finally {
++      watch.stop();
++      observer(phase, watch.elapsedMicroseconds);
++    }
++  }
++
++  static T _profileSync<T>(String phase, T Function() operation) {
++    final observer = profileObserver;
++    if (observer == null) return operation();
++    final watch = Stopwatch()..start();
++    try {
++      return operation();
++    } finally {
++      watch.stop();
++      observer(phase, watch.elapsedMicroseconds);
++    }
++  }
++
+   Future<void> setPolicy({
+     required String roleId,
+     required String moduleId,
+@@ -76,19 +106,15 @@ final class LocalRecordFieldPermissionsRepository
+       if (!_isCanonicalFieldPath(definition, fieldPath)) {
+         throw _invalidPolicy();
+       }
+-      await transaction.insert(
+-        localRecordFieldPoliciesTableName,
+-        {
+-          'workspace_id': session.workspaceId,
+-          'role_id': roleId,
+-          'module_id': moduleId,
+-          'doctype_name': docTypeName,
+-          'field_path': fieldPath,
+-          'operation': operation,
+-          'effect': effect,
+-        },
+-        conflictAlgorithm: ConflictAlgorithm.replace,
+-      );
++      await transaction.insert(localRecordFieldPoliciesTableName, {
++        'workspace_id': session.workspaceId,
++        'role_id': roleId,
++        'module_id': moduleId,
++        'doctype_name': docTypeName,
++        'field_path': fieldPath,
++        'operation': operation,
++        'effect': effect,
++      }, conflictAlgorithm: ConflictAlgorithm.replace);
+     });
+   }
+ 
+@@ -186,63 +212,91 @@ final class LocalRecordFieldPermissionsRepository
+     required String fieldPath,
+     required String operation,
+   }) async {
+-    final session = _identity.authenticatedLocalSession;
++    final session = _profileSync(
++      'field.session_lookup',
++      () => _identity.authenticatedLocalSession,
++    );
+     if (session == null) return false;
+-    final workspaceRows = await executor.query(
+-      localWorkspaceTableName,
+-      columns: const ['owner_user_id'],
+-      where: 'workspace_id = ? AND singleton = 1',
+-      whereArgs: [session.workspaceId],
+-      limit: 1,
++    final workspaceRows = await _profile(
++      'field.workspace_query',
++      () => executor.query(
++        localWorkspaceTableName,
++        columns: const ['owner_user_id'],
++        where: 'workspace_id = ? AND singleton = 1',
++        whereArgs: [session.workspaceId],
++        limit: 1,
++      ),
+     );
+     if (workspaceRows.isEmpty) return false;
+     try {
+-      final definition = DocTypeDefinition.fromJson(
+-        await _schema.loadActiveDocType(executor, moduleId, docTypeName),
++      final schemaWatch = profileObserver == null
++          ? null
++          : (Stopwatch()..start());
++      final activeDocType = await _schema.loadActiveDocType(
++        executor,
++        moduleId,
++        docTypeName,
+       );
++      if (schemaWatch != null) {
++        schemaWatch.stop();
++        profileObserver?.call(
++          'field.schema_load',
++          schemaWatch.elapsedMicroseconds,
++        );
++      }
++      final definition = DocTypeDefinition.fromJson(activeDocType);
+       if (!_isCanonicalFieldPath(definition, fieldPath)) return false;
+     } on Object {
+       return false;
+     }
+     if (workspaceRows.single['owner_user_id'] == session.userId) return true;
+ 
+-    final assignments = await executor.query(
+-      localRoleAssignmentsTableName,
+-      columns: const ['role_id'],
+-      where: 'workspace_id = ? AND user_id = ?',
+-      whereArgs: [session.workspaceId, session.userId],
++    final assignments = await _profile(
++      'field.role_assignment_query',
++      () => executor.query(
++        localRoleAssignmentsTableName,
++        columns: const ['role_id'],
++        where: 'workspace_id = ? AND user_id = ?',
++        whereArgs: [session.workspaceId, session.userId],
++      ),
+     );
+     final roleIds = assignments
+         .map((row) => row['role_id'])
+         .whereType<String>()
+         .toSet();
+     if (roleIds.isEmpty) return false;
+-    final rows = await executor.query(
+-      localRecordFieldPoliciesTableName,
+-      columns: const ['role_id', 'effect'],
+-      where: '''workspace_id = ? AND module_id = ? AND doctype_name = ?
++    final rows = await _profile(
++      'field.policy_metadata_query',
++      () => executor.query(
++        localRecordFieldPoliciesTableName,
++        columns: const ['role_id', 'effect'],
++        where: '''workspace_id = ? AND module_id = ? AND doctype_name = ?
+         AND field_path = ? AND operation = ?''',
+-      whereArgs: [
+-        session.workspaceId,
+-        moduleId,
+-        docTypeName,
+-        fieldPath,
+-        operation,
+-      ],
++        whereArgs: [
++          session.workspaceId,
++          moduleId,
++          docTypeName,
++          fieldPath,
++          operation,
++        ],
++      ),
+     );
+-    var allowed = false;
+-    for (final row in rows) {
+-      final roleId = row['role_id'];
+-      if (roleId is! String || !roleIds.contains(roleId)) continue;
+-      final effect = row['effect'];
+-      if (effect == 'DENY') return false;
+-      if (effect == 'ALLOW') {
+-        allowed = true;
+-      } else {
+-        // Corrupt or unsupported declarations fail closed.
+-        return false;
++    final allowed = _profileSync('field.policy_evaluate', () {
++      var allowed = false;
++      for (final row in rows) {
++        final roleId = row['role_id'];
++        if (roleId is! String || !roleIds.contains(roleId)) continue;
++        final effect = row['effect'];
++        if (effect == 'DENY') return false;
++        if (effect == 'ALLOW') {
++          allowed = true;
++        } else {
++          // Corrupt or unsupported declarations fail closed.
++          return false;
++        }
+       }
+-    }
++      return allowed;
++    });
+     return allowed;
+   }
+ 
+@@ -257,8 +311,10 @@ final class LocalRecordFieldPermissionsRepository
+     required String fieldPath,
+     required String operation,
+   }) async {
+-    if (!operations.contains(operation) || userId.trim().isEmpty ||
+-        userId.length > 256) return false;
++    if (!operations.contains(operation) ||
++        userId.trim().isEmpty ||
++        userId.length > 256)
++      return false;
+     final workspace = await executor.query(
+       localWorkspaceTableName,
+       columns: const ['owner_user_id'],
+@@ -285,16 +341,22 @@ final class LocalRecordFieldPermissionsRepository
+       return false;
+     }
+     if (workspace.single['owner_user_id'] == userId) return true;
+-    final assignments = await executor.rawQuery('''
++    final assignments = await executor.rawQuery(
++      '''
+       SELECT a.role_id FROM $localRoleAssignmentsTableName a
+       JOIN $localRolesTableName r
+         ON r.workspace_id = a.workspace_id AND r.role_id = a.role_id
+       WHERE a.workspace_id = ? AND a.user_id = ?
+         AND r.role_kind IN ('MEMBER', 'CUSTOM')
+       ORDER BY a.role_id ASC LIMIT 65
+-    ''', [workspaceId, userId]);
++    ''',
++      [workspaceId, userId],
++    );
+     if (assignments.isEmpty || assignments.length > 64) return false;
+-    final roleIds = assignments.map((row) => row['role_id']).whereType<String>().toSet();
++    final roleIds = assignments
++        .map((row) => row['role_id'])
++        .whereType<String>()
++        .toSet();
+     if (roleIds.length != assignments.length) return false;
+     final rows = await executor.query(
+       localRecordFieldPoliciesTableName,
+diff --git a/packages/ventio_native_client/lib/src/records/local_record_permissions_repository.dart b/packages/ventio_native_client/lib/src/records/local_record_permissions_repository.dart
+index 16ba5095..fd3a8b16 100644
+--- a/packages/ventio_native_client/lib/src/records/local_record_permissions_repository.dart
++++ b/packages/ventio_native_client/lib/src/records/local_record_permissions_repository.dart
+@@ -31,6 +31,36 @@ class LocalRecordPermissionsRepository {
+   final LocalOperationAuthorizationPort _identity;
+   final LocalSchemaReadPort _schema;
+ 
++  // D016-R1 only: set by the isolated targeted profile test, then reset.
++  static void Function(String phase, int elapsedMicros)? profileObserver;
++
++  static Future<T> _profile<T>(
++    String phase,
++    Future<T> Function() operation,
++  ) async {
++    final observer = profileObserver;
++    if (observer == null) return operation();
++    final watch = Stopwatch()..start();
++    try {
++      return await operation();
++    } finally {
++      watch.stop();
++      observer(phase, watch.elapsedMicroseconds);
++    }
++  }
++
++  static T _profileSync<T>(String phase, T Function() operation) {
++    final observer = profileObserver;
++    if (observer == null) return operation();
++    final watch = Stopwatch()..start();
++    try {
++      return operation();
++    } finally {
++      watch.stop();
++      observer(phase, watch.elapsedMicroseconds);
++    }
++  }
++
+   /// Owner-managed. Role IDs are validated against this workspace and are
+   /// never accepted from package/application imports.
+   Future<void> setPolicy({
+@@ -170,23 +200,32 @@ class LocalRecordPermissionsRepository {
+     required Set<String> unknownFields,
+   }) async {
+     if (!operations.contains(operation)) throw _denied();
+-    final session = _identity.authenticatedLocalSession;
++    final session = _profileSync(
++      'row.session_lookup',
++      () => _identity.authenticatedLocalSession,
++    );
+     if (session == null) throw _denied();
+-    final workspaceRows = await executor.query(
+-      localWorkspaceTableName,
+-      columns: const ['owner_user_id'],
+-      where: 'workspace_id = ? AND singleton = 1',
+-      whereArgs: [session.workspaceId],
+-      limit: 1,
++    final workspaceRows = await _profile(
++      'row.workspace_query',
++      () => executor.query(
++        localWorkspaceTableName,
++        columns: const ['owner_user_id'],
++        where: 'workspace_id = ? AND singleton = 1',
++        whereArgs: [session.workspaceId],
++        limit: 1,
++      ),
+     );
+     if (workspaceRows.isEmpty) throw _denied();
+     if (workspaceRows.single['owner_user_id'] == session.userId) return true;
+ 
+-    final assignments = await executor.query(
+-      localRoleAssignmentsTableName,
+-      columns: const ['role_id'],
+-      where: 'workspace_id = ? AND user_id = ?',
+-      whereArgs: [session.workspaceId, session.userId],
++    final assignments = await _profile(
++      'row.role_assignment_query',
++      () => executor.query(
++        localRoleAssignmentsTableName,
++        columns: const ['role_id'],
++        where: 'workspace_id = ? AND user_id = ?',
++        whereArgs: [session.workspaceId, session.userId],
++      ),
+     );
+     if (assignments.isEmpty) return false;
+     final roleIds = assignments
+@@ -194,16 +233,24 @@ class LocalRecordPermissionsRepository {
+         .whereType<String>()
+         .toSet();
+     if (roleIds.isEmpty) return false;
+-    final policies = await executor.query(
+-      localRecordPoliciesTableName,
+-      columns: const ['role_id', 'policy_json'],
+-      where: '''workspace_id = ? AND module_id = ? AND doctype_name = ?
++    final policies = await _profile(
++      'row.policy_metadata_query',
++      () => executor.query(
++        localRecordPoliciesTableName,
++        columns: const ['role_id', 'policy_json'],
++        where: '''workspace_id = ? AND module_id = ? AND doctype_name = ?
+         AND operation = ?''',
+-      whereArgs: [session.workspaceId, moduleId, docTypeName, operation],
++        whereArgs: [session.workspaceId, moduleId, docTypeName, operation],
++      ),
+     );
++    final schemaWatch = profileObserver == null ? null : (Stopwatch()..start());
+     final definition = DocTypeDefinition.fromJson(
+       await _schema.loadActiveDocType(executor, moduleId, docTypeName),
+     );
++    if (schemaWatch != null) {
++      schemaWatch.stop();
++      profileObserver?.call('row.schema_load', schemaWatch.elapsedMicroseconds);
++    }
+     final fields = {for (final field in definition.fields) field.name: field};
+     if (unknownFields.any(
+       (name) =>
+@@ -213,37 +260,46 @@ class LocalRecordPermissionsRepository {
+     )) {
+       throw _denied();
+     }
+-    var allowed = false;
+-    for (final row in policies) {
+-      final roleId = row['role_id'];
+-      if (roleId is! String || !roleIds.contains(roleId)) continue;
+-      try {
+-        final policy = _decodePolicy(row['policy_json'], definition);
+-        final decision = unknownFields.isEmpty
+-            ? (_evaluate(policy.predicate, values, session.userId, roleIds, definition)
+-                  ? _RowPolicyTruth.trueValue
+-                  : _RowPolicyTruth.falseValue)
+-            : _evaluateWithUnknownFields(
+-                policy.predicate,
+-                values,
+-                unknownFields,
+-                session.userId,
+-                roleIds,
+-                definition,
+-              );
+-        if (policy.effect == 'DENY') {
+-          if (decision != _RowPolicyTruth.falseValue) throw _denied();
+-        } else if (policy.effect == 'ALLOW') {
+-          if (decision == _RowPolicyTruth.trueValue) allowed = true;
+-        } else {
++    final allowed = _profileSync('row.policy_evaluate', () {
++      var allowed = false;
++      for (final row in policies) {
++        final roleId = row['role_id'];
++        if (roleId is! String || !roleIds.contains(roleId)) continue;
++        try {
++          final policy = _decodePolicy(row['policy_json'], definition);
++          final decision = unknownFields.isEmpty
++              ? (_evaluate(
++                      policy.predicate,
++                      values,
++                      session.userId,
++                      roleIds,
++                      definition,
++                    )
++                    ? _RowPolicyTruth.trueValue
++                    : _RowPolicyTruth.falseValue)
++              : _evaluateWithUnknownFields(
++                  policy.predicate,
++                  values,
++                  unknownFields,
++                  session.userId,
++                  roleIds,
++                  definition,
++                );
++          if (policy.effect == 'DENY') {
++            if (decision != _RowPolicyTruth.falseValue) throw _denied();
++          } else if (policy.effect == 'ALLOW') {
++            if (decision == _RowPolicyTruth.trueValue) allowed = true;
++          } else {
++            throw _denied();
++          }
++        } on ExtensionStoreException {
++          // Runtime policy corruption and unsupported versions are a generic
++          // denial so a direct identifier cannot distinguish hidden rows.
+           throw _denied();
+         }
+-      } on ExtensionStoreException {
+-        // Runtime policy corruption and unsupported versions are a generic
+-        // denial so a direct identifier cannot distinguish hidden rows.
+-        throw _denied();
+       }
+-    }
++      return allowed;
++    });
+     return allowed;
+   }
+ 
+@@ -259,8 +315,10 @@ class LocalRecordPermissionsRepository {
+     required String operation,
+     required Map<String, dynamic> values,
+   }) async {
+-    if (!operations.contains(operation) || userId.trim().isEmpty ||
+-        userId.length > 256) return false;
++    if (!operations.contains(operation) ||
++        userId.trim().isEmpty ||
++        userId.length > 256)
++      return false;
+     final workspace = await executor.query(
+       localWorkspaceTableName,
+       columns: const ['owner_user_id'],
+@@ -279,14 +337,17 @@ class LocalRecordPermissionsRepository {
+       return false;
+     }
+     if (workspace.single['owner_user_id'] == userId) return true;
+-    final assignmentRows = await executor.rawQuery('''
++    final assignmentRows = await executor.rawQuery(
++      '''
+       SELECT a.role_id FROM $localRoleAssignmentsTableName a
+       JOIN $localRolesTableName r
+         ON r.workspace_id = a.workspace_id AND r.role_id = a.role_id
+       WHERE a.workspace_id = ? AND a.user_id = ?
+         AND r.role_kind IN ('MEMBER', 'CUSTOM')
+       ORDER BY a.role_id ASC LIMIT 65
+-    ''', [workspaceId, userId]);
++    ''',
++      [workspaceId, userId],
++    );
+     if (assignmentRows.isEmpty || assignmentRows.length > 64) return false;
+     final roleIds = assignmentRows
+         .map((row) => row['role_id'])
+@@ -308,16 +369,14 @@ class LocalRecordPermissionsRepository {
+     if (policies.length > 256) return false;
+     var allowed = false;
+     for (final row in policies) {
+-      if (row['role_id'] is! String || !roleIds.contains(row['role_id'])) continue;
++      if (row['role_id'] is! String || !roleIds.contains(row['role_id']))
++        continue;
+       try {
+         final policy = _decodePolicy(row['policy_json'], definition);
+-        final decision = _evaluate(
+-          policy.predicate,
+-          values,
+-          userId,
+-          roleIds,
+-          definition,
+-        ) ? _RowPolicyTruth.trueValue : _RowPolicyTruth.falseValue;
++        final decision =
++            _evaluate(policy.predicate, values, userId, roleIds, definition)
++            ? _RowPolicyTruth.trueValue
++            : _RowPolicyTruth.falseValue;
+         if (policy.effect == 'DENY') {
+           if (decision != _RowPolicyTruth.falseValue) throw _denied();
+         } else if (policy.effect == 'ALLOW') {
+diff --git a/packages/ventio_native_client/test/records/stage101_permission_memory_profile_test.dart b/packages/ventio_native_client/test/records/stage101_permission_memory_profile_test.dart
+index 1bd4cd84..b3f3e5d7 100644
+--- a/packages/ventio_native_client/test/records/stage101_permission_memory_profile_test.dart
++++ b/packages/ventio_native_client/test/records/stage101_permission_memory_profile_test.dart
+@@ -9,6 +9,7 @@ import 'package:ventio_native_client/src/application_manager/local_extension_sto
+ import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
+ import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
+ import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
++import 'package:ventio_native_client/src/records/local_record_permissions_repository.dart';
+ import 'package:ventio_native_client/src/schema/local_schema_repository.dart';
+ import 'package:ventio_native_client/src/records/stage098_local_record_sharing.dart';
+ 
+@@ -163,6 +164,8 @@ void main() {
+   });
+ 
+   tearDown(() async {
++    LocalRecordPermissionsRepository.profileObserver = null;
++    LocalRecordFieldPermissionsRepository.profileObserver = null;
+     await memberStore?.close();
+     policyIdentity?.signOutLocalOwner();
+     await policyTransactions?.close();
+@@ -170,413 +173,470 @@ void main() {
+     await directory.delete(recursive: true);
+   });
+ 
+-  test(
+-    'profiles canonical row and field authorization with RSS samples',
+-    () async {
+-      final user = await store.createLocalUser(
+-        username: 's101-profile-member',
+-        displayName: 'S101 Profile Member',
+-        password: _memberPassword,
++  test('profiles canonical row and field authorization with RSS samples', () async {
++    final user = await store.createLocalUser(
++      username: 's101-profile-member',
++      displayName: 'S101 Profile Member',
++      password: _memberPassword,
++    );
++    final role = await store.createLocalRole(name: 'S101 Profile Reader');
++    await store.assignLocalRole(userId: user.userId, roleId: role.roleId);
++    for (final permission in [
++      'platform.records.read',
++      'platform.extensions.read',
++    ]) {
++      await store.setLocalRolePermission(
++        roleId: role.roleId,
++        permission: permission,
++        effect: LocalPermissionEffect.allow,
+       );
+-      final role = await store.createLocalRole(name: 'S101 Profile Reader');
+-      await store.assignLocalRole(userId: user.userId, roleId: role.roleId);
+-      for (final permission in [
+-        'platform.records.read',
+-        'platform.extensions.read',
+-      ]) {
+-        await store.setLocalRolePermission(
+-          roleId: role.roleId,
+-          permission: permission,
+-          effect: LocalPermissionEffect.allow,
+-        );
+-      }
+-      for (final fieldPath in [
+-        'name',
+-        'visibility',
+-        'contacts',
+-        'contacts.publicLabel',
+-        'secret',
+-      ]) {
+-        await fieldPolicies!.setPolicy(
+-          roleId: role.roleId,
+-          moduleId: _moduleId,
+-          docTypeName: 'Asset',
+-          fieldPath: fieldPath,
+-          operation: 'read',
+-          effect: 'ALLOW',
+-        );
+-      }
+-      await store.setLocalRecordPolicy(
++    }
++    for (final fieldPath in [
++      'name',
++      'visibility',
++      'contacts',
++      'contacts.publicLabel',
++      'secret',
++    ]) {
++      await fieldPolicies!.setPolicy(
+         roleId: role.roleId,
+         moduleId: _moduleId,
+         docTypeName: 'Asset',
++        fieldPath: fieldPath,
+         operation: 'read',
+         effect: 'ALLOW',
+-        predicate: const {'op': 'true'},
+       );
+-      final denyRole = await store.createLocalRole(name: 'S101 Row Denials');
+-      await store.assignLocalRole(userId: user.userId, roleId: denyRole.roleId);
+-      await store.setLocalRecordPolicy(
+-        roleId: denyRole.roleId,
++    }
++    await store.setLocalRecordPolicy(
++      roleId: role.roleId,
++      moduleId: _moduleId,
++      docTypeName: 'Asset',
++      operation: 'read',
++      effect: 'ALLOW',
++      predicate: const {'op': 'true'},
++    );
++    final denyRole = await store.createLocalRole(name: 'S101 Row Denials');
++    await store.assignLocalRole(userId: user.userId, roleId: denyRole.roleId);
++    await store.setLocalRecordPolicy(
++      roleId: denyRole.roleId,
++      moduleId: _moduleId,
++      docTypeName: 'Asset',
++      operation: 'read',
++      effect: 'DENY',
++      predicate: const {
++        'op': 'eq',
++        'field': 'visibility',
++        'value': 'restricted',
++      },
++    );
++    final shareUser = await store.createLocalUser(
++      username: 's101-share-member',
++      displayName: 'S101 Share Member',
++      password: 'S101-Share-Member-Password-2026!',
++    );
++    final shareRole = await store.createLocalRole(name: 'S101 Shared Reader');
++    await store.assignLocalRole(
++      userId: shareUser.userId,
++      roleId: shareRole.roleId,
++    );
++    for (final permission in [
++      'platform.records.read',
++      'platform.extensions.read',
++    ]) {
++      await store.setLocalRolePermission(
++        roleId: shareRole.roleId,
++        permission: permission,
++        effect: LocalPermissionEffect.allow,
++      );
++    }
++    for (final fieldPath in [
++      'name',
++      'visibility',
++      'contacts',
++      'contacts.publicLabel',
++    ]) {
++      await fieldPolicies!.setPolicy(
++        roleId: shareRole.roleId,
+         moduleId: _moduleId,
+         docTypeName: 'Asset',
++        fieldPath: fieldPath,
+         operation: 'read',
+-        effect: 'DENY',
+-        predicate: const {
+-          'op': 'eq',
+-          'field': 'visibility',
+-          'value': 'restricted',
+-        },
+-      );
+-      final shareUser = await store.createLocalUser(
+-        username: 's101-share-member',
+-        displayName: 'S101 Share Member',
+-        password: 'S101-Share-Member-Password-2026!',
+-      );
+-      final shareRole = await store.createLocalRole(name: 'S101 Shared Reader');
+-      await store.assignLocalRole(
+-        userId: shareUser.userId,
+-        roleId: shareRole.roleId,
++        effect: 'ALLOW',
+       );
+-      for (final permission in [
+-        'platform.records.read',
+-        'platform.extensions.read',
+-      ]) {
+-        await store.setLocalRolePermission(
+-          roleId: shareRole.roleId,
+-          permission: permission,
+-          effect: LocalPermissionEffect.allow,
+-        );
+-      }
+-      for (final fieldPath in [
+-        'name',
+-        'visibility',
+-        'contacts',
+-        'contacts.publicLabel',
+-      ]) {
+-        await fieldPolicies!.setPolicy(
+-          roleId: shareRole.roleId,
+-          moduleId: _moduleId,
+-          docTypeName: 'Asset',
+-          fieldPath: fieldPath,
+-          operation: 'read',
+-          effect: 'ALLOW',
+-        );
+-      }
++    }
+ 
+-      for (var i = 0; i < 120; i++) {
+-        await store.createRecord(
+-          moduleId: _moduleId,
+-          docTypeName: 'Asset',
+-          scope: _scope,
+-          recordId: 's101-asset-${i.toString().padLeft(3, '0')}',
+-          values: {
+-            'name': 'profile-record-${i.toString().padLeft(3, '0')}',
+-            'visibility': i % 4 == 0 ? 'restricted' : 'normal',
+-            'secret': 'synthetic-secret-$i',
+-            'contacts': [
+-              {'publicLabel': 'visible-$i', 'privateLabel': 'private-$i'},
+-            ],
+-          },
+-        );
+-      }
++    for (var i = 0; i < 120; i++) {
+       await store.createRecord(
+         moduleId: _moduleId,
+         docTypeName: 'Asset',
+-        scope: _outsideScope,
+-        recordId: 's101-out-of-scope',
+-        values: const {
+-          'name': 'profile-record-out-of-scope',
+-          'visibility': 'normal',
+-          'secret': 'synthetic-out-of-scope-secret',
++        scope: _scope,
++        recordId: 's101-asset-${i.toString().padLeft(3, '0')}',
++        values: {
++          'name': 'profile-record-${i.toString().padLeft(3, '0')}',
++          'visibility': i % 4 == 0 ? 'restricted' : 'normal',
++          'secret': 'synthetic-secret-$i',
+           'contacts': [
+-            {'publicLabel': 'outside', 'privateLabel': 'outside-private'},
++            {'publicLabel': 'visible-$i', 'privateLabel': 'private-$i'},
+           ],
+         },
+       );
+-      final workspaceId = store.authenticatedLocalSession!.workspaceId;
+-      final sharedGrantIds = <String, String>{};
+-      for (final recordId in ['s101-asset-001', 's101-asset-002']) {
+-        final grant = await store.recordSharing.createGrant(
+-          target: LocalRecordSharingTarget(
+-            workspaceId: workspaceId,
+-            moduleId: _moduleId,
+-            docTypeName: 'Asset',
+-            recordId: recordId,
+-            scope: _scope,
+-          ),
+-          recipientUserId: shareUser.userId,
+-          access: LocalRecordShareAccess.read,
+-        );
+-        sharedGrantIds[recordId] = grant.grantId;
+-      }
+-
+-      memberStore = await LocalExtensionStore.open(
+-        factory: databaseFactoryFfi,
+-        path: '${directory.path}${Platform.pathSeparator}profile.sqlite3',
+-        enforceLocalIdentity: true,
+-        singleInstance: false,
+-        clock: () => DateTime.utc(2026, 12, 7, 12),
+-      );
+-      await memberStore!.internalAuthenticateLocalUser(
+-        username: 's101-profile-member',
+-        password: _memberPassword,
+-      );
+-
+-      final latenciesMicros = <int>[];
+-      final rssSamples = <Map<String, int>>[];
+-      final resultSignatures = <String>{};
+-      for (var i = 0; i < 12; i++) {
+-        await memberStore!.listRecords(
+-          moduleId: _moduleId,
+-          docTypeName: 'Asset',
+-          scope: _scope,
+-          search: 'profile-record',
+-          filterField: 'visibility',
+-          filterContains: 'normal',
+-          sortField: 'name',
+-          ascending: true,
+-          limit: 120,
+-        );
+-      }
+-      final queryCount = 60;
+-      final rssBefore = _linuxMemorySnapshot();
+-      for (var i = 0; i < queryCount; i++) {
+-        final watch = Stopwatch()..start();
+-        final rows = await memberStore!.listRecords(
++    }
++    await store.createRecord(
++      moduleId: _moduleId,
++      docTypeName: 'Asset',
++      scope: _outsideScope,
++      recordId: 's101-out-of-scope',
++      values: const {
++        'name': 'profile-record-out-of-scope',
++        'visibility': 'normal',
++        'secret': 'synthetic-out-of-scope-secret',
++        'contacts': [
++          {'publicLabel': 'outside', 'privateLabel': 'outside-private'},
++        ],
++      },
++    );
++    final workspaceId = store.authenticatedLocalSession!.workspaceId;
++    final sharedGrantIds = <String, String>{};
++    for (final recordId in ['s101-asset-001', 's101-asset-002']) {
++      final grant = await store.recordSharing.createGrant(
++        target: LocalRecordSharingTarget(
++          workspaceId: workspaceId,
+           moduleId: _moduleId,
+           docTypeName: 'Asset',
++          recordId: recordId,
+           scope: _scope,
+-          search: 'profile-record',
+-          filterField: 'visibility',
+-          filterContains: 'normal',
+-          sortField: 'name',
+-          ascending: true,
+-          limit: 120,
+-        );
+-        watch.stop();
+-        latenciesMicros.add(watch.elapsedMicroseconds);
+-        expect(rows, hasLength(90));
+-        expect(
+-          rows.every((row) => row.values['visibility'] == 'normal'),
+-          isTrue,
+-        );
+-        expect(rows.every((row) => row.values.containsKey('secret')), isTrue);
+-        final firstContact = rows.first.values['contacts']! as List;
+-        expect((firstContact.single as Map).containsKey('publicLabel'), isTrue);
+-        expect(
+-          (firstContact.single as Map).containsKey('privateLabel'),
+-          isFalse,
+-        );
+-        resultSignatures.add(
+-          sha256
+-              .convert(
+-                utf8.encode(
+-                  jsonEncode(
+-                    rows.map((row) => [row.recordId, row.values]).toList(),
+-                  ),
+-                ),
+-              )
+-              .toString(),
+-        );
+-        if ((i + 1) % 10 == 0) rssSamples.add(_linuxMemorySnapshot());
+-      }
+-      final rssAfter = _linuxMemorySnapshot();
+-      expect(resultSignatures, hasLength(1));
+-
+-      // A live role-permission revocation is observed without replacing the
+-      // authenticated session; the secret field is redacted while its public
+-      // child label stays visible.
+-      await fieldPolicies!.removePolicy(
+-        roleId: role.roleId,
+-        moduleId: _moduleId,
+-        docTypeName: 'Asset',
+-        fieldPath: 'secret',
+-        operation: 'read',
+-      );
+-      final revoked = await memberStore!.listRecords(
+-        moduleId: _moduleId,
+-        docTypeName: 'Asset',
+-        scope: _scope,
+-        limit: 120,
+-      );
+-      expect(revoked, hasLength(90));
+-      expect(revoked.every((row) => !row.values.containsKey('secret')), isTrue);
+-      expect(
+-        revoked.every((row) => row.values.containsKey('contacts')),
+-        isTrue,
+-      );
+-      expect(
+-        ((revoked.first.values['contacts']! as List).single as Map).containsKey(
+-          'publicLabel',
+-        ),
+-        isTrue,
+-      );
+-      expect(
+-        ((revoked.first.values['contacts']! as List).single as Map).containsKey(
+-          'privateLabel',
+         ),
+-        isFalse,
++        recipientUserId: shareUser.userId,
++        access: LocalRecordShareAccess.read,
+       );
++      sharedGrantIds[recordId] = grant.grantId;
++    }
+ 
+-      // Change the active role's row policy in place and verify that the next
+-      // canonical query reflects it, including a denied sentinel row.
+-      await store.setLocalRecordPolicy(
+-        roleId: denyRole.roleId,
+-        moduleId: _moduleId,
+-        docTypeName: 'Asset',
+-        operation: 'read',
+-        effect: 'DENY',
+-        predicate: const {'op': 'eq', 'field': 'visibility', 'value': 'normal'},
+-      );
+-      final denyNormalRows = await memberStore!.listRecords(
++    memberStore = await LocalExtensionStore.open(
++      factory: databaseFactoryFfi,
++      path: '${directory.path}${Platform.pathSeparator}profile.sqlite3',
++      enforceLocalIdentity: true,
++      singleInstance: false,
++      clock: () => DateTime.utc(2026, 12, 7, 12),
++    );
++    await memberStore!.internalAuthenticateLocalUser(
++      username: 's101-profile-member',
++      password: _memberPassword,
++    );
++
++    final latenciesMicros = <int>[];
++    final rssSamples = <Map<String, int>>[];
++    final resultSignatures = <String>{};
++    for (var i = 0; i < 12; i++) {
++      await memberStore!.listRecords(
+         moduleId: _moduleId,
+         docTypeName: 'Asset',
+         scope: _scope,
++        search: 'profile-record',
++        filterField: 'visibility',
++        filterContains: 'normal',
++        sortField: 'name',
++        ascending: true,
+         limit: 120,
+       );
+-      expect(denyNormalRows, hasLength(30));
+-      expect(
+-        denyNormalRows.every((row) => row.values['visibility'] == 'restricted'),
+-        isTrue,
+-      );
+-
+-      // Switch this same store connection to a second session. The second role
+-      // sees only its explicitly shared rows and receives no protected values.
+-      await memberStore!.internalAuthenticateLocalUser(
+-        username: 's101-share-member',
+-        password: 'S101-Share-Member-Password-2026!',
+-      );
+-      final shareWatch = Stopwatch()..start();
+-      final sharedRows = await memberStore!.listRecords(
++    }
++    final baselineLatenciesMicros = <int>[];
++    final baselineSignatures = <String>{};
++    for (var i = 0; i < 12; i++) {
++      final watch = Stopwatch()..start();
++      final rows = await memberStore!.listRecords(
+         moduleId: _moduleId,
+         docTypeName: 'Asset',
+         scope: _scope,
++        search: 'profile-record',
++        filterField: 'visibility',
++        filterContains: 'normal',
++        sortField: 'name',
++        ascending: true,
+         limit: 120,
+       );
+-      shareWatch.stop();
+-      expect(sharedRows.map((row) => row.recordId).toSet(), {
+-        's101-asset-001',
+-        's101-asset-002',
+-      });
+-      expect(
+-        sharedRows.every((row) => !row.values.containsKey('secret')),
+-        isTrue,
+-      );
+-      expect(
+-        ((sharedRows.first.values['contacts']! as List).single as Map)
+-            .containsKey('publicLabel'),
+-        isTrue,
+-      );
+-      expect(
+-        ((sharedRows.first.values['contacts']! as List).single as Map)
+-            .containsKey('privateLabel'),
+-        isFalse,
+-      );
+-      await store.recordSharing.revokeGrant(
+-        target: LocalRecordSharingTarget(
+-          workspaceId: workspaceId,
+-          moduleId: _moduleId,
+-          docTypeName: 'Asset',
+-          recordId: 's101-asset-001',
+-          scope: _scope,
+-        ),
+-        grantId: sharedGrantIds['s101-asset-001']!,
++      watch.stop();
++      baselineLatenciesMicros.add(watch.elapsedMicroseconds);
++      baselineSignatures.add(
++        sha256
++            .convert(
++              utf8.encode(
++                jsonEncode(
++                  rows.map((row) => [row.recordId, row.values]).toList(),
++                ),
++              ),
++            )
++            .toString(),
+       );
+-      final afterShareRevocation = await memberStore!.listRecords(
++    }
++    final authPhases = <String, List<int>>{};
++    void recordAuthPhase(String phase, int elapsedMicros) {
++      authPhases.putIfAbsent(phase, () => <int>[]).add(elapsedMicros);
++    }
++
++    LocalRecordPermissionsRepository.profileObserver = recordAuthPhase;
++    LocalRecordFieldPermissionsRepository.profileObserver = recordAuthPhase;
++    final queryCount = 60;
++    final rssBefore = _linuxMemorySnapshot();
++    for (var i = 0; i < queryCount; i++) {
++      final watch = Stopwatch()..start();
++      final rows = await memberStore!.listRecords(
+         moduleId: _moduleId,
+         docTypeName: 'Asset',
+         scope: _scope,
++        search: 'profile-record',
++        filterField: 'visibility',
++        filterContains: 'normal',
++        sortField: 'name',
++        ascending: true,
+         limit: 120,
+       );
+-      expect(afterShareRevocation.map((row) => row.recordId).toList(), [
+-        's101-asset-002',
+-      ]);
+-      expect(
+-        afterShareRevocation.any((row) => row.recordId == 's101-out-of-scope'),
+-        isFalse,
++      watch.stop();
++      latenciesMicros.add(watch.elapsedMicroseconds);
++      expect(rows, hasLength(90));
++      expect(rows.every((row) => row.values['visibility'] == 'normal'), isTrue);
++      expect(rows.every((row) => row.values.containsKey('secret')), isTrue);
++      final firstContact = rows.first.values['contacts']! as List;
++      expect((firstContact.single as Map).containsKey('publicLabel'), isTrue);
++      expect((firstContact.single as Map).containsKey('privateLabel'), isFalse);
++      resultSignatures.add(
++        sha256
++            .convert(
++              utf8.encode(
++                jsonEncode(
++                  rows.map((row) => [row.recordId, row.values]).toList(),
++                ),
++              ),
++            )
++            .toString(),
+       );
++      if ((i + 1) % 10 == 0) rssSamples.add(_linuxMemorySnapshot());
++    }
++    LocalRecordPermissionsRepository.profileObserver = null;
++    LocalRecordFieldPermissionsRepository.profileObserver = null;
++    final rssAfter = _linuxMemorySnapshot();
++    expect(resultSignatures, hasLength(1));
++    expect(baselineSignatures, resultSignatures);
++    final phaseSummary = <String, Map<String, int>>{
++      for (final entry in authPhases.entries)
++        entry.key: {
++          'calls': entry.value.length,
++          'elapsedMicros': entry.value.fold<int>(
++            0,
++            (sum, value) => sum + value,
++          ),
++          'medianMicros': _percentile(entry.value, .5),
++          'p90Micros': _percentile(entry.value, .9),
++          'p95Micros': _percentile(entry.value, .95),
++        },
++    };
++    stdout.writeln(
++      'D016_R1_AUTH_PROFILE ${jsonEncode({'profileOnQueryCount': queryCount, 'profileOffQueryCount': baselineLatenciesMicros.length, 'profileOffMedianMicros': _percentile(baselineLatenciesMicros, .5), 'profileOffP90Micros': _percentile(baselineLatenciesMicros, .9), 'profileOffP95Micros': _percentile(baselineLatenciesMicros, .95), 'profileOnMedianMicros': _percentile(latenciesMicros, .5), 'profileOnP90Micros': _percentile(latenciesMicros, .9), 'profileOnP95Micros': _percentile(latenciesMicros, .95), 'profileOffFingerprint': baselineSignatures.single, 'profileOnFingerprint': resultSignatures.single, 'authPhases': phaseSummary})}',
++    );
+ 
+-      await memberStore!.internalAuthenticateLocalUser(
+-        username: 's101-profile-member',
+-        password: _memberPassword,
+-      );
+-      final switchedBackToFirstUser = await memberStore!.listRecords(
++    // A live role-permission revocation is observed without replacing the
++    // authenticated session; the secret field is redacted while its public
++    // child label stays visible.
++    await fieldPolicies!.removePolicy(
++      roleId: role.roleId,
++      moduleId: _moduleId,
++      docTypeName: 'Asset',
++      fieldPath: 'secret',
++      operation: 'read',
++    );
++    final revoked = await memberStore!.listRecords(
++      moduleId: _moduleId,
++      docTypeName: 'Asset',
++      scope: _scope,
++      limit: 120,
++    );
++    expect(revoked, hasLength(90));
++    expect(revoked.every((row) => !row.values.containsKey('secret')), isTrue);
++    expect(revoked.every((row) => row.values.containsKey('contacts')), isTrue);
++    expect(
++      ((revoked.first.values['contacts']! as List).single as Map).containsKey(
++        'publicLabel',
++      ),
++      isTrue,
++    );
++    expect(
++      ((revoked.first.values['contacts']! as List).single as Map).containsKey(
++        'privateLabel',
++      ),
++      isFalse,
++    );
++
++    // Change the active role's row policy in place and verify that the next
++    // canonical query reflects it, including a denied sentinel row.
++    await store.setLocalRecordPolicy(
++      roleId: denyRole.roleId,
++      moduleId: _moduleId,
++      docTypeName: 'Asset',
++      operation: 'read',
++      effect: 'DENY',
++      predicate: const {'op': 'eq', 'field': 'visibility', 'value': 'normal'},
++    );
++    final denyNormalRows = await memberStore!.listRecords(
++      moduleId: _moduleId,
++      docTypeName: 'Asset',
++      scope: _scope,
++      limit: 120,
++    );
++    expect(denyNormalRows, hasLength(30));
++    expect(
++      denyNormalRows.every((row) => row.values['visibility'] == 'restricted'),
++      isTrue,
++    );
++
++    // Switch this same store connection to a second session. The second role
++    // sees only its explicitly shared rows and receives no protected values.
++    await memberStore!.internalAuthenticateLocalUser(
++      username: 's101-share-member',
++      password: 'S101-Share-Member-Password-2026!',
++    );
++    final shareAuthPhases = <String, List<int>>{};
++    void recordShareAuthPhase(String phase, int elapsedMicros) {
++      shareAuthPhases.putIfAbsent(phase, () => <int>[]).add(elapsedMicros);
++    }
++
++    LocalRecordPermissionsRepository.profileObserver = recordShareAuthPhase;
++    LocalRecordFieldPermissionsRepository.profileObserver =
++        recordShareAuthPhase;
++    final shareWatch = Stopwatch()..start();
++    final sharedRows = await memberStore!.listRecords(
++      moduleId: _moduleId,
++      docTypeName: 'Asset',
++      scope: _scope,
++      limit: 120,
++    );
++    shareWatch.stop();
++    LocalRecordPermissionsRepository.profileObserver = null;
++    LocalRecordFieldPermissionsRepository.profileObserver = null;
++    stdout.writeln(
++      'D016_R1_SHARE_PROFILE ${jsonEncode({
++        'elapsedMicros': shareWatch.elapsedMicroseconds,
++        'authPhases': {
++          for (final entry in shareAuthPhases.entries) entry.key: {'calls': entry.value.length, 'elapsedMicros': entry.value.fold<int>(0, (sum, value) => sum + value)},
++        },
++        'expectedSharedRecords': 2,
++      })}',
++    );
++    expect(sharedRows.map((row) => row.recordId).toSet(), {
++      's101-asset-001',
++      's101-asset-002',
++    });
++    expect(
++      sharedRows.every((row) => !row.values.containsKey('secret')),
++      isTrue,
++    );
++    expect(
++      ((sharedRows.first.values['contacts']! as List).single as Map)
++          .containsKey('publicLabel'),
++      isTrue,
++    );
++    expect(
++      ((sharedRows.first.values['contacts']! as List).single as Map)
++          .containsKey('privateLabel'),
++      isFalse,
++    );
++    await store.recordSharing.revokeGrant(
++      target: LocalRecordSharingTarget(
++        workspaceId: workspaceId,
+         moduleId: _moduleId,
+         docTypeName: 'Asset',
++        recordId: 's101-asset-001',
+         scope: _scope,
+-        limit: 120,
+-      );
+-      expect(switchedBackToFirstUser, hasLength(30));
+-      expect(
+-        switchedBackToFirstUser.every(
+-          (row) => row.values['visibility'] == 'restricted',
+-        ),
+-        isTrue,
+-      );
+-      expect(
+-        switchedBackToFirstUser.every(
+-          (row) => !row.values.containsKey('secret'),
+-        ),
+-        isTrue,
+-      );
+-      expect(
+-        switchedBackToFirstUser.every((row) {
+-          final contacts = row.values['contacts'] as List?;
+-          if (contacts == null) return false;
+-          final fields = contacts.single as Map;
+-          return fields.containsKey('publicLabel') &&
+-              !fields.containsKey('privateLabel');
+-        }),
+-        isTrue,
+-      );
+-      expect(
+-        switchedBackToFirstUser.any(
+-          (row) => row.recordId == 's101-out-of-scope',
+-        ),
+-        isFalse,
+-      );
+-      final sampledRss = [
+-        rssBefore,
+-        ...rssSamples,
+-        rssAfter,
+-      ].map((snapshot) => snapshot['rssBytes']!).toList(growable: false);
+-      final lastThreeRss = sampledRss.sublist(sampledRss.length - 3);
++      ),
++      grantId: sharedGrantIds['s101-asset-001']!,
++    );
++    final afterShareRevocation = await memberStore!.listRecords(
++      moduleId: _moduleId,
++      docTypeName: 'Asset',
++      scope: _scope,
++      limit: 120,
++    );
++    expect(afterShareRevocation.map((row) => row.recordId).toList(), [
++      's101-asset-002',
++    ]);
++    expect(
++      afterShareRevocation.any((row) => row.recordId == 's101-out-of-scope'),
++      isFalse,
++    );
+ 
+-      // RSS is process-wide and GC-sensitive; it is not per-query allocation data.
+-      // Preserve the raw vector and every memory sample for independent review.
+-      final profile = <String, Object?>{
+-        'rows': 120,
+-        'allowedRows': 90,
+-        'queryCount': queryCount,
+-        'warmupCount': 12,
+-        'latencyMicros': latenciesMicros,
+-        'medianMicros': _percentile(latenciesMicros, .5),
+-        'p90Micros': _percentile(latenciesMicros, .9),
+-        'p95Micros': _percentile(latenciesMicros, .95),
+-        'rssBefore': rssBefore,
+-        'rssSamples': rssSamples,
+-        'rssAfter': rssAfter,
+-        'rssDeltaBytes': rssAfter['rssBytes']! - rssBefore['rssBytes']!,
+-        'peakSampledRssBytes': sampledRss.reduce((a, b) => a > b ? a : b),
+-        'lastThreeSampleMedianRssBytes': _percentile(lastThreeRss, .5),
+-        'peakVmHwmBytes': [rssBefore, ...rssSamples, rssAfter]
+-            .map((snapshot) => snapshot['vmHwmBytes'] as int? ?? 0)
+-            .fold<int>(0, (a, b) => a > b ? a : b),
+-        'authorizationEquivalenceSignatures': resultSignatures.length,
+-        'sharedSessionVisibleRows': sharedRows.length,
+-        'sharedSessionQueryMicros': shareWatch.elapsedMicroseconds,
+-        'rowsAfterShareRevocation': afterShareRevocation.length,
+-        'rowsAfterSwitchBackToFirstUser': switchedBackToFirstUser.length,
+-        'outOfScopeRows': 1,
+-      };
+-      final evidencePath = File(
+-        '${Directory.current.path}${Platform.pathSeparator}'
+-        '../../docs/evidence/mission/2026-12-07/s101-e2e/c/profile.json',
+-      );
+-      evidencePath.writeAsStringSync('${jsonEncode(profile)}\n');
+-      print('S101_PERMISSION_PROFILE ${jsonEncode(profile)}');
+-    },
+-    timeout: const Timeout(Duration(minutes: 5)),
+-  );
++    await memberStore!.internalAuthenticateLocalUser(
++      username: 's101-profile-member',
++      password: _memberPassword,
++    );
++    final switchedBackToFirstUser = await memberStore!.listRecords(
++      moduleId: _moduleId,
++      docTypeName: 'Asset',
++      scope: _scope,
++      limit: 120,
++    );
++    expect(switchedBackToFirstUser, hasLength(30));
++    expect(
++      switchedBackToFirstUser.every(
++        (row) => row.values['visibility'] == 'restricted',
++      ),
++      isTrue,
++    );
++    expect(
++      switchedBackToFirstUser.every((row) => !row.values.containsKey('secret')),
++      isTrue,
++    );
++    expect(
++      switchedBackToFirstUser.every((row) {
++        final contacts = row.values['contacts'] as List?;
++        if (contacts == null) return false;
++        final fields = contacts.single as Map;
++        return fields.containsKey('publicLabel') &&
++            !fields.containsKey('privateLabel');
++      }),
++      isTrue,
++    );
++    expect(
++      switchedBackToFirstUser.any((row) => row.recordId == 's101-out-of-scope'),
++      isFalse,
++    );
++    final sampledRss = [
++      rssBefore,
++      ...rssSamples,
++      rssAfter,
++    ].map((snapshot) => snapshot['rssBytes']!).toList(growable: false);
++    final lastThreeRss = sampledRss.sublist(sampledRss.length - 3);
++
++    // RSS is process-wide and GC-sensitive; it is not per-query allocation data.
++    // Preserve the raw vector and every memory sample for independent review.
++    final profile = <String, Object?>{
++      'rows': 120,
++      'allowedRows': 90,
++      'queryCount': queryCount,
++      'warmupCount': 12,
++      'latencyMicros': latenciesMicros,
++      'medianMicros': _percentile(latenciesMicros, .5),
++      'p90Micros': _percentile(latenciesMicros, .9),
++      'p95Micros': _percentile(latenciesMicros, .95),
++      'rssBefore': rssBefore,
++      'rssSamples': rssSamples,
++      'rssAfter': rssAfter,
++      'rssDeltaBytes': rssAfter['rssBytes']! - rssBefore['rssBytes']!,
++      'peakSampledRssBytes': sampledRss.reduce((a, b) => a > b ? a : b),
++      'lastThreeSampleMedianRssBytes': _percentile(lastThreeRss, .5),
++      'peakVmHwmBytes': [rssBefore, ...rssSamples, rssAfter]
++          .map((snapshot) => snapshot['vmHwmBytes'] as int? ?? 0)
++          .fold<int>(0, (a, b) => a > b ? a : b),
++      'authorizationEquivalenceSignatures': resultSignatures.length,
++      'sharedSessionVisibleRows': sharedRows.length,
++      'sharedSessionQueryMicros': shareWatch.elapsedMicroseconds,
++      'rowsAfterShareRevocation': afterShareRevocation.length,
++      'rowsAfterSwitchBackToFirstUser': switchedBackToFirstUser.length,
++      'outOfScopeRows': 1,
++    };
++    final evidencePath = File(
++      '${Directory.current.path}${Platform.pathSeparator}'
++      '../../docs/evidence/mission/2026-12-07/s101-e2e/c/profile.json',
++    );
++    evidencePath.writeAsStringSync('${jsonEncode(profile)}\n');
++    print('S101_PERMISSION_PROFILE ${jsonEncode(profile)}');
++  }, timeout: const Timeout(Duration(minutes: 5)));
+ }
