@@ -1,7 +1,6 @@
 // S093 integrated queue, publication, retry, and retention source cases.
-// NOT_RUN under D-FINAL16-011. This fixture has no deterministic transient
-// publisher or post-publication retention-cleanup fault injection seam; those
-// two effect-level failure branches remain unexercised here.
+// NOT_RUN under D-FINAL16-011. Narrow test-only fault injection covers
+// retryable publication errors, attempt exhaustion and best-effort retention.
 import 'dart:convert';
 import 'dart:io';
 
@@ -94,6 +93,7 @@ void main() {
   late String databasePath;
   late LocalExtensionStore store;
   late DateTime now;
+  Stage093EffectTestHook? effectHook;
 
   setUpAll(sqfliteFfiInit);
 
@@ -102,6 +102,7 @@ void main() {
     path: databasePath,
     clock: () => now,
     singleInstance: false,
+    stage093EffectTestHook: effectHook,
   );
 
   Future<void> reopenAsOwner() async {
@@ -203,6 +204,7 @@ void main() {
     await documents.create();
     databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
     now = DateTime.utc(2026, 12, 1, 11);
+    effectHook = null;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
           _pathProviderChannel,
@@ -422,6 +424,88 @@ void main() {
 
     now = retryAt;
     await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+    expect((await readEffect(eventId))?['state'], 'COMPLETED');
+    expect(await outputFiles(), hasLength(1));
+  });
+
+  test('transient publication failure retries at the persisted backoff', () async {
+    var failedOnce = false;
+    effectHook = (point, _) async {
+      if (point == Stage093EffectTestPoint.beforePublish && !failedOnce) {
+        failedOnce = true;
+        throw const FileSystemException('injected transient publication failure');
+      }
+    };
+    await store.close();
+    await reopenAsOwner();
+    await createSchedule(prefix: 'effect-transient-publish-failure');
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+    final job = (await store.listLocalJobs(limit: 10)).single;
+    final eventId = job.payload['eventId']! as String;
+    final retryAt = now.add(const Duration(seconds: 30));
+    expect((await readEffect(eventId))?['state'], 'PENDING');
+    expect((await readEffect(eventId))?['attempt_count'], 1);
+    expect(await outputFiles(), isEmpty);
+
+    now = retryAt.subtract(const Duration(seconds: 1));
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+    expect((await readEffect(eventId))?['state'], 'PENDING');
+    expect(await outputFiles(), isEmpty);
+    now = retryAt;
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+    expect((await readEffect(eventId))?['state'], 'COMPLETED');
+    expect((await readEffect(eventId))?['attempt_count'], 1);
+    expect(await outputFiles(), hasLength(1));
+  });
+
+  test('retryable publication failure exhausts on the fifth attempt', () async {
+    effectHook = (point, _) async {
+      if (point == Stage093EffectTestPoint.beforePublish) {
+        throw const FileSystemException('injected transient publication failure');
+      }
+    };
+    await store.close();
+    await reopenAsOwner();
+    await createSchedule(prefix: 'effect-retry-exhaustion');
+    await store.schedules.enqueueDue();
+    await store.runLocalJobsForeground(maxJobs: 1);
+    final job = (await store.listLocalJobs(limit: 10)).single;
+    final eventId = job.payload['eventId']! as String;
+    final database = await databaseFactoryFfiNoIsolate.openDatabase(
+      databasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    try {
+      await database.update(
+        'stage093_scheduled_report_effects',
+        {'attempt_count': 4},
+        where: 'event_id = ?',
+        whereArgs: [eventId],
+      );
+    } finally {
+      await database.close();
+    }
+
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+    final effect = await readEffect(eventId);
+    expect(effect?['state'], 'FAILED');
+    expect(effect?['attempt_count'], 5);
+    expect(effect?['last_error_code'], 'SCHEDULE_REPORT_FAILED');
+    expect(await outputFiles(), isEmpty);
+  });
+
+  test('retention cleanup failure preserves the completed output', () async {
+    effectHook = (point, _) async {
+      if (point == Stage093EffectTestPoint.beforeRetentionCleanup) {
+        throw const FileSystemException('injected retention cleanup failure');
+      }
+    };
+    await store.close();
+    await reopenAsOwner();
+    await createSchedule(prefix: 'effect-retention-failure');
+    await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
+    final job = (await store.listLocalJobs(limit: 10)).single;
+    final eventId = job.payload['eventId']! as String;
     expect((await readEffect(eventId))?['state'], 'COMPLETED');
     expect(await outputFiles(), hasLength(1));
   });

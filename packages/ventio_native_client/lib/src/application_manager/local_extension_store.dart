@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite_common/sqlite_api.dart';
@@ -160,6 +161,11 @@ const _customizationsTable = localCustomizationsTableName;
 const _printTemplateCatalogsTable = 'local_print_template_catalogs';
 const _stage081TaskHistorySyncTable = 'stage081_task_history_sync';
 const _stage093ReportEffectsTable = 'stage093_scheduled_report_effects';
+
+enum Stage093EffectTestPoint { beforePublish, beforeRetentionCleanup }
+
+typedef Stage093EffectTestHook =
+    Future<void> Function(Stage093EffectTestPoint point, String eventId);
 
 /// Read-only preview of a DocType schema change and its local data impact.
 class LocalPackageUpdatePreview {
@@ -321,6 +327,7 @@ class LocalExtensionStore
     this.platformApiVersion,
     bool enforceLocalIdentity,
     Map<String, LocalJobHandler> jobHandlers,
+    this._stage093EffectTestHook,
   ) : _clock = clock,
       enforceLocalIdentity = enforceLocalIdentity {
     _identity = LocalIdentityRepository(
@@ -769,6 +776,7 @@ class LocalExtensionStore
   final DateTime Function() _clock;
   final String platformApiVersion;
   final bool enforceLocalIdentity;
+  final Stage093EffectTestHook? _stage093EffectTestHook;
   late final LocalIdentityRepository _identity;
   late final LocalMultipleCurrencyService _currencyService;
   late final LocalDataAggregationService _aggregateService;
@@ -1219,6 +1227,10 @@ class LocalExtensionStore
         outputSha256: priorHash,
       );
       try {
+        await _stage093EffectTestHook?.call(
+          Stage093EffectTestPoint.beforeRetentionCleanup,
+          eventId,
+        );
         await _pruneScheduledReportOutputs(
           scheduleId: occurrence.scheduleId,
           keepAfter: _clock().toUtc().subtract(
@@ -1280,6 +1292,10 @@ class LocalExtensionStore
       }
       return current;
     }
+    await _stage093EffectTestHook?.call(
+      Stage093EffectTestPoint.beforePublish,
+      eventId,
+    );
     if (occurrence.request.outputFormat == 'csv') {
       await const LocalReportCsvExportWorkflow().export(
         initialContext: initial.context,
@@ -1312,6 +1328,10 @@ class LocalExtensionStore
       outputSha256: digest,
     );
     try {
+      await _stage093EffectTestHook?.call(
+        Stage093EffectTestPoint.beforeRetentionCleanup,
+        eventId,
+      );
       await _pruneScheduledReportOutputs(
         scheduleId: occurrence.scheduleId,
         keepAfter: _clock().toUtc().subtract(
@@ -3173,6 +3193,7 @@ class LocalExtensionStore
     bool enforceLocalIdentity = true,
     bool singleInstance = true,
     Map<String, LocalJobHandler> jobHandlers = const {},
+    @visibleForTesting Stage093EffectTestHook? stage093EffectTestHook,
   }) async {
     semverParts(platformApiVersion);
     final database = await factory.openDatabase(
@@ -3689,6 +3710,7 @@ class LocalExtensionStore
       platformApiVersion,
       enforceLocalIdentity,
       jobHandlers,
+      stage093EffectTestHook,
     );
   }
 
