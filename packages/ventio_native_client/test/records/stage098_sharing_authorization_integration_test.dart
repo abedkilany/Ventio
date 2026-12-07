@@ -623,6 +623,12 @@ void main() {
       username: 'sharing-owner',
       password: ownerPassword,
     );
+    final listedGrants = await store.recordSharing.listActiveGrants(target);
+    expect(
+      listedGrants.map((item) => item.grantId),
+      [grant.grantId],
+      reason: 'The original owner can list only exact active grant metadata after acceptance.',
+    );
     await store.recordSharing.revokeGrant(
       target: target,
       grantId: grant.grantId,

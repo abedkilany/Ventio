@@ -92,4 +92,53 @@ void main() {
     await tester.pumpAndSettle();
     expect(revokedId, 'grant-one');
   });
+
+  testWidgets('management-only panel lists and revokes without creation controls', (tester) async {
+    String? revokedId;
+    var createCalls = 0;
+    final grant = LocalRecordSharingGrant(
+      grantId: 'accepted-grant',
+      target: _target,
+      grantorUserId: 'owner',
+      recipientKind: LocalRecordShareRecipientKind.user,
+      recipientId: 'user-one',
+      access: LocalRecordShareAccess.write,
+      createdAtUtc: DateTime.now().toUtc(),
+      updatedAtUtc: DateTime.now().toUtc(),
+    );
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Stage098RecordSharingPanel(
+          eligibleRecipients: const [
+            Stage098ShareRecipientChoice(
+              kind: LocalRecordShareRecipientKind.user,
+              id: 'user-two',
+              label: 'Another user',
+            ),
+          ],
+          grants: [grant],
+          recipientLabels: const {'user:user-one': 'Morgan'},
+          canManage: true,
+          allowCreate: false,
+          createGrant: (_, __, ___) async {
+            createCalls += 1;
+          },
+          revokeGrant: (grantId) async => revokedId = grantId,
+          refreshGrants: () async {},
+        ),
+      ),
+    ));
+
+    expect(find.byKey(const ValueKey('stage098-grant-accepted-grant')), findsOneWidget);
+    expect(find.text('Morgan'), findsOneWidget);
+    expect(find.byKey(const ValueKey('stage098-create-share')), findsNothing);
+    expect(find.byType(DropdownButtonFormField<Stage098ShareRecipientChoice>), findsNothing);
+    expect(find.byType(DropdownButtonFormField<LocalRecordShareAccess>), findsNothing);
+    expect(find.byType(DropdownButtonFormField<int?>), findsNothing);
+
+    await tester.tap(find.byTooltip('Revoke local share'));
+    await tester.pumpAndSettle();
+    expect(revokedId, 'accepted-grant');
+    expect(createCalls, 0);
+  });
 }

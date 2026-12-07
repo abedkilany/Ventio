@@ -44,6 +44,7 @@ class Stage098RecordSharingPanel extends StatefulWidget {
     required this.grants,
     required this.recipientLabels,
     required this.canManage,
+    this.allowCreate = true,
     required this.createGrant,
     required this.revokeGrant,
     required this.refreshGrants,
@@ -54,6 +55,8 @@ class Stage098RecordSharingPanel extends StatefulWidget {
   final List<LocalRecordSharingGrant> grants;
   final Map<String, String> recipientLabels;
   final bool canManage;
+  /// New grants are disabled for records that are no longer eligible to share.
+  final bool allowCreate;
   final Stage098CreateShare createGrant;
   final Stage098RevokeShare revokeGrant;
   final Stage098RefreshShares refreshGrants;
@@ -77,7 +80,9 @@ class _Stage098RecordSharingPanelState
 
   Future<void> _create() async {
     final recipient = _recipient;
-    if (!widget.canManage || _saving || recipient == null) return;
+    if (!widget.canManage || !widget.allowCreate || _saving || recipient == null) {
+      return;
+    }
     setState(() {
       _saving = true;
       _error = null;
@@ -125,7 +130,7 @@ class _Stage098RecordSharingPanelState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Text('Local sharing', style: TextStyle(fontWeight: FontWeight.bold)),
-        if (widget.canManage) ...[
+        if (widget.canManage && widget.allowCreate) ...[
           DropdownButtonFormField<Stage098ShareRecipientChoice>(
             value: _recipient,
             decoration: const InputDecoration(labelText: 'Local user or role'),
@@ -214,11 +219,13 @@ class Stage098LocalRecordSharingSurface extends StatefulWidget {
   const Stage098LocalRecordSharingSurface({
     required this.store,
     required this.target,
+    this.allowCreate = true,
     super.key,
   });
 
   final LocalExtensionStore store;
   final LocalRecordSharingTarget target;
+  final bool allowCreate;
 
   @override
   State<Stage098LocalRecordSharingSurface> createState() =>
@@ -343,6 +350,7 @@ class _Stage098LocalRecordSharingSurfaceState
         grants: data.grants,
         recipientLabels: data.labels,
         canManage: true,
+        allowCreate: widget.allowCreate,
         createGrant: _create,
         revokeGrant: (grantId) => widget.store.recordSharing.revokeGrant(
           target: widget.target,

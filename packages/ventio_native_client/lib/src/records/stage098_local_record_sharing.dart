@@ -94,10 +94,10 @@ abstract interface class LocalRecordSharingAuthorizationPort {
     LocalRecordShareAccess requestedAccess = LocalRecordShareAccess.read,
   });
 
-  /// Authorizes revocation of an existing grant by its original local owner.
-  /// This narrow check may succeed after the exact record stops being locally
-  /// shareable, but must never authorize listing, creation, or grant use.
-  Future<void> requireGrantRevocationAuthority(
+  /// Authorizes listing or revoking grant metadata for this exact target.
+  /// Implementations require the current owner and a persisted, non-deleted
+  /// target; this check never authorizes creation, record reads, or grant use.
+  Future<void> requireGrantManagementAuthority(
     DatabaseExecutor executor,
     LocalRecordSharingTarget target,
     String actorUserId,
@@ -430,7 +430,7 @@ class LocalRecordSharingRepository {
       if (rows.isEmpty || rows.single['grantor_user_id'] != actor) {
         throw StateError('The share is unavailable.');
       }
-      await _authorization.requireGrantRevocationAuthority(
+      await _authorization.requireGrantManagementAuthority(
         transaction, target, actor,
       );
       _ensureSessionCurrent(sessionToken, target.workspaceId, actor);
@@ -455,8 +455,10 @@ class LocalRecordSharingRepository {
     });
   }
 
-  /// Returns only currently effective grants to a verified grant manager for
-  /// this exact target. Expired/revoked rows are never exposed in the UI list.
+  /// Returns only currently effective grants created by the current owner for
+  /// this exact target. This metadata-only cleanup view remains available
+  /// after the target becomes ineligible for new shares; no record values are
+  /// read or projected here.
   Future<List<LocalRecordSharingGrant>> listActiveGrants(
     LocalRecordSharingTarget target,
   ) {
@@ -470,15 +472,17 @@ class LocalRecordSharingRepository {
       final actor = await _authorization.requireAuthenticatedUserId(executor);
       _requireIdentity(actor, 'An authenticated local user is required.');
       _ensureSessionCurrent(sessionToken, target.workspaceId, actor);
-      await _authorization.requireGrantAuthority(executor, target, actor);
+      await _authorization.requireGrantManagementAuthority(
+        executor, target, actor,
+      );
       _ensureSessionCurrent(sessionToken, target.workspaceId, actor);
       final rows = await executor.query(
         localRecordSharingGrantsTableName,
         where: '''workspace_id = ? AND module_id = ? AND doctype_name = ?
           AND record_id = ? AND organization_id = ? AND company_id = ?
-          AND branch_id = ? AND revoked_at_utc IS NULL
+          AND branch_id = ? AND grantor_user_id = ? AND revoked_at_utc IS NULL
           AND (expires_at_utc IS NULL OR expires_at_utc > ?)''',
-        whereArgs: [...target.databaseKey, _now().toIso8601String()],
+        whereArgs: [...target.databaseKey, actor, _now().toIso8601String()],
         orderBy: 'created_at_utc DESC, grant_id DESC',
         limit: 100,
       );
