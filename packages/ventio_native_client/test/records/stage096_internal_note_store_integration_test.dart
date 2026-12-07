@@ -98,6 +98,26 @@ Future<String> _readNoteCreatedEventId({
   }
 }
 
+Future<List<Map<String, Object?>>> _readMentionRecipientHistory({
+  required String databasePath,
+  required String noteId,
+}) async {
+  final database = await databaseFactoryFfi.openDatabase(
+    databasePath,
+    singleInstance: false,
+  );
+  try {
+    return database.query(
+      'stage097_mention_recipient_history',
+      where: '''content_kind = 'INTERNAL_NOTE' AND content_id = ?
+        AND visibility_scope_id = 'internal' ''',
+      whereArgs: [noteId],
+    );
+  } finally {
+    await database.close();
+  }
+}
+
 Future<void> _rewriteNoteEventActor({
   required String databasePath,
   required String sourceEventId,
@@ -643,5 +663,144 @@ void main() {
       store.internalNotes.listNotes(target: target, visibilityScopeId: 'internal'),
       throwsStateError,
     );
+  });
+
+  // S097 edit-removal privacy regression source; NOT_RUN.
+  test('S097 removed internal-note mention loses stale notification access', () async {
+    final owner = store.authenticatedLocalSession!;
+    final target = LocalRecordCommentTarget(
+      workspaceId: owner.workspaceId,
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: 'asset-one',
+      scope: _scope,
+    );
+    final reader = await store.createLocalUser(
+      username: 'stage097-removal-reader',
+      displayName: 'Mention Removal Reader',
+      password: 'S097-removal-reader-password-2026!',
+    );
+    final role = await store.createLocalRole(name: 'S097 Mention Removal Readers');
+    await store.assignLocalRole(userId: reader.userId, roleId: role.roleId);
+    for (final permission in [
+      'platform.records.read',
+      'platform.extensions.read',
+      'platform.records.internal_notes.read',
+    ]) {
+      await store.setLocalRolePermission(
+        roleId: role.roleId,
+        permission: permission,
+        effect: LocalPermissionEffect.allow,
+      );
+    }
+    await store.setLocalRecordPolicy(
+      roleId: role.roleId,
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      operation: 'read',
+      effect: 'ALLOW',
+      predicate: const {'op': 'true'},
+    );
+    await store.createRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      scope: _scope,
+      values: {'name': 'Mention removal target'},
+      recordId: 'asset-two',
+    );
+    final secondTarget = LocalRecordCommentTarget(
+      workspaceId: owner.workspaceId,
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: 'asset-two',
+      scope: _scope,
+    );
+    const privateText = 'private note text that must never become mention payload';
+    final note = await store.internalNotes.addNote(
+      target: secondTarget,
+      visibilityScopeId: 'internal',
+      body: '$privateText @{stage097-removal-reader}',
+      mentionRecipientUserIds: {reader.userId},
+    );
+    await store.close();
+    final initialHistory = await _readMentionRecipientHistory(
+      databasePath: path,
+      noteId: note.noteId,
+    );
+    expect(initialHistory, hasLength(1));
+    expect(initialHistory.single.keys.toSet(), {
+      'workspace_id',
+      'content_kind',
+      'content_id',
+      'visibility_scope_id',
+      'recipient_user_id',
+    });
+    expect(initialHistory.single['content_id'], note.noteId);
+    expect(initialHistory.single['recipient_user_id'], reader.userId);
+    expect(initialHistory.single.values, isNot(contains(privateText)));
+    await open();
+    await store.authenticateLocalUser(
+      username: 'stage097-removal-reader',
+      password: 'S097-removal-reader-password-2026!',
+    );
+    final initialInbox = await store.notifications.inbox(
+      owner.workspaceId,
+      reader.userId,
+    );
+    expect(initialInbox, hasLength(1));
+    expect(initialInbox.single.message, isNot(contains(privateText)));
+
+    store.signOutLocalOwner();
+    await store.authenticateLocalOwner(
+      username: 'stage096-owner',
+      password: 'S096-owner-password-2026!',
+    );
+    await store.internalNotes.editNote(
+      target: secondTarget,
+      noteId: note.noteId,
+      body: 'The recipient was removed from this edit.',
+      mentionRecipientUserIds: const {},
+    );
+    store.signOutLocalOwner();
+    await store.authenticateLocalUser(
+      username: 'stage097-removal-reader',
+      password: 'S097-removal-reader-password-2026!',
+    );
+    expect(
+      await store.notifications.inbox(owner.workspaceId, reader.userId),
+      isEmpty,
+      reason: 'Editing away a recipient removes access to its older mention event.',
+    );
+    expect(
+      await store.notifications.authorizedNavigationTarget(
+        workspaceId: owner.workspaceId,
+        recipientUserId: reader.userId,
+        notificationId: initialInbox.single.notificationId,
+      ),
+      isNull,
+      reason: 'A removed mention cannot resolve its stale record deep link.',
+    );
+    expect(
+      await store.notifications.markRead(
+        owner.workspaceId,
+        reader.userId,
+        initialInbox.single.notificationId,
+      ),
+      isFalse,
+      reason: 'A removed recipient cannot read or mutate the stale mention event.',
+    );
+
+    await store.close();
+    final storedHistory = await _readMentionRecipientHistory(
+      databasePath: path,
+      noteId: note.noteId,
+    );
+    expect(storedHistory, isEmpty);
+    await open();
+    expect(await store.authenticateLocalUser(
+      username: 'stage097-removal-reader',
+      password: 'S097-removal-reader-password-2026!',
+    ), isNotNull);
+    expect(await store.notifications.inbox(owner.workspaceId, reader.userId), isEmpty);
   });
 }
