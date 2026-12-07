@@ -552,7 +552,7 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
             periods.toSet().length != periods.length ||
             periods.any((value) => value.length > 64)) {
           setState(() => _summaryFieldsError =
-              'Choose a text period field, an aggregate, and 2–120 unique period keys.');
+              'Choose a readable period field, an aggregate, and 2–120 unique period keys.');
           return null;
         }
         metadata = {
@@ -584,6 +584,26 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
       default:
         return null;
     }
+    if (kind == 'periodComparison' || kind == 'trend') {
+      final periodFieldTypes = {
+        for (final field in _fields)
+          if (const {'text', 'date', 'datetime'}.contains(field['type']) &&
+              field['readPermission'] == null)
+            field['name'] as String: field['type'] as String,
+      };
+      try {
+        Stage094AnalyticsDefinition.fromJson(metadata).validateForReport(
+          supportedDimensionFields: periodFieldTypes.keys.toSet(),
+          periodLabelFields: periodFieldTypes.keys.toSet(),
+          periodFieldTypes: periodFieldTypes,
+          aggregateIds: aggregateIds.toSet(),
+        );
+      } on ContractError {
+        setState(() => _summaryFieldsError =
+            'Enter period keys that match the selected field type.');
+        return null;
+      }
+    }
     return metadata;
   }
 
@@ -595,8 +615,20 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
         .toList(growable: false);
     final periods = _fields
         .where((field) =>
-            field['type'] == 'text' && field['readPermission'] == null)
+            const {'text', 'date', 'datetime'}.contains(field['type']) &&
+            field['readPermission'] == null)
         .toList(growable: false);
+    final selectedPeriodFields = periods
+        .where((field) => field['name'] == _analyticsColumnField)
+        .toList(growable: false);
+    final periodType = selectedPeriodFields.isEmpty
+        ? 'text'
+        : selectedPeriodFields.single['type'] as String;
+    final periodHint = switch (periodType) {
+      'date' => 'Use exact YYYY-MM-DD values from the selected field.',
+      'datetime' => 'Use ISO 8601 values with Z or an explicit UTC offset.',
+      _ => 'Use exact text values from the selected field.',
+    };
     final groupItems = (List<Map<String, dynamic>> fields) => fields
         .map((field) => DropdownMenuItem<String>(
               value: field['name'] as String,
@@ -656,7 +688,7 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
               (value) => setState(() => _analyticsMeasureId = value)),
         ],
         if (_analyticsKind == 'periodComparison' || _analyticsKind == 'trend') ...[
-          fieldPicker('text period field', _analyticsColumnField, periods,
+          fieldPicker('period field', _analyticsColumnField, periods,
               (value) => setState(() => _analyticsColumnField = value)),
           aggregatePicker('period measure', _analyticsMeasureId,
               (value) => setState(() => _analyticsMeasureId = value)),
@@ -665,7 +697,7 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
             controller: _analyticsPeriods,
             decoration: const InputDecoration(
               labelText: 'Ordered period keys, comma separated',
-              helperText: 'Use exact text values from the selected field.',
+              helperText: periodHint,
             ),
           ),
         ],

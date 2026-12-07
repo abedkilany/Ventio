@@ -22,6 +22,7 @@ Map<String, dynamic> _bundleJson() {
   catalog['$w2Label.report.detail'] = 'Asset details';
   catalog['$w2Label.report.summary'] = 'Asset totals';
   catalog['$w2Label.report.summary.count'] = 'Assets';
+  catalog['$w2Label.asset.happened_at'] = 'Happened at';
 
   final asset = (source['docTypes'] as List).first as Map<String, dynamic>;
   (asset['fields'] as List).add({
@@ -31,6 +32,13 @@ Map<String, dynamic> _bundleJson() {
     'required': true,
     'label': 'Customer',
     'labelKey': '$w2Label.customer_ref',
+  });
+  (asset['fields'] as List).add({
+    'name': 'happenedAt',
+    'type': 'datetime',
+    'required': false,
+    'label': 'Happened at',
+    'labelKey': '$w2Label.asset.happened_at',
   });
   ((asset['ui'] as Map<String, dynamic>)['listColumns'] as List)
       .add('customerRef');
@@ -98,6 +106,35 @@ Map<String, dynamic> _bundleJson() {
           'labelKey': '$w2Label.report.summary.count',
         },
       ],
+    },
+    {
+      'id': 'asset_periods',
+      'docType': 'Asset',
+      'label': 'Asset totals by period',
+      'labelKey': '$w2Label.report.summary',
+      'filters': <String>[],
+      'descending': false,
+      'reportType': 'summary',
+      'detailFields': <String>[],
+      'aggregates': [
+        {
+          'id': 'count',
+          'operation': 'count',
+          'label': 'Assets',
+          'labelKey': '$w2Label.report.summary.count',
+        },
+      ],
+      'analytics': {
+        'schemaVersion': 1,
+        'kind': 'periodComparison',
+        'columnField': 'happenedAt',
+        'measureId': 'count',
+        'periods': [
+          '2026-03-01T00:00:00-05:00',
+          '2026-03-02T00:00:00-05:00',
+        ],
+        'outputScale': 2,
+      },
     },
   ];
   return source;
@@ -205,5 +242,63 @@ void main() {
     expect(summary.appliedFilters, {'customerRef': customer.recordId});
     expect(summary.groups.single.key, customer.recordId);
     expect(summary.groups.single.aggregates, {'count': 1});
+  });
+
+  test('S094 runs installed datetime analytics through its authorized plan', () async {
+    final directory = await Directory.systemTemp.createTemp('s094-installed-plan-');
+    final store = await LocalExtensionStore.open(
+      factory: databaseFactoryFfi,
+      path: '${directory.path}/workspace.sqlite',
+      singleInstance: false,
+    );
+    addTearDown(() async {
+      await store.close();
+      await directory.delete(recursive: true);
+    });
+    await store.createLocalWorkspace(
+      workspaceName: 'S094 workspace',
+      ownerDisplayName: 'S094 owner',
+      username: 'owner',
+      password: 'S094-local-owner-password-44!',
+    );
+    await store.installBundle(ExtensionBundle.fromJson(_bundleJson()));
+    const scope = RecordScope(
+      organizationId: 'org-s094',
+      companyId: 'co-s094',
+      branchId: 'branch-s094',
+    );
+    await store.createRecord(
+      moduleId: w2Module,
+      docTypeName: 'Asset',
+      scope: scope,
+      values: {
+        'name': 'Early asset',
+        'happenedAt': '2026-03-01T00:00:00-05:00',
+      },
+    );
+    await store.createRecord(
+      moduleId: w2Module,
+      docTypeName: 'Asset',
+      scope: scope,
+      values: {
+        'name': 'Later asset',
+        'happenedAt': '2026-03-02T00:00:00-05:00',
+      },
+    );
+
+    final result = await LocalSampleReportService(store).run(
+      moduleId: w2Module,
+      reportId: 'asset_periods',
+      scope: scope,
+    );
+
+    expect(result.rowCount, 2);
+    expect(result.analyticsResult, isNotNull);
+    expect(result.analyticsResult!.definition.periods, [
+      '2026-03-01T05:00:00.000Z',
+      '2026-03-02T05:00:00.000Z',
+    ]);
+    expect(result.analyticsResult!.comparison!['previous'], 1);
+    expect(result.analyticsResult!.comparison!['current'], 1);
   });
 }

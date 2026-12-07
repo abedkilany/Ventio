@@ -51,6 +51,25 @@ Map<String, dynamic> _sourceDocTypeJson() => {
       'labelKey': '$_namespace.invoice.private_note',
     },
     {
+      'name': 'invoiceDate',
+      'type': 'date',
+      'label': 'Invoice date',
+      'labelKey': '$_namespace.invoice.date',
+    },
+    {
+      'name': 'occurredAt',
+      'type': 'datetime',
+      'label': 'Occurred at',
+      'labelKey': '$_namespace.invoice.occurred_at',
+    },
+    {
+      'name': 'privatePeriod',
+      'type': 'date',
+      'readPermission': '$_moduleId.invoice.private_period.read',
+      'label': 'Private period',
+      'labelKey': '$_namespace.invoice.private_period',
+    },
+    {
       'name': 'lines',
       'type': 'table',
       'label': 'Lines',
@@ -131,6 +150,7 @@ const _docTypes = <Map<String, dynamic>>[
 Future<Completer<Map<String, dynamic>?>> _openBuilder(
   WidgetTester tester, {
   List<Map<String, dynamic>> docTypes = _docTypes,
+  String moduleId = 'com.example.reports',
 }) async {
   final result = Completer<Map<String, dynamic>?>();
   await tester.pumpWidget(
@@ -143,7 +163,7 @@ Future<Completer<Map<String, dynamic>?>> _openBuilder(
                 await showDialog<Map<String, dynamic>>(
                   context: context,
                   builder: (_) => BuilderReportBuilderDialog(
-                    moduleId: 'com.example.reports',
+                    moduleId: moduleId,
                     docTypes: docTypes,
                   ),
                 ),
@@ -222,6 +242,97 @@ void main() {
       expect(definition['detailFields'], isEmpty);
       expect(definition['aggregates'], hasLength(1));
       expect((definition['aggregates'] as List).single['operation'], 'count');
+    });
+
+    testWidgets('date and datetime periods use declared readable fields', (
+      tester,
+    ) async {
+      final result = await _openBuilder(
+        tester,
+        docTypes: [_sourceDocTypeJson()],
+        moduleId: _moduleId,
+      );
+      await _fillIdentity(tester, 'invoice_periods');
+      await tester.tap(find.byKey(const ValueKey('report.analytics.kind')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Period comparison').last);
+      await tester.pumpAndSettle();
+
+      final periodPicker =
+          find.byKey(const ValueKey('report.analytics.period field'));
+      await tester.tap(periodPicker);
+      await tester.pumpAndSettle();
+      expect(find.text('Invoice date').last, findsOneWidget);
+      expect(find.text('Occurred at').last, findsOneWidget);
+      expect(find.text('Private period'), findsNothing);
+      await tester.tap(find.text('Invoice date').last);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Use exact YYYY-MM-DD values from the selected field.'),
+        findsOneWidget,
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('report.analytics.periods')),
+        '2026-03-01, 2026-03-02',
+      );
+      await tester.tap(find.text('Save report'));
+      await tester.pumpAndSettle();
+
+      final definition = await result.future;
+      final analytics = definition!['analytics'] as Map<String, dynamic>;
+      expect(analytics['columnField'], 'invoiceDate');
+      expect(analytics['periods'], ['2026-03-01', '2026-03-02']);
+      final parsed = ReportDefinition.fromJson(
+        definition,
+        moduleId: _moduleId,
+        docTypes: [DocTypeDefinition.fromJson(_sourceDocTypeJson())],
+      );
+      expect(parsed.analytics?.columnField, 'invoiceDate');
+      expect(parsed.analytics?.periods, ['2026-03-01', '2026-03-02']);
+    });
+
+    testWidgets('datetime periods retain explicit offsets in report metadata', (
+      tester,
+    ) async {
+      final result = await _openBuilder(
+        tester,
+        docTypes: [_sourceDocTypeJson()],
+        moduleId: _moduleId,
+      );
+      await _fillIdentity(tester, 'invoice_datetime_periods');
+      await tester.tap(find.byKey(const ValueKey('report.analytics.kind')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Period comparison').last);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('report.analytics.period field')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Occurred at').last);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Use ISO 8601 values with Z or an explicit UTC offset.'),
+        findsOneWidget,
+      );
+      const periods = [
+        '2026-03-01T00:00:00-05:00',
+        '2026-03-02T00:00:00-05:00',
+      ];
+      await tester.enterText(
+        find.byKey(const ValueKey('report.analytics.periods')),
+        periods.join(', '),
+      );
+      await tester.tap(find.text('Save report'));
+      await tester.pumpAndSettle();
+
+      final definition = await result.future;
+      final parsed = ReportDefinition.fromJson(
+        definition!,
+        moduleId: _moduleId,
+        docTypes: [DocTypeDefinition.fromJson(_sourceDocTypeJson())],
+      );
+      expect(parsed.analytics?.columnField, 'occurredAt');
+      expect(parsed.analytics?.periods, periods);
     });
 
     testWidgets('summary retains bounded metadata-backed aggregates', (
