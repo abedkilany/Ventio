@@ -94,6 +94,15 @@ abstract interface class LocalRecordSharingAuthorizationPort {
     LocalRecordShareAccess requestedAccess = LocalRecordShareAccess.read,
   });
 
+  /// Authorizes revocation of an existing grant by its original local owner.
+  /// This narrow check may succeed after the exact record stops being locally
+  /// shareable, but must never authorize listing, creation, or grant use.
+  Future<void> requireGrantRevocationAuthority(
+    DatabaseExecutor executor,
+    LocalRecordSharingTarget target,
+    String actorUserId,
+  );
+
   /// Revalidates the original grantor without switching to that user's
   /// session. Implementations must check active workspace membership and the
   /// same owner/delegated authority class that permitted [requestedAccess].
@@ -408,11 +417,9 @@ class LocalRecordSharingRepository {
       final actor = await _authorization.requireAuthenticatedUserId(transaction);
       _requireIdentity(actor, 'An authenticated local user is required.');
       _ensureSessionCurrent(sessionToken, target.workspaceId, actor);
-      await _authorization.requireGrantAuthority(transaction, target, actor);
-      _ensureSessionCurrent(sessionToken, target.workspaceId, actor);
       final rows = await transaction.query(
         localRecordSharingGrantsTableName,
-        columns: const ['grant_id'],
+        columns: const ['grant_id', 'grantor_user_id'],
         where: '''grant_id = ? AND workspace_id = ? AND module_id = ?
           AND doctype_name = ? AND record_id = ? AND organization_id = ?
           AND company_id = ? AND branch_id = ? AND revoked_at_utc IS NULL''',
@@ -420,7 +427,13 @@ class LocalRecordSharingRepository {
         limit: 1,
       );
       _ensureSessionCurrent(sessionToken, target.workspaceId, actor);
-      if (rows.isEmpty) throw StateError('The share is unavailable.');
+      if (rows.isEmpty || rows.single['grantor_user_id'] != actor) {
+        throw StateError('The share is unavailable.');
+      }
+      await _authorization.requireGrantRevocationAuthority(
+        transaction, target, actor,
+      );
+      _ensureSessionCurrent(sessionToken, target.workspaceId, actor);
       final now = _now().toIso8601String();
       await transaction.update(
         localRecordSharingGrantsTableName,

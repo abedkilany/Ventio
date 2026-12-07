@@ -562,7 +562,7 @@ void main() {
       recordId: created.recordId,
       scope: _scope,
     );
-    await store.recordSharing.createGrant(
+    final grant = await store.recordSharing.createGrant(
       target: target,
       recipientUserId: member.userId,
       access: LocalRecordShareAccess.write,
@@ -616,6 +616,23 @@ void main() {
       ),
       isNull,
       reason: 'A share cannot expose a record after it leaves LOCAL_ONLY state.',
+    );
+
+    store.signOutLocalOwner();
+    await store.authenticateLocalOwner(
+      username: 'sharing-owner',
+      password: ownerPassword,
+    );
+    await store.recordSharing.revokeGrant(
+      target: target,
+      grantId: grant.grantId,
+    );
+    final audit = await LocalAuditTrailService(store).readRecent(limit: 100);
+    expect(
+      audit.where((event) => event.targetId == grant.grantId)
+          .map((event) => event.action),
+      ['record.share.grant', 'record.share.revoke'],
+      reason: 'The original owner can clean up an exact grant after it becomes ineffective.',
     );
   });
 }
