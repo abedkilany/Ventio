@@ -36,7 +36,7 @@ abstract interface class Stage081NotificationAuthorizationPort {
     DatabaseExecutor executor,
     String workspaceId,
     String recipientUserId,
-    {required Object sessionToken},
+    {required Object sessionToken}
   );
 
   /// Producer authorization is independent from recipient and target access.
@@ -429,7 +429,7 @@ class Stage081LocalNotificationRepository {
   Future<List<Stage081Notification>> inbox(
     String workspaceId,
     String recipientUserId,
-    {int limit = 200},
+    {int limit = 200}
   ) async {
     if (limit < 1 || limit > 500) throw ArgumentError.value(limit, 'limit');
     _validateIdentity(workspaceId, 'workspaceId');

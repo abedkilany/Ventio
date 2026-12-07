@@ -159,7 +159,7 @@ class LocalReportCsvExportService {
                 result.groups.isNotEmpty ||
                 result.rows.length != result.rowCount ||
                 result.rows.any((row) =>
-                    detailFields.any((field) => !row.values.containsKey(field))))) {
+                    detailFields.any((field) => !row.values.containsKey(field)))))) {
       throw const LocalReportCsvSerializationException(
         'Detail export columns do not match the authorized report rows.',
       );

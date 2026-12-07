@@ -133,7 +133,7 @@ class _LocalTransactionAuditView implements LocalAuditEventPort {
     this._parent,
     this._denials, {
     this.redactDeniedTarget = false,
-  );
+  });
 
   final LocalAuditEventPort _parent;
   final List<_LocalAuditDenial> _denials;

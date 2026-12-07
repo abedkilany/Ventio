@@ -22,7 +22,7 @@ class LocalSampleReportGroup {
 
 /// A bounded, in-memory result for one installed local package version.
 class LocalSampleReportResult {
-  const LocalSampleReportResult({
+  LocalSampleReportResult({
     required this.moduleId,
     required this.packageVersion,
     required this.reportId,

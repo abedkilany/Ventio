@@ -7995,7 +7995,7 @@ final class _LocalNotificationAuthorizationAdapter
     DatabaseExecutor executor,
     String workspaceId,
     String recipientUserId,
-    {required Object sessionToken},
+    {required Object sessionToken}
   ) async {
     final session = identity.authenticatedLocalSession;
     return identical(session, sessionToken) &&

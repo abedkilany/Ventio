@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
-import '../../local_data/local_store_contracts.dart';
+import '../local_data/local_store_contracts.dart';
 
 /// The store adapts its verified identity and permission policy to this port.
 /// Callers cannot choose an audit actor or bypass permission checks.
