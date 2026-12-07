@@ -19,6 +19,7 @@ const _ownerPassword = 'S098-route-owner-password-2026!';
 const _readerUsername = 's098-route-reader';
 const _readerPassword = 'S098-route-reader-password-2026!';
 const _acceptedValue = 'S098-owner-canonical-accepted-value';
+const _routeSensitiveSentinel = 'S098-route-snapshot-sensitive-value';
 
 Map<String, dynamic> _assetType() => {
   'name': 'Asset',
@@ -134,12 +135,27 @@ void main() {
       ),
       documentStatus: 1,
     );
-    acceptedRecord = (await store.getRecord(
+    expect(await store.getRecord(
       moduleId: _moduleId,
       docTypeName: 'Asset',
       recordId: created.recordId,
       scope: _scope,
-    ))!;
+    ), isNull);
+    // Model a route snapshot captured before the accepted-record local-read
+    // boundary stopped returning accepted values to the owner UI.
+    acceptedRecord = LocalExtensionRecord(
+      recordId: created.recordId,
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      scope: _scope,
+      schemaVersion: created.schemaVersion,
+      revision: created.revision,
+      values: const {'name': _routeSensitiveSentinel},
+      updatedAtUtc: created.updatedAtUtc,
+      hostRevision: 1,
+      authorityState: 'HOST_ACCEPTED',
+      documentStatus: 1,
+    );
   });
 
   tearDown(() async {
@@ -179,7 +195,7 @@ void main() {
       expect(shareTarget.scope.companyId, _scope.companyId);
       expect(shareTarget.scope.branchId, _scope.branchId);
       expect(acceptedRecord.authorityState, 'HOST_ACCEPTED');
-      expect(acceptedRecord.values['name'], _acceptedValue);
+      expect(acceptedRecord.values['name'], _routeSensitiveSentinel);
       expect(
         (await store.recordSharing.listActiveGrants(shareTarget))
             .map((grant) => grant.grantId),
@@ -199,8 +215,9 @@ void main() {
       });
       await waitFor(tester, find.text('Local sharing'));
       await waitFor(tester, find.text('S098 Route Reader'));
-      await waitFor(tester, find.text(_acceptedValue));
       expect(find.byTooltip('Revoke local share'), findsOneWidget);
+      expect(find.text(_routeSensitiveSentinel), findsNothing);
+      expect(find.text(_acceptedValue), findsNothing);
       expect(find.byKey(const ValueKey('stage098-create-share')), findsNothing);
       expect(find.text('Share record'), findsNothing);
       expect(find.text('Local user or role'), findsNothing);
