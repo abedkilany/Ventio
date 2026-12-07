@@ -300,6 +300,7 @@ class LocalIdentityRepository
   int _sessionGeneration = 0;
   Object? _sessionToken;
   LocalWorkspaceSession? _localSession;
+  Timer? _sessionExpiryTimer;
   final Set<LocalAuthenticatedSessionListener> _sessionListeners = {};
   DateTime? _sessionStartedAtUtc;
   DateTime? _sessionLastActivityAtUtc;
@@ -310,11 +311,19 @@ class LocalIdentityRepository
 
   void addAuthenticatedSessionListener(
     LocalAuthenticatedSessionListener listener,
-  ) => _sessionListeners.add(listener);
+  ) {
+    if (_sessionListeners.add(listener)) _scheduleSessionExpiry();
+  }
 
   void removeAuthenticatedSessionListener(
     LocalAuthenticatedSessionListener listener,
-  ) => _sessionListeners.remove(listener);
+  ) {
+    _sessionListeners.remove(listener);
+    if (_sessionListeners.isEmpty) {
+      _sessionExpiryTimer?.cancel();
+      _sessionExpiryTimer = null;
+    }
+  }
 
   void _notifyAuthenticatedSessionListeners(LocalWorkspaceSession? session) {
     for (final listener in List<LocalAuthenticatedSessionListener>.of(
@@ -326,6 +335,36 @@ class LocalIdentityRepository
         // A view observer cannot interrupt identity establishment or lockout.
       }
     }
+  }
+
+  void _scheduleSessionExpiry() {
+    _sessionExpiryTimer?.cancel();
+    if (_sessionListeners.isEmpty) return;
+    final session = _localSession;
+    final startedAt = _sessionStartedAtUtc;
+    final lastActivityAt = _sessionLastActivityAtUtc;
+    if (session == null || startedAt == null || lastActivityAt == null) return;
+    final idleExpiry = lastActivityAt.add(_idleTimeout);
+    final absoluteExpiry = startedAt.add(_absoluteTimeout);
+    final expiry = idleExpiry.isBefore(absoluteExpiry)
+        ? idleExpiry
+        : absoluteExpiry;
+    final now = _clock().toUtc();
+    final remaining = expiry.difference(now);
+    _sessionExpiryTimer = Timer(
+      remaining.isNegative ? Duration.zero : remaining,
+      () {
+        if (!identical(session, _localSession)) return;
+        final checkedNow = _clock().toUtc();
+        if (checkedNow.isBefore(startedAt) ||
+            checkedNow.isBefore(lastActivityAt) ||
+            !checkedNow.isBefore(expiry)) {
+          _invalidateLocalSession();
+          return;
+        }
+        _scheduleSessionExpiry();
+      },
+    );
   }
 
   Future<T> _recordDeniedAuthorization<T>(
@@ -1864,6 +1903,7 @@ class LocalIdentityRepository
     _sessionStartedAtUtc = now;
     _sessionLastActivityAtUtc = now;
     _registerActiveSession(session);
+    _scheduleSessionExpiry();
     _notifyAuthenticatedSessionListeners(session);
     return session;
   }
@@ -1883,6 +1923,8 @@ class LocalIdentityRepository
     _localSession = null;
     _sessionStartedAtUtc = null;
     _sessionLastActivityAtUtc = null;
+    _sessionExpiryTimer?.cancel();
+    _sessionExpiryTimer = null;
     _notifyAuthenticatedSessionListeners(null);
   }
 
@@ -1982,6 +2024,7 @@ class LocalIdentityRepository
       return null;
     }
     _sessionLastActivityAtUtc = now;
+    _scheduleSessionExpiry();
     return session;
   }
 

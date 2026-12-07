@@ -1487,7 +1487,17 @@ class ReportDefinition {
 
 Object? _canonicalReportFilterValue(FieldDefinition? field, Object? value) {
   if (field?.type != 'datetime' || value is! String) return value;
-  return DateTime.parse(value).toUtc().toIso8601String();
+  if (!RegExp(r'(Z|[+-]\d\d:\d\d)$').hasMatch(value)) {
+    throw const ContractError(
+      'INVALID_REPORT',
+      'A datetime filter must include an explicit UTC offset.',
+    );
+  }
+  final parsed = DateTime.tryParse(value);
+  if (parsed == null) {
+    throw const ContractError('INVALID_REPORT', 'A datetime filter is invalid.');
+  }
+  return parsed.toUtc().toIso8601String();
 }
 
 void _checkKeys(Map<String, dynamic> json, Set<String> allowed) {
