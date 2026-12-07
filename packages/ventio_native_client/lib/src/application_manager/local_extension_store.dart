@@ -2714,6 +2714,96 @@ class LocalExtensionStore
     });
   }
 
+  /// Reads only the content-free stable mention IDs for one exact authorized
+  /// comment/note. Entries whose recipients are no longer eligible are
+  /// omitted so an edit cannot preserve stale access.
+  Future<Set<String>> loadMentionRecipientUserIds({
+    required LocalRecordCommentTarget target,
+    required Stage097MentionContentKind contentKind,
+    required String contentId,
+    String? visibilityScopeId,
+  }) async {
+    _ensureOpen();
+    target.validate();
+    if (contentId.trim().isEmpty || contentId.length > 256) return const {};
+    final session = _identity.authenticatedLocalSession;
+    if (session == null || session.workspaceId != target.workspaceId) {
+      return const {};
+    }
+    if ((contentKind == Stage097MentionContentKind.internalNote &&
+            visibilityScopeId != 'internal') ||
+        (contentKind == Stage097MentionContentKind.comment &&
+            visibilityScopeId != null)) return const {};
+    return _transactions.runReadTransaction((executor) async {
+      final rows = contentKind == Stage097MentionContentKind.comment
+          ? await executor.query(
+              localRecordCommentsTableName,
+              columns: const ['comment_id'],
+              where: '''comment_id = ? AND workspace_id = ? AND module_id = ?
+                AND doctype_name = ? AND record_id = ? AND organization_id = ?
+                AND company_id = ? AND branch_id = ? AND deleted_at_utc IS NULL''',
+              whereArgs: [contentId, ...target.databaseKey],
+              limit: 1,
+            )
+          : await executor.query(
+              stage096InternalNotesTableName,
+              columns: const ['note_id'],
+              where: '''note_id = ? AND workspace_id = ? AND module_id = ?
+                AND doctype_name = ? AND record_id = ? AND organization_id = ?
+                AND company_id = ? AND branch_id = ? AND visibility_scope_id = ?
+                AND deleted_at_utc IS NULL''',
+              whereArgs: [contentId, ...target.databaseKey, visibilityScopeId],
+              limit: 1,
+            );
+      if (rows.length != 1 || !await _stage097MentionAccess.mayReceiveMention(
+        executor,
+        workspaceId: target.workspaceId,
+        recipientUserId: session.userId,
+        target: target,
+        contentKind: contentKind,
+        contentId: contentId,
+        visibilityScopeId: visibilityScopeId,
+      )) return const {};
+      final stored = await executor.query(
+        stage097MentionRecipientHistoryTable,
+        columns: const ['recipient_user_id'],
+        where: '''workspace_id = ? AND content_kind = ? AND content_id = ?
+          AND visibility_scope_id = ?''',
+        whereArgs: [
+          target.workspaceId,
+          contentKind == Stage097MentionContentKind.comment
+              ? 'COMMENT'
+              : 'INTERNAL_NOTE',
+          contentId,
+          visibilityScopeId ?? '',
+        ],
+        limit: 33,
+      );
+      if (stored.length > 32) return const {};
+      final eligible = <String>{};
+      for (final row in stored) {
+        final recipientId = row['recipient_user_id'];
+        if (recipientId is! String || recipientId.trim().isEmpty ||
+            recipientId.length > 256) return const {};
+        if (await _stage097MentionAccess.mayReceiveMention(
+          executor,
+          workspaceId: target.workspaceId,
+          recipientUserId: recipientId,
+          target: target,
+          contentKind: contentKind,
+          contentId: contentId,
+          visibilityScopeId: visibilityScopeId,
+        )) {
+          eligible.add(recipientId);
+        }
+      }
+      if (!identical(session, _identity.authenticatedLocalSession)) {
+        return const {};
+      }
+      return Set.unmodifiable(eligible);
+    });
+  }
+
   Future<Stage088DashboardLayout?> loadDashboardLayout(
     String moduleId,
   ) async {

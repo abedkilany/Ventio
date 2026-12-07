@@ -196,6 +196,29 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         'branchId': widget.scope.branchId,
       });
 
+  Future<Set<String>> _filterCurrentMentionRecipientIds({
+    required LocalRecordCommentTarget target,
+    required Stage097MentionContentKind contentKind,
+    required Set<String> recipientUserIds,
+    String? visibilityScopeId,
+  }) async {
+    if (recipientUserIds.length > 32) return const {};
+    final session = widget.store.authenticatedLocalSession;
+    if (session == null || session.workspaceId != target.workspaceId) {
+      return const {};
+    }
+    final eligible = await widget.store.listRecordMentionRecipients(
+      target: target,
+      contentKind: contentKind,
+      visibilityScopeId: visibilityScopeId,
+    );
+    if (!identical(session, widget.store.authenticatedLocalSession)) {
+      return const {};
+    }
+    final eligibleIds = eligible.map((recipient) => recipient.userId).toSet();
+    return Set.unmodifiable(recipientUserIds.intersection(eligibleIds));
+  }
+
   bool _sameRecordProjection(
     LocalExtensionRecord previous,
     LocalExtensionRecord next,
@@ -2287,6 +2310,27 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
                       body: body,
                     );
                   },
+                  loadMentionRecipientUserIds: (noteId) =>
+                      widget.store.loadMentionRecipientUserIds(
+                        target: commentTarget,
+                        contentKind: Stage097MentionContentKind.internalNote,
+                        contentId: noteId,
+                        visibilityScopeId: 'internal',
+                      ),
+                  editNoteWithMentions: (noteId, body, recipientIds) async {
+                    final eligibleIds = await _filterCurrentMentionRecipientIds(
+                      target: commentTarget,
+                      contentKind: Stage097MentionContentKind.internalNote,
+                      recipientUserIds: recipientIds,
+                      visibilityScopeId: 'internal',
+                    );
+                    await widget.store.internalNotes.editNote(
+                      target: commentTarget,
+                      noteId: noteId,
+                      body: body,
+                      mentionRecipientUserIds: eligibleIds,
+                    );
+                  },
                   deleteNote: (noteId) => widget.store.internalNotes.deleteNote(
                     target: commentTarget,
                     noteId: noteId,
@@ -2294,11 +2338,17 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
                   currentSession: () => widget.store.authenticatedLocalSession,
                   eligibleMentionRecipients: _noteMentionRecipients,
                   addNoteWithMentions: (body, recipientIds) async {
+                    final eligibleIds = await _filterCurrentMentionRecipientIds(
+                      target: commentTarget,
+                      contentKind: Stage097MentionContentKind.internalNote,
+                      recipientUserIds: recipientIds,
+                      visibilityScopeId: 'internal',
+                    );
                     await widget.store.internalNotes.addNote(
                       target: commentTarget,
                       visibilityScopeId: 'internal',
                       body: body,
-                      mentionRecipientUserIds: recipientIds,
+                      mentionRecipientUserIds: eligibleIds,
                     );
                   },
                   canManageNote: (note) =>
@@ -2324,10 +2374,15 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
                   },
                   eligibleMentionRecipients: _commentMentionRecipients,
                   addCommentWithMentions: (body, recipientIds) async {
+                    final eligibleIds = await _filterCurrentMentionRecipientIds(
+                      target: commentTarget,
+                      contentKind: Stage097MentionContentKind.comment,
+                      recipientUserIds: recipientIds,
+                    );
                     await widget.store.recordComments.addComment(
                       target: commentTarget,
                       body: body,
-                      mentionRecipientUserIds: recipientIds,
+                      mentionRecipientUserIds: eligibleIds,
                     );
                   },
                   editComment: (commentId, body) async {
@@ -2335,6 +2390,25 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
                       target: commentTarget,
                       commentId: commentId,
                       body: body,
+                    );
+                  },
+                  loadMentionRecipientUserIds: (commentId) =>
+                      widget.store.loadMentionRecipientUserIds(
+                        target: commentTarget,
+                        contentKind: Stage097MentionContentKind.comment,
+                        contentId: commentId,
+                      ),
+                  editCommentWithMentions: (commentId, body, recipientIds) async {
+                    final eligibleIds = await _filterCurrentMentionRecipientIds(
+                      target: commentTarget,
+                      contentKind: Stage097MentionContentKind.comment,
+                      recipientUserIds: recipientIds,
+                    );
+                    await widget.store.recordComments.editComment(
+                      target: commentTarget,
+                      commentId: commentId,
+                      body: body,
+                      mentionRecipientUserIds: eligibleIds,
                     );
                   },
                   deleteComment: (commentId) =>

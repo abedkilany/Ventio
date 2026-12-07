@@ -10,6 +10,13 @@ typedef Stage096InternalNoteMentionCreator = Future<void> Function(
   String body,
   Set<String> recipientUserIds,
 );
+typedef Stage096InternalNoteMentionEditor = Future<void> Function(
+  String id,
+  String body,
+  Set<String> recipientUserIds,
+);
+typedef Stage096InternalNoteMentionRecipientsLoader =
+    Future<Set<String>> Function(String id);
 
 class Stage096InternalNotesPanel extends StatefulWidget {
   const Stage096InternalNotesPanel({
@@ -21,6 +28,8 @@ class Stage096InternalNotesPanel extends StatefulWidget {
     required this.currentSession,
     this.eligibleMentionRecipients = const [],
     this.addNoteWithMentions,
+    this.editNoteWithMentions,
+    this.loadMentionRecipientUserIds,
     super.key,
   });
 
@@ -32,6 +41,8 @@ class Stage096InternalNotesPanel extends StatefulWidget {
   final Object? Function() currentSession;
   final List<Stage097MentionRecipient> eligibleMentionRecipients;
   final Stage096InternalNoteMentionCreator? addNoteWithMentions;
+  final Stage096InternalNoteMentionEditor? editNoteWithMentions;
+  final Stage096InternalNoteMentionRecipientsLoader? loadMentionRecipientUserIds;
 
   @override
   State<Stage096InternalNotesPanel> createState() => _Stage096InternalNotesPanelState();
@@ -50,6 +61,7 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
   bool? _routeWasCurrent;
   Object? _sessionSnapshot;
   Set<String> _mentionRecipientUserIds = const {};
+  Set<String> _editingMentionRecipientUserIds = const {};
   int _composerGeneration = 0;
   bool _foreground = true;
 
@@ -92,6 +104,7 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
     _body.clear();
     _editor.clear();
     _mentionRecipientUserIds = const {};
+    _editingMentionRecipientUserIds = const {};
     _composerGeneration++;
     _editGeneration++;
     setState(() {
@@ -182,17 +195,44 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
 
   // An inline editor does not cover its own record route. Sensitive buffers
   // are still cleared on actual route, session and lifecycle invalidation.
-  void _edit(LocalInternalNote note) {
+  Future<void> _edit(LocalInternalNote note) async {
     if (!_contextCurrent || _saving || !widget.canManageNote(note)) return;
+    final session = widget.currentSession();
+    var recipientIds = const <String>{};
+    if (widget.loadMentionRecipientUserIds case final loader?) {
+      try {
+        recipientIds = await loader(note.noteId);
+      } catch (_) {
+        if (_contextCurrent && identical(session, widget.currentSession())) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Internal note could not be edited.'),
+          ));
+        }
+        return;
+      }
+    }
+    if (!_contextCurrent || !identical(session, widget.currentSession()) ||
+        !widget.canManageNote(note)) return;
+    final eligibleIds = widget.eligibleMentionRecipients
+        .map((recipient) => recipient.userId)
+        .toSet();
+    recipientIds = recipientIds.intersection(eligibleIds);
     _editGeneration++;
     _editor.text = note.body;
-    setState(() => _editingNote = note);
+    setState(() {
+      _editingNote = note;
+      _editingMentionRecipientUserIds = recipientIds;
+    });
   }
 
   void _cancelEdit() {
     _editGeneration++;
     _editor.clear();
-    if (mounted) setState(() => _editingNote = null);
+    _editingMentionRecipientUserIds = const {};
+    if (mounted) setState(() {
+      _editingNote = null;
+      _composerGeneration++;
+    });
   }
 
   Future<void> _saveEdit() async {
@@ -206,7 +246,11 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
     final editGeneration = _editGeneration;
     setState(() => _saving = true);
     try {
-      await widget.editNote(note.noteId, body);
+      if (widget.editNoteWithMentions case final callback?) {
+        await callback(note.noteId, body, _editingMentionRecipientUserIds);
+      } else {
+        await widget.editNote(note.noteId, body);
+      }
       if (!_contextCurrent || editGeneration != _editGeneration ||
           !identical(session, widget.currentSession())) return;
       _cancelEdit();
@@ -284,11 +328,25 @@ class _Stage096InternalNotesPanelState extends State<Stage096InternalNotesPanel>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const Text('Edit internal note'),
-            TextField(
-              key: const ValueKey('stage096-inline-editor'),
-              controller: _editor, enabled: !_saving, maxLines: 5,
-              maxLength: Stage096InternalNoteRepository.maxBodyUtf8Bytes,
-            ),
+            if (widget.eligibleMentionRecipients.isEmpty)
+              TextField(
+                key: const ValueKey('stage096-inline-editor'),
+                controller: _editor, enabled: !_saving, maxLines: 5,
+                maxLength: Stage096InternalNoteRepository.maxBodyUtf8Bytes,
+              )
+            else
+              Stage097MentionComposer(
+                key: ValueKey('stage096-edit-composer-$_editGeneration'),
+                eligibleRecipients: widget.eligibleMentionRecipients,
+                initialText: _editor.text,
+                initialRecipientUserIds: _editingMentionRecipientUserIds,
+                maxBodyUtf8Bytes: Stage096InternalNoteRepository.maxBodyUtf8Bytes,
+                onChanged: (body, recipientIds) {
+                  _editor.text = body;
+                  _editingMentionRecipientUserIds = recipientIds;
+                  setState(() {});
+                },
+              ),
             Wrap(children: [
               TextButton(onPressed: _saving ? null : _cancelEdit, child: const Text('Cancel edit')),
               FilledButton(onPressed: _saving || _loading ? null : _saveEdit, child: const Text('Save edit')),

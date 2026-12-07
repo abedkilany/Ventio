@@ -20,6 +20,13 @@ typedef LocalRecordCommentMentionCreator = Future<void> Function(
   String body,
   Set<String> recipientUserIds,
 );
+typedef LocalRecordCommentMentionEditor = Future<void> Function(
+  String commentId,
+  String body,
+  Set<String> recipientUserIds,
+);
+typedef LocalRecordCommentMentionRecipientsLoader =
+    Future<Set<String>> Function(String commentId);
 
 /// Standalone detail-section widget. The owning route binds each operation to
 /// its store service and authorized record context.
@@ -31,6 +38,8 @@ class LocalRecordCommentsPanel extends StatefulWidget {
     required this.deleteComment,
     this.eligibleMentionRecipients = const [],
     this.addCommentWithMentions,
+    this.editCommentWithMentions,
+    this.loadMentionRecipientUserIds,
     super.key,
   });
 
@@ -40,6 +49,8 @@ class LocalRecordCommentsPanel extends StatefulWidget {
   final LocalRecordCommentDeleter deleteComment;
   final List<Stage097MentionRecipient> eligibleMentionRecipients;
   final LocalRecordCommentMentionCreator? addCommentWithMentions;
+  final LocalRecordCommentMentionEditor? editCommentWithMentions;
+  final LocalRecordCommentMentionRecipientsLoader? loadMentionRecipientUserIds;
 
   @override
   State<LocalRecordCommentsPanel> createState() =>
@@ -159,6 +170,23 @@ class _LocalRecordCommentsPanelState extends State<LocalRecordCommentsPanel>
   }
 
   Future<void> _edit(LocalRecordComment comment) async {
+    Set<String> selectedRecipientIds = const {};
+    if (widget.loadMentionRecipientUserIds case final loader?) {
+      try {
+        selectedRecipientIds = await loader(comment.commentId);
+      } catch (_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Comment could not be edited.')),
+          );
+        }
+        return;
+      }
+    }
+    final eligibleIds = widget.eligibleMentionRecipients
+        .map((recipient) => recipient.userId)
+        .toSet();
+    selectedRecipientIds = selectedRecipientIds.intersection(eligibleIds);
     final controller = TextEditingController(text: comment.body);
     final nextBody = await showDialog<String>(
       context: context,
@@ -171,14 +199,28 @@ class _LocalRecordCommentsPanelState extends State<LocalRecordCommentsPanel>
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                TextField(
-                  controller: controller,
-                  autofocus: true,
-                  maxLines: 5,
-                  maxLength: LocalRecordCommentRepository.maxBodyUtf8Bytes,
-                  onChanged: (_) => setDialogState(() {}),
-                  decoration: const InputDecoration(labelText: 'Comment'),
-                ),
+                if (widget.eligibleMentionRecipients.isEmpty)
+                  TextField(
+                    controller: controller,
+                    autofocus: true,
+                    maxLines: 5,
+                    maxLength: LocalRecordCommentRepository.maxBodyUtf8Bytes,
+                    onChanged: (_) => setDialogState(() {}),
+                    decoration: const InputDecoration(labelText: 'Comment'),
+                  )
+                else
+                  Stage097MentionComposer(
+                    key: const ValueKey('comments-edit-mention-composer'),
+                    eligibleRecipients: widget.eligibleMentionRecipients,
+                    initialText: comment.body,
+                    initialRecipientUserIds: selectedRecipientIds,
+                    maxBodyUtf8Bytes: LocalRecordCommentRepository.maxBodyUtf8Bytes,
+                    onChanged: (body, recipientIds) {
+                      controller.text = body;
+                      selectedRecipientIds = recipientIds;
+                      setDialogState(() {});
+                    },
+                  ),
                 if (exceedsByteLimit)
                   Text(
                     'Comment exceeds ${LocalRecordCommentRepository.maxBodyUtf8Bytes} UTF-8 bytes.',
@@ -206,7 +248,11 @@ class _LocalRecordCommentsPanelState extends State<LocalRecordCommentsPanel>
     controller.dispose();
     if (nextBody == null || _exceedsBodyByteLimit(nextBody)) return;
     try {
-      await widget.editComment(comment.commentId, nextBody);
+      if (widget.editCommentWithMentions case final callback?) {
+        await callback(comment.commentId, nextBody, selectedRecipientIds);
+      } else {
+        await widget.editComment(comment.commentId, nextBody);
+      }
       await _reload();
     } catch (_) {
       if (mounted) {
