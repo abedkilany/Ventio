@@ -126,6 +126,8 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
   int _recordLoadGeneration = 0;
   bool _recordProjectionLoading = true;
   bool _authorizationInvalidated = false;
+  bool _grantCleanupOnly = false;
+  Object? _grantCleanupSessionToken;
   bool _historyOwnerAdmitted = false;
   List<Stage097MentionRecipient> _commentMentionRecipients = const [];
   List<Stage097MentionRecipient> _noteMentionRecipients = const [];
@@ -285,6 +287,38 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
       );
       if (!currentRequest()) return;
       if (latest == null) {
+        final routeSnapshot = widget.record;
+        if (requestSession != null &&
+            routeSnapshot.authorityState == 'HOST_ACCEPTED' &&
+            routeSnapshot.hostRevision != null &&
+            routeSnapshot.pendingCommandId == null &&
+            !routeSnapshot.isDeleted) {
+          final target = LocalRecordSharingTarget(
+            workspaceId: requestSession.workspaceId,
+            moduleId: routeSnapshot.moduleId,
+            docTypeName: routeSnapshot.docTypeName,
+            recordId: routeSnapshot.recordId,
+            scope: widget.scope,
+          );
+          try {
+            // A host-accepted row is intentionally unavailable to the local
+            // value projection. An owner may still reach the exact-target
+            // grant cleanup view, which returns grant metadata only.
+            await widget.store.recordSharing.listActiveGrants(target);
+            if (!currentRequest()) return;
+            setState(() {
+              _record = _withoutValues(routeSnapshot);
+              _grantCleanupOnly = true;
+              _grantCleanupSessionToken = requestSession;
+              _authorizationInvalidated = false;
+              _recordProjectionLoading = false;
+            });
+            return;
+          } on Object {
+            // Non-owners and stale targets fall through to the ordinary
+            // fail-closed detail view without exposing grant metadata.
+          }
+        }
         _clearAuthorizationProjection();
         return;
       }
@@ -405,6 +439,8 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
       if (!currentRequest()) return;
       setState(() {
         _record = latest;
+        _grantCleanupOnly = false;
+        _grantCleanupSessionToken = null;
         _commentMentionRecipients = commentMentionRecipients;
         _noteMentionRecipients = noteMentionRecipients;
         _permittedLifecycleTransitionIds =
@@ -765,6 +801,8 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     _recordAttachments = null;
     if (attachments != null) unawaited(attachments.close());
     setState(() {
+      _grantCleanupOnly = false;
+      _grantCleanupSessionToken = null;
       _authorizationInvalidated = authorizationInvalidated;
       _recordProjectionLoading = !authorizationInvalidated;
       _record = _withoutValues(source);
@@ -1985,6 +2023,42 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
   Widget build(BuildContext context) {
     if (_recordProjectionLoading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (_grantCleanupOnly) {
+      final session = widget.store.authenticatedLocalSession;
+      if (session == null || !identical(session, _grantCleanupSessionToken)) {
+        return Scaffold(
+          appBar: AppBar(title: const VentioText('native.ui.form_save_failed')),
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(context.ventioText('native.ui.form_save_failed')),
+            ),
+          ),
+        );
+      }
+      return Scaffold(
+        appBar: AppBar(title: const Text('Local sharing cleanup')),
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Stage098LocalRecordSharingSurface(
+              key: ValueKey(
+                'record-sharing-cleanup-${identityHashCode(session)}-${session.workspaceId}-${_record.moduleId}-${_record.docTypeName}-${_record.recordId}-${widget.scope.organizationId}-${widget.scope.companyId}-${widget.scope.branchId}',
+              ),
+              store: widget.store,
+              allowCreate: false,
+              target: LocalRecordSharingTarget(
+                workspaceId: session.workspaceId,
+                moduleId: _record.moduleId,
+                docTypeName: _record.docTypeName,
+                recordId: _record.recordId,
+                scope: widget.scope,
+              ),
+            ),
+          ],
+        ),
+      );
     }
     if (_authorizationInvalidated) {
       return Scaffold(
