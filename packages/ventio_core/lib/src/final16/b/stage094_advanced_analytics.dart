@@ -67,6 +67,25 @@ class Stage094PeriodComparison {
     }
     final previousValue = _singleMeasure(previous, measure);
     final currentValue = _singleMeasure(current, measure);
+    final previousCurrency = previousValue is MoneyAmount
+        ? previousValue.currencyCode
+        : null;
+    final currentCurrency = currentValue is MoneyAmount
+        ? currentValue.currencyCode
+        : null;
+    if (previousCurrency != currentCurrency) {
+      throw const ContractError(
+        'INVALID_ANALYTICS',
+        'Period comparison currency contexts do not match.',
+      );
+    }
+    if (!_fitsComparisonScale(previousValue, scale) ||
+        !_fitsComparisonScale(currentValue, scale)) {
+      throw const ContractError(
+        'INVALID_ANALYTICS',
+        'Period comparison values exceed the declared exact scale.',
+      );
+    }
     final before = _rational(previousValue, scale);
     final now = _rational(currentValue, scale);
     final difference = now.subtract(before);
@@ -83,11 +102,26 @@ class Stage094PeriodComparison {
             ? null
             : ExactDecimal.fromScaledInteger(
                 percentChange.quantize(6, halfAwayFromZero: false), 6),
+        if (previousCurrency != null) 'currencyCode': previousCurrency,
       });
     } on FormatException {
       throw const ContractError('INVALID_ANALYTICS', 'Comparison exceeds exact numeric bounds.');
     }
   }
+}
+
+bool _fitsComparisonScale(Object value, int scale) {
+  final sourceScale = value is MoneyAmount
+      ? value.decimalScale
+      : value is AggregateDecimal
+          ? value.scale
+          : scale;
+  if (sourceScale <= scale) return true;
+  final coefficient = value is MoneyAmount
+      ? value.minorUnits
+      : (value as AggregateDecimal).coefficient;
+  return coefficient.remainder(BigInt.from(10).pow(sourceScale - scale)) ==
+      BigInt.zero;
 }
 
 /// Performs only bounded transformations on authorized aggregate output.
@@ -109,6 +143,7 @@ class Stage094AdvancedAnalytics {
     final rows = <Object?>{};
     final columns = <Object?>{};
     final cells = <Object?, Map<Object?, Object>>{};
+    Object? measureShape;
     for (final group in input.groups) {
       if (!group.containsKey(plan.rowKey) ||
           !group.containsKey(plan.columnKey) ||
@@ -125,6 +160,16 @@ class Stage094AdvancedAnalytics {
       _validatePivotScalar(row);
       _validatePivotScalar(column);
       final numeric = _pivotNumber(value);
+      final shape = numeric is AggregateDecimal
+          ? 'decimal:${numeric.scale}'
+          : 'integer';
+      if (measureShape != null && measureShape != shape) {
+        throw const ContractError(
+          'INVALID_ANALYTICS',
+          'Pivot measures must use one exact numeric type and scale.',
+        );
+      }
+      measureShape = shape;
       rows.add(row);
       columns.add(column);
       final rowCells = cells.putIfAbsent(row, () => <Object?, Object>{});
@@ -207,16 +252,20 @@ Object? _singleMeasure(AggregateQueryResult result, String id) {
     throw const ContractError('INVALID_ANALYTICS', 'Period comparison requires one declared aggregate value.');
   }
   final value = result.groups.single[id];
-  if (value == null || value is MoneyAmount) {
-    throw const ContractError('INVALID_ANALYTICS', 'Period comparison requires a numeric value in one currency context.');
+  if (value == null) {
+    throw const ContractError('INVALID_ANALYTICS', 'Period comparison requires one numeric value.');
   }
-  if (value is! num && value is! BigInt && value is! AggregateDecimal) {
+  if (value is! num && value is! BigInt && value is! AggregateDecimal && value is! MoneyAmount) {
     throw const ContractError('INVALID_ANALYTICS', 'Period comparison measure is not numeric.');
   }
   return value;
 }
 
 ExactRational _rational(Object? value, int scale) {
+  if (value is MoneyAmount) {
+    return ExactRational.fromInteger(value.minorUnits)
+        .divide(ExactRational.fromInteger(BigInt.from(10).pow(value.decimalScale)));
+  }
   if (value is AggregateDecimal) {
     return ExactRational.fromInteger(value.coefficient)
         .divide(ExactRational.fromInteger(BigInt.from(10).pow(value.scale)));
@@ -227,6 +276,7 @@ ExactRational _rational(Object? value, int scale) {
 }
 
 Object _render(Object? value, int scale) {
+  if (value is MoneyAmount) return value;
   if (value is AggregateDecimal) {
     return ExactDecimal.fromScaledInteger(value.coefficient, value.scale);
   }

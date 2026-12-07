@@ -100,14 +100,14 @@ class Stage094ReportAnalyticsRunner {
       if (definition.rowField != null) definition.rowField!,
       if (definition.columnField != null) definition.columnField!,
     };
-    final expectedGroupKeyIds = Stage094AnalyticsDefinition.groupKeyIds(
-      fields: groupedFields,
-      occupiedIds: declaredAggregateIds,
-    );
-    if (expectedGroupKeyIds.length != groupKeyIdsByField.length ||
-        expectedGroupKeyIds.entries.any(
-          (entry) => groupKeyIdsByField[entry.key] != entry.value,
-        ) ||
+    // The mapping comes from the exact authorized AggregateQueryPlan built
+    // from installed report metadata. Do not independently regenerate IDs
+    // here: a second ordering/collision decision can silently read the wrong
+    // group key.
+    if (groupedFields.length != groupKeyIdsByField.length ||
+        !groupKeyIdsByField.keys.toSet().containsAll(groupedFields) ||
+        groupKeyIdsByField.values.toSet().length != groupKeyIdsByField.length ||
+        groupKeyIdsByField.values.any(declaredAggregateIds.contains) ||
         (resultGroups.isEmpty &&
             definition.kind != Stage094AnalyticsKind.pivot) ||
         resultGroups.any((group) =>
@@ -265,12 +265,13 @@ class Stage094AnalyticsResultView extends StatelessWidget {
     if (pivot != null) return _pivotView(pivot);
     final comparison = result.comparison;
     if (comparison != null) {
+      final currency = comparison['currencyCode'] as String?;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Previous: ${_formatValue(comparison['previous'])}'),
-          Text('Current: ${_formatValue(comparison['current'])}'),
-          Text('Difference: ${_formatValue(comparison['difference'])}'),
+          Text('Previous: ${_formatValue(comparison['previous'], unit: currency)}'),
+          Text('Current: ${_formatValue(comparison['current'], unit: currency)}'),
+          Text('Difference: ${_formatValue(comparison['difference'], unit: currency)}'),
           Text('Percent change: ${_formatValue(comparison['percentChange'])}'),
         ],
       );
@@ -283,7 +284,7 @@ class Stage094AnalyticsResultView extends StatelessWidget {
             Text(
               '${point.period}: ${_formatValue(point.value, unit: point.currencyCode)} '
               '(${_formatValue(point.change, unit: point.currencyCode)}, '
-              '${_formatValue(point.percentChange)}%)',
+              '${point.percentChange == null ? '—' : _formatValue(point.percentChange)}%)',
             ),
         ],
       );
@@ -334,6 +335,14 @@ class Stage094AnalyticsResultView extends StatelessWidget {
 }
 
 String _formatValue(Object? value, {String? unit}) {
+  if (value is MoneyAmount) {
+    if (value.decimalScale < 0 || value.decimalScale > 9) return '—';
+    final digits = value.minorUnits.abs().toString().padLeft(value.decimalScale + 1, '0');
+    final sign = value.minorUnits.isNegative ? '-' : '';
+    if (value.decimalScale == 0) return '${value.currencyCode} $sign$digits';
+    final split = digits.length - value.decimalScale;
+    return '${value.currencyCode} $sign${digits.substring(0, split)}.${digits.substring(split)}';
+  }
   if (value is AggregateDecimal) {
     if (value.scale < 0 || value.scale > 9) return '—';
     final negative = value.coefficient.isNegative;

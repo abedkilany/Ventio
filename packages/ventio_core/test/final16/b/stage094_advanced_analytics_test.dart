@@ -98,6 +98,44 @@ void main() {
     );
   });
 
+  test('pivot rejects inconsistent exact numeric scales', () {
+    expect(
+      () => analytics.pivot(
+        input: AggregateQueryResult([
+          {'region': 'east', 'period': 'p1', 'amount': AggregateDecimal(BigInt.from(100), 2)},
+          {'region': 'east', 'period': 'p2', 'amount': AggregateDecimal(BigInt.from(10), 1)},
+        ]),
+        plan: Stage094PivotPlan(rowKey: 'region', columnKey: 'period', measure: 'amount'),
+      ),
+      throwsA(isA<ContractError>()),
+    );
+  });
+
+  test('period comparison keeps money currency and rejects currency changes', () {
+    final previous = MoneyAmount(currencyCode: 'USD', decimalScale: 2, minorUnits: BigInt.from(1000));
+    final current = MoneyAmount(currencyCode: 'USD', decimalScale: 2, minorUnits: BigInt.from(1500));
+    final result = Stage094PeriodComparison.compare(
+      previous: AggregateQueryResult([{'total': previous}]),
+      current: AggregateQueryResult([{'total': current}]),
+      measure: 'total',
+      scale: 2,
+    );
+    expect(result['previous'], previous);
+    expect(result['currencyCode'], 'USD');
+    expect(result['difference'], 5.0);
+    expect(
+      () => Stage094PeriodComparison.compare(
+        previous: AggregateQueryResult([{'total': previous}]),
+        current: AggregateQueryResult([{
+          'total': MoneyAmount(currencyCode: 'EUR', decimalScale: 2, minorUnits: BigInt.from(1500)),
+        }]),
+        measure: 'total',
+        scale: 2,
+      ),
+      throwsA(isA<ContractError>()),
+    );
+  });
+
   test('period comparison emits exact difference and percent change', () {
     final comparison = Stage094PeriodComparison.compare(
       previous: AggregateQueryResult([{'total': 40}]),

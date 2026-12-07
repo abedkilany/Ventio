@@ -64,7 +64,8 @@ class Stage094TrendPoint {
   final AggregateDecimal value;
   final AggregateDecimal change;
   /// Percent change is rounded half away from zero to six decimal places.
-  final AggregateDecimal percentChange;
+  /// Null when the prior period is zero, matching period-comparison output.
+  final AggregateDecimal? percentChange;
   /// Null for unitless values; otherwise retains the common source currency.
   final String? currencyCode;
 }
@@ -116,8 +117,8 @@ class Stage094RatioTrendCalculator {
       final change = i == 0
           ? ExactRational.fromInteger(BigInt.zero)
           : values[i].value.subtract(values[i - 1].value);
-      final percent = i == 0
-          ? ExactRational.fromInteger(BigInt.zero)
+      final percent = i == 0 || values[i - 1].value.numerator == BigInt.zero
+          ? null
           : _percentChange(change, values[i - 1].value);
       try {
         output.add(Stage094TrendPoint(
@@ -130,10 +131,9 @@ class Stage094RatioTrendCalculator {
             change.quantize(definition.valueScale, halfAwayFromZero: false),
             definition.valueScale,
           ),
-          percentChange: AggregateDecimal(
-            percent.quantize(6, halfAwayFromZero: true),
-            6,
-          ),
+          percentChange: percent == null
+              ? null
+              : AggregateDecimal(percent.quantize(6, halfAwayFromZero: true), 6),
           currencyCode: first.currencyCode,
         ));
       } on FormatException {
@@ -195,8 +195,5 @@ void _requireSameCurrency(_Stage094Numeric left, _Stage094Numeric right) {
 }
 
 ExactRational _percentChange(ExactRational change, ExactRational baseline) {
-  if (baseline.numerator == BigInt.zero) {
-    throw const ContractError('INVALID_ANALYTICS', 'Trend percentage baseline is zero.');
-  }
   return change.divide(baseline).multiply(ExactRational.fromInteger(BigInt.from(100)));
 }

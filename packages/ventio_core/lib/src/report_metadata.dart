@@ -1176,6 +1176,7 @@ class ReportDefinition {
             ),
           ),
       ],
+      analyticsGroupKeyIdsByField: analyticsKeyIds,
       measures: [
         for (final aggregate in aggregates)
           AggregateMeasure(

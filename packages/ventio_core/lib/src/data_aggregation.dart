@@ -307,10 +307,14 @@ class AggregateQueryPlan {
     Iterable<AggregateFilter> filters = const [],
     Iterable<AggregateGroupKey> groupBy = const [],
     required Iterable<AggregateMeasure> measures,
+    Map<String, String> analyticsGroupKeyIdsByField = const {},
   })  : joinPath = List.unmodifiable(joinPath),
         filters = List.unmodifiable(filters),
         groupBy = List.unmodifiable(groupBy),
-        measures = List.unmodifiable(measures) {
+        measures = List.unmodifiable(measures),
+        analyticsGroupKeyIdsByField = Map.unmodifiable(
+          analyticsGroupKeyIdsByField,
+        ) {
     if (!_aggregateName.hasMatch(sourceTable) ||
         this.joinPath.length > maxAggregateJoinDepth ||
         this.filters.length > maxAggregatePlanItems ||
@@ -322,6 +326,14 @@ class AggregateQueryPlan {
         this.groupBy.map((key) => key.id).toSet().length != this.groupBy.length) {
       _invalidAggregate('Aggregate plan exceeds its structural bounds.');
     }
+    final groupIds = this.groupBy.map((key) => key.id).toSet();
+    if (this.analyticsGroupKeyIdsByField.keys.toSet().length !=
+            this.analyticsGroupKeyIdsByField.length ||
+        this.analyticsGroupKeyIdsByField.values.any((id) => !groupIds.contains(id)) ||
+        this.analyticsGroupKeyIdsByField.values.toSet().length !=
+            this.analyticsGroupKeyIdsByField.length) {
+      _invalidAggregate('Analytics group keys do not match the aggregate plan.');
+    }
   }
 
   final String sourceTable;
@@ -329,6 +341,9 @@ class AggregateQueryPlan {
   final List<AggregateFilter> filters;
   final List<AggregateGroupKey> groupBy;
   final List<AggregateMeasure> measures;
+  /// Exact field-to-group-key IDs selected by validated installed analytics
+  /// metadata; the result runtime forwards this mapping without regeneration.
+  final Map<String, String> analyticsGroupKeyIdsByField;
 }
 
 class AggregateExecutionLimits {

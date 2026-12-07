@@ -94,6 +94,26 @@ void main() {
     expect(result.trend[1].change.coefficient, BigInt.from(500));
   });
 
+  test('runner rejects a group mapping that disagrees with the executed plan', () {
+    expect(
+      () => execute(
+        definition: Stage094AnalyticsDefinition(
+          kind: Stage094AnalyticsKind.periodComparison,
+          columnField: 'period',
+          measureId: 'sales',
+          periods: const ['p1', 'p2'],
+        ),
+        groups: const [
+          {'other_key': 'p1', 'sales': 1},
+          {'other_key': 'p2', 'sales': 2},
+        ],
+        groupKeyIds: const {'period': 'period_key'},
+        dimensions: const {'period'},
+      ),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
   test('trusted ratio returns one exact value for each authorized group', () {
     final result = execute(
       definition: Stage094AnalyticsDefinition(

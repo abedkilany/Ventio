@@ -170,10 +170,24 @@ void main() {
       'ventio_group_2',
     ]);
     expect(second.groupBy.map((key) => key.id), first.groupBy.map((key) => key.id));
+    expect(first.analyticsGroupKeyIdsByField, {
+      'region': 'ventio_group_1',
+      'period': 'ventio_group_2',
+    });
     expect(first.groupBy.map((key) => key.field.field).toList(), [
       'name',
       'region',
       'period',
     ]);
+
+    final collidedJson = _analyticsBundle();
+    final aggregates = ((collidedJson['reports'] as List).single as Map)['aggregates'] as List;
+    (aggregates.single as Map)['id'] = 'ventio_group_1';
+    final collided = ExtensionBundle.fromJson(collidedJson);
+    final collisionPlan = collided.reports.single.buildAggregatePlan(
+      suppliedValues: const {},
+      sourceDocType: collided.docTypes.single,
+    );
+    expect(collisionPlan.analyticsGroupKeyIdsByField['region'], 'ventio_group_1_');
   });
 }

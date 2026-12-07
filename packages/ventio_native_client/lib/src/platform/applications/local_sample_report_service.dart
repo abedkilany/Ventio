@@ -237,13 +237,9 @@ class LocalSampleReportService {
         if (analytics.rowField != null) analytics.rowField!,
         if (analytics.columnField != null) analytics.columnField!,
       };
-      final groupKeyIds = Stage094AnalyticsDefinition.groupKeyIds(
-        fields: analyticsFields,
-        occupiedIds: {
-          ...report.aggregates.map((aggregate) => aggregate.id),
-          ...reportPlan.groupBy.map((group) => group.id),
-        },
-      );
+      // Forward the exact mapping embedded in the installed metadata's
+      // trusted AggregateQueryPlan. Never recalculate synthetic IDs here.
+      final groupKeyIds = reportPlan.analyticsGroupKeyIdsByField;
       try {
         analyticsResult = const Stage094ReportAnalyticsRunner().execute(
           definition: analytics,

@@ -78,11 +78,11 @@ void main() {
     );
     expect(trend.map((point) => point.period), ['p1', 'p2', 'p3']);
     expect(trend[1].change.coefficient, BigInt.from(5));
-    expect(trend[1].percentChange.coefficient, BigInt.from(50000000));
+    expect(trend[1].percentChange?.coefficient, BigInt.from(50000000));
     expect(trend[2].change.coefficient, BigInt.from(-3));
   });
 
-  test('trend rejects mixed currency and zero percent baseline', () {
+  test('trend rejects mixed currencies and represents zero percent baseline', () {
     expect(
       () => calculator.trend(
         results: [
@@ -97,16 +97,15 @@ void main() {
       ),
       throwsA(isA<ContractError>()),
     );
-    expect(
-      () => calculator.trend(
+    final zeroBaseline = calculator.trend(
         results: [
           AggregateQueryResult([{'total': 0}]),
           AggregateQueryResult([{'total': 4}]),
         ],
         definition: Stage094TrendDefinition(measure: 'total', periods: ['p1', 'p2'], valueScale: 0),
-      ),
-      throwsA(isA<ContractError>()),
-    );
+      );
+    expect(zeroBaseline[1].change.coefficient, BigInt.from(4));
+    expect(zeroBaseline[1].percentChange, isNull);
   });
 
   test('trend enforces result, field, and period bounds', () {
