@@ -57,6 +57,7 @@ class Stage094TrendPoint {
     required this.value,
     required this.change,
     required this.percentChange,
+    this.currencyCode,
   });
 
   final String period;
@@ -64,6 +65,8 @@ class Stage094TrendPoint {
   final AggregateDecimal change;
   /// Percent change is rounded half away from zero to six decimal places.
   final AggregateDecimal percentChange;
+  /// Null for unitless values; otherwise retains the common source currency.
+  final String? currencyCode;
 }
 
 /// Exact declarative calculations over bounded, authorized aggregate outputs.
@@ -131,6 +134,7 @@ class Stage094RatioTrendCalculator {
             percent.quantize(6, halfAwayFromZero: true),
             6,
           ),
+          currencyCode: first.currencyCode,
         ));
       } on FormatException {
         throw const ContractError('INVALID_ANALYTICS', 'Trend value exceeds the declared precision.');
