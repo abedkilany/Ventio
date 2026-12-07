@@ -8176,6 +8176,36 @@ final class _LocalNotificationAuthorizationAdapter
       limit: 1,
     );
     if (selectedRecipient.length != 1) return false;
+    // A recipient removed and later re-added gets a new notification for the
+    // new event. Older alerts for the same content must not become visible
+    // again merely because the recipient is selected now. Existing retained
+    // mentions continue to use their original delivery event until a new
+    // notification is actually inserted.
+    final latestMention = contentKind == Stage097MentionContentKind.comment
+        ? await executor.rawQuery('''
+            SELECT n.deduplication_key
+            FROM $stage081NotificationsTable n
+            JOIN $localRecordCommentHistoryTableName h
+              ON h.event_id = n.deduplication_key AND h.comment_id = ?
+            WHERE n.workspace_id = ? AND n.recipient_user_id = ?
+              AND n.producer_kind = 'record.mention'
+              AND n.kind = 'record.mention'
+            ORDER BY n.rowid DESC LIMIT 1
+          ''', [contentId, workspaceId, recipientUserId])
+        : await executor.rawQuery('''
+            SELECT n.deduplication_key
+            FROM $stage081NotificationsTable n
+            JOIN $stage096InternalNoteAuditTableName a
+              ON a.event_id = n.deduplication_key AND a.note_id = ?
+            WHERE n.workspace_id = ? AND n.recipient_user_id = ?
+              AND n.producer_kind = 'record.mention'
+              AND n.kind = 'record.mention'
+            ORDER BY n.rowid DESC LIMIT 1
+          ''', [contentId, workspaceId, recipientUserId]);
+    if (latestMention.length != 1 ||
+        latestMention.single['deduplication_key'] != sourceEventId) {
+      return false;
+    }
     return identical(session, identity.authenticatedLocalSession) &&
         await mentionRecipients.mayReceiveMention(
           executor,
