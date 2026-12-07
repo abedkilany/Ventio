@@ -197,7 +197,39 @@ final class Stage098LocalRecordSharingAuthorizationAdapter
     final definition = DocTypeDefinition.fromJson(await _schema.loadActiveDocType(
       executor, target.moduleId, target.docTypeName,
     ));
-    _schema.requireOperation(definition, operation);
+    final schemaOperation = operation == 'write' ? 'update' : 'read';
+    _schema.requireOperation(definition, schemaOperation);
+    if (operation == 'write') {
+      final rows = await executor.query(
+        localRecordsTableName,
+        where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+          AND organization_id = ? AND company_id = ? AND branch_id = ?
+          AND is_deleted = 0 AND authority_state = 'LOCAL_ONLY'
+          AND pending_command_id IS NULL''',
+        whereArgs: [
+          target.recordId,
+          target.moduleId,
+          target.docTypeName,
+          target.scope.organizationId,
+          target.scope.companyId,
+          target.scope.branchId,
+        ],
+        limit: 1,
+      );
+      if (rows.isEmpty) return false;
+      final current = LocalExtensionRecord.fromRow(rows.single);
+      if (current.documentStatus != 0) return false;
+      // Explicit update DENY and corrupt policy still throw; only a missing
+      // matching ALLOW may be supplied by the active write grant.
+      await _rowPermissions.rowAccessAllowsShareWithUnknownFields(
+        executor,
+        moduleId: target.moduleId,
+        docTypeName: target.docTypeName,
+        operation: 'update',
+        values: current.values,
+        unknownFields: const {},
+      );
+    }
     // The canonical read path still applies active local state, exact scope,
     // field projection and explicit DENY policy. Only the absent matching
     // ALLOW check is deferred to the grant resolver.
