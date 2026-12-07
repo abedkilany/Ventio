@@ -47,3 +47,44 @@ The baseline delta adds 21 test invocation lines (`test`/`testWidgets`) across t
 - All newly authored or modified regression sources are **NOT_RUN**. No tests, analyzer, formatter, build, compilation, CI, profiling, benchmark, release, or workflow was run.
 - No progress board, telemetry, registry, achievements log, or main branch was modified. No stage acceptance credit is claimed.
 - The candidate is left on the requested integration branch for Lead review. The branch is not merged to main.
+
+## D-FINAL16-012 owner redispatch addendum
+
+**Disposition:** This addendum records the later Owner-authorized continuation of D-FINAL16-012. It supersedes the earlier S098 partial disposition above for the source candidate described here; it does not change the earlier run record. All five stage outcomes remain engineering candidates by source review only. No runtime verification or central acceptance is claimed.
+
+### Run and preserved branch
+
+- The Owner instruction was received at `2026-12-07T15:47:42Z` (`17:47:42+02:00`, Beirut). The 60-minute deadline was `2026-12-07T16:47:42Z` (`18:47:42+02:00`).
+- The latest Lead repair baseline remains `3093feb061c3560659f3ea1a97a81065158f4660`. At redispatch, the existing `final16/integration-batch03` remote was already at `63b7dc513d0fedcb2c3a2eb3abd8dae92cd2075a`, a descendant containing the earlier closure and preserved work. Work continued from that branch tip without reset, rebase, or force-push.
+- Fresh `origin/main` was `5b47474438c7795dc48a7c4c860010ca4842130a`. It was not merged into this branch. The pre-report source candidate is `43e3c5ef28a597cd89d31286b6f7d5ea64cd298c` (tree `6720ada69aeba525041614f143bd1ccce1b3171a`). The final report commit and final branch tip are recorded by Git history.
+- The three active workers used for this redispatch were `/root/worker_a_s097`, `/root/worker_b_s098`, and `/root/worker_c_crossstage`; no worker process from the prior run was active at start. All three were stopped at `2026-12-07T16:44:55Z`. Task boundary timestamps were not consistently exposed, so missing worker timings are not inferred. A's final accepted-route regression task ran approximately 16:28–16:31 UTC.
+
+### Scope outcome and evidence limits
+
+| Stage | Redispatch result | Evidence and remaining limits |
+|---|---|---|
+| S092 | Preserved complete source candidate | The PDF export path retains exclusive staging and no-replace publication with live authorization rechecks. Sources remain NOT_RUN; filesystem/platform effects remain unverified. |
+| S093 | Preserved complete source candidate | Durable occurrence, lease, source snapshot, publication and acknowledgement remain bound to current owner/session and canonical report queries. Current source review found no share-policy bypass. No report execution was run. |
+| S094 | Preserved complete source candidate | Trusted group keys and typed authorized plan remain passed through the canonical query path. Current review confirmed field checks, scope-bound queries and row authorization before aggregation. The `countRecords(moduleId)` fixture is module-wide by design and contains one scope. No analytics execution was run. |
+| S097 | Complete source candidate after hardening | Recipient history is bound to exact source-event IDs so remove/re-add cannot revive an old alert. Since the legacy schema cannot prove uninterrupted recipient selection, bounded migration now clears any legacy source association and marks rows checked; it never guesses from old notifications. A source case covers 130 malformed legacy identities and pagination. Recipient/event metadata only is stored; private note text is excluded. Regressions remain NOT_RUN. |
+| S098 | Complete source candidate after hardening | Owner-only, exact-target grant cleanup remains available after host acceptance as metadata only; create controls are hidden and canonical accepted values remain unavailable. Route/session/host-context changes clear values and reload under a fresh request; stale UI completions, navigation, conflict refreshes, attachment handles and action labels are fenced to the active store/session/context. Owner can list/revoke exact grants; non-owner route remains generic and fail-closed. Regressions remain NOT_RUN. |
+
+Cross-stage source review confirms S093 and S094 reach the same canonical, share-aware record query path and reauthorize before publication. A dedicated regression that carries a role READ grant through scheduled S093 output and S094 aggregation is still absent; this is a source-coverage limitation, not an observed authorization bypass. Runtime behavior and formal acceptance remain unverified for every stage.
+
+One source-level lifecycle limit remains: a transition already submitted to the store cannot be cancelled by the page after a session change. The route suppresses the stale result, and the store checks current permissions during execution, but it does not pin the initiating session token across that transaction. No operation was executed in this run.
+
+### Redispatch statistics
+
+Compared with the branch tip at redispatch (`63b7dc51`) through the source candidate (report excluded):
+
+| Changed paths | Production files | Test files | Insertions | Deletions | Added test invocation lines |
+|---:|---:|---:|---:|---:|---:|
+| 17 | 6 | 11 | 2,484 | 140 | 17 |
+
+The candidate was 122 commits ahead and 2 behind fresh `origin/main`; that graph count includes preserved branch history and is not a count of this redispatch's deliveries. Registry `r40`, 93/99 programming deliveries, and 55/99 accepted remain unchanged.
+
+### Team closure and prohibited operations
+
+- Source regression cases are **NOT_RUN**. No tests, analyzer, formatter, compilation, build, CI, profiling, benchmark, workflow, or release was run.
+- The progress board, telemetry, registry, achievements history, and `main` were not modified. No merge to `main` was performed and S101 was not started.
+- The source candidate and this addendum were published by non-force push to `final16/integration-batch03`; workers were stopped after their terminal handoffs. No new stage acceptance is claimed.
