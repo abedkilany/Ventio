@@ -15950,10 +15950,10 @@
       }
     },
     "current": {
-      "revision": "e410edc78615522023003859513ffbc3fd338b31",
-      "fingerprint": "7de499dfbb563c0ad47607022b4f5e2b8e30eec5e077d3155a8bd1bc3950fe32",
-      "tracked_regular_files": 3572,
-      "tracked_bytes": 47439841,
+      "revision": "ceb8123d6ae5369d0284f60bc110f7086f023225",
+      "fingerprint": "71d6d16ab9e14bbf5e81233167e09a481274840246bdec5951b56485dbb2a97c",
+      "tracked_regular_files": 3586,
+      "tracked_bytes": 47485167,
       "categories": {
         "documentation": {
           "files": 281,
@@ -15962,31 +15962,31 @@
         },
         "manifest": {
           "files": 9,
-          "bytes": 4723
+          "bytes": 4757
         },
         "tests": {
           "files": 360,
-          "bytes": 5608696,
-          "physical_lines": 163572,
+          "bytes": 5612052,
+          "physical_lines": 163611,
           "blank_lines": 7810,
-          "comment_only_lines_estimate": 828,
-          "code_lines_estimate": 154934
+          "comment_only_lines_estimate": 829,
+          "code_lines_estimate": 154972
         },
         "product": {
           "files": 386,
-          "bytes": 6472855,
-          "physical_lines": 170183,
+          "bytes": 6473851,
+          "physical_lines": 170177,
           "blank_lines": 7761,
           "comment_only_lines_estimate": 3013,
-          "code_lines_estimate": 159409
+          "code_lines_estimate": 159403
         },
         "tools": {
-          "files": 125,
-          "bytes": 1255627,
-          "physical_lines": 20649,
-          "blank_lines": 1173,
-          "comment_only_lines_estimate": 265,
-          "code_lines_estimate": 19211
+          "files": 127,
+          "bytes": 1263035,
+          "physical_lines": 20829,
+          "blank_lines": 1190,
+          "comment_only_lines_estimate": 273,
+          "code_lines_estimate": 19366
         }
       },
       "languages": {
@@ -16016,11 +16016,11 @@
         },
         "Dart": {
           "files": 620,
-          "bytes": 10850917,
-          "physical_lines": 312684,
+          "bytes": 10855269,
+          "physical_lines": 312717,
           "blank_lines": 14528,
-          "comment_only_lines_estimate": 3346,
-          "code_lines_estimate": 294810
+          "comment_only_lines_estimate": 3347,
+          "code_lines_estimate": 294842
         },
         "HTML": {
           "files": 1,
@@ -16047,20 +16047,20 @@
           "code_lines_estimate": 79
         },
         "PowerShell": {
-          "files": 107,
-          "bytes": 954140,
-          "physical_lines": 16357,
-          "blank_lines": 793,
-          "comment_only_lines_estimate": 181,
-          "code_lines_estimate": 15383
+          "files": 108,
+          "bytes": 956024,
+          "physical_lines": 16400,
+          "blank_lines": 795,
+          "comment_only_lines_estimate": 183,
+          "code_lines_estimate": 15422
         },
         "Python": {
-          "files": 40,
-          "bytes": 357848,
-          "physical_lines": 6623,
-          "blank_lines": 584,
-          "comment_only_lines_estimate": 123,
-          "code_lines_estimate": 5916
+          "files": 41,
+          "bytes": 363372,
+          "physical_lines": 6760,
+          "blank_lines": 599,
+          "comment_only_lines_estimate": 129,
+          "code_lines_estimate": 6032
         },
         "SQL": {
           "files": 64,
@@ -16095,6 +16095,11 @@
           "manifest": "packages/ventio_core/pubspec.yaml",
           "name": "cryptography",
           "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_core/pubspec.yaml",
+          "name": "test",
+          "kind": "dev_dependencies"
         },
         {
           "manifest": "packages/ventio_host/pubspec.yaml",
@@ -16279,7 +16284,7 @@
         },
         {
           "path": "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
-          "physical_lines": 4075
+          "physical_lines": 4073
         },
         {
           "path": "packages/ventio_core/lib/src/metadata.dart",
@@ -16287,11 +16292,11 @@
         },
         {
           "path": "packages/ventio_native_client/lib/src/application_builder/builder_studio_shell.dart",
-          "physical_lines": 2943
+          "physical_lines": 2944
         },
         {
           "path": "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_details_page.dart",
-          "physical_lines": 2760
+          "physical_lines": 2786
         },
         {
           "path": "packages/ventio_host_api/lib/src/host_api.dart",
@@ -16323,15 +16328,15 @@
         },
         {
           "path": "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_grid_page.dart",
-          "physical_lines": 1786
+          "physical_lines": 1784
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/application_builder/condition_action_graph_editor_page.dart",
+          "physical_lines": 1602
         },
         {
           "path": "packages/ventio_native_client/lib/src/host/host_setup_page.dart",
           "physical_lines": 1597
-        },
-        {
-          "path": "packages/ventio_native_client/lib/src/application_builder/condition_action_graph_editor_page.dart",
-          "physical_lines": 1594
         },
         {
           "path": "packages/ventio_core/lib/src/report_metadata.dart",
@@ -16359,8 +16364,8 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "repo_content": "8e5b4de50ad047ca5ddece42c6bc732b0c6ab8089c642f9f0421d8224f71663d",
-      "measured_at": "2026-12-08T17:26:18.111845+00:00",
+      "repo_content": "a10fbbd26d26530ce825580b0890088b0fe6dcc32baf1bde67ce004223339345",
+      "measured_at": "2026-12-08T21:40:01.404890+00:00",
       "delta": {
         "documentation": {
           "modified_files": 24,
@@ -16371,34 +16376,34 @@
           "binary_changes": 0
         },
         "manifest": {
-          "modified_files": 1,
-          "added_lines": 1,
+          "modified_files": 2,
+          "added_lines": 4,
           "deleted_lines": 0,
           "added_files": 0,
           "deleted_files": 0,
           "binary_changes": 0
         },
         "tests": {
-          "modified_files": 6,
+          "modified_files": 7,
           "added_files": 140,
-          "added_lines": 51419,
-          "deleted_lines": 1,
+          "added_lines": 51460,
+          "deleted_lines": 3,
           "deleted_files": 0,
           "binary_changes": 0
         },
         "product": {
           "added_files": 98,
           "modified_files": 35,
-          "added_lines": 60064,
-          "deleted_lines": 1141,
+          "added_lines": 60065,
+          "deleted_lines": 1148,
           "deleted_files": 0,
           "binary_changes": 0
         },
         "tools": {
-          "modified_files": 5,
-          "added_files": 5,
-          "added_lines": 1887,
-          "deleted_lines": 85,
+          "modified_files": 6,
+          "added_files": 7,
+          "added_lines": 2072,
+          "deleted_lines": 90,
           "deleted_files": 0,
           "binary_changes": 0
         }
@@ -18872,7 +18877,7 @@
       "quality_diagnostic": null,
       "execution": {
         "historical_profile": {
-          "archive_revision": "e410edc78615522023003859513ffbc3fd338b31",
+          "archive_revision": "ceb8123d6ae5369d0284f60bc110f7086f023225",
           "files": 128,
           "case_samples": 802,
           "timed_case_samples": 802,
@@ -18890,7 +18895,7 @@
           "note": "Per-file historical workload samples, possibly mixed runs; not a wall-clock time, a test inventory, or acceptance."
         },
         "recorded": {
-          "run_attempts": 1,
+          "run_attempts": 2,
           "unique_native_cases": null,
           "terminal_native_attempts": null,
           "executed_native_attempts": null,
@@ -18899,13 +18904,13 @@
           "fail_attempts": null,
           "skip_attempts": null,
           "native_case_seconds": null,
-          "gate_seconds": 186.766,
-          "gate_intervals_known": 2,
-          "expected_jobs": 10,
+          "gate_seconds": 496.691,
+          "gate_intervals_known": 12,
+          "expected_jobs": 20,
           "complete_native_runs": 0,
-          "partial_runs": 1,
-          "core_reported_attempts": 130,
-          "integration_reported_attempts": 2
+          "partial_runs": 2,
+          "core_reported_attempts": 260,
+          "integration_reported_attempts": 4
         },
         "waves": {
           "FINAL16-BASELINE": {
@@ -18925,9 +18930,37 @@
             "partial_runs": 1,
             "core_reported_attempts": 130,
             "integration_reported_attempts": 2
+          },
+          "UNASSIGNED": {
+            "run_attempts": 1,
+            "unique_native_cases": null,
+            "terminal_native_attempts": null,
+            "executed_native_attempts": null,
+            "repeat_native_attempts": null,
+            "pass_attempts": null,
+            "fail_attempts": null,
+            "skip_attempts": null,
+            "native_case_seconds": null,
+            "gate_seconds": 309.925,
+            "gate_intervals_known": 10,
+            "expected_jobs": 10,
+            "complete_native_runs": 0,
+            "partial_runs": 1,
+            "core_reported_attempts": 130,
+            "integration_reported_attempts": 2
           }
         },
         "latest": [
+          {
+            "run_id": 48166531285,
+            "attempt": 1,
+            "wave_id": null,
+            "commit": "6a76089dcbd318e84111c7b6bbcbe48f3332d20f",
+            "scope": "full-regression",
+            "aggregate_status": "FAILED",
+            "native_complete": false,
+            "source": "https://github.com/abedkilany/Ventio/actions/runs/48166531285"
+          },
           {
             "run_id": 48112650175,
             "attempt": 1,
@@ -19653,8 +19686,8 @@
       "VADS-WAVE-03": {
         "wave_id": "VADS-WAVE-03",
         "report_commit": "8ac97ce2e91da367069cad9972c2fe8e55ab86b2",
-        "measured_revision": "e410edc78615522023003859513ffbc3fd338b31",
-        "measured_at": "2026-12-08T17:26:18.111845+00:00",
+        "measured_revision": "ceb8123d6ae5369d0284f60bc110f7086f023225",
+        "measured_at": "2026-12-08T21:40:01.404890+00:00",
         "accepted_count": 55,
         "delivered_count": 77,
         "stage_ids": [
@@ -19669,19 +19702,19 @@
         ],
         "product": {
           "files": 386,
-          "bytes": 6472855,
-          "physical_lines": 170183,
+          "bytes": 6473851,
+          "physical_lines": 170177,
           "blank_lines": 7761,
           "comment_only_lines_estimate": 3013,
-          "code_lines_estimate": 159409
+          "code_lines_estimate": 159403
         },
         "tests": {
           "files": 360,
-          "bytes": 5608696,
-          "physical_lines": 163572,
+          "bytes": 5612052,
+          "physical_lines": 163611,
           "blank_lines": 7810,
-          "comment_only_lines_estimate": 828,
-          "code_lines_estimate": 154934
+          "comment_only_lines_estimate": 829,
+          "code_lines_estimate": 154972
         },
         "task_accounting": {
           "known_tasks": 120,
@@ -19771,8 +19804,8 @@
       "VADS-WAVE-04": {
         "wave_id": "VADS-WAVE-04",
         "report_commit": "ba10a04d0463958d591b29022e8bfcf9011774f3",
-        "measured_revision": "e410edc78615522023003859513ffbc3fd338b31",
-        "measured_at": "2026-12-08T17:26:18.111845+00:00",
+        "measured_revision": "ceb8123d6ae5369d0284f60bc110f7086f023225",
+        "measured_at": "2026-12-08T21:40:01.404890+00:00",
         "accepted_count": 55,
         "delivered_count": 77,
         "stage_ids": [
@@ -19787,19 +19820,19 @@
         ],
         "product": {
           "files": 386,
-          "bytes": 6472855,
-          "physical_lines": 170183,
+          "bytes": 6473851,
+          "physical_lines": 170177,
           "blank_lines": 7761,
           "comment_only_lines_estimate": 3013,
-          "code_lines_estimate": 159409
+          "code_lines_estimate": 159403
         },
         "tests": {
           "files": 360,
-          "bytes": 5608696,
-          "physical_lines": 163572,
+          "bytes": 5612052,
+          "physical_lines": 163611,
           "blank_lines": 7810,
-          "comment_only_lines_estimate": 828,
-          "code_lines_estimate": 154934
+          "comment_only_lines_estimate": 829,
+          "code_lines_estimate": 154972
         },
         "task_accounting": {
           "known_tasks": 109,
@@ -19888,10 +19921,10 @@
       }
     },
     "candidate": {
-      "revision": "e410edc78615522023003859513ffbc3fd338b31",
-      "fingerprint": "7de499dfbb563c0ad47607022b4f5e2b8e30eec5e077d3155a8bd1bc3950fe32",
-      "tracked_regular_files": 3572,
-      "tracked_bytes": 47439841,
+      "revision": "ceb8123d6ae5369d0284f60bc110f7086f023225",
+      "fingerprint": "71d6d16ab9e14bbf5e81233167e09a481274840246bdec5951b56485dbb2a97c",
+      "tracked_regular_files": 3586,
+      "tracked_bytes": 47485167,
       "categories": {
         "documentation": {
           "files": 281,
@@ -19900,31 +19933,31 @@
         },
         "manifest": {
           "files": 9,
-          "bytes": 4723
+          "bytes": 4757
         },
         "tests": {
           "files": 360,
-          "bytes": 5608696,
-          "physical_lines": 163572,
+          "bytes": 5612052,
+          "physical_lines": 163611,
           "blank_lines": 7810,
-          "comment_only_lines_estimate": 828,
-          "code_lines_estimate": 154934
+          "comment_only_lines_estimate": 829,
+          "code_lines_estimate": 154972
         },
         "product": {
           "files": 386,
-          "bytes": 6472855,
-          "physical_lines": 170183,
+          "bytes": 6473851,
+          "physical_lines": 170177,
           "blank_lines": 7761,
           "comment_only_lines_estimate": 3013,
-          "code_lines_estimate": 159409
+          "code_lines_estimate": 159403
         },
         "tools": {
-          "files": 125,
-          "bytes": 1255627,
-          "physical_lines": 20649,
-          "blank_lines": 1173,
-          "comment_only_lines_estimate": 265,
-          "code_lines_estimate": 19211
+          "files": 127,
+          "bytes": 1263035,
+          "physical_lines": 20829,
+          "blank_lines": 1190,
+          "comment_only_lines_estimate": 273,
+          "code_lines_estimate": 19366
         }
       },
       "languages": {
@@ -19954,11 +19987,11 @@
         },
         "Dart": {
           "files": 620,
-          "bytes": 10850917,
-          "physical_lines": 312684,
+          "bytes": 10855269,
+          "physical_lines": 312717,
           "blank_lines": 14528,
-          "comment_only_lines_estimate": 3346,
-          "code_lines_estimate": 294810
+          "comment_only_lines_estimate": 3347,
+          "code_lines_estimate": 294842
         },
         "HTML": {
           "files": 1,
@@ -19985,20 +20018,20 @@
           "code_lines_estimate": 79
         },
         "PowerShell": {
-          "files": 107,
-          "bytes": 954140,
-          "physical_lines": 16357,
-          "blank_lines": 793,
-          "comment_only_lines_estimate": 181,
-          "code_lines_estimate": 15383
+          "files": 108,
+          "bytes": 956024,
+          "physical_lines": 16400,
+          "blank_lines": 795,
+          "comment_only_lines_estimate": 183,
+          "code_lines_estimate": 15422
         },
         "Python": {
-          "files": 40,
-          "bytes": 357848,
-          "physical_lines": 6623,
-          "blank_lines": 584,
-          "comment_only_lines_estimate": 123,
-          "code_lines_estimate": 5916
+          "files": 41,
+          "bytes": 363372,
+          "physical_lines": 6760,
+          "blank_lines": 599,
+          "comment_only_lines_estimate": 129,
+          "code_lines_estimate": 6032
         },
         "SQL": {
           "files": 64,
@@ -20033,6 +20066,11 @@
           "manifest": "packages/ventio_core/pubspec.yaml",
           "name": "cryptography",
           "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_core/pubspec.yaml",
+          "name": "test",
+          "kind": "dev_dependencies"
         },
         {
           "manifest": "packages/ventio_host/pubspec.yaml",
@@ -20217,7 +20255,7 @@
         },
         {
           "path": "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
-          "physical_lines": 4075
+          "physical_lines": 4073
         },
         {
           "path": "packages/ventio_core/lib/src/metadata.dart",
@@ -20225,11 +20263,11 @@
         },
         {
           "path": "packages/ventio_native_client/lib/src/application_builder/builder_studio_shell.dart",
-          "physical_lines": 2943
+          "physical_lines": 2944
         },
         {
           "path": "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_details_page.dart",
-          "physical_lines": 2760
+          "physical_lines": 2786
         },
         {
           "path": "packages/ventio_host_api/lib/src/host_api.dart",
@@ -20261,15 +20299,15 @@
         },
         {
           "path": "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_grid_page.dart",
-          "physical_lines": 1786
+          "physical_lines": 1784
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/application_builder/condition_action_graph_editor_page.dart",
+          "physical_lines": 1602
         },
         {
           "path": "packages/ventio_native_client/lib/src/host/host_setup_page.dart",
           "physical_lines": 1597
-        },
-        {
-          "path": "packages/ventio_native_client/lib/src/application_builder/condition_action_graph_editor_page.dart",
-          "physical_lines": 1594
         },
         {
           "path": "packages/ventio_core/lib/src/report_metadata.dart",
@@ -20297,7 +20335,7 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "measured_at": "2026-12-08T17:26:18.571879+00:00"
+      "measured_at": "2026-12-08T21:40:01.683119+00:00"
     }
   },
   "project_state": {
