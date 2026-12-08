@@ -100,7 +100,7 @@ final class LocalRecordFieldMetadataCache {
         _schemas,
         key,
         value,
-        estimatedBytes * 4 + 128,
+        estimatedBytes * 4 + 128 + _estimatedStringBytes(key),
         _MetadataKind.schema,
       );
 
