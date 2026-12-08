@@ -1,0 +1,79 @@
+{
+  "run_id": "D-FINAL16-017-R2 / Worker B",
+  "source": {
+    "commit": "ce087394ea11539daf7f1f2eee0a043da8096559",
+    "tree": "a8797ddace14d5a67f501f1cdba2b15e6a2b23d9"
+  },
+  "checkout": {
+    "branch": "d017-b",
+    "commit": "8ef1873e4ed3dee5b8f179a21f5c7178f274f988",
+    "tree": "0776607f4d4372e491b7988a57f8340092ba1a07",
+    "dirty": true
+  },
+  "runtime": {
+    "flutter": "3.50.2",
+    "dart": "3.14.2",
+    "platform": "linux",
+    "processors": 5
+  },
+  "benchmark": {
+    "status": "PASS off/on",
+    "same_fixture_and_repetitions": true,
+    "fixture": {
+      "installed_packages": 3,
+      "searchable_pages": 6,
+      "rows_per_page": 20,
+      "total_rows": 120,
+      "needle_rows_per_page": 10,
+      "reader_field_grants": [
+        "title",
+        "status"
+      ],
+      "query": "needle",
+      "scope": "one synthetic organization/company/branch"
+    },
+    "repetitions": {
+      "warmup": 2,
+      "measured": 20
+    },
+    "artifacts": "cache-off/ and cache-on/",
+    "fingerprints_match": true
+  },
+  "permission_profile": {
+    "status": "PARTIAL_FAILED_OFF; no paired cache-on profile run",
+    "failure": "The old probe attempted deleteLocalRole on a role assigned to a user; API rejected that. Package disable/reactivation and version 2.0.0 upgrade assertions had passed before the failing call. The probe was changed to add a replacement role with secret DENY after the failure, but this corrected profile has NOT_RUN.",
+    "cache_on": "NOT_RUN",
+    "rss_pair": "NOT_AVAILABLE"
+  },
+  "cache_unit_test": {
+    "status": "PASS 3/3",
+    "command": "FLUTTER_SUPPRESS_ANALYTICS=true PUB_CACHE=/workspace/work/s101-r1/pub-cache /workspace/work/s101-r1/flutter/bin/flutter test --no-pub --reporter expanded test/records/local_record_field_metadata_cache_test.dart",
+    "log": "/workspace/work/s101-d017-r2-cache-binding-test.log (preserved in workspace)"
+  },
+  "parser_regression": {
+    "status": "PASS",
+    "artifact": "parser-regression.json",
+    "details": "Parsed Shell:-prefixed R1 benchmark markers and an unprefixed permission-profile marker."
+  },
+  "concurrency_limit": "No deterministic mid-query pause hook exists. Existing session switch and revocation cases run between transactions; concurrent in-flight session invalidation was not claimed or tested.",
+  "test_source_sha256_at_r2_benchmark_run": {
+    "benchmark_test": "3382a53c5e3e475f28e9dd6d9896287de243e4a2621c4b8b94c641c023602384",
+    "permission_profile_test_failed_run": "baa564358d20c956e0705c324bdd6fb9728004a4a4437d2d912de69dec284f8a",
+    "cache_unit_test": "f1820867b769056870fbc103fb76af9ab59d6953491d2dcd54db7aa917c2e5c9",
+    "comparison_harness": "f1e796747a8dc98de5f794d4a85f0c75611ce5c5c7a3769a11a97652b64dd290"
+  },
+  "current_test_and_source_hashes_after_unverified_role_fix": {
+    "packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart": "3382a53c5e3e475f28e9dd6d9896287de243e4a2621c4b8b94c641c023602384",
+    "packages/ventio_native_client/test/records/stage101_permission_memory_profile_test.dart": "a0ee6d159815d534b2321ce3dc3e1c1a025f984a032e846ab68b132ac706ff5d",
+    "packages/ventio_native_client/test/records/local_record_field_metadata_cache_test.dart": "f1820867b769056870fbc103fb76af9ab59d6953491d2dcd54db7aa917c2e5c9",
+    "packages/ventio_native_client/test/records/run_s101_cache_comparison.py": "f1e796747a8dc98de5f794d4a85f0c75611ce5c5c7a3769a11a97652b64dd290",
+    "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart": "c345981d9415b5b64361769ce11f2fbe154dbc7bf6a24bdca8e25f122cbf22d8",
+    "packages/ventio_native_client/lib/src/records/local_record_field_permissions_repository.dart": "51ba016d67931cc36c606be142b09c8873bb55174853a3326ae103148ab3c00d",
+    "packages/ventio_native_client/lib/src/records/local_record_repository.dart": "235b92419f49768f3f2a74202c8a67d00f5a12aaa99203e3b0a96cab0896e783"
+  },
+  "benchmark_commands": {
+    "off": "S101_CACHE_MODE=off FLUTTER_SUPPRESS_ANALYTICS=true PUB_CACHE=/workspace/work/s101-r1/pub-cache /workspace/work/s101-r1/flutter/bin/flutter test --no-pub --reporter expanded --timeout 10m test/records/s101_query_global_search_benchmark_test.dart",
+    "on": "S101_CACHE_MODE=on FLUTTER_SUPPRESS_ANALYTICS=true PUB_CACHE=/workspace/work/s101-r1/pub-cache /workspace/work/s101-r1/flutter/bin/flutter test --no-pub --reporter expanded --timeout 10m test/records/s101_query_global_search_benchmark_test.dart"
+  },
+  "full_run_log": "/workspace/work/s101-d017-r2-comparison.log (preserved in workspace; excluded from commit because raw console output contains trailing whitespace)"
+}

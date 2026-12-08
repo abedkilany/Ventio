@@ -1,0 +1,242 @@
+{
+  "measurement_commit": "ce087394ea11539daf7f1f2eee0a043da8096559",
+  "dataset": {
+    "installed_packages": 3,
+    "searchable_pages": 6,
+    "rows_per_page": 20,
+    "total_rows": 120,
+    "needle_rows_per_page": 10,
+    "reader_field_grants": [
+      "title",
+      "status"
+    ],
+    "query": "needle",
+    "scope": "one synthetic organization/company/branch"
+  },
+  "repetitions": {
+    "warmup": 2,
+    "measured": 20
+  },
+  "samples": {
+    "owner": {
+      "listRecords_search_filter_sort_page": {
+        "warm_elapsed_us": [
+          157119,
+          157251,
+          159027,
+          160128,
+          160276,
+          161843,
+          162124,
+          162203,
+          163037,
+          164544,
+          165330,
+          165459,
+          166295,
+          166937,
+          169005,
+          171704,
+          177561,
+          185167,
+          186520,
+          246189
+        ],
+        "result_fingerprint_sha256": "540e791a047ac3afdc230feddc1e37e86a51550c71377226632a0bd0525e37a9",
+        "result_identity_fingerprint_sha256": "8966c3aedd375044637e54e54fce5eb1304cf1803a4a2450c2be7dae7094f10f",
+        "result_count_last_sample": 6
+      },
+      "queryRecords_search_only": {
+        "warm_elapsed_us": [
+          150382,
+          153385,
+          156367,
+          163137,
+          165629,
+          165639,
+          166137,
+          166344,
+          167064,
+          167271,
+          168486,
+          169066,
+          170076,
+          170511,
+          170876,
+          171603,
+          172173,
+          172722,
+          173414,
+          178918
+        ],
+        "result_fingerprint_sha256": "540e791a047ac3afdc230feddc1e37e86a51550c71377226632a0bd0525e37a9",
+        "result_identity_fingerprint_sha256": "8966c3aedd375044637e54e54fce5eb1304cf1803a4a2450c2be7dae7094f10f",
+        "result_count_last_sample": 6
+      },
+      "queryRecords_search_filter_sort_page": {
+        "warm_elapsed_us": [
+          149258,
+          152454,
+          154947,
+          155574,
+          155817,
+          156298,
+          156511,
+          157754,
+          157896,
+          158217,
+          158262,
+          158817,
+          159119,
+          159141,
+          160774,
+          160805,
+          162984,
+          164977,
+          169482,
+          241326
+        ],
+        "result_fingerprint_sha256": "540e791a047ac3afdc230feddc1e37e86a51550c71377226632a0bd0525e37a9",
+        "result_identity_fingerprint_sha256": "8966c3aedd375044637e54e54fce5eb1304cf1803a4a2450c2be7dae7094f10f",
+        "result_count_last_sample": 6
+      },
+      "globalSearch_6_pages": {
+        "warm_elapsed_us": [
+          859273,
+          869585,
+          870851,
+          870855,
+          873001,
+          875397,
+          877967,
+          878724,
+          882975,
+          884875,
+          891437,
+          892211,
+          892671,
+          900443,
+          901257,
+          902628,
+          905825,
+          910224,
+          917932,
+          922554
+        ],
+        "result_fingerprint_sha256": "4e12969f699b596659b5a9a6cbe48859806e0a1049354a8152400cc3e5162add",
+        "result_identity_fingerprint_sha256": "e41ff21a5f8d7c4981b09bff2a05248b85969ddae8ebfa7237839d667defb6ea",
+        "result_count_last_sample": 50
+      }
+    },
+    "reader": {
+      "listRecords_search_filter_sort_page": {
+        "warm_elapsed_us": [
+          219020,
+          219340,
+          220878,
+          221814,
+          223613,
+          223696,
+          223794,
+          224139,
+          224283,
+          224729,
+          225359,
+          226511,
+          227967,
+          228509,
+          232735,
+          233625,
+          234102,
+          236613,
+          238977,
+          264733
+        ],
+        "result_fingerprint_sha256": "b6a61fcd922ba176712b1ab02f2f0bb7a0a931aa67184c59cd8d4694e1b0e989",
+        "result_identity_fingerprint_sha256": "8966c3aedd375044637e54e54fce5eb1304cf1803a4a2450c2be7dae7094f10f",
+        "result_count_last_sample": 6
+      },
+      "queryRecords_search_only": {
+        "warm_elapsed_us": [
+          229134,
+          231488,
+          231900,
+          232652,
+          232988,
+          234446,
+          235072,
+          239303,
+          239829,
+          240759,
+          241652,
+          248570,
+          250709,
+          250773,
+          253387,
+          254591,
+          254908,
+          256422,
+          256820,
+          264880
+        ],
+        "result_fingerprint_sha256": "b6a61fcd922ba176712b1ab02f2f0bb7a0a931aa67184c59cd8d4694e1b0e989",
+        "result_identity_fingerprint_sha256": "8966c3aedd375044637e54e54fce5eb1304cf1803a4a2450c2be7dae7094f10f",
+        "result_count_last_sample": 6
+      },
+      "queryRecords_search_filter_sort_page": {
+        "warm_elapsed_us": [
+          238271,
+          241887,
+          251123,
+          251837,
+          252662,
+          253333,
+          254992,
+          255410,
+          255921,
+          255945,
+          256084,
+          256540,
+          257446,
+          257580,
+          257984,
+          259262,
+          260407,
+          262053,
+          262563,
+          264109
+        ],
+        "result_fingerprint_sha256": "b6a61fcd922ba176712b1ab02f2f0bb7a0a931aa67184c59cd8d4694e1b0e989",
+        "result_identity_fingerprint_sha256": "8966c3aedd375044637e54e54fce5eb1304cf1803a4a2450c2be7dae7094f10f",
+        "result_count_last_sample": 6
+      },
+      "globalSearch_6_pages": {
+        "warm_elapsed_us": [
+          1351144,
+          1352580,
+          1353380,
+          1367605,
+          1368994,
+          1385585,
+          1385914,
+          1399297,
+          1402892,
+          1405421,
+          1413822,
+          1430200,
+          1450548,
+          1455161,
+          1460137,
+          1469592,
+          1502320,
+          1519926,
+          1577729,
+          1742285
+        ],
+        "result_fingerprint_sha256": "4e12969f699b596659b5a9a6cbe48859806e0a1049354a8152400cc3e5162add",
+        "result_identity_fingerprint_sha256": "e41ff21a5f8d7c4981b09bff2a05248b85969ddae8ebfa7237839d667defb6ea",
+        "result_count_last_sample": 50
+      }
+    }
+  }
+}
