@@ -32,7 +32,7 @@ void main() {
           AggregateInputRow(id: 'two', values: {field: '2026-01-01T03:00:00+03:00'}),
         ]),
       ],
-      access: const AggregateAccessScope(
+      access: AggregateAccessScope(
         allowedRowIds: {'event': {'one', 'two'}},
         readableFields: {'event': {field}},
       ),

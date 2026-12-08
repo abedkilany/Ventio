@@ -1,7 +1,5 @@
+import 'package:ventio_core/ventio_core.dart';
 // S083 bounded aggregation contract tests. Source-only; NOT_RUN.
-import '../lib/src/contracts.dart';
-import '../lib/src/data_aggregation.dart';
-import '../lib/src/multiple_currencies.dart';
 import 'support/wave2_cases.dart';
 
 final _schema = AggregateSchema(

@@ -26,7 +26,7 @@ Map<String, dynamic> _setField(String field, Object value) => {
 
 Map<String, dynamic> _baseGraph({List<Map<String, dynamic>>? nodes}) => {
   'version': 1,
-  'entry': 'branch',
+  'entry': nodes?.first['id'] ?? 'branch',
   'nodes': nodes ?? [
     {
       'id': 'branch',

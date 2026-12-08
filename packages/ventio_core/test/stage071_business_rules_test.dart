@@ -9,12 +9,12 @@ const _rulePermission = 'extension.example.rules.approve';
 Map<String, dynamic> _field(
   String alias,
   String name, {
-  String docType = 'Invoice',
+  String? docType,
   String moduleId = _module,
 }) => {
   'record': alias,
   'moduleId': moduleId,
-  'docType': docType,
+  'docType': docType ?? (alias == 'customer' ? 'Customer' : 'Invoice'),
   'field': name,
 };
 
@@ -81,16 +81,16 @@ Map<String, dynamic> _program({
     'args': [
       {
         'op': 'gte',
-        'args': [_field('invoice', 'amount'), _literal('decimal', 100.0)],
+        'args': [{'field': _field('invoice', 'amount')}, _literal('decimal', 100.0)],
       },
-      _eq(_field('customer', 'active'), _literal('boolean', true)),
+      _eq({'field': _field('customer', 'active')}, _literal('boolean', true)),
     ],
   },
   'operations': operations ?? [
     {
       'kind': 'assert',
       'condition': _eq(
-        _field('invoice', 'state'),
+        {'field': _field('invoice', 'state')},
         _literal('enum', 'draft'),
       ),
       'errorCode': 'invoice_not_draft',
@@ -178,14 +178,14 @@ void main() async {
     'Field resolution, operand typing and protected writes fail closed',
     () {
       final unboundField = _program(
-        condition: _eq(_field('missing', 'active'), _literal('boolean', true)),
+        condition: _eq({'field': _field('missing', 'active')}, _literal('boolean', true)),
       );
       w2Contract(
         () => _validator().validate(BusinessRuleDefinition.fromJson(unboundField)),
         code: 'INVALID_BUSINESS_RULE',
       );
       final wrongTypes = _program(
-        condition: _eq(_field('invoice', 'amount'), _literal('text', '100')),
+        condition: _eq({'field': _field('invoice', 'amount')}, _literal('text', '100')),
       );
       w2Contract(
         () => _validator().validate(BusinessRuleDefinition.fromJson(wrongTypes)),

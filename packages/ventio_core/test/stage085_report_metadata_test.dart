@@ -416,6 +416,9 @@ Future<void> main() async {
           'right': 'count',
         },
       ];
+      (source['englishCatalog'] as Map<String, dynamic>)
+        ..['$w2Label.report.amount_total'] = 'Amount total'
+        ..['$w2Label.report.amount_per_asset'] = 'Amount per asset';
       final valid = ExtensionBundle.fromJson(source).reports.single;
       w2Expect(
         valid.calculatedColumns.single.operation == 'divide',

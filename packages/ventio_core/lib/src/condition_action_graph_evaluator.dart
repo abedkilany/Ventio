@@ -216,6 +216,7 @@ class ConditionActionGraphEvaluator {
               _expressionType(arguments.first),
             );
           case BusinessRuleOperator.greaterThan:
+            if (values.any((value) => value == null)) return null;
             return _compare(
                   values.first,
                   values.last,
@@ -223,6 +224,7 @@ class ConditionActionGraphEvaluator {
                 ) >
                 0;
           case BusinessRuleOperator.greaterThanOrEqual:
+            if (values.any((value) => value == null)) return null;
             return _compare(
                   values.first,
                   values.last,
@@ -230,6 +232,7 @@ class ConditionActionGraphEvaluator {
                 ) >=
                 0;
           case BusinessRuleOperator.lessThan:
+            if (values.any((value) => value == null)) return null;
             return _compare(
                   values.first,
                   values.last,
@@ -237,6 +240,7 @@ class ConditionActionGraphEvaluator {
                 ) <
                 0;
           case BusinessRuleOperator.lessThanOrEqual:
+            if (values.any((value) => value == null)) return null;
             return _compare(
                   values.first,
                   values.last,

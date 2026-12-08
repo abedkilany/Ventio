@@ -1,5 +1,4 @@
-import '../lib/src/contracts.dart';
-import '../lib/src/workflows.dart';
+import 'package:ventio_core/ventio_core.dart';
 import 'support/wave2_cases.dart';
 
 Map<String, dynamic> _workflowJson({

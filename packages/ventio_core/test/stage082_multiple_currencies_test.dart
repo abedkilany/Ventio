@@ -1,7 +1,5 @@
+import 'package:ventio_core/ventio_core.dart';
 // S082 multiple-currency Core contract tests. Source-only; NOT_RUN.
-import '../lib/src/contracts.dart';
-import '../lib/src/metadata.dart';
-import '../lib/src/multiple_currencies.dart';
 import 'support/wave2_cases.dart';
 
 final _usd = CurrencyDefinition(code: 'USD', decimalScale: 2);

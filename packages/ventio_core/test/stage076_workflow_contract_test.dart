@@ -1,5 +1,4 @@
-import '../lib/src/contracts.dart';
-import '../lib/src/workflows.dart';
+import 'package:ventio_core/ventio_core.dart';
 import 'support/wave2_cases.dart';
 
 Map<String, dynamic> workflow({
@@ -111,16 +110,16 @@ void main() async {
     w2Contract(() => WorkflowDefinition.fromJson(duplicate), code: 'INVALID_WORKFLOW');
 
     final invalidActionGraphId = workflow();
-    (((invalidActionGraphId['transitions'] as List)[1] as Map)
-      ['actionGraphId']) = 'INVALID GRAPH ID';
+    ((invalidActionGraphId['transitions'] as List)[1] as Map)
+        ['actionGraphId'] = 'INVALID GRAPH ID';
     w2Contract(
       () => WorkflowDefinition.fromJson(invalidActionGraphId),
       code: 'INVALID_WORKFLOW',
     );
 
     final invalidActionGraphVersion = workflow();
-    (((invalidActionGraphVersion['transitions'] as List)[1] as Map)
-      ['actionGraphVersion']) = 0;
+    ((invalidActionGraphVersion['transitions'] as List)[1] as Map)
+        ['actionGraphVersion'] = 0;
     w2Contract(
       () => WorkflowDefinition.fromJson(invalidActionGraphVersion),
       code: 'INVALID_WORKFLOW',

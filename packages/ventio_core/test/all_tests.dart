@@ -2226,7 +2226,7 @@ void main() {
     (ui['listColumns'] as List).add('assetValue');
     (ui['formFields'] as List).add('assetValue');
     (ui['detailFields'] as List).add('assetValue');
-    final catalog = source['englishCatalog'] as Map<String, String>;
+    final catalog = source['englishCatalog'] as Map<String, dynamic>;
     catalog['extension.com_example_assets.asset.asset_value'] = 'Asset value';
     catalog['extension.com_example_assets.report.asset_summary'] =
         'Asset summary';
@@ -2291,7 +2291,7 @@ void main() {
       'label': 'Settled amount',
       'labelKey': 'extension.com_example_assets.asset.settled_amount',
     });
-    (currencyFilter['englishCatalog'] as Map<String, String>)[
+    (currencyFilter['englishCatalog'] as Map<String, dynamic>)[
         'extension.com_example_assets.asset.settled_amount'] = 'Settled amount';
     (((currencyFilter['reports'] as List).single
         as Map<String, dynamic>)['filters'] as List)[0] = 'settledAmount';
@@ -2310,7 +2310,7 @@ void main() {
     );
 
     final detailSource = changed(source);
-    final detailCatalog = detailSource['englishCatalog'] as Map<String, String>;
+    final detailCatalog = detailSource['englishCatalog'] as Map<String, dynamic>;
     const detailLabelKey =
         'extension.com_example_assets.report.asset_detail';
     detailCatalog[detailLabelKey] = 'Asset details';
@@ -2625,7 +2625,7 @@ void main() {
         'Date/calendar or explicit timezone validation failed',
       );
       checkThrows(
-        () => FieldDefinition.fromJson(field('unknown', 'currency')),
+        () => FieldDefinition.fromJson(field('unknown', 'unsupported_type')),
         'An unknown field type was accepted',
       );
       checkThrows(
