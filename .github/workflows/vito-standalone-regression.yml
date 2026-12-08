@@ -12,7 +12,7 @@ on:
         description: Maximum Native runners
         type: choice
         options: ['1', '2', '3', '4', '5', '6', '7', '8']
-        default: '6'
+        default: '8'
       files:
         description: Comma-separated tracked Native test paths (relative to package)
         type: string
@@ -133,6 +133,9 @@ jobs:
         with:
           name: vito-plan
           path: ${{ runner.temp }}/vito-plan
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Set up Flutter 3.44.1 and Dart 3.12.1
         uses: subosito/flutter-action@v2.15.0
         with:
@@ -232,6 +235,9 @@ jobs:
             ConvertTo-Json -Depth 5 | Set-Content (Join-Path $root 'inventory.json') -Encoding utf8
           @($paths | ForEach-Object { @{path=$_; status='NOT_RUN'; exitCode=$null} }) |
             ConvertTo-Json -Depth 5 -AsArray | Set-Content (Join-Path $root 'results.json') -Encoding utf8
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Set up pinned Flutter and Dart
         uses: subosito/flutter-action@v2.15.0
         with:
@@ -266,21 +272,22 @@ jobs:
             $name = ($entry.path -replace '^packages/', '') -replace '[^A-Za-z0-9_.-]', '_'
             $entry.status = 'RUNNING'
             ConvertTo-Json -InputObject $results -Depth 5 | Set-Content (Join-Path $root 'results.json') -Encoding utf8
+            $raw = Join-Path $root "$name.raw.log"
             if ($env:VITO_EXTRA_LANE -eq 'core-stage-scripts') {
               $target = $entry.path -replace '^packages/ventio_core/', ''
-              & pwsh -NoProfile -File ./tools/verification/Invoke-CoreTestFile.ps1 -TestPath $target 2>&1 |
+              & python -u ./tools/verification/vito_guarded.py command --seconds 300 --log $raw -- pwsh -NoProfile -File ./tools/verification/Invoke-CoreTestFile.ps1 -TestPath $target 2>&1 |
                 Tee-Object -FilePath (Join-Path $root "$name.log")
               $code = $LASTEXITCODE
             } else {
               $target = $entry.path -replace '^packages/ventio_native_client/', ''
               $evidence = Join-Path $root $name
               New-Item -ItemType Directory -Path $evidence | Out-Null
-              & pwsh -NoProfile -File ./tools/verification/Invoke-LocalWindowsVerification.ps1 -Operation test-file -TestPath $target -EvidenceRoot $evidence 2>&1 |
+              & python -u ./tools/verification/vito_guarded.py command --seconds 900 --log $raw -- pwsh -NoProfile -File ./tools/verification/Invoke-LocalWindowsVerification.ps1 -Operation test-file -TestPath $target -EvidenceRoot $evidence 2>&1 |
                 Tee-Object -FilePath (Join-Path $root "$name.log")
               $code = $LASTEXITCODE
             }
             $entry.exitCode = $code
-            $entry.status = if ($code -eq 0) { 'PASS_EXIT' } else { 'FAILED_OR_BLOCKED' }
+            $entry.status = if ($code -eq 0) { 'PASS_EXIT' } elseif ($code -eq 124) { 'TIMEOUT' } else { 'FAILED_OR_BLOCKED' }
             if ($code -ne 0) { $failed++ }
             ConvertTo-Json -InputObject $results -Depth 5 | Set-Content (Join-Path $root 'results.json') -Encoding utf8
           }
@@ -296,7 +303,7 @@ jobs:
 
   aggregate:
     if: ${{ always() && inputs.mode != 'plan-only' && needs.plan.result == 'success' }}
-    needs: [plan, execute]
+    needs: [plan, execute, additional-local-tests]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -319,6 +326,8 @@ jobs:
       - name: Verify results and prepare scoped timing archive
         env:
           EXECUTE_RESULT: ${{ needs.execute.result }}
+          SUPPLEMENTAL_RESULT: ${{ needs.additional-local-tests.result }}
+          VITO_MODE: ${{ inputs.mode }}
         run: |
           mkdir -p evidence
           for dir in downloaded/vito-evidence-*; do
@@ -326,6 +335,9 @@ jobs:
             name="$(basename "$dir")"
             mv "$dir" "evidence/${name#vito-evidence-}"
           done
+          if [ "$VITO_MODE" = full-regression ] && [ "$SUPPLEMENTAL_RESULT" != success ]; then
+            EXECUTE_RESULT=failure
+          fi
           python tools/verification/vito_scoped.py aggregate --plan vito-plan/plan.json --evidence evidence --output vito-result --run-id "$GITHUB_RUN_ID" --execute-result "$EXECUTE_RESULT"
       - name: Capture observed attempts and timings (reporting only)
         if: ${{ always() }}
