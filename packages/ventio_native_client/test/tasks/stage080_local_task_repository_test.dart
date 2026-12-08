@@ -6,6 +6,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
+import 'package:ventio_native_client/src/local_data/local_store_contracts.dart' show ExtensionStoreException;
 import 'package:ventio_native_client/src/tasks/local_task_models.dart';
 import 'package:ventio_native_client/src/tasks/local_task_repository.dart';
 

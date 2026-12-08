@@ -307,7 +307,7 @@ Future<_Fixture> _openFixture() async {
     adapter: adapter,
   );
   await transactions.runRetryingWrite(
-    (transaction) => repository.createTables(transaction),
+    (transaction) => LocalDataMappingReferenceBindingRepository.createTables(transaction),
   );
   return _Fixture(
     directory: directory,

@@ -178,12 +178,14 @@ void main() {
       moduleId: w2Module,
       docTypeName: 'Customer',
       scope: scope,
+      recordId: w2Id(831),
       values: {'name': 'North'},
     );
     final asset = await store.createRecord(
       moduleId: w2Module,
       docTypeName: 'Asset',
       scope: scope,
+      recordId: w2Id(832),
       values: {
         'name': 'Forklift',
         'customerRef': customer.recordId,
@@ -278,6 +280,7 @@ void main() {
       moduleId: w2Module,
       docTypeName: 'Asset',
       scope: scope,
+      recordId: w2Id(941),
       values: {
         'name': 'Same ordinary group',
         'happenedAt': '2026-03-01T00:00:00-05:00',
@@ -287,6 +290,7 @@ void main() {
       moduleId: w2Module,
       docTypeName: 'Asset',
       scope: scope,
+      recordId: w2Id(942),
       values: {
         'name': 'Same ordinary group',
         'happenedAt': '2026-03-02T00:00:00-05:00',

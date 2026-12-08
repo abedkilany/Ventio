@@ -516,7 +516,7 @@ void main() {
         packageVersion: '1.0.0',
         reportId: 'invoice_details',
         rowCount: 2,
-        rows: const [
+        rows: [
           LocalSampleReportRow(recordId: 'i1', values: {'number': 'INV-1'}),
           LocalSampleReportRow(recordId: 'i2', values: {'number': 'INV-2'}),
         ],
@@ -630,7 +630,7 @@ void main() {
           initialContext: context,
           readCurrentContext: readContext,
           pickDestination: () async => destination,
-          loadAuthorizedResult: () async => const LocalSampleReportResult(
+          loadAuthorizedResult: () async => LocalSampleReportResult(
             moduleId: 'example',
             packageVersion: '2.0.0',
             reportId: 'summary',

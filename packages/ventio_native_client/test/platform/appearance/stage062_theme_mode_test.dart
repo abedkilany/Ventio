@@ -222,7 +222,7 @@ class _ThemeModeHome extends StatelessWidget {
     body: ListView(
       children: [
         Text('Brightness.${Theme.of(context).brightness}'),
-        const TextFormField(key: ValueKey('s062-unsaved-draft')),
+        TextFormField(key: const ValueKey('s062-unsaved-draft')),
         FilledButton(
           key: const ValueKey('s062-open-settings'),
           onPressed: () => Navigator.of(context).push<void>(

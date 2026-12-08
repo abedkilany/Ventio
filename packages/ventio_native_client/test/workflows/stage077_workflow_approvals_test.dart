@@ -75,6 +75,12 @@ void main() {
       access: access,
       evaluateCondition: (txn, instance, edge) async => true,
       evaluateConditionGraph: (txn, instance, edge) async => true,
+      validateConditionGraphProfile: (txn, graphId, graphVersion) async {
+        throw const ContractError(
+          'INVALID_WORKFLOW_CONDITION_GRAPH',
+          'This fixture does not admit condition graphs.',
+        );
+      },
       runAction: (txn, before, after, edge, eventId) async {},
     );
     approvals = LocalWorkflowApprovalRepository(

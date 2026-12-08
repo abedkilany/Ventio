@@ -49,7 +49,7 @@ Future<void> _insertForgedMentionNotification({
 }) async {
   final database = await databaseFactoryFfi.openDatabase(
     databasePath,
-    singleInstance: false,
+    options: OpenDatabaseOptions(singleInstance: false),
   );
   try {
     await database.insert(stage081NotificationsTable, {
@@ -82,7 +82,7 @@ Future<String> _readNoteCreatedEventId({
 }) async {
   final database = await databaseFactoryFfi.openDatabase(
     databasePath,
-    singleInstance: false,
+    options: OpenDatabaseOptions(singleInstance: false),
   );
   try {
     final rows = await database.query(
@@ -104,7 +104,7 @@ Future<List<Map<String, Object?>>> _readMentionRecipientHistory({
 }) async {
   final database = await databaseFactoryFfi.openDatabase(
     databasePath,
-    singleInstance: false,
+    options: OpenDatabaseOptions(singleInstance: false),
   );
   try {
     return database.query(
@@ -125,7 +125,7 @@ Future<void> _rewriteNoteEventActor({
 }) async {
   final database = await databaseFactoryFfi.openDatabase(
     databasePath,
-    singleInstance: false,
+    options: OpenDatabaseOptions(singleInstance: false),
   );
   try {
     await database.update(
@@ -146,7 +146,7 @@ Future<String> _readMentionNotificationId({
 }) async {
   final database = await databaseFactoryFfi.openDatabase(
     databasePath,
-    singleInstance: false,
+    options: OpenDatabaseOptions(singleInstance: false),
   );
   try {
     final rows = await database.query(
@@ -169,7 +169,7 @@ Future<void> _rewriteNotificationTarget({
 }) async {
   final database = await databaseFactoryFfi.openDatabase(
     databasePath,
-    singleInstance: false,
+    options: OpenDatabaseOptions(singleInstance: false),
   );
   try {
     await database.update(
@@ -553,7 +553,7 @@ void main() {
     );
 
     await open();
-    expect(await store.authenticateLocalUser(
+    expect(await store.internalAuthenticateLocalUser(
       username: 'stage097-private-reader',
       password: 'S097-private-reader-password-2026!',
     ), isNotNull);
@@ -569,7 +569,7 @@ void main() {
       target: target,
     );
     await open();
-    expect(await store.authenticateLocalUser(
+    expect(await store.internalAuthenticateLocalUser(
       username: 'stage097-private-reader',
       password: 'S097-private-reader-password-2026!',
     ), isNotNull);
@@ -598,7 +598,7 @@ void main() {
     )).single.noteId, note.noteId);
 
     store.signOutLocalOwner();
-    expect(await store.authenticateLocalUser(
+    expect(await store.internalAuthenticateLocalUser(
       username: 'stage097-record-only-reader',
       password: 'S097-record-only-password-2026!',
     ), isNotNull);
@@ -611,7 +611,7 @@ void main() {
 
     await store.close();
     await open();
-    expect(await store.authenticateLocalUser(
+    expect(await store.internalAuthenticateLocalUser(
       username: 'stage097-private-reader',
       password: 'S097-private-reader-password-2026!',
     ), isNotNull);
@@ -629,7 +629,7 @@ void main() {
       mentionRecipientUserIds: {privateReader.userId, recordOnlyReader.userId},
     );
     store.signOutLocalOwner();
-    expect(await store.authenticateLocalUser(
+    expect(await store.internalAuthenticateLocalUser(
       username: 'stage097-private-reader',
       password: 'S097-private-reader-password-2026!',
     ), isNotNull);
@@ -645,7 +645,7 @@ void main() {
       permission: 'platform.records.internal_notes.read',
     );
     store.signOutLocalOwner();
-    expect(await store.authenticateLocalUser(
+    expect(await store.internalAuthenticateLocalUser(
       username: 'stage097-private-reader',
       password: 'S097-private-reader-password-2026!',
     ), isNotNull);
@@ -739,7 +739,7 @@ void main() {
     expect(initialHistory.single['recipient_user_id'], reader.userId);
     expect(initialHistory.single.values, isNot(contains(privateText)));
     await open();
-    await store.authenticateLocalUser(
+    await store.internalAuthenticateLocalUser(
       username: 'stage097-removal-reader',
       password: 'S097-removal-reader-password-2026!',
     );
@@ -762,7 +762,7 @@ void main() {
       mentionRecipientUserIds: const {},
     );
     store.signOutLocalOwner();
-    await store.authenticateLocalUser(
+    await store.internalAuthenticateLocalUser(
       username: 'stage097-removal-reader',
       password: 'S097-removal-reader-password-2026!',
     );
@@ -797,7 +797,7 @@ void main() {
     );
     expect(storedHistory, isEmpty);
     await open();
-    expect(await store.authenticateLocalUser(
+    expect(await store.internalAuthenticateLocalUser(
       username: 'stage097-removal-reader',
       password: 'S097-removal-reader-password-2026!',
     ), isNotNull);
@@ -899,7 +899,7 @@ void main() {
     expect(readdedHistory.single['recipient_user_id'], reader.userId);
     expect(readdedHistory.single.values, isNot(contains(privateText)));
     await open();
-    await store.authenticateLocalUser(
+    await store.internalAuthenticateLocalUser(
       username: 'stage097-readd-reader',
       password: 'S097-readd-reader-password-2026!',
     );

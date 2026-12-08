@@ -36,7 +36,8 @@ Map<String, dynamic> _reportBundleJson() {
     ..['$w2Label.report.summary.per_asset'] = 'Amount per asset'
     ..['$w2Label.report.detail'] = 'Asset details'
     ..['$w2Label.report.detail.amount_twice'] = 'Amount twice';
-  final externalSummary = {
+  source['reports'] = [
+    {
       'schemaVersion': ReportDefinition.currentSchemaVersion,
       'id': 'asset_summary',
       'docType': 'Asset',
@@ -110,16 +111,6 @@ Map<String, dynamic> _reportBundleJson() {
           'right': 'amount',
         },
       ],
-    };
-  source['reports'] = [
-    externalSummary,
-    {
-      ...externalSummary,
-      'id': 'asset_external_detail',
-      'label': 'Asset detail',
-      'reportType': 'detail',
-      'detailFields': ['name'],
-      'aggregates': <Object>[],
     },
   ];
   return source;
@@ -173,8 +164,7 @@ Map<String, dynamic> _externalRelationshipBundleJson() {
       .convert(utf8.encode('Asset.linked_record->TargetRecord'))
       .toString();
   final joinId = 'ref_${digest.substring(0, 32)}';
-  source['reports'] = [
-    {
+  final externalSummary = {
       'schemaVersion': ReportDefinition.currentSchemaVersion,
       'id': 'asset_external_summary',
       'docType': 'Asset',
@@ -205,6 +195,16 @@ Map<String, dynamic> _externalRelationshipBundleJson() {
           'labelKey': '$w2Label.report.count.value',
         },
       ],
+    };
+  source['reports'] = [
+    externalSummary,
+    {
+      ...externalSummary,
+      'id': 'asset_external_detail',
+      'label': 'Asset detail',
+      'reportType': 'detail',
+      'detailFields': ['name'],
+      'aggregates': <Object>[],
     },
   ];
   return source;
@@ -301,24 +301,6 @@ void main() {
     await expectLater(
       reports.run(
         moduleId: w2Module,
-        reportId: 'asset_external_detail',
-        scope: const RecordScope(
-          organizationId: 'org-s085-join',
-          companyId: 'co-s085-join',
-          branchId: 'branch-s085-join',
-        ),
-      ),
-      throwsA(
-        isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_REPORT_UNAVAILABLE',
-        ),
-      ),
-    );
-    await expectLater(
-      reports.run(
-        moduleId: w2Module,
         reportId: 'asset_summary',
         scope: scope,
         filters: {'name': 'Beta'},
@@ -388,5 +370,23 @@ void main() {
     );
     expect(joined.rowCount, 1);
     expect(joined.groups.single.aggregates, {'count': 1});
+    await expectLater(
+      reports.run(
+        moduleId: w2Module,
+        reportId: 'asset_external_detail',
+        scope: const RecordScope(
+          organizationId: 'org-s085-join',
+          companyId: 'co-s085-join',
+          branchId: 'branch-s085-join',
+        ),
+      ),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_REPORT_UNAVAILABLE',
+        ),
+      ),
+    );
   });
 }
