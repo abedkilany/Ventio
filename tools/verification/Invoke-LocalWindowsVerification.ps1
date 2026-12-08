@@ -1161,7 +1161,9 @@ try {
                     if ($manifest.concurrency -ne $expectedConcurrency) {
                         throw 'Shard concurrency violates the resource isolation policy.'
                     }
-                    $targetStep.Args = @('test','--no-pub','--reporter=json',"--concurrency=$expectedConcurrency") + $paths
+                    $targetStep.Exe = (Get-Command python -ErrorAction Stop).Source
+                    $guard = Join-Path $script:RepoRoot 'tools/verification/vito_guarded.py'
+                    $targetStep.Args = @('-u', $guard, 'native', '--manifest', $ShardManifest, '--flutter', $flutter, '--root', (Join-Path $script:EvidenceRoot 'native-files'), '--seconds', '300')
                     $targetStep.Min = $paths.Count
                     $targetStep.Name = "Native Client shard $($manifest.id)"
                 }
