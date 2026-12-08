@@ -159,7 +159,7 @@ class LocalReportCsvExportService {
                 result.groups.isNotEmpty ||
                 result.rows.length != result.rowCount ||
                 result.rows.any((row) =>
-                    detailFields.any((field) => !row.values.containsKey(field))))) {
+                    detailFields.any((field) => !row.values.containsKey(field)))))) {
       throw const LocalReportCsvSerializationException(
         'Detail export columns do not match the authorized report rows.',
       );
@@ -211,7 +211,8 @@ class LocalReportCsvExportService {
       null => '',
       String() => value,
       DateTime() => value.toIso8601String(),
-      int() || double() => _number(value),
+      int() => _number(value),
+      double() => _number(value),
       bool() => value ? 'true' : 'false',
       _ => throw const LocalReportCsvSerializationException(
         'Report CSV supports only scalar values.',

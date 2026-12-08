@@ -623,7 +623,7 @@ class LocalRecordPermissionsRepository {
     Object? expected = node['value'];
     if (expected is Map) {
       expected = switch (expected['context']) {
-        'session.userId' when op == 'in' => {userId},
+        'session.userId' when op == 'in' => <String>{userId},
         'session.userId' => userId,
         'session.roleIds' => roleIds,
         _ => throw _invalidPolicy(),
@@ -697,7 +697,7 @@ class LocalRecordPermissionsRepository {
     Object? expected = node['value'];
     if (expected is Map) {
       expected = switch (expected['context']) {
-        'session.userId' when op == 'in' => {userId},
+        'session.userId' when op == 'in' => <String>{userId},
         'session.userId' => userId,
         'session.roleIds' => roleIds,
         _ => throw _invalidPolicy(),

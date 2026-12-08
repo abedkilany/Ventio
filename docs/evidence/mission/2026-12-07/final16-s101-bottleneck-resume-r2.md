@@ -1,0 +1,23 @@
+# D-FINAL16-016-R2 / S101 actual measurement continuation
+
+**Status: COMPLETE**
+
+- Start observed: 2026-12-08 08:20:28 UTC / 10:20:28 Beirut. Stop/publication: 2026-12-08 08:35:31 UTC UTC; hard deadline 08:35:28 UTC / 10:35:28 Beirut.
+- Branch: final16/s101-measured-caching; start SHA f4adbfcf23b21fd49aaf0bd749d6e6fa177719be, unchanged source base fda4b73319403810e7b511b1f6f8d7e781d15a8d (tree 9bdf7aea533b5f95578161495b0336123167579b). Fresh main authorization: 1c09a34cc2ae86b21c07b47a4f2fa41cc7698a15.
+- Candidate source/evidence SHA before report: 0e2bc0651e9f3c65a5b2a4f9b96c58283f095e62. Final report commit is returned after publication.
+- Roster: Manager 9, A /root/r1_worker_a, B /root/r1_worker_b. Workers requested gpt-6-luna/High; effective runtime metadata unexposed. Both completed; no test process remains.
+
+## Environment and measurements
+
+- Reused verified Flutter 3.50.2 / Dart 3.14.2 and PUB_CACHE from R1; no setup or dependency resolution repeated. Both isolated worktrees used the published temporary R1 patches; branch source stayed untouched.
+- A profile-on and profile-off targeted runs both PASS, 2 warmups/20 samples across owner and reader. Fingerprints match across modes and roles: direct 35ea260f…e12a630e; global 236f982f…b01aea5a. Profile-on end-to-end median/p95: owner list 355.878/434.079 ms, reader list 589.496/669.146 ms; global search owner 2.225/2.382 s, reader 3.614/4.349 s.
+- A profile-on direct list phases (median/p90/p95): owner preflight 4.835/5.842/6.378 ms, candidate SQL 0.601/0.921/0.964 ms, row/share 18.046/20.703/20.877 ms, projection 325.518/363.389/385.301 ms; reader row/share 97.408/103.194/103.718 ms and projection 482.166/503.974/511.836 ms. Each direct sample executed one candidate raw query over 120 rows; global search executed six page queries over 720 candidates. Global page-query timing is inclusive of nested query phases.
+- A off/on median changes ranged from -10.7% to +6.9% across operations; fingerprints were stable. Results are noisy; the on run overlapped B and do not establish precise instrumentation overhead. A JSON omitted measurement commit/tree and Flutter version; these are independently pinned to the worktree base above and verified SDK.
+- B targeted test PASS (60 profile-on, 12 profile-off). Median/p90/p95: off 1,362,788/1,455,547/1,455,547 µs; on 1,360,184/1,482,792/1,531,011 µs. Fingerprints matched: e306788de3fde79c48f1fe292db505cd75c97b8c8000c2a33181dce07ba69e61. Revocation, session-switch, share and scope assertions passed.
+- B counters over 60 profile-on queries: 43,560 field workspace/role/policy helper calls each; 7,200 row workspace/role/policy helper calls each. Field workspace/schema/role/policy median/p90/p95: 161/249/271, 459/707/760, 167/255/277, 154/243/265 µs. Row workspace/role/policy/schema: 170/251/273, 144/225/245, 143/223/246, 473/718/775 µs. Schema timings are aggregate loader calls, not internal SQL counts. B and A overlapped, limiting overhead comparison.
+- Raw summaries and logs: [A profile-on](https://github.com/abedkilany/Ventio/blob/f4adbfcf23b21fd49aaf0bd749d6e6fa177719be/docs/evidence/mission/2026-12-07/s101-d016-r2/lane-a-profile-on.json), [A profile-off](https://github.com/abedkilany/Ventio/blob/f4adbfcf23b21fd49aaf0bd749d6e6fa177719be/docs/evidence/mission/2026-12-07/s101-d016-r2/lane-a-profile-off.json), [B run output](https://github.com/abedkilany/Ventio/blob/f4adbfcf23b21fd49aaf0bd749d6e6fa177719be/docs/evidence/mission/2026-12-07/s101-d016-r2/lane-b-profile-run.log). R1 instrumentation patches remain preserved in [A](https://github.com/abedkilany/Ventio/blob/f4adbfcf23b21fd49aaf0bd749d6e6fa177719be/docs/evidence/mission/2026-12-07/s101-d016-r1/lane-a-profile.patch) and [B](https://github.com/abedkilany/Ventio/blob/f4adbfcf23b21fd49aaf0bd749d6e6fa177719be/docs/evidence/mission/2026-12-07/s101-d016-r1/lane-b-auth-instrumentation.patch).
+
+## Disposition
+
+- Measured attribution is sufficient to rank repeated row/share authorization and especially per-row field projection as dominant in the D015 synthetic workloads; this is measurement evidence, not an optimization result. Preserve all live row/share/session/schema checks. No production optimization/cache, source/test branch change, registry/main write or D017 activation. No S101 credit.
+- Remaining work: Lead review and separate Owner authorization before any implementation or D017. Test logs used the inherited R1 profile label for B; results are the R2 run described above.

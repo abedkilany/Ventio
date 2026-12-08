@@ -1,0 +1,138 @@
+{
+  "status": "PASS",
+  "source_commit": "ce087394ea11539daf7f1f2eee0a043da8096559",
+  "source_tree": "a8797ddace14d5a67f501f1cdba2b15e6a2b23d9",
+  "fixture": {
+    "installed_packages": 3,
+    "searchable_pages": 6,
+    "rows_per_page": 20,
+    "total_rows": 120,
+    "needle_rows_per_page": 10,
+    "reader_field_grants": [
+      "title",
+      "status"
+    ],
+    "query": "needle",
+    "scope": "one synthetic organization/company/branch"
+  },
+  "repetitions": {
+    "warmup": 2,
+    "measured": 20
+  },
+  "runtime": {
+    "platform": "linux",
+    "os_version": "Linux 6.18.64 #1 SMP Fri Nov 20 00:21:14 UTC 2026",
+    "dart_version": "3.14.2 (stable) (Tue Dec 1 00:07:37 2026 -0800) on \"linux_x64\"",
+    "flutter_version": "Flutter 3.50.2; Dart 3.14.2",
+    "processor_count": 5
+  },
+  "security_equivalence": {
+    "all_full_result_and_identity_fingerprints_match": true,
+    "fingerprints": [
+      [
+        "owner",
+        "listRecords_search_filter_sort_page",
+        "540e791a047ac3afdc230feddc1e37e86a51550c71377226632a0bd0525e37a9",
+        "8966c3aedd375044637e54e54fce5eb1304cf1803a4a2450c2be7dae7094f10f"
+      ],
+      [
+        "owner",
+        "queryRecords_search_only",
+        "540e791a047ac3afdc230feddc1e37e86a51550c71377226632a0bd0525e37a9",
+        "8966c3aedd375044637e54e54fce5eb1304cf1803a4a2450c2be7dae7094f10f"
+      ],
+      [
+        "owner",
+        "queryRecords_search_filter_sort_page",
+        "540e791a047ac3afdc230feddc1e37e86a51550c71377226632a0bd0525e37a9",
+        "8966c3aedd375044637e54e54fce5eb1304cf1803a4a2450c2be7dae7094f10f"
+      ],
+      [
+        "owner",
+        "globalSearch_6_pages",
+        "4e12969f699b596659b5a9a6cbe48859806e0a1049354a8152400cc3e5162add",
+        "e41ff21a5f8d7c4981b09bff2a05248b85969ddae8ebfa7237839d667defb6ea"
+      ],
+      [
+        "reader",
+        "listRecords_search_filter_sort_page",
+        "b6a61fcd922ba176712b1ab02f2f0bb7a0a931aa67184c59cd8d4694e1b0e989",
+        "8966c3aedd375044637e54e54fce5eb1304cf1803a4a2450c2be7dae7094f10f"
+      ],
+      [
+        "reader",
+        "queryRecords_search_only",
+        "b6a61fcd922ba176712b1ab02f2f0bb7a0a931aa67184c59cd8d4694e1b0e989",
+        "8966c3aedd375044637e54e54fce5eb1304cf1803a4a2450c2be7dae7094f10f"
+      ],
+      [
+        "reader",
+        "queryRecords_search_filter_sort_page",
+        "b6a61fcd922ba176712b1ab02f2f0bb7a0a931aa67184c59cd8d4694e1b0e989",
+        "8966c3aedd375044637e54e54fce5eb1304cf1803a4a2450c2be7dae7094f10f"
+      ],
+      [
+        "reader",
+        "globalSearch_6_pages",
+        "4e12969f699b596659b5a9a6cbe48859806e0a1049354a8152400cc3e5162add",
+        "e41ff21a5f8d7c4981b09bff2a05248b85969ddae8ebfa7237839d667defb6ea"
+      ]
+    ]
+  },
+  "cache_counters": {
+    "off": {
+      "query_count": 0,
+      "hits": 0,
+      "misses": 0,
+      "admissions": 0,
+      "admission_bypasses": 0,
+      "evictions": 0,
+      "disposals": 0,
+      "peak_estimated_bytes": 0
+    },
+    "on": {
+      "query_count": 414,
+      "hits": 227838,
+      "misses": 2484,
+      "admissions": 2484,
+      "admission_bypasses": 0,
+      "evictions": 0,
+      "disposals": 414,
+      "peak_estimated_bytes": 9454
+    }
+  },
+  "median_us": {
+    "off": {
+      "owner": {
+        "listRecords_search_filter_sort_page": 165330,
+        "queryRecords_search_only": 168486,
+        "queryRecords_search_filter_sort_page": 158262,
+        "globalSearch_6_pages": 891437
+      },
+      "reader": {
+        "listRecords_search_filter_sort_page": 225359,
+        "queryRecords_search_only": 241652,
+        "queryRecords_search_filter_sort_page": 256084,
+        "globalSearch_6_pages": 1413822
+      }
+    },
+    "on": {
+      "owner": {
+        "listRecords_search_filter_sort_page": 62447,
+        "queryRecords_search_only": 63508,
+        "queryRecords_search_filter_sort_page": 65927,
+        "globalSearch_6_pages": 369152
+      },
+      "reader": {
+        "listRecords_search_filter_sort_page": 104436,
+        "queryRecords_search_only": 97945,
+        "queryRecords_search_filter_sort_page": 93952,
+        "globalSearch_6_pages": 599114
+      }
+    }
+  },
+  "test_artifacts": {
+    "off": "cache-off/results.json",
+    "on": "cache-on/results.json"
+  }
+}

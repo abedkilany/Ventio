@@ -157,7 +157,7 @@ class LocalDataAggregationService {
           'Report relationships require trusted report metadata.',
         );
       }
-      resolved = await metadata.resolveReport(
+      resolved = await (metadata as LocalReportAggregateMetadataPort).resolveReport(
         moduleId: moduleId,
         docTypeName: docTypeName,
         scope: scope,
@@ -466,7 +466,7 @@ class LocalDataAggregationService {
     );
     final metadata = _metadata;
     final resolved = metadata is LocalReportAggregateMetadataPort
-        ? await metadata.resolveReport(
+        ? await (metadata as LocalReportAggregateMetadataPort).resolveReport(
             moduleId: moduleId, docTypeName: docTypeName, scope: scope,
             plan: plan, report: report,
           )

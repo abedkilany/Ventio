@@ -1,0 +1,487 @@
+Command from packages/ventio_native_client:
+FLUTTER_SUPPRESS_ANALYTICS=true PUB_CACHE=/workspace/work/s101-r1/pub-cache /workspace/work/s101-r1/flutter/bin/flutter test --no-pub --reporter expanded --timeout 10m test/events/stage075_local_lifecycle_action_executor_test.dart test/records/stage074_local_data_mapping_reference_binding_repository_test.dart test/tasks/stage080_local_task_target_access_adapter_test.dart test/notifications/stage081_local_notification_repository_test.dart test/platform/stage089_report_csv_export_service_test.dart test/application_runtime/stage087_report_kpi_test.dart test/jobs/stage079_local_schedule_test.dart test/application_runtime/stage094_analytics_runtime_test.dart test/application_manager/stage091_print_template_state_test.dart test/records/stage101_installed_report_profile_test.dart test/workflows/stage077_workflow_approvals_test.dart
+
+00:00 +0: loading /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/events/stage075_local_lifecycle_action_executor_test.dart
+test/events/stage075_local_lifecycle_action_executor_test.dart:77:18: Error: Cannot invoke a non-'const' factory where a const expression is expected.
+Try using a constructor or factory that is 'const'.
+    chain: const LocalLifecycleEventChain([]),
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+00:00 +0 -1: loading /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/events/stage075_local_lifecycle_action_executor_test.dart [E]
+  Failed to load "/workspace/work/ventio-d017-manager/packages/ventio_native_client/test/events/stage075_local_lifecycle_action_executor_test.dart":
+  Compilation failed for testPath=/workspace/work/ventio-d017-manager/packages/ventio_native_client/test/events/stage075_local_lifecycle_action_executor_test.dart: test/events/stage075_local_lifecycle_action_executor_test.dart:77:18: Error: Cannot invoke a non-'const' factory where a const expression is expected.
+  Try using a constructor or factory that is 'const'.
+      chain: const LocalLifecycleEventChain([]),
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+  .
+  Error: The Dart compiler exited unexpectedly.
+  package:flutter_tools/src/base/common.dart 36:3  throwToolExit
+  package:flutter_tools/src/compile.dart 1029:11   DefaultResidentCompiler._compile.<fn>
+  dart:async/future_impl.dart 961:45               Future._propagateToListeners.handleValueCallback
+  dart:async/future_impl.dart 990:13               Future._propagateToListeners
+  dart:async/future_impl.dart 874:9                Future._propagateToListeners
+  dart:async/future_impl.dart 732:5                Future._completeWithValue
+  dart:async/future_impl.dart 816:7                Future._asyncCompleteWithValue.<fn>
+  dart:async/zone.dart 474:14                      Zone.runGuarded
+  dart:async/zone.dart 604:18                      Zone.bindCallbackGuarded.<fn>
+  dart:async/schedule_microtask.dart 40:35         _microtaskLoop
+  dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop
+  dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback
+  dart:isolate-patch/isolate_patch.dart 193:5      _RawReceivePort._handleMessage
+  
+test/records/stage074_local_data_mapping_reference_binding_repository_test.dart:310:33: Error: The method 'createTables' isn't defined for the type 'LocalDataMappingReferenceBindingRepository'.
+ - 'LocalDataMappingReferenceBindingRepository' is from 'package:ventio_native_client/src/records/local_data_mapping_reference_binding_repository.dart' ('lib/src/records/local_data_mapping_reference_binding_repository.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'createTables'.
+    (transaction) => repository.createTables(transaction),
+                                ^^^^^^^^^^^^
+00:00 +0 -2: loading /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/records/stage074_local_data_mapping_reference_binding_repository_test.dart [E]
+  Failed to load "/workspace/work/ventio-d017-manager/packages/ventio_native_client/test/records/stage074_local_data_mapping_reference_binding_repository_test.dart":
+  Compilation failed for testPath=/workspace/work/ventio-d017-manager/packages/ventio_native_client/test/records/stage074_local_data_mapping_reference_binding_repository_test.dart: test/records/stage074_local_data_mapping_reference_binding_repository_test.dart:310:33: Error: The method 'createTables' isn't defined for the type 'LocalDataMappingReferenceBindingRepository'.
+   - 'LocalDataMappingReferenceBindingRepository' is from 'package:ventio_native_client/src/records/local_data_mapping_reference_binding_repository.dart' ('lib/src/records/local_data_mapping_reference_binding_repository.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'createTables'.
+      (transaction) => repository.createTables(transaction),
+                                  ^^^^^^^^^^^^
+  .
+00:00 +0 -2: loading /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/events/stage075_local_lifecycle_action_executor_test.dart [E]
+  Error: The Dart compiler exited unexpectedly.
+  package:flutter_tools/src/base/common.dart 36:3  throwToolExit
+  package:flutter_tools/src/compile.dart 1029:11   DefaultResidentCompiler._compile.<fn>
+  dart:async/future_impl.dart 961:45               Future._propagateToListeners.handleValueCallback
+  dart:async/future_impl.dart 990:13               Future._propagateToListeners
+  dart:async/future_impl.dart 874:9                Future._propagateToListeners
+  dart:async/future_impl.dart 732:5                Future._completeWithValue
+  dart:async/future_impl.dart 816:7                Future._asyncCompleteWithValue.<fn>
+  dart:async/zone.dart 474:14                      Zone.runGuarded
+  dart:async/zone.dart 604:18                      Zone.bindCallbackGuarded.<fn>
+  dart:async/schedule_microtask.dart 40:35         _microtaskLoop
+  dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop
+  dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback
+  dart:isolate-patch/isolate_patch.dart 193:5      _RawReceivePort._handleMessage
+  
+test/notifications/stage081_local_notification_repository_test.dart:446:35: Error: Expected ')' before this.
+    {required Object sessionToken},
+                                  ^
+00:00 +0 -3: loading /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/notifications/stage081_local_notification_repository_test.dart [E]
+  Failed to load "/workspace/work/ventio-d017-manager/packages/ventio_native_client/test/notifications/stage081_local_notification_repository_test.dart":
+  Compilation failed for testPath=/workspace/work/ventio-d017-manager/packages/ventio_native_client/test/notifications/stage081_local_notification_repository_test.dart: test/notifications/stage081_local_notification_repository_test.dart:446:35: Error: Expected ')' before this.
+      {required Object sessionToken},
+                                    ^
+  .
+00:00 +0 -3: loading /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/events/stage075_local_lifecycle_action_executor_test.dart [E]
+  Error: The Dart compiler exited unexpectedly.
+  package:flutter_tools/src/base/common.dart 36:3  throwToolExit
+  package:flutter_tools/src/compile.dart 1029:11   DefaultResidentCompiler._compile.<fn>
+  dart:async/future_impl.dart 961:45               Future._propagateToListeners.handleValueCallback
+  dart:async/future_impl.dart 990:13               Future._propagateToListeners
+  dart:async/future_impl.dart 874:9                Future._propagateToListeners
+  dart:async/future_impl.dart 732:5                Future._completeWithValue
+  dart:async/future_impl.dart 816:7                Future._asyncCompleteWithValue.<fn>
+  dart:async/zone.dart 474:14                      Zone.runGuarded
+  dart:async/zone.dart 604:18                      Zone.bindCallbackGuarded.<fn>
+  dart:async/schedule_microtask.dart 40:35         _microtaskLoop
+  dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop
+  dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback
+  dart:isolate-patch/isolate_patch.dart 193:5      _RawReceivePort._handleMessage
+  
+00:00 +0 -3: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: (setUpAll)
+00:00 +0 -3: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: owner and row-authorized member can read a record target
+test/platform/stage089_report_csv_export_service_test.dart:520:11: Error: Cannot invoke a non-'const' constructor where a const expression is expected.
+Try using a constructor or factory that is 'const'.
+          LocalSampleReportRow(recordId: 'i1', values: {'number': 'INV-1'}),
+          ^^^^^^^^^^^^^^^^^^^^
+test/platform/stage089_report_csv_export_service_test.dart:521:11: Error: Cannot invoke a non-'const' constructor where a const expression is expected.
+Try using a constructor or factory that is 'const'.
+          LocalSampleReportRow(recordId: 'i2', values: {'number': 'INV-2'}),
+          ^^^^^^^^^^^^^^^^^^^^
+test/platform/stage089_report_csv_export_service_test.dart:633:51: Error: Cannot invoke a non-'const' constructor where a const expression is expected.
+Try using a constructor or factory that is 'const'.
+          loadAuthorizedResult: () async => const LocalSampleReportResult(
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^
+00:01 +0 -4: loading /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart [E]
+  Failed to load "/workspace/work/ventio-d017-manager/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart":
+  Compilation failed for testPath=/workspace/work/ventio-d017-manager/packages/ventio_native_client/test/platform/stage089_report_csv_export_service_test.dart: test/platform/stage089_report_csv_export_service_test.dart:520:11: Error: Cannot invoke a non-'const' constructor where a const expression is expected.
+  Try using a constructor or factory that is 'const'.
+            LocalSampleReportRow(recordId: 'i1', values: {'number': 'INV-1'}),
+            ^^^^^^^^^^^^^^^^^^^^
+  test/platform/stage089_report_csv_export_service_test.dart:521:11: Error: Cannot invoke a non-'const' constructor where a const expression is expected.
+  Try using a constructor or factory that is 'const'.
+            LocalSampleReportRow(recordId: 'i2', values: {'number': 'INV-2'}),
+            ^^^^^^^^^^^^^^^^^^^^
+  test/platform/stage089_report_csv_export_service_test.dart:633:51: Error: Cannot invoke a non-'const' constructor where a const expression is expected.
+  Try using a constructor or factory that is 'const'.
+            loadAuthorizedResult: () async => const LocalSampleReportResult(
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^
+  .
+00:01 +0 -4: loading /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/events/stage075_local_lifecycle_action_executor_test.dart [E]
+  Error: The Dart compiler exited unexpectedly.
+  package:flutter_tools/src/base/common.dart 36:3  throwToolExit
+  package:flutter_tools/src/compile.dart 1029:11   DefaultResidentCompiler._compile.<fn>
+  dart:async/future_impl.dart 961:45               Future._propagateToListeners.handleValueCallback
+  dart:async/future_impl.dart 990:13               Future._propagateToListeners
+  dart:async/future_impl.dart 874:9                Future._propagateToListeners
+  dart:async/future_impl.dart 732:5                Future._completeWithValue
+  dart:async/future_impl.dart 816:7                Future._asyncCompleteWithValue.<fn>
+  dart:async/zone.dart 474:14                      Zone.runGuarded
+  dart:async/zone.dart 604:18                      Zone.bindCallbackGuarded.<fn>
+  dart:async/schedule_microtask.dart 40:35         _microtaskLoop
+  dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop
+  dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback
+  dart:isolate-patch/isolate_patch.dart 193:5      _RawReceivePort._handleMessage
+  
+00:05 +1 -4: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: owner and row-authorized member can read a record target
+00:05 +2 -4: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: owner and row-authorized member can read a record target
+00:05 +3 -4: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: owner and row-authorized member can read a record target
+00:05 +4 -4: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: owner and row-authorized member can read a record target
+00:05 +5 -4: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: owner and row-authorized member can read a record target
+00:05 +6 -4: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: owner and row-authorized member can read a record target
+00:05 +7 -4: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: owner and row-authorized member can read a record target
+00:05 +8 -4: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: owner and row-authorized member can read a record target
+00:05 +9 -4: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: owner and row-authorized member can read a record target
+00:05 +10 -4: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: owner and row-authorized member can read a record target
+00:05 +10 -5: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: owner and row-authorized member can read a record target
+00:05 +10 -5: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart: Stage087MetricValue calculates percentages and exposes a zero denominator [E]
+  Expected: <75>
+    Actual: <250.0>
+  
+  package:matcher                                               expect
+  package:flutter_test/src/widget_tester.dart 473:18            expect
+  test/application_runtime/stage087_report_kpi_test.dart 635:7  main.<fn>.<fn>
+  
+00:05 +11 -5: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: owner and row-authorized member can read a record target
+00:05 +12 -5: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: owner and row-authorized member can read a record target
+00:05 +12 -6: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: owner and row-authorized member can read a record target
+00:05 +12 -6: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart: Stage087MetricValue binds period filters and requires matching shared filters [E]
+  Expected: Stage087MetricStatus:<Stage087MetricStatus.ready>
+    Actual: Stage087MetricStatus:<Stage087MetricStatus.invalidData>
+  
+  package:matcher                                               expect
+  package:flutter_test/src/widget_tester.dart 473:18            expect
+  test/application_runtime/stage087_report_kpi_test.dart 836:7  main.<fn>.<fn>
+  
+00:05 +13 -6: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: owner and row-authorized member can read a record target
+00:06 +14 -6: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: owner and row-authorized member can read a record target
+00:06 +15 -6: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: owner and row-authorized member can read a record target
+00:06 +16 -6: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: owner and row-authorized member can read a record target
+00:07 +16 -7: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: owner and row-authorized member can read a record target [E]
+  PERMISSION_NAMESPACE: An extension can declare only permission names in its own namespace. A Host administrator grants permissions separately.
+  package:ventio_native_client/src/schema/local_schema_repository.dart 309:7              LocalSchemaRepository.validateDefinition
+  package:ventio_native_client/src/schema/local_schema_operations_repository.dart 100:13  LocalSchemaOperationsRepository.saveDocType
+  
+  LateInitializationError: Local 'identity' has not been initialized.
+  dart:_internal                                                  LateError._throwLocalNotInitialized
+  test/tasks/stage080_local_task_target_access_adapter_test.dart  main.<fn>
+  
+00:07 +16 -7: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: a denied row predicate returns false
+00:08 +17 -7: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: a denied row predicate returns false
+00:08 +18 -7: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: a denied row predicate returns false
+00:08 +19 -7: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: a denied row predicate returns false
+00:08 +20 -7: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: a denied row predicate returns false
+00:08 +21 -7: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: a denied row predicate returns false
+00:08 +22 -7: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: a denied row predicate returns false
+00:08 +23 -7: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: a denied row predicate returns false
+00:09 +24 -7: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: a denied row predicate returns false
+00:09 +25 -7: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: a denied row predicate returns false
+00:09 +26 -7: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: a denied row predicate returns false
+00:09 +27 -7: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: a denied row predicate returns false
+00:09 +27 -8: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: a denied row predicate returns false
+00:09 +27 -8: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/jobs/stage079_local_schedule_test.dart: S079-SCHEDULE-12 workflow transition payload binds the durable occurrence id [E]
+  SCHEDULE_JOB_TYPE_DENIED
+  test/jobs/stage079_local_schedule_test.dart 45:7                           _Auth.authorizeScheduledExecutionWithin
+  package:ventio_native_client/src/jobs/stage079_local_schedule.dart 369:28  LocalScheduleService.create.<fn>
+  
+00:09 +28 -8: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: a denied row predicate returns false
+00:09 +28 -9: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: a denied row predicate returns false
+00:09 +28 -9: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/jobs/stage079_local_schedule_test.dart: S079-R02-SESSION01 stops a pass on revoked identity without advancing or pausing work [E]
+  Instance of 'LocalJobAuthorizationDenied'
+  test/jobs/stage079_local_schedule_test.dart 20:19                  _Auth.requireQueuePermissionWithin
+  package:ventio_native_client/src/jobs/local_job_queue.dart 513:42  LocalJobQueue.list.<fn>
+  package:sqflite_common/src/database_mixin.dart 391:28              SqfliteDatabaseMixinExt._txnTransaction
+  
+00:10 +29 -9: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: a denied row predicate returns false
+Error: Couldn't resolve the package 'test' in 'package:test/test.dart'.
+test/application_runtime/stage094_analytics_runtime_test.dart:2:8: Error: Not found: 'package:test/test.dart'
+import 'package:test/test.dart';
+       ^
+test/application_runtime/stage094_analytics_runtime_test.dart:67:5: Error: Method not found: 'expect'.
+    expect(result.pivot!.rowValues, ['east', 'west']);
+    ^^^^^^
+test/application_runtime/stage094_analytics_runtime_test.dart:68:5: Error: Method not found: 'expect'.
+    expect(result.pivot!.cells['west']?['p1'], 0);
+    ^^^^^^
+test/application_runtime/stage094_analytics_runtime_test.dart:69:5: Error: Method not found: 'expect'.
+    expect(result.pivot!.rowTotals, {'east': BigInt.from(5), 'west': BigInt.from(4)});
+    ^^^^^^
+test/application_runtime/stage094_analytics_runtime_test.dart:70:5: Error: Method not found: 'expect'.
+    expect(result.pivot!.columnTotals, {'p1': BigInt.from(2), 'p2': BigInt.from(7)});
+    ^^^^^^
+test/application_runtime/stage094_analytics_runtime_test.dart:71:5: Error: Method not found: 'expect'.
+    expect(result.pivot!.grandTotal, BigInt.from(9));
+    ^^^^^^
+test/application_runtime/stage094_analytics_runtime_test.dart:77:8: Error: Undefined name 'isTrue'.
+    ), isTrue);
+       ^^^^^^
+test/application_runtime/stage094_analytics_runtime_test.dart:72:5: Error: Method not found: 'expect'.
+    expect(result.matchesRun(
+    ^^^^^^
+test/application_runtime/stage094_analytics_runtime_test.dart:83:8: Error: Undefined name 'isFalse'.
+    ), isFalse);
+       ^^^^^^^
+test/application_runtime/stage094_analytics_runtime_test.dart:78:5: Error: Method not found: 'expect'.
+    expect(result.matchesRun(
+    ^^^^^^
+test/application_runtime/stage094_analytics_runtime_test.dart:40:3: Error: Method not found: 'test'.
+  test('runner pivots only canonical aggregate groups by trusted group IDs', () {
+  ^^^^
+test/application_runtime/stage094_analytics_runtime_test.dart:115:5: Error: Method not found: 'expect'.
+    expect(result.pivot!.cells['east']?['p1'], AggregateDecimal(BigInt.zero, 3));
+    ^^^^^^
+test/application_runtime/stage094_analytics_runtime_test.dart:116:5: Error: Method not found: 'expect'.
+    expect(result.pivot!.rowTotals['east'], AggregateDecimal(BigInt.zero, 3));
+    ^^^^^^
+test/application_runtime/stage094_analytics_runtime_test.dart:117:5: Error: Method not found: 'expect'.
+    expect(result.pivot!.grandTotal, AggregateDecimal(BigInt.zero, 3));
+    ^^^^^^
+test/application_runtime/stage094_analytics_runtime_test.dart:86:3: Error: Method not found: 'test'.
+  test('all-null decimal pivot cells and totals retain installed source scale', () {
+  ^^^^
+test/application_runtime/stage094_analytics_runtime_test.dart:145:15: Error: Method not found: 'isA'.
+      throwsA(isA<FormatException>()),
+              ^^^
+test/application_runtime/stage094_analytics_runtime_test.dart:145:7: Error: Method not found: 'throwsA'.
+      throwsA(isA<FormatException>()),
+      ^^^^^^^
+test/application_runtime/stage094_analytics_runtime_test.dart:121:5: Error: Method not found: 'expect'.
+    expect(
+    ^^^^^^
+test/application_runtime/stage094_analytics_runtime_test.dart:120:3: Error: Method not found: 'test'.
+  test('runner refuses periods absent from the authorized aggregate result', () {
+  ^^^^
+test/application_runtime/stage094_analytics_runtime_test.dart:175:5: Error: Method not found: 'expect'.
+    expect(result.ratios.single.groupValue, 'east');
+    ^^^^^^
+test/application_runtime/stage094_analytics_runtime_test.dart:176:5: Error: Method not found: 'expect'.
+    expect(result.ratios.single.value.coefficient, BigInt.from(1000));
+    ^^^^^^
+test/application_runtime/stage094_analytics_runtime_test.dart:149:3: Error: Method not found: 'test'.
+  test('ratio is calculated per authorized group and not over unselected fields', () {
+  ^^^^
+00:10 +29 -10: loading /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/application_runtime/stage094_analytics_runtime_test.dart [E]
+  Failed to load "/workspace/work/ventio-d017-manager/packages/ventio_native_client/test/application_runtime/stage094_analytics_runtime_test.dart":
+  Compilation failed for testPath=/workspace/work/ventio-d017-manager/packages/ventio_native_client/test/application_runtime/stage094_analytics_runtime_test.dart: Error: Couldn't resolve the package 'test' in 'package:test/test.dart'.
+  test/application_runtime/stage094_analytics_runtime_test.dart:2:8: Error: Not found: 'package:test/test.dart'
+  import 'package:test/test.dart';
+         ^
+  test/application_runtime/stage094_analytics_runtime_test.dart:67:5: Error: Method not found: 'expect'.
+      expect(result.pivot!.rowValues, ['east', 'west']);
+      ^^^^^^
+  test/application_runtime/stage094_analytics_runtime_test.dart:68:5: Error: Method not found: 'expect'.
+      expect(result.pivot!.cells['west']?['p1'], 0);
+      ^^^^^^
+  test/application_runtime/stage094_analytics_runtime_test.dart:69:5: Error: Method not found: 'expect'.
+      expect(result.pivot!.rowTotals, {'east': BigInt.from(5), 'west': BigInt.from(4)});
+      ^^^^^^
+  test/application_runtime/stage094_analytics_runtime_test.dart:70:5: Error: Method not found: 'expect'.
+      expect(result.pivot!.columnTotals, {'p1': BigInt.from(2), 'p2': BigInt.from(7)});
+      ^^^^^^
+  test/application_runtime/stage094_analytics_runtime_test.dart:71:5: Error: Method not found: 'expect'.
+      expect(result.pivot!.grandTotal, BigInt.from(9));
+      ^^^^^^
+  test/application_runtime/stage094_analytics_runtime_test.dart:77:8: Error: Undefined name 'isTrue'.
+      ), isTrue);
+         ^^^^^^
+  test/application_runtime/stage094_analytics_runtime_test.dart:72:5: Error: Method not found: 'expect'.
+      expect(result.matchesRun(
+      ^^^^^^
+  test/application_runtime/stage094_analytics_runtime_test.dart:83:8: Error: Undefined name 'isFalse'.
+      ), isFalse);
+         ^^^^^^^
+  test/application_runtime/stage094_analytics_runtime_test.dart:78:5: Error: Method not found: 'expect'.
+      expect(result.matchesRun(
+      ^^^^^^
+  test/application_runtime/stage094_analytics_runtime_test.dart:40:3: Error: Method not found: 'test'.
+    test('runner pivots only canonical aggregate groups by trusted group IDs', () {
+    ^^^^
+  test/application_runtime/stage094_analytics_runtime_test.dart:115:5: Error: Method not found: 'expect'.
+      expect(result.pivot!.cells['east']?['p1'], AggregateDecimal(BigInt.zero, 3));
+      ^^^^^^
+  test/application_runtime/stage094_analytics_runtime_test.dart:116:5: Error: Method not found: 'expect'.
+      expect(result.pivot!.rowTotals['east'], AggregateDecimal(BigInt.zero, 3));
+      ^^^^^^
+  test/application_runtime/stage094_analytics_runtime_test.dart:117:5: Error: Method not found: 'expect'.
+      expect(result.pivot!.grandTotal, AggregateDecimal(BigInt.zero, 3));
+      ^^^^^^
+  test/application_runtime/stage094_analytics_runtime_test.dart:86:3: Error: Method not found: 'test'.
+    test('all-null decimal pivot cells and totals retain installed source scale', () {
+    ^^^^
+  test/application_runtime/stage094_analytics_runtime_test.dart:145:15: Error: Method not found: 'isA'.
+        throwsA(isA<FormatException>()),
+                ^^^
+  test/application_runtime/stage094_analytics_runtime_test.dart:145:7: Error: Method not found: 'throwsA'.
+        throwsA(isA<FormatException>()),
+        ^^^^^^^
+  test/application_runtime/stage094_analytics_runtime_test.dart:121:5: Error: Method not found: 'expect'.
+      expect(
+      ^^^^^^
+  test/application_runtime/stage094_analytics_runtime_test.dart:120:3: Error: Method not found: 'test'.
+    test('runner refuses periods absent from the authorized aggregate result', () {
+    ^^^^
+  test/application_runtime/stage094_analytics_runtime_test.dart:175:5: Error: Method not found: 'expect'.
+      expect(result.ratios.single.groupValue, 'east');
+      ^^^^^^
+  test/application_runtime/stage094_analytics_runtime_test.dart:176:5: Error: Method not found: 'expect'.
+      expect(result.ratios.single.value.coefficient, BigInt.from(1000));
+      ^^^^^^
+  test/application_runtime/stage094_analytics_runtime_test.dart:149:3: Error: Method not found: 'test'.
+    test('ratio is calculated per authorized group and not over unselected fields', () {
+    ^^^^
+  .
+00:10 +29 -10: loading /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/events/stage075_local_lifecycle_action_executor_test.dart [E]
+  Error: The Dart compiler exited unexpectedly.
+  package:flutter_tools/src/base/common.dart 36:3  throwToolExit
+  package:flutter_tools/src/compile.dart 1029:11   DefaultResidentCompiler._compile.<fn>
+  dart:async/future_impl.dart 961:45               Future._propagateToListeners.handleValueCallback
+  dart:async/future_impl.dart 990:13               Future._propagateToListeners
+  dart:async/future_impl.dart 874:9                Future._propagateToListeners
+  dart:async/future_impl.dart 732:5                Future._completeWithValue
+  dart:async/future_impl.dart 816:7                Future._asyncCompleteWithValue.<fn>
+  dart:async/zone.dart 474:14                      Zone.runGuarded
+  dart:async/zone.dart 604:18                      Zone.bindCallbackGuarded.<fn>
+  dart:async/schedule_microtask.dart 40:35         _microtaskLoop
+  dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop
+  dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback
+  dart:isolate-patch/isolate_patch.dart 193:5      _RawReceivePort._handleMessage
+  
+00:13 +30 -10: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: a denied row predicate returns false
+00:13 +31 -10: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: a denied row predicate returns false
+00:13 +32 -10: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: a denied row predicate returns false
+00:13 +33 -10: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: a denied row predicate returns false
+00:13 +33 -11: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: a denied row predicate returns false [E]
+  PERMISSION_NAMESPACE: An extension can declare only permission names in its own namespace. A Host administrator grants permissions separately.
+  package:ventio_native_client/src/schema/local_schema_repository.dart 309:7              LocalSchemaRepository.validateDefinition
+  package:ventio_native_client/src/schema/local_schema_operations_repository.dart 100:13  LocalSchemaOperationsRepository.saveDocType
+  
+  LateInitializationError: Local 'identity' has not been initialized.
+  dart:_internal                                                  LateError._throwLocalNotInitialized
+  test/tasks/stage080_local_task_target_access_adapter_test.dart  main.<fn>
+  
+00:13 +33 -11: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: revoked record read permission returns false
+00:19 +33 -12: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/records/stage101_installed_report_profile_test.dart: S101 profile: installed report metadata and repeated requests
+00:19 +33 -12: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: revoked record read permission returns false [E]
+  PERMISSION_NAMESPACE: An extension can declare only permission names in its own namespace. A Host administrator grants permissions separately.
+  package:ventio_native_client/src/schema/local_schema_repository.dart 309:7              LocalSchemaRepository.validateDefinition
+  package:ventio_native_client/src/schema/local_schema_operations_repository.dart 100:13  LocalSchemaOperationsRepository.saveDocType
+  
+  LateInitializationError: Local 'identity' has not been initialized.
+  dart:_internal                                                  LateError._throwLocalNotInitialized
+  test/tasks/stage080_local_task_target_access_adapter_test.dart  main.<fn>
+  
+00:25 +33 -13: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/records/stage101_installed_report_profile_test.dart: S101 profile: installed report metadata and repeated requests
+00:25 +33 -13: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: deleted, host-owned, or pending records return false [E]
+  PERMISSION_NAMESPACE: An extension can declare only permission names in its own namespace. A Host administrator grants permissions separately.
+  package:ventio_native_client/src/schema/local_schema_repository.dart 309:7              LocalSchemaRepository.validateDefinition
+  package:ventio_native_client/src/schema/local_schema_operations_repository.dart 100:13  LocalSchemaOperationsRepository.saveDocType
+  
+  LateInitializationError: Local 'identity' has not been initialized.
+  dart:_internal                                                  LateError._throwLocalNotInitialized
+  test/tasks/stage080_local_task_target_access_adapter_test.dart  main.<fn>
+  
+00:33 +33 -14: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/records/stage101_installed_report_profile_test.dart: S101 profile: installed report metadata and repeated requests
+00:33 +33 -14: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: record ID, module, DocType, and scope must all match [E]
+  PERMISSION_NAMESPACE: An extension can declare only permission names in its own namespace. A Host administrator grants permissions separately.
+  package:ventio_native_client/src/schema/local_schema_repository.dart 309:7              LocalSchemaRepository.validateDefinition
+  package:ventio_native_client/src/schema/local_schema_operations_repository.dart 100:13  LocalSchemaOperationsRepository.saveDocType
+  
+  LateInitializationError: Local 'identity' has not been initialized.
+  dart:_internal                                                  LateError._throwLocalNotInitialized
+  test/tasks/stage080_local_task_target_access_adapter_test.dart  main.<fn>
+  
+Shell: S101_REPORT_PROFILE_JSON={"mission":"D-FINAL16-015 / S101","lane":"B / installed report and metadata","run_id":"run1","baseline_source_sha":"259c6d17c95e01a74ff1e9ff011628edd5c4f0c5","product_implementation_ancestor_sha":"ec329246be80292d2c1949a76bf77e3c128878b3","current_main_sha":"6dc760858e957d9e5a9ff960613781ee23282cfe","original_compile_blocker_sha":"259c6d17c95e01a74ff1e9ff011628edd5c4f0c5","compile_repair_reference_sha":"cc9f2fa79e8b2b73ed5cd62c11b8a97537e9738e","measurement_path_repair_reference_sha":"0955da77da4bf2f25e25185396df6e2332cd4ea7","measurement_candidate_sha":"ce087394ea11539daf7f1f2eee0a043da8096559","measurement_candidate_tree":"a8797ddace14d5a67f501f1cdba2b15e6a2b23d9","harness_source_sha256":"127e6372c6bf1f64b55d096b608422ee64ab6dbfd8994ea412e7ceb6f9d06792","revision":"ce087394ea11539daf7f1f2eee0a043da8096559","tree":"a8797ddace14d5a67f501f1cdba2b15e6a2b23d9","sdk":"3.14.2 (stable) (Tue Dec 1 00:07:37 2026 -0800) on \"linux_x64\"","platform":{"os":"linux","version":"Linux 6.18.64 #1 SMP Fri Nov 20 00:21:14 UTC 2026","processors":5,"cpu_model":"INTEL(R) XEON(R) PLATINUM 8573C","cgroup_memory_limit_bytes":"17179869184"},"dependency_setup":{"enforce_lockfile_command":"PUB_CACHE=/workspace/work/s101/pub-cache FLUTTER_SUPPRESS_ANALYTICS=true flutter pub get --enforce-lockfile","enforce_lockfile_exit":65,"enforce_lockfile_reason":"Flutter 3.50.2 requested seven transitive dependency changes.","effective_setup_command":"PUB_CACHE=/workspace/work/s101/pub-cache FLUTTER_SUPPRESS_ANALYTICS=true flutter pub get","tracked_pubspec_lock_restored":true,"resolved_transitive_changes":["clock 1.1.2 -> 1.1.3","matcher 0.12.19 -> 0.12.20","meta 1.18.0 -> 1.19.0","stack_trace 1.12.1 -> 1.12.2","test_api 0.7.11 -> 0.7.14","vector_math 2.2.0 -> 2.4.4","listen added at 1.0.1"],"flutter_analysis_options_edit_restored":true},"workload":{"installed_packages":3,"reports_per_package":20,"synthetic_records_per_package":60,"warmups":8,"repetitions":45,"filter":"name == asset-3","result_signatures":{"com.example.s101report0/asset_count_00":"7ac8738f092f8d41f3f8c8a5e28ef741db16b855a0319f2139362c48b5549cc1","com.example.s101report1/asset_count_00":"142dd07deb2246e819a7d285e3a07f78a1a513ce0a43df5b447f334a4e3dd6cc","com.example.s101report2/asset_count_00":"3138de28a80dd0fa84ccae6b4c96f88cd84619d6db32be8d2e5228d1c2d680c0","com.example.s101report0/asset_count_01":"80ca1964c983c02bad0cc048a0300d9338fb30da4a9b4a807a4288b326864852","com.example.s101report1/asset_count_01":"5a5aeab96e5227daf84d4721e4a9c7ecb7534c1c29c4b431ae85517bb933395f","com.example.s101report2/asset_count_01":"ef2c5e845d8ab27bab7be11e6f62b09a90136bae4abcc8951a890911aad18366","com.example.s101report0/asset_count_02":"ee2ee19e391037b2eaaba20e1bbc93cdb30b1ccd3fcbd24d3b95e94caa09414a","com.example.s101report1/asset_count_02":"84fa5914130a5479967e2ce061c65fdab14f881b87a423daae251fbf75fa1b44","com.example.s101report2/asset_count_02":"1e077a80e4c151b327eb01a0328a0c5d2d906a19627bedc9b70d92e7fb438b1b","com.example.s101report0/asset_count_03":"c9156bb5b0502aa340e91c7b7cd180ebe75b2740beeef2eec5d07045680cbdf8","com.example.s101report1/asset_count_03":"3f9e872987c7aa34b2dd58cf82e8205e91ac44a016a0e7ec1eb6f5e992005a37","com.example.s101report2/asset_count_03":"ae4b1cdac48acac07a4083612ffc3d010fb27e84d5495136f8958c9a79432690","com.example.s101report0/asset_count_04":"01e63677e4e4dbaf74bd4075a32b2aebb5d4df71f7becda52eee3ca9c8bcb917","com.example.s101report1/asset_count_04":"0741408a62539a78a06f28430b4357abb7cbcf2242704c71895171657cc4ec88","com.example.s101report2/asset_count_04":"7045d6e545a632dd99e692167cd21102c1b54b0bd4de09303ff3fab4c1037a85"},"bundle_fingerprints_sha256":{"com.example.s101report0":"9e461f1e49cf1d5ef17f0fe67c524a381a176566f3727f888b863a6503748be7","com.example.s101report1":"48078d2d5cb01012984eb62485aa54f58d80e0a6dcb6ab85581fe955074dd479","com.example.s101report2":"76a6f28d5b3842634399d9a2f9ead7e3e553c4444c69012f6bd4840cff9f5a15"},"dataset_spec_sha256":"4dd9fd1eab1988115ec64e5bd2f502081ccc00c1a6c05351ea07c68620f74abe"},"commands":["env S101_PROFILE_RUN_ID=<run> PUB_CACHE=/workspace/work/s101/pub-cache FLUTTER_SUPPRESS_ANALYTICS=true /workspace/work/s101/flutter-sdk/bin/flutter test --no-pub --reporter expanded test/records/stage101_installed_report_profile_test.dart --plain-name \"S101 profile: installed report metadata and repeated requests\""],"metadata_load":{"note":"readInstalledBundle is a standalone production metadata read; end-to-end run also performs its own current integrity validation.","timings_us":[7258,5465,7788,8837,4685,6186,5459,5355,5322,4145,4815,4334,4108,3755,4394,4058,4050,4051,4282,3555,3963,4343,3512,3672,4135,4298,3528,3729,3603,3997,4569,3562,4291,4323,4522,3584,4325,4707,4408,3561,4096,3906,6775,3607,3810,4564,3835,4340,3809,3893,3857,4043,3848],"distribution":{"count":53,"median_us":4135,"p90_us":5465,"p95_us":7258,"min_us":3512,"max_us":8837},"measured_after_warmup":{"timings_us":[5322,4145,4815,4334,4108,3755,4394,4058,4050,4051,4282,3555,3963,4343,3512,3672,4135,4298,3528,3729,3603,3997,4569,3562,4291,4323,4522,3584,4325,4707,4408,3561,4096,3906,6775,3607,3810,4564,3835,4340,3809,3893,3857,4043,3848],"distribution":{"count":45,"median_us":4051,"p90_us":4569,"p95_us":4815,"min_us":3512,"max_us":6775}}},"plan_validation_and_build":{"note":"ReportDefinition.buildAggregatePlan over the just-verified active installed definition; parser/database work is separately included in metadata_load.","timings_us":[6658,200,270,266,180,260,250,141,287,136,124,111,123,105,127,108,171,117,208,195,103,105,98,100,104,170,112,142,168,84,108,123,199,276,157,142,190,120,133,162,189,113,104,112,261,131,197,125,119,103,209,116,103],"distribution":{"count":53,"median_us":133,"p90_us":261,"p95_us":276,"min_us":84,"max_us":6658},"measured_after_warmup":{"timings_us":[287,136,124,111,123,105,127,108,171,117,208,195,103,105,98,100,104,170,112,142,168,84,108,123,199,276,157,142,190,120,133,162,189,113,104,112,261,131,197,125,119,103,209,116,103],"distribution":{"count":45,"median_us":124,"p90_us":208,"p95_us":261,"min_us":84,"max_us":287}}},"canonical_row_query":{"note":"Production queryLocalRecordPage with current local authorization, scoped SQLite read, equality filter, and readable-field projection; authorization and projection are not individually instrumented.","timings_us":[81275,66597,66723,102298,67154,86097,66823,55659,51185,49603,57882,55440,53507,46440,50202,53983,56511,47479,52276,45668,45891,48518,46061,42928,51066,48341,46845,51486,50524,46004,49082,48833,47322,46106,46291,44416,43932,49782,49991,45500,49060,43678,48155,43738,50175,49186,49499,46922,49887,45931,63637,44500,45239],"distribution":{"count":53,"median_us":49186,"p90_us":66723,"p95_us":81275,"min_us":42928,"max_us":102298},"measured_after_warmup":{"timings_us":[51185,49603,57882,55440,53507,46440,50202,53983,56511,47479,52276,45668,45891,48518,46061,42928,51066,48341,46845,51486,50524,46004,49082,48833,47322,46106,46291,44416,43932,49782,49991,45500,49060,43678,48155,43738,50175,49186,49499,46922,49887,45931,63637,44500,45239],"distribution":{"count":45,"median_us":48518,"p90_us":53983,"p95_us":56511,"min_us":42928,"max_us":63637}}},"report_run":{"timings_us":[134215,129827,134617,132296,126136,124314,122147,128379,127211,119961,120642,122835,120370,121804,122075,120362,125722,123670,124279,119492,130789,129137,118586,117434,132685,121669,116588,156146,123294,124015,118330,128634,149187,114208,116696,129914,117403,113772,122442,121911,120612,121519,135094,113060,119964],"distribution":{"count":45,"median_us":122442,"p90_us":134215,"p95_us":135094,"min_us":113060,"max_us":156146}},"memory":{"measurement":"process-wide RSS; includes test runner and SQLite/native allocations; not per-call allocation","rss_before_bytes":219303936,"rss_periodic_bytes":[223219712,224092160,225579008,228081664,229552128,230338560,230666240,231022592,231370752],"rss_after_bytes":231370752},"cache":{"implemented":false,"hits":null,"misses":null,"evictions":null}}
+00:34 +34 -14: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: missing or inactive schema returns false
+test/workflows/stage077_workflow_approvals_test.dart:73:40: Error: Required named parameter 'validateConditionGraphProfile' must be provided.
+    workflows = LocalWorkflowRepository(
+                                       ^
+lib/src/workflows/local_workflow_repository.dart:150:3: Context: Found this candidate, but the arguments don't match.
+  LocalWorkflowRepository({
+  ^^^^^^^^^^^^^^^^^^^^^^^
+00:34 +34 -15: loading /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/workflows/stage077_workflow_approvals_test.dart [E]
+  Failed to load "/workspace/work/ventio-d017-manager/packages/ventio_native_client/test/workflows/stage077_workflow_approvals_test.dart":
+  Compilation failed for testPath=/workspace/work/ventio-d017-manager/packages/ventio_native_client/test/workflows/stage077_workflow_approvals_test.dart: test/workflows/stage077_workflow_approvals_test.dart:73:40: Error: Required named parameter 'validateConditionGraphProfile' must be provided.
+      workflows = LocalWorkflowRepository(
+                                         ^
+  lib/src/workflows/local_workflow_repository.dart:150:3: Context: Found this candidate, but the arguments don't match.
+    LocalWorkflowRepository({
+    ^^^^^^^^^^^^^^^^^^^^^^^
+  .
+00:34 +34 -15: loading /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/events/stage075_local_lifecycle_action_executor_test.dart [E]
+  Error: The Dart compiler exited unexpectedly.
+  package:flutter_tools/src/base/common.dart 36:3  throwToolExit
+  package:flutter_tools/src/compile.dart 1029:11   DefaultResidentCompiler._compile.<fn>
+  dart:async/future_impl.dart 961:45               Future._propagateToListeners.handleValueCallback
+  dart:async/future_impl.dart 990:13               Future._propagateToListeners
+  dart:async/future_impl.dart 874:9                Future._propagateToListeners
+  dart:async/future_impl.dart 732:5                Future._completeWithValue
+  dart:async/future_impl.dart 816:7                Future._asyncCompleteWithValue.<fn>
+  dart:async/zone.dart 474:14                      Zone.runGuarded
+  dart:async/zone.dart 604:18                      Zone.bindCallbackGuarded.<fn>
+  dart:async/schedule_microtask.dart 40:35         _microtaskLoop
+  dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop
+  dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback
+  dart:isolate-patch/isolate_patch.dart 193:5      _RawReceivePort._handleMessage
+  
+00:39 +34 -16: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: missing or inactive schema returns false [E]
+  PERMISSION_NAMESPACE: An extension can declare only permission names in its own namespace. A Host administrator grants permissions separately.
+  package:ventio_native_client/src/schema/local_schema_repository.dart 309:7              LocalSchemaRepository.validateDefinition
+  package:ventio_native_client/src/schema/local_schema_operations_repository.dart 100:13  LocalSchemaOperationsRepository.saveDocType
+  
+  LateInitializationError: Local 'identity' has not been initialized.
+  dart:_internal                                                  LateError._throwLocalNotInitialized
+  test/tasks/stage080_local_task_target_access_adapter_test.dart  main.<fn>
+  
+00:39 +34 -16: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: malformed record JSON returns false
+00:45 +34 -17: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: malformed record JSON returns false [E]
+  PERMISSION_NAMESPACE: An extension can declare only permission names in its own namespace. A Host administrator grants permissions separately.
+  package:ventio_native_client/src/schema/local_schema_repository.dart 309:7              LocalSchemaRepository.validateDefinition
+  package:ventio_native_client/src/schema/local_schema_operations_repository.dart 100:13  LocalSchemaOperationsRepository.saveDocType
+  
+  LateInitializationError: Local 'identity' has not been initialized.
+  dart:_internal                                                  LateError._throwLocalNotInitialized
+  test/tasks/stage080_local_task_target_access_adapter_test.dart  main.<fn>
+  
+00:45 +34 -17: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: a session switch during schema resolution fails closed
+00:51 +34 -18: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: a session switch during schema resolution fails closed [E]
+  PERMISSION_NAMESPACE: An extension can declare only permission names in its own namespace. A Host administrator grants permissions separately.
+  package:ventio_native_client/src/schema/local_schema_repository.dart 309:7              LocalSchemaRepository.validateDefinition
+  package:ventio_native_client/src/schema/local_schema_operations_repository.dart 100:13  LocalSchemaOperationsRepository.saveDocType
+  
+  LateInitializationError: Local 'identity' has not been initialized.
+  dart:_internal                                                  LateError._throwLocalNotInitialized
+  test/tasks/stage080_local_task_target_access_adapter_test.dart  main.<fn>
+  
+00:51 +34 -18: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: policy check observes changes through the supplied transaction
+00:56 +34 -19: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: policy check observes changes through the supplied transaction [E]
+  PERMISSION_NAMESPACE: An extension can declare only permission names in its own namespace. A Host administrator grants permissions separately.
+  package:ventio_native_client/src/schema/local_schema_repository.dart 309:7              LocalSchemaRepository.validateDefinition
+  package:ventio_native_client/src/schema/local_schema_operations_repository.dart 100:13  LocalSchemaOperationsRepository.saveDocType
+  
+  LateInitializationError: Local 'identity' has not been initialized.
+  dart:_internal                                                  LateError._throwLocalNotInitialized
+  test/tasks/stage080_local_task_target_access_adapter_test.dart  main.<fn>
+  
+00:56 +34 -19: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: workflow targets require a live pinned workflow and readable record
+01:02 +34 -20: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: workflow targets require a live pinned workflow and readable record [E]
+  PERMISSION_NAMESPACE: An extension can declare only permission names in its own namespace. A Host administrator grants permissions separately.
+  package:ventio_native_client/src/schema/local_schema_repository.dart 309:7              LocalSchemaRepository.validateDefinition
+  package:ventio_native_client/src/schema/local_schema_operations_repository.dart 100:13  LocalSchemaOperationsRepository.saveDocType
+  
+  LateInitializationError: Local 'identity' has not been initialized.
+  dart:_internal                                                  LateError._throwLocalNotInitialized
+  test/tasks/stage080_local_task_target_access_adapter_test.dart  main.<fn>
+  
+01:02 +34 -20: /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/tasks/stage080_local_task_target_access_adapter_test.dart: (tearDownAll)
+01:02 +34 -20: Some tests failed.
+
+Failing tests:
+  /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart: Stage087MetricValue binds period filters and requires matching shared filters
+  /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/application_runtime/stage087_report_kpi_test.dart: Stage087MetricValue calculates percentages and exposes a zero denominator
+  /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/application_runtime/stage094_analytics_runtime_test.dart: loading /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/application_runtime/stage094_analytics_runtime_test.dart
+  /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/events/stage075_local_lifecycle_action_executor_test.dart: loading /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/events/stage075_local_lifecycle_action_executor_test.dart
+  ... and 16 more

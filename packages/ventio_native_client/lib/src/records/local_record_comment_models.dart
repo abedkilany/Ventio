@@ -1,5 +1,7 @@
 import 'package:ventio_core/ventio_core.dart';
 
+import 'local_record_models.dart';
+
 /// Stable local context for a commentable record. A record id alone is never
 /// sufficient to authorize or locate comments.
 class LocalRecordCommentTarget {

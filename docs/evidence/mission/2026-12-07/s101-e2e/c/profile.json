@@ -1,0 +1,161 @@
+{
+  "schema": "ventio.s101.permission-memory-profile.v1",
+  "status": "PASS",
+  "candidate": {
+    "commit": "1f378620524e7eda52111136fb6d47e7807ef7b8",
+    "tree": "7e3fc0e0377abfb18a643345c7f85e7fec19493c"
+  },
+  "runtime": {
+    "flutter": "3.50.2 stable (framework 7ba05ddf9b)",
+    "dart": "3.14.2",
+    "os": "Linux x86_64, kernel 6.18.64",
+    "logicalCpuCount": 5
+  },
+  "command": "FLUTTER_SUPPRESS_ANALYTICS=true PUB_CACHE=/workspace/work/s101/pub-cache /workspace/work/s101/flutter-sdk/bin/flutter test --no-pub --reporter expanded test/records/stage101_permission_memory_profile_test.dart",
+  "execution": {
+    "startUtc": "2026-12-07T21:06:27Z",
+    "endUtc": "2026-12-07T21:08:28Z",
+    "testExitCode": 0
+  },
+  "fixture": {
+    "kind": "synthetic FFI SQLite workspace",
+    "records": 120,
+    "branchScopeRecords": 120,
+    "outOfScopeSentinelRecords": 1,
+    "initiallyAllowedRows": 90,
+    "rowPolicies": "two simultaneous role policies; ALLOW all + DENY restricted, then DENY normal",
+    "fieldPolicies": "owner-authored ALLOW for name/visibility/contacts/publicLabel and profile secret; no privateLabel grant; live secret policy removal",
+    "sessions": "profile member -> share-only member -> profile member on same member-store connection; live grant revocation"
+  },
+  "profileMethod": {
+    "setupIncluded": false,
+    "warmups": 12,
+    "measuredCanonicalQueries": 60,
+    "path": "LocalExtensionStore.listRecords through production FFI SQLite query path",
+    "rss": "Process-wide ProcessInfo.currentRss and Linux /proc VmRSS/VmHWM; snapshots before and after workload and every 10 calls. Global RSS deltas are not per-call allocation. Stabilized RSS is median of final three samples; peak is observed sample, not a guaranteed process peak."
+  },
+  "metrics": {
+    "rows": 120,
+    "allowedRows": 90,
+    "queryCount": 60,
+    "warmupCount": 12,
+    "latencyMicros": [
+      1323148,
+      1274471,
+      1195670,
+      1188586,
+      1208493,
+      1197015,
+      1187871,
+      1279376,
+      1189413,
+      1200823,
+      1387933,
+      1331254,
+      1308468,
+      1255402,
+      1268796,
+      1272949,
+      1257906,
+      1345190,
+      1486188,
+      1533479,
+      1261002,
+      1305461,
+      1247915,
+      1288285,
+      1294043,
+      1291503,
+      1351861,
+      1224912,
+      1311774,
+      1268392,
+      1210726,
+      1193583,
+      1190185,
+      1208194,
+      1205168,
+      1304677,
+      1247572,
+      1538867,
+      1395824,
+      1404614,
+      1523058,
+      1321187,
+      1348283,
+      1349162,
+      1276303,
+      1221923,
+      1203916,
+      1180034,
+      1183094,
+      1223362,
+      1301117,
+      1268336,
+      1208482,
+      1212039,
+      1282807,
+      1264096,
+      1276162,
+      1274323,
+      1253021,
+      1215867
+    ],
+    "medianMicros": 1268796,
+    "p90Micros": 1387933,
+    "p95Micros": 1486188,
+    "rssBefore": {
+      "rssBytes": 230486016,
+      "vmRssBytes": 230469632,
+      "vmHwmBytes": 323756032
+    },
+    "rssSamples": [
+      {
+        "rssBytes": 235716608,
+        "vmRssBytes": 235716608,
+        "vmHwmBytes": 323756032
+      },
+      {
+        "rssBytes": 243920896,
+        "vmRssBytes": 243920896,
+        "vmHwmBytes": 323756032
+      },
+      {
+        "rssBytes": 240918528,
+        "vmRssBytes": 240918528,
+        "vmHwmBytes": 323756032
+      },
+      {
+        "rssBytes": 242802688,
+        "vmRssBytes": 242802688,
+        "vmHwmBytes": 323756032
+      },
+      {
+        "rssBytes": 244629504,
+        "vmRssBytes": 244625408,
+        "vmHwmBytes": 323756032
+      },
+      {
+        "rssBytes": 245940224,
+        "vmRssBytes": 245940224,
+        "vmHwmBytes": 323756032
+      }
+    ],
+    "rssAfter": {
+      "rssBytes": 245940224,
+      "vmRssBytes": 245940224,
+      "vmHwmBytes": 323756032
+    },
+    "rssDeltaBytes": 15454208,
+    "peakSampledRssBytes": 245940224,
+    "lastThreeSampleMedianRssBytes": 245940224,
+    "peakVmHwmBytes": 323756032,
+    "authorizationEquivalenceSignatures": 1,
+    "sharedSessionVisibleRows": 2,
+    "sharedSessionQueryMicros": 282112,
+    "rowsAfterShareRevocation": 1,
+    "rowsAfterSwitchBackToFirstUser": 30,
+    "outOfScopeRows": 1
+  },
+  "log": "targeted-profile-run12.log"
+}

@@ -1,0 +1,37 @@
+{
+  "measurement_commit": "eb10178c84b44b01882ddfabe7bcb73ef8db4697",
+  "measurement_tree": "7e3fc0e0377abfb18a643345c7f85e7fec19493c",
+  "local_checkout_commit": "750d5597dc94eb19e70fab258a07ef422adfcbf3",
+  "prior_baseline_sha": "259c6d17c95e01a74ff1e9ff011628edd5c4f0c5",
+  "compile_repair_commit": "cc9f2fa79e8b2b73ed5cd62c11b8a97537e9738e",
+  "toolchain": {
+    "flutter": "3.50.2 stable",
+    "flutter_framework_revision": "7ba05ddf9b",
+    "flutter_engine_revision": "243fd89367",
+    "flutter_dart": "3.14.2",
+    "flutter_binary_sha256": "7d486c33b30a0cf1ea5146231c68bb8f966cdb4e087c5cd8b37e14513f536e7d",
+    "dart_binary_sha256": "fef9a1408384e5e94615db2366682ce5637fab879901287b219f72e3123277c2",
+    "os": "Linux x86_64",
+    "logical_processors": 5,
+    "environment": {
+      "PUB_CACHE": "/workspace/work/s101/pub-cache",
+      "FLUTTER_SUPPRESS_ANALYTICS": "true"
+    }
+  },
+  "command": "flutter test --no-pub --reporter expanded --timeout 10m test/records/s101_query_global_search_benchmark_test.dart",
+  "run_outcome": "PASS",
+  "fixture_signature": {
+    "installed_packages": 3,
+    "searchable_pages": 6,
+    "rows_per_page": 120,
+    "total_rows": 720,
+    "needle_matches_per_page": 10,
+    "reader_role": "platform.records.read + platform.extensions.read + explicit synthetic row/field ALLOW policies",
+    "direct_assertion": "10 matches, offset 4 => 6 records",
+    "global_search_assertion": "50 capped results"
+  },
+  "result_signatures": {
+    "direct_fingerprint_sha256": "35ea260f773228d576cca52c8e0d3a92cf6149e38b8dadd4e3b97674e12a630e",
+    "global_search_fingerprint_sha256": "236f982f7a393ed31198ac39fe68f1d462baf2d588e0f6f891199195b01aea5a"
+  }
+}

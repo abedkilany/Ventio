@@ -2,6 +2,7 @@ import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../local_data/local_store_contracts.dart';
+import '../records/local_record_models.dart';
 import 'local_lifecycle_event_dispatcher.dart';
 
 /// An in-memory description of a mutation event. It is created from the

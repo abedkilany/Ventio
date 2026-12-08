@@ -1,5 +1,6 @@
 import 'print_format_metadata.dart';
 import 'contracts.dart';
+import 'metadata.dart';
 
 final RegExp _templateIdentifier = RegExp(r'^[a-z][a-z0-9_]{0,63}$');
 

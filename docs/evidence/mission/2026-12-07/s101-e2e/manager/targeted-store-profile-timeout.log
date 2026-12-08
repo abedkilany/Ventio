@@ -1,0 +1,12 @@
+00:00 +0: loading /workspace/Ventio-S101-Manager/packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: S101-A profile authorized SQLite query and global search paths
+02:32 +0 -1: S101-A profile authorized SQLite query and global search paths [E]
+  TimeoutException after 0:00:30.000000: Test timed out after 30 seconds. See https://pub.dev/packages/test#timeouts
+  dart:isolate  _RawReceivePort._handleMessage
+
+02:32 +0 -1: (tearDownAll)
+02:32 +0 -1: Some tests failed.
+
+Failing tests:
+  /workspace/Ventio-S101-Manager/packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart: S101-A profile authorized SQLite query and global search paths

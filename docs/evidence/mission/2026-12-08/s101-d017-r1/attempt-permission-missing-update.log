@@ -1,0 +1,15 @@
+00:00 +0: loading /workspace/work/ventio-d017-b/packages/ventio_native_client/test/records/stage101_permission_memory_profile_test.dart
+00:00 +0: /workspace/work/ventio-d017-b/packages/ventio_native_client/test/records/stage101_permission_memory_profile_test.dart: (setUpAll)
+00:00 +0: /workspace/work/ventio-d017-b/packages/ventio_native_client/test/records/stage101_permission_memory_profile_test.dart: profiles canonical row and field authorization with RSS samples
+00:00 +1: /workspace/work/ventio-d017-b/packages/ventio_native_client/test/records/stage101_permission_memory_profile_test.dart: profiles canonical row and field authorization with RSS samples
+00:00 +2: /workspace/work/ventio-d017-b/packages/ventio_native_client/test/records/stage101_permission_memory_profile_test.dart: profiles canonical row and field authorization with RSS samples
+01:33 +2 -1: /workspace/work/ventio-d017-b/packages/ventio_native_client/test/records/stage101_permission_memory_profile_test.dart: profiles canonical row and field authorization with RSS samples [E]
+  OPERATION_NOT_DECLARED: The Asset DocType does not declare the update operation.
+  package:ventio_native_client/src/schema/local_schema_repository.dart 357:7     LocalSchemaRepository.requireOperation
+  package:ventio_native_client/src/records/local_record_repository.dart 5606:13  LocalRecordRepository._updateRecordWithin
+  
+01:33 +2 -1: /workspace/work/ventio-d017-b/packages/ventio_native_client/test/records/stage101_permission_memory_profile_test.dart: (tearDownAll)
+01:33 +2 -1: Some tests failed.
+
+Failing tests:
+  /workspace/work/ventio-d017-b/packages/ventio_native_client/test/records/stage101_permission_memory_profile_test.dart: profiles canonical row and field authorization with RSS samples

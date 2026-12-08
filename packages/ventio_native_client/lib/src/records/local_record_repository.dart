@@ -133,7 +133,7 @@ class _LocalTransactionAuditView implements LocalAuditEventPort {
     this._parent,
     this._denials, {
     this.redactDeniedTarget = false,
-  );
+  });
 
   final LocalAuditEventPort _parent;
   final List<_LocalAuditDenial> _denials;
@@ -1184,6 +1184,7 @@ class LocalRecordRepository
     this.lifecycleMutationContext,
     LocalLifecycleBeforeCommitHandler? beforeCommitLifecycleHandler,
     LocalDataMappingLiveSourceRefresh? dataMappingLiveSourceRefresh,
+    LocalRecordFieldMetadataCache? transactionMetadataCache,
   }) : _transactions = transactions,
        _identity = identity,
        _identityIds = identityIds,
@@ -1194,7 +1195,8 @@ class LocalRecordRepository
        _numbering = numbering,
        _clock = clock,
        _beforeCommitLifecycleHandler = beforeCommitLifecycleHandler,
-       _dataMappingLiveSourceRefresh = dataMappingLiveSourceRefresh;
+       _dataMappingLiveSourceRefresh = dataMappingLiveSourceRefresh,
+       _transactionMetadataCache = transactionMetadataCache;
 
   final LocalStoreTransactionBoundary _transactions;
   final LocalOperationAuthorizationPort _identity;
@@ -1227,11 +1229,15 @@ class LocalRecordRepository
   final LocalLifecycleMutationContext? lifecycleMutationContext;
   LocalLifecycleBeforeCommitHandler? _beforeCommitLifecycleHandler;
   LocalDataMappingLiveSourceRefresh? _dataMappingLiveSourceRefresh;
+  final LocalRecordFieldMetadataCache? _transactionMetadataCache;
   final bool _enforceLocalIdentity;
 
   /// Internal composition only: use the same canonical authorized query and
   /// projection paths against an already-open trusted read transaction.
-  LocalRecordRepository readSnapshotView(Transaction transaction) =>
+  LocalRecordRepository readSnapshotView(
+    Transaction transaction, {
+    LocalRecordFieldMetadataCache? metadataCache,
+  }) =>
       LocalRecordRepository(
         transactions: _LocalReadSnapshotView(_transactions, transaction),
         identity: _LocalTransactionAuthorizationView(_identity, transaction),
@@ -1243,6 +1249,7 @@ class LocalRecordRepository
         enforceLocalIdentity: _enforceLocalIdentity,
         numbering: _numbering,
         clock: _clock,
+        transactionMetadataCache: metadataCache,
       );
 
   /// Includes child paths and calculation dependencies, using the same
@@ -3070,7 +3077,7 @@ class LocalRecordRepository
               recordId.reference.moduleId != target.moduleId ||
               recordId.reference.docTypeName != target.docTypeName ||
               snapshots[targetAlias]?[recordId.reference.fieldName] !=
-                  target.recordId) {
+                  targetRecord.recordId) {
             throw const ExtensionStoreException(
               'CONDITION_ACTION_UPDATE_TARGET_MISMATCH',
               'The automatic update target does not match its event binding.',
@@ -3088,7 +3095,7 @@ class LocalRecordRepository
           final updated = await scopedRepository.updateRecord(
             moduleId: target.moduleId,
             docTypeName: target.docTypeName,
-            recordId: target.recordId,
+            recordId: targetRecord.recordId,
             scope: authorization.scope,
             expectedRevision: latestRevision[targetAlias]!,
             values: patch,
@@ -4808,6 +4815,66 @@ class LocalRecordRepository
   );
 
   Future<LocalRecordQueryResult> _queryRecords({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    String search = '',
+    String? filterField,
+    String filterContains = '',
+    List<LocalRecordSortTerm> sortTerms = const [],
+    String? groupBy,
+    String? legacySortField,
+    bool legacyAscending = true,
+    int offset = 0,
+    int limit = 200,
+    Set<String>? readableFields,
+    LocalRecordCondition? condition,
+  }) async {
+    _transactions.ensureOpen();
+    return _transactions.runReadTransaction((transaction) async {
+      final session = _identity.authenticatedLocalSession;
+      final permissions = fieldPermissions;
+      final cache = permissions is LocalRecordFieldPermissionsRepository &&
+              permissions.enableTransactionMetadataCache
+          ? LocalRecordFieldMetadataCache(transaction)
+          : null;
+      final snapshot = readSnapshotView(transaction, metadataCache: cache);
+      try {
+        final result = await snapshot._queryRecordsInReadSnapshot(
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          scope: scope,
+          search: search,
+          filterField: filterField,
+          filterContains: filterContains,
+          sortTerms: sortTerms,
+          groupBy: groupBy,
+          legacySortField: legacySortField,
+          legacyAscending: legacyAscending,
+          offset: offset,
+          limit: limit,
+          readableFields: readableFields,
+          condition: condition,
+        );
+        if (!identical(session, _identity.authenticatedLocalSession)) {
+          throw const ExtensionStoreException(
+            'LOCAL_SESSION_CHANGED',
+            'The authenticated local session changed during execution.',
+          );
+        }
+        return result;
+      } finally {
+        if (cache != null) {
+          cache.dispose();
+          if (permissions is LocalRecordFieldPermissionsRepository) {
+            permissions.metadataCacheObserver?.call(cache.stats);
+          }
+        }
+      }
+    });
+  }
+
+  Future<LocalRecordQueryResult> _queryRecordsInReadSnapshot({
     required String moduleId,
     required String docTypeName,
     required RecordScope scope,
@@ -7067,6 +7134,7 @@ class LocalRecordRepository
         docTypeName: docTypeName,
         fieldPath: fieldPath,
         operation: operation,
+        metadataCache: _transactionMetadataCache,
       );
     }
     return permissions.allowsField(

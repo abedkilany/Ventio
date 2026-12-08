@@ -36,7 +36,7 @@ abstract interface class Stage081NotificationAuthorizationPort {
     DatabaseExecutor executor,
     String workspaceId,
     String recipientUserId,
-    {required Object sessionToken},
+    {required Object sessionToken}
   );
 
   /// Producer authorization is independent from recipient and target access.
@@ -351,7 +351,7 @@ class Stage081LocalNotificationRepository {
         Stage081NotificationDenial.producer,
       );
     }
-    final recipientAllowed = await explicit.mayReceiveExplicitMention(
+    final recipientAllowed = await (explicit as Stage081ExplicitMentionAuthorizationPort).mayReceiveExplicitMention(
       transaction,
       workspaceId: workspaceId,
       recipientUserId: recipientUserId,
@@ -359,7 +359,7 @@ class Stage081LocalNotificationRepository {
       target: target,
     );
     final producerAllowed = recipientAllowed &&
-        await explicit.mayProduceExplicitMention(
+        await (explicit as Stage081ExplicitMentionAuthorizationPort).mayProduceExplicitMention(
           transaction,
           workspaceId: workspaceId,
           producerUserId: producerUserId,
@@ -429,7 +429,7 @@ class Stage081LocalNotificationRepository {
   Future<List<Stage081Notification>> inbox(
     String workspaceId,
     String recipientUserId,
-    {int limit = 200},
+    {int limit = 200}
   ) async {
     if (limit < 1 || limit > 500) throw ArgumentError.value(limit, 'limit');
     _validateIdentity(workspaceId, 'workspaceId');
@@ -727,7 +727,7 @@ class Stage081LocalNotificationRepository {
         row['deduplication_key'] is! String) return false;
     final authorization = _authorization;
     if (authorization is! Stage081ExplicitMentionAuthorizationPort) return false;
-    return authorization.mayReadExplicitMentionEvent(
+    return (authorization as Stage081ExplicitMentionAuthorizationPort).mayReadExplicitMentionEvent(
       executor,
       workspaceId: target.workspaceId,
       recipientUserId: recipientUserId,

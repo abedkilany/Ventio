@@ -1,0 +1,355 @@
+diff --git a/packages/ventio_native_client/lib/src/platform/applications/local_global_search_service.dart b/packages/ventio_native_client/lib/src/platform/applications/local_global_search_service.dart
+index e3a270ee..ad905e30 100644
+--- a/packages/ventio_native_client/lib/src/platform/applications/local_global_search_service.dart
++++ b/packages/ventio_native_client/lib/src/platform/applications/local_global_search_service.dart
+@@ -1,3 +1,5 @@
++import 'dart:async';
++
+ import 'package:ventio_core/ventio_core.dart';
+ 
+ import '../../application_manager/local_extension_store.dart';
+@@ -5,6 +7,34 @@ import '../../applications/local_application_navigation_catalog.dart';
+ import '../../records/local_record_models.dart';
+ import 'local_application_service.dart';
+ 
++typedef _S101SearchProfile = Map<String, Object>;
++
++_S101SearchProfile? _s101CurrentSearchProfile() {
++  final value = Zone.current['s101_profile'];
++  return value is _S101SearchProfile ? value : null;
++}
++
++void _s101AddSearchPhase(
++  _S101SearchProfile? profile,
++  String name,
++  Stopwatch? watch,
++) {
++  if (profile == null || watch == null) return;
++  watch.stop();
++  final phases = profile['phases_us']! as Map<String, int>;
++  phases[name] = (phases[name] ?? 0) + watch.elapsedMicroseconds;
++}
++
++void _s101SearchIncrement(
++  _S101SearchProfile? profile,
++  String name, [
++  int by = 1,
++]) {
++  if (profile == null) return;
++  final counts = profile['counts']! as Map<String, int>;
++  counts[name] = (counts[name] ?? 0) + by;
++}
++
+ /// Typed identity and safe display metadata for one authorized local result.
+ /// Record values are deliberately not retained in the result object.
+ class LocalGlobalSearchResult {
+@@ -65,7 +95,10 @@ class LocalGlobalSearchService {
+   final RecordScope scope;
+ 
+   Future<LocalGlobalSearchResponse> search(String rawQuery) async {
++    final profile = _s101CurrentSearchProfile();
++    final validationWatch = profile == null ? null : (Stopwatch()..start());
+     final query = _validateQuery(rawQuery);
++    _s101AddSearchPhase(profile, 'global_validate', validationWatch);
+     if (query.isEmpty) {
+       return const LocalGlobalSearchResponse(
+         results: [],
+@@ -73,7 +106,10 @@ class LocalGlobalSearchService {
+       );
+     }
+ 
++    final catalogWatch = profile == null ? null : (Stopwatch()..start());
+     final targets = await _catalog.loadEntries();
++    _s101AddSearchPhase(profile, 'global_catalog', catalogWatch);
++    _s101SearchIncrement(profile, 'global_catalog_entries', targets.length);
+     if (targets.length > maxSearchablePages) {
+       throw const LocalGlobalSearchException(
+         'Search is unavailable because this workspace exceeds the '
+@@ -84,6 +120,8 @@ class LocalGlobalSearchService {
+     final candidates = <LocalGlobalSearchResult>[];
+     var perPageOverflow = false;
+     for (final target in targets) {
++      final metadataWatch = profile == null ? null : (Stopwatch()..start());
++      _s101SearchIncrement(profile, 'global_metadata_loads');
+       final rawDefinition = await _applications.getDocType(
+         target.moduleId,
+         target.docTypeName,
+@@ -102,10 +140,12 @@ class LocalGlobalSearchService {
+           'Search is unavailable under the current workspace policy.',
+         );
+       }
++      _s101AddSearchPhase(profile, 'global_metadata', metadataWatch);
+       if (!definition.operations.contains('read')) continue;
+ 
+       // The record service rechecks current row and field permissions and
+       // searches only values in each caller's current readable projection.
++      final queryWatch = profile == null ? null : (Stopwatch()..start());
+       final records = await _applications.listRecords(
+         moduleId: target.moduleId,
+         docTypeName: target.docTypeName,
+@@ -113,7 +153,11 @@ class LocalGlobalSearchService {
+         search: query,
+         limit: _perPageReadLimit,
+       );
++      _s101AddSearchPhase(profile, 'global_page_query', queryWatch);
++      _s101SearchIncrement(profile, 'global_page_queries');
++      _s101SearchIncrement(profile, 'global_page_rows', records.length);
+       if (records.length > maxResults) perPageOverflow = true;
++      final projectionWatch = profile == null ? null : (Stopwatch()..start());
+       for (final record in records.take(_perPageReadLimit)) {
+         candidates.add(
+           LocalGlobalSearchResult(
+@@ -127,16 +171,32 @@ class LocalGlobalSearchService {
+           ),
+         );
+       }
++      _s101AddSearchPhase(profile, 'global_result_projection', projectionWatch);
++      _s101SearchIncrement(
++        profile,
++        'global_candidates',
++        records.length > _perPageReadLimit ? _perPageReadLimit : records.length,
++      );
+     }
+ 
++    final orderingWatch = profile == null ? null : (Stopwatch()..start());
+     candidates.sort(_compareResults);
++    _s101AddSearchPhase(profile, 'global_sort', orderingWatch);
+     final unique = <LocalGlobalSearchResult>[];
+     final seen = <String>{};
++    final dedupWatch = profile == null ? null : (Stopwatch()..start());
+     for (final result in candidates) {
+       final key =
+           '${result.moduleId}\u0000${result.docTypeName}\u0000${result.recordId}';
+       if (seen.add(key)) unique.add(result);
+     }
++    _s101AddSearchPhase(profile, 'global_dedup', dedupWatch);
++    _s101SearchIncrement(profile, 'global_unique_results', unique.length);
++    _s101SearchIncrement(
++      profile,
++      'global_result_count',
++      unique.length < maxResults ? unique.length : maxResults,
++    );
+     final truncated = perPageOverflow || unique.length > maxResults;
+     return LocalGlobalSearchResponse(
+       results: List.unmodifiable(unique.take(maxResults)),
+diff --git a/packages/ventio_native_client/lib/src/records/local_record_repository.dart b/packages/ventio_native_client/lib/src/records/local_record_repository.dart
+index 699bfe09..a9d09ccd 100644
+--- a/packages/ventio_native_client/lib/src/records/local_record_repository.dart
++++ b/packages/ventio_native_client/lib/src/records/local_record_repository.dart
+@@ -1,3 +1,4 @@
++import 'dart:async';
+ import 'dart:convert';
+ 
+ import 'package:crypto/crypto.dart';
+@@ -34,6 +35,26 @@ import '../platform/localization/native_english_messages.dart';
+ const _recordsTable = localRecordsTableName;
+ const _maxHierarchyNodes = 10000;
+ 
++typedef _S101Profile = Map<String, Object>;
++
++_S101Profile? _s101CurrentProfile() {
++  final value = Zone.current['s101_profile'];
++  return value is _S101Profile ? value : null;
++}
++
++void _s101AddPhase(_S101Profile? profile, String name, Stopwatch? watch) {
++  if (profile == null || watch == null) return;
++  watch.stop();
++  final phases = profile['phases_us']! as Map<String, int>;
++  phases[name] = (phases[name] ?? 0) + watch.elapsedMicroseconds;
++}
++
++void _s101Increment(_S101Profile? profile, String name, [int by = 1]) {
++  if (profile == null) return;
++  final counts = profile['counts']! as Map<String, int>;
++  counts[name] = (counts[name] ?? 0) + by;
++}
++
+ bool _sameRecordScope(RecordScope left, RecordScope right) =>
+     left.organizationId == right.organizationId &&
+     left.companyId == right.companyId &&
+@@ -4823,6 +4844,8 @@ class LocalRecordRepository
+     Set<String>? readableFields,
+     LocalRecordCondition? condition,
+   }) async {
++    final s101Profile = _s101CurrentProfile();
++    final preflightWatch = s101Profile == null ? null : (Stopwatch()..start());
+     final effectiveSortTerms = List<LocalRecordSortTerm>.unmodifiable(
+       sortTerms,
+     );
+@@ -5015,14 +5038,19 @@ class LocalRecordRepository
+     final query = search.trim().toLowerCase();
+     final filterValue = filterContains.trim().toLowerCase();
+ 
++    _s101AddPhase(s101Profile, 'preflight', preflightWatch);
+     final queryResult = await _transactions.withDatabaseExecutor((
+       executor,
+     ) async {
++      final queryWatch = s101Profile == null ? null : (Stopwatch()..start());
+       final candidates = await executor.rawQuery(
+         '''SELECT * FROM $localRecordsTableName
+         WHERE ${conditions.join(' AND ')} ORDER BY record_id ASC LIMIT ?''',
+         [...parameters, LocalRecordCondition.maxRawScopedCandidates + 1],
+       );
++      _s101AddPhase(s101Profile, 'candidate_sql', queryWatch);
++      _s101Increment(s101Profile, 'candidate_sql_calls');
++      _s101Increment(s101Profile, 'candidate_rows', candidates.length);
+       // Refuse an incomplete scan before applying row/field policy or filters.
+       // Reports normalize this same error to their generic unavailable result.
+       if (candidates.length > LocalRecordCondition.maxRawScopedCandidates) {
+@@ -5032,7 +5060,12 @@ class LocalRecordRepository
+       }
+       final visible = <(Map<String, Object?>, LocalExtensionRecord)>[];
+       for (final row in candidates) {
++        var rowWatch = s101Profile == null ? null : (Stopwatch()..start());
+         final record = decodeRecordRow(row);
++        _s101AddPhase(s101Profile, 'decode', rowWatch);
++        _s101Increment(s101Profile, 'decoded_rows');
++        rowWatch = s101Profile == null ? null : (Stopwatch()..start());
++        _s101Increment(s101Profile, 'row_policy_calls');
+         try {
+           await _requireShareAwareRowAccess(
+             executor,
+@@ -5042,7 +5075,10 @@ class LocalRecordRepository
+         } on ExtensionStoreException catch (error) {
+           if (error.code == 'LOCAL_RECORD_PERMISSION_DENIED') continue;
+           rethrow;
++        } finally {
++          _s101AddPhase(s101Profile, 'row_share_policy', rowWatch);
+         }
++        rowWatch = s101Profile == null ? null : (Stopwatch()..start());
+         final projected = fieldPermissionEnabled
+             ? await _projectRecord(
+                 executor,
+@@ -5051,6 +5087,8 @@ class LocalRecordRepository
+                 additionalReadMask: readableFields,
+               )
+             : _projectLegacyRecord(record, accessibleFields);
++        _s101AddPhase(s101Profile, 'projection', rowWatch);
++        _s101Increment(s101Profile, 'projected_rows');
+         if (fieldPermissionEnabled &&
+             record.authorityState != 'LOCAL_ONLY' &&
+             record.readableFields != null) {
+@@ -5091,6 +5129,7 @@ class LocalRecordRepository
+         return true;
+       }
+ 
++      final filterWatch = s101Profile == null ? null : (Stopwatch()..start());
+       visible.removeWhere((entry) => !matches(entry.$2));
+       final groupCounts = groupBy == null
+           ? const <LocalRecordGroupCount>[]
+@@ -5098,6 +5137,9 @@ class LocalRecordRepository
+               visible.map((entry) => entry.$2),
+               sortFieldDefinitions[groupBy]!,
+             );
++      _s101AddPhase(s101Profile, 'filter_group', filterWatch);
++      _s101Increment(s101Profile, 'matched_rows', visible.length);
++      final sortWatch = s101Profile == null ? null : (Stopwatch()..start());
+       visible.sort((left, right) {
+         if (effectiveSortTerms.isNotEmpty) {
+           for (final term in effectiveSortTerms) {
+@@ -5127,10 +5169,22 @@ class LocalRecordRepository
+           right.$1['record_id']! as String,
+         );
+       });
+-      return LocalRecordQueryResult(
++      _s101AddPhase(s101Profile, 'sort', sortWatch);
++      _s101Increment(s101Profile, 'sorted_rows', visible.length);
++      final pageWatch = s101Profile == null ? null : (Stopwatch()..start());
++      final remainingRows = visible.length - offset;
++      final resultCount = remainingRows <= 0
++          ? 0
++          : remainingRows < limit
++          ? remainingRows
++          : limit;
++      final result = LocalRecordQueryResult(
+         records: visible.skip(offset).take(limit).map((entry) => entry.$2),
+         groupCounts: groupCounts,
+       );
++      _s101AddPhase(s101Profile, 'page_materialize', pageWatch);
++      _s101Increment(s101Profile, 'result_count', resultCount);
++      return result;
+     });
+     return queryResult;
+   }
+diff --git a/packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart b/packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart
+index e53c4c36..2ea8455a 100644
+--- a/packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart
++++ b/packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart
+@@ -1,3 +1,4 @@
++import 'dart:async';
+ import 'dart:convert';
+ import 'dart:io';
+ import 'dart:math' as math;
+@@ -120,11 +121,31 @@ Future<Map<String, Object>> _measure(
+   required int warmups,
+   required int samples,
+ }) async {
++  final profileEnabled = Platform.environment['S101_PROFILE'] == 'on';
++  final phaseSamples = <Map<String, Object>>[];
++  Future<Object?> runAction({bool captureProfile = false}) async {
++    if (!profileEnabled) return action();
++    final profile = <String, Object>{
++      'phases_us': <String, int>{},
++      'counts': <String, int>{},
++    };
++    final value = await runZoned<Future<Object?>>(
++      action,
++      zoneValues: {'s101_profile': profile},
++    );
++    if (captureProfile) {
++      phaseSamples.add({
++        'phases_us': Map<String, int>.from(profile['phases_us']! as Map),
++        'counts': Map<String, int>.from(profile['counts']! as Map),
++      });
++    }
++    return value;
++  }
+   final cold = Stopwatch()..start();
+-  await action();
++  await runAction();
+   cold.stop();
+   for (var index = 0; index < warmups; index++) {
+-    await action();
++    await runAction();
+   }
+   final elapsed = <int>[];
+   var resultCount = 0;
+@@ -132,7 +153,7 @@ Future<Map<String, Object>> _measure(
+   var outputStable = true;
+   for (var index = 0; index < samples; index++) {
+     final watch = Stopwatch()..start();
+-    final value = await action();
++    final value = await runAction(captureProfile: true);
+     watch.stop();
+     elapsed.add(watch.elapsedMicroseconds);
+     if (value is List) resultCount = value.length;
+@@ -171,6 +192,8 @@ Future<Map<String, Object>> _measure(
+     'min_us': elapsed.first,
+     'max_us': elapsed.last,
+     'stddev_us': math.sqrt(variance),
++    'phase_profiling_enabled': profileEnabled,
++    'phase_samples': phaseSamples,
+     'result_count_last_sample': resultCount,
+     'result_fingerprint_sha256': outputFingerprint!,
+     'results_stable_across_samples': outputStable,
+@@ -417,7 +440,7 @@ void main() {
+         'command': Platform.environment['S101_A_COMMAND'] ??
+             'flutter test --no-pub --reporter expanded --timeout 10m test/records/s101_query_global_search_benchmark_test.dart',
+         'limitations': [
+-          'End-to-end elapsed time only; no internal phase hooks were added.',
++          'Per-phase hooks are temporary Zone-scoped instrumentation; SQL counts include only explicitly instrumented call sites.',
+           'The first call follows fixture creation and is not a process/OS cold start.',
+           'The local FFI SQLite executor is not a native mobile-device profile.',
+           'Single synthetic workspace and fixed data shape; no customer data.',
+@@ -460,6 +483,10 @@ void main() {
+                       (measurement.value as Map<String, Object>)['result_fingerprint_sha256'],
+                   'result_count_last_sample':
+                       (measurement.value as Map<String, Object>)['result_count_last_sample'],
++                  'phase_profiling_enabled':
++                      (measurement.value as Map<String, Object>)['phase_profiling_enabled'],
++                  'phase_samples':
++                      (measurement.value as Map<String, Object>)['phase_samples'],
+                 },
+             },
+         },

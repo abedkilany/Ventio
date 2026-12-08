@@ -1,0 +1,31 @@
+{
+  "checks": [
+    {
+      "label": "cache_off_benchmark",
+      "source_log": "/workspace/work/s101-d017-r1-cache-off-final.log",
+      "source_log_sha256": "42f1beb675c7474579f3efa3d3a3bb865f4f5b1b792cb1592f40db9b8f028d69",
+      "marker_count": 1,
+      "shell_prefix_seen": true,
+      "json_mode": "off",
+      "parsed": true
+    },
+    {
+      "label": "cache_on_benchmark",
+      "source_log": "/workspace/work/s101-d017-r1-cache-on-final.log",
+      "source_log_sha256": "97e98ec7a4dd7501f5a65fbd149739d6bf42bd9c3d556198566a15235e6a7746",
+      "marker_count": 1,
+      "shell_prefix_seen": true,
+      "json_mode": "on",
+      "parsed": true
+    },
+    {
+      "label": "cache_on_permission",
+      "source_log": "/workspace/work/s101-d017-r1-permission-and-cache-tests-final.log",
+      "source_log_sha256": "260796503e7f2960adfd032847967aea6caa80ca3b1f8bd5245204868bb6add6",
+      "marker_count": 1,
+      "shell_prefix_seen": false,
+      "json_mode": "on",
+      "parsed": true
+    }
+  ]
+}

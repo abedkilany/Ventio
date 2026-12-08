@@ -154,7 +154,7 @@ abstract interface class LocalRecordDataPort {
 /// Public record use cases with their original authorization and transaction
 /// semantics. Low-level executor-scoped data remains on LocalRecordDataPort.
 abstract interface class LocalRecordOperationsPort
-    extends
+    implements
         LocalBusinessRuleExecutionPort,
         LocalConditionActionExecutionPort {
   /// Executes one workflow-pinned S072 action graph using the existing caller
