@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -75,9 +76,28 @@ Map<String, Object?> _assetType() => {
   'labelKey': 'extension.com_example_s101_permission_profile.asset.label',
 };
 
+Map<String, dynamic> _sealPackage(Map<String, dynamic> package) {
+  final payload = Map<String, dynamic>.from(package)..remove('packageSha256');
+  return {
+    ...payload,
+    'packageSha256': sha256
+        .convert(utf8.encode(canonicalJson(payload)))
+        .toString(),
+  };
+}
+
 int _percentile(List<int> values, double fraction) {
   final sorted = [...values]..sort();
   return sorted[((sorted.length - 1) * fraction).round()];
+}
+
+double _sampleStandardDeviation(List<int> values) {
+  if (values.length < 2) return 0;
+  final mean = values.reduce((a, b) => a + b) / values.length;
+  final squared = values
+      .map((value) => (value - mean) * (value - mean))
+      .reduce((a, b) => a + b);
+  return math.sqrt(squared / (values.length - 1));
 }
 
 Map<String, int> _linuxMemorySnapshot() {
@@ -101,6 +121,82 @@ Map<String, int> _linuxMemorySnapshot() {
   };
 }
 
+Future<LocalExtensionStore> _openProfileStore({
+  required String path,
+  required String cacheMode,
+  required LocalRecordFieldMetadataCacheObserver? observer,
+}) {
+  if (cacheMode == 'off') {
+    return LocalExtensionStore.open(
+      factory: databaseFactoryFfi,
+      path: path,
+      enforceLocalIdentity: true,
+      singleInstance: false,
+      enableTransactionMetadataCache: false,
+      transactionMetadataCacheObserver: null,
+      clock: () => DateTime.utc(2026, 12, 7, 12),
+    );
+  }
+  // Omit the flag to verify LocalExtensionStore's production default-on path.
+  return LocalExtensionStore.open(
+    factory: databaseFactoryFfi,
+    path: path,
+    enforceLocalIdentity: true,
+    singleInstance: false,
+    transactionMetadataCacheObserver: observer,
+    clock: () => DateTime.utc(2026, 12, 7, 12),
+  );
+}
+
+Future<void> _assertForeignExecutorBypass({
+  required String databasePath,
+  required LocalStoreTransactionCoordinator transactions,
+  required LocalRecordFieldPermissionsRepository permissions,
+}) async {
+  final foreignDatabase = await databaseFactoryFfi.openDatabase(
+    databasePath,
+    options: OpenDatabaseOptions(singleInstance: false),
+  );
+  try {
+    await transactions.runReadTransaction((cachedTransaction) async {
+      final cache = LocalRecordFieldMetadataCache(cachedTransaction);
+      expect(cache.isBoundTo(cachedTransaction), isTrue);
+      final cachedAllows = await permissions.allowsFieldWithin(
+        cachedTransaction,
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        fieldPath: 'name',
+        operation: 'read',
+        metadataCache: cache,
+      );
+      expect(cachedAllows, isTrue);
+      final cachedStats = cache.stats;
+      expect(cachedStats.admissions, greaterThan(0));
+
+      await foreignDatabase.transaction((foreignTransaction) async {
+        expect(cache.isBoundTo(foreignTransaction), isFalse);
+        final liveAllows = await permissions.allowsFieldWithin(
+          foreignTransaction,
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          fieldPath: 'name',
+          operation: 'read',
+          metadataCache: cache,
+        );
+        expect(liveAllows, isTrue);
+      });
+
+      expect(cache.stats.hits, cachedStats.hits);
+      expect(cache.stats.misses, cachedStats.misses);
+      expect(cache.stats.admissions, cachedStats.admissions);
+      cache.dispose();
+      expect(cache.isBoundTo(cachedTransaction), isFalse);
+    });
+  } finally {
+    await foreignDatabase.close();
+  }
+}
+
 void main() {
   setUpAll(sqfliteFfiInit);
   late Directory directory;
@@ -113,7 +209,7 @@ void main() {
   LocalRecordFieldPermissionsRepository? fieldPolicies;
 
   setUp(() async {
-    cacheMode = Platform.environment['S101_CACHE_MODE'] ?? 'off';
+    cacheMode = Platform.environment['S101_CACHE_MODE'] ?? 'on';
     if (cacheMode != 'off' && cacheMode != 'on') {
       throw StateError('S101_CACHE_MODE must be off or on, got $cacheMode.');
     }
@@ -121,13 +217,10 @@ void main() {
     directory = await Directory.systemTemp.createTemp(
       'ventio-s101-permission-',
     );
-    store = await LocalExtensionStore.open(
-      factory: databaseFactoryFfi,
+    store = await _openProfileStore(
       path: '${directory.path}${Platform.pathSeparator}profile.sqlite3',
-      enforceLocalIdentity: true,
-      singleInstance: false,
-      enableTransactionMetadataCache: cacheMode == 'on',
-      transactionMetadataCacheObserver: cacheMode == 'on'
+      cacheMode: cacheMode,
+      observer: cacheMode == 'on'
           ? (stats) => observedCacheStats.add({
               'hits': stats.hits,
               'misses': stats.misses,
@@ -138,7 +231,6 @@ void main() {
               'peak_estimated_bytes': stats.peakEstimatedBytes,
             })
           : null,
-      clock: () => DateTime.utc(2026, 12, 7, 12),
     );
     await store.createLocalWorkspace(
       workspaceName: 'S101 synthetic permission profile',
@@ -227,6 +319,14 @@ void main() {
           fieldPath: fieldPath,
           operation: 'read',
           effect: 'ALLOW',
+        );
+      }
+      if (cacheMode == 'on') {
+        await _assertForeignExecutorBypass(
+          databasePath:
+              '${directory.path}${Platform.pathSeparator}profile.sqlite3',
+          transactions: policyTransactions!,
+          permissions: fieldPolicies!,
         );
       }
       await store.setLocalRecordPolicy(
@@ -334,13 +434,10 @@ void main() {
         sharedGrantIds[recordId] = grant.grantId;
       }
 
-      memberStore = await LocalExtensionStore.open(
-        factory: databaseFactoryFfi,
+      memberStore = await _openProfileStore(
         path: '${directory.path}${Platform.pathSeparator}profile.sqlite3',
-        enforceLocalIdentity: true,
-        singleInstance: false,
-        enableTransactionMetadataCache: cacheMode == 'on',
-        transactionMetadataCacheObserver: cacheMode == 'on'
+        cacheMode: cacheMode,
+        observer: cacheMode == 'on'
             ? (stats) => observedCacheStats.add({
                 'hits': stats.hits,
                 'misses': stats.misses,
@@ -351,7 +448,6 @@ void main() {
                 'peak_estimated_bytes': stats.peakEstimatedBytes,
               })
             : null,
-        clock: () => DateTime.utc(2026, 12, 7, 12),
       );
       await memberStore!.internalAuthenticateLocalUser(
         username: 's101-profile-member',
@@ -665,13 +761,10 @@ void main() {
       // cache. Existing policy revocations remain effective after restart.
       await memberStore!.close();
       memberStore = null;
-      memberStore = await LocalExtensionStore.open(
-        factory: databaseFactoryFfi,
+      memberStore = await _openProfileStore(
         path: '${directory.path}${Platform.pathSeparator}profile.sqlite3',
-        enforceLocalIdentity: true,
-        singleInstance: false,
-        enableTransactionMetadataCache: cacheMode == 'on',
-        transactionMetadataCacheObserver: cacheMode == 'on'
+        cacheMode: cacheMode,
+        observer: cacheMode == 'on'
             ? (stats) => observedCacheStats.add({
                 'hits': stats.hits,
                 'misses': stats.misses,
@@ -740,11 +833,119 @@ void main() {
         'schema-visible',
       );
 
+      // Toggle package activation and then install a metadata-only version
+      // upgrade. A fresh query must still use the active package/schema.
+      await store.disable(_moduleId);
+      await store.activate(_moduleId);
+      final afterReactivation = await memberStore!.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        limit: 120,
+      );
+      expect(afterReactivation, hasLength(31));
+      final packageUpdate = await store.exportLocalPackage(_moduleId);
+      final updatedManifest = Map<String, dynamic>.from(
+        packageUpdate['manifest'] as Map,
+      )..['version'] = '2.0.0';
+      await store.disable(_moduleId);
+      await store.installLocalPackage(
+        _sealPackage({...packageUpdate, 'manifest': updatedManifest}),
+      );
+      await store.activate(_moduleId);
+      expect((await store.getExtension(_moduleId))!.version, '2.0.0');
+      final afterPackageUpgrade = await memberStore!.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        limit: 120,
+      );
+      expect(afterPackageUpgrade, hasLength(31));
+      expect(
+        afterPackageUpgrade.every((row) => !row.values.containsKey('secret')),
+        isTrue,
+      );
+
+      // Replace the member's read role while retaining the same session.
+      // The next transaction must rebuild role/policy metadata for the new
+      // assignment and continue redacting fields without a grant.
+      final replacementRole = await store.createLocalRole(
+        name: 'S101 Profile Replacement Reader',
+      );
+      await store.setLocalRolePermission(
+        roleId: replacementRole.roleId,
+        permission: 'platform.records.read',
+        effect: LocalPermissionEffect.allow,
+      );
+      await store.setLocalRolePermission(
+        roleId: replacementRole.roleId,
+        permission: 'platform.extensions.read',
+        effect: LocalPermissionEffect.allow,
+      );
+      await store.setLocalRecordPolicy(
+        roleId: replacementRole.roleId,
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        operation: 'read',
+        effect: 'ALLOW',
+        predicate: const {'op': 'true'},
+      );
+      for (final fieldPath in [
+        'name',
+        'visibility',
+        'contacts',
+        'contacts.publicLabel',
+      ]) {
+        await fieldPolicies!.setPolicy(
+          roleId: replacementRole.roleId,
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          fieldPath: fieldPath,
+          operation: 'read',
+          effect: 'ALLOW',
+        );
+      }
+      await fieldPolicies!.setPolicy(
+        roleId: replacementRole.roleId,
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        fieldPath: 'secret',
+        operation: 'read',
+        effect: 'DENY',
+      );
+      // Adding the new role while keeping the member session active updates
+      // the assigned role set; the explicit DENY must win on the next query.
+      await store.assignLocalRole(
+        userId: user.userId,
+        roleId: replacementRole.roleId,
+      );
+      final afterRoleChange = await memberStore!.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        limit: 120,
+      );
+      expect(afterRoleChange, hasLength(31));
+      expect(afterRoleChange.every((row) => !row.values.containsKey('secret')), isTrue);
+
       // RSS is process-wide and GC-sensitive; it is not per-query allocation data.
       // Preserve the raw vector and every memory sample for independent review.
       final profile = <String, Object?>{
         'transactionMetadataCache': cacheMode,
         'cacheCounters': performanceCacheCounters,
+        'sourceCommit': Platform.environment['S101_A_SOURCE_SHA'] ?? 'not supplied',
+        'sourceTree': Platform.environment['S101_A_SOURCE_TREE'] ?? 'not supplied',
+        'checkoutCommit': Platform.environment['S101_A_CHECKOUT_SHA'] ?? 'not supplied',
+        'checkoutTree': Platform.environment['S101_A_CHECKOUT_TREE'] ?? 'not supplied',
+        'checkoutDirty': Platform.environment['S101_A_WORKTREE_DIRTY'] == 'true',
+        'platform': Platform.operatingSystem,
+        'osVersion': Platform.operatingSystemVersion,
+        'dartVersion': Platform.version,
+        'flutterVersion': Platform.environment['S101_A_FLUTTER_VERSION'] ?? 'not supplied',
+        'processorCount': Platform.numberOfProcessors,
+        'command': Platform.environment['S101_A_COMMAND'] ??
+            'flutter test --no-pub --reporter expanded --timeout 10m '
+                'test/records/stage101_permission_memory_profile_test.dart',
         'rows': 120,
         'allowedRows': 90,
         'queryCount': queryCount,
@@ -758,22 +959,30 @@ void main() {
         'rssAfter': rssAfter,
         'rssDeltaBytes': rssAfter['rssBytes']! - rssBefore['rssBytes']!,
         'peakSampledRssBytes': sampledRss.reduce((a, b) => a > b ? a : b),
+        'rssSampleSpreadBytes': sampledRss.reduce((a, b) => a > b ? a : b) -
+            sampledRss.reduce((a, b) => a < b ? a : b),
+        'rssSampleStddevBytes': _sampleStandardDeviation(sampledRss),
         'lastThreeSampleMedianRssBytes': _percentile(lastThreeRss, .5),
         'peakVmHwmBytes': [rssBefore, ...rssSamples, rssAfter]
             .map((snapshot) => snapshot['vmHwmBytes'] as int? ?? 0)
             .fold<int>(0, (a, b) => a > b ? a : b),
         'authorizationEquivalenceSignatures': resultSignatures.length,
+        'authorizationResultFingerprintSha256': resultSignatures.single,
         'sharedSessionVisibleRows': sharedRows.length,
         'sharedSessionQueryMicros': shareWatch.elapsedMicroseconds,
         'rowsAfterShareRevocation': afterShareRevocation.length,
         'rowsAfterSwitchBackToFirstUser': switchedBackToFirstUser.length,
         'rowsAfterRestart': afterRestart.length,
         'rowsAfterSchemaChange': afterSchemaChange.length,
+        'rowsAfterPackageReactivation': afterReactivation.length,
+        'packageVersionAfterUpgrade': (await store.getExtension(_moduleId))!.version,
+        'rowsAfterPackageUpgrade': afterPackageUpgrade.length,
+        'rowsAfterRoleChange': afterRoleChange.length,
         'outOfScopeRows': 1,
       };
       final evidencePath = File(
         '${Directory.current.path}${Platform.pathSeparator}'
-        '../../docs/evidence/mission/2026-12-08/s101-d017-r1/'
+        '../../docs/evidence/mission/2026-12-08/s101-d017-r2/'
         'permission-profile-cache-$cacheMode.json',
       );
       evidencePath.parent.createSync(recursive: true);

@@ -275,7 +275,7 @@ void main() {
   setUpAll(sqfliteFfiInit);
 
   test('S101-A profile authorized SQLite query and global search paths', () async {
-    final cacheMode = Platform.environment['S101_CACHE_MODE'] ?? 'off';
+    final cacheMode = Platform.environment['S101_CACHE_MODE'] ?? 'on';
     if (cacheMode != 'off' && cacheMode != 'on') {
       throw StateError('S101_CACHE_MODE must be off or on, got $cacheMode.');
     }
@@ -666,7 +666,7 @@ void main() {
       final evidenceDirectory = Directory(
         '${repositoryRoot.path}${Platform.pathSeparator}docs'
         '${Platform.pathSeparator}evidence${Platform.pathSeparator}mission'
-        '${Platform.pathSeparator}2026-12-08${Platform.pathSeparator}s101-d017-r1'
+        '${Platform.pathSeparator}2026-12-08${Platform.pathSeparator}s101-d017-r2'
         '${Platform.pathSeparator}cache-$cacheMode',
       );
       await evidenceDirectory.create(recursive: true);
