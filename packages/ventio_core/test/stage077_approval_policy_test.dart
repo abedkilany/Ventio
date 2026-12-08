@@ -85,7 +85,7 @@ void main() async {
       decidedAtUtc: DateTime.utc(2026, 1, 2),
       reason: 'Verified totals.',
     );
-    w2Equal(decided.status, WorkflowApprovalStatus.approved, 'Approval status changed.');
+    w2Expect(decided.status == WorkflowApprovalStatus.approved, 'Approval status changed.');
     w2Equal(WorkflowApprovalRequest.fromJson(decided.toJson()).toJson(), decided.toJson(), 'Approval decision did not round trip.');
     w2Contract(
       () => request.decide(
@@ -122,8 +122,8 @@ void main() async {
       createdAtUtc: DateTime.utc(2026, 1, 1),
     );
     final cancelled = request.cancel(actorUserId: 'maker', expectedRevision: 1);
-    w2Equal(cancelled.status, WorkflowApprovalStatus.cancelled, 'Cancellation was not persisted in the value state.');
-    w2Equal(WorkflowApprovalRequest.fromJson(cancelled.toJson()).status,
+    w2Expect(cancelled.status == WorkflowApprovalStatus.cancelled, 'Cancellation was not persisted in the value state.');
+    w2Expect(WorkflowApprovalRequest.fromJson(cancelled.toJson()).status ==
         WorkflowApprovalStatus.cancelled, 'Cancelled request did not round trip.');
     w2Contract(
       () => request.cancel(actorUserId: 'maker', expectedRevision: 2),
