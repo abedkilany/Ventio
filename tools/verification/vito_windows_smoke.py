@@ -15,7 +15,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="vito smoke ") as tmp:
         root = pathlib.Path(tmp)
         batch = root / "probe script.bat"
-        batch.write_text('@echo off\r\nif not "%~1"=="hello world" exit /b 9\r\necho BATCH_OK\r\nexit /b 0\r\n', encoding="ascii")
+        batch.write_bytes('@echo off\r\nif not "%~1"=="hello world" exit /b 9\r\necho BATCH_OK\r\nexit /b 0\r\n'.encode("ascii"))
         log = root / "batch.log"
         code, _ = guard.run([str(batch), "hello world"], log, 20)
         assert code == 0 and b"BATCH_OK" in log.read_bytes(), "Batch quoting failed"
