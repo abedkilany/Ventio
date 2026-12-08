@@ -1086,14 +1086,14 @@ try {
         try {
             $flutter = (Get-Command flutter -ErrorAction Stop).Source
             $dart = (Get-Command dart -ErrorAction Stop).Source
-            $nativePackageConfig = Join-Path $script:NativeRoot '.dart_tool\package_config.json'
+            $corePackageConfig = Join-Path $script:CoreRoot '.dart_tool\package_config.json'
             $coreArgs = [System.Collections.Generic.List[string]]::new()
-            $coreArgs.Add('--packages=' + $nativePackageConfig)
+            $coreArgs.Add('--packages=' + $corePackageConfig)
             $coreArgs.Add('test/all_tests.dart')
             $wave2Args = [System.Collections.Generic.List[string]]::new()
-            $wave2Args.Add('--packages=' + $nativePackageConfig)
+            $wave2Args.Add('--packages=' + $corePackageConfig)
             $wave2Args.Add('test/wave2_contracts_test.dart')
-            $s034Args = @(('--packages=' + $nativePackageConfig), 'test/stage034_cross_application_metadata_test.dart')
+            $s034Args = @(('--packages=' + $corePackageConfig), 'test/stage034_cross_application_metadata_test.dart')
 
             $steps = @(
                 @{ Id = 'dependency-resolution'; Name = 'Resolve the pinned dependency lockfile offline'; Exe = $flutter; Args = @('pub', 'get', '--enforce-lockfile', '--offline'); Cwd = $script:NativeRoot; Parser = 'None'; Test = $false; Min = 0 },

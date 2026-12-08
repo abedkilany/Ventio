@@ -1,0 +1,9 @@
+# Core runner repair B
+
+Parent 0030e8f814348e42e540313f2418d2cbe7873a61; baseline run 48112650175. Source-only orchestration correction, NOT_RUN.
+
+- Core now declares test: 1.31.0 as an exact development-only dependency; that version supports Dart 3.7+ and is compatible at the SDK-constraint level with the existing pinned Dart 3.12.1. Production package dependencies and Native Client lockfile are unchanged. No dependency solve or package download performed by Lead; complete resolved dependency compatibility still requires verification. Core is a library without a committed lockfile, so archive the actual resolved lockfile in the hosted evidence.
+- Hosted Core lanes resolve their own dependencies before execution. Legacy offline wrapper uses the Core package config and retains offline resolution; hosted setup populates the cache. Native Client lockfile resolution remains unchanged for Native lanes.
+- Shared Invoke-CoreTestFile.ps1 accepts only tracked single Core test paths, uses the Core package configuration, and dispatches package:test files through dart test rather than raw script invocation; legacy executable W2Cases harnesses run directly with Core package config. Nonzero exits remain failures or blockers. No test filters or blanket success overrides.
+- Existing supplemental VITO lane uses the same helper. No full-regression dispatch. Added manual-only focused Core file workflow with explicit authorization, one tracked file and raw evidence. This enables later targeted execution independently of Native and VITO full regression. No CI/push trigger; no tests run in this commit.
+- All prior source repairs remain NOT_RUN. S071 permission-contract discrepancy, any additional errors exposed when previously blocked cases execute, formatter verification, Windows integration repair and VITO timing/stall improvements remain open. No acceptance, registry, dashboard or release changes.

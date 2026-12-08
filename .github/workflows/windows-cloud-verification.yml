@@ -72,6 +72,13 @@ jobs:
         if: env.RUN_WINDOWS_ACCEPTANCE == 'true'
         working-directory: packages/ventio_native_client
         run: flutter pub get --enforce-lockfile
+      - name: Resolve Core test dependencies before offline verification
+        if: env.VENTIO_OPERATION == 'core' || env.VENTIO_OPERATION == 'core-s034' || env.VENTIO_OPERATION == 'format-check' || env.VENTIO_OPERATION == 'full-regression'
+        working-directory: packages/ventio_core
+        run: |
+          dart pub get
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath 'pubspec.lock' -Destination (Join-Path $env:VENTIO_WINDOWS_EVIDENCE 'core-pubspec.lock')
       - name: Run focused Windows cloud acceptance
         if: env.RUN_WINDOWS_ACCEPTANCE == 'true'
         run: |

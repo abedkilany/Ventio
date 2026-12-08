@@ -146,10 +146,19 @@ jobs:
         run: |
           flutter pub get --enforce-lockfile
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Resolve Core test dependencies before offline verification
+        if: matrix.operation == 'core-quality'
+        working-directory: packages/ventio_core
+        run: |
+          dart pub get
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Execute assigned gate
         run: |
           $evidence = Join-Path $env:RUNNER_TEMP "vito-$env:VITO_ID"
           New-Item -ItemType Directory -Path $evidence | Out-Null
+          if ($env:VITO_OPERATION -eq 'core-quality') {
+            Copy-Item -LiteralPath 'packages/ventio_core/pubspec.lock' -Destination (Join-Path $evidence 'core-pubspec.lock')
+          }
           $head = (git rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0 -or $head -cne $env:GITHUB_SHA) { throw 'Wrong revision' }
           @{commit=$head; operation=$env:VITO_OPERATION; id=$env:VITO_ID} |
@@ -232,17 +241,24 @@ jobs:
       - name: Prepare isolated Windows runner
         if: matrix.lane == 'windows-local-integrations'
         run: ./scripts/prepare_native_client_platforms.ps1
-      - name: Resolve pinned dependencies
+      - name: Resolve pinned Native Client dependencies
+        if: matrix.lane == 'windows-local-integrations'
         working-directory: packages/ventio_native_client
         run: |
           flutter pub get --enforce-lockfile
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Resolve independent Core test dependencies
+        if: matrix.lane == 'core-stage-scripts'
+        working-directory: packages/ventio_core
+        run: |
+          dart pub get
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath 'pubspec.lock' -Destination (Join-Path $env:VITO_EXTRA_EVIDENCE 'core-pubspec.lock')
       - name: Run every supplemental file independently
         run: |
           $root = $env:VITO_EXTRA_EVIDENCE
           $results = @(Get-Content (Join-Path $root 'results.json') -Raw | ConvertFrom-Json)
           $repo = (Get-Location).Path
-          $pkgConfig = Join-Path $repo 'packages/ventio_native_client/.dart_tool/package_config.json'
           flutter --version --machine | Set-Content (Join-Path $root 'sdk.json')
           $PSNativeCommandUseErrorActionPreference = $false
           $failed = 0
@@ -252,11 +268,9 @@ jobs:
             ConvertTo-Json -InputObject $results -Depth 5 | Set-Content (Join-Path $root 'results.json') -Encoding utf8
             if ($env:VITO_EXTRA_LANE -eq 'core-stage-scripts') {
               $target = $entry.path -replace '^packages/ventio_core/', ''
-              Push-Location (Join-Path $repo 'packages/ventio_core')
-              try {
-                & dart "--packages=$pkgConfig" $target 2>&1 | Tee-Object -FilePath (Join-Path $root "$name.log")
-                $code = $LASTEXITCODE
-              } finally { Pop-Location }
+              & pwsh -NoProfile -File ./tools/verification/Invoke-CoreTestFile.ps1 -TestPath $target 2>&1 |
+                Tee-Object -FilePath (Join-Path $root "$name.log")
+              $code = $LASTEXITCODE
             } else {
               $target = $entry.path -replace '^packages/ventio_native_client/', ''
               $evidence = Join-Path $root $name
