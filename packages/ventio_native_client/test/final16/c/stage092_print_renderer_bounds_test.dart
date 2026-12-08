@@ -204,7 +204,7 @@ String _extractPdfContentText(List<int> pdfBytes) {
   ).allMatches(source)) {
     final encoded = latin1.encode(match.group(1)!);
     try {
-      content.write(latin1.decode(const ZLibDecoder().convert(encoded)));
+      content.write(latin1.decode(ZLibDecoder().convert(encoded)));
     } on FormatException {
       content.write(match.group(1));
     }

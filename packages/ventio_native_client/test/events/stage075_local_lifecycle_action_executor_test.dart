@@ -74,7 +74,7 @@ LocalLifecycleOutboxDelivery _delivery({
     ),
     workspaceId: workspace,
     event: event,
-    chain: const LocalLifecycleEventChain([]),
+    chain: LocalLifecycleEventChain([]),
     state: LocalLifecycleOutboxState.leased,
     attempt: 1,
     availableAtUtc: DateTime.utc(2026, 12, 5),

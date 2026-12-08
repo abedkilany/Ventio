@@ -45,6 +45,7 @@ Future<void> _seedPendingEvent(String path) async {
   final identity = LocalIdentityRepository(
     transactions: transactions,
     enforceIdentity: true,
+    clock: DateTime.now,
   );
   await identity.authenticateLocalOwner(
     username: _username,
@@ -57,7 +58,7 @@ Future<void> _seedPendingEvent(String path) async {
   );
   await transactions.runRetryingWrite((transaction) => outbox.enqueueAfterCommit(
     transaction,
-    const LocalLifecycleEventOutboxRequest(
+    LocalLifecycleEventOutboxRequest(
       logicalEventId: 's073-store-no-autostart-event',
       correlationId: 's073-store-no-autostart-correlation',
       kind: LocalLifecycleEventKind.recordUpdated,

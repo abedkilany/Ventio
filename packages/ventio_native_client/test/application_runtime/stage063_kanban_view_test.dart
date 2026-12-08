@@ -151,7 +151,7 @@ Future<void> _pumpUntilFound(
 Future<LocalExtensionRecord?> _readRecord(
   WidgetTester tester,
   LocalExtensionStore store,
-) => tester.runAsync(
+) => tester.runAsync<LocalExtensionRecord?>(
   () => LocalApplicationService(store).getRecord(
     moduleId: _moduleId,
     docTypeName: 'Task',

@@ -151,7 +151,7 @@ Future<Map<String, dynamic>?> _readDocType(
   WidgetTester tester,
   LocalExtensionStore store,
 ) =>
-    tester.runAsync(() => store.getDocType(_moduleId, 'Order'));
+    tester.runAsync<Map<String, dynamic>?>(() => store.getDocType(_moduleId, 'Order'));
 
 Future<void> _saveAndWait(
   WidgetTester tester,

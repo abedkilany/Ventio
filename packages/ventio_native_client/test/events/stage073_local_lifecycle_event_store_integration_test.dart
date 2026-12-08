@@ -117,6 +117,7 @@ Future<void> _installBindings(String path) async {
   final identity = LocalIdentityRepository(
     transactions: transactions,
     enforceIdentity: true,
+    clock: DateTime.now,
   );
   await identity.authenticateLocalOwner(
     username: _username,
@@ -610,6 +611,7 @@ void main() {
       final identity = LocalIdentityRepository(
         transactions: transactions,
         enforceIdentity: true,
+        clock: DateTime.now,
       );
       await identity.authenticateLocalOwner(
         username: _username,

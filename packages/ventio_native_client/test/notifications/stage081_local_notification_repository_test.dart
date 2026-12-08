@@ -443,7 +443,7 @@ class _TestAuthorization implements Stage081NotificationAuthorizationPort,
     DatabaseExecutor executor,
     String workspaceId,
     String recipientUserId,
-    {required Object sessionToken},
+    {required Object sessionToken}
   ) async =>
       allowedRecipient &&
       isSessionCurrent(sessionToken, workspaceId, recipientUserId);

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
+import 'package:ventio_native_client/src/records/local_record_models.dart' show RecordScope;
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
 import 'package:ventio_native_client/src/records/local_record_comment_models.dart';
 import 'package:ventio_native_client/src/records/local_record_comment_repository.dart';

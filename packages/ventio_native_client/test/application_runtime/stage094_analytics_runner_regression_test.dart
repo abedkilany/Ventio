@@ -1,5 +1,5 @@
 // S094 trusted report analytics runner regressions. NOT_RUN under D-FINAL16-010.
-import 'package:test/test.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:ventio_core/src/contracts.dart';
 import 'package:ventio_core/src/data_aggregation.dart';
 import 'package:ventio_core/src/final16/b/stage094_analytics_definition.dart';

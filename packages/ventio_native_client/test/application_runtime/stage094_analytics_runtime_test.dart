@@ -1,5 +1,5 @@
 // S094 authorized-result runner and stale projection cases. NOT_RUN.
-import 'package:test/test.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:ventio_core/src/data_aggregation.dart';
 import 'package:ventio_core/src/final16/b/stage094_analytics_definition.dart';
 import 'package:ventio_native_client/src/application_runtime/stage094_analytics_runtime.dart';

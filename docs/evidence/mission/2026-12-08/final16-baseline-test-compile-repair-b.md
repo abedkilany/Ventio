@@ -1,0 +1,3 @@
+# Test compilation repair B — baseline 48112650175
+
+Parent 8e27fd00e7f469fbb9c26bd16bb9c8d8959c4c35. Fifteen test source files changed, NOT_RUN. Correct canonical RecordScope imports, runtime duplicate-set fixture (preserve duplicate input expression), Flutter test import, explicitly nullable runAsync generic values, required real-time clock parameter for reopened identity fixtures, invalid const usages, late import directive and malformed named parameter delimiter. No assertions deleted or modified. No production, workflow, registry, acceptance or dashboard changes. No test execution. Remaining compile repair continues separately; actual analyzer and targeted verification required.

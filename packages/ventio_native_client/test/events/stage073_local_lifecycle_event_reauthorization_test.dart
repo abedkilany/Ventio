@@ -56,6 +56,7 @@ Future<_Fixture> _openFixture() async {
   final identity = LocalIdentityRepository(
     transactions: transactions,
     enforceIdentity: true,
+    clock: DateTime.now,
   );
   await identity.authenticateLocalOwner(username: _username, password: _password);
   return _Fixture(directory: directory, transactions: transactions, identity: identity);
