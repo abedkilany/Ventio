@@ -110,9 +110,33 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  windows-watchdog-preflight:
+    needs: plan
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: subosito/flutter-action@v2.15.0
+        with:
+          flutter-version: '3.44.1'
+          channel: stable
+          cache: true
+      - name: Verify watchdog on actual Windows without product tests
+        shell: pwsh
+        run: |
+          $flutter = (Get-Command flutter -ErrorAction Stop).Source
+          python -u tools/verification/vito_windows_smoke.py $flutter
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
   execute:
     if: ${{ inputs.mode != 'plan-only' }}
-    needs: plan
+    needs: [plan, windows-watchdog-preflight]
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
@@ -186,6 +210,7 @@ jobs:
 
 
   additional-local-tests:
+    needs: [plan, windows-watchdog-preflight]
     if: ${{ inputs.mode == 'full-regression' }}
     strategy:
       fail-fast: false
@@ -303,7 +328,7 @@ jobs:
 
   aggregate:
     if: ${{ always() && inputs.mode != 'plan-only' && needs.plan.result == 'success' }}
-    needs: [plan, execute, additional-local-tests]
+    needs: [plan, windows-watchdog-preflight, execute, additional-local-tests]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
