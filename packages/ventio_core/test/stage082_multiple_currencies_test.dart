@@ -72,7 +72,8 @@ Future<void> main() async {
       w2Equal(converted.converted.minorUnits.toString(), '431', 'Exact 4.305 conversion must round to 4.31.');
 
       final oneMinor = MoneyAmount.fromMajorUnits(0.01, _usd);
-      final halfCentRate = _rate(coefficient: BigInt.from(50), scale: 3)
+      // 0.01 USD × 0.5 EUR/USD = 0.005 EUR (half a minor unit).
+      final halfCentRate = _rate(coefficient: BigInt.from(50), scale: 2)
           .snapshot(capturedAt: DateTime.utc(2026, 1, 2));
       final positiveHalf = CurrencyConversionResult.convert(
         amount: oneMinor,
