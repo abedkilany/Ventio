@@ -34,11 +34,11 @@ Map<String, dynamic> _invoiceDocType() => {
   'schemaVersion': 1,
   'kind': 'operational',
   'label': 'Invoice',
-  'labelKey': 'sales.invoice.name',
+  'labelKey': 'extension.sales.invoice.name',
   'permissions': {
-    'read': 'sales.invoice.read',
-    'create': 'sales.invoice.create',
-    'update': 'sales.invoice.update',
+    'read': 'extension.sales.invoice.read',
+    'create': 'extension.sales.invoice.create',
+    'update': 'extension.sales.invoice.update',
   },
   'operations': ['read', 'create', 'update'],
   'fields': [
@@ -47,7 +47,7 @@ Map<String, dynamic> _invoiceDocType() => {
       'type': 'integer',
       'required': true,
       'label': 'Amount',
-      'labelKey': 'sales.invoice.amount',
+      'labelKey': 'extension.sales.invoice.amount',
     },
   ],
   'ui': {
@@ -59,9 +59,6 @@ Map<String, dynamic> _invoiceDocType() => {
 void main() {
   setUpAll(sqfliteFfiInit);
 
-  late Directory temporary;
-  late String databasePath;
-  late LocalExtensionStore setupStore;
   late Database database;
   late LocalStoreTransactionCoordinator transactions;
   late LocalIdentityRepository identity;
@@ -109,17 +106,22 @@ void main() {
   );
 
   setUp(() async {
-    temporary = await Directory.systemTemp.createTemp(
+    final temporary = await Directory.systemTemp.createTemp(
       'ventio_stage080_target_access_adapter_',
     );
-    databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
-    setupStore = await LocalExtensionStore.open(
+    addTearDown(() => temporary.delete(recursive: true));
+    final databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    final setupStore = await LocalExtensionStore.open(
       factory: databaseFactoryFfi,
       path: databasePath,
       enforceLocalIdentity: true,
       singleInstance: false,
       clock: () => DateTime.utc(2026, 12, 6, 12),
     );
+    var setupStoreClosed = false;
+    addTearDown(() async {
+      if (!setupStoreClosed) await setupStore.close();
+    });
     await setupStore.createLocalWorkspace(
       workspaceName: 'Task target workspace',
       ownerDisplayName: 'Task Owner',
@@ -191,17 +193,22 @@ void main() {
       scope: _scope,
     );
     await setupStore.close();
+    setupStoreClosed = true;
 
     database = await databaseFactoryFfi.openDatabase(
       databasePath,
       options: OpenDatabaseOptions(singleInstance: false),
     );
     transactions = LocalStoreTransactionCoordinator(database, databasePath);
+    final openedTransactions = transactions;
+    addTearDown(openedTransactions.close);
     identity = LocalIdentityRepository(
       transactions: transactions,
       enforceIdentity: true,
       clock: () => DateTime.utc(2026, 12, 6, 12),
     );
+    final openedIdentity = identity;
+    addTearDown(openedIdentity.signOutLocalOwner);
     final schema = LocalSchemaRepository(
       transactions: transactions,
       identity: identity,
@@ -217,12 +224,6 @@ void main() {
       rowPermissions: rowPermissions,
     );
     await signInOwner();
-  });
-
-  tearDown(() async {
-    identity.signOutLocalOwner();
-    await transactions.close();
-    await temporary.delete(recursive: true);
   });
 
   test('owner and row-authorized member can read a record target', () async {

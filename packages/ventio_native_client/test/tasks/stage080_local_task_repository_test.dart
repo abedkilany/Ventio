@@ -54,10 +54,14 @@ void main() {
 
   setUp(() async {
     temporary = await Directory.systemTemp.createTemp('ventio_stage080_');
+    final openedDirectory = temporary;
+    addTearDown(() => openedDirectory.delete(recursive: true));
     databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
     database = await databaseFactoryFfi.openDatabase(databasePath);
-    await database.execute('PRAGMA foreign_keys = ON');
     transactions = LocalStoreTransactionCoordinator(database, databasePath);
+    final openedTransactions = transactions;
+    addTearDown(openedTransactions.close);
+    await database.execute('PRAGMA foreign_keys = ON');
     await _createIdentitySchema(database);
     now = DateTime.utc(2026, 12, 6, 12);
     identity = LocalIdentityRepository(
@@ -65,6 +69,8 @@ void main() {
       enforceIdentity: true,
       clock: () => now,
     );
+    final openedIdentity = identity;
+    addTearDown(openedIdentity.signOutLocalOwner);
     await identity.createLocalWorkspace(
       workspaceName: 'Task workspace',
       ownerDisplayName: 'Task Owner',
@@ -80,12 +86,6 @@ void main() {
       clock: () => now,
       newId: newId,
     );
-  });
-
-  tearDown(() async {
-    identity.signOutLocalOwner();
-    await transactions.close();
-    await temporary.delete(recursive: true);
   });
 
   test('record and workflow targets round-trip as immutable references', () {

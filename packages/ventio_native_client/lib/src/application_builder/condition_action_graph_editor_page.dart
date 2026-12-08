@@ -1332,7 +1332,15 @@ class _ConditionActionGraphEditorPageState
           initialValue: options.any((option) => option.key == node[edge])
               ? node[edge] as String
               : options.first.key,
-          decoration: InputDecoration(labelText: context.ventioText('native.ui.s072_route_$edge')),
+          decoration: InputDecoration(
+            labelText: context.ventioText(switch (edge) {
+              'whenTrue' => 'native.ui.s072_route_when_true',
+              'whenFalse' => 'native.ui.s072_route_when_false',
+              'whenNull' => 'native.ui.s072_route_when_null',
+              'next' => 'native.ui.s072_route_next',
+              _ => throw StateError('Unknown condition graph route: $edge'),
+            }),
+          ),
           items: [for (final target in options) DropdownMenuItem(value: target.key, child: Text(target.value))],
           onChanged: (value) => setState(() => node[edge] = value),
         ),
