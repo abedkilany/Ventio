@@ -63,8 +63,12 @@ abstract interface class LocalRecordFieldTransactionPermissionPort
 /// entries include UTF-8 payload bytes plus fixed per-entry/row overhead.
 /// Callers must dispose it when the read transaction ends, including on error.
 final class LocalRecordFieldMetadataCache {
+  LocalRecordFieldMetadataCache(this._transaction);
+
   static const _maxEntries = 128;
   static const _maxBytes = 256 * 1024;
+
+  Transaction? _transaction;
 
   final Map<String, String?> _workspaceOwners = {};
   final Map<String, DocTypeDefinition> _schemas = {};
@@ -83,6 +87,9 @@ final class LocalRecordFieldMetadataCache {
   bool _disposed = false;
 
   bool get disposed => _disposed;
+
+  bool isBoundTo(DatabaseExecutor executor) =>
+      !_disposed && identical(_transaction, executor);
 
   bool hasWorkspaceOwner(String key) => _has(_workspaceOwners, key);
   String? workspaceOwner(String key) =>
@@ -224,6 +231,7 @@ final class LocalRecordFieldMetadataCache {
     _policies.clear();
     _insertionOrder.clear();
     _estimatedBytes = 0;
+    _transaction = null;
     _disposals++;
   }
 }
@@ -378,7 +386,11 @@ final class LocalRecordFieldPermissionsRepository
       docTypeName: docTypeName,
       fieldPath: fieldPath,
       operation: operation,
-      metadataCache: enableTransactionMetadataCache ? metadataCache : null,
+      metadataCache:
+          enableTransactionMetadataCache &&
+              metadataCache?.isBoundTo(executor) == true
+          ? metadataCache
+          : null,
     );
   }
 

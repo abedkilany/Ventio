@@ -4836,7 +4836,7 @@ class LocalRecordRepository
       final permissions = fieldPermissions;
       final cache = permissions is LocalRecordFieldPermissionsRepository &&
               permissions.enableTransactionMetadataCache
-          ? LocalRecordFieldMetadataCache()
+          ? LocalRecordFieldMetadataCache(transaction)
           : null;
       final snapshot = readSnapshotView(transaction, metadataCache: cache);
       try {
