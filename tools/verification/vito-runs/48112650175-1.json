@@ -1,0 +1,125 @@
+{
+  "aggregate_status": "FAILED",
+  "attempt": 1,
+  "commit": "60e48f040eebde3acc6e87a46ec7c5b46b4e76e0",
+  "execution_result": "failure",
+  "expected_jobs": 10,
+  "incomplete_native_jobs": [],
+  "jobs": [
+    {
+      "commands": [
+        {
+          "failed": null,
+          "id": "native-format",
+          "passed": null,
+          "seconds": 5.487,
+          "skipped": null,
+          "status": "FAILED",
+          "total": null
+        },
+        {
+          "failed": null,
+          "id": "native-analyze",
+          "passed": null,
+          "seconds": 27.55,
+          "skipped": null,
+          "status": "FAILED",
+          "total": null
+        },
+        {
+          "failed": null,
+          "id": "core-format",
+          "passed": null,
+          "seconds": 0.352,
+          "skipped": null,
+          "status": "FAILED",
+          "total": null
+        },
+        {
+          "failed": 2,
+          "id": "core-contracts",
+          "passed": 89,
+          "seconds": 3.874,
+          "skipped": 0,
+          "status": "FAILED",
+          "total": 91
+        },
+        {
+          "failed": 0,
+          "id": "core-wave2-contracts",
+          "passed": 31,
+          "seconds": 1.846,
+          "skipped": 0,
+          "status": "PASS",
+          "total": 31
+        },
+        {
+          "failed": 0,
+          "id": "core-s034-contracts",
+          "passed": 8,
+          "seconds": 1.782,
+          "skipped": 0,
+          "status": "PASS",
+          "total": 8
+        }
+      ],
+      "finished_at": "2026-12-08T17:01:53.2871090+00:00",
+      "id": "core-quality",
+      "operation": "core-quality",
+      "seconds": 52.715,
+      "started_at": "2026-12-08T17:01:00.5721725+00:00",
+      "status": "FAILED"
+    },
+    {
+      "commands": [
+        {
+          "failed": 0,
+          "id": "windows-sqlite-integration",
+          "passed": 1,
+          "seconds": 95.14,
+          "skipped": 0,
+          "status": "PASS",
+          "total": 1
+        },
+        {
+          "failed": 1,
+          "id": "windows-builder-integration",
+          "passed": 0,
+          "seconds": 30.146,
+          "skipped": 0,
+          "status": "FAILED",
+          "total": 1
+        }
+      ],
+      "finished_at": "2026-12-08T17:03:17.9320109+00:00",
+      "id": "windows-integrations",
+      "operation": "windows-integrations",
+      "seconds": 134.051,
+      "started_at": "2026-12-08T17:01:03.8807899+00:00",
+      "status": "FAILED"
+    }
+  ],
+  "missing_jobs": [
+    "native-01",
+    "native-02",
+    "native-03",
+    "native-04",
+    "native-05",
+    "native-06",
+    "native-07",
+    "native-08"
+  ],
+  "native_cases": [],
+  "native_complete": false,
+  "run_id": 48112650175,
+  "schema": 1,
+  "scope": "full-regression",
+  "source": "https://github.com/abedkilany/Ventio/actions/runs/48112650175",
+  "source_run": null,
+  "toolchain": {
+    "dart": "3.12.1",
+    "flutter": "3.44.1",
+    "os": "Windows"
+  },
+  "wave_id": "FINAL16-BASELINE"
+}
