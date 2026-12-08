@@ -1,11 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 import 'package:ventio_core/ventio_core.dart';
+
+import '../platform/applications/local_report_staging.dart';
 
 /// Identity-scoped local authoring drafts. Saving never activates or executes
 /// a data mapping and never changes installed package metadata.
@@ -123,28 +124,11 @@ class LocalDataMappingDraftStore {
       await _renameFile(backup, target.path);
     }
 
-    File? temporary;
+    final staging = await LocalReportStaging.create(target.path);
     RandomAccessFile? handle;
-    final random = Random.secure();
-    for (var attempt = 0; attempt < 8; attempt++) {
-      final suffix = List<int>.generate(16, (_) => random.nextInt(256))
-          .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
-          .join();
-      final candidate = File(
-        p.join(p.dirname(target.path), '.${p.basename(target.path)}.$suffix.tmp'),
-      );
-      try {
-        handle = await candidate.open(mode: FileMode.writeOnlyExclusive);
-        temporary = candidate;
-        break;
-      } on FileSystemException {
-        // Never reuse an existing temporary path.
-      }
-    }
-    if (temporary == null || handle == null) throw _invalidDraft();
-
     var backedUp = false;
     try {
+      handle = await staging.openForWrite();
       await handle.writeString(encoded);
       await handle.flush();
       await handle.close();
@@ -166,8 +150,7 @@ class LocalDataMappingDraftStore {
       } else if (currentType != FileSystemEntityType.notFound) {
         throw _invalidDraft();
       }
-      await _renameFile(temporary, target.path);
-      temporary = null;
+      await _renameFile(staging.file, target.path);
       if (backedUp &&
           await FileSystemEntity.type(backup.path, followLinks: false) ==
               FileSystemEntityType.file) {
@@ -193,11 +176,10 @@ class LocalDataMappingDraftStore {
       }
       rethrow;
     } finally {
-      await handle?.close();
-      if (temporary != null &&
-          await FileSystemEntity.type(temporary.path, followLinks: false) ==
-              FileSystemEntityType.file) {
-        await temporary.delete();
+      try {
+        await handle?.close();
+      } finally {
+        await staging.dispose();
       }
     }
   }

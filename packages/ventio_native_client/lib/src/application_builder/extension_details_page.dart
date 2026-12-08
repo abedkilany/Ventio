@@ -2229,8 +2229,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                     !Stage088DashboardEditor.validateLayout(
                       layout,
                       currentCatalog.components,
-                    ) ||
-                    !_dashboardRequiredParametersBound(layout, currentBundle)) {
+                    )) {
                   throw StateError('Dashboard context changed.');
                 }
                 await widget.store.saveDashboardLayout(
@@ -2269,8 +2268,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         return;
       }
       final catalog = _dashboardEditorCatalog(bundle);
-      if (!Stage088DashboardEditor.validateLayout(layout, catalog.components) ||
-          !_dashboardRequiredParametersBound(layout, bundle)) {
+      if (!Stage088DashboardEditor.validateLayout(layout, catalog.components)) {
         _message('The saved dashboard is incompatible with the current package.');
         return;
       }

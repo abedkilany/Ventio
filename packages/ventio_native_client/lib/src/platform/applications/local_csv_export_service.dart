@@ -1,11 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:path/path.dart' as p;
 
 import '../../records/local_record_models.dart';
 import 'local_application_service.dart';
+import 'local_report_staging.dart';
+import 'stage089_report_csv_export_service.dart' show LocalReportCsvDestinationAlreadyExists, LocalReportCsvFilePublisher, WindowsNoReplaceReportCsvPublisher, PosixNoReplaceReportCsvPublisher;
 
 /// Narrow, authorized read boundary used by the CSV exporter.
 abstract interface class LocalCsvExportSource {
@@ -98,11 +99,13 @@ class LocalCsvExportService {
     this._source, {
     this.pageSize = 200,
     this.maximumRecords = 10000,
+    this.publisher,
   });
 
   final LocalCsvExportSource _source;
   final int pageSize;
   final int maximumRecords;
+  final LocalReportCsvFilePublisher? publisher;
 
   Future<LocalCsvExportResult> export({
     required File destination,
@@ -157,12 +160,11 @@ class LocalCsvExportService {
       throw FileSystemException('Export destination already exists.', targetPath);
     }
 
-    final temporary = File(_temporaryPath(targetPath));
+    final staging = await LocalReportStaging.create(targetPath);
     RandomAccessFile? handle;
-    var published = false;
     var count = 0;
     try {
-      handle = await temporary.open(mode: FileMode.writeOnlyExclusive);
+      handle = await staging.openForWrite();
       await handle.writeString('\uFEFF');
       await handle.writeString(
         '${selectedFields.map(_csvCell).join(',')}\r\n',
@@ -214,23 +216,22 @@ class LocalCsvExportService {
           targetPath,
         );
       }
-      await temporary.rename(targetPath);
-      published = true;
+      try {
+        final publish = publisher ?? (Platform.isWindows
+            ? const WindowsNoReplaceReportCsvPublisher().publish
+            : const PosixNoReplaceReportCsvPublisher().publish);
+        await publish(staging.file, File(targetPath));
+      } on LocalReportCsvDestinationAlreadyExists {
+        throw FileSystemException('Export destination already exists.', targetPath);
+      }
       return LocalCsvExportResult(file: File(targetPath), recordCount: count);
     } finally {
-      if (handle != null) await handle.close();
-      if (!published && await temporary.exists()) await temporary.delete();
+      try {
+        await handle?.close();
+      } finally {
+        await staging.dispose();
+      }
     }
-  }
-
-  static String _temporaryPath(String targetPath) {
-    final random = Random.secure();
-    final directory = p.dirname(targetPath);
-    final basename = p.basename(targetPath);
-    return p.join(
-      directory,
-      '.$basename.${DateTime.now().microsecondsSinceEpoch}.${random.nextInt(1 << 32)}.partial',
-    );
   }
 
   static String _csvCell(Object? value) {

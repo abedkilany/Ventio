@@ -112,6 +112,8 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
 
   late LocalExtensionRecord _record;
   List<PrintFormatDefinition> _printFormats = const [];
+  String? _hostPrintPackageIdentity;
+  String? _hostPrintSchemaIdentity;
   bool _printTemplateUnavailable = false;
   List<LocalRelationshipDefinition> _relationships = const [];
   final Map<String, List<LocalExtensionRecord>> _relationshipTargets = {};
@@ -169,7 +171,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     final routeContextChanged = storeChanged ||
         !identical(oldWidget.applicationService, widget.applicationService) ||
         oldWidget.moduleId != widget.moduleId ||
-        oldWidget.definition.name != widget.definition.name ||
+        !identical(oldWidget.definition, widget.definition) ||
         oldWidget.moduleVersion != widget.moduleVersion ||
         !identical(oldWidget.hostProfile, widget.hostProfile) ||
         !identical(oldWidget.credentialVault, widget.credentialVault) ||
@@ -412,9 +414,9 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
       }
       final extension = await _applications.getExtension(widget.moduleId);
       if (!currentRequest()) return;
-      final typeDefinitions = (await _applications.listDocTypes(
-        widget.moduleId,
-      )).map(DocTypeDefinition.fromJson).toList(growable: false);
+      final rawTypeDefinitions = await _applications.listDocTypes(widget.moduleId);
+      final typeDefinitions = rawTypeDefinitions
+          .map(DocTypeDefinition.fromJson).toList(growable: false);
       if (!currentRequest()) return;
       final templateResult = await loadOptionalStage091TemplateState(
         load: () => widget.store.printTemplateStates.read(
@@ -442,6 +444,16 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         templateBundle = null;
         templateUnavailable = true;
       }
+      final hostSchemaMatches = rawTypeDefinitions.where((raw) =>
+          raw['name'] == widget.definition.name &&
+          raw['moduleId'] == widget.moduleId).toList(growable: false);
+      final hostSchemaIdentity = latest.authorityState == 'HOST_ACCEPTED' &&
+              hostSchemaMatches.length == 1
+          ? canonicalJson(hostSchemaMatches.single)
+          : null;
+      final hostPackageIdentity = hostSchemaIdentity != null && templateBundle != null
+          ? sha256.convert(utf8.encode(canonicalJson(templateBundle.toJson()))).toString()
+          : null;
       final packagedTemplate = templateBundle?.printTemplateCatalog
           ?.defaultFor(widget.definition.name);
       PrintFormatDefinition? defaultTemplate = packagedTemplate?.layout;
@@ -510,6 +522,8 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
             permittedLifecycleTransitionIds;
         _lifecycleTransitionPending = false;
         _printFormats = formats;
+        _hostPrintSchemaIdentity = hostSchemaIdentity;
+        _hostPrintPackageIdentity = hostPackageIdentity;
         _printTemplateUnavailable = templateUnavailable;
         _recordAttachments = attachments;
         _attachmentError = attachmentError;
@@ -922,6 +936,8 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
       _commentMentionRecipients = const [];
       _noteMentionRecipients = const [];
       _printFormats = const [];
+      _hostPrintSchemaIdentity = null;
+      _hostPrintPackageIdentity = null;
       _printTemplateUnavailable = false;
       _relationships = const [];
       _relationshipTargets.clear();
@@ -1113,6 +1129,11 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     final localSession = widget.store.authenticatedLocalSession;
     final scope = widget.scope;
     final localOnly = _record.authorityState == 'LOCAL_ONLY';
+    final printStore = widget.store;
+    final printGeneration = _recordLoadGeneration;
+    final expectedHostSchema = _hostPrintSchemaIdentity;
+    final expectedHostPackage = _hostPrintPackageIdentity;
+    final printClientFactory = widget.hostPackageClientFactory;
     if (_printingRecord ||
         _printFormats.isEmpty ||
         _recordProjectionLoading ||
@@ -1169,31 +1190,71 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         );
         return;
       }
-      final bundle = await _applications.readInstalledBundle(widget.moduleId);
-      final bundleDocTypes = bundle.docTypes
-          .where((type) => type.name == docTypeName)
-          .toList(growable: false);
-      if (bundle.version != moduleVersion ||
-          bundleDocTypes.length != 1 ||
-          canonicalJson(bundleDocTypes.single.toJson()) !=
-              canonicalJson(docType.toJson()) ||
-          !mounted ||
-          widget.moduleId != moduleId ||
-          widget.definition.name != docTypeName ||
-          canonicalJson(widget.definition.toJson()) !=
-              canonicalJson(docType.toJson()) ||
-          _record.moduleId != moduleId ||
-          _record.docTypeName != docTypeName ||
-          _record.authorityState != 'HOST_ACCEPTED') {
-        throw const HostPackageTransportException(
-          'HOST_PRINT_CONTEXT_CHANGED',
-        );
+      if (profile == null || vault == null || moduleVersion == null ||
+          recordRevision == null || expectedHostSchema == null ||
+          expectedHostPackage == null) {
+        throw const HostPackageTransportException('HOST_PRINT_CONTEXT_CHANGED');
       }
+      bool hostPrintContextCurrent() =>
+          mounted &&
+          printGeneration == _recordLoadGeneration &&
+          identical(printStore, widget.store) &&
+          identical(localSession, widget.store.authenticatedLocalSession) &&
+          identical(widget.definition, docType) &&
+          widget.moduleId == moduleId &&
+          widget.moduleVersion == moduleVersion &&
+          identical(widget.credentialVault, vault) &&
+          widget.hostProfile == profile &&
+          identical(widget.hostPackageClientFactory, printClientFactory) &&
+          widget.scope.organizationId == scope.organizationId &&
+          widget.scope.companyId == scope.companyId &&
+          widget.scope.branchId == scope.branchId &&
+          _record.moduleId == moduleId &&
+          _record.docTypeName == docTypeName &&
+          _record.recordId == recordId &&
+          _record.authorityState == 'HOST_ACCEPTED' &&
+          _record.hostRevision == recordRevision &&
+          _record.pendingCommandId == null &&
+          !_record.isDeleted &&
+          !_authorizationInvalidated &&
+          !_recordProjectionLoading &&
+          _hostPrintSchemaIdentity == expectedHostSchema &&
+          _hostPrintPackageIdentity == expectedHostPackage;
+
+      final bundle = await _applications.readInstalledBundle(moduleId);
+      final bundleDocTypes = bundle.docTypes
+          .where((type) => type.name == docTypeName && type.moduleId == moduleId)
+          .toList(growable: false);
+      final bundleSchema = bundle.docTypeJson
+          .where((raw) => raw['name'] == docTypeName && raw['moduleId'] == moduleId)
+          .toList(growable: false);
+      final activeSchema = await _applications.getDocType(moduleId, docTypeName);
       final digest = sha256
           .convert(utf8.encode(canonicalJson(bundle.toJson())))
           .toString();
+      if (!hostPrintContextCurrent() ||
+          bundle.moduleId != moduleId ||
+          bundle.version != moduleVersion ||
+          bundleDocTypes.length != 1 ||
+          bundleSchema.length != 1 ||
+          canonicalJson(bundleSchema.single) != expectedHostSchema ||
+          activeSchema == null ||
+          canonicalJson(activeSchema) != expectedHostSchema ||
+          digest != expectedHostPackage ||
+          !_printFormats.any((format) =>
+              canonicalJson(format.toJson()) == canonicalJson(selected.toJson()))) {
+        throw const HostPackageTransportException('HOST_PRINT_CONTEXT_CHANGED');
+      }
+      // Use the exact current installed package schema for permission checks
+      // and rendering, rather than serializing a mutable route definition.
+      final trustedDocType = bundleDocTypes.single;
+      final trustedFormat = PrintFormatDefinition.fromJson(
+        selected.toJson(),
+        moduleId: moduleId,
+        docTypes: bundle.docTypes,
+      );
       final client =
-          widget.hostPackageClientFactory?.call(
+          printClientFactory?.call(
             endpoint: Uri.parse(profile.endpoint),
             credentials: vault,
           ) ??
@@ -1211,8 +1272,8 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         sortField: null,
         limit: 1,
       );
-      final requiredFields = requiredPrintFormatFields(selected);
-      final fieldPermissionsDeclared = docType.fields.any((field) {
+      final requiredFields = requiredPrintFormatFields(trustedFormat);
+      final fieldPermissionsDeclared = trustedDocType.fields.any((field) {
         if (field.readPermission != null && requiredFields.contains(field.name)) {
           return true;
         }
@@ -1232,8 +1293,8 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         fieldPermissionsDeclared: fieldPermissionsDeclared,
       );
       final bytes = await buildPrintFormatPdf(
-        format: selected,
-        docType: docType,
+        format: trustedFormat,
+        docType: trustedDocType,
         englishCatalog: bundle.englishCatalog,
         record: values,
         useSystemFonts: widget.printPdf == null,
@@ -1244,28 +1305,8 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
       );
       final name = '${selected.id}-$safeRecordId.pdf';
       Future<void> reauthorizeHostPrint() async {
-        if (profile == null || vault == null || moduleVersion == null ||
-            !mounted ||
-            widget.moduleId != moduleId ||
-            widget.definition.name != docTypeName ||
-            canonicalJson(widget.definition.toJson()) !=
-                canonicalJson(docType.toJson()) ||
-            _record.moduleId != moduleId ||
-            _record.docTypeName != docTypeName ||
-            _record.authorityState != 'HOST_ACCEPTED' ||
-            widget.moduleVersion != moduleVersion ||
-            !identical(widget.credentialVault, vault) ||
-            widget.hostProfile != profile ||
-            widget.scope.organizationId != scope.organizationId ||
-            widget.scope.companyId != scope.companyId ||
-            widget.scope.branchId != scope.branchId ||
-            _record.recordId != recordId ||
-            _record.hostRevision != recordRevision ||
-            _record.pendingCommandId != null ||
-            _record.isDeleted) {
-          throw const HostPackageTransportException(
-            'HOST_PRINT_CONTEXT_CHANGED',
-          );
+        if (!hostPrintContextCurrent()) {
+          throw const HostPackageTransportException('HOST_PRINT_CONTEXT_CHANGED');
         }
         final latestPage = await client.queryRecords(
           companyId: profile.companyId,
@@ -1289,29 +1330,13 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         final currentDigest = sha256
             .convert(utf8.encode(canonicalJson(currentBundle.toJson())))
             .toString();
-        if (!mounted ||
+        final latestSchema = await _applications.getDocType(moduleId, docTypeName);
+        if (!hostPrintContextCurrent() ||
             canonicalJson(latestValues) != canonicalJson(values) ||
             currentDigest != digest ||
-            widget.moduleId != moduleId ||
-            widget.definition.name != docTypeName ||
-            canonicalJson(widget.definition.toJson()) !=
-                canonicalJson(docType.toJson()) ||
-            _record.moduleId != moduleId ||
-            _record.docTypeName != docTypeName ||
-            _record.authorityState != 'HOST_ACCEPTED' ||
-            widget.moduleVersion != moduleVersion ||
-            !identical(widget.credentialVault, vault) ||
-            widget.hostProfile != profile ||
-            widget.scope.organizationId != scope.organizationId ||
-            widget.scope.companyId != scope.companyId ||
-            widget.scope.branchId != scope.branchId ||
-            _record.recordId != recordId ||
-            _record.hostRevision != recordRevision ||
-            _record.pendingCommandId != null ||
-            _record.isDeleted) {
-          throw const HostPackageTransportException(
-            'HOST_PRINT_DATA_CHANGED',
-          );
+            latestSchema == null ||
+            canonicalJson(latestSchema) != expectedHostSchema) {
+          throw const HostPackageTransportException('HOST_PRINT_DATA_CHANGED');
         }
       }
 
@@ -2670,7 +2695,8 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
                       widget.store.authenticatedLocalSession?.userId ==
                       note.authorUserId,
                 ),
-              if (commentTarget != null &&
+              if (commentSession != null &&
+                  commentTarget != null &&
                   record.authorityState == 'LOCAL_ONLY' &&
                   record.pendingCommandId == null &&
                   record.documentStatus != 2 &&

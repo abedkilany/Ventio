@@ -1,11 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 import 'package:ventio_core/ventio_core.dart';
+
+import '../platform/applications/local_report_staging.dart';
 
 /// Device-local authoring drafts. These files are not package metadata and are
 /// never activated or dispatched by this store.
@@ -144,36 +145,11 @@ class LocalConditionActionGraphDraftStore {
       await _renameFile(backup, target.path);
     }
 
-    File? temporary;
+    final staging = await LocalReportStaging.create(target.path);
     RandomAccessFile? handle;
-    final random = Random.secure();
-    for (var attempt = 0; attempt < 8; attempt++) {
-      final nonce = List<int>.generate(16, (_) => random.nextInt(256));
-      final suffix = nonce
-          .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
-          .join();
-      final candidate = File(
-        p.join(
-          p.dirname(target.path),
-          '.${p.basename(target.path)}.$suffix.tmp',
-        ),
-      );
-      try {
-        handle = await candidate.open(mode: FileMode.writeOnlyExclusive);
-        temporary = candidate;
-        break;
-      } on FileSystemException {
-        // An existing name is never removed or reused; choose a fresh one.
-      }
-    }
-    if (temporary == null || handle == null) {
-      throw const ContractError(
-        'INVALID_CONDITION_ACTION_DRAFT',
-        'A unique temporary graph draft could not be created.',
-      );
-    }
     var hasBackup = false;
     try {
+      handle = await staging.openForWrite();
       await handle.writeString(encoded);
       await handle.flush();
       await handle.close();
@@ -203,8 +179,7 @@ class LocalConditionActionGraphDraftStore {
         await _renameFile(target, backup.path);
         hasBackup = true;
       }
-      await _renameFile(temporary, target.path);
-      temporary = null;
+      await _renameFile(staging.file, target.path);
       if (hasBackup &&
           await FileSystemEntity.type(backup.path, followLinks: false) ==
               FileSystemEntityType.file) {
@@ -233,11 +208,10 @@ class LocalConditionActionGraphDraftStore {
       }
       rethrow;
     } finally {
-      await handle?.close();
-      if (temporary != null &&
-          await FileSystemEntity.type(temporary.path, followLinks: false) ==
-              FileSystemEntityType.file) {
-        await temporary.delete();
+      try {
+        await handle?.close();
+      } finally {
+        await staging.dispose();
       }
     }
   }
