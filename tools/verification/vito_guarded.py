@@ -26,8 +26,13 @@ def run(command, log, seconds):
         # Flutter on Windows is a batch file; use the command interpreter only
         # for that trusted executable and validated file arguments.
         if pathlib.Path(command[0]).suffix.lower() in (".bat", ".cmd"):
-            command = [os.environ.get("COMSPEC", "cmd.exe"), "/d", "/s", "/c",
-                       '"' + subprocess.list2cmdline(command) + '"']
+            # Pass the exact cmd.exe command line. Python's list-to-command-line
+            # conversion escapes quotes using CRT rules, which cmd.exe does not use.
+            if any(c in arg for arg in command for c in '"%&|<>^!\r\n'):
+                raise ValueError("Unsupported batch argument")
+            shell = os.environ.get("COMSPEC", "cmd.exe")
+            command = (subprocess.list2cmdline([shell]) + ' /d /s /v:off /c ""'
+                       + command[0] + '" ' + subprocess.list2cmdline(command[1:]) + '"')
         proc = subprocess.Popen(command, stdout=stream, stderr=subprocess.STDOUT)
         try:
             code = proc.wait(timeout=seconds)
@@ -107,6 +112,9 @@ def native(manifest, flutter, root, seconds):
 
 
 def main():
+    # Windows redirected Python output otherwise defaults to a legacy code page.
+    sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="backslashreplace")
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="mode", required=True)
     n = sub.add_parser("native")
