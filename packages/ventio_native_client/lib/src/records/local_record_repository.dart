@@ -4865,12 +4865,9 @@ class LocalRecordRepository
         return result;
       } finally {
         if (cache != null) {
-          try {
-            if (permissions is LocalRecordFieldPermissionsRepository) {
-              permissions.metadataCacheObserver?.call(cache.stats);
-            }
-          } finally {
-            cache.dispose();
+          cache.dispose();
+          if (permissions is LocalRecordFieldPermissionsRepository) {
+            permissions.metadataCacheObserver?.call(cache.stats);
           }
         }
       }

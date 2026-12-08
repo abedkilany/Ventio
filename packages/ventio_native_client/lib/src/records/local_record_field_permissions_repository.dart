@@ -21,6 +21,7 @@ final class LocalRecordFieldMetadataCacheStats {
     required this.admissionBypasses,
     required this.evictions,
     required this.peakEstimatedBytes,
+    required this.disposals,
   });
 
   final int hits;
@@ -29,6 +30,7 @@ final class LocalRecordFieldMetadataCacheStats {
   final int admissionBypasses;
   final int evictions;
   final int peakEstimatedBytes;
+  final int disposals;
 }
 
 /// The private field-policy surface used only by trusted record services.
@@ -77,6 +79,7 @@ final class LocalRecordFieldMetadataCache {
   int _admissionBypasses = 0;
   int _evictions = 0;
   int _peakEstimatedBytes = 0;
+  int _disposals = 0;
   bool _disposed = false;
 
   bool get disposed => _disposed;
@@ -165,6 +168,7 @@ final class LocalRecordFieldMetadataCache {
         admissionBypasses: _admissionBypasses,
         evictions: _evictions,
         peakEstimatedBytes: _peakEstimatedBytes,
+        disposals: _disposals,
       );
 
   void _put<T>(
@@ -220,6 +224,7 @@ final class LocalRecordFieldMetadataCache {
     _policies.clear();
     _insertionOrder.clear();
     _estimatedBytes = 0;
+    _disposals++;
   }
 }
 
