@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ventio_core/ventio_core.dart';
+import 'package:ventio_native_client/src/records/local_record_models.dart' show RecordScope;
 import 'package:ventio_native_client/src/application_runtime/local_record_comments_panel.dart';
 import 'package:ventio_native_client/src/application_runtime/stage096_internal_notes_panel.dart';
 import 'package:ventio_native_client/src/application_runtime/stage097_mention_composer.dart';

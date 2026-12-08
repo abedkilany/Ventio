@@ -183,7 +183,7 @@ void main() {
     (tester) async {
       final ownerWorkspaceId = store.authenticatedLocalSession!.workspaceId;
       store.signOutLocalOwner();
-      expect(await store.authenticateLocalUser(
+      expect(await store.internalAuthenticateLocalUser(
         username: _memberUsername,
         password: _memberPassword,
       ), isNotNull);

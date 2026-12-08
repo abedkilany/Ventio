@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ventio_core/ventio_core.dart';
+import 'package:ventio_native_client/src/records/local_record_models.dart' show RecordScope;
 import 'package:ventio_native_client/src/application_builder/data_mapping_editor_page.dart';
 import 'package:ventio_native_client/src/application_builder/local_data_mapping_draft_store.dart';
 

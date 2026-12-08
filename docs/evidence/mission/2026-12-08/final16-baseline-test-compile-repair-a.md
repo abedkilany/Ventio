@@ -1,0 +1,3 @@
+# Test compilation repair A — baseline 48112650175
+
+Source-only, NOT_RUN. Parent 437ecae04dc12b60db0ea78cf72a2e0ba5d58241. Analyzer confirms missing internal authentication method names and missing RecordScope imports. Eight test files now invoke the already-existing credential-checked LocalExtensionStoreInternalAuthentication.internalAuthenticateLocalUser extension, without exposing or adding any production auth method. Six test files import the existing canonical RecordScope; one also removes an impossible const expression around DateTime.utc and its dependent widget. No assertions deleted or modified. No test runs, no new branches, no acceptance or registry changes. Verification required. Remaining test compilation errors stay open.

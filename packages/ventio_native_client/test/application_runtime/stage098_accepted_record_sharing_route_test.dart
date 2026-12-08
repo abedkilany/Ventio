@@ -261,7 +261,7 @@ void main() {
       expect(find.text('Local sharing cleanup'), findsNothing);
 
       expect(
-        await store.authenticateLocalUser(
+        await store.internalAuthenticateLocalUser(
           username: _readerUsername,
           password: _readerPassword,
         ),

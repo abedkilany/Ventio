@@ -343,7 +343,7 @@ void main() {
 
     store.signOutLocalOwner();
     expect(
-      await store.authenticateLocalUser(
+      await store.internalAuthenticateLocalUser(
         username: 'stage093-schedule-reader',
         password: 'Stage093-schedule-reader-2026!',
       ),
@@ -369,7 +369,7 @@ void main() {
       permission: 'platform.records.read',
     );
     store.signOutLocalOwner();
-    await store.authenticateLocalUser(
+    await store.internalAuthenticateLocalUser(
       username: 'stage093-schedule-reader',
       password: 'Stage093-schedule-reader-2026!',
     );

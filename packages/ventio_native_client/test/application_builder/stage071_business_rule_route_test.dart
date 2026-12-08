@@ -219,7 +219,7 @@ void main() {
       final entry = find.byKey(const ValueKey('s071-open-runner'));
       await _waitFor(tester, entry);
       fixture.store.signOutLocalOwner();
-      final member = await fixture.store.authenticateLocalUser(
+      final member = await fixture.store.internalAuthenticateLocalUser(
         username: 's071_rule_route_member',
         password: 'S071-rule-route-member-password',
       );

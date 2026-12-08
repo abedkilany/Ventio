@@ -190,7 +190,7 @@ void main() {
     );
     store.signOutLocalOwner();
     expect(
-      await store.authenticateLocalUser(
+      await store.internalAuthenticateLocalUser(
         username: 'stage097-member',
         password: 'S097-member-password-2026!',
       ),
@@ -204,7 +204,7 @@ void main() {
     expect(firstInbox.single.message, isNot(contains('private comment body')));
 
     store.signOutLocalOwner();
-    expect(await store.authenticateLocalUser(
+    expect(await store.internalAuthenticateLocalUser(
       username: 'stage097-no-record-access',
       password: 'S097-no-access-password-2026!',
     ), isNotNull);
@@ -218,7 +218,7 @@ void main() {
     await store.close();
     await open();
     expect(
-      await store.authenticateLocalUser(
+      await store.internalAuthenticateLocalUser(
         username: 'stage097-member',
         password: 'S097-member-password-2026!',
       ),
@@ -242,7 +242,7 @@ void main() {
       mentionRecipientUserIds: {member.userId},
     );
     store.signOutLocalOwner();
-    await store.authenticateLocalUser(
+    await store.internalAuthenticateLocalUser(
       username: 'stage097-member',
       password: 'S097-member-password-2026!',
     );
@@ -262,7 +262,7 @@ void main() {
       commentId: comment.commentId,
     );
     store.signOutLocalOwner();
-    await store.authenticateLocalUser(
+    await store.internalAuthenticateLocalUser(
       username: 'stage097-member',
       password: 'S097-member-password-2026!',
     );
@@ -283,7 +283,7 @@ void main() {
       mentionRecipientUserIds: {member.userId},
     );
     store.signOutLocalOwner();
-    await store.authenticateLocalUser(
+    await store.internalAuthenticateLocalUser(
       username: 'stage097-member',
       password: 'S097-member-password-2026!',
     );
@@ -303,7 +303,7 @@ void main() {
       permission: 'platform.records.read',
     );
     store.signOutLocalOwner();
-    await store.authenticateLocalUser(
+    await store.internalAuthenticateLocalUser(
       username: 'stage097-member',
       password: 'S097-member-password-2026!',
     );
@@ -480,7 +480,7 @@ void main() {
     );
 
     store.signOutLocalOwner();
-    expect(await store.authenticateLocalUser(
+    expect(await store.internalAuthenticateLocalUser(
       username: 'stage097-readd-member',
       password: 'S097-readd-member-password-2026!',
     ), isNotNull);
@@ -512,7 +512,7 @@ void main() {
       mentionRecipientUserIds: const {},
     );
     store.signOutLocalOwner();
-    expect(await store.authenticateLocalUser(
+    expect(await store.internalAuthenticateLocalUser(
       username: 'stage097-readd-member',
       password: 'S097-readd-member-password-2026!',
     ), isNotNull);
@@ -552,7 +552,7 @@ void main() {
       mentionRecipientUserIds: {member.userId},
     );
     store.signOutLocalOwner();
-    expect(await store.authenticateLocalUser(
+    expect(await store.internalAuthenticateLocalUser(
       username: 'stage097-readd-member',
       password: 'S097-readd-member-password-2026!',
     ), isNotNull);

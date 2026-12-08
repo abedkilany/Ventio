@@ -186,7 +186,7 @@ void main() {
     );
 
     store.signOutLocalOwner();
-    await store.authenticateLocalUser(
+    await store.internalAuthenticateLocalUser(
       username: 'sharing-enumerator',
       password: memberPassword,
     );
@@ -316,7 +316,7 @@ void main() {
 
     store.signOutLocalOwner();
     expect(
-      await store.authenticateLocalUser(
+      await store.internalAuthenticateLocalUser(
         username: 'sharing-reader',
         password: memberPassword,
       ),
@@ -405,7 +405,7 @@ void main() {
       effect: LocalPermissionEffect.allow,
     );
     store.signOutLocalOwner();
-    await store.authenticateLocalUser(
+    await store.internalAuthenticateLocalUser(
       username: 'sharing-reader',
       password: memberPassword,
     );
@@ -477,7 +477,7 @@ void main() {
     );
 
     store.signOutLocalOwner();
-    await store.authenticateLocalUser(
+    await store.internalAuthenticateLocalUser(
       username: 'sharing-manager-attempt',
       password: memberPassword,
     );
@@ -553,7 +553,7 @@ void main() {
     );
 
     store.signOutLocalOwner();
-    await store.authenticateLocalUser(
+    await store.internalAuthenticateLocalUser(
       username: 'sharing-expiry-reader',
       password: memberPassword,
     );
@@ -712,7 +712,7 @@ void main() {
     );
 
     store.signOutLocalOwner();
-    await store.authenticateLocalUser(
+    await store.internalAuthenticateLocalUser(
       username: 'sharing-write-recipient',
       password: memberPassword,
     );
@@ -823,7 +823,7 @@ void main() {
     );
 
     store.signOutLocalOwner();
-    await store.authenticateLocalUser(
+    await store.internalAuthenticateLocalUser(
       username: 'sharing-role-cleanup-reader',
       password: memberPassword,
     );
@@ -878,7 +878,7 @@ void main() {
     expect(await store.recordSharing.listActiveGrants(target), isEmpty);
 
     store.signOutLocalOwner();
-    await store.authenticateLocalUser(
+    await store.internalAuthenticateLocalUser(
       username: 'sharing-role-cleanup-reader',
       password: memberPassword,
     );
@@ -953,7 +953,7 @@ void main() {
     );
 
     store.signOutLocalOwner();
-    await store.authenticateLocalUser(
+    await store.internalAuthenticateLocalUser(
       username: 'sharing-cleanup-non-owner',
       password: memberPassword,
     );

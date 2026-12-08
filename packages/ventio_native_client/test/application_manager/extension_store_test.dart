@@ -3328,7 +3328,7 @@ void main() {
 
     store.signOutLocalOwner();
     expect(
-      await store.authenticateLocalUser(
+      await store.internalAuthenticateLocalUser(
         username: 'share-member',
         password: memberPassword,
       ),
@@ -3388,7 +3388,7 @@ void main() {
     );
     await store.revokeLocalRole(userId: member.userId, roleId: role.roleId);
     store.signOutLocalOwner();
-    await store.authenticateLocalUser(
+    await store.internalAuthenticateLocalUser(
       username: 'share-member',
       password: memberPassword,
     );
@@ -3440,7 +3440,7 @@ void main() {
       grantId: deniedGrant.grantId,
     );
     store.signOutLocalOwner();
-    await store.authenticateLocalUser(
+    await store.internalAuthenticateLocalUser(
       username: 'share-member',
       password: memberPassword,
     );

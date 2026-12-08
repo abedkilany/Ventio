@@ -208,7 +208,7 @@ Future<_Fixture> _openUpdateDeniedFixture() async {
     enforceLocalIdentity: true,
     singleInstance: false,
   );
-  final memberSession = await memberStore.authenticateLocalUser(
+  final memberSession = await memberStore.internalAuthenticateLocalUser(
     username: 's071_rule_update_denied',
     password: 'S071-update-denied-member-password',
   );
