@@ -1,0 +1,277 @@
+{
+  "aggregate_status": "FAILED",
+  "attempt": 1,
+  "commit": "6a76089dcbd318e84111c7b6bbcbe48f3332d20f",
+  "execution_result": "failure",
+  "expected_jobs": 10,
+  "incomplete_native_jobs": [
+    "native-01",
+    "native-02",
+    "native-03",
+    "native-04",
+    "native-05",
+    "native-06",
+    "native-07",
+    "native-08"
+  ],
+  "jobs": [
+    {
+      "commands": [
+        {
+          "failed": 1,
+          "id": "native-tests",
+          "passed": 0,
+          "seconds": 1.555,
+          "skipped": 0,
+          "status": "FAILED",
+          "total": 1
+        }
+      ],
+      "finished_at": "2026-12-08T21:36:29.0684418+00:00",
+      "id": "native-01",
+      "operation": "native-shard",
+      "seconds": 12.636,
+      "started_at": "2026-12-08T21:36:16.4321959+00:00",
+      "status": "FAILED"
+    },
+    {
+      "commands": [
+        {
+          "failed": 1,
+          "id": "native-tests",
+          "passed": 0,
+          "seconds": 16.621,
+          "skipped": 0,
+          "status": "FAILED",
+          "total": 1
+        }
+      ],
+      "finished_at": "2026-12-08T21:36:05.2769184+00:00",
+      "id": "native-02",
+      "operation": "native-shard",
+      "seconds": 30.388,
+      "started_at": "2026-12-08T21:35:34.8889034+00:00",
+      "status": "FAILED"
+    },
+    {
+      "commands": [
+        {
+          "failed": 1,
+          "id": "native-tests",
+          "passed": 0,
+          "seconds": 1.332,
+          "skipped": 0,
+          "status": "FAILED",
+          "total": 1
+        }
+      ],
+      "finished_at": "2026-12-08T21:35:40.1562790+00:00",
+      "id": "native-03",
+      "operation": "native-shard",
+      "seconds": 7.773,
+      "started_at": "2026-12-08T21:35:32.3833181+00:00",
+      "status": "FAILED"
+    },
+    {
+      "commands": [
+        {
+          "failed": 1,
+          "id": "native-tests",
+          "passed": 0,
+          "seconds": 2.606,
+          "skipped": 0,
+          "status": "FAILED",
+          "total": 1
+        }
+      ],
+      "finished_at": "2026-12-08T21:36:12.6983008+00:00",
+      "id": "native-04",
+      "operation": "native-shard",
+      "seconds": 10.167,
+      "started_at": "2026-12-08T21:36:02.5308990+00:00",
+      "status": "FAILED"
+    },
+    {
+      "commands": [
+        {
+          "failed": 1,
+          "id": "native-tests",
+          "passed": 0,
+          "seconds": 1.505,
+          "skipped": 0,
+          "status": "FAILED",
+          "total": 1
+        }
+      ],
+      "finished_at": "2026-12-08T21:35:30.7513282+00:00",
+      "id": "native-05",
+      "operation": "native-shard",
+      "seconds": 7.668,
+      "started_at": "2026-12-08T21:35:23.0833220+00:00",
+      "status": "FAILED"
+    },
+    {
+      "commands": [
+        {
+          "failed": 1,
+          "id": "native-tests",
+          "passed": 0,
+          "seconds": 1.648,
+          "skipped": 0,
+          "status": "FAILED",
+          "total": 1
+        }
+      ],
+      "finished_at": "2026-12-08T21:36:18.0013614+00:00",
+      "id": "native-06",
+      "operation": "native-shard",
+      "seconds": 12.713,
+      "started_at": "2026-12-08T21:36:05.2884505+00:00",
+      "status": "FAILED"
+    },
+    {
+      "commands": [
+        {
+          "failed": 1,
+          "id": "native-tests",
+          "passed": 0,
+          "seconds": 1.61,
+          "skipped": 0,
+          "status": "FAILED",
+          "total": 1
+        }
+      ],
+      "finished_at": "2026-12-08T21:36:09.7661898+00:00",
+      "id": "native-07",
+      "operation": "native-shard",
+      "seconds": 10.224,
+      "started_at": "2026-12-08T21:35:59.5424601+00:00",
+      "status": "FAILED"
+    },
+    {
+      "commands": [
+        {
+          "failed": 1,
+          "id": "native-tests",
+          "passed": 0,
+          "seconds": 1.663,
+          "skipped": 0,
+          "status": "FAILED",
+          "total": 1
+        }
+      ],
+      "finished_at": "2026-12-08T21:35:50.6630873+00:00",
+      "id": "native-08",
+      "operation": "native-shard",
+      "seconds": 13.519,
+      "started_at": "2026-12-08T21:35:37.1441528+00:00",
+      "status": "FAILED"
+    },
+    {
+      "commands": [
+        {
+          "failed": null,
+          "id": "native-format",
+          "passed": null,
+          "seconds": 5.125,
+          "skipped": null,
+          "status": "FAILED",
+          "total": null
+        },
+        {
+          "failed": null,
+          "id": "native-analyze",
+          "passed": null,
+          "seconds": 26.141,
+          "skipped": null,
+          "status": "FAILED",
+          "total": null
+        },
+        {
+          "failed": null,
+          "id": "core-format",
+          "passed": null,
+          "seconds": 0.368,
+          "skipped": null,
+          "status": "FAILED",
+          "total": null
+        },
+        {
+          "failed": 0,
+          "id": "core-contracts",
+          "passed": 91,
+          "seconds": 3.577,
+          "skipped": 0,
+          "status": "PASS",
+          "total": 91
+        },
+        {
+          "failed": 0,
+          "id": "core-wave2-contracts",
+          "passed": 31,
+          "seconds": 1.674,
+          "skipped": 0,
+          "status": "PASS",
+          "total": 31
+        },
+        {
+          "failed": 0,
+          "id": "core-s034-contracts",
+          "passed": 8,
+          "seconds": 1.594,
+          "skipped": 0,
+          "status": "PASS",
+          "total": 8
+        }
+      ],
+      "finished_at": "2026-12-08T21:36:24.8893474+00:00",
+      "id": "core-quality",
+      "operation": "core-quality",
+      "seconds": 49.055,
+      "started_at": "2026-12-08T21:35:35.8339522+00:00",
+      "status": "FAILED"
+    },
+    {
+      "commands": [
+        {
+          "failed": 0,
+          "id": "windows-sqlite-integration",
+          "passed": 1,
+          "seconds": 71.56,
+          "skipped": 0,
+          "status": "PASS",
+          "total": 1
+        },
+        {
+          "failed": 0,
+          "id": "windows-builder-integration",
+          "passed": 1,
+          "seconds": 77.656,
+          "skipped": 0,
+          "status": "PASS",
+          "total": 1
+        }
+      ],
+      "finished_at": "2026-12-08T21:38:03.3401808+00:00",
+      "id": "windows-integrations",
+      "operation": "windows-integrations",
+      "seconds": 155.782,
+      "started_at": "2026-12-08T21:35:27.5577969+00:00",
+      "status": "PASS"
+    }
+  ],
+  "missing_jobs": [],
+  "native_cases": [],
+  "native_complete": false,
+  "run_id": 48166531285,
+  "schema": 1,
+  "scope": "full-regression",
+  "source": "https://github.com/abedkilany/Ventio/actions/runs/48166531285",
+  "source_run": null,
+  "toolchain": {
+    "dart": "3.12.1",
+    "flutter": "3.44.1",
+    "os": "Windows"
+  },
+  "wave_id": null
+}
