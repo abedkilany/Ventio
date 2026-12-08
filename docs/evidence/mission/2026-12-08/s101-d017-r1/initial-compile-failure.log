@@ -1,0 +1,52 @@
+S101 comparison failed: S101 cache-off test exited 1
+--- cache off ---
+00:00 +0: loading /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart
+test/records/s101_query_global_search_benchmark_test.dart:241:43: Error: Undefined name 'identityDigest'.
+    'result_identity_fingerprint_sha256': identityDigest,
+                                          ^^^^^^^^^^^^^^
+test/records/s101_query_global_search_benchmark_test.dart:184:70: Error: Method 'sort' cannot be called on 'List<String>?' because it is potentially null.
+ - 'List' is from 'dart:core'.
+Try calling using ?. instead.
+                  'readableFields': record.readableFields?.toList()..sort(),
+                                                                     ^^^^
+test/records/s101_query_global_search_benchmark_test.dart:185:70: Error: Method 'sort' cannot be called on 'List<String>?' because it is potentially null.
+ - 'List' is from 'dart:core'.
+Try calling using ?. instead.
+                  'writableFields': record.writableFields?.toList()..sort(),
+                                                                     ^^^^
+test/records/s101_query_global_search_benchmark_test.dart:186:72: Error: Method 'sort' cannot be called on 'List<String>?' because it is potentially null.
+ - 'List' is from 'dart:core'.
+Try calling using ?. instead.
+                  'creatableFields': record.creatableFields?.toList()..sort(),
+                                                                       ^^^^
+test/records/s101_query_global_search_benchmark_test.dart:532:19: Error: Undefined name 'fieldPermissions'.
+            await fieldPermissions.setPolicy(
+                  ^^^^^^^^^^^^^^^^
+00:00 +0 -1: loading /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart [E]
+  Failed to load "/workspace/work/ventio-d017-manager/packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart":
+  Compilation failed for testPath=/workspace/work/ventio-d017-manager/packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart: test/records/s101_query_global_search_benchmark_test.dart:241:43: Error: Undefined name 'identityDigest'.
+      'result_identity_fingerprint_sha256': identityDigest,
+                                            ^^^^^^^^^^^^^^
+  test/records/s101_query_global_search_benchmark_test.dart:184:70: Error: Method 'sort' cannot be called on 'List<String>?' because it is potentially null.
+   - 'List' is from 'dart:core'.
+  Try calling using ?. instead.
+                    'readableFields': record.readableFields?.toList()..sort(),
+                                                                       ^^^^
+  test/records/s101_query_global_search_benchmark_test.dart:185:70: Error: Method 'sort' cannot be called on 'List<String>?' because it is potentially null.
+   - 'List' is from 'dart:core'.
+  Try calling using ?. instead.
+                    'writableFields': record.writableFields?.toList()..sort(),
+                                                                       ^^^^
+  test/records/s101_query_global_search_benchmark_test.dart:186:72: Error: Method 'sort' cannot be called on 'List<String>?' because it is potentially null.
+   - 'List' is from 'dart:core'.
+  Try calling using ?. instead.
+                    'creatableFields': record.creatableFields?.toList()..sort(),
+                                                                         ^^^^
+  test/records/s101_query_global_search_benchmark_test.dart:532:19: Error: Undefined name 'fieldPermissions'.
+              await fieldPermissions.setPolicy(
+                    ^^^^^^^^^^^^^^^^
+  .
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart: loading /workspace/work/ventio-d017-manager/packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart

@@ -26,6 +26,7 @@ void main() {
     expect(cache.hasWorkspaceOwner('retained'), isTrue);
     cache.dispose();
     expect(cache.disposed, isTrue);
+    expect(cache.stats.disposals, 1);
     expect(cache.hasWorkspaceOwner('retained'), isFalse);
     expect(cache.workspaceOwner('retained'), isNull);
     cache.cacheWorkspaceOwner('after-dispose', 'owner');

@@ -40,7 +40,7 @@ Map<String, Object?> _assetType() => {
   'moduleId': _moduleId,
   'schemaVersion': 1,
   'kind': 'operational',
-  'operations': ['read', 'create'],
+  'operations': ['read', 'create', 'update', 'delete'],
   'fields': [
     _field('name'),
     _field('visibility'),
@@ -64,6 +64,8 @@ Map<String, Object?> _assetType() => {
   'permissions': {
     'read': 'extension.com_example_s101_permission_profile.asset.read',
     'create': 'extension.com_example_s101_permission_profile.asset.create',
+    'update': 'extension.com_example_s101_permission_profile.asset.update',
+    'delete': 'extension.com_example_s101_permission_profile.asset.delete',
   },
   'ui': {
     'listColumns': ['name'],
@@ -132,6 +134,7 @@ void main() {
               'admissions': stats.admissions,
               'admission_bypasses': stats.admissionBypasses,
               'evictions': stats.evictions,
+              'disposals': stats.disposals,
               'peak_estimated_bytes': stats.peakEstimatedBytes,
             })
           : null,
@@ -201,6 +204,8 @@ void main() {
       for (final permission in [
         'platform.records.read',
         'platform.extensions.read',
+        'platform.records.update',
+        'platform.records.delete',
       ]) {
         await store.setLocalRolePermission(
           roleId: role.roleId,
@@ -342,6 +347,7 @@ void main() {
                 'admissions': stats.admissions,
                 'admission_bypasses': stats.admissionBypasses,
                 'evictions': stats.evictions,
+                'disposals': stats.disposals,
                 'peak_estimated_bytes': stats.peakEstimatedBytes,
               })
             : null,
@@ -421,6 +427,7 @@ void main() {
           'admissions',
           'admission_bypasses',
           'evictions',
+          'disposals',
         ])
           key: observedCacheStats.fold<int>(
             0,
@@ -671,6 +678,7 @@ void main() {
                 'admissions': stats.admissions,
                 'admission_bypasses': stats.admissionBypasses,
                 'evictions': stats.evictions,
+                'disposals': stats.disposals,
                 'peak_estimated_bytes': stats.peakEstimatedBytes,
               })
             : null,

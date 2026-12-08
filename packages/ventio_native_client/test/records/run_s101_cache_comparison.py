@@ -111,6 +111,8 @@ def main() -> int:
         raise RuntimeError("Cache-off unexpectedly emitted cache statistics")
     if on.get("cache_counters", {}).get("hits", 0) <= 0:
         raise RuntimeError("Cache-on workload recorded no cache hits")
+    if on.get("cache_counters", {}).get("disposals") != on.get("cache_counters", {}).get("query_count"):
+        raise RuntimeError("Cache-on workload did not dispose one transaction cache per observed query")
     for key in (
         "allowedRows",
         "authorizationEquivalenceSignatures",
@@ -126,6 +128,8 @@ def main() -> int:
         raise RuntimeError("Permission profile repeated query results were unstable")
     if permission_on.get("cacheCounters", {}).get("hits", 0) <= 0:
         raise RuntimeError("Permission profile cache-on workload recorded no hits")
+    if permission_on.get("cacheCounters", {}).get("disposals") != permission_on.get("cacheCounters", {}).get("query_count"):
+        raise RuntimeError("Permission profile did not dispose one transaction cache per observed query")
     comparison = {
         "cache_off": off,
         "cache_on": on,

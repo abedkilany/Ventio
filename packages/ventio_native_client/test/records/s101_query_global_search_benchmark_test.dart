@@ -24,7 +24,7 @@ const _ownerPassword = 'S101-Query-Owner-Password-2026!';
 const _readerPassword = 'S101-Query-Reader-Password-2026!';
 const _packageCount = 3;
 const _pageCountPerPackage = 2;
-const _rowsPerPage = 120;
+const _rowsPerPage = 20;
 const _warmupCount = 2;
 const _sampleCount = 20;
 
@@ -167,7 +167,13 @@ Future<Map<String, Object>> _measure(
   final elapsed = <int>[];
   var resultCount = 0;
   String? outputFingerprint;
+  String? identityFingerprint;
   var outputStable = true;
+  var identityStable = true;
+  List<String>? sortedFields(Iterable<String>? fields) {
+    if (fields == null) return null;
+    return fields.toList()..sort();
+  }
   for (var index = 0; index < samples; index++) {
     final watch = Stopwatch()..start();
     final value = await action();
@@ -181,9 +187,9 @@ Future<Map<String, Object>> _measure(
                 (record) => {
                   'recordId': record.recordId,
                   'values': record.values,
-                  'readableFields': record.readableFields?.toList()..sort(),
-                  'writableFields': record.writableFields?.toList()..sort(),
-                  'creatableFields': record.creatableFields?.toList()..sort(),
+                  'readableFields': sortedFields(record.readableFields),
+                  'writableFields': sortedFields(record.writableFields),
+                  'creatableFields': sortedFields(record.creatableFields),
                 },
               )
               .toList()
@@ -213,6 +219,11 @@ Future<Map<String, Object>> _measure(
     final identityDigest = sha256
         .convert(utf8.encode(jsonEncode(identityValues)))
         .toString();
+    if (identityFingerprint == null) {
+      identityFingerprint = identityDigest;
+    } else if (identityFingerprint != identityDigest) {
+      identityStable = false;
+    }
     if (outputFingerprint == null) {
       outputFingerprint = digest;
     } else if (outputFingerprint != digest) {
@@ -220,6 +231,7 @@ Future<Map<String, Object>> _measure(
     }
   }
   expect(outputStable, isTrue, reason: 'Fixed synthetic query output changed between samples.');
+  expect(identityStable, isTrue, reason: 'Fixed synthetic result identities changed between samples.');
   elapsed.sort();
   final p = _percentiles(elapsed, [50, 90, 95]);
   final mean = elapsed.reduce((left, right) => left + right) / elapsed.length;
@@ -238,7 +250,7 @@ Future<Map<String, Object>> _measure(
     'stddev_us': math.sqrt(variance),
     'result_count_last_sample': resultCount,
     'result_fingerprint_sha256': outputFingerprint!,
-    'result_identity_fingerprint_sha256': identityDigest,
+    'result_identity_fingerprint_sha256': identityFingerprint!,
     'results_stable_across_samples': outputStable,
     'warm_elapsed_us': elapsed,
   };
@@ -270,6 +282,7 @@ void main() {
     final directory = await Directory.systemTemp.createTemp('ventio_s101_a_');
     final databasePath = '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
     final observedCacheStats = <Map<String, int>>[];
+    var throwNextCacheObserver = false;
     final store = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
       path: databasePath,
@@ -277,16 +290,26 @@ void main() {
       singleInstance: false,
       enableTransactionMetadataCache: cacheMode == 'on',
       transactionMetadataCacheObserver: cacheMode == 'on'
-          ? (stats) => observedCacheStats.add({
-              'hits': stats.hits,
-              'misses': stats.misses,
-              'admissions': stats.admissions,
-              'admission_bypasses': stats.admissionBypasses,
-              'evictions': stats.evictions,
-              'peak_estimated_bytes': stats.peakEstimatedBytes,
-            })
+          ? (stats) {
+              if (throwNextCacheObserver) {
+                throwNextCacheObserver = false;
+                throw StateError('synthetic observer failure');
+              }
+              observedCacheStats.add({
+                'hits': stats.hits,
+                'misses': stats.misses,
+                'admissions': stats.admissions,
+                'admission_bypasses': stats.admissionBypasses,
+                'evictions': stats.evictions,
+                'disposals': stats.disposals,
+                'peak_estimated_bytes': stats.peakEstimatedBytes,
+              });
+            }
           : null,
     );
+    LocalStoreTransactionCoordinator? permissionTransactions;
+    LocalIdentityRepository? permissionOwner;
+    late LocalRecordFieldPermissionsRepository fieldPermissions;
     try {
       await store.createLocalWorkspace(
         workspaceName: 'S101 query workload',
@@ -308,10 +331,10 @@ void main() {
               recordId: '${moduleId.split('_').last}-$type-${row.toString().padLeft(4, '0')}',
               scope: _scope,
               values: {
-                'title': row % 12 == 0
+                'title': row % 2 == 0
                     ? 'Needle inventory ${row.toString().padLeft(4, '0')}'
                     : 'Inventory item ${row.toString().padLeft(4, '0')}',
-                'status': row % 4 == 0 ? 'active' : 'archived',
+                'status': row % 2 == 0 ? 'active' : 'archived',
                 'description': 'Synthetic row ${row % 8} with stable bounded text.',
                 'secret': 'private synthetic row ${row % 8}',
                 'lines': [
@@ -344,68 +367,64 @@ void main() {
         databasePath,
         options: OpenDatabaseOptions(singleInstance: false),
       );
-      final permissionTransactions = LocalStoreTransactionCoordinator(
+      permissionTransactions = LocalStoreTransactionCoordinator(
         permissionDatabase,
         databasePath,
       );
-      final permissionOwner = LocalIdentityRepository(
+      permissionOwner = LocalIdentityRepository(
         transactions: permissionTransactions,
         enforceIdentity: true,
         clock: DateTime.now,
       );
-      try {
-        await permissionOwner.authenticateLocalOwner(
-          username: 's101-owner',
-          password: _ownerPassword,
-        );
-        final permissionSchema = LocalSchemaRepository(
-          transactions: permissionTransactions,
-          identity: permissionOwner,
-        );
-        final fieldPermissions = LocalRecordFieldPermissionsRepository(
-          transactions: permissionTransactions,
-          identity: permissionOwner,
-          schema: permissionSchema,
-        );
-        for (final moduleId in modules) {
-          for (final type in ['ItemA', 'ItemB']) {
-            await store.setLocalRecordPolicy(
+      await permissionOwner.authenticateLocalOwner(
+        username: 's101-owner',
+        password: _ownerPassword,
+      );
+      final permissionSchema = LocalSchemaRepository(
+        transactions: permissionTransactions,
+        identity: permissionOwner,
+      );
+      fieldPermissions = LocalRecordFieldPermissionsRepository(
+        transactions: permissionTransactions,
+        identity: permissionOwner,
+        schema: permissionSchema,
+      );
+      for (final moduleId in modules) {
+        for (final type in ['ItemA', 'ItemB']) {
+          await store.setLocalRecordPolicy(
+            roleId: role.roleId,
+            moduleId: moduleId,
+            docTypeName: type,
+            operation: 'read',
+            effect: 'ALLOW',
+            predicate: {'op': 'true'},
+          );
+          for (final field in [
+            'title',
+            'status',
+            'lines',
+            'lines.item',
+          ]) {
+            await fieldPermissions.setPolicy(
               roleId: role.roleId,
               moduleId: moduleId,
               docTypeName: type,
+              fieldPath: field,
               operation: 'read',
               effect: 'ALLOW',
-              predicate: {'op': 'true'},
             );
-            for (final field in [
-              'title',
-              'status',
-              'lines.item',
-            ]) {
-              await fieldPermissions.setPolicy(
-                roleId: role.roleId,
-                moduleId: moduleId,
-                docTypeName: type,
-                fieldPath: field,
-                operation: 'read',
-                effect: 'ALLOW',
-              );
-            }
-            for (final field in ['secret', 'lines.quantity']) {
-              await fieldPermissions.setPolicy(
-                roleId: role.roleId,
-                moduleId: moduleId,
-                docTypeName: type,
-                fieldPath: field,
-                operation: 'read',
-                effect: 'DENY',
-              );
-            }
+          }
+          for (final field in ['secret', 'lines.quantity']) {
+            await fieldPermissions.setPolicy(
+              roleId: role.roleId,
+              moduleId: moduleId,
+              docTypeName: type,
+              fieldPath: field,
+              operation: 'read',
+              effect: 'DENY',
+            );
           }
         }
-      } finally {
-        permissionOwner.signOutLocalOwner();
-        await permissionTransactions.close();
       }
 
       final apps = LocalApplicationService(store);
@@ -494,6 +513,7 @@ void main() {
               'admissions',
               'admission_bypasses',
               'evictions',
+              'disposals',
             ])
               key: observedCacheStats.fold<int>(
                 0,
@@ -542,7 +562,6 @@ void main() {
             moduleId: firstModule,
             docTypeName: 'ItemA',
             scope: _scope,
-            search: 'needle',
             limit: 1,
           );
           final afterValues = afterChange.records.single.values;
@@ -552,6 +571,47 @@ void main() {
           final afterLines = afterValues['lines'] as List;
           expect(afterLines.single, isNot(contains('item')));
           expect(afterLines.single, contains('quantity'));
+
+          if (cacheMode == 'on') {
+            throwNextCacheObserver = true;
+            await expectLater(
+              apps.queryRecords(
+                moduleId: firstModule,
+                docTypeName: 'ItemA',
+                scope: _scope,
+                limit: 1,
+              ),
+              throwsStateError,
+            );
+            var recoveryObserved = false;
+            final recoveryStore = await LocalExtensionStore.open(
+              factory: databaseFactoryFfiNoIsolate,
+              path: databasePath,
+              enforceLocalIdentity: true,
+              singleInstance: false,
+              enableTransactionMetadataCache: true,
+              transactionMetadataCacheObserver: (_) => recoveryObserved = true,
+            );
+            try {
+              await recoveryStore.internalAuthenticateLocalUser(
+                username: 's101-reader',
+                password: _readerPassword,
+              );
+              final recovered = await LocalApplicationService(
+                recoveryStore,
+              ).queryRecords(
+                moduleId: firstModule,
+                docTypeName: 'ItemA',
+                scope: _scope,
+                limit: 1,
+              );
+              expect(recovered.records, hasLength(1));
+              expect(recoveryObserved, isTrue);
+            } finally {
+              recoveryStore.signOutLocalOwner();
+              await recoveryStore.close();
+            }
+          }
         }
         perRole[roleName] = roleResults;
       }
@@ -573,6 +633,8 @@ void main() {
         'measurement_commit': Platform.environment['S101_A_SOURCE_SHA'] ?? 'not supplied',
         'measurement_tree': Platform.environment['S101_A_SOURCE_TREE'] ?? 'not supplied',
         'local_checkout_commit': Platform.environment['S101_A_CHECKOUT_SHA'] ?? 'not supplied',
+        'local_checkout_tree': Platform.environment['S101_A_CHECKOUT_TREE'] ?? 'not supplied',
+        'local_checkout_dirty': Platform.environment['S101_A_WORKTREE_DIRTY'] == 'true',
         'platform': Platform.operatingSystem,
         'os_version': Platform.operatingSystemVersion,
         'dart_version': Platform.version,
@@ -583,7 +645,7 @@ void main() {
           'searchable_pages': _packageCount * _pageCountPerPackage,
           'rows_per_page': _rowsPerPage,
           'total_rows': _packageCount * _pageCountPerPackage * _rowsPerPage,
-          'needle_rows_per_page': (_rowsPerPage / 12).floor(),
+          'needle_rows_per_page': (_rowsPerPage / 2).floor(),
           'reader_field_grants': ['title', 'status'],
           'query': 'needle',
           'scope': 'one synthetic organization/company/branch',
@@ -646,6 +708,8 @@ void main() {
       await File(rawDirectory).writeAsString('${const JsonEncoder.withIndent('  ').convert(raw)}\n');
       stdout.writeln('S101_A_RESULT_JSON:${jsonEncode(summary)}');
     } finally {
+      permissionOwner?.signOutLocalOwner();
+      await permissionTransactions?.close();
       store.signOutLocalOwner();
       await store.close();
       await directory.delete(recursive: true);

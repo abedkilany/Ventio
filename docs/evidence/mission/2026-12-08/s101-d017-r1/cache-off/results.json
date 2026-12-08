@@ -1,0 +1,177 @@
+{
+  "benchmark": "S101-A authorized SQLite query and global search",
+  "transaction_metadata_cache": "off",
+  "cache_counters": {
+    "query_count": 0,
+    "hits": 0,
+    "misses": 0,
+    "admissions": 0,
+    "admission_bypasses": 0,
+    "evictions": 0,
+    "disposals": 0,
+    "peak_estimated_bytes": 0
+  },
+  "prior_baseline_sha": "259c6d17c95e01a74ff1e9ff011628edd5c4f0c5",
+  "compile_repair_commit": "cc9f2fa79e8b2b73ed5cd62c11b8a97537e9738e",
+  "measurement_commit": "f884a2c6",
+  "measurement_tree": "87c884f0b8adf7f684cea02ce0849987c8ba89fc",
+  "local_checkout_commit": "8ef1873e4ed3dee5b8f179a21f5c7178f274f988",
+  "local_checkout_tree": "0776607f4d4372e491b7988a57f8340092ba1a07",
+  "local_checkout_dirty": true,
+  "platform": "linux",
+  "os_version": "Linux 6.18.64 #1 SMP Fri Nov 20 00:21:14 UTC 2026",
+  "dart_version": "3.14.2 (stable) (Tue Dec 1 00:07:37 2026 -0800) on \"linux_x64\"",
+  "flutter_version": "Flutter 3.50.2; Dart 3.14.2",
+  "processor_count": 5,
+  "dataset": {
+    "installed_packages": 3,
+    "searchable_pages": 6,
+    "rows_per_page": 20,
+    "total_rows": 120,
+    "needle_rows_per_page": 10,
+    "reader_field_grants": [
+      "title",
+      "status"
+    ],
+    "query": "needle",
+    "scope": "one synthetic organization/company/branch"
+  },
+  "repetitions": {
+    "warmup": 2,
+    "measured": 20
+  },
+  "results": {
+    "owner": {
+      "listRecords_search_filter_sort_page": {
+        "first_call_us": 218614,
+        "warmup_count": 2,
+        "sample_count": 20,
+        "median_us": 183103,
+        "p90_us": 201423,
+        "p95_us": 204623,
+        "min_us": 165373,
+        "max_us": 204623,
+        "stddev_us": 9809.038163856841,
+        "result_count_last_sample": 6,
+        "result_fingerprint_sha256": "540e791a047ac3afdc230feddc1e37e86a51550c71377226632a0bd0525e37a9",
+        "result_identity_fingerprint_sha256": "8966c3aedd375044637e54e54fce5eb1304cf1803a4a2450c2be7dae7094f10f",
+        "results_stable_across_samples": true
+      },
+      "queryRecords_search_only": {
+        "first_call_us": 294402,
+        "warmup_count": 2,
+        "sample_count": 20,
+        "median_us": 191549,
+        "p90_us": 228661,
+        "p95_us": 386548,
+        "min_us": 171070,
+        "max_us": 386548,
+        "stddev_us": 45849.03811147514,
+        "result_count_last_sample": 6,
+        "result_fingerprint_sha256": "540e791a047ac3afdc230feddc1e37e86a51550c71377226632a0bd0525e37a9",
+        "result_identity_fingerprint_sha256": "8966c3aedd375044637e54e54fce5eb1304cf1803a4a2450c2be7dae7094f10f",
+        "results_stable_across_samples": true
+      },
+      "queryRecords_search_filter_sort_page": {
+        "first_call_us": 180799,
+        "warmup_count": 2,
+        "sample_count": 20,
+        "median_us": 183229,
+        "p90_us": 196401,
+        "p95_us": 275206,
+        "min_us": 172500,
+        "max_us": 275206,
+        "stddev_us": 21310.19102090594,
+        "result_count_last_sample": 6,
+        "result_fingerprint_sha256": "540e791a047ac3afdc230feddc1e37e86a51550c71377226632a0bd0525e37a9",
+        "result_identity_fingerprint_sha256": "8966c3aedd375044637e54e54fce5eb1304cf1803a4a2450c2be7dae7094f10f",
+        "results_stable_across_samples": true
+      },
+      "globalSearch_6_pages": {
+        "first_call_us": 997655,
+        "warmup_count": 2,
+        "sample_count": 20,
+        "median_us": 1051574,
+        "p90_us": 1137703,
+        "p95_us": 1195045,
+        "min_us": 973905,
+        "max_us": 1195045,
+        "stddev_us": 59024.185607342355,
+        "result_count_last_sample": 50,
+        "result_fingerprint_sha256": "4e12969f699b596659b5a9a6cbe48859806e0a1049354a8152400cc3e5162add",
+        "result_identity_fingerprint_sha256": "e41ff21a5f8d7c4981b09bff2a05248b85969ddae8ebfa7237839d667defb6ea",
+        "results_stable_across_samples": true
+      }
+    },
+    "reader": {
+      "listRecords_search_filter_sort_page": {
+        "first_call_us": 373301,
+        "warmup_count": 2,
+        "sample_count": 20,
+        "median_us": 283106,
+        "p90_us": 388585,
+        "p95_us": 530147,
+        "min_us": 244494,
+        "max_us": 530147,
+        "stddev_us": 65753.87141917957,
+        "result_count_last_sample": 6,
+        "result_fingerprint_sha256": "b6a61fcd922ba176712b1ab02f2f0bb7a0a931aa67184c59cd8d4694e1b0e989",
+        "result_identity_fingerprint_sha256": "8966c3aedd375044637e54e54fce5eb1304cf1803a4a2450c2be7dae7094f10f",
+        "results_stable_across_samples": true
+      },
+      "queryRecords_search_only": {
+        "first_call_us": 297720,
+        "warmup_count": 2,
+        "sample_count": 20,
+        "median_us": 258044,
+        "p90_us": 356189,
+        "p95_us": 401605,
+        "min_us": 244729,
+        "max_us": 401605,
+        "stddev_us": 39802.4405870733,
+        "result_count_last_sample": 6,
+        "result_fingerprint_sha256": "b6a61fcd922ba176712b1ab02f2f0bb7a0a931aa67184c59cd8d4694e1b0e989",
+        "result_identity_fingerprint_sha256": "8966c3aedd375044637e54e54fce5eb1304cf1803a4a2450c2be7dae7094f10f",
+        "results_stable_across_samples": true
+      },
+      "queryRecords_search_filter_sort_page": {
+        "first_call_us": 272487,
+        "warmup_count": 2,
+        "sample_count": 20,
+        "median_us": 270693,
+        "p90_us": 366416,
+        "p95_us": 412606,
+        "min_us": 250412,
+        "max_us": 412606,
+        "stddev_us": 45846.948254464005,
+        "result_count_last_sample": 6,
+        "result_fingerprint_sha256": "b6a61fcd922ba176712b1ab02f2f0bb7a0a931aa67184c59cd8d4694e1b0e989",
+        "result_identity_fingerprint_sha256": "8966c3aedd375044637e54e54fce5eb1304cf1803a4a2450c2be7dae7094f10f",
+        "results_stable_across_samples": true
+      },
+      "globalSearch_6_pages": {
+        "first_call_us": 1752282,
+        "warmup_count": 2,
+        "sample_count": 20,
+        "median_us": 1488492,
+        "p90_us": 1656060,
+        "p95_us": 1721523,
+        "min_us": 1367154,
+        "max_us": 1721523,
+        "stddev_us": 99490.12223663212,
+        "result_count_last_sample": 50,
+        "result_fingerprint_sha256": "4e12969f699b596659b5a9a6cbe48859806e0a1049354a8152400cc3e5162add",
+        "result_identity_fingerprint_sha256": "e41ff21a5f8d7c4981b09bff2a05248b85969ddae8ebfa7237839d667defb6ea",
+        "results_stable_across_samples": true
+      }
+    }
+  },
+  "command": "flutter test --no-pub --reporter expanded --timeout 10m test/records/s101_query_global_search_benchmark_test.dart",
+  "limitations": [
+    "End-to-end elapsed time only; no internal phase hooks were added.",
+    "The first call follows fixture creation and is not a process/OS cold start.",
+    "The local FFI SQLite executor is not a native mobile-device profile.",
+    "Single synthetic workspace and fixed data shape; no customer data."
+  ],
+  "targeted_test_outcome": "PASS"
+}

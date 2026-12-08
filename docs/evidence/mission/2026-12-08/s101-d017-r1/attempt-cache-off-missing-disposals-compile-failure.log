@@ -1,0 +1,18 @@
+00:00 +0: loading /workspace/work/ventio-d017-b/packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart
+test/records/s101_query_global_search_benchmark_test.dart:304:36: Error: The getter 'disposals' isn't defined for the type 'LocalRecordFieldMetadataCacheStats'.
+ - 'LocalRecordFieldMetadataCacheStats' is from 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart' ('lib/src/records/local_record_field_permissions_repository.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'disposals'.
+                'disposals': stats.disposals,
+                                   ^^^^^^^^^
+00:00 +0 -1: loading /workspace/work/ventio-d017-b/packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart [E]
+  Failed to load "/workspace/work/ventio-d017-b/packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart":
+  Compilation failed for testPath=/workspace/work/ventio-d017-b/packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart: test/records/s101_query_global_search_benchmark_test.dart:304:36: Error: The getter 'disposals' isn't defined for the type 'LocalRecordFieldMetadataCacheStats'.
+   - 'LocalRecordFieldMetadataCacheStats' is from 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart' ('lib/src/records/local_record_field_permissions_repository.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'disposals'.
+                  'disposals': stats.disposals,
+                                     ^^^^^^^^^
+  .
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  /workspace/work/ventio-d017-b/packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart: loading /workspace/work/ventio-d017-b/packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart

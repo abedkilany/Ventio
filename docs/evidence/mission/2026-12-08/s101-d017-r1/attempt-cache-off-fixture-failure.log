@@ -1,0 +1,13 @@
+00:00 +0: loading /workspace/work/ventio-d017-b/packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: S101-A profile authorized SQLite query and global search paths
+08:37 +0 -1: S101-A profile authorized SQLite query and global search paths [E]
+  Bad state: No element
+  dart:core                                                         _Array.single
+  test/records/s101_query_global_search_benchmark_test.dart 566:51  main.<fn>
+  
+08:37 +0 -1: (tearDownAll)
+08:37 +0 -1: Some tests failed.
+
+Failing tests:
+  /workspace/work/ventio-d017-b/packages/ventio_native_client/test/records/s101_query_global_search_benchmark_test.dart: S101-A profile authorized SQLite query and global search paths
