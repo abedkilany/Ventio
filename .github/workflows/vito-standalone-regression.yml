@@ -173,6 +173,213 @@ jobs:
           retention-days: 30
 
 
+  additional-local-tests:
+    if: ${{ inputs.mode == 'full-regression' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [core-stage-scripts, windows-local-integrations]
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      VITO_EXTRA_LANE: ${{ matrix.lane }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Require explicit product test authorization
+        env:
+          AUTHORIZATION: ${{ inputs.authorization }}
+        run: |
+          if ($env:AUTHORIZATION -cne 'AUTHORIZE_PRODUCT_TESTS') { throw 'Product execution not authorized' }
+      - name: Prepare evidence inventory
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP "vito-extra-$env:VITO_EXTRA_LANE"
+          New-Item -ItemType Directory -Path $root | Out-Null
+          "VITO_EXTRA_EVIDENCE=$root" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $head = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $head -cne $env:GITHUB_SHA) { throw 'Wrong revision' }
+          if ($env:VITO_EXTRA_LANE -eq 'core-stage-scripts') {
+            $paths = @(git ls-files -- packages/ventio_core/test | Where-Object {
+              $_ -match '^packages/ventio_core/test/(?:[A-Za-z0-9_-]+/)*stage[0-9]+[A-Za-z0-9_]*_test\.dart    if: ${{ always() && inputs.mode != 'plan-only' && needs.plan.result == 'success' }}
+    needs: [plan, execute]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: vito-plan
+          path: vito-plan
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: vito-evidence-*
+          path: downloaded
+      - name: Verify results and prepare scoped timing archive
+        env:
+          EXECUTE_RESULT: ${{ needs.execute.result }}
+        run: |
+          mkdir -p evidence
+          for dir in downloaded/vito-evidence-*; do
+            [ -d "$dir" ] || continue
+            name="$(basename "$dir")"
+            mv "$dir" "evidence/${name#vito-evidence-}"
+          done
+          python tools/verification/vito_scoped.py aggregate --plan vito-plan/plan.json --evidence evidence --output vito-result --run-id "$GITHUB_RUN_ID" --execute-result "$EXECUTE_RESULT"
+      - name: Capture observed attempts and timings (reporting only)
+        if: ${{ always() }}
+        env:
+          EXECUTE_RESULT: ${{ needs.execute.result }}
+          WAVE_ID: ${{ inputs.wave_id }}
+        run: |
+          python tools/verification/vito_metrics_record.py --plan vito-plan/plan.json --evidence evidence --result vito-result/result.json --output vito-result/run-metrics.json --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --wave-id "$WAVE_ID" --execute-result "$EXECUTE_RESULT"
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: vito-result
+          path: vito-result/
+          if-no-files-found: error
+          retention-days: 90
+
+  archive:
+    if: ${{ always() && inputs.mode != 'plan-only' && github.ref_name == 'main' && (needs.aggregate.result == 'success' || needs.aggregate.result == 'failure') }}
+    needs: aggregate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write
+    concurrency:
+      group: vito-timing-archive
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: vito-result
+          path: vito-result
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: archive
+      - name: Archive immutable observations and promote only verified timing rows
+        run: |
+          set -euo pipefail
+          python -c 'import json,os; r=json.load(open("vito-result/run-metrics.json")); assert r["run_id"]==int(os.environ["GITHUB_RUN_ID"]) and r["attempt"]==int(os.environ["GITHUB_RUN_ATTEMPT"]) and r["commit"]==os.environ["GITHUB_SHA"]'
+          mkdir -p archive/tools/verification/vito-runs
+          record="archive/tools/verification/vito-runs/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json"
+          if [ -f "$record" ]; then
+            cmp "$record" vito-result/run-metrics.json
+          else
+            cp vito-result/run-metrics.json "$record"
+          fi
+          if [ "${{ needs.aggregate.result }}" = success ]; then
+            python tools/verification/vito_scoped.py promote-history --baseline archive/tools/verification/vito-history.json --candidate vito-result/history-candidate.json --output archive/tools/verification/vito-history.json
+          fi
+          git -C archive config user.name 'github-actions[bot]'
+          git -C archive config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C archive add tools/verification/vito-history.json tools/verification/vito-runs/
+          if ! git -C archive diff --cached --quiet; then
+            git -C archive commit -m "[skip ci] VITO observations from run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT"
+            git -C archive push origin HEAD:refs/heads/main
+          fi
+      - name: Request main dashboard refresh (no product tests)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run dashboard-data-sync.yml --repo "$GITHUB_REPOSITORY" --ref main || echo "::warning::Dashboard dispatch unavailable; scheduled synchronization will reconcile."
+ -and
+              $_ -ne 'packages/ventio_core/test/stage034_cross_application_metadata_test.dart'
+            })
+            if ($LASTEXITCODE -ne 0 -or $paths.Count -eq 0) { throw 'Core inventory unavailable' }
+          } else {
+            $paths = @(
+              'packages/ventio_native_client/integration_test/application_builder/s010_s014_authenticated_numbering_windows_test.dart',
+              'packages/ventio_native_client/integration_test/platform/record_attachments_windows_test.dart',
+              'packages/ventio_native_client/integration_test/platform/system_settings_windows_test.dart'
+            )
+          }
+          foreach ($path in $paths) {
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing test path: $path" }
+          }
+          @{commit=$head; lane=$env:VITO_EXTRA_LANE; paths=$paths; run_id=$env:GITHUB_RUN_ID; attempt=$env:GITHUB_RUN_ATTEMPT} |
+            ConvertTo-Json -Depth 5 | Set-Content (Join-Path $root 'inventory.json') -Encoding utf8
+          @($paths | ForEach-Object { @{path=$_; status='NOT_RUN'; exitCode=$null} }) |
+            ConvertTo-Json -Depth 5 -AsArray | Set-Content (Join-Path $root 'results.json') -Encoding utf8
+      - name: Set up pinned Flutter and Dart
+        uses: subosito/flutter-action@v2.15.0
+        with:
+          flutter-version: '3.44.1'
+          channel: stable
+          cache: true
+      - name: Prepare isolated Windows runner
+        if: matrix.lane == 'windows-local-integrations'
+        run: ./scripts/prepare_native_client_platforms.ps1
+      - name: Resolve pinned dependencies
+        working-directory: packages/ventio_native_client
+        run: |
+          flutter pub get --enforce-lockfile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run every supplemental file independently
+        run: |
+          $root = $env:VITO_EXTRA_EVIDENCE
+          $results = @(Get-Content (Join-Path $root 'results.json') -Raw | ConvertFrom-Json)
+          $repo = (Get-Location).Path
+          $pkgConfig = Join-Path $repo 'packages/ventio_native_client/.dart_tool/package_config.json'
+          flutter --version --machine | Set-Content (Join-Path $root 'sdk.json')
+          $PSNativeCommandUseErrorActionPreference = $false
+          $failed = 0
+          foreach ($entry in $results) {
+            $name = ($entry.path -replace '^packages/', '') -replace '[^A-Za-z0-9_.-]', '_'
+            $entry.status = 'RUNNING'
+            ConvertTo-Json -InputObject $results -Depth 5 | Set-Content (Join-Path $root 'results.json') -Encoding utf8
+            if ($env:VITO_EXTRA_LANE -eq 'core-stage-scripts') {
+              $target = $entry.path -replace '^packages/ventio_core/', ''
+              Push-Location (Join-Path $repo 'packages/ventio_core')
+              try {
+                & dart "--packages=$pkgConfig" $target 2>&1 | Tee-Object -FilePath (Join-Path $root "$name.log")
+                $code = $LASTEXITCODE
+              } finally { Pop-Location }
+            } else {
+              $target = $entry.path -replace '^packages/ventio_native_client/', ''
+              $evidence = Join-Path $root $name
+              New-Item -ItemType Directory -Path $evidence | Out-Null
+              & pwsh -NoProfile -File ./tools/verification/Invoke-LocalWindowsVerification.ps1 -Operation test-file -TestPath $target -EvidenceRoot $evidence 2>&1 |
+                Tee-Object -FilePath (Join-Path $root "$name.log")
+              $code = $LASTEXITCODE
+            }
+            $entry.exitCode = $code
+            $entry.status = if ($code -eq 0) { 'PASS_EXIT' } else { 'FAILED_OR_BLOCKED' }
+            if ($code -ne 0) { $failed++ }
+            ConvertTo-Json -InputObject $results -Depth 5 | Set-Content (Join-Path $root 'results.json') -Encoding utf8
+          }
+          if ($failed -gt 0) { exit 1 }
+      - name: Upload supplemental raw evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vito-extra-${{ matrix.lane }}
+          path: ${{ runner.temp }}/vito-extra-${{ matrix.lane }}/
+          if-no-files-found: warn
+          retention-days: 90
+
   aggregate:
     if: ${{ always() && inputs.mode != 'plan-only' && needs.plan.result == 'success' }}
     needs: [plan, execute]
