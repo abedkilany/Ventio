@@ -646,7 +646,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     String targetDocTypeName, {
     required String workspaceId,
     required String userId,
-  ) async {
+  }) async {
     final session = widget.store.authenticatedLocalSession;
     if (session == null ||
         session.workspaceId != workspaceId ||

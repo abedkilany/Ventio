@@ -290,9 +290,9 @@ class _Stage098LocalRecordSharingSurfaceState
           ),
     ];
     return (
-      recipients: List.unmodifiable(recipients),
+      recipients: List<Stage098ShareRecipientChoice>.unmodifiable(recipients),
       grants: grants,
-      labels: Map.unmodifiable({
+      labels: Map<String, String>.unmodifiable({
         for (final user in users)
           '${LocalRecordShareRecipientKind.user.name}:${user.userId}': user.displayName,
         for (final role in roles)

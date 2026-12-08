@@ -45,7 +45,7 @@ class Stage088DashboardRefreshTicket {
 }
 
 class Stage088DashboardPage extends StatefulWidget {
-  const Stage088DashboardPage({
+  Stage088DashboardPage({
     required this.store,
     required this.moduleId,
     required this.scope,

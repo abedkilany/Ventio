@@ -7,6 +7,7 @@ import 'package:ventio_core/ventio_core.dart';
 
 import '../database/app_database.dart' show ventioApplicationSupportDirectory;
 import '../platform/localization/app_localization.dart';
+import '../records/local_record_models.dart' show RecordScope;
 import 'builder_reports_and_widgets.dart' show BuilderLocalOnlyNotice;
 import 'local_data_mapping_draft_store.dart';
 

@@ -710,7 +710,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
     }
   }
 
-  Future<void> _saveLocalWorkspacePreferences(
+  Future<LocalWorkspacePreferences> _saveLocalWorkspacePreferences(
     LocalWorkspacePreferences preferences,
   ) async {
     final service = _localWorkspacePreferencesService;
@@ -727,6 +727,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
         _applicationNavigationRevision = _navigationRevisionFor(currentTargets);
       });
     }
+    return saved;
   }
 
   String _localSessionFingerprint(LocalWorkspaceSession? session) {

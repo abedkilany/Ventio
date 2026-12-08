@@ -180,7 +180,7 @@ final class _LocalWorkflowBuilderPageState extends State<LocalWorkflowBuilderPag
         );
       }
     } on ContractError catch (error) {
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) setState(() => _error = error.details);
     } on Object {
       if (mounted) {
         setState(() => _error = 'The workflow version could not be published.');

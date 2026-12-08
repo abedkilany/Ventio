@@ -950,8 +950,6 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     await _loadPage();
   }
 
-  String _displayValue(Object? value) => value == null ? '—' : value.toString();
-
   void _toggleBulkRow(LocalExtensionRecord record, bool selected) {
     setState(() {
       if (selected) {

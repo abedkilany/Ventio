@@ -60,7 +60,7 @@ class Stage088DashboardReportCard extends StatelessWidget {
                   group.aggregates.keys.toSet().containsAll(
                         report.aggregates.map((aggregate) => aggregate.id),
                       )) &&
-              (report.groupBy != null || result.groups.length <= 1);
+              (report.groupBy != null || result.groups.length <= 1));
 
   bool get _sourceFieldsValid {
     final sourceTypes = resolvedPackage.docTypes

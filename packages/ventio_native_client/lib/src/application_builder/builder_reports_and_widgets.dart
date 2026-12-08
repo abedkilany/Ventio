@@ -72,7 +72,7 @@ class BuilderReportResultProjection {
         result.appliedFilters.keys.any(
           (field) => !report.filterFields.contains(field),
         ) ||
-        result.appliedFilters.values.any(!_isSupportedFilterValue)) {
+        result.appliedFilters.values.any((value) => !_isSupportedFilterValue(value))) {
       throw const FormatException('The report result does not match its definition.');
     }
     final analyticsResult = result.analyticsResult;

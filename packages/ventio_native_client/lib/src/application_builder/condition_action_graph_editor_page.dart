@@ -1459,8 +1459,8 @@ class _ConditionClauseDraft {
 
   static _ConditionClauseDraft fromExpression(
     BusinessRuleExpression expression,
-    {required int Function() nextClauseId},
-  ) {
+    {required int Function() nextClauseId,
+  }) {
     final id = nextClauseId();
     var negated = false;
     if (expression case BusinessRuleCallExpression(

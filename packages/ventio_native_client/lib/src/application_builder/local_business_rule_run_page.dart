@@ -336,7 +336,7 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
     final target = _targetResource;
     final targetFieldName = _targetField;
     final field = _fieldFor(target, targetFieldName);
-    if (target == null || field == null) {
+    if (target == null || targetFieldName == null || field == null) {
       throw const FormatException('Select a writable target field.');
     }
     final type = BusinessRuleValueType.fromFieldType(field.type);
