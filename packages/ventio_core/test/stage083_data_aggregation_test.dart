@@ -389,9 +389,9 @@ Future<void> main() async {
         access: idAccess,
       );
       final byRegion = {for (final group in result.groups) group['region']: group};
-      w2Equal(byRegion.keys.toSet(), {'east', 'west'}, 'Internal IDs joined rows or leaked the denied customer.');
-      w2Equal(byRegion['east']!['amount_total'], BigInt.from(7), 'Join to the target row ID failed.');
-      w2Equal(byRegion['west']!['amount_total'], BigInt.from(9), 'Join to the second target row ID failed.');
+      w2Equal(byRegion.keys.cast<String>().toList()..sort(), ['east', 'west'], 'Internal IDs joined rows or leaked the denied customer.');
+      w2Expect(byRegion['east']!['amount_total'] == BigInt.from(7), 'Join to the target row ID failed.');
+      w2Expect(byRegion['west']!['amount_total'] == BigInt.from(9), 'Join to the second target row ID failed.');
 
       final idRef = const AggregateFieldRef(table: 'customer', field: aggregateRecordIdJoinKey);
       final idPlans = [
