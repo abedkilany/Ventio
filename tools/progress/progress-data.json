@@ -15950,10 +15950,10 @@
       }
     },
     "current": {
-      "revision": "ceb8123d6ae5369d0284f60bc110f7086f023225",
-      "fingerprint": "71d6d16ab9e14bbf5e81233167e09a481274840246bdec5951b56485dbb2a97c",
-      "tracked_regular_files": 3586,
-      "tracked_bytes": 47485167,
+      "revision": "7c6e386aac9060fb0df1b267eb9897d4c4b6aabe",
+      "fingerprint": "2fc1b0ae2176ebdedf00968d821fe0fa916e228747b996c4f4fd20522e74e323",
+      "tracked_regular_files": 3588,
+      "tracked_bytes": 47879408,
       "categories": {
         "documentation": {
           "files": 281,
@@ -15981,12 +15981,12 @@
           "code_lines_estimate": 159403
         },
         "tools": {
-          "files": 127,
-          "bytes": 1263035,
-          "physical_lines": 20829,
-          "blank_lines": 1190,
-          "comment_only_lines_estimate": 273,
-          "code_lines_estimate": 19366
+          "files": 128,
+          "bytes": 1266041,
+          "physical_lines": 20889,
+          "blank_lines": 1198,
+          "comment_only_lines_estimate": 276,
+          "code_lines_estimate": 19415
         }
       },
       "languages": {
@@ -16055,12 +16055,12 @@
           "code_lines_estimate": 15422
         },
         "Python": {
-          "files": 41,
-          "bytes": 363372,
-          "physical_lines": 6760,
-          "blank_lines": 599,
-          "comment_only_lines_estimate": 129,
-          "code_lines_estimate": 6032
+          "files": 42,
+          "bytes": 366378,
+          "physical_lines": 6820,
+          "blank_lines": 607,
+          "comment_only_lines_estimate": 132,
+          "code_lines_estimate": 6081
         },
         "SQL": {
           "files": 64,
@@ -16364,8 +16364,8 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "repo_content": "a10fbbd26d26530ce825580b0890088b0fe6dcc32baf1bde67ce004223339345",
-      "measured_at": "2026-12-08T21:40:01.404890+00:00",
+      "repo_content": "0cbddf510116ddd74831896989d89272f83f321cdb45df4034b87cf6cc0357f6",
+      "measured_at": "2026-12-08T22:42:04.092810+00:00",
       "delta": {
         "documentation": {
           "modified_files": 24,
@@ -16401,8 +16401,8 @@
         },
         "tools": {
           "modified_files": 6,
-          "added_files": 7,
-          "added_lines": 2072,
+          "added_files": 8,
+          "added_lines": 2132,
           "deleted_lines": 90,
           "deleted_files": 0,
           "binary_changes": 0
@@ -18877,7 +18877,7 @@
       "quality_diagnostic": null,
       "execution": {
         "historical_profile": {
-          "archive_revision": "ceb8123d6ae5369d0284f60bc110f7086f023225",
+          "archive_revision": "7c6e386aac9060fb0df1b267eb9897d4c4b6aabe",
           "files": 128,
           "case_samples": 802,
           "timed_case_samples": 802,
@@ -18895,22 +18895,22 @@
           "note": "Per-file historical workload samples, possibly mixed runs; not a wall-clock time, a test inventory, or acceptance."
         },
         "recorded": {
-          "run_attempts": 2,
-          "unique_native_cases": null,
-          "terminal_native_attempts": null,
-          "executed_native_attempts": null,
-          "repeat_native_attempts": null,
-          "pass_attempts": null,
-          "fail_attempts": null,
-          "skip_attempts": null,
-          "native_case_seconds": null,
-          "gate_seconds": 496.691,
-          "gate_intervals_known": 12,
-          "expected_jobs": 20,
+          "run_attempts": 3,
+          "unique_native_cases": 1459,
+          "terminal_native_attempts": 1459,
+          "executed_native_attempts": 1455,
+          "repeat_native_attempts": 0,
+          "pass_attempts": 1176,
+          "fail_attempts": 279,
+          "skip_attempts": 4,
+          "native_case_seconds": 7763.201,
+          "gate_seconds": 10315.585,
+          "gate_intervals_known": 22,
+          "expected_jobs": 30,
           "complete_native_runs": 0,
-          "partial_runs": 2,
-          "core_reported_attempts": 260,
-          "integration_reported_attempts": 4
+          "partial_runs": 3,
+          "core_reported_attempts": 390,
+          "integration_reported_attempts": 6
         },
         "waves": {
           "FINAL16-BASELINE": {
@@ -18932,25 +18932,35 @@
             "integration_reported_attempts": 2
           },
           "UNASSIGNED": {
-            "run_attempts": 1,
-            "unique_native_cases": null,
-            "terminal_native_attempts": null,
-            "executed_native_attempts": null,
-            "repeat_native_attempts": null,
-            "pass_attempts": null,
-            "fail_attempts": null,
-            "skip_attempts": null,
-            "native_case_seconds": null,
-            "gate_seconds": 309.925,
-            "gate_intervals_known": 10,
-            "expected_jobs": 10,
+            "run_attempts": 2,
+            "unique_native_cases": 1459,
+            "terminal_native_attempts": 1459,
+            "executed_native_attempts": 1455,
+            "repeat_native_attempts": 0,
+            "pass_attempts": 1176,
+            "fail_attempts": 279,
+            "skip_attempts": 4,
+            "native_case_seconds": 7763.201,
+            "gate_seconds": 10128.819,
+            "gate_intervals_known": 20,
+            "expected_jobs": 20,
             "complete_native_runs": 0,
-            "partial_runs": 1,
-            "core_reported_attempts": 130,
-            "integration_reported_attempts": 2
+            "partial_runs": 2,
+            "core_reported_attempts": 260,
+            "integration_reported_attempts": 4
           }
         },
         "latest": [
+          {
+            "run_id": 48173128230,
+            "attempt": 1,
+            "wave_id": null,
+            "commit": "c871a54286385d4657304866ec51571f3a479013",
+            "scope": "full-regression",
+            "aggregate_status": "FAILED",
+            "native_complete": false,
+            "source": "https://github.com/abedkilany/Ventio/actions/runs/48173128230"
+          },
           {
             "run_id": 48166531285,
             "attempt": 1,
@@ -19686,8 +19696,8 @@
       "VADS-WAVE-03": {
         "wave_id": "VADS-WAVE-03",
         "report_commit": "8ac97ce2e91da367069cad9972c2fe8e55ab86b2",
-        "measured_revision": "ceb8123d6ae5369d0284f60bc110f7086f023225",
-        "measured_at": "2026-12-08T21:40:01.404890+00:00",
+        "measured_revision": "7c6e386aac9060fb0df1b267eb9897d4c4b6aabe",
+        "measured_at": "2026-12-08T22:42:04.092810+00:00",
         "accepted_count": 55,
         "delivered_count": 77,
         "stage_ids": [
@@ -19804,8 +19814,8 @@
       "VADS-WAVE-04": {
         "wave_id": "VADS-WAVE-04",
         "report_commit": "ba10a04d0463958d591b29022e8bfcf9011774f3",
-        "measured_revision": "ceb8123d6ae5369d0284f60bc110f7086f023225",
-        "measured_at": "2026-12-08T21:40:01.404890+00:00",
+        "measured_revision": "7c6e386aac9060fb0df1b267eb9897d4c4b6aabe",
+        "measured_at": "2026-12-08T22:42:04.092810+00:00",
         "accepted_count": 55,
         "delivered_count": 77,
         "stage_ids": [
@@ -19921,10 +19931,10 @@
       }
     },
     "candidate": {
-      "revision": "ceb8123d6ae5369d0284f60bc110f7086f023225",
-      "fingerprint": "71d6d16ab9e14bbf5e81233167e09a481274840246bdec5951b56485dbb2a97c",
-      "tracked_regular_files": 3586,
-      "tracked_bytes": 47485167,
+      "revision": "7c6e386aac9060fb0df1b267eb9897d4c4b6aabe",
+      "fingerprint": "2fc1b0ae2176ebdedf00968d821fe0fa916e228747b996c4f4fd20522e74e323",
+      "tracked_regular_files": 3588,
+      "tracked_bytes": 47879408,
       "categories": {
         "documentation": {
           "files": 281,
@@ -19952,12 +19962,12 @@
           "code_lines_estimate": 159403
         },
         "tools": {
-          "files": 127,
-          "bytes": 1263035,
-          "physical_lines": 20829,
-          "blank_lines": 1190,
-          "comment_only_lines_estimate": 273,
-          "code_lines_estimate": 19366
+          "files": 128,
+          "bytes": 1266041,
+          "physical_lines": 20889,
+          "blank_lines": 1198,
+          "comment_only_lines_estimate": 276,
+          "code_lines_estimate": 19415
         }
       },
       "languages": {
@@ -20026,12 +20036,12 @@
           "code_lines_estimate": 15422
         },
         "Python": {
-          "files": 41,
-          "bytes": 363372,
-          "physical_lines": 6760,
-          "blank_lines": 599,
-          "comment_only_lines_estimate": 129,
-          "code_lines_estimate": 6032
+          "files": 42,
+          "bytes": 366378,
+          "physical_lines": 6820,
+          "blank_lines": 607,
+          "comment_only_lines_estimate": 132,
+          "code_lines_estimate": 6081
         },
         "SQL": {
           "files": 64,
@@ -20335,7 +20345,7 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "measured_at": "2026-12-08T21:40:01.683119+00:00"
+      "measured_at": "2026-12-08T22:42:04.488959+00:00"
     }
   },
   "project_state": {
