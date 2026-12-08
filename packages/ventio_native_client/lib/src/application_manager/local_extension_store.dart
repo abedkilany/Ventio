@@ -332,6 +332,8 @@ class LocalExtensionStore
     bool enforceLocalIdentity,
     Map<String, LocalJobHandler> jobHandlers,
     this._stage093EffectTestHook,
+    bool enableTransactionMetadataCache,
+    LocalRecordFieldMetadataCacheObserver? transactionMetadataCacheObserver,
   ) : _clock = clock,
       enforceLocalIdentity = enforceLocalIdentity {
     _identity = LocalIdentityRepository(
@@ -381,6 +383,8 @@ class LocalExtensionStore
       transactions: _transactions,
       identity: _identity,
       schema: _schema,
+      enableTransactionMetadataCache: enableTransactionMetadataCache,
+      metadataCacheObserver: transactionMetadataCacheObserver,
     );
     _stage097MentionAccess = _LocalStage097MentionRecipientAdapter(
       identity: _identity,
@@ -3333,6 +3337,9 @@ class LocalExtensionStore
     bool singleInstance = true,
     Map<String, LocalJobHandler> jobHandlers = const {},
     @visibleForTesting Stage093EffectTestHook? stage093EffectTestHook,
+    @visibleForTesting bool enableTransactionMetadataCache = true,
+    @visibleForTesting
+    LocalRecordFieldMetadataCacheObserver? transactionMetadataCacheObserver,
   }) async {
     semverParts(platformApiVersion);
     final database = await factory.openDatabase(
@@ -3853,6 +3860,8 @@ class LocalExtensionStore
       enforceLocalIdentity,
       jobHandlers,
       stage093EffectTestHook,
+      enableTransactionMetadataCache,
+      transactionMetadataCacheObserver,
     );
   }
 

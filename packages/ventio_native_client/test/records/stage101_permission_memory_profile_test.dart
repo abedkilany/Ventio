@@ -103,12 +103,19 @@ void main() {
   setUpAll(sqfliteFfiInit);
   late Directory directory;
   late LocalExtensionStore store;
+  late String cacheMode;
+  final observedCacheStats = <Map<String, int>>[];
   LocalExtensionStore? memberStore;
   LocalStoreTransactionCoordinator? policyTransactions;
   LocalIdentityRepository? policyIdentity;
   LocalRecordFieldPermissionsRepository? fieldPolicies;
 
   setUp(() async {
+    cacheMode = Platform.environment['S101_CACHE_MODE'] ?? 'off';
+    if (cacheMode != 'off' && cacheMode != 'on') {
+      throw StateError('S101_CACHE_MODE must be off or on, got $cacheMode.');
+    }
+    observedCacheStats.clear();
     directory = await Directory.systemTemp.createTemp(
       'ventio-s101-permission-',
     );
@@ -117,6 +124,17 @@ void main() {
       path: '${directory.path}${Platform.pathSeparator}profile.sqlite3',
       enforceLocalIdentity: true,
       singleInstance: false,
+      enableTransactionMetadataCache: cacheMode == 'on',
+      transactionMetadataCacheObserver: cacheMode == 'on'
+          ? (stats) => observedCacheStats.add({
+              'hits': stats.hits,
+              'misses': stats.misses,
+              'admissions': stats.admissions,
+              'admission_bypasses': stats.admissionBypasses,
+              'evictions': stats.evictions,
+              'peak_estimated_bytes': stats.peakEstimatedBytes,
+            })
+          : null,
       clock: () => DateTime.utc(2026, 12, 7, 12),
     );
     await store.createLocalWorkspace(
@@ -316,6 +334,17 @@ void main() {
         path: '${directory.path}${Platform.pathSeparator}profile.sqlite3',
         enforceLocalIdentity: true,
         singleInstance: false,
+        enableTransactionMetadataCache: cacheMode == 'on',
+        transactionMetadataCacheObserver: cacheMode == 'on'
+            ? (stats) => observedCacheStats.add({
+                'hits': stats.hits,
+                'misses': stats.misses,
+                'admissions': stats.admissions,
+                'admission_bypasses': stats.admissionBypasses,
+                'evictions': stats.evictions,
+                'peak_estimated_bytes': stats.peakEstimatedBytes,
+              })
+            : null,
         clock: () => DateTime.utc(2026, 12, 7, 12),
       );
       await memberStore!.internalAuthenticateLocalUser(
@@ -323,6 +352,7 @@ void main() {
         password: _memberPassword,
       );
 
+      observedCacheStats.clear();
       final latenciesMicros = <int>[];
       final rssSamples = <Map<String, int>>[];
       final resultSignatures = <String>{};
@@ -383,6 +413,27 @@ void main() {
       }
       final rssAfter = _linuxMemorySnapshot();
       expect(resultSignatures, hasLength(1));
+      final performanceCacheCounters = {
+        'query_count': observedCacheStats.length,
+        for (final key in [
+          'hits',
+          'misses',
+          'admissions',
+          'admission_bypasses',
+          'evictions',
+        ])
+          key: observedCacheStats.fold<int>(
+            0,
+            (sum, stats) => sum + stats[key]!,
+          ),
+        'peak_estimated_bytes': observedCacheStats.fold<int>(
+          0,
+          (peak, stats) => peak > stats['peak_estimated_bytes']!
+              ? peak
+              : stats['peak_estimated_bytes']!,
+        ),
+      };
+      observedCacheStats.clear();
 
       // A live role-permission revocation is observed without replacing the
       // authenticated session; the secret field is redacted while its public
@@ -543,9 +594,149 @@ void main() {
       ].map((snapshot) => snapshot['rssBytes']!).toList(growable: false);
       final lastThreeRss = sampledRss.sublist(sampledRss.length - 3);
 
+      // Insert, edit, and delete while the member session stays active. Each
+      // follow-up read is a fresh transaction and must return current data.
+      await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        recordId: 's101-cache-crud',
+        values: {
+          'name': 'profile-record-crud',
+          'visibility': 'restricted',
+          'secret': 'crud-secret',
+          'contacts': [{'publicLabel': 'crud-visible', 'privateLabel': 'crud-private'}],
+        },
+      );
+      var afterInsert = await memberStore!.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        limit: 120,
+      );
+      expect(afterInsert.any((row) => row.recordId == 's101-cache-crud'), isTrue);
+      final inserted = afterInsert.singleWhere((row) => row.recordId == 's101-cache-crud');
+      await store.updateRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: inserted.recordId,
+        scope: _scope,
+        expectedRevision: inserted.revision,
+        values: {
+          'name': 'profile-record-crud-edited',
+          'visibility': 'restricted',
+          'secret': 'crud-secret-edited',
+          'contacts': [{'publicLabel': 'crud-visible-edited', 'privateLabel': 'crud-private-edited'}],
+        },
+      );
+      afterInsert = await memberStore!.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        limit: 120,
+      );
+      expect(
+        afterInsert.singleWhere((row) => row.recordId == 's101-cache-crud').values['name'],
+        'profile-record-crud-edited',
+      );
+      await store.deleteLocalRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: inserted.recordId,
+        scope: _scope,
+        expectedRevision: inserted.revision + 1,
+      );
+      final afterDelete = await memberStore!.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        limit: 120,
+      );
+      expect(afterDelete.any((row) => row.recordId == 's101-cache-crud'), isFalse);
+
+      // Closing and reopening starts a new session and a fresh transaction
+      // cache. Existing policy revocations remain effective after restart.
+      await memberStore!.close();
+      memberStore = null;
+      memberStore = await LocalExtensionStore.open(
+        factory: databaseFactoryFfi,
+        path: '${directory.path}${Platform.pathSeparator}profile.sqlite3',
+        enforceLocalIdentity: true,
+        singleInstance: false,
+        enableTransactionMetadataCache: cacheMode == 'on',
+        transactionMetadataCacheObserver: cacheMode == 'on'
+            ? (stats) => observedCacheStats.add({
+                'hits': stats.hits,
+                'misses': stats.misses,
+                'admissions': stats.admissions,
+                'admission_bypasses': stats.admissionBypasses,
+                'evictions': stats.evictions,
+                'peak_estimated_bytes': stats.peakEstimatedBytes,
+              })
+            : null,
+      );
+      await memberStore!.internalAuthenticateLocalUser(
+        username: 's101-profile-member',
+        password: _memberPassword,
+      );
+      final afterRestart = await memberStore!.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        limit: 120,
+      );
+      expect(afterRestart, hasLength(30));
+      expect(afterRestart.every((row) => !row.values.containsKey('secret')), isTrue);
+
+      // Install a new active schema version while the member remains
+      // authenticated. A subsequent transaction must use the changed field
+      // shape and its current field grants.
+      final nextSchema = _assetType()
+        ..['schemaVersion'] = 2
+        ..['fields'] = [
+          ...(_assetType()['fields'] as List),
+          _field('postChange'),
+        ];
+      await store.saveDocType(nextSchema);
+      await fieldPolicies!.setPolicy(
+        roleId: role.roleId,
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        fieldPath: 'postChange',
+        operation: 'read',
+        effect: 'ALLOW',
+      );
+      await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        recordId: 's101-cache-schema-change',
+        values: {
+          'name': 'schema-change-record',
+          'visibility': 'restricted',
+          'secret': 'schema-secret',
+          'postChange': 'schema-visible',
+          'contacts': [{'publicLabel': 'schema-child', 'privateLabel': 'schema-private'}],
+        },
+      );
+      final afterSchemaChange = await memberStore!.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        limit: 120,
+      );
+      expect(
+        afterSchemaChange
+            .singleWhere((row) => row.recordId == 's101-cache-schema-change')
+            .values['postChange'],
+        'schema-visible',
+      );
+
       // RSS is process-wide and GC-sensitive; it is not per-query allocation data.
       // Preserve the raw vector and every memory sample for independent review.
       final profile = <String, Object?>{
+        'transactionMetadataCache': cacheMode,
+        'cacheCounters': performanceCacheCounters,
         'rows': 120,
         'allowedRows': 90,
         'queryCount': queryCount,
@@ -568,14 +759,18 @@ void main() {
         'sharedSessionQueryMicros': shareWatch.elapsedMicroseconds,
         'rowsAfterShareRevocation': afterShareRevocation.length,
         'rowsAfterSwitchBackToFirstUser': switchedBackToFirstUser.length,
+        'rowsAfterRestart': afterRestart.length,
+        'rowsAfterSchemaChange': afterSchemaChange.length,
         'outOfScopeRows': 1,
       };
       final evidencePath = File(
         '${Directory.current.path}${Platform.pathSeparator}'
-        '../../docs/evidence/mission/2026-12-07/s101-e2e/c/profile.json',
+        '../../docs/evidence/mission/2026-12-08/s101-d017-r1/'
+        'permission-profile-cache-$cacheMode.json',
       );
+      evidencePath.parent.createSync(recursive: true);
       evidencePath.writeAsStringSync('${jsonEncode(profile)}\n');
-      print('S101_PERMISSION_PROFILE ${jsonEncode(profile)}');
+      print('S101_PERMISSION_PROFILE_JSON:${jsonEncode(profile)}');
     },
     timeout: const Timeout(Duration(minutes: 5)),
   );
