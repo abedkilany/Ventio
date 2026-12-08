@@ -48,7 +48,7 @@
   "cache_unit_test": {
     "status": "PASS 3/3",
     "command": "FLUTTER_SUPPRESS_ANALYTICS=true PUB_CACHE=/workspace/work/s101-r1/pub-cache /workspace/work/s101-r1/flutter/bin/flutter test --no-pub --reporter expanded test/records/local_record_field_metadata_cache_test.dart",
-    "log": "/workspace/work/s101-d017-r2-cache-binding-test.log (preserved in workspace)"
+    "log": "cache-binding-test-result.md"
   },
   "parser_regression": {
     "status": "PASS",
