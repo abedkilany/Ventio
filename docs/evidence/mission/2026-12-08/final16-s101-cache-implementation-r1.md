@@ -3,7 +3,7 @@
 - Status: COMPLETE_CANDIDATE, pending independent Lead review. No stage credit, main merge, registry, or dashboard change.
 - Authorization: Owner activation, commit `d7791de0388b01ec536a1b85f56f0317c18263d0`.
 - Resumed branch at `8ef1873e4ed3dee5b8f179a21f5c7178f274f988`. Production commits: `9cf69f8b`, `0e470b2f`, `f884a2c6`. Final report commit: recorded in final response.
-- Start: 2026-12-08 11:39:21 UTC / 13:39:21 Beirut. Hard deadline: 12:39:21 UTC / 14:39:21 Beirut. Completed at 12:33 UTC / 14:33 Beirut, elapsed 53m39s.
+- Start: 2026-12-08 11:39:21 UTC / 13:39:21 Beirut. Hard deadline: 12:39:21 UTC / 14:39:21 Beirut. Completed at 12:34:23 UTC / 14:34:23 Beirut, elapsed 55m02s (including publication and shutdown).
 - Roster: exactly two actual workers, `worker_a` and `worker_b`, requested `gpt-6-luna` High; both completed/stopped before deadline. Manager effective model metadata was unavailable.
 - Runtime reused: Flutter 3.50.2, Dart 3.14.2, Linux, 5 processors at `/workspace/work/s101-r1/flutter/bin/flutter`; reused PUB_CACHE. Missing package config required `pub get`; seven transitive package versions changed in generated resolution, but tracked manifests/lockfile were restored unchanged.
 - Production path: `LocalRecordRepository.queryRecords` uses a transaction-local structural metadata cache inside `runReadTransaction`/one SQLite snapshot. It is disposed in `finally`, before observer notification, including observer-error paths.
