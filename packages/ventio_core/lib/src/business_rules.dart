@@ -518,8 +518,9 @@ class BusinessRuleValidator {
           :final value,
           :final permission,
         ):
-          if (!_rulePermission.hasMatch(permission)) {
-            _invalidRule('A set-field permission is invalid.');
+          if (!_rulePermission.hasMatch(permission) ||
+              permission.startsWith('platform.')) {
+            _invalidRule('A set-field permission is invalid or reserved for the platform.');
           }
           final targetField = _resolve(target);
           if (!targetField.writable) {
