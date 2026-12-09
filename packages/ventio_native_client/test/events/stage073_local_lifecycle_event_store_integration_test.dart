@@ -171,8 +171,25 @@ ConditionActionGraph _beforeCommitGraph() {
   };
   return ConditionActionGraph.fromJson({
     'version': 1,
-    'entry': 'same_value',
+    'entry': 'is_draft',
     'nodes': [
+      {
+        'id': 'is_draft',
+        'kind': 'branch',
+        'condition': {
+          'op': 'eq',
+          'args': [
+            {'field': {...title, 'field': 'documentState'}},
+            const BusinessRuleLiteralExpression(
+              BusinessRuleValueType.enumeration,
+              'draft',
+            ).toJson(),
+          ],
+        },
+        'whenTrue': 'same_value',
+        'whenFalse': 'done',
+        'whenNull': 'done',
+      },
       {
         'id': 'same_value',
         'kind': 'action',
@@ -466,6 +483,69 @@ void main() {
         expectedRevision: created.revision,
         values: const {'title': 'Updated'},
       );
+      // A member with platform and row update rights is not implicitly
+      // granted a graph's extension-specific permission.
+      final member = await store.createLocalUser(
+        username: 's073_graph_member',
+        displayName: 'Graph member',
+        password: 'S073-graph-member-password-2026!',
+      );
+      final role = await store.createLocalRole(name: 'S073 graph member');
+      await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
+      for (final permission in [
+        'platform.records.read',
+        'platform.records.update',
+        'platform.extensions.read',
+      ]) {
+        await store.setLocalRolePermission(
+          roleId: role.roleId,
+          permission: permission,
+          effect: LocalPermissionEffect.allow,
+        );
+      }
+      for (final operation in ['read', 'update']) {
+        await store.setLocalRecordPolicy(
+          roleId: role.roleId,
+          moduleId: _moduleId,
+          docTypeName: 'Ticket',
+          operation: operation,
+          effect: 'ALLOW',
+          predicate: const {'op': 'true'},
+        );
+      }
+      store.signOutLocalOwner();
+      await store.internalAuthenticateLocalUser(
+        username: 's073_graph_member',
+        password: 'S073-graph-member-password-2026!',
+      );
+      await expectLater(
+        store.updateRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Ticket',
+          recordId: created.recordId,
+          scope: _scope,
+          expectedRevision: updated.revision,
+          values: const {'title': 'Denied member mutation'},
+        ),
+        throwsA(isA<ExtensionStoreException>().having(
+          (error) => error.code, 'code', 'LOCAL_PERMISSION_DENIED',
+        )),
+      );
+      store.signOutLocalOwner();
+      await store.authenticateLocalOwner(
+        username: _username,
+        password: _password,
+      );
+      final afterDenied = await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Ticket',
+        recordId: created.recordId,
+        scope: _scope,
+      );
+      expect(afterDenied?.values['title'], 'Updated');
+      expect(afterDenied?.revision, updated.revision);
+      expect(await _beforeCommitReceipts(path), hasLength(2));
+
       final transitionTarget = await store.createRecord(
         moduleId: _moduleId,
         docTypeName: 'Ticket',
@@ -473,13 +553,29 @@ void main() {
         recordId: 'ticket-transition',
         values: const {'title': 'Transition'},
       );
-      await store.transitionDocument(
+      final transitioned = await store.transitionDocument(
         moduleId: _moduleId,
         docTypeName: 'Ticket',
         recordId: transitionTarget.recordId,
         scope: _scope,
         transitionId: 'submit',
         expectedRevision: transitionTarget.revision,
+      );
+      expect(transitioned.values['documentState'], 'submitted');
+      expect(transitioned.values['title'], 'Transition');
+      expect(transitioned.revision, transitionTarget.revision + 1);
+      await expectLater(
+        store.updateRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Ticket',
+          recordId: transitionTarget.recordId,
+          scope: _scope,
+          expectedRevision: transitioned.revision,
+          values: const {'title': 'Locked edit'},
+        ),
+        throwsA(isA<ExtensionStoreException>().having(
+          (error) => error.code, 'code', 'DOCUMENT_NOT_MUTABLE',
+        )),
       );
       await store.createRecord(
         moduleId: _moduleId,
