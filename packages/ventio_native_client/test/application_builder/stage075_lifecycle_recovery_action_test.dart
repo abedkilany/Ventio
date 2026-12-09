@@ -45,14 +45,47 @@ Future<_Fixture> _openActiveFixture() async {
     displayName: 'S075 recovery application',
     description: 'Synthetic app-local lifecycle recovery fixture.',
   );
+  await store.saveDocType({
+    'name': 'Item',
+    'moduleId': _moduleId,
+    'schemaVersion': 1,
+    'kind': 'operational',
+    'label': 'Item',
+    'labelKey': 'extension.com_example_s075_lifecycle_recovery.item.label',
+    'operations': ['read', 'create'],
+    'permissions': {
+      'read': 'extension.com_example_s075_lifecycle_recovery.item.read',
+      'create': 'extension.com_example_s075_lifecycle_recovery.item.create',
+    },
+    'fields': [
+      {
+        'name': 'title',
+        'type': 'text',
+        'required': true,
+        'maxLength': 80,
+        'label': 'Title',
+        'labelKey': 'extension.com_example_s075_lifecycle_recovery.item.title',
+      },
+    ],
+    'ui': {
+      'listColumns': ['title'],
+      'formFields': ['title'],
+      'detailFields': ['title'],
+    },
+  });
+  final exported = await store.exportLocalPackage(_moduleId);
+  await store.remove(_moduleId);
+  await store.installLocalPackage(exported);
   await store.activate(_moduleId);
   return _Fixture(directory, store);
 }
 
-Future<void> _closeFixture(_Fixture fixture) async {
-  fixture.store.signOutLocalOwner();
-  await fixture.store.close();
-  await fixture.directory.delete(recursive: true);
+Future<void> _closeFixture(WidgetTester tester, _Fixture fixture) async {
+  await tester.runAsync(() async {
+    fixture.store.signOutLocalOwner();
+    await fixture.store.close();
+    await fixture.directory.delete(recursive: true);
+  });
 }
 
 Future<void> _waitFor(WidgetTester tester, Finder finder) async {
@@ -72,8 +105,8 @@ void main() {
   testWidgets(
     'S075-APP01 active installed app exposes bounded pending action processing',
     (tester) async {
-      final fixture = await _openActiveFixture();
-      addTearDown(() => _closeFixture(fixture));
+      final fixture = (await tester.runAsync(_openActiveFixture))!;
+      addTearDown(() => _closeFixture(tester, fixture));
       await tester.pumpWidget(
         MaterialApp(
           home: ExtensionDetailsPage(
@@ -100,8 +133,8 @@ void main() {
   testWidgets(
     'S075-APP02 unavailable identity shows only bounded recovery guidance',
     (tester) async {
-      final fixture = await _openActiveFixture();
-      addTearDown(() => _closeFixture(fixture));
+      final fixture = (await tester.runAsync(_openActiveFixture))!;
+      addTearDown(() => _closeFixture(tester, fixture));
       await tester.pumpWidget(
         MaterialApp(
           home: ExtensionDetailsPage(

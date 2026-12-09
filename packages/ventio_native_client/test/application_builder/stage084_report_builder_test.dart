@@ -46,6 +46,7 @@ Map<String, dynamic> _sourceDocTypeJson() => {
     {
       'name': 'privateNote',
       'type': 'text',
+      'required': false,
       'maxLength': 80,
       'label': 'Private note',
       'labelKey': '$_namespace.invoice.private_note',
@@ -53,18 +54,21 @@ Map<String, dynamic> _sourceDocTypeJson() => {
     {
       'name': 'invoiceDate',
       'type': 'date',
+      'required': false,
       'label': 'Invoice date',
       'labelKey': '$_namespace.invoice.date',
     },
     {
       'name': 'occurredAt',
       'type': 'datetime',
+      'required': false,
       'label': 'Occurred at',
       'labelKey': '$_namespace.invoice.occurred_at',
     },
     {
       'name': 'privatePeriod',
       'type': 'date',
+      'required': false,
       'readPermission': '$_moduleId.invoice.private_period.read',
       'label': 'Private period',
       'labelKey': '$_namespace.invoice.private_period',
@@ -72,6 +76,7 @@ Map<String, dynamic> _sourceDocTypeJson() => {
     {
       'name': 'lines',
       'type': 'table',
+      'required': false,
       'label': 'Lines',
       'labelKey': '$_namespace.invoice.lines',
       'childDocType': {
@@ -82,6 +87,7 @@ Map<String, dynamic> _sourceDocTypeJson() => {
           {
             'name': 'description',
             'type': 'text',
+            'required': false,
             'label': 'Description',
             'labelKey': '$_namespace.invoice_line.description',
           },
@@ -184,6 +190,8 @@ Future<void> _fillIdentity(WidgetTester tester, String id) async {
   final fields = find.byType(TextFormField);
   await tester.enterText(fields.at(0), id);
   await tester.enterText(fields.at(1), 'Invoice report');
+  tester.testTextInput.hide();
+  await tester.pumpAndSettle();
 }
 
 Future<void> _chooseReportType(WidgetTester tester, String type) async {
@@ -253,13 +261,25 @@ void main() {
         moduleId: _moduleId,
       );
       await _fillIdentity(tester, 'invoice_periods');
-      await tester.tap(find.byKey(const ValueKey('report.analytics.kind')));
+      final analyticsKind = find.byKey(
+        const ValueKey('report.analytics.kind'),
+      );
+      await tester.ensureVisible(analyticsKind);
+      await tester.pumpAndSettle();
+      await tester.tap(analyticsKind);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Period comparison').last);
       await tester.pumpAndSettle();
 
       final periodPicker =
           find.byKey(const ValueKey('report.analytics.period field'));
+      await tester.scrollUntilVisible(
+        periodPicker,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(periodPicker);
+      await tester.pumpAndSettle();
       await tester.tap(periodPicker);
       await tester.pumpAndSettle();
       expect(find.text('Invoice date').last, findsOneWidget);
