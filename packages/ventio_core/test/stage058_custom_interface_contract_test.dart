@@ -67,7 +67,7 @@ Map<String, dynamic> _bundle({Map<String, dynamic>? layout}) {
   (bundle['englishCatalog'] as Map<String, dynamic>)['$w2Label.amount'] =
       'Amount';
   if (layout != null) {
-    ui['pageLayout'] = layout;
+    ui['pageLayout'] = w2Copy(layout);
     ui['actions'] = {'version': 1, 'items': [_action]};
     (bundle['englishCatalog'] as Map<String, dynamic>)[
       _action['labelKey']!
