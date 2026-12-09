@@ -40,8 +40,13 @@ concurrency:
 jobs:
   dec09-ab-new-cases:
     if: ${{ inputs.wave_id == 'DEC09-AB-NEW' }}
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0, 1, 2]
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - name: Validate restricted case-batch authorization
         shell: pwsh
@@ -78,7 +83,7 @@ jobs:
         run: |
           flutter pub get --enforce-lockfile
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Execute only two failed S093 named cases
+      - name: Execute unresolved S044 S045 S058 named cases
         shell: pwsh
         run: |
           $root = Join-Path $env:RUNNER_TEMP 'dec09-ab-new-cases'
@@ -91,12 +96,12 @@ jobs:
           if ($versions.frameworkVersion -ne '3.44.1' -or $versions.dartSdkVersion -ne '3.12.1') {
             throw 'Wrong pinned SDK'
           }
-          python -u tools/verification/dec09_ab_new_cases.py $flutter $root
+          python -u tools/verification/dec09_ab_new_cases.py $flutter $root ${{ matrix.shard }}
           exit $LASTEXITCODE
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: dec09-ab-new-case-evidence
+          name: dec09-ab-new-case-evidence-${{ matrix.shard }}
           path: ${{ runner.temp }}/dec09-ab-new-cases/
           if-no-files-found: warn
           retention-days: 90

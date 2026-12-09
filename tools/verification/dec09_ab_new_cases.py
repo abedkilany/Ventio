@@ -1,4 +1,4 @@
-"""Retry only the two S093 cases that failed in VITO Run 25."""
+"""Run only the 14 unresolved S044/S045/S058 cases, across three isolated shards."""
 import json
 import os
 import pathlib
@@ -9,10 +9,20 @@ import vito
 import vito_guarded
 
 CASES = [
-    ("S093-CSV-RESTART", "test/application_manager/stage093_scheduled_report_effect_test.dart",
-     "csv occurrence output recovers from the queue commit across restart"),
-    ("S093-PDF-RESTART", "test/application_manager/stage093_scheduled_report_effect_test.dart",
-     "pdf occurrence output recovers from the queue commit across restart"),
+    ("S044-FILTER01", "test/security/stage044_local_report_filter_edge_test.dart", "S044-FILTER01 omitted and empty maps include all rows while null selects only null-valued projected rows"),
+    ("S044-NAV-SESSION", "test/security/stage044_direct_navigation_permissions_test.dart", "S044-CACHE01 and S044-REVOKE01 session change clears report and page state"),
+    ("S044-NAV-REVOKE", "test/security/stage044_direct_navigation_permissions_test.dart", "S044-REVOKE01 clears an open saved report after same-member records.read revocation on resume"),
+    ("S044-NAV-REMOVE", "test/security/stage044_direct_navigation_permissions_test.dart", "S044-CACHE01 removing the selected section clears nested report state"),
+    ("S044-NAV-LOGOUT", "test/security/stage044_direct_navigation_permissions_test.dart", "S044-CACHE01 and S044-REVOKE01 logout clears an open report and page"),
+    ("S044-NAV-IDLE", "test/security/stage044_direct_navigation_permissions_test.dart", "S044-CACHE01 and S044-REVOKE01 idle expiry clears an open report and page"),
+    ("S044-NAV-ABSOLUTE", "test/security/stage044_direct_navigation_permissions_test.dart", "S044-CACHE01 and S044-REVOKE01 absolute expiry clears an open report and page"),
+    ("S044-NAV-WORKSPACE", "test/security/stage044_direct_navigation_permissions_test.dart", "S044-CACHE01 and S044-REVOKE01 workspace transition clears prior state"),
+    ("S044-MAT-OWNER", "test/security/stage044_navigation_report_role_matrix_test.dart", "S044-MAT01 owner reaches Extension Studio and runs the saved report"),
+    ("S044-MAT-MEMBER", "test/security/stage044_navigation_report_role_matrix_test.dart", "S044-MAT01 explicitly granted member reaches Studio and saved report"),
+    ("S045-REPORT", "test/security/stage045_local_report_result_sensitivity_test.dart", "S045-A02/A04 local report results disclose only authorized projections"),
+    ("S045-COPY", "test/security/stage045_sensitive_copy_boundary_test.dart", "S045-A03 ordinary detail copy uses the current authorized projection"),
+    ("S045-DISPLAY", "test/security/stage045_sensitive_display_test.dart", "S045-A01 owner detail is exact and member selectable projection omits sentinel"),
+    ("S058-RUNTIME02", "test/application_runtime/stage058_custom_interface_renderer_test.dart", "S058-RUNTIME02 projected tables and metrics hide unauthorized values"),
 ]
 
 
@@ -27,11 +37,14 @@ def main():
         raise ValueError("Untracked case path")
     if len({(path, name) for _, path, name in CASES}) != len(CASES):
         raise ValueError("Duplicate case")
+    shard = int(sys.argv[3])
+    if shard not in (0, 1, 2):
+        raise ValueError("Invalid shard")
     report = root / "case-results.json"
     rows = [dict(id=i, path=p, name=n, status="NOT_RUN", exitCode=None, seconds=None)
-            for i, p, n in CASES]
+            for i, p, n in CASES[shard::3]]
     result = dict(commit=commit, run_id=os.environ["GITHUB_RUN_ID"],
-                  attempt=os.environ["GITHUB_RUN_ATTEMPT"], cases=rows)
+                  attempt=os.environ["GITHUB_RUN_ATTEMPT"], shard=shard, cases=rows)
     vito_guarded.save(report, result)
     os.chdir(vito.NATIVE)
     for row in rows:
