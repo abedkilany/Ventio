@@ -394,6 +394,8 @@ void main() {
         description: 'Synthetic before-commit composition fixture.',
       );
       await store.saveDocType(_docType());
+      // Graph activation requires a genuine installed package snapshot.
+      await store.installBundle(await store.exportBundle(_moduleId));
       await store.activate(_moduleId);
       await store.close();
       await _installBindings(path);
