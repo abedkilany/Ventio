@@ -5961,6 +5961,54 @@ class LocalExtensionStore
     });
   }
 
+  // Draft authoring only: no record projection and no installed/active schema
+  // fallback. Only the authenticated owner may bind ordinary, unprotected
+  // fields from a new uninstalled draft. Runtime preview still requires the
+  // active record/schema and its full policy projection.
+  Future<Set<String>> _newDraftPrintFieldsWithin(
+    Transaction transaction,
+    ({LocalExtension extension, List<DocTypeDefinition> definitions}) snapshot,
+    String docTypeName,
+  ) async {
+    if (!enforceLocalIdentity ||
+        snapshot.extension.state != ExtensionState.draft ||
+        snapshot.extension.isInstalled) {
+      throw const ExtensionStoreException(
+        'LOCAL_PERMISSION_DENIED', 'Draft print authoring is unavailable.',
+      );
+    }
+    final session = _identity.authenticatedLocalSession;
+    await _identity.requireLocalPermissionWithin(
+      transaction, 'platform.extensions.manage',
+    );
+    await _identity.requireLocalPermissionWithin(
+      transaction, 'platform.records.read',
+    );
+    await _identity.requireLocalOwnerAuthorityWithin(transaction);
+    final matches = snapshot.definitions.where((item) => item.name == docTypeName);
+    if (matches.length != 1 || !matches.single.operations.contains('read')) {
+      return const <String>{};
+    }
+    final paths = <String>{};
+    void collect(List<FieldDefinition> fields, String prefix) {
+      for (final field in fields) {
+        if (field.readPermission != null) continue;
+        final path = prefix.isEmpty ? field.name : '$prefix.${field.name}';
+        paths.add(path);
+        if (field.childDocType case final child?) {
+          collect(child.fields, path);
+        }
+      }
+    }
+    collect(matches.single.fields, '');
+    if (session == null || !identical(session, _identity.authenticatedLocalSession)) {
+      throw const ExtensionStoreException(
+        'LOCAL_AUTH_REQUIRED', 'The current local identity changed.',
+      );
+    }
+    return Set.unmodifiable(paths);
+  }
+
   /// Saves a bounded data-only print format in an ordinary extension draft.
   Future<void> savePrintFormatDefinition({
     required String moduleId,
@@ -5982,9 +6030,12 @@ class LocalExtensionStore
         moduleId: moduleId,
         docTypes: snapshot.definitions,
       );
-      // Recheck every field and child-field binding in the same write
-      // transaction as the package update. The editor's earlier permission
-      // projection is only for authoring; it cannot survive a revocation.
+      // Recheck every binding in the same write transaction. New uninstalled
+      // drafts have no active schema; authoring is owner-only metadata access.
+      final draftFields = snapshot.extension.state == ExtensionState.draft &&
+              !snapshot.extension.isInstalled
+          ? await _newDraftPrintFieldsWithin(transaction, snapshot, format.docType)
+          : null;
       for (final block in format.blocks) {
         final paths = <String>{
           if (block.field != null) block.field!,
@@ -5992,13 +6043,16 @@ class LocalExtensionStore
             for (final column in block.columns) '${block.field}.$column',
         };
         for (final path in paths) {
-          if (!await _recordFieldPermissions.allowsFieldWithin(
-            transaction,
-            moduleId: moduleId,
-            docTypeName: format.docType,
-            fieldPath: path,
-            operation: 'read',
-          )) {
+          final allowed = draftFields != null
+              ? draftFields.contains(path)
+              : await _recordFieldPermissions.allowsFieldWithin(
+                  transaction,
+                  moduleId: moduleId,
+                  docTypeName: format.docType,
+                  fieldPath: path,
+                  operation: 'read',
+                );
+          if (!allowed) {
             throw const ExtensionStoreException(
               'LOCAL_PERMISSION_DENIED',
               'The current identity cannot publish a restricted print field.',
@@ -8663,6 +8717,27 @@ extension LocalExtensionStoreInternalFieldChoices on LocalExtensionStore {
           transaction, moduleId: moduleId, docTypeName: docTypeName,
         ),
       );
+    } on Object {
+      return const <String>{};
+    }
+  }
+
+  /// Authoring choices are distinct from runtime record readability.
+  Future<Set<String>> readablePrintAuthoringFieldPaths({
+    required String moduleId,
+    required String docTypeName,
+  }) async {
+    try {
+      return await _readAuthorizedSnapshot((transaction) async {
+        final snapshot = await _loadExtensionDefinitionSnapshot(transaction, moduleId);
+        if (snapshot.extension.state == ExtensionState.draft &&
+            !snapshot.extension.isInstalled) {
+          return _newDraftPrintFieldsWithin(transaction, snapshot, docTypeName);
+        }
+        return _recordRepository.readableFieldPathsWithin(
+          transaction, moduleId: moduleId, docTypeName: docTypeName,
+        );
+      });
     } on Object {
       return const <String>{};
     }

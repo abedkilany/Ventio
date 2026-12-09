@@ -621,7 +621,9 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    await openAuthenticatedGridWorkspace(tester);
     const moduleId = 'com.example.print_builder';
+    await tester.runAsync(() async {
     await store.createExtension(
       moduleId: moduleId,
       displayName: 'Print Builder',
@@ -677,7 +679,8 @@ void main() {
         'formFields': ['title'],
       },
     });
-    await tester.pumpWidget(
+    });
+    await tester.runAsync(() => tester.pumpWidget(
       MaterialApp(
         home: ExtensionDetailsPage(
           store: store,
@@ -690,40 +693,61 @@ void main() {
           ),
         ),
       ),
-    );
-    await tester.pumpAndSettle();
+    ));
+    final details = find.byKey(const ValueKey('extension-details-scroll'));
+    for (var attempt = 0; details.evaluate().isEmpty && attempt < 250; attempt++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
+      await tester.pump(const Duration(milliseconds: 25));
+    }
+    expect(details, findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Add print format'),
       300,
-      scrollable: find.byType(Scrollable).last,
+      scrollable: find.descendant(of: details, matching: find.byType(Scrollable)).first,
     );
-    await tester.tap(find.text('Add print format'));
+    await tester.tap(find.text('Add print format').hitTestable());
     await tester.pumpAndSettle();
+    final chooser = find.widgetWithText(ListTile, 'Asset');
+    expect(chooser, findsOneWidget);
+    await tester.runAsync(() => tester.tap(chooser));
+    await tester.pump();
+    for (var attempt = 0; find.text('Permitted field').evaluate().isEmpty && attempt < 250; attempt++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
+      await tester.pump(const Duration(milliseconds: 25));
+    }
+    expect(find.text('Permitted field'), findsOneWidget);
     final inputs = find.descendant(
       of: find.byType(AlertDialog),
       matching: find.byType(TextFormField),
     );
     await tester.enterText(inputs.at(0), 'asset_receipt');
     await tester.enterText(inputs.at(1), 'Asset receipt');
-    await tester.tap(find.text('Field to add'));
+    await tester.tap(find.text('Permitted field'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Title').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Add field block'));
+    await tester.tap(find.byTooltip('Add field'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Child table to add'));
+    await tester.tap(find.text('Permitted child table'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Lines').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Add table block'));
+    await tester.tap(find.byTooltip('Add table'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Add page break'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Save print format'));
-    await tester.pumpAndSettle();
-    final saved = (await store.getExtension(moduleId))!;
-    expect(saved.printFormatDefinitions.single['id'], 'asset_receipt');
-    final exported = await store.exportBundle(moduleId);
+    await tester.ensureVisible(find.text('Save layout'));
+    await tester.runAsync(() => tester.tap(find.text('Save layout')));
+    LocalExtension? saved;
+    for (var attempt = 0; attempt < 250; attempt++) {
+      saved = await tester.runAsync(() => store.getExtension(moduleId));
+      if (saved?.printFormatDefinitions.length == 1) break;
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
+      await tester.pump(const Duration(milliseconds: 25));
+    }
+    expect(saved?.printFormatDefinitions.length, 1);
+    expect(saved!.printFormatDefinitions.single['id'], 'asset_receipt');
+    final exported = (await tester.runAsync(() => store.exportBundle(moduleId)))!;
     expect(exported.printFormats.single.blocks.map((block) => block.type), [
       'field',
       'table',

@@ -2049,6 +2049,18 @@ class LocalIdentityRepository
     await _transactions.withDatabaseExecutor(_requireCurrentOwner);
   }
 
+  /// Verify owner authority in the caller's existing metadata transaction.
+  Future<void> requireLocalOwnerAuthorityWithin(DatabaseExecutor executor) async {
+    _transactions.ensureOpen();
+    final session = authenticatedLocalSession;
+    await _requireCurrentOwner(executor);
+    if (session == null || !identical(session, authenticatedLocalSession)) {
+      throw const ExtensionStoreException(
+        'LOCAL_AUTH_REQUIRED', 'The current local identity changed.',
+      );
+    }
+  }
+
   @override
   Future<void> requireLocalPermission(String permission) async {
     _transactions.ensureOpen();

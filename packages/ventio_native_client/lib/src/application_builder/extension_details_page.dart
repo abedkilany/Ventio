@@ -2268,7 +2268,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
               widget.scope.branchId != previewScope.branchId) {
             return const <String>{};
           }
-          final permitted = await widget.store.readableLocalPrintFieldPaths(
+          final permitted = await widget.store.readablePrintAuthoringFieldPaths(
             moduleId: widget.moduleId,
             docTypeName: docTypeName,
           );
