@@ -190,7 +190,7 @@ void main() {
       expect(acceptedRecord.authorityState, 'HOST_ACCEPTED');
       expect(acceptedRecord.values['name'], _routeSensitiveSentinel);
       expect(
-        (await store.recordSharing.listActiveGrants(shareTarget))
+        (await tester.runAsync(() => store.recordSharing.listActiveGrants(shareTarget)))!
             .map((grant) => grant.grantId),
         [grantId],
       );
