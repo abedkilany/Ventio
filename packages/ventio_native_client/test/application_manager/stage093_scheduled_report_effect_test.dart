@@ -49,7 +49,9 @@ Future<Object?> _publishFixtureFile(MethodCall call, Directory documents) async 
   final arguments = Map<Object?, Object?>.from(call.arguments as Map);
   final source = arguments['sourcePath']! as String;
   final destination = arguments['destinationPath']! as String;
-  final root = p.normalize(p.absolute(documents.path));
+  // Match the production target's canonical documents directory. Windows
+  // temporary paths may contain a short-name alias (8.3) before resolution.
+  final root = p.normalize(p.absolute(await documents.resolveSymbolicLinks()));
   if (!p.isWithin(root, p.normalize(p.absolute(source))) ||
       !p.isWithin(root, p.normalize(p.absolute(destination)))) {
     throw PlatformException(code: 'invalid_path');
@@ -148,6 +150,8 @@ void main() {
   late LocalExtensionStore store;
   late DateTime now;
   Stage093EffectTestHook? effectHook;
+  int publisherCalls = 0;
+  Object? publisherFailure;
 
   setUpAll(sqfliteFfiInit);
 
@@ -253,19 +257,30 @@ void main() {
   }
 
   setUp(() async {
-    temporary = await Directory.systemTemp.createTemp('stage093_effect_');
+    final allocated = await Directory.systemTemp.createTemp('stage093_effect_');
+    temporary = Directory(await allocated.resolveSymbolicLinks());
     documents = Directory('${temporary.path}${Platform.pathSeparator}documents');
     await documents.create();
     databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
     now = DateTime.utc(2026, 12, 1, 11);
     effectHook = null;
+    publisherCalls = 0;
+    publisherFailure = null;
     previousPathProvider = PathProviderPlatform.instance;
     PathProviderPlatform.instance = _FixturePathProvider(documents.path);
     if (Platform.isWindows) {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(
             _publisherChannel,
-            (call) => _publishFixtureFile(call, documents),
+            (call) async {
+              publisherCalls++;
+              try {
+                return await _publishFixtureFile(call, documents);
+              } on Object catch (error) {
+                publisherFailure = error;
+                rethrow;
+              }
+            },
           );
     }
     store = await openStore();
@@ -347,7 +362,10 @@ void main() {
       expect(
         published,
         hasLength(1),
-        reason: 'Effect state: ${effect?['state']}; error: ${effect?['last_error_code']}',
+        reason: 'Effect state: ${effect?['state']}; '
+            'error: ${effect?['last_error_code']}; '
+            'Windows publisher calls: $publisherCalls; '
+            'fixture publisher failure: $publisherFailure',
       );
       expect(effect?['state'], 'COMPLETED');
       expect(published.single.path, endsWith('.$format'));
