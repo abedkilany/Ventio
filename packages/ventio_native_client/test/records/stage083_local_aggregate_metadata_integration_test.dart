@@ -15,7 +15,7 @@ Map<String, dynamic> _bundleJson() {
   final source = w2BundleJson();
   final manifest = source['manifest'] as Map<String, dynamic>;
   (manifest['docTypes'] as List).add('Customer');
-  final catalog = source['englishCatalog'] as Map<String, String>;
+  final catalog = source['englishCatalog'] as Map<String, dynamic>;
   catalog['$w2Label.customer'] = 'Customer';
   catalog['$w2Label.customer_name'] = 'Customer name';
   catalog['$w2Label.customer_ref'] = 'Customer';
