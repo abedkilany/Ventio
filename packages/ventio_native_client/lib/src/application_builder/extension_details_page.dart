@@ -1004,20 +1004,16 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         docTypes: docTypes,
       );
       final source = docTypes.singleWhere((item) => item.name == report.docType);
-      final initialReadableFields = await _applications.listReadableLocalFields(
+      await _applications.requireReadableReportFields(
         moduleId: widget.moduleId,
         docTypeName: report.docType,
+        requiredFields: report.filterFields,
       );
       if (!_reportContextIsCurrent(
         entrySession,
         entryModuleId,
         entryScopeIdentity,
       )) throw const LocalReportCsvExportContextChanged();
-      if (report.filterFields.any(
-        (field) => !initialReadableFields.contains(field),
-      )) {
-        throw const FormatException('A report filter is unavailable.');
-      }
       final filters = await _collectDeclaredReportFilters(report, source);
       if (filters == null) return;
       if (!_reportContextIsCurrent(
@@ -1027,19 +1023,16 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       )) throw const LocalReportCsvExportContextChanged();
       // The filter dialog yields control to the user. Resolve current field
       // permissions again immediately before running the report.
-      final readableFields = await _applications.listReadableLocalFields(
+      await _applications.requireReadableReportFields(
         moduleId: widget.moduleId,
         docTypeName: report.docType,
+        requiredFields: requiredReportCsvSourceFields(report),
       );
       if (!_reportContextIsCurrent(
         entrySession,
         entryModuleId,
         entryScopeIdentity,
       )) throw const LocalReportCsvExportContextChanged();
-      final requiredFields = requiredReportCsvSourceFields(report);
-      if (requiredFields.any((field) => !readableFields.contains(field))) {
-        throw const FormatException('A report field is unavailable.');
-      }
       final result = await _applications.runLocalReport(
         moduleId: widget.moduleId,
         reportId: report.id,
@@ -3226,6 +3219,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1080),
                 child: ListView(
+                  key: const ValueKey('extension-details-scroll'),
                   padding: const EdgeInsets.all(24),
                   children: [
                     BuilderLocalOnlyNotice(

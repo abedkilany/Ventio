@@ -1,4 +1,4 @@
-"""Run only the 14 unresolved S044/S045/S058 cases, across three isolated shards."""
+"""Retry only the 12 failed S044/S045 cases from VITO Run 28."""
 import json
 import os
 import pathlib
@@ -9,7 +9,6 @@ import vito
 import vito_guarded
 
 CASES = [
-    ("S044-FILTER01", "test/security/stage044_local_report_filter_edge_test.dart", "S044-FILTER01 omitted and empty maps include all rows while null selects only null-valued projected rows"),
     ("S044-NAV-SESSION", "test/security/stage044_direct_navigation_permissions_test.dart", "S044-CACHE01 and S044-REVOKE01 session change clears report and page state"),
     ("S044-NAV-REVOKE", "test/security/stage044_direct_navigation_permissions_test.dart", "S044-REVOKE01 clears an open saved report after same-member records.read revocation on resume"),
     ("S044-NAV-REMOVE", "test/security/stage044_direct_navigation_permissions_test.dart", "S044-CACHE01 removing the selected section clears nested report state"),
@@ -22,7 +21,6 @@ CASES = [
     ("S045-REPORT", "test/security/stage045_local_report_result_sensitivity_test.dart", "S045-A02/A04 local report results disclose only authorized projections"),
     ("S045-COPY", "test/security/stage045_sensitive_copy_boundary_test.dart", "S045-A03 ordinary detail copy uses the current authorized projection"),
     ("S045-DISPLAY", "test/security/stage045_sensitive_display_test.dart", "S045-A01 owner detail is exact and member selectable projection omits sentinel"),
-    ("S058-RUNTIME02", "test/application_runtime/stage058_custom_interface_renderer_test.dart", "S058-RUNTIME02 projected tables and metrics hide unauthorized values"),
 ]
 
 

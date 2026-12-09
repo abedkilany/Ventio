@@ -218,6 +218,18 @@ void main() {
             ),
           );
 
+      Future<void> waitForAuthorizedText(String text) async {
+        final value = find.widgetWithText(SelectableText, text);
+        for (var attempt = 0; attempt < 200; attempt++) {
+          if (value.evaluate().length == 1) return;
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 50)),
+          );
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        expect(value, findsOneWidget, reason: 'Authorized detail projection must load.');
+      }
+
       Future<void> copySelectableText(WidgetTester tester, String text) async {
         await tester.longPress(find.text(text));
         await tester.pumpAndSettle();
@@ -241,8 +253,8 @@ void main() {
           );
         }))!;
         expect(ownerRecord.values['sensitiveValue'], _sensitiveValue);
-        await tester.pumpWidget(details(ownerRecord));
-        await tester.pumpAndSettle();
+        await tester.runAsync(() => tester.pumpWidget(details(ownerRecord)));
+        await waitForAuthorizedText(_sensitiveValue);
         expect(find.text(_sensitiveValue), findsOneWidget);
         await copySelectableText(tester, _sensitiveValue);
         expect(clipboardWrites, [_sensitiveValue]);
@@ -260,10 +272,11 @@ void main() {
           );
         }))!;
         expect(memberRecord.values, {'title': _authorizedTitle});
-        await tester.pumpWidget(
+        await tester.runAsync(() => tester.pumpWidget(
           details(memberRecord, pageKey: const ValueKey('member-copy-page')),
-        );
-        await tester.pumpAndSettle();
+        ));
+        expect(find.text(_sensitiveValue), findsNothing);
+        await waitForAuthorizedText(_authorizedTitle);
         expect(find.text(_sensitiveValue), findsNothing);
         expect(
           tester
@@ -277,6 +290,7 @@ void main() {
         expect(clipboardWrites, [_authorizedTitle]);
         expect(clipboardWrites.join(), isNot(contains(_sensitiveValue)));
       } finally {
+        await tester.runAsync(() => tester.pumpWidget(const SizedBox.shrink()));
         tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
           SystemChannels.platform,
           null,

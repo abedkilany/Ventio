@@ -635,6 +635,26 @@ class LocalApplicationService {
     ),
   );
 
+  /// Recheck current field policy before exposing a report filter or result.
+  /// Record a sanitized denial even when the UI stops before report execution.
+  Future<void> requireReadableReportFields({
+    required String moduleId,
+    required String docTypeName,
+    required Iterable<String> requiredFields,
+  }) => _observe(LocalDiagnosticOperation.recordRead, () async {
+    final fields = List<String>.of(requiredFields);
+    final readable = await _repository.readableLocalFieldNames(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+    );
+    if (fields.any((field) => !readable.contains(field))) {
+      throw const ExtensionStoreException(
+        'LOCAL_FIELD_PERMISSION_DENIED',
+        'The requested local field operation is unavailable.',
+      );
+    }
+  });
+
   Future<LocalSampleReportResult> runLocalReport({
     required String moduleId,
     required String reportId,
