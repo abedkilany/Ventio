@@ -21,8 +21,10 @@ class VitoTests(unittest.TestCase):
 
     def test_historical_inventory(self):
         h = vito.load(vito.HISTORY)
-        self.assertEqual(len(h["files"]), 128)
-        self.assertEqual(sum(r["cases"] for r in h["files"].values()), 802)
+        # The timing archive grows as verified observations are promoted.
+        # Protect the original Wave01 coverage floor without freezing its size.
+        self.assertGreaterEqual(len(h["files"]), 128)
+        self.assertGreaterEqual(sum(r["cases"] for r in h["files"].values()), 802)
         p = vito.plan(list(h["files"]), h, 6, "historical")
         vito.validate_plan(p, list(h["files"]), "historical")
         self.assertLess(max(s["estimated_wall_seconds"] for s in p["shards"]) -
