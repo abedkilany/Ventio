@@ -46,8 +46,10 @@ class ExtensionBundle {
   String get moduleId => manifest.moduleId;
   String get version => manifest.version;
 
-  /// Sensitive metadata is opt-in for the standalone local package engine.
-  /// The default retains the operational-only Host package boundary.
+  /// The standalone local package engine opts in with allowSensitiveDocTypes.
+  /// This local profile also supports the S070 document lifecycle contract.
+  /// The default retains the operational-only Host package boundary and
+  /// rejects local-only lifecycle metadata.
   factory ExtensionBundle.fromJson(
     Map<String, dynamic> source, {
     bool allowSensitiveDocTypes = false,
@@ -148,7 +150,7 @@ class ExtensionBundle {
       final json = requireMap(raw, 'docTypes[]');
       _checkKeys(
           json,
-          const {
+          {
             'name',
             'moduleId',
             'schemaVersion',
@@ -162,6 +164,7 @@ class ExtensionBundle {
             'fields',
             'naming',
             'businessOperations',
+            if (allowSensitiveDocTypes) 'documentLifecycle',
             'sharedOperations',
             'crossFieldValidations',
             'uniqueConstraints',
