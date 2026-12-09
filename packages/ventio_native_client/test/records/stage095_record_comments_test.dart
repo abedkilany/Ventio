@@ -363,12 +363,12 @@ void main() {
     final comment = await repository.addComment(target: _target, body: withinLimit);
 
     expect(comment.body, withinLimit);
-    await expectLater(
-      repository.addComment(target: _target, body: overLimit),
+    expect(
+      () => repository.addComment(target: _target, body: overLimit),
       throwsArgumentError,
     );
-    await expectLater(
-      repository.editComment(
+    expect(
+      () => repository.editComment(
         target: _target,
         commentId: comment.commentId,
         body: overLimit,

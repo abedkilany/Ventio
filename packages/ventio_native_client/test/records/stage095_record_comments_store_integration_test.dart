@@ -54,6 +54,28 @@ void main() {
     );
   }
 
+  Future<void> allowNameReadForRole(String workspaceId, String roleId) async {
+    // Mention recipients need both row and field read access to the target.
+    // Seed the same real owner-managed policy table used by record reads.
+    final database = await databaseFactoryFfi.openDatabase(
+      path,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    try {
+      await database.insert('local_record_field_policies', {
+        'workspace_id': workspaceId,
+        'role_id': roleId,
+        'module_id': _moduleId,
+        'doctype_name': 'Asset',
+        'field_path': 'name',
+        'operation': 'read',
+        'effect': 'ALLOW',
+      });
+    } finally {
+      await database.close();
+    }
+  }
+
   setUp(() async {
     directory = await Directory.systemTemp.createTemp('stage095-store-');
     path = '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
@@ -126,9 +148,9 @@ void main() {
       commentId: comment.commentId,
     )).map((entry) => entry.action), ['CREATED', 'EDITED', 'DELETED']);
     store.signOutLocalOwner();
-    await expectLater(
-      store.recordComments.listComments(target),
-      throwsA(isA<ExtensionStoreException>()),
+    expect(
+      () => store.recordComments.listComments(target),
+      throwsStateError,
     );
   });
 
@@ -178,6 +200,7 @@ void main() {
       effect: 'ALLOW',
       predicate: const {'op': 'true'},
     );
+    await allowNameReadForRole(owner.workspaceId, role.roleId);
 
     final comment = await store.recordComments.addComment(
       target: target,
@@ -473,6 +496,7 @@ void main() {
       effect: 'ALLOW',
       predicate: const {'op': 'true'},
     );
+    await allowNameReadForRole(owner.workspaceId, role.roleId);
     final comment = await store.recordComments.addComment(
       target: target,
       body: 'Hello @{stage097-readd-member}; initial private body',

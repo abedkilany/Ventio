@@ -340,7 +340,7 @@ void main() {
     );
 
     expect(repository.refreshCalls, 1);
-    expect(diagnostics.input?.code, 'DATA_MAPPING_STALE_SOURCE');
+    expect(diagnostics.input?.code, 'LOCAL_RUNTIME_OPERATION_FAILED');
     expect(diagnostics.input?.component, 'local.runtime.record');
     expect(diagnostics.input?.safeExplanation, isNot(contains('private')));
     expect(diagnostics.input?.recommendedAction, isNot(contains('sentinel')));

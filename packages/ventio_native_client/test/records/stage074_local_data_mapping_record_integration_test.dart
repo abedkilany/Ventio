@@ -1,4 +1,5 @@
-// S074 Native repository/store integration source. All cases are NOT_RUN.
+// S074 Native repository/store integration coverage with synthetic packages.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -7,11 +8,14 @@ import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/records/local_data_mapping_executor.dart';
 import 'package:ventio_native_client/src/records/local_data_mapping_live_source_refresh.dart';
+import 'package:crypto/crypto.dart';
 import 'package:ventio_native_client/src/records/local_data_mapping_reference_binding_repository.dart';
 import 'package:ventio_native_client/src/platform/audit/local_audit_trail_service.dart';
 import 'package:ventio_native_client/src/platform/records/local_record_revision_history_service.dart';
 
 const _moduleId = 'com.example.s074_mapping_runtime';
+const _customerModuleId = 'com.example.s074_mapping_customers';
+const _quoteModuleId = 'com.example.s074_mapping_quotes';
 const _scope = RecordScope(
   organizationId: 's074-runtime-org',
   companyId: 's074-runtime-company',
@@ -23,18 +27,19 @@ const _invoiceId = 'invoice-runtime-01';
 Map<String, dynamic> _docType({
   required String name,
   required List<Map<String, dynamic>> fields,
+  String moduleId = _moduleId,
 }) => {
   'name': name,
-  'moduleId': _moduleId,
+  'moduleId': moduleId,
   'schemaVersion': 1,
   'kind': 'operational',
   'operations': ['read', 'create', 'update', 'delete'],
   'fields': fields,
   'permissions': {
-    'read': 'extension.com_example_s074_mapping_runtime.$name.read',
-    'create': 'extension.com_example_s074_mapping_runtime.$name.create',
-    'update': 'extension.com_example_s074_mapping_runtime.$name.update',
-    'delete': 'extension.com_example_s074_mapping_runtime.$name.delete',
+    'read': 'extension.${moduleId.replaceAll('.', '_')}.$name.read',
+    'create': 'extension.${moduleId.replaceAll('.', '_')}.$name.create',
+    'update': 'extension.${moduleId.replaceAll('.', '_')}.$name.update',
+    'delete': 'extension.${moduleId.replaceAll('.', '_')}.$name.delete',
   },
   'ui': {
     'listColumns': [fields.first['name']],
@@ -42,34 +47,36 @@ Map<String, dynamic> _docType({
     'detailFields': fields.map((field) => field['name']).toList(),
   },
   'label': name,
-  'labelKey': 'extension.com_example_s074_mapping_runtime.${name.toLowerCase()}.title',
+  'labelKey': 'extension.${moduleId.replaceAll('.', '_')}.${name.toLowerCase()}.title',
 };
 
-Map<String, dynamic> _textField(String name, {bool readOnly = false}) => {
+Map<String, dynamic> _textField(String name, {bool readOnly = false, String moduleId = _moduleId}) => {
   'name': name,
   'type': 'text',
   'required': false,
   'readOnly': readOnly,
   'maxLength': 120,
   'label': name,
-  'labelKey': 'extension.com_example_s074_mapping_runtime.field.${name.toLowerCase()}',
+  'labelKey': 'extension.${moduleId.replaceAll('.', '_')}.field.${name.toLowerCase()}',
 };
 
 Map<String, dynamic> _referenceFieldTo(
   String name,
   String relatedDocType,
-) => {
+  String relatedModuleId, {
+  String ownerModuleId = _moduleId,
+}) => {
   'name': name,
   'type': 'reference',
   'referenceTo': relatedDocType,
-  'referenceModuleId': _moduleId,
+  'referenceModuleId': relatedModuleId,
   'required': false,
   'label': name,
-  'labelKey': 'extension.com_example_s074_mapping_runtime.field.${name.toLowerCase()}',
+  'labelKey': 'extension.${ownerModuleId.replaceAll('.', '_')}.field.${name.toLowerCase()}',
 };
 
 Map<String, dynamic> _referenceField() =>
-    _referenceFieldTo('customer', 'Customer');
+    _referenceFieldTo('customer', 'Customer', _customerModuleId);
 
 DataMappingDefinition _snapshotMapping() => DataMappingDefinition.fromJson({
       'id': 'customer_snapshot',
@@ -85,7 +92,7 @@ DataMappingDefinition _snapshotMapping() => DataMappingDefinition.fromJson({
           },
           'source': {
             'record': 'customer',
-            'moduleId': _moduleId,
+            'moduleId': _customerModuleId,
             'docType': 'Customer',
             'field': 'displayName',
           },
@@ -116,7 +123,7 @@ DataMappingDefinition _manualMapping() => DataMappingDefinition.fromJson({
       },
       'source': {
         'record': 'customer',
-        'moduleId': _moduleId,
+        'moduleId': _customerModuleId,
         'docType': 'Customer',
         'field': 'displayName',
       },
@@ -147,7 +154,7 @@ DataMappingDefinition _sourceChangeMapping() => DataMappingDefinition.fromJson({
       },
       'source': {
         'record': 'customer',
-        'moduleId': _moduleId,
+        'moduleId': _customerModuleId,
         'docType': 'Customer',
         'field': 'displayName',
       },
@@ -172,7 +179,7 @@ DataMappingDefinition _invoiceToQuoteMapping() => DataMappingDefinition.fromJson
       'id': 'copy_invoice_customer_name',
       'reference': {
         'record': 'quote',
-        'moduleId': _moduleId,
+            'moduleId': _quoteModuleId,
         'docType': 'Quote',
         'field': 'invoice',
       },
@@ -184,7 +191,7 @@ DataMappingDefinition _invoiceToQuoteMapping() => DataMappingDefinition.fromJson
       },
       'target': {
         'record': 'quote',
-        'moduleId': _moduleId,
+            'moduleId': _quoteModuleId,
         'docType': 'Quote',
         'field': 'invoiceCustomerName',
       },
@@ -194,6 +201,26 @@ DataMappingDefinition _invoiceToQuoteMapping() => DataMappingDefinition.fromJson
     },
   ],
 });
+
+Future<void> _installAndActivate(
+  LocalExtensionStore store,
+  String moduleId,
+  List<String> entryPoints,
+) async {
+  final exported = await store.exportLocalPackage(moduleId);
+  final payload = Map<String, dynamic>.from(exported)
+    ..remove('packageSha256');
+  final manifest = Map<String, dynamic>.from(payload['manifest'] as Map)
+    ..['entryPoints'] = entryPoints;
+  payload['manifest'] = manifest;
+  final package = {
+    ...payload,
+    'packageSha256': sha256.convert(utf8.encode(canonicalJson(payload))).toString(),
+  };
+  await store.remove(moduleId);
+  await store.installLocalPackage(package);
+  await store.activate(moduleId);
+}
 
 void main() {
   late Directory directory;
@@ -217,15 +244,23 @@ void main() {
       password: 'S074-local-mapping-owner-password',
     );
     await store.createExtension(
-      moduleId: _moduleId,
-      displayName: 'S074 mapping integration',
-      description: 'Synthetic local mapping fixture.',
+      moduleId: _customerModuleId,
+      displayName: 'S074 customers',
+      description: 'Synthetic local mapping source fixture.',
     );
     await store.saveDocType(
       _docType(
         name: 'Customer',
-        fields: [_textField('displayName')],
+        moduleId: _customerModuleId,
+        fields: [_textField('displayName', moduleId: _customerModuleId)],
       ),
+    );
+    await _installAndActivate(store, _customerModuleId, const ['Customer']);
+    await store.createExtension(
+      moduleId: _moduleId,
+      displayName: 'S074 invoices',
+      description: 'Synthetic local mapping target fixture.',
+      dependencies: {_customerModuleId: '0.1.0'},
     );
     await store.saveDocType(
       _docType(
@@ -236,18 +271,26 @@ void main() {
         ],
       ),
     );
+    await _installAndActivate(store, _moduleId, const ['Invoice']);
+    await store.createExtension(
+      moduleId: _quoteModuleId,
+      displayName: 'S074 quotes',
+      description: 'Synthetic local mapping chained target fixture.',
+      dependencies: {_moduleId: '0.1.0'},
+    );
     await store.saveDocType(
       _docType(
         name: 'Quote',
         fields: [
-          _referenceFieldTo('invoice', 'Invoice'),
-          _textField('invoiceCustomerName'),
+          _referenceFieldTo('invoice', 'Invoice', _moduleId, ownerModuleId: _quoteModuleId),
+          _textField('invoiceCustomerName', moduleId: _quoteModuleId),
         ],
+        moduleId: _quoteModuleId,
       ),
     );
-    await store.activate(_moduleId);
+    await _installAndActivate(store, _quoteModuleId, const ['Quote']);
     await store.createRecord(
-      moduleId: _moduleId,
+      moduleId: _customerModuleId,
       docTypeName: 'Customer',
       scope: _scope,
       recordId: _customerId,
@@ -337,7 +380,7 @@ void main() {
         values: const {'customer': _customerId},
       );
       await store.updateRecord(
-        moduleId: _moduleId,
+        moduleId: _customerModuleId,
         docTypeName: 'Customer',
         recordId: _customerId,
         scope: _scope,
@@ -449,7 +492,7 @@ void main() {
       branchId: _scope.branchId,
     );
     await store.createRecord(
-      moduleId: _moduleId,
+      moduleId: _customerModuleId,
       docTypeName: 'Customer',
       scope: otherScope,
       recordId: 'customer-other-scope',
@@ -639,7 +682,7 @@ void main() {
       selectedReferenceRecordId: _customerId,
     );
     final updatedSource = await store.updateRecord(
-      moduleId: _moduleId,
+      moduleId: _customerModuleId,
       docTypeName: 'Customer',
       recordId: _customerId,
       scope: _scope,
@@ -687,7 +730,7 @@ void main() {
     );
     await expectLater(
       store.updateRecord(
-        moduleId: _moduleId,
+        moduleId: _customerModuleId,
         docTypeName: 'Customer',
         recordId: _customerId,
         scope: _scope,
@@ -703,7 +746,7 @@ void main() {
       ),
     );
     final customer = await store.getRecord(
-      moduleId: _moduleId,
+      moduleId: _customerModuleId,
       docTypeName: 'Customer',
       recordId: _customerId,
       scope: _scope,
@@ -718,7 +761,7 @@ void main() {
     expect(customer?.values, {'displayName': 'Northwind'});
     expect(
       (await LocalRecordRevisionHistoryService(store).readHistory(
-        moduleId: _moduleId,
+        moduleId: _customerModuleId,
         docTypeName: 'Customer',
         recordId: _customerId,
       )).map((entry) => entry.reason),
@@ -755,7 +798,7 @@ void main() {
       selectedReferenceRecordId: _customerId,
     );
     final noOp = await store.updateRecord(
-      moduleId: _moduleId,
+      moduleId: _customerModuleId,
       docTypeName: 'Customer',
       recordId: _customerId,
       scope: _scope,
@@ -784,7 +827,7 @@ void main() {
       scope: _scope,
     );
     await store.createRecord(
-      moduleId: _moduleId,
+      moduleId: _quoteModuleId,
       docTypeName: 'Quote',
       scope: _scope,
       recordId: 'quote-runtime-01',
@@ -802,7 +845,7 @@ void main() {
       selectedReferenceRecordId: _customerId,
     );
     await store.selectLocalDataMappingReference(
-      moduleId: _moduleId,
+      moduleId: _quoteModuleId,
       docTypeName: 'Quote',
       mappingId: 'invoice_live_source_change',
       mappingVersion: 1,
@@ -813,7 +856,7 @@ void main() {
       selectedReferenceRecordId: _invoiceId,
     );
     await store.updateRecord(
-      moduleId: _moduleId,
+      moduleId: _customerModuleId,
       docTypeName: 'Customer',
       recordId: _customerId,
       scope: _scope,
@@ -827,7 +870,7 @@ void main() {
       scope: _scope,
     );
     final quote = await store.getRecord(
-      moduleId: _moduleId,
+      moduleId: _quoteModuleId,
       docTypeName: 'Quote',
       recordId: 'quote-runtime-01',
       scope: _scope,
@@ -868,7 +911,7 @@ void main() {
         scope: _scope,
       );
       final missingCustomer = await store.getRecord(
-        moduleId: _moduleId,
+        moduleId: _customerModuleId,
         docTypeName: 'Customer',
         recordId: 'customer-missing-runtime-01',
         scope: _scope,
@@ -964,7 +1007,7 @@ void main() {
       );
 
       final updatedCustomer = await store.updateRecord(
-        moduleId: _moduleId,
+        moduleId: _customerModuleId,
         docTypeName: 'Customer',
         recordId: _customerId,
         scope: _scope,

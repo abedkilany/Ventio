@@ -49,7 +49,7 @@ class LocalConditionActionActivationRequest {
       );
     }
     if (automaticActions.isEmpty) {
-      automaticActionScope?.validate();
+      _validateAutomaticActionScope(automaticActionScope);
       return;
     }
     final scope = automaticActionScope;
@@ -59,7 +59,7 @@ class LocalConditionActionActivationRequest {
         'Automatic action bindings require an explicit tenant scope.',
       );
     }
-    scope.validate();
+    _validateAutomaticActionScope(scope);
     final triggerIds = <String>{};
     final automationVersions = <String>{};
     final approvedGraph = AutomaticActionGraphIdentity(
@@ -81,6 +81,18 @@ class LocalConditionActionActivationRequest {
       AutomaticActionValidator().validate(
         definition,
         approvedGraph: approvedGraph,
+      );
+    }
+  }
+
+  void _validateAutomaticActionScope(RecordScope? scope) {
+    if (scope == null) return;
+    try {
+      scope.validate();
+    } on ArgumentError {
+      throw const ContractError(
+        'INVALID_CONDITION_ACTION_SCOPE',
+        'Automatic action bindings require a valid tenant scope.',
       );
     }
   }

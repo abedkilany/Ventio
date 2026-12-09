@@ -122,7 +122,8 @@ class _Identity implements LocalOperationAuthorizationPort {
     await executor.rawQuery('SELECT 1');
     afterPermission?.call();
     if (revokedPermissions.contains(permission) ||
-        !session.permissions.contains(permission)) {
+        (!session.permissions.contains('*') &&
+            !session.permissions.contains(permission))) {
       throw StateError('permission denied');
     }
   }

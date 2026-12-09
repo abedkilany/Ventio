@@ -26,7 +26,11 @@ void main() {
 
       expect(result.recordCount, 1);
       final contents = await destination.readAsBytes();
-      expect(utf8.decode(contents), '\uFEFF"name"\r\n"Zoë, ""Z""\nSecond line"\r\n');
+      expect(contents.take(3), [0xef, 0xbb, 0xbf]);
+      expect(
+        utf8.decode(contents.sublist(3)),
+        '"name"\r\n"Zoë, ""Z""\nSecond line"\r\n',
+      );
       expect(source.offsets, [0]);
     });
 

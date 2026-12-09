@@ -29,7 +29,7 @@ void main() {
   sqfliteFfiInit();
 
   test('S082-SVC01 registers currencies and persists immutable rate snapshots', () async {
-    final database = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
+    final database = await _openTestDatabase();
     final transactions = LocalStoreTransactionCoordinator(database, ':memory:');
     final authorization = _Authorization();
     final service = LocalMultipleCurrencyService(
@@ -123,7 +123,7 @@ void main() {
   });
 
   test('S082-SVC02 enforces store authorization before currency mutation', () async {
-    final database = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
+    final database = await _openTestDatabase();
     final transactions = LocalStoreTransactionCoordinator(database, ':memory:');
     final authorization = _Authorization()..denied = true;
     final service = LocalMultipleCurrencyService(
@@ -141,7 +141,7 @@ void main() {
   });
 
   test('S082-SVC03 rejects a forged inconsistent conversion before posting', () async {
-    final database = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
+    final database = await _openTestDatabase();
     final transactions = LocalStoreTransactionCoordinator(database, ':memory:');
     final authorization = _Authorization();
     final service = LocalMultipleCurrencyService(
@@ -184,7 +184,7 @@ void main() {
   });
 
   test('S082-SVC04 resolves effective rates by UTC instant at subsecond boundaries', () async {
-    final database = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
+    final database = await _openTestDatabase();
     final transactions = LocalStoreTransactionCoordinator(database, ':memory:');
     final service = LocalMultipleCurrencyService(
       transactions: transactions,
@@ -262,3 +262,8 @@ void main() {
     await transactions.close();
   });
 }
+
+Future<Database> _openTestDatabase() => databaseFactoryFfi.openDatabase(
+  inMemoryDatabasePath,
+  options: OpenDatabaseOptions(singleInstance: false),
+);

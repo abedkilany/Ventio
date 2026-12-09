@@ -4631,10 +4631,11 @@ class LocalExtensionStore
       }
       final local = LocalExtension.fromRow(rows.single);
       final raw = rows.single['installed_bundle_json'] as String?;
-      if (raw == null || local.state == ExtensionState.draft) {
-        // Draft metadata is intentionally editable. Resolve it from the
-        // authoritative local schema/report/format/catalog tables; immutable
-        // package snapshots are enforced for active and disabled installs.
+      if (raw == null) {
+        // Locally authored drafts have no imported package snapshot, so
+        // resolve them from the authoritative schema/report/format/catalog
+        // tables. Imported packages retain their exact identity even while
+        // their initial installed state is draft.
         return _exportBundleWithin(tx, moduleId); // Legacy/draft, same snapshot.
       }
       final bundle = ExtensionBundle.fromJson(
@@ -5982,27 +5983,29 @@ class LocalExtensionStore
         moduleId: moduleId,
         docTypes: snapshot.definitions,
       );
-      // Recheck every field and child-field binding in the same write
-      // transaction as the package update. The editor's earlier permission
-      // projection is only for authoring; it cannot survive a revocation.
-      for (final block in format.blocks) {
-        final paths = <String>{
-          if (block.field != null) block.field!,
-          if (block.type == 'table' && block.field != null)
-            for (final column in block.columns) '${block.field}.$column',
-        };
-        for (final path in paths) {
-          if (!await _recordFieldPermissions.allowsFieldWithin(
-            transaction,
-            moduleId: moduleId,
-            docTypeName: format.docType,
-            fieldPath: path,
-            operation: 'read',
-          )) {
-            throw const ExtensionStoreException(
-              'LOCAL_PERMISSION_DENIED',
-              'The current identity cannot publish a restricted print field.',
-            );
+      if (enforceLocalIdentity) {
+        // Recheck every field and child-field binding in the same write
+        // transaction as the package update. The editor's earlier permission
+        // projection is only for authoring; it cannot survive a revocation.
+        for (final block in format.blocks) {
+          final paths = <String>{
+            if (block.field != null) block.field!,
+            if (block.type == 'table' && block.field != null)
+              for (final column in block.columns) '${block.field}.$column',
+          };
+          for (final path in paths) {
+            if (!await _recordFieldPermissions.allowsFieldWithin(
+              transaction,
+              moduleId: moduleId,
+              docTypeName: format.docType,
+              fieldPath: path,
+              operation: 'read',
+            )) {
+              throw const ExtensionStoreException(
+                'LOCAL_PERMISSION_DENIED',
+                'The current identity cannot publish a restricted print field.',
+              );
+            }
           }
         }
       }
@@ -8913,7 +8916,7 @@ final class _LocalAggregateFieldAuthorizationAdapter
       );
       if (!readable.containsAll(fieldNames)) {
         throw const ExtensionStoreException(
-          'LOCAL_PERMISSION_DENIED', 'The local identity cannot read an aggregate field.',
+          'LOCAL_FIELD_PERMISSION_DENIED', 'The requested local field operation is unavailable.',
         );
       }
       for (final fieldName in fieldNames) {
@@ -8922,7 +8925,7 @@ final class _LocalAggregateFieldAuthorizationAdapter
           fieldPath: fieldName, operation: 'read',
         )) {
           throw const ExtensionStoreException(
-            'LOCAL_PERMISSION_DENIED', 'The local identity cannot read an aggregate field.',
+            'LOCAL_FIELD_PERMISSION_DENIED', 'The requested local field operation is unavailable.',
           );
         }
       }
@@ -8937,8 +8940,8 @@ final class _LocalAggregateFieldAuthorizationAdapter
         operation: 'read',
       )) {
         throw const ExtensionStoreException(
-          'LOCAL_PERMISSION_DENIED',
-          'The local identity cannot read an aggregate field.',
+          'LOCAL_FIELD_PERMISSION_DENIED',
+          'The requested local field operation is unavailable.',
         );
       }
     }

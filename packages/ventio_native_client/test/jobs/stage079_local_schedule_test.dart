@@ -41,7 +41,8 @@ class _Auth implements LocalJobAuthorizationPort,
     if (!allowed || workspaceId != this.workspaceId || userId != this.userId) {
       throw const LocalJobAuthorizationDenied();
     }
-    if (!const {'fake.run', 'workflow.transition'}.contains(jobType)) {
+    if (!const {'fake.run', 'workflow.transition', 'report.scheduled'}
+        .contains(jobType)) {
       throw const LocalScheduleException('SCHEDULE_JOB_TYPE_DENIED');
     }
   }
@@ -743,7 +744,9 @@ void main() {
     )).single;
     expect(row['state'], 'ACTIVE');
     expect(row['enqueued_occurrences'], 0);
-    expect(await queue.list(), isEmpty);
+    // Queue API reads are correctly denied after revocation; inspect the
+    // synthetic backing database to prove the failed pass enqueued nothing.
+    expect(await db.query(localDurableJobsTableName), isEmpty);
   });
 
   test('S079-R02-QUEUEFULL01 pauses the schedule with its occurrence unchanged at queue capacity', () async {

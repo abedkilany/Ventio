@@ -188,8 +188,8 @@ void main() {
   });
 
   test('requires an explicit audience and denies unauthorized scope writes', () async {
-    await expectLater(
-      repository.addNote(target: _target, visibilityScopeId: ' ', body: 'secret'),
+    expect(
+      () => repository.addNote(target: _target, visibilityScopeId: ' ', body: 'secret'),
       throwsArgumentError,
     );
     await expectLater(

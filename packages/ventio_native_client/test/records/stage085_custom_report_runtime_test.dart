@@ -198,14 +198,14 @@ Map<String, dynamic> _externalRelationshipBundleJson() {
     };
   source['reports'] = [
     externalSummary,
-    {
-      ...externalSummary,
+    jsonDecode(jsonEncode(externalSummary)) as Map<String, dynamic>
+      ..addAll({
       'id': 'asset_external_detail',
       'label': 'Asset detail',
       'reportType': 'detail',
       'detailFields': ['name'],
       'aggregates': <Object>[],
-    },
+    }),
   ];
   return source;
 }

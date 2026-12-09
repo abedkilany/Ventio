@@ -211,20 +211,23 @@ class LocalMultipleCurrencyService {
     await _authorization.requirePermission(transaction, _managePermission);
     final actor = _actor();
     final postedAt = _now();
-    if (conversion.rateSnapshot.capturedAt.isAfter(postedAt)) {
+    final validatedConversion = CurrencyConversionResult.fromJson(
+      conversion.toJson(),
+    );
+    if (validatedConversion.rateSnapshot.capturedAt.isAfter(postedAt)) {
       throw const ContractError('INVALID_CURRENCY', 'Conversion snapshot is from the future.');
     }
-    await _requireConfiguredAmount(transaction, conversion.source);
-    await _requireConfiguredAmount(transaction, conversion.converted);
-    await _requirePersistedSnapshot(transaction, conversion.rateSnapshot);
+    await _requireConfiguredAmount(transaction, validatedConversion.source);
+    await _requireConfiguredAmount(transaction, validatedConversion.converted);
+    await _requirePersistedSnapshot(transaction, validatedConversion.rateSnapshot);
     await transaction.insert('local_currency_transactions', {
       'transaction_id': _requireId(transactionId),
-      'conversion_json': jsonEncode(conversion.toJson()),
+      'conversion_json': jsonEncode(validatedConversion.toJson()),
       'revision': 1,
       'posted_at_utc': postedAt.toIso8601String(),
       'posted_by': actor,
     }, conflictAlgorithm: ConflictAlgorithm.abort);
-    return conversion;
+    return validatedConversion;
   });
 
   Future<CurrencyRevaluationAudit> revalueTransaction({

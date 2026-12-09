@@ -89,7 +89,7 @@ void main() {
         'id': 'receipt_print',
         'docType': 'Receipt',
         'label': 'Receipt print',
-        'labelKey': 'extension.com_example_s092_local_print.receipt_print',
+        'labelKey': 'extension.com_example_s092_local_print.print.receipt_print',
         'pageSize': 'a4',
         'orientation': 'portrait',
         'blocks': [

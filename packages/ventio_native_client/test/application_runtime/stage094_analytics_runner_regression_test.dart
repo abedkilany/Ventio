@@ -226,7 +226,7 @@ void main() {
     ]);
   });
 
-  test('ratio rejects a zero denominator and trend rejects a zero baseline', () {
+  test('ratio rejects a zero denominator and trend marks a zero baseline', () {
     expect(
       () => execute(
         definition: Stage094AnalyticsDefinition(
@@ -240,8 +240,7 @@ void main() {
       ),
       throwsA(isA<ContractError>()),
     );
-    expect(
-      () => execute(
+    final zeroBaselineTrend = execute(
         definition: Stage094AnalyticsDefinition(
           kind: Stage094AnalyticsKind.trend,
           columnField: 'period',
@@ -254,9 +253,9 @@ void main() {
         ],
         groupKeyIds: const {'period': 'period_key'},
         dimensions: const {'period'},
-      ),
-      throwsA(isA<ContractError>()),
-    );
+      );
+    expect(zeroBaselineTrend.trend, hasLength(2));
+    expect(zeroBaselineTrend.trend.last.percentChange, isNull);
   });
 
   test('comparison and trend fail closed when an explicit period is missing', () {

@@ -65,7 +65,10 @@ final class LocalDataMappingReferenceBindingRepository
         transaction,
         'platform.records.update',
       );
-    } on LocalDataMappingBindingException {
+    } on LocalDataMappingBindingException catch (error) {
+      if (error.code == 'DATA_MAPPING_UNAUTHORIZED') {
+        throw _invalid('DATA_MAPPING_EVENT_UNAUTHORIZED');
+      }
       rethrow;
     } on Object {
       throw _invalid('DATA_MAPPING_EVENT_UNAUTHORIZED');
