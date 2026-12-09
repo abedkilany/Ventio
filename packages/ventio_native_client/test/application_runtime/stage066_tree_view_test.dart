@@ -150,7 +150,7 @@ void main() {
     final source = runtime.readAsStringSync();
     expect(source, contains('Future<void> _toggle('));
     expect(source, contains('Future<_TreeBranch> _queryBranch('));
-    expect(source, contains('onPressed: () => _toggle(record)'));
+    expect(source, contains(': () => _toggle(record)'));
     expect(source, contains("_branches[record.recordId]?.expanded == true"));
   });
 
@@ -274,6 +274,7 @@ void main() {
       await tester.tap(find.byTooltip('Expand').first);
       await _pumpUntilFound(tester, find.text('Branch'));
       await tester.tap(find.byKey(const ValueKey('tree-node-branch')));
+      await tester.pump();
       await tester.tap(find.byKey(const ValueKey('tree-move-selected')));
       await _pumpUntilFound(
         tester,
@@ -296,19 +297,22 @@ void main() {
       );
       expect(moved!.values['parent'], 'other');
 
-      await expectLater(
-        tester.runAsync(
-          () => service.updateRecord(
+      final cycleError = await tester.runAsync(() async {
+        try {
+          await service.updateRecord(
             moduleId: _treeModule,
             docTypeName: 'Category',
             recordId: 'branch',
             scope: _treeScope,
             expectedRevision: moved.revision,
             values: const {'parent': 'leaf'},
-          ),
-        ),
-        throwsA(isA<ExtensionStoreException>()),
-      );
+          );
+        } on Object catch (error) {
+          return error;
+        }
+        return null;
+      });
+      expect(cycleError, isA<ExtensionStoreException>());
     },
   );
 

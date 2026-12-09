@@ -497,7 +497,7 @@ class LocalRecordSharingRepository {
           AND expiry_observed_at_utc IS NULL
           AND (expires_at_utc IS NULL OR expires_at_utc > ?)''',
         whereArgs: [...target.databaseKey, actor, _now().toIso8601String()],
-        orderBy: 'created_at_utc DESC, grant_id DESC',
+        orderBy: 'created_at_utc ASC, grant_id ASC',
         limit: 100,
       );
       if (rows.length == 100) {

@@ -221,7 +221,7 @@ class _ThemeModeHome extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     body: ListView(
       children: [
-        Text('Brightness.${Theme.of(context).brightness}'),
+        Text('Brightness.${Theme.of(context).brightness.name}'),
         TextFormField(key: const ValueKey('s062-unsaved-draft')),
         FilledButton(
           key: const ValueKey('s062-open-settings'),

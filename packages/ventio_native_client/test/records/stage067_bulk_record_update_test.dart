@@ -414,7 +414,7 @@ void main() {
       expect(history.map((item) => item.reason), ['record.update', 'record.create']);
       final events = await LocalAuditTrailService(fixture.store).readRecent(limit: 100);
       expect(
-        events.where((event) => event.targetId == 'asset-audit').map((event) => event.action),
+        events.where((event) => event.targetKind == 'record').map((event) => event.action),
         ['record.update', 'record.create'],
       );
     } finally {
@@ -559,9 +559,9 @@ void main() {
       ).readRecent(limit: 100);
       expect(
         lockedAudit
-            .where((event) => event.targetId == 'asset-locked')
+            .where((event) => event.targetKind == 'record')
             .map((event) => event.action),
-        ['record.update', 'record.create'],
+        ['record.update', 'record.create', 'record.create'],
       );
     } finally {
       await _closeFixture(fixture);

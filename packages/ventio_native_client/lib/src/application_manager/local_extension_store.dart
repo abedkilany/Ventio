@@ -8913,7 +8913,7 @@ final class _LocalAggregateFieldAuthorizationAdapter
       );
       if (!readable.containsAll(fieldNames)) {
         throw const ExtensionStoreException(
-          'LOCAL_PERMISSION_DENIED', 'The local identity cannot read an aggregate field.',
+          'LOCAL_FIELD_PERMISSION_DENIED', 'The requested local field operation is unavailable.',
         );
       }
       for (final fieldName in fieldNames) {
@@ -8922,7 +8922,7 @@ final class _LocalAggregateFieldAuthorizationAdapter
           fieldPath: fieldName, operation: 'read',
         )) {
           throw const ExtensionStoreException(
-            'LOCAL_PERMISSION_DENIED', 'The local identity cannot read an aggregate field.',
+            'LOCAL_FIELD_PERMISSION_DENIED', 'The requested local field operation is unavailable.',
           );
         }
       }
@@ -8937,8 +8937,7 @@ final class _LocalAggregateFieldAuthorizationAdapter
         operation: 'read',
       )) {
         throw const ExtensionStoreException(
-          'LOCAL_PERMISSION_DENIED',
-          'The local identity cannot read an aggregate field.',
+          'LOCAL_FIELD_PERMISSION_DENIED', 'The requested local field operation is unavailable.',
         );
       }
     }

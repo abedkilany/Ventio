@@ -247,6 +247,7 @@ Future<_Fixture> _openFixture() async {
   );
   await store.saveDocType(_docType('Asset'));
   await store.saveDocType(_docType('Note'));
+  await store.installBundle(await store.exportBundle(_module));
   await store.activate(_module);
   return _Fixture(directory, path, store);
 }

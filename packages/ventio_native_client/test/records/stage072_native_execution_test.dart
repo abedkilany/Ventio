@@ -161,11 +161,15 @@ Map<String, dynamic> _copyGraph() => ConditionActionGraph.fromJson({
         'assignments': [
           {
             'field': _ref('note', 'Note', 'name').toJson(),
-            'value': _ref('asset', 'Asset', 'name').toJson(),
+            'value': BusinessRuleFieldExpression(
+              _ref('asset', 'Asset', 'name'),
+            ).toJson(),
           },
           {
             'field': _ref('note', 'Note', 'amount').toJson(),
-            'value': _ref('asset', 'Asset', 'amount').toJson(),
+            'value': BusinessRuleFieldExpression(
+              _ref('asset', 'Asset', 'amount'),
+            ).toJson(),
           },
         ],
         'permission': 'extension.com_example_s072_manual.note.create',
@@ -221,7 +225,9 @@ Map<String, dynamic> _createdReferenceGraph() => ConditionActionGraph.fromJson({
       'action': {
         'kind': 'setField',
         'target': _ref('asset', 'Asset', 'amount').toJson(),
-        'value': _ref('note', 'Note', 'amount').toJson(),
+        'value': BusinessRuleFieldExpression(
+          _ref('note', 'Note', 'amount'),
+        ).toJson(),
         'permission': 'extension.com_example_s072_manual.asset.update',
       },
       'next': 'done',
@@ -268,7 +274,9 @@ Map<String, dynamic> _branchGraph() => ConditionActionGraph.fromJson({
     {
       'id': 'branch',
       'kind': 'branch',
-      'condition': _ref('asset', 'Asset', 'active').toJson(),
+      'condition': BusinessRuleFieldExpression(
+        _ref('asset', 'Asset', 'active'),
+      ).toJson(),
       'whenTrue': 'update',
       'whenFalse': 'false_end',
       'whenNull': 'null_message',
@@ -368,6 +376,7 @@ Future<_Fixture> _openFixture({bool lifecycle = false}) async {
   );
   await store.saveDocType(_assetDefinition(lifecycle: lifecycle));
   await store.saveDocType(_noteDefinition());
+  await store.installBundle(await store.exportBundle(_module));
   await store.activate(_module);
   return _Fixture(directory, store, path);
 }
@@ -384,6 +393,25 @@ Future<LocalExtensionStore> _reopen(_Fixture fixture) => LocalExtensionStore.ope
   enforceLocalIdentity: true,
   singleInstance: false,
 );
+
+Future<Map<String, Object?>?> _readRecordRow(String path, String recordId) async {
+  final database = await databaseFactoryFfiNoIsolate.openDatabase(
+    path,
+    options: OpenDatabaseOptions(version: 28, singleInstance: false),
+  );
+  try {
+    final rows = await database.query(
+      'local_extension_records',
+      columns: ['revision', 'data_json'],
+      where: 'record_id = ? AND module_id = ? AND doctype_name = ?',
+      whereArgs: [recordId, _module, 'Asset'],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : rows.single;
+  } finally {
+    await database.close();
+  }
+}
 
 LocalConditionActionActivationRequest _activation(
   String graphId,
@@ -1009,14 +1037,12 @@ void main() {
         expect(report.rows.single.status, 'FAILED');
         expect(report.rows.single.errorCode, 'INVALID_CONDITION_ACTION_REQUEST');
         expect(report.rows.single.effects, isEmpty);
-        final unchanged = await fixture.store.getRecord(
-          moduleId: _module,
-          docTypeName: 'Asset',
-          recordId: asset.recordId,
-          scope: _scope,
+        final unchanged = await _readRecordRow(fixture.path, asset.recordId);
+        expect(unchanged?['revision'], asset.revision);
+        expect(
+          (jsonDecode(unchanged?['data_json']! as String) as Map)['amount'],
+          3,
         );
-        expect(unchanged?.revision, asset.revision);
-        expect(unchanged?.values['amount'], 3);
       } finally {
         await _close(fixture);
       }
@@ -1050,14 +1076,12 @@ void main() {
         expect(report.rows.single.status, 'FAILED');
         expect(report.rows.single.errorCode, 'CONDITION_ACTION_PACKAGE_UNAVAILABLE');
         expect(report.rows.single.effects, isEmpty);
-        final unchanged = await fixture.store.getRecord(
-          moduleId: _module,
-          docTypeName: 'Asset',
-          recordId: asset.recordId,
-          scope: _scope,
+        final unchanged = await _readRecordRow(fixture.path, asset.recordId);
+        expect(unchanged?['revision'], asset.revision);
+        expect(
+          (jsonDecode(unchanged?['data_json']! as String) as Map)['amount'],
+          3,
         );
-        expect(unchanged?.revision, asset.revision);
-        expect(unchanged?.values['amount'], 3);
       } finally {
         await _close(fixture);
       }

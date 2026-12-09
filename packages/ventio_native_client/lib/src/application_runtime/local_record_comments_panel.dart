@@ -188,10 +188,12 @@ class _LocalRecordCommentsPanelState extends State<LocalRecordCommentsPanel>
         .toSet();
     selectedRecipientIds = selectedRecipientIds.intersection(eligibleIds);
     final controller = TextEditingController(text: comment.body);
+    ModalRoute<dynamic>? editRoute;
     final nextBody = await showDialog<String>(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) {
+          editRoute ??= ModalRoute.of(context);
           final exceedsByteLimit = _exceedsBodyByteLimit(controller.text);
           return AlertDialog(
             title: const Text('Edit comment'),
@@ -245,6 +247,7 @@ class _LocalRecordCommentsPanelState extends State<LocalRecordCommentsPanel>
         },
       ),
     );
+    await editRoute?.completed;
     controller.dispose();
     if (nextBody == null || _exceedsBodyByteLimit(nextBody)) return;
     try {

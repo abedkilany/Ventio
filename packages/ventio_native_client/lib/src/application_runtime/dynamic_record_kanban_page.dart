@@ -323,7 +323,10 @@ class _DynamicRecordKanbanPageState extends State<DynamicRecordKanbanPage> {
     );
     return canMove && !_saving ? LongPressDraggable<LocalExtensionRecord>(
       data: record,
-      feedback: Material(elevation: 6, child: card),
+      feedback: SizedBox(
+        width: 260,
+        child: Material(elevation: 6, child: card),
+      ),
       childWhenDragging: Opacity(opacity: 0.35, child: card),
       child: card,
     ) : card;

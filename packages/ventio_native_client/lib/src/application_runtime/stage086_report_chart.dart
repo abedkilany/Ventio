@@ -344,6 +344,7 @@ class Stage086ReportChart extends StatelessWidget {
             Text(definition.title, maxLines: 1, overflow: TextOverflow.ellipsis),
             Expanded(
               child: CustomPaint(
+                key: const ValueKey('stage086-report-chart-surface'),
                 painter: _Stage086ChartPainter(
                   type: definition.type,
                   points: projection.points,

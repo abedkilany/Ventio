@@ -2190,7 +2190,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
               value: null,
               child: VentioText('native.ui.not_set'),
             ),
-          if ((widget.referenceLoader != null ||
+          if ((_loadingReferences ||
+                  widget.referenceLoader != null ||
                   widget.definition.hierarchy?.parentField == field.name) &&
               _selections[field.name] != null &&
               !records.any(
@@ -2198,7 +2199,11 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
               ))
             DropdownMenuItem<String?>(
               value: _selections[field.name],
-              child: Text(_selections[field.name]!),
+              // Exactly one placeholder for an existing selection. Do not
+              // display its raw identifier while authorized labels load.
+              child: _loadingReferences
+                  ? const SizedBox.shrink()
+                  : Text(_selections[field.name]!),
             ),
           for (final record in records)
             DropdownMenuItem<String?>(
@@ -2206,7 +2211,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
               child: Text(runtimeRecordTitle(record)),
             ),
         ],
-        onChanged: !editable
+        onChanged: !editable || _loadingReferences
             ? null
             : (value) => setState(() {
                 _selections[field.name] = value;

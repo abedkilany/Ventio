@@ -151,6 +151,7 @@ Future<_Fixture> _openFixture() async {
     description: 'Synthetic approved graph activation fixture.',
   );
   await store.saveDocType(_assetDefinition());
+  await store.installBundle(await store.exportBundle(_module));
   await store.activate(_module);
   return _Fixture(directory, path, store);
 }

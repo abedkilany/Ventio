@@ -176,7 +176,8 @@ BusinessRuleSetFieldOperation _setField(
 ) => BusinessRuleSetFieldOperation(
   target: target,
   value: value,
-  permission: 'platform.records.update',
+  permission:
+      'extension.com_example_s071_rules.${target.docTypeName.toLowerCase()}.update',
 );
 
 LocalBusinessRuleInvocation _invocation(

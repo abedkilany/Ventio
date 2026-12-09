@@ -1,4 +1,5 @@
 // S074 per-record form mapping action. Authored source-only; NOT_RUN.
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -59,6 +60,8 @@ DataMappingDefinition _mapping({
 
 final _definition = DocTypeDefinition.fromJson({
   'name': 'Order',
+  'label': 'Order',
+  'labelKey': 's074.form.order',
   'moduleId': _moduleId,
   'schemaVersion': 1,
   'kind': 'operational',
@@ -70,21 +73,21 @@ final _definition = DocTypeDefinition.fromJson({
       'required': false,
       'referenceTo': 'Supplier',
       'label': 'Supplier',
-      'labelKey': 's074.supplier',
+      'labelKey': 's074.form.supplier',
     },
     {
       'name': 'supplierName',
       'type': 'text',
       'required': false,
       'label': 'Supplier name',
-      'labelKey': 's074.supplier_name',
+      'labelKey': 's074.form.supplier_name',
     },
     {
       'name': 'note',
       'type': 'text',
       'required': false,
       'label': 'Note',
-      'labelKey': 's074.note',
+      'labelKey': 's074.form.note',
     },
   ],
   'permissions': {'read': 'order.read', 'update': 'order.update'},
@@ -384,6 +387,65 @@ void main() {
     expect(applications.selectionCalls, 0);
   });
 
+  testWidgets(
+    'S074-REG01 existing reference has one hidden placeholder while loading',
+    (tester) async {
+      target = _record(
+        session: store.authenticatedLocalSession!,
+        id: 'order-1',
+        docType: 'Order',
+        values: {
+          'supplier': source.recordId,
+          'supplierName': null,
+          'note': null,
+        },
+        revision: 4,
+      );
+      final pending = Completer<List<LocalExtensionRecord>>();
+      final applications = _Applications(
+        store: store,
+        target: target,
+        source: source,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DynamicRecordFormPage(
+            store: store,
+            applicationService: applications,
+            moduleId: _moduleId,
+            definition: _definition,
+            scope: _scope,
+            record: target,
+            referenceLoader: (_) => pending.future,
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      final dropdown = find.byType(DropdownButton<String?>);
+      expect(dropdown, findsOneWidget);
+      final loading = tester.widget<DropdownButton<String?>>(dropdown);
+      expect(loading.value, source.recordId);
+      expect(
+        loading.items!.where((item) => item.value == source.recordId),
+        hasLength(1),
+      );
+      expect(loading.onChanged, isNull);
+      expect(find.text(source.recordId), findsNothing);
+
+      pending.complete([source]);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final loaded = tester.widget<DropdownButton<String?>>(dropdown);
+      expect(loaded.value, source.recordId);
+      expect(
+        loaded.items!.where((item) => item.value == source.recordId),
+        hasLength(1),
+      );
+      expect(find.text('Northwind'), findsOneWidget);
+      expect(applications.selectionCalls, 0);
+    },
+  );
+
   testWidgets('S074-FORM03 unrelated unsaved edits disable a mapping action', (
     tester,
   ) async {
@@ -597,6 +659,7 @@ void main() {
         find.text('No active data mapping is available for this record.'),
         findsOneWidget,
       );
+      await tester.pumpWidget(const SizedBox.shrink());
 
       final staleApplications = _Applications(
         store: store,
@@ -621,6 +684,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(staleApplications.refreshCalls, 1);
       expect(find.byType(DynamicRecordFormPage), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
 
       final revokedApplications = _Applications(
         store: store,

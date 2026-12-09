@@ -308,7 +308,14 @@ void main() {
           ),
         ),
       ));
-      expect(tester.getSize(find.byType(CustomPaint)).width, 360);
+      expect(
+        tester
+            .getSize(
+              find.byKey(const ValueKey('stage086-report-chart-surface')),
+            )
+            .width,
+        360,
+      );
       expect(find.text('Category · revenue'), findsOneWidget);
 
       await tester.pumpWidget(MaterialApp(

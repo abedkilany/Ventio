@@ -158,14 +158,14 @@ void main() {
   Future<String> createSchedule({
     required String prefix,
     String format = 'csv',
-    String reportVersion = '0.1.0',
+    String? reportVersion,
     int retentionDays = 90,
     int? intervalDays,
     int maximumOccurrences = 1,
-  }) => store.reportSchedules.create(
+  }) async => store.reportSchedules.create(
     request: request(
       format: format,
-      reportVersion: reportVersion,
+      reportVersion: reportVersion ?? (await store.getExtension(_moduleId))!.version,
       retentionDays: retentionDays,
     ),
     idempotencyPrefix: prefix,
@@ -305,7 +305,11 @@ void main() {
     store.signOutLocalOwner();
     await expectLater(
       store.runLocalJobsForeground(maxJobs: 1),
-      throwsA(isA<LocalJobAuthorizationDenied>()),
+      throwsA(isA<ExtensionStoreException>().having(
+        (error) => error.code,
+        'code',
+        'LOCAL_IDENTITY_REQUIRED',
+      )),
     );
 
     expect(

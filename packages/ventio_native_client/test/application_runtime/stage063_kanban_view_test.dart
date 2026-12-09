@@ -27,9 +27,10 @@ Map<String, dynamic> _metadata({bool update = true}) => {
   'kind': 'operational',
   'label': 'Task',
   'labelKey': 'extension.com_example_s063_kanban.task.label',
-  'operations': ['read', if (update) 'update'],
+  'operations': ['read', 'create', if (update) 'update'],
   'permissions': {
     'read': 'extension.com_example_s063_kanban.task.read',
+    'create': 'extension.com_example_s063_kanban.task.create',
     if (update) 'update': 'extension.com_example_s063_kanban.task.update',
   },
   'fields': [

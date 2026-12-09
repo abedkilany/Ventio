@@ -38,7 +38,12 @@ void main() {
         greaterThan(VentioTheme.light().textTheme.bodyMedium!.fontSize!),
       );
       expect(theme.visualDensity, VisualDensity.compact);
-      expect(theme.filledButtonTheme.style?.minimumSize?.resolve({})?.height, 48);
+      // Compact visual density subtracts eight pixels, so the style minimum
+      // is padded to keep the actual button target at 48 logical pixels.
+      expect(
+        theme.filledButtonTheme.style?.minimumSize?.resolve({})?.height,
+        56,
+      );
       expect(theme.cardTheme.shape, isA<RoundedRectangleBorder>());
       expect(
         () => VentioTheme.fromPreferences(
@@ -70,15 +75,17 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('counter-increment')));
       await tester.pump();
       expect(find.text('Count 1'), findsOneWidget);
-      final originalPrimary =
-          Theme.of(tester.element(find.byType(_CounterPage))).colorScheme.primary;
+      final originalPrimary = Theme.of(
+        tester.element(find.byType(_CounterPage)),
+      ).colorScheme.primary;
 
       controller.apply(const AppearancePreferences(accent: 'teal'));
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(find.text('Count 1'), findsOneWidget);
-      final updatedPrimary =
-          Theme.of(tester.element(find.byType(_CounterPage))).colorScheme.primary;
+      final updatedPrimary = Theme.of(
+        tester.element(find.byType(_CounterPage)),
+      ).colorScheme.primary;
       expect(updatedPrimary, isNot(originalPrimary));
     },
   );
@@ -109,7 +116,9 @@ void main() {
                         title: Text(
                           'Appearance settings remain readable at supported text sizes',
                         ),
-                        subtitle: Text('The operating system text scale remains active.'),
+                        subtitle: Text(
+                          'The operating system text scale remains active.',
+                        ),
                       ),
                     ),
                     FilledButton(

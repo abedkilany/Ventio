@@ -140,7 +140,7 @@ void main() {
         BusinessRuleSetFieldOperation(
           target: _field('amount'),
           value: _literal(BusinessRuleValueType.integer, 99),
-          permission: 'platform.records.update',
+          permission: 'extension.com_example_s071_rules.asset.update',
         ),
       ],
     );
@@ -164,7 +164,7 @@ void main() {
         BusinessRuleSetFieldOperation(
           target: _field('amount'),
           value: _literal(BusinessRuleValueType.integer, 6),
-          permission: 'platform.records.update',
+          permission: 'extension.com_example_s071_rules.asset.update',
         ),
         BusinessRuleAssertOperation(
           _call(BusinessRuleOperator.equal, [
@@ -176,12 +176,12 @@ void main() {
         BusinessRuleSetFieldOperation(
           target: _field('amount'),
           value: _literal(BusinessRuleValueType.integer, 7),
-          permission: 'platform.records.update',
+          permission: 'extension.com_example_s071_rules.asset.update',
         ),
         BusinessRuleSetFieldOperation(
           target: _field('name'),
           value: _literal(BusinessRuleValueType.text, 'Updated'),
-          permission: 'platform.records.update',
+          permission: 'extension.com_example_s071_rules.asset.update',
         ),
       ],
     );
@@ -200,7 +200,7 @@ void main() {
         BusinessRuleSetFieldOperation(
           target: _field('amount'),
           value: _literal(BusinessRuleValueType.integer, 77),
-          permission: 'platform.records.update',
+          permission: 'extension.com_example_s071_rules.asset.update',
         ),
         BusinessRuleAssertOperation(
           _literal(BusinessRuleValueType.boolean, false),
@@ -292,17 +292,17 @@ void main() {
         BusinessRuleSetFieldOperation(
           target: _field('name'),
           value: _literal(BusinessRuleValueType.text, 'Replayed'),
-          permission: 'platform.records.update',
+          permission: 'extension.com_example_s071_rules.asset.update',
         ),
         BusinessRuleSetFieldOperation(
           target: _field('amount', alias: 'secondary'),
           value: _literal(BusinessRuleValueType.integer, 12),
-          permission: 'platform.records.update',
+          permission: 'extension.com_example_s071_rules.asset.update',
         ),
         BusinessRuleSetFieldOperation(
           target: _field('amount'),
           value: _literal(BusinessRuleValueType.integer, 10),
-          permission: 'platform.records.update',
+          permission: 'extension.com_example_s071_rules.asset.update',
         ),
       ],
       resources: [_assetResource(), _assetResource(alias: 'secondary')],

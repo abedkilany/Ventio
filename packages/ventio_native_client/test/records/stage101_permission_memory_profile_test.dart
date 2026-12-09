@@ -173,18 +173,20 @@ Future<void> _assertForeignExecutorBypass({
       final cachedStats = cache.stats;
       expect(cachedStats.admissions, greaterThan(0));
 
-      await foreignDatabase.transaction((foreignTransaction) async {
-        expect(cache.isBoundTo(foreignTransaction), isFalse);
-        final liveAllows = await permissions.allowsFieldWithin(
-          foreignTransaction,
-          moduleId: _moduleId,
-          docTypeName: 'Asset',
-          fieldPath: 'name',
-          operation: 'read',
-          metadataCache: cache,
-        );
-        expect(liveAllows, isTrue);
-      });
+      // A second transaction on the same SQLite file would try to acquire an
+      // immediate write reservation while this read transaction is active.
+      // Pass the independently opened database executor directly to exercise
+      // the cache's foreign-executor bypass without introducing that lock.
+      expect(cache.isBoundTo(foreignDatabase), isFalse);
+      final liveAllows = await permissions.allowsFieldWithin(
+        foreignDatabase,
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        fieldPath: 'name',
+        operation: 'read',
+        metadataCache: cache,
+      );
+      expect(liveAllows, isTrue);
 
       expect(cache.stats.hits, cachedStats.hits);
       expect(cache.stats.misses, cachedStats.misses);

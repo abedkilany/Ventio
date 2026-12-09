@@ -256,7 +256,9 @@ class _Stage090PrintLayoutEditorDialogState
       if (loader != null) {
         final snapshot = await loader();
         if (!mounted || request != _previewRequest ||
-            contextKey != widget.previewContextKey || !_contextCurrent) return;
+            contextKey != widget.previewContextKey || !_contextCurrent) {
+          return;
+        }
         sample = snapshot.values;
         permittedFields = Set.unmodifiable(snapshot.permittedFields);
       } else {
@@ -432,7 +434,7 @@ class _Stage090PrintLayoutEditorDialogState
                   Row(children: [
                     Expanded(
                       child: DropdownButtonFormField<String>(
-                        value: _pageSize,
+                        initialValue: _pageSize,
                         decoration: const InputDecoration(labelText: 'Page size'),
                         items: const [
                           DropdownMenuItem(value: 'a4', child: Text('A4')),
@@ -444,7 +446,7 @@ class _Stage090PrintLayoutEditorDialogState
                     const SizedBox(width: 12),
                     Expanded(
                       child: DropdownButtonFormField<String>(
-                        value: _orientation,
+                        initialValue: _orientation,
                         decoration: const InputDecoration(labelText: 'Orientation'),
                         items: const [
                           DropdownMenuItem(value: 'portrait', child: Text('Portrait')),
@@ -458,7 +460,7 @@ class _Stage090PrintLayoutEditorDialogState
                     Row(children: [
                       Expanded(
                         child: DropdownButtonFormField<String>(
-                          value: _scalarFields.any((field) => field.name == _field)
+                          initialValue: _scalarFields.any((field) => field.name == _field)
                               ? _field
                               : null,
                           decoration: const InputDecoration(labelText: 'Permitted field'),
@@ -493,7 +495,7 @@ class _Stage090PrintLayoutEditorDialogState
                       tooltip: 'Add text',
                       onPressed: _text.text.isEmpty
                           ? null
-                          : () => _append({'type': 'text', 'text': _text.text}),
+                            : () => _append({'type': 'text', 'text': _text.text}),
                       icon: const Icon(Icons.add),
                     ),
                   ]),
@@ -501,7 +503,7 @@ class _Stage090PrintLayoutEditorDialogState
                     Row(children: [
                       Expanded(
                         child: DropdownButtonFormField<String>(
-                          value: _tableFields.any((field) => field.name == _table)
+                          initialValue: _tableFields.any((field) => field.name == _table)
                               ? _table
                               : null,
                           decoration: const InputDecoration(labelText: 'Permitted child table'),

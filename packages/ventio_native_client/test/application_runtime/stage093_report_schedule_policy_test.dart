@@ -12,7 +12,7 @@ void main() {
         reportId: 'stock_summary',
         reportVersion: '1.2.0',
         outputFormat: 'csv',
-        destinationProfileId: 'monthly_reports',
+        destinationProfileId: stage093DocumentsReportsProfile,
         scope: const RecordScope(
           organizationId: 'org-1', companyId: 'co-1', branchId: 'br-1',
         ),
@@ -43,7 +43,7 @@ void main() {
         reportId: 'stock_summary',
         reportVersion: '1.2.0',
         outputFormat: 'pdf',
-        destinationProfileId: 'monthly_reports',
+        destinationProfileId: stage093DocumentsReportsProfile,
         scope: const RecordScope(
           organizationId: 'org-1', companyId: 'co-1', branchId: 'br-1',
         ),
@@ -76,7 +76,7 @@ void main() {
           reportId: 'stock_summary',
           reportVersion: '1.2.0',
           outputFormat: 'pdf',
-          destinationProfileId: 'monthly_reports',
+          destinationProfileId: stage093DocumentsReportsProfile,
           scope: const RecordScope(
             organizationId: 'org-1', companyId: 'co-1', branchId: 'br-1',
           ),

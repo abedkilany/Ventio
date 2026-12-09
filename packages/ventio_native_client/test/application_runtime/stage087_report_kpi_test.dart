@@ -61,16 +61,24 @@ AggregateQueryResult _result(
         'operations': ['read'],
         'permissions': {'read': '$prefix.invoice.read'},
         'fields': [
-          for (final field in ['amount', 'done', 'total', 'prior', 'period_key'])
+          for (final field in [
+            'amount',
+            'done',
+            'total',
+            'prior',
+            'period_key',
+            'region',
+          ])
             {
               'name': field,
-              'type': field == 'period_key'
+              'type': field == 'period_key' || field == 'region'
                   ? 'text'
                   : field == 'amount'
                       ? amountType
                       : 'decimal',
               'required': false,
               if (field != 'period_key' &&
+                  field != 'region' &&
                   (field != 'amount' || amountType == 'decimal'))
                 'precision': 2,
               'label': field,
@@ -90,7 +98,7 @@ AggregateQueryResult _result(
         'docType': 'Invoice',
         'label': 'Revenue summary',
         'labelKey': '$prefix.report.$reportId',
-        'filters': ['amount', 'period_key'],
+        'filters': ['amount', 'period_key', 'region'],
         if (groupBy != null) 'groupBy': groupBy,
         'descending': false,
         'aggregates': [
@@ -115,7 +123,14 @@ AggregateQueryResult _result(
     'englishCatalog': {
       '$prefix.module.name': 'Sales',
       '$prefix.invoice.name': 'Invoice',
-      for (final field in ['amount', 'done', 'total', 'prior', 'period_key'])
+      for (final field in [
+        'amount',
+        'done',
+        'total',
+        'prior',
+        'period_key',
+        'region',
+      ])
         '$prefix.invoice.$field': field,
       '$prefix.report.$reportId': 'Revenue summary',
       for (final id in [
@@ -132,6 +147,7 @@ AggregateQueryResult _result(
 }
 
 Stage087ReportKpiDefinition _definition({
+  String aggregateId = 'revenue',
   Stage087MetricFormat format = Stage087MetricFormat.number,
   String? denominatorAggregateId,
   String? comparisonAggregateId,
@@ -154,7 +170,7 @@ Stage087ReportKpiDefinition _definition({
       packageVersion: packageVersion,
       reportId: reportId,
       title: 'Revenue',
-      aggregateId: 'revenue',
+      aggregateId: aggregateId,
       format: format,
       denominatorAggregateId: denominatorAggregateId,
       comparisonAggregateId: comparisonAggregateId,
@@ -613,6 +629,7 @@ void main() {
       final percentage = _project(
         result: _result({'completed': 3, 'total': 4}),
         definition: _definition(
+          aggregateId: 'completed',
           format: Stage087MetricFormat.percent,
           denominatorAggregateId: 'total',
         ),
@@ -620,6 +637,7 @@ void main() {
       final zeroDenominator = _project(
         result: _result({'completed': 3, 'total': 0}),
         definition: _definition(
+          aggregateId: 'completed',
           format: Stage087MetricFormat.percent,
           denominatorAggregateId: 'total',
         ),
@@ -627,6 +645,7 @@ void main() {
       final overflow = _project(
         result: _result({'completed': 1e308, 'total': 1e-308}),
         definition: _definition(
+          aggregateId: 'completed',
           format: Stage087MetricFormat.percent,
           denominatorAggregateId: 'total',
         ),

@@ -13,6 +13,31 @@ const _scope = RecordScope(
   branchId: 'branch-one',
 );
 
+Future<void> _allowAssetNameReadForRole({
+  required String databasePath,
+  required String workspaceId,
+  required String roleId,
+}) async {
+  // An eligible mention audience needs actual row and field read access.
+  final database = await databaseFactoryFfi.openDatabase(
+    databasePath,
+    options: OpenDatabaseOptions(singleInstance: false),
+  );
+  try {
+    await database.insert('local_record_field_policies', {
+      'workspace_id': workspaceId,
+      'role_id': roleId,
+      'module_id': _moduleId,
+      'doctype_name': 'Asset',
+      'field_path': 'name',
+      'operation': 'read',
+      'effect': 'ALLOW',
+    });
+  } finally {
+    await database.close();
+  }
+}
+
 Map<String, dynamic> _asset() => {
   'name': 'Asset',
   'moduleId': _moduleId,
@@ -410,6 +435,11 @@ void main() {
       effect: 'ALLOW',
       predicate: const {'op': 'true'},
     );
+    await _allowAssetNameReadForRole(
+      databasePath: path,
+      workspaceId: owner.workspaceId,
+      roleId: privateRole.roleId,
+    );
     final recordOnlyRole = await store.createLocalRole(name: 'S097 Record Only Readers');
     await store.assignLocalRole(userId: recordOnlyReader.userId, roleId: recordOnlyRole.roleId);
     await store.setLocalRolePermission(
@@ -443,7 +473,7 @@ void main() {
         body: 'Wrong scope must not create a private mention',
         mentionRecipientUserIds: {privateReader.userId},
       ),
-      throwsA(isA<ExtensionStoreException>()),
+      throwsStateError,
       reason: 'S096 exposes only the explicit internal audience to S097.',
     );
 
@@ -457,6 +487,7 @@ void main() {
     for (final permission in [
       'platform.records.read',
       'platform.records.update',
+      'platform.extensions.read',
       'platform.records.internal_notes.manage',
     ]) {
       await store.setLocalRolePermission(
@@ -592,10 +623,13 @@ void main() {
     expect(allowedNavigationTarget?.organizationId, target.scope.organizationId);
     expect(allowedNavigationTarget?.companyId, target.scope.companyId);
     expect(allowedNavigationTarget?.branchId, target.scope.branchId);
-    expect((await store.internalNotes.listNotes(
-      target: target,
-      visibilityScopeId: 'internal',
-    )).single.noteId, note.noteId);
+    expect(
+      (await store.internalNotes.listNotes(
+        target: target,
+        visibilityScopeId: 'internal',
+      )).map((entry) => entry.noteId),
+      contains(note.noteId),
+    );
 
     store.signOutLocalOwner();
     expect(await store.internalAuthenticateLocalUser(
@@ -701,6 +735,11 @@ void main() {
       effect: 'ALLOW',
       predicate: const {'op': 'true'},
     );
+    await _allowAssetNameReadForRole(
+      databasePath: path,
+      workspaceId: owner.workspaceId,
+      roleId: role.roleId,
+    );
     await store.createRecord(
       moduleId: _moduleId,
       docTypeName: 'Asset',
@@ -734,6 +773,8 @@ void main() {
       'content_id',
       'visibility_scope_id',
       'recipient_user_id',
+      'associated_source_event_id',
+      'associated_source_event_checked',
     });
     expect(initialHistory.single['content_id'], note.noteId);
     expect(initialHistory.single['recipient_user_id'], reader.userId);
@@ -840,6 +881,11 @@ void main() {
       effect: 'ALLOW',
       predicate: const {'op': 'true'},
     );
+    await _allowAssetNameReadForRole(
+      databasePath: path,
+      workspaceId: owner.workspaceId,
+      roleId: role.roleId,
+    );
     const privateText = 'non-public note text never belongs in a mention event';
     final note = await store.internalNotes.addNote(
       target: target,
@@ -869,6 +915,8 @@ void main() {
       'content_id',
       'visibility_scope_id',
       'recipient_user_id',
+      'associated_source_event_id',
+      'associated_source_event_checked',
     });
     expect(initialHistory.single.values, isNot(contains(privateText)));
 

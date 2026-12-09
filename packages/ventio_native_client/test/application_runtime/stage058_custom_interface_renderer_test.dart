@@ -286,7 +286,7 @@ void main() {
   testWidgets(
     'S058-RUNTIME01 contrasting native pages render configured component allowlist',
     (tester) async {
-      final fixture = await _openFixture();
+      final fixture = (await tester.runAsync(_openFixture))!;
       addTearDown(() => _closeFixture(tester, fixture));
       final bundle = await tester.runAsync(
         () => fixture.store.readInstalledBundle(_moduleId),
@@ -335,15 +335,17 @@ void main() {
   testWidgets(
     'S058-RUNTIME02 projected tables and metrics hide unauthorized values',
     (tester) async {
-      final fixture = await _openFixture();
+      final fixture = (await tester.runAsync(_openFixture))!;
       addTearDown(() => _closeFixture(tester, fixture));
       final databasePath = '${fixture.directory.path}/workspace.sqlite3';
-      await _prepareReader(fixture.store, databasePath);
-      fixture.store.signOutLocalOwner();
-      await fixture.store.internalAuthenticateLocalUser(
-        username: _reader,
-        password: _readerPassword,
-      );
+      await tester.runAsync(() async {
+        await _prepareReader(fixture.store, databasePath);
+        fixture.store.signOutLocalOwner();
+        await fixture.store.internalAuthenticateLocalUser(
+          username: _reader,
+          password: _readerPassword,
+        );
+      });
       final bundle = await tester.runAsync(
         () => fixture.store.readInstalledBundle(_moduleId),
       );
@@ -376,7 +378,7 @@ void main() {
   testWidgets(
     'S058-RUNTIME03 row layouts stack below the responsive breakpoint',
     (tester) async {
-      final fixture = await _openFixture();
+      final fixture = (await tester.runAsync(_openFixture))!;
       addTearDown(() => _closeFixture(tester, fixture));
       final bundle = await tester.runAsync(
         () => fixture.store.readInstalledBundle(_moduleId),
@@ -420,7 +422,10 @@ void main() {
   testWidgets(
     'S058-RUNTIME04 bounded results show an explicit overflow notice',
     (tester) async {
-      final fixture = await _openFixture(recordCount: pageLayoutRecordLimit + 1);
+      final fixture =
+          (await tester.runAsync(
+            () => _openFixture(recordCount: pageLayoutRecordLimit + 1),
+          ))!;
       addTearDown(() => _closeFixture(tester, fixture));
       final bundle = await tester.runAsync(
         () => fixture.store.readInstalledBundle(_moduleId),

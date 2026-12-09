@@ -557,6 +557,7 @@ class LocalReportCsvExportWorkflow {
       }
       stage = LocalReportCsvExportFailureStage.context;
       await _requireCurrentContext(initialContext, readCurrentContext);
+      stage = LocalReportCsvExportFailureStage.destination;
       final targetPath = await _validateDestination(chosenDestination);
       stage = LocalReportCsvExportFailureStage.context;
       await _requireCurrentContext(initialContext, readCurrentContext);

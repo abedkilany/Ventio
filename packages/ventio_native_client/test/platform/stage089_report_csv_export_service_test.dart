@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ventio_core/ventio_core.dart';
@@ -52,7 +53,7 @@ void main() {
         ],
       );
 
-      final output = utf8.decode(
+      final output = _decodeCsvWithBom(
         serializer.serialize(
           result,
           columns: const [
@@ -70,7 +71,7 @@ void main() {
 
       expect(
         output,
-        '\uFEFF"Invoice","Total"\r\n"INV-1","12.5"\r\n"INV-2","9"\r\n',
+        '"Invoice","Total"\r\n"INV-1","12.5"\r\n"INV-2","9"\r\n',
       );
     });
 
@@ -105,8 +106,8 @@ void main() {
       );
 
       expect(
-        utf8.decode(bytes),
-        '\uFEFF"Region","Revenue","Order count"\r\n'
+        _decodeCsvWithBom(bytes),
+        '"Region","Revenue","Order count"\r\n'
         '"North","125.5","3"\r\n'
         '"South","91","2"\r\n',
       );
@@ -138,8 +139,8 @@ void main() {
       );
 
       expect(
-        utf8.decode(bytes),
-        '\uFEFF"Records","Total"\r\n"12","-42.75"\r\n',
+        _decodeCsvWithBom(bytes),
+        '"Records","Total"\r\n"12","-42.75"\r\n',
       );
     });
 
@@ -154,7 +155,7 @@ void main() {
         ],
       );
 
-      final output = utf8.decode(
+      final output = _decodeCsvWithBom(
         serializer.serialize(
           result,
           columns: const [
@@ -186,7 +187,7 @@ void main() {
         ],
       );
 
-      final output = utf8.decode(
+      final output = _decodeCsvWithBom(
         serializer.serialize(
           result,
           columns: const [
@@ -220,7 +221,7 @@ void main() {
         ),
       );
 
-      expect(output, '\uFEFF"Category","Count"\r\n');
+      expect(output, '"Category","Count"\r\n');
     });
 
     test('S089-CSV-BOUNDS rejects an oversized report result', () {
@@ -991,6 +992,11 @@ void main() {
       expect(directory.listSync(), isEmpty);
     });
   });
+}
+
+String _decodeCsvWithBom(Uint8List bytes) {
+  expect(bytes.take(3), [0xef, 0xbb, 0xbf]);
+  return utf8.decode(bytes.sublist(3));
 }
 
 LocalReportCsvExportContext _testExportContext({

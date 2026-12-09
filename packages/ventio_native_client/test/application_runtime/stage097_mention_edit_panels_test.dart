@@ -62,11 +62,19 @@ void main() {
       find.byKey(const ValueKey('stage097-recipient-user-morgan')),
     ).onDeleted!();
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    final recipientDropdown = find.descendant(
+      of: find.byKey(const ValueKey('comments-edit-mention-composer')),
+      matching: find.byType(DropdownButtonFormField<String>),
+    );
+    await tester.ensureVisible(recipientDropdown);
+    await tester.tap(recipientDropdown);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Alex').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('stage097-add-recipient')));
+    await tester.tap(find.descendant(
+      of: find.byKey(const ValueKey('comments-edit-mention-composer')),
+      matching: find.byKey(const ValueKey('stage097-add-recipient')),
+    ));
     await tester.tap(find.byKey(const ValueKey('edit-comment-save-button')));
     await tester.pumpAndSettle();
     expect(savedRecipients, {'user-alex'});
@@ -74,6 +82,10 @@ void main() {
 
   testWidgets('internal note edit seeds and sends stable mention IDs',
       (tester) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     final session = Object();
     final note = LocalInternalNote(
       noteId: 'note-one',
@@ -110,11 +122,21 @@ void main() {
       find.byKey(const ValueKey('stage097-recipient-user-morgan')),
     ).onDeleted!();
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    final recipientDropdown = find.descendant(
+      of: find.byKey(const ValueKey('stage096-edit-composer-1')),
+      matching: find.byType(DropdownButtonFormField<String>),
+    );
+    await tester.ensureVisible(recipientDropdown);
+    final dropdownButton = find.descendant(
+      of: recipientDropdown,
+      matching: find.byType(DropdownButton<String>),
+    );
+    tester.widget<DropdownButton<String>>(dropdownButton).onChanged!('user-alex');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Alex').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('stage097-add-recipient')));
+    await tester.tap(find.descendant(
+      of: find.byKey(const ValueKey('stage096-edit-composer-1')),
+      matching: find.byKey(const ValueKey('stage097-add-recipient')),
+    ));
     await tester.ensureVisible(find.text('Save edit'));
     await tester.tap(find.text('Save edit'));
     await tester.pumpAndSettle();

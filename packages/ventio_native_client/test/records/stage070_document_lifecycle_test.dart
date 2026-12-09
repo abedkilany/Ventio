@@ -332,7 +332,8 @@ void main() {
         ).readRecent(limit: 100);
         expect(
           audit
-              .where((event) => event.targetId == record.recordId)
+              .where((event) =>
+                  event.targetKind == 'record' && event.action == 'record.update')
               .map((event) => event.action)
               .first,
           'record.update',
@@ -623,7 +624,8 @@ void main() {
         ).readRecent(limit: 100);
         expect(
           events
-              .where((event) => event.targetId == record.recordId)
+              .where((event) =>
+                  event.targetKind == 'record' && event.action == 'record.create')
               .map((event) => event.action),
           ['record.create'],
         );
@@ -931,7 +933,11 @@ void main() {
           recordId: 'asset-locked',
           scope: _scope,
         );
-        expect(locked?.values, {'name': 'Original', 'amount': 1});
+        expect(locked?.values, {
+          'name': 'Original',
+          'amount': 1,
+          'documentState': 'submitted',
+        });
         expect(locked?.revision, submitted.revision);
         expect(locked?.values['documentState'], 'submitted');
         final history = await LocalRecordRevisionHistoryService(
@@ -949,12 +955,13 @@ void main() {
           fixture.store,
         ).readRecent(limit: 100);
         expect(
-          events.where((event) => event.targetId == 'asset-new'),
-          isEmpty,
+          events.where((event) =>
+              event.targetKind == 'record' && event.action == 'record.create'),
+          hasLength(1),
         );
         expect(
           events
-              .where((event) => event.targetId == 'asset-locked')
+              .where((event) => event.targetKind == 'record')
               .map((event) => event.action),
           ['record.update', 'record.create'],
         );

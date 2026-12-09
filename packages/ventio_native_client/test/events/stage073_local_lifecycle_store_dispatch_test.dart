@@ -142,8 +142,8 @@ void main() {
       await directory.delete(recursive: true);
     });
 
-    await expectLater(
-      store.recoverPendingLifecycleEvents(maxDeliveries: 1),
+    expect(
+      () => store.recoverPendingLifecycleEvents(maxDeliveries: 1),
       throwsA(
         isA<ExtensionStoreException>().having(
           (error) => error.code,

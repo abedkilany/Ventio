@@ -187,6 +187,16 @@ Future<void> _open(
     () => Future<void>.delayed(const Duration(milliseconds: 20)),
   );
   await tester.pump();
+  final sourceField = find.byKey(const ValueKey('s074-source-field'));
+  final deadline = Stopwatch()..start();
+  while (sourceField.evaluate().isEmpty &&
+      deadline.elapsed < const Duration(seconds: 3)) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump();
+  }
+  expect(sourceField, findsOneWidget);
 }
 
 Future<void> _select(
@@ -194,8 +204,20 @@ Future<void> _select(
   String key,
   String label,
 ) async {
-  await tester.ensureVisible(find.byKey(ValueKey(key)));
-  await tester.tap(find.byKey(ValueKey(key)));
+  final selector = find.byKey(ValueKey(key));
+  await tester.scrollUntilVisible(
+    selector,
+    250,
+    scrollable: find
+        .descendant(
+          of: find.byType(ListView).first,
+          matching: find.byType(Scrollable),
+        )
+        .first,
+  );
+  await tester.ensureVisible(selector);
+  await tester.pump();
+  await tester.tap(selector);
   await tester.pumpAndSettle();
   await tester.tap(find.text(label).last);
   await tester.pumpAndSettle();
@@ -226,9 +248,19 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('s074-save-mapping-draft')));
       await tester.pumpAndSettle();
 
-      final saved = await tester.runAsync(
-        () => drafts.load(moduleId: _module, docTypeName: 'Invoice'),
-      );
+      DataMappingDefinition? saved;
+      final deadline = Stopwatch()..start();
+      while (saved == null && deadline.elapsed < const Duration(seconds: 3)) {
+        saved = await tester.runAsync<DataMappingDefinition?>(
+          () => drafts.load(moduleId: _module, docTypeName: 'Invoice'),
+        );
+        if (saved == null) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pump(const Duration(milliseconds: 20));
+        }
+      }
       expect(saved, isNotNull);
       expect(saved!.rules.single.cardinality, DataMappingCardinality.one);
       expect(saved.rules.single.semantics, DataMappingSemantics.snapshot);
