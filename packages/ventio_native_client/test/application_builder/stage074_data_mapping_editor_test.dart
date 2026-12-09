@@ -416,14 +416,29 @@ void main() {
       );
       addTearDown(() => directory.delete(recursive: true));
       var failTempInstall = false;
+      var injectedFailures = 0;
+      var backupRestored = false;
       final drafts = _draftStore(
         directory,
         renameFile: (source, destination) async {
-          if (failTempInstall && source.path.endsWith('.tmp')) {
+          // The shared staging helper now publishes report.partial from a
+          // private staging directory rather than a sibling .tmp file.
+          if (failTempInstall &&
+              source.parent.parent.path == directory.path &&
+              source.path.endsWith('${Platform.pathSeparator}report.partial') &&
+              File(destination).parent.path == directory.path) {
+            // The old draft must already have been moved to its backup.
+            expect(await File('$destination.previous').exists(), isTrue);
+            expect(await File(destination).exists(), isFalse);
             failTempInstall = false;
+            injectedFailures++;
             throw FileSystemException('Injected draft install failure');
           }
-          return source.rename(destination);
+          final renamed = await source.rename(destination);
+          if (injectedFailures == 1 && source.path == '$destination.previous') {
+            backupRestored = true;
+          }
+          return renamed;
         },
       );
       await drafts.save(
@@ -438,12 +453,27 @@ void main() {
           docTypeName: 'Invoice',
           mapping: _mapping(id: 'second_mapping'),
         ),
-        throwsA(isA<FileSystemException>()),
+        throwsA(isA<FileSystemException>().having(
+          (error) => error.message, 'message', 'Injected draft install failure',
+        )),
+      );
+      expect(injectedFailures, 1);
+      expect(backupRestored, isTrue);
+      expect(failTempInstall, isFalse);
+      final recovered = await drafts.load(moduleId: _module, docTypeName: 'Invoice');
+      expect(recovered?.toJson(), _mapping(id: 'first_mapping').toJson());
+      expect(directory.listSync(), hasLength(1));
+      expect(directory.listSync().single, isA<File>());
+      await drafts.save(
+        moduleId: _module,
+        docTypeName: 'Invoice',
+        mapping: _mapping(id: 'second_mapping'),
       );
       expect(
-        (await drafts.load(moduleId: _module, docTypeName: 'Invoice'))!.id,
-        'first_mapping',
+        (await drafts.load(moduleId: _module, docTypeName: 'Invoice'))?.toJson(),
+        _mapping(id: 'second_mapping').toJson(),
       );
+      expect(directory.listSync(), hasLength(1));
     },
   );
 
