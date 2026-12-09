@@ -26,13 +26,13 @@ Map<String, dynamic> _assetType() => {
   'schemaVersion': 1,
   'kind': 'operational',
   'label': 'Asset',
-  'labelKey': 's098_non_owner.asset.name',
+  'labelKey': 'extension.com_example_s098_non_owner_route.asset.name',
   'operations': ['read', 'create', 'update', 'delete'],
   'permissions': {
-    'read': 'extension.s098_non_owner.asset.read',
-    'create': 'extension.s098_non_owner.asset.create',
-    'update': 'extension.s098_non_owner.asset.update',
-    'delete': 'extension.s098_non_owner.asset.delete',
+    'read': 'extension.com_example_s098_non_owner_route.asset.read',
+    'create': 'extension.com_example_s098_non_owner_route.asset.create',
+    'update': 'extension.com_example_s098_non_owner_route.asset.update',
+    'delete': 'extension.com_example_s098_non_owner_route.asset.delete',
   },
   'fields': [
     {
@@ -41,7 +41,7 @@ Map<String, dynamic> _assetType() => {
       'required': true,
       'maxLength': 120,
       'label': 'Name',
-      'labelKey': 's098_non_owner.asset.name_field',
+      'labelKey': 'extension.com_example_s098_non_owner_route.asset.name_field',
     },
   ],
   'ui': {
@@ -99,8 +99,8 @@ void main() {
       'platform.records.read',
       'platform.records.update',
       'platform.extensions.read',
-      'extension.s098_non_owner.asset.read',
-      'extension.s098_non_owner.asset.update',
+      'extension.com_example_s098_non_owner_route.asset.read',
+      'extension.com_example_s098_non_owner_route.asset.update',
     ]) {
       await store.setLocalRolePermission(
         roleId: role.roleId,
