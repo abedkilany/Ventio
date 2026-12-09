@@ -3045,7 +3045,7 @@ class LocalRecordRepository
             target.moduleId,
             target.docTypeName,
             [ConditionActionAssignment(field: target, value: value)],
-            'platform.records.update',
+            action.permission,
           );
           final updated = await scopedRepository.updateRecord(
             moduleId: binding.moduleId,
@@ -4297,7 +4297,7 @@ class LocalRecordRepository
                       value: value,
                     ),
                   ],
-                  'platform.records.update',
+                  action.permission,
                 );
                 final updated = await scopedRepository.updateRecord(
                   moduleId: binding.moduleId,
