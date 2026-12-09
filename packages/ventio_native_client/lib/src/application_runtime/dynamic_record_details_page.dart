@@ -572,7 +572,10 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
       (item) => item.from == state.id,
     )) {
       try {
-        await widget.store.requireLocalPermission(transition.permission);
+        await widget.store.requireLocalLifecycleEdgePermission(
+          moduleId: widget.moduleId,
+          permission: transition.permission,
+        );
         permitted.add(transition.id);
       } on Object {
         // The transactional record API repeats this check when the action runs.
