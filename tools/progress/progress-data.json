@@ -15950,10 +15950,10 @@
       }
     },
     "current": {
-      "revision": "9bfddcbabb5b99eecc1cfba1f7866457fe4f1211",
-      "fingerprint": "337c62ad05137dd044bc23859e00580c4d813c8c88d80bcd618b9a579e375520",
-      "tracked_regular_files": 3590,
-      "tracked_bytes": 47895125,
+      "revision": "2e75329a11abe2ad85b764f08daaaf4c29644eae",
+      "fingerprint": "518cf1f896004ab254c2ac8adbae91b92cc137f6ac4fa8c8b12072a75aa0fbd0",
+      "tracked_regular_files": 3592,
+      "tracked_bytes": 47904048,
       "categories": {
         "documentation": {
           "files": 281,
@@ -15965,12 +15965,12 @@
           "bytes": 4757
         },
         "tests": {
-          "files": 360,
-          "bytes": 5613385,
-          "physical_lines": 163622,
-          "blank_lines": 7810,
-          "comment_only_lines_estimate": 829,
-          "code_lines_estimate": 154983
+          "files": 361,
+          "bytes": 5614267,
+          "physical_lines": 163640,
+          "blank_lines": 7814,
+          "comment_only_lines_estimate": 831,
+          "code_lines_estimate": 154995
         },
         "product": {
           "files": 386,
@@ -16015,12 +16015,12 @@
           "code_lines_estimate": 100
         },
         "Dart": {
-          "files": 620,
-          "bytes": 10856602,
-          "physical_lines": 312728,
-          "blank_lines": 14528,
-          "comment_only_lines_estimate": 3347,
-          "code_lines_estimate": 294853
+          "files": 621,
+          "bytes": 10857484,
+          "physical_lines": 312746,
+          "blank_lines": 14532,
+          "comment_only_lines_estimate": 3349,
+          "code_lines_estimate": 294865
         },
         "HTML": {
           "files": 1,
@@ -16364,8 +16364,8 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "repo_content": "1228857bd224938801e0d6cce3b191b31cfcf86e55762e28c6ab7b4c07aff9d8",
-      "measured_at": "2026-12-09T08:31:40.860413+00:00",
+      "repo_content": "0f5b4bd5203a346adfe7e8295ec845e94a77ea2c4316e54341f196ef15ed6fcb",
+      "measured_at": "2026-12-09T08:42:50.747192+00:00",
       "delta": {
         "documentation": {
           "modified_files": 24,
@@ -16385,8 +16385,8 @@
         },
         "tests": {
           "modified_files": 7,
-          "added_files": 140,
-          "added_lines": 51471,
+          "added_files": 141,
+          "added_lines": 51489,
           "deleted_lines": 3,
           "deleted_files": 0,
           "binary_changes": 0
@@ -18877,7 +18877,7 @@
       "quality_diagnostic": null,
       "execution": {
         "historical_profile": {
-          "archive_revision": "9bfddcbabb5b99eecc1cfba1f7866457fe4f1211",
+          "archive_revision": "2e75329a11abe2ad85b764f08daaaf4c29644eae",
           "files": 128,
           "case_samples": 802,
           "timed_case_samples": 802,
@@ -18895,20 +18895,20 @@
           "note": "Per-file historical workload samples, possibly mixed runs; not a wall-clock time, a test inventory, or acceptance."
         },
         "recorded": {
-          "run_attempts": 4,
+          "run_attempts": 5,
           "unique_native_cases": 1459,
-          "terminal_native_attempts": 1482,
-          "executed_native_attempts": 1478,
-          "repeat_native_attempts": 23,
-          "pass_attempts": 1182,
-          "fail_attempts": 296,
+          "terminal_native_attempts": 1500,
+          "executed_native_attempts": 1496,
+          "repeat_native_attempts": 41,
+          "pass_attempts": 1188,
+          "fail_attempts": 308,
           "skip_attempts": 4,
-          "native_case_seconds": 7878.205,
-          "gate_seconds": 10615.944,
-          "gate_intervals_known": 29,
-          "expected_jobs": 37,
+          "native_case_seconds": 8165.547,
+          "gate_seconds": 11040.004,
+          "gate_intervals_known": 34,
+          "expected_jobs": 42,
           "complete_native_runs": 0,
-          "partial_runs": 4,
+          "partial_runs": 5,
           "core_reported_attempts": 390,
           "integration_reported_attempts": 6
         },
@@ -18932,25 +18932,35 @@
             "integration_reported_attempts": 2
           },
           "UNASSIGNED": {
-            "run_attempts": 3,
+            "run_attempts": 4,
             "unique_native_cases": 1459,
-            "terminal_native_attempts": 1482,
-            "executed_native_attempts": 1478,
-            "repeat_native_attempts": 23,
-            "pass_attempts": 1182,
-            "fail_attempts": 296,
+            "terminal_native_attempts": 1500,
+            "executed_native_attempts": 1496,
+            "repeat_native_attempts": 41,
+            "pass_attempts": 1188,
+            "fail_attempts": 308,
             "skip_attempts": 4,
-            "native_case_seconds": 7878.205,
-            "gate_seconds": 10429.178,
-            "gate_intervals_known": 27,
-            "expected_jobs": 27,
+            "native_case_seconds": 8165.547,
+            "gate_seconds": 10853.238,
+            "gate_intervals_known": 32,
+            "expected_jobs": 32,
             "complete_native_runs": 0,
-            "partial_runs": 3,
+            "partial_runs": 4,
             "core_reported_attempts": 260,
             "integration_reported_attempts": 4
           }
         },
         "latest": [
+          {
+            "run_id": 48262259832,
+            "attempt": 1,
+            "wave_id": null,
+            "commit": "7c53c40e6b05b59f9a7d367ec55a3d17e26cd7ae",
+            "scope": "targeted",
+            "aggregate_status": "FAILED",
+            "native_complete": false,
+            "source": "https://github.com/abedkilany/Ventio/actions/runs/48262259832"
+          },
           {
             "run_id": 48260660651,
             "attempt": 1,
@@ -19706,8 +19716,8 @@
       "VADS-WAVE-03": {
         "wave_id": "VADS-WAVE-03",
         "report_commit": "8ac97ce2e91da367069cad9972c2fe8e55ab86b2",
-        "measured_revision": "9bfddcbabb5b99eecc1cfba1f7866457fe4f1211",
-        "measured_at": "2026-12-09T08:31:40.860413+00:00",
+        "measured_revision": "2e75329a11abe2ad85b764f08daaaf4c29644eae",
+        "measured_at": "2026-12-09T08:42:50.747192+00:00",
         "accepted_count": 55,
         "delivered_count": 77,
         "stage_ids": [
@@ -19729,12 +19739,12 @@
           "code_lines_estimate": 159403
         },
         "tests": {
-          "files": 360,
-          "bytes": 5613385,
-          "physical_lines": 163622,
-          "blank_lines": 7810,
-          "comment_only_lines_estimate": 829,
-          "code_lines_estimate": 154983
+          "files": 361,
+          "bytes": 5614267,
+          "physical_lines": 163640,
+          "blank_lines": 7814,
+          "comment_only_lines_estimate": 831,
+          "code_lines_estimate": 154995
         },
         "task_accounting": {
           "known_tasks": 120,
@@ -19824,8 +19834,8 @@
       "VADS-WAVE-04": {
         "wave_id": "VADS-WAVE-04",
         "report_commit": "ba10a04d0463958d591b29022e8bfcf9011774f3",
-        "measured_revision": "9bfddcbabb5b99eecc1cfba1f7866457fe4f1211",
-        "measured_at": "2026-12-09T08:31:40.860413+00:00",
+        "measured_revision": "2e75329a11abe2ad85b764f08daaaf4c29644eae",
+        "measured_at": "2026-12-09T08:42:50.747192+00:00",
         "accepted_count": 55,
         "delivered_count": 77,
         "stage_ids": [
@@ -19847,12 +19857,12 @@
           "code_lines_estimate": 159403
         },
         "tests": {
-          "files": 360,
-          "bytes": 5613385,
-          "physical_lines": 163622,
-          "blank_lines": 7810,
-          "comment_only_lines_estimate": 829,
-          "code_lines_estimate": 154983
+          "files": 361,
+          "bytes": 5614267,
+          "physical_lines": 163640,
+          "blank_lines": 7814,
+          "comment_only_lines_estimate": 831,
+          "code_lines_estimate": 154995
         },
         "task_accounting": {
           "known_tasks": 109,
@@ -19941,10 +19951,10 @@
       }
     },
     "candidate": {
-      "revision": "9bfddcbabb5b99eecc1cfba1f7866457fe4f1211",
-      "fingerprint": "337c62ad05137dd044bc23859e00580c4d813c8c88d80bcd618b9a579e375520",
-      "tracked_regular_files": 3590,
-      "tracked_bytes": 47895125,
+      "revision": "2e75329a11abe2ad85b764f08daaaf4c29644eae",
+      "fingerprint": "518cf1f896004ab254c2ac8adbae91b92cc137f6ac4fa8c8b12072a75aa0fbd0",
+      "tracked_regular_files": 3592,
+      "tracked_bytes": 47904048,
       "categories": {
         "documentation": {
           "files": 281,
@@ -19956,12 +19966,12 @@
           "bytes": 4757
         },
         "tests": {
-          "files": 360,
-          "bytes": 5613385,
-          "physical_lines": 163622,
-          "blank_lines": 7810,
-          "comment_only_lines_estimate": 829,
-          "code_lines_estimate": 154983
+          "files": 361,
+          "bytes": 5614267,
+          "physical_lines": 163640,
+          "blank_lines": 7814,
+          "comment_only_lines_estimate": 831,
+          "code_lines_estimate": 154995
         },
         "product": {
           "files": 386,
@@ -20006,12 +20016,12 @@
           "code_lines_estimate": 100
         },
         "Dart": {
-          "files": 620,
-          "bytes": 10856602,
-          "physical_lines": 312728,
-          "blank_lines": 14528,
-          "comment_only_lines_estimate": 3347,
-          "code_lines_estimate": 294853
+          "files": 621,
+          "bytes": 10857484,
+          "physical_lines": 312746,
+          "blank_lines": 14532,
+          "comment_only_lines_estimate": 3349,
+          "code_lines_estimate": 294865
         },
         "HTML": {
           "files": 1,
@@ -20355,7 +20365,7 @@
         "exact_duplicate_product_files": 0,
         "exact_duplicate_product_groups": 0
       },
-      "measured_at": "2026-12-09T08:31:41.205603+00:00"
+      "measured_at": "2026-12-09T08:42:51.134188+00:00"
     }
   },
   "project_state": {
