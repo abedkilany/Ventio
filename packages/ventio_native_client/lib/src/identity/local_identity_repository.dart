@@ -2064,6 +2064,44 @@ class LocalIdentityRepository
     await _requireLocalPermission(permission, executor: executor);
   }
 
+  /// A declared lifecycle edge has an extension-scoped permission, not a
+  /// platform role key. Until local extension-specific role grants exist, only
+  /// the authenticated workspace owner may execute that edge.
+  Future<void> requireLocalLifecycleEdgePermission({
+    required String moduleId,
+    required String permission,
+    DatabaseExecutor? executor,
+  }) async {
+    _transactions.ensureOpen();
+    final session = authenticatedLocalSession;
+    final prefix = 'extension.${moduleId.replaceAll('.', '_')}.';
+    if (!_enforceIdentity || session == null ||
+        !permission.startsWith(prefix) || permission.length <= prefix.length) {
+      throw const ExtensionStoreException(
+        'LOCAL_PERMISSION_DENIED',
+        'The declared lifecycle permission is unavailable locally.',
+      );
+    }
+    Future<void> check(DatabaseExecutor database) async {
+      try {
+        await _requireCurrentOwner(database);
+        if (!identical(session, authenticatedLocalSession)) {
+          throw StateError('The authenticated identity changed.');
+        }
+      } on Object {
+        throw const ExtensionStoreException(
+          'LOCAL_PERMISSION_DENIED',
+          'Only the authenticated workspace owner may use this lifecycle edge.',
+        );
+      }
+    }
+    if (executor == null) {
+      await _transactions.withDatabaseExecutor(check);
+    } else {
+      await check(executor);
+    }
+  }
+
   /// Evaluates a permission for another active workspace identity in the
   /// caller's transaction. This is a pure authorization check; it never
   /// changes or impersonates the authenticated session.
