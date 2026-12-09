@@ -172,8 +172,10 @@ void main() {
   testWidgets(
     'broad non-owner cannot inspect or manage accepted-record shares',
     (tester) async {
+      try {
       final ownerWorkspaceId = store.authenticatedLocalSession!.workspaceId;
       store.signOutLocalOwner();
+      await tester.runAsync(() async {
       expect(await store.internalAuthenticateLocalUser(
         username: _memberUsername,
         password: _memberPassword,
@@ -205,10 +207,11 @@ void main() {
       );
       await expectLater(
         store.recordSharing.revokeGrant(target: target, grantId: grantId),
-        throwsA(isA<StateError>()),
+        throwsA(isA<ExtensionStoreException>().having((error) => error.code, 'code', 'LOCAL_RECORD_PERMISSION_DENIED')),
         reason: 'A non-owner cannot revoke the owner\'s grant.',
       );
 
+      });
       tester.view.physicalSize = const Size(1200, 1600);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -246,6 +249,9 @@ void main() {
       expect(find.byKey(const ValueKey('stage098-create-share')), findsNothing);
       expect(tester.takeException(), isNull);
 
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      await tester.runAsync(() async {
       store.signOutLocalOwner();
       await store.authenticateLocalOwner(
         username: _ownerUsername,
@@ -258,6 +264,11 @@ void main() {
         reason: 'Denied member attempts leave the owner grant unchanged.',
       );
       expect(ownerWorkspaceId, target.workspaceId);
+      });
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+      }
     },
   );
 }
