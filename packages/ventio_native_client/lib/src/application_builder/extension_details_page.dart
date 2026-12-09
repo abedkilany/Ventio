@@ -1646,95 +1646,14 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     DocTypeDefinition source,
   ) async {
     if (report.filterFields.isEmpty) return const {};
-    final fields = {for (final field in source.fields) field.name: field};
-    final controllers = {
-      for (final name in report.filterFields) name: TextEditingController(),
-    };
-    try {
-      return await showDialog<Map<String, Object?>>(
-        context: context,
-        builder: (dialogContext) {
-          String? error;
-          return StatefulBuilder(
-            builder: (context, setDialogState) => AlertDialog(
-              title: const Text('Report filters'),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final name in report.filterFields)
-                    TextField(
-                      key: ValueKey('report.filter.$name'),
-                      controller: controllers[name],
-                      decoration: InputDecoration(
-                        labelText: fields[name]?.label ?? name,
-                      ),
-                      keyboardType: switch (fields[name]?.type) {
-                        'integer' => TextInputType.number,
-                        'decimal' => const TextInputType.numberWithOptions(
-                          decimal: true,
-                          signed: true,
-                        ),
-                        _ => TextInputType.text,
-                      },
-                    ),
-                  if (error != null)
-                    Text(
-                      error!,
-                      style: TextStyle(color: Theme.of(context).colorScheme.error),
-                    ),
-                ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text('Cancel'),
-                ),
-                FilledButton(
-                  key: const ValueKey('report.filters.apply'),
-                  onPressed: () {
-                    final values = <String, Object?>{};
-                    for (final name in report.filterFields) {
-                      final raw = controllers[name]!.text.trim();
-                      if (raw.isEmpty) continue;
-                      final field = fields[name];
-                      Object? value = raw;
-                      switch (field?.type) {
-                        case 'integer':
-                          value = int.tryParse(raw);
-                          break;
-                        case 'decimal':
-                          value = _parseExactDecimalFilter(raw, field?.precision);
-                          break;
-                        case 'boolean':
-                          value = raw == 'true'
-                              ? true
-                              : raw == 'false'
-                              ? false
-                              : null;
-                          break;
-                      }
-                      if (value == null) {
-                        setDialogState(
-                          () => error = 'Enter a valid value for $name.',
-                        );
-                        return;
-                      }
-                      values[name] = value;
-                    }
-                    Navigator.pop(dialogContext, Map.unmodifiable(values));
-                  },
-                  child: const Text('Run report'),
-                ),
-              ],
-            ),
-          );
-        },
-      );
-    } finally {
-      for (final controller in controllers.values) {
-        controller.dispose();
-      }
-    }
+    return showDialog<Map<String, Object?>>(
+      context: context,
+      builder: (_) => _ReportFilterDialog(
+        report: report,
+        source: source,
+        parseDecimalFilter: _parseExactDecimalFilter,
+      ),
+    );
   }
 
   Object? _parseExactDecimalFilter(String value, int? scale) {
@@ -4068,6 +3987,122 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
           ],
         ),
       ),
+    );
+  }
+}
+
+class _ReportFilterDialog extends StatefulWidget {
+  const _ReportFilterDialog({
+    required this.report,
+    required this.source,
+    required this.parseDecimalFilter,
+  });
+
+  final ReportDefinition report;
+  final DocTypeDefinition source;
+  final Object? Function(String value, int? scale) parseDecimalFilter;
+
+  @override
+  State<_ReportFilterDialog> createState() => _ReportFilterDialogState();
+}
+
+class _ReportFilterDialogState extends State<_ReportFilterDialog> {
+  late final Map<String, TextEditingController> _controllers = {
+    for (final name in widget.report.filterFields)
+      name: TextEditingController(),
+  };
+
+  String? _error;
+
+  Map<String, dynamic> get _fields => {
+    for (final field in widget.source.fields) field.name: field,
+  };
+
+  @override
+  void dispose() {
+    for (final controller in _controllers.values) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  void _submit() {
+    final fields = _fields;
+    final values = <String, Object?>{};
+    for (final name in widget.report.filterFields) {
+      final raw = _controllers[name]!.text.trim();
+      if (raw.isEmpty) continue;
+      final field = fields[name];
+      Object? value = raw;
+      switch (field?.type) {
+        case 'integer':
+          value = int.tryParse(raw);
+          break;
+        case 'decimal':
+          value = widget.parseDecimalFilter(raw, field?.precision);
+          break;
+        case 'boolean':
+          value = raw == 'true'
+              ? true
+              : raw == 'false'
+              ? false
+              : null;
+          break;
+      }
+      if (value == null) {
+        setState(() => _error = 'Enter a valid value for $name.');
+        return;
+      }
+      values[name] = value;
+    }
+    Navigator.pop<Map<String, Object?>>(
+      context,
+      Map<String, Object?>.unmodifiable(values),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fields = _fields;
+    return AlertDialog(
+      title: const Text('Report filters'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final name in widget.report.filterFields)
+            TextField(
+              key: ValueKey('report.filter.$name'),
+              controller: _controllers[name],
+              decoration: InputDecoration(
+                labelText: fields[name]?.label ?? name,
+              ),
+              keyboardType: switch (fields[name]?.type) {
+                'integer' => TextInputType.number,
+                'decimal' => const TextInputType.numberWithOptions(
+                  decimal: true,
+                  signed: true,
+                ),
+                _ => TextInputType.text,
+              },
+            ),
+          if (_error != null)
+            Text(
+              _error!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          key: const ValueKey('report.filters.apply'),
+          onPressed: _submit,
+          child: const Text('Run report'),
+        ),
+      ],
     );
   }
 }

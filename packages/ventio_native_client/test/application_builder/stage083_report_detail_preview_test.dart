@@ -72,7 +72,7 @@ Map<String, dynamic> _docType() => {
   ],
   'ui': {
     'listColumns': ['customer', 'amount'],
-    'formFields': ['customer', 'amount', 'unitPrice', 'total'],
+    'formFields': ['customer', 'amount', 'unitPrice', 'total', 'active'],
     'detailFields': ['customer', 'amount', 'unitPrice', 'total'],
   },
 };
@@ -165,10 +165,11 @@ class _ReportPreviewService extends LocalApplicationService {
 }
 
 class _Fixture {
-  const _Fixture(this.directory, this.store);
+  const _Fixture(this.directory, this.store, this.packageVersion);
 
   final Directory directory;
   final LocalExtensionStore store;
+  final String packageVersion;
 }
 
 Future<_Fixture> _openFixture({required List<Map<String, dynamic>> reports}) async {
@@ -198,8 +199,15 @@ Future<_Fixture> _openFixture({required List<Map<String, dynamic>> reports}) asy
   await store.remove(_moduleId);
   await store.installLocalPackage(package);
   await store.activate(_moduleId);
-  return _Fixture(directory, store);
+  final extension = await store.getExtension(_moduleId);
+  return _Fixture(directory, store, extension!.version);
 }
+
+Future<_Fixture> _openFixtureForTest(
+  WidgetTester tester, {
+  required List<Map<String, dynamic>> reports,
+}) async =>
+    (await tester.runAsync(() => _openFixture(reports: reports)))!;
 
 Future<void> _closeFixture(_Fixture fixture) async {
   fixture.store.signOutLocalOwner();
@@ -210,6 +218,12 @@ Future<void> _closeFixture(_Fixture fixture) async {
 Future<void> _waitFor(WidgetTester tester, Finder finder) async {
   for (var attempt = 0; attempt < 100; attempt++) {
     if (finder.evaluate().isNotEmpty) return;
+    final scrollables = find.byType(Scrollable);
+    if (scrollables.evaluate().isNotEmpty) {
+      await tester.drag(scrollables.first, const Offset(0, -240));
+      await tester.pump(const Duration(milliseconds: 20));
+      if (finder.evaluate().isNotEmpty) return;
+    }
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 20)),
     );
@@ -258,8 +272,11 @@ void main() {
   testWidgets(
     'S083-PAGE01 sends only declared filter values and renders projected detail rows',
     (tester) async {
-      final fixture = await _openFixture(reports: [_detailReport()]);
-      addTearDown(() => _closeFixture(fixture));
+      final fixture = await _openFixtureForTest(
+        tester,
+        reports: [_detailReport()],
+      );
+      addTearDown(() => tester.runAsync(() => _closeFixture(fixture)));
       final service = _ReportPreviewService(
         fixture.store,
         readableFields: const {
@@ -271,7 +288,7 @@ void main() {
         },
         resultFor: (reportId, filters) => LocalSampleReportResult(
           moduleId: _moduleId,
-          packageVersion: '1.0.0',
+          packageVersion: fixture.packageVersion,
           reportId: reportId,
           rowCount: 1,
           appliedFilters: filters,
@@ -327,9 +344,9 @@ void main() {
         'unitPrice': 12.34,
         'active': true,
       });
-      expect(find.text('customer: Acme'), findsOneWidget);
+      expect(find.text('customer: Acme'), findsNWidgets(2));
       expect(find.text('amount: 42'), findsOneWidget);
-      expect(find.text('unitPrice: 12.34'), findsOneWidget);
+      expect(find.text('unitPrice: 12.34'), findsNWidgets(2));
       expect(find.text('total: USD 12.34'), findsOneWidget);
     },
   );
@@ -337,14 +354,17 @@ void main() {
   testWidgets(
     'S083-PAGE02 renders projected summary groups',
     (tester) async {
-      final fixture = await _openFixture(reports: [_summaryReport()]);
-      addTearDown(() => _closeFixture(fixture));
+      final fixture = await _openFixtureForTest(
+        tester,
+        reports: [_summaryReport()],
+      );
+      addTearDown(() => tester.runAsync(() => _closeFixture(fixture)));
       final service = _ReportPreviewService(
         fixture.store,
         readableFields: const {'customer', 'unitPrice'},
         resultFor: (reportId, _) => LocalSampleReportResult(
           moduleId: _moduleId,
-          packageVersion: '1.0.0',
+          packageVersion: fixture.packageVersion,
           reportId: reportId,
           rowCount: 1,
           groups: [
@@ -382,14 +402,17 @@ void main() {
   testWidgets(
     'S083-PAGE03 rejects a result whose declared detail field is hidden',
     (tester) async {
-      final fixture = await _openFixture(reports: [_detailReport()]);
-      addTearDown(() => _closeFixture(fixture));
+      final fixture = await _openFixtureForTest(
+        tester,
+        reports: [_detailReport()],
+      );
+      addTearDown(() => tester.runAsync(() => _closeFixture(fixture)));
       final service = _ReportPreviewService(
         fixture.store,
         readableFields: const {'customer', 'unitPrice', 'total', 'active'},
         resultFor: (reportId, filters) => LocalSampleReportResult(
           moduleId: _moduleId,
-          packageVersion: '1.0.0',
+          packageVersion: fixture.packageVersion,
           reportId: reportId,
           rowCount: 1,
           appliedFilters: filters,
@@ -450,14 +473,17 @@ void main() {
   testWidgets(
     'S083-PAGE04 rejects inexact decimal filters and cancel skips the report',
     (tester) async {
-      final fixture = await _openFixture(reports: [_detailReport()]);
-      addTearDown(() => _closeFixture(fixture));
+      final fixture = await _openFixtureForTest(
+        tester,
+        reports: [_detailReport()],
+      );
+      addTearDown(() => tester.runAsync(() => _closeFixture(fixture)));
       final service = _ReportPreviewService(
         fixture.store,
         readableFields: const {'customer', 'unitPrice', 'active'},
         resultFor: (reportId, filters) => LocalSampleReportResult(
           moduleId: _moduleId,
-          packageVersion: '1.0.0',
+          packageVersion: fixture.packageVersion,
           reportId: reportId,
           rowCount: 0,
           appliedFilters: filters,
@@ -504,14 +530,17 @@ void main() {
   testWidgets(
     'S083-PAGE05 rejects malformed aggregate decimal scale safely',
     (tester) async {
-      final fixture = await _openFixture(reports: [_summaryReport()]);
-      addTearDown(() => _closeFixture(fixture));
+      final fixture = await _openFixtureForTest(
+        tester,
+        reports: [_summaryReport()],
+      );
+      addTearDown(() => tester.runAsync(() => _closeFixture(fixture)));
       final service = _ReportPreviewService(
         fixture.store,
         readableFields: const {'customer', 'unitPrice'},
         resultFor: (reportId, _) => LocalSampleReportResult(
           moduleId: _moduleId,
-          packageVersion: '1.0.0',
+          packageVersion: fixture.packageVersion,
           reportId: reportId,
           rowCount: 1,
           groups: [
@@ -550,8 +579,11 @@ void main() {
   testWidgets(
     'S083-PAGE06 rejects a detail row missing a declared field',
     (tester) async {
-      final fixture = await _openFixture(reports: [_detailReport()]);
-      addTearDown(() => _closeFixture(fixture));
+      final fixture = await _openFixtureForTest(
+        tester,
+        reports: [_detailReport()],
+      );
+      addTearDown(() => tester.runAsync(() => _closeFixture(fixture)));
       final service = _ReportPreviewService(
         fixture.store,
         readableFields: const {
@@ -563,7 +595,7 @@ void main() {
         },
         resultFor: (reportId, filters) => LocalSampleReportResult(
           moduleId: _moduleId,
-          packageVersion: '1.0.0',
+          packageVersion: fixture.packageVersion,
           reportId: reportId,
           rowCount: 1,
           appliedFilters: filters,
@@ -593,8 +625,11 @@ void main() {
   testWidgets(
     'S083-PAGE07 rejects applied filters that differ from submitted values',
     (tester) async {
-      final fixture = await _openFixture(reports: [_detailReport()]);
-      addTearDown(() => _closeFixture(fixture));
+      final fixture = await _openFixtureForTest(
+        tester,
+        reports: [_detailReport()],
+      );
+      addTearDown(() => tester.runAsync(() => _closeFixture(fixture)));
       final service = _ReportPreviewService(
         fixture.store,
         readableFields: const {
@@ -606,7 +641,7 @@ void main() {
         },
         resultFor: (reportId, _) => LocalSampleReportResult(
           moduleId: _moduleId,
-          packageVersion: '1.0.0',
+          packageVersion: fixture.packageVersion,
           reportId: reportId,
           rowCount: 0,
           appliedFilters: const {
@@ -631,8 +666,11 @@ void main() {
   testWidgets(
     'S083-PAGE08 re-resolves the field mask after filter interaction',
     (tester) async {
-      final fixture = await _openFixture(reports: [_detailReport()]);
-      addTearDown(() => _closeFixture(fixture));
+      final fixture = await _openFixtureForTest(
+        tester,
+        reports: [_detailReport()],
+      );
+      addTearDown(() => tester.runAsync(() => _closeFixture(fixture)));
       final service = _ReportPreviewService(
         fixture.store,
         readableFields: const {
@@ -648,7 +686,7 @@ void main() {
         ],
         resultFor: (reportId, filters) => LocalSampleReportResult(
           moduleId: _moduleId,
-          packageVersion: '1.0.0',
+          packageVersion: fixture.packageVersion,
           reportId: reportId,
           rowCount: 0,
           appliedFilters: filters,
