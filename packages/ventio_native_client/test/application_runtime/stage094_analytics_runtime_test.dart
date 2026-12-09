@@ -65,7 +65,7 @@ void main() {
     );
 
     expect(result.pivot!.rowValues, ['east', 'west']);
-    expect(result.pivot!.cells['west']?['p1'], 0);
+    expect(result.pivot!.cells['west']?['p1'], BigInt.zero);
     expect(result.pivot!.rowTotals, {'east': BigInt.from(5), 'west': BigInt.from(4)});
     expect(result.pivot!.columnTotals, {'p1': BigInt.from(2), 'p2': BigInt.from(7)});
     expect(result.pivot!.grandTotal, BigInt.from(9));
@@ -112,9 +112,9 @@ void main() {
       appliedFilters: const {},
     );
 
-    expect(result.pivot!.cells['east']?['p1'], AggregateDecimal(BigInt.zero, 3));
-    expect(result.pivot!.rowTotals['east'], AggregateDecimal(BigInt.zero, 3));
-    expect(result.pivot!.grandTotal, AggregateDecimal(BigInt.zero, 3));
+    expect((result.pivot!.cells['east']?['p1'] as AggregateDecimal).toJson(), {'coefficient': '0', 'scale': 3});
+    expect((result.pivot!.rowTotals['east'] as AggregateDecimal).toJson(), {'coefficient': '0', 'scale': 3});
+    expect((result.pivot!.grandTotal as AggregateDecimal).toJson(), {'coefficient': '0', 'scale': 3});
   });
 
   test('runner refuses periods absent from the authorized aggregate result', () {
