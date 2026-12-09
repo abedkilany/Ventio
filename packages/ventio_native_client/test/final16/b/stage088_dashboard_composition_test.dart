@@ -9,79 +9,98 @@ import 'package:ventio_native_client/src/application_runtime/stage088_dashboard_
 import 'package:ventio_native_client/src/platform/applications/local_sample_report_service.dart';
 
 ExtensionBundle _bundle() => ExtensionBundle.fromJson({
-      'manifest': {
-        'manifestVersion': 0,
-        'moduleId': 'sales',
-        'version': '1.0.0',
-        'minPlatformApi': '0.1.0',
-        'displayName': 'Sales',
-        'displayNameKey': 'extension.sales.module.name',
-        'englishCatalog': 'localization/en.sales.json',
-        'dependencies': <String>[],
-        'docTypes': ['Invoice'],
-        'commands': <Object>[],
-        'requiredCapabilities': <String>[],
-        'offline': {'enabled': false, 'allowedCommands': <String>[]},
-      },
-      'docTypes': [
+  'manifest': {
+    'manifestVersion': 0,
+    'moduleId': 'sales',
+    'version': '1.0.0',
+    'minPlatformApi': '0.1.0',
+    'displayName': 'Sales',
+    'displayNameKey': 'extension.sales.module.name',
+    'englishCatalog': 'localization/en.sales.json',
+    'dependencies': <String>[],
+    'docTypes': ['Invoice'],
+    'commands': <Object>[],
+    'requiredCapabilities': <String>[],
+    'offline': {'enabled': false, 'allowedCommands': <String>[]},
+  },
+  'docTypes': [
+    {
+      'name': 'Invoice',
+      'moduleId': 'sales',
+      'schemaVersion': 1,
+      'kind': 'operational',
+      'label': 'Invoice',
+      'labelKey': 'extension.sales.invoice.name',
+      'operations': ['read'],
+      'permissions': {'read': 'extension.sales.invoice.read'},
+      'fields': [
         {
-          'name': 'Invoice',
-          'moduleId': 'sales',
+          'name': 'period_key',
+          'type': 'text',
+          'required': false,
+          'maxLength': 32,
+          'label': 'Period',
+          'labelKey': 'extension.sales.invoice.period_key',
+        },
+        {
+          'name': 'amount',
+          'type': 'decimal',
+          'required': false,
+          'precision': 2,
+          'label': 'Amount',
+          'labelKey': 'extension.sales.invoice.amount',
+        },
+      ],
+      'ui': {
+        'listColumns': ['period_key'],
+        'formFields': ['period_key', 'amount'],
+        'detailFields': ['period_key', 'amount'],
+      },
+    },
+  ],
+  'reports': [
+    {
+      'schemaVersion': 3,
+      'id': 'usage',
+      'docType': 'Invoice',
+      'label': 'Usage',
+      'labelKey': 'extension.sales.report.usage',
+      'filters': ['period_key'],
+      'groupBy': 'period_key',
+      'descending': false,
+      'aggregates': [
+        {
+          'id': 'records',
+          'operation': 'count',
+          'label': 'Records',
+          'labelKey': 'extension.sales.report.records',
+        },
+      ],
+      'charts': [
+        {
           'schemaVersion': 1,
-          'kind': 'operational',
-          'label': 'Invoice',
-          'labelKey': 'extension.sales.invoice.name',
-          'operations': ['read'],
-          'permissions': {'read': 'extension.sales.invoice.read'},
-          'fields': [
-            {'name': 'period_key', 'type': 'text', 'required': false,
-             'maxLength': 32, 'label': 'Period',
-             'labelKey': 'extension.sales.invoice.period_key'},
-            {'name': 'amount', 'type': 'decimal', 'required': false,
-             'precision': 2, 'label': 'Amount',
-             'labelKey': 'extension.sales.invoice.amount'},
-          ],
-          'ui': {
-            'listColumns': ['period_key'],
-            'formFields': ['period_key', 'amount'],
-            'detailFields': ['period_key', 'amount'],
-          },
+          'id': 'usage_chart',
+          'aggregateId': 'records',
+          'type': 'bar',
+          'title': 'Usage',
+          'titleKey': 'extension.sales.report.chart',
+          'maximumPoints': 100,
         },
       ],
-      'reports': [
-        {
-          'schemaVersion': 3,
-          'id': 'usage',
-          'docType': 'Invoice',
-          'label': 'Usage',
-          'labelKey': 'extension.sales.report.usage',
-          'filters': ['period_key'],
-          'groupBy': 'period_key',
-          'descending': false,
-          'aggregates': [
-            {'id': 'records', 'operation': 'count', 'label': 'Records',
-             'labelKey': 'extension.sales.report.records'},
-          ],
-          'charts': [
-            {'schemaVersion': 1, 'id': 'usage_chart',
-             'aggregateId': 'records', 'type': 'bar',
-             'title': 'Usage', 'titleKey': 'extension.sales.report.chart',
-             'maximumPoints': 100},
-          ],
-        },
-      ],
-      'dependencyVersions': <String, String>{},
-      'englishCatalog': {
-        'extension.sales.module.name': 'Sales',
-        'extension.sales.invoice.name': 'Invoice',
-        'extension.sales.invoice.read': 'Read invoices',
-        'extension.sales.invoice.period_key': 'Period',
-        'extension.sales.invoice.amount': 'Amount',
-        'extension.sales.report.usage': 'Usage',
-        'extension.sales.report.records': 'Records',
-        'extension.sales.report.chart': 'Usage',
-      },
-    });
+    },
+  ],
+  'dependencyVersions': <String, String>{},
+  'englishCatalog': {
+    'extension.sales.module.name': 'Sales',
+    'extension.sales.invoice.name': 'Invoice',
+    'extension.sales.invoice.read': 'Read invoices',
+    'extension.sales.invoice.period_key': 'Period',
+    'extension.sales.invoice.amount': 'Amount',
+    'extension.sales.report.usage': 'Usage',
+    'extension.sales.report.records': 'Records',
+    'extension.sales.report.chart': 'Usage',
+  },
+});
 
 Stage086ReportChart _usageChart(ExtensionBundle bundle, String period) {
   final report = bundle.reports.single;
@@ -98,15 +117,18 @@ Stage086ReportChart _usageChart(ExtensionBundle bundle, String period) {
       packageVersion: '1.0.0',
       reportId: 'usage',
       rowCount: 1,
-      groups: [LocalSampleReportGroup(key: period, aggregates: {'records': 3})],
+      groups: [
+        LocalSampleReportGroup(key: period, aggregates: {'records': 3}),
+      ],
       appliedFilters: {'period_key': period},
     ),
   );
 }
 
 void main() {
-  testWidgets('hides previous authorized values during refresh and on error',
-      (tester) async {
+  testWidgets('hides previous authorized values during refresh and on error', (
+    tester,
+  ) async {
     final pending = Completer<void>();
     final bundle = _bundle();
     final chart = _usageChart(bundle, 'Q1');
@@ -154,9 +176,13 @@ void main() {
       ],
       onFiltersChanged: (_) => pending.future,
     );
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(body: SizedBox(width: 900, height: 700, child: dashboard)),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(width: 900, height: 700, child: dashboard),
+        ),
+      ),
+    );
     expect(find.byType(Stage086ReportChart), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('s088-filter-period')));
     await tester.pumpAndSettle();
@@ -169,8 +195,9 @@ void main() {
     expect(find.text('Dashboard data could not be refreshed.'), findsOneWidget);
   });
 
-  testWidgets('composes a chart and returns bounded filter values to S084',
-      (tester) async {
+  testWidgets('composes a chart and returns bounded filter values to S084', (
+    tester,
+  ) async {
     Map<String, Map<String, Object>>? submittedFilters;
     final bundle = _bundle();
     final dashboard = Stage088DashboardComposition(
@@ -228,23 +255,20 @@ void main() {
       ),
     );
     expect(find.byType(Stage086ReportChart), findsOneWidget);
-    expect(find.text('Usage'), findsOneWidget);
+    // Dashboard heading and the chart title both display the same label.
+    expect(find.text('Usage'), findsNWidgets(2));
 
     await tester.tap(find.byKey(const ValueKey('s088-filter-period')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Q2').last);
     await tester.pumpAndSettle();
 
-    expect(
-      submittedFilters,
-      const {
-        'usage_chart_card': {'period_key': 'Q2'},
-      },
-    );
+    expect(submittedFilters, const {
+      'usage_chart_card': {'period_key': 'Q2'},
+    });
   });
 
-  testWidgets('keeps unresolved component data unavailable',
-      (tester) async {
+  testWidgets('keeps unresolved component data unavailable', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -276,5 +300,3 @@ void main() {
     expect(find.text('Dashboard card is unavailable.'), findsOneWidget);
   });
 }
-
-

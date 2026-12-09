@@ -95,8 +95,10 @@ class Stage088DashboardEditor extends StatefulWidget {
   ) {
     final components = <Stage088DashboardEditorComponent>[];
     final kpis = <String, Stage087ReportKpiDefinition>{};
-    final allChartIds = bundle.reports.expand((report) => report.charts)
-        .map((chart) => chart.id).toList(growable: false);
+    final allChartIds = bundle.reports
+        .expand((report) => report.charts)
+        .map((chart) => chart.id)
+        .toList(growable: false);
     var reportOrdinal = 0;
     var chartOrdinal = 0;
     for (final report in bundle.reports) {
@@ -112,12 +114,14 @@ class Stage088DashboardEditor extends StatefulWidget {
               .where((field) => field.name == parameter.field)
               .toList(growable: false);
           if (matches.length == 1) {
-            parameters.add(Stage088DashboardEditorParameter(
-              id: parameter.id,
-              label: matches.single.label,
-              field: matches.single,
-              required: parameter.required,
-            ));
+            parameters.add(
+              Stage088DashboardEditorParameter(
+                id: parameter.id,
+                label: matches.single.label,
+                field: matches.single,
+                required: parameter.required,
+              ),
+            );
           }
         }
       } else {
@@ -126,35 +130,43 @@ class Stage088DashboardEditor extends StatefulWidget {
               .where((field) => field.name == name)
               .toList(growable: false);
           if (matches.length == 1) {
-            parameters.add(Stage088DashboardEditorParameter(
-              id: name,
-              label: matches.single.label,
-              field: matches.single,
-            ));
+            parameters.add(
+              Stage088DashboardEditorParameter(
+                id: name,
+                label: matches.single.label,
+                field: matches.single,
+              ),
+            );
           }
         }
       }
-      components.add(Stage088DashboardEditorComponent(
-        id: 'report_${reportOrdinal++}',
-        title: report.label,
-        kind: Stage088DashboardCardKind.report,
-        componentId: report.id,
-        parameters: parameters,
-      ));
+      components.add(
+        Stage088DashboardEditorComponent(
+          id: 'report_${reportOrdinal++}',
+          title: report.label,
+          kind: Stage088DashboardCardKind.report,
+          componentId: report.id,
+          parameters: parameters,
+        ),
+      );
       for (final chart in report.charts) {
         if (allChartIds.where((id) => id == chart.id).length != 1) continue;
-        components.add(Stage088DashboardEditorComponent(
-          id: 'chart_${chartOrdinal++}',
-          title: chart.title,
-          kind: Stage088DashboardCardKind.chart,
-          componentId: chart.id,
-          parameters: parameters,
-        ));
+        components.add(
+          Stage088DashboardEditorComponent(
+            id: 'chart_${chartOrdinal++}',
+            title: chart.title,
+            kind: Stage088DashboardCardKind.chart,
+            componentId: chart.id,
+            parameters: parameters,
+          ),
+        );
       }
       // S087 requires one ungrouped result and exactly the declared
       // base aggregates. Do not offer unsupported report shapes.
-      if (report.reportType != 'summary' || report.groupBy != null ||
-          report.calculatedColumns.isNotEmpty) continue;
+      if (report.reportType != 'summary' ||
+          report.groupBy != null ||
+          report.calculatedColumns.isNotEmpty)
+        continue;
       final supported = report.aggregates.where(
         (aggregate) => const {'count', 'sum'}.contains(aggregate.operation),
       );
@@ -176,20 +188,27 @@ class Stage088DashboardEditor extends StatefulWidget {
         );
         if (number.isValid) {
           kpis[numberId] = number;
-          components.add(Stage088DashboardEditorComponent(
-            id: numberId,
-            title: number.title,
-            kind: Stage088DashboardCardKind.kpi,
-            componentId: number.id,
-            parameters: parameters,
-          ));
+          components.add(
+            Stage088DashboardEditorComponent(
+              id: numberId,
+              title: number.title,
+              kind: Stage088DashboardCardKind.kpi,
+              componentId: number.id,
+              parameters: parameters,
+            ),
+          );
         }
         for (final denominator in supported) {
           if (denominator.id == numerator.id) continue;
           final percentId = _stableKpiId(
-            bundle, report, source, numerator.id, denominator.id,
+            bundle,
+            report,
+            source,
+            numerator.id,
+            denominator.id,
           );
-          final label = '${report.label} · ${numerator.label} / ${denominator.label}';
+          final label =
+              '${report.label} · ${numerator.label} / ${denominator.label}';
           final percent = Stage087ReportKpiDefinition(
             id: percentId,
             moduleId: bundle.moduleId,
@@ -202,20 +221,19 @@ class Stage088DashboardEditor extends StatefulWidget {
           );
           if (!percent.isValid) continue;
           kpis[percentId] = percent;
-          components.add(Stage088DashboardEditorComponent(
-            id: percentId,
-            title: percent.title,
-            kind: Stage088DashboardCardKind.kpi,
-            componentId: percentId,
-            parameters: parameters,
-          ));
+          components.add(
+            Stage088DashboardEditorComponent(
+              id: percentId,
+              title: percent.title,
+              kind: Stage088DashboardCardKind.kpi,
+              componentId: percentId,
+              parameters: parameters,
+            ),
+          );
         }
       }
     }
-    return Stage088DashboardEditorCatalog(
-      components: components,
-      kpis: kpis,
-    );
+    return Stage088DashboardEditorCatalog(components: components, kpis: kpis);
   }
 
   // A saved KPI is bound to its exact semantic definition, never its ordinal.
@@ -231,14 +249,20 @@ class Stage088DashboardEditor extends StatefulWidget {
     final schema = bundle.docTypeJson.singleWhere(
       (definition) => definition['name'] == source.name,
     );
-    final digest = sha256.convert(utf8.encode(canonicalJson({
-      'moduleId': bundle.moduleId,
-      'report': report.toJson(),
-      'source': schema,
-      'dependencyVersions': bundle.dependencyVersions,
-      'numerator': numeratorId,
-      'denominator': denominatorId,
-    }))).toString();
+    final digest = sha256
+        .convert(
+          utf8.encode(
+            canonicalJson({
+              'moduleId': bundle.moduleId,
+              'report': report.toJson(),
+              'source': schema,
+              'dependencyVersions': bundle.dependencyVersions,
+              'numerator': numeratorId,
+              'denominator': denominatorId,
+            }),
+          ),
+        )
+        .toString();
     return 'kpi_${digest.substring(0, 60)}';
   }
 
@@ -250,11 +274,14 @@ class Stage088DashboardEditor extends StatefulWidget {
     List<Stage088DashboardEditorComponent> components,
   ) {
     if (!layout.isValid ||
-        components.any((component) =>
-            !component.isValid ||
-            component.parameters.any((parameter) => !parameter.isValid)) ||
+        components.any(
+          (component) =>
+              !component.isValid ||
+              component.parameters.any((parameter) => !parameter.isValid),
+        ) ||
         components.map((component) => component.id).toSet().length !=
-            components.length) return false;
+            components.length)
+      return false;
     try {
       layout.encode();
     } on Object {
@@ -262,9 +289,11 @@ class Stage088DashboardEditor extends StatefulWidget {
     }
     final componentFor = <String, Stage088DashboardEditorComponent>{};
     for (final card in layout.cards) {
-      final matches = components.where((component) =>
-          component.kind == card.kind &&
-          component.componentId == card.componentId);
+      final matches = components.where(
+        (component) =>
+            component.kind == card.kind &&
+            component.componentId == card.componentId,
+      );
       if (matches.length != 1) return false;
       componentFor[card.id] = matches.single;
     }
@@ -293,7 +322,8 @@ class Stage088DashboardEditor extends StatefulWidget {
       if (filter['valueType'] != parameter.field.type ||
           values is! List ||
           values.any((value) => parameter.field.validate(value) != null) ||
-          parameter.field.validate(filter['initialValue']) != null) return false;
+          parameter.field.validate(filter['initialValue']) != null)
+        return false;
       used.add(filterId);
     }
     if (!used.containsAll(filters.keys)) return false;
@@ -306,7 +336,8 @@ class Stage088DashboardEditor extends StatefulWidget {
           .toSet();
       if (component.parameters.any(
         (parameter) => parameter.required && !boundIds.contains(parameter.id),
-      )) return false;
+      ))
+        return false;
     }
     return true;
   }
@@ -351,9 +382,11 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
   Stage088DashboardEditorComponent? _componentFor(
     Stage088DashboardCardLayout card,
   ) {
-    final matches = _available.where((component) =>
-        component.componentId == card.componentId &&
-        component.kind == card.kind);
+    final matches = _available.where(
+      (component) =>
+          component.componentId == card.componentId &&
+          component.kind == card.kind,
+    );
     return matches.length == 1 ? matches.single : null;
   }
 
@@ -361,19 +394,16 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
       _cards.every((card) => _componentFor(card) != null);
 
   List<_Stage088ParameterTarget> get _parameterTargets => [
-        for (final card in _cards)
-          if (_componentFor(card) case final component?)
-            for (final parameter in component.parameters)
-              if (parameter.isValid)
-                (card: card, component: component, parameter: parameter),
-      ];
+    for (final card in _cards)
+      if (_componentFor(card) case final component?)
+        for (final parameter in component.parameters)
+          if (parameter.isValid)
+            (card: card, component: component, parameter: parameter),
+  ];
 
   List<Map<String, Object?>> _upgradeLegacyFilterTypes(
     Stage088DashboardLayout layout,
-  ) => [
-        for (final source in layout.filters)
-          _legacyFilterType(source, layout),
-      ];
+  ) => [for (final source in layout.filters) _legacyFilterType(source, layout)];
 
   Map<String, Object?> _legacyFilterType(
     Map<String, Object?> source,
@@ -409,7 +439,12 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
     return switch (type) {
       'integer' => int.tryParse(value),
       'decimal' => double.tryParse(value),
-      'boolean' => value == 'true' ? true : value == 'false' ? false : null,
+      'boolean' =>
+        value == 'true'
+            ? true
+            : value == 'false'
+            ? false
+            : null,
       'text' || 'long_text' || 'enum' || 'date' || 'datetime' => value,
       _ => null,
     };
@@ -417,7 +452,9 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
 
   String _newFilterId() {
     var suffix = 1;
-    while (_filters.any((filter) => filter['id'] == 'dashboard_filter_$suffix')) {
+    while (_filters.any(
+      (filter) => filter['id'] == 'dashboard_filter_$suffix',
+    )) {
       suffix++;
     }
     return 'dashboard_filter_$suffix';
@@ -426,91 +463,14 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
   Future<void> _authorFilter() async {
     if (_filters.length >= 10 || _parameterTargets.isEmpty) return;
     final targets = _parameterTargets;
-    final selectedTarget = TextEditingController(text: _targetKey(targets.first));
-    final label = TextEditingController(text: targets.first.parameter.label);
-    final allowed = TextEditingController(
-      text: targets.first.parameter.field.enumValues.join(', '),
-    );
-    final defaultValue = TextEditingController(
-      text: targets.first.parameter.field.defaultValue?.toString() ??
-          (targets.first.parameter.field.enumValues.isEmpty
-              ? ''
-              : targets.first.parameter.field.enumValues.first),
-    );
     final draft = await showDialog<Map<String, String>>(
       context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, refresh) => AlertDialog(
-          title: const Text('Add a shared filter'),
-          content: SingleChildScrollView(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              DropdownButtonFormField<String>(
-                value: selectedTarget.text,
-                decoration: const InputDecoration(labelText: 'Report parameter'),
-                items: [
-                  for (final target in targets)
-                    DropdownMenuItem(
-                      value: _targetKey(target),
-                      child: Text('${target.component.title}: ${target.parameter.label}'),
-                    ),
-                ],
-                onChanged: (value) {
-                  if (value == null) return;
-                  final target = targets.firstWhere(
-                    (item) => _targetKey(item) == value,
-                  );
-                  selectedTarget.text = value;
-                  label.text = target.parameter.label;
-                  allowed.text = target.parameter.field.enumValues.join(', ');
-                  defaultValue.text = target.parameter.field.defaultValue?.toString() ??
-                      (target.parameter.field.enumValues.isEmpty
-                          ? ''
-                          : target.parameter.field.enumValues.first);
-                  refresh(() {});
-                },
-              ),
-              TextField(
-                controller: label,
-                maxLength: 120,
-                decoration: const InputDecoration(labelText: 'Filter label'),
-              ),
-              TextField(
-                controller: allowed,
-                decoration: const InputDecoration(
-                  labelText: 'Allowed values (comma separated)',
-                ),
-              ),
-              TextField(
-                controller: defaultValue,
-                decoration: const InputDecoration(labelText: 'Default value'),
-              ),
-            ]),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, {
-                'targetKey': selectedTarget.text,
-                'label': label.text,
-                'allowed': allowed.text,
-                'default': defaultValue.text,
-              }),
-              child: const Text('Add filter'),
-            ),
-          ],
-        ),
-      ),
+      builder: (_) => _Stage088AddFilterDialog(targets: targets),
     );
-    selectedTarget.dispose();
-    label.dispose();
-    allowed.dispose();
-    defaultValue.dispose();
     if (draft == null || !mounted) return;
-    final matches = targets.where((target) =>
-        _targetKey(target) == draft['targetKey']);
+    final matches = targets.where(
+      (target) => _targetKey(target) == draft['targetKey'],
+    );
     if (matches.length != 1) return;
     final target = matches.single;
     final field = target.parameter.field;
@@ -520,12 +480,16 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
         .toList(growable: false);
     final initial = _parseFilterValue(field.type, draft['default']!);
     if (draft['label']!.trim().isEmpty ||
-        parsed.isEmpty || parsed.length > 64 ||
+        parsed.isEmpty ||
+        parsed.length > 64 ||
         parsed.any((value) => value == null || field.validate(value) != null) ||
         parsed.toSet().length != parsed.length ||
-        initial == null || field.validate(initial) != null ||
+        initial == null ||
+        field.validate(initial) != null ||
         !parsed.contains(initial)) {
-      setState(() => _error = 'Filter values do not match the declared report field.');
+      setState(
+        () => _error = 'Filter values do not match the declared report field.',
+      );
       return;
     }
     setState(() {
@@ -548,10 +512,15 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
 
   Future<void> _bindExistingFilter() async {
     if (_filters.isEmpty || _filterBindings.length >= 64) return;
-    final targets = _parameterTargets.where((target) => !_filterBindings.any(
-      (binding) => binding['cardId'] == target.card.id &&
-          binding['parameterId'] == target.parameter.id,
-    )).toList(growable: false);
+    final targets = _parameterTargets
+        .where(
+          (target) => !_filterBindings.any(
+            (binding) =>
+                binding['cardId'] == target.card.id &&
+                binding['parameterId'] == target.parameter.id,
+          ),
+        )
+        .toList(growable: false);
     if (targets.isEmpty) return;
     String filterId = _filters.first['id']! as String;
     String targetKey = _targetKey(targets.first);
@@ -560,32 +529,41 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, refresh) => AlertDialog(
           title: const Text('Link a shared filter'),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            DropdownButtonFormField<String>(
-              value: filterId,
-              decoration: const InputDecoration(labelText: 'Filter'),
-              items: [
-                for (final filter in _filters)
-                  DropdownMenuItem(
-                    value: filter['id']! as String,
-                    child: Text(filter['label']! as String),
-                  ),
-              ],
-              onChanged: (value) => refresh(() => filterId = value ?? filterId),
-            ),
-            DropdownButtonFormField<String>(
-              value: targetKey,
-              decoration: const InputDecoration(labelText: 'Report parameter'),
-              items: [
-                for (final target in targets)
-                  DropdownMenuItem(
-                    value: _targetKey(target),
-                    child: Text('${target.component.title}: ${target.parameter.label}'),
-                  ),
-              ],
-              onChanged: (value) => refresh(() => targetKey = value ?? targetKey),
-            ),
-          ]),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<String>(
+                value: filterId,
+                decoration: const InputDecoration(labelText: 'Filter'),
+                items: [
+                  for (final filter in _filters)
+                    DropdownMenuItem(
+                      value: filter['id']! as String,
+                      child: Text(filter['label']! as String),
+                    ),
+                ],
+                onChanged: (value) =>
+                    refresh(() => filterId = value ?? filterId),
+              ),
+              DropdownButtonFormField<String>(
+                value: targetKey,
+                decoration: const InputDecoration(
+                  labelText: 'Report parameter',
+                ),
+                items: [
+                  for (final target in targets)
+                    DropdownMenuItem(
+                      value: _targetKey(target),
+                      child: Text(
+                        '${target.component.title}: ${target.parameter.label}',
+                      ),
+                    ),
+                ],
+                onChanged: (value) =>
+                    refresh(() => targetKey = value ?? targetKey),
+              ),
+            ],
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
@@ -603,8 +581,12 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
       ),
     );
     if (selected == null || !mounted) return;
-    final filterMatches = _filters.where((filter) => filter['id'] == selected.filterId);
-    final targetMatches = targets.where((target) => _targetKey(target) == selected.targetKey);
+    final filterMatches = _filters.where(
+      (filter) => filter['id'] == selected.filterId,
+    );
+    final targetMatches = targets.where(
+      (target) => _targetKey(target) == selected.targetKey,
+    );
     if (filterMatches.length != 1 || targetMatches.length != 1) return;
     final filter = filterMatches.single;
     final target = targetMatches.single;
@@ -614,7 +596,10 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
         filterValues is! List ||
         filterValues.any((value) => field.validate(value) != null) ||
         field.validate(filter['initialValue']) != null) {
-      setState(() => _error = 'The shared filter type does not match this report field.');
+      setState(
+        () =>
+            _error = 'The shared filter type does not match this report field.',
+      );
       return;
     }
     setState(() {
@@ -628,9 +613,9 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
   }
 
   void _removeFilter(String id) => setState(() {
-        _filters.removeWhere((filter) => filter['id'] == id);
-        _filterBindings.removeWhere((binding) => binding['filterId'] == id);
-      });
+    _filters.removeWhere((filter) => filter['id'] == id);
+    _filterBindings.removeWhere((binding) => binding['filterId'] == id);
+  });
 
   Stage088DashboardLayout? get _draft {
     final value = Stage088DashboardLayout(
@@ -652,9 +637,13 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
   void _addSelected() {
     if (_cards.length >= stage088DashboardMaxCards) return;
     final available = _available
-        .where((component) => !_cards.any((card) =>
-            card.kind == component.kind &&
-            card.componentId == component.componentId))
+        .where(
+          (component) => !_cards.any(
+            (card) =>
+                card.kind == component.kind &&
+                card.componentId == component.componentId,
+          ),
+        )
         .toList(growable: false);
     final selected = available.where(
       (component) => component.id == _selectedComponentId,
@@ -662,12 +651,15 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
     final component = selected.length == 1
         ? selected.single
         : available.isEmpty
-            ? null
-            : available.first;
+        ? null
+        : available.first;
     if (component == null ||
-        _cards.any((card) =>
-            card.kind == component.kind &&
-            card.componentId == component.componentId)) return;
+        _cards.any(
+          (card) =>
+              card.kind == component.kind &&
+              card.componentId == component.componentId,
+        ))
+      return;
     setState(() {
       var suffix = 1;
       while (_cards.any((card) => card.id == 'dashboard_card_$suffix')) {
@@ -690,12 +682,12 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
   }
 
   void _remove(int index) => setState(() {
-        _cards = _reflow([
-          for (var i = 0; i < _cards.length; i++)
-            if (i != index) _cards[i],
-        ]);
-        _error = null;
-      });
+    _cards = _reflow([
+      for (var i = 0; i < _cards.length; i++)
+        if (i != index) _cards[i],
+    ]);
+    _error = null;
+  });
 
   void _move(int index, int offset) {
     final target = index + offset;
@@ -712,21 +704,23 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
   List<Stage088DashboardCardLayout> _reflow(
     List<Stage088DashboardCardLayout> cards,
   ) => [
-        for (var index = 0; index < cards.length; index++)
-          Stage088DashboardCardLayout(
-            id: cards[index].id,
-            kind: cards[index].kind,
-            componentId: cards[index].componentId,
-            column: index.isEven ? 0 : 6,
-            row: index ~/ 2 * 2,
-            columnSpan: 6,
-            rowSpan: 2,
-          ),
-      ];
+    for (var index = 0; index < cards.length; index++)
+      Stage088DashboardCardLayout(
+        id: cards[index].id,
+        kind: cards[index].kind,
+        componentId: cards[index].componentId,
+        column: index.isEven ? 0 : 6,
+        row: index ~/ 2 * 2,
+        columnSpan: 6,
+        rowSpan: 2,
+      ),
+  ];
 
   Future<void> _save() async {
     final draft = _draft;
-    if (draft == null || !_allCurrentCardsAvailable || _saving ||
+    if (draft == null ||
+        !_allCurrentCardsAvailable ||
+        _saving ||
         !Stage088DashboardEditor.validateLayout(draft, widget.components)) {
       setState(() => _error = 'The dashboard layout is unavailable.');
       return;
@@ -749,9 +743,13 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
   @override
   Widget build(BuildContext context) {
     final available = _available
-        .where((component) => !_cards.any((card) =>
-            card.kind == component.kind &&
-            card.componentId == component.componentId))
+        .where(
+          (component) => !_cards.any(
+            (card) =>
+                card.kind == component.kind &&
+                card.componentId == component.componentId,
+          ),
+        )
         .toList(growable: false);
     if (!widget.initial.isValid ||
         widget.components.length > stage088DashboardMaxCards * 4 ||
@@ -781,7 +779,8 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
             children: [
               Expanded(
                 child: DropdownButtonFormField<String>(
-                  value: available.any((item) => item.id == _selectedComponentId)
+                  value:
+                      available.any((item) => item.id == _selectedComponentId)
                       ? _selectedComponentId
                       : available.first.id,
                   decoration: const InputDecoration(labelText: 'Add a card'),
@@ -807,7 +806,9 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
           Card(
             key: ValueKey('s088-editor-card-${_cards[index].id}'),
             child: ListTile(
-              title: Text(_componentFor(_cards[index])?.title ?? 'Unavailable card'),
+              title: Text(
+                _componentFor(_cards[index])?.title ?? 'Unavailable card',
+              ),
               subtitle: Text(_cards[index].kind.name),
               leading: const Icon(Icons.drag_indicator),
               trailing: Wrap(
@@ -877,8 +878,14 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
         Align(
           alignment: Alignment.centerRight,
           child: FilledButton.icon(
-            onPressed: _saving || _draft == null || !_allCurrentCardsAvailable ||
-                    !Stage088DashboardEditor.validateLayout(_draft!, widget.components)
+            onPressed:
+                _saving ||
+                    _draft == null ||
+                    !_allCurrentCardsAvailable ||
+                    !Stage088DashboardEditor.validateLayout(
+                      _draft!,
+                      widget.components,
+                    )
                 ? null
                 : _save,
             icon: _saving
@@ -894,3 +901,116 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
     );
   }
 }
+
+class _Stage088AddFilterDialog extends StatefulWidget {
+  const _Stage088AddFilterDialog({required this.targets});
+
+  final List<_Stage088ParameterTarget> targets;
+
+  @override
+  State<_Stage088AddFilterDialog> createState() =>
+      _Stage088AddFilterDialogState();
+}
+
+class _Stage088AddFilterDialogState extends State<_Stage088AddFilterDialog> {
+  late String _selectedTarget;
+  late final TextEditingController _label;
+  late final TextEditingController _allowed;
+  late final TextEditingController _defaultValue;
+
+  @override
+  void initState() {
+    super.initState();
+    final first = widget.targets.first;
+    _selectedTarget = _targetKey(first);
+    _label = TextEditingController(text: first.parameter.label);
+    _allowed = TextEditingController(
+      text: first.parameter.field.enumValues.join(', '),
+    );
+    _defaultValue = TextEditingController(text: _defaultFor(first));
+  }
+
+  @override
+  void dispose() {
+    _label.dispose();
+    _allowed.dispose();
+    _defaultValue.dispose();
+    super.dispose();
+  }
+
+  static String _defaultFor(_Stage088ParameterTarget target) =>
+      target.parameter.field.defaultValue?.toString() ??
+      (target.parameter.field.enumValues.isEmpty
+          ? ''
+          : target.parameter.field.enumValues.first);
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Add a shared filter'),
+    content: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          DropdownButtonFormField<String>(
+            value: _selectedTarget,
+            decoration: const InputDecoration(labelText: 'Report parameter'),
+            items: [
+              for (final target in widget.targets)
+                DropdownMenuItem(
+                  value: _targetKey(target),
+                  child: Text(
+                    '${target.component.title}: ${target.parameter.label}',
+                  ),
+                ),
+            ],
+            onChanged: (value) {
+              if (value == null) return;
+              final target = widget.targets.firstWhere(
+                (item) => _targetKey(item) == value,
+              );
+              setState(() {
+                _selectedTarget = value;
+                _label.text = target.parameter.label;
+                _allowed.text = target.parameter.field.enumValues.join(', ');
+                _defaultValue.text = _defaultFor(target);
+              });
+            },
+          ),
+          TextField(
+            controller: _label,
+            maxLength: 120,
+            decoration: const InputDecoration(labelText: 'Filter label'),
+          ),
+          TextField(
+            controller: _allowed,
+            decoration: const InputDecoration(
+              labelText: 'Allowed values (comma separated)',
+            ),
+          ),
+          TextField(
+            controller: _defaultValue,
+            decoration: const InputDecoration(labelText: 'Default value'),
+          ),
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Cancel'),
+      ),
+      FilledButton(
+        onPressed: () => Navigator.pop(context, {
+          'targetKey': _selectedTarget,
+          'label': _label.text,
+          'allowed': _allowed.text,
+          'default': _defaultValue.text,
+        }),
+        child: const Text('Add filter'),
+      ),
+    ],
+  );
+}
+
+String _targetKey(_Stage088ParameterTarget target) =>
+    '${target.card.id}:${target.parameter.id}';

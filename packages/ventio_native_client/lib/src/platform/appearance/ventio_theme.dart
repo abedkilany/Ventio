@@ -62,29 +62,30 @@ class VentioTheme {
     final accent = _accents[preferences.accent]!;
     final selectedPrimary = isDark ? accent.dark : accent.light;
     final foreground = isDark ? dark : Colors.white;
-    final scheme = ColorScheme.fromSeed(
-      seedColor: selectedPrimary,
-      brightness: brightness,
-      primary: selectedPrimary,
-      onPrimary: foreground,
-      surface: isDark ? dark : Colors.white,
-    ).copyWith(
-      primaryContainer: isDark
-          ? const Color(0xFF17345D)
-          : const Color(0xFFE8F1FF),
-      onPrimaryContainer: isDark
-          ? const Color(0xFFBFD9FF)
-          : const Color(0xFF1847A7),
-      tertiaryContainer: isDark
-          ? const Color(0xFF123E32)
-          : const Color(0xFFE5F5EB),
-      onTertiaryContainer: isDark
-          ? const Color(0xFF9EE6C7)
-          : const Color(0xFF17613F),
-      outlineVariant: isDark
-          ? const Color(0xFF303D4B)
-          : const Color(0xFFDEE5EE),
-    );
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: selectedPrimary,
+          brightness: brightness,
+          primary: selectedPrimary,
+          onPrimary: foreground,
+          surface: isDark ? dark : Colors.white,
+        ).copyWith(
+          primaryContainer: isDark
+              ? const Color(0xFF17345D)
+              : const Color(0xFFE8F1FF),
+          onPrimaryContainer: isDark
+              ? const Color(0xFFBFD9FF)
+              : const Color(0xFF1847A7),
+          tertiaryContainer: isDark
+              ? const Color(0xFF123E32)
+              : const Color(0xFFE5F5EB),
+          onTertiaryContainer: isDark
+              ? const Color(0xFF9EE6C7)
+              : const Color(0xFF17613F),
+          outlineVariant: isDark
+              ? const Color(0xFF303D4B)
+              : const Color(0xFFDEE5EE),
+        );
     final border = BorderSide(color: scheme.outlineVariant);
     final radius = preferences.componentStyle == 'soft' ? 16.0 : 10.0;
     final shape = RoundedRectangleBorder(
@@ -119,13 +120,15 @@ class VentioTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(64, 48),
+          // Compact density removes eight logical pixels from the button
+          // constraints. Compensate so the control remains usable at 48px.
+          minimumSize: Size(64, preferences.density == 'compact' ? 56 : 48),
           shape: shape,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(64, 48),
+          minimumSize: Size(64, preferences.density == 'compact' ? 56 : 48),
           shape: shape,
           side: border,
         ),
@@ -143,8 +146,31 @@ class VentioTheme {
       ),
     );
     return theme.copyWith(
-      textTheme: theme.textTheme.apply(fontSizeFactor: preferences.textScale),
+      textTheme: _scaleTextTheme(theme.textTheme, preferences.textScale),
       visualDensity: preferences.visualDensity,
+    );
+  }
+
+  static TextTheme _scaleTextTheme(TextTheme theme, double scale) {
+    TextStyle? scaled(TextStyle? style, double baseSize) =>
+        style?.copyWith(fontSize: (style.fontSize ?? baseSize) * scale);
+
+    return TextTheme(
+      displayLarge: scaled(theme.displayLarge, 57),
+      displayMedium: scaled(theme.displayMedium, 45),
+      displaySmall: scaled(theme.displaySmall, 36),
+      headlineLarge: scaled(theme.headlineLarge, 32),
+      headlineMedium: scaled(theme.headlineMedium, 28),
+      headlineSmall: scaled(theme.headlineSmall, 24),
+      titleLarge: scaled(theme.titleLarge, 22),
+      titleMedium: scaled(theme.titleMedium, 16),
+      titleSmall: scaled(theme.titleSmall, 14),
+      bodyLarge: scaled(theme.bodyLarge, 16),
+      bodyMedium: scaled(theme.bodyMedium, 14),
+      bodySmall: scaled(theme.bodySmall, 12),
+      labelLarge: scaled(theme.labelLarge, 14),
+      labelMedium: scaled(theme.labelMedium, 12),
+      labelSmall: scaled(theme.labelSmall, 11),
     );
   }
 }

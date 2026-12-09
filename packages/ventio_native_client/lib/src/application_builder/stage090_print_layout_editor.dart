@@ -493,7 +493,7 @@ class _Stage090PrintLayoutEditorDialogState
                       tooltip: 'Add text',
                       onPressed: _text.text.isEmpty
                           ? null
-                          : () => _append({'type': 'text', 'text': _text.text}),
+                            : () => _append({'type': 'text', 'text': _text.text}),
                       icon: const Icon(Icons.add),
                     ),
                   ]),

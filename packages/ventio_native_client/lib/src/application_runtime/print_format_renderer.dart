@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -53,6 +54,7 @@ Future<List<int>> buildPrintFormatPdf({
       'Print format and record DocType do not match.',
     );
   }
+  _validatePrintData(record);
   final fields = {for (final field in docType.fields) field.name: field};
   final page =
       (format.pageSize == 'letter' ? PdfPageFormat.letter : PdfPageFormat.a4)
@@ -208,9 +210,12 @@ Future<List<int>> buildAuthorizedReportPdf({
   required List<LocalReportCsvColumn> columns,
   bool useSystemFonts = true,
 }) async {
-  if (title.trim().isEmpty || title.length > 160 ||
-      result.rowCount < 0 || result.rowCount > 1000 ||
-      columns.isEmpty || columns.length > 9) {
+  if (title.trim().isEmpty ||
+      title.length > 160 ||
+      result.rowCount < 0 ||
+      result.rowCount > 1000 ||
+      columns.isEmpty ||
+      columns.length > 9) {
     throw const FormatException('The authorized report is outside PDF bounds.');
   }
   final detail = columns.any((column) => column.isDetailField);
@@ -220,9 +225,14 @@ Future<List<int>> buildAuthorizedReportPdf({
     if (columns.any((column) => !column.isDetailField) ||
         names.any((name) => name == null || name.isEmpty) ||
         names.toSet().length != names.length ||
-        result.groups.isNotEmpty || result.rows.length != result.rowCount ||
-        result.rows.any((row) => names.any((name) => !row.values.containsKey(name)))) {
-      throw const FormatException('The authorized detail result does not match its columns.');
+        result.groups.isNotEmpty ||
+        result.rows.length != result.rowCount ||
+        result.rows.any(
+          (row) => names.any((name) => !row.values.containsKey(name)),
+        )) {
+      throw const FormatException(
+        'The authorized detail result does not match its columns.',
+      );
     }
     rows = [
       columns.map((column) => column.label).toList(growable: false),
@@ -235,7 +245,8 @@ Future<List<int>> buildAuthorizedReportPdf({
         .where((column) => !column.isGroupKey)
         .map((column) => column.aggregateId)
         .toList(growable: false);
-    if (groupColumns > 1 || aggregateIds.isEmpty ||
+    if (groupColumns > 1 ||
+        aggregateIds.isEmpty ||
         aggregateIds.any((id) => id == null || id.isEmpty) ||
         aggregateIds.toSet().length != aggregateIds.length ||
         result.groups.length > 1000 ||
@@ -243,12 +254,18 @@ Future<List<int>> buildAuthorizedReportPdf({
         (groupColumns == 1 &&
             (result.groups.length > result.rowCount ||
                 (result.rowCount == 0) != result.groups.isEmpty))) {
-      throw const FormatException('The authorized summary result does not match its columns.');
+      throw const FormatException(
+        'The authorized summary result does not match its columns.',
+      );
     }
     for (final group in result.groups) {
       if (group.aggregates.keys.toSet().length != aggregateIds.length ||
-          !group.aggregates.keys.toSet().containsAll(aggregateIds.cast<String>())) {
-        throw const FormatException('The authorized summary result has an invalid aggregate shape.');
+          !group.aggregates.keys.toSet().containsAll(
+            aggregateIds.cast<String>(),
+          )) {
+        throw const FormatException(
+          'The authorized summary result has an invalid aggregate shape.',
+        );
       }
     }
     rows = [
@@ -256,20 +273,26 @@ Future<List<int>> buildAuthorizedReportPdf({
       for (final group in result.groups)
         [
           for (final column in columns)
-            _reportPdfCell(column.isGroupKey
-                ? group.key
-                : group.aggregates[column.aggregateId]),
+            _reportPdfCell(
+              column.isGroupKey
+                  ? group.key
+                  : group.aggregates[column.aggregateId],
+            ),
         ],
     ];
   }
   if (rows.any((row) => row.any((cell) => cell.length > 2048))) {
-    throw const FormatException('An authorized report cell exceeds the PDF text bound.');
+    throw const FormatException(
+      'An authorized report cell exceeds the PDF text bound.',
+    );
   }
   final filterCells = result.appliedFilters.entries
       .map((filter) => _reportPdfCell(filter.value))
       .toList(growable: false);
   if (filterCells.any((cell) => cell.length > 2048)) {
-    throw const FormatException('An authorized report filter exceeds the PDF text bound.');
+    throw const FormatException(
+      'An authorized report filter exceeds the PDF text bound.',
+    );
   }
   if (!useSystemFonts &&
       _containsNonAscii(<Object?>[
@@ -293,46 +316,57 @@ Future<List<int>> buildAuthorizedReportPdf({
   );
   const rowsPerTable = 25;
   final content = <pw.Widget>[
-    pw.Text(title, style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
+    pw.Text(
+      title,
+      style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
+    ),
     pw.Text('${result.rowCount} authorized rows · ${result.packageVersion}'),
     for (var index = 0; index < result.appliedFilters.length; index++)
-      pw.Text('${result.appliedFilters.keys.elementAt(index)}: ${filterCells[index]}'),
+      pw.Text(
+        '${result.appliedFilters.keys.elementAt(index)}: ${filterCells[index]}',
+      ),
     pw.SizedBox(height: 12),
   ];
   final dataRows = rows.skip(1).toList(growable: false);
   if (dataRows.isEmpty) {
-    content.add(pw.Table(
-      border: pw.TableBorder.all(color: PdfColors.grey600, width: .5),
-      children: [
-        pw.TableRow(
-          repeat: true,
-          decoration: const pw.BoxDecoration(color: PdfColors.grey300),
-          children: [for (final cell in rows.first) _cell(cell, bold: true)],
-        ),
-      ],
-    ));
+    content.add(
+      pw.Table(
+        border: pw.TableBorder.all(color: PdfColors.grey600, width: .5),
+        children: [
+          pw.TableRow(
+            repeat: true,
+            decoration: const pw.BoxDecoration(color: PdfColors.grey300),
+            children: [for (final cell in rows.first) _cell(cell, bold: true)],
+          ),
+        ],
+      ),
+    );
   }
   for (var start = 0; start < dataRows.length; start += rowsPerTable) {
     if (start > 0) content.add(pw.NewPage());
     final slice = dataRows.skip(start).take(rowsPerTable);
-    content.add(pw.Table(
-      border: pw.TableBorder.all(color: PdfColors.grey600, width: .5),
-      children: [
-        pw.TableRow(
-          repeat: true,
-          decoration: const pw.BoxDecoration(color: PdfColors.grey300),
-          children: [for (final cell in rows.first) _cell(cell, bold: true)],
-        ),
-        for (final row in slice)
-          pw.TableRow(children: [for (final cell in row) _cell(cell)]),
-      ],
-    ));
+    content.add(
+      pw.Table(
+        border: pw.TableBorder.all(color: PdfColors.grey600, width: .5),
+        children: [
+          pw.TableRow(
+            repeat: true,
+            decoration: const pw.BoxDecoration(color: PdfColors.grey300),
+            children: [for (final cell in rows.first) _cell(cell, bold: true)],
+          ),
+          for (final row in slice)
+            pw.TableRow(children: [for (final cell in row) _cell(cell)]),
+        ],
+      ),
+    );
   }
-  document.addPage(pw.MultiPage(
-    pageFormat: PdfPageFormat.a4,
-    maxPages: 100,
-    build: (_) => content,
-  ));
+  document.addPage(
+    pw.MultiPage(
+      pageFormat: PdfPageFormat.a4,
+      maxPages: 100,
+      build: (_) => content,
+    ),
+  );
   return document.save();
 }
 
@@ -342,7 +376,10 @@ String _reportPdfCell(Object? value) {
   if (value is DateTime) return value.toIso8601String();
   if (value is bool || value is num || value is BigInt) return value.toString();
   if (value is AggregateDecimal) {
-    var digits = value.coefficient.abs().toString().padLeft(value.scale + 1, '0');
+    var digits = value.coefficient.abs().toString().padLeft(
+      value.scale + 1,
+      '0',
+    );
     if (value.scale == 0) return value.coefficient.toString();
     final split = digits.length - value.scale;
     final fraction = digits.substring(split).replaceFirst(RegExp(r'0+$'), '');
@@ -353,7 +390,9 @@ String _reportPdfCell(Object? value) {
     final decimal = AggregateDecimal(value.minorUnits, value.decimalScale);
     return '${_reportPdfCell(decimal)} ${value.currencyCode}';
   }
-  throw const FormatException('The authorized report contains an unsupported PDF cell.');
+  throw const FormatException(
+    'The authorized report contains an unsupported PDF cell.',
+  );
 }
 
 Future<(pw.Font, pw.Font)?> _loadSystemFonts() =>
@@ -404,8 +443,10 @@ Future<(pw.Font, pw.Font)?> _readSystemFonts() async {
 bool _containsNonAscii(Iterable<Object?> values) {
   for (final value in values) {
     if (value is String && value.runes.any((rune) => rune > 0x7f)) return true;
-    if (value is Iterable && _containsNonAscii(value.cast<Object?>())) return true;
-    if (value is Map && _containsNonAscii(value.values.cast<Object?>())) return true;
+    if (value is Iterable && _containsNonAscii(value.cast<Object?>()))
+      return true;
+    if (value is Map && _containsNonAscii(value.values.cast<Object?>()))
+      return true;
   }
   return false;
 }
@@ -439,4 +480,61 @@ String _displayValue(Object? value) {
   if (value == null) return '';
   if (value is String || value is num || value is bool) return value.toString();
   return jsonEncode(value);
+}
+
+void _validatePrintData(Object? value) {
+  const maxStringLength = 64 * 1024;
+  const maxDepth = 32;
+  const maxNodes = 10000;
+  var visitedNodes = 0;
+  final activeContainers = HashSet<Object>.identity();
+
+  void visit(Object? current, int depth) {
+    if (++visitedNodes > maxNodes || depth > maxDepth) {
+      throw const FormatException('Print data exceeds renderer bounds.');
+    }
+    if (current == null || current is bool || current is int) return;
+    if (current is double) {
+      if (!current.isFinite) {
+        throw const FormatException('Print data contains a non-finite number.');
+      }
+      return;
+    }
+    if (current is String) {
+      if (current.length > maxStringLength) {
+        throw const FormatException('Print text exceeds renderer bounds.');
+      }
+      return;
+    }
+    if (current is Map) {
+      if (current.length > 1000 || !activeContainers.add(current)) {
+        throw const FormatException('Print data exceeds renderer bounds.');
+      }
+      for (final entry in current.entries) {
+        if (entry.key is! String) {
+          throw const FormatException('Print data has an invalid object key.');
+        }
+        visit(entry.value, depth + 1);
+      }
+      activeContainers.remove(current);
+      return;
+    }
+    if (current is Iterable) {
+      if (current is List && current.length > 500 ||
+          !activeContainers.add(current)) {
+        throw const FormatException('Print data exceeds renderer bounds.');
+      }
+      for (final item in current) {
+        visit(item, depth + 1);
+      }
+      activeContainers.remove(current);
+      return;
+    }
+    if (current is num) {
+      throw const FormatException('Print data contains an invalid number.');
+    }
+    throw const FormatException('Print data contains an unsupported value.');
+  }
+
+  visit(value, 0);
 }
