@@ -120,6 +120,10 @@ void main() {
     );
     expect(
       ((serialized['reports'] as List).single as Map<String, dynamic>)['analytics'],
+      ((source['reports'] as List).single as Map<String, dynamic>)['analytics'],
+    );
+    expect(
+      restored.reports.single.toJson()['analytics'],
       {
         'schemaVersion': 1,
         'kind': 'pivot',
@@ -297,7 +301,10 @@ void main() {
 
     final collidedJson = _analyticsBundle();
     final aggregates = ((collidedJson['reports'] as List).single as Map)['aggregates'] as List;
-    (aggregates.first as Map)['id'] = 'ventio_group_1';
+    final collisionAggregate = aggregates.cast<Map>().singleWhere(
+      (aggregate) => aggregate['id'] == 'amount_total',
+    );
+    collisionAggregate['id'] = 'ventio_group_1';
     final collided = ExtensionBundle.fromJson(collidedJson);
     final collisionPlan = collided.reports.single.buildAggregatePlan(
       suppliedValues: const {},
