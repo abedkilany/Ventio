@@ -84,7 +84,7 @@ Map<String, dynamic> _docType() => {
   },
   'ui': {
     'listColumns': ['title'],
-    'formFields': ['title'],
+    'formFields': ['title', 'documentState'],
   },
 };
 
