@@ -168,6 +168,7 @@ void main() {
       password: 'S083-local-owner-password-44!',
     );
     await store.installBundle(ExtensionBundle.fromJson(_bundleJson()));
+    await store.activate(w2Module);
 
     const scope = RecordScope(
       organizationId: 'org-s083',
@@ -271,6 +272,7 @@ void main() {
       password: 'S094-local-owner-password-44!',
     );
     await store.installBundle(ExtensionBundle.fromJson(_bundleJson()));
+    await store.activate(w2Module);
     const scope = RecordScope(
       organizationId: 'org-s094',
       companyId: 'co-s094',
