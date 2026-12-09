@@ -433,7 +433,7 @@ void main() {
         recordId: 'shared-write',
         scope: _scope,
       ))?.values['name'],
-      'Write candidate',
+      'Needle write candidate',
       reason: 'A denied write grant use leaves persisted values unchanged.',
     );
 
