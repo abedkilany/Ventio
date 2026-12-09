@@ -3,11 +3,15 @@
 // retryable publication errors, attempt exhaustion and best-effort retention.
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ffi';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
+import 'package:ffi/ffi.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
@@ -24,7 +28,53 @@ const _scope = RecordScope(
   companyId: 'stage093-company',
   branchId: 'stage093-branch',
 );
-const _pathProviderChannel = MethodChannel('plugins.flutter.io/path_provider');
+const _publisherChannel = MethodChannel('ventio/stage089_no_replace_publisher');
+
+class _FixturePathProvider extends PathProviderPlatform {
+  _FixturePathProvider(this.documentsPath);
+
+  final String documentsPath;
+
+  @override
+  Future<String?> getApplicationDocumentsPath() async => documentsPath;
+}
+
+// flutter test does not load the Windows runner's custom method channel.
+// Bridge only the test channel to the actual no-replace Win32 operation;
+// the product's staging, authorization, retry and recovery remain unchanged.
+Future<Object?> _publishFixtureFile(MethodCall call, Directory documents) async {
+  if (call.method != 'moveFileNoReplace') {
+    throw MissingPluginException(call.method);
+  }
+  final arguments = Map<Object?, Object?>.from(call.arguments as Map);
+  final source = arguments['sourcePath']! as String;
+  final destination = arguments['destinationPath']! as String;
+  final root = p.normalize(p.absolute(documents.path));
+  if (!p.isWithin(root, p.normalize(p.absolute(source))) ||
+      !p.isWithin(root, p.normalize(p.absolute(destination)))) {
+    throw PlatformException(code: 'invalid_path');
+  }
+  final kernel = DynamicLibrary.open('kernel32.dll');
+  final move = kernel.lookupFunction<
+      Int32 Function(Pointer<Utf16>, Pointer<Utf16>),
+      int Function(Pointer<Utf16>, Pointer<Utf16>)>('MoveFileW');
+  final lastError = kernel.lookupFunction<Uint32 Function(), int Function()>(
+    'GetLastError',
+  );
+  final from = source.toNativeUtf16();
+  final to = destination.toNativeUtf16();
+  try {
+    if (move(from, to) != 0) return true;
+    final code = lastError();
+    throw PlatformException(
+      code: code == 80 || code == 183 ? 'destination_exists' : 'move_failed',
+      message: 'Fixture MoveFileW failed: $code',
+    );
+  } finally {
+    malloc.free(from);
+    malloc.free(to);
+  }
+}
 
 Map<String, dynamic> _docType() => {
   'name': 'Invoice',
@@ -90,6 +140,8 @@ Map<String, dynamic> _summaryReport() => {
 };
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late PathProviderPlatform previousPathProvider;
   late Directory temporary;
   late Directory documents;
   late String databasePath;
@@ -207,11 +259,15 @@ void main() {
     databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
     now = DateTime.utc(2026, 12, 1, 11);
     effectHook = null;
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          _pathProviderChannel,
-          (_) async => documents.path,
-        );
+    previousPathProvider = PathProviderPlatform.instance;
+    PathProviderPlatform.instance = _FixturePathProvider(documents.path);
+    if (Platform.isWindows) {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            _publisherChannel,
+            (call) => _publishFixtureFile(call, documents),
+          );
+    }
     store = await openStore();
     await store.createLocalWorkspace(
       workspaceName: 'S093 schedule workspace',
@@ -225,8 +281,11 @@ void main() {
   tearDown(() async {
     store.signOutLocalOwner();
     await store.close();
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(_pathProviderChannel, null);
+    PathProviderPlatform.instance = previousPathProvider;
+    if (Platform.isWindows) {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(_publisherChannel, null);
+    }
     if (await temporary.exists()) await temporary.delete(recursive: true);
   });
 
@@ -284,7 +343,13 @@ void main() {
 
       await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
       final published = await outputFiles();
-      expect(published, hasLength(1));
+      final effect = await readEffect(jobs.single.payload['eventId']! as String);
+      expect(
+        published,
+        hasLength(1),
+        reason: 'Effect state: ${effect?['state']}; error: ${effect?['last_error_code']}',
+      );
+      expect(effect?['state'], 'COMPLETED');
       expect(published.single.path, endsWith('.$format'));
       final bytes = await published.single.readAsBytes();
       if (format == 'csv') {

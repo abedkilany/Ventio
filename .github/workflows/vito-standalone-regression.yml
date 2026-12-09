@@ -78,7 +78,7 @@ jobs:
         run: |
           flutter pub get --enforce-lockfile
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Execute only four independent named cases
+      - name: Execute only two failed S093 named cases
         shell: pwsh
         run: |
           $root = Join-Path $env:RUNNER_TEMP 'dec09-ab-new-cases'

@@ -1,4 +1,4 @@
-"""One owner-authorized batch; only four exact, independent Native cases."""
+"""Retry only the two S093 cases that failed in VITO Run 25."""
 import json
 import os
 import pathlib
@@ -9,10 +9,6 @@ import vito
 import vito_guarded
 
 CASES = [
-    ("S059-WORKSPACE02", "test/platform/workspaces/stage059_workspace_builder_test.dart",
-     "S059-WORKSPACE02 preferences stay separate for two users and survive reopen"),
-    ("S093-REG01", "test/application_runtime/stage093_report_schedule_policy_test.dart",
-     "Stage093ReportScheduleRequest S093-REG01 accepts a digit-leading schedule UUID only in occurrence identity"),
     ("S093-CSV-RESTART", "test/application_manager/stage093_scheduled_report_effect_test.dart",
      "csv occurrence output recovers from the queue commit across restart"),
     ("S093-PDF-RESTART", "test/application_manager/stage093_scheduled_report_effect_test.dart",
