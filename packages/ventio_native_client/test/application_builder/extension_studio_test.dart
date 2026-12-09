@@ -4590,7 +4590,13 @@ void main() {
       220,
       scrollable: detailsScroll,
     );
-    await tester.tap(find.text('Open records').hitTestable());
+    final openRecordsButton = find.widgetWithText(
+      FilledButton,
+      'Open records',
+    );
+    await tester.ensureVisible(openRecordsButton);
+    await tester.pumpAndSettle();
+    await tester.tap(openRecordsButton);
     await tester.pumpAndSettle();
 
     expect(find.text('Host-authoritative records'), findsOneWidget);

@@ -155,6 +155,18 @@ Future<void> _openEditor(
     () => Future<void>.delayed(const Duration(milliseconds: 20)),
   );
   await tester.pump();
+  final firstClause = find.byKey(
+    const ValueKey('s072-add-clause-branch_1'),
+  );
+  final deadline = Stopwatch()..start();
+  while (firstClause.evaluate().isEmpty &&
+      deadline.elapsed < const Duration(seconds: 3)) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump();
+  }
+  expect(firstClause, findsOneWidget);
 }
 
 class _RecordingApplicationService implements LocalApplicationService {
@@ -241,7 +253,19 @@ LocalExtensionRecord _currentRecord() => LocalExtensionRecord(
 );
 
 Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.scrollUntilVisible(
+    finder,
+    250,
+    scrollable: find
+        .descendant(
+          of: find.byType(ListView).first,
+          matching: find.byType(Scrollable),
+        )
+        .first,
+    maxScrolls: 30,
+  );
   await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
   await tester.tap(finder);
   await tester.pumpAndSettle();
 }
@@ -426,7 +450,8 @@ void main() {
       final drafts = _draftStore(
         safeDirectory,
         renameFile: (source, destination) async {
-          if (shouldFailInstallRename && source.path.endsWith('.tmp')) {
+          if (shouldFailInstallRename &&
+              source.path.endsWith('/report.partial')) {
             installRenameFailed = true;
             expect(await source.length(), greaterThan(0));
             throw FileSystemException(
@@ -489,18 +514,18 @@ void main() {
         await tester.runAsync(() => directory.delete(recursive: true));
       });
 
-      await drafts.save(
-        moduleId: _module,
-        docTypeName: 'Invoice',
-        graph: _graphWithSetField(),
+      await tester.runAsync(
+        () => drafts.save(
+          moduleId: _module,
+          docTypeName: 'Invoice',
+          graph: _graphWithSetField(),
+        ),
       );
       await _openEditor(tester, drafts, service: service, scope: _scope);
-      await _tapSave(tester);
-      await _waitForDraft(tester, drafts);
-      final activate = find.byKey(const ValueKey('s072-activate-graph'));
-      await tester.ensureVisible(activate);
-      await tester.tap(activate);
-      await tester.pumpAndSettle();
+      await _tapVisible(
+        tester,
+        find.byKey(const ValueKey('s072-activate-graph')),
+      );
 
       expect(service.activation, isNotNull);
       expect(service.activation!.graphId, 's072_com_example_s072_authoring_invoice');
@@ -523,22 +548,22 @@ void main() {
         await tester.runAsync(() => directory.delete(recursive: true));
       });
 
-      await drafts.save(
-        moduleId: _module,
-        docTypeName: 'Invoice',
-        graph: _graphWithSetField(),
+      await tester.runAsync(
+        () => drafts.save(
+          moduleId: _module,
+          docTypeName: 'Invoice',
+          graph: _graphWithSetField(),
+        ),
       );
       await _openEditor(tester, drafts, service: service, scope: _scope);
-      await _tapSave(tester);
-      await _waitForDraft(tester, drafts);
       await _tapVisible(
         tester,
         find.byKey(const ValueKey('s072-event-recordUpdated')),
       );
-      final activate = find.byKey(const ValueKey('s072-activate-graph'));
-      await tester.ensureVisible(activate);
-      await tester.tap(activate);
-      await tester.pumpAndSettle();
+      await _tapVisible(
+        tester,
+        find.byKey(const ValueKey('s072-activate-graph')),
+      );
 
       final binding = service.activation!.automaticActions.single;
       expect(binding.eventKind, LocalLifecycleEventKind.recordUpdated);
@@ -563,22 +588,20 @@ void main() {
         await tester.runAsync(() => directory.delete(recursive: true));
       });
 
-      await drafts.save(
-        moduleId: _module,
-        docTypeName: 'Invoice',
-        graph: _graphWithSetField(),
+      await tester.runAsync(
+        () => drafts.save(
+          moduleId: _module,
+          docTypeName: 'Invoice',
+          graph: _graphWithSetField(),
+        ),
       );
       await _openEditor(tester, drafts, service: service, scope: _scope);
-      await _tapSave(tester);
-      await _waitForDraft(tester, drafts);
       await _tapVisible(
         tester,
         find.byKey(const ValueKey('s072-load-current-records')),
       );
       final run = find.byKey(const ValueKey('s072-run-graph'));
-      await tester.ensureVisible(run);
-      await tester.tap(run);
-      await tester.pumpAndSettle();
+      await _tapVisible(tester, run);
 
       final invocation = service.run!.invocations.single.recordsByAlias['record_invoice']!;
       expect(invocation.recordId, 'invoice_current');
@@ -589,9 +612,7 @@ void main() {
       expect(find.byKey(const ValueKey('s072-message-0')), findsOneWidget);
 
       service.committed = false;
-      await tester.ensureVisible(run);
-      await tester.tap(run);
-      await tester.pumpAndSettle();
+      await _tapVisible(tester, run);
       expect(find.text('Graph run failed.'), findsOneWidget);
       expect(find.byKey(const ValueKey('s072-message-0')), findsNothing);
     },

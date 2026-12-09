@@ -218,10 +218,12 @@ Future<_Fixture> _openUpdateDeniedFixture() async {
   return _Fixture(ownerFixture.directory, memberStore);
 }
 
-Future<void> _closeFixture(_Fixture fixture) async {
-  fixture.store.signOutLocalOwner();
-  await fixture.store.close();
-  await fixture.directory.delete(recursive: true);
+Future<void> _closeFixture(WidgetTester tester, _Fixture fixture) async {
+  await tester.runAsync(() async {
+    fixture.store.signOutLocalOwner();
+    await fixture.store.close();
+    await fixture.directory.delete(recursive: true);
+  });
 }
 
 Widget _page(_Fixture fixture) => MaterialApp(
@@ -239,8 +241,8 @@ void main() {
   testWidgets(
     'S071-RUNUI01 builds a cross-record validation from current fields',
     (tester) async {
-      final fixture = await _openFixture();
-      addTearDown(() => _closeFixture(fixture));
+      final fixture = (await tester.runAsync(_openFixture))!;
+      addTearDown(() => _closeFixture(tester, fixture));
       await tester.pumpWidget(_page(fixture));
       await tester.pumpAndSettle();
 
@@ -260,8 +262,8 @@ void main() {
   testWidgets(
     'S071-RUNUI02 applies a typed setField rule and shows changed outcome',
     (tester) async {
-      final fixture = await _openFixture();
-      addTearDown(() => _closeFixture(fixture));
+      final fixture = (await tester.runAsync(_openFixture))!;
+      addTearDown(() => _closeFixture(tester, fixture));
       await tester.pumpWidget(_page(fixture));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('s071_rule_add_binding')));
@@ -290,8 +292,8 @@ void main() {
   testWidgets(
     'S071-RUNUI03 stale UI revisions surface the apply-time conflict',
     (tester) async {
-      final fixture = await _openFixture();
-      addTearDown(() => _closeFixture(fixture));
+      final fixture = (await tester.runAsync(_openFixture))!;
+      addTearDown(() => _closeFixture(tester, fixture));
       await tester.pumpWidget(_page(fixture));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('s071_rule_add_binding')));
@@ -320,8 +322,8 @@ void main() {
   testWidgets(
     'S071-RUNUI04 selected readable rows show denied update without mutation',
     (tester) async {
-      final fixture = await _openUpdateDeniedFixture();
-      addTearDown(() => _closeFixture(fixture));
+      final fixture = (await tester.runAsync(_openUpdateDeniedFixture))!;
+      addTearDown(() => _closeFixture(tester, fixture));
       await tester.pumpWidget(_page(fixture));
       await tester.pumpAndSettle();
 

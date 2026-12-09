@@ -119,7 +119,7 @@ void main() {
   testWidgets(
     'S058-BUILDER01 configures reusable sections metrics and table columns',
     (tester) async {
-      final fixture = await _openFixture();
+      final fixture = (await tester.runAsync(_openFixture))!;
       addTearDown(() async {
         await tester.runAsync(() async {
           await fixture.store.close();
