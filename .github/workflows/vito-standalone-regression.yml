@@ -42,9 +42,9 @@ jobs:
     if: ${{ inputs.wave_id == 'DEC09-AB-NEW' }}
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 8
       matrix:
-        shard: [0, 1, 2]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
@@ -83,7 +83,7 @@ jobs:
         run: |
           flutter pub get --enforce-lockfile
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Execute only 10 compilation-blocked S044 S045 named cases
+      - name: Execute 57 selected residual named cases across eight runners
         shell: pwsh
         run: |
           $root = Join-Path $env:RUNNER_TEMP 'dec09-ab-new-cases'
