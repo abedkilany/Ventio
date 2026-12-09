@@ -467,13 +467,17 @@ void main() {
     identity.signOutLocalOwner();
     await transactions.close();
     database = await databaseFactoryFfi.openDatabase(databasePath);
-    await database.execute('PRAGMA foreign_keys = ON');
     transactions = LocalStoreTransactionCoordinator(database, databasePath);
+    final reopenedTransactions = transactions;
+    addTearDown(reopenedTransactions.close);
+    await database.execute('PRAGMA foreign_keys = ON');
     identity = LocalIdentityRepository(
       transactions: transactions,
       enforceIdentity: true,
       clock: () => now,
     );
+    final reopenedIdentity = identity;
+    addTearDown(reopenedIdentity.signOutLocalOwner);
     expect(
       await identity.authenticateLocalOwner(
         username: 'task.owner',

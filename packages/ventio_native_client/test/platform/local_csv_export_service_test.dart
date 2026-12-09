@@ -1,12 +1,40 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ventio_native_client/src/platform/applications/local_csv_export_service.dart';
 import 'package:ventio_native_client/src/records/local_record_models.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  const publisherChannel = MethodChannel('ventio/stage089_no_replace_publisher');
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
   group('S069 local CSV export', () {
+    setUp(() {
+      if (!Platform.isWindows) return;
+      // These unit tests have no native Windows runner. Model only the
+      // publisher boundary; keep the real export, staging and CSV checks.
+      messenger.setMockMethodCallHandler(publisherChannel, (call) async {
+        expect(call.method, 'moveFileNoReplace');
+        final arguments = Map<Object?, Object?>.from(call.arguments as Map);
+        final source = File(arguments['sourcePath']! as String);
+        final destination = File(arguments['destinationPath']! as String);
+        if (await destination.exists()) {
+          throw PlatformException(code: 'destination_exists');
+        }
+        await source.rename(destination.path);
+        return true;
+      });
+    });
+
+    tearDown(() {
+      if (Platform.isWindows) {
+        messenger.setMockMethodCallHandler(publisherChannel, null);
+      }
+    });
     test('S069-CSV-ROUNDTRIP quotes Unicode, quotes, and embedded newlines', () async {
       final source = _FakeSource(
         readable: {'name'},

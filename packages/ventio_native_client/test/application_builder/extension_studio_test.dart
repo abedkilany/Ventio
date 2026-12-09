@@ -740,7 +740,9 @@ void main() {
     await tester.runAsync(() => tester.tap(find.text('Save layout')));
     LocalExtension? saved;
     for (var attempt = 0; attempt < 250; attempt++) {
-      saved = await tester.runAsync(() => store.getExtension(moduleId));
+      saved = await tester.runAsync<LocalExtension?>(
+        () => store.getExtension(moduleId),
+      );
       if (saved?.printFormatDefinitions.length == 1) break;
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
       await tester.pump(const Duration(milliseconds: 25));

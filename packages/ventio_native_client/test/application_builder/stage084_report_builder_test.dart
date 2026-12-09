@@ -320,13 +320,25 @@ void main() {
         moduleId: _moduleId,
       );
       await _fillIdentity(tester, 'invoice_datetime_periods');
-      await tester.tap(find.byKey(const ValueKey('report.analytics.kind')));
+      final analyticsKind = find.byKey(
+        const ValueKey('report.analytics.kind'),
+      );
+      await tester.ensureVisible(analyticsKind);
+      await tester.pumpAndSettle();
+      await tester.tap(analyticsKind);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Period comparison').last);
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(const ValueKey('report.analytics.period field')),
+      final periodPicker =
+          find.byKey(const ValueKey('report.analytics.period field'));
+      await tester.scrollUntilVisible(
+        periodPicker,
+        200,
+        scrollable: find.byType(Scrollable).first,
       );
+      await tester.ensureVisible(periodPicker);
+      await tester.pumpAndSettle();
+      await tester.tap(periodPicker);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Occurred at').last);
       await tester.pumpAndSettle();
