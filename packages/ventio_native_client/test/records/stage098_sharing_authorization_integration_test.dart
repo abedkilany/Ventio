@@ -8,6 +8,8 @@ import 'package:ventio_native_client/src/platform/applications/local_global_sear
 import 'package:ventio_native_client/src/platform/audit/local_audit_trail_service.dart';
 import 'package:ventio_native_client/src/records/stage098_local_record_sharing.dart';
 
+import '../support/stage098_accepted_record_fixture.dart';
+
 const _moduleId = 'com.example.s098_authorization';
 const _scope = RecordScope(
   organizationId: 'org-one',
@@ -45,14 +47,25 @@ Map<String, Object?> _assetType() => {
         'labelKey': 'extension.com_example_s098_authorization.asset.contact',
         'fields': [
           _field('publicLabel'),
-          _field(
-            'privateLabel',
-            readPermission: 'extension.com_example_s098_authorization.contact.private.read',
-          ),
         ],
       },
     },
+    {
+      'name': 'privateContacts',
+      'type': 'table',
+      'required': false,
+      'label': 'Private contacts',
+      'labelKey': 'extension.com_example_s098_authorization.asset.private_contacts',
+      'readPermission': 'extension.com_example_s098_authorization.contact.private.read',
+      'childDocType': {
+        'name': 'PrivateContact',
+        'label': 'Private contact',
+        'labelKey': 'extension.com_example_s098_authorization.asset.private_contact',
+        'fields': [_field('privateLabel')],
+      },
+    },
   ],
+  'operations': ['read', 'create', 'update'],
   'permissions': {
     'read': 'extension.com_example_s098_authorization.asset.read',
     'create': 'extension.com_example_s098_authorization.asset.create',
@@ -143,7 +156,10 @@ void main() {
         'name': 'Shared by exact grant',
         'secret': 'must stay hidden',
         'contacts': [
-          {'publicLabel': 'Visible child', 'privateLabel': 'must stay hidden'},
+          {'publicLabel': 'Visible child'},
+        ],
+        'privateContacts': [
+          {'privateLabel': 'must stay hidden'},
         ],
       },
     );
@@ -200,7 +216,7 @@ void main() {
     expect(listed.single.values.containsKey('secret'), isFalse);
     final child = (listed.single.values['contacts']! as List).single as Map;
     expect(child['publicLabel'], 'Visible child');
-    expect(child.containsKey('privateLabel'), isFalse);
+    expect(listed.single.values.containsKey('privateContacts'), isFalse);
 
     final queried = await store.queryLocalRecordPage(
       moduleId: _moduleId,
@@ -260,7 +276,10 @@ void main() {
         'name': 'Needle permitted asset',
         'secret': 'owner-only value',
         'contacts': [
-          {'publicLabel': 'Visible contact', 'privateLabel': 'Hidden contact'},
+          {'publicLabel': 'Visible contact'},
+        ],
+        'privateContacts': [
+          {'privateLabel': 'Hidden contact'},
         ],
       },
     );
@@ -339,9 +358,9 @@ void main() {
     final projectedContact = projectedContacts.single as Map;
     expect(projectedContact['publicLabel'], 'Visible contact');
     expect(
-      projectedContact.containsKey('privateLabel'),
+      projectedRead.values.containsKey('privateContacts'),
       isFalse,
-      reason: 'A record share cannot expose a protected child field.',
+      reason: 'A record share cannot expose a protected child table.',
     );
     Future<Set<String>> searchIds() async => (await LocalGlobalSearchService(
       store: store,
@@ -694,21 +713,12 @@ void main() {
       access: LocalRecordShareAccess.write,
     );
 
-    await store.markRecordPending(
+    await seedLegacyAcceptedRecord(
+      factory: databaseFactoryFfi,
+      path: '${directory.path}${Platform.pathSeparator}sharing.sqlite3',
       recordId: created.recordId,
       scope: _scope,
       commandId: 's098-accept-record',
-    );
-    await store.applyHostReceipt(
-      recordId: created.recordId,
-      scope: _scope,
-      commandId: 's098-accept-record',
-      receipt: CommandReceipt(
-        commandId: 's098-accept-record',
-        status: 'ACCEPTED',
-        hostRevision: 1,
-      ),
-      documentStatus: 1,
     );
 
     store.signOutLocalOwner();
@@ -805,21 +815,12 @@ void main() {
       recipientRoleId: role.roleId,
       access: LocalRecordShareAccess.write,
     );
-    await store.markRecordPending(
+    await seedLegacyAcceptedRecord(
+      factory: databaseFactoryFfi,
+      path: '${directory.path}${Platform.pathSeparator}sharing.sqlite3',
       recordId: created.recordId,
       scope: _scope,
       commandId: 's098-accept-role-record',
-    );
-    await store.applyHostReceipt(
-      recordId: created.recordId,
-      scope: _scope,
-      commandId: 's098-accept-role-record',
-      receipt: CommandReceipt(
-        commandId: 's098-accept-role-record',
-        status: 'ACCEPTED',
-        hostRevision: 1,
-      ),
-      documentStatus: 1,
     );
 
     store.signOutLocalOwner();
@@ -935,21 +936,12 @@ void main() {
       recipientUserId: member.userId,
       access: LocalRecordShareAccess.write,
     );
-    await store.markRecordPending(
+    await seedLegacyAcceptedRecord(
+      factory: databaseFactoryFfi,
+      path: '${directory.path}${Platform.pathSeparator}sharing.sqlite3',
       recordId: created.recordId,
       scope: _scope,
       commandId: 's098-owner-only-cleanup',
-    );
-    await store.applyHostReceipt(
-      recordId: created.recordId,
-      scope: _scope,
-      commandId: 's098-owner-only-cleanup',
-      receipt: CommandReceipt(
-        commandId: 's098-owner-only-cleanup',
-        status: 'ACCEPTED',
-        hostRevision: 1,
-      ),
-      documentStatus: 1,
     );
 
     store.signOutLocalOwner();
