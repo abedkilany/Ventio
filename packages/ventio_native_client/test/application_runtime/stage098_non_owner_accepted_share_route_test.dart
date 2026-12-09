@@ -62,6 +62,7 @@ void main() {
   late LocalExtensionRecord staleAcceptedInput;
   late LocalRecordSharingTarget target;
   late String memberId;
+  late String otherRecipientId;
   late String grantId;
 
   setUp(() async {
@@ -95,6 +96,12 @@ void main() {
       password: _memberPassword,
     );
     memberId = member.userId;
+    final otherRecipient = await store.createLocalUser(
+      username: 's098-non-owner-route-recipient',
+      displayName: 'S098 Other Recipient',
+      password: _memberPassword,
+    );
+    otherRecipientId = otherRecipient.userId;
     final role = await store.createLocalRole(name: 'S098 Broad Record Role');
     await store.assignLocalRole(userId: memberId, roleId: role.roleId);
     for (final permission in const [
@@ -199,10 +206,14 @@ void main() {
       await expectLater(
         store.recordSharing.createGrant(
           target: target,
-          recipientUserId: memberId,
+          recipientUserId: otherRecipientId,
           access: LocalRecordShareAccess.read,
         ),
-        throwsA(isA<ExtensionStoreException>()),
+        throwsA(isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_RECORD_PERMISSION_DENIED',
+        )),
         reason: 'Broad record permissions do not authorize share creation.',
       );
       await expectLater(
