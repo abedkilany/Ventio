@@ -194,7 +194,7 @@ void main() {
     );
 
     final joinDigest = sha256
-        .convert(utf8.encode('Asset.customerRef->Customer'))
+        .convert(utf8.encode('$w2Module/Asset.customerRef->Customer'))
         .toString();
     final joined = await store.aggregates.execute(
       moduleId: w2Module,
@@ -278,6 +278,13 @@ void main() {
       companyId: 'co-s094',
       branchId: 'branch-s094',
     );
+    final customer = await store.createRecord(
+      moduleId: w2Module,
+      docTypeName: 'Customer',
+      scope: scope,
+      recordId: w2Id(940),
+      values: {'name': 'Analytics customer'},
+    );
     await store.createRecord(
       moduleId: w2Module,
       docTypeName: 'Asset',
@@ -285,6 +292,7 @@ void main() {
       recordId: w2Id(941),
       values: {
         'name': 'Same ordinary group',
+        'customerRef': customer.recordId,
         'happenedAt': '2026-03-01T00:00:00-05:00',
       },
     );
@@ -295,6 +303,7 @@ void main() {
       recordId: w2Id(942),
       values: {
         'name': 'Same ordinary group',
+        'customerRef': customer.recordId,
         'happenedAt': '2026-03-02T00:00:00-05:00',
       },
     );
