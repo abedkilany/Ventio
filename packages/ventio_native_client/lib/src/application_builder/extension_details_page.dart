@@ -1023,7 +1023,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       )) throw const LocalReportCsvExportContextChanged();
       // The filter dialog yields control to the user. Resolve current field
       // permissions again immediately before running the report.
-      await _applications.requireReadableReportFields(
+      final readableFields = await _applications.requireReadableReportFields(
         moduleId: widget.moduleId,
         docTypeName: report.docType,
         requiredFields: requiredReportCsvSourceFields(report),

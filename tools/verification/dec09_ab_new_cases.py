@@ -1,4 +1,4 @@
-"""Retry only the 12 failed S044/S045 cases from VITO Run 28."""
+"""Retry only the ten S044/S045 cases blocked by compilation in VITO Run 29."""
 import json
 import os
 import pathlib
@@ -19,8 +19,6 @@ CASES = [
     ("S044-MAT-OWNER", "test/security/stage044_navigation_report_role_matrix_test.dart", "S044-MAT01 owner reaches Extension Studio and runs the saved report"),
     ("S044-MAT-MEMBER", "test/security/stage044_navigation_report_role_matrix_test.dart", "S044-MAT01 explicitly granted member reaches Studio and saved report"),
     ("S045-REPORT", "test/security/stage045_local_report_result_sensitivity_test.dart", "S045-A02/A04 local report results disclose only authorized projections"),
-    ("S045-COPY", "test/security/stage045_sensitive_copy_boundary_test.dart", "S045-A03 ordinary detail copy uses the current authorized projection"),
-    ("S045-DISPLAY", "test/security/stage045_sensitive_display_test.dart", "S045-A01 owner detail is exact and member selectable projection omits sentinel"),
 ]
 
 

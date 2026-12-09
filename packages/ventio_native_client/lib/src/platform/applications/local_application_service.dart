@@ -637,7 +637,7 @@ class LocalApplicationService {
 
   /// Recheck current field policy before exposing a report filter or result.
   /// Record a sanitized denial even when the UI stops before report execution.
-  Future<void> requireReadableReportFields({
+  Future<Set<String>> requireReadableReportFields({
     required String moduleId,
     required String docTypeName,
     required Iterable<String> requiredFields,
@@ -653,6 +653,7 @@ class LocalApplicationService {
         'The requested local field operation is unavailable.',
       );
     }
+    return Set<String>.unmodifiable(readable);
   });
 
   Future<LocalSampleReportResult> runLocalReport({
