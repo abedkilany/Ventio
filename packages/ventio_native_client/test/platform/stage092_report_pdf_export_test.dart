@@ -157,7 +157,12 @@ void main() {
     );
 
     final pages = await _extractPdfPagesWithPoppler(bytes);
-    expect(pages.join('\n'), contains('مخزون-42'));
+    final extracted = pages.join('\n');
+    final logicalText = extracted.replaceAllMapped(
+      RegExp(r'\u202B([\u0600-\u06FF]+)\u202C'),
+      (match) => String.fromCharCodes(match.group(1)!.runes.toList().reversed),
+    );
+    expect(logicalText, contains('مخزون-42'));
   });
 
   test('rejects Unicode output when an approved font is unavailable', () async {

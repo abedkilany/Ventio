@@ -981,9 +981,10 @@ void main() {
       final repository = actionFixture.repository;
       try {
         final duplicateTerminals = _conditionGraph(1).toJson();
-        (duplicateTerminals['nodes'] as List).add(
+        duplicateTerminals['nodes'] = [
+          ...duplicateTerminals['nodes'] as List,
           const ConditionActionEndNode(id: 'true').toJson(),
-        );
+        ];
         final invalidTopology = _conditionGraph(1).toJson();
         (invalidTopology['nodes'] as List).first['whenTrue'] = 'missing_node';
         final unreachableAction = _conditionGraph(
@@ -1077,10 +1078,10 @@ void main() {
           throwsA(isA<ExtensionStoreException>()),
         );
         final stored = await actionFixture.database.query(
-          'local_records',
+          'local_extension_records',
           columns: const ['revision', 'data_json'],
-          where: 'record_id = ?',
-          whereArgs: [fixture.recordId],
+          where: 'record_id = ? AND module_id = ? AND doctype_name = ?',
+          whereArgs: [fixture.recordId, _module, 'Asset'],
         );
         expect(stored.single['revision'], 1);
         expect(jsonDecode(stored.single['data_json']! as String)['amount'], 1);

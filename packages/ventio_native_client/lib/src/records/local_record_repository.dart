@@ -352,6 +352,38 @@ class _LocalTransactionAuthorizationView
   ) =>
       _parent.requireLocalPermissionWithin(executor, permission);
 
+  Future<void> requireDeclaredExtensionPermission({
+    required DatabaseExecutor executor,
+    required String moduleId,
+    required String permission,
+  }) async {
+    final parent = _parent;
+    if (!identical(executor, _transaction)) {
+      throw const ExtensionStoreException(
+        'LOCAL_PERMISSION_DENIED',
+        'The local extension authorization transaction changed.',
+      );
+    }
+    if (parent is LocalIdentityRepository) {
+      await parent.requireLocalDeclaredExtensionPermission(
+        moduleId: moduleId,
+        permission: permission,
+        executor: _transaction,
+      );
+    } else if (parent is _LocalTransactionAuthorizationView) {
+      await parent.requireDeclaredExtensionPermission(
+        executor: _transaction,
+        moduleId: moduleId,
+        permission: permission,
+      );
+    } else {
+      throw const ExtensionStoreException(
+        'LOCAL_PERMISSION_DENIED',
+        'The local extension authorization provider is unavailable.',
+      );
+    }
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -2563,17 +2595,24 @@ class LocalRecordRepository
         await _identity.requireLocalPermissionWithin(transaction, permission);
       } else {
         final identity = _identity;
-        if (identity is! LocalIdentityRepository) {
+        if (identity is LocalIdentityRepository) {
+          await identity.requireLocalDeclaredExtensionPermission(
+            moduleId: declaredExtensionModuleId,
+            permission: permission,
+            executor: transaction,
+          );
+        } else if (identity is _LocalTransactionAuthorizationView) {
+          await identity.requireDeclaredExtensionPermission(
+            executor: transaction,
+            moduleId: declaredExtensionModuleId,
+            permission: permission,
+          );
+        } else {
           throw const ExtensionStoreException(
             'LOCAL_PERMISSION_DENIED',
             'The local extension authorization provider is unavailable.',
           );
         }
-        await identity.requireLocalDeclaredExtensionPermission(
-          moduleId: declaredExtensionModuleId,
-          permission: permission,
-          executor: transaction,
-        );
       }
     } on Object catch (error) {
       final reason = localAuditDenialReason(error);
@@ -4007,22 +4046,22 @@ class LocalRecordRepository
         _validateConditionActionPermissions(graph, definitionsByAlias, _schema);
         _validateConditionActionMessageKeys(graph);
         _rejectLaterCreatedAliasUse(graph);
-        final writePermissions = <String>{};
+        final writePermissions = <(String, String)>{};
         var canCreate = false;
         var canUpdate = false;
         for (final node in graph.nodes.whereType<ConditionActionPerformNode>()) {
           switch (node.action) {
-            case ConditionActionSetField(:final permission):
+            case ConditionActionSetField(:final target, :final permission):
               canUpdate = true;
-              writePermissions.add(permission);
+              writePermissions.add((definitionsByAlias[target.recordAlias]!.moduleId, permission));
               break;
-            case ConditionActionCreateRecord(:final permission):
+            case ConditionActionCreateRecord(:final target, :final permission):
               canCreate = true;
-              writePermissions.add(permission);
+              writePermissions.add((definitionsByAlias[target.recordAlias]!.moduleId, permission));
               break;
-            case ConditionActionUpdateRecord(:final permission):
+            case ConditionActionUpdateRecord(:final target, :final permission):
               canUpdate = true;
-              writePermissions.add(permission);
+              writePermissions.add((definitionsByAlias[target.recordAlias]!.moduleId, permission));
               break;
             case ConditionActionShowMessage():
               break;
@@ -4042,8 +4081,16 @@ class LocalRecordRepository
             denials,
           );
         }
-        for (final permission in writePermissions) {
-          await _requireConditionActionPermission(transaction, permission, denials);
+        // Permissions were matched to active schema declarations above.
+        // Require the existing owner-only extension authority, in this
+        // transaction, in addition to the platform create/update checks.
+        for (final (moduleId, permission) in writePermissions) {
+          await _requireConditionActionPermission(
+            transaction,
+            permission,
+            denials,
+            declaredExtensionModuleId: moduleId,
+          );
         }
 
         final readFields = _conditionActionReadFields(graph);

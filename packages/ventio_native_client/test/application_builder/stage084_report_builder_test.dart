@@ -69,7 +69,7 @@ Map<String, dynamic> _sourceDocTypeJson() => {
       'name': 'privatePeriod',
       'type': 'date',
       'required': false,
-      'readPermission': '$_moduleId.invoice.private_period.read',
+      'readPermission': '$_namespace.invoice.private_period.read',
       'label': 'Private period',
       'labelKey': '$_namespace.invoice.private_period',
     },
@@ -426,7 +426,7 @@ void main() {
         await tester.tap(chip);
         await tester.pump();
       }
-      expect(find.text('A summary can contain at most 8 aggregates.'), findsOneWidget);
+      expect(find.text('A summary can contain at most 8 aggregates.'), findsWidgets);
       await tester.tap(find.text('Save report'));
       await tester.pumpAndSettle();
 

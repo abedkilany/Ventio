@@ -187,6 +187,7 @@ Future<void> _openBuilder(
   var didSave = false;
   await tester.pumpWidget(
     MaterialApp(
+      key: UniqueKey(),
       home: StatefulBuilder(
         builder: (context, setState) => Scaffold(
           body: TextButton(

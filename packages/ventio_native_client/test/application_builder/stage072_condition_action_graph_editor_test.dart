@@ -14,6 +14,11 @@ import 'package:ventio_native_client/src/records/local_record_models.dart';
 
 const _module = 'com.example.s072_authoring';
 
+Future<Directory> _canonicalFixtureDirectory(String prefix) async {
+  final allocated = await Directory.systemTemp.createTemp(prefix);
+  return Directory(await allocated.resolveSymbolicLinks());
+}
+
 LocalConditionActionGraphDraftStore _draftStore(
   Directory directory, {
   String workspaceId = 'workspace_s072',
@@ -139,7 +144,7 @@ Future<void> _openEditor(
   LocalConditionActionGraphDraftStore drafts,
   {_RecordingApplicationService? service, RecordScope? scope}
 ) async {
-  await tester.pumpWidget(
+  await tester.runAsync(() => tester.pumpWidget(
     MaterialApp(
       home: ConditionActionGraphEditorPage(
         moduleId: _module,
@@ -150,7 +155,7 @@ Future<void> _openEditor(
         scope: scope,
       ),
     ),
-  );
+  ));
   await tester.runAsync(
     () => Future<void>.delayed(const Duration(milliseconds: 20)),
   );
@@ -515,7 +520,7 @@ void main() {
     'S072-ACTIVATEUI01 activates only an explicitly saved graph revision in the current scope',
     (tester) async {
       final directory = (await tester.runAsync(
-        () => Directory.systemTemp.createTemp('s072_activate_ui_'),
+        () => _canonicalFixtureDirectory('s072_activate_ui_'),
       ))!;
       final drafts = _draftStore(directory);
       final service = _RecordingApplicationService(record: _currentRecord());
@@ -549,7 +554,7 @@ void main() {
     'S072-EVENTCONFIGUI01 configures only catalogued afterCommit bindings for the approved graph revision',
     (tester) async {
       final directory = (await tester.runAsync(
-        () => Directory.systemTemp.createTemp('s072_event_config_ui_'),
+        () => _canonicalFixtureDirectory('s072_event_config_ui_'),
       ))!;
       final drafts = _draftStore(directory);
       final service = _RecordingApplicationService(record: _currentRecord());
@@ -589,7 +594,7 @@ void main() {
     'S072-MANUALRUNUI01 sends a fresh selected row revision and displays only committed message results',
     (tester) async {
       final directory = (await tester.runAsync(
-        () => Directory.systemTemp.createTemp('s072_manual_run_ui_'),
+        () => _canonicalFixtureDirectory('s072_manual_run_ui_'),
       ))!;
       final drafts = _draftStore(directory);
       final service = _RecordingApplicationService(record: _currentRecord());

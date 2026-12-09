@@ -526,7 +526,8 @@ void main() {
                   'note': _binding('Note', note.recordId, note.revision),
                 }),
               );
-          expect(result.committed, isTrue);
+          expect(result.committed, isTrue,
+            reason: 'Graph execution: ${result.rows.map((row) => row.errorCode).join(", ")}');
           expect(result.rows.single.status, 'SUCCEEDED');
           expect(result.rows.single.effects.map((effect) => effect.kind), [
             'createRecord',
