@@ -51,21 +51,8 @@ Map<String, Object?> _assetType() => {
         'labelKey': 'extension.com_example_s098_authorization.asset.contact',
         'fields': [
           _field('publicLabel'),
+          _field('privateLabel'),
         ],
-      },
-    },
-    {
-      'name': 'privateContacts',
-      'type': 'table',
-      'required': false,
-      'label': 'Private contacts',
-      'labelKey': 'extension.com_example_s098_authorization.asset.private_contacts',
-      'readPermission': 'extension.com_example_s098_authorization.contact.private.read',
-      'childDocType': {
-        'name': 'PrivateContact',
-        'label': 'Private contact',
-        'labelKey': 'extension.com_example_s098_authorization.asset.private_contact',
-        'fields': [_field('privateLabel')],
       },
     },
   ],
@@ -202,10 +189,7 @@ void main() {
         'name': 'Shared by exact grant',
         'secret': 'must stay hidden',
         'contacts': [
-          {'publicLabel': 'Visible child'},
-        ],
-        'privateContacts': [
-          {'privateLabel': 'must stay hidden'},
+          {'publicLabel': 'Visible child', 'privateLabel': 'must stay hidden'},
         ],
       },
     );
@@ -262,7 +246,7 @@ void main() {
     expect(listed.single.values.containsKey('secret'), isFalse);
     final child = (listed.single.values['contacts']! as List).single as Map;
     expect(child['publicLabel'], 'Visible child');
-    expect(listed.single.values.containsKey('privateContacts'), isFalse);
+    expect(child.containsKey('privateLabel'), isFalse);
 
     final queried = await store.queryLocalRecordPage(
       moduleId: _moduleId,
@@ -323,10 +307,7 @@ void main() {
         'name': 'Needle permitted asset',
         'secret': 'owner-only value',
         'contacts': [
-          {'publicLabel': 'Visible contact'},
-        ],
-        'privateContacts': [
-          {'privateLabel': 'Hidden contact'},
+          {'publicLabel': 'Visible contact', 'privateLabel': 'Hidden contact'},
         ],
       },
     );
@@ -405,9 +386,9 @@ void main() {
     final projectedContact = projectedContacts.single as Map;
     expect(projectedContact['publicLabel'], 'Visible contact');
     expect(
-      projectedRead.values.containsKey('privateContacts'),
+      projectedContact.containsKey('privateLabel'),
       isFalse,
-      reason: 'A record share cannot expose a protected child table.',
+      reason: 'A record share cannot expose a protected child field.',
     );
     Future<Set<String>> searchIds() async => (await LocalGlobalSearchService(
       store: store,
