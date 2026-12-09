@@ -442,11 +442,15 @@ Future<(pw.Font, pw.Font)?> _readSystemFonts() async {
 
 bool _containsNonAscii(Iterable<Object?> values) {
   for (final value in values) {
-    if (value is String && value.runes.any((rune) => rune > 0x7f)) return true;
-    if (value is Iterable && _containsNonAscii(value.cast<Object?>()))
+    if (value is String && value.runes.any((rune) => rune > 0x7f)) {
       return true;
-    if (value is Map && _containsNonAscii(value.values.cast<Object?>()))
+    }
+    if (value is Iterable && _containsNonAscii(value.cast<Object?>())) {
       return true;
+    }
+    if (value is Map && _containsNonAscii(value.values.cast<Object?>())) {
+      return true;
+    }
   }
   return false;
 }

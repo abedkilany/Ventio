@@ -103,7 +103,6 @@ ExtensionBundle _bundle() => ExtensionBundle.fromJson({
 });
 
 Stage086ReportChart _usageChart(ExtensionBundle bundle, String period) {
-  final report = bundle.reports.single;
   final definition = Stage086ReportChartDefinition.fromInstalledMetadata(
     bundle: bundle,
     reportId: 'usage',

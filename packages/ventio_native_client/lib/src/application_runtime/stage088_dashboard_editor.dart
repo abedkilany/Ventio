@@ -165,8 +165,9 @@ class Stage088DashboardEditor extends StatefulWidget {
       // base aggregates. Do not offer unsupported report shapes.
       if (report.reportType != 'summary' ||
           report.groupBy != null ||
-          report.calculatedColumns.isNotEmpty)
+          report.calculatedColumns.isNotEmpty) {
         continue;
+      }
       final supported = report.aggregates.where(
         (aggregate) => const {'count', 'sum'}.contains(aggregate.operation),
       );
@@ -280,8 +281,9 @@ class Stage088DashboardEditor extends StatefulWidget {
               component.parameters.any((parameter) => !parameter.isValid),
         ) ||
         components.map((component) => component.id).toSet().length !=
-            components.length)
+            components.length) {
       return false;
+    }
     try {
       layout.encode();
     } on Object {
@@ -322,8 +324,9 @@ class Stage088DashboardEditor extends StatefulWidget {
       if (filter['valueType'] != parameter.field.type ||
           values is! List ||
           values.any((value) => parameter.field.validate(value) != null) ||
-          parameter.field.validate(filter['initialValue']) != null)
+          parameter.field.validate(filter['initialValue']) != null) {
         return false;
+      }
       used.add(filterId);
     }
     if (!used.containsAll(filters.keys)) return false;
@@ -336,8 +339,9 @@ class Stage088DashboardEditor extends StatefulWidget {
           .toSet();
       if (component.parameters.any(
         (parameter) => parameter.required && !boundIds.contains(parameter.id),
-      ))
+      )) {
         return false;
+      }
     }
     return true;
   }
@@ -533,7 +537,7 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButtonFormField<String>(
-                value: filterId,
+                initialValue: filterId,
                 decoration: const InputDecoration(labelText: 'Filter'),
                 items: [
                   for (final filter in _filters)
@@ -546,7 +550,7 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
                     refresh(() => filterId = value ?? filterId),
               ),
               DropdownButtonFormField<String>(
-                value: targetKey,
+                initialValue: targetKey,
                 decoration: const InputDecoration(
                   labelText: 'Report parameter',
                 ),
@@ -658,8 +662,9 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
           (card) =>
               card.kind == component.kind &&
               card.componentId == component.componentId,
-        ))
+        )) {
       return;
+      }
     setState(() {
       var suffix = 1;
       while (_cards.any((card) => card.id == 'dashboard_card_$suffix')) {
@@ -779,7 +784,7 @@ class _Stage088DashboardEditorState extends State<Stage088DashboardEditor> {
             children: [
               Expanded(
                 child: DropdownButtonFormField<String>(
-                  value:
+                  initialValue:
                       available.any((item) => item.id == _selectedComponentId)
                       ? _selectedComponentId
                       : available.first.id,
@@ -952,7 +957,7 @@ class _Stage088AddFilterDialogState extends State<_Stage088AddFilterDialog> {
         mainAxisSize: MainAxisSize.min,
         children: [
           DropdownButtonFormField<String>(
-            value: _selectedTarget,
+            initialValue: _selectedTarget,
             decoration: const InputDecoration(labelText: 'Report parameter'),
             items: [
               for (final target in widget.targets)
