@@ -6062,9 +6062,17 @@ class LocalRecordRepository
             'The requested document transition is unavailable.',
           );
         }
-        await _identity.requireLocalPermissionWithin(
-          transaction,
-          transition.permission,
+        final identity = _identity;
+        if (identity is! LocalIdentityRepository) {
+          throw const ExtensionStoreException(
+            'LOCAL_PERMISSION_DENIED',
+            'The local lifecycle authorization provider is unavailable.',
+          );
+        }
+        await identity.requireLocalLifecycleEdgePermission(
+          moduleId: moduleId,
+          permission: transition.permission,
+          executor: transaction,
         );
         final rows = await transaction.query(
           _recordsTable,
