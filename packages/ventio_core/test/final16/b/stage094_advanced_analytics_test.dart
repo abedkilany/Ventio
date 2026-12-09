@@ -22,7 +22,7 @@ void main() {
     expect(result.rowValues, ['east', 'west']);
     expect(result.columnValues, ['2026-01', '2026-02']);
     expect(result.cells['east'], {'2026-01': 2, '2026-02': 3});
-    expect(result.cells['west'], {'2026-01': 0, '2026-02': 4});
+    expect(result.cells['west'], {'2026-01': BigInt.zero, '2026-02': 4});
     expect(result.rowTotals, {'east': BigInt.from(5), 'west': BigInt.from(4)});
     expect(result.columnTotals, {'2026-01': BigInt.from(2), '2026-02': BigInt.from(7)});
     expect(result.grandTotal, BigInt.from(9));
@@ -39,8 +39,8 @@ void main() {
 
     expect(result.rowValues, ['east', 'west']);
     expect(result.columnValues, ['p1', 'p2']);
-    expect(result.cells['east'], {'p1': 0, 'p2': 0});
-    expect(result.cells['west'], {'p1': 0, 'p2': 3});
+    expect(result.cells['east'], {'p1': BigInt.zero, 'p2': BigInt.zero});
+    expect(result.cells['west'], {'p1': BigInt.zero, 'p2': 3});
     expect(result.grandTotal, BigInt.from(3));
   });
 
@@ -53,9 +53,9 @@ void main() {
       ]),
       plan: Stage094PivotPlan(rowKey: 'region', columnKey: 'period', measure: 'amount'),
     );
-    expect(result.rowTotals['east'], AggregateDecimal(BigInt.from(375), 2));
-    expect(result.columnTotals['p2'], AggregateDecimal(BigInt.from(375), 2));
-    expect(result.grandTotal, AggregateDecimal(BigInt.from(500), 2));
+    expect((result.rowTotals['east'] as AggregateDecimal).toJson(), {'coefficient': '375', 'scale': 2});
+    expect((result.columnTotals['p2'] as AggregateDecimal).toJson(), {'coefficient': '375', 'scale': 2});
+    expect((result.grandTotal as AggregateDecimal).toJson(), {'coefficient': '500', 'scale': 2});
   });
 
   test('pivot orders heterogeneous scalar dimensions without casting failures', () {
