@@ -106,8 +106,77 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
 
+  dec10-quick-repair-cases:
+    if: ${{ inputs.wave_id == 'DEC10-QUICK-REPAIR' }}
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0, 1, 2, 3]
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - name: Validate restricted case-batch authorization
+        shell: pwsh
+        env:
+          AUTHORIZATION: ${{ inputs.authorization }}
+          MODE: ${{ inputs.mode }}
+          RUNNERS: ${{ inputs.runners }}
+          FILES: ${{ inputs.files }}
+          SOURCE_RUN: ${{ inputs.source_run }}
+        run: |
+          if ($env:GITHUB_REF_NAME -cne 'integration/dec09-ab-repair' -or
+              $env:MODE -cne 'targeted' -or $env:RUNNERS -cne '4' -or
+              $env:AUTHORIZATION -cne 'AUTHORIZE_PRODUCT_TESTS' -or
+              $env:FILES -ne '' -or $env:SOURCE_RUN -ne '') {
+            throw 'Restricted DEC10 quick repair batch requires its assigned branch, targeted mode, four runners, authorization and empty files/source_run.'
+          }
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: subosito/flutter-action@v2.15.0
+        with:
+          flutter-version: '3.44.1'
+          channel: stable
+          cache: true
+      - name: Prepare isolated Windows runner
+        shell: pwsh
+        run: ./scripts/prepare_native_client_platforms.ps1
+      - name: Resolve locked dependencies
+        shell: pwsh
+        working-directory: packages/ventio_native_client
+        run: |
+          flutter pub get --enforce-lockfile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Execute only the quick-repair verification scope
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'dec10-quick-repair-cases'
+          New-Item -ItemType Directory -Path $root -Force | Out-Null
+          $flutter = (Get-Command flutter -ErrorAction Stop).Source
+          $sdk = & $flutter --version --machine
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $sdk | Set-Content (Join-Path $root 'sdk.json') -Encoding utf8
+          $versions = $sdk | ConvertFrom-Json
+          if ($versions.frameworkVersion -ne '3.44.1' -or $versions.dartSdkVersion -ne '3.12.1') {
+            throw 'Wrong pinned SDK'
+          }
+          python -u tools/verification/dec10_quick_repair_cases.py $flutter $root ${{ matrix.shard }}
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dec10-quick-repair-evidence-${{ matrix.shard }}
+          path: ${{ runner.temp }}/dec10-quick-repair-cases/
+          if-no-files-found: warn
+          retention-days: 90
+
   plan:
-    if: ${{ inputs.wave_id != 'DEC09-AB-NEW' }}
+    if: ${{ inputs.wave_id != 'DEC09-AB-NEW' && inputs.wave_id != 'DEC10-QUICK-REPAIR' }}
     permissions:
       contents: read
       actions: read
