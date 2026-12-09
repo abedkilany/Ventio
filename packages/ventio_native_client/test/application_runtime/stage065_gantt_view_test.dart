@@ -306,7 +306,8 @@ void main() {
     });
 
     testWidgets('timeline fixtures render overlapping authorized task bars and dependencies', (tester) async {
-      final fixture = await _openFixture(seedTasks: true);
+      final fixture =
+          (await tester.runAsync(() => _openFixture(seedTasks: true)))!;
       addTearDown(() => _closeFixture(tester, fixture));
 
       await _pumpGantt(tester, fixture.store);
@@ -320,7 +321,8 @@ void main() {
     });
 
     testWidgets('role denial hides task names and dependency details', (tester) async {
-      final fixture = await _openFixture(seedTasks: true);
+      final fixture =
+          (await tester.runAsync(() => _openFixture(seedTasks: true)))!;
       addTearDown(() => _closeFixture(tester, fixture));
       fixture.store.signOutLocalOwner();
 
@@ -333,7 +335,8 @@ void main() {
     });
 
     testWidgets('layout remains bounded at narrow and wide window sizes', (tester) async {
-      final fixture = await _openFixture(seedTasks: true);
+      final fixture =
+          (await tester.runAsync(() => _openFixture(seedTasks: true)))!;
       addTearDown(() => _closeFixture(tester, fixture));
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -352,7 +355,8 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      final fixture = await _openFixture(seedTasks: true);
+      final fixture =
+          (await tester.runAsync(() => _openFixture(seedTasks: true)))!;
       addTearDown(() => _closeFixture(tester, fixture));
 
       await _pumpGantt(tester, fixture.store);

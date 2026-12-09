@@ -59,6 +59,8 @@ DataMappingDefinition _mapping({
 
 final _definition = DocTypeDefinition.fromJson({
   'name': 'Order',
+  'label': 'Order',
+  'labelKey': 's074.form.order',
   'moduleId': _moduleId,
   'schemaVersion': 1,
   'kind': 'operational',
@@ -70,21 +72,21 @@ final _definition = DocTypeDefinition.fromJson({
       'required': false,
       'referenceTo': 'Supplier',
       'label': 'Supplier',
-      'labelKey': 's074.supplier',
+      'labelKey': 's074.form.supplier',
     },
     {
       'name': 'supplierName',
       'type': 'text',
       'required': false,
       'label': 'Supplier name',
-      'labelKey': 's074.supplier_name',
+      'labelKey': 's074.form.supplier_name',
     },
     {
       'name': 'note',
       'type': 'text',
       'required': false,
       'label': 'Note',
-      'labelKey': 's074.note',
+      'labelKey': 's074.form.note',
     },
   ],
   'permissions': {'read': 'order.read', 'update': 'order.update'},
@@ -597,6 +599,7 @@ void main() {
         find.text('No active data mapping is available for this record.'),
         findsOneWidget,
       );
+      await tester.pumpWidget(const SizedBox.shrink());
 
       final staleApplications = _Applications(
         store: store,
@@ -621,6 +624,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(staleApplications.refreshCalls, 1);
       expect(find.byType(DynamicRecordFormPage), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
 
       final revokedApplications = _Applications(
         store: store,

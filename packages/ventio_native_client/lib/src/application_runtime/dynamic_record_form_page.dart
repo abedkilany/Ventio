@@ -2190,6 +2190,17 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
               value: null,
               child: VentioText('native.ui.not_set'),
             ),
+          if (_loadingReferences &&
+              _selections[field.name] != null &&
+              !records.any(
+                (record) => record.recordId == _selections[field.name],
+              ))
+            DropdownMenuItem<String?>(
+              value: _selections[field.name],
+              // Keep the current value stable while its authorized label is
+              // loading; the progress indicator supplies the user feedback.
+              child: const SizedBox.shrink(),
+            ),
           if ((widget.referenceLoader != null ||
                   widget.definition.hierarchy?.parentField == field.name) &&
               _selections[field.name] != null &&
@@ -2206,7 +2217,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
               child: Text(runtimeRecordTitle(record)),
             ),
         ],
-        onChanged: !editable
+        onChanged: !editable || _loadingReferences
             ? null
             : (value) => setState(() {
                 _selections[field.name] = value;
