@@ -52,14 +52,16 @@ Map<String, dynamic> _docType() => {
       'name': 'documentState',
       'type': 'enum',
       'required': true,
+      'readOnly': true,
+      'default': 'draft',
       'label': 'State',
       'labelKey': 'extension.com_example_s073_store_hooks.ticket.state',
       'enumValues': ['draft', 'submitted'],
       'enumLabels': {
-        'draft': {'label': 'Draft', 'labelKey': 'ticket.state.draft'},
+        'draft': {'label': 'Draft', 'labelKey': 'extension.com_example_s073_store_hooks.ticket.state.draft'},
         'submitted': {
           'label': 'Submitted',
-          'labelKey': 'ticket.state.submitted',
+          'labelKey': 'extension.com_example_s073_store_hooks.ticket.state.submitted',
         },
       },
     },
