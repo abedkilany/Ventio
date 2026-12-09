@@ -51,10 +51,15 @@ class _Authorization implements LocalRecordCommentAuthorizationPort {
 void main() {
   sqfliteFfiInit();
   testWidgets('renders hostile markup literally after create and edit', (tester) async {
-    final directory = await Directory.systemTemp.createTemp('ventio-s095-ui-');
+    final directory = (await tester.runAsync(
+      () => Directory.systemTemp.createTemp('ventio-s095-ui-'),
+    ))!;
     final path = '${directory.path}/comments.sqlite';
-    final database = await databaseFactoryFfiNoIsolate.openDatabase(path);
-    await LocalRecordCommentRepository.createSchema(database);
+    final database = (await tester.runAsync(() async {
+      final database = await databaseFactoryFfiNoIsolate.openDatabase(path);
+      await LocalRecordCommentRepository.createSchema(database);
+      return database;
+    }))!;
     final transactions = LocalStoreTransactionCoordinator(database, path);
     var nextId = 0;
     final repository = LocalRecordCommentRepository(
@@ -63,6 +68,10 @@ void main() {
       idGenerator: () => 'ui-comment-${nextId++}',
     );
     var shownTarget = _target;
+    addTearDown(() => tester.runAsync(() async {
+      await transactions.close();
+      await directory.delete(recursive: true);
+    }));
     await tester.pumpWidget(
       MaterialApp(
         home: StatefulBuilder(
@@ -143,8 +152,6 @@ void main() {
     expect(find.text(hostileBody), findsNothing);
     expect(find.text(editedHostileBody), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
-    await transactions.close();
-    await directory.delete(recursive: true);
   });
 
   testWidgets('panel enforces the UTF-8 byte limit before dispatch', (
@@ -182,6 +189,7 @@ void main() {
 
     final overByteLimit = List.filled(byteLimit ~/ 2 + 1, 'é').join();
     await tester.enterText(textField, overByteLimit);
+    await tester.pump();
     expect(
       find.byKey(const ValueKey('comments-body-limit-error')),
       findsOneWidget,
@@ -302,6 +310,7 @@ void main() {
     await tester.tap(find.byTooltip('Edit comment'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, overByteLimit);
+    await tester.pump();
     expect(
       find.byKey(const ValueKey('comments-edit-body-limit-error')),
       findsOneWidget,

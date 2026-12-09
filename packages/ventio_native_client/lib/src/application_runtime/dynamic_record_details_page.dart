@@ -312,6 +312,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
 
   @override
   void dispose() {
+    _historyAdmissionGeneration++;
     WidgetsBinding.instance.removeObserver(this);
     widget.store.removeAuthenticatedLocalSessionListener(_sessionListener);
     _notificationDialogSetState = null;
@@ -1956,10 +1957,20 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     } on Object {
       admitted = false;
     }
+    if (!mounted ||
+        generation != _historyAdmissionGeneration ||
+        !identical(store, widget.store)) {
+      return;
+    }
+    LocalWorkspaceSession? currentSession;
+    try {
+      currentSession = store.authenticatedLocalSession;
+    } on Object {
+      // Store teardown may finish while the owner check is in flight.
+      return;
+    }
     if (mounted &&
-        generation == _historyAdmissionGeneration &&
-        identical(store, widget.store) &&
-        identical(session, widget.store.authenticatedLocalSession) &&
+        identical(session, currentSession) &&
         admitted != _historyOwnerAdmitted) {
       setState(() => _historyOwnerAdmitted = admitted);
     }
