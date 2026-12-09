@@ -278,22 +278,27 @@ void main() {
 /// Parses page text with Poppler from PATH on the authorized test host.
 /// A missing tool is an explicit prerequisite failure, never a passing test.
 Future<List<String>> _extractPdfPagesWithPoppler(List<int> bytes) async {
-  final Process process;
+  final directory = await Directory.systemTemp.createTemp('ventio_pdf_extract_');
   try {
-    process = await Process.start('pdftotext', ['-layout', '-', '-']);
-  } on ProcessException catch (error) {
-    throw StateError('PDF verification requires pdftotext (Poppler) on PATH: $error');
+    final input = File('${directory.path}${Platform.pathSeparator}report.pdf');
+    final output = File('${directory.path}${Platform.pathSeparator}report.txt');
+    await input.writeAsBytes(bytes, flush: true);
+    final ProcessResult result;
+    try {
+      result = await Process.run(
+        'pdftotext', ['-layout', '-enc', 'UTF-8', input.path, output.path],
+      );
+    } on ProcessException catch (error) {
+      throw StateError('PDF verification requires pdftotext on PATH: $error');
+    }
+    if (result.exitCode != 0) {
+      throw StateError('pdftotext failed with exit code ${result.exitCode}: ${result.stderr}');
+    }
+    return (await output.readAsString(encoding: utf8))
+        .split('\f')
+        .where((page) => page.trim().isNotEmpty)
+        .toList(growable: false);
+  } finally {
+    await directory.delete(recursive: true);
   }
-  final output = process.stdout.transform(utf8.decoder).join();
-  final errors = process.stderr.transform(utf8.decoder).join();
-  process.stdin.add(bytes);
-  await process.stdin.close();
-  final exitCode = await process.exitCode;
-  if (exitCode != 0) {
-    throw StateError('pdftotext failed with exit code $exitCode: ${await errors}');
-  }
-  return (await output)
-      .split('\f')
-      .where((page) => page.trim().isNotEmpty)
-      .toList(growable: false);
 }

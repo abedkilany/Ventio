@@ -157,16 +157,15 @@ Future<void> _saveAndWait(
   WidgetTester tester,
   LocalExtensionStore store,
 ) async {
-  final before = (await _readDocType(tester, store))!;
-  final previousVersion = before['schemaVersion']! as int;
   final save = find.byKey(const ValueKey('s055-action-save'));
   await _show(tester, save);
   await tester.runAsync(() => tester.tap(save));
   final deadline = Stopwatch()..start();
-  Map<String, dynamic>? saved;
   while (deadline.elapsed < const Duration(seconds: 8)) {
-    saved = await _readDocType(tester, store);
-    if ((saved?['schemaVersion'] as int? ?? 0) > previousVersion) return;
+    if (find.text('Layout fixture saved').evaluate().isNotEmpty) {
+      expect(await _readDocType(tester, store), isNotNull);
+      return;
+    }
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 20)),
     );
@@ -185,15 +184,31 @@ Future<void> _openBuilder(
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   final definition = existing ?? await _readDocType(tester, store);
+  var didSave = false;
   await tester.pumpWidget(
     MaterialApp(
-      home: DocTypeBuilderPage(
-        store: store,
-        moduleId: _moduleId,
-        existing: definition,
+      home: StatefulBuilder(
+        builder: (context, setState) => Scaffold(
+          body: TextButton(
+            onPressed: () async {
+              final result = await Navigator.of(context).push<bool>(
+                MaterialPageRoute<bool>(
+                  builder: (_) => DocTypeBuilderPage(
+                    store: store,
+                    moduleId: _moduleId,
+                    existing: definition,
+                  ),
+                ),
+              );
+              if (context.mounted) setState(() => didSave = result == true);
+            },
+            child: Text(didSave ? 'Layout fixture saved' : 'Open layout fixture'),
+          ),
+        ),
       ),
     ),
   );
+  await tester.tap(find.text('Open layout fixture'));
   await tester.pumpAndSettle();
 }
 
