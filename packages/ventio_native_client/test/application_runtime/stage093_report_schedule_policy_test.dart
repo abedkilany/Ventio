@@ -37,6 +37,45 @@ void main() {
       expect(occurrence.eventId, 'schedule-1:${scheduledAt.toIso8601String()}');
     });
 
+    test('S093-REG01 accepts a digit-leading schedule UUID only in occurrence identity', () {
+      final request = Stage093ReportScheduleRequest(
+        moduleId: 'inventory',
+        reportId: 'stock_summary',
+        reportVersion: '1.2.0',
+        outputFormat: 'csv',
+        destinationProfileId: stage093DocumentsReportsProfile,
+        scope: const RecordScope(
+          organizationId: 'org-1', companyId: 'co-1', branchId: 'br-1',
+        ),
+        filters: const {},
+        retentionDays: 90,
+      ).toPayload();
+      const id = '12345678-1234-4abc-8def-123456789abc';
+      final occurredAt = start.toIso8601String();
+      Map<String, Object?> occurrence(String scheduleId) => {
+        ...request,
+        'scheduleId': scheduleId,
+        'eventId': '$scheduleId:$occurredAt',
+        'occurredAtUtc': occurredAt,
+      };
+      expect(Stage093ReportScheduleRequest.fromJobPayload(occurrence(id)).scheduleId, id);
+      expect(
+        () => Stage093ReportScheduleRequest.fromJobPayload(occurrence('1-invalid')),
+        throwsFormatException,
+      );
+      expect(
+        () => Stage093ReportScheduleRequest.fromJobPayload({
+          ...occurrence(id),
+          'eventId': 'different:$occurredAt',
+        }),
+        throwsFormatException,
+      );
+      expect(
+        () => Stage093ReportScheduleRequest.fromPayload({...request, 'moduleId': id}),
+        throwsFormatException,
+      );
+    });
+
     test('rejects unknown fields, raw paths and structured filter values', () {
       final valid = Stage093ReportScheduleRequest(
         moduleId: 'inventory',

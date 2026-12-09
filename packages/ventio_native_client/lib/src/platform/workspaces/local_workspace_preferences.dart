@@ -198,14 +198,14 @@ class LocalWorkspacePreferencesService {
     }
     final title = requireString(body, 'title');
     final shortcuts = strings(
-      requireList(body['shortcutRouteIds'], 'shortcutRouteIds'),
+      requireList(body, 'shortcutRouteIds'),
       'shortcutRouteIds',
     );
     final dashboards = strings(
-      requireList(body['dashboardRouteIds'], 'dashboardRouteIds'),
+      requireList(body, 'dashboardRouteIds'),
       'dashboardRouteIds',
     );
-    final rawViews = requireList(body['savedViews'], 'savedViews');
+    final rawViews = requireList(body, 'savedViews');
     final views = <LocalWorkspaceSavedView>[];
     for (final raw in rawViews) {
       final json = requireMap(raw, 'savedView');
