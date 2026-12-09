@@ -1,0 +1,180 @@
+{
+  "aggregate_status": "FAILED",
+  "attempt": 1,
+  "commit": "8bfe6d21c252fd32a1abb899995fd7def52c26fa",
+  "execution_result": "failure",
+  "expected_jobs": 3,
+  "incomplete_native_jobs": [],
+  "jobs": [
+    {
+      "commands": [
+        {
+          "failed": 0,
+          "id": "native-tests",
+          "passed": 1,
+          "seconds": 38.149,
+          "skipped": 0,
+          "status": "PASS",
+          "total": 1
+        }
+      ],
+      "finished_at": "2026-12-09T10:07:27.2662609+00:00",
+      "id": "native-01",
+      "operation": "native-shard",
+      "seconds": 46.641,
+      "started_at": "2026-12-09T10:06:40.6254096+00:00",
+      "status": "PASS"
+    },
+    {
+      "commands": [
+        {
+          "failed": 1,
+          "id": "native-tests",
+          "passed": 4,
+          "seconds": 47.797,
+          "skipped": 0,
+          "status": "FAILED",
+          "total": 5
+        }
+      ],
+      "finished_at": "2026-12-09T10:07:16.7766523+00:00",
+      "id": "native-02",
+      "operation": "native-shard",
+      "seconds": 54.072,
+      "started_at": "2026-12-09T10:06:22.7045110+00:00",
+      "status": "FAILED"
+    },
+    {
+      "commands": [
+        {
+          "failed": 0,
+          "id": "native-tests",
+          "passed": 8,
+          "seconds": 138.115,
+          "skipped": 0,
+          "status": "PASS",
+          "total": 8
+        }
+      ],
+      "finished_at": "2026-12-09T10:09:27.4027528+00:00",
+      "id": "native-03",
+      "operation": "native-shard",
+      "seconds": 150.776,
+      "started_at": "2026-12-09T10:06:56.6264877+00:00",
+      "status": "PASS"
+    }
+  ],
+  "missing_jobs": [],
+  "native_cases": [
+    {
+      "duration_ms": 17897,
+      "name": "broad non-owner cannot inspect or manage accepted-record shares",
+      "package": "ventio_native_client",
+      "path": "test/application_runtime/stage098_non_owner_accepted_share_route_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 8947,
+      "name": "S073-NATIVE24 LocalExtensionStore emits metadata-only after-commit events for configured mutation kinds",
+      "package": "ventio_native_client",
+      "path": "test/events/stage073_local_lifecycle_event_store_integration_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 7862,
+      "name": "S073-NATIVE25 invalid, denied, and rolled-back record mutations enqueue no lifecycle event",
+      "package": "ventio_native_client",
+      "path": "test/events/stage073_local_lifecycle_event_store_integration_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 9903,
+      "name": "S073-NATIVE26 binding overflow fails the mutation transaction with no record or outbox row",
+      "package": "ventio_native_client",
+      "path": "test/events/stage073_local_lifecycle_event_store_integration_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 2,
+      "name": "S073-NATIVE27 nested mutation context preserves the trusted delivery chain and rejects mismatched current trigger",
+      "package": "ventio_native_client",
+      "path": "test/events/stage073_local_lifecycle_event_store_integration_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 3991,
+      "name": "S073-NATIVE44 composed before-commit hooks cover create update transition delete and rollback",
+      "package": "ventio_native_client",
+      "path": "test/events/stage073_local_lifecycle_event_store_integration_test.dart",
+      "status": "FAIL"
+    },
+    {
+      "duration_ms": 15328,
+      "name": "accepted role grant cleanup exposes metadata but never record access",
+      "package": "ventio_native_client",
+      "path": "test/records/stage098_sharing_authorization_integration_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 12801,
+      "name": "an accepted record becomes unavailable to an existing WRITE grant",
+      "package": "ventio_native_client",
+      "path": "test/records/stage098_sharing_authorization_integration_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 20782,
+      "name": "authenticated owner grants stay scoped, read-only and field projected",
+      "package": "ventio_native_client",
+      "path": "test/records/stage098_sharing_authorization_integration_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 15361,
+      "name": "disabled and cross-workspace recipients cannot receive a local grant",
+      "package": "ventio_native_client",
+      "path": "test/records/stage098_sharing_authorization_integration_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 15402,
+      "name": "expired grant stops authorizing a direct record lookup at the boundary",
+      "package": "ventio_native_client",
+      "path": "test/records/stage098_sharing_authorization_integration_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 12874,
+      "name": "non-owner with broad record permissions still cannot grant or revoke",
+      "package": "ventio_native_client",
+      "path": "test/records/stage098_sharing_authorization_integration_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 12766,
+      "name": "post-acceptance grant cleanup remains workspace-owner only",
+      "package": "ventio_native_client",
+      "path": "test/records/stage098_sharing_authorization_integration_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 13494,
+      "name": "read grants scope list, query and count without bypassing row policy",
+      "package": "ventio_native_client",
+      "path": "test/records/stage098_sharing_authorization_integration_test.dart",
+      "status": "PASS"
+    }
+  ],
+  "native_complete": false,
+  "run_id": 48277015275,
+  "schema": 1,
+  "scope": "targeted",
+  "source": "https://github.com/abedkilany/Ventio/actions/runs/48277015275",
+  "source_run": null,
+  "toolchain": {
+    "dart": "3.12.1",
+    "flutter": "3.44.1",
+    "os": "Windows"
+  },
+  "wave_id": null
+}
