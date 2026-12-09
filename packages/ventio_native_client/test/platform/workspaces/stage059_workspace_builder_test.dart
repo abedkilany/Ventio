@@ -53,7 +53,7 @@ Map<String, dynamic> _docType() => {
     'pageTitle': 'Home page',
     'pageTitleKey': 'extension.com_example_s059_workspace.home_page.title',
     'pageOrder': 0,
-    'pageIcon': 'home',
+    'pageIcon': 'list',
   },
 };
 
@@ -152,7 +152,9 @@ void main() {
   testWidgets(
     'S059-WORKSPACE02 preferences stay separate for two users and survive reopen',
     (tester) async {
-      final directory = await Directory.systemTemp.createTemp('s059-workspace-');
+      final directory = (await tester.runAsync(
+        () => Directory.systemTemp.createTemp('s059-workspace-'),
+      ))!;
       final extensionPath = '${directory.path}/extensions.sqlite3';
       final workspacePath = '${directory.path}/workspace.sqlite3';
       LocalExtensionStore? localStore;
@@ -164,183 +166,190 @@ void main() {
           await directory.delete(recursive: true);
         });
       });
-      localStore = await LocalExtensionStore.open(
-        factory: databaseFactoryFfiNoIsolate,
-        path: extensionPath,
-      );
-      final session = await localStore.createLocalWorkspace(
-        workspaceName: 'S059 workspace',
-        ownerDisplayName: 'Workspace owner',
-        username: _owner,
-        password: _ownerPassword,
-      );
-      await localStore.createExtension(
-        moduleId: _moduleId,
-        displayName: 'Workspace app',
-        description: 'Synthetic S059 app entry point.',
-      );
-      await localStore.saveDocType(_docType());
-      final package = await localStore.exportLocalPackage(_moduleId);
-      final manifest = Map<String, dynamic>.from(package!['manifest'] as Map)
-        ..['entryPoints'] = const ['HomePage'];
-      await localStore.remove(_moduleId);
-      await localStore.installLocalPackage(_seal({...package, 'manifest': manifest}));
-      await localStore.activate(_moduleId);
-      final targets = await LocalApplicationNavigationCatalog(
-        localStore,
-      ).loadEntries();
-      expect(targets.map((target) => target.routeId), ['$_moduleId::HomePage']);
-      final role = await localStore.createLocalRole(name: 'S059 workspace reader');
-      final member = await localStore.createLocalUser(
-        username: _member,
-        displayName: 'Workspace member',
-        password: _memberPassword,
-      );
-      await localStore.assignLocalRole(userId: member.userId, roleId: role.roleId);
-      for (final permission in const [
-        'platform.extensions.read',
-        'platform.records.read',
-      ]) {
-        await localStore.setLocalRolePermission(
-          roleId: role.roleId,
-          permission: permission,
-          effect: LocalPermissionEffect.allow,
+      await tester.runAsync(() async {
+        localStore = await LocalExtensionStore.open(
+          factory: databaseFactoryFfiNoIsolate,
+          path: extensionPath,
         );
-      }
-      workspaceStore = await WorkspaceStore.openLocal(
-        factory: databaseFactoryFfiNoIsolate,
-        path: workspacePath,
-        workspaceId: session.workspaceId,
-        userId: session.userId,
-      );
-      final ownerPreferences = LocalWorkspacePreferencesService(
-        localStore: localStore,
-        workspaceStore: workspaceStore,
-      );
-      await ownerPreferences.save(
-        preferences: LocalWorkspacePreferences(
-          title: 'Owner desk',
-          shortcutRouteIds: [targets.single.routeId],
-          savedViews: const [],
-          dashboardRouteIds: [targets.single.routeId],
-        ),
-        targets: targets,
-      );
-      await workspaceStore.close();
-      workspaceStore = null;
-      localStore.signOutLocalOwner();
-      await localStore.internalAuthenticateLocalUser(
-        username: _member,
-        password: _memberPassword,
-      );
-      final memberSession = localStore.authenticatedLocalSession!;
-      workspaceStore = await WorkspaceStore.openLocal(
-        factory: databaseFactoryFfiNoIsolate,
-        path: workspacePath,
-        workspaceId: memberSession.workspaceId,
-        userId: memberSession.userId,
-      );
-      final memberPreferences = LocalWorkspacePreferencesService(
-        localStore: localStore,
-        workspaceStore: workspaceStore,
-      );
-      final memberDefault = await memberPreferences.read(targets: targets);
-      expect(memberDefault.title, 'My workspace');
-      await memberPreferences.save(
-        preferences: LocalWorkspacePreferences(
-          title: 'Member desk',
-          shortcutRouteIds: const [],
-          savedViews: const [],
-          dashboardRouteIds: const [],
-        ),
-        targets: targets,
-      );
-      await workspaceStore.close();
-      workspaceStore = null;
-      workspaceStore = await WorkspaceStore.openLocal(
-        factory: databaseFactoryFfiNoIsolate,
-        path: workspacePath,
-        workspaceId: memberSession.workspaceId,
-        userId: memberSession.userId,
-      );
-      final memberAfterReopen = await LocalWorkspacePreferencesService(
-        localStore: localStore,
-        workspaceStore: workspaceStore,
-      ).read(targets: targets);
-      expect(memberAfterReopen.title, 'Member desk');
-      await workspaceStore.close();
-      workspaceStore = null;
-      localStore.signOutLocalOwner();
-      await localStore.authenticateLocalOwner(
-        username: _owner,
-        password: _ownerPassword,
-      );
-      workspaceStore = await WorkspaceStore.openLocal(
-        factory: databaseFactoryFfiNoIsolate,
-        path: workspacePath,
-        workspaceId: session.workspaceId,
-        userId: session.userId,
-      );
-      final ownerAfterReopen = await LocalWorkspacePreferencesService(
-        localStore: localStore,
-        workspaceStore: workspaceStore,
-      ).read(targets: targets);
-      expect(ownerAfterReopen.title, 'Owner desk');
-      expect(ownerAfterReopen.dashboardRouteIds, [targets.single.routeId]);
+        final session = await localStore!.createLocalWorkspace(
+          workspaceName: 'S059 workspace',
+          ownerDisplayName: 'Workspace owner',
+          username: _owner,
+          password: _ownerPassword,
+        );
+        await localStore!.createExtension(
+          moduleId: _moduleId,
+          displayName: 'Workspace app',
+          description: 'Synthetic S059 app entry point.',
+        );
+        await localStore!.saveDocType(_docType());
+        final package = await localStore!.exportLocalPackage(_moduleId);
+        final manifest = Map<String, dynamic>.from(package!['manifest'] as Map)
+          ..['entryPoints'] = const ['HomePage'];
+        await localStore!.remove(_moduleId);
+        await localStore!.installLocalPackage(_seal({...package, 'manifest': manifest}));
+        await localStore!.activate(_moduleId);
+        final targets = await LocalApplicationNavigationCatalog(
+          localStore!,
+        ).loadEntries();
+        expect(targets.map((target) => target.routeId), ['$_moduleId::HomePage']);
+        final role = await localStore!.createLocalRole(name: 'S059 workspace reader');
+        final member = await localStore!.createLocalUser(
+          username: _member,
+          displayName: 'Workspace member',
+          password: _memberPassword,
+        );
+        await localStore!.assignLocalRole(userId: member.userId, roleId: role.roleId);
+        for (final permission in const [
+          'platform.extensions.read',
+          'platform.records.read',
+        ]) {
+          await localStore!.setLocalRolePermission(
+            roleId: role.roleId,
+            permission: permission,
+            effect: LocalPermissionEffect.allow,
+          );
+        }
+        workspaceStore = await WorkspaceStore.openLocal(
+          factory: databaseFactoryFfiNoIsolate,
+          path: workspacePath,
+          workspaceId: session.workspaceId,
+          userId: session.userId,
+        );
+        final ownerPreferences = LocalWorkspacePreferencesService(
+          localStore: localStore!,
+          workspaceStore: workspaceStore!,
+        );
+        await ownerPreferences.save(
+          preferences: LocalWorkspacePreferences(
+            title: 'Owner desk',
+            shortcutRouteIds: [targets.single.routeId],
+            savedViews: const [],
+            dashboardRouteIds: [targets.single.routeId],
+          ),
+          targets: targets,
+        );
+        await workspaceStore!.close();
+        workspaceStore = null;
+        localStore!.signOutLocalOwner();
+        await localStore!.internalAuthenticateLocalUser(
+          username: _member,
+          password: _memberPassword,
+        );
+        final memberSession = localStore!.authenticatedLocalSession!;
+        workspaceStore = await WorkspaceStore.openLocal(
+          factory: databaseFactoryFfiNoIsolate,
+          path: workspacePath,
+          workspaceId: memberSession.workspaceId,
+          userId: memberSession.userId,
+        );
+        final memberPreferences = LocalWorkspacePreferencesService(
+          localStore: localStore!,
+          workspaceStore: workspaceStore!,
+        );
+        final memberDefault = await memberPreferences.read(targets: targets);
+        expect(memberDefault.title, 'My workspace');
+        await memberPreferences.save(
+          preferences: LocalWorkspacePreferences(
+            title: 'Member desk',
+            shortcutRouteIds: const [],
+            savedViews: const [],
+            dashboardRouteIds: const [],
+          ),
+          targets: targets,
+        );
+        await workspaceStore!.close();
+        workspaceStore = null;
+        workspaceStore = await WorkspaceStore.openLocal(
+          factory: databaseFactoryFfiNoIsolate,
+          path: workspacePath,
+          workspaceId: memberSession.workspaceId,
+          userId: memberSession.userId,
+        );
+        final memberAfterReopen = await LocalWorkspacePreferencesService(
+          localStore: localStore!,
+          workspaceStore: workspaceStore!,
+        ).read(targets: targets);
+        expect(memberAfterReopen.title, 'Member desk');
+        await workspaceStore!.close();
+        workspaceStore = null;
+        localStore!.signOutLocalOwner();
+        await localStore!.authenticateLocalOwner(
+          username: _owner,
+          password: _ownerPassword,
+        );
+        workspaceStore = await WorkspaceStore.openLocal(
+          factory: databaseFactoryFfiNoIsolate,
+          path: workspacePath,
+          workspaceId: session.workspaceId,
+          userId: session.userId,
+        );
+        final ownerAfterReopen = await LocalWorkspacePreferencesService(
+          localStore: localStore!,
+          workspaceStore: workspaceStore!,
+        ).read(targets: targets);
+        expect(ownerAfterReopen.title, 'Owner desk');
+        expect(ownerAfterReopen.dashboardRouteIds, [targets.single.routeId]);
+      });
     },
   );
 
   testWidgets(
     'S059-VIEW01 applies saved search state to the current authorized page',
     (tester) async {
-      final directory = await Directory.systemTemp.createTemp('s059-view-');
+      final directory = (await tester.runAsync(
+        () => Directory.systemTemp.createTemp('s059-view-'),
+      ))!;
       LocalExtensionStore? store;
+      LocalApplicationService? applications;
       addTearDown(() async {
         await tester.runAsync(() async {
           await store?.close();
           await directory.delete(recursive: true);
         });
       });
-      store = await LocalExtensionStore.open(
-        factory: databaseFactoryFfiNoIsolate,
-        path: '${directory.path}/extensions.sqlite3',
-      );
-      await store.createLocalWorkspace(
-        workspaceName: 'S059 saved view workspace',
-        ownerDisplayName: 'Saved view owner',
-        username: _owner,
-        password: _ownerPassword,
-      );
-      await store.createExtension(
-        moduleId: _moduleId,
-        displayName: 'Workspace app',
-        description: 'Synthetic S059 saved-view fixture.',
-      );
-      await store.saveDocType(_docType());
-      final package = await store.exportLocalPackage(_moduleId);
-      final manifest = Map<String, dynamic>.from(package!['manifest'] as Map)
-        ..['entryPoints'] = const ['HomePage'];
-      await store.remove(_moduleId);
-      await store.installLocalPackage(_seal({...package, 'manifest': manifest}));
-      await store.activate(_moduleId);
-      final applications = LocalApplicationService(store);
-      for (final (recordId, title) in const [
-        ('s059-match', 'Needle target'),
-        ('s059-other', 'Unrelated target'),
-      ]) {
-        await applications.createRecord(
-          moduleId: _moduleId,
-          docTypeName: 'HomePage',
-          scope: _scope,
-          recordId: recordId,
-          values: {'title': title},
+      await tester.runAsync(() async {
+        store = await LocalExtensionStore.open(
+          factory: databaseFactoryFfiNoIsolate,
+          path: '${directory.path}/extensions.sqlite3',
         );
-      }
+        await store!.createLocalWorkspace(
+          workspaceName: 'S059 saved view workspace',
+          ownerDisplayName: 'Saved view owner',
+          username: _owner,
+          password: _ownerPassword,
+        );
+        await store!.createExtension(
+          moduleId: _moduleId,
+          displayName: 'Workspace app',
+          description: 'Synthetic S059 saved-view fixture.',
+        );
+        await store!.saveDocType(_docType());
+        final package = await store!.exportLocalPackage(_moduleId);
+        final manifest = Map<String, dynamic>.from(package!['manifest'] as Map)
+          ..['entryPoints'] = const ['HomePage'];
+        await store!.remove(_moduleId);
+        await store!.installLocalPackage(_seal({...package, 'manifest': manifest}));
+        await store!.activate(_moduleId);
+        applications = LocalApplicationService(store!);
+        for (final (recordId, title) in const [
+          ('s059-match', 'Needle target'),
+          ('s059-other', 'Unrelated target'),
+        ]) {
+          await applications!.createRecord(
+            moduleId: _moduleId,
+            docTypeName: 'HomePage',
+            scope: _scope,
+            recordId: recordId,
+            values: {'title': title},
+          );
+        }
+      });
       await tester.pumpWidget(
         MaterialApp(
           home: LocalWorkspaceSavedViewPage(
-            store: store,
-            applicationService: applications,
+            store: store!,
+            applicationService: applications!,
             scope: _scope,
             view: const LocalWorkspaceSavedView(
               id: 'needs-review',

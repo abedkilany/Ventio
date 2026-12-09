@@ -425,11 +425,12 @@ class _Stage088DashboardCompositionState
             source,
             binding.parameterId,
           ) ||
-          !_componentReportsFilterValue(
-            card,
-            binding.parameterId,
-            _filterValues[filter.id],
-          )) return false;
+          (!(_refreshing || _refreshFailed) &&
+              !_componentReportsFilterValue(
+                card,
+                binding.parameterId,
+                _filterValues[filter.id],
+              ))) return false;
     }
     return widget.filters.every((filter) =>
         widget.filterBindings.any((binding) => binding.filterId == filter.id));
