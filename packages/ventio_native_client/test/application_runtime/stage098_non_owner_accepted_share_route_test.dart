@@ -8,6 +8,8 @@ import 'package:ventio_native_client/src/application_manager/local_extension_sto
 import 'package:ventio_native_client/src/application_runtime/dynamic_record_details_page.dart';
 import 'package:ventio_native_client/src/records/stage098_local_record_sharing.dart';
 
+import '../support/stage098_accepted_record_fixture.dart';
+
 const _moduleId = 'com.example.s098_non_owner_route';
 const _scope = RecordScope(
   organizationId: 's098-non-owner-org',
@@ -99,8 +101,6 @@ void main() {
       'platform.records.read',
       'platform.records.update',
       'platform.extensions.read',
-      'extension.com_example_s098_non_owner_route.asset.read',
-      'extension.com_example_s098_non_owner_route.asset.update',
     ]) {
       await store.setLocalRolePermission(
         roleId: role.roleId,
@@ -139,21 +139,12 @@ void main() {
       access: LocalRecordShareAccess.read,
     );
     grantId = grant.grantId;
-    await store.markRecordPending(
+    await seedLegacyAcceptedRecord(
+      factory: databaseFactoryFfiNoIsolate,
+      path: '${temporary.path}${Platform.pathSeparator}workspace.sqlite3',
       recordId: created.recordId,
       scope: _scope,
       commandId: 's098-non-owner-accepted-receipt',
-    );
-    await store.applyHostReceipt(
-      recordId: created.recordId,
-      scope: _scope,
-      commandId: 's098-non-owner-accepted-receipt',
-      receipt: CommandReceipt(
-        commandId: 's098-non-owner-accepted-receipt',
-        status: 'ACCEPTED',
-        hostRevision: 1,
-      ),
-      documentStatus: 1,
     );
     // Model a previously owner-authorized route argument. DynamicRecordDetailsPage
     // must discard it and obtain a fresh projection from the member session.
