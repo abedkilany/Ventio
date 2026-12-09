@@ -80,6 +80,7 @@ Map<String, dynamic> _analyticsBundle({
     '$w2Label.issued_on': 'Issued on',
     '$w2Label.issued_at': 'Issued at',
     '$w2Label.money': 'Money',
+    '$w2Label.amount': 'Amount',
     '$w2Label.lines': 'Lines',
   });
   final report = (bundle['reports'] as List).single as Map<String, dynamic>;
@@ -161,6 +162,7 @@ void main() {
       'label': 'Money total',
       'labelKey': '$w2Label.money_total',
     });
+    (bundle['englishCatalog'] as Map<String, dynamic>)['$w2Label.money_total'] = 'Money total';
     expect(() => ExtensionBundle.fromJson(bundle), throwsA(isA<ContractError>()));
   });
 
