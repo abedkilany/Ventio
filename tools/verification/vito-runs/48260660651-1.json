@@ -1,0 +1,319 @@
+{
+  "aggregate_status": "FAILED",
+  "attempt": 1,
+  "commit": "945cda613c979330d6b9e530df8f0b3325cc5ebd",
+  "execution_result": "failure",
+  "expected_jobs": 7,
+  "incomplete_native_jobs": [],
+  "jobs": [
+    {
+      "commands": [
+        {
+          "failed": 0,
+          "id": "native-tests",
+          "passed": 4,
+          "seconds": 16.645,
+          "skipped": 0,
+          "status": "PASS",
+          "total": 4
+        }
+      ],
+      "finished_at": "2026-12-09T08:30:02.2379825+00:00",
+      "id": "native-01",
+      "operation": "native-shard",
+      "seconds": 23.503,
+      "started_at": "2026-12-09T08:29:38.7349919+00:00",
+      "status": "PASS"
+    },
+    {
+      "commands": [
+        {
+          "failed": 2,
+          "id": "native-tests",
+          "passed": 0,
+          "seconds": 34.203,
+          "skipped": 0,
+          "status": "FAILED",
+          "total": 2
+        }
+      ],
+      "finished_at": "2026-12-09T08:29:51.1560554+00:00",
+      "id": "native-02",
+      "operation": "native-shard",
+      "seconds": 40.28,
+      "started_at": "2026-12-09T08:29:10.8758406+00:00",
+      "status": "FAILED"
+    },
+    {
+      "commands": [
+        {
+          "failed": 1,
+          "id": "native-tests",
+          "passed": 0,
+          "seconds": 32.872,
+          "skipped": 0,
+          "status": "FAILED",
+          "total": 1
+        }
+      ],
+      "finished_at": "2026-12-09T08:29:52.3420046+00:00",
+      "id": "native-03",
+      "operation": "native-shard",
+      "seconds": 40.809,
+      "started_at": "2026-12-09T08:29:11.5334943+00:00",
+      "status": "FAILED"
+    },
+    {
+      "commands": [
+        {
+          "failed": 4,
+          "id": "native-tests",
+          "passed": 1,
+          "seconds": 38.462,
+          "skipped": 0,
+          "status": "FAILED",
+          "total": 5
+        }
+      ],
+      "finished_at": "2026-12-09T08:30:42.0011562+00:00",
+      "id": "native-04",
+      "operation": "native-shard",
+      "seconds": 45.476,
+      "started_at": "2026-12-09T08:29:56.5254030+00:00",
+      "status": "FAILED"
+    },
+    {
+      "commands": [
+        {
+          "failed": 0,
+          "id": "native-tests",
+          "passed": 1,
+          "seconds": 34.523,
+          "skipped": 0,
+          "status": "PASS",
+          "total": 1
+        }
+      ],
+      "finished_at": "2026-12-09T08:30:07.0219107+00:00",
+      "id": "native-05",
+      "operation": "native-shard",
+      "seconds": 41.583,
+      "started_at": "2026-12-09T08:29:25.4392943+00:00",
+      "status": "PASS"
+    },
+    {
+      "commands": [
+        {
+          "failed": 2,
+          "id": "native-tests",
+          "passed": 0,
+          "seconds": 30.055,
+          "skipped": 0,
+          "status": "FAILED",
+          "total": 2
+        }
+      ],
+      "finished_at": "2026-12-09T08:30:47.4311696+00:00",
+      "id": "native-06",
+      "operation": "native-shard",
+      "seconds": 37.107,
+      "started_at": "2026-12-09T08:30:10.3245506+00:00",
+      "status": "FAILED"
+    },
+    {
+      "commands": [
+        {
+          "failed": 8,
+          "id": "native-tests",
+          "passed": 0,
+          "seconds": 64.294,
+          "skipped": 0,
+          "status": "FAILED",
+          "total": 8
+        }
+      ],
+      "finished_at": "2026-12-09T08:30:33.1726638+00:00",
+      "id": "native-07",
+      "operation": "native-shard",
+      "seconds": 71.601,
+      "started_at": "2026-12-09T08:29:21.5712250+00:00",
+      "status": "FAILED"
+    }
+  ],
+  "missing_jobs": [],
+  "native_cases": [
+    {
+      "duration_ms": 4,
+      "name": "all-null decimal pivot cells and totals retain installed source scale",
+      "package": "ventio_native_client",
+      "path": "test/application_runtime/stage094_analytics_runtime_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 7,
+      "name": "ratio is calculated per authorized group and not over unselected fields",
+      "package": "ventio_native_client",
+      "path": "test/application_runtime/stage094_analytics_runtime_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 28,
+      "name": "runner pivots only canonical aggregate groups by trusted group IDs",
+      "package": "ventio_native_client",
+      "path": "test/application_runtime/stage094_analytics_runtime_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 8,
+      "name": "runner refuses periods absent from the authorized aggregate result",
+      "package": "ventio_native_client",
+      "path": "test/application_runtime/stage094_analytics_runtime_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 9101,
+      "name": "owner can manage existing grants from accepted details without creating new shares",
+      "package": "ventio_native_client",
+      "path": "test/application_runtime/stage098_accepted_record_sharing_route_test.dart",
+      "status": "FAIL"
+    },
+    {
+      "duration_ms": 7974,
+      "name": "session change clears the accepted owner grant cleanup projection",
+      "package": "ventio_native_client",
+      "path": "test/application_runtime/stage098_accepted_record_sharing_route_test.dart",
+      "status": "FAIL"
+    },
+    {
+      "duration_ms": 7952,
+      "name": "broad non-owner cannot inspect or manage accepted-record shares",
+      "package": "ventio_native_client",
+      "path": "test/application_runtime/stage098_non_owner_accepted_share_route_test.dart",
+      "status": "FAIL"
+    },
+    {
+      "duration_ms": 5508,
+      "name": "S073-NATIVE24 LocalExtensionStore emits metadata-only after-commit events for configured mutation kinds",
+      "package": "ventio_native_client",
+      "path": "test/events/stage073_local_lifecycle_event_store_integration_test.dart",
+      "status": "FAIL"
+    },
+    {
+      "duration_ms": 5230,
+      "name": "S073-NATIVE25 invalid, denied, and rolled-back record mutations enqueue no lifecycle event",
+      "package": "ventio_native_client",
+      "path": "test/events/stage073_local_lifecycle_event_store_integration_test.dart",
+      "status": "FAIL"
+    },
+    {
+      "duration_ms": 5298,
+      "name": "S073-NATIVE26 binding overflow fails the mutation transaction with no record or outbox row",
+      "package": "ventio_native_client",
+      "path": "test/events/stage073_local_lifecycle_event_store_integration_test.dart",
+      "status": "FAIL"
+    },
+    {
+      "duration_ms": 10,
+      "name": "S073-NATIVE27 nested mutation context preserves the trusted delivery chain and rejects mismatched current trigger",
+      "package": "ventio_native_client",
+      "path": "test/events/stage073_local_lifecycle_event_store_integration_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 5261,
+      "name": "S073-NATIVE44 composed before-commit hooks cover create update transition delete and rollback",
+      "package": "ventio_native_client",
+      "path": "test/events/stage073_local_lifecycle_event_store_integration_test.dart",
+      "status": "FAIL"
+    },
+    {
+      "duration_ms": 15043,
+      "name": "assigned task events materialize a recipient-bound durable inbox",
+      "package": "ventio_native_client",
+      "path": "test/notifications/stage081_notification_store_integration_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 6332,
+      "name": "S083-INTEGRATION01 resolves installed references and runs saved detail/summary reports",
+      "package": "ventio_native_client",
+      "path": "test/records/stage083_local_aggregate_metadata_integration_test.dart",
+      "status": "FAIL"
+    },
+    {
+      "duration_ms": 5233,
+      "name": "S094 runs installed datetime analytics through its authorized plan",
+      "package": "ventio_native_client",
+      "path": "test/records/stage083_local_aggregate_metadata_integration_test.dart",
+      "status": "FAIL"
+    },
+    {
+      "duration_ms": 5124,
+      "name": "accepted role grant cleanup exposes metadata but never record access",
+      "package": "ventio_native_client",
+      "path": "test/records/stage098_sharing_authorization_integration_test.dart",
+      "status": "FAIL"
+    },
+    {
+      "duration_ms": 5122,
+      "name": "an accepted record becomes unavailable to an existing WRITE grant",
+      "package": "ventio_native_client",
+      "path": "test/records/stage098_sharing_authorization_integration_test.dart",
+      "status": "FAIL"
+    },
+    {
+      "duration_ms": 5122,
+      "name": "authenticated owner grants stay scoped, read-only and field projected",
+      "package": "ventio_native_client",
+      "path": "test/records/stage098_sharing_authorization_integration_test.dart",
+      "status": "FAIL"
+    },
+    {
+      "duration_ms": 5157,
+      "name": "disabled and cross-workspace recipients cannot receive a local grant",
+      "package": "ventio_native_client",
+      "path": "test/records/stage098_sharing_authorization_integration_test.dart",
+      "status": "FAIL"
+    },
+    {
+      "duration_ms": 5228,
+      "name": "expired grant stops authorizing a direct record lookup at the boundary",
+      "package": "ventio_native_client",
+      "path": "test/records/stage098_sharing_authorization_integration_test.dart",
+      "status": "FAIL"
+    },
+    {
+      "duration_ms": 5283,
+      "name": "non-owner with broad record permissions still cannot grant or revoke",
+      "package": "ventio_native_client",
+      "path": "test/records/stage098_sharing_authorization_integration_test.dart",
+      "status": "FAIL"
+    },
+    {
+      "duration_ms": 5111,
+      "name": "post-acceptance grant cleanup remains workspace-owner only",
+      "package": "ventio_native_client",
+      "path": "test/records/stage098_sharing_authorization_integration_test.dart",
+      "status": "FAIL"
+    },
+    {
+      "duration_ms": 5868,
+      "name": "read grants scope list, query and count without bypassing row policy",
+      "package": "ventio_native_client",
+      "path": "test/records/stage098_sharing_authorization_integration_test.dart",
+      "status": "FAIL"
+    }
+  ],
+  "native_complete": false,
+  "run_id": 48260660651,
+  "schema": 1,
+  "scope": "targeted",
+  "source": "https://github.com/abedkilany/Ventio/actions/runs/48260660651",
+  "source_run": null,
+  "toolchain": {
+    "dart": "3.12.1",
+    "flutter": "3.44.1",
+    "os": "Windows"
+  },
+  "wave_id": null
+}
