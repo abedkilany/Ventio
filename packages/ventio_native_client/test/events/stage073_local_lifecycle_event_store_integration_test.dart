@@ -13,6 +13,8 @@ import 'package:ventio_native_client/src/identity/local_identity_repository.dart
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
 import 'package:ventio_native_client/src/records/local_condition_action_models.dart';
 import 'package:ventio_native_client/src/records/local_condition_action_repository.dart';
+import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
+import 'package:ventio_native_client/src/schema/local_schema_repository.dart';
 import 'package:ventio_native_client/src/records/local_record_repository.dart'
     show LocalLifecycleMutationContext;
 
@@ -148,6 +150,50 @@ Future<void> _installBindings(String path) async {
     }
   });
   await transactions.close();
+}
+
+Future<void> _allowGraphMemberFields(String path, String roleId) async {
+  final database = await databaseFactoryFfiNoIsolate.openDatabase(
+    path,
+    options: OpenDatabaseOptions(singleInstance: false),
+  );
+  try {
+    final transactions = LocalStoreTransactionCoordinator(database, path);
+    final identity = LocalIdentityRepository(
+      transactions: transactions,
+      enforceIdentity: true,
+      clock: DateTime.now,
+    );
+    final schema = LocalSchemaRepository(
+      transactions: transactions,
+      identity: identity,
+    );
+    final policies = LocalRecordFieldPermissionsRepository(
+      transactions: transactions,
+      identity: identity,
+      schema: schema,
+    );
+    await identity.authenticateLocalOwner(
+      username: _username,
+      password: _password,
+    );
+    for (final (fieldPath, operation) in const [
+      ('title', 'read'),
+      ('title', 'update'),
+      ('documentState', 'read'),
+    ]) {
+      await policies.setPolicy(
+        roleId: roleId,
+        moduleId: _moduleId,
+        docTypeName: 'Ticket',
+        fieldPath: fieldPath,
+        operation: operation,
+        effect: 'ALLOW',
+      );
+    }
+  } finally {
+    await database.close();
+  }
 }
 
 Future<List<Map<String, Object?>>> _outboxRows(String path) async {
@@ -513,6 +559,7 @@ void main() {
           predicate: const {'op': 'true'},
         );
       }
+      await _allowGraphMemberFields(path, role.roleId);
       store.signOutLocalOwner();
       await store.internalAuthenticateLocalUser(
         username: 's073_graph_member',
