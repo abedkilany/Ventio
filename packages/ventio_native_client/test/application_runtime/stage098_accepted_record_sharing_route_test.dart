@@ -174,6 +174,7 @@ void main() {
   testWidgets(
     'owner can manage existing grants from accepted details without creating new shares',
     (tester) async {
+      try {
       tester.view.physicalSize = const Size(1200, 1600);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -206,7 +207,7 @@ void main() {
           ),
         ));
       });
-      await waitFor(tester, find.text('Local sharing'));
+      await waitFor(tester, find.text('Local sharing cleanup'));
       await waitFor(tester, find.text('S098 Route Reader'));
       expect(find.byTooltip('Revoke local share'), findsOneWidget);
       expect(find.text(_routeSensitiveSentinel), findsNothing);
@@ -214,15 +215,21 @@ void main() {
       expect(find.byKey(const ValueKey('stage098-create-share')), findsNothing);
       expect(find.text('Share record'), findsNothing);
       expect(find.text('Local user or role'), findsNothing);
-      expect(find.text('Read only'), findsNothing);
+      // Existing grant badge; creation controls must remain unavailable.
+      expect(find.text('Read only'), findsOneWidget);
       expect(find.text('Expiry'), findsNothing);
       expect(tester.takeException(), isNull);
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+      }
     },
   );
 
   testWidgets(
     'session change clears the accepted owner grant cleanup projection',
     (tester) async {
+      try {
       tester.view.physicalSize = const Size(1200, 1600);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -254,10 +261,10 @@ void main() {
       expect(find.text('Local sharing cleanup'), findsNothing);
 
       expect(
-        await store.internalAuthenticateLocalUser(
+        await tester.runAsync(() => store.internalAuthenticateLocalUser(
           username: _readerUsername,
           password: _readerPassword,
-        ),
+        )),
         isNotNull,
       );
       await tester.pump();
@@ -281,6 +288,10 @@ void main() {
       expect(find.text('Share record'), findsNothing);
       expect(find.text('Local user or role'), findsNothing);
       expect(tester.takeException(), isNull);
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+      }
     },
   );
 }
