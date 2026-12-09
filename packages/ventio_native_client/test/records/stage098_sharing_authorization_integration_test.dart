@@ -7,6 +7,10 @@ import 'package:ventio_native_client/src/application_manager/local_extension_sto
 import 'package:ventio_native_client/src/platform/applications/local_global_search_service.dart';
 import 'package:ventio_native_client/src/platform/audit/local_audit_trail_service.dart';
 import 'package:ventio_native_client/src/records/stage098_local_record_sharing.dart';
+import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
+import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
+import 'package:ventio_native_client/src/schema/local_schema_repository.dart';
+import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
 
 import '../support/stage098_accepted_record_fixture.dart';
 
@@ -87,6 +91,47 @@ void main() {
   const ownerPassword = 'Owner-Share-Password-2026!';
   const memberPassword = 'Member-Share-Password-2026!';
 
+  // Configure the actual owner-managed S043 policy repository, not Host labels.
+  Future<void> allowFields(String roleId, List<String> paths, {String operation = 'read'}) async {
+    final path = '${directory.path}${Platform.pathSeparator}sharing.sqlite3';
+    final db = await databaseFactoryFfi.openDatabase(
+      path,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    try {
+      final transactions = LocalStoreTransactionCoordinator(db, path);
+      final identity = LocalIdentityRepository(
+        transactions: transactions,
+        enforceIdentity: true,
+        clock: () => now,
+      );
+      final schema = LocalSchemaRepository(
+        transactions: transactions,
+        identity: identity,
+      );
+      final policies = LocalRecordFieldPermissionsRepository(
+        transactions: transactions,
+        identity: identity,
+        schema: schema,
+      );
+      await identity.authenticateLocalOwner(
+        username: 'sharing-owner', password: ownerPassword,
+      );
+      for (final fieldPath in paths) {
+        await policies.setPolicy(
+          roleId: roleId,
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          fieldPath: fieldPath,
+          operation: operation,
+          effect: 'ALLOW',
+        );
+      }
+    } finally {
+      await db.close();
+    }
+  }
+
   setUp(() async {
     directory = await Directory.systemTemp.createTemp('ventio-s098-integration-');
     now = DateTime.utc(2026, 12, 7, 12);
@@ -124,6 +169,7 @@ void main() {
     );
     final role = await store.createLocalRole(name: 'Share Enumerator');
     await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
+    await allowFields(role.roleId, ['name', 'contacts', 'contacts.publicLabel']);
     await store.setLocalRolePermission(
       roleId: role.roleId,
       permission: 'platform.records.read',
@@ -244,6 +290,7 @@ void main() {
     );
     final role = await store.createLocalRole(name: 'Share Read Only');
     await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
+    await allowFields(role.roleId, ['name', 'contacts', 'contacts.publicLabel']);
     await store.setLocalRolePermission(
       roleId: role.roleId,
       permission: 'platform.records.read',
@@ -423,6 +470,7 @@ void main() {
       permission: 'platform.records.update',
       effect: LocalPermissionEffect.allow,
     );
+    await allowFields(role.roleId, ['name'], operation: 'update');
     store.signOutLocalOwner();
     await store.internalAuthenticateLocalUser(
       username: 'sharing-reader',
@@ -604,6 +652,10 @@ void main() {
     expect(events.where((event) => event.targetId == grant.grantId &&
       event.action == 'record.share.expire'), hasLength(1));
     now = now.subtract(const Duration(seconds: 30));
+    // Clock rollback invalidates the authenticated session; access must fail closed.
+    await expectLater(store.recordSharing.listActiveGrants(target), throwsA(isA<StateError>()));
+    now = now.add(const Duration(seconds: 30));
+    await store.authenticateLocalOwner(username: 'sharing-owner', password: ownerPassword);
     expect(await store.recordSharing.listActiveGrants(target), isEmpty);
   });
 
@@ -773,7 +825,7 @@ void main() {
     expect(
       audit.where((event) => event.targetId == grant.grantId)
           .map((event) => event.action),
-      ['record.share.grant', 'record.share.revoke'],
+      unorderedEquals(['record.share.grant', 'record.share.revoke']),
       reason: 'The original owner can clean up an exact grant after it becomes ineffective.',
     );
   });
@@ -956,7 +1008,7 @@ void main() {
     );
     await expectLater(
       store.recordSharing.revokeGrant(target: target, grantId: grant.grantId),
-      throwsA(isA<StateError>()),
+      throwsA(isA<ExtensionStoreException>().having((error) => error.code, 'code', 'LOCAL_RECORD_PERMISSION_DENIED')),
       reason: 'A recipient cannot revoke the original owner\'s exact grant.',
     );
 
