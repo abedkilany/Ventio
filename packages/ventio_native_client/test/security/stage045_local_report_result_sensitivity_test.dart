@@ -209,8 +209,14 @@ void main() {
           ? find.text(
               'The local report is unavailable under the current policy.',
             )
-          : find.byType(AlertDialog),
+          : find.byKey(const ValueKey('report.filters.apply')),
     );
+    if (!denied) {
+      final apply = find.byKey(const ValueKey('report.filters.apply'));
+      // Empty declared filters intentionally include every authorized row.
+      await tester.runAsync(() => tester.tap(apply.hitTestable()));
+      await waitFor(tester, find.byKey(const ValueKey('report.export.csv')));
+    }
     await tester.pumpAndSettle();
   }
 
@@ -452,7 +458,7 @@ void main() {
 
       final closeButton = find.descendant(
         of: find.byType(AlertDialog),
-        matching: find.byType(TextButton),
+        matching: find.widgetWithText(TextButton, 'Close'),
       );
       expect(closeButton.hitTestable(), findsOneWidget);
       await tester.runAsync(() => tester.tap(closeButton.hitTestable()));

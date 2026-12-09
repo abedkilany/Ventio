@@ -238,6 +238,15 @@ Future<void> _prepareReader(
       effect: LocalPermissionEffect.allow,
     );
   }
+  // Reading the explicitly authorized fields is not a row-level grant.
+  await store.setLocalRecordPolicy(
+    roleId: role.roleId,
+    moduleId: _moduleId,
+    docTypeName: 'Asset',
+    operation: 'read',
+    effect: 'ALLOW',
+    predicate: const {'op': 'true'},
+  );
   final workspace = await store.getLocalWorkspaceInfo();
   final database = await databaseFactoryFfiNoIsolate.openDatabase(databasePath);
   for (final field in const ['name', 'amount']) {

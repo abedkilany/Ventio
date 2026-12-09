@@ -371,13 +371,16 @@ class LocalSampleReportService {
   }
 
   static bool _isUnsupportedFilterValue(Object? value) =>
-      value == null || value is! String && value is! num && value is! bool;
+      value != null && value is! String && value is! num && value is! bool;
 
   static LocalRecordCondition? _filterCondition(Map<String, Object?> filters) {
     if (filters.isEmpty) return null;
     final conditions = [
       for (final entry in filters.entries)
-        {'op': 'eq', 'field': entry.key, 'value': entry.value},
+        if (entry.value == null)
+          {'op': 'isNull', 'field': entry.key}
+        else
+          {'op': 'eq', 'field': entry.key, 'value': entry.value},
     ];
     return LocalRecordCondition.parse(
       conditions.length == 1

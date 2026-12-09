@@ -1038,7 +1038,7 @@ class ReportDefinition {
       }
       for (final entry in suppliedValues.entries) {
         final field = fields[entry.key];
-        _validateParameterValue(field, entry.value);
+        _validateParameterValue(field, entry.value, allowNullable: true);
         resolved[entry.key] = _canonicalReportFilterValue(field, entry.value);
       }
       return Map.unmodifiable(resolved);
@@ -1078,9 +1078,13 @@ class ReportDefinition {
     return Map.unmodifiable(resolved);
   }
 
-  static void _validateParameterValue(FieldDefinition? field, Object? value) {
+  static void _validateParameterValue(
+    FieldDefinition? field,
+    Object? value, {
+    bool allowNullable = false,
+  }) {
     if (field == null ||
-        value == null ||
+        (value == null && !allowNullable) ||
         field.type == 'table' ||
         field.type == 'currency' ||
         field.validate(value) != null) {
