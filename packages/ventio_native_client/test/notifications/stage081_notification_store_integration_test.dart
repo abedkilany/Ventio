@@ -19,13 +19,13 @@ Map<String, dynamic> _asset() => {
   'schemaVersion': 1,
   'kind': 'operational',
   'label': 'Asset',
-  'labelKey': 'extension.com_example_stage081_notifications.asset.name',
+  'labelKey': 'extension.stage081_notifications.asset.name',
   'operations': ['read', 'create', 'update', 'delete'],
   'permissions': {
-    'read': 'extension.com_example_stage081_notifications.asset.read',
-    'create': 'extension.com_example_stage081_notifications.asset.create',
-    'update': 'extension.com_example_stage081_notifications.asset.update',
-    'delete': 'extension.com_example_stage081_notifications.asset.delete',
+    'read': 'extension.stage081_notifications.asset.read',
+    'create': 'extension.stage081_notifications.asset.create',
+    'update': 'extension.stage081_notifications.asset.update',
+    'delete': 'extension.stage081_notifications.asset.delete',
   },
   'fields': [
     {
@@ -34,7 +34,7 @@ Map<String, dynamic> _asset() => {
       'required': true,
       'maxLength': 80,
       'label': 'Name',
-      'labelKey': 'extension.com_example_stage081_notifications.asset.name_field',
+      'labelKey': 'extension.stage081_notifications.asset.name_field',
     },
   ],
   'ui': {'listColumns': ['name'], 'formFields': ['name'], 'detailFields': ['name']},
