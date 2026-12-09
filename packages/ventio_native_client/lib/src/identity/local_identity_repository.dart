@@ -2064,10 +2064,23 @@ class LocalIdentityRepository
     await _requireLocalPermission(permission, executor: executor);
   }
 
-  /// A declared lifecycle edge has an extension-scoped permission, not a
-  /// platform role key. Until local extension-specific role grants exist, only
-  /// the authenticated workspace owner may execute that edge.
+  /// A declared lifecycle edge is checked using the local extension permission
+  /// boundary, after the caller has validated the active edge declaration.
   Future<void> requireLocalLifecycleEdgePermission({
+    required String moduleId,
+    required String permission,
+    DatabaseExecutor? executor,
+  }) => requireLocalDeclaredExtensionPermission(
+    moduleId: moduleId,
+    permission: permission,
+    executor: executor,
+  );
+
+  /// A validated extension declaration is not a platform role key. Until
+  /// extension-specific local role grants exist, fail closed for non-owners.
+  /// The caller must first verify the exact active metadata declaration and
+  /// the corresponding platform operation permission in the same transaction.
+  Future<void> requireLocalDeclaredExtensionPermission({
     required String moduleId,
     required String permission,
     DatabaseExecutor? executor,
@@ -2079,7 +2092,7 @@ class LocalIdentityRepository
         !permission.startsWith(prefix) || permission.length <= prefix.length) {
       throw const ExtensionStoreException(
         'LOCAL_PERMISSION_DENIED',
-        'The declared lifecycle permission is unavailable locally.',
+        'The declared extension permission is unavailable locally.',
       );
     }
     Future<void> check(DatabaseExecutor database) async {
@@ -2091,7 +2104,7 @@ class LocalIdentityRepository
       } on Object {
         throw const ExtensionStoreException(
           'LOCAL_PERMISSION_DENIED',
-          'Only the authenticated workspace owner may use this lifecycle edge.',
+          'Only the authenticated workspace owner may use this extension permission.',
         );
       }
     }
