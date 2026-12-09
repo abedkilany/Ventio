@@ -1,0 +1,79 @@
+{
+  "aggregate_status": "FAILED",
+  "attempt": 1,
+  "commit": "109ebe3af79146a9d170a7b286c9108fd77f7a03",
+  "execution_result": "failure",
+  "expected_jobs": 1,
+  "incomplete_native_jobs": [],
+  "jobs": [
+    {
+      "commands": [
+        {
+          "failed": 1,
+          "id": "native-tests",
+          "passed": 4,
+          "seconds": 72.424,
+          "skipped": 0,
+          "status": "FAILED",
+          "total": 5
+        }
+      ],
+      "finished_at": "2026-12-09T10:33:44.7808269+00:00",
+      "id": "native-01",
+      "operation": "native-shard",
+      "seconds": 80.061,
+      "started_at": "2026-12-09T10:32:24.7202715+00:00",
+      "status": "FAILED"
+    }
+  ],
+  "missing_jobs": [],
+  "native_cases": [
+    {
+      "duration_ms": 12898,
+      "name": "S073-NATIVE24 LocalExtensionStore emits metadata-only after-commit events for configured mutation kinds",
+      "package": "ventio_native_client",
+      "path": "test/events/stage073_local_lifecycle_event_store_integration_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 12643,
+      "name": "S073-NATIVE25 invalid, denied, and rolled-back record mutations enqueue no lifecycle event",
+      "package": "ventio_native_client",
+      "path": "test/events/stage073_local_lifecycle_event_store_integration_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 15538,
+      "name": "S073-NATIVE26 binding overflow fails the mutation transaction with no record or outbox row",
+      "package": "ventio_native_client",
+      "path": "test/events/stage073_local_lifecycle_event_store_integration_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 3,
+      "name": "S073-NATIVE27 nested mutation context preserves the trusted delivery chain and rejects mismatched current trigger",
+      "package": "ventio_native_client",
+      "path": "test/events/stage073_local_lifecycle_event_store_integration_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 12719,
+      "name": "S073-NATIVE44 composed before-commit hooks cover create update transition delete and rollback",
+      "package": "ventio_native_client",
+      "path": "test/events/stage073_local_lifecycle_event_store_integration_test.dart",
+      "status": "FAIL"
+    }
+  ],
+  "native_complete": false,
+  "run_id": 48281434040,
+  "schema": 1,
+  "scope": "targeted",
+  "source": "https://github.com/abedkilany/Ventio/actions/runs/48281434040",
+  "source_run": null,
+  "toolchain": {
+    "dart": "3.12.1",
+    "flutter": "3.44.1",
+    "os": "Windows"
+  },
+  "wave_id": null
+}
