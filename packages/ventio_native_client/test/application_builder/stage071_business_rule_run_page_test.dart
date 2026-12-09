@@ -89,6 +89,7 @@ Future<_Fixture> _openFixture() async {
     description: 'Synthetic UI rule catalog.',
   );
   await store.saveDocType(_assetDefinition());
+  await store.installBundle(await store.exportBundle(_moduleId));
   await store.activate(_moduleId);
   await store.createRecord(
     moduleId: _moduleId,
@@ -235,6 +236,24 @@ Widget _page(_Fixture fixture) => MaterialApp(
   ),
 );
 
+Future<void> _waitForRuleUi(WidgetTester tester, Finder finder) async {
+  for (var attempt = 0; attempt < 200; attempt++) {
+    if (finder.evaluate().isNotEmpty) return;
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
+    await tester.pump(const Duration(milliseconds: 25));
+  }
+  expect(finder, findsOneWidget);
+}
+
+Future<void> _openRulePage(WidgetTester tester, _Fixture fixture) async {
+  tester.view.physicalSize = const Size(1280, 1600);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  await tester.runAsync(() => tester.pumpWidget(_page(fixture)));
+  await _waitForRuleUi(tester, find.byKey(const ValueKey('s071_rule_add_binding')));
+}
+
 void main() {
   setUpAll(sqfliteFfiInit);
 
@@ -243,13 +262,14 @@ void main() {
     (tester) async {
       final fixture = (await tester.runAsync(_openFixture))!;
       addTearDown(() => _closeFixture(tester, fixture));
-      await tester.pumpWidget(_page(fixture));
-      await tester.pumpAndSettle();
+      await _openRulePage(tester, fixture);
 
       await tester.tap(find.byKey(const ValueKey('s071_rule_add_binding')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('s071_rule_run_submit')));
-      await tester.pumpAndSettle();
+      final submit = find.byKey(const ValueKey('s071_rule_run_submit'));
+      await tester.ensureVisible(submit);
+      await tester.runAsync(() => tester.tap(submit));
+      await _waitForRuleUi(tester, find.textContaining('Committed:'));
 
       expect(
         find.textContaining('Invocation 1: SUCCEEDED'),
@@ -264,8 +284,7 @@ void main() {
     (tester) async {
       final fixture = (await tester.runAsync(_openFixture))!;
       addTearDown(() => _closeFixture(tester, fixture));
-      await tester.pumpWidget(_page(fixture));
-      await tester.pumpAndSettle();
+      await _openRulePage(tester, fixture);
       await tester.tap(find.byKey(const ValueKey('s071_rule_add_binding')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('s071_rule_mode_update')));
@@ -278,8 +297,10 @@ void main() {
         find.byKey(const ValueKey('s071_rule_literal_value')),
         'Updated from manual rule',
       );
-      await tester.tap(find.byKey(const ValueKey('s071_rule_run_submit')));
-      await tester.pumpAndSettle();
+      final submit = find.byKey(const ValueKey('s071_rule_run_submit'));
+      await tester.ensureVisible(submit);
+      await tester.runAsync(() => tester.tap(submit));
+      await _waitForRuleUi(tester, find.textContaining('Committed:'));
 
       expect(
         find.textContaining('Invocation 1: SUCCEEDED'),
@@ -294,22 +315,23 @@ void main() {
     (tester) async {
       final fixture = (await tester.runAsync(_openFixture))!;
       addTearDown(() => _closeFixture(tester, fixture));
-      await tester.pumpWidget(_page(fixture));
-      await tester.pumpAndSettle();
+      await _openRulePage(tester, fixture);
       await tester.tap(find.byKey(const ValueKey('s071_rule_add_binding')));
       await tester.pumpAndSettle();
       for (final recordId in const ['asset-a', 'asset-b']) {
-        await fixture.store.updateRecord(
+        await tester.runAsync(() => fixture.store.updateRecord(
           moduleId: _moduleId,
           docTypeName: 'Asset',
           recordId: recordId,
           scope: _scope,
           expectedRevision: 1,
           values: const {'amount': 8},
-        );
+        ));
       }
-      await tester.tap(find.byKey(const ValueKey('s071_rule_run_submit')));
-      await tester.pumpAndSettle();
+      final submit = find.byKey(const ValueKey('s071_rule_run_submit'));
+      await tester.ensureVisible(submit);
+      await tester.runAsync(() => tester.tap(submit));
+      await _waitForRuleUi(tester, find.textContaining('Committed:'));
 
       expect(find.textContaining('Code: REVISION_CONFLICT'), findsOneWidget);
       expect(
@@ -324,8 +346,7 @@ void main() {
     (tester) async {
       final fixture = (await tester.runAsync(_openUpdateDeniedFixture))!;
       addTearDown(() => _closeFixture(tester, fixture));
-      await tester.pumpWidget(_page(fixture));
-      await tester.pumpAndSettle();
+      await _openRulePage(tester, fixture);
 
       await tester.tap(find.byKey(const ValueKey('s071_rule_add_binding')));
       await tester.pumpAndSettle();
@@ -349,8 +370,10 @@ void main() {
         find.byKey(const ValueKey('s071_rule_literal_value')),
         'Denied update must not persist',
       );
-      await tester.tap(find.byKey(const ValueKey('s071_rule_run_submit')));
-      await tester.pumpAndSettle();
+      final submit = find.byKey(const ValueKey('s071_rule_run_submit'));
+      await tester.ensureVisible(submit);
+      await tester.runAsync(() => tester.tap(submit));
+      await _waitForRuleUi(tester, find.textContaining('Committed:'));
 
       expect(
         find.text('Committed: no · 0 succeeded · 0 skipped · 1 failed'),

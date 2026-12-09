@@ -571,16 +571,16 @@ void main() {
   testWidgets(
     'S067-BULK-UI01 update role selects row and previews typed patch',
     (tester) async {
-      final fixture = await _openFixture();
+      final fixture = (await tester.runAsync(_openFixture))!;
       try {
-        await fixture.store.createRecord(
+        await tester.runAsync(() => fixture.store.createRecord(
           moduleId: _moduleId,
           docTypeName: 'Asset',
           scope: _scope,
           recordId: 'asset-ui',
           values: const {'name': 'Visible', 'amount': 3},
-        );
-        await tester.pumpWidget(
+        ));
+        await tester.runAsync(() => tester.pumpWidget(
           MaterialApp(
             home: DynamicRecordGridPage(
             store: fixture.store,
@@ -591,13 +591,13 @@ void main() {
                 throw StateError('Attachments are outside this grid test.'),
             ),
           ),
-        );
+        ));
         final rowSelector = find.byKey(
           const ValueKey('s067-bulk-select:asset-ui'),
         );
         for (
           var attempt = 0;
-          rowSelector.evaluate().isEmpty && attempt < 30;
+          rowSelector.evaluate().isEmpty && attempt < 250;
           attempt++
         ) {
           await tester.runAsync(
@@ -612,8 +612,12 @@ void main() {
         await tester.tap(rowSelector);
         await tester.pump();
         expect(tester.widget<TextButton>(bulkButton).onPressed, isNotNull);
-        await tester.tap(bulkButton);
-        await tester.pumpAndSettle();
+        await tester.runAsync(() => tester.tap(bulkButton));
+        final preview = find.byKey(const ValueKey('s067-bulk-update-preview'));
+        for (var attempt = 0; preview.evaluate().isEmpty && attempt < 200; attempt++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
+          await tester.pump(const Duration(milliseconds: 25));
+        }
         expect(
           find.byKey(const ValueKey('s067-bulk-update-preview')),
           findsOneWidget,
@@ -626,8 +630,8 @@ void main() {
         await tester.tap(find.text('Cancel'));
         await tester.pumpAndSettle();
       } finally {
-        await tester.pumpWidget(const SizedBox.shrink());
-        await _closeFixture(fixture);
+        await tester.runAsync(() => tester.pumpWidget(const SizedBox.shrink()));
+        await tester.runAsync(() => _closeFixture(fixture));
       }
     },
   );

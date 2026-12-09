@@ -289,6 +289,7 @@ Future<_Fixture> _prepareFixture() async {
       description: 'Synthetic workflow action transaction fixture.',
     );
     await store.saveDocType(_assetDefinition());
+    await store.installBundle(await store.exportBundle(_module));
     await store.activate(_module);
     final deniedMember = await store.createLocalUser(
       username: 's072_condition_denied',
@@ -324,8 +325,6 @@ Future<_Fixture> _prepareFixture() async {
     for (final permission in [
       'platform.records.read',
       'platform.records.update',
-      'extension.com_example_s072_workflow_tx.asset.read',
-      'extension.com_example_s072_workflow_tx.asset.update',
     ]) {
       await store.setLocalRolePermission(
         roleId: writerRole.roleId,

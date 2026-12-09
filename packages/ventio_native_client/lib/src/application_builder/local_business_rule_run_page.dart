@@ -342,6 +342,10 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
     final type = BusinessRuleValueType.fromFieldType(field.type);
     if (type == null) throw const FormatException('The field type is unsupported.');
     final literal = _targetLiteral(field, type);
+    final permission = target.definition.permissions['update'];
+    if (permission == null || permission.isEmpty) {
+      throw const FormatException('The declared update permission is unavailable.');
+    }
     return BusinessRuleDefinition(
       id: 'manual_conditional_update',
       version: 1,
@@ -354,7 +358,7 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
             targetFieldName,
           ),
           value: BusinessRuleLiteralExpression(type, literal),
-          permission: 'platform.records.update',
+          permission: permission,
         ),
       ],
     );

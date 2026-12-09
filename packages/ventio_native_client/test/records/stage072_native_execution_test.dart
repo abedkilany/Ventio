@@ -471,16 +471,6 @@ Future<String> _createMemberRunner(
         ? LocalPermissionEffect.allow
         : LocalPermissionEffect.deny,
   );
-  for (final permission in [
-    'extension.com_example_s072_manual.asset.read',
-    'extension.com_example_s072_manual.asset.update',
-  ]) {
-    await store.setLocalRolePermission(
-      roleId: role.roleId,
-      permission: permission,
-      effect: LocalPermissionEffect.allow,
-    );
-  }
   for (final operation in ['read', 'update']) {
     await store.setLocalRecordPolicy(
       roleId: role.roleId,
@@ -501,6 +491,7 @@ void main() {
     'S072-NATIVE-EXEC01 activation survives store reopen and commits create plus ordered message result',
     () async {
       final fixture = await _openFixture();
+      var initialStoreClosed = false;
       try {
         final asset = await fixture.store.createRecord(
           moduleId: _module,
@@ -521,6 +512,7 @@ void main() {
           request: _activation('copy_asset', _copyGraph()),
         );
         await _close(fixture, deleteDirectory: false);
+        initialStoreClosed = true;
         final reopened = await _reopen(fixture);
         try {
           await reopened.authenticateLocalOwner(
@@ -555,6 +547,7 @@ void main() {
           await reopened.close();
         }
       } finally {
+        if (!initialStoreClosed) await _close(fixture, deleteDirectory: false);
         await fixture.directory.delete(recursive: true);
       }
     },

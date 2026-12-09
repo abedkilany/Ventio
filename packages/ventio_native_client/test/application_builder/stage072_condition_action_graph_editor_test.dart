@@ -265,9 +265,18 @@ Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
     maxScrolls: 30,
   );
   await tester.ensureVisible(finder);
-  await tester.pumpAndSettle();
-  await tester.tap(finder);
-  await tester.pumpAndSettle();
+  await tester.pump(const Duration(milliseconds: 250));
+  expect(finder.hitTestable(), findsOneWidget);
+  await tester.runAsync(() => tester.tap(finder.hitTestable()));
+  // Allow actual filesystem work to complete, rather than advancing only
+  // fake animation time while the draft is loading or being activated.
+  for (var attempt = 0; attempt < 100; attempt++) {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await tester.pump(const Duration(milliseconds: 20));
+    if (!tester.binding.hasScheduledFrame &&
+        find.byType(CircularProgressIndicator).evaluate().isEmpty) return;
+  }
+  expect(find.byType(CircularProgressIndicator), findsNothing);
 }
 
 Future<void> _tapSave(WidgetTester tester) async {

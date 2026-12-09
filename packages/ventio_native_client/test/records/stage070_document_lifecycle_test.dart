@@ -288,7 +288,7 @@ Future<void> _pumpDetailsPage(
   _Fixture fixture,
   LocalExtensionRecord record,
 ) async {
-  await tester.pumpWidget(
+  await tester.runAsync(() => tester.pumpWidget(
     MaterialApp(
       home: DynamicRecordDetailsPage(
         store: fixture.store,
@@ -300,7 +300,7 @@ Future<void> _pumpDetailsPage(
             throw StateError('Attachments are outside this lifecycle test.'),
       ),
     ),
-  );
+  ));
 }
 
 void main() {
@@ -655,7 +655,7 @@ void main() {
         const ValueKey('document-lifecycle-transition:submit'),
       );
       await _pumpUntilFound(tester, submit);
-      await tester.tap(submit);
+      await tester.runAsync(() => tester.tap(submit));
       final cancel = find.byKey(
         const ValueKey('document-lifecycle-transition:cancel'),
       );
@@ -785,7 +785,7 @@ void main() {
           expectedRevision: record.revision,
         ),
       );
-      await tester.tap(submit);
+      await tester.runAsync(() => tester.tap(submit));
       final cancel = find.byKey(
         const ValueKey('document-lifecycle-transition:cancel'),
       );

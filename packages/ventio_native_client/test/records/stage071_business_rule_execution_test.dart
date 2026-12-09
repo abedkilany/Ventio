@@ -273,7 +273,7 @@ void main() {
   test('S071-NATIVE-EXEC01 service applies one validated rule atomically', () async {
     final fixture = await _openFixture();
     try {
-      await _createAsset(fixture.store, 'asset-one', 2);
+      await _createAsset(fixture.store, '4d9a0710-0001-4000-8000-000000000001', 2);
       final rule = _rule(
         condition: _call(BusinessRuleOperator.greaterThan, [
           _fieldExpr('amount'),
@@ -285,7 +285,7 @@ void main() {
         fixture.store,
       ).applyBusinessRuleBatch(
         request: _request(rule, [
-          _invocation({'asset': _binding('asset-one')}),
+          _invocation({'asset': _binding('4d9a0710-0001-4000-8000-000000000001')}),
         ]),
       );
 
@@ -297,7 +297,7 @@ void main() {
       final saved = await fixture.store.getRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
-        recordId: 'asset-one',
+        recordId: '4d9a0710-0001-4000-8000-000000000001',
         scope: _scope,
       );
       expect(saved?.values['amount'], 8);
@@ -307,12 +307,12 @@ void main() {
       ).readHistory(
         moduleId: _moduleId,
         docTypeName: 'Asset',
-        recordId: 'asset-one',
+        recordId: '4d9a0710-0001-4000-8000-000000000001',
       );
       expect(history.map((entry) => entry.reason), ['record.update', 'record.create']);
       final audit = await LocalAuditTrailService(fixture.store).readRecent(limit: 100);
       expect(
-        audit.where((entry) => entry.targetId == 'asset-one').map((entry) => entry.action),
+        audit.where((entry) => entry.targetId == '4d9a0710-0001-4000-8000-000000000001').map((entry) => entry.action),
         ['record.update', 'record.create'],
       );
     } finally {
@@ -536,7 +536,7 @@ void main() {
   test('S071-NATIVE-EXEC07 later lifecycle denial rolls back earlier writes', () async {
     final fixture = await _openFixture();
     try {
-      await _createAsset(fixture.store, 'asset-draft', 2);
+      await _createAsset(fixture.store, '4d9a0710-0002-4000-8000-000000000002', 2);
       final locked = await _createAsset(fixture.store, 'asset-locked', 3);
       final submitted = await fixture.store.transitionDocument(
         moduleId: _moduleId,
@@ -552,7 +552,7 @@ void main() {
       );
       final report = await fixture.store.applyBusinessRuleBatch(
         request: _request(rule, [
-          _invocation({'asset': _binding('asset-draft')}),
+          _invocation({'asset': _binding('4d9a0710-0002-4000-8000-000000000002')}),
           _invocation({'asset': _binding('asset-locked', revision: submitted.revision)}),
         ]),
       );
@@ -565,7 +565,7 @@ void main() {
       final draft = await fixture.store.getRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
-        recordId: 'asset-draft',
+        recordId: '4d9a0710-0002-4000-8000-000000000002',
         scope: _scope,
       );
       final lockedAfter = await fixture.store.getRecord(
@@ -583,11 +583,11 @@ void main() {
       ).readHistory(
         moduleId: _moduleId,
         docTypeName: 'Asset',
-        recordId: 'asset-draft',
+        recordId: '4d9a0710-0002-4000-8000-000000000002',
       );
       expect(draftHistory.map((entry) => entry.reason), ['record.create']);
       final events = await LocalAuditTrailService(fixture.store).readRecent(limit: 100);
-      expect(events.where((event) => event.targetId == 'asset-draft'), hasLength(1));
+      expect(events.where((event) => event.targetId == '4d9a0710-0002-4000-8000-000000000002'), hasLength(1));
     } finally {
       await _closeFixture(fixture);
     }

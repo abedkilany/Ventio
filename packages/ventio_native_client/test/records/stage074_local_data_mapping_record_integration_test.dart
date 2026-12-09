@@ -21,8 +21,8 @@ const _scope = RecordScope(
   companyId: 's074-runtime-company',
   branchId: 's074-runtime-branch',
 );
-const _customerId = 'customer-runtime-01';
-const _invoiceId = 'invoice-runtime-01';
+const _customerId = '4d9a0740-0001-4000-8000-000000000001';
+const _invoiceId = '4d9a0740-0002-4000-8000-000000000002';
 
 Map<String, dynamic> _docType({
   required String name,

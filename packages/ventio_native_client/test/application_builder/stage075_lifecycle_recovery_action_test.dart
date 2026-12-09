@@ -99,6 +99,22 @@ Future<void> _waitFor(WidgetTester tester, Finder finder) async {
   expect(finder, findsOneWidget);
 }
 
+Future<void> _revealPendingAction(WidgetTester tester) async {
+  final list = find.byKey(const ValueKey('extension-details-scroll'));
+  await _waitFor(tester, list);
+  final pending = find.byKey(const ValueKey('s075-process-pending'));
+  if (pending.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      pending, 240,
+      scrollable: find.descendant(of: list, matching: find.byType(Scrollable)).first,
+      maxScrolls: 40,
+    );
+  }
+  await tester.ensureVisible(pending);
+  await tester.pump();
+  expect(pending.hitTestable(), findsOneWidget);
+}
+
 void main() {
   setUpAll(sqfliteFfiInit);
 
@@ -116,12 +132,9 @@ void main() {
           ),
         ),
       );
-      await _waitFor(
-        tester,
-        find.byKey(const ValueKey('s075-process-pending')),
-      );
+      await _revealPendingAction(tester);
 
-      await tester.tap(find.byKey(const ValueKey('s075-process-pending')));
+      await tester.runAsync(() => tester.tap(find.byKey(const ValueKey('s075-process-pending'))));
       await tester.pump();
       await _waitFor(tester, find.text('No pending automations were available.'));
 
@@ -144,13 +157,10 @@ void main() {
           ),
         ),
       );
-      await _waitFor(
-        tester,
-        find.byKey(const ValueKey('s075-process-pending')),
-      );
+      await _revealPendingAction(tester);
       fixture.store.signOutLocalOwner();
 
-      await tester.tap(find.byKey(const ValueKey('s075-process-pending')));
+      await tester.runAsync(() => tester.tap(find.byKey(const ValueKey('s075-process-pending'))));
       await tester.pump();
       await _waitFor(
         tester,

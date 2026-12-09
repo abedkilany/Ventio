@@ -370,7 +370,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Customer').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('summarySum.amount')));
+      final amount = find.byKey(const ValueKey('summarySum.amount'));
+      await tester.ensureVisible(amount);
+      await tester.pumpAndSettle();
+      await tester.tap(amount.hitTestable());
       await tester.pumpAndSettle();
       await tester.tap(find.text('Save report'));
       await tester.pumpAndSettle();

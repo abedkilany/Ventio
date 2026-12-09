@@ -2355,10 +2355,6 @@ class LocalRecordRepository
         if (setOperations.isNotEmpty) {
           await requireBusinessRulePermission('platform.records.update');
         }
-        for (final permission in setOperations.map((item) => item.permission).toSet()) {
-          await requireBusinessRulePermission(permission);
-        }
-
         final schemas = <String, DocTypeDefinition>{};
         final resources = <BusinessRuleResourceDefinition>[];
         for (final entry in resourceIdentities.entries) {
@@ -2378,6 +2374,26 @@ class LocalRecordRepository
           );
         }
         final plan = BusinessRuleValidator(resources).validate(definition);
+        // A rule's extension declaration is not a platform role key.
+        // Resolve the exact active schema and match its update declaration
+        // before using the existing owner-only extension authorization path.
+        for (final operation in setOperations) {
+          final target = schemas[operation.target.recordAlias]!;
+          if (target.moduleId != operation.target.moduleId ||
+              target.name != operation.target.docTypeName ||
+              target.permissions['update'] != operation.permission) {
+            throw const ExtensionStoreException(
+              'LOCAL_PERMISSION_DENIED',
+              'The declared rule update permission is unavailable.',
+            );
+          }
+          await _requireConditionActionPermission(
+            transaction,
+            operation.permission,
+            deferredAuditDenials,
+            declaredExtensionModuleId: target.moduleId,
+          );
+        }
         final readFieldsByAlias = <String, Set<String>>{
           for (final alias in resourceIdentities.keys) alias: <String>{},
         };
