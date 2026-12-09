@@ -2539,10 +2539,26 @@ class LocalRecordRepository
   Future<void> _requireConditionActionPermission(
     DatabaseExecutor transaction,
     String permission,
-    List<_LocalAuditDenial> denials,
-  ) async {
+    List<_LocalAuditDenial> denials, {
+    String? declaredExtensionModuleId,
+  }) async {
     try {
-      await _identity.requireLocalPermissionWithin(transaction, permission);
+      if (declaredExtensionModuleId == null) {
+        await _identity.requireLocalPermissionWithin(transaction, permission);
+      } else {
+        final identity = _identity;
+        if (identity is! LocalIdentityRepository) {
+          throw const ExtensionStoreException(
+            'LOCAL_PERMISSION_DENIED',
+            'The local extension authorization provider is unavailable.',
+          );
+        }
+        await identity.requireLocalDeclaredExtensionPermission(
+          moduleId: declaredExtensionModuleId,
+          permission: permission,
+          executor: transaction,
+        );
+      }
     } on Object catch (error) {
       final reason = localAuditDenialReason(error);
       if (reason != null) {
@@ -2829,8 +2845,17 @@ class LocalRecordRepository
         denials,
       );
     }
+    // The graph has exactly one target resource; the active DocType operation
+    // declarations and platform create/update rights were checked above.
+    // Until local extension role grants exist, only its active owner can use
+    // these extension-scoped action permissions. Never substitute an identity.
     for (final permission in writePermissions) {
-      await _requireConditionActionPermission(transaction, permission, denials);
+      await _requireConditionActionPermission(
+        transaction,
+        permission,
+        denials,
+        declaredExtensionModuleId: target.moduleId,
+      );
     }
 
     final readFields = _conditionActionReadFields(graph);
