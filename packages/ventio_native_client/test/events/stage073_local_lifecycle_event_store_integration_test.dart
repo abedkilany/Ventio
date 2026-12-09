@@ -395,7 +395,38 @@ void main() {
       );
       await store.saveDocType(_docType());
       // Graph activation requires a genuine installed package snapshot.
-      await store.installBundle(await store.exportBundle(_moduleId));
+      final bundle = await store.exportBundle(_moduleId);
+      expect(
+        bundle.docTypes.single.documentLifecycle!.toJson(),
+        _docType()['documentLifecycle'],
+      );
+      // S070 is local-only; the default Host package parser must still reject it.
+      expect(
+        () => ExtensionBundle.fromJson(bundle.toJson()),
+        throwsA(isA<ContractError>().having(
+          (error) => error.code, 'code', 'UNSUPPORTED_METADATA',
+        )),
+      );
+      // Local packages still reject undeclared transition effects and foreign
+      // permissions rather than treating lifecycle metadata as opaque JSON.
+      for (final invalidEdge in [
+        {'permission': 'platform.records.update'},
+        {'effect': 'arbitrary-script'},
+      ]) {
+        final invalid = jsonDecode(jsonEncode(bundle.toJson()))
+            as Map<String, dynamic>;
+        final type = (invalid['docTypes'] as List).single as Map;
+        final lifecycle = type['documentLifecycle'] as Map;
+        final edge = (lifecycle['transitions'] as List).single as Map;
+        edge.addAll(invalidEdge);
+        expect(
+          () => ExtensionBundle.fromJson(invalid, allowSensitiveDocTypes: true),
+          throwsA(isA<ContractError>().having(
+            (error) => error.code, 'code', 'INVALID_DOCUMENT_LIFECYCLE',
+          )),
+        );
+      }
+      await store.installBundle(bundle);
       await store.activate(_moduleId);
       await store.close();
       await _installBindings(path);
