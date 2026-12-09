@@ -42,9 +42,9 @@ jobs:
     if: ${{ inputs.wave_id == 'DEC09-AB-NEW' }}
     strategy:
       fail-fast: false
-      max-parallel: 1
+      max-parallel: 2
       matrix:
-        shard: [0]
+        shard: [0, 1]
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
@@ -83,7 +83,7 @@ jobs:
         run: |
           flutter pub get --enforce-lockfile
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Execute only S074-EDITOR05 draft recovery
+      - name: Execute only two S071 authorization boundary cases
         shell: pwsh
         run: |
           $root = Join-Path $env:RUNNER_TEMP 'dec09-ab-new-cases'

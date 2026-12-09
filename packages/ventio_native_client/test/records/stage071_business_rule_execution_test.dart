@@ -825,7 +825,7 @@ void main() {
   test('S071-NATIVE-EXEC14 transaction denial persists a redacted audit event', () async {
     final fixture = await _openFixture();
     try {
-      final record = await _createAsset(fixture.store, 'asset-private', 2);
+      final record = await _createAsset(fixture.store, '4d9a0710-0014-4000-8000-000000000014', 2);
       final member = await fixture.store.createLocalUser(
         username: 's071_rule_policy_reader',
         displayName: 'S071 Policy Reader',
@@ -850,7 +850,17 @@ void main() {
       );
       final rule = _rule(
         condition: _literal(BusinessRuleValueType.boolean, true),
-        operations: [_setField(_field('amount'), _literal(BusinessRuleValueType.integer, 9))],
+        // Read-only rules can reach row policy without an extension write
+        // declaration. The owner-only write gate must not mask this check.
+        operations: [
+          BusinessRuleAssertOperation(
+            _call(BusinessRuleOperator.greaterThan, [
+              _fieldExpr('amount'),
+              _literal(BusinessRuleValueType.integer, 0),
+            ]),
+            'amount_below_minimum',
+          ),
+        ],
       );
       final report = await fixture.store.applyBusinessRuleBatch(
         request: _request(rule, [
@@ -859,11 +869,13 @@ void main() {
       );
 
       expect(report.committed, isFalse);
+      expect(report.rows.single.status, 'FAILED');
       expect(report.rows.single.errorCode, 'LOCAL_RECORD_PERMISSION_DENIED');
       fixture.store.signOutLocalOwner();
       await fixture.store.authenticateLocalOwner(username: _username, password: _password);
       final denials = (await LocalAuditTrailService(fixture.store).readRecent(limit: 100))
           .where((event) =>
+              event.actorUserId == member.userId &&
               event.action == 'authorization.denied' &&
               event.targetKind == 'record' &&
               event.reasonCode == 'local_policy_unavailable')
@@ -872,6 +884,21 @@ void main() {
       expect(denials.single.targetId, isNull);
       expect(denials.single.outcome, LocalAuditOutcome.denied);
       expect(denials.single.correlationId, isNotEmpty);
+      // Prove the same rule and binding are valid under an admitted identity.
+      final admitted = await fixture.store.applyBusinessRuleBatch(
+        request: _request(rule, [
+          _invocation({'asset': _binding(record.recordId)}),
+        ]),
+      );
+      expect(admitted.committed, isTrue);
+      expect(admitted.rows.single.status, 'SUCCEEDED');
+      expect(admitted.rows.single.changedRecords, 0);
+      final unchanged = await fixture.store.getRecord(
+        moduleId: _moduleId, docTypeName: 'Asset',
+        recordId: record.recordId, scope: _scope,
+      );
+      expect(unchanged?.revision, record.revision);
+      expect(unchanged?.values['amount'], 2);
     } finally {
       await _closeFixture(fixture);
     }
@@ -880,7 +907,12 @@ void main() {
   test('S071-NATIVE-EXEC15 update denial sanitizes nested audit targets', () async {
     final fixture = await _openFixture();
     try {
-      final record = await _createAsset(fixture.store, 'asset-update-private', 2);
+      final record = await _createAsset(
+        fixture.store, '4d9a0710-0015-4000-8000-000000000015', 2,
+      );
+      final directRecord = await _createAsset(
+        fixture.store, 'asset-update-private', 2,
+      );
       final member = await fixture.store.createLocalUser(
         username: 's071_rule_update_reader',
         displayName: 'S071 Update Reader',
@@ -911,6 +943,26 @@ void main() {
         username: 's071_rule_update_reader',
         password: 'S071-update-reader-password',
       );
+      final visible = await fixture.store.getRecord(
+        moduleId: _moduleId, docTypeName: 'Asset',
+        recordId: record.recordId, scope: _scope,
+      );
+      expect(visible?.recordId, record.recordId);
+      // Independently exercise the row update policy. The rule writer must
+      // fail before entering that nested write under the owner-only contract.
+      await expectLater(
+        fixture.store.updateRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: directRecord.recordId,
+          scope: _scope,
+          expectedRevision: directRecord.revision,
+          values: const {'amount': 9},
+        ),
+        throwsA(isA<ExtensionStoreException>().having(
+          (error) => error.code, 'code', 'LOCAL_RECORD_PERMISSION_DENIED',
+        )),
+      );
       final rule = _rule(
         condition: _literal(BusinessRuleValueType.boolean, true),
         operations: [_setField(_field('amount'), _literal(BusinessRuleValueType.integer, 9))],
@@ -922,19 +974,35 @@ void main() {
       );
 
       expect(report.committed, isFalse);
-      expect(report.rows.single.errorCode, 'LOCAL_RECORD_PERMISSION_DENIED');
+      expect(report.rows.single.status, 'FAILED');
+      expect(report.rows.single.errorCode, 'LOCAL_PERMISSION_DENIED');
       fixture.store.signOutLocalOwner();
       await fixture.store.authenticateLocalOwner(username: _username, password: _password);
       final denials = (await LocalAuditTrailService(fixture.store).readRecent(limit: 100))
           .where((event) =>
+              event.actorUserId == member.userId &&
               event.action == 'authorization.denied' &&
-              event.targetKind == 'record' &&
-              event.reasonCode == 'local_policy_unavailable')
+              event.targetKind == 'record')
           .toList();
-      expect(denials, hasLength(1));
-      expect(denials.single.targetId, isNull);
-      expect(denials.single.outcome, LocalAuditOutcome.denied);
-      expect(denials.single.correlationId, isNotEmpty);
+      expect(denials, hasLength(2));
+      expect(denials.map((event) => event.reasonCode), unorderedEquals([
+        'local_policy_unavailable',
+        'local_permission_denied',
+      ]));
+      for (final denial in denials) {
+        expect(denial.targetId, isNull);
+        expect(denial.outcome, LocalAuditOutcome.denied);
+        expect(denial.correlationId, isNotEmpty);
+      }
+      expect(denials.map((event) => event.correlationId).toSet(), hasLength(2));
+      for (final original in [record, directRecord]) {
+        final unchanged = await fixture.store.getRecord(
+          moduleId: _moduleId, docTypeName: 'Asset',
+          recordId: original.recordId, scope: _scope,
+        );
+        expect(unchanged?.revision, original.revision);
+        expect(unchanged?.values['amount'], 2);
+      }
     } finally {
       await _closeFixture(fixture);
     }

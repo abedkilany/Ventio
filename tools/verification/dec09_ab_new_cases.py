@@ -1,4 +1,4 @@
-"""Retry only S074-EDITOR05, the single failing case in Run 32."""
+"""Verify the two S071 authorization boundaries after Run 33."""
 import json
 import os
 import pathlib
@@ -9,7 +9,8 @@ import vito
 import vito_guarded
 
 CASES = [
-    ("S074-EDITOR05", "test/application_builder/stage074_data_mapping_editor_test.dart", "S074-EDITOR05 failed draft replacement recovers the last good mapping"),
+    ("S071-NATIVE-EXEC14", "test/records/stage071_business_rule_execution_test.dart", "S071-NATIVE-EXEC14 transaction denial persists a redacted audit event"),
+    ("S071-NATIVE-EXEC15", "test/records/stage071_business_rule_execution_test.dart", "S071-NATIVE-EXEC15 update denial sanitizes nested audit targets"),
 ]
 
 
@@ -25,11 +26,11 @@ def main():
     if len({(path, name) for _, path, name in CASES}) != len(CASES):
         raise ValueError("Duplicate case")
     shard = int(sys.argv[3])
-    if shard != 0:
+    if shard not in (0, 1):
         raise ValueError("Invalid shard")
     report = root / "case-results.json"
     rows = [dict(id=i, path=p, name=n, status="NOT_RUN", exitCode=None, seconds=None)
-            for i, p, n in CASES]
+            for i, p, n in CASES[shard::2]]
     result = dict(commit=commit, run_id=os.environ["GITHUB_RUN_ID"],
                   attempt=os.environ["GITHUB_RUN_ATTEMPT"], shard=shard, cases=rows)
     vito_guarded.save(report, result)
