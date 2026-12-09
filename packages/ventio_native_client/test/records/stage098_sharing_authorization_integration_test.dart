@@ -21,7 +21,7 @@ Map<String, Object?> _field(String name, {String? readPermission}) => {
   'required': name == 'name',
   'maxLength': 100,
   'label': name,
-  'labelKey': 's098.asset.$name',
+  'labelKey': 'extension.com_example_s098_authorization.asset.${name.toLowerCase()}',
   if (readPermission != null) 'readPermission': readPermission,
 };
 
@@ -32,38 +32,38 @@ Map<String, Object?> _assetType() => {
   'kind': 'operational',
   'fields': [
     _field('name'),
-    _field('secret', readPermission: 'extension.s098.secret.read'),
+    _field('secret', readPermission: 'extension.com_example_s098_authorization.secret.read'),
     {
       'name': 'contacts',
       'type': 'table',
       'required': false,
       'label': 'Contacts',
-      'labelKey': 's098.asset.contacts',
+      'labelKey': 'extension.com_example_s098_authorization.asset.contacts',
       'childDocType': {
         'name': 'Contact',
         'label': 'Contact',
-        'labelKey': 's098.asset.contact',
+        'labelKey': 'extension.com_example_s098_authorization.asset.contact',
         'fields': [
           _field('publicLabel'),
           _field(
             'privateLabel',
-            readPermission: 'extension.s098.contact.private.read',
+            readPermission: 'extension.com_example_s098_authorization.contact.private.read',
           ),
         ],
       },
     },
   ],
   'permissions': {
-    'read': 'extension.s098.asset.read',
-    'create': 'extension.s098.asset.create',
-    'update': 'extension.s098.asset.update',
+    'read': 'extension.com_example_s098_authorization.asset.read',
+    'create': 'extension.com_example_s098_authorization.asset.create',
+    'update': 'extension.com_example_s098_authorization.asset.update',
   },
   'ui': {
     'listColumns': ['name'],
     'formFields': ['name', 'secret'],
   },
   'label': 'Asset',
-  'labelKey': 's098.asset.name',
+  'labelKey': 'extension.com_example_s098_authorization.asset.name',
 };
 
 void main() {
