@@ -27,13 +27,13 @@ Map<String, dynamic> _assetType() => {
   'schemaVersion': 1,
   'kind': 'operational',
   'label': 'Asset',
-  'labelKey': 's098_route.asset.name',
+  'labelKey': 'extension.com_example_s098_accepted_share_route.asset.name',
   'operations': ['read', 'create', 'update', 'delete'],
   'permissions': {
-    'read': 'extension.s098_route.asset.read',
-    'create': 'extension.s098_route.asset.create',
-    'update': 'extension.s098_route.asset.update',
-    'delete': 'extension.s098_route.asset.delete',
+    'read': 'extension.com_example_s098_accepted_share_route.asset.read',
+    'create': 'extension.com_example_s098_accepted_share_route.asset.create',
+    'update': 'extension.com_example_s098_accepted_share_route.asset.update',
+    'delete': 'extension.com_example_s098_accepted_share_route.asset.delete',
   },
   'fields': [
     {
@@ -42,7 +42,7 @@ Map<String, dynamic> _assetType() => {
       'required': true,
       'maxLength': 120,
       'label': 'Name',
-      'labelKey': 's098_route.asset.name_field',
+      'labelKey': 'extension.com_example_s098_accepted_share_route.asset.name_field',
     },
   ],
   'ui': {
