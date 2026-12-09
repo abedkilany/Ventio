@@ -8,6 +8,8 @@ import 'package:ventio_native_client/src/application_manager/local_extension_sto
 import 'package:ventio_native_client/src/application_runtime/dynamic_record_details_page.dart';
 import 'package:ventio_native_client/src/records/stage098_local_record_sharing.dart';
 
+import '../support/stage098_accepted_record_fixture.dart';
+
 const _moduleId = 'com.example.s098_accepted_share_route';
 const _scope = RecordScope(
   organizationId: 's098-route-org',
@@ -119,21 +121,12 @@ void main() {
       access: LocalRecordShareAccess.read,
     );
     grantId = grant.grantId;
-    await store.markRecordPending(
+    await seedLegacyAcceptedRecord(
+      factory: databaseFactoryFfiNoIsolate,
+      path: '${temporary.path}${Platform.pathSeparator}workspace.sqlite3',
       recordId: created.recordId,
       scope: _scope,
       commandId: 's098-accepted-route-receipt',
-    );
-    await store.applyHostReceipt(
-      recordId: created.recordId,
-      scope: _scope,
-      commandId: 's098-accepted-route-receipt',
-      receipt: CommandReceipt(
-        commandId: 's098-accepted-route-receipt',
-        status: 'ACCEPTED',
-        hostRevision: 1,
-      ),
-      documentStatus: 1,
     );
     expect(await store.getRecord(
       moduleId: _moduleId,
