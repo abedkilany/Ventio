@@ -1978,6 +1978,18 @@ class LocalExtensionStore
     operation: operation,
   );
 
+  /// Read-only UI admission; mutation repeats the owner check transactionally.
+  Future<void> requireLocalLifecycleEdgePermission({
+    required String moduleId,
+    required String permission,
+  }) async {
+    await _identity.requireLocalPermission('platform.records.update');
+    await _identity.requireLocalLifecycleEdgePermission(
+      moduleId: moduleId,
+      permission: permission,
+    );
+  }
+
   Future<void> _requireLocalPermission(String permission) =>
       _identity.checkLocalPermission(permission);
 
