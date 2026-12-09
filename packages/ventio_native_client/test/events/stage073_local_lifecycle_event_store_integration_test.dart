@@ -179,7 +179,7 @@ ConditionActionGraph _beforeCommitGraph() {
         'action': {
           'kind': 'setField',
           'target': title,
-          'value': title,
+          'value': {'field': Map<String, Object?>.of(title)},
           'permission':
               'extension.com_example_s073_store_hooks.ticket.update',
         },
