@@ -189,7 +189,7 @@ class Stage094ReportAnalyticsRunner {
           ],
           definition: Stage094TrendDefinition(
             measure: definition.measureId!,
-            periods: definition.periods,
+            periods: executionDefinition.periods,
             valueScale: definition.outputScale,
           ),
         );
@@ -225,7 +225,7 @@ class Stage094ReportAnalyticsRunner {
         break;
     }
     return Stage094AnalyticsResult(
-      definition: definition,
+      definition: executionDefinition,
       moduleId: moduleId,
       packageVersion: packageVersion,
       reportId: reportId,
