@@ -436,6 +436,7 @@ Future<_ActionRepositoryFixture> _openActionRepository(
   Future<void> close() {
     return closing ??= _closeActionRepository(identity, transactions);
   }
+
   addTearDown(close);
   if (writer) {
     await identity.authenticateLocalOwner(
