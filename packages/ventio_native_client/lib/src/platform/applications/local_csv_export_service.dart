@@ -233,6 +233,7 @@ class LocalCsvExportService {
             (Platform.isWindows
                 ? const WindowsNoReplaceReportCsvPublisher().publish
                 : const PosixNoReplaceReportCsvPublisher().publish);
+        await staging.validateForPublish();
         await publish(staging.file, File(targetPath));
       } on LocalReportCsvDestinationAlreadyExists {
         throw FileSystemException(

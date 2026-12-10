@@ -590,6 +590,7 @@ class LocalReportCsvExportWorkflow {
       // Windows uses MoveFileW; POSIX uses an atomic hard link followed by
       // removal of the temporary name. Both operations preserve an existing
       // destination and publish only the fully flushed report.
+      await staging.validateForPublish();
       await (publisher ?? _platformReportCsvPublisher)(
         temporary,
         File(targetPath),
