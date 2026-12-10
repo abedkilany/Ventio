@@ -32,6 +32,7 @@ This register collects observations during actual use. Record feedback before ma
 | BETA-018 | Records grid / bulk editing | UX / action discoverability and preview | Open |
 | BETA-019 | Records grid / search, filters, sort and grouping | UX / control clarity and removal | Open |
 | BETA-020 | Local workspace authentication | UX / repeated password entry | Open |
+| BETA-021 | Workspace navigation / leave-page warning | UX / dirty-state accuracy | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -225,6 +226,16 @@ This register collects observations during actual use. Record feedback before ma
 - **Related:** BETA-017, BETA-018, BETA-019.
 - **Status:** Open — owner-confirmed usability feedback; solution not selected; no implementation authorized.
 
+## BETA-021 — Show unsaved-change warnings only when actual unsaved changes exist
+
+- **Observed:** 2026-12-11, Windows Beta 0.1.27, navigating from the Product grid to application management after the owner confirmed the stock quantity of 119 persisted across an application restart. A Leave current page? dialog warned that unsaved changes may be lost. A similar warning appeared earlier when leaving the application details page.
+- **Owner feedback:** The warning is alarming during ordinary navigation and creates uncertainty about whether saved records could be lost.
+- **Investigation:** Reproduce navigation from a freshly loaded grid and application details page with no pending edits. Determine whether the navigation guard is based on real dirty state, focus/selection, or a generic route policy. Screenshots establish the displayed warning, but do not establish the precise internal dirty state or root cause.
+- **Required direction:** Warn only when meaningful unsaved changes are at risk. Clearly distinguish saved records from pending edits. When actual unsaved changes exist, provide context-specific stay/discard options and save where supported. Preserve validation and protection against genuine data loss. Do not disable safeguards globally.
+- **Acceptance:** Navigating away from a clean grid or details page does not trigger a data-loss warning; navigating away with genuine unsaved edits does. Saved records remain unaffected.
+- **Related observation:** Application details also displays a technical device-local extension / Host review / provisional command banner. Address its readability and relevance within existing BETA-001, BETA-007 and BETA-010 scope, preserving material synchronization or durability warnings.
+- **Status:** Open — owner-confirmed UX feedback; root cause unverified; no implementation authorized.
+
 ## Change log
 
 - 2026-12-11: Created register and recorded BETA-001.
@@ -243,3 +254,4 @@ This register collects observations during actual use. Record feedback before ma
 - 2026-12-11: Recorded BETA-017 and BETA-018 on direct cell editing and bulk editing usability; owner observed quantity change from 120 to 119.
 - 2026-12-11: Recorded BETA-019 on confusing search/filter controls and removal of sort criteria.
 - 2026-12-11: Recorded BETA-020, repeated password-entry friction, and successful manual refresh, search and application restart persistence observations.
+- 2026-12-11: Recorded BETA-021 on alarming leave-page warnings during ordinary navigation.
