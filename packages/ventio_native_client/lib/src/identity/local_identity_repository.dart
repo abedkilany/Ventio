@@ -14,6 +14,23 @@ const localRolesTableName = 'local_roles';
 const localRoleAssignmentsTableName = 'local_role_assignments';
 const localRolePermissionsTableName = 'local_role_permissions';
 const _extensionRolePermissionPrefix = 'local-extension:';
+
+/// Revokes only the action grants for the exact module being uninstalled or
+/// removed. The caller owns the authorized package lifecycle transaction.
+/// Temporary disable/enable does not revoke grants.
+Future<void> revokeExtensionActionGrantsForRemovalWithin(
+  DatabaseExecutor executor,
+  String moduleId,
+) async {
+  final prefix = '$_extensionRolePermissionPrefix[${jsonEncode(moduleId)},';
+  await executor.delete(
+    localRolePermissionsTableName,
+    where: 'workspace_id IN (SELECT workspace_id FROM '
+        '$localWorkspaceTableName WHERE singleton = 1) '
+        'AND substr(permission_key, 1, ?) = ?',
+    whereArgs: [prefix.length, prefix],
+  );
+}
 const localOperationPermissionKeys = <String>{
   'platform.records.read',
   'platform.records.create',

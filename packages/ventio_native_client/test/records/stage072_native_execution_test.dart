@@ -1047,6 +1047,97 @@ void main() {
   );
 
   test(
+    'S072-AUTH-LIFECYCLE01 uninstall revokes only exact module action grants',
+    () async {
+      final fixture = await _openFixture();
+      const otherModule = 'com.example.s072_manual_other';
+      const actionPermission =
+          'extension.com_example_s072_manual.asset.update';
+      try {
+        final store = fixture.store;
+        final bundle = await store.exportBundle(_module);
+        final role = await store.createLocalRole(
+          name: 'Lifecycle action grant fixture',
+        );
+        await store.setLocalRolePermission(
+          roleId: role.roleId,
+          permission: 'platform.records.update',
+          effect: LocalPermissionEffect.allow,
+        );
+        await store.setLocalExtensionRolePermission(
+          roleId: role.roleId,
+          moduleId: _module,
+          docTypeName: 'Asset',
+          operation: 'update',
+          permission: actionPermission,
+          effect: LocalPermissionEffect.allow,
+        );
+        // Use a separately installed, similarly named module to prove that
+        // cleanup cannot match another module by a partial identifier.
+        await store.createExtension(
+          moduleId: otherModule,
+          displayName: 'Other fixture',
+          description: 'Independent permission lifecycle fixture.',
+        );
+        final otherDefinition = jsonDecode(
+          jsonEncode(_assetDefinition())
+              .replaceAll(_module, otherModule)
+              .replaceAll('com_example_s072_manual',
+                  'com_example_s072_manual_other'),
+        ) as Map<String, dynamic>;
+        await store.saveDocType(otherDefinition);
+        await store.installBundle(await store.exportBundle(otherModule));
+        await store.activate(otherModule);
+        const otherPermission =
+            'extension.com_example_s072_manual_other.asset.update';
+        await store.setLocalExtensionRolePermission(
+          roleId: role.roleId,
+          moduleId: otherModule,
+          docTypeName: 'Asset',
+          operation: 'update',
+          permission: otherPermission,
+          effect: LocalPermissionEffect.deny,
+        );
+
+        Future<Set<String>> storedKeys() async {
+          final database = await databaseFactoryFfiNoIsolate.openDatabase(
+            fixture.path,
+            options: OpenDatabaseOptions(singleInstance: false),
+          );
+          try {
+            final rows = await database.query(
+              'local_role_permissions',
+              columns: ['permission_key'],
+              where: 'role_id = ?',
+              whereArgs: [role.roleId],
+            );
+            return rows.map((row) => row['permission_key']! as String).toSet();
+          } finally {
+            await database.close();
+          }
+        }
+
+        final actionKey =
+            'local-extension:${jsonEncode([_module, 'Asset', 'update', actionPermission])}';
+        final otherKey =
+            'local-extension:${jsonEncode([otherModule, 'Asset', 'update', otherPermission])}';
+        expect(await storedKeys(), {
+          'platform.records.update',
+          actionKey,
+          otherKey,
+        });
+        await store.uninstall(_module);
+        expect(await storedKeys(), {'platform.records.update', otherKey});
+        await store.installBundle(bundle);
+        await store.activate(_module);
+        expect(await storedKeys(), {'platform.records.update', otherKey});
+      } finally {
+        await _close(fixture);
+      }
+    },
+  );
+
+  test(
     'S072-NATIVE-EXEC08 create receipt replay returns one created record without duplicating it',
     () async {
       final fixture = await _openFixture();

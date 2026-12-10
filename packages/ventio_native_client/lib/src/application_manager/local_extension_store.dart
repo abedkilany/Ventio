@@ -6465,6 +6465,7 @@ class LocalExtensionStore
         whereArgs: [moduleId],
       );
       if (deleted == 0) throw StateError('Unknown extension: $moduleId');
+      await revokeExtensionActionGrantsForRemovalWithin(transaction, moduleId);
     });
   }
 
