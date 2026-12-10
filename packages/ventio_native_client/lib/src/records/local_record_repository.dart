@@ -354,6 +354,8 @@ class _LocalTransactionAuthorizationView
   Future<void> requireDeclaredExtensionPermission({
     required DatabaseExecutor executor,
     required String moduleId,
+    required String docTypeName,
+    required String operation,
     required String permission,
   }) async {
     final parent = _parent;
@@ -366,6 +368,8 @@ class _LocalTransactionAuthorizationView
     if (parent is LocalIdentityRepository) {
       await parent.requireLocalDeclaredExtensionPermission(
         moduleId: moduleId,
+        docTypeName: docTypeName,
+        operation: operation,
         permission: permission,
         executor: _transaction,
       );
@@ -373,6 +377,8 @@ class _LocalTransactionAuthorizationView
       await parent.requireDeclaredExtensionPermission(
         executor: _transaction,
         moduleId: moduleId,
+        docTypeName: docTypeName,
+        operation: operation,
         permission: permission,
       );
     } else {
@@ -2456,9 +2462,7 @@ class LocalRecordRepository
           );
         }
         final plan = BusinessRuleValidator(resources).validate(definition);
-        // A rule's extension declaration is not a platform role key.
-        // Resolve the exact active schema and match its update declaration
-        // before using the existing owner-only extension authorization path.
+        // Resolve the rule's permission against its active update declaration.
         for (final operation in setOperations) {
           final target = schemas[operation.target.recordAlias]!;
           if (target.moduleId != operation.target.moduleId ||
@@ -2473,7 +2477,11 @@ class LocalRecordRepository
             transaction,
             operation.permission,
             deferredAuditDenials,
-            declaredExtensionModuleId: target.moduleId,
+            declaration: (
+              moduleId: target.moduleId,
+              docTypeName: target.name,
+              operation: 'update',
+            ),
           );
         }
         final readFieldsByAlias = <String, Set<String>>{
@@ -2638,23 +2646,27 @@ class LocalRecordRepository
     DatabaseExecutor transaction,
     String permission,
     List<_LocalAuditDenial> denials, {
-    String? declaredExtensionModuleId,
+    ({String moduleId, String docTypeName, String operation})? declaration,
   }) async {
     try {
-      if (declaredExtensionModuleId == null) {
+      if (declaration == null) {
         await _identity.requireLocalPermissionWithin(transaction, permission);
       } else {
         final identity = _identity;
         if (identity is LocalIdentityRepository) {
           await identity.requireLocalDeclaredExtensionPermission(
-            moduleId: declaredExtensionModuleId,
+            moduleId: declaration.moduleId,
+            docTypeName: declaration.docTypeName,
+            operation: declaration.operation,
             permission: permission,
             executor: transaction,
           );
         } else if (identity is _LocalTransactionAuthorizationView) {
           await identity.requireDeclaredExtensionPermission(
             executor: transaction,
-            moduleId: declaredExtensionModuleId,
+            moduleId: declaration.moduleId,
+            docTypeName: declaration.docTypeName,
+            operation: declaration.operation,
             permission: permission,
           );
         } else {
@@ -2917,20 +2929,20 @@ class LocalRecordRepository
     _validateConditionActionMessageKeys(graph);
     _rejectLaterCreatedAliasUse(graph);
 
-    final writePermissions = <String>{};
+    final writePermissions = <(String, String)>{};
     var canCreate = false;
     var canUpdate = false;
     for (final node in graph.nodes.whereType<ConditionActionPerformNode>()) {
       switch (node.action) {
         case ConditionActionSetField(:final permission):
           canUpdate = true;
-          writePermissions.add(permission);
+          writePermissions.add(('update', permission));
         case ConditionActionCreateRecord(:final permission):
           canCreate = true;
-          writePermissions.add(permission);
+          writePermissions.add(('create', permission));
         case ConditionActionUpdateRecord(:final permission):
           canUpdate = true;
-          writePermissions.add(permission);
+          writePermissions.add(('update', permission));
         case ConditionActionShowMessage():
           throw const ExtensionStoreException(
             'AUTOMATIC_ACTION_CAPABILITY_DENIED',
@@ -2952,16 +2964,16 @@ class LocalRecordRepository
         denials,
       );
     }
-    // The graph has exactly one target resource; the active DocType operation
-    // declarations and platform create/update rights were checked above.
-    // Until local extension role grants exist, only its active owner can use
-    // these extension-scoped action permissions. Never substitute an identity.
-    for (final permission in writePermissions) {
+    for (final (operation, permission) in writePermissions) {
       await _requireConditionActionPermission(
         transaction,
         permission,
         denials,
-        declaredExtensionModuleId: target.moduleId,
+        declaration: (
+          moduleId: target.moduleId,
+          docTypeName: target.docTypeName,
+          operation: operation,
+        ),
       );
     }
 
@@ -4130,7 +4142,7 @@ class LocalRecordRepository
         _validateConditionActionPermissions(graph, definitionsByAlias, _schema);
         _validateConditionActionMessageKeys(graph);
         _rejectLaterCreatedAliasUse(graph);
-        final writePermissions = <(String, String)>{};
+        final writePermissions = <(String, String, String, String)>{};
         var canCreate = false;
         var canUpdate = false;
         for (final node
@@ -4140,6 +4152,8 @@ class LocalRecordRepository
               canUpdate = true;
               writePermissions.add((
                 definitionsByAlias[target.recordAlias]!.moduleId,
+                definitionsByAlias[target.recordAlias]!.name,
+                'update',
                 permission,
               ));
               break;
@@ -4147,6 +4161,8 @@ class LocalRecordRepository
               canCreate = true;
               writePermissions.add((
                 definitionsByAlias[target.recordAlias]!.moduleId,
+                definitionsByAlias[target.recordAlias]!.name,
+                'create',
                 permission,
               ));
               break;
@@ -4154,6 +4170,8 @@ class LocalRecordRepository
               canUpdate = true;
               writePermissions.add((
                 definitionsByAlias[target.recordAlias]!.moduleId,
+                definitionsByAlias[target.recordAlias]!.name,
+                'update',
                 permission,
               ));
               break;
@@ -4175,15 +4193,17 @@ class LocalRecordRepository
             denials,
           );
         }
-        // Permissions were matched to active schema declarations above.
-        // Require the existing owner-only extension authority, in this
-        // transaction, in addition to the platform create/update checks.
-        for (final (moduleId, permission) in writePermissions) {
+        for (final (moduleId, docTypeName, operation, permission)
+            in writePermissions) {
           await _requireConditionActionPermission(
             transaction,
             permission,
             denials,
-            declaredExtensionModuleId: moduleId,
+            declaration: (
+              moduleId: moduleId,
+              docTypeName: docTypeName,
+              operation: operation,
+            ),
           );
         }
 
@@ -4344,6 +4364,12 @@ class LocalRecordRepository
                 }
               }
             }
+          }
+          if (!identical(session, _identity.authenticatedLocalSession)) {
+            throw const ExtensionStoreException(
+              'LOCAL_SESSION_CHANGED',
+              'The authenticated local session changed during execution.',
+            );
           }
           return LocalConditionActionRunReport.fromJson(
             jsonDecode(priorReceipt['result_json']! as String),
@@ -4587,6 +4613,12 @@ class LocalRecordRepository
               changedRecords: changedRecords,
               effects: effects,
             ),
+          );
+        }
+        if (!identical(session, _identity.authenticatedLocalSession)) {
+          throw const ExtensionStoreException(
+            'LOCAL_SESSION_CHANGED',
+            'The authenticated local session changed during execution.',
           );
         }
         final result = LocalConditionActionRunReport(

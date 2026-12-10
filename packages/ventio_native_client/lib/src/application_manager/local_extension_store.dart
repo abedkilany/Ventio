@@ -338,6 +338,7 @@ class LocalExtensionStore
       transactions: _transactions,
       enforceIdentity: enforceLocalIdentity,
       clock: clock,
+      extensionSchema: () => _schemaReads,
     );
     _currencyService = LocalMultipleCurrencyService(
       transactions: _transactions,
@@ -2049,6 +2050,36 @@ class LocalExtensionStore
     required String permission,
   }) => _identity.removeLocalRolePermission(
     roleId: roleId,
+    permission: permission,
+  );
+
+  Future<void> setLocalExtensionRolePermission({
+    required String roleId,
+    required String moduleId,
+    required String docTypeName,
+    required String operation,
+    required String permission,
+    required LocalPermissionEffect effect,
+  }) => _identity.setLocalExtensionRolePermission(
+    roleId: roleId,
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    operation: operation,
+    permission: permission,
+    effect: effect,
+  );
+
+  Future<void> removeLocalExtensionRolePermission({
+    required String roleId,
+    required String moduleId,
+    required String docTypeName,
+    required String operation,
+    required String permission,
+  }) => _identity.removeLocalExtensionRolePermission(
+    roleId: roleId,
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    operation: operation,
     permission: permission,
   );
 

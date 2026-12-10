@@ -10,6 +10,8 @@ import 'package:ventio_native_client/src/audit/local_audit_event_repository.dart
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
 import 'package:ventio_native_client/src/platform/audit/local_audit_trail_service.dart';
 
+import '../support/local_field_policy_fixture.dart';
+
 const _module = 'com.example.s072_manual';
 const _ownerName = 's072_manual_owner';
 const _password = 'S072-manual-owner-password';
@@ -855,7 +857,15 @@ void main() {
     'S072-NATIVE-EXEC07 receipt identity is isolated per authenticated user',
     () async {
       final fixture = await _openFixture();
+      final adminStore = await _reopen(fixture);
       try {
+        expect(
+          await adminStore.authenticateLocalOwner(
+            username: _ownerName,
+            password: _password,
+          ),
+          isNotNull,
+        );
         final asset = await fixture.store.createRecord(
           moduleId: _module,
           docTypeName: 'Asset',
@@ -885,14 +895,120 @@ void main() {
           username: 's072_cross_user_runner',
           allowUpdate: true,
         );
+        final memberRole = (await fixture.store.listLocalRoles()).singleWhere(
+          (role) => role.name == 'S072 runner role',
+        );
+        final denialRole = await adminStore.createLocalRole(
+          name: 'S072 extension action denial',
+        );
+        await adminStore.assignLocalRole(
+          userId: memberId,
+          roleId: denialRole.roleId,
+        );
+        await setFixtureFieldPolicies(
+          path: fixture.path,
+          owner: _ownerName,
+          password: _password,
+          roleId: memberRole.roleId,
+          moduleId: _module,
+          docTypeName: 'Asset',
+          policies: const [
+            ('name', 'read', 'ALLOW'),
+            ('amount', 'read', 'ALLOW'),
+            ('amount', 'update', 'ALLOW'),
+          ],
+        );
+        const updatePermission =
+            'extension.com_example_s072_manual.asset.update';
+        final permissionDenied = isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_PERMISSION_DENIED',
+        );
+        for (final (docType, permission) in const [
+          ('Asset', 'extension.com_example_s072_manual.*'),
+          ('Asset', 'extension.com_example_s072_manual.asset.undeclared'),
+          ('Note', updatePermission),
+        ]) {
+          await expectLater(
+            adminStore.setLocalExtensionRolePermission(
+              roleId: memberRole.roleId,
+              moduleId: _module,
+              docTypeName: docType,
+              operation: 'update',
+              permission: permission,
+              effect: LocalPermissionEffect.allow,
+            ),
+            throwsA(permissionDenied),
+          );
+        }
+        await expectLater(
+          adminStore.setLocalRolePermission(
+            roleId: memberRole.roleId,
+            permission: updatePermission,
+            effect: LocalPermissionEffect.allow,
+          ),
+          throwsArgumentError,
+        );
         fixture.store.signOutLocalOwner();
-        await fixture.store.internalAuthenticateLocalUser(
+        final memberSession = await fixture.store.internalAuthenticateLocalUser(
           username: 's072_cross_user_runner',
           password: 'S072-runner-password',
         );
+        expect(memberSession?.userId, memberId);
         final memberRequest = _run('cross_user_update', 'same_execution_id', {
           'asset': _binding('Asset', asset.recordId, afterOwner!.revision),
         });
+
+        Future<void> setEffect(
+          LocalExtensionStore store,
+          String roleId,
+          LocalPermissionEffect effect,
+        ) => store.setLocalExtensionRolePermission(
+          roleId: roleId,
+          moduleId: _module,
+          docTypeName: 'Asset',
+          operation: 'update',
+          permission: updatePermission,
+          effect: effect,
+        );
+        Future<void> removeEffect(String roleId) =>
+            adminStore.removeLocalExtensionRolePermission(
+              roleId: roleId,
+              moduleId: _module,
+              docTypeName: 'Asset',
+              operation: 'update',
+              permission: updatePermission,
+            );
+        Future<void> expectDeniedRun() async {
+          final denied = await service.runLocalConditionActionGraph(
+            request: memberRequest,
+          );
+          expect(denied.committed, isFalse);
+          expect(denied.replayed, isFalse);
+          expect(denied.rows.single.errorCode, 'LOCAL_PERMISSION_DENIED');
+        }
+
+        await expectLater(
+          setEffect(
+            fixture.store,
+            memberRole.roleId,
+            LocalPermissionEffect.allow,
+          ),
+          throwsA(
+            isA<ExtensionStoreException>().having(
+              (error) => error.code,
+              'code',
+              'LOCAL_OWNER_REQUIRED',
+            ),
+          ),
+        );
+        await expectDeniedRun();
+        await setEffect(
+          adminStore,
+          memberRole.roleId,
+          LocalPermissionEffect.allow,
+        );
         final memberResult = await service.runLocalConditionActionGraph(
           request: memberRequest,
         );
@@ -906,7 +1022,25 @@ void main() {
         expect(memberResult.receiptId, isNot(ownerResult.receiptId));
         expect(memberReplay.replayed, isTrue);
         expect(memberReplay.receiptId, memberResult.receiptId);
+
+        await setEffect(
+          adminStore,
+          denialRole.roleId,
+          LocalPermissionEffect.deny,
+        );
+        await expectDeniedRun();
+        await removeEffect(denialRole.roleId);
+        expect(
+          (await service.runLocalConditionActionGraph(
+            request: memberRequest,
+          )).receiptId,
+          memberResult.receiptId,
+        );
+        await removeEffect(memberRole.roleId);
+        await expectDeniedRun();
+        expect(fixture.store.authenticatedLocalSession, same(memberSession));
       } finally {
+        await adminStore.close();
         await _close(fixture);
       }
     },
