@@ -1,3 +1,6 @@
+@Timeout(Duration(seconds: 90))
+library;
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -12,8 +15,9 @@ import 'package:ventio_native_client/src/records/local_record_field_permissions_
 import 'package:ventio_native_client/src/records/local_record_models.dart';
 import 'package:ventio_native_client/src/schema/local_schema_repository.dart';
 
-// S053 source assertions use only the trusted local service and a disposable
-// SQLite workspace. All assertions are NOT_RUN under D-005.
+// S053 assertions use only the trusted local service and a disposable
+// SQLite workspace. Hosted Windows setup includes repeated authentication and
+// database writes; the file is still bounded by the VITO subprocess watchdog.
 const _moduleId = 'com.example.s053_sort_group';
 const _ownerPassword = 'S053-Local-Owner-Password-2026!';
 const _memberPassword = 'S053-Local-Member-Password-2026!';
@@ -188,7 +192,6 @@ Future<void> _seedInScopeRows(
 void main() {
   setUpAll(sqfliteFfiInit);
 
-  late Directory temporary;
   late String databasePath;
   late LocalExtensionStore store;
   late LocalApplicationService service;
@@ -197,39 +200,47 @@ void main() {
   DateTime fixtureClock() => DateTime.utc(2026, 12, 2, 10);
 
   setUp(() async {
-    temporary = await Directory.systemTemp.createTemp(
+    final temporary = await Directory.systemTemp.createTemp(
       'ventio_s053_sort_group_',
     );
-    databasePath =
+    addTearDown(() => temporary.delete(recursive: true));
+    final fixturePath =
         '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
-    store = await LocalExtensionStore.open(
+    final fixtureStore = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
-      path: databasePath,
+      path: fixturePath,
       singleInstance: false,
       clock: fixtureClock,
     );
-    await store.createLocalWorkspace(
+    addTearDown(() async {
+      try {
+        fixtureStore.signOutLocalOwner();
+      } finally {
+        await fixtureStore.close();
+      }
+    });
+    await fixtureStore.createLocalWorkspace(
       workspaceName: 'S053 sort and group workspace',
       ownerDisplayName: 'Workspace Owner',
       username: 'workspace-owner',
       password: _ownerPassword,
     );
-    await store.createExtension(
+    await fixtureStore.createExtension(
       moduleId: _moduleId,
       displayName: 'S053 Sorting and Grouping',
       description: 'Synthetic typed sort and group fixture.',
     );
-    await store.saveDocType(_targetDocType());
-    await store.saveDocType(_itemDocType());
-    await store.activate(_moduleId);
-    await store.createRecord(
+    await fixtureStore.saveDocType(_targetDocType());
+    await fixtureStore.saveDocType(_itemDocType());
+    await fixtureStore.activate(_moduleId);
+    await fixtureStore.createRecord(
       moduleId: _moduleId,
       docTypeName: 'Target',
       recordId: 'target-a',
       scope: _scope,
       values: {'name': 'Target A'},
     );
-    await store.createRecord(
+    await fixtureStore.createRecord(
       moduleId: _moduleId,
       docTypeName: 'Target',
       recordId: 'target-b',
@@ -237,7 +248,7 @@ void main() {
       values: {'name': 'Target B'},
     );
     await _insertItem(
-      store,
+      fixtureStore,
       id: 'item-a',
       title: 'Beta',
       visibility: 'visible',
@@ -252,7 +263,7 @@ void main() {
       secret: '$_privateSentinel-A',
     );
     await _insertItem(
-      store,
+      fixtureStore,
       id: 'item-b',
       title: 'Alpha',
       visibility: 'visible',
@@ -267,7 +278,7 @@ void main() {
       secret: '$_privateSentinel-B',
     );
     await _insertItem(
-      store,
+      fixtureStore,
       id: 'item-c',
       title: 'Alpha',
       visibility: 'visible',
@@ -282,7 +293,7 @@ void main() {
       secret: '$_privateSentinel-C',
     );
     await _insertItem(
-      store,
+      fixtureStore,
       id: 'item-empty',
       title: 'Gamma',
       visibility: 'visible',
@@ -297,7 +308,7 @@ void main() {
       secret: '$_privateSentinel-EMPTY',
     );
     await _insertItem(
-      store,
+      fixtureStore,
       id: 'item-null',
       title: 'Omega',
       visibility: 'visible',
@@ -310,7 +321,7 @@ void main() {
       secret: '$_privateSentinel-NULL',
     );
     await _insertItem(
-      store,
+      fixtureStore,
       id: 'item-missing',
       title: 'Hidden Row',
       visibility: 'hidden',
@@ -323,20 +334,22 @@ void main() {
       secret: '$_privateSentinel-HIDDEN',
     );
 
-    final member = await store.createLocalUser(
+    final member = await fixtureStore.createLocalUser(
       username: 's053-record-member',
       displayName: 'S053 Record Member',
       password: _memberPassword,
     );
-    final role = await store.createLocalRole(name: 'S053 Record Reader');
-    memberRoleId = role.roleId;
-    await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
-    await store.setLocalRolePermission(
+    final role = await fixtureStore.createLocalRole(name: 'S053 Record Reader');
+    await fixtureStore.assignLocalRole(
+      userId: member.userId,
+      roleId: role.roleId,
+    );
+    await fixtureStore.setLocalRolePermission(
       roleId: role.roleId,
       permission: 'platform.records.read',
       effect: LocalPermissionEffect.allow,
     );
-    await store.setLocalRecordPolicy(
+    await fixtureStore.setLocalRecordPolicy(
       roleId: role.roleId,
       moduleId: _moduleId,
       docTypeName: 'Item',
@@ -349,51 +362,54 @@ void main() {
     // over the same synthetic workspace. The query service still uses the
     // identity owned by `store`; the fixture does not inject a caller identity.
     final database = await databaseFactoryFfiNoIsolate.openDatabase(
-      databasePath,
+      fixturePath,
       options: OpenDatabaseOptions(singleInstance: false),
     );
     final transactions = LocalStoreTransactionCoordinator(
       database,
-      databasePath,
+      fixturePath,
     );
     final policyOwnerIdentity = LocalIdentityRepository(
       transactions: transactions,
       enforceIdentity: true,
       clock: fixtureClock,
     );
-    await policyOwnerIdentity.authenticateLocalOwner(
-      username: 'workspace-owner',
-      password: _ownerPassword,
-    );
-    final schema = LocalSchemaRepository(
-      transactions: transactions,
-      identity: policyOwnerIdentity,
-    );
-    final fieldPolicies = LocalRecordFieldPermissionsRepository(
-      transactions: transactions,
-      identity: policyOwnerIdentity,
-      schema: schema,
-    );
-    for (final field in ['title', 'visibility']) {
-      await fieldPolicies.setPolicy(
-        roleId: role.roleId,
-        moduleId: _moduleId,
-        docTypeName: 'Item',
-        fieldPath: field,
-        operation: 'read',
-        effect: 'ALLOW',
+    try {
+      await policyOwnerIdentity.authenticateLocalOwner(
+        username: 'workspace-owner',
+        password: _ownerPassword,
       );
+      final schema = LocalSchemaRepository(
+        transactions: transactions,
+        identity: policyOwnerIdentity,
+      );
+      final fieldPolicies = LocalRecordFieldPermissionsRepository(
+        transactions: transactions,
+        identity: policyOwnerIdentity,
+        schema: schema,
+      );
+      for (final field in ['title', 'visibility']) {
+        await fieldPolicies.setPolicy(
+          roleId: role.roleId,
+          moduleId: _moduleId,
+          docTypeName: 'Item',
+          fieldPath: field,
+          operation: 'read',
+          effect: 'ALLOW',
+        );
+      }
+    } finally {
+      try {
+        policyOwnerIdentity.signOutLocalOwner();
+      } finally {
+        await transactions.close();
+      }
     }
-    policyOwnerIdentity.signOutLocalOwner();
-    await transactions.close();
 
-    service = LocalApplicationService(store);
-  });
-
-  tearDown(() async {
-    store.signOutLocalOwner();
-    await store.close();
-    await temporary.delete(recursive: true);
+    databasePath = fixturePath;
+    store = fixtureStore;
+    memberRoleId = role.roleId;
+    service = LocalApplicationService(fixtureStore);
   });
 
   test(
@@ -795,12 +811,15 @@ void main() {
         database,
         databasePath,
       );
-      await _seedInScopeRows(
-        transactions,
-        count: 9994,
-        prefix: 's053-bound-exact',
-      );
-      await transactions.close();
+      try {
+        await _seedInScopeRows(
+          transactions,
+          count: 9994,
+          prefix: 's053-bound-exact',
+        );
+      } finally {
+        await transactions.close();
+      }
 
       final result = await service.queryRecords(
         moduleId: _moduleId,
@@ -832,12 +851,15 @@ void main() {
         database,
         databasePath,
       );
-      await _seedInScopeRows(
-        transactions,
-        count: 10001,
-        prefix: 's053-bound-over',
-      );
-      await transactions.close();
+      try {
+        await _seedInScopeRows(
+          transactions,
+          count: 10001,
+          prefix: 's053-bound-over',
+        );
+      } finally {
+        await transactions.close();
+      }
 
       await expectLater(
         service.queryRecords(
