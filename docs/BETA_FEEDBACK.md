@@ -31,6 +31,7 @@ This register collects observations during actual use. Record feedback before ma
 | BETA-017 | Records grid / inline editing | UX / functional investigation | Open |
 | BETA-018 | Records grid / bulk editing | UX / action discoverability and preview | Open |
 | BETA-019 | Records grid / search, filters, sort and grouping | UX / control clarity and removal | Open |
+| BETA-020 | Local workspace authentication | UX / repeated password entry | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -214,6 +215,16 @@ This register collects observations during actual use. Record feedback before ma
 - **Related:** BETA-016.
 - **Status:** Open — owner-confirmed usability feedback; general search failure not established; no implementation authorized.
 
+## BETA-020 — Reduce repeated authentication friction without weakening workspace security
+
+- **Observed:** 2026-12-11, Windows Beta 0.1.27. Owner closed Ventio completely, reopened it, authenticated and found the existing Product record with stock quantity 119.
+- **Owner feedback:** Re-entering the long password every time Ventio starts is burdensome.
+- **Suggested direction (pending owner review):** Investigate secure, opt-in device-local authentication convenience, including Windows Hello where supported, an OS-protected credential or key-unlock mechanism where compatible with the security architecture, and an explicit lock action. Assess shared-device scenarios, logout, revocation, session expiry, recovery and existing encryption/key derivation requirements before selecting a design. Never store plaintext passwords, silently bypass authentication or weaken encryption/password policy. Preserve a secure password fallback and allow users to disable convenience features.
+- **Acceptance:** On a supported trusted Windows device, users can reopen the workspace through an approved convenient authentication flow without repeatedly typing a long password; locking, logout and security controls continue to work. Implementation requires security review and owner approval.
+- **Positive functional observations:** Bulk-edited quantity 119 remained after refresh. Search for pepsi returned no records, and searching Nestle restored the matching record. Closing and reopening Ventio and authenticating preserved the product and quantity. These are owner-observed manual beta results, not comprehensive automated acceptance.
+- **Related:** BETA-017, BETA-018, BETA-019.
+- **Status:** Open — owner-confirmed usability feedback; solution not selected; no implementation authorized.
+
 ## Change log
 
 - 2026-12-11: Created register and recorded BETA-001.
@@ -231,3 +242,4 @@ This register collects observations during actual use. Record feedback before ma
 - 2026-12-11: Recorded BETA-016 on generated grid presentation and first successful product record.
 - 2026-12-11: Recorded BETA-017 and BETA-018 on direct cell editing and bulk editing usability; owner observed quantity change from 120 to 119.
 - 2026-12-11: Recorded BETA-019 on confusing search/filter controls and removal of sort criteria.
+- 2026-12-11: Recorded BETA-020, repeated password-entry friction, and successful manual refresh, search and application restart persistence observations.
