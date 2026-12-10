@@ -27,6 +27,7 @@ This register collects observations during actual use. Record feedback before ma
 | BETA-013 | Local application activation | UX / success feedback and next action | Open |
 | BETA-014 | Applications list / status badges | UX / human-readable status labels | Open |
 | BETA-015 | Desktop sidebar navigation | UX / accidental hover activation | Open |
+| BETA-016 | Generated records grid | UX / desktop grid presentation | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -170,6 +171,17 @@ This register collects observations during actual use. Record feedback before ma
 - **Acceptance:** Moving the pointer to or along the left edge does not unexpectedly open the sidebar in the default desktop configuration. Users can still open, close and pin navigation deliberately using accessible controls.
 - **Status:** Open — owner-confirmed UX observation; no implementation authorized.
 
+## BETA-016 — Redesign the default records grid as a professional business table
+
+- **Observed:** 2026-12-11, activated Product Management / Product, Windows Beta 0.1.27, after saving the first product record.
+- **Owner feedback:** The generated grid looks like a puzzle rather than a coherent business application screen.
+- **Visible issues:** Oversized search and filter inputs occupy separate full-width rows; two unlabeled selectors display None; row actions are visually detached from the data grid by a large gap; headers expose internal IDs (barcode, product_name, sellingprice) rather than configured display names; numeric prices appear without the configured two-decimal presentation; the add-record action is isolated at the bottom-right.
+- **Suggested direction (pending owner review):** Provide a cohesive, compact desktop grid with a clearly labeled toolbar for search, filters, sorting, grouping, import/export and record creation. Use configured human-readable field labels, appropriate numeric alignment and field-aware display formatting, clear row/header separation, aligned selection and row actions, responsive column widths and usable empty states. Preserve stored values, configured precision, column preferences, inline editing and permission controls. Avoid imposing a currency symbol when currency is unspecified. Consider accessible customization of the standard grid without requiring advanced layout authoring.
+- **Acceptance:** The generated records page is immediately recognizable and usable as a professional business table; ordinary users need not interpret raw field IDs or guess what controls do. The first saved record remains readable, and existing authorized operations are preserved.
+- **Positive evidence:** The first Product record was successfully created and displayed all six configured values in the activated local application. This is a successful hands-on create/read observation, not a complete functional acceptance of the grid.
+- **Related:** BETA-001, BETA-002, BETA-005, BETA-007, BETA-014.
+- **Status:** Open — owner-confirmed UX feedback; no implementation authorized.
+
 ## Change log
 
 - 2026-12-11: Created register and recorded BETA-001.
@@ -184,3 +196,4 @@ This register collects observations during actual use. Record feedback before ma
 - 2026-12-11: Recorded BETA-013, unclear activation success feedback and missing obvious next action.
 - 2026-12-11: Recorded BETA-014, raw ACTIVE_LOCAL status label in Applications.
 - 2026-12-11: Recorded BETA-015, accidental sidebar opening on left-edge mouse contact.
+- 2026-12-11: Recorded BETA-016 on generated grid presentation and first successful product record.
