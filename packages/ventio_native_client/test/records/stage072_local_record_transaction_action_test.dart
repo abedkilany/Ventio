@@ -433,10 +433,9 @@ Future<_ActionRepositoryFixture> _openActionRepository(
     extensionSchema: () => schema,
   );
   Future<void>? closing;
-  Future<void> close() => closing ??= _closeActionRepository(
-    identity,
-    transactions,
-  );
+  Future<void> close() {
+    return closing ??= _closeActionRepository(identity, transactions);
+  }
   addTearDown(close);
   if (writer) {
     await identity.authenticateLocalOwner(
