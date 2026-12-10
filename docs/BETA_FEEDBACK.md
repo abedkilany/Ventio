@@ -16,6 +16,9 @@ This register collects observations during actual use. Record feedback before ma
 | BETA-002 | Create application dialog | UX / input visibility | Open |
 | BETA-003 | Navigation icon picker | UX / customization | Open |
 | BETA-004 | All user-defined identifiers | UX / automatic ID generation | Open |
+| BETA-005 | DocType designer / desktop layouts | UX / responsive width | Open |
+| BETA-006 | DocType designer | UX / section-based navigation | Open |
+| BETA-007 | Application designer | UX / progressive disclosure | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -55,8 +58,33 @@ This register collects observations during actual use. Record feedback before ma
 - **Acceptance:** On every applicable creation screen, entering a name produces a valid automatic ID suggestion, and the user can manually choose a different valid ID without needing to construct the default themselves.
 - **Status:** Open — owner requirement recorded; no implementation authorized during this feedback session.
 
+## BETA-005 — Use the available desktop window width
+
+- **Observed:** 2026-12-11, New DocType designer, Product Management / Product, maximized Windows window.
+- **Owner requirement:** The designer content occupies a narrow centered column while substantial usable space remains empty on both sides. The designer should use the full available window width.
+- **Suggested direction:** Use responsive desktop layouts with sensible padding, fluid panels and appropriately sized controls; use multiple columns where helpful without sacrificing readability or narrow-window support. Review comparable screens throughout Ventio.
+- **Acceptance:** In a maximized desktop window, the designer uses available working space effectively, without unnecessary large side gutters, clipping or horizontal overflow.
+- **Status:** Open — owner-confirmed observation; no implementation authorized.
+
+## BETA-006 — Organize the long DocType designer into separate sections
+
+- **Observed:** 2026-12-11, New DocType designer. Field definitions, cross-field validation, numbering, list columns, custom local actions, declarative layout, form sections, conditional fields, generated form fields, details fields and record operations are presented in a long scrolling flow.
+- **Owner requirement:** Divide the very long designer into several clearly labeled sections instead of presenting all settings as a single continuous list.
+- **Suggested direction (pending review):** Consider tabs or a persistent section-navigation panel, with related settings grouped together, clear current-section indication, and accessible save/validation controls. Preserve unsaved state when moving between sections and make validation errors discoverable.
+- **Acceptance:** A user can locate and edit the desired group of settings directly without scrolling through unrelated configuration; all existing capabilities remain accessible.
+- **Status:** Open — owner requirement recorded; no implementation authorized.
+
+## BETA-007 — Provide an explicit Advanced configuration area
+
+- **Observed:** 2026-12-11, New DocType designer, first-time creation of Product Management / Product.
+- **Owner requirement:** Clearly distinguish basic configuration intended for ordinary users from advanced configuration that requires deeper understanding of tables, relationships and related design concepts. An explicitly labeled Advanced area is essential.
+- **Suggested direction (pending review):** Default to a straightforward basic design flow for naming, fields, common display settings and saving. Place more specialized configuration (for example, complex relationships, child-table design, cross-field rules, conditional behavior, custom actions, declarative layouts and advanced lifecycle settings where appropriate) under clearly labeled Advanced navigation with plain-language explanations. Review other application creation/configuration screens for the same principle. The final classification of features requires owner review; advanced settings must remain available without weakening security or validation.
+- **Acceptance:** A non-technical user can create a simple application without having to understand advanced data-modeling concepts, while experienced designers can explicitly access the full advanced feature set.
+- **Status:** Open — owner requirement recorded; no implementation authorized.
+
 ## Change log
 
 - 2026-12-11: Created register and recorded BETA-001.
 - 2026-12-11: Recorded owner feedback BETA-002 on unfocused input visibility.
 - 2026-12-11: Recorded BETA-003 (limited icon selection) and BETA-004 (automatic and manual configurable IDs throughout Ventio).
+- 2026-12-11: Recorded BETA-005 (desktop width), BETA-006 (section-based designer navigation) and BETA-007 (explicit Advanced configuration).
