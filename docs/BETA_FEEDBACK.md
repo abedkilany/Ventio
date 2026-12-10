@@ -21,6 +21,7 @@ This register collects observations during actual use. Record feedback before ma
 | BETA-007 | Application designer | UX / progressive disclosure | Open |
 | BETA-008 | DocType designer — draft field ID rename | Functional bug / save blocker | Open |
 | BETA-009 | Saved DocType editing | UX / misleading action label | Open |
+| BETA-010 | Application and record previews | UX / technical clutter | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -106,6 +107,16 @@ This register collects observations during actual use. Record feedback before ma
 - **Related:** BETA-001 terminology; BETA-006 section organization; BETA-007 Advanced configuration.
 - **Status:** Open — owner-confirmed usability observation; no implementation authorized.
 
+## BETA-010 — Make application preview user-facing rather than technical
+
+- **Observed:** 2026-12-11, Product Management, Preview application and generated Product list preview.
+- **Owner feedback:** Ordinary users are not interested in internal technical information during application preview.
+- **Current UI:** The application preview initially displays Metadata preview, Platform API, Dependency preview and Migration preview before the user reaches the generated application page. The Product preview also emphasizes metadata and generated-view terminology.
+- **Required direction:** Present the actual application experience directly, with a concise, plain-language preview-mode notice explaining that changes cannot be saved. Move technical compatibility, dependency and migration diagnostics into a clearly accessible Advanced / Technical details area. Keep actionable errors, blocking compatibility problems and relevant warnings prominent; do not suppress validation or safeguards.
+- **Acceptance:** A user selecting Preview application can immediately understand and navigate the intended end-user screens without needing to interpret technical metadata, while advanced designers can still inspect diagnostics.
+- **Related:** BETA-001, BETA-007.
+- **Status:** Open — owner-confirmed UX feedback; no implementation authorized.
+
 ## Change log
 
 - 2026-12-11: Created register and recorded BETA-001.
@@ -114,3 +125,4 @@ This register collects observations during actual use. Record feedback before ma
 - 2026-12-11: Recorded BETA-005 (desktop width), BETA-006 (section-based designer navigation) and BETA-007 (explicit Advanced configuration).
 - 2026-12-11: Recorded BETA-008, draft field rename leaves stale references and blocks DocType save.
 - 2026-12-11: Recorded successful BETA-008 workaround and BETA-009 misleading Edit schema label.
+- 2026-12-11: Recorded BETA-010, user-facing preview without unnecessary technical clutter.
