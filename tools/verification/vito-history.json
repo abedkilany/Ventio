@@ -7,652 +7,1662 @@
   "files": {
     "test/administration/account_gate_test.dart": {
       "cases": 1,
-      "seconds": 2.113,
+      "seconds": 1.708,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 1
     },
     "test/administration/account_sign_in_test.dart": {
       "cases": 4,
-      "seconds": 12.938,
+      "seconds": 13.897,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 4
     },
     "test/administration/durable_logout_integration_test.dart": {
       "cases": 7,
-      "seconds": 2.129,
+      "seconds": 2.171,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 7
     },
     "test/administration/durable_logout_storage_test.dart": {
       "cases": 5,
-      "seconds": 0.04,
+      "seconds": 0.065,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 5
     },
     "test/administration/maintenance_request_page_test.dart": {
       "cases": 1,
-      "seconds": 1.494,
+      "seconds": 1.986,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 1
     },
     "test/administration/role_administration_page_test.dart": {
       "cases": 1,
-      "seconds": 1.529,
+      "seconds": 1.997,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 1
     },
     "test/administration/session_race_test.dart": {
       "cases": 13,
-      "seconds": 35.167,
+      "seconds": 37.984,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 13
     },
     "test/application_builder/builder_import_compatibility_test.dart": {
       "cases": 2,
-      "seconds": 0.013,
+      "seconds": 0.022,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 2
     },
     "test/application_builder/extension_studio_test.dart": {
       "cases": 47,
-      "seconds": 71.35,
+      "seconds": 76.695,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 47
     },
     "test/application_builder/stage022_version_history_test.dart": {
       "cases": 1,
-      "seconds": 1.559,
+      "seconds": 2.076,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 1
     },
     "test/application_builder/stage023_dependency_package_preview_test.dart": {
       "cases": 2,
-      "seconds": 3.452,
+      "seconds": 7.012,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 2
     },
     "test/application_builder/stage025_application_installation_ui_test.dart": {
       "cases": 1,
-      "seconds": 4.164,
+      "seconds": 2.34,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 1
     },
     "test/application_builder/stage026_application_preview_test.dart": {
       "cases": 2,
-      "seconds": 3.267,
+      "seconds": 2.771,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 2
     },
     "test/application_builder/stage044_local_report_availability_boundary_test.dart": {
       "cases": 3,
-      "seconds": 27.782,
+      "seconds": 31.441,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 3
     },
     "test/application_builder/stage044_local_report_dialog_test.dart": {
       "cases": 3,
-      "seconds": 52.45,
+      "seconds": 38.387,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 3
     },
     "test/application_builder/stage045_sensitive_classification_builder_test.dart": {
       "cases": 2,
-      "seconds": 2.052,
+      "seconds": 3.263,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 2
     },
     "test/application_builder/stage048_navigation_uninstall_lifecycle_test.dart": {
       "cases": 1,
-      "seconds": 8.939,
+      "seconds": 8.004,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 1
     },
     "test/application_builder/stage051_form_sections_test.dart": {
       "cases": 6,
-      "seconds": 18.626,
+      "seconds": 22.22,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 6
     },
     "test/application_builder/stage054_conditional_visibility_builder_test.dart": {
       "cases": 2,
-      "seconds": 3.638,
+      "seconds": 5.923,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 2
     },
     "test/application_builder/stage055_custom_actions_builder_test.dart": {
       "cases": 4,
-      "seconds": 3.707,
+      "seconds": 3.83,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 4
     },
+    "test/application_builder/stage056_page_builder_test.dart": {
+      "cases": 2,
+      "seconds": 3.851,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 2
+    },
+    "test/application_builder/stage057_drag_drop_builder_test.dart": {
+      "cases": 9,
+      "seconds": 11.724,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 9
+    },
+    "test/application_builder/stage058_custom_interface_builder_test.dart": {
+      "cases": 1,
+      "seconds": 3.807,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 1
+    },
+    "test/application_builder/stage071_business_rule_route_test.dart": {
+      "cases": 6,
+      "seconds": 64.039,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 6
+    },
+    "test/application_builder/stage071_business_rule_run_page_test.dart": {
+      "cases": 4,
+      "seconds": 48.5,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 4
+    },
+    "test/application_builder/stage072_condition_action_graph_editor_test.dart": {
+      "cases": 9,
+      "seconds": 16.355,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 9
+    },
+    "test/application_builder/stage074_data_mapping_editor_test.dart": {
+      "cases": 8,
+      "seconds": 7.178,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 8
+    },
+    "test/application_builder/stage075_lifecycle_recovery_action_test.dart": {
+      "cases": 2,
+      "seconds": 19.853,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 2
+    },
+    "test/application_builder/stage083_report_detail_preview_test.dart": {
+      "cases": 8,
+      "seconds": 60.496,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 8
+    },
+    "test/application_builder/stage084_report_builder_test.dart": {
+      "cases": 12,
+      "seconds": 16.247,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 12
+    },
+    "test/application_builder/stage090_print_layout_editor_test.dart": {
+      "cases": 12,
+      "seconds": 4.57,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 12
+    },
     "test/application_manager/extension_store_test.dart": {
-      "cases": 58,
-      "seconds": 30.475,
-      "timed": 58
+      "cases": 59,
+      "seconds": 70.294,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 59
     },
     "test/application_manager/host_extension_packages_test.dart": {
       "cases": 14,
-      "seconds": 0.253,
+      "seconds": 0.325,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 14
     },
     "test/application_manager/host_extension_review_page_test.dart": {
       "cases": 3,
-      "seconds": 1.123,
+      "seconds": 1.117,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 3
     },
     "test/application_manager/s010_s014_schema_migration_test.dart": {
       "cases": 6,
-      "seconds": 59.909,
+      "seconds": 72.217,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 6
     },
     "test/application_manager/stage009_constraints_test.dart": {
       "cases": 7,
-      "seconds": 7.692,
+      "seconds": 9.369,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 7
     },
     "test/application_manager/stage010_relationships_test.dart": {
       "cases": 17,
-      "seconds": 13.166,
+      "seconds": 14.295,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 17
     },
     "test/application_manager/stage011_child_tables_test.dart": {
       "cases": 7,
-      "seconds": 58.307,
+      "seconds": 42.078,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 7
     },
     "test/application_manager/stage012_hierarchy_test.dart": {
       "cases": 8,
-      "seconds": 52.261,
+      "seconds": 38.344,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 8
     },
     "test/application_manager/stage013_calculations_test.dart": {
       "cases": 8,
-      "seconds": 69.579,
+      "seconds": 77.652,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 8
     },
     "test/application_manager/stage014_numbering_test.dart": {
       "cases": 18,
-      "seconds": 127.045,
+      "seconds": 120.534,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 18
     },
     "test/application_manager/stage021_application_creation_test.dart": {
       "cases": 3,
-      "seconds": 0.522,
+      "seconds": 0.905,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 3
     },
     "test/application_manager/stage022_application_versions_test.dart": {
       "cases": 5,
-      "seconds": 1.759,
+      "seconds": 2.149,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 5
     },
     "test/application_manager/stage023_extension_dependencies_test.dart": {
       "cases": 3,
-      "seconds": 2.04,
+      "seconds": 1.331,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 3
     },
     "test/application_manager/stage024_version_compatibility_test.dart": {
       "cases": 3,
-      "seconds": 1.556,
+      "seconds": 0.5,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 3
     },
     "test/application_manager/stage025_application_installation_test.dart": {
       "cases": 5,
-      "seconds": 1.628,
+      "seconds": 2.185,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 5
     },
     "test/application_manager/stage028_application_updates_test.dart": {
       "cases": 5,
-      "seconds": 1.443,
+      "seconds": 2.347,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 5
     },
     "test/application_manager/stage029_update_rollback_test.dart": {
       "cases": 5,
-      "seconds": 2.983,
+      "seconds": 2.909,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 5
     },
     "test/application_manager/stage030_removal_data_protection_test.dart": {
       "cases": 5,
-      "seconds": 35.352,
+      "seconds": 33.417,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 5
     },
     "test/application_manager/stage031_application_removal_test.dart": {
       "cases": 2,
-      "seconds": 16.594,
+      "seconds": 16.136,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 2
     },
     "test/application_manager/stage032_customization_package_test.dart": {
       "cases": 3,
-      "seconds": 1.078,
+      "seconds": 0.712,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 3
     },
     "test/application_manager/stage033_customization_inheritance_test.dart": {
       "cases": 4,
-      "seconds": 1.717,
+      "seconds": 1.169,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 4
     },
     "test/application_manager/stage034_shared_operations_test.dart": {
       "cases": 10,
-      "seconds": 139.151,
+      "seconds": 118.218,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 10
     },
     "test/application_manager/stage035_application_templates_test.dart": {
       "cases": 4,
-      "seconds": 2.165,
+      "seconds": 0.967,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 4
     },
     "test/application_manager/stage036_application_cloning_test.dart": {
       "cases": 6,
-      "seconds": 3.12,
+      "seconds": 3.298,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 6
     },
     "test/application_manager/stage047_record_revision_history_test.dart": {
       "cases": 7,
-      "seconds": 105.565,
+      "seconds": 96.615,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 7
     },
     "test/application_manager/stage048_navigation_metadata_test.dart": {
       "cases": 5,
-      "seconds": 56.064,
+      "seconds": 63.665,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 5
     },
     "test/application_manager/stage049_record_pagination_test.dart": {
       "cases": 2,
-      "seconds": 28.239,
+      "seconds": 27.417,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 2
     },
     "test/application_manager/stage050_grid_preferences_test.dart": {
       "cases": 3,
-      "seconds": 90.024,
+      "seconds": 100.457,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 3
     },
     "test/application_manager/stage054_conditional_visibility_test.dart": {
       "cases": 6,
-      "seconds": 13.984,
+      "seconds": 16.516,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 6
+    },
+    "test/application_manager/stage082_local_currency_store_test.dart": {
+      "cases": 1,
+      "seconds": 9.209,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 1
+    },
+    "test/application_manager/stage091_print_template_state_test.dart": {
+      "cases": 4,
+      "seconds": 0.024,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 4
+    },
+    "test/application_manager/stage093_scheduled_report_effect_test.dart": {
+      "cases": 23,
+      "seconds": 200.057,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 23
     },
     "test/application_runtime/dynamic_record_form_page_test.dart": {
       "cases": 4,
-      "seconds": 2.054,
+      "seconds": 2.723,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 4
     },
     "test/application_runtime/dynamic_record_grid_page_test.dart": {
       "cases": 5,
-      "seconds": 105.458,
+      "seconds": 72.766,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 5
     },
     "test/application_runtime/dynamic_record_revision_history_page_test.dart": {
       "cases": 1,
-      "seconds": 10.215,
+      "seconds": 11.151,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 1
     },
     "test/application_runtime/host_backed_extension_flow_test.dart": {
       "cases": 1,
       "seconds": 0.001,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 1
     },
     "test/application_runtime/print_format_renderer_test.dart": {
       "cases": 3,
-      "seconds": 0.299,
+      "seconds": 0.229,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 3
+    },
+    "test/application_runtime/s074_dynamic_record_form_mapping_action_test.dart": {
+      "cases": 9,
+      "seconds": 73.494,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 9
     },
     "test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart": {
       "cases": 5,
-      "seconds": 63.51,
+      "seconds": 43.27,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 5
     },
     "test/application_runtime/stage049_dynamic_record_list_page_test.dart": {
       "cases": 2,
-      "seconds": 18.636,
+      "seconds": 13.959,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 2
     },
     "test/application_runtime/stage053_sorting_grouping_grid_test.dart": {
       "cases": 2,
-      "seconds": 14.722,
+      "seconds": 16.332,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 2
     },
     "test/application_runtime/stage054_conditional_visibility_page_test.dart": {
       "cases": 6,
-      "seconds": 49.894,
+      "seconds": 45.7,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 6
     },
     "test/application_runtime/stage055_custom_actions_runtime_test.dart": {
       "cases": 7,
-      "seconds": 12.518,
+      "seconds": 12.533,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 7
+    },
+    "test/application_runtime/stage056_page_runtime_test.dart": {
+      "cases": 2,
+      "seconds": 17.769,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 2
+    },
+    "test/application_runtime/stage058_custom_interface_renderer_test.dart": {
+      "cases": 4,
+      "seconds": 44.437,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 4
+    },
+    "test/application_runtime/stage060_global_search_page_test.dart": {
+      "cases": 3,
+      "seconds": 26.278,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 3
+    },
+    "test/application_runtime/stage063_kanban_view_test.dart": {
+      "cases": 4,
+      "seconds": 44.042,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 4
+    },
+    "test/application_runtime/stage064_calendar_view_test.dart": {
+      "cases": 12,
+      "seconds": 46.637,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 12
+    },
+    "test/application_runtime/stage065_gantt_view_test.dart": {
+      "cases": 10,
+      "seconds": 39.26,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 10
+    },
+    "test/application_runtime/stage066_tree_view_test.dart": {
+      "cases": 11,
+      "seconds": 51.472,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 11
+    },
+    "test/application_runtime/stage079_schedule_controls_test.dart": {
+      "cases": 3,
+      "seconds": 1.673,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 3
+    },
+    "test/application_runtime/stage086_report_chart_test.dart": {
+      "cases": 12,
+      "seconds": 0.553,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 12
+    },
+    "test/application_runtime/stage087_report_kpi_test.dart": {
+      "cases": 18,
+      "seconds": 0.668,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 18
+    },
+    "test/application_runtime/stage091_optional_template_state_test.dart": {
+      "cases": 3,
+      "seconds": 0.03,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 3
+    },
+    "test/application_runtime/stage093_report_execution_status_panel_test.dart": {
+      "cases": 2,
+      "seconds": 0.772,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 2
+    },
+    "test/application_runtime/stage093_report_schedule_policy_test.dart": {
+      "cases": 9,
+      "seconds": 0.039,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 9
+    },
+    "test/application_runtime/stage094_analytics_runner_regression_test.dart": {
+      "cases": 12,
+      "seconds": 0.109,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 12
+    },
+    "test/application_runtime/stage094_analytics_runtime_test.dart": {
+      "cases": 4,
+      "seconds": 0.053,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 4
+    },
+    "test/application_runtime/stage095_record_comments_panel_test.dart": {
+      "cases": 8,
+      "seconds": 2.472,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 8
+    },
+    "test/application_runtime/stage096_internal_note_text_test.dart": {
+      "cases": 1,
+      "seconds": 0.314,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 1
+    },
+    "test/application_runtime/stage096_internal_notes_panel_test.dart": {
+      "cases": 1,
+      "seconds": 0.786,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 1
+    },
+    "test/application_runtime/stage097_mention_composer_test.dart": {
+      "cases": 3,
+      "seconds": 1.144,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 3
+    },
+    "test/application_runtime/stage097_mention_edit_panels_test.dart": {
+      "cases": 2,
+      "seconds": 1.353,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 2
+    },
+    "test/application_runtime/stage098_accepted_record_sharing_route_test.dart": {
+      "cases": 2,
+      "seconds": 24.271,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 2
+    },
+    "test/application_runtime/stage098_non_owner_accepted_share_route_test.dart": {
+      "cases": 1,
+      "seconds": 18.96,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 1
+    },
+    "test/application_runtime/stage098_record_sharing_panel_test.dart": {
+      "cases": 3,
+      "seconds": 1.013,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 3
     },
     "test/architecture/app_composition_test.dart": {
       "cases": 4,
-      "seconds": 0.023,
+      "seconds": 0.029,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 4
     },
     "test/architecture/runtime_library_compatibility_test.dart": {
       "cases": 1,
-      "seconds": 0.015,
+      "seconds": 0.014,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 1
     },
     "test/audit/local_audit_record_noop_test.dart": {
       "cases": 1,
-      "seconds": 8.914,
+      "seconds": 9.633,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 1
     },
     "test/audit/local_audit_trail_test.dart": {
       "cases": 8,
-      "seconds": 88.624,
+      "seconds": 93.846,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 8
     },
     "test/database/app_database_test.dart": {
       "cases": 3,
-      "seconds": 0.017,
+      "seconds": 0.018,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 3
     },
     "test/database/local_command_queue_test.dart": {
       "cases": 14,
-      "seconds": 6.278,
+      "seconds": 9.152,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 14
     },
     "test/database/local_transaction_safety_test.dart": {
       "cases": 6,
-      "seconds": 13.559,
+      "seconds": 31.447,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 6
     },
     "test/database/official_inventory_host_sqlite_integration_test.dart": {
       "cases": 1,
-      "seconds": 0.001,
+      "seconds": 0.0,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 1
     },
     "test/database/wave2_workspace_store_test.dart": {
       "cases": 23,
-      "seconds": 3.217,
+      "seconds": 3.642,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 23
     },
     "test/diagnostics/local_diagnostics_test.dart": {
       "cases": 12,
-      "seconds": 9.815,
+      "seconds": 9.63,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 12
     },
     "test/diagnostics/local_operation_diagnostics_test.dart": {
       "cases": 5,
-      "seconds": 7.419,
+      "seconds": 4.892,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 5
+    },
+    "test/events/stage073_local_lifecycle_automation_binding_repository_test.dart": {
+      "cases": 8,
+      "seconds": 1.105,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 8
+    },
+    "test/events/stage073_local_lifecycle_before_commit_test.dart": {
+      "cases": 3,
+      "seconds": 0.264,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 3
+    },
+    "test/events/stage073_local_lifecycle_event_dispatcher_test.dart": {
+      "cases": 5,
+      "seconds": 33.266,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 5
+    },
+    "test/events/stage073_local_lifecycle_event_outbox_test.dart": {
+      "cases": 5,
+      "seconds": 41.835,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 5
+    },
+    "test/events/stage073_local_lifecycle_event_reauthorization_test.dart": {
+      "cases": 4,
+      "seconds": 26.659,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 4
+    },
+    "test/events/stage073_local_lifecycle_event_recovery_test.dart": {
+      "cases": 4,
+      "seconds": 0.035,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 4
     },
     "test/events/stage073_local_lifecycle_event_store_integration_test.dart": {
       "cases": 5,
-      "seconds": 59.013,
-      "source_commit": "99faece9967d75f801f81022f668081ddc1e62c9",
-      "source_run": 48293418822,
+      "seconds": 57.773,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 5
+    },
+    "test/events/stage073_local_lifecycle_event_terminal_test.dart": {
+      "cases": 3,
+      "seconds": 27.734,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 3
+    },
+    "test/events/stage073_local_lifecycle_store_dispatch_test.dart": {
+      "cases": 4,
+      "seconds": 24.312,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 4
+    },
+    "test/events/stage075_local_lifecycle_action_executor_test.dart": {
+      "cases": 7,
+      "seconds": 0.057,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 7
+    },
+    "test/events/stage075_local_lifecycle_binding_replacement_test.dart": {
+      "cases": 1,
+      "seconds": 0.849,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 1
+    },
+    "test/events/stage075_native_execution_safety_test.dart": {
+      "cases": 3,
+      "seconds": 38.019,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 3
+    },
+    "test/final16/b/stage088_dashboard_composition_test.dart": {
+      "cases": 3,
+      "seconds": 1.229,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 3
+    },
+    "test/final16/b/stage088_dashboard_editor_test.dart": {
+      "cases": 5,
+      "seconds": 1.357,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 5
+    },
+    "test/final16/b/stage088_dashboard_layout_test.dart": {
+      "cases": 4,
+      "seconds": 0.034,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 4
+    },
+    "test/final16/b/stage088_dashboard_page_test.dart": {
+      "cases": 1,
+      "seconds": 0.015,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 1
+    },
+    "test/final16/b/stage088_dashboard_store_integration_test.dart": {
+      "cases": 1,
+      "seconds": 9.304,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 1
+    },
+    "test/final16/c/stage092_host_print_context_source_test.dart": {
+      "cases": 1,
+      "seconds": 0.029,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 1
+    },
+    "test/final16/c/stage092_local_print_authorization_test.dart": {
+      "cases": 5,
+      "seconds": 42.648,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 5
+    },
+    "test/final16/c/stage092_print_renderer_bounds_test.dart": {
+      "cases": 6,
+      "seconds": 0.693,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 6
     },
     "test/host/client_credential_reissue_test.dart": {
       "cases": 5,
-      "seconds": 0.207,
+      "seconds": 0.269,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 5
     },
     "test/host/host_credentials_test.dart": {
       "cases": 9,
-      "seconds": 0.059,
+      "seconds": 0.093,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 9
     },
     "test/host/host_device_management_test.dart": {
       "cases": 15,
-      "seconds": 1.983,
+      "seconds": 1.767,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 15
     },
     "test/host/host_diagnostics_test.dart": {
       "cases": 10,
-      "seconds": 1.774,
+      "seconds": 2.5,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 10
     },
     "test/host/host_organization_initializer_test.dart": {
       "cases": 5,
-      "seconds": 0.033,
+      "seconds": 0.052,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 5
     },
     "test/host/host_readiness_test.dart": {
       "cases": 8,
-      "seconds": 1.061,
+      "seconds": 1.445,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 8
     },
     "test/host/host_settings_page_test.dart": {
       "cases": 4,
-      "seconds": 1.272,
+      "seconds": 1.672,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 4
     },
     "test/host/host_setup_draft_test.dart": {
       "cases": 2,
-      "seconds": 0.648,
+      "seconds": 0.544,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 2
     },
     "test/host/host_setup_migration_test.dart": {
       "cases": 1,
-      "seconds": 0.602,
+      "seconds": 0.51,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 1
     },
     "test/host/host_setup_test.dart": {
       "cases": 29,
-      "seconds": 3.182,
+      "seconds": 4.521,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 29
     },
     "test/host/host_setup_windows_status_test.dart": {
       "cases": 1,
-      "seconds": 0.034,
+      "seconds": 0.031,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 1
     },
     "test/host/host_tls_probe_test.dart": {
       "cases": 1,
-      "seconds": 1.973,
+      "seconds": 2.094,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 1
     },
     "test/host/host_transport_test.dart": {
       "cases": 6,
-      "seconds": 0.126,
+      "seconds": 0.117,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 6
     },
     "test/host/host_user_management_test.dart": {
       "cases": 17,
-      "seconds": 2.769,
+      "seconds": 2.737,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 17
     },
     "test/identity/local_authentication_session_test.dart": {
-      "cases": 11,
-      "seconds": 61.856,
-      "timed": 11
+      "cases": 12,
+      "seconds": 64.21,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 12
     },
     "test/identity/local_operation_boundary_test.dart": {
       "cases": 10,
-      "seconds": 144.317,
+      "seconds": 152.441,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 10
     },
     "test/identity/local_password_protection_test.dart": {
       "cases": 6,
-      "seconds": 124.016,
+      "seconds": 147.026,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 6
     },
     "test/identity/local_role_administration_test.dart": {
       "cases": 7,
-      "seconds": 67.085,
+      "seconds": 76.764,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 7
     },
     "test/identity/local_user_administration_test.dart": {
       "cases": 5,
-      "seconds": 43.905,
+      "seconds": 55.284,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 5
     },
+    "test/jobs/stage078_local_job_queue_test.dart": {
+      "cases": 7,
+      "seconds": 3.138,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 7
+    },
+    "test/jobs/stage079_local_schedule_test.dart": {
+      "cases": 15,
+      "seconds": 4.189,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 15
+    },
+    "test/notifications/stage081_local_notification_repository_test.dart": {
+      "cases": 9,
+      "seconds": 0.249,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 9
+    },
+    "test/notifications/stage081_notification_store_integration_test.dart": {
+      "cases": 1,
+      "seconds": 13.361,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 1
+    },
     "test/platform/app_localization_test.dart": {
-      "cases": 2,
-      "seconds": 0.431,
-      "timed": 2
+      "cases": 3,
+      "seconds": 0.568,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 3
+    },
+    "test/platform/appearance/stage061_appearance_theme_test.dart": {
+      "cases": 4,
+      "seconds": 1.313,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 4
+    },
+    "test/platform/appearance/stage062_theme_mode_test.dart": {
+      "cases": 3,
+      "seconds": 1.915,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 3
     },
     "test/platform/attachments/local_attachment_store_test.dart": {
       "cases": 16,
-      "seconds": 4.313,
+      "seconds": 2.664,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 16
     },
     "test/platform/attachments/local_record_attachment_service_test.dart": {
       "cases": 7,
-      "seconds": 47.745,
+      "seconds": 53.096,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 7
     },
     "test/platform/backup/local_workspace_backup_service_test.dart": {
       "cases": 4,
-      "seconds": 24.418,
+      "seconds": 17.808,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 4
     },
     "test/platform/backup/local_workspace_restore_service_test.dart": {
       "cases": 7,
-      "seconds": 65.852,
+      "seconds": 72.259,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 7
     },
     "test/platform/first_run_setup_page_test.dart": {
       "cases": 3,
-      "seconds": 0.889,
+      "seconds": 0.74,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 3
+    },
+    "test/platform/local_csv_export_service_test.dart": {
+      "cases": 8,
+      "seconds": 0.242,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 8
     },
     "test/platform/onboarding/local_workspace_gate_page_test.dart": {
       "cases": 1,
-      "seconds": 15.34,
+      "seconds": 16.426,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 1
     },
     "test/platform/stage048_navigation_customization_test.dart": {
       "cases": 6,
-      "seconds": 81.204,
+      "seconds": 94.794,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 6
     },
     "test/platform/stage048_navigation_lifecycle_test.dart": {
       "cases": 2,
-      "seconds": 19.888,
+      "seconds": 16.803,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 2
     },
     "test/platform/stage048_navigation_revocation_test.dart": {
       "cases": 1,
-      "seconds": 22.335,
+      "seconds": 21.132,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 1
     },
     "test/platform/stage048_navigation_target_security_test.dart": {
       "cases": 2,
-      "seconds": 20.81,
+      "seconds": 15.559,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 2
+    },
+    "test/platform/stage060_global_search_service_test.dart": {
+      "cases": 5,
+      "seconds": 50.661,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 5
+    },
+    "test/platform/stage073_local_application_service_recovery_test.dart": {
+      "cases": 3,
+      "seconds": 0.034,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 3
+    },
+    "test/platform/stage074_local_application_service_mapping_test.dart": {
+      "cases": 5,
+      "seconds": 0.055,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 5
+    },
+    "test/platform/stage089_report_csv_export_service_test.dart": {
+      "cases": 30,
+      "seconds": 0.515,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 30
+    },
+    "test/platform/stage092_pdf_file_service_test.dart": {
+      "cases": 13,
+      "seconds": 0.186,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 13
+    },
+    "test/platform/stage092_report_pdf_export_test.dart": {
+      "cases": 9,
+      "seconds": 0.827,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 9
     },
     "test/platform/standalone_foundation_test.dart": {
       "cases": 7,
-      "seconds": 41.173,
+      "seconds": 46.546,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 7
+    },
+    "test/platform/system_settings/stage061_appearance_settings_test.dart": {
+      "cases": 4,
+      "seconds": 1.705,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 4
     },
     "test/platform/system_settings/system_settings_test.dart": {
       "cases": 7,
-      "seconds": 1.544,
+      "seconds": 2.248,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 7
     },
     "test/platform/unified_workspace_shell_test.dart": {
       "cases": 8,
-      "seconds": 2.572,
+      "seconds": 3.034,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 8
     },
     "test/platform/workspaces/metadata_customization_editor_test.dart": {
       "cases": 2,
-      "seconds": 1.321,
+      "seconds": 1.276,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 2
     },
     "test/platform/workspaces/stage027_sandbox_test.dart": {
       "cases": 6,
-      "seconds": 79.312,
+      "seconds": 89.109,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 6
+    },
+    "test/platform/workspaces/stage059_workspace_builder_test.dart": {
+      "cases": 6,
+      "seconds": 43.306,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 6
+    },
+    "test/records/local_record_field_metadata_cache_test.dart": {
+      "cases": 3,
+      "seconds": 0.071,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 3
     },
     "test/records/local_record_permissions_test.dart": {
       "cases": 12,
-      "seconds": 248.908,
+      "seconds": 133.687,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 12
+    },
+    "test/records/s101_query_global_search_benchmark_test.dart": {
+      "cases": 1,
+      "seconds": 49.508,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 1
     },
     "test/records/stage052_search_filters_test.dart": {
       "cases": 9,
-      "seconds": 131.158,
+      "seconds": 122.974,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 9
     },
     "test/records/stage053_sorting_grouping_test.dart": {
       "cases": 12,
-      "seconds": 108.641,
-      "source_commit": "3c45eab35d11a64e18ecd62529e93852322ab0cc",
-      "source_run": 48594965723,
+      "seconds": 172.024,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 12
+    },
+    "test/records/stage067_bulk_record_update_test.dart": {
+      "cases": 10,
+      "seconds": 105.421,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 10
+    },
+    "test/records/stage068_local_csv_import_test.dart": {
+      "cases": 4,
+      "seconds": 36.194,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 4
+    },
+    "test/records/stage070_document_lifecycle_test.dart": {
+      "cases": 9,
+      "seconds": 67.783,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 9
+    },
+    "test/records/stage071_business_rule_execution_test.dart": {
+      "cases": 15,
+      "seconds": 120.933,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 15
+    },
+    "test/records/stage071_business_rule_interpreter_test.dart": {
+      "cases": 9,
+      "seconds": 0.084,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 9
+    },
+    "test/records/stage072_local_record_transaction_action_test.dart": {
+      "cases": 11,
+      "seconds": 175.164,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 11
+    },
+    "test/records/stage072_native_execution_test.dart": {
+      "cases": 13,
+      "seconds": 155.812,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 13
+    },
+    "test/records/stage074_local_data_mapping_executor_test.dart": {
+      "cases": 5,
+      "seconds": 0.863,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 5
+    },
+    "test/records/stage074_local_data_mapping_live_source_refresh_test.dart": {
+      "cases": 6,
+      "seconds": 1.136,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 6
+    },
+    "test/records/stage074_local_data_mapping_record_integration_test.dart": {
+      "cases": 15,
+      "seconds": 90.541,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 15
+    },
+    "test/records/stage074_local_data_mapping_reference_binding_repository_test.dart": {
+      "cases": 10,
+      "seconds": 126.244,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 10
+    },
+    "test/records/stage075_automatic_binding_activation_test.dart": {
+      "cases": 4,
+      "seconds": 32.22,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 4
+    },
+    "test/records/stage082_local_multiple_currency_service_test.dart": {
+      "cases": 4,
+      "seconds": 0.148,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 4
+    },
+    "test/records/stage083_local_aggregate_metadata_integration_test.dart": {
+      "cases": 2,
+      "seconds": 13.294,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 2
+    },
+    "test/records/stage083_local_data_aggregation_service_test.dart": {
+      "cases": 9,
+      "seconds": 0.086,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 9
+    },
+    "test/records/stage085_cross_module_report_runtime_test.dart": {
+      "cases": 3,
+      "seconds": 27.235,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 3
+    },
+    "test/records/stage085_custom_report_runtime_test.dart": {
+      "cases": 2,
+      "seconds": 8.424,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 2
+    },
+    "test/records/stage095_record_comments_store_integration_test.dart": {
+      "cases": 5,
+      "seconds": 98.369,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 5
+    },
+    "test/records/stage095_record_comments_test.dart": {
+      "cases": 10,
+      "seconds": 1.992,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 10
+    },
+    "test/records/stage096_internal_note_repository_test.dart": {
+      "cases": 5,
+      "seconds": 1.279,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 5
+    },
+    "test/records/stage096_internal_note_store_integration_test.dart": {
+      "cases": 4,
+      "seconds": 102.526,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 4
+    },
+    "test/records/stage097_mention_bounds_test.dart": {
+      "cases": 4,
+      "seconds": 0.031,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 4
+    },
+    "test/records/stage097_mention_history_migration_test.dart": {
+      "cases": 2,
+      "seconds": 0.306,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 2
+    },
+    "test/records/stage097_user_mentions_test.dart": {
+      "cases": 8,
+      "seconds": 0.121,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 8
+    },
+    "test/records/stage098_local_record_sharing_test.dart": {
+      "cases": 7,
+      "seconds": 2.063,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 7
+    },
+    "test/records/stage098_share_audit_schema_migration_test.dart": {
+      "cases": 1,
+      "seconds": 0.088,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 1
+    },
+    "test/records/stage098_sharing_authorization_integration_test.dart": {
+      "cases": 8,
+      "seconds": 145.655,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 8
+    },
+    "test/records/stage101_installed_report_profile_test.dart": {
+      "cases": 1,
+      "seconds": 14.895,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 1
+    },
+    "test/records/stage101_permission_memory_profile_test.dart": {
+      "cases": 1,
+      "seconds": 63.193,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 1
     },
     "test/security/stage043_field_permissions_test.dart": {
       "cases": 8,
-      "seconds": 155.869,
+      "seconds": 52.243,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 8
     },
     "test/security/stage044_direct_navigation_permissions_test.dart": {
       "cases": 9,
-      "seconds": 100.536,
+      "seconds": 122.143,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 9
     },
     "test/security/stage044_local_report_999_boundary_test.dart": {
       "cases": 1,
-      "seconds": 23.902,
+      "seconds": 21.824,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 1
     },
     "test/security/stage044_local_report_bound_authorization_test.dart": {
       "cases": 2,
-      "seconds": 55.254,
+      "seconds": 29.015,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 2
     },
     "test/security/stage044_local_report_edge_cases_test.dart": {
       "cases": 3,
-      "seconds": 53.599,
+      "seconds": 36.511,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 3
     },
     "test/security/stage044_local_report_filter_edge_test.dart": {
       "cases": 1,
-      "seconds": 8.609,
+      "seconds": 8.444,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 1
     },
     "test/security/stage044_local_report_permissions_test.dart": {
       "cases": 7,
-      "seconds": 116.268,
+      "seconds": 128.362,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 7
     },
     "test/security/stage044_local_report_projection_test.dart": {
       "cases": 3,
-      "seconds": 62.189,
+      "seconds": 65.996,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 3
     },
     "test/security/stage044_navigation_report_role_matrix_test.dart": {
       "cases": 4,
-      "seconds": 82.189,
+      "seconds": 91.287,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 4
     },
     "test/security/stage045_local_clipboard_boundary_test.dart": {
       "cases": 1,
-      "seconds": 18.468,
+      "seconds": 13.509,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 1
     },
     "test/security/stage045_local_report_result_sensitivity_test.dart": {
       "cases": 1,
-      "seconds": 23.775,
+      "seconds": 17.61,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 1
     },
     "test/security/stage045_log01_observe_redaction_test.dart": {
       "cases": 1,
-      "seconds": 16.592,
+      "seconds": 13.439,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 1
     },
     "test/security/stage045_revocation_ui_boundary_test.dart": {
       "cases": 1,
-      "seconds": 18.214,
+      "seconds": 14.14,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 1
     },
     "test/security/stage045_secret_restore_boundary_test.dart": {
       "cases": 2,
-      "seconds": 39.004,
+      "seconds": 37.291,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 2
     },
     "test/security/stage045_sensitive_copy_boundary_test.dart": {
       "cases": 1,
-      "seconds": 17.251,
+      "seconds": 21.276,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 1
     },
     "test/security/stage045_sensitive_data_protection_test.dart": {
       "cases": 1,
-      "seconds": 17.373,
+      "seconds": 18.467,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 1
     },
     "test/security/stage045_sensitive_display_test.dart": {
       "cases": 2,
-      "seconds": 34.483,
+      "seconds": 25.357,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 2
     },
     "test/security/stage054_condition_authorization_refresh_test.dart": {
       "cases": 22,
-      "seconds": 123.709,
+      "seconds": 99.785,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 22
     },
     "test/synchronization/client_pairing_test.dart": {
       "cases": 8,
-      "seconds": 1.943,
+      "seconds": 3.026,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 8
     },
     "test/synchronization/synchronization_page_test.dart": {
       "cases": 4,
       "seconds": 2.37,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
       "timed": 4
+    },
+    "test/tasks/stage080_local_task_repository_test.dart": {
+      "cases": 12,
+      "seconds": 82.967,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 12
+    },
+    "test/tasks/stage080_local_task_target_access_adapter_test.dart": {
+      "cases": 10,
+      "seconds": 158.538,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 10
+    },
+    "test/workflows/stage076_workflow_builder_test.dart": {
+      "cases": 1,
+      "seconds": 1.737,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 1
+    },
+    "test/workflows/stage076_workflow_runtime_test.dart": {
+      "cases": 6,
+      "seconds": 0.199,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 6
+    },
+    "test/workflows/stage077_workflow_approvals_test.dart": {
+      "cases": 8,
+      "seconds": 0.192,
+      "source_commit": "722c85951ccb6b518b5e23d7c0561b810b252000",
+      "source_run": 48645301662,
+      "timed": 8
     }
   },
   "method": "validated per-file cumulative case seconds; provenance retained",
