@@ -19,6 +19,7 @@ This register collects observations during actual use. Record feedback before ma
 | BETA-005 | DocType designer / desktop layouts | UX / responsive width | Open |
 | BETA-006 | DocType designer | UX / section-based navigation | Open |
 | BETA-007 | Application designer | UX / progressive disclosure | Open |
+| BETA-008 | DocType designer — draft field ID rename | Functional bug / save blocker | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -82,9 +83,22 @@ This register collects observations during actual use. Record feedback before ma
 - **Acceptance:** A non-technical user can create a simple application without having to understand advanced data-modeling concepts, while experienced designers can explicitly access the full advanced feature set.
 - **Status:** Open — owner requirement recorded; no implementation authorized.
 
+## BETA-008 — Draft field ID rename leaves stale references and blocks saving
+
+- **Observed:** 2026-12-11, Product Management / New DocType, Windows Beta 0.1.27.
+- **Reproduction:** Create a new DocType, add a field with ID `sellingprice`, edit its ID to `selling_price` before the first DocType save, then attempt to save the definition. In the observed session Selling Price was required; the generated form field entry appeared disabled and unchecked after the rename.
+- **Actual result:** Save fails with `INVALID_DOCTYPE: ui.formFields must contain known fields`.
+- **Source review:** At tested revision `722c85951ccb6b518b5e23d7c0561b810b252000`, `packages/ventio_native_client/lib/src/application_builder/doctype_builder_page.dart`, lines 360–414, the existing-field branch of `_addField` replaces the field definition and updates custom-field IDs, but does not reconcile the old field name in `_formFields`, `_detailFields`, or `_listColumns`. The save routine serializes form field references from those selections or form sections. This directly explains the reported stale-reference validation error.
+- **Required remedy (pending owner approval):** Make a permitted draft field rename atomic across every affected reference. Audit form/list/detail selections, form sections, conditional rules, cross-field validation, layouts, actions and all other supported references. Preserve selected state and order, reject conflicts, and maintain valid references. Do not weaken schema validation or silently rename persisted fields without a supported migration.
+- **Related UX:** Show actionable validation feedback identifying the invalid field and section rather than only a technical error code.
+- **Acceptance:** Rename a field before first save, retain all selected layouts and valid references, and save successfully. Verify required-field visibility, reference integrity, duplicate-ID rejection and unchanged behavior for persisted schema migrations.
+- **Severity:** Save-blocking functional defect in the observed workflow.
+- **Status:** Open — confirmed by actual use and source review. No implementation or testing authorized during this feedback session.
+
 ## Change log
 
 - 2026-12-11: Created register and recorded BETA-001.
 - 2026-12-11: Recorded owner feedback BETA-002 on unfocused input visibility.
 - 2026-12-11: Recorded BETA-003 (limited icon selection) and BETA-004 (automatic and manual configurable IDs throughout Ventio).
 - 2026-12-11: Recorded BETA-005 (desktop width), BETA-006 (section-based designer navigation) and BETA-007 (explicit Advanced configuration).
+- 2026-12-11: Recorded BETA-008, draft field rename leaves stale references and blocks DocType save.
