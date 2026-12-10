@@ -20,6 +20,7 @@ This register collects observations during actual use. Record feedback before ma
 | BETA-006 | DocType designer | UX / section-based navigation | Open |
 | BETA-007 | Application designer | UX / progressive disclosure | Open |
 | BETA-008 | DocType designer — draft field ID rename | Functional bug / save blocker | Open |
+| BETA-009 | Saved DocType editing | UX / misleading action label | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -92,8 +93,18 @@ This register collects observations during actual use. Record feedback before ma
 - **Required remedy (pending owner approval):** Make a permitted draft field rename atomic across every affected reference. Audit form/list/detail selections, form sections, conditional rules, cross-field validation, layouts, actions and all other supported references. Preserve selected state and order, reject conflicts, and maintain valid references. Do not weaken schema validation or silently rename persisted fields without a supported migration.
 - **Related UX:** Show actionable validation feedback identifying the invalid field and section rather than only a technical error code.
 - **Acceptance:** Rename a field before first save, retain all selected layouts and valid references, and save successfully. Verify required-field visibility, reference integrity, duplicate-ID rejection and unchanged behavior for persisted schema migrations.
+- **Owner verification:** Restoring the original ID `sellingprice` allowed the DocType to save successfully. The owner subsequently located Edit schema and selected Selling Price for display. This confirms the workaround, not a permanent fix.
 - **Severity:** Save-blocking functional defect in the observed workflow.
 - **Status:** Open — confirmed by actual use and source review. No implementation or testing authorized during this feedback session.
+
+## BETA-009 — Make the saved DocType editing action easy to find
+
+- **Observed:** 2026-12-11, Product Management / saved Product DocType.
+- **Owner feedback:** After saving the DocType, the owner wanted to include Selling Price in the display lists but could not find an Edit DocType action. The owner eventually found Edit schema, opened it and selected Selling Price for display. The action label was misleading in this context.
+- **Suggested direction (pending review):** Use a clear action label such as Edit DocType (or Edit record type, consistent with BETA-001). Distinguish ordinary display/form configuration from structural schema changes where appropriate, without weakening schema migration or permission safeguards.
+- **Acceptance:** A user can readily locate the editing action after saving a DocType and change display configuration without needing to understand the term schema.
+- **Related:** BETA-001 terminology; BETA-006 section organization; BETA-007 Advanced configuration.
+- **Status:** Open — owner-confirmed usability observation; no implementation authorized.
 
 ## Change log
 
@@ -102,3 +113,4 @@ This register collects observations during actual use. Record feedback before ma
 - 2026-12-11: Recorded BETA-003 (limited icon selection) and BETA-004 (automatic and manual configurable IDs throughout Ventio).
 - 2026-12-11: Recorded BETA-005 (desktop width), BETA-006 (section-based designer navigation) and BETA-007 (explicit Advanced configuration).
 - 2026-12-11: Recorded BETA-008, draft field rename leaves stale references and blocks DocType save.
+- 2026-12-11: Recorded successful BETA-008 workaround and BETA-009 misleading Edit schema label.
