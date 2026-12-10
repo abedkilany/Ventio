@@ -3,11 +3,14 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common/sqflite_logger.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/events/local_lifecycle_event_outbox_repository.dart';
 import 'package:ventio_native_client/src/records/local_condition_action_repository.dart';
+
+import '../support/local_field_policy_fixture.dart';
 
 const _module = 'com.example.s075_safety';
 const _owner = 's075_safety_owner';
@@ -229,11 +232,11 @@ class _Fixture {
   final LocalExtensionStore store;
 }
 
-Future<_Fixture> _openFixture() async {
+Future<_Fixture> _openFixture({DatabaseFactory? factory}) async {
   final directory = await Directory.systemTemp.createTemp('s075_execution_');
   final path = '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
   final store = await LocalExtensionStore.open(
-    factory: databaseFactoryFfiNoIsolate,
+    factory: factory ?? databaseFactoryFfiNoIsolate,
     path: path,
     enforceLocalIdentity: true,
     singleInstance: false,
@@ -490,15 +493,22 @@ void main() {
   test(
     'S075-NATIVE15 later field denial rolls back earlier automatic effects and records a terminal delivery failure',
     () async {
-      final fixture = await _openFixture();
+      final recordUpdates = <SqfliteLoggerSqlEvent<int>>[];
+      final factory = SqfliteDatabaseFactoryLogger(
+        databaseFactoryFfiNoIsolate,
+        options: SqfliteLoggerOptions(
+          log: (event) {
+            if (event is SqfliteLoggerSqlEvent<int> &&
+                event.type == SqliteSqlCommandType.update &&
+                event.sql.startsWith('UPDATE local_extension_records SET ') &&
+                event.result == 1) {
+              recordUpdates.add(event);
+            }
+          },
+        ),
+      );
+      final fixture = await _openFixture(factory: factory);
       try {
-        final asset = await fixture.store.createRecord(
-          moduleId: _module,
-          docTypeName: 'Asset',
-          scope: _scope,
-          recordId: 's075-partial-rollback',
-          values: {'amount': 1, 'locked': 1, 'active': false},
-        );
         await fixture.store.activateLocalConditionActionGraph(
           request: LocalConditionActionActivationRequest(
             moduleId: _module,
@@ -511,6 +521,7 @@ void main() {
                 id: 's075_partial_failure_action',
                 trigger: 's075_partial_failure_trigger',
                 graphId: 's075_partial_failure_graph',
+                event: LocalLifecycleEventKind.recordCreated,
               ),
             ],
             automaticActionScope: _scope,
@@ -529,11 +540,9 @@ void main() {
           roleId: role.roleId,
         );
         for (final permission in [
+          'platform.records.create',
           'platform.records.read',
           'platform.records.update',
-          'extension.com_example_s075_safety.asset.read',
-          'extension.com_example_s075_safety.asset.update',
-          'extension.com_example_s075_safety.asset.amount.write',
         ]) {
           await fixture.store.setLocalRolePermission(
             roleId: role.roleId,
@@ -541,12 +550,32 @@ void main() {
             effect: LocalPermissionEffect.allow,
           );
         }
-        await fixture.store.setLocalRolePermission(
-          roleId: role.roleId,
-          permission: 'extension.com_example_s075_safety.asset.locked.write',
-          effect: LocalPermissionEffect.deny,
+        await expectLater(
+          fixture.store.setLocalExtensionRolePermission(
+            roleId: role.roleId,
+            moduleId: _module,
+            docTypeName: 'Asset',
+            operation: 'update',
+            permission: 'extension.com_example_s075_safety.asset.amount.write',
+            effect: LocalPermissionEffect.allow,
+          ),
+          throwsA(
+            isA<ExtensionStoreException>().having(
+              (error) => error.code,
+              'code',
+              'LOCAL_PERMISSION_DENIED',
+            ),
+          ),
         );
-        for (final operation in ['read', 'update']) {
+        await fixture.store.setLocalExtensionRolePermission(
+          roleId: role.roleId,
+          moduleId: _module,
+          docTypeName: 'Asset',
+          operation: 'update',
+          permission: 'extension.com_example_s075_safety.asset.update',
+          effect: LocalPermissionEffect.allow,
+        );
+        for (final operation in ['create', 'read', 'update']) {
           await fixture.store.setLocalRecordPolicy(
             roleId: role.roleId,
             moduleId: _module,
@@ -556,20 +585,38 @@ void main() {
             predicate: const {'op': 'true'},
           );
         }
+        await setFixtureFieldPolicies(
+          path: fixture.path,
+          owner: _owner,
+          password: _password,
+          roleId: role.roleId,
+          moduleId: _module,
+          docTypeName: 'Asset',
+          policies: const [
+            ('amount', 'create', 'ALLOW'),
+            ('locked', 'create', 'ALLOW'),
+            ('active', 'create', 'ALLOW'),
+            ('amount', 'read', 'ALLOW'),
+            ('locked', 'read', 'ALLOW'),
+            ('amount', 'update', 'ALLOW'),
+            ('locked', 'update', 'DENY'),
+          ],
+        );
         fixture.store.signOutLocalOwner();
-        await fixture.store.internalAuthenticateLocalUser(
+        final session = await fixture.store.internalAuthenticateLocalUser(
           username: 's075_partial_denied_member',
           password: 'S075-member-password',
         );
-        await fixture.store.updateRecord(
+        expect(session?.userId, member.userId);
+        final asset = await fixture.store.createRecord(
           moduleId: _module,
           docTypeName: 'Asset',
-          recordId: asset.recordId,
           scope: _scope,
-          expectedRevision: asset.revision,
-          values: {'amount': 2},
+          recordId: 's075-partial-rollback',
+          values: {'amount': 2, 'locked': 1, 'active': false},
         );
 
+        recordUpdates.clear();
         final recovery = await fixture.store.recoverPendingLifecycleEvents(
           maxDeliveries: 2,
         );
@@ -598,8 +645,15 @@ void main() {
           outbox.single['last_error_code'],
           'AUTOMATION_EXECUTION_REJECTED',
         );
+        // Observe the successful SQLite statement even though the delivery
+        // transaction ultimately rolls it back.
+        expect(recordUpdates, hasLength(1));
+        expect(
+          recordUpdates.single.arguments,
+          contains(canonicalJson({'amount': 9, 'locked': 1, 'active': false})),
+        );
         expect(receipts, isEmpty);
-        expect(after?.revision, asset.revision + 1);
+        expect(after?.revision, asset.revision);
         expect(after?.values['amount'], 2);
         expect(after?.values['locked'], 1);
       } finally {

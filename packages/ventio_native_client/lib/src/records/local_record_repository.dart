@@ -3030,15 +3030,33 @@ class LocalRecordRepository
         operation: 'update',
         values: targetRecord.values,
       );
-      await scopedRepository._requireSuppliedFieldRights(
-        transaction,
-        targetDefinition,
-        {for (final field in updateFieldNames) field: null},
-        operation: 'update',
-        moduleId: target.moduleId,
-        docTypeName: target.docTypeName,
-      );
     }
+    Future<void> requireGraphUpdateFields() async {
+      if (updateFieldNames.isNotEmpty) {
+        await scopedRepository._requireSuppliedFieldRights(
+          transaction,
+          targetDefinition,
+          {for (final field in updateFieldNames) field: null},
+          operation: 'update',
+          moduleId: target.moduleId,
+          docTypeName: target.docTypeName,
+        );
+      }
+    }
+
+    final isAfterCommit = phase == LocalLifecycleEventPhase.afterCommit;
+    if (!isAfterCommit) await requireGraphUpdateFields();
+
+    Future<void> recheckBeforeReturning() async {
+      if (isAfterCommit) await requireGraphUpdateFields();
+      if (!identical(session, _identity.authenticatedLocalSession)) {
+        throw const ExtensionStoreException(
+          'LOCAL_SESSION_CHANGED',
+          'The authenticated local session changed during execution.',
+        );
+      }
+    }
+
     final snapshots = <String, Map<String, Object?>>{};
     final selected = <String, Object?>{};
     for (final fieldName in readFields[targetAlias] ?? const <String>{}) {
@@ -3146,6 +3164,7 @@ class LocalRecordRepository
           'The stored lifecycle execution receipt is invalid.',
         );
       }
+      await recheckBeforeReturning();
       return;
     }
 
@@ -3271,6 +3290,10 @@ class LocalRecordRepository
           );
       }
     }
+    // Each executed mutation enforces S043 on its own patch. After-commit
+    // delivery also checks every potential write before publishing a receipt.
+    // Both checks use the delivery transaction, so a denial rolls back effects.
+    await recheckBeforeReturning();
     final succeeded = evaluation.actionNodes.isNotEmpty;
     final report = LocalConditionActionRunReport(
       receiptId: executionIdentity.receiptId,
