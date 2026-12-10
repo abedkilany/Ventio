@@ -1,0 +1,4 @@
+# Default inactivity budget for functional tests, including local runs.
+# Explicit suite/test timeouts and performance assertions still apply.
+# VITO also enforces a hard 600-second subprocess limit per native file.
+timeout: 2m

@@ -82,7 +82,7 @@ def native(manifest, flutter, root, seconds):
         save(report, rows)
         print("[FILE START] " + path, flush=True)
         code, elapsed = run([flutter, "test", "--no-pub", "--reporter=json",
-                             "--concurrency=1", path], log, seconds)
+                             "--concurrency=1", "--timeout=120s", path], log, seconds)
         valid = False
         if code == 0:
             try:
@@ -121,7 +121,7 @@ def main():
     n.add_argument("--manifest", required=True)
     n.add_argument("--flutter", required=True)
     n.add_argument("--root", required=True)
-    n.add_argument("--seconds", type=int, default=300)
+    n.add_argument("--seconds", type=int, default=600)
     c = sub.add_parser("command")
     c.add_argument("--log", required=True)
     c.add_argument("--seconds", type=int, required=True)

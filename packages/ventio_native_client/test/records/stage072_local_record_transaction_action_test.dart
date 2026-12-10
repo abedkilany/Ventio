@@ -231,8 +231,7 @@ WorkflowInstanceReference _reference({
 );
 
 class _Fixture {
-  const _Fixture(this.directory, this.path, this.recordId, this.writerRoleId);
-  final Directory directory;
+  const _Fixture(this.path, this.recordId, this.writerRoleId);
   final String path;
   final String recordId;
   final String writerRoleId;
@@ -244,6 +243,7 @@ class _ActionRepositoryFixture {
     required this.transactions,
     required this.database,
     required this.identity,
+    required this.close,
   });
 
   final LocalRecordRepository repository;
@@ -251,14 +251,12 @@ class _ActionRepositoryFixture {
   final Database database;
   final LocalIdentityRepository identity;
 
-  Future<void> close() async {
-    identity.signOutLocalOwner();
-    await transactions.close();
-  }
+  final Future<void> Function() close;
 }
 
 Future<_Fixture> _prepareFixture() async {
   final directory = await Directory.systemTemp.createTemp('s072_workflow_tx_');
+  addTearDown(() => directory.delete(recursive: true));
   final path = '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
   final store = await LocalExtensionStore.open(
     factory: databaseFactoryFfiNoIsolate,
@@ -267,7 +265,6 @@ Future<_Fixture> _prepareFixture() async {
     singleInstance: false,
     clock: _clock,
   );
-  var prepared = false;
   try {
     await store.createLocalWorkspace(
       workspaceName: 'S072 workflow transaction workspace',
@@ -411,12 +408,10 @@ Future<_Fixture> _prepareFixture() async {
         graph: _conditionGraph(1, includeAction: true),
       ),
     );
-    prepared = true;
-    return _Fixture(directory, path, record.recordId, writerRole.roleId);
+    return _Fixture(path, record.recordId, writerRole.roleId);
   } finally {
     store.signOutLocalOwner();
     await store.close();
-    if (!prepared) await directory.delete(recursive: true);
   }
 }
 
@@ -437,6 +432,12 @@ Future<_ActionRepositoryFixture> _openActionRepository(
     clock: _clock,
     extensionSchema: () => schema,
   );
+  Future<void>? closing;
+  Future<void> close() => closing ??= _closeActionRepository(
+    identity,
+    transactions,
+  );
+  addTearDown(close);
   if (writer) {
     await identity.authenticateLocalOwner(
       username: _username,
@@ -521,7 +522,19 @@ Future<_ActionRepositoryFixture> _openActionRepository(
     transactions: transactions,
     database: database,
     identity: identity,
+    close: close,
   );
+}
+
+Future<void> _closeActionRepository(
+  LocalIdentityRepository identity,
+  LocalStoreTransactionCoordinator transactions,
+) async {
+  try {
+    identity.signOutLocalOwner();
+  } finally {
+    await transactions.close();
+  }
 }
 
 Future<int> _receiptCount(_ActionRepositoryFixture fixture) async {
@@ -585,7 +598,6 @@ void main() {
         expect(await _receiptCount(actionFixture), 1);
       } finally {
         await actionFixture.close();
-        await fixture.directory.delete(recursive: true);
       }
     },
   );
@@ -629,7 +641,6 @@ void main() {
         expect(await _receiptCount(actionFixture), 0);
       } finally {
         await actionFixture.close();
-        await fixture.directory.delete(recursive: true);
       }
     },
   );
@@ -677,7 +688,6 @@ void main() {
         expect(await _receiptCount(actionFixture), 0);
       } finally {
         await actionFixture.close();
-        await fixture.directory.delete(recursive: true);
       }
     },
   );
@@ -724,7 +734,6 @@ void main() {
         expect(await _receiptCount(actionFixture), 1);
       } finally {
         await actionFixture.close();
-        await fixture.directory.delete(recursive: true);
       }
     },
   );
@@ -770,7 +779,6 @@ void main() {
         expect(await _receiptCount(actionFixture), 0);
       } finally {
         await actionFixture.close();
-        await fixture.directory.delete(recursive: true);
       }
     },
   );
@@ -804,7 +812,6 @@ void main() {
         expect(await _receiptCount(actionFixture), 0);
       } finally {
         await actionFixture.close();
-        await fixture.directory.delete(recursive: true);
       }
     },
   );
@@ -846,7 +853,6 @@ void main() {
         expect(await _receiptCount(actionFixture), 0);
       } finally {
         await actionFixture.close();
-        await fixture.directory.delete(recursive: true);
       }
     },
   );
@@ -912,7 +918,6 @@ void main() {
         expect(await _receiptCount(actionFixture), 0);
       } finally {
         await actionFixture.close();
-        await fixture.directory.delete(recursive: true);
       }
     },
   );
@@ -975,7 +980,6 @@ void main() {
         expect(await _receiptCount(actionFixture), 0);
       } finally {
         await actionFixture.close();
-        await fixture.directory.delete(recursive: true);
       }
     },
   );
@@ -1048,7 +1052,6 @@ void main() {
         expect(await _receiptCount(actionFixture), 0);
       } finally {
         await actionFixture.close();
-        await fixture.directory.delete(recursive: true);
       }
     },
   );
@@ -1097,7 +1100,6 @@ void main() {
         expect(await _receiptCount(actionFixture), 0);
       } finally {
         await actionFixture.close();
-        await fixture.directory.delete(recursive: true);
       }
     },
   );

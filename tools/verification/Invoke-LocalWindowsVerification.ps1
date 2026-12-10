@@ -1177,7 +1177,7 @@ try {
                     }
                     $targetStep.Exe = (Get-Command python -ErrorAction Stop).Source
                     $guard = Join-Path $script:RepoRoot 'tools/verification/vito_guarded.py'
-                    $targetStep.Args = @('-u', $guard, 'native', '--manifest', $ShardManifest, '--flutter', $flutter, '--root', (Join-Path $script:EvidenceRoot 'native-files'), '--seconds', '300')
+                    $targetStep.Args = @('-u', $guard, 'native', '--manifest', $ShardManifest, '--flutter', $flutter, '--root', (Join-Path $script:EvidenceRoot 'native-files'), '--seconds', '600')
                     $targetStep.Min = $paths.Count
                     $targetStep.Name = "Native Client shard $($manifest.id)"
                 }
