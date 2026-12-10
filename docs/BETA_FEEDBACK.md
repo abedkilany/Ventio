@@ -23,6 +23,7 @@ This register collects observations during actual use. Record feedback before ma
 | BETA-009 | Saved DocType editing | UX / misleading action label | Open |
 | BETA-010 | Application and record previews | UX / technical clutter | Open |
 | BETA-011 | First application creation and preview | UX / workflow friction and progress clarity | Open |
+| BETA-012 | Application details / activation | UX / primary action discoverability | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -128,6 +129,16 @@ This register collects observations during actual use. Record feedback before ma
 - **Related:** BETA-001, BETA-006, BETA-007, BETA-010.
 - **Status:** Open — owner-confirmed UX feedback; no implementation authorized.
 
+## BETA-012 — Keep application activation and primary actions immediately accessible
+
+- **Observed:** 2026-12-11, Product Management details page, Windows Beta 0.1.27.
+- **Owner feedback:** Finding the activation button required excessive mouse-wheel scrolling. The humorous duration of 1 hour, 25 minutes and 17 seconds is not a measured usability benchmark.
+- **Current UI:** Activate on device is at the bottom of the long details page, inside Device lifecycle, after sections including workflows, print formats and permission keys.
+- **Required direction:** Make the next appropriate primary lifecycle action immediately visible without scrolling, for example through a persistent action bar near the application title. Group secondary and advanced settings separately. Show the current application state clearly, provide direct access to Preview and, once activated, Open application. Keep destructive actions such as Uninstall separate from the primary action and preserve existing confirmation, permission and validation safeguards.
+- **Acceptance:** On opening a draft application's details at supported desktop window sizes, the user can identify and initiate activation without scrolling or searching through unrelated technical settings. Actions reflect the actual application state and do not bypass required checks.
+- **Related:** BETA-006, BETA-007, BETA-010, BETA-011.
+- **Status:** Open — owner-confirmed UX feedback; no implementation authorized.
+
 ## Change log
 
 - 2026-12-11: Created register and recorded BETA-001.
@@ -138,3 +149,4 @@ This register collects observations during actual use. Record feedback before ma
 - 2026-12-11: Recorded successful BETA-008 workaround and BETA-009 misleading Edit schema label.
 - 2026-12-11: Recorded BETA-010, user-facing preview without unnecessary technical clutter.
 - 2026-12-11: Recorded BETA-011, excessive first-application workflow friction and unclear readiness.
+- 2026-12-11: Recorded BETA-012, activation action buried at the bottom of the application details page.
