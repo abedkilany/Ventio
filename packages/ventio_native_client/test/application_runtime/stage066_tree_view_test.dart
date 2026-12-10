@@ -204,7 +204,6 @@ void main() {
       });
       await tester.runAsync(() async {
         await _prepareTreeWorkspace(store);
-        debugPrint('S066 orphan workspace ready');
         await _addTreeRecord(store, id: 'root', title: 'Root');
         await _addTreeRecord(
           store,
@@ -218,7 +217,6 @@ void main() {
           title: 'Leaf',
           parent: 'branch',
         );
-        debugPrint('S066 orphan rows ready');
       });
 
       await _pumpTree(tester, store);
@@ -392,7 +390,6 @@ void main() {
       expect(find.text('missing-parent-secret'), findsNothing);
       expect(find.text('This tree is not available.'), findsNothing);
     },
-    timeout: const Timeout(Duration(minutes: 2)),
   );
 
   testWidgets(

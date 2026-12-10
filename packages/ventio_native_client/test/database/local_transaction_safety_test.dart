@@ -532,7 +532,6 @@ void main() {
       );
       expect(await integrityCheck(database), 'ok');
     },
-    timeout: const Timeout(Duration(minutes: 2)),
   );
 
   test(
