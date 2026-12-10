@@ -28,6 +28,8 @@ This register collects observations during actual use. Record feedback before ma
 | BETA-014 | Applications list / status badges | UX / human-readable status labels | Open |
 | BETA-015 | Desktop sidebar navigation | UX / accidental hover activation | Open |
 | BETA-016 | Generated records grid | UX / desktop grid presentation | Open |
+| BETA-017 | Records grid / inline editing | UX / functional investigation | Open |
+| BETA-018 | Records grid / bulk editing | UX / action discoverability and preview | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -182,6 +184,26 @@ This register collects observations during actual use. Record feedback before ma
 - **Related:** BETA-001, BETA-002, BETA-005, BETA-007, BETA-014.
 - **Status:** Open — owner-confirmed UX feedback; no implementation authorized.
 
+## BETA-017 — Make direct cell editing accessible and predictable
+
+- **Observed:** 2026-12-11, Windows Beta 0.1.27, Product grid.
+- **Owner feedback:** Could not edit the stock quantity directly in the grid; had to select the row and use Bulk edit instead. The quantity subsequently displayed 119 rather than 120.
+- **Investigation:** The accepted source includes inline editing logic in dynamic_record_grid_page.dart. Determine why the owner could not invoke it in this installed application, including input gestures, focus, field eligibility and permission state. Do not assume an implementation defect or permission failure before reproduction.
+- **Required direction:** For eligible writable cells, support an intuitive desktop editing interaction such as double-click or keyboard activation, Enter to commit and Escape to cancel. Provide clear editing affordances and validation/save feedback. Preserve all field and record permissions, validation and revision checks.
+- **Acceptance:** An authorized user can locate and edit an eligible stock quantity cell without selecting the row or invoking bulk editing. Confirm the saved value after refresh; unauthorized cells remain non-editable.
+- **Status:** Open — owner-confirmed usability problem; root cause unverified; no implementation authorized.
+
+## BETA-018 — Simplify bulk editing and show meaningful record previews
+
+- **Observed:** 2026-12-11, Windows Beta 0.1.27, Product grid and Bulk edit dialog.
+- **Owner feedback:** Selecting a row enables a small, difficult-to-notice Bulk edit action at the top. The subsequent field selection, new-value input and preview are difficult to understand.
+- **Visible issues:** Dialog title reads "Bulk edit 1 records"; field selector and input label expose internal field ID barcode; preview exposes a raw record UUID and truncates the proposed value; "Preview: authorized selected records" is technical wording. The screenshot shows a barcode-edit preview, not the completed stock-quantity operation.
+- **Suggested direction (pending owner review):** Provide a conspicuous contextual action bar when rows are selected, with selected count, human-readable field names, clear new-value input, and a preview identifying records by meaningful display values with complete old and proposed values. Use correct singular/plural wording and a clear confirmation stating the affected record count. Preserve authorization filtering, atomicity, validation, concurrency checks and cancellation; do not silently apply changes to unselected records.
+- **Positive observation:** Owner succeeded in changing the quantity from 120 to 119 using the bulk-edit workflow. The subsequent grid screenshot displays 119. Persistence after refresh has not yet been verified.
+- **Acceptance:** A nontechnical employee can understand the selected records, target field, proposed changes and affected count without interpreting internal identifiers or truncated values.
+- **Related:** BETA-001, BETA-002, BETA-014, BETA-016, BETA-017.
+- **Status:** Open — owner-confirmed UX feedback; no implementation authorized.
+
 ## Change log
 
 - 2026-12-11: Created register and recorded BETA-001.
@@ -197,3 +219,4 @@ This register collects observations during actual use. Record feedback before ma
 - 2026-12-11: Recorded BETA-014, raw ACTIVE_LOCAL status label in Applications.
 - 2026-12-11: Recorded BETA-015, accidental sidebar opening on left-edge mouse contact.
 - 2026-12-11: Recorded BETA-016 on generated grid presentation and first successful product record.
+- 2026-12-11: Recorded BETA-017 and BETA-018 on direct cell editing and bulk editing usability; owner observed quantity change from 120 to 119.
