@@ -14,6 +14,8 @@ This register collects observations during actual use. Record feedback before ma
 | --- | --- | --- | --- |
 | BETA-001 | Applications — first-use screen | UX / terminology | Open |
 | BETA-002 | Create application dialog | UX / input visibility | Open |
+| BETA-003 | Navigation icon picker | UX / customization | Open |
+| BETA-004 | All user-defined identifiers | UX / automatic ID generation | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -34,7 +36,27 @@ This register collects observations during actual use. Record feedback before ma
 - **Acceptance:** Before clicking or tabbing into a field, a user can immediately distinguish each editable input area and understand where to enter data.
 - **Status:** Open — owner-confirmed usability observation; no implementation or testing authorized by this entry.
 
+## BETA-003 — Expand the available icon library
+
+- **Observed:** 2026-12-11, New DocType, navigation icon selection.
+- **Owner feedback:** The selection of available icons is extremely limited.
+- **Suggested direction (pending review):** Provide a substantially larger, consistently rendered icon library, with search and categories where useful.
+- **Acceptance:** Users can find appropriate icons for a wide range of business applications and pages without being constrained to a very small selection.
+- **Status:** Open — owner-confirmed observation; no implementation authorized.
+
+## BETA-004 — Generate editable IDs automatically throughout Ventio
+
+- **Observed:** 2026-12-11, creating fields for Product Management / Product.
+- **Owner requirement:** Every user-defined ID in Ventio must support both automatic generation and manual entry/editing. This applies throughout the application, not just Add field.
+- **Example:** Entering the display name `Product Name` must automatically suggest the field ID `product_name` (lowercase snake_case for field identifiers). The user must be able to override that suggestion manually.
+- **Scope:** All user-facing creation flows that request a configurable identifier, including application/module IDs, DocType IDs, field IDs and other configurable entities. Audit all applicable creation screens. Generate IDs according to each entity's existing valid identifier format, including namespace or case rules where required; do not blindly apply field snake_case to every entity.
+- **Required behavior:** Populate a valid suggestion from the display name, allow manual entry or override before creation, preserve a deliberate manual override, validate the identifier format and uniqueness, and communicate conflicts clearly without silently replacing a chosen ID.
+- **Compatibility:** This requirement concerns configurable IDs during creation. Preserve existing stable identifiers, references, permissions, package compatibility and immutability rules after creation; changes to existing IDs would require a separately reviewed migration design. System-managed security/internal identifiers are not made user-editable.
+- **Acceptance:** On every applicable creation screen, entering a name produces a valid automatic ID suggestion, and the user can manually choose a different valid ID without needing to construct the default themselves.
+- **Status:** Open — owner requirement recorded; no implementation authorized during this feedback session.
+
 ## Change log
 
 - 2026-12-11: Created register and recorded BETA-001.
 - 2026-12-11: Recorded owner feedback BETA-002 on unfocused input visibility.
+- 2026-12-11: Recorded BETA-003 (limited icon selection) and BETA-004 (automatic and manual configurable IDs throughout Ventio).
