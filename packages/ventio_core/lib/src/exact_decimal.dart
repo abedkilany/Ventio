@@ -152,24 +152,24 @@ class ExactRational {
   }
 
   ExactRational add(ExactRational other) => ExactRational._normalized(
-    numerator * other.denominator + other.numerator * denominator,
-    denominator * other.denominator,
-  );
+        numerator * other.denominator + other.numerator * denominator,
+        denominator * other.denominator,
+      );
 
   ExactRational subtract(ExactRational other) => ExactRational._normalized(
-    numerator * other.denominator - other.numerator * denominator,
-    denominator * other.denominator,
-  );
+        numerator * other.denominator - other.numerator * denominator,
+        denominator * other.denominator,
+      );
 
   ExactRational multiply(ExactRational other) => ExactRational._normalized(
-    numerator * other.numerator,
-    denominator * other.denominator,
-  );
+        numerator * other.numerator,
+        denominator * other.denominator,
+      );
 
   ExactRational divide(ExactRational other) => ExactRational._normalized(
-    numerator * other.denominator,
-    denominator * other.numerator,
-  );
+        numerator * other.denominator,
+        denominator * other.numerator,
+      );
 
   int compareTo(ExactRational other) =>
       (numerator * other.denominator).compareTo(other.numerator * denominator);

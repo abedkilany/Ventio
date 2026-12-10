@@ -7,20 +7,21 @@ LocalLifecycleEventEnvelope _event({
   String logicalEventId = 'event_0001',
   String correlationId = 'operation_0001',
   LocalLifecycleEventKind kind = LocalLifecycleEventKind.recordUpdated,
-}) => LocalLifecycleEventEnvelope(
-  logicalEventId: logicalEventId,
-  correlationId: correlationId,
-  kind: kind,
-  actorUserId: 'local_user_0001',
-  target: LocalLifecycleEventTarget(
-    organizationId: 'org_1',
-    companyId: 'company_1',
-    branchId: 'branch_1',
-    moduleId: 'com.example.events',
-    docTypeName: 'Invoice',
-    recordId: 'invoice_1',
-  ),
-);
+}) =>
+    LocalLifecycleEventEnvelope(
+      logicalEventId: logicalEventId,
+      correlationId: correlationId,
+      kind: kind,
+      actorUserId: 'local_user_0001',
+      target: LocalLifecycleEventTarget(
+        organizationId: 'org_1',
+        companyId: 'company_1',
+        branchId: 'branch_1',
+        moduleId: 'com.example.events',
+        docTypeName: 'Invoice',
+        recordId: 'invoice_1',
+      ),
+    );
 
 void main() async {
   final cases = W2Cases();
@@ -111,10 +112,13 @@ void main() async {
       w2Expect(first == duplicate, 'Repeated delivery changed its identity');
       w2Expect(first != differentEvent, 'Different logical events collided');
       w2Expect(first != differentTrigger, 'Different triggers collided');
-      w2Equal(first.toJson(), {
-        'logicalEventId': 'event_0001',
-        'triggerId': 'update_invoice',
-      }, 'Idempotency pair is not represented explicitly');
+      w2Equal(
+          first.toJson(),
+          {
+            'logicalEventId': 'event_0001',
+            'triggerId': 'update_invoice',
+          },
+          'Idempotency pair is not represented explicitly');
     },
   );
 

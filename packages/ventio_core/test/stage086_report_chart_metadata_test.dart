@@ -8,16 +8,16 @@ Map<String, dynamic> _report(Map<String, dynamic> bundle) =>
     (bundle['reports'] as List).single as Map<String, dynamic>;
 
 Map<String, dynamic> _chart({String aggregateId = 'count'}) => {
-  'schemaVersion': 1,
-  'id': 'asset_chart',
-  'aggregateId': aggregateId,
-  'type': 'bar',
-  'title': 'Asset count chart',
-  'titleKey': '$w2Label.report.asset_chart',
-  'xAxisLabel': 'Asset',
-  'yAxisLabel': 'Count',
-  'maximumPoints': 24,
-};
+      'schemaVersion': 1,
+      'id': 'asset_chart',
+      'aggregateId': aggregateId,
+      'type': 'bar',
+      'title': 'Asset count chart',
+      'titleKey': '$w2Label.report.asset_chart',
+      'xAxisLabel': 'Asset',
+      'yAxisLabel': 'Count',
+      'maximumPoints': 24,
+    };
 
 Future<void> main() async {
   final cases = W2Cases();

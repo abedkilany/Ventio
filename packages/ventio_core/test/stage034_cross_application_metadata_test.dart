@@ -52,16 +52,17 @@ Map<String, dynamic> _fieldJson({
   required String type,
   String? referenceModuleId,
   String? referenceTo,
-}) => {
-  'name': name,
-  'type': type,
-  'required': false,
-  'label': name,
-  'labelKey': '$w2Label.$name',
-  if (type == 'text' || type == 'long_text') 'maxLength': 120,
-  if (type == 'reference') 'referenceTo': referenceTo ?? 'Asset',
-  if (referenceModuleId != null) 'referenceModuleId': referenceModuleId,
-};
+}) =>
+    {
+      'name': name,
+      'type': type,
+      'required': false,
+      'label': name,
+      'labelKey': '$w2Label.$name',
+      if (type == 'text' || type == 'long_text') 'maxLength': 120,
+      if (type == 'reference') 'referenceTo': referenceTo ?? 'Asset',
+      if (referenceModuleId != null) 'referenceModuleId': referenceModuleId,
+    };
 
 Map<String, dynamic> _withSharedOperations(
   List<Map<String, dynamic>> operations, {
@@ -266,16 +267,19 @@ Future<void> main() async {
       final update = operations.firstWhere((item) => item.id == 'asset.update');
       w2Equal(update.kind, 'record.updateFields', 'Update kind changed');
       w2Equal(update.version, 2, 'Update version changed');
-      w2Equal(update.fields, [
-        'name',
-        'long_note',
-        'quantity',
-        'price',
-        'active',
-        'day',
-        'occurred_at',
-        'state',
-      ], 'Update field allowlist changed');
+      w2Equal(
+          update.fields,
+          [
+            'name',
+            'long_note',
+            'quantity',
+            'price',
+            'active',
+            'day',
+            'occurred_at',
+            'state',
+          ],
+          'Update field allowlist changed');
       w2Equal(
         ExtensionBundle.fromJson(
           bundle.toJson(),
@@ -424,11 +428,9 @@ Future<void> main() async {
                   as Map<String, dynamic>)['$w2Label.computed_amount'] =
               'Computed amount';
           (bundle['englishCatalog']
-                  as Map<String, dynamic>)['$w2Label.amount'] =
-              'Amount';
-          final operation =
-              (_docType(bundle)['sharedOperations'] as List).single
-                  as Map<String, dynamic>;
+              as Map<String, dynamic>)['$w2Label.amount'] = 'Amount';
+          final operation = (_docType(bundle)['sharedOperations'] as List)
+              .single as Map<String, dynamic>;
           operation['fields'] = ['computed_amount'];
           field['calculation'] = {
             'type': 'multiply',

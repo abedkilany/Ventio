@@ -8,33 +8,32 @@ Map<String, dynamic> _lifecycle({
   String initialState = 'draft',
   List<Map<String, dynamic>>? states,
   List<Map<String, dynamic>>? transitions,
-}) => {
-  'stateField': 'documentState',
-  'initialState': initialState,
-  'states':
-      states ??
-      [
-        {'id': 'draft', 'mutable': true, 'deletable': true},
-        {'id': 'submitted', 'mutable': false, 'deletable': false},
-        {'id': 'cancelled', 'mutable': false, 'deletable': false},
-      ],
-  'transitions':
-      transitions ??
-      [
-        {
-          'id': 'submit',
-          'from': 'draft',
-          'to': 'submitted',
-          'permission': '$w2Permission.document.submit',
-        },
-        {
-          'id': 'cancel',
-          'from': 'submitted',
-          'to': 'cancelled',
-          'permission': '$w2Permission.document.cancel',
-        },
-      ],
-};
+}) =>
+    {
+      'stateField': 'documentState',
+      'initialState': initialState,
+      'states': states ??
+          [
+            {'id': 'draft', 'mutable': true, 'deletable': true},
+            {'id': 'submitted', 'mutable': false, 'deletable': false},
+            {'id': 'cancelled', 'mutable': false, 'deletable': false},
+          ],
+      'transitions': transitions ??
+          [
+            {
+              'id': 'submit',
+              'from': 'draft',
+              'to': 'submitted',
+              'permission': '$w2Permission.document.submit',
+            },
+            {
+              'id': 'cancel',
+              'from': 'submitted',
+              'to': 'cancelled',
+              'permission': '$w2Permission.document.cancel',
+            },
+          ],
+    };
 
 Map<String, dynamic> _docType({
   String initialState = 'draft',
@@ -157,8 +156,8 @@ void main() async {
       );
 
       final writableStateField = _docType();
-      final fields = (writableStateField['fields'] as List)
-          .cast<Map<String, dynamic>>();
+      final fields =
+          (writableStateField['fields'] as List).cast<Map<String, dynamic>>();
       fields.singleWhere((field) => field['name'] == 'documentState')
         ..['readOnly'] = false;
       w2Contract(
@@ -167,8 +166,8 @@ void main() async {
       );
 
       final wrongInitialDefault = _docType();
-      final defaultFields = (wrongInitialDefault['fields'] as List)
-          .cast<Map<String, dynamic>>();
+      final defaultFields =
+          (wrongInitialDefault['fields'] as List).cast<Map<String, dynamic>>();
       defaultFields.singleWhere((field) => field['name'] == 'documentState')
         ..['default'] = 'submitted';
       w2Contract(

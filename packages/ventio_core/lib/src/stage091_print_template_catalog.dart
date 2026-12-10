@@ -25,12 +25,12 @@ class PrintTemplateDefinition {
   /// Placeholder bindings are the validated S090 field and table blocks.
   /// Literal text is never interpolated or evaluated as a template expression.
   Set<String> get placeholderBindings => Set.unmodifiable({
-    for (final block in layout.blocks)
-      if (block.type == 'field') block.field!,
-    for (final block in layout.blocks)
-      if (block.type == 'table')
-        for (final column in block.columns) '${block.field}.$column',
-  });
+        for (final block in layout.blocks)
+          if (block.type == 'field') block.field!,
+        for (final block in layout.blocks)
+          if (block.type == 'table')
+            for (final column in block.columns) '${block.field}.$column',
+      });
 
   factory PrintTemplateDefinition.fromJson(
     Map<String, dynamic> json, {
@@ -66,11 +66,11 @@ class PrintTemplateDefinition {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'version': version,
-    'moduleId': moduleId,
-    'layout': layout.toJson(),
-  };
+        'id': id,
+        'version': version,
+        'moduleId': moduleId,
+        'layout': layout.toJson(),
+      };
 
   /// Creates a separate, editable copy while leaving this package unchanged.
   PrintTemplateInstance instantiate({
@@ -123,10 +123,10 @@ class PrintTemplateInstance {
   final PrintFormatDefinition format;
 
   Map<String, dynamic> toJson() => {
-    'templateId': templateId,
-    'templateVersion': templateVersion,
-    'format': format.toJson(),
-  };
+        'templateId': templateId,
+        'templateVersion': templateVersion,
+        'format': format.toJson(),
+      };
 
   factory PrintTemplateInstance.fromJson(
     Map<String, dynamic> json, {
@@ -233,8 +233,8 @@ class PrintTemplateCatalog {
   PrintTemplateCatalog({
     required List<PrintTemplateDefinition> templates,
     Map<String, String> defaultsByDocType = const {},
-  }) : templates = List.unmodifiable(templates),
-       defaultsByDocType = Map.unmodifiable(defaultsByDocType) {
+  })  : templates = List.unmodifiable(templates),
+        defaultsByDocType = Map.unmodifiable(defaultsByDocType) {
     if (templates.length > PrintFormatDefinition.maxFormatsPerBundle ||
         templates.map((template) => template.id).toSet().length !=
             templates.length) {

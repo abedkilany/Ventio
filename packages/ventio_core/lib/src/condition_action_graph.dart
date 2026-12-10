@@ -107,10 +107,10 @@ class ConditionActionGraph {
   }
 
   Map<String, dynamic> toJson() => {
-    'version': version,
-    'entry': entryNodeId,
-    'nodes': nodes.map((node) => node.toJson()).toList(growable: false),
-  };
+        'version': version,
+        'entry': entryNodeId,
+        'nodes': nodes.map((node) => node.toJson()).toList(growable: false),
+      };
 }
 
 sealed class ConditionActionNode {
@@ -128,9 +128,9 @@ sealed class ConditionActionNode {
       'action' => _parsePerformNode(json, id),
       'end' => _parseEndNode(json, id),
       _ => throw const ContractError(
-        'INVALID_CONDITION_ACTION_GRAPH',
-        'Unknown graph node kind.',
-      ),
+          'INVALID_CONDITION_ACTION_GRAPH',
+          'Unknown graph node kind.',
+        ),
     };
   }
 }
@@ -154,13 +154,13 @@ class ConditionActionBranchNode extends ConditionActionNode {
 
   @override
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'kind': 'branch',
-    'condition': condition.toJson(),
-    'whenTrue': whenTrue,
-    'whenFalse': whenFalse,
-    'whenNull': whenNull,
-  };
+        'id': id,
+        'kind': 'branch',
+        'condition': condition.toJson(),
+        'whenTrue': whenTrue,
+        'whenFalse': whenFalse,
+        'whenNull': whenNull,
+      };
 }
 
 class ConditionActionPerformNode extends ConditionActionNode {
@@ -178,11 +178,11 @@ class ConditionActionPerformNode extends ConditionActionNode {
 
   @override
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'kind': 'action',
-    'action': action.toJson(),
-    'next': next,
-  };
+        'id': id,
+        'kind': 'action',
+        'action': action.toJson(),
+        'next': next,
+      };
 }
 
 class ConditionActionEndNode extends ConditionActionNode {
@@ -223,10 +223,10 @@ class ConditionActionTarget {
   }
 
   Map<String, dynamic> toJson() => {
-    'record': recordAlias,
-    'moduleId': moduleId,
-    'docType': docTypeName,
-  };
+        'record': recordAlias,
+        'moduleId': moduleId,
+        'docType': docTypeName,
+      };
 
   bool matches(BusinessRuleFieldReference reference) =>
       recordAlias == reference.recordAlias &&
@@ -250,9 +250,9 @@ class ConditionActionAssignment {
   }
 
   Map<String, dynamic> toJson() => {
-    'field': field.toJson(),
-    'value': value.toJson(),
-  };
+        'field': field.toJson(),
+        'value': value.toJson(),
+      };
 }
 
 sealed class ConditionActionDefinition {
@@ -261,9 +261,9 @@ sealed class ConditionActionDefinition {
   Iterable<BusinessRuleExpression> get expressions;
   int get operationCount;
   int get expressionNodeCount => expressions.fold(
-    0,
-    (sum, expression) => sum + _expressionNodeCount(expression, 1),
-  );
+        0,
+        (sum, expression) => sum + _expressionNodeCount(expression, 1),
+      );
   Map<String, dynamic> toJson();
 
   factory ConditionActionDefinition.fromJson(Object? value) {
@@ -274,9 +274,9 @@ sealed class ConditionActionDefinition {
       'updateRecord' => _parseUpdateRecord(json),
       'showMessage' => _parseShowMessage(json),
       _ => throw const ContractError(
-        'UNSAFE_CONDITION_ACTION',
-        'The requested action kind is not supported.',
-      ),
+          'UNSAFE_CONDITION_ACTION',
+          'The requested action kind is not supported.',
+        ),
     };
   }
 }
@@ -300,11 +300,11 @@ class ConditionActionSetField extends ConditionActionDefinition {
 
   @override
   Map<String, dynamic> toJson() => {
-    'kind': 'setField',
-    'target': target.toJson(),
-    'value': value.toJson(),
-    'permission': permission,
-  };
+        'kind': 'setField',
+        'target': target.toJson(),
+        'value': value.toJson(),
+        'permission': permission,
+      };
 }
 
 class ConditionActionCreateRecord extends ConditionActionDefinition {
@@ -327,13 +327,13 @@ class ConditionActionCreateRecord extends ConditionActionDefinition {
 
   @override
   Map<String, dynamic> toJson() => {
-    'kind': 'createRecord',
-    'target': target.toJson(),
-    'assignments': assignments
-        .map((assignment) => assignment.toJson())
-        .toList(growable: false),
-    'permission': permission,
-  };
+        'kind': 'createRecord',
+        'target': target.toJson(),
+        'assignments': assignments
+            .map((assignment) => assignment.toJson())
+            .toList(growable: false),
+        'permission': permission,
+      };
 }
 
 class ConditionActionUpdateRecord extends ConditionActionDefinition {
@@ -362,14 +362,14 @@ class ConditionActionUpdateRecord extends ConditionActionDefinition {
 
   @override
   Map<String, dynamic> toJson() => {
-    'kind': 'updateRecord',
-    'target': target.toJson(),
-    'recordId': recordId.toJson(),
-    'assignments': assignments
-        .map((assignment) => assignment.toJson())
-        .toList(growable: false),
-    'permission': permission,
-  };
+        'kind': 'updateRecord',
+        'target': target.toJson(),
+        'recordId': recordId.toJson(),
+        'assignments': assignments
+            .map((assignment) => assignment.toJson())
+            .toList(growable: false),
+        'permission': permission,
+      };
 }
 
 class ConditionActionShowMessage extends ConditionActionDefinition {
@@ -385,9 +385,9 @@ class ConditionActionShowMessage extends ConditionActionDefinition {
 
   @override
   Map<String, dynamic> toJson() => {
-    'kind': 'showMessage',
-    'messageKey': messageKey,
-  };
+        'kind': 'showMessage',
+        'messageKey': messageKey,
+      };
 }
 
 /// Schema-aware validation plan with no evaluator, persistence, or executor.
@@ -411,8 +411,8 @@ class ConditionActionGraphValidator {
 
   ConditionActionGraphValidator._(
     List<BusinessRuleResourceDefinition> resources,
-  ) : _resources = resources,
-      _ruleValidator = BusinessRuleValidator(resources) {
+  )   : _resources = resources,
+        _ruleValidator = BusinessRuleValidator(resources) {
     _resourcesByAlias = {
       for (final resource in _resources) resource.recordAlias: resource,
     };
@@ -431,10 +431,10 @@ class ConditionActionGraphValidator {
         case ConditionActionPerformNode(:final action):
           switch (action) {
             case ConditionActionSetField(
-              :final target,
-              :final value,
-              :final permission,
-            ):
+                :final target,
+                :final value,
+                :final permission,
+              ):
               mutations.add(
                 BusinessRuleSetFieldOperation(
                   target: target,
@@ -443,21 +443,21 @@ class ConditionActionGraphValidator {
                 ),
               );
             case ConditionActionCreateRecord(
-              :final target,
-              :final assignments,
-              :final permission,
-            ):
+                :final target,
+                :final assignments,
+                :final permission,
+              ):
               _requireTargetResource(target);
               _requireAssignmentsTarget(target, assignments);
               mutations.addAll(
                 _assignmentsToRuleOperations(assignments, permission),
               );
             case ConditionActionUpdateRecord(
-              :final target,
-              :final recordId,
-              :final assignments,
-              :final permission,
-            ):
+                :final target,
+                :final recordId,
+                :final assignments,
+                :final permission,
+              ):
               _requireTargetResource(target);
               _requireReferenceExpression(recordId);
               _requireAssignmentsTarget(target, assignments);
@@ -537,13 +537,14 @@ class ConditionActionGraphValidator {
   Iterable<BusinessRuleOperation> _assignmentsToRuleOperations(
     List<ConditionActionAssignment> assignments,
     String permission,
-  ) => assignments.map(
-    (assignment) => BusinessRuleSetFieldOperation(
-      target: assignment.field,
-      value: assignment.value,
-      permission: permission,
-    ),
-  );
+  ) =>
+      assignments.map(
+        (assignment) => BusinessRuleSetFieldOperation(
+          target: assignment.field,
+          value: assignment.value,
+          permission: permission,
+        ),
+      );
 
   void _requireReferenceExpression(BusinessRuleExpression expression) {
     _ruleValidator.validate(
@@ -675,12 +676,11 @@ int _expressionNodeCount(BusinessRuleExpression expression, int depth) {
     _invalidGraph('Expression depth exceeds the S071 contract limit.');
   }
   return switch (expression) {
-    BusinessRuleCallExpression(:final arguments) =>
-      1 +
-          arguments.fold<int>(
-            0,
-            (sum, child) => sum + _expressionNodeCount(child, depth + 1),
-          ),
+    BusinessRuleCallExpression(:final arguments) => 1 +
+        arguments.fold<int>(
+          0,
+          (sum, child) => sum + _expressionNodeCount(child, depth + 1),
+        ),
     _ => 1,
   };
 }

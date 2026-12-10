@@ -38,10 +38,10 @@ class WorkflowStateDefinition {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'label': label,
-    'terminal': terminal,
-  };
+        'id': id,
+        'label': label,
+        'terminal': terminal,
+      };
 }
 
 /// One explicit edge. Effects can reference only an approved, versioned S072
@@ -92,12 +92,10 @@ class WorkflowTransitionDefinition {
     final from = requireString(json, 'from');
     final to = requireString(json, 'to');
     final rawRoles = requireList(json, 'roles');
-    final roles = rawRoles
-        .map((role) {
-          if (role is! String) _invalidWorkflow('A workflow role is invalid.');
-          return role as String;
-        })
-        .toList(growable: false);
+    final roles = rawRoles.map((role) {
+      if (role is! String) _invalidWorkflow('A workflow role is invalid.');
+      return role;
+    }).toList(growable: false);
     final graphId = json['conditionGraphId'];
     final graphVersion = json['conditionGraphVersion'];
     final actionGraphId = json['actionGraphId'];
@@ -149,18 +147,19 @@ class WorkflowTransitionDefinition {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'from': fromStateId,
-    'to': toStateId,
-    'roles': requiredRoleIds,
-    if (condition != null) 'condition': condition!.toJson(),
-    if (conditionGraphId != null) 'conditionGraphId': conditionGraphId,
-    if (conditionGraphVersion != null)
-      'conditionGraphVersion': conditionGraphVersion,
-    if (actionGraphId != null) 'actionGraphId': actionGraphId,
-    if (actionGraphVersion != null) 'actionGraphVersion': actionGraphVersion,
-    if (allowRequesterDecision) 'allowRequesterDecision': true,
-  };
+        'id': id,
+        'from': fromStateId,
+        'to': toStateId,
+        'roles': requiredRoleIds,
+        if (condition != null) 'condition': condition!.toJson(),
+        if (conditionGraphId != null) 'conditionGraphId': conditionGraphId,
+        if (conditionGraphVersion != null)
+          'conditionGraphVersion': conditionGraphVersion,
+        if (actionGraphId != null) 'actionGraphId': actionGraphId,
+        if (actionGraphVersion != null)
+          'actionGraphVersion': actionGraphVersion,
+        if (allowRequesterDecision) 'allowRequesterDecision': true,
+      };
 }
 
 /// Versioned bounded workflow graph. Deployments are immutable; an instance
@@ -173,8 +172,8 @@ class WorkflowDefinition {
     required this.initialStateId,
     required Iterable<WorkflowStateDefinition> states,
     required Iterable<WorkflowTransitionDefinition> transitions,
-  }) : states = List.unmodifiable(states),
-       transitions = List.unmodifiable(transitions);
+  })  : states = List.unmodifiable(states),
+        transitions = List.unmodifiable(transitions);
 
   final String id;
   final int version;
@@ -218,9 +217,8 @@ class WorkflowDefinition {
       _invalidWorkflow('Workflow identity or graph size is invalid.');
     }
     final states = rawStates.map(WorkflowStateDefinition.fromJson).toList();
-    final transitions = rawTransitions
-        .map(WorkflowTransitionDefinition.fromJson)
-        .toList();
+    final transitions =
+        rawTransitions.map(WorkflowTransitionDefinition.fromJson).toList();
     if (states.map((state) => state.id).toSet().length != states.length ||
         transitions.map((transition) => transition.id).toSet().length !=
             transitions.length) {
@@ -251,9 +249,7 @@ class WorkflowDefinition {
       }
     }
     if (reachable.length != states.length ||
-        states
-            .where((state) => !state.terminal)
-            .any(
+        states.where((state) => !state.terminal).any(
               (state) => !transitions.any((t) => t.fromStateId == state.id),
             )) {
       _invalidWorkflow(
@@ -270,14 +266,14 @@ class WorkflowDefinition {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'version': version,
-    'initialState': initialStateId,
-    'states': states.map((state) => state.toJson()).toList(growable: false),
-    'transitions': transitions
-        .map((transition) => transition.toJson())
-        .toList(growable: false),
-  };
+        'id': id,
+        'version': version,
+        'initialState': initialStateId,
+        'states': states.map((state) => state.toJson()).toList(growable: false),
+        'transitions': transitions
+            .map((transition) => transition.toJson())
+            .toList(growable: false),
+      };
 }
 
 /// Immutable identity for a local record's pinned workflow revision. Tasks and
@@ -358,18 +354,18 @@ class WorkflowInstanceReference {
   }
 
   Map<String, Object> toJson() => {
-    'instanceId': instanceId,
-    'workflowId': workflowId,
-    'workflowVersion': workflowVersion,
-    'stateId': stateId,
-    'revision': revision,
-    'moduleId': moduleId,
-    'docTypeName': docTypeName,
-    'recordId': recordId,
-    'organizationId': organizationId,
-    'companyId': companyId,
-    'branchId': branchId,
-  };
+        'instanceId': instanceId,
+        'workflowId': workflowId,
+        'workflowVersion': workflowVersion,
+        'stateId': stateId,
+        'revision': revision,
+        'moduleId': moduleId,
+        'docTypeName': docTypeName,
+        'recordId': recordId,
+        'organizationId': organizationId,
+        'companyId': companyId,
+        'branchId': branchId,
+      };
 }
 
 enum WorkflowApprovalDecision { approve, reject }
@@ -414,8 +410,7 @@ class WorkflowApprovalRequest {
   final int revision;
 
   void validate() {
-    final terminalDecision =
-        status == WorkflowApprovalStatus.approved ||
+    final terminalDecision = status == WorkflowApprovalStatus.approved ||
         status == WorkflowApprovalStatus.rejected;
     final hasDecision =
         decision != null && decidedByUserId != null && decidedAtUtc != null;
@@ -563,22 +558,23 @@ class WorkflowApprovalRequest {
   }
 
   Map<String, Object?> toJson() => {
-    'requestId': requestId,
-    'workflowInstanceId': workflowInstanceId,
-    'workflowVersion': workflowVersion,
-    'transitionId': transitionId,
-    'requesterUserId': requesterUserId,
-    if (requestComment != null) 'requestComment': requestComment,
-    if (assignedUserId != null) 'assignedUserId': assignedUserId,
-    if (assignedRoleId != null) 'assignedRoleId': assignedRoleId,
-    'status': status.name,
-    if (decision != null) 'decision': decision!.name,
-    if (decidedByUserId != null) 'decidedByUserId': decidedByUserId,
-    if (decisionReason != null) 'decisionReason': decisionReason,
-    'createdAtUtc': createdAtUtc.toIso8601String(),
-    if (decidedAtUtc != null) 'decidedAtUtc': decidedAtUtc!.toIso8601String(),
-    'revision': revision,
-  };
+        'requestId': requestId,
+        'workflowInstanceId': workflowInstanceId,
+        'workflowVersion': workflowVersion,
+        'transitionId': transitionId,
+        'requesterUserId': requesterUserId,
+        if (requestComment != null) 'requestComment': requestComment,
+        if (assignedUserId != null) 'assignedUserId': assignedUserId,
+        if (assignedRoleId != null) 'assignedRoleId': assignedRoleId,
+        'status': status.name,
+        if (decision != null) 'decision': decision!.name,
+        if (decidedByUserId != null) 'decidedByUserId': decidedByUserId,
+        if (decisionReason != null) 'decisionReason': decisionReason,
+        'createdAtUtc': createdAtUtc.toIso8601String(),
+        if (decidedAtUtc != null)
+          'decidedAtUtc': decidedAtUtc!.toIso8601String(),
+        'revision': revision,
+      };
 
   factory WorkflowApprovalRequest.fromJson(Object? value) {
     final json = requireMap(value, 'workflow approval request');
@@ -613,15 +609,15 @@ class WorkflowApprovalRequest {
     final decision = decisionName == null
         ? null
         : WorkflowApprovalDecision.values
-              .where((value) => value.name == decisionName)
-              .firstOrNull;
+            .where((value) => value.name == decisionName)
+            .firstOrNull;
     final createdAt = DateTime.tryParse(requireString(json, 'createdAtUtc'));
     final decidedAtValue = json['decidedAtUtc'];
     final decidedAt = decidedAtValue == null
         ? null
         : decidedAtValue is String
-        ? DateTime.tryParse(decidedAtValue)
-        : null;
+            ? DateTime.tryParse(decidedAtValue)
+            : null;
     if (status == null ||
         (decisionName != null && decision == null) ||
         createdAt == null ||

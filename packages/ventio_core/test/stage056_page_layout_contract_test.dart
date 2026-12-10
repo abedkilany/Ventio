@@ -15,27 +15,27 @@ const _action = {
 };
 
 Map<String, dynamic> _pageLayout() => {
-  'version': 1,
-  'root': {
-    'id': 'root',
-    'type': 'container',
-    'direction': 'column',
-    'children': [
-      {
-        'id': 'asset-list',
-        'type': 'list',
-        'binding': {'moduleId': w2Module, 'docType': 'Asset'},
+      'version': 1,
+      'root': {
+        'id': 'root',
+        'type': 'container',
+        'direction': 'column',
+        'children': [
+          {
+            'id': 'asset-list',
+            'type': 'list',
+            'binding': {'moduleId': w2Module, 'docType': 'Asset'},
+          },
+          {
+            'id': 'asset-form',
+            'type': 'form',
+            'binding': {'moduleId': w2Module, 'docType': 'Asset'},
+          },
+          {'id': 'heading', 'type': 'text', 'value': 'Assets'},
+          {'id': 'create', 'type': 'action', 'actionId': 'create-order'},
+        ],
       },
-      {
-        'id': 'asset-form',
-        'type': 'form',
-        'binding': {'moduleId': w2Module, 'docType': 'Asset'},
-      },
-      {'id': 'heading', 'type': 'text', 'value': 'Assets'},
-      {'id': 'create', 'type': 'action', 'actionId': 'create-order'},
-    ],
-  },
-};
+    };
 
 Map<String, dynamic> _bundle({Map<String, dynamic>? layout}) {
   final bundle = w2BundleJson();
@@ -48,8 +48,7 @@ Map<String, dynamic> _bundle({Map<String, dynamic>? layout}) {
       'items': [_action],
     };
     (bundle['englishCatalog']
-            as Map<String, dynamic>)['$w2Label.create_order'] =
-        'Create order';
+        as Map<String, dynamic>)['$w2Label.create_order'] = 'Create order';
   }
   return bundle;
 }
@@ -88,16 +87,14 @@ void main() async {
     'Unknown component types and executable keys are rejected',
     () {
       final unknownType = _bundle(layout: _pageLayout());
-      final root =
-          (((_docType(unknownType)['ui'] as Map)['pageLayout'] as Map)['root']
-              as Map);
+      final root = (((_docType(unknownType)['ui'] as Map)['pageLayout']
+          as Map)['root'] as Map);
       (root['children'] as List).add({'id': 'bad', 'type': 'script'});
       w2Contract(() => ExtensionBundle.fromJson(unknownType));
 
       final executable = _bundle(layout: _pageLayout());
-      final execRoot =
-          (((_docType(executable)['ui'] as Map)['pageLayout'] as Map)['root']
-              as Map);
+      final execRoot = (((_docType(executable)['ui'] as Map)['pageLayout']
+          as Map)['root'] as Map);
       (execRoot['children'] as List).add({
         'id': 'html',
         'type': 'text',
@@ -107,9 +104,8 @@ void main() async {
       w2Contract(() => ExtensionBundle.fromJson(executable));
 
       final query = _bundle(layout: _pageLayout());
-      final queryRoot =
-          (((_docType(query)['ui'] as Map)['pageLayout'] as Map)['root']
-              as Map);
+      final queryRoot = (((_docType(query)['ui'] as Map)['pageLayout']
+          as Map)['root'] as Map);
       ((queryRoot['children'] as List).first as Map)['query'] = 'SELECT *';
       w2Contract(() => ExtensionBundle.fromJson(query));
     },
@@ -121,30 +117,28 @@ void main() async {
     'Unique IDs and depth, node and text bounds are enforced',
     () {
       final duplicate = _bundle(layout: _pageLayout());
-      final duplicateRoot =
-          (((_docType(duplicate)['ui'] as Map)['pageLayout'] as Map)['root']
-              as Map);
+      final duplicateRoot = (((_docType(duplicate)['ui'] as Map)['pageLayout']
+          as Map)['root'] as Map);
       (duplicateRoot['children'] as List)[1]['id'] = 'asset-list';
       w2Contract(() => ExtensionBundle.fromJson(duplicate));
 
       Map<String, dynamic> deep(int depth) => {
-        'id': depth == 1 ? 'root' : 'n$depth',
-        'type': 'container',
-        'direction': 'column',
-        'children': [
-          if (depth < 8)
-            deep(depth + 1)
-          else
-            {'id': 'end', 'type': 'text', 'value': 'end'},
-        ],
-      };
+            'id': depth == 1 ? 'root' : 'n$depth',
+            'type': 'container',
+            'direction': 'column',
+            'children': [
+              if (depth < 8)
+                deep(depth + 1)
+              else
+                {'id': 'end', 'type': 'text', 'value': 'end'},
+            ],
+          };
       final tooDeep = _bundle(layout: {'version': 1, 'root': deep(1)});
       w2Contract(() => ExtensionBundle.fromJson(tooDeep));
 
       final tooManyNodes = _bundle(layout: _pageLayout());
-      final manyRoot =
-          (((_docType(tooManyNodes)['ui']['pageLayout'] as Map)['root']
-              as Map));
+      final manyRoot = (((_docType(tooManyNodes)['ui']['pageLayout']
+          as Map)['root'] as Map));
       (manyRoot['children'] as List).addAll(<Map<String, Object>>[
         for (var i = 0; i < 97; i++)
           <String, Object>{'id': 'text-$i', 'type': 'text', 'value': 'x'},
@@ -169,22 +163,16 @@ void main() async {
     'Bindings must target package DocTypes or declared dependencies',
     () {
       final missingTarget = _bundle(layout: _pageLayout());
-      final child =
-          (((_docType(missingTarget)['ui']['pageLayout'] as Map)['root']
-                          as Map)['children']
-                      as List)
-                  .first
-              as Map;
+      final child = (((_docType(missingTarget)['ui']['pageLayout']
+              as Map)['root'] as Map)['children'] as List)
+          .first as Map;
       child['binding']['docType'] = 'Missing';
       w2Contract(() => ExtensionBundle.fromJson(missingTarget));
 
       final unknownDependency = _bundle(layout: _pageLayout());
-      final external =
-          (((_docType(unknownDependency)['ui']['pageLayout'] as Map)['root']
-                          as Map)['children']
-                      as List)
-                  .first
-              as Map;
+      final external = (((_docType(unknownDependency)['ui']['pageLayout']
+              as Map)['root'] as Map)['children'] as List)
+          .first as Map;
       external['binding'] = {
         'moduleId': 'com.example.unknown',
         'docType': 'Asset',
@@ -199,12 +187,9 @@ void main() async {
     'Actions must resolve to declared local actions',
     () {
       final unknownAction = _bundle(layout: _pageLayout());
-      final action =
-          (((_docType(unknownAction)['ui']['pageLayout'] as Map)['root']
-                          as Map)['children']
-                      as List)
-                  .last
-              as Map;
+      final action = (((_docType(unknownAction)['ui']['pageLayout']
+              as Map)['root'] as Map)['children'] as List)
+          .last as Map;
       action['actionId'] = 'not-declared';
       w2Contract(() => ExtensionBundle.fromJson(unknownAction));
     },

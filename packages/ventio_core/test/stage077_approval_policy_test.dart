@@ -5,24 +5,26 @@ Map<String, dynamic> _workflowJson({
   int version = 1,
   bool includeRequesterDecision = false,
   Object? requesterDecision,
-}) => {
-  'id': 'invoice_approval',
-  'version': version,
-  'initialState': 'draft',
-  'states': [
-    {'id': 'draft', 'label': 'Draft', 'terminal': false},
-    {'id': 'approved', 'label': 'Approved', 'terminal': true},
-  ],
-  'transitions': [
+}) =>
     {
-      'id': 'approve',
-      'from': 'draft',
-      'to': 'approved',
-      'roles': ['approver'],
-      if (includeRequesterDecision) 'allowRequesterDecision': requesterDecision,
-    },
-  ],
-};
+      'id': 'invoice_approval',
+      'version': version,
+      'initialState': 'draft',
+      'states': [
+        {'id': 'draft', 'label': 'Draft', 'terminal': false},
+        {'id': 'approved', 'label': 'Approved', 'terminal': true},
+      ],
+      'transitions': [
+        {
+          'id': 'approve',
+          'from': 'draft',
+          'to': 'approved',
+          'roles': ['approver'],
+          if (includeRequesterDecision)
+            'allowRequesterDecision': requesterDecision,
+        },
+      ],
+    };
 
 void main() async {
   final cases = W2Cases();

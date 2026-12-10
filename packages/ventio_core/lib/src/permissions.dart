@@ -34,12 +34,12 @@ class Principal {
     required Set<String> branchIds,
     required Set<String> permissions,
     Iterable<PrincipalScope>? scopeGrants,
-  }) : companyIds = Set.unmodifiable(companyIds),
-       branchIds = Set.unmodifiable(branchIds),
-       permissions = Set.unmodifiable(permissions),
-       scopeGrants = List.unmodifiable(
-         scopeGrants ?? _singleScopeGrant(companyIds, branchIds, permissions),
-       ) {
+  })  : companyIds = Set.unmodifiable(companyIds),
+        branchIds = Set.unmodifiable(branchIds),
+        permissions = Set.unmodifiable(permissions),
+        scopeGrants = List.unmodifiable(
+          scopeGrants ?? _singleScopeGrant(companyIds, branchIds, permissions),
+        ) {
     final seen = <(String, String)>{};
     for (final scope in this.scopeGrants) {
       if (!this.companyIds.contains(scope.companyId) ||

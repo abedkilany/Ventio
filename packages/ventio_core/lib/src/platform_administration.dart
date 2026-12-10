@@ -116,8 +116,8 @@ void validateHostOperation(
     operation == 'RESTORE'
         ? const {'backupName', 'planOperationId', 'planSha256'}
         : operation == 'RESTORE_PLAN'
-        ? const {'backupName'}
-        : const {},
+            ? const {'backupName'}
+            : const {},
   );
   if (operation.startsWith('RESTORE') &&
       !RegExp(

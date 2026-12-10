@@ -54,14 +54,14 @@ class Stage094PivotResult {
     required Map<Object?, Object?> rowTotals,
     required Map<Object?, Object?> columnTotals,
     required this.grandTotal,
-  }) : rowValues = List.unmodifiable(rowValues),
-       columnValues = List.unmodifiable(columnValues),
-       cells = Map.unmodifiable({
-         for (final entry in cells.entries)
-           entry.key: Map<Object?, Object?>.unmodifiable(entry.value),
-       }),
-       rowTotals = Map.unmodifiable(rowTotals),
-       columnTotals = Map.unmodifiable(columnTotals);
+  })  : rowValues = List.unmodifiable(rowValues),
+        columnValues = List.unmodifiable(columnValues),
+        cells = Map.unmodifiable({
+          for (final entry in cells.entries)
+            entry.key: Map<Object?, Object?>.unmodifiable(entry.value),
+        }),
+        rowTotals = Map.unmodifiable(rowTotals),
+        columnTotals = Map.unmodifiable(columnTotals);
 
   final List<Object?> rowValues;
   final List<Object?> columnValues;
@@ -90,12 +90,10 @@ class Stage094PeriodComparison {
     }
     final previousValue = _singleMeasure(previous, measure);
     final currentValue = _singleMeasure(current, measure);
-    final previousCurrency = previousValue is MoneyAmount
-        ? previousValue.currencyCode
-        : null;
-    final currentCurrency = currentValue is MoneyAmount
-        ? currentValue.currencyCode
-        : null;
+    final previousCurrency =
+        previousValue is MoneyAmount ? previousValue.currencyCode : null;
+    final currentCurrency =
+        currentValue is MoneyAmount ? currentValue.currencyCode : null;
     if (previousCurrency != currentCurrency) {
       throw const ContractError(
         'INVALID_ANALYTICS',
@@ -117,8 +115,8 @@ class Stage094PeriodComparison {
     final percentChange = before.numerator == BigInt.zero
         ? null
         : difference
-              .divide(before)
-              .multiply(ExactRational.fromInteger(BigInt.from(100)));
+            .divide(before)
+            .multiply(ExactRational.fromInteger(BigInt.from(100)));
     try {
       return Map.unmodifiable({
         'previous': _render(previousValue, scale),
@@ -148,8 +146,8 @@ bool _fitsComparisonScale(Object value, int scale) {
   final sourceScale = value is MoneyAmount
       ? value.decimalScale
       : value is AggregateDecimal
-      ? value.scale
-      : scale;
+          ? value.scale
+          : scale;
   if (sourceScale <= scale) return true;
   final coefficient = value is MoneyAmount
       ? value.minorUnits
@@ -211,9 +209,8 @@ class Stage094AdvancedAnalytics {
         );
       }
       final numeric = _pivotNumber(value);
-      final shape = numeric is AggregateDecimal
-          ? 'decimal:${numeric.scale}'
-          : 'integer';
+      final shape =
+          numeric is AggregateDecimal ? 'decimal:${numeric.scale}' : 'integer';
       if (measureShape != null && measureShape != shape) {
         throw const ContractError(
           'INVALID_ANALYTICS',
@@ -222,9 +219,8 @@ class Stage094AdvancedAnalytics {
       }
       measureShape = shape;
       final existing = rowCells[column];
-      rowCells[column] = existing == null
-          ? numeric
-          : _addPivot(existing, numeric);
+      rowCells[column] =
+          existing == null ? numeric : _addPivot(existing, numeric);
     }
     final orderedRows = rows.toList()..sort(_compareDimension);
     final orderedColumns = columns.toList()..sort(_compareDimension);
@@ -315,13 +311,13 @@ String? _pivotMeasureShapeKey(AggregateMeasureResultShape? shape) {
 
 Object _zeroFor(Object? shape) =>
     shape is String && shape.startsWith('decimal:')
-    ? AggregateDecimal(
-        BigInt.zero,
-        int.parse(shape.substring('decimal:'.length)),
-      )
-    : shape == 'integer'
-    ? BigInt.zero
-    : 0;
+        ? AggregateDecimal(
+            BigInt.zero,
+            int.parse(shape.substring('decimal:'.length)),
+          )
+        : shape == 'integer'
+            ? BigInt.zero
+            : 0;
 
 BigInt _integer(Object value) =>
     value is BigInt ? value : BigInt.from(value as int);

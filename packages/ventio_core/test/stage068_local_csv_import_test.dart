@@ -67,10 +67,13 @@ Future<void> main() async {
         0xbf,
         ...utf8.encode('id;Name\r\na;"Comma, value"'),
       ], delimiter: CsvImportDelimiter.semicolon);
-      w2Equal(rows, [
-        ['id', 'Name'],
-        ['a', 'Comma, value'],
-      ], 'BOM or selected delimiter changed');
+      w2Equal(
+          rows,
+          [
+            ['id', 'Name'],
+            ['a', 'Comma, value'],
+          ],
+          'BOM or selected delimiter changed');
       w2Contract(
         () => StructuredCsv.decodeUtf8Bytes([
           0xff,
@@ -365,17 +368,17 @@ Future<void> main() async {
       }
 
       CsvImportPreview preview(int rowCount) => previewLocalCsvImport(
-        sourceBytes: utf8.encode(sourceWithRows(rowCount)),
-        delimiter: CsvImportDelimiter.comma,
-        definition: _definition(),
-        mapping: const {'Name': 'name'},
-        recordIdHeader: 'id',
-        matchMode: CsvImportMatchMode.createOnly,
-        scopeIdentity: 'scope',
-        defaultTimeUtc: DateTime.utc(2026, 12, 5),
-        writableFields: const {'name'},
-        existingRecords: const {},
-      );
+            sourceBytes: utf8.encode(sourceWithRows(rowCount)),
+            delimiter: CsvImportDelimiter.comma,
+            definition: _definition(),
+            mapping: const {'Name': 'name'},
+            recordIdHeader: 'id',
+            matchMode: CsvImportMatchMode.createOnly,
+            scopeIdentity: 'scope',
+            defaultTimeUtc: DateTime.utc(2026, 12, 5),
+            writableFields: const {'name'},
+            existingRecords: const {},
+          );
 
       final maximum = preview(StructuredCsv.maxRows);
       w2Expect(maximum.canApply, 'The supported row limit was rejected');

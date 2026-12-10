@@ -5,17 +5,18 @@ FieldDefinition _field(
   String name, {
   String type = 'text',
   ChildDocTypeDefinition? child,
-}) => FieldDefinition(
-  name: name,
-  type: type,
-  required: false,
-  label: name,
-  labelKey: 'ventio.$name',
-  maxLength: null,
-  enumValues: const [],
-  referenceTo: null,
-  childDocType: child,
-);
+}) =>
+    FieldDefinition(
+      name: name,
+      type: type,
+      required: false,
+      label: name,
+      labelKey: 'ventio.$name',
+      maxLength: null,
+      enumValues: const [],
+      referenceTo: null,
+      childDocType: child,
+    );
 
 DocTypeDefinition _source() {
   final child = ChildDocTypeDefinition(
@@ -50,28 +51,27 @@ DocTypeDefinition _source() {
 }
 
 Map<String, dynamic> _layout({List<Object?>? blocks}) => {
-  'id': 'invoice_print',
-  'version': 1,
-  'docType': 'Invoice',
-  'label': 'Invoice',
-  'labelKey': 'extension.com_example_billing.print.invoice_print',
-  'pageSize': 'a4',
-  'orientation': 'landscape',
-  'header': 'Invoice',
-  'footer': 'Private local document',
-  'blocks':
-      blocks ??
-      [
-        {'type': 'text', 'text': 'Résumé'},
-        {'type': 'field', 'field': 'customer'},
-        {
-          'type': 'table',
-          'field': 'lines',
-          'columns': ['description', 'quantity'],
-        },
-        {'type': 'page_break'},
-      ],
-};
+      'id': 'invoice_print',
+      'version': 1,
+      'docType': 'Invoice',
+      'label': 'Invoice',
+      'labelKey': 'extension.com_example_billing.print.invoice_print',
+      'pageSize': 'a4',
+      'orientation': 'landscape',
+      'header': 'Invoice',
+      'footer': 'Private local document',
+      'blocks': blocks ??
+          [
+            {'type': 'text', 'text': 'Résumé'},
+            {'type': 'field', 'field': 'customer'},
+            {
+              'type': 'table',
+              'field': 'lines',
+              'columns': ['description', 'quantity'],
+            },
+            {'type': 'page_break'},
+          ],
+    };
 
 void main() {
   final source = _source();

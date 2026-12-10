@@ -1,13 +1,8 @@
 // S094 report analytics metadata contract definitions. NOT_RUN under D-FINAL16-010.
-import 'dart:convert';
-
 import 'package:test/test.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../../support/wave2_fixtures.dart';
-
-Map<String, dynamic> _copy(Map<String, dynamic> value) =>
-    jsonDecode(jsonEncode(value)) as Map<String, dynamic>;
 
 Map<String, dynamic> _analyticsBundle({
   String kind = 'pivot',
@@ -169,10 +164,8 @@ void main() {
     'currency sums are rejected at installed report metadata validation',
     () {
       final bundle = _analyticsBundle();
-      final aggregates =
-          ((bundle['reports'] as List).single
-                  as Map<String, dynamic>)['aggregates']
-              as List;
+      final aggregates = ((bundle['reports'] as List).single
+          as Map<String, dynamic>)['aggregates'] as List;
       aggregates.add({
         'id': 'money_total',
         'operation': 'sum',
@@ -181,8 +174,7 @@ void main() {
         'labelKey': '$w2Label.money_total',
       });
       (bundle['englishCatalog']
-              as Map<String, dynamic>)['$w2Label.money_total'] =
-          'Money total';
+          as Map<String, dynamic>)['$w2Label.money_total'] = 'Money total';
       expect(
         () => ExtensionBundle.fromJson(bundle),
         throwsA(isA<ContractError>()),
@@ -355,8 +347,8 @@ void main() {
     final aggregates =
         ((collidedJson['reports'] as List).single as Map)['aggregates'] as List;
     final collisionAggregate = aggregates.cast<Map>().singleWhere(
-      (aggregate) => aggregate['id'] == 'amount_total',
-    );
+          (aggregate) => aggregate['id'] == 'amount_total',
+        );
     collisionAggregate['id'] = 'ventio_group_1';
     final collided = ExtensionBundle.fromJson(collidedJson);
     final collisionPlan = collided.reports.single.buildAggregatePlan(

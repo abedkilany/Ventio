@@ -49,10 +49,10 @@ class DataMappingDefinition {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'version': 1,
-    'rules': rules.map((rule) => rule.toJson()).toList(growable: false),
-  };
+        'id': id,
+        'version': 1,
+        'rules': rules.map((rule) => rule.toJson()).toList(growable: false),
+      };
 }
 
 /// A scalar copy from a field on the selected referenced record to one target.
@@ -118,14 +118,14 @@ class DataMappingRule {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'reference': reference.toJson(),
-    'source': source.toJson(),
-    'target': target.toJson(),
-    'cardinality': cardinality.wireName,
-    'semantics': semantics.wireName,
-    'refresh': refresh.wireName,
-  };
+        'id': id,
+        'reference': reference.toJson(),
+        'source': source.toJson(),
+        'target': target.toJson(),
+        'cardinality': cardinality.wireName,
+        'semantics': semantics.wireName,
+        'refresh': refresh.wireName,
+      };
 }
 
 enum DataMappingCardinality {
@@ -136,13 +136,13 @@ enum DataMappingCardinality {
   final String wireName;
 
   static DataMappingCardinality parse(Object? value) => switch (value) {
-    'one' => DataMappingCardinality.one,
-    'many' => DataMappingCardinality.many,
-    _ => throw const ContractError(
-      'INVALID_DATA_MAPPING',
-      'Unknown source cardinality.',
-    ),
-  };
+        'one' => DataMappingCardinality.one,
+        'many' => DataMappingCardinality.many,
+        _ => throw const ContractError(
+            'INVALID_DATA_MAPPING',
+            'Unknown source cardinality.',
+          ),
+      };
 }
 
 enum DataMappingSemantics {
@@ -153,13 +153,13 @@ enum DataMappingSemantics {
   final String wireName;
 
   static DataMappingSemantics parse(Object? value) => switch (value) {
-    'snapshot' => DataMappingSemantics.snapshot,
-    'live' => DataMappingSemantics.live,
-    _ => throw const ContractError(
-      'INVALID_DATA_MAPPING',
-      'Unknown value semantics.',
-    ),
-  };
+        'snapshot' => DataMappingSemantics.snapshot,
+        'live' => DataMappingSemantics.live,
+        _ => throw const ContractError(
+            'INVALID_DATA_MAPPING',
+            'Unknown value semantics.',
+          ),
+      };
 }
 
 enum DataMappingRefresh {
@@ -171,14 +171,14 @@ enum DataMappingRefresh {
   final String wireName;
 
   static DataMappingRefresh parse(Object? value) => switch (value) {
-    'onReferenceSelection' => DataMappingRefresh.onReferenceSelection,
-    'onSourceChange' => DataMappingRefresh.onSourceChange,
-    'manual' => DataMappingRefresh.manual,
-    _ => throw const ContractError(
-      'INVALID_DATA_MAPPING',
-      'Unknown refresh policy.',
-    ),
-  };
+        'onReferenceSelection' => DataMappingRefresh.onReferenceSelection,
+        'onSourceChange' => DataMappingRefresh.onSourceChange,
+        'manual' => DataMappingRefresh.manual,
+        _ => throw const ContractError(
+            'INVALID_DATA_MAPPING',
+            'Unknown refresh policy.',
+          ),
+      };
 }
 
 /// Schema and current access facts supplied by a trusted Native validation
@@ -278,7 +278,7 @@ class ValidatedDataMappingPlan {
 /// fetch, resolve rows, authorize independently, or write target values.
 class DataMappingValidator {
   DataMappingValidator(Iterable<DataMappingResourceDefinition> resources)
-    : _resources = List.unmodifiable(resources) {
+      : _resources = List.unmodifiable(resources) {
     if (_resources.isEmpty ||
         _resources.length > maxDataMappingResources ||
         _resources.map((resource) => resource.recordAlias).toSet().length !=
@@ -333,7 +333,7 @@ class DataMappingValidator {
         _invalidMapping('Target enum domain must contain every source value.');
       }
       rules.add(
-        ValidatedDataMappingRule(definition: rule, valueType: sourceType!),
+        ValidatedDataMappingRule(definition: rule, valueType: sourceType),
       );
     }
     return ValidatedDataMappingPlan(mappingId: mapping.id, rules: rules);
@@ -358,7 +358,7 @@ class DataMappingValidator {
         BusinessRuleValueType.fromFieldType(field.type) == null) {
       _invalidMapping('A referenced field is missing or unsupported.');
     }
-    return field!;
+    return field;
   }
 }
 

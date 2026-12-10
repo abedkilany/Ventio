@@ -21,8 +21,8 @@ class Stage094AnalyticsDefinition {
         outputScale > 9 ||
         this.periods.length > 120 ||
         this.periods.any(
-          (period) => period.trim().isEmpty || period.length > 64,
-        ) ||
+              (period) => period.trim().isEmpty || period.length > 64,
+            ) ||
         this.periods.toSet().length != this.periods.length) {
       _invalid();
     }
@@ -154,8 +154,7 @@ class Stage094AnalyticsDefinition {
       if (numeratorAggregateId != null) numeratorAggregateId!,
       if (denominatorAggregateId != null) denominatorAggregateId!,
     };
-    final periodField =
-        kind == Stage094AnalyticsKind.periodComparison ||
+    final periodField = kind == Stage094AnalyticsKind.periodComparison ||
             kind == Stage094AnalyticsKind.trend
         ? columnField
         : null;
@@ -183,8 +182,7 @@ class Stage094AnalyticsDefinition {
   Stage094AnalyticsDefinition canonicalizedPeriods(
     Map<String, String> periodFieldTypes,
   ) {
-    final periodField =
-        kind == Stage094AnalyticsKind.periodComparison ||
+    final periodField = kind == Stage094AnalyticsKind.periodComparison ||
             kind == Stage094AnalyticsKind.trend
         ? columnField
         : null;
@@ -213,23 +211,23 @@ class Stage094AnalyticsDefinition {
   }
 
   Map<String, Object?> toJson() => {
-    'schemaVersion': schemaVersion,
-    'kind': switch (kind) {
-      Stage094AnalyticsKind.pivot => 'pivot',
-      Stage094AnalyticsKind.periodComparison => 'periodComparison',
-      Stage094AnalyticsKind.ratio => 'ratio',
-      Stage094AnalyticsKind.trend => 'trend',
-    },
-    if (rowField != null) 'rowField': rowField,
-    if (columnField != null) 'columnField': columnField,
-    if (measureId != null) 'measureId': measureId,
-    if (numeratorAggregateId != null)
-      'numeratorAggregateId': numeratorAggregateId,
-    if (denominatorAggregateId != null)
-      'denominatorAggregateId': denominatorAggregateId,
-    if (periods.isNotEmpty) 'periods': periods,
-    'outputScale': outputScale,
-  };
+        'schemaVersion': schemaVersion,
+        'kind': switch (kind) {
+          Stage094AnalyticsKind.pivot => 'pivot',
+          Stage094AnalyticsKind.periodComparison => 'periodComparison',
+          Stage094AnalyticsKind.ratio => 'ratio',
+          Stage094AnalyticsKind.trend => 'trend',
+        },
+        if (rowField != null) 'rowField': rowField,
+        if (columnField != null) 'columnField': columnField,
+        if (measureId != null) 'measureId': measureId,
+        if (numeratorAggregateId != null)
+          'numeratorAggregateId': numeratorAggregateId,
+        if (denominatorAggregateId != null)
+          'denominatorAggregateId': denominatorAggregateId,
+        if (periods.isNotEmpty) 'periods': periods,
+        'outputScale': outputScale,
+      };
 
   /// Deterministic result-key IDs shared by the trusted plan builder and the
   /// Native result runner. [occupiedIds] contains report aggregate IDs.
@@ -257,9 +255,9 @@ class Stage094AnalyticsDefinition {
 }
 
 Never _invalid() => throw const ContractError(
-  'INVALID_ANALYTICS',
-  'Advanced analytics metadata is invalid.',
-);
+      'INVALID_ANALYTICS',
+      'Advanced analytics metadata is invalid.',
+    );
 
 bool _validField(String? value) =>
     value != null && RegExp(r'^[a-z][A-Za-z0-9_]{0,79}$').hasMatch(value);

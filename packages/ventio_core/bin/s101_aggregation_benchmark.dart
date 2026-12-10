@@ -5,7 +5,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import '../lib/src/contracts.dart';
 import '../lib/src/data_aggregation.dart';
 import '../lib/src/multiple_currencies.dart';
 
@@ -106,12 +105,13 @@ void main(List<String> args) {
 AggregateQueryResult _execute(
   AggregateQueryExecutor executor,
   _Workload workload,
-) => executor.execute(
-  schema: workload.schema,
-  plan: workload.plan,
-  data: workload.data,
-  access: workload.access,
-);
+) =>
+    executor.execute(
+      schema: workload.schema,
+      plan: workload.plan,
+      data: workload.data,
+      access: workload.access,
+    );
 
 Map<String, int> _parseArgs(List<String> args) {
   final values = {'rows': 900, 'warmups': 3, 'repetitions': 15};

@@ -20,8 +20,8 @@ class ConditionActionGraphEvaluation {
     required Iterable<String> visitedNodeIds,
     required Iterable<ConditionActionPerformNode> actionNodes,
     required this.terminalNodeId,
-  }) : visitedNodeIds = List.unmodifiable(visitedNodeIds),
-       actionNodes = List.unmodifiable(actionNodes);
+  })  : visitedNodeIds = List.unmodifiable(visitedNodeIds),
+        actionNodes = List.unmodifiable(actionNodes);
 
   final List<String> visitedNodeIds;
   final List<ConditionActionPerformNode> actionNodes;
@@ -88,8 +88,8 @@ class ConditionActionGraphEvaluator {
             false => node.whenFalse,
             null => node.whenNull,
             _ => _invalidEvaluation(
-              'A branch condition is not boolean or null.',
-            ),
+                'A branch condition is not boolean or null.',
+              ),
           };
           break;
         case ConditionActionPerformNode():
@@ -304,7 +304,8 @@ void _validateRuntimeValue(
     BusinessRuleValueType.decimal =>
       value is num && value.isFinite && value.abs() <= 1000000000000,
     BusinessRuleValueType.text ||
-    BusinessRuleValueType.longText => value is String && value.length <= 4096,
+    BusinessRuleValueType.longText =>
+      value is String && value.length <= 4096,
     BusinessRuleValueType.date => value is String && _validDate(value),
     BusinessRuleValueType.datetime =>
       value is String && value.length <= 40 && DateTime.tryParse(value) != null,
@@ -346,12 +347,12 @@ int _compare(Object? left, Object? right, BusinessRuleValueType type) {
     BusinessRuleValueType.decimal => (left as num).compareTo(right as num),
     BusinessRuleValueType.date => (left as String).compareTo(right as String),
     BusinessRuleValueType.datetime => DateTime.parse(
-      left as String,
-    ).toUtc().compareTo(DateTime.parse(right as String).toUtc()),
+        left as String,
+      ).toUtc().compareTo(DateTime.parse(right as String).toUtc()),
     _ => throw const ContractError(
-      'INVALID_CONDITION_ACTION_EVALUATION',
-      'The ordered comparison type is unsupported.',
-    ),
+        'INVALID_CONDITION_ACTION_EVALUATION',
+        'The ordered comparison type is unsupported.',
+      ),
   };
 }
 

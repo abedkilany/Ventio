@@ -70,12 +70,12 @@ class ReportAggregateDefinition {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'operation': operation,
-    if (field != null) 'field': field,
-    'label': label,
-    'labelKey': labelKey,
-  };
+        'id': id,
+        'operation': operation,
+        if (field != null) 'field': field,
+        'label': label,
+        'labelKey': labelKey,
+      };
 }
 
 /// A portable visualization binding owned by one installed summary report.
@@ -166,16 +166,16 @@ class ReportChartDefinition {
   }
 
   Map<String, dynamic> toJson() => {
-    'schemaVersion': schemaVersion,
-    'id': id,
-    'aggregateId': aggregateId,
-    'type': type,
-    'title': title,
-    'titleKey': titleKey,
-    if (xAxisLabel != null) 'xAxisLabel': xAxisLabel,
-    if (yAxisLabel != null) 'yAxisLabel': yAxisLabel,
-    'maximumPoints': maximumPoints,
-  };
+        'schemaVersion': schemaVersion,
+        'id': id,
+        'aggregateId': aggregateId,
+        'type': type,
+        'title': title,
+        'titleKey': titleKey,
+        if (xAxisLabel != null) 'xAxisLabel': xAxisLabel,
+        if (yAxisLabel != null) 'yAxisLabel': yAxisLabel,
+        'maximumPoints': maximumPoints,
+      };
 }
 
 /// A typed caller-supplied value bound to one declared report filter.
@@ -223,11 +223,11 @@ class ReportParameterDefinition {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'field': field,
-    'type': type,
-    'required': required,
-  };
+        'id': id,
+        'field': field,
+        'type': type,
+        'required': required,
+      };
 }
 
 /// One bounded arithmetic projection over approved report output identifiers.
@@ -291,9 +291,9 @@ class ReportCalculatedColumnDefinition {
       // Division has an explicit fixed output precision and never rounds.
       'divide' => 9,
       _ => throw const ContractError(
-        'INVALID_REPORT',
-        'A calculated column operation is unsupported.',
-      ),
+          'INVALID_REPORT',
+          'A calculated column operation is unsupported.',
+        ),
     };
     if (resultScale > 9) {
       throw const ContractError(
@@ -339,9 +339,9 @@ class ReportCalculatedColumnDefinition {
         'multiply' => leftRational.multiply(rightRational),
         'divide' => leftRational.divide(rightRational),
         _ => throw const ContractError(
-          'INVALID_REPORT',
-          'A calculated column operation is unsupported.',
-        ),
+            'INVALID_REPORT',
+            'A calculated column operation is unsupported.',
+          ),
       };
       return ExactDecimal.fromScaledInteger(
         result.quantize(resultScale, halfAwayFromZero: false),
@@ -356,13 +356,13 @@ class ReportCalculatedColumnDefinition {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'label': label,
-    'labelKey': labelKey,
-    'operation': operation,
-    'left': left,
-    'right': right,
-  };
+        'id': id,
+        'label': label,
+        'labelKey': labelKey,
+        'operation': operation,
+        'left': left,
+        'right': right,
+      };
 }
 
 /// One named edge in an authorized report join path. Package metadata binds
@@ -454,14 +454,14 @@ class ReportRelationshipJoinDefinition {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'fromModuleId': fromModuleId,
-    'fromDocType': fromDocType,
-    'fromField': fromField,
-    'toModuleId': toModuleId,
-    'toDocType': toDocType,
-    'toField': toField,
-  };
+        'id': id,
+        'fromModuleId': fromModuleId,
+        'fromDocType': fromDocType,
+        'fromField': fromField,
+        'toModuleId': toModuleId,
+        'toDocType': toDocType,
+        'toField': toField,
+      };
 }
 
 ExactRational _reportRational(Object value, int scale) {
@@ -935,9 +935,8 @@ class ReportDefinition {
           numericOperandScales[aggregate.id] = 0;
         } else if (aggregate.operation == 'sum') {
           final field = fields[aggregate.field!]!;
-          numericOperandScales[aggregate.id] = field.type == 'integer'
-              ? 0
-              : field.precision!;
+          numericOperandScales[aggregate.id] =
+              field.type == 'integer' ? 0 : field.precision!;
         }
       }
     }
@@ -970,9 +969,8 @@ class ReportDefinition {
       calculatedColumns.add(column);
       numericOperandScales[column.id] = column.resultScale;
     }
-    final rawCharts = json.containsKey('charts')
-        ? json['charts']
-        : const <Object>[];
+    final rawCharts =
+        json.containsKey('charts') ? json['charts'] : const <Object>[];
     if (rawCharts is! List ||
         rawCharts.length > ReportChartDefinition.maximumChartsPerReport ||
         (rawCharts.isNotEmpty &&
@@ -1260,9 +1258,9 @@ class ReportDefinition {
               'count' => AggregateOperation.count,
               'sum' => AggregateOperation.sum,
               _ => throw const ContractError(
-                'INVALID_REPORT',
-                'A report aggregate operation is unsupported.',
-              ),
+                  'INVALID_REPORT',
+                  'A report aggregate operation is unsupported.',
+                ),
             },
             field: aggregate.field == null
                 ? null
@@ -1313,8 +1311,8 @@ class ReportDefinition {
         plan.sourceTable != sourceTable ||
         plan.joinPath.length != relationshipJoinPath.length ||
         plan.joinPath.asMap().entries.any(
-          (entry) => entry.value != relationshipJoinPath[entry.key],
-        )) {
+              (entry) => entry.value != relationshipJoinPath[entry.key],
+            )) {
       throw const ContractError(
         'INVALID_REPORT',
         'The report source or relationship schema is not resolved.',
@@ -1323,10 +1321,10 @@ class ReportDefinition {
     for (var index = 0; index < relationshipJoins.length; index++) {
       final binding = relationshipJoins[index];
       final joinId = relationshipJoinPath[index];
-      final fromTable =
-          tablesByModuleAndDocType['${binding.fromModuleId}/${binding.fromDocType}'];
-      final toTable =
-          tablesByModuleAndDocType['${binding.toModuleId}/${binding.toDocType}'];
+      final fromTable = tablesByModuleAndDocType[
+          '${binding.fromModuleId}/${binding.fromDocType}'];
+      final toTable = tablesByModuleAndDocType[
+          '${binding.toModuleId}/${binding.toDocType}'];
       final join = schema.join(joinId);
       if (binding.id != joinId ||
           fromTable == null ||
@@ -1451,9 +1449,8 @@ class ReportDefinition {
               'A calculated aggregate output no longer matches its source field.',
             );
           }
-          outputScales[aggregate.id] = field.type == 'integer'
-              ? 0
-              : field.precision!;
+          outputScales[aggregate.id] =
+              field.type == 'integer' ? 0 : field.precision!;
         }
       }
     }
@@ -1481,35 +1478,36 @@ class ReportDefinition {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'docType': docType,
-    'schemaVersion': schemaVersion,
-    'label': label,
-    'labelKey': labelKey,
-    'filters': filterFields,
-    if (groupBy != null) 'groupBy': groupBy,
-    if (sortBy != null) 'sortBy': sortBy,
-    'descending': descending,
-    if (reportType != 'summary') 'reportType': reportType,
-    if (detailFields.isNotEmpty) 'detailFields': detailFields,
-    'aggregates': aggregates.map((aggregate) => aggregate.toJson()).toList(),
-    if (parameters.isNotEmpty)
-      'parameters': parameters.map((parameter) => parameter.toJson()).toList(),
-    if (calculatedColumns.isNotEmpty)
-      'calculatedColumns': calculatedColumns
-          .map((column) => column.toJson())
-          .toList(),
-    if (relationshipFields.isNotEmpty) 'relationshipFields': relationshipFields,
-    if (relationshipJoinPath.isNotEmpty)
-      'relationshipJoinPath': relationshipJoinPath,
-    if (relationshipJoins.isNotEmpty)
-      'relationshipJoins': relationshipJoins
-          .map((join) => join.toJson())
-          .toList(),
-    if (charts.isNotEmpty)
-      'charts': charts.map((chart) => chart.toJson()).toList(),
-    if (analytics != null) 'analytics': analytics!.toJson(),
-  };
+        'id': id,
+        'docType': docType,
+        'schemaVersion': schemaVersion,
+        'label': label,
+        'labelKey': labelKey,
+        'filters': filterFields,
+        if (groupBy != null) 'groupBy': groupBy,
+        if (sortBy != null) 'sortBy': sortBy,
+        'descending': descending,
+        if (reportType != 'summary') 'reportType': reportType,
+        if (detailFields.isNotEmpty) 'detailFields': detailFields,
+        'aggregates':
+            aggregates.map((aggregate) => aggregate.toJson()).toList(),
+        if (parameters.isNotEmpty)
+          'parameters':
+              parameters.map((parameter) => parameter.toJson()).toList(),
+        if (calculatedColumns.isNotEmpty)
+          'calculatedColumns':
+              calculatedColumns.map((column) => column.toJson()).toList(),
+        if (relationshipFields.isNotEmpty)
+          'relationshipFields': relationshipFields,
+        if (relationshipJoinPath.isNotEmpty)
+          'relationshipJoinPath': relationshipJoinPath,
+        if (relationshipJoins.isNotEmpty)
+          'relationshipJoins':
+              relationshipJoins.map((join) => join.toJson()).toList(),
+        if (charts.isNotEmpty)
+          'charts': charts.map((chart) => chart.toJson()).toList(),
+        if (analytics != null) 'analytics': analytics!.toJson(),
+      };
 }
 
 Object? _canonicalReportFilterValue(FieldDefinition? field, Object? value) {

@@ -55,11 +55,11 @@ void main() {
   );
 
   PrintTemplateDefinition template() => PrintTemplateDefinition(
-    id: 'product_receipt_template',
-    version: 1,
-    moduleId: 'com.example.inventory',
-    layout: layout,
-  );
+        id: 'product_receipt_template',
+        version: 1,
+        moduleId: 'com.example.inventory',
+        layout: layout,
+      );
 
   test('package round trip retains version and revalidates the layout', () {
     final restored = PrintTemplateDefinition.fromJson(

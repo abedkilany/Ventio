@@ -41,59 +41,59 @@ String uuid(int index) =>
     '1e1440d9-72aa-4b84-8c53-${index.toString().padLeft(12, '0')}';
 
 Map<String, dynamic> extensionBundleJson() => {
-  'manifest': {
-    'manifestVersion': 0,
-    'moduleId': 'com.example.assets',
-    'version': '0.1.0',
-    'minPlatformApi': '0.1.0',
-    'displayName': 'Assets',
-    'displayNameKey': 'extension.com_example_assets.module.name',
-    'englishCatalog': 'localization/en.assets.json',
-    'dependencies': <String>[],
-    'docTypes': ['Asset'],
-    'commands': <Object>[],
-    'requiredCapabilities': <String>[],
-    'offline': {'enabled': false, 'allowedCommands': <String>[]},
-  },
-  'docTypes': [
-    {
-      'name': 'Asset',
-      'moduleId': 'com.example.assets',
-      'schemaVersion': 1,
-      'kind': 'operational',
-      'label': 'Asset',
-      'labelKey': 'extension.com_example_assets.asset.name',
-      'operations': ['read', 'create', 'update'],
-      'permissions': {
-        'read': 'extension.com_example_assets.asset.read',
-        'create': 'extension.com_example_assets.asset.create',
-        'update': 'extension.com_example_assets.asset.update',
+      'manifest': {
+        'manifestVersion': 0,
+        'moduleId': 'com.example.assets',
+        'version': '0.1.0',
+        'minPlatformApi': '0.1.0',
+        'displayName': 'Assets',
+        'displayNameKey': 'extension.com_example_assets.module.name',
+        'englishCatalog': 'localization/en.assets.json',
+        'dependencies': <String>[],
+        'docTypes': ['Asset'],
+        'commands': <Object>[],
+        'requiredCapabilities': <String>[],
+        'offline': {'enabled': false, 'allowedCommands': <String>[]},
       },
-      'fields': [
+      'docTypes': [
         {
-          'name': 'name',
-          'type': 'text',
-          'required': true,
-          'maxLength': 120,
-          'label': 'Name',
-          'labelKey': 'extension.com_example_assets.asset.name_value',
+          'name': 'Asset',
+          'moduleId': 'com.example.assets',
+          'schemaVersion': 1,
+          'kind': 'operational',
+          'label': 'Asset',
+          'labelKey': 'extension.com_example_assets.asset.name',
+          'operations': ['read', 'create', 'update'],
+          'permissions': {
+            'read': 'extension.com_example_assets.asset.read',
+            'create': 'extension.com_example_assets.asset.create',
+            'update': 'extension.com_example_assets.asset.update',
+          },
+          'fields': [
+            {
+              'name': 'name',
+              'type': 'text',
+              'required': true,
+              'maxLength': 120,
+              'label': 'Name',
+              'labelKey': 'extension.com_example_assets.asset.name_value',
+            },
+          ],
+          'ui': {
+            'listColumns': ['name'],
+            'formFields': ['name'],
+            'detailFields': ['name'],
+          },
         },
       ],
-      'ui': {
-        'listColumns': ['name'],
-        'formFields': ['name'],
-        'detailFields': ['name'],
+      'dependencyVersions': <String, String>{},
+      'englishCatalog': {
+        'extension.com_example_assets.module.name': 'Assets',
+        'extension.com_example_assets.asset.name': 'Asset',
+        'extension.com_example_assets.asset.name_value': 'Name',
+        'extension.com_example_assets.asset.document_number': 'Document Number',
       },
-    },
-  ],
-  'dependencyVersions': <String, String>{},
-  'englishCatalog': {
-    'extension.com_example_assets.module.name': 'Assets',
-    'extension.com_example_assets.asset.name': 'Asset',
-    'extension.com_example_assets.asset.name_value': 'Name',
-    'extension.com_example_assets.asset.document_number': 'Document Number',
-  },
-};
+    };
 
 CommandEnvelope command([Map<String, dynamic>? json]) =>
     CommandEnvelope.fromJson(json ?? commandJson());
@@ -105,14 +105,15 @@ Principal actor({
   String user = 'example-user',
   String device = 'example-device',
   Set<String>? permissions,
-}) => Principal(
-  tenantId: tenant,
-  actorId: user,
-  deviceId: device,
-  companyIds: {company},
-  branchIds: {branch},
-  permissions: permissions ?? {'maintenance.create', 'maintenance.read'},
-);
+}) =>
+    Principal(
+      tenantId: tenant,
+      actorId: user,
+      deviceId: device,
+      companyIds: {company},
+      branchIds: {branch},
+      permissions: permissions ?? {'maintenance.create', 'maintenance.read'},
+    );
 
 MaintenancePrototype fresh() => bootstrapMaintenancePrototype(root);
 
@@ -129,12 +130,8 @@ void main() {
       'label': 'Amended From',
       'labelKey': 'extension.com_example_assets.asset.amended_from',
     });
-    (source['englishCatalog']
-            as Map<
-              String,
-              dynamic
-            >)['extension.com_example_assets.asset.amended_from'] =
-        'Amended From';
+    (source['englishCatalog'] as Map<String, dynamic>)[
+        'extension.com_example_assets.asset.amended_from'] = 'Amended From';
     type['businessOperations'] = [
       {
         'id': 'document.amend',
@@ -162,10 +159,8 @@ void main() {
     );
 
     final clientWritableLink = changed(source);
-    final link =
-        ((clientWritableLink['docTypes'] as List).single
-                as Map<String, dynamic>)['fields']
-            as List;
+    final link = ((clientWritableLink['docTypes'] as List).single
+        as Map<String, dynamic>)['fields'] as List;
     (link.last as Map<String, dynamic>)['readOnly'] = false;
     checkThrows(
       () => ExtensionBundle.fromJson(clientWritableLink),
@@ -173,10 +168,8 @@ void main() {
     );
 
     final mixedEffects = changed(source);
-    final mixedOperation =
-        ((mixedEffects['docTypes'] as List).single
-                as Map<String, dynamic>)['businessOperations']
-            as List;
+    final mixedOperation = ((mixedEffects['docTypes'] as List).single
+        as Map<String, dynamic>)['businessOperations'] as List;
     (((mixedOperation.single as Map<String, dynamic>)['effects'] as List).add({
       'type': 'document.transition',
       'targetStatus': 1,
@@ -266,9 +259,8 @@ void main() {
     );
 
     final duplicateAllocation = changed(source);
-    final duplicateType =
-        (duplicateAllocation['docTypes'] as List).single
-            as Map<String, dynamic>;
+    final duplicateType = (duplicateAllocation['docTypes'] as List).single
+        as Map<String, dynamic>;
     final duplicateOperation =
         (duplicateType['businessOperations'] as List).single as Map;
     (duplicateOperation['outputs'] as Map)['number_copy'] = {
@@ -403,9 +395,8 @@ void main() {
       'Extension bundle did not round-trip canonically',
     );
     final outsidePackageRelation = changed(source);
-    final relationType =
-        (outsidePackageRelation['docTypes'] as List).single
-            as Map<String, dynamic>;
+    final relationType = (outsidePackageRelation['docTypes'] as List).single
+        as Map<String, dynamic>;
     (relationType['fields'] as List).add({
       'name': 'externalAsset',
       'type': 'reference',
@@ -414,12 +405,8 @@ void main() {
       'label': 'External asset',
       'labelKey': 'extension.com_example_assets.asset.external_asset',
     });
-    (outsidePackageRelation['englishCatalog']
-            as Map<
-              String,
-              dynamic
-            >)['extension.com_example_assets.asset.external_asset'] =
-        'External asset';
+    (outsidePackageRelation['englishCatalog'] as Map<String, dynamic>)[
+        'extension.com_example_assets.asset.external_asset'] = 'External asset';
     checkThrows(
       () => ExtensionBundle.fromJson(outsidePackageRelation),
       'A package reference target outside the module was accepted',
@@ -434,12 +421,8 @@ void main() {
       'pageIcon': 'grid',
       'pageOrder': 20,
     });
-    (generatedPage['englishCatalog']
-            as Map<
-              String,
-              dynamic
-            >)['extension.com_example_assets.asset.page_title'] =
-        'Asset overview';
+    (generatedPage['englishCatalog'] as Map<String, dynamic>)[
+        'extension.com_example_assets.asset.page_title'] = 'Asset overview';
     final configuredPage = ExtensionBundle.fromJson(generatedPage);
     check(
       configuredPage.docTypes.single.pageTitle == 'Asset overview' &&
@@ -451,26 +434,23 @@ void main() {
     );
     final unsupportedPageIcon = changed(generatedPage);
     (((unsupportedPageIcon['docTypes'] as List).single
-                as Map<String, dynamic>)['ui']
-            as Map<String, dynamic>)['pageIcon'] =
-        'run_script';
+            as Map<String, dynamic>)['ui']
+        as Map<String, dynamic>)['pageIcon'] = 'run_script';
     checkThrows(
       () => ExtensionBundle.fromJson(unsupportedPageIcon),
       'A generated page accepted an unsupported icon token',
     );
     final excessivePageOrder = changed(generatedPage);
     (((excessivePageOrder['docTypes'] as List).single
-                as Map<String, dynamic>)['ui']
-            as Map<String, dynamic>)['pageOrder'] =
-        10001;
+            as Map<String, dynamic>)['ui']
+        as Map<String, dynamic>)['pageOrder'] = 10001;
     checkThrows(
       () => ExtensionBundle.fromJson(excessivePageOrder),
       'A generated page accepted an unbounded navigation order',
     );
     final incompletePageTitle = changed(generatedPage);
     (((incompletePageTitle['docTypes'] as List).single
-                as Map<String, dynamic>)['ui']
-            as Map<String, dynamic>)
+            as Map<String, dynamic>)['ui'] as Map<String, dynamic>)
         .remove('pageTitleKey');
     checkThrows(
       () => ExtensionBundle.fromJson(incompletePageTitle),
@@ -513,20 +493,16 @@ void main() {
 
     final permissions = changed(source);
     ((permissions['docTypes'] as List).single
-            as Map<String, dynamic>)['permissions']['create'] =
-        'system.admin';
+        as Map<String, dynamic>)['permissions']['create'] = 'system.admin';
     checkThrows(
       () => ExtensionBundle.fromJson(permissions),
       'A package declared a permission outside its namespace',
     );
 
     final fieldPermissions = changed(source);
-    final fieldPermission =
-        (((fieldPermissions['docTypes'] as List).single
-                        as Map<String, dynamic>)['fields']
-                    as List)
-                .single
-            as Map<String, dynamic>;
+    final fieldPermission = (((fieldPermissions['docTypes'] as List).single
+            as Map<String, dynamic>)['fields'] as List)
+        .single as Map<String, dynamic>;
     fieldPermission['readPermission'] =
         'extension.com_example_assets.asset.field.name.read';
     (fieldPermissions['manifest'] as Map<String, dynamic>)['minPlatformApi'] =
@@ -551,8 +527,7 @@ void main() {
 
     final injectedLabel = changed(source);
     (injectedLabel['englishCatalog']
-            as Map<String, dynamic>)['core.app.title'] =
-        'Injected';
+        as Map<String, dynamic>)['core.app.title'] = 'Injected';
     checkThrows(
       () => ExtensionBundle.fromJson(injectedLabel),
       'An extension wrote into the Core message namespace',
@@ -568,9 +543,8 @@ void main() {
     );
 
     final hiddenUiScript = changed(source);
-    ((hiddenUiScript['docTypes'] as List).single
-            as Map<String, dynamic>)['ui']['script'] =
-        'return process.env';
+    ((hiddenUiScript['docTypes'] as List).single as Map<String, dynamic>)['ui']
+        ['script'] = 'return process.env';
     checkThrows(
       () => ExtensionBundle.fromJson(hiddenUiScript),
       'Executable UI metadata was accepted',
@@ -585,12 +559,9 @@ void main() {
     );
 
     final bounded = changed(source);
-    final boundedField =
-        (((bounded['docTypes'] as List).single
-                        as Map<String, dynamic>)['fields']
-                    as List)
-                .single
-            as Map<String, dynamic>;
+    final boundedField = (((bounded['docTypes'] as List).single
+            as Map<String, dynamic>)['fields'] as List)
+        .single as Map<String, dynamic>;
     boundedField
       ..['type'] = 'integer'
       ..remove('maxLength')
@@ -609,12 +580,9 @@ void main() {
     );
 
     final minimumLength = changed(source);
-    final minimumLengthField =
-        (((minimumLength['docTypes'] as List).single
-                        as Map<String, dynamic>)['fields']
-                    as List)
-                .single
-            as Map<String, dynamic>;
+    final minimumLengthField = (((minimumLength['docTypes'] as List).single
+            as Map<String, dynamic>)['fields'] as List)
+        .single as Map<String, dynamic>;
     minimumLengthField['minLength'] = 3;
     check(
       ExtensionBundle.fromJson(
@@ -625,9 +593,8 @@ void main() {
     );
 
     final tooManyMigrationSteps = changed(source);
-    final migrationType =
-        (tooManyMigrationSteps['docTypes'] as List).single
-            as Map<String, dynamic>;
+    final migrationType = (tooManyMigrationSteps['docTypes'] as List).single
+        as Map<String, dynamic>;
     migrationType['schemaVersion'] = 6;
     migrationType['migrations'] = [
       for (var fromVersion = 1; fromVersion <= 5; fromVersion++)
@@ -669,15 +636,16 @@ void main() {
       String type = 'integer',
       Object? minimum = 1,
       Object? maximum = 10,
-    }) => {
-      'name': 'quantity',
-      'type': type,
-      'required': false,
-      if (minimum != null) 'minValue': minimum,
-      if (maximum != null) 'maxValue': maximum,
-      'label': 'Quantity',
-      'labelKey': 'extension.example.asset.quantity',
-    };
+    }) =>
+        {
+          'name': 'quantity',
+          'type': type,
+          'required': false,
+          if (minimum != null) 'minValue': minimum,
+          if (maximum != null) 'maxValue': maximum,
+          'label': 'Quantity',
+          'labelKey': 'extension.example.asset.quantity',
+        };
 
     final integer = FieldDefinition.fromJson(numberField());
     check(
@@ -731,17 +699,14 @@ void main() {
       check(
         definition.validatePayload({}, partial: true).isEmpty &&
             definition
-                .validatePayload({})
-                .any((issue) => issue == 'name:REQUIRED'),
+                .validatePayload({}).any((issue) => issue == 'name:REQUIRED'),
         'Partial validation must skip omitted required fields only',
       );
       check(
-        definition
-                .validatePayload({'name': 4}, partial: true)
-                .any((issue) => issue == 'name:INVALID_TEXT') &&
-            definition
-                .validatePayload({'unknown': 'x'}, partial: true)
-                .any((issue) => issue == 'unknown:UNKNOWN_FIELD'),
+        definition.validatePayload({'name': 4},
+                partial: true).any((issue) => issue == 'name:INVALID_TEXT') &&
+            definition.validatePayload({'unknown': 'x'},
+                partial: true).any((issue) => issue == 'unknown:UNKNOWN_FIELD'),
         'Partial validation must still validate supplied values and field names',
       );
     },
@@ -753,15 +718,16 @@ void main() {
       bool required = true,
       int? minimum = 3,
       int? maximum = 10,
-    }) => {
-      'name': 'title',
-      'type': type,
-      'required': required,
-      if (minimum != null) 'minLength': minimum,
-      if (maximum != null) 'maxLength': maximum,
-      'label': 'Title',
-      'labelKey': 'extension.example.asset.title',
-    };
+    }) =>
+        {
+          'name': 'title',
+          'type': type,
+          'required': required,
+          if (minimum != null) 'minLength': minimum,
+          if (maximum != null) 'maxLength': maximum,
+          'label': 'Title',
+          'labelKey': 'extension.example.asset.title',
+        };
 
     final title = FieldDefinition.fromJson(textField());
     check(
@@ -798,14 +764,15 @@ void main() {
       String type = 'text',
       bool required = true,
       required String pattern,
-    }) => {
-      'name': 'code',
-      'type': type,
-      'required': required,
-      'pattern': pattern,
-      'label': 'Code',
-      'labelKey': 'extension.example.asset.code',
-    };
+    }) =>
+        {
+          'name': 'code',
+          'type': type,
+          'required': required,
+          'pattern': pattern,
+          'label': 'Code',
+          'labelKey': 'extension.example.asset.code',
+        };
 
     final code = FieldDefinition.fromJson(field(pattern: '[A-Z][a-z]*[0-9]?'));
     check(
@@ -904,9 +871,11 @@ void main() {
       'Inclusive cross-field boundaries or valid ordering were rejected',
     );
     check(
-      definition
-              .validatePayload({'name': 'Asset', 'start': 3, 'end': 2})
-              .contains('end:CROSS_FIELD_FAILURE:greaterThanOrEqual:start') &&
+      definition.validatePayload({
+            'name': 'Asset',
+            'start': 3,
+            'end': 2
+          }).contains('end:CROSS_FIELD_FAILURE:greaterThanOrEqual:start') &&
           definition.validatePayload({
             'name': 'Asset',
             'end': 2,
@@ -915,8 +884,8 @@ void main() {
     );
     check(
       definition
-          .validatePayload({'name': 'Asset', 'start': 75, 'end': 50})
-          .contains('end:CROSS_FIELD_FAILURE:greaterThanOrEqual:start'),
+          .validatePayload({'name': 'Asset', 'start': 75, 'end': 50}).contains(
+              'end:CROSS_FIELD_FAILURE:greaterThanOrEqual:start'),
       'Cross-field comparison was skipped because peer fields have different bounds',
     );
 
@@ -1160,15 +1129,8 @@ void main() {
       check(
         packageRoundTrip.docTypes.single.fields.last.childDocType?.name ==
                 'AssetLine' &&
-            packageRoundTrip
-                    .docTypes
-                    .single
-                    .fields
-                    .last
-                    .childDocType!
-                    .fields
-                    .last
-                    .precision ==
+            packageRoundTrip.docTypes.single.fields.last.childDocType!.fields
+                    .last.precision ==
                 2,
         'Extension package did not retain nested child schema metadata',
       );
@@ -1198,9 +1160,8 @@ void main() {
         'The child row count exceeded the bounded table contract',
       );
       final invalidNested = changed(raw);
-      final child =
-          (((invalidNested['fields'] as List).last as Map)['childDocType']
-              as Map<String, dynamic>);
+      final child = (((invalidNested['fields'] as List).last
+          as Map)['childDocType'] as Map<String, dynamic>);
       ((child['fields'] as List).last as Map<String, dynamic>)['type'] =
           'table';
       checkThrows(
@@ -1208,9 +1169,8 @@ void main() {
         'Nested child tables were accepted',
       );
       final invalidPermission = changed(raw);
-      final permissionChild =
-          (((invalidPermission['fields'] as List).last as Map)['childDocType']
-              as Map<String, dynamic>);
+      final permissionChild = (((invalidPermission['fields'] as List).last
+          as Map)['childDocType'] as Map<String, dynamic>);
       ((permissionChild['fields'] as List).first
               as Map<String, dynamic>)['readPermission'] =
           'extension.com_example_assets.asset.secret.read';
@@ -1829,11 +1789,9 @@ void main() {
       'An unsafe JSON number result was accepted',
     );
     final invalid = changed(raw);
-    final invalidTarget =
-        (invalid['fields'] as List).singleWhere(
-              (field) => (field as Map)['name'] == 'rounded',
-            )
-            as Map<String, dynamic>;
+    final invalidTarget = (invalid['fields'] as List).singleWhere(
+      (field) => (field as Map)['name'] == 'rounded',
+    ) as Map<String, dynamic>;
     invalidTarget['calculation']['rounding'] = 'nearest';
     checkThrows(
       () => DocTypeDefinition.fromJson(invalid),
@@ -1842,9 +1800,8 @@ void main() {
     final invalidUnselectedBranch = changed(raw);
     final invalidRounded =
         (invalidUnselectedBranch['fields'] as List).singleWhere(
-              (field) => (field as Map)['name'] == 'rounded',
-            )
-            as Map<String, dynamic>;
+      (field) => (field as Map)['name'] == 'rounded',
+    ) as Map<String, dynamic>;
     ((invalidRounded['calculation'] as Map)['expression'] as Map)['else'] = {
       'op': 'field',
       'name': 'enabled',
@@ -1854,11 +1811,9 @@ void main() {
       'An invalid unselected branch was accepted',
     );
     final inexact = changed(raw);
-    final inexactTarget =
-        (inexact['fields'] as List).singleWhere(
-              (field) => (field as Map)['name'] == 'chained',
-            )
-            as Map<String, dynamic>;
+    final inexactTarget = (inexact['fields'] as List).singleWhere(
+      (field) => (field as Map)['name'] == 'chained',
+    ) as Map<String, dynamic>;
     (inexactTarget['calculation'] as Map)['expression'] = {
       'op': 'divide',
       'left': {'op': 'literal', 'value': '1'},
@@ -1875,11 +1830,9 @@ void main() {
       'A reject-mode expression silently rounded an inexact result',
     );
     final selectedDivideByZero = changed(raw);
-    final divideTarget =
-        (selectedDivideByZero['fields'] as List).singleWhere(
-              (field) => (field as Map)['name'] == 'rounded',
-            )
-            as Map<String, dynamic>;
+    final divideTarget = (selectedDivideByZero['fields'] as List).singleWhere(
+      (field) => (field as Map)['name'] == 'rounded',
+    ) as Map<String, dynamic>;
     (divideTarget['calculation'] as Map)['expression'] = {
       'op': 'divide',
       'left': {'op': 'literal', 'value': '1'},
@@ -1909,11 +1862,9 @@ void main() {
       'A direct or indirect calculation cycle was accepted',
     );
     final directCycle = changed(raw);
-    final directRounded =
-        (directCycle['fields'] as List).singleWhere(
-              (field) => (field as Map)['name'] == 'rounded',
-            )
-            as Map<String, dynamic>;
+    final directRounded = (directCycle['fields'] as List).singleWhere(
+      (field) => (field as Map)['name'] == 'rounded',
+    ) as Map<String, dynamic>;
     (directRounded['calculation'] as Map)['expression'] = {
       'op': 'field',
       'name': 'rounded',
@@ -1928,11 +1879,9 @@ void main() {
       int version = 1,
     }) {
       final malformed = changed(raw);
-      final target =
-          (malformed['fields'] as List).singleWhere(
-                (field) => (field as Map)['name'] == 'rounded',
-              )
-              as Map<String, dynamic>;
+      final target = (malformed['fields'] as List).singleWhere(
+        (field) => (field as Map)['name'] == 'rounded',
+      ) as Map<String, dynamic>;
       (target['calculation'] as Map)
         ..['version'] = version
         ..['expression'] = expression;
@@ -1997,9 +1946,8 @@ void main() {
     final oversizedExpression = changed(raw);
     final oversizedRounded =
         (oversizedExpression['fields'] as List).singleWhere(
-              (field) => (field as Map)['name'] == 'rounded',
-            )
-            as Map<String, dynamic>;
+      (field) => (field as Map)['name'] == 'rounded',
+    ) as Map<String, dynamic>;
     (oversizedRounded['calculation'] as Map)['expression'] = nodeTree(6);
     checkThrows(
       () => DocTypeDefinition.fromJson(oversizedExpression),
@@ -2008,9 +1956,8 @@ void main() {
     final oversizedIntermediate = changed(raw);
     final intermediateRounded =
         (oversizedIntermediate['fields'] as List).singleWhere(
-              (field) => (field as Map)['name'] == 'rounded',
-            )
-            as Map<String, dynamic>;
+      (field) => (field as Map)['name'] == 'rounded',
+    ) as Map<String, dynamic>;
     (intermediateRounded['calculation'] as Map)['expression'] = {
       'op': 'multiply',
       'left': {'op': 'field', 'name': 'amount'},
@@ -2028,8 +1975,7 @@ void main() {
         'items': [],
       });
     } on ContractError catch (error) {
-      rejectedIntermediate =
-          error.code == 'INVALID_CALCULATION' &&
+      rejectedIntermediate = error.code == 'INVALID_CALCULATION' &&
           error.details.contains('intermediate exceeds');
     }
     check(
@@ -2039,31 +1985,31 @@ void main() {
   });
 
   test('Expressions reject bindings to read-protected fields', () {
-    final template =
-        (extensionBundleJson()['docTypes'] as List).single
-            as Map<String, dynamic>;
+    final template = (extensionBundleJson()['docTypes'] as List).single
+        as Map<String, dynamic>;
     Map<String, dynamic> base() => changed(template);
     Map<String, dynamic> expression(Object node) => {
-      'type': 'expression',
-      'version': 1,
-      'expression': node,
-      'rounding': 'reject',
-    };
+          'type': 'expression',
+          'version': 1,
+          'expression': node,
+          'rounding': 'reject',
+        };
     Map<String, dynamic> numericField(
       String name, {
       Map<String, dynamic>? calculation,
       String? readPermission,
-    }) => {
-      'name': name,
-      'type': 'decimal',
-      'required': true,
-      'precision': 2,
-      'readOnly': calculation != null,
-      'label': name,
-      'labelKey': 'extension.com_example_assets.asset.calculation_field',
-      if (readPermission != null) 'readPermission': readPermission,
-      if (calculation != null) 'calculation': calculation,
-    };
+    }) =>
+        {
+          'name': name,
+          'type': 'decimal',
+          'required': true,
+          'precision': 2,
+          'readOnly': calculation != null,
+          'label': name,
+          'labelKey': 'extension.com_example_assets.asset.calculation_field',
+          if (readPermission != null) 'readPermission': readPermission,
+          if (calculation != null) 'calculation': calculation,
+        };
     void rejects(Map<String, dynamic> raw, String message) {
       try {
         DocTypeDefinition.fromJson(raw);
@@ -2081,32 +2027,34 @@ void main() {
       String? tableReadPermission,
       String? valueReadPermission,
       Map<String, dynamic>? childCalculation,
-    }) => {
-      'name': 'items',
-      'type': 'table',
-      'required': true,
-      'label': 'Items',
-      'labelKey': 'extension.com_example_assets.asset.items',
-      if (tableReadPermission != null) 'readPermission': tableReadPermission,
-      'childDocType': {
-        'name': 'ExpressionItem',
-        'label': 'Expression item',
-        'labelKey': 'extension.com_example_assets.asset.expression_item',
-        'fields': [
-          numericField('amount', readPermission: valueReadPermission),
-          if (childCalculation != null)
-            numericField('childTotal', calculation: childCalculation),
-        ],
-      },
-    };
+    }) =>
+        {
+          'name': 'items',
+          'type': 'table',
+          'required': true,
+          'label': 'Items',
+          'labelKey': 'extension.com_example_assets.asset.items',
+          if (tableReadPermission != null)
+            'readPermission': tableReadPermission,
+          'childDocType': {
+            'name': 'ExpressionItem',
+            'label': 'Expression item',
+            'labelKey': 'extension.com_example_assets.asset.expression_item',
+            'fields': [
+              numericField('amount', readPermission: valueReadPermission),
+              if (childCalculation != null)
+                numericField('childTotal', calculation: childCalculation),
+            ],
+          },
+        };
     Map<String, dynamic> parentAggregate() => numericField(
-      'total',
-      calculation: expression({
-        'op': 'sum',
-        'rowsField': 'items',
-        'value': {'op': 'field', 'name': 'amount'},
-      }),
-    );
+          'total',
+          calculation: expression({
+            'op': 'sum',
+            'rowsField': 'items',
+            'value': {'op': 'field', 'name': 'amount'},
+          }),
+        );
 
     final topLevel = base();
     (topLevel['fields'] as List)
@@ -2333,9 +2281,7 @@ void main() {
     );
     final invalidFilter = changed(source);
     (((invalidFilter['reports'] as List).single
-                as Map<String, dynamic>)['filters']
-            as List)[0] =
-        'unknownField';
+        as Map<String, dynamic>)['filters'] as List)[0] = 'unknownField';
     checkThrows(
       () => ExtensionBundle.fromJson(invalidFilter),
       'A report was allowed to filter on an unknown field',
@@ -2350,16 +2296,10 @@ void main() {
       'label': 'Settled amount',
       'labelKey': 'extension.com_example_assets.asset.settled_amount',
     });
-    (currencyFilter['englishCatalog']
-            as Map<
-              String,
-              dynamic
-            >)['extension.com_example_assets.asset.settled_amount'] =
-        'Settled amount';
+    (currencyFilter['englishCatalog'] as Map<String, dynamic>)[
+        'extension.com_example_assets.asset.settled_amount'] = 'Settled amount';
     (((currencyFilter['reports'] as List).single
-                as Map<String, dynamic>)['filters']
-            as List)[0] =
-        'settledAmount';
+        as Map<String, dynamic>)['filters'] as List)[0] = 'settledAmount';
     checkThrows(
       () => ExtensionBundle.fromJson(currencyFilter),
       'A report was allowed to declare an unsupported money filter',
@@ -2406,32 +2346,28 @@ void main() {
 
     final invalidDetailField = changed(detailSource);
     (((invalidDetailField['reports'] as List).single
-                as Map<String, dynamic>)['detailFields']
-            as List)[0] =
-        'unknownField';
+        as Map<String, dynamic>)['detailFields'] as List)[0] = 'unknownField';
     checkThrows(
       () => ExtensionBundle.fromJson(invalidDetailField),
       'A detail report was allowed to expose an undeclared field',
     );
     final invalidDetailAggregate = changed(detailSource);
     (((invalidDetailAggregate['reports'] as List).single
-                as Map<String, dynamic>)['aggregates']
-            as List)
+            as Map<String, dynamic>)['aggregates'] as List)
         .add({
-          'id': 'count',
-          'operation': 'count',
-          'label': 'Count',
-          'labelKey': detailLabelKey,
-        });
+      'id': 'count',
+      'operation': 'count',
+      'label': 'Count',
+      'labelKey': detailLabelKey,
+    });
     checkThrows(
       () => ExtensionBundle.fromJson(invalidDetailAggregate),
       'A detail report was allowed to execute aggregates',
     );
 
     final invalidDetailGrouping = changed(detailSource);
-    final detailReport =
-        (invalidDetailGrouping['reports'] as List).single
-            as Map<String, dynamic>;
+    final detailReport = (invalidDetailGrouping['reports'] as List).single
+        as Map<String, dynamic>;
     detailReport['groupBy'] = 'name';
     checkThrows(
       () => ExtensionBundle.fromJson(invalidDetailGrouping),
@@ -2467,8 +2403,7 @@ void main() {
 
     final invalidBlock = changed(source);
     (((invalidBlock['printFormats'] as List).single
-            as Map<String, dynamic>)['blocks']
-        as List)[0] = {
+        as Map<String, dynamic>)['blocks'] as List)[0] = {
       'type': 'html',
       'source': '<script/>',
     };
@@ -2478,17 +2413,16 @@ void main() {
     );
     final invalidField = changed(source);
     ((((invalidField['printFormats'] as List).single
-                    as Map<String, dynamic>)['blocks']
-                as List)[0]
-            as Map<String, dynamic>)['field'] =
-        'unknown';
+            as Map<String, dynamic>)['blocks'] as List)[0]
+        as Map<String, dynamic>)['field'] = 'unknown';
     checkThrows(
       () => ExtensionBundle.fromJson(invalidField),
       'A print block referencing an unknown field was accepted',
     );
   });
 
-  test('Field precision, defaults, read-only and descriptions are enforced', () {
+  test('Field precision, defaults, read-only and descriptions are enforced',
+      () {
     final amount = FieldDefinition.fromJson({
       'name': 'amount',
       'type': 'decimal',
@@ -2588,14 +2522,15 @@ void main() {
         String type, {
         bool required = false,
         Map<String, dynamic>? extra,
-      }) => {
-        'name': name,
-        'type': type,
-        'required': required,
-        'label': name,
-        'labelKey': 'extension.example.fields.${name.toLowerCase()}',
-        ...?extra,
-      };
+      }) =>
+          {
+            'name': name,
+            'type': type,
+            'required': required,
+            'label': name,
+            'labelKey': 'extension.example.fields.${name.toLowerCase()}',
+            ...?extra,
+          };
 
       final cases = <({Map<String, dynamic> metadata, Object value})>[
         (metadata: field('title', 'text'), value: 'Asset'),
@@ -2712,9 +2647,8 @@ void main() {
         'An invalid date default was accepted',
       );
 
-      final rawType =
-          (extensionBundleJson()['docTypes'] as List).single
-              as Map<String, dynamic>;
+      final rawType = (extensionBundleJson()['docTypes'] as List).single
+          as Map<String, dynamic>;
       (rawType['fields'] as List).add({
         'name': 'optionalFlag',
         'type': 'boolean',
@@ -2742,9 +2676,8 @@ void main() {
   test(
     'Hierarchy metadata requires an optional self-reference and bounded depth',
     () {
-      final raw =
-          (extensionBundleJson()['docTypes'] as List).single
-              as Map<String, dynamic>;
+      final raw = (extensionBundleJson()['docTypes'] as List).single
+          as Map<String, dynamic>;
       (raw['fields'] as List).add({
         'name': 'parent',
         'type': 'reference',
@@ -2792,7 +2725,8 @@ void main() {
     },
   );
 
-  test('Contextual defaults are bounded and resolve from an explicit clock', () {
+  test('Contextual defaults are bounded and resolve from an explicit clock',
+      () {
     final field = FieldDefinition.fromJson({
       'name': 'effectiveDate',
       'type': 'date',
@@ -2841,9 +2775,8 @@ void main() {
       'An unknown date context was accepted',
     );
 
-    final raw =
-        (extensionBundleJson()['docTypes'] as List).single
-            as Map<String, dynamic>;
+    final raw = (extensionBundleJson()['docTypes'] as List).single
+        as Map<String, dynamic>;
     (raw['fields'] as List).add({
       'name': 'effectiveDate',
       'type': 'date',
@@ -2956,11 +2889,11 @@ void main() {
         ),
       );
     Map<String, int> effectCounts() => {
-      'records': host.recordCount,
-      'commands': host.acceptedCommandCount,
-      'audit': host.auditCount,
-      'outbox': host.outboxCount,
-    };
+          'records': host.recordCount,
+          'commands': host.acceptedCommandCount,
+          'audit': host.auditCount,
+          'outbox': host.outboxCount,
+        };
     bool effectsUnchanged(Map<String, int> before) {
       final after = effectCounts();
       return before.keys.every((key) => before[key] == after[key]);
@@ -3827,30 +3760,30 @@ void main() {
   });
   test('Untrusted device scope is rejected', () {
     final receipt = fresh().host.execute(
-      command(),
-      actor(device: 'other-device'),
-    );
+          command(),
+          actor(device: 'other-device'),
+        );
     check(receipt.reasonCode == 'SCOPE_DENIED', 'Device spoof allowed');
   });
   test('Cross-tenant command is rejected', () {
     final receipt = fresh().host.execute(
-      command(),
-      actor(tenant: 'different-tenant'),
-    );
+          command(),
+          actor(tenant: 'different-tenant'),
+        );
     check(receipt.reasonCode == 'SCOPE_DENIED', 'Tenant isolation failed');
   });
   test('Cross-branch command is rejected', () {
     final receipt = fresh().host.execute(
-      command(),
-      actor(branch: 'different-branch'),
-    );
+          command(),
+          actor(branch: 'different-branch'),
+        );
     check(receipt.reasonCode == 'SCOPE_DENIED', 'Branch isolation failed');
   });
   test('Permission is denied by default', () {
     final receipt = fresh().host.execute(
-      command(),
-      actor(permissions: <String>{}),
-    );
+          command(),
+          actor(permissions: <String>{}),
+        );
     check(receipt.reasonCode == 'PERMISSION_DENIED', 'Permission bypass');
   });
   test('Permission on another scope cannot authorize a Host command', () {
@@ -4199,16 +4132,15 @@ void main() {
       final catalog = loadJsonFile('$fixture/localization/en.inspection.json');
       catalog.remove('inspection.record.asset_tag');
       checkThrows(
-        () =>
-            DeclarativeModuleInstaller(
-              modules: p.modules,
-              docTypes: p.docTypes,
-              english: p.english,
-            ).install(
-              manifestJson: loadJsonFile('$fixture/manifest.json'),
-              docTypeJsons: [loadJsonFile('$fixture/doctype.json')],
-              englishCatalog: catalog,
-            ),
+        () => DeclarativeModuleInstaller(
+          modules: p.modules,
+          docTypes: p.docTypes,
+          english: p.english,
+        ).install(
+          manifestJson: loadJsonFile('$fixture/manifest.json'),
+          docTypeJsons: [loadJsonFile('$fixture/doctype.json')],
+          englishCatalog: catalog,
+        ),
         'Missing English label accepted',
       );
       check(
@@ -4230,18 +4162,17 @@ void main() {
     final docType = loadJsonFile('$fixture/doctype.json');
     docType['name'] = 'MaintenanceRequest';
     checkThrows(
-      () =>
-          DeclarativeModuleInstaller(
-            modules: p.modules,
-            docTypes: p.docTypes,
-            english: p.english,
-          ).install(
-            manifestJson: manifest,
-            docTypeJsons: [docType],
-            englishCatalog: loadJsonFile(
-              '$fixture/localization/en.inspection.json',
-            ),
-          ),
+      () => DeclarativeModuleInstaller(
+        modules: p.modules,
+        docTypes: p.docTypes,
+        english: p.english,
+      ).install(
+        manifestJson: manifest,
+        docTypeJsons: [docType],
+        englishCatalog: loadJsonFile(
+          '$fixture/localization/en.inspection.json',
+        ),
+      ),
       'Duplicate DocType accepted',
     );
     check(
@@ -4259,16 +4190,15 @@ void main() {
     final catalog = loadJsonFile('$fixture/localization/en.inspection.json');
     catalog['inspection.record.asset_tag'] = '';
     checkThrows(
-      () =>
-          DeclarativeModuleInstaller(
-            modules: p.modules,
-            docTypes: p.docTypes,
-            english: p.english,
-          ).install(
-            manifestJson: loadJsonFile('$fixture/manifest.json'),
-            docTypeJsons: [loadJsonFile('$fixture/doctype.json')],
-            englishCatalog: catalog,
-          ),
+      () => DeclarativeModuleInstaller(
+        modules: p.modules,
+        docTypes: p.docTypes,
+        english: p.english,
+      ).install(
+        manifestJson: loadJsonFile('$fixture/manifest.json'),
+        docTypeJsons: [loadJsonFile('$fixture/doctype.json')],
+        englishCatalog: catalog,
+      ),
       'Invalid English catalog accepted',
     );
     check(
@@ -4281,18 +4211,17 @@ void main() {
     final p = fresh();
     const fixture = '../../fixtures/inspection';
     checkThrows(
-      () =>
-          DeclarativeModuleInstaller(
-            modules: p.modules,
-            docTypes: p.docTypes,
-            english: p.english,
-          ).install(
-            manifestJson: loadJsonFile('$fixture/manifest.json'),
-            docTypeJsons: [loadJsonFile('$fixture/doctype.json')],
-            englishCatalog: loadJsonFile(
-              '$fixture/localization/en.inspection.json',
-            ),
-          ),
+      () => DeclarativeModuleInstaller(
+        modules: p.modules,
+        docTypes: p.docTypes,
+        english: p.english,
+      ).install(
+        manifestJson: loadJsonFile('$fixture/manifest.json'),
+        docTypeJsons: [loadJsonFile('$fixture/doctype.json')],
+        englishCatalog: loadJsonFile(
+          '$fixture/localization/en.inspection.json',
+        ),
+      ),
       'Untrusted capability was accepted',
     );
     check(
@@ -4312,18 +4241,17 @@ void main() {
       'inspection.create',
     ];
     checkThrows(
-      () =>
-          DeclarativeModuleInstaller(
-            modules: p.modules,
-            docTypes: p.docTypes,
-            english: p.english,
-          ).install(
-            manifestJson: manifest,
-            docTypeJsons: [loadJsonFile('$fixture/doctype.json')],
-            englishCatalog: loadJsonFile(
-              '$fixture/localization/en.inspection.json',
-            ),
-          ),
+      () => DeclarativeModuleInstaller(
+        modules: p.modules,
+        docTypes: p.docTypes,
+        english: p.english,
+      ).install(
+        manifestJson: manifest,
+        docTypeJsons: [loadJsonFile('$fixture/doctype.json')],
+        englishCatalog: loadJsonFile(
+          '$fixture/localization/en.inspection.json',
+        ),
+      ),
       'Offline permission bypassed Host capability',
     );
     check(
@@ -4362,18 +4290,17 @@ void main() {
       (manifest['commands'] as List<dynamic>).first['permission'] =
           'maintenance.create';
       checkThrows(
-        () =>
-            DeclarativeModuleInstaller(
-              modules: p.modules,
-              docTypes: p.docTypes,
-              english: p.english,
-            ).install(
-              manifestJson: manifest,
-              docTypeJsons: [loadJsonFile('$fixture/doctype.json')],
-              englishCatalog: loadJsonFile(
-                '$fixture/localization/en.inspection.json',
-              ),
-            ),
+        () => DeclarativeModuleInstaller(
+          modules: p.modules,
+          docTypes: p.docTypes,
+          english: p.english,
+        ).install(
+          manifestJson: manifest,
+          docTypeJsons: [loadJsonFile('$fixture/doctype.json')],
+          englishCatalog: loadJsonFile(
+            '$fixture/localization/en.inspection.json',
+          ),
+        ),
         'Capability mismatch accepted',
       );
       check(
@@ -4658,7 +4585,8 @@ void main() {
       );
     },
   );
-  test('Management inventory and synchronization contracts omit credentials', () {
+  test('Management inventory and synchronization contracts omit credentials',
+      () {
     final device = ManagedDeviceSummary(
       deviceId: 'device-001',
       actorId: 'user-001',

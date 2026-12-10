@@ -11,106 +11,106 @@ Map<String, dynamic> _field(
   String name, {
   String? docType,
   String moduleId = _module,
-}) => {
-  'record': alias,
-  'moduleId': moduleId,
-  'docType': docType ?? (alias == 'customer' ? 'Customer' : 'Invoice'),
-  'field': name,
-};
+}) =>
+    {
+      'record': alias,
+      'moduleId': moduleId,
+      'docType': docType ?? (alias == 'customer' ? 'Customer' : 'Invoice'),
+      'field': name,
+    };
 
 Map<String, dynamic> _literal(String type, Object? value) => {
-  'literal': {'type': type, 'value': value},
-};
+      'literal': {'type': type, 'value': value},
+    };
 
 Map<String, dynamic> _eq(Object left, Object right) => {
-  'op': 'eq',
-  'args': [left, right],
-};
+      'op': 'eq',
+      'args': [left, right],
+    };
 
 BusinessRuleValidator _validator() => BusinessRuleValidator([
-  BusinessRuleResourceDefinition(
-    recordAlias: 'invoice',
-    moduleId: _module,
-    docTypeName: 'Invoice',
-    fields: [
-      BusinessRuleFieldDefinition(
-        name: 'amount',
-        type: 'decimal',
-        writable: false,
+      BusinessRuleResourceDefinition(
+        recordAlias: 'invoice',
+        moduleId: _module,
+        docTypeName: 'Invoice',
+        fields: [
+          BusinessRuleFieldDefinition(
+            name: 'amount',
+            type: 'decimal',
+            writable: false,
+          ),
+          BusinessRuleFieldDefinition(
+            name: 'state',
+            type: 'enum',
+            writable: true,
+            enumValues: const ['draft', 'approved'],
+          ),
+          BusinessRuleFieldDefinition(
+            name: 'approved',
+            type: 'boolean',
+            writable: true,
+          ),
+          BusinessRuleFieldDefinition(
+            name: 'summary',
+            type: 'text',
+            writable: false,
+          ),
+        ],
       ),
-      BusinessRuleFieldDefinition(
-        name: 'state',
-        type: 'enum',
-        writable: true,
-        enumValues: const ['draft', 'approved'],
+      BusinessRuleResourceDefinition(
+        recordAlias: 'customer',
+        moduleId: _module,
+        docTypeName: 'Customer',
+        fields: [
+          BusinessRuleFieldDefinition(
+            name: 'active',
+            type: 'boolean',
+            writable: false,
+          ),
+        ],
       ),
-      BusinessRuleFieldDefinition(
-        name: 'approved',
-        type: 'boolean',
-        writable: true,
-      ),
-      BusinessRuleFieldDefinition(
-        name: 'summary',
-        type: 'text',
-        writable: false,
-      ),
-    ],
-  ),
-  BusinessRuleResourceDefinition(
-    recordAlias: 'customer',
-    moduleId: _module,
-    docTypeName: 'Customer',
-    fields: [
-      BusinessRuleFieldDefinition(
-        name: 'active',
-        type: 'boolean',
-        writable: false,
-      ),
-    ],
-  ),
-]);
+    ]);
 
 Map<String, dynamic> _program({
   Object? condition,
   List<Map<String, dynamic>>? operations,
-}) => {
-  'id': 'approve_invoice',
-  'version': 1,
-  'condition':
-      condition ??
-      {
-        'op': 'and',
-        'args': [
+}) =>
+    {
+      'id': 'approve_invoice',
+      'version': 1,
+      'condition': condition ??
           {
-            'op': 'gte',
+            'op': 'and',
             'args': [
-              {'field': _field('invoice', 'amount')},
-              _literal('decimal', 100.0),
+              {
+                'op': 'gte',
+                'args': [
+                  {'field': _field('invoice', 'amount')},
+                  _literal('decimal', 100.0),
+                ],
+              },
+              _eq({
+                'field': _field('customer', 'active'),
+              }, _literal('boolean', true)),
             ],
           },
-          _eq({
-            'field': _field('customer', 'active'),
-          }, _literal('boolean', true)),
-        ],
-      },
-  'operations':
-      operations ??
-      [
-        {
-          'kind': 'assert',
-          'condition': _eq({
-            'field': _field('invoice', 'state'),
-          }, _literal('enum', 'draft')),
-          'errorCode': 'invoice_not_draft',
-        },
-        {
-          'kind': 'setField',
-          'target': _field('invoice', 'approved'),
-          'value': _literal('boolean', true),
-          'permission': _rulePermission,
-        },
-      ],
-};
+      'operations': operations ??
+          [
+            {
+              'kind': 'assert',
+              'condition': _eq({
+                'field': _field('invoice', 'state'),
+              }, _literal('enum', 'draft')),
+              'errorCode': 'invoice_not_draft',
+            },
+            {
+              'kind': 'setField',
+              'target': _field('invoice', 'approved'),
+              'value': _literal('boolean', true),
+              'permission': _rulePermission,
+            },
+          ],
+    };
 
 void main() async {
   final cases = W2Cases();

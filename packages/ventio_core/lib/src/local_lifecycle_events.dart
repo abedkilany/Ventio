@@ -15,19 +15,19 @@ enum LocalLifecycleEventKind {
   recordTransitioned;
 
   String get wireName => switch (this) {
-    LocalLifecycleEventKind.recordCreated => 'record.created',
-    LocalLifecycleEventKind.recordUpdated => 'record.updated',
-    LocalLifecycleEventKind.recordDeleted => 'record.deleted',
-    LocalLifecycleEventKind.recordTransitioned => 'record.transitioned',
-  };
+        LocalLifecycleEventKind.recordCreated => 'record.created',
+        LocalLifecycleEventKind.recordUpdated => 'record.updated',
+        LocalLifecycleEventKind.recordDeleted => 'record.deleted',
+        LocalLifecycleEventKind.recordTransitioned => 'record.transitioned',
+      };
 
   static LocalLifecycleEventKind? parse(Object? value) => switch (value) {
-    'record.created' => LocalLifecycleEventKind.recordCreated,
-    'record.updated' => LocalLifecycleEventKind.recordUpdated,
-    'record.deleted' => LocalLifecycleEventKind.recordDeleted,
-    'record.transitioned' => LocalLifecycleEventKind.recordTransitioned,
-    _ => null,
-  };
+        'record.created' => LocalLifecycleEventKind.recordCreated,
+        'record.updated' => LocalLifecycleEventKind.recordUpdated,
+        'record.deleted' => LocalLifecycleEventKind.recordDeleted,
+        'record.transitioned' => LocalLifecycleEventKind.recordTransitioned,
+        _ => null,
+      };
 }
 
 /// A trigger phase has a fixed effect boundary; callers cannot choose an
@@ -37,22 +37,22 @@ enum LocalLifecycleEventPhase {
   afterCommit;
 
   String get wireName => switch (this) {
-    LocalLifecycleEventPhase.beforeCommit => 'beforeCommit',
-    LocalLifecycleEventPhase.afterCommit => 'afterCommit',
-  };
+        LocalLifecycleEventPhase.beforeCommit => 'beforeCommit',
+        LocalLifecycleEventPhase.afterCommit => 'afterCommit',
+      };
 
   LocalLifecycleEventEffectBoundary get effectBoundary => switch (this) {
-    LocalLifecycleEventPhase.beforeCommit =>
-      LocalLifecycleEventEffectBoundary.inMutationTransaction,
-    LocalLifecycleEventPhase.afterCommit =>
-      LocalLifecycleEventEffectBoundary.durablePostCommit,
-  };
+        LocalLifecycleEventPhase.beforeCommit =>
+          LocalLifecycleEventEffectBoundary.inMutationTransaction,
+        LocalLifecycleEventPhase.afterCommit =>
+          LocalLifecycleEventEffectBoundary.durablePostCommit,
+      };
 
   static LocalLifecycleEventPhase? parse(Object? value) => switch (value) {
-    'beforeCommit' => LocalLifecycleEventPhase.beforeCommit,
-    'afterCommit' => LocalLifecycleEventPhase.afterCommit,
-    _ => null,
-  };
+        'beforeCommit' => LocalLifecycleEventPhase.beforeCommit,
+        'afterCommit' => LocalLifecycleEventPhase.afterCommit,
+        _ => null,
+      };
 }
 
 enum LocalLifecycleEventEffectBoundary {
@@ -159,13 +159,13 @@ class LocalLifecycleEventTarget {
   }
 
   Map<String, dynamic> toJson() => {
-    'organizationId': organizationId,
-    'companyId': companyId,
-    'branchId': branchId,
-    'moduleId': moduleId,
-    'docType': docTypeName,
-    'recordId': recordId,
-  };
+        'organizationId': organizationId,
+        'companyId': companyId,
+        'branchId': branchId,
+        'moduleId': moduleId,
+        'docType': docTypeName,
+        'recordId': recordId,
+      };
 }
 
 /// Metadata-only envelope for one logical local record mutation.
@@ -232,19 +232,19 @@ class LocalLifecycleEventEnvelope {
     return LocalLifecycleEventEnvelope(
       logicalEventId: logicalEventId,
       correlationId: correlationId,
-      kind: kind!,
+      kind: kind,
       actorUserId: actorUserId,
       target: LocalLifecycleEventTarget.fromJson(json['target']),
     );
   }
 
   Map<String, dynamic> toJson() => {
-    'logicalEventId': logicalEventId,
-    'correlationId': correlationId,
-    'kind': kind.wireName,
-    'actorUserId': actorUserId,
-    'target': target.toJson(),
-  };
+        'logicalEventId': logicalEventId,
+        'correlationId': correlationId,
+        'kind': kind.wireName,
+        'actorUserId': actorUserId,
+        'target': target.toJson(),
+      };
 }
 
 /// Stable after-commit deduplication key. Delivery is at least once; handlers
@@ -272,9 +272,9 @@ class LocalLifecycleEventDeliveryKey {
   }
 
   Map<String, String> toJson() => {
-    'logicalEventId': logicalEventId,
-    'triggerId': triggerId,
-  };
+        'logicalEventId': logicalEventId,
+        'triggerId': triggerId,
+      };
 
   @override
   bool operator ==(Object other) =>
@@ -289,9 +289,8 @@ class LocalLifecycleEventDeliveryKey {
 /// Trigger ancestry used to fail closed on recursion and cycles.
 class LocalLifecycleEventChain {
   factory LocalLifecycleEventChain(Iterable<String> triggerIds) {
-    final boundedIds = triggerIds
-        .take(maxLocalLifecycleEventChainDepth + 1)
-        .toList();
+    final boundedIds =
+        triggerIds.take(maxLocalLifecycleEventChainDepth + 1).toList();
     if (boundedIds.length > maxLocalLifecycleEventChainDepth ||
         boundedIds.toSet().length != boundedIds.length ||
         boundedIds.any((id) => !_localEventIdentifier.hasMatch(id))) {
@@ -303,7 +302,7 @@ class LocalLifecycleEventChain {
   }
 
   LocalLifecycleEventChain._(List<String> triggerIds)
-    : triggerIds = List.unmodifiable(triggerIds);
+      : triggerIds = List.unmodifiable(triggerIds);
 
   final List<String> triggerIds;
 

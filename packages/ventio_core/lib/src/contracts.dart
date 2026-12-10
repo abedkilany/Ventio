@@ -20,11 +20,11 @@ bool isValidModuleId(String value) =>
 
 /// Namespaces owned by the platform and unavailable to user-created modules.
 bool isReservedModuleId(String value) => const {
-  'ventio',
-  'platform',
-  'system',
-  'core',
-}.any((namespace) => value == namespace || value.startsWith('$namespace.'));
+      'ventio',
+      'platform',
+      'system',
+      'core',
+    }.any((namespace) => value == namespace || value.startsWith('$namespace.'));
 
 Map<String, dynamic> requireMap(Object? value, String path) {
   if (value is! Map)
@@ -152,8 +152,7 @@ Object? immutableJson(Object? value) {
   if (value == null ||
       value is String ||
       value is bool ||
-      (value is num && value.isFinite))
-    return value;
+      (value is num && value.isFinite)) return value;
   throw const ContractError('INVALID_CONTRACT', 'Value is not finite JSON');
 }
 
@@ -494,9 +493,8 @@ class CommandEnvelope {
       aggregateId: requireString(json, 'aggregateId'),
       expectedRevision: rawRev as int?,
       dependsOn: dependent,
-      payload:
-          immutableJson(requireMap(json['payload'], 'payload'))
-              as Map<String, dynamic>,
+      payload: immutableJson(requireMap(json['payload'], 'payload'))
+          as Map<String, dynamic>,
       deviceId: requireString(ctx, 'deviceId'),
       actorId: requireString(ctx, 'actorId'),
       moduleVersion: moduleVersion,
@@ -533,14 +531,14 @@ class CommandReceipt {
     this.currentRevision,
     Map<String, dynamic>? output,
     Map<String, dynamic>? messageParams,
-  }) : output = output == null
-           ? null
-           : immutableJson(output) as Map<String, dynamic>,
-       messageParams = messageParams == null
-           ? null
-           : immutableJson(messageParams) as Map<String, dynamic>,
-       serverTimestamp =
-           serverTimestamp ?? DateTime.now().toUtc().toIso8601String();
+  })  : output = output == null
+            ? null
+            : immutableJson(output) as Map<String, dynamic>,
+        messageParams = messageParams == null
+            ? null
+            : immutableJson(messageParams) as Map<String, dynamic>,
+        serverTimestamp =
+            serverTimestamp ?? DateTime.now().toUtc().toIso8601String();
 
   /// Reads a Host receipt using the shared v0 wire contract.
   ///
@@ -664,19 +662,19 @@ class CommandReceipt {
   bool get accepted => status == 'ACCEPTED';
 
   Map<String, dynamic> toJson() => {
-    'protocolVersion': 0,
-    'commandId': commandId,
-    'status': status,
-    'serverTimestamp': serverTimestamp,
-    'retryable': status == 'RETRY_LATER',
-    if (hostRevision != null) 'hostRevision': hostRevision,
-    if (scopeCursor != null) 'scopeCursor': scopeCursor,
-    if (officialNumber != null) 'officialNumber': officialNumber,
-    if (reasonCode != null) 'reasonCode': reasonCode,
-    if (messageKey != null) 'messageKey': messageKey,
-    if (messageParams != null) 'messageParams': messageParams,
-    if (publicMessage != null) 'publicMessage': publicMessage,
-    if (currentRevision != null) 'currentRevision': currentRevision,
-    if (output != null) 'output': output,
-  };
+        'protocolVersion': 0,
+        'commandId': commandId,
+        'status': status,
+        'serverTimestamp': serverTimestamp,
+        'retryable': status == 'RETRY_LATER',
+        if (hostRevision != null) 'hostRevision': hostRevision,
+        if (scopeCursor != null) 'scopeCursor': scopeCursor,
+        if (officialNumber != null) 'officialNumber': officialNumber,
+        if (reasonCode != null) 'reasonCode': reasonCode,
+        if (messageKey != null) 'messageKey': messageKey,
+        if (messageParams != null) 'messageParams': messageParams,
+        if (publicMessage != null) 'publicMessage': publicMessage,
+        if (currentRevision != null) 'currentRevision': currentRevision,
+        if (output != null) 'output': output,
+      };
 }

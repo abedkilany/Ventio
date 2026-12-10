@@ -102,11 +102,11 @@ class PrintFormatBlockDefinition {
   }
 
   Map<String, dynamic> toJson() => {
-    'type': type,
-    if (text != null) 'text': text,
-    if (field != null) 'field': field,
-    if (type == 'table') 'columns': columns,
-  };
+        'type': type,
+        if (text != null) 'text': text,
+        if (field != null) 'field': field,
+        if (type == 'table') 'columns': columns,
+      };
 }
 
 /// A bounded printable layout that contains no executable template language.
@@ -231,17 +231,17 @@ class PrintFormatDefinition {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'version': version,
-    'docType': docType,
-    'label': label,
-    'labelKey': labelKey,
-    'pageSize': pageSize,
-    'orientation': orientation,
-    if (header != null) 'header': header,
-    if (footer != null) 'footer': footer,
-    'blocks': blocks.map((block) => block.toJson()).toList(),
-  };
+        'id': id,
+        'version': version,
+        'docType': docType,
+        'label': label,
+        'labelKey': labelKey,
+        'pageSize': pageSize,
+        'orientation': orientation,
+        if (header != null) 'header': header,
+        if (footer != null) 'footer': footer,
+        'blocks': blocks.map((block) => block.toJson()).toList(),
+      };
 
   /// Renders a deterministic preview over a caller-supplied authorized
   /// projection. Layout metadata never supplies or widens permissions.

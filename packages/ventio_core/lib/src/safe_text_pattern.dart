@@ -145,40 +145,40 @@ class SafeTextPattern {
   }
 
   static bool _isEscapable(int rune) => const {
-    0x5C,
-    0x2E,
-    0x5B,
-    0x5D,
-    0x2A,
-    0x2B,
-    0x3F,
-    0x5E,
-    0x24,
-    0x7C,
-    0x28,
-    0x29,
-    0x7B,
-    0x7D,
-  }.contains(rune);
+        0x5C,
+        0x2E,
+        0x5B,
+        0x5D,
+        0x2A,
+        0x2B,
+        0x3F,
+        0x5E,
+        0x24,
+        0x7C,
+        0x28,
+        0x29,
+        0x7B,
+        0x7D,
+      }.contains(rune);
 
   static bool _isClassEscapable(int rune) =>
       const {0x5C, 0x5D, 0x5B, 0x2D, 0x5E}.contains(rune);
 
   static bool _isUnsupportedMeta(int rune) => const {
-    0x5C,
-    0x5B,
-    0x5D,
-    0x2A,
-    0x2B,
-    0x3F,
-    0x5E,
-    0x24,
-    0x7C,
-    0x28,
-    0x29,
-    0x7B,
-    0x7D,
-  }.contains(rune);
+        0x5C,
+        0x5B,
+        0x5D,
+        0x2A,
+        0x2B,
+        0x3F,
+        0x5E,
+        0x24,
+        0x7C,
+        0x28,
+        0x29,
+        0x7B,
+        0x7D,
+      }.contains(rune);
 }
 
 enum _PatternRepetition { once, optional, zeroOrMore, oneOrMore }
@@ -212,7 +212,7 @@ class _AnyCharacterMatcher implements _CharacterMatcher {
 
 class _CharacterClassMatcher implements _CharacterMatcher {
   _CharacterClassMatcher(List<_CharacterRange> ranges, this.negated)
-    : ranges = List.unmodifiable(ranges);
+      : ranges = List.unmodifiable(ranges);
 
   final List<_CharacterRange> ranges;
   final bool negated;

@@ -55,15 +55,18 @@ class ExtensionBundle {
     bool allowSensitiveDocTypes = false,
   }) {
     _validateJsonTree(source);
-    _checkKeys(source, const {
-      'manifest',
-      'docTypes',
-      'reports',
-      'printFormats',
-      'printTemplateCatalog',
-      'dependencyVersions',
-      'englishCatalog',
-    }, 'extension bundle');
+    _checkKeys(
+        source,
+        const {
+          'manifest',
+          'docTypes',
+          'reports',
+          'printFormats',
+          'printTemplateCatalog',
+          'dependencyVersions',
+          'englishCatalog',
+        },
+        'extension bundle');
     if (utf8.encode(canonicalJson(source)).length > maxEncodedBytes) {
       throw const ContractError(
         'EXTENSION_TOO_LARGE',
@@ -72,23 +75,26 @@ class ExtensionBundle {
     }
 
     final rawManifest = requireMap(source['manifest'], 'manifest');
-    _checkKeys(rawManifest, const {
-      'manifestVersion',
-      'moduleId',
-      'version',
-      'minPlatformApi',
-      'displayName',
-      'displayNameKey',
-      'description',
-      'descriptionKey',
-      'englishCatalog',
-      'dependencies',
-      'docTypes',
-      'entryPoints',
-      'commands',
-      'requiredCapabilities',
-      'offline',
-    }, 'manifest');
+    _checkKeys(
+        rawManifest,
+        const {
+          'manifestVersion',
+          'moduleId',
+          'version',
+          'minPlatformApi',
+          'displayName',
+          'displayNameKey',
+          'description',
+          'descriptionKey',
+          'englishCatalog',
+          'dependencies',
+          'docTypes',
+          'entryPoints',
+          'commands',
+          'requiredCapabilities',
+          'offline',
+        },
+        'manifest');
     final manifest = ModuleManifest.fromJson(rawManifest);
     if (!_moduleId.hasMatch(manifest.moduleId) ||
         isReservedModuleId(manifest.moduleId) ||
@@ -140,10 +146,11 @@ class ExtensionBundle {
         'An extension must define between 1 and 64 DocTypes.',
       );
     }
-    final docTypeJson = rawDocTypes
-        .map((raw) {
-          final json = requireMap(raw, 'docTypes[]');
-          _checkKeys(json, {
+    final docTypeJson = rawDocTypes.map((raw) {
+      final json = requireMap(raw, 'docTypes[]');
+      _checkKeys(
+          json,
+          {
             'name',
             'moduleId',
             'schemaVersion',
@@ -165,17 +172,20 @@ class ExtensionBundle {
             'hierarchy',
             'ui',
             'migrations',
-          }, 'DocType');
-          if (json['name'] is! String ||
-              !_docTypeName.hasMatch(json['name'] as String) ||
-              (json['name'] as String).length > 80) {
-            throw const ContractError(
-              'INVALID_DOCTYPE',
-              'Invalid DocType name.',
-            );
-          }
-          final ui = requireMap(json['ui'], 'ui');
-          _checkKeys(ui, const {
+          },
+          'DocType');
+      if (json['name'] is! String ||
+          !_docTypeName.hasMatch(json['name'] as String) ||
+          (json['name'] as String).length > 80) {
+        throw const ContractError(
+          'INVALID_DOCTYPE',
+          'Invalid DocType name.',
+        );
+      }
+      final ui = requireMap(json['ui'], 'ui');
+      _checkKeys(
+          ui,
+          const {
             'listColumns',
             'formFields',
             'formSections',
@@ -187,17 +197,20 @@ class ExtensionBundle {
             'pageIcon',
             'pageOrder',
             'pageLayout',
-          }, 'ui');
-          final fields = requireList(json, 'fields');
-          if (fields.length > maxFieldsPerDocType) {
-            throw const ContractError(
-              'TOO_MANY_FIELDS',
-              'A DocType may contain at most 100 fields.',
-            );
-          }
-          for (final rawField in fields) {
-            final field = requireMap(rawField, 'fields[]');
-            _checkKeys(field, const {
+          },
+          'ui');
+      final fields = requireList(json, 'fields');
+      if (fields.length > maxFieldsPerDocType) {
+        throw const ContractError(
+          'TOO_MANY_FIELDS',
+          'A DocType may contain at most 100 fields.',
+        );
+      }
+      for (final rawField in fields) {
+        final field = requireMap(rawField, 'fields[]');
+        _checkKeys(
+            field,
+            const {
               'name',
               'type',
               'required',
@@ -221,33 +234,39 @@ class ExtensionBundle {
               'writePermission',
               'childDocType',
               'calculation',
-            }, 'field');
-            if (field['name'] is! String ||
-                !_fieldName.hasMatch(field['name'] as String) ||
-                (field['name'] as String).length > 80) {
-              throw const ContractError('INVALID_FIELD', 'Invalid field name.');
-            }
-            if (field['enumLabels'] case final labels?) {
-              final values = requireMap(labels, 'enumLabels');
-              for (final entry in values.entries) {
-                final option = requireMap(entry.value, 'enumLabels[]');
-                _checkKeys(option, const {'label', 'labelKey'}, 'enum label');
-              }
-            }
-            if (field['childDocType'] case final childValue?) {
-              final child = requireMap(childValue, 'childDocType');
-              _checkKeys(child, const {
+            },
+            'field');
+        if (field['name'] is! String ||
+            !_fieldName.hasMatch(field['name'] as String) ||
+            (field['name'] as String).length > 80) {
+          throw const ContractError('INVALID_FIELD', 'Invalid field name.');
+        }
+        if (field['enumLabels'] case final labels?) {
+          final values = requireMap(labels, 'enumLabels');
+          for (final entry in values.entries) {
+            final option = requireMap(entry.value, 'enumLabels[]');
+            _checkKeys(option, const {'label', 'labelKey'}, 'enum label');
+          }
+        }
+        if (field['childDocType'] case final childValue?) {
+          final child = requireMap(childValue, 'childDocType');
+          _checkKeys(
+              child,
+              const {
                 'name',
                 'label',
                 'labelKey',
                 'fields',
-              }, 'childDocType');
-              for (final rawChildField in requireList(child, 'fields')) {
-                final childField = requireMap(
-                  rawChildField,
-                  'childDocType.fields[]',
-                );
-                _checkKeys(childField, const {
+              },
+              'childDocType');
+          for (final rawChildField in requireList(child, 'fields')) {
+            final childField = requireMap(
+              rawChildField,
+              'childDocType.fields[]',
+            );
+            _checkKeys(
+                childField,
+                const {
                   'name',
                   'type',
                   'required',
@@ -267,24 +286,27 @@ class ExtensionBundle {
                   'description',
                   'descriptionKey',
                   'calculation',
-                }, 'child field');
-                if (childField['enumLabels'] case final childLabels?) {
-                  for (final rawLabel in requireMap(
-                    childLabels,
-                    'child field.enumLabels',
-                  ).values) {
-                    _checkKeys(requireMap(rawLabel, 'child enum label'), const {
+                },
+                'child field');
+            if (childField['enumLabels'] case final childLabels?) {
+              for (final rawLabel in requireMap(
+                childLabels,
+                'child field.enumLabels',
+              ).values) {
+                _checkKeys(
+                    requireMap(rawLabel, 'child enum label'),
+                    const {
                       'label',
                       'labelKey',
-                    }, 'child enum label');
-                  }
-                }
+                    },
+                    'child enum label');
               }
             }
           }
-          return _freezeMap(json);
-        })
-        .toList(growable: false);
+        }
+      }
+      return _freezeMap(json);
+    }).toList(growable: false);
     final docTypeNames = docTypeJson.map((type) => type['name']).toSet();
     if (manifest.entryPoints.any(
       (entryPoint) => !docTypeNames.contains(entryPoint),
@@ -306,13 +328,16 @@ class ExtensionBundle {
       final ids = <String>{};
       for (final rawRelationship in rawRelationships) {
         final relationship = requireMap(rawRelationship, 'relationships[]');
-        _checkKeys(relationship, const {
-          'id',
-          'name',
-          'targetDocType',
-          'cardinality',
-          'onDelete',
-        }, 'relationship');
+        _checkKeys(
+            relationship,
+            const {
+              'id',
+              'name',
+              'targetDocType',
+              'cardinality',
+              'onDelete',
+            },
+            'relationship');
         final id = requireString(relationship, 'id');
         final name = requireString(relationship, 'name');
         final target = requireString(relationship, 'targetDocType');
@@ -337,9 +362,8 @@ class ExtensionBundle {
         }
       }
     }
-    final docTypes = docTypeJson
-        .map(DocTypeDefinition.fromJson)
-        .toList(growable: false);
+    final docTypes =
+        docTypeJson.map(DocTypeDefinition.fromJson).toList(growable: false);
     if (docTypes.any(
       (type) => type.actions.any(
         (action) =>
@@ -810,9 +834,8 @@ class ExtensionBundle {
     for (final format in printFormats) {
       requiredLabels.add(format.labelKey);
     }
-    for (final template
-        in printTemplateCatalog?.templates ??
-            const <PrintTemplateDefinition>[]) {
+    for (final template in printTemplateCatalog?.templates ??
+        const <PrintTemplateDefinition>[]) {
       requiredLabels.add(template.layout.labelKey);
     }
     if (requiredLabels.any((key) => !catalog.containsKey(key))) {
@@ -839,15 +862,15 @@ class ExtensionBundle {
   }
 
   Map<String, dynamic> toJson() => {
-    'manifest': manifestJson,
-    'docTypes': docTypeJson,
-    if (reportJson.isNotEmpty) 'reports': reportJson,
-    if (printFormatJson.isNotEmpty) 'printFormats': printFormatJson,
-    if (printTemplateCatalogJson != null)
-      'printTemplateCatalog': printTemplateCatalogJson,
-    'dependencyVersions': dependencyVersions,
-    'englishCatalog': englishCatalog,
-  };
+        'manifest': manifestJson,
+        'docTypes': docTypeJson,
+        if (reportJson.isNotEmpty) 'reports': reportJson,
+        if (printFormatJson.isNotEmpty) 'printFormats': printFormatJson,
+        if (printTemplateCatalogJson != null)
+          'printTemplateCatalog': printTemplateCatalogJson,
+        'dependencyVersions': dependencyVersions,
+        'englishCatalog': englishCatalog,
+      };
 }
 
 Iterable<PageLayoutNode> _pageLayoutNodes(PageLayoutNode root) sync* {

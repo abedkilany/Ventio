@@ -44,8 +44,8 @@ class Stage094TrendDefinition {
         this.periods.length < 2 ||
         this.periods.length > stage094MaxTrendPoints ||
         this.periods.any(
-          (period) => period.trim().isEmpty || period.length > 64,
-        ) ||
+              (period) => period.trim().isEmpty || period.length > 64,
+            ) ||
         this.periods.toSet().length != this.periods.length) {
       throw const ContractError(
         'INVALID_ANALYTICS',
@@ -154,9 +154,9 @@ class Stage094RatioTrendCalculator {
             period: definition.periods[i],
             value: AggregateDecimal(
               values[i].value.quantize(
-                definition.valueScale,
-                halfAwayFromZero: false,
-              ),
+                    definition.valueScale,
+                    halfAwayFromZero: false,
+                  ),
               definition.valueScale,
             ),
             change: AggregateDecimal(

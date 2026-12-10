@@ -48,10 +48,10 @@ class DocumentLifecycleState {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'mutable': mutable,
-    'deletable': deletable,
-  };
+        'id': id,
+        'mutable': mutable,
+        'deletable': deletable,
+      };
 }
 
 /// One permitted state edge, guarded by a local permission key.
@@ -103,11 +103,11 @@ class DocumentLifecycleTransition {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'from': from,
-    'to': to,
-    'permission': permission,
-  };
+        'id': id,
+        'from': from,
+        'to': to,
+        'permission': permission,
+      };
 }
 
 /// Finite state-machine metadata for local records of one DocType.
@@ -121,8 +121,8 @@ class DocumentLifecycleDefinition {
     required this.initialState,
     required Iterable<DocumentLifecycleState> states,
     required Iterable<DocumentLifecycleTransition> transitions,
-  }) : states = List.unmodifiable(states),
-       transitions = List.unmodifiable(transitions);
+  })  : states = List.unmodifiable(states),
+        transitions = List.unmodifiable(transitions);
 
   final String stateField;
   final String initialState;
@@ -245,11 +245,10 @@ class DocumentLifecycleDefinition {
   }
 
   Map<String, dynamic> toJson() => {
-    'stateField': stateField,
-    'initialState': initialState,
-    'states': states.map((item) => item.toJson()).toList(growable: false),
-    'transitions': transitions
-        .map((item) => item.toJson())
-        .toList(growable: false),
-  };
+        'stateField': stateField,
+        'initialState': initialState,
+        'states': states.map((item) => item.toJson()).toList(growable: false),
+        'transitions':
+            transitions.map((item) => item.toJson()).toList(growable: false),
+      };
 }

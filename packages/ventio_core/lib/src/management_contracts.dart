@@ -91,11 +91,11 @@ class ManagementComponentHealth {
   final String? reasonCode;
 
   Map<String, Object?> toJson() => {
-    'component': component.wireValue,
-    'state': state.wireValue,
-    'checkedAtUtc': checkedAtUtc.toIso8601String(),
-    if (reasonCode != null) 'reasonCode': reasonCode,
-  };
+        'component': component.wireValue,
+        'state': state.wireValue,
+        'checkedAtUtc': checkedAtUtc.toIso8601String(),
+        if (reasonCode != null) 'reasonCode': reasonCode,
+      };
 
   factory ManagementComponentHealth.fromJson(Object? value) {
     final json = _managementMap(value, 'component health');
@@ -129,8 +129,8 @@ class HostReadinessSnapshot {
     required DateTime checkedAtUtc,
     required this.hostVersion,
     required Iterable<ManagementComponentHealth> components,
-  }) : checkedAtUtc = checkedAtUtc.toUtc(),
-       components = List.unmodifiable(components) {
+  })  : checkedAtUtc = checkedAtUtc.toUtc(),
+        components = List.unmodifiable(components) {
     if (!RegExp(
       r'^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$',
     ).hasMatch(hostVersion)) {
@@ -172,12 +172,13 @@ class HostReadinessSnapshot {
   }
 
   Map<String, Object?> toJson() => {
-    'managementApiVersion': managementApiVersion,
-    'hostVersion': hostVersion,
-    'checkedAtUtc': checkedAtUtc.toIso8601String(),
-    'overallState': overallState.wireValue,
-    'components': components.map((component) => component.toJson()).toList(),
-  };
+        'managementApiVersion': managementApiVersion,
+        'hostVersion': hostVersion,
+        'checkedAtUtc': checkedAtUtc.toIso8601String(),
+        'overallState': overallState.wireValue,
+        'components':
+            components.map((component) => component.toJson()).toList(),
+      };
 
   factory HostReadinessSnapshot.fromJson(Object? value) {
     final json = _managementMap(value, 'readiness');
@@ -240,15 +241,15 @@ class ManagementApiError {
   final String correlationId;
 
   Map<String, Object?> toJson() => {
-    'apiVersion': managementApiVersion,
-    'correlationId': correlationId,
-    'error': {
-      'code': code,
-      'messageKey': messageKey,
-      'message': message,
-      'retryable': retryable,
-    },
-  };
+        'apiVersion': managementApiVersion,
+        'correlationId': correlationId,
+        'error': {
+          'code': code,
+          'messageKey': messageKey,
+          'message': message,
+          'retryable': retryable,
+        },
+      };
 
   factory ManagementApiError.fromJson(Object? value) {
     final json = _managementMap(value, 'management error');
@@ -345,18 +346,18 @@ class ManagementDiagnosticEvent {
   final String? protectedFailureSource;
 
   Map<String, Object?> toJson() => {
-    'managementApiVersion': managementApiVersion,
-    'code': code,
-    'component': component,
-    'category': category.wireValue,
-    'severity': severity.wireValue,
-    'occurredAtUtc': occurredAtUtc.toIso8601String(),
-    'correlationId': correlationId,
-    'retryable': retryable,
-    'messageKey': messageKey,
-    'safeExplanation': safeExplanation,
-    'recommendedAction': recommendedAction,
-  };
+        'managementApiVersion': managementApiVersion,
+        'code': code,
+        'component': component,
+        'category': category.wireValue,
+        'severity': severity.wireValue,
+        'occurredAtUtc': occurredAtUtc.toIso8601String(),
+        'correlationId': correlationId,
+        'retryable': retryable,
+        'messageKey': messageKey,
+        'safeExplanation': safeExplanation,
+        'recommendedAction': recommendedAction,
+      };
 
   factory ManagementDiagnosticEvent.fromJson(Object? value) {
     if (value is! Map<String, dynamic>) {
@@ -529,8 +530,8 @@ class ManagedDeviceSummary {
     required this.registrationState,
     required DateTime registeredAtUtc,
     DateTime? lastAuthenticatedAtUtc,
-  }) : registeredAtUtc = registeredAtUtc.toUtc(),
-       lastAuthenticatedAtUtc = lastAuthenticatedAtUtc?.toUtc();
+  })  : registeredAtUtc = registeredAtUtc.toUtc(),
+        lastAuthenticatedAtUtc = lastAuthenticatedAtUtc?.toUtc();
 
   final String deviceId;
   final String actorId;
@@ -540,15 +541,15 @@ class ManagedDeviceSummary {
   final DateTime? lastAuthenticatedAtUtc;
 
   Map<String, Object?> toJson() => {
-    'managementApiVersion': managementApiVersion,
-    'deviceId': deviceId,
-    'actorId': actorId,
-    'role': role.wireValue,
-    'registrationState': registrationState.wireValue,
-    'registeredAtUtc': registeredAtUtc.toIso8601String(),
-    if (lastAuthenticatedAtUtc != null)
-      'lastAuthenticatedAtUtc': lastAuthenticatedAtUtc!.toIso8601String(),
-  };
+        'managementApiVersion': managementApiVersion,
+        'deviceId': deviceId,
+        'actorId': actorId,
+        'role': role.wireValue,
+        'registrationState': registrationState.wireValue,
+        'registeredAtUtc': registeredAtUtc.toIso8601String(),
+        if (lastAuthenticatedAtUtc != null)
+          'lastAuthenticatedAtUtc': lastAuthenticatedAtUtc!.toIso8601String(),
+      };
 }
 
 /// Credential metadata only. The bearer secret and digest are never part of
@@ -560,8 +561,8 @@ class ManagedCredentialSummary {
     required this.state,
     required DateTime expiresAtUtc,
     DateTime? revokedAtUtc,
-  }) : expiresAtUtc = expiresAtUtc.toUtc(),
-       revokedAtUtc = revokedAtUtc?.toUtc();
+  })  : expiresAtUtc = expiresAtUtc.toUtc(),
+        revokedAtUtc = revokedAtUtc?.toUtc();
 
   final String credentialId;
   final String deviceId;
@@ -570,13 +571,14 @@ class ManagedCredentialSummary {
   final DateTime? revokedAtUtc;
 
   Map<String, Object?> toJson() => {
-    'managementApiVersion': managementApiVersion,
-    'credentialId': credentialId,
-    'deviceId': deviceId,
-    'state': state.wireValue,
-    'expiresAtUtc': expiresAtUtc.toIso8601String(),
-    if (revokedAtUtc != null) 'revokedAtUtc': revokedAtUtc!.toIso8601String(),
-  };
+        'managementApiVersion': managementApiVersion,
+        'credentialId': credentialId,
+        'deviceId': deviceId,
+        'state': state.wireValue,
+        'expiresAtUtc': expiresAtUtc.toIso8601String(),
+        if (revokedAtUtc != null)
+          'revokedAtUtc': revokedAtUtc!.toIso8601String(),
+      };
 }
 
 /// Pairing inventory intentionally omits the one-time pairing code.
@@ -594,12 +596,12 @@ class ManagedPairingSummary {
   final DateTime expiresAtUtc;
 
   Map<String, Object?> toJson() => {
-    'managementApiVersion': managementApiVersion,
-    'pairingId': pairingId,
-    'deviceRole': deviceRole.wireValue,
-    'state': state.wireValue,
-    'expiresAtUtc': expiresAtUtc.toIso8601String(),
-  };
+        'managementApiVersion': managementApiVersion,
+        'pairingId': pairingId,
+        'deviceRole': deviceRole.wireValue,
+        'state': state.wireValue,
+        'expiresAtUtc': expiresAtUtc.toIso8601String(),
+      };
 }
 
 class HostSynchronizationSummary {
@@ -634,17 +636,17 @@ class HostSynchronizationSummary {
   final String? lastErrorCode;
 
   Map<String, Object?> toJson() => {
-    'managementApiVersion': managementApiVersion,
-    'state': state.wireValue,
-    'pending': pending,
-    'accepted': accepted,
-    'rejected': rejected,
-    'conflicts': conflicts,
-    'retryable': retryable,
-    if (lastAttemptAtUtc != null)
-      'lastAttemptAtUtc': lastAttemptAtUtc!.toUtc().toIso8601String(),
-    if (lastErrorCode != null) 'lastErrorCode': lastErrorCode,
-  };
+        'managementApiVersion': managementApiVersion,
+        'state': state.wireValue,
+        'pending': pending,
+        'accepted': accepted,
+        'rejected': rejected,
+        'conflicts': conflicts,
+        'retryable': retryable,
+        if (lastAttemptAtUtc != null)
+          'lastAttemptAtUtc': lastAttemptAtUtc!.toUtc().toIso8601String(),
+        if (lastErrorCode != null) 'lastErrorCode': lastErrorCode,
+      };
 }
 
 class AdministrativeOperationSummary {
@@ -668,13 +670,13 @@ class AdministrativeOperationSummary {
   final DateTime occurredAtUtc;
 
   Map<String, Object?> toJson() => {
-    'managementApiVersion': managementApiVersion,
-    'operationId': operationId,
-    'operation': operation,
-    'state': state.wireValue,
-    'correlationId': correlationId,
-    'occurredAtUtc': occurredAtUtc.toIso8601String(),
-  };
+        'managementApiVersion': managementApiVersion,
+        'operationId': operationId,
+        'operation': operation,
+        'state': state.wireValue,
+        'correlationId': correlationId,
+        'occurredAtUtc': occurredAtUtc.toIso8601String(),
+      };
 }
 
 bool _containsCredentialMaterial(String text) =>

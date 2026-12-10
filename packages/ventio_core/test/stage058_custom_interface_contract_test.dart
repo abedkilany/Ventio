@@ -13,44 +13,44 @@ const _action = {
 };
 
 Map<String, dynamic> _layout() => {
-  'version': 1,
-  'root': {
-    'id': 'root',
-    'type': 'container',
-    'direction': 'row',
-    'children': [
-      {
-        'id': 'overview',
-        'type': 'section',
-        'title': 'Overview',
-        'direction': 'column',
+      'version': 1,
+      'root': {
+        'id': 'root',
+        'type': 'container',
+        'direction': 'row',
         'children': [
-          {'id': 'heading', 'type': 'text', 'value': 'Assets in review'},
           {
-            'id': 'asset-table',
-            'type': 'table',
-            'binding': {'moduleId': w2Module, 'docType': 'Asset'},
-            'columns': ['name', 'amount'],
+            'id': 'overview',
+            'type': 'section',
+            'title': 'Overview',
+            'direction': 'column',
+            'children': [
+              {'id': 'heading', 'type': 'text', 'value': 'Assets in review'},
+              {
+                'id': 'asset-table',
+                'type': 'table',
+                'binding': {'moduleId': w2Module, 'docType': 'Asset'},
+                'columns': ['name', 'amount'],
+              },
+            ],
           },
+          {
+            'id': 'total-amount',
+            'type': 'metric',
+            'binding': {'moduleId': w2Module, 'docType': 'Asset'},
+            'aggregation': 'sum',
+            'field': 'amount',
+          },
+          {
+            'id': 'asset-count',
+            'type': 'metric',
+            'binding': {'moduleId': w2Module, 'docType': 'Asset'},
+            'aggregation': 'count',
+          },
+          {'id': 'open-action', 'type': 'action', 'actionId': 'open-assets'},
         ],
       },
-      {
-        'id': 'total-amount',
-        'type': 'metric',
-        'binding': {'moduleId': w2Module, 'docType': 'Asset'},
-        'aggregation': 'sum',
-        'field': 'amount',
-      },
-      {
-        'id': 'asset-count',
-        'type': 'metric',
-        'binding': {'moduleId': w2Module, 'docType': 'Asset'},
-        'aggregation': 'count',
-      },
-      {'id': 'open-action', 'type': 'action', 'actionId': 'open-assets'},
-    ],
-  },
-};
+    };
 
 Map<String, dynamic> _bundle({Map<String, dynamic>? layout}) {
   final bundle = w2BundleJson();
@@ -79,9 +79,8 @@ Map<String, dynamic> _bundle({Map<String, dynamic>? layout}) {
 }
 
 Map<String, dynamic> _pageLayout(Map<String, dynamic> bundle) =>
-    ((bundle['docTypes'] as List).single
-            as Map<String, dynamic>)['ui']['pageLayout']
-        as Map<String, dynamic>;
+    ((bundle['docTypes'] as List).single as Map<String, dynamic>)['ui']
+        ['pageLayout'] as Map<String, dynamic>;
 
 List<Map<String, dynamic>> _children(Map<String, dynamic> bundle) =>
     (((_pageLayout(bundle)['root'] as Map)['children'] as List)
@@ -136,9 +135,8 @@ void main() {
 
   test('S058-CONTRACT03 rejects malformed table and metric bindings', () {
     final duplicateColumns = _bundle(layout: _layout());
-    final table =
-        (((_children(duplicateColumns)[0]['children'] as List)[1])
-            as Map<String, dynamic>);
+    final table = (((_children(duplicateColumns)[0]['children'] as List)[1])
+        as Map<String, dynamic>);
     table['columns'] = ['name', 'name'];
     expect(
       () => ExtensionBundle.fromJson(duplicateColumns),
@@ -168,8 +166,7 @@ void main() {
 
     final extraBinding = _bundle(layout: _layout());
     (((_children(extraBinding)[0]['children'] as List)[1])
-            as Map<String, dynamic>)['binding']['sql'] =
-        'select *';
+        as Map<String, dynamic>)['binding']['sql'] = 'select *';
     expect(
       () => ExtensionBundle.fromJson(extraBinding),
       throwsA(isA<ContractError>()),
@@ -185,9 +182,8 @@ void main() {
     );
 
     final tooManyColumns = _bundle(layout: _layout());
-    final table =
-        (((_children(tooManyColumns)[0]['children'] as List)[1])
-            as Map<String, dynamic>);
+    final table = (((_children(tooManyColumns)[0]['children'] as List)[1])
+        as Map<String, dynamic>);
     table['columns'] = [for (var index = 0; index < 17; index++) 'field$index'];
     expect(
       () => ExtensionBundle.fromJson(tooManyColumns),

@@ -120,51 +120,51 @@ final _customers = AggregateTableData(
 );
 
 AggregateAccessScope _access({bool readSecret = false}) => AggregateAccessScope(
-  allowedRowIds: {
-    'order': {'o1', 'o2', 'o3'},
-    'customer': {'c1-row', 'c2-row'},
-  },
-  readableFields: {
-    'order': {'customer_id', 'amount', 'posted'},
-    'customer': {'id', 'region', if (readSecret) 'secret'},
-  },
-);
+      allowedRowIds: {
+        'order': {'o1', 'o2', 'o3'},
+        'customer': {'c1-row', 'c2-row'},
+      },
+      readableFields: {
+        'order': {'customer_id', 'amount', 'posted'},
+        'customer': {'id', 'region', if (readSecret) 'secret'},
+      },
+    );
 
 AggregateQueryPlan _decimalPlan() => AggregateQueryPlan(
-  sourceTable: 'order',
-  joinPath: const ['order_customer'],
-  groupBy: const [
-    AggregateGroupKey(
-      id: 'region',
-      field: AggregateFieldRef(table: 'customer', field: 'region'),
-    ),
-  ],
-  measures: const [
-    AggregateMeasure(id: 'rows', operation: AggregateOperation.count),
-    AggregateMeasure(
-      id: 'amount_sum',
-      operation: AggregateOperation.sum,
-      field: AggregateFieldRef(table: 'order', field: 'amount'),
-    ),
-    AggregateMeasure(
-      id: 'amount_min',
-      operation: AggregateOperation.min,
-      field: AggregateFieldRef(table: 'order', field: 'amount'),
-    ),
-    AggregateMeasure(
-      id: 'amount_max',
-      operation: AggregateOperation.max,
-      field: AggregateFieldRef(table: 'order', field: 'amount'),
-    ),
-    AggregateMeasure(
-      id: 'amount_average',
-      operation: AggregateOperation.average,
-      field: AggregateFieldRef(table: 'order', field: 'amount'),
-      averageScale: 2,
-      roundingMode: CurrencyRoundingMode.halfAwayFromZero,
-    ),
-  ],
-);
+      sourceTable: 'order',
+      joinPath: const ['order_customer'],
+      groupBy: const [
+        AggregateGroupKey(
+          id: 'region',
+          field: AggregateFieldRef(table: 'customer', field: 'region'),
+        ),
+      ],
+      measures: const [
+        AggregateMeasure(id: 'rows', operation: AggregateOperation.count),
+        AggregateMeasure(
+          id: 'amount_sum',
+          operation: AggregateOperation.sum,
+          field: AggregateFieldRef(table: 'order', field: 'amount'),
+        ),
+        AggregateMeasure(
+          id: 'amount_min',
+          operation: AggregateOperation.min,
+          field: AggregateFieldRef(table: 'order', field: 'amount'),
+        ),
+        AggregateMeasure(
+          id: 'amount_max',
+          operation: AggregateOperation.max,
+          field: AggregateFieldRef(table: 'order', field: 'amount'),
+        ),
+        AggregateMeasure(
+          id: 'amount_average',
+          operation: AggregateOperation.average,
+          field: AggregateFieldRef(table: 'order', field: 'amount'),
+          averageScale: 2,
+          roundingMode: CurrencyRoundingMode.halfAwayFromZero,
+        ),
+      ],
+    );
 
 Future<void> main() async {
   final cases = W2Cases();
@@ -185,10 +185,13 @@ Future<void> main() async {
         for (final group in result.groups) group['region']: group,
       };
       final regions = byRegion.keys.cast<String>().toList()..sort();
-      w2Equal(regions, [
-        'east',
-        'west',
-      ], 'Fixture groups are incomplete or include an unauthorized row.');
+      w2Equal(
+          regions,
+          [
+            'east',
+            'west',
+          ],
+          'Fixture groups are incomplete or include an unauthorized row.');
       w2Equal(
         byRegion['east']!['rows'],
         2,
@@ -293,16 +296,16 @@ Future<void> main() async {
     'Money SUM rejects mixed currencies unless explicit snapshots convert to a declared target',
     () {
       final sum = (MoneyAggregatePolicy policy) => AggregateQueryPlan(
-        sourceTable: 'order',
-        measures: [
-          AggregateMeasure(
-            id: 'posted_total',
-            operation: AggregateOperation.sum,
-            field: const AggregateFieldRef(table: 'order', field: 'posted'),
-            moneyPolicy: policy,
-          ),
-        ],
-      );
+            sourceTable: 'order',
+            measures: [
+              AggregateMeasure(
+                id: 'posted_total',
+                operation: AggregateOperation.sum,
+                field: const AggregateFieldRef(table: 'order', field: 'posted'),
+                moneyPolicy: policy,
+              ),
+            ],
+          );
       w2Contract(
         () => executor.execute(
           schema: _schema,
@@ -334,7 +337,8 @@ Future<void> main() async {
         access: _access(),
       );
       w2Equal(
-        (converted.groups.single['posted_total'] as MoneyAmount).minorUnits
+        (converted.groups.single['posted_total'] as MoneyAmount)
+            .minorUnits
             .toString(),
         '1740',
         'Explicit EUR-to-USD conversion did not reconcile to USD 17.40.',

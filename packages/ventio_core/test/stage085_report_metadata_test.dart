@@ -219,8 +219,7 @@ Future<void> main() async {
       final hiddenReport = _report(hiddenOperand);
       hiddenReport['detailFields'] = ['name'];
       ((hiddenReport['calculatedColumns'] as List).single
-              as Map<String, dynamic>)['left'] =
-          'amount';
+          as Map<String, dynamic>)['left'] = 'amount';
       w2Contract(
         () => ExtensionBundle.fromJson(hiddenOperand),
         code: 'INVALID_REPORT',
@@ -335,8 +334,7 @@ Future<void> main() async {
 
       final wrongType = w2Copy(source);
       ((_report(wrongType)['parameters'] as List).single
-              as Map<String, dynamic>)['type'] =
-          'integer';
+          as Map<String, dynamic>)['type'] = 'integer';
       w2Contract(
         () => ExtensionBundle.fromJson(wrongType),
         code: 'INVALID_REPORT',
@@ -344,8 +342,7 @@ Future<void> main() async {
 
       final notAFilter = w2Copy(source);
       ((_report(notAFilter)['parameters'] as List).single
-              as Map<String, dynamic>)['field'] =
-          'secret';
+          as Map<String, dynamic>)['field'] = 'secret';
       w2Contract(
         () => ExtensionBundle.fromJson(notAFilter),
         code: 'INVALID_REPORT',
@@ -471,8 +468,7 @@ Future<void> main() async {
 
       final unknownOperand = w2Copy(source);
       ((_report(unknownOperand)['calculatedColumns'] as List).single
-              as Map<String, dynamic>)['left'] =
-          'unapproved_total';
+          as Map<String, dynamic>)['left'] = 'unapproved_total';
       w2Contract(
         () => ExtensionBundle.fromJson(unknownOperand),
         code: 'INVALID_REPORT',

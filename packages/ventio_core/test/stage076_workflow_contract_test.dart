@@ -2,56 +2,56 @@ import 'package:ventio_core/ventio_core.dart';
 import 'support/wave2_cases.dart';
 
 Map<String, dynamic> workflow({int version = 1, String to = 'approved'}) => {
-  'id': 'invoice_review',
-  'version': version,
-  'initialState': 'draft',
-  'states': [
-    {'id': 'draft', 'label': 'Draft', 'terminal': false},
-    {'id': 'pending', 'label': 'Pending', 'terminal': false},
-    {'id': 'approved', 'label': 'Approved', 'terminal': true},
-    {'id': 'rejected', 'label': 'Rejected', 'terminal': true},
-  ],
-  'transitions': [
-    {
-      'id': 'submit',
-      'from': 'draft',
-      'to': 'pending',
-      'roles': ['invoice_author'],
-    },
-    {
-      'id': 'accept',
-      'from': 'pending',
-      'to': to,
-      'roles': ['invoice_approver'],
-      'condition': {
-        'op': 'eq',
-        'args': [
-          {
-            'field': {
-              'record': 'invoice',
-              'moduleId': 'com.example.approval',
-              'docType': 'Invoice',
-              'field': 'ready',
-            },
+      'id': 'invoice_review',
+      'version': version,
+      'initialState': 'draft',
+      'states': [
+        {'id': 'draft', 'label': 'Draft', 'terminal': false},
+        {'id': 'pending', 'label': 'Pending', 'terminal': false},
+        {'id': 'approved', 'label': 'Approved', 'terminal': true},
+        {'id': 'rejected', 'label': 'Rejected', 'terminal': true},
+      ],
+      'transitions': [
+        {
+          'id': 'submit',
+          'from': 'draft',
+          'to': 'pending',
+          'roles': ['invoice_author'],
+        },
+        {
+          'id': 'accept',
+          'from': 'pending',
+          'to': to,
+          'roles': ['invoice_approver'],
+          'condition': {
+            'op': 'eq',
+            'args': [
+              {
+                'field': {
+                  'record': 'invoice',
+                  'moduleId': 'com.example.approval',
+                  'docType': 'Invoice',
+                  'field': 'ready',
+                },
+              },
+              {
+                'literal': {'type': 'boolean', 'value': true},
+              },
+            ],
           },
-          {
-            'literal': {'type': 'boolean', 'value': true},
-          },
-        ],
-      },
-      'conditionGraphId': 'invoice_approval',
-      'conditionGraphVersion': 2,
-      'actionGraphId': 'invoice_approval_actions',
-      'actionGraphVersion': 3,
-    },
-    {
-      'id': 'reject',
-      'from': 'pending',
-      'to': 'rejected',
-      'roles': ['invoice_approver'],
-    },
-  ],
-};
+          'conditionGraphId': 'invoice_approval',
+          'conditionGraphVersion': 2,
+          'actionGraphId': 'invoice_approval_actions',
+          'actionGraphVersion': 3,
+        },
+        {
+          'id': 'reject',
+          'from': 'pending',
+          'to': 'rejected',
+          'roles': ['invoice_approver'],
+        },
+      ],
+    };
 
 void main() async {
   final cases = W2Cases();
@@ -161,8 +161,7 @@ void main() async {
 
       final invalidActionGraphId = workflow();
       ((invalidActionGraphId['transitions'] as List)[1]
-              as Map)['actionGraphId'] =
-          'INVALID GRAPH ID';
+          as Map)['actionGraphId'] = 'INVALID GRAPH ID';
       w2Contract(
         () => WorkflowDefinition.fromJson(invalidActionGraphId),
         code: 'INVALID_WORKFLOW',
@@ -170,8 +169,7 @@ void main() async {
 
       final invalidActionGraphVersion = workflow();
       ((invalidActionGraphVersion['transitions'] as List)[1]
-              as Map)['actionGraphVersion'] =
-          0;
+          as Map)['actionGraphVersion'] = 0;
       w2Contract(
         () => WorkflowDefinition.fromJson(invalidActionGraphVersion),
         code: 'INVALID_WORKFLOW',

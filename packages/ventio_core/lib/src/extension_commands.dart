@@ -27,14 +27,14 @@ class ExtensionRecordCommand {
   final Map<String, dynamic> values;
 
   String get operation => switch (envelope.type) {
-    createType => 'create',
-    updateType => 'update',
-    deleteType => 'delete',
-    _ => throw const ContractError(
-      'UNKNOWN_COMMAND',
-      'Unknown record command.',
-    ),
-  };
+        createType => 'create',
+        updateType => 'update',
+        deleteType => 'delete',
+        _ => throw const ContractError(
+            'UNKNOWN_COMMAND',
+            'Unknown record command.',
+          ),
+      };
 
   factory ExtensionRecordCommand.create({
     required String commandId,
@@ -50,22 +50,23 @@ class ExtensionRecordCommand {
     required int schemaVersion,
     required Map<String, dynamic> values,
     List<String> dependsOn = const [],
-  }) => _build(
-    type: createType,
-    commandId: commandId,
-    tenantId: tenantId,
-    companyId: companyId,
-    branchId: branchId,
-    recordId: recordId,
-    actorId: actorId,
-    deviceId: deviceId,
-    moduleId: moduleId,
-    moduleVersion: moduleVersion,
-    docType: docType,
-    schemaVersion: schemaVersion,
-    values: values,
-    dependsOn: dependsOn,
-  );
+  }) =>
+      _build(
+        type: createType,
+        commandId: commandId,
+        tenantId: tenantId,
+        companyId: companyId,
+        branchId: branchId,
+        recordId: recordId,
+        actorId: actorId,
+        deviceId: deviceId,
+        moduleId: moduleId,
+        moduleVersion: moduleVersion,
+        docType: docType,
+        schemaVersion: schemaVersion,
+        values: values,
+        dependsOn: dependsOn,
+      );
 
   factory ExtensionRecordCommand.update({
     required String commandId,
@@ -82,23 +83,24 @@ class ExtensionRecordCommand {
     required int schemaVersion,
     required Map<String, dynamic> values,
     List<String> dependsOn = const [],
-  }) => _build(
-    type: updateType,
-    commandId: commandId,
-    tenantId: tenantId,
-    companyId: companyId,
-    branchId: branchId,
-    recordId: recordId,
-    expectedRevision: expectedRevision,
-    actorId: actorId,
-    deviceId: deviceId,
-    moduleId: moduleId,
-    moduleVersion: moduleVersion,
-    docType: docType,
-    schemaVersion: schemaVersion,
-    values: values,
-    dependsOn: dependsOn,
-  );
+  }) =>
+      _build(
+        type: updateType,
+        commandId: commandId,
+        tenantId: tenantId,
+        companyId: companyId,
+        branchId: branchId,
+        recordId: recordId,
+        expectedRevision: expectedRevision,
+        actorId: actorId,
+        deviceId: deviceId,
+        moduleId: moduleId,
+        moduleVersion: moduleVersion,
+        docType: docType,
+        schemaVersion: schemaVersion,
+        values: values,
+        dependsOn: dependsOn,
+      );
 
   factory ExtensionRecordCommand.delete({
     required String commandId,
@@ -114,23 +116,24 @@ class ExtensionRecordCommand {
     required String docType,
     required int schemaVersion,
     List<String> dependsOn = const [],
-  }) => _build(
-    type: deleteType,
-    commandId: commandId,
-    tenantId: tenantId,
-    companyId: companyId,
-    branchId: branchId,
-    recordId: recordId,
-    expectedRevision: expectedRevision,
-    actorId: actorId,
-    deviceId: deviceId,
-    moduleId: moduleId,
-    moduleVersion: moduleVersion,
-    docType: docType,
-    schemaVersion: schemaVersion,
-    values: const {},
-    dependsOn: dependsOn,
-  );
+  }) =>
+      _build(
+        type: deleteType,
+        commandId: commandId,
+        tenantId: tenantId,
+        companyId: companyId,
+        branchId: branchId,
+        recordId: recordId,
+        expectedRevision: expectedRevision,
+        actorId: actorId,
+        deviceId: deviceId,
+        moduleId: moduleId,
+        moduleVersion: moduleVersion,
+        docType: docType,
+        schemaVersion: schemaVersion,
+        values: const {},
+        dependsOn: dependsOn,
+      );
 
   factory ExtensionRecordCommand.fromEnvelope(CommandEnvelope envelope) {
     if (envelope.typeVersion != commandVersion) {
@@ -144,9 +147,9 @@ class ExtensionRecordCommand {
       updateType => 'update',
       deleteType => 'delete',
       _ => throw const ContractError(
-        'UNKNOWN_COMMAND',
-        'Unsupported generic extension record command.',
-      ),
+          'UNKNOWN_COMMAND',
+          'Unsupported generic extension record command.',
+        ),
     };
     final expectedRevision = envelope.expectedRevision;
     if ((operation == 'create' && expectedRevision != null) ||

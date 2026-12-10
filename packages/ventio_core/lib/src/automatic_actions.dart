@@ -78,21 +78,19 @@ class AutomaticActionRetryPolicy {
       _invalidAutomaticAction('Retry attempt number is outside this policy.');
     }
     var seconds = initialDelaySeconds;
-    for (
-      var retry = 2;
-      retry < attemptNumber && seconds < maxDelaySeconds;
-      retry++
-    ) {
+    for (var retry = 2;
+        retry < attemptNumber && seconds < maxDelaySeconds;
+        retry++) {
       seconds = (seconds * 2).clamp(0, maxDelaySeconds).toInt();
     }
     return Duration(seconds: seconds);
   }
 
   Map<String, dynamic> toJson() => {
-    'maxAttempts': maxAttempts,
-    'initialDelaySeconds': initialDelaySeconds,
-    'maxDelaySeconds': maxDelaySeconds,
-  };
+        'maxAttempts': maxAttempts,
+        'initialDelaySeconds': initialDelaySeconds,
+        'maxDelaySeconds': maxDelaySeconds,
+      };
 }
 
 /// Declarative binding from a local S073 event phase to one approved S072
@@ -167,15 +165,15 @@ class AutomaticActionDefinition {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'version': version,
-    'triggerId': triggerId,
-    'graph': graph.toJson(),
-    'event': {'kind': eventKind.wireName, 'phase': phase.wireName},
-    'executionIdentity': executionIdentity.wireName,
-    'enabled': enabled,
-    'retry': retryPolicy.toJson(),
-  };
+        'id': id,
+        'version': version,
+        'triggerId': triggerId,
+        'graph': graph.toJson(),
+        'event': {'kind': eventKind.wireName, 'phase': phase.wireName},
+        'executionIdentity': executionIdentity.wireName,
+        'enabled': enabled,
+        'retry': retryPolicy.toJson(),
+      };
 }
 
 enum AutomaticActionExecutionIdentity {
@@ -188,9 +186,9 @@ enum AutomaticActionExecutionIdentity {
       switch (value) {
         'eventActor' => AutomaticActionExecutionIdentity.eventActor,
         _ => throw const ContractError(
-          'INVALID_AUTOMATIC_ACTION',
-          'Execution identity is not supported.',
-        ),
+            'INVALID_AUTOMATIC_ACTION',
+            'Execution identity is not supported.',
+          ),
       };
 }
 
@@ -275,13 +273,13 @@ class AutomaticActionIdempotencyKey {
   final AutomaticActionGraphIdentity graph;
 
   Map<String, Object> toJson() => {
-    'logicalEventId': logicalEventId,
-    'triggerId': triggerId,
-    'automationId': automationId,
-    'automationVersion': automationVersion,
-    'graphId': graph.id,
-    'graphVersion': graph.version,
-  };
+        'logicalEventId': logicalEventId,
+        'triggerId': triggerId,
+        'automationId': automationId,
+        'automationVersion': automationVersion,
+        'graphId': graph.id,
+        'graphVersion': graph.version,
+      };
 
   @override
   bool operator ==(Object other) =>
@@ -294,12 +292,12 @@ class AutomaticActionIdempotencyKey {
 
   @override
   int get hashCode => Object.hash(
-    logicalEventId,
-    triggerId,
-    automationId,
-    automationVersion,
-    graph,
-  );
+        logicalEventId,
+        triggerId,
+        automationId,
+        automationVersion,
+        graph,
+      );
 }
 
 enum AutomaticActionFailureStatus {
@@ -349,8 +347,8 @@ class AutomaticActionFailure {
       );
     final shouldRetry =
         definition.phase == LocalLifecycleEventPhase.afterCommit &&
-        retryable &&
-        attempt < definition.retryPolicy.maxAttempts;
+            retryable &&
+            attempt < definition.retryPolicy.maxAttempts;
     return AutomaticActionFailure._(
       key: key,
       attempt: attempt,
@@ -362,11 +360,11 @@ class AutomaticActionFailure {
   }
 
   Map<String, Object> toJson() => {
-    ...key.toJson(),
-    'attempt': attempt,
-    'code': code,
-    'status': status.wireName,
-  };
+        ...key.toJson(),
+        'attempt': attempt,
+        'code': code,
+        'status': status.wireName,
+      };
 }
 
 void _requireMatchingEvent(

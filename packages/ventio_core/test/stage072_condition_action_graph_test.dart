@@ -7,98 +7,99 @@ const _module = 'com.example.rules';
 const _permission = 'extension.example.rules.write';
 
 Map<String, dynamic> _field(String record, String name) => {
-  'record': record,
-  'moduleId': _module,
-  'docType': record == 'invoice' ? 'Invoice' : 'Customer',
-  'field': name,
-};
+      'record': record,
+      'moduleId': _module,
+      'docType': record == 'invoice' ? 'Invoice' : 'Customer',
+      'field': name,
+    };
 
 Map<String, dynamic> _literal(String type, Object? value) => {
-  'literal': {'type': type, 'value': value},
-};
+      'literal': {'type': type, 'value': value},
+    };
 
 Map<String, dynamic> _setField(String field, Object value) => {
-  'kind': 'setField',
-  'target': _field('invoice', field),
-  'value': value,
-  'permission': _permission,
-};
+      'kind': 'setField',
+      'target': _field('invoice', field),
+      'value': value,
+      'permission': _permission,
+    };
 
 Map<String, dynamic> _baseGraph({List<Map<String, dynamic>>? nodes}) => {
-  'version': 1,
-  'entry': nodes?.first['id'] ?? 'branch',
-  'nodes':
-      nodes ??
-      [
-        {
-          'id': 'branch',
-          'kind': 'branch',
-          'condition': {
-            'op': 'and',
-            'args': [
-              _literal('boolean', true),
-              {
-                'op': 'not',
-                'args': [_literal('boolean', false)],
+      'version': 1,
+      'entry': nodes?.first['id'] ?? 'branch',
+      'nodes': nodes ??
+          [
+            {
+              'id': 'branch',
+              'kind': 'branch',
+              'condition': {
+                'op': 'and',
+                'args': [
+                  _literal('boolean', true),
+                  {
+                    'op': 'not',
+                    'args': [_literal('boolean', false)],
+                  },
+                ],
               },
-            ],
-          },
-          'whenTrue': 'set_approved',
-          'whenFalse': 'message',
-          'whenNull': 'end',
-        },
-        {
-          'id': 'set_approved',
-          'kind': 'action',
-          'action': _setField('approved', _literal('boolean', true)),
-          'next': 'message',
-        },
-        {
-          'id': 'message',
-          'kind': 'action',
-          'action': {
-            'kind': 'showMessage',
-            'messageKey': 'rules.invoice.approved',
-          },
-          'next': 'end',
-        },
-        {'id': 'end', 'kind': 'end'},
-      ],
-};
+              'whenTrue': 'set_approved',
+              'whenFalse': 'message',
+              'whenNull': 'end',
+            },
+            {
+              'id': 'set_approved',
+              'kind': 'action',
+              'action': _setField('approved', _literal('boolean', true)),
+              'next': 'message',
+            },
+            {
+              'id': 'message',
+              'kind': 'action',
+              'action': {
+                'kind': 'showMessage',
+                'messageKey': 'rules.invoice.approved',
+              },
+              'next': 'end',
+            },
+            {'id': 'end', 'kind': 'end'},
+          ],
+    };
 
 ConditionActionGraphValidator _validator() => ConditionActionGraphValidator([
-  BusinessRuleResourceDefinition(
-    recordAlias: 'invoice',
-    moduleId: _module,
-    docTypeName: 'Invoice',
-    fields: [
-      BusinessRuleFieldDefinition(
-        name: 'approved',
-        type: 'boolean',
-        writable: true,
+      BusinessRuleResourceDefinition(
+        recordAlias: 'invoice',
+        moduleId: _module,
+        docTypeName: 'Invoice',
+        fields: [
+          BusinessRuleFieldDefinition(
+            name: 'approved',
+            type: 'boolean',
+            writable: true,
+          ),
+          BusinessRuleFieldDefinition(
+            name: 'amount',
+            type: 'decimal',
+            writable: false,
+          ),
+          BusinessRuleFieldDefinition(
+              name: 'title', type: 'text', writable: true),
+        ],
       ),
-      BusinessRuleFieldDefinition(
-        name: 'amount',
-        type: 'decimal',
-        writable: false,
+      BusinessRuleResourceDefinition(
+        recordAlias: 'customer',
+        moduleId: _module,
+        docTypeName: 'Customer',
+        fields: [
+          BusinessRuleFieldDefinition(
+              name: 'title', type: 'text', writable: true),
+          BusinessRuleFieldDefinition(
+            name: 'active',
+            type: 'boolean',
+            writable: true,
+          ),
+        ],
       ),
-      BusinessRuleFieldDefinition(name: 'title', type: 'text', writable: true),
-    ],
-  ),
-  BusinessRuleResourceDefinition(
-    recordAlias: 'customer',
-    moduleId: _module,
-    docTypeName: 'Customer',
-    fields: [
-      BusinessRuleFieldDefinition(name: 'title', type: 'text', writable: true),
-      BusinessRuleFieldDefinition(
-        name: 'active',
-        type: 'boolean',
-        writable: true,
-      ),
-    ],
-  ),
-]);
+    ]);
 
 void main() async {
   final cases = W2Cases();
@@ -115,11 +116,14 @@ void main() async {
         ConditionActionGraph.fromJson(graph.toJson()).toJson(),
         'Graph JSON is deterministic.',
       );
-      w2Equal(graph.nodes.first.nextNodeIds, [
-        'set_approved',
-        'message',
-        'end',
-      ], 'All three branch targets are explicit.');
+      w2Equal(
+          graph.nodes.first.nextNodeIds,
+          [
+            'set_approved',
+            'message',
+            'end',
+          ],
+          'All three branch targets are explicit.');
       w2Equal(
         graph.nodes
             .whereType<ConditionActionPerformNode>()

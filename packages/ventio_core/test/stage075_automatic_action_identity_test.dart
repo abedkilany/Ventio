@@ -11,38 +11,40 @@ Map<String, dynamic> _definition({
   String eventKind = 'record.updated',
   String phase = 'afterCommit',
   int maxAttempts = 4,
-}) => {
-  'id': 'invoice_automation',
-  'version': automationVersion,
-  'triggerId': 'update_invoice',
-  'graph': {'id': 'approve_invoice', 'version': graphVersion},
-  'event': {'kind': eventKind, 'phase': phase},
-  'executionIdentity': executionIdentity,
-  'enabled': enabled,
-  'retry': {
-    'maxAttempts': maxAttempts,
-    'initialDelaySeconds': 2,
-    'maxDelaySeconds': 5,
-  },
-};
+}) =>
+    {
+      'id': 'invoice_automation',
+      'version': automationVersion,
+      'triggerId': 'update_invoice',
+      'graph': {'id': 'approve_invoice', 'version': graphVersion},
+      'event': {'kind': eventKind, 'phase': phase},
+      'executionIdentity': executionIdentity,
+      'enabled': enabled,
+      'retry': {
+        'maxAttempts': maxAttempts,
+        'initialDelaySeconds': 2,
+        'maxDelaySeconds': 5,
+      },
+    };
 
 LocalLifecycleEventEnvelope _event({
   String logicalEventId = 'event_0001',
   LocalLifecycleEventKind kind = LocalLifecycleEventKind.recordUpdated,
-}) => LocalLifecycleEventEnvelope(
-  logicalEventId: logicalEventId,
-  correlationId: 'operation_0001',
-  kind: kind,
-  actorUserId: 'local_user_0001',
-  target: LocalLifecycleEventTarget(
-    organizationId: 'org_1',
-    companyId: 'company_1',
-    branchId: 'branch_1',
-    moduleId: 'com.example.actions',
-    docTypeName: 'Invoice',
-    recordId: 'invoice_1',
-  ),
-);
+}) =>
+    LocalLifecycleEventEnvelope(
+      logicalEventId: logicalEventId,
+      correlationId: 'operation_0001',
+      kind: kind,
+      actorUserId: 'local_user_0001',
+      target: LocalLifecycleEventTarget(
+        organizationId: 'org_1',
+        companyId: 'company_1',
+        branchId: 'branch_1',
+        moduleId: 'com.example.actions',
+        docTypeName: 'Invoice',
+        recordId: 'invoice_1',
+      ),
+    );
 
 AutomaticActionGraphIdentity _graph(int version) =>
     AutomaticActionGraphIdentity(id: 'approve_invoice', version: version);
@@ -122,14 +124,17 @@ void main() async {
             first != newGraphVersion,
         'Different logical event or definition revision collided.',
       );
-      w2Equal(first.toJson(), {
-        'logicalEventId': 'event_0001',
-        'triggerId': 'update_invoice',
-        'automationId': 'invoice_automation',
-        'automationVersion': 2,
-        'graphId': 'approve_invoice',
-        'graphVersion': 3,
-      }, 'Idempotency identity omitted a required component.');
+      w2Equal(
+          first.toJson(),
+          {
+            'logicalEventId': 'event_0001',
+            'triggerId': 'update_invoice',
+            'automationId': 'invoice_automation',
+            'automationVersion': 2,
+            'graphId': 'approve_invoice',
+            'graphVersion': 3,
+          },
+          'Idempotency identity omitted a required component.');
       w2Contract(
         () => action.keyFor(
           event: _event(kind: LocalLifecycleEventKind.recordCreated),

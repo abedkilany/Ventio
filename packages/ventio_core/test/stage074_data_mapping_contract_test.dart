@@ -10,18 +10,18 @@ Map<String, dynamic> _field(
   String name, {
   String? module,
   String? docType,
-}) => {
-  'record': record,
-  'moduleId': module ?? _module,
-  'docType':
-      docType ??
-      switch (record) {
-        'order' => 'Order',
-        'customer' => 'Customer',
-        _ => 'Invoice',
-      },
-  'field': name,
-};
+}) =>
+    {
+      'record': record,
+      'moduleId': module ?? _module,
+      'docType': docType ??
+          switch (record) {
+            'order' => 'Order',
+            'customer' => 'Customer',
+            _ => 'Invoice',
+          },
+      'field': name,
+    };
 
 Map<String, dynamic> _rule({
   String id = 'copy_title',
@@ -32,32 +32,34 @@ Map<String, dynamic> _rule({
   String cardinality = 'one',
   String source = 'customer',
   String target = 'invoice',
-}) => {
-  'id': id,
-  'reference': _field('invoice', 'customer'),
-  'source': _field(source, sourceField),
-  'target': _field(target, targetField),
-  'cardinality': cardinality,
-  'semantics': semantics,
-  'refresh': refresh,
-};
+}) =>
+    {
+      'id': id,
+      'reference': _field('invoice', 'customer'),
+      'source': _field(source, sourceField),
+      'target': _field(target, targetField),
+      'cardinality': cardinality,
+      'semantics': semantics,
+      'refresh': refresh,
+    };
 
 Map<String, dynamic> _definition({List<Map<String, dynamic>>? rules}) => {
-  'id': 'copy_customer_details',
-  'version': 1,
-  'rules': rules ?? [_rule()],
-};
+      'id': 'copy_customer_details',
+      'version': 1,
+      'rules': rules ?? [_rule()],
+    };
 
 DataMappingResourceDefinition _resource(
   String alias,
   String docType,
   List<DataMappingFieldDefinition> fields,
-) => DataMappingResourceDefinition(
-  recordAlias: alias,
-  moduleId: _module,
-  docTypeName: docType,
-  fields: fields,
-);
+) =>
+    DataMappingResourceDefinition(
+      recordAlias: alias,
+      moduleId: _module,
+      docTypeName: docType,
+      fields: fields,
+    );
 
 DataMappingValidator _validator({
   bool sourceReadable = true,
@@ -66,56 +68,57 @@ DataMappingValidator _validator({
   String sourceType = 'text',
   String targetType = 'text',
   List<DataMappingFieldDefinition>? extraFields,
-}) => DataMappingValidator([
-  _resource('invoice', 'Invoice', [
-    DataMappingFieldDefinition(
-      name: 'customer',
-      type: 'reference',
-      readable: true,
-      writable: false,
-      relatedModuleId: _module,
-      relatedDocTypeName: 'Customer',
-    ),
-    DataMappingFieldDefinition(
-      name: 'customer_title',
-      type: targetType,
-      readable: true,
-      writable: targetWritable,
-    ),
-    ...?extraFields,
-  ]),
-  _resource('customer', 'Customer', [
-    DataMappingFieldDefinition(
-      name: 'title',
-      type: sourceType,
-      readable: sourceReadable,
-      writable: false,
-    ),
-    DataMappingFieldDefinition(
-      name: 'id',
-      type: 'text',
-      readable: true,
-      writable: false,
-    ),
-  ]),
-  if (includeOrder)
-    _resource('order', 'Order', [
-      DataMappingFieldDefinition(
-        name: 'customer',
-        type: 'reference',
-        readable: true,
-        writable: true,
-        relatedModuleId: _module,
-        relatedDocTypeName: 'Customer',
-      ),
-      DataMappingFieldDefinition(
-        name: 'customer_title',
-        type: 'text',
-        readable: true,
-        writable: true,
-      ),
-    ]),
-]);
+}) =>
+    DataMappingValidator([
+      _resource('invoice', 'Invoice', [
+        DataMappingFieldDefinition(
+          name: 'customer',
+          type: 'reference',
+          readable: true,
+          writable: false,
+          relatedModuleId: _module,
+          relatedDocTypeName: 'Customer',
+        ),
+        DataMappingFieldDefinition(
+          name: 'customer_title',
+          type: targetType,
+          readable: true,
+          writable: targetWritable,
+        ),
+        ...?extraFields,
+      ]),
+      _resource('customer', 'Customer', [
+        DataMappingFieldDefinition(
+          name: 'title',
+          type: sourceType,
+          readable: sourceReadable,
+          writable: false,
+        ),
+        DataMappingFieldDefinition(
+          name: 'id',
+          type: 'text',
+          readable: true,
+          writable: false,
+        ),
+      ]),
+      if (includeOrder)
+        _resource('order', 'Order', [
+          DataMappingFieldDefinition(
+            name: 'customer',
+            type: 'reference',
+            readable: true,
+            writable: true,
+            relatedModuleId: _module,
+            relatedDocTypeName: 'Customer',
+          ),
+          DataMappingFieldDefinition(
+            name: 'customer_title',
+            type: 'text',
+            readable: true,
+            writable: true,
+          ),
+        ]),
+    ]);
 
 void main() async {
   final cases = W2Cases();

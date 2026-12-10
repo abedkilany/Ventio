@@ -11,15 +11,16 @@ CurrencyRateRecord _rate({
   BigInt? coefficient,
   int scale = 2,
   DateTime? effectiveAt,
-}) => CurrencyRateRecord(
-  id: id,
-  baseCurrency: 'USD',
-  quoteCurrency: 'EUR',
-  rateCoefficient: coefficient ?? BigInt.from(92),
-  rateScale: scale,
-  effectiveAt: effectiveAt ?? DateTime.utc(2026, 1, 1),
-  source: 'approved ledger import',
-);
+}) =>
+    CurrencyRateRecord(
+      id: id,
+      baseCurrency: 'USD',
+      quoteCurrency: 'EUR',
+      rateCoefficient: coefficient ?? BigInt.from(92),
+      rateScale: scale,
+      effectiveAt: effectiveAt ?? DateTime.utc(2026, 1, 1),
+      source: 'approved ledger import',
+    );
 
 Future<void> main() async {
   final cases = W2Cases();
