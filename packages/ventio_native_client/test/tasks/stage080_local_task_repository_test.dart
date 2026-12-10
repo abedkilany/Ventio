@@ -1,12 +1,12 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
-import 'package:ventio_native_client/src/local_data/local_store_contracts.dart' show ExtensionStoreException;
+import 'package:ventio_native_client/src/local_data/local_store_contracts.dart'
+    show ExtensionStoreException;
 import 'package:ventio_native_client/src/tasks/local_task_models.dart';
 import 'package:ventio_native_client/src/tasks/local_task_repository.dart';
 
@@ -56,7 +56,8 @@ void main() {
     temporary = await Directory.systemTemp.createTemp('ventio_stage080_');
     final openedDirectory = temporary;
     addTearDown(() => openedDirectory.delete(recursive: true));
-    databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    databasePath =
+        '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
     database = await databaseFactoryFfi.openDatabase(databasePath);
     transactions = LocalStoreTransactionCoordinator(database, databasePath);
     final openedTransactions = transactions;
@@ -90,10 +91,7 @@ void main() {
 
   test('record and workflow targets round-trip as immutable references', () {
     final record = recordTarget();
-    expect(
-      LocalTaskTarget.fromJson(record.toJson()).toJson(),
-      record.toJson(),
-    );
+    expect(LocalTaskTarget.fromJson(record.toJson()).toJson(), record.toJson());
     final workflow = LocalTaskWorkflowTarget(
       WorkflowInstanceReference(
         instanceId: '00000000-0000-4000-8000-000000000001',
@@ -117,201 +115,215 @@ void main() {
     );
   });
 
-  test('create, reassign and complete persist ordered lifecycle history', () async {
-    await addActiveUser('user-assignee');
-    final dueAt = DateTime.utc(2026, 12, 10, 9);
-    final created = await repository.createTask(
-      target: recordTarget(),
-      assigneeUserId: 'user-assignee',
-      title: 'Review invoice',
-      dueAt: dueAt,
-      idempotencyKey: 'request-0001',
-    );
-    expect(created.status, LocalTaskStatus.open);
-    expect(created.dueAtUtc, dueAt);
-    expect(created.ownerUserId, identity.authenticatedLocalSession!.userId);
+  test(
+    'create, reassign and complete persist ordered lifecycle history',
+    () async {
+      await addActiveUser('user-assignee');
+      final dueAt = DateTime.utc(2026, 12, 10, 9);
+      final created = await repository.createTask(
+        target: recordTarget(),
+        assigneeUserId: 'user-assignee',
+        title: 'Review invoice',
+        dueAt: dueAt,
+        idempotencyKey: 'request-0001',
+      );
+      expect(created.status, LocalTaskStatus.open);
+      expect(created.dueAtUtc, dueAt);
+      expect(created.ownerUserId, identity.authenticatedLocalSession!.userId);
 
-    final ownerId = identity.authenticatedLocalSession!.userId;
-    final reassigned = await repository.reassignTask(
-      taskId: created.taskId,
-      assigneeUserId: ownerId,
-      expectedRevision: created.revision,
-    );
-    final completed = await repository.completeTask(
-      taskId: created.taskId,
-      expectedRevision: reassigned.revision,
-    );
-    expect(completed.status, LocalTaskStatus.completed);
+      final ownerId = identity.authenticatedLocalSession!.userId;
+      final reassigned = await repository.reassignTask(
+        taskId: created.taskId,
+        assigneeUserId: ownerId,
+        expectedRevision: created.revision,
+      );
+      final completed = await repository.completeTask(
+        taskId: created.taskId,
+        expectedRevision: reassigned.revision,
+      );
+      expect(completed.status, LocalTaskStatus.completed);
 
-    final history = await repository.readTaskHistory(created.taskId);
-    expect(
-      history.map((event) => event.action),
-      [
+      final history = await repository.readTaskHistory(created.taskId);
+      expect(history.map((event) => event.action), [
         LocalTaskHistoryAction.assigned,
         LocalTaskHistoryAction.reassigned,
         LocalTaskHistoryAction.completed,
-      ],
-    );
-    expect(history.map((event) => event.revision), [1, 2, 3]);
-    expect(history.last.actorUserId, ownerId);
-    expect(history.first.dueAtUtc, dueAt);
-    expect(history.last.previousDueAtUtc, dueAt);
-  });
+      ]);
+      expect(history.map((event) => event.revision), [1, 2, 3]);
+      expect(history.last.actorUserId, ownerId);
+      expect(history.first.dueAtUtc, dueAt);
+      expect(history.last.previousDueAtUtc, dueAt);
+    },
+  );
 
-  test('repeated create is idempotent and changed payload is rejected', () async {
-    final request = {
-      'target': recordTarget(),
-      'assigneeUserId': identity.authenticatedLocalSession!.userId,
-      'title': 'Review invoice',
-      'idempotencyKey': 'request-0002',
-    };
-    final first = await repository.createTask(
-      target: request['target']! as LocalTaskTarget,
-      assigneeUserId: request['assigneeUserId']! as String,
-      title: request['title']! as String,
-      idempotencyKey: request['idempotencyKey']! as String,
-    );
-    final duplicate = await repository.createTask(
-      target: request['target']! as LocalTaskTarget,
-      assigneeUserId: request['assigneeUserId']! as String,
-      title: request['title']! as String,
-      idempotencyKey: request['idempotencyKey']! as String,
-    );
-    expect(duplicate.taskId, first.taskId);
-
-    await expectLater(
-      repository.createTask(
-        target: recordTarget(),
+  test(
+    'repeated create is idempotent and changed payload is rejected',
+    () async {
+      final request = {
+        'target': recordTarget(),
+        'assigneeUserId': identity.authenticatedLocalSession!.userId,
+        'title': 'Review invoice',
+        'idempotencyKey': 'request-0002',
+      };
+      final first = await repository.createTask(
+        target: request['target']! as LocalTaskTarget,
         assigneeUserId: request['assigneeUserId']! as String,
-        title: 'Different task',
+        title: request['title']! as String,
         idempotencyKey: request['idempotencyKey']! as String,
-      ),
-      throwsA(
-        isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_TASK_IDEMPOTENCY_CONFLICT',
+      );
+      final duplicate = await repository.createTask(
+        target: request['target']! as LocalTaskTarget,
+        assigneeUserId: request['assigneeUserId']! as String,
+        title: request['title']! as String,
+        idempotencyKey: request['idempotencyKey']! as String,
+      );
+      expect(duplicate.taskId, first.taskId);
+
+      await expectLater(
+        repository.createTask(
+          target: recordTarget(),
+          assigneeUserId: request['assigneeUserId']! as String,
+          title: 'Different task',
+          idempotencyKey: request['idempotencyKey']! as String,
         ),
-      ),
-    );
-    expect(await repository.readTaskHistory(first.taskId), hasLength(1));
-  });
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_TASK_IDEMPOTENCY_CONFLICT',
+          ),
+        ),
+      );
+      expect(await repository.readTaskHistory(first.taskId), hasLength(1));
+    },
+  );
 
-  test('create replay keeps its original assignee after reassignment', () async {
-    await addActiveUser('user-original-assignee');
-    final originalAssignee = 'user-original-assignee';
-    final request = {
-      'target': recordTarget(),
-      'assigneeUserId': originalAssignee,
-      'title': 'Review invoice',
-      'idempotencyKey': 'request-reassigned-01',
-    };
-    final created = await repository.createTask(
-      target: request['target']! as LocalTaskTarget,
-      assigneeUserId: request['assigneeUserId']! as String,
-      title: request['title']! as String,
-      idempotencyKey: request['idempotencyKey']! as String,
-    );
-    final currentAssignee = identity.authenticatedLocalSession!.userId;
-    final reassigned = await repository.reassignTask(
-      taskId: created.taskId,
-      assigneeUserId: currentAssignee,
-      expectedRevision: created.revision,
-    );
+  test(
+    'create replay keeps its original assignee after reassignment',
+    () async {
+      await addActiveUser('user-original-assignee');
+      final originalAssignee = 'user-original-assignee';
+      final request = {
+        'target': recordTarget(),
+        'assigneeUserId': originalAssignee,
+        'title': 'Review invoice',
+        'idempotencyKey': 'request-reassigned-01',
+      };
+      final created = await repository.createTask(
+        target: request['target']! as LocalTaskTarget,
+        assigneeUserId: request['assigneeUserId']! as String,
+        title: request['title']! as String,
+        idempotencyKey: request['idempotencyKey']! as String,
+      );
+      final currentAssignee = identity.authenticatedLocalSession!.userId;
+      final reassigned = await repository.reassignTask(
+        taskId: created.taskId,
+        assigneeUserId: currentAssignee,
+        expectedRevision: created.revision,
+      );
 
-    final replayed = await repository.createTask(
-      target: request['target']! as LocalTaskTarget,
-      assigneeUserId: request['assigneeUserId']! as String,
-      title: request['title']! as String,
-      idempotencyKey: request['idempotencyKey']! as String,
-    );
+      final replayed = await repository.createTask(
+        target: request['target']! as LocalTaskTarget,
+        assigneeUserId: request['assigneeUserId']! as String,
+        title: request['title']! as String,
+        idempotencyKey: request['idempotencyKey']! as String,
+      );
 
-    expect(replayed.taskId, created.taskId);
-    expect(replayed.assigneeUserId, currentAssignee);
-    expect(replayed.revision, reassigned.revision);
-    expect(
-      (await repository.readTaskHistory(created.taskId)).map(
-        (event) => event.action,
-      ),
-      [LocalTaskHistoryAction.assigned, LocalTaskHistoryAction.reassigned],
-    );
-  });
+      expect(replayed.taskId, created.taskId);
+      expect(replayed.assigneeUserId, currentAssignee);
+      expect(replayed.revision, reassigned.revision);
+      expect(
+        (await repository.readTaskHistory(
+          created.taskId,
+        )).map((event) => event.action),
+        [LocalTaskHistoryAction.assigned, LocalTaskHistoryAction.reassigned],
+      );
+    },
+  );
 
-  test('assigned user sees only their tasks and needs update permission to complete', () async {
-    final member = await identity.createLocalUser(
-      username: 'task.member',
-      displayName: 'Task Member',
-      password: 'Sufficiently-long-member-2026!',
-    );
-    final memberRole = (await identity.listLocalRoles()).singleWhere(
-      (role) => role.isDefaultMemberRole,
-    );
-    await identity.setLocalRolePermission(
-      roleId: memberRole.roleId,
-      permission: 'platform.records.read',
-      effect: LocalPermissionEffect.allow,
-    );
-    final memberTask = await repository.createTask(
-      target: recordTarget(),
-      assigneeUserId: member.userId,
-      title: 'Member task',
-      idempotencyKey: 'request-member-01',
-    );
-    expect(
-      (await repository.listOwnedTasks()).map((task) => task.taskId),
-      [memberTask.taskId],
-    );
-    final ownerTask = await repository.createTask(
-      target: recordTarget(),
-      assigneeUserId: identity.authenticatedLocalSession!.userId,
-      title: 'Owner task',
-      idempotencyKey: 'request-owner-01',
-    );
-
-    expect(
-      await identity.authenticateLocalUser(
+  test(
+    'assigned user sees only their tasks and needs update permission to complete',
+    () async {
+      final member = await identity.createLocalUser(
         username: 'task.member',
+        displayName: 'Task Member',
         password: 'Sufficiently-long-member-2026!',
-      ),
-      isNotNull,
-    );
-    final assigned = await repository.listAssignedTasks();
-    expect(assigned.map((task) => task.taskId), [memberTask.taskId]);
-    expect((await repository.getTask(memberTask.taskId)).taskId, memberTask.taskId);
-    await expectLater(
-      repository.getTask(ownerTask.taskId),
-      throwsA(isA<ExtensionStoreException>()),
-    );
-    await expectLater(
-      repository.completeTask(taskId: memberTask.taskId, expectedRevision: 1),
-      throwsA(
-        isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_PERMISSION_DENIED',
+      );
+      final memberRole = (await identity.listLocalRoles()).singleWhere(
+        (role) => role.isDefaultMemberRole,
+      );
+      await identity.setLocalRolePermission(
+        roleId: memberRole.roleId,
+        permission: 'platform.records.read',
+        effect: LocalPermissionEffect.allow,
+      );
+      final memberTask = await repository.createTask(
+        target: recordTarget(),
+        assigneeUserId: member.userId,
+        title: 'Member task',
+        idempotencyKey: 'request-member-01',
+      );
+      expect((await repository.listOwnedTasks()).map((task) => task.taskId), [
+        memberTask.taskId,
+      ]);
+      final ownerTask = await repository.createTask(
+        target: recordTarget(),
+        assigneeUserId: identity.authenticatedLocalSession!.userId,
+        title: 'Owner task',
+        idempotencyKey: 'request-owner-01',
+      );
+
+      expect(
+        await identity.authenticateLocalUser(
+          username: 'task.member',
+          password: 'Sufficiently-long-member-2026!',
         ),
-      ),
-    );
-  });
+        isNotNull,
+      );
+      final assigned = await repository.listAssignedTasks();
+      expect(assigned.map((task) => task.taskId), [memberTask.taskId]);
+      expect(
+        (await repository.getTask(memberTask.taskId)).taskId,
+        memberTask.taskId,
+      );
+      await expectLater(
+        repository.getTask(ownerTask.taskId),
+        throwsA(isA<ExtensionStoreException>()),
+      );
+      await expectLater(
+        repository.completeTask(taskId: memberTask.taskId, expectedRevision: 1),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
+      );
+    },
+  );
 
-  test('task owner can read a task assigned to another active local user', () async {
-    final assignee = await identity.createLocalUser(
-      username: 'owner-access.assignee',
-      displayName: 'Owner Access Assignee',
-      password: 'Sufficiently-long-assignee-2026!',
-    );
-    final task = await repository.createTask(
-      target: recordTarget(),
-      assigneeUserId: assignee.userId,
-      title: 'Owner readable task',
-      idempotencyKey: 'request-owner-read-01',
-    );
+  test(
+    'task owner can read a task assigned to another active local user',
+    () async {
+      final assignee = await identity.createLocalUser(
+        username: 'owner-access.assignee',
+        displayName: 'Owner Access Assignee',
+        password: 'Sufficiently-long-assignee-2026!',
+      );
+      final task = await repository.createTask(
+        target: recordTarget(),
+        assigneeUserId: assignee.userId,
+        title: 'Owner readable task',
+        idempotencyKey: 'request-owner-read-01',
+      );
 
-    final read = await repository.getTask(task.taskId);
-    expect(read.taskId, task.taskId);
-    expect(read.ownerUserId, identity.authenticatedLocalSession!.userId);
-    expect(read.assigneeUserId, assignee.userId);
-  });
+      final read = await repository.getTask(task.taskId);
+      expect(read.taskId, task.taskId);
+      expect(read.ownerUserId, identity.authenticatedLocalSession!.userId);
+      expect(read.assigneeUserId, assignee.userId);
+    },
+  );
 
   test('an unrelated authorized local user cannot read another task', () async {
     final assignee = await identity.createLocalUser(
@@ -358,33 +370,36 @@ void main() {
     );
   });
 
-  test('revoked target access redacts links and blocks task mutations', () async {
-    final ownerId = identity.authenticatedLocalSession!.userId;
-    final task = await repository.createTask(
-      target: recordTarget(),
-      assigneeUserId: ownerId,
-      title: 'Review invoice',
-      idempotencyKey: 'request-0003',
-    );
-    targetAccess.allowed = false;
+  test(
+    'revoked target access redacts links and blocks task mutations',
+    () async {
+      final ownerId = identity.authenticatedLocalSession!.userId;
+      final task = await repository.createTask(
+        target: recordTarget(),
+        assigneeUserId: ownerId,
+        title: 'Review invoice',
+        idempotencyKey: 'request-0003',
+      );
+      targetAccess.allowed = false;
 
-    final listed = await repository.listAssignedTasks();
-    expect(listed, hasLength(1));
-    expect(listed.single.target, isNull);
-    expect(listed.single.targetUnavailable, isTrue);
-    await expectLater(
-      repository.completeTask(taskId: task.taskId, expectedRevision: 1),
-      throwsA(isA<ExtensionStoreException>()),
-    );
-    await expectLater(
-      repository.getTask(task.taskId),
-      throwsA(isA<ExtensionStoreException>()),
-    );
-    await expectLater(
-      repository.readTaskHistory(task.taskId),
-      throwsA(isA<ExtensionStoreException>()),
-    );
-  });
+      final listed = await repository.listAssignedTasks();
+      expect(listed, hasLength(1));
+      expect(listed.single.target, isNull);
+      expect(listed.single.targetUnavailable, isTrue);
+      await expectLater(
+        repository.completeTask(taskId: task.taskId, expectedRevision: 1),
+        throwsA(isA<ExtensionStoreException>()),
+      );
+      await expectLater(
+        repository.getTask(task.taskId),
+        throwsA(isA<ExtensionStoreException>()),
+      );
+      await expectLater(
+        repository.readTaskHistory(task.taskId),
+        throwsA(isA<ExtensionStoreException>()),
+      );
+    },
+  );
 
   test('inaccessible target cannot be used to create a task', () async {
     targetAccess.allowed = false;
@@ -454,47 +469,57 @@ void main() {
     expect(await repository.readTaskHistory(task.taskId), hasLength(1));
   });
 
-  test('tasks and lifecycle history survive reopening the local database', () async {
-    final ownerId = identity.authenticatedLocalSession!.userId;
-    final created = await repository.createTask(
-      target: recordTarget(),
-      assigneeUserId: ownerId,
-      title: 'Persistent task',
-      idempotencyKey: 'request-restart-01',
-    );
-    await repository.completeTask(taskId: created.taskId, expectedRevision: 1);
+  test(
+    'tasks and lifecycle history survive reopening the local database',
+    () async {
+      final ownerId = identity.authenticatedLocalSession!.userId;
+      final created = await repository.createTask(
+        target: recordTarget(),
+        assigneeUserId: ownerId,
+        title: 'Persistent task',
+        idempotencyKey: 'request-restart-01',
+      );
+      await repository.completeTask(
+        taskId: created.taskId,
+        expectedRevision: 1,
+      );
 
-    identity.signOutLocalOwner();
-    await transactions.close();
-    database = await databaseFactoryFfi.openDatabase(databasePath);
-    await database.execute('PRAGMA foreign_keys = ON');
-    transactions = LocalStoreTransactionCoordinator(database, databasePath);
-    identity = LocalIdentityRepository(
-      transactions: transactions,
-      enforceIdentity: true,
-      clock: () => now,
-    );
-    expect(
-      await identity.authenticateLocalOwner(
-        username: 'task.owner',
-        password: 'Sufficiently-long-owner-2026!',
-      ),
-      isNotNull,
-    );
-    repository = LocalTaskRepository(
-      transactions: transactions,
-      identity: identity,
-      targetAccess: targetAccess,
-      clock: () => now,
-      newId: newId,
-    );
+      identity.signOutLocalOwner();
+      await transactions.close();
+      database = await databaseFactoryFfi.openDatabase(databasePath);
+      transactions = LocalStoreTransactionCoordinator(database, databasePath);
+      final reopenedTransactions = transactions;
+      addTearDown(reopenedTransactions.close);
+      await database.execute('PRAGMA foreign_keys = ON');
+      identity = LocalIdentityRepository(
+        transactions: transactions,
+        enforceIdentity: true,
+        clock: () => now,
+      );
+      final reopenedIdentity = identity;
+      addTearDown(reopenedIdentity.signOutLocalOwner);
+      expect(
+        await identity.authenticateLocalOwner(
+          username: 'task.owner',
+          password: 'Sufficiently-long-owner-2026!',
+        ),
+        isNotNull,
+      );
+      repository = LocalTaskRepository(
+        transactions: transactions,
+        identity: identity,
+        targetAccess: targetAccess,
+        clock: () => now,
+        newId: newId,
+      );
 
-    final listed = await repository.listAssignedTasks(
-      status: LocalTaskStatus.completed,
-    );
-    expect(listed.single.taskId, created.taskId);
-    expect(await repository.readTaskHistory(created.taskId), hasLength(2));
-  });
+      final listed = await repository.listAssignedTasks(
+        status: LocalTaskStatus.completed,
+      );
+      expect(listed.single.taskId, created.taskId);
+      expect(await repository.readTaskHistory(created.taskId), hasLength(2));
+    },
+  );
 }
 
 class _TargetAccess implements LocalTaskTargetAccessPort {

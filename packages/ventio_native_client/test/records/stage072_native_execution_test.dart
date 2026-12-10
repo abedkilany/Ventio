@@ -10,6 +10,8 @@ import 'package:ventio_native_client/src/audit/local_audit_event_repository.dart
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
 import 'package:ventio_native_client/src/platform/audit/local_audit_trail_service.dart';
 
+import '../support/local_field_policy_fixture.dart';
+
 const _module = 'com.example.s072_manual';
 const _ownerName = 's072_manual_owner';
 const _password = 'S072-manual-owner-password';
@@ -161,11 +163,15 @@ Map<String, dynamic> _copyGraph() => ConditionActionGraph.fromJson({
         'assignments': [
           {
             'field': _ref('note', 'Note', 'name').toJson(),
-            'value': _ref('asset', 'Asset', 'name').toJson(),
+            'value': BusinessRuleFieldExpression(
+              _ref('asset', 'Asset', 'name'),
+            ).toJson(),
           },
           {
             'field': _ref('note', 'Note', 'amount').toJson(),
-            'value': _ref('asset', 'Asset', 'amount').toJson(),
+            'value': BusinessRuleFieldExpression(
+              _ref('asset', 'Asset', 'amount'),
+            ).toJson(),
           },
         ],
         'permission': 'extension.com_example_s072_manual.note.create',
@@ -221,7 +227,9 @@ Map<String, dynamic> _createdReferenceGraph() => ConditionActionGraph.fromJson({
       'action': {
         'kind': 'setField',
         'target': _ref('asset', 'Asset', 'amount').toJson(),
-        'value': _ref('note', 'Note', 'amount').toJson(),
+        'value': BusinessRuleFieldExpression(
+          _ref('note', 'Note', 'amount'),
+        ).toJson(),
         'permission': 'extension.com_example_s072_manual.asset.update',
       },
       'next': 'done',
@@ -268,7 +276,9 @@ Map<String, dynamic> _branchGraph() => ConditionActionGraph.fromJson({
     {
       'id': 'branch',
       'kind': 'branch',
-      'condition': _ref('asset', 'Asset', 'active').toJson(),
+      'condition': BusinessRuleFieldExpression(
+        _ref('asset', 'Asset', 'active'),
+      ).toJson(),
       'whenTrue': 'update',
       'whenFalse': 'false_end',
       'whenNull': 'null_message',
@@ -368,6 +378,7 @@ Future<_Fixture> _openFixture({bool lifecycle = false}) async {
   );
   await store.saveDocType(_assetDefinition(lifecycle: lifecycle));
   await store.saveDocType(_noteDefinition());
+  await store.installBundle(await store.exportBundle(_module));
   await store.activate(_module);
   return _Fixture(directory, store, path);
 }
@@ -378,12 +389,35 @@ Future<void> _close(_Fixture fixture, {bool deleteDirectory = true}) async {
   if (deleteDirectory) await fixture.directory.delete(recursive: true);
 }
 
-Future<LocalExtensionStore> _reopen(_Fixture fixture) => LocalExtensionStore.open(
-  factory: databaseFactoryFfiNoIsolate,
-  path: fixture.path,
-  enforceLocalIdentity: true,
-  singleInstance: false,
-);
+Future<LocalExtensionStore> _reopen(_Fixture fixture) =>
+    LocalExtensionStore.open(
+      factory: databaseFactoryFfiNoIsolate,
+      path: fixture.path,
+      enforceLocalIdentity: true,
+      singleInstance: false,
+    );
+
+Future<Map<String, Object?>?> _readRecordRow(
+  String path,
+  String recordId,
+) async {
+  final database = await databaseFactoryFfiNoIsolate.openDatabase(
+    path,
+    options: OpenDatabaseOptions(version: 28, singleInstance: false),
+  );
+  try {
+    final rows = await database.query(
+      'local_extension_records',
+      columns: ['revision', 'data_json'],
+      where: 'record_id = ? AND module_id = ? AND doctype_name = ?',
+      whereArgs: [recordId, _module, 'Asset'],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : rows.single;
+  } finally {
+    await database.close();
+  }
+}
 
 LocalConditionActionActivationRequest _activation(
   String graphId,
@@ -397,13 +431,16 @@ LocalConditionActionActivationRequest _activation(
   graph: ConditionActionGraph.fromJson(graph),
 );
 
-LocalBusinessRuleRecordBinding _binding(String docType, String recordId, int rev) =>
-    LocalBusinessRuleRecordBinding(
-      moduleId: _module,
-      docTypeName: docType,
-      recordId: recordId,
-      expectedRevision: rev,
-    );
+LocalBusinessRuleRecordBinding _binding(
+  String docType,
+  String recordId,
+  int rev,
+) => LocalBusinessRuleRecordBinding(
+  moduleId: _module,
+  docTypeName: docType,
+  recordId: recordId,
+  expectedRevision: rev,
+);
 
 LocalConditionActionRunRequest _run(
   String graphId,
@@ -443,16 +480,6 @@ Future<String> _createMemberRunner(
         ? LocalPermissionEffect.allow
         : LocalPermissionEffect.deny,
   );
-  for (final permission in [
-    'extension.com_example_s072_manual.asset.read',
-    'extension.com_example_s072_manual.asset.update',
-  ]) {
-    await store.setLocalRolePermission(
-      roleId: role.roleId,
-      permission: permission,
-      effect: LocalPermissionEffect.allow,
-    );
-  }
   for (final operation in ['read', 'update']) {
     await store.setLocalRecordPolicy(
       roleId: role.roleId,
@@ -473,6 +500,7 @@ void main() {
     'S072-NATIVE-EXEC01 activation survives store reopen and commits create plus ordered message result',
     () async {
       final fixture = await _openFixture();
+      var initialStoreClosed = false;
       try {
         final asset = await fixture.store.createRecord(
           moduleId: _module,
@@ -493,6 +521,7 @@ void main() {
           request: _activation('copy_asset', _copyGraph()),
         );
         await _close(fixture, deleteDirectory: false);
+        initialStoreClosed = true;
         final reopened = await _reopen(fixture);
         try {
           await reopened.authenticateLocalOwner(
@@ -506,13 +535,21 @@ void main() {
                   'note': _binding('Note', note.recordId, note.revision),
                 }),
               );
-          expect(result.committed, isTrue);
+          expect(
+            result.committed,
+            isTrue,
+            reason:
+                'Graph execution: ${result.rows.map((row) => row.errorCode).join(", ")}',
+          );
           expect(result.rows.single.status, 'SUCCEEDED');
           expect(result.rows.single.effects.map((effect) => effect.kind), [
             'createRecord',
             'showMessage',
           ]);
-          expect(result.rows.single.effects.last.messageKey, 'native.ui.form_save_failed');
+          expect(
+            result.rows.single.effects.last.messageKey,
+            'native.ui.form_save_failed',
+          );
           expect(result.rows.single.effects.last.messageOrdinal, 0);
           expect(result.rows.single.effects.first.recordId, isNotEmpty);
           final created = await reopened.getRecord(
@@ -527,6 +564,7 @@ void main() {
           await reopened.close();
         }
       } finally {
+        if (!initialStoreClosed) await _close(fixture, deleteDirectory: false);
         await fixture.directory.delete(recursive: true);
       }
     },
@@ -551,8 +589,12 @@ void main() {
         final request = _run('update_asset', 'exec_update_01', {
           'asset': _binding('Asset', record.recordId, record.revision),
         });
-        final first = await service.runLocalConditionActionGraph(request: request);
-        final replay = await service.runLocalConditionActionGraph(request: request);
+        final first = await service.runLocalConditionActionGraph(
+          request: request,
+        );
+        final replay = await service.runLocalConditionActionGraph(
+          request: request,
+        );
         expect(first.committed, isTrue);
         expect(replay.replayed, isTrue);
         expect(replay.receiptId, first.receiptId);
@@ -672,7 +714,10 @@ void main() {
           ),
         );
         expect(report.committed, isFalse);
-        expect(report.rows.first.errorCode, 'DUPLICATE_CONDITION_ACTION_TARGET');
+        expect(
+          report.rows.first.errorCode,
+          'DUPLICATE_CONDITION_ACTION_TARGET',
+        );
         final saved = await fixture.store.getRecord(
           moduleId: _module,
           docTypeName: 'Asset',
@@ -726,15 +771,33 @@ void main() {
             executionId: 'exec_branch_01',
             scope: _scope,
             invocations: [
-              LocalBusinessRuleInvocation(recordsByAlias: {
-                'asset': _binding('Asset', trueRecord.recordId, trueRecord.revision),
-              }),
-              LocalBusinessRuleInvocation(recordsByAlias: {
-                'asset': _binding('Asset', falseRecord.recordId, falseRecord.revision),
-              }),
-              LocalBusinessRuleInvocation(recordsByAlias: {
-                'asset': _binding('Asset', nullRecord.recordId, nullRecord.revision),
-              }),
+              LocalBusinessRuleInvocation(
+                recordsByAlias: {
+                  'asset': _binding(
+                    'Asset',
+                    trueRecord.recordId,
+                    trueRecord.revision,
+                  ),
+                },
+              ),
+              LocalBusinessRuleInvocation(
+                recordsByAlias: {
+                  'asset': _binding(
+                    'Asset',
+                    falseRecord.recordId,
+                    falseRecord.revision,
+                  ),
+                },
+              ),
+              LocalBusinessRuleInvocation(
+                recordsByAlias: {
+                  'asset': _binding(
+                    'Asset',
+                    nullRecord.recordId,
+                    nullRecord.revision,
+                  ),
+                },
+              ),
             ],
           ),
         );
@@ -771,7 +834,9 @@ void main() {
       final fixture = await _openFixture();
       try {
         await expectLater(
-          LocalApplicationService(fixture.store).activateLocalConditionActionGraph(
+          LocalApplicationService(
+            fixture.store,
+          ).activateLocalConditionActionGraph(
             request: _activation('created_ref', _createdReferenceGraph()),
           ),
           throwsA(
@@ -792,7 +857,15 @@ void main() {
     'S072-NATIVE-EXEC07 receipt identity is isolated per authenticated user',
     () async {
       final fixture = await _openFixture();
+      final adminStore = await _reopen(fixture);
       try {
+        expect(
+          await adminStore.authenticateLocalOwner(
+            username: _ownerName,
+            password: _password,
+          ),
+          isNotNull,
+        );
         final asset = await fixture.store.createRecord(
           moduleId: _module,
           docTypeName: 'Asset',
@@ -822,14 +895,120 @@ void main() {
           username: 's072_cross_user_runner',
           allowUpdate: true,
         );
+        final memberRole = (await fixture.store.listLocalRoles()).singleWhere(
+          (role) => role.name == 'S072 runner role',
+        );
+        final denialRole = await adminStore.createLocalRole(
+          name: 'S072 extension action denial',
+        );
+        await adminStore.assignLocalRole(
+          userId: memberId,
+          roleId: denialRole.roleId,
+        );
+        await setFixtureFieldPolicies(
+          path: fixture.path,
+          owner: _ownerName,
+          password: _password,
+          roleId: memberRole.roleId,
+          moduleId: _module,
+          docTypeName: 'Asset',
+          policies: const [
+            ('name', 'read', 'ALLOW'),
+            ('amount', 'read', 'ALLOW'),
+            ('amount', 'update', 'ALLOW'),
+          ],
+        );
+        const updatePermission =
+            'extension.com_example_s072_manual.asset.update';
+        final permissionDenied = isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_PERMISSION_DENIED',
+        );
+        for (final (docType, permission) in const [
+          ('Asset', 'extension.com_example_s072_manual.*'),
+          ('Asset', 'extension.com_example_s072_manual.asset.undeclared'),
+          ('Note', updatePermission),
+        ]) {
+          await expectLater(
+            adminStore.setLocalExtensionRolePermission(
+              roleId: memberRole.roleId,
+              moduleId: _module,
+              docTypeName: docType,
+              operation: 'update',
+              permission: permission,
+              effect: LocalPermissionEffect.allow,
+            ),
+            throwsA(permissionDenied),
+          );
+        }
+        await expectLater(
+          adminStore.setLocalRolePermission(
+            roleId: memberRole.roleId,
+            permission: updatePermission,
+            effect: LocalPermissionEffect.allow,
+          ),
+          throwsArgumentError,
+        );
         fixture.store.signOutLocalOwner();
-        await fixture.store.internalAuthenticateLocalUser(
+        final memberSession = await fixture.store.internalAuthenticateLocalUser(
           username: 's072_cross_user_runner',
           password: 'S072-runner-password',
         );
+        expect(memberSession?.userId, memberId);
         final memberRequest = _run('cross_user_update', 'same_execution_id', {
           'asset': _binding('Asset', asset.recordId, afterOwner!.revision),
         });
+
+        Future<void> setEffect(
+          LocalExtensionStore store,
+          String roleId,
+          LocalPermissionEffect effect,
+        ) => store.setLocalExtensionRolePermission(
+          roleId: roleId,
+          moduleId: _module,
+          docTypeName: 'Asset',
+          operation: 'update',
+          permission: updatePermission,
+          effect: effect,
+        );
+        Future<void> removeEffect(String roleId) =>
+            adminStore.removeLocalExtensionRolePermission(
+              roleId: roleId,
+              moduleId: _module,
+              docTypeName: 'Asset',
+              operation: 'update',
+              permission: updatePermission,
+            );
+        Future<void> expectDeniedRun() async {
+          final denied = await service.runLocalConditionActionGraph(
+            request: memberRequest,
+          );
+          expect(denied.committed, isFalse);
+          expect(denied.replayed, isFalse);
+          expect(denied.rows.single.errorCode, 'LOCAL_PERMISSION_DENIED');
+        }
+
+        await expectLater(
+          setEffect(
+            fixture.store,
+            memberRole.roleId,
+            LocalPermissionEffect.allow,
+          ),
+          throwsA(
+            isA<ExtensionStoreException>().having(
+              (error) => error.code,
+              'code',
+              'LOCAL_OWNER_REQUIRED',
+            ),
+          ),
+        );
+        await expectDeniedRun();
+        await setEffect(
+          adminStore,
+          memberRole.roleId,
+          LocalPermissionEffect.allow,
+        );
         final memberResult = await service.runLocalConditionActionGraph(
           request: memberRequest,
         );
@@ -843,6 +1022,115 @@ void main() {
         expect(memberResult.receiptId, isNot(ownerResult.receiptId));
         expect(memberReplay.replayed, isTrue);
         expect(memberReplay.receiptId, memberResult.receiptId);
+
+        await setEffect(
+          adminStore,
+          denialRole.roleId,
+          LocalPermissionEffect.deny,
+        );
+        await expectDeniedRun();
+        await removeEffect(denialRole.roleId);
+        expect(
+          (await service.runLocalConditionActionGraph(
+            request: memberRequest,
+          )).receiptId,
+          memberResult.receiptId,
+        );
+        await removeEffect(memberRole.roleId);
+        await expectDeniedRun();
+        expect(fixture.store.authenticatedLocalSession, same(memberSession));
+      } finally {
+        await adminStore.close();
+        await _close(fixture);
+      }
+    },
+  );
+
+  test(
+    'S072-AUTH-LIFECYCLE01 uninstall revokes only exact module action grants',
+    () async {
+      final fixture = await _openFixture();
+      const otherModule = 'com.example.s072_manual_other';
+      const actionPermission =
+          'extension.com_example_s072_manual.asset.update';
+      try {
+        final store = fixture.store;
+        final bundle = await store.exportBundle(_module);
+        final role = await store.createLocalRole(
+          name: 'Lifecycle action grant fixture',
+        );
+        await store.setLocalRolePermission(
+          roleId: role.roleId,
+          permission: 'platform.records.update',
+          effect: LocalPermissionEffect.allow,
+        );
+        await store.setLocalExtensionRolePermission(
+          roleId: role.roleId,
+          moduleId: _module,
+          docTypeName: 'Asset',
+          operation: 'update',
+          permission: actionPermission,
+          effect: LocalPermissionEffect.allow,
+        );
+        // Use a separately installed, similarly named module to prove that
+        // cleanup cannot match another module by a partial identifier.
+        await store.createExtension(
+          moduleId: otherModule,
+          displayName: 'Other fixture',
+          description: 'Independent permission lifecycle fixture.',
+        );
+        final otherDefinition = jsonDecode(
+          jsonEncode(_assetDefinition())
+              .replaceAll(_module, otherModule)
+              .replaceAll('com_example_s072_manual',
+                  'com_example_s072_manual_other'),
+        ) as Map<String, dynamic>;
+        await store.saveDocType(otherDefinition);
+        await store.installBundle(await store.exportBundle(otherModule));
+        await store.activate(otherModule);
+        const otherPermission =
+            'extension.com_example_s072_manual_other.asset.update';
+        await store.setLocalExtensionRolePermission(
+          roleId: role.roleId,
+          moduleId: otherModule,
+          docTypeName: 'Asset',
+          operation: 'update',
+          permission: otherPermission,
+          effect: LocalPermissionEffect.deny,
+        );
+
+        Future<Set<String>> storedKeys() async {
+          final database = await databaseFactoryFfiNoIsolate.openDatabase(
+            fixture.path,
+            options: OpenDatabaseOptions(singleInstance: false),
+          );
+          try {
+            final rows = await database.query(
+              'local_role_permissions',
+              columns: ['permission_key'],
+              where: 'role_id = ?',
+              whereArgs: [role.roleId],
+            );
+            return rows.map((row) => row['permission_key']! as String).toSet();
+          } finally {
+            await database.close();
+          }
+        }
+
+        final actionKey =
+            'local-extension:${jsonEncode([_module, 'Asset', 'update', actionPermission])}';
+        final otherKey =
+            'local-extension:${jsonEncode([otherModule, 'Asset', 'update', otherPermission])}';
+        expect(await storedKeys(), {
+          'platform.records.update',
+          actionKey,
+          otherKey,
+        });
+        await store.uninstall(_module);
+        expect(await storedKeys(), {'platform.records.update', otherKey});
+        await store.installBundle(bundle);
+        await store.activate(_module);
+        expect(await storedKeys(), {'platform.records.update', otherKey});
       } finally {
         await _close(fixture);
       }
@@ -944,16 +1232,17 @@ void main() {
           username: _ownerName,
           password: _password,
         );
-        final deniedEvents = (await LocalAuditTrailService(
-          fixture.store,
-        ).readRecent(limit: 100)).where(
-          (event) =>
-              event.actorUserId == memberId &&
-              event.action == 'authorization.denied' &&
-              event.targetKind == 'record' &&
-              event.outcome == LocalAuditOutcome.denied &&
-              event.reasonCode == 'local_permission_denied',
-        );
+        final deniedEvents =
+            (await LocalAuditTrailService(
+              fixture.store,
+            ).readRecent(limit: 100)).where(
+              (event) =>
+                  event.actorUserId == memberId &&
+                  event.action == 'authorization.denied' &&
+                  event.targetKind == 'record' &&
+                  event.outcome == LocalAuditOutcome.denied &&
+                  event.reasonCode == 'local_permission_denied',
+            );
         final unchanged = await fixture.store.getRecord(
           moduleId: _module,
           docTypeName: 'Asset',
@@ -1007,16 +1296,17 @@ void main() {
 
         expect(report.committed, isFalse);
         expect(report.rows.single.status, 'FAILED');
-        expect(report.rows.single.errorCode, 'INVALID_CONDITION_ACTION_REQUEST');
-        expect(report.rows.single.effects, isEmpty);
-        final unchanged = await fixture.store.getRecord(
-          moduleId: _module,
-          docTypeName: 'Asset',
-          recordId: asset.recordId,
-          scope: _scope,
+        expect(
+          report.rows.single.errorCode,
+          'INVALID_CONDITION_ACTION_REQUEST',
         );
-        expect(unchanged?.revision, asset.revision);
-        expect(unchanged?.values['amount'], 3);
+        expect(report.rows.single.effects, isEmpty);
+        final unchanged = await _readRecordRow(fixture.path, asset.recordId);
+        expect(unchanged?['revision'], asset.revision);
+        expect(
+          (jsonDecode(unchanged?['data_json']! as String) as Map)['amount'],
+          3,
+        );
       } finally {
         await _close(fixture);
       }
@@ -1048,16 +1338,17 @@ void main() {
 
         expect(report.committed, isFalse);
         expect(report.rows.single.status, 'FAILED');
-        expect(report.rows.single.errorCode, 'CONDITION_ACTION_PACKAGE_UNAVAILABLE');
-        expect(report.rows.single.effects, isEmpty);
-        final unchanged = await fixture.store.getRecord(
-          moduleId: _module,
-          docTypeName: 'Asset',
-          recordId: asset.recordId,
-          scope: _scope,
+        expect(
+          report.rows.single.errorCode,
+          'CONDITION_ACTION_PACKAGE_UNAVAILABLE',
         );
-        expect(unchanged?.revision, asset.revision);
-        expect(unchanged?.values['amount'], 3);
+        expect(report.rows.single.effects, isEmpty);
+        final unchanged = await _readRecordRow(fixture.path, asset.recordId);
+        expect(unchanged?['revision'], asset.revision);
+        expect(
+          (jsonDecode(unchanged?['data_json']! as String) as Map)['amount'],
+          3,
+        );
       } finally {
         await _close(fixture);
       }
@@ -1087,10 +1378,7 @@ void main() {
         try {
           await database.update(
             'local_extension_doctypes',
-            {
-              'schema_version': 2,
-              'metadata_json': jsonEncode(metadata),
-            },
+            {'schema_version': 2, 'metadata_json': jsonEncode(metadata)},
             where: 'module_id = ? AND doctype_name = ?',
             whereArgs: [_module, 'Asset'],
           );

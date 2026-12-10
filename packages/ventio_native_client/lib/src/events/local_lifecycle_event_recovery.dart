@@ -27,11 +27,13 @@ class LocalLifecycleRecoverySummary {
 
   int get dispatchCalls => outcomes.length;
 
-  int get completedCount =>
-      outcomes.where((item) => item == LocalLifecycleDispatchResult.completed).length;
+  int get completedCount => outcomes
+      .where((item) => item == LocalLifecycleDispatchResult.completed)
+      .length;
 
-  int get disabledCount =>
-      outcomes.where((item) => item == LocalLifecycleDispatchResult.disabled).length;
+  int get disabledCount => outcomes
+      .where((item) => item == LocalLifecycleDispatchResult.disabled)
+      .length;
 
   int get retryScheduledCount => outcomes
       .where((item) => item == LocalLifecycleDispatchResult.retryScheduled)

@@ -7,20 +7,21 @@ LocalLifecycleEventEnvelope _event({
   String logicalEventId = 'event_0001',
   String correlationId = 'operation_0001',
   LocalLifecycleEventKind kind = LocalLifecycleEventKind.recordUpdated,
-}) => LocalLifecycleEventEnvelope(
-  logicalEventId: logicalEventId,
-  correlationId: correlationId,
-  kind: kind,
-  actorUserId: 'local_user_0001',
-  target: LocalLifecycleEventTarget(
-    organizationId: 'org_1',
-    companyId: 'company_1',
-    branchId: 'branch_1',
-    moduleId: 'com.example.events',
-    docTypeName: 'Invoice',
-    recordId: 'invoice_1',
-  ),
-);
+}) =>
+    LocalLifecycleEventEnvelope(
+      logicalEventId: logicalEventId,
+      correlationId: correlationId,
+      kind: kind,
+      actorUserId: 'local_user_0001',
+      target: LocalLifecycleEventTarget(
+        organizationId: 'org_1',
+        companyId: 'company_1',
+        branchId: 'branch_1',
+        moduleId: 'com.example.events',
+        docTypeName: 'Invoice',
+        recordId: 'invoice_1',
+      ),
+    );
 
 void main() async {
   final cases = W2Cases();
@@ -31,9 +32,7 @@ void main() async {
     'Event catalog is finite and phases have fixed transaction semantics',
     () {
       w2Equal(
-        localLifecycleEventCatalog
-            .map((entry) => entry.kind.wireName)
-            .toList(),
+        localLifecycleEventCatalog.map((entry) => entry.kind.wireName).toList(),
         const [
           'record.created',
           'record.updated',
@@ -114,10 +113,12 @@ void main() async {
       w2Expect(first != differentEvent, 'Different logical events collided');
       w2Expect(first != differentTrigger, 'Different triggers collided');
       w2Equal(
-        first.toJson(),
-        {'logicalEventId': 'event_0001', 'triggerId': 'update_invoice'},
-        'Idempotency pair is not represented explicitly',
-      );
+          first.toJson(),
+          {
+            'logicalEventId': 'event_0001',
+            'triggerId': 'update_invoice',
+          },
+          'Idempotency pair is not represented explicitly');
     },
   );
 
@@ -127,10 +128,10 @@ void main() async {
     'Trigger ancestry rejects cycles and chains beyond depth eight',
     () {
       final root = LocalLifecycleEventChain(const []);
-      final eight = List.generate(8, (index) => 'trigger_$index').fold(
-        root,
-        (chain, triggerId) => chain.append(triggerId),
-      );
+      final eight = List.generate(
+        8,
+        (index) => 'trigger_$index',
+      ).fold(root, (chain, triggerId) => chain.append(triggerId));
       w2Expect(
         eight.depth == maxLocalLifecycleEventChainDepth,
         'The allowed trigger-chain depth changed',

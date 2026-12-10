@@ -3,8 +3,8 @@ import 'package:ventio_core/ventio_core.dart';
 
 import '../application_manager/local_extension_store.dart';
 import '../platform/applications/local_application_service.dart';
-import '../records/local_record_models.dart';
-import 'dynamic_record_calendar_page.dart' show calendarCivilDate, calendarCivilDay;
+import 'dynamic_record_calendar_page.dart'
+    show calendarCivilDate, calendarCivilDay;
 import 'dynamic_record_form_page.dart';
 
 @visibleForTesting
@@ -168,11 +168,16 @@ class _DynamicRecordGanttPageState extends State<DynamicRecordGanttPage>
         _dateFields = dateFields;
         _progressFields = progressFields;
         _dependencyFields = dependencyFields;
-        _startField = _pickExisting(_startField, dateFields)?.name ??
+        _startField =
+            _pickExisting(_startField, dateFields)?.name ??
             dateFields.first.name;
-        _endField = _pickExisting(_endField, dateFields)?.name ??
-            (dateFields.length > 1 ? dateFields[1].name : dateFields.first.name);
-        _progressField = _pickExisting(_progressField, progressFields)?.name ??
+        _endField =
+            _pickExisting(_endField, dateFields)?.name ??
+            (dateFields.length > 1
+                ? dateFields[1].name
+                : dateFields.first.name);
+        _progressField =
+            _pickExisting(_progressField, progressFields)?.name ??
             (progressFields.isEmpty ? null : progressFields.first.name);
         _dependencyField =
             _pickExisting(_dependencyField, dependencyFields)?.name ??
@@ -229,8 +234,7 @@ class _DynamicRecordGanttPageState extends State<DynamicRecordGanttPage>
         : calendarCivilDate(record.values[field.name], field.type);
   }
 
-  DateTime? _start(LocalExtensionRecord record) =>
-      _date(record, _startField);
+  DateTime? _start(LocalExtensionRecord record) => _date(record, _startField);
 
   DateTime? _end(LocalExtensionRecord record) => _date(record, _endField);
 
@@ -257,7 +261,9 @@ class _DynamicRecordGanttPageState extends State<DynamicRecordGanttPage>
   };
 
   List<_GanttTask> get _tasks {
-    final visibleById = {for (final record in _records) record.recordId: record};
+    final visibleById = {
+      for (final record in _records) record.recordId: record,
+    };
     final dependencies = _dependencies;
     final cycleIds = _cycleIds;
     final firstDay = DateTime.utc(_month.year, _month.month, 1);
@@ -293,13 +299,14 @@ class _DynamicRecordGanttPageState extends State<DynamicRecordGanttPage>
 
   String _recordTitle(LocalExtensionRecord record) {
     final excluded = <String>{
-      if (_startField != null) _startField!,
-      if (_endField != null) _endField!,
-      if (_dependencyField != null) _dependencyField!,
-      if (_progressField != null) _progressField!,
+      ?_startField,
+      ?_endField,
+      ?_dependencyField,
+      ?_progressField,
     };
     for (final field in widget.definition.fields) {
-      if (!_readableFields.contains(field.name) || excluded.contains(field.name)) {
+      if (!_readableFields.contains(field.name) ||
+          excluded.contains(field.name)) {
         continue;
       }
       final value = record.values[field.name];
@@ -323,7 +330,8 @@ class _DynamicRecordGanttPageState extends State<DynamicRecordGanttPage>
         await _load();
         return;
       }
-      final declaredWritable = current.writableFields ??
+      final declaredWritable =
+          current.writableFields ??
           widget.definition.fields
               .where((field) => field.writePermission == null)
               .map((field) => field.name)
@@ -518,37 +526,36 @@ class _DynamicRecordGanttPageState extends State<DynamicRecordGanttPage>
     required int daysInMonth,
     required double timelineWidth,
     required double cellWidth,
-  }) =>
-      SizedBox(
-        height: 42,
-        child: Row(
-          children: [
-            const SizedBox(width: 220, child: Text('Task')),
-            Expanded(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: SizedBox(
-                  width: timelineWidth,
-                  child: Row(
-                    children: [
-                      for (var day = 1; day <= daysInMonth; day++)
-                        SizedBox(
-                          width: cellWidth,
-                          child: Center(
-                            child: Text(
-                              day.toString(),
-                              style: Theme.of(context).textTheme.labelSmall,
-                            ),
-                          ),
+  }) => SizedBox(
+    height: 42,
+    child: Row(
+      children: [
+        const SizedBox(width: 220, child: Text('Task')),
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SizedBox(
+              width: timelineWidth,
+              child: Row(
+                children: [
+                  for (var day = 1; day <= daysInMonth; day++)
+                    SizedBox(
+                      width: cellWidth,
+                      child: Center(
+                        child: Text(
+                          day.toString(),
+                          style: Theme.of(context).textTheme.labelSmall,
                         ),
-                    ],
-                  ),
-                ),
+                      ),
+                    ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
-      );
+      ],
+    ),
+  );
 
   Widget _taskRow(
     _GanttTask task, {
@@ -581,7 +588,10 @@ class _DynamicRecordGanttPageState extends State<DynamicRecordGanttPage>
                 overflow: TextOverflow.ellipsis,
               ),
               subtitle: task.invalidRange
-                  ? const Text('Invalid date range', key: Key('s065-invalid-range'))
+                  ? const Text(
+                      'Invalid date range',
+                      key: Key('s065-invalid-range'),
+                    )
                   : task.hasCycle
                   ? const Text('Dependency cycle', key: Key('s065-cycle-task'))
                   : task.dependencyTitle == null
@@ -641,9 +651,9 @@ class _DynamicRecordGanttPageState extends State<DynamicRecordGanttPage>
                                 's065-gantt-bar-${task.record.recordId}',
                               ),
                               value: task.progress ?? 0,
-                              backgroundColor: Theme.of(context)
-                                  .colorScheme
-                                  .primaryContainer,
+                              backgroundColor: Theme.of(
+                                context,
+                              ).colorScheme.primaryContainer,
                               minHeight: 30,
                             ),
                           ),
@@ -660,7 +670,8 @@ class _DynamicRecordGanttPageState extends State<DynamicRecordGanttPage>
   }
 
   Set<String> _editableFields(LocalExtensionRecord record) {
-    final declared = record.writableFields ??
+    final declared =
+        record.writableFields ??
         widget.definition.fields
             .where((field) => field.writePermission == null)
             .map((field) => field.name)
@@ -700,15 +711,13 @@ bool ganttValidDateRange(DateTime start, DateTime end) =>
 bool ganttTaskBarAllowed({
   required bool validDateRange,
   required bool dependencyCycle,
-}) =>
-    validDateRange && !dependencyCycle;
+}) => validDateRange && !dependencyCycle;
 
 @visibleForTesting
 bool ganttHasOverflow({
   required int firstPageCount,
   required bool overflowProbeHasRecord,
-}) =>
-    firstPageCount >= ganttRecordLimit && overflowProbeHasRecord;
+}) => firstPageCount >= ganttRecordLimit && overflowProbeHasRecord;
 
 @visibleForTesting
 bool ganttRangeOverlapsMonth(
@@ -728,8 +737,7 @@ bool _ganttRangeOverlapsMonth(
   DateTime end,
   DateTime monthStart,
   DateTime monthEnd,
-) =>
-    ganttRangeOverlapsMonth(start, end, monthStart, monthEnd);
+) => ganttRangeOverlapsMonth(start, end, monthStart, monthEnd);
 
 bool _calendarDayAfter(DateTime left, DateTime right) {
   final first = calendarCivilDay(left);

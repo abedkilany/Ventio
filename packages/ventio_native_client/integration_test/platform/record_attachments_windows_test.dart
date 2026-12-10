@@ -159,15 +159,22 @@ void main() {
       await tester.ensureVisible(destination);
       await tester.enterText(destination, exportRoot.path);
 
+      Future<void> tapVisible(Finder target) async {
+        await tester.ensureVisible(target);
+        await tester.pumpAndSettle();
+        expect(target.hitTestable(), findsOneWidget);
+        await tester.tap(target.hitTestable());
+        await tester.pumpAndSettle();
+      }
+
       final guideTile = find.ancestor(
         of: find.text('guide.txt'),
         matching: find.byType(ListTile),
       );
       await tester.ensureVisible(guideTile);
-      await tester.tap(
+      await tapVisible(
         find.descendant(of: guideTile, matching: find.byTooltip('Read')),
       );
-      await tester.pumpAndSettle();
       expect(find.text('Windows attachment preview.'), findsOneWidget);
       await tester.tap(find.text('Close'));
       await tester.pumpAndSettle();
@@ -176,20 +183,18 @@ void main() {
         of: find.text('contract.txt'),
         matching: find.byType(ListTile),
       );
-      await tester.tap(
+      await tapVisible(
         find.descendant(of: contractTile, matching: find.byTooltip('Export')),
       );
-      await tester.pumpAndSettle();
       expect(
         await File(p.join(exportRoot.path, 'contract.txt')).readAsString(),
         'Keep until the record is deleted.',
       );
 
       await tester.ensureVisible(guideTile);
-      await tester.tap(
+      await tapVisible(
         find.descendant(of: guideTile, matching: find.byTooltip('Remove')),
       );
-      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Remove'));
       await tester.pumpAndSettle();
       expect(find.text('guide.txt'), findsNothing);

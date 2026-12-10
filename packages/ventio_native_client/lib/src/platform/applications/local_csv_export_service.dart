@@ -6,7 +6,12 @@ import 'package:path/path.dart' as p;
 import '../../records/local_record_models.dart';
 import 'local_application_service.dart';
 import 'local_report_staging.dart';
-import 'stage089_report_csv_export_service.dart' show LocalReportCsvDestinationAlreadyExists, LocalReportCsvFilePublisher, WindowsNoReplaceReportCsvPublisher, PosixNoReplaceReportCsvPublisher;
+import 'stage089_report_csv_export_service.dart'
+    show
+        LocalReportCsvDestinationAlreadyExists,
+        LocalReportCsvFilePublisher,
+        WindowsNoReplaceReportCsvPublisher,
+        PosixNoReplaceReportCsvPublisher;
 
 /// Narrow, authorized read boundary used by the CSV exporter.
 abstract interface class LocalCsvExportSource {
@@ -146,7 +151,10 @@ class LocalCsvExportService {
 
     final targetPath = p.absolute(destination.path);
     final parentPath = p.dirname(targetPath);
-    final parentType = await FileSystemEntity.type(parentPath, followLinks: false);
+    final parentType = await FileSystemEntity.type(
+      parentPath,
+      followLinks: false,
+    );
     if (parentType != FileSystemEntityType.directory) {
       throw FileSystemException('Export folder is unavailable.', parentPath);
     }
@@ -157,7 +165,10 @@ class LocalCsvExportService {
     // Refuse symlinks and existing files so no export follows a link or
     // replaces an artifact without an explicit save-path decision.
     if (existingType != FileSystemEntityType.notFound) {
-      throw FileSystemException('Export destination already exists.', targetPath);
+      throw FileSystemException(
+        'Export destination already exists.',
+        targetPath,
+      );
     }
 
     final staging = await LocalReportStaging.create(targetPath);
@@ -217,12 +228,18 @@ class LocalCsvExportService {
         );
       }
       try {
-        final publish = publisher ?? (Platform.isWindows
-            ? const WindowsNoReplaceReportCsvPublisher().publish
-            : const PosixNoReplaceReportCsvPublisher().publish);
+        final publish =
+            publisher ??
+            (Platform.isWindows
+                ? const WindowsNoReplaceReportCsvPublisher().publish
+                : const PosixNoReplaceReportCsvPublisher().publish);
+        await staging.validateForPublish();
         await publish(staging.file, File(targetPath));
       } on LocalReportCsvDestinationAlreadyExists {
-        throw FileSystemException('Export destination already exists.', targetPath);
+        throw FileSystemException(
+          'Export destination already exists.',
+          targetPath,
+        );
       }
       return LocalCsvExportResult(file: File(targetPath), recordCount: count);
     } finally {

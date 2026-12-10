@@ -1,10 +1,6 @@
 import '../application_manager/stage091_print_template_state_repository.dart';
 
-enum Stage091OptionalTemplateLoadStatus {
-  available,
-  unavailable,
-  staleContext,
-}
+enum Stage091OptionalTemplateLoadStatus { available, unavailable, staleContext }
 
 class Stage091OptionalTemplateLoadResult {
   const Stage091OptionalTemplateLoadResult._({

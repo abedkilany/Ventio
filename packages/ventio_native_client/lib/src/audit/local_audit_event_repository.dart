@@ -182,11 +182,19 @@ class LocalAuditEventRepository implements LocalAuditEventPort {
     final migrate = sql != null && !sql.contains("'record.share.expire'");
     int? previousSequence;
     if (migrate) {
-      final sequences = await executor.query('sqlite_sequence',
-        columns: const ['seq'], where: 'name = ?',
-        whereArgs: [localAuditEventsTableName], limit: 1);
-      previousSequence = sequences.isEmpty ? null : sequences.single['seq'] as int?;
-      await executor.execute('ALTER TABLE $localAuditEventsTableName RENAME TO $legacyTable');
+      final sequences = await executor.query(
+        'sqlite_sequence',
+        columns: const ['seq'],
+        where: 'name = ?',
+        whereArgs: [localAuditEventsTableName],
+        limit: 1,
+      );
+      previousSequence = sequences.isEmpty
+          ? null
+          : sequences.single['seq'] as int?;
+      await executor.execute(
+        'ALTER TABLE $localAuditEventsTableName RENAME TO $legacyTable',
+      );
     }
     await executor.execute('''
       CREATE TABLE IF NOT EXISTS $localAuditEventsTableName (
@@ -220,22 +228,34 @@ class LocalAuditEventRepository implements LocalAuditEventPort {
       )
     ''');
     if (migrate) {
-      const columns = 'sequence, event_id, occurred_at_utc, actor_user_id, '
+      const columns =
+          'sequence, event_id, occurred_at_utc, actor_user_id, '
           'action, target_kind, target_id, outcome, reason_code, correlation_id';
-      await executor.execute('INSERT INTO $localAuditEventsTableName ($columns) '
-        'SELECT $columns FROM $legacyTable ORDER BY sequence');
+      await executor.execute(
+        'INSERT INTO $localAuditEventsTableName ($columns) '
+        'SELECT $columns FROM $legacyTable ORDER BY sequence',
+      );
       await executor.execute('DROP TABLE $legacyTable');
       if (previousSequence != null) {
-        final sequences = await executor.query('sqlite_sequence',
-          columns: const ['seq'], where: 'name = ?',
-          whereArgs: [localAuditEventsTableName], limit: 1);
+        final sequences = await executor.query(
+          'sqlite_sequence',
+          columns: const ['seq'],
+          where: 'name = ?',
+          whereArgs: [localAuditEventsTableName],
+          limit: 1,
+        );
         if (sequences.isEmpty) {
           await executor.insert('sqlite_sequence', {
-            'name': localAuditEventsTableName, 'seq': previousSequence,
+            'name': localAuditEventsTableName,
+            'seq': previousSequence,
           });
         } else if ((sequences.single['seq'] as int) < previousSequence) {
-          await executor.update('sqlite_sequence', {'seq': previousSequence},
-            where: 'name = ?', whereArgs: [localAuditEventsTableName]);
+          await executor.update(
+            'sqlite_sequence',
+            {'seq': previousSequence},
+            where: 'name = ?',
+            whereArgs: [localAuditEventsTableName],
+          );
         }
       }
     }

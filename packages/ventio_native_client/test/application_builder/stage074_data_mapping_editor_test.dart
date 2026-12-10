@@ -4,7 +4,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ventio_core/ventio_core.dart';
-import 'package:ventio_native_client/src/records/local_record_models.dart' show RecordScope;
+import 'package:ventio_native_client/src/records/local_record_models.dart'
+    show RecordScope;
 import 'package:ventio_native_client/src/application_builder/data_mapping_editor_page.dart';
 import 'package:ventio_native_client/src/application_builder/local_data_mapping_draft_store.dart';
 
@@ -76,7 +77,10 @@ DataMappingEditorResource _source({bool nameReadable = true}) =>
         ],
       ),
       label: 'Customer',
-      fieldLabels: const {'name': 'Customer name', 'internalNote': 'Internal note'},
+      fieldLabels: const {
+        'name': 'Customer name',
+        'internalNote': 'Internal note',
+      },
     );
 
 DataMappingEditorCatalog _catalog({
@@ -97,6 +101,11 @@ DataMappingEditorCatalog _catalog({
     ),
   ],
 );
+
+Future<Directory> _canonicalFixtureDirectory(String prefix) async {
+  final allocated = await Directory.systemTemp.createTemp(prefix);
+  return Directory(await allocated.resolveSymbolicLinks());
+}
 
 LocalDataMappingDraftStore _draftStore(
   Directory directory, {
@@ -150,7 +159,10 @@ class _ActivationHarness {
   final List<(DataMappingDefinition, RecordScope)> activated = [];
   final List<(String, RecordScope)> deactivated = [];
 
-  Future<void> activate(DataMappingDefinition mapping, RecordScope scope) async {
+  Future<void> activate(
+    DataMappingDefinition mapping,
+    RecordScope scope,
+  ) async {
     activated.add((mapping, scope));
     active.removeWhere((item) => item.id == mapping.id);
     active.add(mapping);
@@ -169,17 +181,23 @@ Future<void> _open(
   _ActivationHarness? activation,
 }) async {
   final harness = activation ?? _ActivationHarness();
-  await tester.pumpWidget(
-    MaterialApp(
-      home: DataMappingEditorPage(
-        moduleId: _module,
-        docTypeName: 'Invoice',
-        loadCatalog: loadCatalog ?? () async => _catalog(),
-        scope: _scope,
-        loadActiveMappings: (_) async => List.unmodifiable(harness.active),
-        activateMapping: harness.activate,
-        deactivateMapping: harness.deactivate,
-        drafts: drafts,
+  tester.view.physicalSize = const Size(1280, 1600);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  await tester.runAsync(
+    () => tester.pumpWidget(
+      MaterialApp(
+        home: DataMappingEditorPage(
+          moduleId: _module,
+          docTypeName: 'Invoice',
+          loadCatalog: loadCatalog ?? () async => _catalog(),
+          scope: _scope,
+          loadActiveMappings: (_) async => List.unmodifiable(harness.active),
+          activateMapping: harness.activate,
+          deactivateMapping: harness.deactivate,
+          drafts: drafts,
+        ),
       ),
     ),
   );
@@ -187,15 +205,66 @@ Future<void> _open(
     () => Future<void>.delayed(const Duration(milliseconds: 20)),
   );
   await tester.pump();
+  final sourceField = find.byKey(const ValueKey('s074-source-field'));
+  final deadline = Stopwatch()..start();
+  while (sourceField.evaluate().isEmpty &&
+      deadline.elapsed < const Duration(seconds: 3)) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump();
+  }
+  expect(sourceField, findsOneWidget);
 }
 
-Future<void> _select(
-  WidgetTester tester,
-  String key,
-  String label,
-) async {
-  await tester.ensureVisible(find.byKey(ValueKey(key)));
-  await tester.tap(find.byKey(ValueKey(key)));
+Future<void> _tapMappingAction(WidgetTester tester, String key) async {
+  final finder = find.byKey(ValueKey(key));
+  if (finder.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      finder,
+      240,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView).first,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+      maxScrolls: 40,
+    );
+  }
+  await tester.ensureVisible(finder);
+  await tester.pump();
+  expect(finder.hitTestable(), findsOneWidget);
+  await tester.runAsync(() => tester.tap(finder.hitTestable()));
+  // Wait for real filesystem/callback work before checking its effects.
+  for (var attempt = 0; attempt < 200; attempt++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 25)),
+    );
+    await tester.pump(const Duration(milliseconds: 25));
+    if (find.byType(CircularProgressIndicator).evaluate().isEmpty &&
+        !tester.binding.hasScheduledFrame) {
+      return;
+    }
+  }
+  expect(find.byType(CircularProgressIndicator), findsNothing);
+}
+
+Future<void> _select(WidgetTester tester, String key, String label) async {
+  final selector = find.byKey(ValueKey(key));
+  await tester.scrollUntilVisible(
+    selector,
+    250,
+    scrollable: find
+        .descendant(
+          of: find.byType(ListView).first,
+          matching: find.byType(Scrollable),
+        )
+        .first,
+  );
+  await tester.ensureVisible(selector);
+  await tester.pump();
+  await tester.tap(selector);
   await tester.pumpAndSettle();
   await tester.tap(find.text(label).last);
   await tester.pumpAndSettle();
@@ -219,16 +288,28 @@ void main() {
       expect(find.text('Protected summary'), findsNothing);
       await _select(tester, 's074-source-field', 'Customer name');
       await _select(tester, 's074-target-field', 'Summary');
-      await tester.ensureVisible(find.byKey(const ValueKey('s074-add-mapping-rule')));
-      await tester.tap(find.byKey(const ValueKey('s074-add-mapping-rule')));
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byKey(const ValueKey('s074-save-mapping-draft')));
-      await tester.tap(find.byKey(const ValueKey('s074-save-mapping-draft')));
-      await tester.pumpAndSettle();
-
-      final saved = await tester.runAsync(
-        () => drafts.load(moduleId: _module, docTypeName: 'Invoice'),
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('s074-add-mapping-rule')),
       );
+      await _tapMappingAction(tester, 's074-add-mapping-rule');
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('s074-save-mapping-draft')),
+      );
+      await _tapMappingAction(tester, 's074-save-mapping-draft');
+
+      DataMappingDefinition? saved;
+      final deadline = Stopwatch()..start();
+      while (saved == null && deadline.elapsed < const Duration(seconds: 3)) {
+        saved = await tester.runAsync<DataMappingDefinition?>(
+          () => drafts.load(moduleId: _module, docTypeName: 'Invoice'),
+        );
+        if (saved == null) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pump(const Duration(milliseconds: 20));
+        }
+      }
       expect(saved, isNotNull);
       expect(saved!.rules.single.cardinality, DataMappingCardinality.one);
       expect(saved.rules.single.semantics, DataMappingSemantics.snapshot);
@@ -236,7 +317,10 @@ void main() {
         saved.rules.single.refresh,
         DataMappingRefresh.onReferenceSelection,
       );
-      expect(find.byKey(const ValueKey('s074-save-mapping-draft')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('s074-save-mapping-draft')),
+        findsOneWidget,
+      );
       expect(activation.activated, isEmpty);
     },
   );
@@ -245,7 +329,7 @@ void main() {
     'S074-EDITOR02 live mappings require an explicit manual or source-change refresh policy',
     (tester) async {
       final directory = (await tester.runAsync(
-        () => Directory.systemTemp.createTemp('s074_mapping_live_'),
+        () => _canonicalFixtureDirectory('s074_mapping_live_'),
       ))!;
       final drafts = _draftStore(directory);
       addTearDown(() async {
@@ -256,18 +340,23 @@ void main() {
       await _select(tester, 's074-refresh-policy', 'On source change');
       await _select(tester, 's074-source-field', 'Customer name');
       await _select(tester, 's074-target-field', 'Summary');
-      await tester.ensureVisible(find.byKey(const ValueKey('s074-add-mapping-rule')));
-      await tester.tap(find.byKey(const ValueKey('s074-add-mapping-rule')));
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byKey(const ValueKey('s074-save-mapping-draft')));
-      await tester.tap(find.byKey(const ValueKey('s074-save-mapping-draft')));
-      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('s074-add-mapping-rule')),
+      );
+      await _tapMappingAction(tester, 's074-add-mapping-rule');
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('s074-save-mapping-draft')),
+      );
+      await _tapMappingAction(tester, 's074-save-mapping-draft');
       final saved = await tester.runAsync(
         () => drafts.load(moduleId: _module, docTypeName: 'Invoice'),
       );
       expect(saved!.rules.single.semantics, DataMappingSemantics.live);
       expect(saved.rules.single.refresh, DataMappingRefresh.onSourceChange);
-      expect(find.textContaining('automatic refresh remains pending'), findsOneWidget);
+      expect(
+        find.textContaining('automatic refresh remains pending'),
+        findsOneWidget,
+      );
     },
   );
 
@@ -275,7 +364,7 @@ void main() {
     'S074-EDITOR03 save rechecks the current readable and writable field catalog',
     (tester) async {
       final directory = (await tester.runAsync(
-        () => Directory.systemTemp.createTemp('s074_mapping_reauthorize_'),
+        () => _canonicalFixtureDirectory('s074_mapping_reauthorize_'),
       ))!;
       final drafts = _draftStore(directory);
       var changed = false;
@@ -285,18 +374,17 @@ void main() {
       await _open(
         tester,
         drafts,
-        loadCatalog: () async => changed
-            ? _catalog(nameReadable: false)
-            : _catalog(),
+        loadCatalog: () async =>
+            changed ? _catalog(nameReadable: false) : _catalog(),
       );
       await _select(tester, 's074-source-field', 'Customer name');
       await _select(tester, 's074-target-field', 'Summary');
-      await tester.tap(find.byKey(const ValueKey('s074-add-mapping-rule')));
-      await tester.pumpAndSettle();
+      await _tapMappingAction(tester, 's074-add-mapping-rule');
       changed = true;
-      await tester.ensureVisible(find.byKey(const ValueKey('s074-save-mapping-draft')));
-      await tester.tap(find.byKey(const ValueKey('s074-save-mapping-draft')));
-      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('s074-save-mapping-draft')),
+      );
+      await _tapMappingAction(tester, 's074-save-mapping-draft');
       expect(
         await tester.runAsync(
           () => drafts.load(moduleId: _module, docTypeName: 'Invoice'),
@@ -332,16 +420,15 @@ void main() {
         await otherWorkspace.load(moduleId: _module, docTypeName: 'Invoice'),
         isNull,
       );
-      final draftFile = directory
-          .listSync()
-          .whereType<File>()
-          .single;
+      final draftFile = directory.listSync().whereType<File>().single;
       await draftFile.writeAsString('{malformed');
       await expectLater(
         owner.load(moduleId: _module, docTypeName: 'Invoice'),
         throwsA(isA<ContractError>()),
       );
-      await draftFile.writeAsString('x' * (LocalDataMappingDraftStore.maxDraftBytes + 1));
+      await draftFile.writeAsString(
+        'x' * (LocalDataMappingDraftStore.maxDraftBytes + 1),
+      );
       await expectLater(
         owner.load(moduleId: _module, docTypeName: 'Invoice'),
         throwsA(isA<ContractError>()),
@@ -352,19 +439,34 @@ void main() {
   test(
     'S074-EDITOR05 failed draft replacement recovers the last good mapping',
     () async {
-      final directory = await Directory.systemTemp.createTemp(
+      final directory = await _canonicalFixtureDirectory(
         's074_mapping_draft_recovery_',
       );
       addTearDown(() => directory.delete(recursive: true));
       var failTempInstall = false;
+      var injectedFailures = 0;
+      var backupRestored = false;
       final drafts = _draftStore(
         directory,
         renameFile: (source, destination) async {
-          if (failTempInstall && source.path.endsWith('.tmp')) {
+          // The shared staging helper now publishes report.partial from a
+          // private staging directory rather than a sibling .tmp file.
+          if (failTempInstall &&
+              source.parent.parent.path == directory.path &&
+              source.path.endsWith('${Platform.pathSeparator}report.partial') &&
+              File(destination).parent.path == directory.path) {
+            // The old draft must already have been moved to its backup.
+            expect(await File('$destination.previous').exists(), isTrue);
+            expect(await File(destination).exists(), isFalse);
             failTempInstall = false;
+            injectedFailures++;
             throw FileSystemException('Injected draft install failure');
           }
-          return source.rename(destination);
+          final renamed = await source.rename(destination);
+          if (injectedFailures == 1 && source.path == '$destination.previous') {
+            backupRestored = true;
+          }
+          return renamed;
         },
       );
       await drafts.save(
@@ -379,43 +481,70 @@ void main() {
           docTypeName: 'Invoice',
           mapping: _mapping(id: 'second_mapping'),
         ),
-        throwsA(isA<FileSystemException>()),
+        throwsA(
+          isA<FileSystemException>().having(
+            (error) => error.message,
+            'message',
+            'Injected draft install failure',
+          ),
+        ),
+      );
+      expect(injectedFailures, 1);
+      expect(backupRestored, isTrue);
+      expect(failTempInstall, isFalse);
+      final recovered = await drafts.load(
+        moduleId: _module,
+        docTypeName: 'Invoice',
+      );
+      expect(recovered?.toJson(), _mapping(id: 'first_mapping').toJson());
+      expect(directory.listSync(), hasLength(1));
+      expect(directory.listSync().single, isA<File>());
+      await drafts.save(
+        moduleId: _module,
+        docTypeName: 'Invoice',
+        mapping: _mapping(id: 'second_mapping'),
       );
       expect(
-        (await drafts.load(moduleId: _module, docTypeName: 'Invoice'))!.id,
-        'first_mapping',
+        (await drafts.load(
+          moduleId: _module,
+          docTypeName: 'Invoice',
+        ))?.toJson(),
+        _mapping(id: 'second_mapping').toJson(),
       );
+      expect(directory.listSync(), hasLength(1));
     },
   );
 
-  testWidgets(
-    'S074-EDITOR06 saving an explicit draft never activates it',
-    (tester) async {
-      final directory = (await tester.runAsync(
-        () => Directory.systemTemp.createTemp('s074_mapping_no_activation_'),
-      ))!;
-      final drafts = _draftStore(directory);
-      final activation = _ActivationHarness();
-      addTearDown(() async {
-        await tester.runAsync(() => directory.delete(recursive: true));
-      });
-      await _open(tester, drafts, activation: activation);
-      await _select(tester, 's074-source-field', 'Customer name');
-      await _select(tester, 's074-target-field', 'Summary');
-      await tester.tap(find.byKey(const ValueKey('s074-add-mapping-rule')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('s074-save-mapping-draft')));
-      await tester.pumpAndSettle();
-      expect(activation.activated, isEmpty);
-      expect(activation.active, isEmpty);
-    },
-  );
+  testWidgets('S074-EDITOR06 saving an explicit draft never activates it', (
+    tester,
+  ) async {
+    final directory = (await tester.runAsync(
+      () => _canonicalFixtureDirectory('s074_mapping_no_activation_'),
+    ))!;
+    final drafts = _draftStore(directory);
+    final activation = _ActivationHarness();
+    addTearDown(() async {
+      await tester.runAsync(() => directory.delete(recursive: true));
+    });
+    await _open(tester, drafts, activation: activation);
+    await _select(tester, 's074-source-field', 'Customer name');
+    await _select(tester, 's074-target-field', 'Summary');
+    await _tapMappingAction(tester, 's074-add-mapping-rule');
+    await _tapMappingAction(tester, 's074-save-mapping-draft');
+    final saved = await tester.runAsync(
+      () => drafts.load(moduleId: _module, docTypeName: 'Invoice'),
+    );
+    expect(saved, isNotNull);
+    expect(saved!.rules, hasLength(1));
+    expect(activation.activated, isEmpty);
+    expect(activation.active, isEmpty);
+  });
 
   testWidgets(
     'S074-EDITOR07 an explicit activate tap validates the current draft and passes the exact tenant scope',
     (tester) async {
       final directory = (await tester.runAsync(
-        () => Directory.systemTemp.createTemp('s074_mapping_activate_'),
+        () => _canonicalFixtureDirectory('s074_mapping_activate_'),
       ))!;
       final drafts = _draftStore(directory);
       final activation = _ActivationHarness();
@@ -425,18 +554,19 @@ void main() {
       await _open(tester, drafts, activation: activation);
       await _select(tester, 's074-source-field', 'Customer name');
       await _select(tester, 's074-target-field', 'Summary');
-      await tester.tap(find.byKey(const ValueKey('s074-add-mapping-rule')));
-      await tester.pumpAndSettle();
+      await _tapMappingAction(tester, 's074-add-mapping-rule');
       await tester.ensureVisible(
         find.byKey(const ValueKey('s074-activate-mapping')),
       );
-      await tester.tap(find.byKey(const ValueKey('s074-activate-mapping')));
-      await tester.pumpAndSettle();
+      await _tapMappingAction(tester, 's074-activate-mapping');
       expect(activation.activated, hasLength(1));
       expect(activation.activated.single.$1.id, 'mapping_invoice');
       expect(activation.activated.single.$1.rules, hasLength(1));
       expect(activation.activated.single.$2, _scope);
-      expect(activation.active.map((item) => item.id), contains('mapping_invoice'));
+      expect(
+        activation.active.map((item) => item.id),
+        contains('mapping_invoice'),
+      );
     },
   );
 
@@ -444,7 +574,7 @@ void main() {
     'S074-EDITOR08 deactivate tap targets only the active mapping in this scope',
     (tester) async {
       final directory = (await tester.runAsync(
-        () => Directory.systemTemp.createTemp('s074_mapping_deactivate_'),
+        () => _canonicalFixtureDirectory('s074_mapping_deactivate_'),
       ))!;
       final drafts = _draftStore(directory);
       final activation = _ActivationHarness()
@@ -456,9 +586,8 @@ void main() {
       await tester.ensureVisible(
         find.byKey(const ValueKey('s074-deactivate-mapping')),
       );
-      await tester.tap(find.byKey(const ValueKey('s074-deactivate-mapping')));
-      await tester.pumpAndSettle();
-      expect(activation.deactivated, [( 'mapping_invoice', _scope )]);
+      await _tapMappingAction(tester, 's074-deactivate-mapping');
+      expect(activation.deactivated, [('mapping_invoice', _scope)]);
       expect(activation.active, isEmpty);
       expect(find.text('Mapping is not active.'), findsOneWidget);
     },

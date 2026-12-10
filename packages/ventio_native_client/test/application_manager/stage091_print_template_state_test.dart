@@ -29,18 +29,22 @@ void main() {
       'detailFields': ['name'],
     },
   });
-  final layout = PrintFormatDefinition.fromJson({
-    'id': 'product_receipt',
-    'docType': 'Product',
-    'label': 'Product receipt',
-    'labelKey': 'extension.com_example_inventory.print.receipt',
-    'pageSize': 'a4',
-    'orientation': 'portrait',
-    'version': PrintFormatDefinition.currentVersion,
-    'blocks': [
-      {'type': 'field', 'field': 'name'},
-    ],
-  }, moduleId: 'com.example.inventory', docTypes: [product]);
+  final layout = PrintFormatDefinition.fromJson(
+    {
+      'id': 'product_receipt',
+      'docType': 'Product',
+      'label': 'Product receipt',
+      'labelKey': 'extension.com_example_inventory.print.receipt',
+      'pageSize': 'a4',
+      'orientation': 'portrait',
+      'version': PrintFormatDefinition.currentVersion,
+      'blocks': [
+        {'type': 'field', 'field': 'name'},
+      ],
+    },
+    moduleId: 'com.example.inventory',
+    docTypes: [product],
+  );
   final template = PrintTemplateDefinition(
     id: 'product_receipt_template',
     version: 1,
@@ -52,10 +56,9 @@ void main() {
   test('S091 user copies and per-DocType default survive persistent JSON', () {
     final first = template.instantiate(instanceId: 'product_receipt_copy');
     final second = template.instantiate(instanceId: 'product_receipt_copy_two');
-    final saved = Stage091PrintTemplateState.empty('Product')
-        .withInstance(first)
-        .withInstance(second)
-        .withDefault(first.format.id);
+    final saved = Stage091PrintTemplateState.empty(
+      'Product',
+    ).withInstance(first).withInstance(second).withDefault(first.format.id);
     final restored = Stage091PrintTemplateState.fromJson(
       saved.toJson(),
       docTypeName: 'Product',
@@ -74,10 +77,9 @@ void main() {
   test('S091 deleting the selected instance clears only that default', () {
     final first = template.instantiate(instanceId: 'product_receipt_copy');
     final second = template.instantiate(instanceId: 'product_receipt_copy_two');
-    final initial = Stage091PrintTemplateState.empty('Product')
-        .withInstance(first)
-        .withInstance(second)
-        .withDefault(first.format.id);
+    final initial = Stage091PrintTemplateState.empty(
+      'Product',
+    ).withInstance(first).withInstance(second).withDefault(first.format.id);
 
     final afterDelete = initial.withoutInstance(first.format.id);
     expect(afterDelete.instances.map((item) => item.format.id), [
@@ -90,8 +92,9 @@ void main() {
 
   test('S091 state rejects a default that does not name a saved copy', () {
     expect(
-      () => Stage091PrintTemplateState.empty('Product')
-          .withDefault('missing_copy'),
+      () => Stage091PrintTemplateState.empty(
+        'Product',
+      ).withDefault('missing_copy'),
       throwsA(isA<ContractError>()),
     );
   });

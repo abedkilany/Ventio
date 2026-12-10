@@ -12,13 +12,12 @@ import '../platform/applications/local_report_staging.dart';
 /// never activated or dispatched by this store.
 class LocalConditionActionGraphDraftStore {
   LocalConditionActionGraphDraftStore({
-    required Directory directory,
+    required this._directory,
     required this.workspaceId,
     required this.userId,
     @visibleForTesting
     Future<File> Function(File source, String destination)? renameFile,
-  }) : _directory = directory,
-       _renameFile =
+  }) : _renameFile =
            renameFile ?? ((source, destination) => source.rename(destination));
 
   static const maxDraftBytes = 256 * 1024;
@@ -260,7 +259,9 @@ class LocalConditionActionGraphDraftStore {
       return p.join(absoluteDirectory, p.basename(target));
     }
     final canonicalDirectory = await _directory.absolute.resolveSymbolicLinks();
-    if (p.normalize(canonicalDirectory) != absoluteDirectory) throw _invalidPath();
+    if (p.normalize(canonicalDirectory) != absoluteDirectory) {
+      throw _invalidPath();
+    }
     return p.join(absoluteDirectory, p.basename(target));
   }
 

@@ -275,6 +275,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
       }
       return null;
     }
+
     void open(String routeId) {
       unawaited(() async {
         final service = _localWorkspacePreferencesService;
@@ -287,6 +288,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
         }
       }());
     }
+
     return [
       for (final routeId in preferences.shortcutRouteIds)
         if (targetFor(routeId) case final target?)
@@ -299,7 +301,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
             onOpen: () => open(routeId),
           ),
       for (final view in preferences.savedViews)
-        if (targetFor(view.routeId) case final target?)
+        if (targetFor(view.routeId) != null)
           VentioWorkspaceSection(
             id: _workspaceViewId(view.id),
             label: view.title,
@@ -334,7 +336,9 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
       );
     } on Object {
       await _load();
-      if (mounted) _message('This saved view is unavailable under current permissions.');
+      if (mounted) {
+        _message('This saved view is unavailable under current permissions.');
+      }
     }
   }
 
@@ -342,11 +346,15 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
     final preferences = _localWorkspacePreferences;
     if (preferences == null) {
       return const Center(
-        child: Text('Workspace configuration is unavailable under current permissions.'),
+        child: Text(
+          'Workspace configuration is unavailable under current permissions.',
+        ),
       );
     }
     return LocalWorkspaceBuilderPage(
-      key: ValueKey('local-workspace-builder:${_localWorkspaceOwnerKey ?? 'none'}'),
+      key: ValueKey(
+        'local-workspace-builder:${_localWorkspaceOwnerKey ?? 'none'}',
+      ),
       initial: preferences,
       targets: List.unmodifiable(_applicationNavigationEntries),
       onSave: _saveLocalWorkspacePreferences,
@@ -359,12 +367,16 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
       return const Center(child: Text('Dashboard is unavailable.'));
     }
     final targets = {
-      for (final target in _applicationNavigationEntries) target.routeId: target,
+      for (final target in _applicationNavigationEntries)
+        target.routeId: target,
     };
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        Text(preferences.title, style: Theme.of(context).textTheme.headlineSmall),
+        Text(
+          preferences.title,
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
         if (preferences.dashboardRouteIds.isEmpty)
           const Padding(
             padding: EdgeInsets.all(16),
@@ -532,7 +544,8 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
   }
 
   void _startForegroundScheduleDispatch() {
-    if (!mounted || !widget.standaloneMode ||
+    if (!mounted ||
+        !widget.standaloneMode ||
         widget.sandboxMode ||
         WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed ||
         widget.store.authenticatedLocalSession == null) {
@@ -547,7 +560,9 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
 
   Future<void> _dispatchSchedulesIfIdle() async {
     final session = widget.store.authenticatedLocalSession;
-    if (!mounted || _scheduleDispatchRunning || session == null ||
+    if (!mounted ||
+        _scheduleDispatchRunning ||
+        session == null ||
         WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
       return;
     }
@@ -556,7 +571,8 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
       await widget.store.dispatchDueLocalSchedulesForeground(
         maxSchedules: 100,
         maxJobs: 5,
-        canContinue: () => mounted &&
+        canContinue: () =>
+            mounted &&
             WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
       );
       if (!identical(session, widget.store.authenticatedLocalSession)) {
@@ -680,8 +696,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
         return;
       }
       final ownerKey = jsonEncode([session.workspaceId, session.userId]);
-      if (_localWorkspaceOwnerKey != ownerKey ||
-          _localWorkspaceStore == null) {
+      if (_localWorkspaceOwnerKey != ownerKey || _localWorkspaceStore == null) {
         await _localWorkspaceStore?.close();
         final directory = await ventioApplicationSupportDirectory();
         final store = await WorkspaceStore.openLocal(
@@ -766,8 +781,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
         _setApplicationNavigationEntries(entries);
         final preferences = await service.read(targets: entries);
         if (mounted) setState(() => _localWorkspacePreferences = preferences);
-      } else if (sectionId == 'workspace-dashboard' &&
-          widget.standaloneMode) {
+      } else if (sectionId == 'workspace-dashboard' && widget.standaloneMode) {
         final service = _localWorkspacePreferencesService;
         if (service == null) throw _unavailableApplicationTarget();
         await widget.store.requireLocalPermission('platform.extensions.read');
@@ -2795,9 +2809,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
             label: 'Scheduled work',
             icon: Icons.schedule_outlined,
             parentId: 'workspaces',
-            builder: (_) => Stage079ScheduleManagementPage(
-              store: widget.store,
-            ),
+            builder: (_) => Stage079ScheduleManagementPage(store: widget.store),
           ),
         if (widget.standaloneMode && !widget.sandboxMode)
           ..._configuredWorkspaceSections(context),

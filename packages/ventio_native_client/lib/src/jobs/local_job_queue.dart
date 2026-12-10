@@ -29,10 +29,7 @@ abstract interface class LocalJobAuthorizationPort {
 
   /// Rechecks current identity, role and job-type permission immediately
   /// before running the handler inside its effect transaction.
-  Future<void> reauthorizeWithin(
-    Transaction transaction,
-    LocalDurableJob job,
-  );
+  Future<void> reauthorizeWithin(Transaction transaction, LocalDurableJob job);
 }
 
 abstract interface class LocalJobHandler {
@@ -135,16 +132,13 @@ final class LocalJobQueueException implements Exception {
 /// explicitly ask the open store to run a bounded number of jobs.
 final class LocalJobQueue {
   LocalJobQueue({
-    required LocalStoreTransactionBoundary transactions,
-    required LocalJobAuthorizationPort authorization,
+    required this._transactions,
+    required this._authorization,
     required Map<String, LocalJobHandler> handlers,
-    required String Function() newId,
+    required this._newId,
     DateTime Function()? clock,
     this.leaseDuration = const Duration(minutes: 2),
-  }) : _transactions = transactions,
-       _authorization = authorization,
-       _handlers = Map.unmodifiable(handlers),
-       _newId = newId,
+  }) : _handlers = Map.unmodifiable(handlers),
        _clock = clock ?? DateTime.now {
     if (leaseDuration <= Duration.zero ||
         leaseDuration > localJobMaximumLease) {
@@ -210,14 +204,16 @@ final class LocalJobQueue {
       idempotencyKey: idempotencyKey,
       maxAttempts: maxAttempts,
     );
-    return _transactions.runRetryingWrite((transaction) => _enqueueWithinPrepared(
-      transaction,
-      jobType: jobType,
-      payload: payload,
-      payloadJson: payloadJson,
-      idempotencyKey: idempotencyKey,
-      maxAttempts: maxAttempts,
-    ));
+    return _transactions.runRetryingWrite(
+      (transaction) => _enqueueWithinPrepared(
+        transaction,
+        jobType: jobType,
+        payload: payload,
+        payloadJson: payloadJson,
+        idempotencyKey: idempotencyKey,
+        maxAttempts: maxAttempts,
+      ),
+    );
   }
 
   /// Enqueues using a transaction already owned by the caller. This method
@@ -281,15 +277,17 @@ final class LocalJobQueue {
     required String idempotencyKey,
     required int maxAttempts,
   }) async {
-    final actor = await _authorization.requireQueuePermissionWithin(transaction);
+    final actor = await _authorization.requireQueuePermissionWithin(
+      transaction,
+    );
     _requireActor(actor);
     final now = _clock().toUtc();
     final existingRows = await transaction.query(
-        localDurableJobsTableName,
-        where: 'workspace_id = ? AND job_type = ? AND idempotency_key = ?',
-        whereArgs: [actor.workspaceId, jobType, idempotencyKey],
-        limit: 1,
-      );
+      localDurableJobsTableName,
+      where: 'workspace_id = ? AND job_type = ? AND idempotency_key = ?',
+      whereArgs: [actor.workspaceId, jobType, idempotencyKey],
+      limit: 1,
+    );
     if (existingRows.isNotEmpty) {
       final existing = LocalDurableJob.fromRow(existingRows.single);
       if (existing.executionUserId != actor.userId ||
@@ -303,13 +301,13 @@ final class LocalJobQueue {
       return existing;
     }
     final activeRows = await transaction.query(
-        localDurableJobsTableName,
-        columns: const ['job_id'],
-        where: '''workspace_id = ? AND execution_user_id = ?
+      localDurableJobsTableName,
+      columns: const ['job_id'],
+      where: '''workspace_id = ? AND execution_user_id = ?
           AND status IN ('PENDING', 'LEASED')''',
-        whereArgs: [actor.workspaceId, actor.userId],
-        limit: localJobMaximumPendingPerActor,
-      );
+      whereArgs: [actor.workspaceId, actor.userId],
+      limit: localJobMaximumPendingPerActor,
+    );
     if (activeRows.length >= localJobMaximumPendingPerActor) {
       throw const LocalJobQueueException(
         'JOB_QUEUE_FULL',
@@ -324,24 +322,24 @@ final class LocalJobQueue {
       );
     }
     await transaction.insert(localDurableJobsTableName, {
-        'job_id': id,
-        'workspace_id': actor.workspaceId,
-        'job_type': jobType,
-        'payload_json': payloadJson,
-        'idempotency_key': idempotencyKey,
-        'execution_user_id': actor.userId,
-        'status': 'PENDING',
-        'attempts': 0,
-        'max_attempts': maxAttempts,
-        'created_at_utc': now.toIso8601String(),
-        'available_at_utc': now.toIso8601String(),
-      });
+      'job_id': id,
+      'workspace_id': actor.workspaceId,
+      'job_type': jobType,
+      'payload_json': payloadJson,
+      'idempotency_key': idempotencyKey,
+      'execution_user_id': actor.userId,
+      'status': 'PENDING',
+      'attempts': 0,
+      'max_attempts': maxAttempts,
+      'created_at_utc': now.toIso8601String(),
+      'available_at_utc': now.toIso8601String(),
+    });
     final row = await transaction.query(
-        localDurableJobsTableName,
-        where: 'job_id = ?',
-        whereArgs: [id],
-        limit: 1,
-      );
+      localDurableJobsTableName,
+      where: 'job_id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
     if (row.length != 1) {
       throw const LocalJobQueueException(
         'JOB_CREATE_FAILED',
@@ -360,6 +358,7 @@ final class LocalJobQueue {
         throw const LocalJobAuthorizationDenied();
       }
     }
+
     requireCurrentSession();
     _transactions.ensureOpen();
     if (!_validOpaqueId(workerId)) {
@@ -370,7 +369,9 @@ final class LocalJobQueue {
     try {
       final job = await _transactions.runRetryingWrite((transaction) async {
         requireCurrentSession();
-        final actor = await _authorization.requireQueuePermissionWithin(transaction);
+        final actor = await _authorization.requireQueuePermissionWithin(
+          transaction,
+        );
         requireCurrentSession();
         _requireActor(actor);
         final now = _clock().toUtc();
@@ -386,7 +387,8 @@ final class LocalJobQueue {
         );
         final rows = await transaction.query(
           localDurableJobsTableName,
-          where: 'workspace_id = ? AND execution_user_id = ? AND status = ? AND available_at_utc <= ?',
+          where:
+              'workspace_id = ? AND execution_user_id = ? AND status = ? AND available_at_utc <= ?',
           whereArgs: [actor.workspaceId, actor.userId, 'PENDING', nowIso],
           orderBy: 'available_at_utc, created_at_utc, job_id',
           limit: 1,
@@ -486,7 +488,9 @@ final class LocalJobQueue {
     _transactions.ensureOpen();
     if (!_validOpaqueId(jobId)) return Future.value(false);
     return _transactions.runRetryingWrite((transaction) async {
-      final actor = await _authorization.requireQueuePermissionWithin(transaction);
+      final actor = await _authorization.requireQueuePermissionWithin(
+        transaction,
+      );
       _requireActor(actor);
       final updated = await transaction.update(
         localDurableJobsTableName,
@@ -510,7 +514,9 @@ final class LocalJobQueue {
       throw ArgumentError.value(limit, 'limit');
     }
     return _transactions.runReadTransaction((transaction) async {
-      final actor = await _authorization.requireQueuePermissionWithin(transaction);
+      final actor = await _authorization.requireQueuePermissionWithin(
+        transaction,
+      );
       _requireActor(actor);
       final rows = await transaction.query(
         localDurableJobsTableName,
@@ -538,7 +544,9 @@ final class LocalJobQueue {
         localDurableJobsTableName,
         {
           'status': status,
-          'available_at_utc': now.add(Duration(seconds: delaySeconds)).toIso8601String(),
+          'available_at_utc': now
+              .add(Duration(seconds: delaySeconds))
+              .toIso8601String(),
           'lease_owner': null,
           'lease_token': null,
           'lease_expires_at_utc': null,
@@ -586,10 +594,14 @@ final class LocalJobQueue {
       RegExp(r'^[a-z][a-z0-9_.]{0,63}$').hasMatch(value);
 
   static bool _validOpaqueId(String value) =>
-      value.isNotEmpty && utf8.encode(value).length <= 128 && !value.contains('\u0000');
+      value.isNotEmpty &&
+      utf8.encode(value).length <= 128 &&
+      !value.contains('\u0000');
 
   static bool _validIdempotencyKey(String value) =>
-      value.isNotEmpty && utf8.encode(value).length <= 256 && !value.contains('\u0000');
+      value.isNotEmpty &&
+      utf8.encode(value).length <= 256 &&
+      !value.contains('\u0000');
 
   static String _safeErrorCode(String value) =>
       RegExp(r'^[A-Z][A-Z0-9_]{0,63}$').hasMatch(value)

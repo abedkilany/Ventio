@@ -40,7 +40,8 @@ class PrintFormatBlockDefinition {
         _checkPrintKeys(json, const {'type', 'field'});
         final fieldName = requireString(json, 'field');
         final field = docType.fields.where((item) => item.name == fieldName);
-        if (field.length != 1 || field.single.type == 'table' ||
+        if (field.length != 1 ||
+            field.single.type == 'table' ||
             (permittedFields != null && !permittedFields.contains(fieldName))) {
           throw const ContractError(
             'INVALID_PRINT_FORMAT',
@@ -52,7 +53,8 @@ class PrintFormatBlockDefinition {
         _checkPrintKeys(json, const {'type', 'field', 'columns'});
         final fieldName = requireString(json, 'field');
         final matches = docType.fields.where((item) => item.name == fieldName);
-        if (matches.length != 1 || matches.single.childDocType == null ||
+        if (matches.length != 1 ||
+            matches.single.childDocType == null ||
             (permittedFields != null && !permittedFields.contains(fieldName))) {
           throw const ContractError(
             'INVALID_PRINT_FORMAT',
@@ -71,10 +73,12 @@ class PrintFormatBlockDefinition {
                         childField.name == column && childField.type != 'table',
                   ),
             ) ||
-            (permittedFields != null && rawColumns.any(
-              (column) => column is! String ||
-                  !permittedFields.contains('$fieldName.$column'),
-            )) ||
+            (permittedFields != null &&
+                rawColumns.any(
+                  (column) =>
+                      column is! String ||
+                      !permittedFields.contains('$fieldName.$column'),
+                )) ||
             rawColumns.toSet().length != rawColumns.length) {
           throw const ContractError(
             'INVALID_PRINT_FORMAT',
@@ -284,10 +288,12 @@ class PrintFormatDefinition {
           }
           rows.add(List.unmodifiable(cells));
         }
-        elements.add(PrintPreviewTable(
-          columns: block.columns,
-          rows: List.unmodifiable(rows),
-        ));
+        elements.add(
+          PrintPreviewTable(
+            columns: block.columns,
+            rows: List.unmodifiable(rows),
+          ),
+        );
       } else {
         elements.add(const PrintPreviewPageBreak());
       }

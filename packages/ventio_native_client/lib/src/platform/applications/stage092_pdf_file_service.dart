@@ -20,11 +20,7 @@ class Stage092PdfDestinationExists implements Exception {
 /// Authorization and rendering stay with the caller; this service accepts
 /// bytes only and does not load records, templates, fonts, or external data.
 class Stage092PdfFileService {
-  const Stage092PdfFileService({
-    this.publisher,
-    this.tempWriter,
-    this.printer,
-  });
+  const Stage092PdfFileService({this.publisher, this.tempWriter, this.printer});
 
   static const int maximumPdfBytes = 10 * 1024 * 1024;
 
@@ -89,7 +85,9 @@ class Stage092PdfFileService {
       }
       for (var i = 0; i < stagedBytes.length; i++) {
         if (stagedBytes[i] != validatedBytes[i]) {
-          throw const FileSystemException('The staged PDF differs from its source.');
+          throw const FileSystemException(
+            'The staged PDF differs from its source.',
+          );
         }
       }
 
@@ -98,7 +96,10 @@ class Stage092PdfFileService {
       await _validateSafeDestination(destination);
       await authorizeBeforePublish?.call();
       try {
-        await (publisher ?? _platformPublisher).call(stagedFile, File(targetPath));
+        await (publisher ?? _platformPublisher).call(
+          stagedFile,
+          File(targetPath),
+        );
       } on LocalReportCsvDestinationAlreadyExists {
         // Keep the public PDF API stable even when a competing writer creates
         // the destination after the earlier existence check.
@@ -136,14 +137,24 @@ class Stage092PdfFileService {
             bytes[7] >= 0x30 &&
             bytes[7] <= 0x37) ||
         (bytes[5] == 0x32 && bytes[6] == 0x2e && bytes[7] == 0x30);
-    final xrefIndex = _lastIndexOfSequence(
-      bytes,
-      const [0x73, 0x74, 0x61, 0x72, 0x74, 0x78, 0x72, 0x65, 0x66],
-    );
-    final eofIndex = _lastIndexOfSequence(
-      bytes,
-      const [0x25, 0x25, 0x45, 0x4f, 0x46],
-    );
+    final xrefIndex = _lastIndexOfSequence(bytes, const [
+      0x73,
+      0x74,
+      0x61,
+      0x72,
+      0x74,
+      0x78,
+      0x72,
+      0x65,
+      0x66,
+    ]);
+    final eofIndex = _lastIndexOfSequence(bytes, const [
+      0x25,
+      0x25,
+      0x45,
+      0x4f,
+      0x46,
+    ]);
     if (!validVersion ||
         xrefIndex < 0 ||
         eofIndex <= xrefIndex ||
@@ -170,46 +181,56 @@ class Stage092PdfFileService {
 
   static Future<String> _validateSafeDestination(File destination) async {
     if (p.split(destination.path).contains('..')) {
-      throw const FormatException('PDF destination cannot traverse parent folders.');
+      throw const FormatException(
+        'PDF destination cannot traverse parent folders.',
+      );
     }
     final targetPath = p.absolute(destination.path);
     if (p.extension(targetPath).toLowerCase() != '.pdf') {
-      throw const FormatException('PDF destination must use the .pdf extension.');
+      throw const FormatException(
+        'PDF destination must use the .pdf extension.',
+      );
     }
     final parentPath = p.dirname(targetPath);
     if (await FileSystemEntity.type(parentPath, followLinks: false) !=
         FileSystemEntityType.directory) {
-      throw FileSystemException('PDF destination folder is unavailable.', parentPath);
+      throw FileSystemException(
+        'PDF destination folder is unavailable.',
+        parentPath,
+      );
     }
     final canonicalParent = await Directory(parentPath).resolveSymbolicLinks();
     if (p.normalize(p.absolute(canonicalParent)) !=
         p.normalize(p.absolute(parentPath))) {
-      throw const FormatException('PDF destination folders cannot contain links.');
+      throw const FormatException(
+        'PDF destination folders cannot contain links.',
+      );
     }
     return targetPath;
   }
-
-
 }
 
-typedef Stage092PdfTempWriter = Future<void> Function(
-  RandomAccessFile temporaryFile,
-  Uint8List bytes,
-);
-typedef Stage092PdfFilePublisher = Future<void> Function(
-  File source,
-  File destination,
-);
-typedef Stage092PdfPrinter = Future<bool?> Function(
-  Future<Uint8List> Function() provideAuthorizedPdfBytes,
-);
+typedef Stage092PdfTempWriter =
+    Future<void> Function(RandomAccessFile temporaryFile, Uint8List bytes);
+typedef Stage092PdfFilePublisher =
+    Future<void> Function(File source, File destination);
+typedef Stage092PdfPrinter =
+    Future<bool?> Function(
+      Future<Uint8List> Function() provideAuthorizedPdfBytes,
+    );
 
 Future<void> _platformPublisher(File source, File destination) async {
   if (Platform.isWindows) {
-    await const WindowsNoReplaceReportCsvPublisher().publish(source, destination);
+    await const WindowsNoReplaceReportCsvPublisher().publish(
+      source,
+      destination,
+    );
     return;
   }
-  if (Platform.isLinux || Platform.isMacOS || Platform.isAndroid || Platform.isIOS) {
+  if (Platform.isLinux ||
+      Platform.isMacOS ||
+      Platform.isAndroid ||
+      Platform.isIOS) {
     await const PosixNoReplaceReportCsvPublisher().publish(source, destination);
     return;
   }

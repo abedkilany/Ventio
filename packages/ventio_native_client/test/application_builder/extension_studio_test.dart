@@ -21,6 +21,7 @@ import 'package:ventio_native_client/src/diagnostics/local_diagnostics.dart';
 import 'package:ventio_native_client/src/database/queued_record_reconciliation.dart';
 import 'package:ventio_native_client/src/testing/transport_fixture.dart';
 import 'package:ventio_native_client/src/platform/navigation/unified_workspace_shell.dart';
+import '../support/stage098_accepted_record_fixture.dart';
 
 class _MemoryCredentialBackend implements HostCredentialBackend {
   final values = <String, String>{};
@@ -608,7 +609,8 @@ void main() {
     );
     expect(exported.reports.single.charts.single.id, 'chart');
     expect(
-      exported.englishCatalog['extension.com_example_report_builder.report.asset_count.chart'],
+      exported
+          .englishCatalog['extension.com_example_report_builder.report.asset_count.chart'],
       'Asset count',
     );
     expect(tester.takeException(), isNull);
@@ -621,109 +623,159 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    await openAuthenticatedGridWorkspace(tester);
     const moduleId = 'com.example.print_builder';
-    await store.createExtension(
-      moduleId: moduleId,
-      displayName: 'Print Builder',
-      description: '',
-    );
-    await store.saveDocType({
-      'name': 'Asset',
-      'moduleId': moduleId,
-      'schemaVersion': 1,
-      'kind': 'operational',
-      'label': 'Asset',
-      'labelKey': 'extension.com_example_print_builder.asset',
-      'operations': ['read', 'create', 'update'],
-      'permissions': {
-        'read': 'extension.com_example_print_builder.asset.read',
-        'create': 'extension.com_example_print_builder.asset.create',
-        'update': 'extension.com_example_print_builder.asset.update',
-      },
-      'fields': [
-        {
-          'name': 'title',
-          'type': 'text',
-          'required': true,
-          'label': 'Title',
-          'labelKey': 'extension.com_example_print_builder.asset.title',
-          'maxLength': 100,
+    await tester.runAsync(() async {
+      await store.createExtension(
+        moduleId: moduleId,
+        displayName: 'Print Builder',
+        description: '',
+      );
+      await store.saveDocType({
+        'name': 'Asset',
+        'moduleId': moduleId,
+        'schemaVersion': 1,
+        'kind': 'operational',
+        'label': 'Asset',
+        'labelKey': 'extension.com_example_print_builder.asset',
+        'operations': ['read', 'create', 'update'],
+        'permissions': {
+          'read': 'extension.com_example_print_builder.asset.read',
+          'create': 'extension.com_example_print_builder.asset.create',
+          'update': 'extension.com_example_print_builder.asset.update',
         },
-        {
-          'name': 'lines',
-          'type': 'table',
-          'required': false,
-          'label': 'Lines',
-          'labelKey': 'extension.com_example_print_builder.asset.lines',
-          'childDocType': {
-            'name': 'AssetLine',
-            'label': 'Asset line',
-            'labelKey': 'extension.com_example_print_builder.asset.line',
-            'fields': [
-              {
-                'name': 'product',
-                'type': 'text',
-                'required': true,
-                'maxLength': 100,
-                'label': 'Product',
-                'labelKey': 'extension.com_example_print_builder.asset.product',
-              },
-            ],
+        'fields': [
+          {
+            'name': 'title',
+            'type': 'text',
+            'required': true,
+            'label': 'Title',
+            'labelKey': 'extension.com_example_print_builder.asset.title',
+            'maxLength': 100,
           },
+          {
+            'name': 'lines',
+            'type': 'table',
+            'required': false,
+            'label': 'Lines',
+            'labelKey': 'extension.com_example_print_builder.asset.lines',
+            'childDocType': {
+              'name': 'AssetLine',
+              'label': 'Asset line',
+              'labelKey': 'extension.com_example_print_builder.asset.line',
+              'fields': [
+                {
+                  'name': 'product',
+                  'type': 'text',
+                  'required': true,
+                  'maxLength': 100,
+                  'label': 'Product',
+                  'labelKey':
+                      'extension.com_example_print_builder.asset.product',
+                },
+              ],
+            },
+          },
+        ],
+        'ui': {
+          'listColumns': ['title'],
+          'formFields': ['title'],
         },
-      ],
-      'ui': {
-        'listColumns': ['title'],
-        'formFields': ['title'],
-      },
+      });
     });
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ExtensionDetailsPage(
-          store: store,
-          queue: queue,
-          moduleId: moduleId,
-          scope: const RecordScope(
-            organizationId: 'local-organization',
-            companyId: 'local-company',
-            branchId: 'local-branch',
+    await tester.runAsync(
+      () => tester.pumpWidget(
+        MaterialApp(
+          home: ExtensionDetailsPage(
+            store: store,
+            queue: queue,
+            moduleId: moduleId,
+            scope: const RecordScope(
+              organizationId: 'local-organization',
+              companyId: 'local-company',
+              branchId: 'local-branch',
+            ),
           ),
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    final details = find.byKey(const ValueKey('extension-details-scroll'));
+    for (
+      var attempt = 0;
+      details.evaluate().isEmpty && attempt < 250;
+      attempt++
+    ) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 25)),
+      );
+      await tester.pump(const Duration(milliseconds: 25));
+    }
+    expect(details, findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Add print format'),
       300,
-      scrollable: find.byType(Scrollable).last,
+      scrollable: find
+          .descendant(of: details, matching: find.byType(Scrollable))
+          .first,
     );
-    await tester.tap(find.text('Add print format'));
+    await tester.tap(find.text('Add print format').hitTestable());
     await tester.pumpAndSettle();
+    final chooser = find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.widgetWithText(ListTile, 'Asset'),
+    );
+    expect(chooser, findsOneWidget);
+    await tester.runAsync(() => tester.tap(chooser));
+    await tester.pump();
+    for (
+      var attempt = 0;
+      find.text('Permitted field').evaluate().isEmpty && attempt < 250;
+      attempt++
+    ) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 25)),
+      );
+      await tester.pump(const Duration(milliseconds: 25));
+    }
+    expect(find.text('Permitted field'), findsOneWidget);
     final inputs = find.descendant(
       of: find.byType(AlertDialog),
       matching: find.byType(TextFormField),
     );
     await tester.enterText(inputs.at(0), 'asset_receipt');
     await tester.enterText(inputs.at(1), 'Asset receipt');
-    await tester.tap(find.text('Field to add'));
+    await tester.tap(find.text('Permitted field'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Title').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Add field block'));
+    await tester.tap(find.byTooltip('Add field'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Child table to add'));
+    await tester.tap(find.text('Permitted child table'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Lines').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Add table block'));
+    await tester.tap(find.byTooltip('Add table'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Add page break'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Save print format'));
-    await tester.pumpAndSettle();
-    final saved = (await store.getExtension(moduleId))!;
-    expect(saved.printFormatDefinitions.single['id'], 'asset_receipt');
-    final exported = await store.exportBundle(moduleId);
+    await tester.ensureVisible(find.text('Save layout'));
+    await tester.runAsync(() => tester.tap(find.text('Save layout')));
+    LocalExtension? saved;
+    for (var attempt = 0; attempt < 250; attempt++) {
+      saved = await tester.runAsync<LocalExtension?>(
+        () async => store.getExtension(moduleId),
+      );
+      if (saved?.printFormatDefinitions.length == 1) break;
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 25)),
+      );
+      await tester.pump(const Duration(milliseconds: 25));
+    }
+    expect(saved?.printFormatDefinitions.length, 1);
+    expect(saved!.printFormatDefinitions.single['id'], 'asset_receipt');
+    final exported = (await tester.runAsync(
+      () => store.exportBundle(moduleId),
+    ))!;
     expect(exported.printFormats.single.blocks.map((block) => block.type), [
       'field',
       'table',
@@ -4590,7 +4642,10 @@ void main() {
       220,
       scrollable: detailsScroll,
     );
-    await tester.tap(find.text('Open records').hitTestable());
+    final openRecordsButton = find.widgetWithText(FilledButton, 'Open records');
+    await tester.ensureVisible(openRecordsButton);
+    await tester.pumpAndSettle();
+    await tester.tap(openRecordsButton);
     await tester.pumpAndSettle();
 
     expect(find.text('Host-authoritative records'), findsOneWidget);
@@ -5601,6 +5656,7 @@ void main() {
   testWidgets(
     'Printing refreshes an accepted record from its exact Host scope',
     (tester) async {
+      await openAuthenticatedGridWorkspace(tester);
       const moduleId = 'com.example.print_records';
       const scope = RecordScope(
         organizationId: 'tenant-print',
@@ -5668,27 +5724,38 @@ void main() {
         values: const {'name': 'Stale local value'},
         recordId: 'print-record-1',
       );
-      await store.markRecordPending(
+      final accepted = LocalExtensionRecord(
         recordId: created.recordId,
-        scope: scope,
-        commandId: 'print-accepted-command',
-      );
-      await store.applyHostReceipt(
-        recordId: created.recordId,
-        scope: scope,
-        commandId: 'print-accepted-command',
-        receipt: CommandReceipt(
-          commandId: 'print-accepted-command',
-          status: 'ACCEPTED',
-          hostRevision: 3,
-        ),
-      );
-      final accepted = (await store.getRecord(
         moduleId: moduleId,
         docTypeName: 'Asset',
-        recordId: created.recordId,
         scope: scope,
-      ))!;
+        schemaVersion: created.schemaVersion,
+        revision: created.revision,
+        values: created.values,
+        updatedAtUtc: created.updatedAtUtc,
+        hostRevision: 3,
+        authorityState: 'HOST_ACCEPTED',
+      );
+      await tester.runAsync(
+        () => seedLegacyAcceptedRecord(
+          factory: databaseFactoryFfiNoIsolate,
+          path: '${directory.path}${Platform.pathSeparator}extensions.sqlite3',
+          recordId: created.recordId,
+          scope: scope,
+          commandId: 'print-accepted-command',
+        ),
+      );
+      expect(
+        await tester.runAsync(
+          () => store.getRecord(
+            moduleId: moduleId,
+            docTypeName: 'Asset',
+            recordId: created.recordId,
+            scope: scope,
+          ),
+        ),
+        isNull,
+      );
       final queryClient = _FakeRecordQueryClient(
         endpoint: Uri.parse('https://host.example.test'),
         credentials: HostCredentialVault(_MemoryCredentialBackend()),
@@ -5736,8 +5803,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Print record'), findsOneWidget);
-      await tester.tap(find.byTooltip('Print record'));
+      expect(find.byIcon(Icons.print_outlined), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.print_outlined));
       await tester.pumpAndSettle();
       expect(queryClient.queriedRecordId, created.recordId);
       expect(queryClient.queriedCompany, 'company-print');

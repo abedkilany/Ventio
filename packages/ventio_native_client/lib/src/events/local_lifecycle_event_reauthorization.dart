@@ -30,7 +30,8 @@ class LocalLifecycleEventReauthorizationAdapter
         definition.triggerId != delivery.key.triggerId ||
         definition.eventKind != delivery.event.kind ||
         definition.phase != LocalLifecycleEventPhase.afterCommit ||
-        definition.executionIdentity != AutomaticActionExecutionIdentity.eventActor ||
+        definition.executionIdentity !=
+            AutomaticActionExecutionIdentity.eventActor ||
         definition.graph != automation.approvedGraph ||
         !_sameScope(automation.scope, delivery.event.target)) {
       throw const LocalLifecycleDispatchFailure(

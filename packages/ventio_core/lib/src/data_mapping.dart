@@ -12,14 +12,19 @@ final _mappingField = RegExp(r'^[a-z][A-Za-z0-9_]{0,79}$');
 /// selection and copy policy only; Native must resolve rows and authorize each
 /// current read/write under the active identity when it executes a mapping.
 class DataMappingDefinition {
-  DataMappingDefinition._({required this.id, required Iterable<DataMappingRule> rules})
-    : rules = List.unmodifiable(rules) {
-    if (!_mappingId.hasMatch(id) || this.rules.isEmpty || this.rules.length > maxDataMappingRules) {
+  DataMappingDefinition._({
+    required this.id,
+    required Iterable<DataMappingRule> rules,
+  }) : rules = List.unmodifiable(rules) {
+    if (!_mappingId.hasMatch(id) ||
+        this.rules.isEmpty ||
+        this.rules.length > maxDataMappingRules) {
       _invalidMapping('Mapping identity or rule count is invalid.');
     }
     final ruleIds = this.rules.map((rule) => rule.id).toSet();
     final targets = this.rules.map((rule) => _fieldKey(rule.target)).toSet();
-    if (ruleIds.length != this.rules.length || targets.length != this.rules.length) {
+    if (ruleIds.length != this.rules.length ||
+        targets.length != this.rules.length) {
       _invalidMapping('Mapping rule IDs and target fields must be unique.');
     }
     _rejectDependencyCycles(this.rules);
@@ -44,10 +49,10 @@ class DataMappingDefinition {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'version': 1,
-    'rules': rules.map((rule) => rule.toJson()).toList(growable: false),
-  };
+        'id': id,
+        'version': 1,
+        'rules': rules.map((rule) => rule.toJson()).toList(growable: false),
+      };
 }
 
 /// A scalar copy from a field on the selected referenced record to one target.
@@ -75,7 +80,13 @@ class DataMappingRule {
   factory DataMappingRule.fromJson(Object? value) {
     final json = requireMap(value, 'rules[]');
     _rejectMappingKeys(json, const {
-      'id', 'reference', 'source', 'target', 'cardinality', 'semantics', 'refresh',
+      'id',
+      'reference',
+      'source',
+      'target',
+      'cardinality',
+      'semantics',
+      'refresh',
     });
     final cardinality = DataMappingCardinality.parse(json['cardinality']);
     final semantics = DataMappingSemantics.parse(json['semantics']);
@@ -89,27 +100,32 @@ class DataMappingRule {
       semantics: semantics,
       refresh: refresh,
     );
-    if (!_mappingId.hasMatch(rule.id)) _invalidMapping('Mapping rule ID is invalid.');
+    if (!_mappingId.hasMatch(rule.id))
+      _invalidMapping('Mapping rule ID is invalid.');
     if (rule.semantics == DataMappingSemantics.snapshot &&
         rule.refresh != DataMappingRefresh.onReferenceSelection) {
-      _invalidMapping('Snapshot values refresh only when a reference is selected.');
+      _invalidMapping(
+        'Snapshot values refresh only when a reference is selected.',
+      );
     }
     if (rule.semantics == DataMappingSemantics.live &&
         rule.refresh == DataMappingRefresh.onReferenceSelection) {
-      _invalidMapping('Live values require an explicit change or manual refresh policy.');
+      _invalidMapping(
+        'Live values require an explicit change or manual refresh policy.',
+      );
     }
     return rule;
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'reference': reference.toJson(),
-    'source': source.toJson(),
-    'target': target.toJson(),
-    'cardinality': cardinality.wireName,
-    'semantics': semantics.wireName,
-    'refresh': refresh.wireName,
-  };
+        'id': id,
+        'reference': reference.toJson(),
+        'source': source.toJson(),
+        'target': target.toJson(),
+        'cardinality': cardinality.wireName,
+        'semantics': semantics.wireName,
+        'refresh': refresh.wireName,
+      };
 }
 
 enum DataMappingCardinality {
@@ -120,10 +136,13 @@ enum DataMappingCardinality {
   final String wireName;
 
   static DataMappingCardinality parse(Object? value) => switch (value) {
-    'one' => DataMappingCardinality.one,
-    'many' => DataMappingCardinality.many,
-    _ => throw const ContractError('INVALID_DATA_MAPPING', 'Unknown source cardinality.'),
-  };
+        'one' => DataMappingCardinality.one,
+        'many' => DataMappingCardinality.many,
+        _ => throw const ContractError(
+            'INVALID_DATA_MAPPING',
+            'Unknown source cardinality.',
+          ),
+      };
 }
 
 enum DataMappingSemantics {
@@ -134,10 +153,13 @@ enum DataMappingSemantics {
   final String wireName;
 
   static DataMappingSemantics parse(Object? value) => switch (value) {
-    'snapshot' => DataMappingSemantics.snapshot,
-    'live' => DataMappingSemantics.live,
-    _ => throw const ContractError('INVALID_DATA_MAPPING', 'Unknown value semantics.'),
-  };
+        'snapshot' => DataMappingSemantics.snapshot,
+        'live' => DataMappingSemantics.live,
+        _ => throw const ContractError(
+            'INVALID_DATA_MAPPING',
+            'Unknown value semantics.',
+          ),
+      };
 }
 
 enum DataMappingRefresh {
@@ -149,11 +171,14 @@ enum DataMappingRefresh {
   final String wireName;
 
   static DataMappingRefresh parse(Object? value) => switch (value) {
-    'onReferenceSelection' => DataMappingRefresh.onReferenceSelection,
-    'onSourceChange' => DataMappingRefresh.onSourceChange,
-    'manual' => DataMappingRefresh.manual,
-    _ => throw const ContractError('INVALID_DATA_MAPPING', 'Unknown refresh policy.'),
-  };
+        'onReferenceSelection' => DataMappingRefresh.onReferenceSelection,
+        'onSourceChange' => DataMappingRefresh.onSourceChange,
+        'manual' => DataMappingRefresh.manual,
+        _ => throw const ContractError(
+            'INVALID_DATA_MAPPING',
+            'Unknown refresh policy.',
+          ),
+      };
 }
 
 /// Schema and current access facts supplied by a trusted Native validation
@@ -166,22 +191,32 @@ class DataMappingResourceDefinition {
     required this.docTypeName,
     required Iterable<DataMappingFieldDefinition> fields,
   }) : fields = List.unmodifiable(fields) {
-    if (!_mappingId.hasMatch(recordAlias) || !isValidModuleId(moduleId) ||
-        !_mappingDocType.hasMatch(docTypeName) || this.fields.isEmpty ||
-        this.fields.length > 256 || this.fields.map((field) => field.name).toSet().length != this.fields.length) {
+    if (!_mappingId.hasMatch(recordAlias) ||
+        !isValidModuleId(moduleId) ||
+        !_mappingDocType.hasMatch(docTypeName) ||
+        this.fields.isEmpty ||
+        this.fields.length > 256 ||
+        this.fields.map((field) => field.name).toSet().length !=
+            this.fields.length) {
       _invalidMapping('Resource declaration or field count is invalid.');
     }
     for (final field in this.fields) {
       final valueType = BusinessRuleValueType.fromFieldType(field.type);
-      if (!_mappingField.hasMatch(field.name) || valueType == null ||
+      if (!_mappingField.hasMatch(field.name) ||
+          valueType == null ||
           (field.type == 'reference' &&
-              (field.relatedModuleId == null || !isValidModuleId(field.relatedModuleId!) ||
-                  field.relatedDocTypeName == null || !_mappingDocType.hasMatch(field.relatedDocTypeName!))) ||
+              (field.relatedModuleId == null ||
+                  !isValidModuleId(field.relatedModuleId!) ||
+                  field.relatedDocTypeName == null ||
+                  !_mappingDocType.hasMatch(field.relatedDocTypeName!))) ||
           (field.type != 'reference' &&
-              (field.relatedModuleId != null || field.relatedDocTypeName != null)) ||
+              (field.relatedModuleId != null ||
+                  field.relatedDocTypeName != null)) ||
           (field.type == 'enum' &&
-              (field.enumValues.isEmpty || field.enumValues.length > 256 ||
-                  field.enumValues.toSet().length != field.enumValues.length)) ||
+              (field.enumValues.isEmpty ||
+                  field.enumValues.length > 256 ||
+                  field.enumValues.toSet().length !=
+                      field.enumValues.length)) ||
           (field.type != 'enum' && field.enumValues.isNotEmpty)) {
         _invalidMapping('A resource field declaration is invalid.');
       }
@@ -222,14 +257,19 @@ class DataMappingFieldDefinition {
 }
 
 class ValidatedDataMappingRule {
-  const ValidatedDataMappingRule({required this.definition, required this.valueType});
+  const ValidatedDataMappingRule({
+    required this.definition,
+    required this.valueType,
+  });
   final DataMappingRule definition;
   final BusinessRuleValueType valueType;
 }
 
 class ValidatedDataMappingPlan {
-  ValidatedDataMappingPlan({required this.mappingId, required Iterable<ValidatedDataMappingRule> rules})
-    : rules = List.unmodifiable(rules);
+  ValidatedDataMappingPlan({
+    required this.mappingId,
+    required Iterable<ValidatedDataMappingRule> rules,
+  }) : rules = List.unmodifiable(rules);
   final String mappingId;
   final List<ValidatedDataMappingRule> rules;
 }
@@ -238,10 +278,14 @@ class ValidatedDataMappingPlan {
 /// fetch, resolve rows, authorize independently, or write target values.
 class DataMappingValidator {
   DataMappingValidator(Iterable<DataMappingResourceDefinition> resources)
-    : _resources = List.unmodifiable(resources) {
-    if (_resources.isEmpty || _resources.length > maxDataMappingResources ||
-        _resources.map((resource) => resource.recordAlias).toSet().length != _resources.length) {
-      _invalidMapping('Resource catalog is empty, duplicated, or over its bound.');
+      : _resources = List.unmodifiable(resources) {
+    if (_resources.isEmpty ||
+        _resources.length > maxDataMappingResources ||
+        _resources.map((resource) => resource.recordAlias).toSet().length !=
+            _resources.length) {
+      _invalidMapping(
+        'Resource catalog is empty, duplicated, or over its bound.',
+      );
     }
   }
 
@@ -253,31 +297,44 @@ class DataMappingValidator {
       final reference = _resolve(rule.reference);
       final source = _resolve(rule.source);
       final target = _resolve(rule.target);
-      if (reference.type != 'reference' || reference.relatedModuleId != rule.source.moduleId ||
+      if (reference.type != 'reference' ||
+          reference.relatedModuleId != rule.source.moduleId ||
           reference.relatedDocTypeName != rule.source.docTypeName) {
-        _invalidMapping('Reference field does not identify the declared source resource.');
+        _invalidMapping(
+          'Reference field does not identify the declared source resource.',
+        );
       }
       if (rule.target.recordAlias != rule.reference.recordAlias ||
           rule.target.moduleId != rule.reference.moduleId ||
           rule.target.docTypeName != rule.reference.docTypeName) {
-        _invalidMapping('The copy target must belong to the record that owns the selected reference.');
+        _invalidMapping(
+          'The copy target must belong to the record that owns the selected reference.',
+        );
       }
-      if (!source.readable) _invalidMapping('Source field is not authorized for reading.');
-      if (!target.writable) _invalidMapping('Target field is protected from writing.');
+      if (!source.readable)
+        _invalidMapping('Source field is not authorized for reading.');
+      if (!target.writable)
+        _invalidMapping('Target field is protected from writing.');
       if (rule.cardinality != DataMappingCardinality.one) {
         _invalidMapping('Only one-to-one scalar copies are supported.');
       }
       final sourceType = BusinessRuleValueType.fromFieldType(source.type);
       final targetType = BusinessRuleValueType.fromFieldType(target.type);
-      if (sourceType == null || targetType == null || sourceType != targetType ||
+      if (sourceType == null ||
+          targetType == null ||
+          sourceType != targetType ||
           sourceType == BusinessRuleValueType.reference) {
-        _invalidMapping('Source and target must have the same supported scalar type.');
+        _invalidMapping(
+          'Source and target must have the same supported scalar type.',
+        );
       }
       if (sourceType == BusinessRuleValueType.enumeration &&
           !target.enumValues.toSet().containsAll(source.enumValues)) {
         _invalidMapping('Target enum domain must contain every source value.');
       }
-      rules.add(ValidatedDataMappingRule(definition: rule, valueType: sourceType!));
+      rules.add(
+        ValidatedDataMappingRule(definition: rule, valueType: sourceType),
+      );
     }
     return ValidatedDataMappingPlan(mappingId: mapping.id, rules: rules);
   }
@@ -290,14 +347,18 @@ class DataMappingValidator {
         break;
       }
     }
-    if (resource == null || resource.moduleId != reference.moduleId || resource.docTypeName != reference.docTypeName) {
+    if (resource == null ||
+        resource.moduleId != reference.moduleId ||
+        resource.docTypeName != reference.docTypeName) {
       _invalidMapping('A referenced resource is missing or mismatched.');
     }
     final field = resource.field(reference.fieldName);
-    if (field == null || !_mappingField.hasMatch(field.name) || BusinessRuleValueType.fromFieldType(field.type) == null) {
+    if (field == null ||
+        !_mappingField.hasMatch(field.name) ||
+        BusinessRuleValueType.fromFieldType(field.type) == null) {
       _invalidMapping('A referenced field is missing or unsupported.');
     }
-    return field!;
+    return field;
   }
 }
 
@@ -307,12 +368,15 @@ String _fieldKey(BusinessRuleFieldReference field) =>
 void _rejectDependencyCycles(List<DataMappingRule> rules) {
   final edges = <String, List<String>>{};
   for (final rule in rules) {
-    edges.putIfAbsent(_fieldKey(rule.source), () => []).add(_fieldKey(rule.target));
+    edges
+        .putIfAbsent(_fieldKey(rule.source), () => [])
+        .add(_fieldKey(rule.target));
   }
   final visiting = <String>{};
   final visited = <String>{};
   void visit(String node) {
-    if (visiting.contains(node)) _invalidMapping('Mapping dependencies contain a cycle.');
+    if (visiting.contains(node))
+      _invalidMapping('Mapping dependencies contain a cycle.');
     if (!visited.add(node)) return;
     visiting.add(node);
     for (final target in edges[node] ?? const <String>[]) {
@@ -320,6 +384,7 @@ void _rejectDependencyCycles(List<DataMappingRule> rules) {
     }
     visiting.remove(node);
   }
+
   for (final node in edges.keys) {
     visit(node);
   }

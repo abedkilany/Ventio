@@ -46,12 +46,7 @@ class LocalBusinessRuleInterpreter {
     _validatePlan(plan, snapshots, _EvaluationBudget());
     final budget = _EvaluationBudget();
 
-    final condition = _evaluateExpression(
-      plan.condition,
-      snapshots,
-      budget,
-      1,
-    );
+    final condition = _evaluateExpression(plan.condition, snapshots, budget, 1);
     if (condition is! bool) {
       _invalidSnapshot('The top-level condition did not produce a boolean.');
     }
@@ -79,9 +74,10 @@ class LocalBusinessRuleInterpreter {
           break;
         case TypedBusinessRuleSetField(:final target, :final value):
           final resolved = _evaluateExpression(value, snapshots, budget, 1);
-          pending.putIfAbsent(target.recordAlias, () => <String, dynamic>{})[
-            target.fieldName
-          ] = resolved;
+          pending.putIfAbsent(
+            target.recordAlias,
+            () => <String, dynamic>{},
+          )[target.fieldName] = resolved;
           break;
       }
     }
@@ -161,8 +157,11 @@ void _validatePlan(
           _invalidPlan('A set-field operation is malformed.');
         }
         final targetValues = snapshots[target.recordAlias];
-        if (targetValues == null || !targetValues.containsKey(target.fieldName)) {
-          _invalidSnapshot('A set-field target is absent from its record snapshot.');
+        if (targetValues == null ||
+            !targetValues.containsKey(target.fieldName)) {
+          _invalidSnapshot(
+            'A set-field target is absent from its record snapshot.',
+          );
         }
         _validateRuntimeValue(value.valueType, targetValues[target.fieldName]);
         _validateExpression(value, snapshots, budget, 1);
@@ -192,7 +191,10 @@ void _validateExpression(
     if (values == null || !values.containsKey(expression.field!.fieldName)) {
       _invalidSnapshot('A referenced record or field is missing.');
     }
-    _validateRuntimeValue(expression.valueType, values[expression.field!.fieldName]);
+    _validateRuntimeValue(
+      expression.valueType,
+      values[expression.field!.fieldName],
+    );
     return;
   }
   if (node is BusinessRuleLiteralExpression) {
@@ -324,20 +326,32 @@ Object? _evaluateExpression(
         expression.arguments.first.valueType,
       );
     case BusinessRuleOperator.greaterThan:
-      return _compare(arguments.first, arguments.last,
-              expression.arguments.first.valueType) >
+      return _compare(
+            arguments.first,
+            arguments.last,
+            expression.arguments.first.valueType,
+          ) >
           0;
     case BusinessRuleOperator.greaterThanOrEqual:
-      return _compare(arguments.first, arguments.last,
-              expression.arguments.first.valueType) >=
+      return _compare(
+            arguments.first,
+            arguments.last,
+            expression.arguments.first.valueType,
+          ) >=
           0;
     case BusinessRuleOperator.lessThan:
-      return _compare(arguments.first, arguments.last,
-              expression.arguments.first.valueType) <
+      return _compare(
+            arguments.first,
+            arguments.last,
+            expression.arguments.first.valueType,
+          ) <
           0;
     case BusinessRuleOperator.lessThanOrEqual:
-      return _compare(arguments.first, arguments.last,
-              expression.arguments.first.valueType) <=
+      return _compare(
+            arguments.first,
+            arguments.last,
+            expression.arguments.first.valueType,
+          ) <=
           0;
     case BusinessRuleOperator.contains:
       final container = arguments.first;
@@ -366,12 +380,11 @@ int _compare(Object? left, Object? right, BusinessRuleValueType type) {
   }
   return switch (type) {
     BusinessRuleValueType.integer => (left as int).compareTo(right as int),
-    BusinessRuleValueType.decimal =>
-      (left as num).compareTo(right as num),
+    BusinessRuleValueType.decimal => (left as num).compareTo(right as num),
     BusinessRuleValueType.date => (left as String).compareTo(right as String),
-    BusinessRuleValueType.datetime => DateTime.parse(left as String)
-        .toUtc()
-        .compareTo(DateTime.parse(right as String).toUtc()),
+    BusinessRuleValueType.datetime => DateTime.parse(
+      left as String,
+    ).toUtc().compareTo(DateTime.parse(right as String).toUtc()),
     _ => throw const LocalBusinessRuleEvaluationException(
       'INVALID_BUSINESS_RULE_PLAN',
       'The ordered comparison type is unsupported.',
@@ -387,13 +400,13 @@ void _validateRuntimeValue(BusinessRuleValueType type, Object? value) {
       value is int && value.abs() <= 1000000000000,
     BusinessRuleValueType.decimal =>
       value is num && value.isFinite && value.abs() <= 1000000000000,
-    BusinessRuleValueType.text || BusinessRuleValueType.longText =>
-      value is String && value.length <= 4096,
+    BusinessRuleValueType.text ||
+    BusinessRuleValueType.longText => value is String && value.length <= 4096,
     BusinessRuleValueType.date => value is String && _validDate(value),
     BusinessRuleValueType.datetime =>
       value is String && value.length <= 40 && DateTime.tryParse(value) != null,
-    BusinessRuleValueType.enumeration || BusinessRuleValueType.reference =>
-      value is String && value.length <= 128,
+    BusinessRuleValueType.enumeration ||
+    BusinessRuleValueType.reference => value is String && value.length <= 128,
   };
   if (!valid) {
     _invalidSnapshot('A record value does not match its validated field type.');
@@ -404,7 +417,9 @@ bool _validDate(String value) {
   if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value)) return false;
   final parts = value.split('-').map(int.parse).toList(growable: false);
   final date = DateTime.utc(parts[0], parts[1], parts[2]);
-  return date.year == parts[0] && date.month == parts[1] && date.day == parts[2];
+  return date.year == parts[0] &&
+      date.month == parts[1] &&
+      date.day == parts[2];
 }
 
 bool _validIdentifier(String value) =>
@@ -419,10 +434,11 @@ bool _validReference(BusinessRuleFieldReference reference) =>
 bool _validPermission(String value) =>
     RegExp(r'^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2,}$').hasMatch(value);
 
-Never _invalidPlan(String message) => throw LocalBusinessRuleEvaluationException(
-  'INVALID_BUSINESS_RULE_PLAN',
-  message,
-);
+Never _invalidPlan(String message) =>
+    throw LocalBusinessRuleEvaluationException(
+      'INVALID_BUSINESS_RULE_PLAN',
+      message,
+    );
 
 Never _invalidSnapshot(String message) =>
     throw LocalBusinessRuleEvaluationException(

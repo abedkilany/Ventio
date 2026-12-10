@@ -8,23 +8,22 @@ AggregateQueryResult _result(
   Map<String, Object?> aggregates, {
   bool empty = false,
   bool includeDefaults = true,
-}) =>
-    AggregateQueryResult(
-      empty
-          ? const []
-          : [
-              {
-                if (includeDefaults) ...{
-                  'revenue': 10,
-                  'completed': 3,
-                  'total': 4,
-                  'previous': 8,
-                  'record_count': 12,
-                },
-                ...aggregates,
-              },
-            ],
-    );
+}) => AggregateQueryResult(
+  empty
+      ? const []
+      : [
+          {
+            if (includeDefaults) ...{
+              'revenue': 10,
+              'completed': 3,
+              'total': 4,
+              'previous': 8,
+              'record_count': 12,
+            },
+            ...aggregates,
+          },
+        ],
+);
 
 ({ExtensionBundle package, ReportDefinition report}) _resolvedSource({
   String moduleId = 'sales',
@@ -61,16 +60,24 @@ AggregateQueryResult _result(
         'operations': ['read'],
         'permissions': {'read': '$prefix.invoice.read'},
         'fields': [
-          for (final field in ['amount', 'done', 'total', 'prior', 'period_key'])
+          for (final field in [
+            'amount',
+            'done',
+            'total',
+            'prior',
+            'period_key',
+            'region',
+          ])
             {
               'name': field,
-              'type': field == 'period_key'
+              'type': field == 'period_key' || field == 'region'
                   ? 'text'
                   : field == 'amount'
-                      ? amountType
-                      : 'decimal',
+                  ? amountType
+                  : 'decimal',
               'required': false,
               if (field != 'period_key' &&
+                  field != 'region' &&
                   (field != 'amount' || amountType == 'decimal'))
                 'precision': 2,
               'label': field,
@@ -90,8 +97,8 @@ AggregateQueryResult _result(
         'docType': 'Invoice',
         'label': 'Revenue summary',
         'labelKey': '$prefix.report.$reportId',
-        'filters': ['amount', 'period_key'],
-        if (groupBy != null) 'groupBy': groupBy,
+        'filters': ['amount', 'period_key', 'region'],
+        'groupBy': ?groupBy,
         'descending': false,
         'aggregates': [
           for (final item in [
@@ -115,7 +122,14 @@ AggregateQueryResult _result(
     'englishCatalog': {
       '$prefix.module.name': 'Sales',
       '$prefix.invoice.name': 'Invoice',
-      for (final field in ['amount', 'done', 'total', 'prior', 'period_key'])
+      for (final field in [
+        'amount',
+        'done',
+        'total',
+        'prior',
+        'period_key',
+        'region',
+      ])
         '$prefix.invoice.$field': field,
       '$prefix.report.$reportId': 'Revenue summary',
       for (final id in [
@@ -132,6 +146,7 @@ AggregateQueryResult _result(
 }
 
 Stage087ReportKpiDefinition _definition({
+  String aggregateId = 'revenue',
   Stage087MetricFormat format = Stage087MetricFormat.number,
   String? denominatorAggregateId,
   String? comparisonAggregateId,
@@ -147,31 +162,30 @@ Stage087ReportKpiDefinition _definition({
   String moduleId = 'sales',
   String packageVersion = '1.0.0',
   String reportId = 'revenue_summary',
-}) =>
-    Stage087ReportKpiDefinition(
-      id: 'revenue_kpi',
-      moduleId: moduleId,
-      packageVersion: packageVersion,
-      reportId: reportId,
-      title: 'Revenue',
-      aggregateId: 'revenue',
-      format: format,
-      denominatorAggregateId: denominatorAggregateId,
-      comparisonAggregateId: comparisonAggregateId,
-      filters: filters,
-      periodFilterFields: periodFilterFields,
-      periodStartInclusive: periodStartInclusive,
-      periodEndExclusive: periodEndExclusive,
-      comparisonFilters: comparisonFilters,
-      comparisonPeriodStartInclusive: comparisonPeriodStartInclusive,
-      comparisonPeriodEndExclusive: comparisonPeriodEndExclusive,
-      targetValue: targetValue,
-      currencyCode: currencyCode,
-      periodLabel: filters.isNotEmpty || periodStartInclusive != null
-          ? 'This month'
-          : null,
-      comparisonLabel: comparisonAggregateId == null ? null : 'Previous month',
-    );
+}) => Stage087ReportKpiDefinition(
+  id: 'revenue_kpi',
+  moduleId: moduleId,
+  packageVersion: packageVersion,
+  reportId: reportId,
+  title: 'Revenue',
+  aggregateId: aggregateId,
+  format: format,
+  denominatorAggregateId: denominatorAggregateId,
+  comparisonAggregateId: comparisonAggregateId,
+  filters: filters,
+  periodFilterFields: periodFilterFields,
+  periodStartInclusive: periodStartInclusive,
+  periodEndExclusive: periodEndExclusive,
+  comparisonFilters: comparisonFilters,
+  comparisonPeriodStartInclusive: comparisonPeriodStartInclusive,
+  comparisonPeriodEndExclusive: comparisonPeriodEndExclusive,
+  targetValue: targetValue,
+  currencyCode: currencyCode,
+  periodLabel: filters.isNotEmpty || periodStartInclusive != null
+      ? 'This month'
+      : null,
+  comparisonLabel: comparisonAggregateId == null ? null : 'Previous month',
+);
 
 Stage087MetricValue _project({
   required AggregateQueryResult result,
@@ -186,7 +200,8 @@ Stage087MetricValue _project({
   Object? groupKey,
   Object? comparisonGroupKey,
   Map<String, CurrencyConversionResult> currencyConversions = const {},
-  Map<String, CurrencyConversionResult> comparisonCurrencyConversions = const {},
+  Map<String, CurrencyConversionResult> comparisonCurrencyConversions =
+      const {},
   DateTime? periodStartInclusive,
   DateTime? periodEndExclusive,
   DateTime? comparisonStartInclusive,
@@ -219,9 +234,11 @@ Stage087MetricValue _project({
                 comparisonAppliedFilters ?? definition.comparisonFilters,
             groupKey: comparisonGroupKey,
             currencyConversions: comparisonCurrencyConversions,
-            periodStartInclusive: comparisonStartInclusive ??
+            periodStartInclusive:
+                comparisonStartInclusive ??
                 definition.comparisonPeriodStartInclusive,
-            periodEndExclusive: comparisonEndExclusive ??
+            periodEndExclusive:
+                comparisonEndExclusive ??
                 definition.comparisonPeriodEndExclusive,
           ),
   );
@@ -266,52 +283,57 @@ Stage087ReportRunContext _run(
 }
 
 void main() {
-  test('KPI component configuration round-trips and rejects unknown fields', () {
-    final definition = _definition(
-      format: Stage087MetricFormat.percent,
-      denominatorAggregateId: 'total',
-      comparisonAggregateId: 'prior_rate',
-      filters: const {'period_key': 'current'},
-      periodFilterFields: const ['period_key'],
-      periodStartInclusive: DateTime.utc(2026, 12, 1),
-      periodEndExclusive: DateTime.utc(2027, 1, 1),
-      comparisonFilters: const {'period_key': 'previous'},
-      comparisonPeriodStartInclusive: DateTime.utc(2026, 11, 1),
-      comparisonPeriodEndExclusive: DateTime.utc(2026, 12, 1),
-      targetValue: 90,
-    );
-    final restored = Stage087ReportKpiDefinition.fromJson(definition.toJson());
+  test(
+    'KPI component configuration round-trips and rejects unknown fields',
+    () {
+      final definition = _definition(
+        format: Stage087MetricFormat.percent,
+        denominatorAggregateId: 'total',
+        comparisonAggregateId: 'prior_rate',
+        filters: const {'period_key': 'current'},
+        periodFilterFields: const ['period_key'],
+        periodStartInclusive: DateTime.utc(2026, 12, 1),
+        periodEndExclusive: DateTime.utc(2027, 1, 1),
+        comparisonFilters: const {'period_key': 'previous'},
+        comparisonPeriodStartInclusive: DateTime.utc(2026, 11, 1),
+        comparisonPeriodEndExclusive: DateTime.utc(2026, 12, 1),
+        targetValue: 90,
+      );
+      final restored = Stage087ReportKpiDefinition.fromJson(
+        definition.toJson(),
+      );
 
-    expect(restored.id, definition.id);
-    expect(restored.denominatorAggregateId, 'total');
-    expect(restored.comparisonAggregateId, 'prior_rate');
-    expect(restored.filters, {'period_key': 'current'});
-    expect(restored.periodFilterFields, ['period_key']);
-    expect(restored.periodStartInclusive, DateTime.utc(2026, 12, 1));
-    expect(restored.comparisonFilters, {'period_key': 'previous'});
-    expect(
-      restored.comparisonPeriodStartInclusive,
-      DateTime.utc(2026, 11, 1),
-    );
-    expect(
-      () => restored.filters['period_key'] = 'mutated',
-      throwsUnsupportedError,
-    );
-    expect(
-      () => Stage087ReportKpiDefinition.fromJson({
-        ...definition.toJson(),
-        'query': 'arbitrary expression',
-      }),
-      throwsFormatException,
-    );
-  });
+      expect(restored.id, definition.id);
+      expect(restored.denominatorAggregateId, 'total');
+      expect(restored.comparisonAggregateId, 'prior_rate');
+      expect(restored.filters, {'period_key': 'current'});
+      expect(restored.periodFilterFields, ['period_key']);
+      expect(restored.periodStartInclusive, DateTime.utc(2026, 12, 1));
+      expect(restored.comparisonFilters, {'period_key': 'previous'});
+      expect(
+        restored.comparisonPeriodStartInclusive,
+        DateTime.utc(2026, 11, 1),
+      );
+      expect(
+        () => restored.filters['period_key'] = 'mutated',
+        throwsUnsupportedError,
+      );
+      expect(
+        () => Stage087ReportKpiDefinition.fromJson({
+          ...definition.toJson(),
+          'query': 'arbitrary expression',
+        }),
+        throwsFormatException,
+      );
+    },
+  );
 
   group('Stage087MetricValue', () {
     test('projects a finite value from one report group', () {
-    final metric = _project(
-      result: _result({'revenue': 125.5}),
-      definition: _definition(),
-    );
+      final metric = _project(
+        result: _result({'revenue': 125.5}),
+        definition: _definition(),
+      );
 
       expect(metric.status, Stage087MetricStatus.ready);
       expect(metric.value, 125.5);
@@ -419,32 +441,35 @@ void main() {
       }
     });
 
-    test('binds the selected filter and period to the executed result context', () {
-      final definition = _definition(
-        filters: const {'period_key': 'current'},
-        periodStartInclusive: DateTime.utc(2026, 12, 1),
-        periodEndExclusive: DateTime.utc(2027, 1, 1),
-      );
-      final wrongFilter = _project(
-        result: _result({'revenue': 12}),
-        definition: definition,
-        appliedFilters: const {'period_key': 'previous'},
-      );
-      final wrongPeriod = _project(
-        result: _result({'revenue': 12}),
-        definition: definition,
-        periodStartInclusive: DateTime.utc(2026, 11, 1),
-      );
-      final mismatchedEmptyResult = _project(
-        result: _result(const {}, empty: true),
-        definition: definition,
-        appliedFilters: const {'period_key': 'previous'},
-      );
+    test(
+      'binds the selected filter and period to the executed result context',
+      () {
+        final definition = _definition(
+          filters: const {'period_key': 'current'},
+          periodStartInclusive: DateTime.utc(2026, 12, 1),
+          periodEndExclusive: DateTime.utc(2027, 1, 1),
+        );
+        final wrongFilter = _project(
+          result: _result({'revenue': 12}),
+          definition: definition,
+          appliedFilters: const {'period_key': 'previous'},
+        );
+        final wrongPeriod = _project(
+          result: _result({'revenue': 12}),
+          definition: definition,
+          periodStartInclusive: DateTime.utc(2026, 11, 1),
+        );
+        final mismatchedEmptyResult = _project(
+          result: _result(const {}, empty: true),
+          definition: definition,
+          appliedFilters: const {'period_key': 'previous'},
+        );
 
-      expect(wrongFilter.status, Stage087MetricStatus.invalidData);
-      expect(wrongPeriod.status, Stage087MetricStatus.invalidData);
-      expect(mismatchedEmptyResult.status, Stage087MetricStatus.invalidData);
-    });
+        expect(wrongFilter.status, Stage087MetricStatus.invalidData);
+        expect(wrongPeriod.status, Stage087MetricStatus.invalidData);
+        expect(mismatchedEmptyResult.status, Stage087MetricStatus.invalidData);
+      },
+    );
 
     test('rejects integer sums that lose precision as doubles', () {
       final exactBoundary = BigInt.from(2).pow(53);
@@ -492,43 +517,46 @@ void main() {
       expect(untyped.status, Stage087MetricStatus.invalidData);
     });
 
-    test('binds converted money to caller conversion and immutable rate snapshot', () {
-      final rate = CurrencyRateRecord(
-        id: 'usd_eur_dec',
-        baseCurrency: 'USD',
-        quoteCurrency: 'EUR',
-        rateCoefficient: BigInt.from(90),
-        rateScale: 2,
-        effectiveAt: DateTime.utc(2026, 12, 1),
-        source: 'Approved rate feed',
-      ).snapshot(capturedAt: DateTime.utc(2026, 12, 2));
-      final sourceAmount = MoneyAmount(
-        currencyCode: 'USD',
-        decimalScale: 2,
-        minorUnits: BigInt.from(12550),
-      );
-      final conversion = CurrencyConversionResult.convert(
-        amount: sourceAmount,
-        targetCurrency: CurrencyDefinition(code: 'EUR', decimalScale: 2),
-        rate: rate,
-        roundingMode: CurrencyRoundingMode.halfAwayFromZero,
-      );
-      final metric = Stage087MetricValue.fromResult(
-        run: _run(
-          _result({'revenue': sourceAmount}),
-          currencyConversions: {'revenue': conversion},
-        ),
-        definition: _definition(
-          format: Stage087MetricFormat.currency,
-          currencyCode: 'EUR',
-        ),
-        resolvedPackage: _resolvedSource().package,
-        report: _resolvedSource().report,
-      );
+    test(
+      'binds converted money to caller conversion and immutable rate snapshot',
+      () {
+        final rate = CurrencyRateRecord(
+          id: 'usd_eur_dec',
+          baseCurrency: 'USD',
+          quoteCurrency: 'EUR',
+          rateCoefficient: BigInt.from(90),
+          rateScale: 2,
+          effectiveAt: DateTime.utc(2026, 12, 1),
+          source: 'Approved rate feed',
+        ).snapshot(capturedAt: DateTime.utc(2026, 12, 2));
+        final sourceAmount = MoneyAmount(
+          currencyCode: 'USD',
+          decimalScale: 2,
+          minorUnits: BigInt.from(12550),
+        );
+        final conversion = CurrencyConversionResult.convert(
+          amount: sourceAmount,
+          targetCurrency: CurrencyDefinition(code: 'EUR', decimalScale: 2),
+          rate: rate,
+          roundingMode: CurrencyRoundingMode.halfAwayFromZero,
+        );
+        final metric = Stage087MetricValue.fromResult(
+          run: _run(
+            _result({'revenue': sourceAmount}),
+            currencyConversions: {'revenue': conversion},
+          ),
+          definition: _definition(
+            format: Stage087MetricFormat.currency,
+            currencyCode: 'EUR',
+          ),
+          resolvedPackage: _resolvedSource().package,
+          report: _resolvedSource().report,
+        );
 
-      expect(metric.status, Stage087MetricStatus.ready);
-      expect(metric.value, 112.95);
-    });
+        expect(metric.status, Stage087MetricStatus.ready);
+        expect(metric.value, 112.95);
+      },
+    );
 
     test('rejects missing or mismatched caller currency provenance', () {
       final rate = CurrencyRateRecord(
@@ -613,6 +641,7 @@ void main() {
       final percentage = _project(
         result: _result({'completed': 3, 'total': 4}),
         definition: _definition(
+          aggregateId: 'completed',
           format: Stage087MetricFormat.percent,
           denominatorAggregateId: 'total',
         ),
@@ -620,6 +649,7 @@ void main() {
       final zeroDenominator = _project(
         result: _result({'completed': 3, 'total': 0}),
         definition: _definition(
+          aggregateId: 'completed',
           format: Stage087MetricFormat.percent,
           denominatorAggregateId: 'total',
         ),
@@ -627,6 +657,7 @@ void main() {
       final overflow = _project(
         result: _result({'completed': 1e308, 'total': 1e-308}),
         definition: _definition(
+          aggregateId: 'completed',
           format: Stage087MetricFormat.percent,
           denominatorAggregateId: 'total',
         ),
@@ -775,14 +806,8 @@ void main() {
     });
 
     test('binds period filters and requires matching shared filters', () {
-      final current = {
-        'region': 'north',
-        'period_key': '2026-12',
-      };
-      final previous = {
-        'region': 'north',
-        'period_key': '2026-11',
-      };
+      final current = {'region': 'north', 'period_key': '2026-12'};
+      final previous = {'region': 'north', 'period_key': '2026-11'};
       Stage087MetricValue run({
         Map<String, Object?>? currentFilters,
         Map<String, Object?>? comparisonFilters,
@@ -793,40 +818,33 @@ void main() {
         final selectedCurrent = currentFilters ?? current;
         final selectedComparison = comparisonFilters ?? previous;
         return _project(
-            result: _result({'revenue': 125}),
-            definition: _definition(
-              comparisonAggregateId: 'previous',
-              filters: selectedCurrent,
-              periodFilterFields: periodFields,
-              periodStartInclusive: DateTime.utc(2026, 12),
-              periodEndExclusive: DateTime.utc(2027, 1),
-              comparisonFilters: selectedComparison,
-              comparisonPeriodStartInclusive: DateTime.utc(2026, 11),
-              comparisonPeriodEndExclusive: DateTime.utc(2026, 12),
-            ),
-            comparisonResult: _result({'previous': 100}),
-            appliedFilters: currentApplied ?? selectedCurrent,
-            comparisonAppliedFilters:
-                comparisonApplied ?? selectedComparison,
+          result: _result({'revenue': 125}),
+          definition: _definition(
+            comparisonAggregateId: 'previous',
+            filters: selectedCurrent,
+            periodFilterFields: periodFields,
             periodStartInclusive: DateTime.utc(2026, 12),
             periodEndExclusive: DateTime.utc(2027, 1),
-            comparisonStartInclusive: DateTime.utc(2026, 11),
-            comparisonEndExclusive: DateTime.utc(2026, 12),
-          );
+            comparisonFilters: selectedComparison,
+            comparisonPeriodStartInclusive: DateTime.utc(2026, 11),
+            comparisonPeriodEndExclusive: DateTime.utc(2026, 12),
+          ),
+          comparisonResult: _result({'previous': 100}),
+          appliedFilters: currentApplied ?? selectedCurrent,
+          comparisonAppliedFilters: comparisonApplied ?? selectedComparison,
+          periodStartInclusive: DateTime.utc(2026, 12),
+          periodEndExclusive: DateTime.utc(2027, 1),
+          comparisonStartInclusive: DateTime.utc(2026, 11),
+          comparisonEndExclusive: DateTime.utc(2026, 12),
+        );
       }
 
       final matching = run();
       final changedSharedFilter = run(
-        comparisonFilters: const {
-          'region': 'south',
-          'period_key': '2026-11',
-        },
+        comparisonFilters: const {'region': 'south', 'period_key': '2026-11'},
       );
       final mismatchedPeriodResult = run(
-        comparisonApplied: const {
-          'region': 'north',
-          'period_key': '2026-10',
-        },
+        comparisonApplied: const {'region': 'north', 'period_key': '2026-10'},
       );
       final missingPeriodFilter = run(
         currentFilters: const {'region': 'north'},
@@ -842,15 +860,19 @@ void main() {
     test('an empty result stays empty', () {
       final metric = _project(
         result: _result(const {}, empty: true),
-        definition: _definition(format: Stage087MetricFormat.currency, currencyCode: 'USD'),
+        definition: _definition(
+          format: Stage087MetricFormat.currency,
+          currencyCode: 'USD',
+        ),
       );
 
       expect(metric.status, Stage087MetricStatus.empty);
     });
   });
 
-  testWidgets('renders currency, target, comparison, and freshness',
-      (tester) async {
+  testWidgets('renders currency, target, comparison, and freshness', (
+    tester,
+  ) async {
     final now = DateTime.utc(2026, 12, 6, 0, 31);
     final source = _resolvedSource();
     await tester.pumpWidget(
@@ -921,14 +943,18 @@ void main() {
     expect(find.text('Updated ${now.toIso8601String()}'), findsOneWidget);
   });
 
-  testWidgets('renders zero-denominator as explicit unavailable percentage',
-      (tester) async {
+  testWidgets('renders zero-denominator as explicit unavailable percentage', (
+    tester,
+  ) async {
     final source = _resolvedSource();
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: Stage087ReportKpiCard(
-            run: _run(_result({'completed': 3, 'total': 0}), executedAt: DateTime.utc(2026, 12, 6)),
+            run: _run(
+              _result({'completed': 3, 'total': 0}),
+              executedAt: DateTime.utc(2026, 12, 6),
+            ),
             resolvedPackage: source.package,
             report: source.report,
             definition: Stage087ReportKpiDefinition(
@@ -948,10 +974,15 @@ void main() {
     );
 
     expect(find.text('—'), findsOneWidget);
-    expect(find.text('A percentage cannot be calculated from zero.'), findsOneWidget);
+    expect(
+      find.text('A percentage cannot be calculated from zero.'),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('hides stale metric values and requests a refresh', (tester) async {
+  testWidgets('hides stale metric values and requests a refresh', (
+    tester,
+  ) async {
     final source = _resolvedSource();
     final now = DateTime.utc(2026, 12, 6, 1);
     await tester.pumpWidget(
@@ -962,7 +993,10 @@ void main() {
               _result({'revenue': 125.5}),
               executedAt: now.subtract(const Duration(minutes: 16)),
             ),
-            definition: _definition(format: Stage087MetricFormat.currency, currencyCode: 'USD'),
+            definition: _definition(
+              format: Stage087MetricFormat.currency,
+              currencyCode: 'USD',
+            ),
             resolvedPackage: source.package,
             report: source.report,
             now: () => now,
@@ -972,7 +1006,10 @@ void main() {
     );
 
     expect(find.text('Data may be out of date'), findsOneWidget);
-    expect(find.text('Refresh this report to see a current value.'), findsOneWidget);
+    expect(
+      find.text('Refresh this report to see a current value.'),
+      findsOneWidget,
+    );
     expect(find.text('USD 125.50'), findsNothing);
   });
 }

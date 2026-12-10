@@ -141,7 +141,20 @@ void main() {
     await _waitFor(tester, fixture.hitTestable());
     await tester.tap(fixture.hitTestable());
     await tester.pump();
-    await _waitFor(tester, find.text('Matrix saved report'));
+    final list = find.byKey(const ValueKey('extension-details-scroll'));
+    await _waitFor(tester, list);
+    final report = find.text('Matrix saved report');
+    if (report.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(
+        report,
+        240,
+        scrollable: find
+            .descendant(of: list, matching: find.byType(Scrollable))
+            .first,
+        maxScrolls: 40,
+      );
+    }
+    await _waitFor(tester, report);
   }
 
   Future<void> runSavedReport(WidgetTester tester) async {
@@ -149,7 +162,7 @@ void main() {
     await _waitFor(tester, runButton);
     await tester.ensureVisible(runButton);
     await _waitFor(tester, runButton.hitTestable());
-    await tester.tap(runButton.hitTestable());
+    await tester.runAsync(() => tester.tap(runButton.hitTestable()));
     await tester.pump();
     await _waitFor(tester, find.text('count: 1'));
     await tester.pumpAndSettle();

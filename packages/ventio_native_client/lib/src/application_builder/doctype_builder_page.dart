@@ -879,7 +879,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     setState(() {
       sourceFields.removeAt(sourceIndex);
       var destination = targetIndex;
-      if (identical(sourceSection, targetSection) && sourceIndex < targetIndex) {
+      if (identical(sourceSection, targetSection) &&
+          sourceIndex < targetIndex) {
         destination--;
       }
       targetFields.insert(destination, fieldName);
@@ -931,7 +932,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     final fieldName = field['name']! as String;
     return DragTarget<String>(
       key: ValueKey('s057-field-drop:${section['id']}:$fieldName'),
-      onWillAcceptWithDetails: (details) => details.data != fieldName &&
+      onWillAcceptWithDetails: (details) =>
+          details.data != fieldName &&
           _canMoveSectionFieldTo(section, details.data, index),
       onAcceptWithDetails: (details) =>
           _moveSectionFieldTo(section, details.data, index),
@@ -979,7 +981,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
           : Wrap(
               children: [
                 IconButton(
-                  key: ValueKey('s051-section-field-move-up:${section['id']}:$name'),
+                  key: ValueKey(
+                    's051-section-field-move-up:${section['id']}:$name',
+                  ),
                   tooltip: context.ventioText(
                     'native.ui.move_field_up',
                     params: {'label': field['label']},
@@ -990,7 +994,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                   icon: const Icon(Icons.arrow_upward),
                 ),
                 IconButton(
-                  key: ValueKey('s051-section-field-move-down:${section['id']}:$name'),
+                  key: ValueKey(
+                    's051-section-field-move-down:${section['id']}:$name',
+                  ),
                   tooltip: context.ventioText(
                     'native.ui.move_field_down',
                     params: {'label': field['label']},
@@ -1000,34 +1006,34 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                       : () => _moveSectionField(section, index, 1),
                   icon: const Icon(Icons.arrow_downward),
                 ),
-              PopupMenuButton<String>(
-                key: ValueKey('s057-field-move-to:$name'),
-                tooltip: 'Move field to another section',
-                onSelected: (sectionId) {
-                  final destination = _formSections.firstWhere(
-                    (item) => item['id'] == sectionId,
-                  );
-                  _moveSectionFieldTo(
-                    destination,
-                    name,
-                    (destination['fields'] as List<String>).length,
-                  );
-                },
-                itemBuilder: (context) => [
-                  for (final destination in _formSections)
-                    if (!identical(destination, section) &&
-                        _canMoveSectionFieldTo(
-                          destination,
-                          name,
-                          (destination['fields'] as List<String>).length,
-                        ))
-                      PopupMenuItem<String>(
-                        value: destination['id']! as String,
-                        child: Text(destination['label']! as String),
-                      ),
-                ],
-                icon: const Icon(Icons.drive_file_move_outline),
-              ),
+                PopupMenuButton<String>(
+                  key: ValueKey('s057-field-move-to:$name'),
+                  tooltip: 'Move field to another section',
+                  onSelected: (sectionId) {
+                    final destination = _formSections.firstWhere(
+                      (item) => item['id'] == sectionId,
+                    );
+                    _moveSectionFieldTo(
+                      destination,
+                      name,
+                      (destination['fields'] as List<String>).length,
+                    );
+                  },
+                  itemBuilder: (context) => [
+                    for (final destination in _formSections)
+                      if (!identical(destination, section) &&
+                          _canMoveSectionFieldTo(
+                            destination,
+                            name,
+                            (destination['fields'] as List<String>).length,
+                          ))
+                        PopupMenuItem<String>(
+                          value: destination['id']! as String,
+                          child: Text(destination['label']! as String),
+                        ),
+                  ],
+                  icon: const Icon(Icons.drive_file_move_outline),
+                ),
               ],
             ),
       onChanged: (_) => _toggleSectionField(section, name),
@@ -1422,9 +1428,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   }
 
   Map<String, dynamic> _copyPageLayoutNode(Map node) {
-    final copy = Map<String, dynamic>.from(
-      jsonDecode(jsonEncode(node)) as Map,
-    );
+    final copy = Map<String, dynamic>.from(jsonDecode(jsonEncode(node)) as Map);
     final children = copy['children'];
     if (children is List) {
       copy['children'] = children
@@ -1437,22 +1441,20 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
 
   List<Map<String, dynamic>> _copyPageLayoutChildren(
     Iterable<Map<String, dynamic>> nodes,
-  ) =>
-      nodes.map(_copyPageLayoutNode).toList(growable: true);
+  ) => nodes.map(_copyPageLayoutNode).toList(growable: true);
 
   List<Map<String, dynamic>> _copyFormSections(
     Iterable<Map<String, dynamic>> sections,
-  ) =>
-      sections
-          .map(
-            (section) => <String, dynamic>{
-              'id': section['id'],
-              'label': section['label'],
-              'labelKey': section['labelKey'],
-              'fields': List<String>.of(section['fields'] as List<String>),
-            },
-          )
-          .toList(growable: true);
+  ) => sections
+      .map(
+        (section) => <String, dynamic>{
+          'id': section['id'],
+          'label': section['label'],
+          'labelKey': section['labelKey'],
+          'fields': List<String>.of(section['fields'] as List<String>),
+        },
+      )
+      .toList(growable: true);
 
   void _captureInitialBuilderLayout() {
     _initialPageLayoutChildren
@@ -1625,10 +1627,18 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   int _pageLayoutNodeHeight(Map<String, dynamic> node) {
     final children = node['children'];
     if (children is! List || children.isEmpty) return 1;
-    return 1 + children
-        .whereType<Map>()
-        .map((child) => _pageLayoutNodeHeight(Map<String, dynamic>.from(child)))
-        .fold<int>(0, (height, childHeight) => height > childHeight ? height : childHeight);
+    return 1 +
+        children
+            .whereType<Map>()
+            .map(
+              (child) =>
+                  _pageLayoutNodeHeight(Map<String, dynamic>.from(child)),
+            )
+            .fold<int>(
+              0,
+              (height, childHeight) =>
+                  height > childHeight ? height : childHeight,
+            );
   }
 
   bool _canMovePageLayoutNode(
@@ -1638,7 +1648,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   ) {
     final source = _findPageLayoutNode(nodeId, _pageLayoutChildren);
     final targetChildren = _pageLayoutChildrenOf(targetContainerId);
-    if (source == null || targetChildren == null ||
+    if (source == null ||
+        targetChildren == null ||
         source.node['id'] == targetContainerId ||
         _containsPageLayoutId(source.node, targetContainerId)) {
       return false;
@@ -1685,7 +1696,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         destination--;
       }
       if (destination < 0) destination = 0;
-      if (destination > targetChildren.length) destination = targetChildren.length;
+      if (destination > targetChildren.length) {
+        destination = targetChildren.length;
+      }
       targetChildren.insert(destination, source.node);
     });
   }
@@ -1723,11 +1736,12 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   int _pageLayoutNodeCount(Map<String, dynamic> node) {
     final children = node['children'];
     if (children is! List) return 1;
-    return 1 + children.whereType<Map>().fold<int>(
-      0,
-      (total, child) =>
-          total + _pageLayoutNodeCount(Map<String, dynamic>.from(child)),
-    );
+    return 1 +
+        children.whereType<Map>().fold<int>(
+          0,
+          (total, child) =>
+              total + _pageLayoutNodeCount(Map<String, dynamic>.from(child)),
+        );
   }
 
   int get _pageLayoutComponentCount => _pageLayoutChildren.fold<int>(
@@ -1809,7 +1823,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         ],
       ),
     );
-    if (value == null || value.isEmpty ||
+    if (value == null ||
+        value.isEmpty ||
         value.length > PageLayoutDefinition.maxTextLength) {
       return;
     }
@@ -1842,16 +1857,12 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     }
     final available = fields.map((field) => field['name']! as String).toSet();
     final selected = <String>{
-      ..._listColumns.where(available.contains).take(
-        PageLayoutDefinition.maxTableColumns,
-      ),
+      ..._listColumns
+          .where(available.contains)
+          .take(PageLayoutDefinition.maxTableColumns),
     };
     if (selected.isEmpty) {
-      selected.addAll(
-        fields
-            .take(4)
-            .map((field) => field['name']! as String),
-      );
+      selected.addAll(fields.take(4).map((field) => field['name']! as String));
     }
     final columns = await showDialog<List<String>>(
       context: context,
@@ -1867,11 +1878,14 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                   for (final field in fields)
                     CheckboxListTile(
                       value: selected.contains(field['name']),
-                      title: Text(field['label'] as String? ?? field['name'] as String),
+                      title: Text(
+                        field['label'] as String? ?? field['name'] as String,
+                      ),
                       onChanged: (checked) {
                         final fieldName = field['name']! as String;
                         if (checked == true &&
-                            selected.length >= PageLayoutDefinition.maxTableColumns) {
+                            selected.length >=
+                                PageLayoutDefinition.maxTableColumns) {
                           return;
                         }
                         setDialogState(() {
@@ -1934,69 +1948,92 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     String? fieldName = numericFields.isEmpty
         ? null
         : numericFields.first['name']! as String;
-    final configuration = await showDialog<({String aggregation, String? field})>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Configure page metric'),
-          content: SizedBox(
-            width: 420,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DropdownButtonFormField<String>(
-                  key: const ValueKey('s058-metric-aggregation'),
-                  initialValue: aggregation,
-                  decoration: const InputDecoration(labelText: 'Aggregation'),
-                  items: [
-                    const DropdownMenuItem(value: 'count', child: Text('Count records')),
-                    if (numericFields.isNotEmpty) ...[
-                      const DropdownMenuItem(value: 'sum', child: Text('Sum')),
-                      const DropdownMenuItem(value: 'average', child: Text('Average')),
-                      const DropdownMenuItem(value: 'minimum', child: Text('Minimum')),
-                      const DropdownMenuItem(value: 'maximum', child: Text('Maximum')),
-                    ],
-                  ],
-                  onChanged: (value) => setDialogState(
-                    () => aggregation = value ?? 'count',
-                  ),
-                ),
-                if (aggregation != 'count')
-                  DropdownButtonFormField<String>(
-                    key: const ValueKey('s058-metric-field'),
-                    initialValue: fieldName,
-                    decoration: const InputDecoration(labelText: 'Numeric field'),
-                    items: [
-                      for (final field in numericFields)
-                        DropdownMenuItem<String>(
-                          value: field['name']! as String,
-                          child: Text(field['label'] as String? ?? field['name']! as String),
+    final configuration =
+        await showDialog<({String aggregation, String? field})>(
+          context: context,
+          builder: (context) => StatefulBuilder(
+            builder: (context, setDialogState) => AlertDialog(
+              title: const Text('Configure page metric'),
+              content: SizedBox(
+                width: 420,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    DropdownButtonFormField<String>(
+                      key: const ValueKey('s058-metric-aggregation'),
+                      initialValue: aggregation,
+                      decoration: const InputDecoration(
+                        labelText: 'Aggregation',
+                      ),
+                      items: [
+                        const DropdownMenuItem(
+                          value: 'count',
+                          child: Text('Count records'),
                         ),
-                    ],
-                    onChanged: (value) => setDialogState(() => fieldName = value),
-                  ),
+                        if (numericFields.isNotEmpty) ...[
+                          const DropdownMenuItem(
+                            value: 'sum',
+                            child: Text('Sum'),
+                          ),
+                          const DropdownMenuItem(
+                            value: 'average',
+                            child: Text('Average'),
+                          ),
+                          const DropdownMenuItem(
+                            value: 'minimum',
+                            child: Text('Minimum'),
+                          ),
+                          const DropdownMenuItem(
+                            value: 'maximum',
+                            child: Text('Maximum'),
+                          ),
+                        ],
+                      ],
+                      onChanged: (value) =>
+                          setDialogState(() => aggregation = value ?? 'count'),
+                    ),
+                    if (aggregation != 'count')
+                      DropdownButtonFormField<String>(
+                        key: const ValueKey('s058-metric-field'),
+                        initialValue: fieldName,
+                        decoration: const InputDecoration(
+                          labelText: 'Numeric field',
+                        ),
+                        items: [
+                          for (final field in numericFields)
+                            DropdownMenuItem<String>(
+                              value: field['name']! as String,
+                              child: Text(
+                                field['label'] as String? ??
+                                    field['name']! as String,
+                              ),
+                            ),
+                        ],
+                        onChanged: (value) =>
+                            setDialogState(() => fieldName = value),
+                      ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  key: const ValueKey('s058-metric-add'),
+                  onPressed: aggregation != 'count' && fieldName == null
+                      ? null
+                      : () => Navigator.pop(context, (
+                          aggregation: aggregation,
+                          field: aggregation == 'count' ? null : fieldName,
+                        )),
+                  child: const Text('Add metric'),
+                ),
               ],
             ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              key: const ValueKey('s058-metric-add'),
-              onPressed: aggregation != 'count' && fieldName == null
-                  ? null
-                  : () => Navigator.pop(context, (
-                      aggregation: aggregation,
-                      field: aggregation == 'count' ? null : fieldName,
-                    )),
-              child: const Text('Add metric'),
-            ),
-          ],
-        ),
-      ),
-    );
+        );
     if (configuration == null) return;
     _recordLayoutUndo();
     setState(() {
@@ -2080,16 +2117,10 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         for (var index = 0; index < nodes.length; index++) ...[
           DragTarget<String>(
             key: ValueKey('s057-drop-before:$containerId:$index'),
-            onWillAcceptWithDetails: (details) => _canMovePageLayoutNode(
-              details.data,
-              containerId,
-              index,
-            ),
-            onAcceptWithDetails: (details) => _movePageLayoutNode(
-              details.data,
-              containerId,
-              index,
-            ),
+            onWillAcceptWithDetails: (details) =>
+                _canMovePageLayoutNode(details.data, containerId, index),
+            onAcceptWithDetails: (details) =>
+                _movePageLayoutNode(details.data, containerId, index),
             builder: (context, candidates, rejected) => Container(
               height: candidates.isEmpty ? 6 : 18,
               color: candidates.isEmpty
@@ -2101,18 +2132,14 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         ],
         DragTarget<String>(
           key: ValueKey('s057-drop-end:$containerId'),
-          onWillAcceptWithDetails: (details) => _canMovePageLayoutNode(
-            details.data,
-            containerId,
-            nodes.length,
-          ),
-          onAcceptWithDetails: (details) => _movePageLayoutNode(
-            details.data,
-            containerId,
-            nodes.length,
-          ),
+          onWillAcceptWithDetails: (details) =>
+              _canMovePageLayoutNode(details.data, containerId, nodes.length),
+          onAcceptWithDetails: (details) =>
+              _movePageLayoutNode(details.data, containerId, nodes.length),
           builder: (context, candidates, rejected) => Container(
-            constraints: BoxConstraints(minHeight: candidates.isEmpty ? 20 : 48),
+            constraints: BoxConstraints(
+              minHeight: candidates.isEmpty ? 20 : 48,
+            ),
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: candidates.isEmpty
@@ -2125,7 +2152,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
               ),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Text(candidates.isEmpty ? 'Drop component here' : 'Move here'),
+            child: Text(
+              candidates.isEmpty ? 'Drop component here' : 'Move here',
+            ),
           ),
         ),
       ],
@@ -2149,7 +2178,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       'section' => node['title'] as String? ?? '',
       'table' => 'Table · ${(node['columns'] as List?)?.length ?? 0} columns',
       'metric' => '${node['aggregation']} metric',
-      _ => '${(node['binding'] as Map?)?['moduleId']}::${(node['binding'] as Map?)?['docType']}',
+      _ =>
+        '${(node['binding'] as Map?)?['moduleId']}::${(node['binding'] as Map?)?['docType']}',
     };
     return LongPressDraggable<String>(
       key: ValueKey('s057-drag:$id'),
@@ -2225,7 +2255,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                 IconButton(
                   key: ValueKey('s057-move-down:$id'),
                   tooltip: 'Move component down',
-                  onPressed: index ==
+                  onPressed:
+                      index ==
                           (_pageLayoutChildrenOf(parentId)?.length ?? 0) - 1
                       ? null
                       : () => _movePageLayoutNode(id, parentId, index + 2),
@@ -2237,7 +2268,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                   onSelected: (targetContainerId) {
                     final targets = _pageLayoutChildrenOf(targetContainerId);
                     if (targets != null) {
-                      _movePageLayoutNode(id, targetContainerId, targets.length);
+                      _movePageLayoutNode(
+                        id,
+                        targetContainerId,
+                        targets.length,
+                      );
                     }
                   },
                   itemBuilder: (context) => [
@@ -2387,7 +2422,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                 OutlinedButton(
                   key: ValueKey('s057-add-container-$direction'),
                   onPressed: () => _addPageLayoutContainer(direction),
-              child: Text('Add $direction container'),
+                  child: Text('Add $direction container'),
                 ),
               OutlinedButton.icon(
                 key: const ValueKey('s056-preview-layout'),
@@ -2616,12 +2651,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
               ),
             DragTarget<String>(
               key: ValueKey('s057-field-drop-end:${section['id']}'),
-              onWillAcceptWithDetails: (details) =>
-                  _canMoveSectionFieldTo(
-                    section,
-                    details.data,
-                    (section['fields'] as List<String>).length,
-                  ),
+              onWillAcceptWithDetails: (details) => _canMoveSectionFieldTo(
+                section,
+                details.data,
+                (section['fields'] as List<String>).length,
+              ),
               onAcceptWithDetails: (details) => _moveSectionFieldTo(
                 section,
                 details.data,

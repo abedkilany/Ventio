@@ -113,10 +113,9 @@ abstract interface class LocalDataMappingTransactionPort {
 /// write transaction. It supplies no trigger subscription or automatic work.
 class LocalDataMappingExecutor {
   LocalDataMappingExecutor({
-    required LocalStoreTransactionBoundary transactions,
-    required LocalDataMappingTransactionPort adapter,
-  }) : _transactions = transactions,
-       _adapter = adapter;
+    required this._transactions,
+    required this._adapter,
+  });
 
   final LocalStoreTransactionBoundary _transactions;
   final LocalDataMappingTransactionPort _adapter;
@@ -185,9 +184,9 @@ class LocalDataMappingExecutor {
       transaction,
       request.mapping,
     );
-    final plan = DataMappingValidator(catalog.resources).validate(
-      request.mapping,
-    );
+    final plan = DataMappingValidator(
+      catalog.resources,
+    ).validate(request.mapping);
     final referenceResource = _resourceFor(catalog.resources, reference);
     final referenceField = referenceResource.field(reference.fieldName);
     if (referenceField == null ||
@@ -208,7 +207,8 @@ class LocalDataMappingExecutor {
       throw _unavailable();
     }
 
-    final targetSchemaVersion = catalog.schemaVersionsByAlias[target.recordAlias];
+    final targetSchemaVersion =
+        catalog.schemaVersionsByAlias[target.recordAlias];
     if (targetSchemaVersion == null) throw _unavailable();
     final targetProjection = await _adapter.readAuthorizedProjection(
       transaction,
@@ -216,7 +216,8 @@ class LocalDataMappingExecutor {
       docTypeName: target.docTypeName,
       recordId: request.targetRecordId,
       scope: request.scope,
-      fieldNames: request.trigger == LocalDataMappingRefreshTrigger.referenceSelection
+      fieldNames:
+          request.trigger == LocalDataMappingRefreshTrigger.referenceSelection
           ? const <String>{}
           : {reference.fieldName},
     );
@@ -228,7 +229,8 @@ class LocalDataMappingExecutor {
       scope: request.scope,
       schemaVersion: targetSchemaVersion,
       expectedRevision: request.expectedTargetRevision,
-      requestedFields: request.trigger == LocalDataMappingRefreshTrigger.referenceSelection
+      requestedFields:
+          request.trigger == LocalDataMappingRefreshTrigger.referenceSelection
           ? const <String>{}
           : {reference.fieldName},
     );
@@ -274,15 +276,18 @@ class LocalDataMappingExecutor {
         source: true,
       );
       final value = sourceProjection!.values[rule.source.fieldName];
-      final targetField = _resourceFor(catalog.resources, rule.target)
-          .field(rule.target.fieldName);
+      final targetField = _resourceFor(
+        catalog.resources,
+        rule.target,
+      ).field(rule.target.fieldName);
       if (targetField == null ||
           !_matchesValue(validatedRule.valueType, value, targetField)) {
         throw _unavailable();
       }
       copiedValues[rule.target.fieldName] = value;
     }
-    if (copiedValues.isEmpty || copiedValues.length > maxLocalDataMappingCopyFields) {
+    if (copiedValues.isEmpty ||
+        copiedValues.length > maxLocalDataMappingCopyFields) {
       throw _unavailable();
     }
 
@@ -323,9 +328,7 @@ class LocalDataMappingExecutor {
     );
   }
 
-  String _resolveSelectedRecordId(
-    LocalDataMappingExecutionRequest request,
-  ) {
+  String _resolveSelectedRecordId(LocalDataMappingExecutionRequest request) {
     if (request.trigger != LocalDataMappingRefreshTrigger.referenceSelection) {
       return '';
     }
@@ -418,8 +421,8 @@ class LocalDataMappingExecutor {
         value is int && value.abs() <= 1000000000000,
       BusinessRuleValueType.decimal =>
         value is num && value.isFinite && value.abs() <= 1000000000000,
-      BusinessRuleValueType.text || BusinessRuleValueType.longText =>
-        value is String && value.length <= 4096,
+      BusinessRuleValueType.text ||
+      BusinessRuleValueType.longText => value is String && value.length <= 4096,
       BusinessRuleValueType.date => value is String && _validDate(value),
       BusinessRuleValueType.datetime =>
         value is String &&
@@ -458,23 +461,20 @@ class LocalDataMappingExecutor {
       left.docTypeName == right.docTypeName &&
       left.fieldName == right.fieldName;
 
-  LocalDataMappingException _staleTarget() =>
-      const LocalDataMappingException(
-        'DATA_MAPPING_STALE_TARGET',
-        'The selected records changed or are no longer available.',
-      );
+  LocalDataMappingException _staleTarget() => const LocalDataMappingException(
+    'DATA_MAPPING_STALE_TARGET',
+    'The selected records changed or are no longer available.',
+  );
 
-  LocalDataMappingException _staleSource() =>
-      const LocalDataMappingException(
-        'DATA_MAPPING_STALE_SOURCE',
-        'The selected records changed or are no longer available.',
-      );
+  LocalDataMappingException _staleSource() => const LocalDataMappingException(
+    'DATA_MAPPING_STALE_SOURCE',
+    'The selected records changed or are no longer available.',
+  );
 
-  LocalDataMappingException _unavailable() =>
-      const LocalDataMappingException(
-        'DATA_MAPPING_UNAVAILABLE',
-        'The selected records or mapping are unavailable under current permissions.',
-      );
+  LocalDataMappingException _unavailable() => const LocalDataMappingException(
+    'DATA_MAPPING_UNAVAILABLE',
+    'The selected records or mapping are unavailable under current permissions.',
+  );
 }
 
 class LocalDataMappingExecutionRequest {

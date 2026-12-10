@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../application_manager/local_extension_store.dart';
-import 'local_record_models.dart';
 
 String _csvScopeIdentity(RecordScope scope) => canonicalJson({
   'organizationId': scope.organizationId,
@@ -218,10 +217,12 @@ class _LocalCsvImportDialogState extends State<LocalCsvImportDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Paste UTF-8 CSV content. The whole import is atomic.'),
+              const Text(
+                'Paste UTF-8 CSV content. The whole import is atomic.',
+              ),
               const SizedBox(height: 8),
               DropdownButtonFormField<CsvImportDelimiter>(
-                value: _delimiter,
+                initialValue: _delimiter,
                 decoration: const InputDecoration(labelText: 'Delimiter'),
                 items: const [
                   DropdownMenuItem(
@@ -267,7 +268,7 @@ class _LocalCsvImportDialogState extends State<LocalCsvImportDialog> {
               ),
               if (_headers.isNotEmpty) ...[
                 DropdownButtonFormField<String>(
-                  value: _recordIdHeader,
+                  initialValue: _recordIdHeader,
                   decoration: const InputDecoration(
                     labelText: 'Record ID column',
                   ),
@@ -284,7 +285,7 @@ class _LocalCsvImportDialogState extends State<LocalCsvImportDialog> {
                         }),
                 ),
                 DropdownButtonFormField<CsvImportMatchMode>(
-                  value: _matchMode,
+                  initialValue: _matchMode,
                   decoration: const InputDecoration(labelText: 'Match mode'),
                   items: const [
                     DropdownMenuItem(
@@ -311,7 +312,7 @@ class _LocalCsvImportDialogState extends State<LocalCsvImportDialog> {
                   (item) => item != _recordIdHeader,
                 ))
                   DropdownButtonFormField<String>(
-                    value: _mapping[header] ?? '',
+                    initialValue: _mapping[header] ?? '',
                     decoration: InputDecoration(labelText: header),
                     items: [
                       const DropdownMenuItem(value: '', child: Text('Ignore')),
@@ -338,7 +339,8 @@ class _LocalCsvImportDialogState extends State<LocalCsvImportDialog> {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: FilledButton.tonal(
-                    onPressed: _busy || _mapping.isEmpty || _recordIdHeader == null
+                    onPressed:
+                        _busy || _mapping.isEmpty || _recordIdHeader == null
                         ? null
                         : _buildPreview,
                     child: const Text('Preview import'),

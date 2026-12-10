@@ -35,8 +35,12 @@ final class LocalScheduleRecurrence {
   final int maximumOccurrences;
 
   void validate() {
-    if (intervalDays < 1 || intervalDays > 365 ||
-        hour < 0 || hour > 23 || minute < 0 || minute > 59 ||
+    if (intervalDays < 1 ||
+        intervalDays > 365 ||
+        hour < 0 ||
+        hour > 23 ||
+        minute < 0 ||
+        minute > 59 ||
         maximumOccurrences < 1 ||
         maximumOccurrences > localScheduleMaxOccurrences) {
       throw const LocalScheduleException('SCHEDULE_RECURRENCE_INVALID');
@@ -60,7 +64,8 @@ abstract interface class LocalScheduleTimeZoneRules {
 ///
 /// Nonexistent local minutes advance to the first valid wall-clock minute
 /// after the gap. Repeated local minutes select the earlier UTC instant.
-final class IanaLocalScheduleTimeZoneRules implements LocalScheduleTimeZoneRules {
+final class IanaLocalScheduleTimeZoneRules
+    implements LocalScheduleTimeZoneRules {
   const IanaLocalScheduleTimeZoneRules();
 
   static void _ensureDatabase() {
@@ -81,8 +86,16 @@ final class IanaLocalScheduleTimeZoneRules implements LocalScheduleTimeZoneRules
   @override
   DateTime resolveLocal({required String timeZoneId, required DateTime local}) {
     final location = _location(timeZoneId);
-    final wall = DateTime.utc(local.year, local.month, local.day, local.hour,
-      local.minute, local.second, local.millisecond, local.microsecond);
+    final wall = DateTime.utc(
+      local.year,
+      local.month,
+      local.day,
+      local.hour,
+      local.minute,
+      local.second,
+      local.millisecond,
+      local.microsecond,
+    );
     // IANA transitions can skip a full civil day (for example, dateline
     // changes). Bound the search to 48 hours, in wall-clock minute increments.
     for (var minute = 0; minute <= 48 * 60; minute++) {
@@ -90,7 +103,10 @@ final class IanaLocalScheduleTimeZoneRules implements LocalScheduleTimeZoneRules
       final candidates = _utcCandidates(location, candidateWall);
       if (candidates.isNotEmpty) {
         candidates.sort();
-        return DateTime.fromMicrosecondsSinceEpoch(candidates.first, isUtc: true);
+        return DateTime.fromMicrosecondsSinceEpoch(
+          candidates.first,
+          isUtc: true,
+        );
       }
     }
     throw const LocalScheduleException('SCHEDULE_TIME_ZONE_INVALID');
@@ -103,22 +119,34 @@ final class IanaLocalScheduleTimeZoneRules implements LocalScheduleTimeZoneRules
   }
 
   static List<int> _utcCandidates(tz.Location location, DateTime wall) {
-    final wallMicros = DateTime.utc(wall.year, wall.month, wall.day, wall.hour,
-      wall.minute, wall.second, wall.millisecond, wall.microsecond)
-      .microsecondsSinceEpoch;
+    final wallMicros = DateTime.utc(
+      wall.year,
+      wall.month,
+      wall.day,
+      wall.hour,
+      wall.minute,
+      wall.second,
+      wall.millisecond,
+      wall.microsecond,
+    ).microsecondsSinceEpoch;
     final offsets = location.zones
-        .map((zone) => zone.offset.inMicroseconds).toSet();
+        .map((zone) => zone.offset.inMicroseconds)
+        .toSet();
     final matches = <int>[];
     for (final offset in offsets) {
       final instant = wallMicros - offset;
       final utc = DateTime.fromMicrosecondsSinceEpoch(instant, isUtc: true);
-      if (location.timeZone(utc.millisecondsSinceEpoch).offset.inMicroseconds != offset) {
+      if (location.timeZone(utc.millisecondsSinceEpoch).offset.inMicroseconds !=
+          offset) {
         continue;
       }
       final resolved = tz.TZDateTime.from(utc, location);
-      if (resolved.year == wall.year && resolved.month == wall.month &&
-          resolved.day == wall.day && resolved.hour == wall.hour &&
-          resolved.minute == wall.minute && resolved.second == wall.second &&
+      if (resolved.year == wall.year &&
+          resolved.month == wall.month &&
+          resolved.day == wall.day &&
+          resolved.hour == wall.hour &&
+          resolved.minute == wall.minute &&
+          resolved.second == wall.second &&
           resolved.millisecond == wall.millisecond &&
           resolved.microsecond == wall.microsecond) {
         matches.add(instant);
@@ -129,7 +157,9 @@ final class IanaLocalScheduleTimeZoneRules implements LocalScheduleTimeZoneRules
 }
 
 abstract interface class LocalScheduleAuthorizationPort {
-  Future<LocalJobActor> requireScheduleManagementWithin(Transaction transaction);
+  Future<LocalJobActor> requireScheduleManagementWithin(
+    Transaction transaction,
+  );
   Future<void> authorizeScheduledExecutionWithin(
     Transaction transaction, {
     required String workspaceId,
@@ -199,8 +229,13 @@ final class LocalScheduleSnapshot {
         scheduleId: row['schedule_id']! as String,
         jobType: row['job_type']! as String,
         timeZoneId: row['time_zone_id']! as String,
-        firstOccurrenceLocal: DateTime(local.year, local.month, local.day,
-          local.hour, local.minute),
+        firstOccurrenceLocal: DateTime(
+          local.year,
+          local.month,
+          local.day,
+          local.hour,
+          local.minute,
+        ),
         nextRunUtc: DateTime.parse(row['next_run_utc']! as String).toUtc(),
         intervalDays: row['interval_days'] as int?,
         hour: row['hour'] as int?,
@@ -219,7 +254,9 @@ final class LocalScheduleSnapshot {
         scheduleId: row['schedule_id'] is String
             ? row['schedule_id']! as String
             : 'unavailable_schedule',
-        jobType: row['job_type'] is String ? row['job_type']! as String : 'unavailable',
+        jobType: row['job_type'] is String
+            ? row['job_type']! as String
+            : 'unavailable',
         timeZoneId: row['time_zone_id'] is String
             ? row['time_zone_id']! as String
             : 'unavailable',
@@ -246,18 +283,13 @@ final class LocalScheduleSnapshot {
 /// timer, OS service, startup hook, or background execution.
 final class LocalScheduleService {
   LocalScheduleService({
-    required LocalStoreTransactionBoundary transactions,
-    required LocalScheduleAuthorizationPort authorization,
-    required LocalScheduleTimeZoneRules timeZones,
-    required LocalJobQueue jobQueue,
-    required String Function() newId,
+    required this._transactions,
+    required this._authorization,
+    required this._timeZones,
+    required this._jobQueue,
+    required this._newId,
     DateTime Function()? clock,
-  }) : _transactions = transactions,
-       _authorization = authorization,
-       _timeZones = timeZones,
-       _jobQueue = jobQueue,
-       _newId = newId,
-       _clock = clock ?? DateTime.now;
+  }) : _clock = clock ?? DateTime.now;
 
   final LocalStoreTransactionBoundary _transactions;
   final LocalScheduleAuthorizationPort _authorization;
@@ -302,16 +334,22 @@ final class LocalScheduleService {
         CHECK(maximum_occurrences IS NULL OR enqueued_occurrences <= maximum_occurrences)
       )
     ''');
-    final columns = await db.rawQuery('PRAGMA table_info($localSchedulesTableName)');
+    final columns = await db.rawQuery(
+      'PRAGMA table_info($localSchedulesTableName)',
+    );
     if (!columns.any((row) => row['name'] == 'last_error_code')) {
       await db.execute(
         'ALTER TABLE $localSchedulesTableName ADD COLUMN last_error_code TEXT',
       );
     }
-    await db.execute('''CREATE INDEX IF NOT EXISTS local_schedules_owner_due_idx
-      ON $localSchedulesTableName(workspace_id, owner_user_id, state, next_run_utc, schedule_id)''');
-    await db.execute('''CREATE UNIQUE INDEX IF NOT EXISTS local_schedules_idempotency_idx
-      ON $localSchedulesTableName(workspace_id, owner_user_id, idempotency_prefix)''');
+    await db.execute(
+      '''CREATE INDEX IF NOT EXISTS local_schedules_owner_due_idx
+      ON $localSchedulesTableName(workspace_id, owner_user_id, state, next_run_utc, schedule_id)''',
+    );
+    await db.execute(
+      '''CREATE UNIQUE INDEX IF NOT EXISTS local_schedules_idempotency_idx
+      ON $localSchedulesTableName(workspace_id, owner_user_id, idempotency_prefix)''',
+    );
     await db.execute('''
       CREATE TABLE IF NOT EXISTS $localScheduleOccurrencesTableName (
         workspace_id TEXT NOT NULL,
@@ -340,9 +378,11 @@ final class LocalScheduleService {
   }) async {
     _transactions.ensureOpen();
     recurrence?.validate();
-    if (!_validToken(jobType, 80) || !_validToken(idempotencyPrefix, 120) ||
+    if (!_validToken(jobType, 80) ||
+        !_validToken(idempotencyPrefix, 120) ||
         !_validTimeZoneId(timeZoneId) ||
-        maxCatchUp < 1 || maxCatchUp > localScheduleMaxCatchUp ||
+        maxCatchUp < 1 ||
+        maxCatchUp > localScheduleMaxCatchUp ||
         firstOccurrenceLocal.isUtc) {
       throw const LocalScheduleException('SCHEDULE_REQUEST_INVALID');
     }
@@ -356,9 +396,13 @@ final class LocalScheduleService {
     _validateScheduledJobPayload(jobType, payload);
     final resolvedFirst = _timeZones.resolveLocal(
       timeZoneId: timeZoneId,
-      local: DateTime(firstOccurrenceLocal.year, firstOccurrenceLocal.month,
-          firstOccurrenceLocal.day, firstOccurrenceLocal.hour,
-          firstOccurrenceLocal.minute),
+      local: DateTime(
+        firstOccurrenceLocal.year,
+        firstOccurrenceLocal.month,
+        firstOccurrenceLocal.day,
+        firstOccurrenceLocal.hour,
+        firstOccurrenceLocal.minute,
+      ),
     );
     if (!resolvedFirst.isUtc) {
       throw const LocalScheduleException('SCHEDULE_TIME_ZONE_INVALID');
@@ -372,12 +416,17 @@ final class LocalScheduleService {
         userId: actor.userId,
         jobType: jobType,
       );
-      final existing = await tx.query(localSchedulesTableName,
-        where: 'workspace_id = ? AND owner_user_id = ? AND idempotency_prefix = ?',
-        whereArgs: [actor.workspaceId, actor.userId, idempotencyPrefix], limit: 1);
+      final existing = await tx.query(
+        localSchedulesTableName,
+        where:
+            'workspace_id = ? AND owner_user_id = ? AND idempotency_prefix = ?',
+        whereArgs: [actor.workspaceId, actor.userId, idempotencyPrefix],
+        limit: 1,
+      );
       if (existing.isNotEmpty) {
         final row = existing.single;
-        final sameDefinition = row['job_type'] == jobType &&
+        final sameDefinition =
+            row['job_type'] == jobType &&
             row['payload_json'] == payloadJson &&
             row['time_zone_id'] == timeZoneId &&
             row['start_local'] == firstOccurrenceLocal.toIso8601String() &&
@@ -435,10 +484,20 @@ final class LocalScheduleService {
       final rows = await tx.query(
         localSchedulesTableName,
         columns: const [
-          'schedule_id', 'job_type', 'time_zone_id', 'start_local',
-          'next_run_utc', 'interval_days', 'hour', 'minute',
-          'maximum_occurrences', 'enqueued_occurrences', 'missed_policy',
-          'max_catch_up', 'state', 'last_error_code',
+          'schedule_id',
+          'job_type',
+          'time_zone_id',
+          'start_local',
+          'next_run_utc',
+          'interval_days',
+          'hour',
+          'minute',
+          'maximum_occurrences',
+          'enqueued_occurrences',
+          'missed_policy',
+          'max_catch_up',
+          'state',
+          'last_error_code',
         ],
         where: 'workspace_id = ? AND owner_user_id = ?',
         whereArgs: [actor.workspaceId, actor.userId],
@@ -455,18 +514,27 @@ final class LocalScheduleService {
     _transactions.ensureOpen();
     await _transactions.runRetryingWrite((tx) async {
       final actor = await _authorization.requireScheduleManagementWithin(tx);
-      final rows = await tx.query(localSchedulesTableName,
-          where: 'schedule_id = ? AND workspace_id = ? AND owner_user_id = ?',
-          whereArgs: [id, actor.workspaceId, actor.userId], limit: 1);
-      if (rows.isEmpty) throw const LocalScheduleException('SCHEDULE_NOT_FOUND');
+      final rows = await tx.query(
+        localSchedulesTableName,
+        where: 'schedule_id = ? AND workspace_id = ? AND owner_user_id = ?',
+        whereArgs: [id, actor.workspaceId, actor.userId],
+        limit: 1,
+      );
+      if (rows.isEmpty) {
+        throw const LocalScheduleException('SCHEDULE_NOT_FOUND');
+      }
       final current = rows.single['state'];
       if (current == 'COMPLETED' || current == 'CANCELLED') return;
-      await tx.update(localSchedulesTableName, {
-        'state': state,
-        if (state == 'ACTIVE') 'last_error_code': null,
-        'updated_at_utc': _clock().toUtc().toIso8601String(),
-      }, where: 'schedule_id = ? AND workspace_id = ? AND owner_user_id = ?',
-          whereArgs: [id, actor.workspaceId, actor.userId]);
+      await tx.update(
+        localSchedulesTableName,
+        {
+          'state': state,
+          if (state == 'ACTIVE') 'last_error_code': null,
+          'updated_at_utc': _clock().toUtc().toIso8601String(),
+        },
+        where: 'schedule_id = ? AND workspace_id = ? AND owner_user_id = ?',
+        whereArgs: [id, actor.workspaceId, actor.userId],
+      );
     });
   }
 
@@ -482,13 +550,15 @@ final class LocalScheduleService {
         throw const LocalJobAuthorizationDenied();
       }
     }
+
     _transactions.ensureOpen();
     if (limit < 1 || limit > 1000) throw ArgumentError.value(limit, 'limit');
     final now = _clock().toUtc();
     // Resolve the live owner before applying LIMIT so rows belonging to other
     // workspaces/users cannot hide eligible schedules or affect this actor's
     // foreground batch. Revalidate the actor inside each enqueue transaction.
-    late final ({LocalJobActor actor, List<Map<String, Object?>> rows}) selected;
+    late final ({LocalJobActor actor, List<Map<String, Object?>> rows})
+    selected;
     try {
       selected = await _transactions.runReadTransaction((tx) async {
         requireCurrentSession();
@@ -496,7 +566,8 @@ final class LocalScheduleService {
         requireCurrentSession();
         final rows = await tx.query(
           localSchedulesTableName,
-          where: "workspace_id = ? AND owner_user_id = ? AND state = 'ACTIVE' AND next_run_utc <= ?",
+          where:
+              "workspace_id = ? AND owner_user_id = ? AND state = 'ACTIVE' AND next_run_utc <= ?",
           whereArgs: [actor.workspaceId, actor.userId, now.toIso8601String()],
           orderBy: 'next_run_utc, schedule_id',
           limit: limit,
@@ -516,13 +587,21 @@ final class LocalScheduleService {
         final inserted = await _transactions.runRetryingWrite((tx) async {
           requireCurrentSession();
           if (canContinue != null && !canContinue()) return 0;
-          final actor = await _authorization.requireScheduleManagementWithin(tx);
+          final actor = await _authorization.requireScheduleManagementWithin(
+            tx,
+          );
           requireCurrentSession();
           _requireSameActor(selectedActor, actor);
           final fresh = await tx.query(
             localSchedulesTableName,
-            where: "schedule_id = ? AND workspace_id = ? AND owner_user_id = ? AND state = 'ACTIVE' AND next_run_utc <= ?",
-            whereArgs: [initial.id, actor.workspaceId, actor.userId, now.toIso8601String()],
+            where:
+                "schedule_id = ? AND workspace_id = ? AND owner_user_id = ? AND state = 'ACTIVE' AND next_run_utc <= ?",
+            whereArgs: [
+              initial.id,
+              actor.workspaceId,
+              actor.userId,
+              now.toIso8601String(),
+            ],
             limit: 1,
           );
           if (fresh.isEmpty) return 0;
@@ -573,9 +652,15 @@ final class LocalScheduleService {
           requireCurrentSession();
           final advanced = occurrences.isEmpty
               ? _nextAfterMiss(current, now)
-              : _afterOccurrences(current, occurrences.last, now, occurrences.length);
+              : _afterOccurrences(
+                  current,
+                  occurrences.last,
+                  now,
+                  occurrences.length,
+                );
           final values = <String, Object?>{
-            'enqueued_occurrences': current.enqueuedOccurrences + occurrences.length,
+            'enqueued_occurrences':
+                current.enqueuedOccurrences + occurrences.length,
             'updated_at_utc': now.toIso8601String(),
           };
           if (advanced == null) {
@@ -586,10 +671,18 @@ final class LocalScheduleService {
           final changed = await tx.update(
             localSchedulesTableName,
             values,
-            where: "schedule_id = ? AND workspace_id = ? AND owner_user_id = ? AND state = 'ACTIVE' AND next_run_utc = ?",
-            whereArgs: [current.id, actor.workspaceId, actor.userId, current.nextRunUtc.toIso8601String()],
+            where:
+                "schedule_id = ? AND workspace_id = ? AND owner_user_id = ? AND state = 'ACTIVE' AND next_run_utc = ?",
+            whereArgs: [
+              current.id,
+              actor.workspaceId,
+              actor.userId,
+              current.nextRunUtc.toIso8601String(),
+            ],
           );
-          if (changed != 1) throw const LocalScheduleException('SCHEDULE_CHANGED');
+          if (changed != 1) {
+            throw const LocalScheduleException('SCHEDULE_CHANGED');
+          }
           requireCurrentSession();
           return occurrences.length;
         });
@@ -625,7 +718,12 @@ final class LocalScheduleService {
         if (isSessionCurrent != null && !isSessionCurrent()) {
           throw const LocalScheduleException('SCHEDULE_SESSION_REVOKED');
         }
-        await _pauseDueSchedule(row['schedule_id'], selectedActor, scheduleCode, now);
+        await _pauseDueSchedule(
+          row['schedule_id'],
+          selectedActor,
+          scheduleCode,
+          now,
+        );
         continue;
       }
     }
@@ -633,7 +731,8 @@ final class LocalScheduleService {
   }
 
   static void _requireSameActor(LocalJobActor expected, LocalJobActor current) {
-    if (expected.workspaceId != current.workspaceId || expected.userId != current.userId) {
+    if (expected.workspaceId != current.workspaceId ||
+        expected.userId != current.userId) {
       throw const LocalJobAuthorizationDenied();
     }
   }
@@ -656,7 +755,8 @@ final class LocalScheduleService {
             'last_error_code': errorCode,
             'updated_at_utc': now.toIso8601String(),
           },
-          where: "schedule_id = ? AND workspace_id = ? AND owner_user_id = ? AND state = 'ACTIVE'",
+          where:
+              "schedule_id = ? AND workspace_id = ? AND owner_user_id = ? AND state = 'ACTIVE'",
           whereArgs: [rawId, actor.workspaceId, actor.userId],
         );
       });
@@ -694,8 +794,11 @@ final class LocalScheduleService {
     }
     final due = <DateTime>[];
     var cursor = s.nextRunUtc;
-    final cap = s.missedPolicy == LocalMissedRunPolicy.runOnce ? 10000 : s.maxCatchUp;
-    while (!cursor.isAfter(now) && due.length < cap &&
+    final cap = s.missedPolicy == LocalMissedRunPolicy.runOnce
+        ? 10000
+        : s.maxCatchUp;
+    while (!cursor.isAfter(now) &&
+        due.length < cap &&
         s.enqueuedOccurrences + due.length < s.maximumOccurrences) {
       due.add(cursor);
       final next = _next(s, cursor);
@@ -709,17 +812,23 @@ final class LocalScheduleService {
   }
 
   DateTime? _afterOccurrences(
-    _ScheduleRow s, DateTime last, DateTime now, int delivered,
+    _ScheduleRow s,
+    DateTime last,
+    DateTime now,
+    int delivered,
   ) {
     if (s.enqueuedOccurrences + delivered >= s.maximumOccurrences) return null;
     var next = _next(s, last);
     if (s.missedPolicy == LocalMissedRunPolicy.skip) {
-      while (next != null && !next.isAfter(now) &&
+      while (next != null &&
+          !next.isAfter(now) &&
           now.difference(next) > localScheduleSkipGracePeriod) {
         next = _next(s, next);
       }
     } else if (s.missedPolicy == LocalMissedRunPolicy.runOnce) {
-      while (next != null && !next.isAfter(now)) next = _next(s, next);
+      while (next != null && !next.isAfter(now)) {
+        next = _next(s, next);
+      }
     }
     return next;
   }
@@ -728,7 +837,9 @@ final class LocalScheduleService {
     DateTime? next = s.nextRunUtc;
     var skipped = 0;
     final remaining = s.maximumOccurrences - s.enqueuedOccurrences;
-    while (next != null && !next.isAfter(now) && skipped < remaining &&
+    while (next != null &&
+        !next.isAfter(now) &&
+        skipped < remaining &&
         (s.missedPolicy != LocalMissedRunPolicy.skip ||
             now.difference(next) > localScheduleSkipGracePeriod)) {
       next = _next(s, next);
@@ -743,13 +854,23 @@ final class LocalScheduleService {
   DateTime? _next(_ScheduleRow s, DateTime previousUtc) {
     if (s.intervalDays == null) return null;
     final previousLocal = _timeZones.toLocal(
-      timeZoneId: s.timeZoneId, utc: previousUtc);
+      timeZoneId: s.timeZoneId,
+      utc: previousUtc,
+    );
     if (previousLocal.isUtc) {
       throw const LocalScheduleException('SCHEDULE_TIME_ZONE_INVALID');
     }
-    final date = DateTime(previousLocal.year, previousLocal.month,
-        previousLocal.day + s.intervalDays!, s.hour!, s.minute!);
-    final resolved = _timeZones.resolveLocal(timeZoneId: s.timeZoneId, local: date);
+    final date = DateTime(
+      previousLocal.year,
+      previousLocal.month,
+      previousLocal.day + s.intervalDays!,
+      s.hour!,
+      s.minute!,
+    );
+    final resolved = _timeZones.resolveLocal(
+      timeZoneId: s.timeZoneId,
+      local: date,
+    );
     if (!resolved.isUtc) {
       throw const LocalScheduleException('SCHEDULE_TIME_ZONE_INVALID');
     }
@@ -803,10 +924,13 @@ final class LocalScheduleService {
     });
   }
 
-  static bool _validToken(String value, int max) => value.isNotEmpty &&
-      value.length <= max && RegExp(r'^[A-Za-z0-9][A-Za-z0-9._:-]*$').hasMatch(value);
+  static bool _validToken(String value, int max) =>
+      value.isNotEmpty &&
+      value.length <= max &&
+      RegExp(r'^[A-Za-z0-9][A-Za-z0-9._:-]*$').hasMatch(value);
 
-  static bool _validTimeZoneId(String value) => value.isNotEmpty &&
+  static bool _validTimeZoneId(String value) =>
+      value.isNotEmpty &&
       value.length <= 100 &&
       RegExp(r'^[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_+.-]+)*$').hasMatch(value);
 
@@ -818,12 +942,22 @@ final class LocalScheduleService {
 }
 
 final class _ScheduleRow {
-  const _ScheduleRow({required this.id, required this.workspaceId,
-    required this.ownerUserId, required this.jobType, required this.payload,
-    required this.timeZoneId, required this.nextRunUtc, required this.intervalDays,
-    required this.hour, required this.minute, required this.maximumOccurrences,
-    required this.enqueuedOccurrences, required this.missedPolicy,
-    required this.maxCatchUp});
+  const _ScheduleRow({
+    required this.id,
+    required this.workspaceId,
+    required this.ownerUserId,
+    required this.jobType,
+    required this.payload,
+    required this.timeZoneId,
+    required this.nextRunUtc,
+    required this.intervalDays,
+    required this.hour,
+    required this.minute,
+    required this.maximumOccurrences,
+    required this.enqueuedOccurrences,
+    required this.missedPolicy,
+    required this.maxCatchUp,
+  });
 
   final String id, workspaceId, ownerUserId, jobType, timeZoneId;
   final Map<String, Object?> payload;
@@ -835,7 +969,9 @@ final class _ScheduleRow {
   factory _ScheduleRow.parse(Map<String, Object?> row) {
     try {
       final value = jsonDecode(row['payload_json']! as String);
-      if (value is! Map || value.keys.any((key) => key is! String)) throw const FormatException();
+      if (value is! Map || value.keys.any((key) => key is! String)) {
+        throw const FormatException();
+      }
       final recurrence = row['interval_days'] != null;
       if (recurrence != (row['hour'] != null) ||
           recurrence != (row['minute'] != null) ||
@@ -857,17 +993,23 @@ final class _ScheduleRow {
       if ((interval != null && (interval < 1 || interval > 365)) ||
           (hourValue != null && (hourValue < 0 || hourValue > 23)) ||
           (minuteValue != null && (minuteValue < 0 || minuteValue > 59)) ||
-          maxOccurrences < 1 || maxOccurrences > localScheduleMaxOccurrences ||
-          enqueued < 0 || enqueued > localScheduleMaxOccurrences ||
+          maxOccurrences < 1 ||
+          maxOccurrences > localScheduleMaxOccurrences ||
+          enqueued < 0 ||
+          enqueued > localScheduleMaxOccurrences ||
           (recurrence && enqueued > maxOccurrences) ||
-          maxCatchUp < 1 || maxCatchUp > localScheduleMaxCatchUp) {
+          maxCatchUp < 1 ||
+          maxCatchUp > localScheduleMaxCatchUp) {
         throw const FormatException();
       }
-      return _ScheduleRow(id: row['schedule_id']! as String,
+      return _ScheduleRow(
+        id: row['schedule_id']! as String,
         workspaceId: row['workspace_id']! as String,
         ownerUserId: row['owner_user_id']! as String,
         jobType: row['job_type']! as String,
-        payload: Map<String, Object?>.unmodifiable(Map<String, Object?>.from(value)),
+        payload: Map<String, Object?>.unmodifiable(
+          Map<String, Object?>.from(value),
+        ),
         timeZoneId: row['time_zone_id']! as String,
         nextRunUtc: DateTime.parse(row['next_run_utc']! as String).toUtc(),
         intervalDays: interval,
@@ -875,7 +1017,9 @@ final class _ScheduleRow {
         minute: minuteValue,
         maximumOccurrences: maxOccurrences,
         enqueuedOccurrences: enqueued,
-        missedPolicy: policy, maxCatchUp: maxCatchUp);
+        missedPolicy: policy,
+        maxCatchUp: maxCatchUp,
+      );
     } on Object {
       throw const LocalScheduleException('SCHEDULE_RECORD_INVALID');
     }

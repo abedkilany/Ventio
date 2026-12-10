@@ -814,8 +814,15 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
             field.calculation == null &&
             !field.readOnly &&
             const {
-              'text', 'long_text', 'integer', 'decimal', 'boolean', 'date',
-              'datetime', 'enum', 'reference',
+              'text',
+              'long_text',
+              'integer',
+              'decimal',
+              'boolean',
+              'date',
+              'datetime',
+              'enum',
+              'reference',
             }.contains(field.type))
           field,
     ];
@@ -937,7 +944,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       if (report.committed) _bulkSelectedRevisions.clear();
     });
     if (!report.committed) {
-      final failed = report.rows.where((row) => row.status == 'FAILED').firstOrNull;
+      final failed = report.rows
+          .where((row) => row.status == 'FAILED')
+          .firstOrNull;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           key: const ValueKey('s067-bulk-update-failed'),
@@ -1306,9 +1315,11 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   Widget build(BuildContext context) {
     final columns = _visibleColumns;
     final canCreate = widget.definition.operations.contains('create');
-    final canBulkEdit = widget.definition.operations.contains('update') &&
+    final canBulkEdit =
+        widget.definition.operations.contains('update') &&
         _writableFields.isNotEmpty;
-    final canApplyBulkSelection = _bulkSelectedRevisions.isNotEmpty &&
+    final canApplyBulkSelection =
+        _bulkSelectedRevisions.isNotEmpty &&
         _bulkSelectedRevisions.entries.every((entry) {
           final record = _records
               .where((item) => item.recordId == entry.key)
@@ -1656,10 +1667,13 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                                     's067-bulk-select:${record.recordId}',
                                                   ),
                                                   value: _bulkSelectedRevisions
-                                                      .containsKey(record.recordId),
+                                                      .containsKey(
+                                                        record.recordId,
+                                                      ),
                                                   onChanged:
                                                       canBulkEdit &&
-                                                          record.documentStatus == 0
+                                                          record.documentStatus ==
+                                                              0
                                                       ? (value) =>
                                                             _toggleBulkRow(
                                                               record,

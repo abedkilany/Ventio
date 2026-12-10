@@ -2,17 +2,22 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:path/path.dart' as p;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_builder/condition_action_graph_editor_page.dart';
 import 'package:ventio_native_client/src/application_builder/local_condition_action_graph_draft_store.dart';
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
-import 'package:ventio_native_client/src/records/local_business_rule_models.dart';
 import 'package:ventio_native_client/src/records/local_condition_action_models.dart';
 import 'package:ventio_native_client/src/records/local_record_condition.dart';
 import 'package:ventio_native_client/src/records/local_record_models.dart';
 
 const _module = 'com.example.s072_authoring';
+
+Future<Directory> _canonicalFixtureDirectory(String prefix) async {
+  final allocated = await Directory.systemTemp.createTemp(prefix);
+  return Directory(await allocated.resolveSymbolicLinks());
+}
 
 LocalConditionActionGraphDraftStore _draftStore(
   Directory directory, {
@@ -37,11 +42,7 @@ ConditionActionEditorResource _resource() => ConditionActionEditorResource(
         type: 'integer',
         writable: true,
       ),
-      BusinessRuleFieldDefinition(
-        name: 'title',
-        type: 'text',
-        writable: true,
-      ),
+      BusinessRuleFieldDefinition(name: 'title', type: 'text', writable: true),
       BusinessRuleFieldDefinition(
         name: 'protectedNote',
         type: 'text',
@@ -54,32 +55,31 @@ ConditionActionEditorResource _resource() => ConditionActionEditorResource(
   updatePermission: 'extension.example.s072_authoring.invoice.update',
 );
 
-ConditionActionGraph _graph({
-  String messageKey = 'rules.invoice.changed',
-}) => ConditionActionGraph.fromJson({
-  'version': 1,
-  'entry': 'branch_1',
-  'nodes': [
-    {
-      'id': 'branch_1',
-      'kind': 'branch',
-      'condition': const BusinessRuleLiteralExpression(
-        BusinessRuleValueType.boolean,
-        true,
-      ).toJson(),
-      'whenTrue': 'action_1',
-      'whenFalse': 'end_1',
-      'whenNull': 'end_1',
-    },
-    {
-      'id': 'action_1',
-      'kind': 'action',
-      'action': {'kind': 'showMessage', 'messageKey': messageKey},
-      'next': 'end_1',
-    },
-    {'id': 'end_1', 'kind': 'end'},
-  ],
-});
+ConditionActionGraph _graph({String messageKey = 'rules.invoice.changed'}) =>
+    ConditionActionGraph.fromJson({
+      'version': 1,
+      'entry': 'branch_1',
+      'nodes': [
+        {
+          'id': 'branch_1',
+          'kind': 'branch',
+          'condition': const BusinessRuleLiteralExpression(
+            BusinessRuleValueType.boolean,
+            true,
+          ).toJson(),
+          'whenTrue': 'action_1',
+          'whenFalse': 'end_1',
+          'whenNull': 'end_1',
+        },
+        {
+          'id': 'action_1',
+          'kind': 'action',
+          'action': {'kind': 'showMessage', 'messageKey': messageKey},
+          'next': 'end_1',
+        },
+        {'id': 'end_1', 'kind': 'end'},
+      ],
+    });
 
 ConditionActionGraph _graphWithSetField() => ConditionActionGraph.fromJson({
   'version': 1,
@@ -136,18 +136,21 @@ Future<ConditionActionGraph?> _waitForDraft(
 
 Future<void> _openEditor(
   WidgetTester tester,
-  LocalConditionActionGraphDraftStore drafts,
-  {_RecordingApplicationService? service, RecordScope? scope}
-) async {
-  await tester.pumpWidget(
-    MaterialApp(
-      home: ConditionActionGraphEditorPage(
-        moduleId: _module,
-        docTypeName: 'Invoice',
-        resources: [_resource()],
-        drafts: drafts,
-        applicationService: service,
-        scope: scope,
+  LocalConditionActionGraphDraftStore drafts, {
+  _RecordingApplicationService? service,
+  RecordScope? scope,
+}) async {
+  await tester.runAsync(
+    () => tester.pumpWidget(
+      MaterialApp(
+        home: ConditionActionGraphEditorPage(
+          moduleId: _module,
+          docTypeName: 'Invoice',
+          resources: [_resource()],
+          drafts: drafts,
+          applicationService: service,
+          scope: scope,
+        ),
       ),
     ),
   );
@@ -155,6 +158,16 @@ Future<void> _openEditor(
     () => Future<void>.delayed(const Duration(milliseconds: 20)),
   );
   await tester.pump();
+  final firstClause = find.byKey(const ValueKey('s072-add-clause-branch_1'));
+  final deadline = Stopwatch()..start();
+  while (firstClause.evaluate().isEmpty &&
+      deadline.elapsed < const Duration(seconds: 3)) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump();
+  }
+  expect(firstClause, findsOneWidget);
 }
 
 class _RecordingApplicationService implements LocalApplicationService {
@@ -241,9 +254,34 @@ LocalExtensionRecord _currentRecord() => LocalExtensionRecord(
 );
 
 Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.scrollUntilVisible(
+    finder,
+    250,
+    scrollable: find
+        .descendant(
+          of: find.byType(ListView).first,
+          matching: find.byType(Scrollable),
+        )
+        .first,
+    maxScrolls: 30,
+  );
   await tester.ensureVisible(finder);
-  await tester.tap(finder);
-  await tester.pumpAndSettle();
+  await tester.pump(const Duration(milliseconds: 250));
+  expect(finder.hitTestable(), findsOneWidget);
+  await tester.runAsync(() => tester.tap(finder.hitTestable()));
+  // Allow actual filesystem work to complete, rather than advancing only
+  // fake animation time while the draft is loading or being activated.
+  for (var attempt = 0; attempt < 100; attempt++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump(const Duration(milliseconds: 20));
+    if (!tester.binding.hasScheduledFrame &&
+        find.byType(CircularProgressIndicator).evaluate().isEmpty) {
+      return;
+    }
+  }
+  expect(find.byType(CircularProgressIndicator), findsNothing);
 }
 
 Future<void> _tapSave(WidgetTester tester) async {
@@ -266,9 +304,18 @@ void main() {
       });
 
       await _openEditor(tester, drafts);
-      await _tapVisible(tester, find.byKey(const ValueKey('s072-add-clause-branch_1')));
-      await _tapVisible(tester, find.byKey(const ValueKey('s072-nest-condition-branch_1-1')));
-      expect(find.byKey(const ValueKey('s072-nested-group-branch_1-1')), findsOneWidget);
+      await _tapVisible(
+        tester,
+        find.byKey(const ValueKey('s072-add-clause-branch_1')),
+      );
+      await _tapVisible(
+        tester,
+        find.byKey(const ValueKey('s072-nest-condition-branch_1-1')),
+      );
+      expect(
+        find.byKey(const ValueKey('s072-nested-group-branch_1-1')),
+        findsOneWidget,
+      );
       await _tapVisible(tester, find.byKey(const ValueKey('s072-add-action')));
 
       await _tapSave(tester);
@@ -299,7 +346,9 @@ void main() {
 
       await _openEditor(tester, drafts);
       await _tapVisible(tester, find.byKey(const ValueKey('s072-add-action')));
-      await tester.ensureVisible(find.byKey(const ValueKey('s072-action-kind-action_1')));
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('s072-action-kind-action_1')),
+      );
       final actionKind = tester.widget<DropdownButton<String>>(
         find.descendant(
           of: find.byKey(const ValueKey('s072-action-kind-action_1')),
@@ -335,35 +384,50 @@ void main() {
       });
 
       await _openEditor(tester, drafts);
-      await _tapVisible(tester, find.byKey(const ValueKey('s072-add-clause-branch_1')));
+      await _tapVisible(
+        tester,
+        find.byKey(const ValueKey('s072-add-clause-branch_1')),
+      );
       final valueFinder = find.byKey(
         const ValueKey('s072-condition-value-branch_1-1-integer'),
       );
       await tester.ensureVisible(valueFinder);
-      await tester.enterText(
-        valueFinder,
-        'not-an-integer',
-      );
+      await tester.enterText(valueFinder, 'not-an-integer');
       await _tapSave(tester);
       final saved = await _waitForDraft(tester, drafts);
       expect(saved, isNull);
     },
   );
 
-  test('S072-DRAFT01 local draft store round-trips and deletes only its graph', () async {
-    final directory = await Directory.systemTemp.createTemp('s072_draft_store_');
-    addTearDown(() async {
-      await directory.delete(recursive: true);
-    });
-    final drafts = _draftStore(directory);
-    await drafts.save(moduleId: _module, docTypeName: 'Invoice', graph: _graph());
-    expect(
-      (await drafts.load(moduleId: _module, docTypeName: 'Invoice'))?.toJson(),
-      _graph().toJson(),
-    );
-    await drafts.delete(moduleId: _module, docTypeName: 'Invoice');
-    expect(await drafts.load(moduleId: _module, docTypeName: 'Invoice'), isNull);
-  });
+  test(
+    'S072-DRAFT01 local draft store round-trips and deletes only its graph',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        's072_draft_store_',
+      );
+      addTearDown(() async {
+        await directory.delete(recursive: true);
+      });
+      final drafts = _draftStore(directory);
+      await drafts.save(
+        moduleId: _module,
+        docTypeName: 'Invoice',
+        graph: _graph(),
+      );
+      expect(
+        (await drafts.load(
+          moduleId: _module,
+          docTypeName: 'Invoice',
+        ))?.toJson(),
+        _graph().toJson(),
+      );
+      await drafts.delete(moduleId: _module, docTypeName: 'Invoice');
+      expect(
+        await drafts.load(moduleId: _module, docTypeName: 'Invoice'),
+        isNull,
+      );
+    },
+  );
 
   test(
     'S072-DRAFT02 drafts are isolated by authenticated workspace and user',
@@ -375,7 +439,10 @@ void main() {
         await directory.delete(recursive: true);
       });
       final ownerDrafts = _draftStore(directory, userId: 'immutable_user_a');
-      final otherUserDrafts = _draftStore(directory, userId: 'immutable_user_b');
+      final otherUserDrafts = _draftStore(
+        directory,
+        userId: 'immutable_user_b',
+      );
       final otherWorkspaceDrafts = _draftStore(
         directory,
         workspaceId: 'workspace_other',
@@ -426,7 +493,8 @@ void main() {
       final drafts = _draftStore(
         safeDirectory,
         renameFile: (source, destination) async {
-          if (shouldFailInstallRename && source.path.endsWith('.tmp')) {
+          if (shouldFailInstallRename &&
+              p.basename(source.path) == 'report.partial') {
             installRenameFailed = true;
             expect(await source.length(), greaterThan(0));
             throw FileSystemException(
@@ -481,7 +549,7 @@ void main() {
     'S072-ACTIVATEUI01 activates only an explicitly saved graph revision in the current scope',
     (tester) async {
       final directory = (await tester.runAsync(
-        () => Directory.systemTemp.createTemp('s072_activate_ui_'),
+        () => _canonicalFixtureDirectory('s072_activate_ui_'),
       ))!;
       final drafts = _draftStore(directory);
       final service = _RecordingApplicationService(record: _currentRecord());
@@ -489,21 +557,24 @@ void main() {
         await tester.runAsync(() => directory.delete(recursive: true));
       });
 
-      await drafts.save(
-        moduleId: _module,
-        docTypeName: 'Invoice',
-        graph: _graphWithSetField(),
+      await tester.runAsync(
+        () => drafts.save(
+          moduleId: _module,
+          docTypeName: 'Invoice',
+          graph: _graphWithSetField(),
+        ),
       );
       await _openEditor(tester, drafts, service: service, scope: _scope);
-      await _tapSave(tester);
-      await _waitForDraft(tester, drafts);
-      final activate = find.byKey(const ValueKey('s072-activate-graph'));
-      await tester.ensureVisible(activate);
-      await tester.tap(activate);
-      await tester.pumpAndSettle();
+      await _tapVisible(
+        tester,
+        find.byKey(const ValueKey('s072-activate-graph')),
+      );
 
       expect(service.activation, isNotNull);
-      expect(service.activation!.graphId, 's072_com_example_s072_authoring_invoice');
+      expect(
+        service.activation!.graphId,
+        's072_com_example_s072_authoring_invoice',
+      );
       expect(service.activation!.graphVersion, 1);
       expect(service.activation!.automaticActions, isEmpty);
       expect(service.activation!.automaticActionScope, isNull);
@@ -515,7 +586,7 @@ void main() {
     'S072-EVENTCONFIGUI01 configures only catalogued afterCommit bindings for the approved graph revision',
     (tester) async {
       final directory = (await tester.runAsync(
-        () => Directory.systemTemp.createTemp('s072_event_config_ui_'),
+        () => _canonicalFixtureDirectory('s072_event_config_ui_'),
       ))!;
       final drafts = _draftStore(directory);
       final service = _RecordingApplicationService(record: _currentRecord());
@@ -523,28 +594,31 @@ void main() {
         await tester.runAsync(() => directory.delete(recursive: true));
       });
 
-      await drafts.save(
-        moduleId: _module,
-        docTypeName: 'Invoice',
-        graph: _graphWithSetField(),
+      await tester.runAsync(
+        () => drafts.save(
+          moduleId: _module,
+          docTypeName: 'Invoice',
+          graph: _graphWithSetField(),
+        ),
       );
       await _openEditor(tester, drafts, service: service, scope: _scope);
-      await _tapSave(tester);
-      await _waitForDraft(tester, drafts);
       await _tapVisible(
         tester,
         find.byKey(const ValueKey('s072-event-recordUpdated')),
       );
-      final activate = find.byKey(const ValueKey('s072-activate-graph'));
-      await tester.ensureVisible(activate);
-      await tester.tap(activate);
-      await tester.pumpAndSettle();
+      await _tapVisible(
+        tester,
+        find.byKey(const ValueKey('s072-activate-graph')),
+      );
 
       final binding = service.activation!.automaticActions.single;
       expect(binding.eventKind, LocalLifecycleEventKind.recordUpdated);
       expect(binding.phase, LocalLifecycleEventPhase.afterCommit);
       expect(binding.enabled, isTrue);
-      expect(binding.executionIdentity, AutomaticActionExecutionIdentity.eventActor);
+      expect(
+        binding.executionIdentity,
+        AutomaticActionExecutionIdentity.eventActor,
+      );
       expect(binding.graph.id, service.activation!.graphId);
       expect(binding.graph.version, service.activation!.graphVersion);
       expect(service.activation!.automaticActionScope, _scope);
@@ -555,7 +629,7 @@ void main() {
     'S072-MANUALRUNUI01 sends a fresh selected row revision and displays only committed message results',
     (tester) async {
       final directory = (await tester.runAsync(
-        () => Directory.systemTemp.createTemp('s072_manual_run_ui_'),
+        () => _canonicalFixtureDirectory('s072_manual_run_ui_'),
       ))!;
       final drafts = _draftStore(directory);
       final service = _RecordingApplicationService(record: _currentRecord());
@@ -563,24 +637,23 @@ void main() {
         await tester.runAsync(() => directory.delete(recursive: true));
       });
 
-      await drafts.save(
-        moduleId: _module,
-        docTypeName: 'Invoice',
-        graph: _graphWithSetField(),
+      await tester.runAsync(
+        () => drafts.save(
+          moduleId: _module,
+          docTypeName: 'Invoice',
+          graph: _graphWithSetField(),
+        ),
       );
       await _openEditor(tester, drafts, service: service, scope: _scope);
-      await _tapSave(tester);
-      await _waitForDraft(tester, drafts);
       await _tapVisible(
         tester,
         find.byKey(const ValueKey('s072-load-current-records')),
       );
       final run = find.byKey(const ValueKey('s072-run-graph'));
-      await tester.ensureVisible(run);
-      await tester.tap(run);
-      await tester.pumpAndSettle();
+      await _tapVisible(tester, run);
 
-      final invocation = service.run!.invocations.single.recordsByAlias['record_invoice']!;
+      final invocation =
+          service.run!.invocations.single.recordsByAlias['record_invoice']!;
       expect(invocation.recordId, 'invoice_current');
       expect(invocation.expectedRevision, 7);
       expect(service.run!.scope, _scope);
@@ -589,9 +662,7 @@ void main() {
       expect(find.byKey(const ValueKey('s072-message-0')), findsOneWidget);
 
       service.committed = false;
-      await tester.ensureVisible(run);
-      await tester.tap(run);
-      await tester.pumpAndSettle();
+      await _tapVisible(tester, run);
       expect(find.text('Graph run failed.'), findsOneWidget);
       expect(find.byKey(const ValueKey('s072-message-0')), findsNothing);
     },

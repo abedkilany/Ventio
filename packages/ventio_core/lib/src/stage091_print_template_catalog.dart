@@ -45,8 +45,7 @@ class PrintTemplateDefinition {
     if (!_templateIdentifier.hasMatch(id) ||
         versionValue is! int ||
         versionValue < 1 ||
-        !RegExp(r'^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$')
-            .hasMatch(moduleId)) {
+        !RegExp(r'^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$').hasMatch(moduleId)) {
       throw const ContractError(
         'INVALID_PRINT_TEMPLATE',
         'Print template identity or version is invalid.',
@@ -124,10 +123,10 @@ class PrintTemplateInstance {
   final PrintFormatDefinition format;
 
   Map<String, dynamic> toJson() => {
-    'templateId': templateId,
-    'templateVersion': templateVersion,
-    'format': format.toJson(),
-  };
+        'templateId': templateId,
+        'templateVersion': templateVersion,
+        'format': format.toJson(),
+      };
 
   factory PrintTemplateInstance.fromJson(
     Map<String, dynamic> json, {
@@ -135,15 +134,14 @@ class PrintTemplateInstance {
     required List<DocTypeDefinition> currentDocTypes,
     Set<String>? permittedFields,
   }) {
-    _checkTemplateKeys(
-      json,
-      const {'templateId', 'templateVersion', 'format'},
-    );
+    _checkTemplateKeys(json, const {'templateId', 'templateVersion', 'format'});
     final templateId = requireString(json, 'templateId');
     final version = json['templateVersion'];
     final template = catalog.templates.where((item) => item.id == templateId);
-    if (version is! int || template.length != 1 ||
-        version < 1 || version > template.single.version) {
+    if (version is! int ||
+        template.length != 1 ||
+        version < 1 ||
+        version > template.single.version) {
       throw const ContractError(
         'INVALID_PRINT_TEMPLATE_INSTANCE',
         'The template instance does not reference a compatible package version.',

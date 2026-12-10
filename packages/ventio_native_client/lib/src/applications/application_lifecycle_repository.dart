@@ -220,6 +220,7 @@ class LocalApplicationLifecycleRepository {
         if (modules.isEmpty) throw StateError('Unknown extension: $moduleId');
         if (modules.single['installation_state'] == 'UNINSTALLED') return;
         await _catalog.ensureNoDependents(transaction, moduleId);
+        await revokeExtensionActionGrantsForRemovalWithin(transaction, moduleId);
         await transaction.update(
           localExtensionsTableName,
           {
@@ -285,6 +286,10 @@ class LocalApplicationLifecycleRepository {
         final wasUninstalled =
             modules.isNotEmpty &&
             modules.single['installation_state'] == 'UNINSTALLED';
+        if (wasUninstalled || modules.isEmpty) {
+          // Never resurrect historical action grants for a new installation.
+          await revokeExtensionActionGrantsForRemovalWithin(transaction, moduleId);
+        }
         if (requireNewApplication && modules.isNotEmpty) {
           throw const ExtensionStoreException(
             'APPLICATION_ID_COLLISION',

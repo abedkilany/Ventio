@@ -30,6 +30,7 @@ class Stage087ReportRunContext {
   final String reportId;
   final LocalSampleReportResult result;
   final DateTime executedAt;
+
   /// Caller-owned conversions keyed by declared aggregate ID. S083 returns
   /// source-currency totals and does not select or convert currency rates.
   final Map<String, CurrencyConversionResult> currencyConversions;
@@ -68,9 +69,9 @@ class Stage087ReportKpiDefinition {
     this.comparisonPeriodEndExclusive,
     this.targetValue,
     this.fractionDigits = 2,
-  })  : filters = Map.unmodifiable(filters),
-        comparisonFilters = Map.unmodifiable(comparisonFilters),
-        periodFilterFields = List.unmodifiable(periodFilterFields);
+  }) : filters = Map.unmodifiable(filters),
+       comparisonFilters = Map.unmodifiable(comparisonFilters),
+       periodFilterFields = List.unmodifiable(periodFilterFields);
 
   final String id;
   final String moduleId;
@@ -82,12 +83,15 @@ class Stage087ReportKpiDefinition {
   final String? denominatorAggregateId;
   final String? currencyCode;
   final String? unit;
+
   /// Display label for the already-filtered result; this widget does not run
   /// the report query itself.
   final String? periodLabel;
+
   /// Declarative query selection. The consumed S083 result must echo these
   /// filters and period bounds in its run context exactly.
   final Map<String, Object?> filters;
+
   /// Filter fields whose values select the period being compared. These are
   /// explicitly separated from shared filters such as company or region.
   final List<String> periodFilterFields;
@@ -111,7 +115,9 @@ class Stage087ReportKpiDefinition {
       title.length <= 120 &&
       RegExp(r'^[a-z][a-z0-9_]{0,63}$').hasMatch(aggregateId) &&
       (denominatorAggregateId == null ||
-          RegExp(r'^[a-z][a-z0-9_]{0,63}$').hasMatch(denominatorAggregateId!)) &&
+          RegExp(
+            r'^[a-z][a-z0-9_]{0,63}$',
+          ).hasMatch(denominatorAggregateId!)) &&
       (comparisonAggregateId == null ||
           RegExp(r'^[a-z][a-z0-9_]{0,63}$').hasMatch(comparisonAggregateId!)) &&
       (format == Stage087MetricFormat.percent
@@ -122,15 +128,19 @@ class Stage087ReportKpiDefinition {
       (unit == null || unit!.length <= 64) &&
       (periodLabel == null || periodLabel!.length <= 64) &&
       (comparisonLabel == null || comparisonLabel!.length <= 64) &&
-      (periodLabel == null || filters.isNotEmpty || periodStartInclusive != null) &&
+      (periodLabel == null ||
+          filters.isNotEmpty ||
+          periodStartInclusive != null) &&
       (comparisonLabel == null || comparisonAggregateId != null) &&
       _isValidFilterSnapshot(filters) &&
       _isValidFilterSnapshot(comparisonFilters) &&
       periodFilterFields.length <= ReportDefinition.maxFilters &&
       periodFilterFields.toSet().length == periodFilterFields.length &&
-      periodFilterFields.every((field) =>
-          RegExp(r'^[a-z][A-Za-z0-9_]{0,79}$').hasMatch(field) &&
-          filters.containsKey(field)) &&
+      periodFilterFields.every(
+        (field) =>
+            RegExp(r'^[a-z][A-Za-z0-9_]{0,79}$').hasMatch(field) &&
+            filters.containsKey(field),
+      ) &&
       _hasValidPeriod(periodStartInclusive, periodEndExclusive) &&
       _hasValidPeriod(
         comparisonPeriodStartInclusive,
@@ -154,8 +164,9 @@ class Stage087ReportKpiDefinition {
                 periodFilterFields.toSet(),
               ) &&
               (periodFilterFields.isEmpty ||
-                  periodFilterFields.any((field) =>
-                      filters[field] != comparisonFilters[field])) &&
+                  periodFilterFields.any(
+                    (field) => filters[field] != comparisonFilters[field],
+                  )) &&
               (comparisonPeriodStartInclusive != periodStartInclusive ||
                   comparisonPeriodEndExclusive != periodEndExclusive))) &&
       (comparisonAggregateId != null || periodFilterFields.isEmpty) &&
@@ -209,8 +220,7 @@ class Stage087ReportKpiDefinition {
       title: _requiredString(json, 'title'),
       aggregateId: _requiredString(json, 'aggregateId'),
       format: format,
-      denominatorAggregateId:
-          _optionalString(json, 'denominatorAggregateId'),
+      denominatorAggregateId: _optionalString(json, 'denominatorAggregateId'),
       currencyCode: _optionalString(json, 'currencyCode'),
       unit: _optionalString(json, 'unit'),
       periodLabel: _optionalString(json, 'periodLabel'),
@@ -221,17 +231,20 @@ class Stage087ReportKpiDefinition {
       comparisonAggregateId: _optionalString(json, 'comparisonAggregateId'),
       comparisonLabel: _optionalString(json, 'comparisonLabel'),
       comparisonFilters: _optionalFilterSnapshot(json['comparisonFilters']),
-      comparisonPeriodStartInclusive:
-          _optionalDateTime(json, 'comparisonPeriodStartInclusive'),
-      comparisonPeriodEndExclusive:
-          _optionalDateTime(json, 'comparisonPeriodEndExclusive'),
+      comparisonPeriodStartInclusive: _optionalDateTime(
+        json,
+        'comparisonPeriodStartInclusive',
+      ),
+      comparisonPeriodEndExclusive: _optionalDateTime(
+        json,
+        'comparisonPeriodEndExclusive',
+      ),
       targetValue: json['targetValue'] is num
           ? json['targetValue'] as num
           : null,
       fractionDigits: fractionDigitsValue,
     );
-    if ((json.containsKey('targetValue') &&
-            json['targetValue'] is! num) ||
+    if ((json.containsKey('targetValue') && json['targetValue'] is! num) ||
         !definition.isValid) {
       throw const FormatException('Invalid KPI definition.');
     }
@@ -239,39 +252,37 @@ class Stage087ReportKpiDefinition {
   }
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'moduleId': moduleId,
-        'packageVersion': packageVersion,
-        'reportId': reportId,
-        'title': title,
-        'aggregateId': aggregateId,
-        'format': format.name,
-        if (denominatorAggregateId != null)
-          'denominatorAggregateId': denominatorAggregateId,
-        if (currencyCode != null) 'currencyCode': currencyCode,
-        if (unit != null) 'unit': unit,
-        if (periodLabel != null) 'periodLabel': periodLabel,
-        if (filters.isNotEmpty) 'filters': filters,
-        if (periodFilterFields.isNotEmpty)
-          'periodFilterFields': periodFilterFields,
-        if (periodStartInclusive != null)
-          'periodStartInclusive': periodStartInclusive!.toIso8601String(),
-        if (periodEndExclusive != null)
-          'periodEndExclusive': periodEndExclusive!.toIso8601String(),
-        if (comparisonAggregateId != null)
-          'comparisonAggregateId': comparisonAggregateId,
-        if (comparisonLabel != null) 'comparisonLabel': comparisonLabel,
-        if (comparisonFilters.isNotEmpty)
-          'comparisonFilters': comparisonFilters,
-        if (comparisonPeriodStartInclusive != null)
-          'comparisonPeriodStartInclusive':
-              comparisonPeriodStartInclusive!.toIso8601String(),
-        if (comparisonPeriodEndExclusive != null)
-          'comparisonPeriodEndExclusive':
-              comparisonPeriodEndExclusive!.toIso8601String(),
-        if (targetValue != null) 'targetValue': targetValue,
-        'fractionDigits': fractionDigits,
-      };
+    'id': id,
+    'moduleId': moduleId,
+    'packageVersion': packageVersion,
+    'reportId': reportId,
+    'title': title,
+    'aggregateId': aggregateId,
+    'format': format.name,
+    if (denominatorAggregateId != null)
+      'denominatorAggregateId': denominatorAggregateId,
+    if (currencyCode != null) 'currencyCode': currencyCode,
+    if (unit != null) 'unit': unit,
+    if (periodLabel != null) 'periodLabel': periodLabel,
+    if (filters.isNotEmpty) 'filters': filters,
+    if (periodFilterFields.isNotEmpty) 'periodFilterFields': periodFilterFields,
+    if (periodStartInclusive != null)
+      'periodStartInclusive': periodStartInclusive!.toIso8601String(),
+    if (periodEndExclusive != null)
+      'periodEndExclusive': periodEndExclusive!.toIso8601String(),
+    if (comparisonAggregateId != null)
+      'comparisonAggregateId': comparisonAggregateId,
+    if (comparisonLabel != null) 'comparisonLabel': comparisonLabel,
+    if (comparisonFilters.isNotEmpty) 'comparisonFilters': comparisonFilters,
+    if (comparisonPeriodStartInclusive != null)
+      'comparisonPeriodStartInclusive': comparisonPeriodStartInclusive!
+          .toIso8601String(),
+    if (comparisonPeriodEndExclusive != null)
+      'comparisonPeriodEndExclusive': comparisonPeriodEndExclusive!
+          .toIso8601String(),
+    if (targetValue != null) 'targetValue': targetValue,
+    'fractionDigits': fractionDigits,
+  };
 }
 
 bool _isValidFilterSnapshot(Map<String, Object?> filters) =>
@@ -279,10 +290,10 @@ bool _isValidFilterSnapshot(Map<String, Object?> filters) =>
     filters.keys.every(
       (key) => RegExp(r'^[a-z][a-zA-Z0-9_]{0,63}$').hasMatch(key),
     ) &&
-    filters.values.every((value) =>
-        value is String ||
-        value is bool ||
-        (value is num && value.isFinite));
+    filters.values.every(
+      (value) =>
+          value is String || value is bool || (value is num && value.isFinite),
+    );
 
 List<String> _optionalStringList(Object? value) {
   if (value == null) return const [];
@@ -309,9 +320,7 @@ Map<String, Object?> _optionalFilterSnapshot(Object? value) {
   if (value is! Map || value.keys.any((key) => key is! String)) {
     throw const FormatException('Invalid KPI filters.');
   }
-  return {
-    for (final entry in value.entries) entry.key as String: entry.value,
-  };
+  return {for (final entry in value.entries) entry.key as String: entry.value};
 }
 
 DateTime? _optionalDateTime(Map<String, dynamic> json, String key) {
@@ -452,8 +461,9 @@ class Stage087MetricValue {
           comparison.result.rowCount < 0 ||
           comparison.result.groups.length != 1 ||
           comparison.result.groups.single.key != null ||
-          comparison.currencyConversions.keys
-              .any((id) => !aggregateIds.contains(id)) ||
+          comparison.currencyConversions.keys.any(
+            (id) => !aggregateIds.contains(id),
+          ) ||
           !_distinctPeriods(
             run,
             comparison,
@@ -464,8 +474,7 @@ class Stage087MetricValue {
             comparison,
             report,
             filters: definition.comparisonFilters,
-            periodStartInclusive:
-                definition.comparisonPeriodStartInclusive,
+            periodStartInclusive: definition.comparisonPeriodStartInclusive,
             periodEndExclusive: definition.comparisonPeriodEndExclusive,
           ) ||
           !_hasExactlyDeclaredAggregates(
@@ -604,10 +613,12 @@ bool _matchesRunSelection(
       actual.keys.any((field) => !report.filterFields.contains(field))) {
     return false;
   }
-  return actual.values.every((value) =>
-      value is String ||
-      value is bool ||
-      (value is num && value.isFinite)) &&
+  return actual.values.every(
+        (value) =>
+            value is String ||
+            value is bool ||
+            (value is num && value.isFinite),
+      ) &&
       run.periodStartInclusive == periodStartInclusive &&
       run.periodEndExclusive == periodEndExclusive;
 }
@@ -632,12 +643,16 @@ bool _distinctPeriods(
         periodFilterFields.toSet(),
       ) &&
       (periodFilterFields.isEmpty ||
-          periodFilterFields.every((field) =>
-              current.result.appliedFilters.containsKey(field) &&
-              comparison.result.appliedFilters.containsKey(field)) &&
-              periodFilterFields.any((field) =>
-                  current.result.appliedFilters[field] !=
-                  comparison.result.appliedFilters[field]));
+          periodFilterFields.every(
+                (field) =>
+                    current.result.appliedFilters.containsKey(field) &&
+                    comparison.result.appliedFilters.containsKey(field),
+              ) &&
+              periodFilterFields.any(
+                (field) =>
+                    current.result.appliedFilters[field] !=
+                    comparison.result.appliedFilters[field],
+              ));
 }
 
 bool _sameAppliedFilters(
@@ -676,14 +691,16 @@ double? _metricNumber(
       try {
         // Reparse to validate the immutable snapshot and deterministic amount
         // against its captured rate, rounding mode, and declared currencies.
-        checkedConversion =
-            CurrencyConversionResult.fromJson(conversion.toJson());
+        checkedConversion = CurrencyConversionResult.fromJson(
+          conversion.toJson(),
+        );
       } on ContractError {
         return null;
       } on FormatException {
         return null;
       }
-      number = checkedConversion.converted.minorUnits.toDouble() /
+      number =
+          checkedConversion.converted.minorUnits.toDouble() /
           math.pow(10, checkedConversion.converted.decimalScale);
     }
   } else if (value is num &&
@@ -770,11 +787,13 @@ class Stage087ReportKpiCard extends StatelessWidget {
     final comparisonAge = comparison == null
         ? null
         : observedNow.difference(comparison.executedAt);
-    final comparisonIsStale = definition.comparisonAggregateId != null &&
+    final comparisonIsStale =
+        definition.comparisonAggregateId != null &&
         (comparisonAge == null ||
             comparisonAge.isNegative ||
             comparisonAge > maxDataAge);
-    final stale = maxDataAge <= Duration.zero ||
+    final stale =
+        maxDataAge <= Duration.zero ||
         age.isNegative ||
         age > maxDataAge ||
         comparisonIsStale;
@@ -804,8 +823,7 @@ class Stage087ReportKpiCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(definition.title, style: theme.textTheme.titleMedium),
-            if (definition.periodLabel != null)
-              Text(definition.periodLabel!),
+            if (definition.periodLabel != null) Text(definition.periodLabel!),
             const SizedBox(height: 8),
             Semantics(
               label: '${definition.title}: $valueText',

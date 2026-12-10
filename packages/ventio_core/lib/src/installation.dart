@@ -50,14 +50,16 @@ class DeclarativeModuleInstaller {
           final labels = requireMap(item['enumLabels'], 'enumLabels');
           for (final option in labels.values) {
             requiredLabels.add(
-                requireString(requireMap(option, 'enumLabels[]'), 'labelKey'));
+              requireString(requireMap(option, 'enumLabels[]'), 'labelKey'),
+            );
           }
         }
       }
     }
     final missing = requiredLabels
         .where(
-            (key) => !english.hasKey(key) && !englishCatalog.containsKey(key))
+          (key) => !english.hasKey(key) && !englishCatalog.containsKey(key),
+        )
         .toList();
     if (missing.isNotEmpty) {
       throw ContractError('MISSING_ENGLISH_LABELS', missing.join(', '));

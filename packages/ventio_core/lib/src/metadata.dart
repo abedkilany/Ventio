@@ -1030,13 +1030,7 @@ class LocalUiActionDefinition {
   final String targetDocType;
 
   factory LocalUiActionDefinition.fromJson(Map<String, dynamic> json) {
-    const exactKeys = {
-      'id',
-      'labelKey',
-      'placement',
-      'kind',
-      'targetDocType',
-    };
+    const exactKeys = {'id', 'labelKey', 'placement', 'kind', 'targetDocType'};
     final id = requireString(json, 'id');
     final labelKey = requireString(json, 'labelKey');
     final placement = requireString(json, 'placement');
@@ -1075,9 +1069,10 @@ class LocalUiActionDefinition {
       throw const ContractError('INVALID_DOCTYPE', 'ui.actions is invalid.');
     }
     final wrapper = Map<String, dynamic>.from(raw);
-    if (wrapper.keys
-            .toSet()
-            .difference(const {'version', 'items'}).isNotEmpty ||
+    if (wrapper.keys.toSet().difference(const {
+          'version',
+          'items',
+        }).isNotEmpty ||
         wrapper.keys.toSet().length != 2 ||
         wrapper['version'] != 1 ||
         wrapper['version'] is! int ||
@@ -1086,9 +1081,11 @@ class LocalUiActionDefinition {
       throw const ContractError('INVALID_DOCTYPE', 'ui.actions is invalid.');
     }
     final actions = (wrapper['items'] as List)
-        .map((item) => LocalUiActionDefinition.fromJson(
-              requireMap(item, 'ui.actions.items[]'),
-            ))
+        .map(
+          (item) => LocalUiActionDefinition.fromJson(
+            requireMap(item, 'ui.actions.items[]'),
+          ),
+        )
         .toList(growable: false);
     if (actions.map((item) => item.id).toSet().length != actions.length) {
       throw const ContractError(
@@ -1172,10 +1169,7 @@ class PageLayoutDefinition {
     return PageLayoutDefinition(version: currentVersion, root: root);
   }
 
-  Map<String, dynamic> toJson() => {
-    'version': version,
-    'root': root.toJson(),
-  };
+  Map<String, dynamic> toJson() => {'version': version, 'root': root.toJson()};
 }
 
 class PageLayoutNode {
@@ -1308,9 +1302,7 @@ class PageLayoutNode {
       return PageLayoutNode(
         id: id,
         type: type,
-        binding: PageLayoutBinding.fromJson(
-          json['binding'],
-        ),
+        binding: PageLayoutBinding.fromJson(json['binding']),
       );
     }
 
@@ -1341,25 +1333,12 @@ class PageLayoutNode {
 
     if (type == 'metric') {
       const requiredKeys = {'id', 'type', 'binding', 'aggregation'};
-      const allowedKeys = {
-        'id',
-        'type',
-        'binding',
-        'aggregation',
-        'field',
-      };
+      const allowedKeys = {'id', 'type', 'binding', 'aggregation', 'field'};
       final aggregation = requireString(json, 'aggregation');
       final rawField = json['field'];
-      final field = rawField == null
-          ? null
-          : requireString({'field': rawField}, 'field');
-      const aggregations = {
-        'count',
-        'sum',
-        'average',
-        'minimum',
-        'maximum',
-      };
+      final field =
+          rawField == null ? null : requireString({'field': rawField}, 'field');
+      const aggregations = {'count', 'sum', 'average', 'minimum', 'maximum'};
       if (json.keys.toSet().difference(allowedKeys).isNotEmpty ||
           requiredKeys.difference(json.keys.toSet()).isNotEmpty ||
           !aggregations.contains(aggregation) ||
@@ -1415,41 +1394,41 @@ class PageLayoutNode {
   }
 
   Map<String, dynamic> toJson() => switch (type) {
-    'container' => {
-      'id': id,
-      'type': type,
-      'direction': direction,
-      'children': children.map((child) => child.toJson()).toList(),
-    },
-    'list' || 'form' => {
-      'id': id,
-      'type': type,
-      'binding': binding!.toJson(),
-    },
-    'section' => {
-      'id': id,
-      'type': type,
-      'title': title,
-      'direction': direction,
-      'children': children.map((child) => child.toJson()).toList(),
-    },
-    'table' => {
-      'id': id,
-      'type': type,
-      'binding': binding!.toJson(),
-      'columns': List<String>.of(columns),
-    },
-    'metric' => {
-      'id': id,
-      'type': type,
-      'binding': binding!.toJson(),
-      'aggregation': metricAggregation,
-      if (metricField != null) 'field': metricField,
-    },
-    'text' => {'id': id, 'type': type, 'value': value},
-    'action' => {'id': id, 'type': type, 'actionId': actionId},
-    _ => throw StateError('Unsupported validated page layout node.'),
-  };
+        'container' => {
+            'id': id,
+            'type': type,
+            'direction': direction,
+            'children': children.map((child) => child.toJson()).toList(),
+          },
+        'list' || 'form' => {
+            'id': id,
+            'type': type,
+            'binding': binding!.toJson()
+          },
+        'section' => {
+            'id': id,
+            'type': type,
+            'title': title,
+            'direction': direction,
+            'children': children.map((child) => child.toJson()).toList(),
+          },
+        'table' => {
+            'id': id,
+            'type': type,
+            'binding': binding!.toJson(),
+            'columns': List<String>.of(columns),
+          },
+        'metric' => {
+            'id': id,
+            'type': type,
+            'binding': binding!.toJson(),
+            'aggregation': metricAggregation,
+            if (metricField != null) 'field': metricField,
+          },
+        'text' => {'id': id, 'type': type, 'value': value},
+        'action' => {'id': id, 'type': type, 'actionId': actionId},
+        _ => throw StateError('Unsupported validated page layout node.'),
+      };
 }
 
 class PageLayoutBinding {
@@ -1460,9 +1439,7 @@ class PageLayoutBinding {
   final String moduleId;
   final String docType;
 
-  factory PageLayoutBinding.fromJson(
-    Object? raw,
-  ) {
+  factory PageLayoutBinding.fromJson(Object? raw) {
     final json = requireMap(raw, 'ui.pageLayout.binding');
     const keys = {'moduleId', 'docType'};
     final moduleId = requireString(json, 'moduleId');
@@ -1479,10 +1456,7 @@ class PageLayoutBinding {
     return PageLayoutBinding(moduleId: moduleId, docType: docType);
   }
 
-  Map<String, dynamic> toJson() => {
-    'moduleId': moduleId,
-    'docType': docType,
-  };
+  Map<String, dynamic> toJson() => {'moduleId': moduleId, 'docType': docType};
 }
 
 Iterable<String> _pageLayoutActionIds(PageLayoutNode node) sync* {
@@ -1889,8 +1863,9 @@ class FormFieldConditionExpression {
       if (target is! String ||
           !formFields.contains(target) ||
           definitions.any((item) => item.field == target) ||
-          map.keys
-              .any((key) => key != 'field' && !conditionKeys.contains(key)) ||
+          map.keys.any(
+            (key) => key != 'field' && !conditionKeys.contains(key),
+          ) ||
           !conditionKeys.any(map.containsKey)) {
         throw const ContractError(
           'INVALID_DOCTYPE',
@@ -1989,9 +1964,11 @@ class FormFieldConditionExpression {
     }
     final op = map['op'];
     if (op == 'and' || op == 'or') {
-      if (map.keys
-              .toSet()
-              .difference({'version', 'op', 'children'}).isNotEmpty ||
+      if (map.keys.toSet().difference({
+            'version',
+            'op',
+            'children',
+          }).isNotEmpty ||
           map.keys.toSet().length != 3 ||
           map['children'] is! List ||
           (map['children'] as List).isEmpty) {
@@ -2001,11 +1978,13 @@ class FormFieldConditionExpression {
         );
       }
       final children = (map['children'] as List)
-          .map((child) => _parseFormFieldConditionNode(
-                child,
-                depth: depth + 1,
-                nodes: nodes,
-              ))
+          .map(
+            (child) => _parseFormFieldConditionNode(
+              child,
+              depth: depth + 1,
+              nodes: nodes,
+            ),
+          )
           .toList(growable: false);
       return FormFieldConditionExpression._(
         op: op as String,
@@ -2095,7 +2074,9 @@ class FormFieldConditionExpression {
   }
 
   bool evaluate(
-      Map<String, dynamic> values, Map<String, FieldDefinition> fields) {
+    Map<String, dynamic> values,
+    Map<String, FieldDefinition> fields,
+  ) {
     if (op == 'and')
       return children.every((child) => child.evaluate(values, fields));
     if (op == 'or')
@@ -2122,9 +2103,9 @@ class FormFieldConditionExpression {
       'decimal' => current is num && operand is num && current == operand,
       'datetime' => current is String &&
           operand is String &&
-          DateTime.parse(current).toUtc().isAtSameMomentAs(
-                DateTime.parse(operand).toUtc(),
-              ),
+          DateTime.parse(
+            current,
+          ).toUtc().isAtSameMomentAs(DateTime.parse(operand).toUtc()),
       _ => current == operand,
     };
     return op == 'eq' ? equal : !equal;
@@ -2162,11 +2143,15 @@ class FormFieldConditionDefinition {
       ];
 
   bool isVisible(
-          Map<String, dynamic> values, Map<String, FieldDefinition> fields) =>
+    Map<String, dynamic> values,
+    Map<String, FieldDefinition> fields,
+  ) =>
       visibleWhen?.evaluate(values, fields) ?? true;
 
   bool isEnabled(
-          Map<String, dynamic> values, Map<String, FieldDefinition> fields) =>
+    Map<String, dynamic> values,
+    Map<String, FieldDefinition> fields,
+  ) =>
       enabledWhen?.evaluate(values, fields) ?? true;
 
   bool isRequired(
@@ -2380,8 +2365,7 @@ class DocTypeDefinition {
         );
       }
       documentLifecycle.validateAgainst(
-        permissionPrefix:
-            'extension.${moduleId.replaceAll('.', '_')}.',
+        permissionPrefix: 'extension.${moduleId.replaceAll('.', '_')}.',
         fieldType: stateField.type,
         fieldRequired: stateField.required,
         fieldReadOnly: stateField.readOnly,
@@ -2611,9 +2595,11 @@ class DocTypeDefinition {
     final formSections = rawFormSections == null
         ? const <FormSectionDefinition>[]
         : rawFormSections
-            .map((raw) => FormSectionDefinition.fromJson(
-                  requireMap(raw, 'ui.formSections[]'),
-                ))
+            .map(
+              (raw) => FormSectionDefinition.fromJson(
+                requireMap(raw, 'ui.formSections[]'),
+              ),
+            )
             .toList(growable: false);
     if (hasFormSections && formSections.isEmpty) {
       throw const ContractError(
@@ -2641,10 +2627,7 @@ class DocTypeDefinition {
     }
     final actions = LocalUiActionDefinition.parse(ui?['actions']);
     final pageLayout = ui != null && ui.containsKey('pageLayout')
-        ? PageLayoutDefinition.fromJson(
-            ui['pageLayout'],
-            actions: actions,
-          )
+        ? PageLayoutDefinition.fromJson(ui['pageLayout'], actions: actions)
         : null;
     const supportedPageIcons = {
       'list',

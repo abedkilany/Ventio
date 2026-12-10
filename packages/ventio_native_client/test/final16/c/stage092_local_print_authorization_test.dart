@@ -45,14 +45,20 @@ Map<String, dynamic> _docType() => {
       'labelKey': 'extension.com_example_s092_local_print.receipt.title',
     },
   ],
-  'ui': {'listColumns': ['title'], 'formFields': ['title'], 'detailFields': ['title']},
+  'ui': {
+    'listColumns': ['title'],
+    'formFields': ['title'],
+    'detailFields': ['title'],
+  },
 };
 
 Map<String, dynamic> _seal(Map<String, dynamic> package) {
   final payload = Map<String, dynamic>.from(package)..remove('packageSha256');
   return {
     ...payload,
-    'packageSha256': sha256.convert(utf8.encode(canonicalJson(payload))).toString(),
+    'packageSha256': sha256
+        .convert(utf8.encode(canonicalJson(payload)))
+        .toString(),
   };
 }
 
@@ -89,7 +95,8 @@ void main() {
         'id': 'receipt_print',
         'docType': 'Receipt',
         'label': 'Receipt print',
-        'labelKey': 'extension.com_example_s092_local_print.receipt_print',
+        'labelKey':
+            'extension.com_example_s092_local_print.print.receipt_print',
         'pageSize': 'a4',
         'orientation': 'portrait',
         'blocks': [
@@ -119,6 +126,21 @@ void main() {
     await temporary.delete(recursive: true);
   });
 
+  Future<void> waitFor(WidgetTester tester, bool Function() ready) async {
+    final deadline = Stopwatch()..start();
+    while (!ready() && deadline.elapsed < const Duration(seconds: 12)) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 25)),
+      );
+      await tester.pump(const Duration(milliseconds: 25));
+    }
+    expect(
+      ready(),
+      isTrue,
+      reason: 'The print authorization state must settle.',
+    );
+  }
+
   Future<void> openPage(
     WidgetTester tester,
     Future<void> Function(String, List<int>) onPrint, {
@@ -128,26 +150,153 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.runAsync(() => tester.pumpWidget(MaterialApp(
-      home: DynamicRecordDetailsPage(
-        store: store,
-        moduleId: _moduleId,
-        definition: definition,
-        scope: scope,
-        record: record,
-        printPdf: onPrint,
+    await tester.runAsync(
+      () => tester.pumpWidget(
+        MaterialApp(
+          home: DynamicRecordDetailsPage(
+            store: store,
+            moduleId: _moduleId,
+            definition: definition,
+            scope: scope,
+            record: record,
+            printPdf: onPrint,
+          ),
+        ),
       ),
-    )));
-    final deadline = Stopwatch()..start();
-    while (find.byIcon(Icons.print_outlined).evaluate().isEmpty &&
-        deadline.elapsed < const Duration(seconds: 8)) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
-      await tester.pump(const Duration(milliseconds: 20));
+    );
+    addTearDown(() async {
+      await tester.runAsync(() => tester.pumpWidget(const SizedBox.shrink()));
+    });
+    if (scope.organizationId == _scope.organizationId &&
+        scope.companyId == _scope.companyId &&
+        scope.branchId == _scope.branchId) {
+      await waitFor(
+        tester,
+        () => find.byIcon(Icons.print_outlined).evaluate().length == 1,
+      );
+      expect(
+        tester
+            .widget<IconButton>(
+              find.widgetWithIcon(IconButton, Icons.print_outlined),
+            )
+            .onPressed,
+        isNotNull,
+      );
+    } else {
+      await waitFor(tester, () => find.byType(AppBar).evaluate().isNotEmpty);
+      expect(find.byIcon(Icons.print_outlined), findsNothing);
+      expect(find.text('S092 local receipt'), findsNothing);
     }
-    expect(find.byIcon(Icons.print_outlined), findsOneWidget);
   }
 
-  testWidgets('LOCAL_ONLY route enables print without Host credentials', (tester) async {
+  test(
+    'S092-DRAFT-AUTH01 new draft authoring is owner-only and never exposes record data',
+    () async {
+      const draftModule = 'com.example.s092_print_draft';
+      const ns = 'extension.com_example_s092_print_draft';
+      await store.createExtension(
+        moduleId: draftModule,
+        displayName: 'Draft',
+        description: '',
+      );
+      final draft = Map<String, dynamic>.from(
+        jsonDecode(
+              jsonEncode(_docType())
+                  .replaceAll(_moduleId, draftModule)
+                  .replaceAll('extension.com_example_s092_local_print', ns),
+            )
+            as Map,
+      );
+      (draft['fields'] as List).add({
+        'name': 'restricted',
+        'type': 'text',
+        'required': false,
+        'maxLength': 120,
+        'label': 'Restricted',
+        'labelKey': '$ns.receipt.restricted',
+        'readPermission': '$ns.receipt.restricted.read',
+      });
+      await store.saveDocType(draft);
+      Map<String, dynamic> format(String field) => {
+        'id': 'draft_print',
+        'docType': 'Receipt',
+        'label': 'Draft print',
+        'labelKey': '$ns.print.draft_print',
+        'pageSize': 'a4',
+        'orientation': 'portrait',
+        'blocks': [
+          {'type': 'field', 'field': field},
+        ],
+      };
+      Future<Set<String>> choices() => store.readablePrintAuthoringFieldPaths(
+        moduleId: draftModule,
+        docTypeName: 'Receipt',
+      );
+      expect(await choices(), {'title'});
+      await expectLater(
+        store.savePrintFormatDefinition(
+          moduleId: draftModule,
+          metadata: format('restricted'),
+        ),
+        throwsA(isA<ExtensionStoreException>()),
+      );
+      await store.savePrintFormatDefinition(
+        moduleId: draftModule,
+        metadata: format('title'),
+      );
+      await expectLater(
+        store.readLocalPrintPreviewSnapshot(
+          moduleId: draftModule,
+          docTypeName: 'Receipt',
+          scope: _scope,
+        ),
+        throwsA(anything),
+      );
+      final member = await store.createLocalUser(
+        username: 'draft-member',
+        displayName: 'Draft member',
+        password: 'S092-draft-member-password-2026!',
+      );
+      final role = await store.createLocalRole(name: 'Draft member');
+      await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
+      for (final permission in [
+        'platform.extensions.manage',
+        'platform.records.read',
+      ]) {
+        await store.setLocalRolePermission(
+          roleId: role.roleId,
+          permission: permission,
+          effect: LocalPermissionEffect.allow,
+        );
+      }
+      store.signOutLocalOwner();
+      await store.internalAuthenticateLocalUser(
+        username: 'draft-member',
+        password: 'S092-draft-member-password-2026!',
+      );
+      expect(await choices(), isEmpty);
+      await expectLater(
+        store.savePrintFormatDefinition(
+          moduleId: draftModule,
+          metadata: format('title'),
+        ),
+        throwsA(isA<ExtensionStoreException>()),
+      );
+      store.signOutLocalOwner();
+      expect(await choices(), isEmpty);
+      await store.authenticateLocalOwner(username: _owner, password: _password);
+      final saved = (await store.getExtension(
+        draftModule,
+      ))!.printFormatDefinitions.single;
+      expect(saved['blocks'], [
+        {'type': 'field', 'field': 'title'},
+      ]);
+    },
+  );
+
+  testWidgets('LOCAL_ONLY route enables print without Host credentials', (
+    tester,
+  ) async {
     var printedName = '';
     List<int>? pdfBytes;
     await openPage(tester, (name, bytes) async {
@@ -158,54 +307,77 @@ void main() {
     final printButton = find.byIcon(Icons.print_outlined);
     expect(printButton.hitTestable(), findsOneWidget);
     await tester.runAsync(() => tester.tap(printButton));
-    await tester.pump();
+    await waitFor(tester, () => pdfBytes != null);
 
     expect(printedName, 'receipt_print-$_recordId.pdf');
     expect(String.fromCharCodes(pdfBytes!.take(5)), '%PDF-');
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('session drift before print prevents handing off PDF bytes', (tester) async {
+  testWidgets('session drift before print prevents handing off PDF bytes', (
+    tester,
+  ) async {
     var printerCalled = false;
     await openPage(tester, (_, _) async => printerCalled = true);
-    store.signOutLocalOwner();
-
-    await tester.runAsync(() => tester.tap(find.byIcon(Icons.print_outlined)));
-    await tester.pump();
-
-    expect(printerCalled, isFalse);
-  });
-
-  testWidgets('record revision drift before print prevents handing off PDF bytes', (tester) async {
-    var printerCalled = false;
-    await openPage(tester, (_, _) async => printerCalled = true);
-    await store.updateRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Receipt',
-      scope: _scope,
-      recordId: _recordId,
-      expectedRevision: record.revision,
-      values: const {'title': 'Changed after page load'},
+    final staleAction = tester
+        .widget<IconButton>(
+          find.widgetWithIcon(IconButton, Icons.print_outlined),
+        )
+        .onPressed!;
+    await tester.runAsync(() async {
+      store.signOutLocalOwner();
+      staleAction();
+    });
+    await waitFor(
+      tester,
+      () => find.byIcon(Icons.print_outlined).evaluate().isEmpty,
     );
-
-    await tester.runAsync(() => tester.tap(find.byIcon(Icons.print_outlined)));
-    await tester.pump();
-
+    expect(find.text('S092 local receipt'), findsNothing);
     expect(printerCalled, isFalse);
   });
 
-  testWidgets('scope mismatch prevents printing a record from another scope', (tester) async {
+  testWidgets(
+    'record revision drift before print prevents handing off PDF bytes',
+    (tester) async {
+      var printerCalled = false;
+      await openPage(tester, (_, _) async => printerCalled = true);
+      await tester.runAsync(
+        () => store.updateRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Receipt',
+          scope: _scope,
+          recordId: _recordId,
+          expectedRevision: record.revision,
+          values: const {'title': 'Changed after page load'},
+        ),
+      );
+
+      await tester.runAsync(
+        () => tester.tap(find.byIcon(Icons.print_outlined)),
+      );
+      await tester.pump();
+      await waitFor(tester, () => find.byType(SnackBar).evaluate().isNotEmpty);
+      expect(printerCalled, isFalse);
+    },
+  );
+
+  testWidgets('scope mismatch prevents printing a record from another scope', (
+    tester,
+  ) async {
     var printerCalled = false;
     const otherScope = RecordScope(
       organizationId: 'other-org',
       companyId: 'other-company',
       branchId: 'other-branch',
     );
-    await openPage(tester, (_, _) async => printerCalled = true, scope: otherScope);
-
-    await tester.runAsync(() => tester.tap(find.byIcon(Icons.print_outlined)));
-    await tester.pump();
-
+    await openPage(
+      tester,
+      (_, _) async => printerCalled = true,
+      scope: otherScope,
+    );
+    // A cross-scope route must expose neither a record nor a print action.
+    expect(find.byIcon(Icons.print_outlined), findsNothing);
+    expect(find.text('S092 local receipt'), findsNothing);
     expect(printerCalled, isFalse);
   });
 }

@@ -3,7 +3,6 @@ import 'package:ventio_core/ventio_core.dart';
 
 import '../application_manager/local_extension_store.dart';
 import '../platform/applications/local_application_service.dart';
-import '../records/local_record_models.dart';
 
 const _kanbanMaximumRecords = 1000;
 
@@ -118,7 +117,8 @@ class _DynamicRecordKanbanPageState extends State<DynamicRecordKanbanPage> {
         readableFields: readable,
       );
       if (!mounted || generation != _generation) return;
-      final selected = statusFields.any((field) => field.name == _statusFieldName)
+      final selected =
+          statusFields.any((field) => field.name == _statusFieldName)
           ? _statusFieldName!
           : statusFields.first.name;
       setState(() {
@@ -157,7 +157,10 @@ class _DynamicRecordKanbanPageState extends State<DynamicRecordKanbanPage> {
   Future<void> _move(LocalExtensionRecord record, String value) async {
     final field = _statusField;
     final previous = _valueFor(record);
-    if (_saving || field == null || previous == null || value == previous ||
+    if (_saving ||
+        field == null ||
+        previous == null ||
+        value == previous ||
         !_readableFields.contains(field.name) ||
         !field.enumValues.contains(value) ||
         !widget.definition.operations.contains('update') ||
@@ -190,7 +193,8 @@ class _DynamicRecordKanbanPageState extends State<DynamicRecordKanbanPage> {
       await _load();
       if (mounted) {
         setState(
-          () => _error = 'The card could not be moved. The board was refreshed.',
+          () =>
+              _error = 'The card could not be moved. The board was refreshed.',
         );
       }
     } finally {
@@ -206,9 +210,7 @@ class _DynamicRecordKanbanPageState extends State<DynamicRecordKanbanPage> {
       return Center(child: Text(_error!, key: const Key('kanban-unavailable')));
     }
     if (field == null) return const SizedBox.shrink();
-    final canMove = _canUpdate &&
-        !field.readOnly &&
-        field.calculation == null;
+    final canMove = _canUpdate && !field.readOnly && field.calculation == null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -270,7 +272,9 @@ class _DynamicRecordKanbanPageState extends State<DynamicRecordKanbanPage> {
                                 child: Text(
                                   _label(field, value),
                                   key: ValueKey('kanban-heading-$value'),
-                                  style: Theme.of(context).textTheme.titleMedium,
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.titleMedium,
                                 ),
                               ),
                               Expanded(
@@ -321,11 +325,16 @@ class _DynamicRecordKanbanPageState extends State<DynamicRecordKanbanPage> {
             : Text(record.recordId),
       ),
     );
-    return canMove && !_saving ? LongPressDraggable<LocalExtensionRecord>(
-      data: record,
-      feedback: Material(elevation: 6, child: card),
-      childWhenDragging: Opacity(opacity: 0.35, child: card),
-      child: card,
-    ) : card;
+    return canMove && !_saving
+        ? LongPressDraggable<LocalExtensionRecord>(
+            data: record,
+            feedback: SizedBox(
+              width: 260,
+              child: Material(elevation: 6, child: card),
+            ),
+            childWhenDragging: Opacity(opacity: 0.35, child: card),
+            child: card,
+          )
+        : card;
   }
 }

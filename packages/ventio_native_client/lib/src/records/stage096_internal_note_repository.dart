@@ -55,15 +55,12 @@ abstract interface class Stage096InternalNoteAuthorizationPort {
 /// adapter must approve every read, export, edit, delete and audit lookup.
 class Stage096InternalNoteRepository {
   Stage096InternalNoteRepository({
-    required LocalStoreTransactionBoundary transactions,
-    required Stage096InternalNoteAuthorizationPort authorization,
-    Stage097LocalMentionDelivery? mentionDelivery,
+    required this._transactions,
+    required this._authorization,
+    this._mentionDelivery,
     DateTime Function()? clock,
     String Function()? idGenerator,
-  }) : _transactions = transactions,
-       _authorization = authorization,
-       _mentionDelivery = mentionDelivery,
-       _clock = clock ?? DateTime.now,
+  }) : _clock = clock ?? DateTime.now,
        _idGenerator = idGenerator ?? _newId;
 
   static const int maxBodyUtf8Bytes = 12000;
@@ -75,9 +72,10 @@ class Stage096InternalNoteRepository {
 
   static String _newId() {
     final random = Random.secure();
-    return List<int>.generate(16, (_) => random.nextInt(256))
-        .map((value) => value.toRadixString(16).padLeft(2, '0'))
-        .join();
+    return List<int>.generate(
+      16,
+      (_) => random.nextInt(256),
+    ).map((value) => value.toRadixString(16).padLeft(2, '0')).join();
   }
 
   static Future<void> createSchema(DatabaseExecutor executor) async {
@@ -157,7 +155,13 @@ class Stage096InternalNoteRepository {
         'updated_at_utc': now,
         'deleted_at_utc': null,
       });
-      final eventId = await _appendAudit(transaction, noteId, actorId, 'CREATED', now);
+      final eventId = await _appendAudit(
+        transaction,
+        noteId,
+        actorId,
+        'CREATED',
+        now,
+      );
       await _mentionDelivery?.processEventWithin(
         transaction,
         workspaceId: target.workspaceId,
@@ -281,7 +285,13 @@ class Stage096InternalNoteRepository {
       );
       if (changed != 1) throw _unavailable();
       if (row['body'] != safeBody || _mentionDelivery != null) {
-        final eventId = await _appendAudit(transaction, noteId, actorId, 'EDITED', now);
+        final eventId = await _appendAudit(
+          transaction,
+          noteId,
+          actorId,
+          'EDITED',
+          now,
+        );
         await _mentionDelivery?.processEventWithin(
           transaction,
           workspaceId: target.workspaceId,
@@ -354,7 +364,12 @@ class Stage096InternalNoteRepository {
     return _transactions.runReadTransaction((transaction) async {
       _checkSession(pinnedSession);
       final actorId = await _requireActor(transaction, target, 'note.audit');
-      final row = await _findRow(transaction, target, noteId, includeDeleted: true);
+      final row = await _findRow(
+        transaction,
+        target,
+        noteId,
+        includeDeleted: true,
+      );
       if (row == null) throw _unavailable();
       await _requireNoteVisibility(
         transaction,
@@ -370,13 +385,17 @@ class Stage096InternalNoteRepository {
         orderBy: 'occurred_at_utc ASC, event_id ASC',
         limit: 1000,
       );
-      final result = rows.map((row) => LocalInternalNoteAuditEntry(
-        eventId: row['event_id']! as String,
-        noteId: row['note_id']! as String,
-        actorUserId: row['actor_user_id']! as String,
-        action: row['action']! as String,
-        occurredAtUtc: DateTime.parse(row['occurred_at_utc']! as String),
-      )).toList(growable: false);
+      final result = rows
+          .map(
+            (row) => LocalInternalNoteAuditEntry(
+              eventId: row['event_id']! as String,
+              noteId: row['note_id']! as String,
+              actorUserId: row['actor_user_id']! as String,
+              action: row['action']! as String,
+              occurredAtUtc: DateTime.parse(row['occurred_at_utc']! as String),
+            ),
+          )
+          .toList(growable: false);
       _checkSession(pinnedSession);
       return result;
     });
@@ -408,7 +427,9 @@ class Stage096InternalNoteRepository {
     final session = _authorization.authenticatedSessionIdentity;
     if (session == null) throw _unavailable();
     final actorId = await _authorization.requireRecordAccess(
-      executor, target, operation: operation,
+      executor,
+      target,
+      operation: operation,
     );
     _checkSession(session);
     if (actorId.isEmpty || actorId != actorId.trim() || actorId.length > 256) {
@@ -464,15 +485,16 @@ class Stage096InternalNoteRepository {
 
   String _now() => _clock().toUtc().toIso8601String();
 
-  static Map<String, Object?> _targetValues(LocalRecordCommentTarget target) => {
-    'workspace_id': target.workspaceId,
-    'module_id': target.moduleId,
-    'doctype_name': target.docTypeName,
-    'record_id': target.recordId,
-    'organization_id': target.scope.organizationId,
-    'company_id': target.scope.companyId,
-    'branch_id': target.scope.branchId,
-  };
+  static Map<String, Object?> _targetValues(LocalRecordCommentTarget target) =>
+      {
+        'workspace_id': target.workspaceId,
+        'module_id': target.moduleId,
+        'doctype_name': target.docTypeName,
+        'record_id': target.recordId,
+        'organization_id': target.scope.organizationId,
+        'company_id': target.scope.companyId,
+        'branch_id': target.scope.branchId,
+      };
 
   static LocalInternalNote _noteFromRow(Map<String, Object?> row) {
     final scopeId = row['visibility_scope_id']! as String;
@@ -498,7 +520,9 @@ class Stage096InternalNoteRepository {
       body: row['body']! as String,
       createdAtUtc: DateTime.parse(row['created_at_utc']! as String),
       updatedAtUtc: DateTime.parse(row['updated_at_utc']! as String),
-      deletedAtUtc: rawDeleted == null ? null : DateTime.parse(rawDeleted as String),
+      deletedAtUtc: rawDeleted == null
+          ? null
+          : DateTime.parse(rawDeleted as String),
     );
   }
 
@@ -510,16 +534,21 @@ class Stage096InternalNoteRepository {
 
   static String _sanitizePlainText(String input) {
     final normalized = input.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
-    final cleaned = String.fromCharCodes(normalized.runes.where((rune) =>
-      rune == 0x09 || rune == 0x0a ||
-      (rune >= 0x20 && !(rune >= 0x7f && rune <= 0x9f)),
-    )).trim();
+    final cleaned = String.fromCharCodes(
+      normalized.runes.where(
+        (rune) =>
+            rune == 0x09 ||
+            rune == 0x0a ||
+            (rune >= 0x20 && !(rune >= 0x7f && rune <= 0x9f)),
+      ),
+    ).trim();
     if (cleaned.isEmpty || utf8.encode(cleaned).length > maxBodyUtf8Bytes) {
       throw ArgumentError('Internal note is empty or exceeds the size limit.');
     }
     return cleaned;
   }
 
-  static StateError _unavailable() =>
-      StateError('The internal note is unavailable or the operation is denied.');
+  static StateError _unavailable() => StateError(
+    'The internal note is unavailable or the operation is denied.',
+  );
 }

@@ -23,7 +23,8 @@ class AutomaticActionGraphIdentity {
       id: requireString(json, 'id'),
       version: requireInt(json, 'version', min: 1),
     );
-    if (!_automationIdentifier.hasMatch(identity.id) || identity.version > 999999) {
+    if (!_automationIdentifier.hasMatch(identity.id) ||
+        identity.version > 999999) {
       _invalidAutomaticAction('Approved graph identity is invalid.');
     }
     return identity;
@@ -33,7 +34,9 @@ class AutomaticActionGraphIdentity {
 
   @override
   bool operator ==(Object other) =>
-      other is AutomaticActionGraphIdentity && other.id == id && other.version == version;
+      other is AutomaticActionGraphIdentity &&
+      other.id == id &&
+      other.version == version;
 
   @override
   int get hashCode => Object.hash(id, version);
@@ -55,7 +58,11 @@ class AutomaticActionRetryPolicy {
 
   factory AutomaticActionRetryPolicy.fromJson(Object? value) {
     final json = requireMap(value, 'retry');
-    _rejectActionKeys(json, const {'maxAttempts', 'initialDelaySeconds', 'maxDelaySeconds'});
+    _rejectActionKeys(json, const {
+      'maxAttempts',
+      'initialDelaySeconds',
+      'maxDelaySeconds',
+    });
     final result = AutomaticActionRetryPolicy(
       maxAttempts: requireInt(json, 'maxAttempts', min: 1),
       initialDelaySeconds: requireInt(json, 'initialDelaySeconds', min: 1),
@@ -71,17 +78,19 @@ class AutomaticActionRetryPolicy {
       _invalidAutomaticAction('Retry attempt number is outside this policy.');
     }
     var seconds = initialDelaySeconds;
-    for (var retry = 2; retry < attemptNumber && seconds < maxDelaySeconds; retry++) {
+    for (var retry = 2;
+        retry < attemptNumber && seconds < maxDelaySeconds;
+        retry++) {
       seconds = (seconds * 2).clamp(0, maxDelaySeconds).toInt();
     }
     return Duration(seconds: seconds);
   }
 
   Map<String, dynamic> toJson() => {
-    'maxAttempts': maxAttempts,
-    'initialDelaySeconds': initialDelaySeconds,
-    'maxDelaySeconds': maxDelaySeconds,
-  };
+        'maxAttempts': maxAttempts,
+        'initialDelaySeconds': initialDelaySeconds,
+        'maxDelaySeconds': maxDelaySeconds,
+      };
 }
 
 /// Declarative binding from a local S073 event phase to one approved S072
@@ -112,7 +121,14 @@ class AutomaticActionDefinition {
 
   factory AutomaticActionDefinition.fromJson(Map<String, dynamic> json) {
     _rejectActionKeys(json, const {
-      'id', 'version', 'triggerId', 'graph', 'event', 'executionIdentity', 'enabled', 'retry',
+      'id',
+      'version',
+      'triggerId',
+      'graph',
+      'event',
+      'executionIdentity',
+      'enabled',
+      'retry',
     });
     final event = requireMap(json['event'], 'event');
     _rejectActionKeys(event, const {'kind', 'phase'});
@@ -123,32 +139,41 @@ class AutomaticActionDefinition {
       version: requireInt(json, 'version', min: 1),
       triggerId: requireString(json, 'triggerId'),
       graph: AutomaticActionGraphIdentity.fromJson(json['graph']),
-      eventKind: eventKind ?? _invalidAutomaticAction('Event kind is not catalogued.'),
+      eventKind:
+          eventKind ?? _invalidAutomaticAction('Event kind is not catalogued.'),
       phase: phase ?? _invalidAutomaticAction('Event phase is not catalogued.'),
-      executionIdentity: AutomaticActionExecutionIdentity.parse(json['executionIdentity']),
+      executionIdentity: AutomaticActionExecutionIdentity.parse(
+        json['executionIdentity'],
+      ),
       enabled: requireBool(json, 'enabled'),
       retryPolicy: AutomaticActionRetryPolicy.fromJson(json['retry']),
     );
     if (!_automationIdentifier.hasMatch(definition.id) ||
         !_automationIdentifier.hasMatch(definition.triggerId) ||
-        definition.version > 999999 || !isLocalLifecycleEventCatalogued(definition.eventKind) ||
-        !localLifecycleEventCatalog.any((entry) =>
-            entry.kind == definition.eventKind && entry.supports(definition.phase))) {
-      _invalidAutomaticAction('Automation binding identity or event is invalid.');
+        definition.version > 999999 ||
+        !isLocalLifecycleEventCatalogued(definition.eventKind) ||
+        !localLifecycleEventCatalog.any(
+          (entry) =>
+              entry.kind == definition.eventKind &&
+              entry.supports(definition.phase),
+        )) {
+      _invalidAutomaticAction(
+        'Automation binding identity or event is invalid.',
+      );
     }
     return definition;
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'version': version,
-    'triggerId': triggerId,
-    'graph': graph.toJson(),
-    'event': {'kind': eventKind.wireName, 'phase': phase.wireName},
-    'executionIdentity': executionIdentity.wireName,
-    'enabled': enabled,
-    'retry': retryPolicy.toJson(),
-  };
+        'id': id,
+        'version': version,
+        'triggerId': triggerId,
+        'graph': graph.toJson(),
+        'event': {'kind': eventKind.wireName, 'phase': phase.wireName},
+        'executionIdentity': executionIdentity.wireName,
+        'enabled': enabled,
+        'retry': retryPolicy.toJson(),
+      };
 }
 
 enum AutomaticActionExecutionIdentity {
@@ -157,10 +182,14 @@ enum AutomaticActionExecutionIdentity {
   const AutomaticActionExecutionIdentity(this.wireName);
   final String wireName;
 
-  static AutomaticActionExecutionIdentity parse(Object? value) => switch (value) {
-    'eventActor' => AutomaticActionExecutionIdentity.eventActor,
-    _ => throw const ContractError('INVALID_AUTOMATIC_ACTION', 'Execution identity is not supported.'),
-  };
+  static AutomaticActionExecutionIdentity parse(Object? value) =>
+      switch (value) {
+        'eventActor' => AutomaticActionExecutionIdentity.eventActor,
+        _ => throw const ContractError(
+            'INVALID_AUTOMATIC_ACTION',
+            'Execution identity is not supported.',
+          ),
+      };
 }
 
 class ValidatedAutomaticAction {
@@ -197,21 +226,32 @@ class AutomaticActionValidator {
   }) {
     if (!_automationIdentifier.hasMatch(definition.id) ||
         !_automationIdentifier.hasMatch(definition.triggerId) ||
-        definition.version < 1 || definition.version > 999999 ||
+        definition.version < 1 ||
+        definition.version > 999999 ||
         !_automationIdentifier.hasMatch(definition.graph.id) ||
-        definition.graph.version < 1 || definition.graph.version > 999999 ||
+        definition.graph.version < 1 ||
+        definition.graph.version > 999999 ||
         !isLocalLifecycleEventCatalogued(definition.eventKind) ||
-        !localLifecycleEventCatalog.any((entry) =>
-            entry.kind == definition.eventKind && entry.supports(definition.phase))) {
-      _invalidAutomaticAction('Automation binding identity or event is invalid.');
+        !localLifecycleEventCatalog.any(
+          (entry) =>
+              entry.kind == definition.eventKind &&
+              entry.supports(definition.phase),
+        )) {
+      _invalidAutomaticAction(
+        'Automation binding identity or event is invalid.',
+      );
     }
     _validateRetryPolicy(definition.retryPolicy);
     if (definition.phase == LocalLifecycleEventPhase.beforeCommit &&
         definition.retryPolicy.maxAttempts != 1) {
-      _invalidAutomaticAction('beforeCommit actions cannot retry independently of their mutation transaction.');
+      _invalidAutomaticAction(
+        'beforeCommit actions cannot retry independently of their mutation transaction.',
+      );
     }
     if (definition.graph != approvedGraph) {
-      _invalidAutomaticAction('Binding does not reference the approved graph revision.');
+      _invalidAutomaticAction(
+        'Binding does not reference the approved graph revision.',
+      );
     }
     return ValidatedAutomaticAction._(definition);
   }
@@ -233,13 +273,13 @@ class AutomaticActionIdempotencyKey {
   final AutomaticActionGraphIdentity graph;
 
   Map<String, Object> toJson() => {
-    'logicalEventId': logicalEventId,
-    'triggerId': triggerId,
-    'automationId': automationId,
-    'automationVersion': automationVersion,
-    'graphId': graph.id,
-    'graphVersion': graph.version,
-  };
+        'logicalEventId': logicalEventId,
+        'triggerId': triggerId,
+        'automationId': automationId,
+        'automationVersion': automationVersion,
+        'graphId': graph.id,
+        'graphVersion': graph.version,
+      };
 
   @override
   bool operator ==(Object other) =>
@@ -252,12 +292,12 @@ class AutomaticActionIdempotencyKey {
 
   @override
   int get hashCode => Object.hash(
-    logicalEventId,
-    triggerId,
-    automationId,
-    automationVersion,
-    graph,
-  );
+        logicalEventId,
+        triggerId,
+        automationId,
+        automationVersion,
+        graph,
+      );
 }
 
 enum AutomaticActionFailureStatus {
@@ -292,16 +332,23 @@ class AutomaticActionFailure {
     required bool retryable,
   }) {
     final definition = action.definition;
-    if (!definition.enabled || attempt < 1 || attempt > definition.retryPolicy.maxAttempts ||
+    if (!definition.enabled ||
+        attempt < 1 ||
+        attempt > definition.retryPolicy.maxAttempts ||
         !_failureCode.hasMatch(code)) {
-      _invalidAutomaticAction('Failure record is invalid or exceeds the retry policy.');
+      _invalidAutomaticAction(
+        'Failure record is invalid or exceeds the retry policy.',
+      );
     }
     final key = action.keyFor(event: event, phase: phase);
-    if (key == null) _invalidAutomaticAction('Disabled automation cannot record an execution failure.');
+    if (key == null)
+      _invalidAutomaticAction(
+        'Disabled automation cannot record an execution failure.',
+      );
     final shouldRetry =
         definition.phase == LocalLifecycleEventPhase.afterCommit &&
-        retryable &&
-        attempt < definition.retryPolicy.maxAttempts;
+            retryable &&
+            attempt < definition.retryPolicy.maxAttempts;
     return AutomaticActionFailure._(
       key: key,
       attempt: attempt,
@@ -313,11 +360,11 @@ class AutomaticActionFailure {
   }
 
   Map<String, Object> toJson() => {
-    ...key.toJson(),
-    'attempt': attempt,
-    'code': code,
-    'status': status.wireName,
-  };
+        ...key.toJson(),
+        'attempt': attempt,
+        'code': code,
+        'status': status.wireName,
+      };
 }
 
 void _requireMatchingEvent(
@@ -326,13 +373,17 @@ void _requireMatchingEvent(
   LocalLifecycleEventPhase phase,
 ) {
   if (event.kind != definition.eventKind || phase != definition.phase) {
-    _invalidAutomaticAction('Event kind or phase does not match the automation binding.');
+    _invalidAutomaticAction(
+      'Event kind or phase does not match the automation binding.',
+    );
   }
 }
 
 void _rejectActionKeys(Map<String, dynamic> json, Set<String> allowed) {
   if (json.keys.any((key) => !allowed.contains(key))) {
-    _invalidAutomaticAction('Unknown automatic action properties are not supported.');
+    _invalidAutomaticAction(
+      'Unknown automatic action properties are not supported.',
+    );
   }
 }
 
@@ -340,11 +391,15 @@ Never _invalidAutomaticAction(String details) =>
     throw ContractError('INVALID_AUTOMATIC_ACTION', details);
 
 void _validateRetryPolicy(AutomaticActionRetryPolicy policy) {
-  if (policy.maxAttempts < 1 || policy.maxAttempts > maxAutomaticActionAttempts ||
+  if (policy.maxAttempts < 1 ||
+      policy.maxAttempts > maxAutomaticActionAttempts ||
       policy.initialDelaySeconds < 1 ||
       policy.initialDelaySeconds > maxAutomaticActionInitialDelaySeconds ||
-      policy.maxDelaySeconds < 1 || policy.maxDelaySeconds > maxAutomaticActionDelaySeconds ||
+      policy.maxDelaySeconds < 1 ||
+      policy.maxDelaySeconds > maxAutomaticActionDelaySeconds ||
       policy.initialDelaySeconds > policy.maxDelaySeconds) {
-    _invalidAutomaticAction('Retry limits are invalid or exceed their fixed bounds.');
+    _invalidAutomaticAction(
+      'Retry limits are invalid or exceed their fixed bounds.',
+    );
   }
 }

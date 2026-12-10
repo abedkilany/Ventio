@@ -2,7 +2,6 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
@@ -311,9 +310,7 @@ void main() {
 
       fixture.adapter.sourceAvailable = true;
       await expectLater(
-        fixture.executor.selectReference(
-          _request(expectedSourceRevision: 6),
-        ),
+        fixture.executor.selectReference(_request(expectedSourceRevision: 6)),
         throwsA(
           isA<LocalDataMappingException>().having(
             (error) => error.code,
@@ -325,9 +322,7 @@ void main() {
       expect(fixture.adapter.updateCalls, 0);
 
       await expectLater(
-        fixture.executor.selectReference(
-          _request(expectedTargetRevision: 2),
-        ),
+        fixture.executor.selectReference(_request(expectedTargetRevision: 2)),
         throwsA(
           isA<LocalDataMappingException>().having(
             (error) => error.code,

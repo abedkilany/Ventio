@@ -13,44 +13,44 @@ const _action = {
 };
 
 Map<String, dynamic> _layout() => {
-  'version': 1,
-  'root': {
-    'id': 'root',
-    'type': 'container',
-    'direction': 'row',
-    'children': [
-      {
-        'id': 'overview',
-        'type': 'section',
-        'title': 'Overview',
-        'direction': 'column',
+      'version': 1,
+      'root': {
+        'id': 'root',
+        'type': 'container',
+        'direction': 'row',
         'children': [
-          {'id': 'heading', 'type': 'text', 'value': 'Assets in review'},
           {
-            'id': 'asset-table',
-            'type': 'table',
-            'binding': {'moduleId': w2Module, 'docType': 'Asset'},
-            'columns': ['name', 'amount'],
+            'id': 'overview',
+            'type': 'section',
+            'title': 'Overview',
+            'direction': 'column',
+            'children': [
+              {'id': 'heading', 'type': 'text', 'value': 'Assets in review'},
+              {
+                'id': 'asset-table',
+                'type': 'table',
+                'binding': {'moduleId': w2Module, 'docType': 'Asset'},
+                'columns': ['name', 'amount'],
+              },
+            ],
           },
+          {
+            'id': 'total-amount',
+            'type': 'metric',
+            'binding': {'moduleId': w2Module, 'docType': 'Asset'},
+            'aggregation': 'sum',
+            'field': 'amount',
+          },
+          {
+            'id': 'asset-count',
+            'type': 'metric',
+            'binding': {'moduleId': w2Module, 'docType': 'Asset'},
+            'aggregation': 'count',
+          },
+          {'id': 'open-action', 'type': 'action', 'actionId': 'open-assets'},
         ],
       },
-      {
-        'id': 'total-amount',
-        'type': 'metric',
-        'binding': {'moduleId': w2Module, 'docType': 'Asset'},
-        'aggregation': 'sum',
-        'field': 'amount',
-      },
-      {
-        'id': 'asset-count',
-        'type': 'metric',
-        'binding': {'moduleId': w2Module, 'docType': 'Asset'},
-        'aggregation': 'count',
-      },
-      {'id': 'open-action', 'type': 'action', 'actionId': 'open-assets'},
-    ],
-  },
-};
+    };
 
 Map<String, dynamic> _bundle({Map<String, dynamic>? layout}) {
   final bundle = w2BundleJson();
@@ -68,10 +68,12 @@ Map<String, dynamic> _bundle({Map<String, dynamic>? layout}) {
       'Amount';
   if (layout != null) {
     ui['pageLayout'] = w2Copy(layout);
-    ui['actions'] = {'version': 1, 'items': [_action]};
-    (bundle['englishCatalog'] as Map<String, dynamic>)[
-      _action['labelKey']!
-    ] = 'Open assets';
+    ui['actions'] = {
+      'version': 1,
+      'items': [_action],
+    };
+    (bundle['englishCatalog'] as Map<String, dynamic>)[_action['labelKey']!] =
+        'Open assets';
   }
   return bundle;
 }
@@ -91,9 +93,7 @@ void main() {
       final first = ExtensionBundle.fromJson(_bundle(layout: _layout()));
       final second = ExtensionBundle.fromJson(first.toJson());
       expect(
-        canonicalJson(
-          (second.docTypeJson.single['ui'] as Map)['pageLayout'],
-        ),
+        canonicalJson((second.docTypeJson.single['ui'] as Map)['pageLayout']),
         canonicalJson(_layout()),
       );
       final layout = second.docTypes.single.pageLayout!;
@@ -105,14 +105,20 @@ void main() {
       ]);
       expect(layout.root.children[1].metricAggregation, 'sum');
       expect(layout.root.children[1].metricField, 'amount');
-      expect(layout.root.children.first.children.last.columns, ['name', 'amount']);
+      expect(layout.root.children.first.children.last.columns, [
+        'name',
+        'amount',
+      ]);
     },
   );
 
   test('S058-CONTRACT02 rejects unknown and executable components', () {
     final unknown = _bundle(layout: _layout());
     _children(unknown).add({'id': 'unsupported', 'type': 'plugin'});
-    expect(() => ExtensionBundle.fromJson(unknown), throwsA(isA<ContractError>()));
+    expect(
+      () => ExtensionBundle.fromJson(unknown),
+      throwsA(isA<ContractError>()),
+    );
 
     final executable = _bundle(layout: _layout());
     _children(executable).add({

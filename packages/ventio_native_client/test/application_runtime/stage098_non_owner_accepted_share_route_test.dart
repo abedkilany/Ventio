@@ -176,67 +176,82 @@ void main() {
     await temporary.delete(recursive: true);
   });
 
-  testWidgets(
-    'broad non-owner cannot inspect or manage accepted-record shares',
-    (tester) async {
-      try {
+  testWidgets('broad non-owner cannot inspect or manage accepted-record shares', (
+    tester,
+  ) async {
+    try {
       final ownerWorkspaceId = store.authenticatedLocalSession!.workspaceId;
       store.signOutLocalOwner();
       await tester.runAsync(() async {
-      expect(await store.internalAuthenticateLocalUser(
-        username: _memberUsername,
-        password: _memberPassword,
-      ), isNotNull);
+        expect(
+          await store.internalAuthenticateLocalUser(
+            username: _memberUsername,
+            password: _memberPassword,
+          ),
+          isNotNull,
+        );
 
-      await expectLater(
-        store.recordSharing.listActiveGrants(target),
-        throwsA(isA<ExtensionStoreException>()),
-        reason: 'Record read/update grants do not authorize share metadata listing.',
-      );
-      await expectLater(
-        store.listLocalUsers(),
-        throwsA(isA<ExtensionStoreException>()),
-        reason: 'The unavailable share panel must not enumerate workspace users.',
-      );
-      await expectLater(
-        store.listLocalRoles(),
-        throwsA(isA<ExtensionStoreException>()),
-        reason: 'The unavailable share panel must not enumerate workspace roles.',
-      );
-      await expectLater(
-        store.recordSharing.createGrant(
-          target: target,
-          recipientUserId: otherRecipientId,
-          access: LocalRecordShareAccess.read,
-        ),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_RECORD_PERMISSION_DENIED',
-        )),
-        reason: 'Broad record permissions do not authorize share creation.',
-      );
-      await expectLater(
-        store.recordSharing.revokeGrant(target: target, grantId: grantId),
-        throwsA(isA<ExtensionStoreException>().having((error) => error.code, 'code', 'LOCAL_RECORD_PERMISSION_DENIED')),
-        reason: 'A non-owner cannot revoke the owner\'s grant.',
-      );
-
+        await expectLater(
+          store.recordSharing.listActiveGrants(target),
+          throwsA(isA<ExtensionStoreException>()),
+          reason:
+              'Record read/update grants do not authorize share metadata listing.',
+        );
+        await expectLater(
+          store.listLocalUsers(),
+          throwsA(isA<ExtensionStoreException>()),
+          reason:
+              'The unavailable share panel must not enumerate workspace users.',
+        );
+        await expectLater(
+          store.listLocalRoles(),
+          throwsA(isA<ExtensionStoreException>()),
+          reason:
+              'The unavailable share panel must not enumerate workspace roles.',
+        );
+        await expectLater(
+          store.recordSharing.createGrant(
+            target: target,
+            recipientUserId: otherRecipientId,
+            access: LocalRecordShareAccess.read,
+          ),
+          throwsA(
+            isA<ExtensionStoreException>().having(
+              (error) => error.code,
+              'code',
+              'LOCAL_RECORD_PERMISSION_DENIED',
+            ),
+          ),
+          reason: 'Broad record permissions do not authorize share creation.',
+        );
+        await expectLater(
+          store.recordSharing.revokeGrant(target: target, grantId: grantId),
+          throwsA(
+            isA<ExtensionStoreException>().having(
+              (error) => error.code,
+              'code',
+              'LOCAL_RECORD_PERMISSION_DENIED',
+            ),
+          ),
+          reason: 'A non-owner cannot revoke the owner\'s grant.',
+        );
       });
       tester.view.physicalSize = const Size(1200, 1600);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       await tester.runAsync(() async {
-        await tester.pumpWidget(MaterialApp(
-          home: DynamicRecordDetailsPage(
-            store: store,
-            moduleId: _moduleId,
-            definition: definition,
-            scope: _scope,
-            record: staleAcceptedInput,
+        await tester.pumpWidget(
+          MaterialApp(
+            home: DynamicRecordDetailsPage(
+              store: store,
+              moduleId: _moduleId,
+              definition: definition,
+              scope: _scope,
+              record: staleAcceptedInput,
+            ),
           ),
-        ));
+        );
       });
       final deadline = Stopwatch()..start();
       while (find.byType(CircularProgressIndicator).evaluate().isNotEmpty &&
@@ -263,23 +278,23 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
       await tester.runAsync(() async {
-      store.signOutLocalOwner();
-      await store.authenticateLocalOwner(
-        username: _ownerUsername,
-        password: _ownerPassword,
-      );
-      expect(
-        (await store.recordSharing.listActiveGrants(target))
-            .map((grant) => grant.grantId),
-        [grantId],
-        reason: 'Denied member attempts leave the owner grant unchanged.',
-      );
-      expect(ownerWorkspaceId, target.workspaceId);
+        store.signOutLocalOwner();
+        await store.authenticateLocalOwner(
+          username: _ownerUsername,
+          password: _ownerPassword,
+        );
+        expect(
+          (await store.recordSharing.listActiveGrants(
+            target,
+          )).map((grant) => grant.grantId),
+          [grantId],
+          reason: 'Denied member attempts leave the owner grant unchanged.',
+        );
+        expect(ownerWorkspaceId, target.workspaceId);
       });
-      } finally {
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pump();
-      }
-    },
-  );
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    }
+  });
 }

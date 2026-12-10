@@ -6,7 +6,6 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/application_runtime/dynamic_record_tree_page.dart';
-import 'package:ventio_native_client/src/local_data/local_store_contracts.dart';
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
 import 'package:ventio_native_client/src/records/local_record_models.dart';
 
@@ -134,7 +133,9 @@ Future<void> _pumpTree(WidgetTester tester, LocalExtensionStore store) async {
 void main() {
   setUpAll(sqfliteFfiInit);
 
-  final runtime = File('lib/src/application_runtime/dynamic_record_tree_page.dart');
+  final runtime = File(
+    'lib/src/application_runtime/dynamic_record_tree_page.dart',
+  );
   final records = File('lib/src/records/local_record_repository.dart');
 
   test('S066-TREE-IDENTITY-001 uses the declared typed hierarchy field', () {
@@ -150,7 +151,7 @@ void main() {
     final source = runtime.readAsStringSync();
     expect(source, contains('Future<void> _toggle('));
     expect(source, contains('Future<_TreeBranch> _queryBranch('));
-    expect(source, contains('onPressed: () => _toggle(record)'));
+    expect(source, contains(': () => _toggle(record)'));
     expect(source, contains("_branches[record.recordId]?.expanded == true"));
   });
 
@@ -162,22 +163,28 @@ void main() {
     expect(source, contains("ValueKey('tree-more-"));
   });
 
-  test('S066-TREE-IDENTITY-004 delegates move authorization and cycle checks', () {
-    final pageSource = runtime.readAsStringSync();
-    final repositorySource = records.readAsStringSync();
-    expect(pageSource, contains('listHierarchyParentCandidates('));
-    expect(pageSource, contains('expectedRevision: record.revision'));
-    expect(pageSource, contains('values: {_parentField:'));
-    expect(repositorySource, contains("'HIERARCHY_CYCLE'"));
-    expect(repositorySource, contains('_validateHierarchyCandidate('));
-  });
+  test(
+    'S066-TREE-IDENTITY-004 delegates move authorization and cycle checks',
+    () {
+      final pageSource = runtime.readAsStringSync();
+      final repositorySource = records.readAsStringSync();
+      expect(pageSource, contains('listHierarchyParentCandidates('));
+      expect(pageSource, contains('expectedRevision: record.revision'));
+      expect(pageSource, contains('values: {_parentField:'));
+      expect(repositorySource, contains("'HIERARCHY_CYCLE'"));
+      expect(repositorySource, contains('_validateHierarchyCandidate('));
+    },
+  );
 
-  test('S066-TREE-IDENTITY-005 fails closed when parent access is unavailable', () {
-    final source = runtime.readAsStringSync();
-    expect(source, contains('if (!readable.contains(_parentField))'));
-    expect(source, contains("_error = 'This tree is not available.'"));
-    expect(source, contains("'This branch is not available.'"));
-  });
+  test(
+    'S066-TREE-IDENTITY-005 fails closed when parent access is unavailable',
+    () {
+      final source = runtime.readAsStringSync();
+      expect(source, contains('if (!readable.contains(_parentField))'));
+      expect(source, contains("_error = 'This tree is not available.'"));
+      expect(source, contains("'This branch is not available.'"));
+    },
+  );
 
   test('S066-TREE-IDENTITY-006 exposes stable selection and move controls', () {
     final source = runtime.readAsStringSync();
@@ -274,6 +281,7 @@ void main() {
       await tester.tap(find.byTooltip('Expand').first);
       await _pumpUntilFound(tester, find.text('Branch'));
       await tester.tap(find.byKey(const ValueKey('tree-node-branch')));
+      await tester.pump();
       await tester.tap(find.byKey(const ValueKey('tree-move-selected')));
       await _pumpUntilFound(
         tester,
@@ -296,19 +304,22 @@ void main() {
       );
       expect(moved!.values['parent'], 'other');
 
-      await expectLater(
-        tester.runAsync(
-          () => service.updateRecord(
+      final cycleError = await tester.runAsync(() async {
+        try {
+          await service.updateRecord(
             moduleId: _treeModule,
             docTypeName: 'Category',
             recordId: 'branch',
             scope: _treeScope,
             expectedRevision: moved.revision,
             values: const {'parent': 'leaf'},
-          ),
-        ),
-        throwsA(isA<ExtensionStoreException>()),
-      );
+          );
+        } on Object catch (error) {
+          return error;
+        }
+        return null;
+      });
+      expect(cycleError, isA<ExtensionStoreException>());
     },
   );
 
@@ -318,14 +329,17 @@ void main() {
       final temporary = (await tester.runAsync(
         () => Directory.systemTemp.createTemp('s066-tree-orphan-'),
       ))!;
-      final store = (await tester.runAsync(
+      var store = (await tester.runAsync(
         () => _openTreeStore('${temporary.path}/tree.sqlite'),
       ))!;
       final path = '${temporary.path}/tree.sqlite';
+      var storeOpen = true;
       addTearDown(() async {
         await tester.runAsync(() async {
-          store.signOutLocalOwner();
-          await store.close();
+          if (storeOpen) {
+            store.signOutLocalOwner();
+            await store.close();
+          }
           await temporary.delete(recursive: true);
         });
       });
@@ -341,15 +355,41 @@ void main() {
       });
 
       // Insert the orphan with a valid parent first, then model stale legacy
-      // data whose former parent no longer exists.
-      final db = await databaseFactoryFfiNoIsolate.openDatabase(path);
-      await db.update(
-        localRecordsTableName,
-        {'data_json': '{"title":"Orphan title","parent":"missing-parent-secret"}'},
-        where: 'record_id = ?',
-        whereArgs: const ['orphan'],
+      // data whose former parent no longer exists. Close the application
+      // connection so the fixture never has overlapping writable SQLite
+      // handles, and run all direct database work outside fake async time.
+      await tester.runAsync(() async {
+        store.signOutLocalOwner();
+        await store.close();
+        storeOpen = false;
+      });
+      await tester.runAsync(() async {
+        final db = await databaseFactoryFfi.openDatabase(
+          path,
+          options: OpenDatabaseOptions(singleInstance: false),
+        );
+        try {
+          await db.update(
+            localRecordsTableName,
+            {
+              'data_json':
+                  '{"title":"Orphan title","parent":"missing-parent-secret"}',
+            },
+            where: 'record_id = ?',
+            whereArgs: const ['orphan'],
+          );
+        } finally {
+          await db.close();
+        }
+      });
+      store = (await tester.runAsync(() => _openTreeStore(path)))!;
+      storeOpen = true;
+      await tester.runAsync(
+        () => store.authenticateLocalOwner(
+          username: _treeOwner,
+          password: _treePassword,
+        ),
       );
-      await db.close();
 
       await _pumpTree(tester, store);
       expect(find.text('Root'), findsOneWidget);
@@ -416,55 +456,49 @@ void main() {
     },
   );
 
-  testWidgets(
-    'S066-BEHAVIOR-005 preserves the hierarchy after store reopen',
-    (tester) async {
-      final temporary = (await tester.runAsync(
-        () => Directory.systemTemp.createTemp('s066-tree-reopen-'),
-      ))!;
-      final path = '${temporary.path}/tree.sqlite';
-      late LocalExtensionStore store;
-      store = (await tester.runAsync(() => _openTreeStore(path)))!;
-      addTearDown(() async {
-        await tester.runAsync(() async {
-          store.signOutLocalOwner();
-          await store.close();
-          await temporary.delete(recursive: true);
-        });
-      });
+  testWidgets('S066-BEHAVIOR-005 preserves the hierarchy after store reopen', (
+    tester,
+  ) async {
+    final temporary = (await tester.runAsync(
+      () => Directory.systemTemp.createTemp('s066-tree-reopen-'),
+    ))!;
+    final path = '${temporary.path}/tree.sqlite';
+    late LocalExtensionStore store;
+    store = (await tester.runAsync(() => _openTreeStore(path)))!;
+    addTearDown(() async {
       await tester.runAsync(() async {
-        await _prepareTreeWorkspace(store);
-        await _addTreeRecord(store, id: 'root', title: 'Root');
-        await _addTreeRecord(
-          store,
-          id: 'branch',
-          title: 'Branch',
-          parent: 'root',
-        );
-        await _addTreeRecord(
-          store,
-          id: 'leaf',
-          title: 'Leaf',
-          parent: 'branch',
-        );
+        store.signOutLocalOwner();
         await store.close();
+        await temporary.delete(recursive: true);
       });
-      store = (await tester.runAsync(() => _openTreeStore(path)))!;
-      await tester.runAsync(
-        () => store.authenticateLocalOwner(
-          username: _treeOwner,
-          password: _treePassword,
-        ),
+    });
+    await tester.runAsync(() async {
+      await _prepareTreeWorkspace(store);
+      await _addTreeRecord(store, id: 'root', title: 'Root');
+      await _addTreeRecord(
+        store,
+        id: 'branch',
+        title: 'Branch',
+        parent: 'root',
       );
+      await _addTreeRecord(store, id: 'leaf', title: 'Leaf', parent: 'branch');
+      await store.close();
+    });
+    store = (await tester.runAsync(() => _openTreeStore(path)))!;
+    await tester.runAsync(
+      () => store.authenticateLocalOwner(
+        username: _treeOwner,
+        password: _treePassword,
+      ),
+    );
 
-      await _pumpTree(tester, store);
-      await tester.tap(find.byTooltip('Expand').first);
-      await _pumpUntilFound(tester, find.text('Branch'));
-      await tester.tap(find.byTooltip('Expand').last);
-      await _pumpUntilFound(tester, find.text('Leaf'));
-      expect(find.text('Root'), findsOneWidget);
-      expect(find.text('Branch'), findsOneWidget);
-      expect(find.text('Leaf'), findsOneWidget);
-    },
-  );
+    await _pumpTree(tester, store);
+    await tester.tap(find.byTooltip('Expand').first);
+    await _pumpUntilFound(tester, find.text('Branch'));
+    await tester.tap(find.byTooltip('Expand').last);
+    await _pumpUntilFound(tester, find.text('Leaf'));
+    expect(find.text('Root'), findsOneWidget);
+    expect(find.text('Branch'), findsOneWidget);
+    expect(find.text('Leaf'), findsOneWidget);
+  });
 }

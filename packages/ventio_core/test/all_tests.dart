@@ -2107,11 +2107,16 @@ void main() {
           tableReadPermission: 'extension.com_example_assets.asset.items_read',
         ),
       )
-      ..add(numericField('legacyTotal', calculation: {
-        'type': 'sum',
-        'rowsField': 'items',
-        'valueField': 'amount',
-      }))
+      ..add(
+        numericField(
+          'legacyTotal',
+          calculation: {
+            'type': 'sum',
+            'rowsField': 'items',
+            'valueField': 'amount',
+          },
+        ),
+      )
       ..add(
         numericField(
           'expressionFromLegacyTotal',
@@ -2310,9 +2315,9 @@ void main() {
     );
 
     final detailSource = changed(source);
-    final detailCatalog = detailSource['englishCatalog'] as Map<String, dynamic>;
-    const detailLabelKey =
-        'extension.com_example_assets.report.asset_detail';
+    final detailCatalog =
+        detailSource['englishCatalog'] as Map<String, dynamic>;
+    const detailLabelKey = 'extension.com_example_assets.report.asset_detail';
     detailCatalog[detailLabelKey] = 'Asset details';
     detailSource['reports'] = [
       {
@@ -2348,7 +2353,8 @@ void main() {
     );
     final invalidDetailAggregate = changed(detailSource);
     (((invalidDetailAggregate['reports'] as List).single
-        as Map<String, dynamic>)['aggregates'] as List).add({
+            as Map<String, dynamic>)['aggregates'] as List)
+        .add({
       'id': 'count',
       'operation': 'count',
       'label': 'Count',

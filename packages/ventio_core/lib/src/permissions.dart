@@ -62,12 +62,13 @@ class Principal {
   bool hasScope(String companyId, String branchId) =>
       scopeGrants.any((scope) => scope.matches(companyId, branchId));
 
-  bool withinScope(
-          {required String tenantId,
-          required String companyId,
-          required String branchId,
-          required String actorId,
-          required String deviceId}) =>
+  bool withinScope({
+    required String tenantId,
+    required String companyId,
+    required String branchId,
+    required String actorId,
+    required String deviceId,
+  }) =>
       tenantId == this.tenantId &&
       actorId == this.actorId &&
       deviceId == this.deviceId &&

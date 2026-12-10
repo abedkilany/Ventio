@@ -8,8 +8,7 @@ import '../local_data/local_store_contracts.dart';
 import '../records/local_record_field_permissions_repository.dart';
 
 /// SQLite table to create in the store's next schema migration.
-const stage091PrintTemplateStatesTableName =
-    'local_print_template_states';
+const stage091PrintTemplateStatesTableName = 'local_print_template_states';
 
 /// Loads the current installed package and active schema using the supplied
 /// transaction. Implementations must not retain [executor].
@@ -45,8 +44,9 @@ class Stage091PrintTemplateState {
         instances.map((instance) => instance.format.id).toSet().length !=
             instances.length ||
         (defaultInstanceId != null &&
-            !instances.any((instance) =>
-                instance.format.id == defaultInstanceId))) {
+            !instances.any(
+              (instance) => instance.format.id == defaultInstanceId,
+            ))) {
       throw const ContractError(
         'INVALID_PRINT_TEMPLATE_STATE',
         'The saved template instances or default are incompatible.',
@@ -71,7 +71,9 @@ class Stage091PrintTemplateState {
     required PrintTemplateCatalog catalog,
     required List<DocTypeDefinition> currentDocTypes,
   }) {
-    if (json.keys.any((key) => !{'instances', 'defaultInstanceId'}.contains(key))) {
+    if (json.keys.any(
+      (key) => !{'instances', 'defaultInstanceId'}.contains(key),
+    )) {
       throw const ContractError(
         'INVALID_PRINT_TEMPLATE_STATE',
         'The saved template state contains unsupported properties.',
@@ -148,8 +150,9 @@ class Stage091PrintTemplateState {
         instances: instances
             .where((instance) => instance.format.id != instanceId)
             .toList(growable: false),
-        defaultInstanceId:
-            defaultInstanceId == instanceId ? null : defaultInstanceId,
+        defaultInstanceId: defaultInstanceId == instanceId
+            ? null
+            : defaultInstanceId,
       );
 }
 
@@ -171,16 +174,12 @@ class Stage091PrintTemplateStateRepository {
       ''');
 
   const Stage091PrintTemplateStateRepository({
-    required LocalStoreTransactionBoundary transactions,
-    required LocalOperationAuthorizationPort identity,
-    required LocalRecordFieldTransactionPermissionPort fieldPermissions,
-    required Stage091PrintTemplateContextPort context,
-    required DateTime Function() clock,
-  }) : _transactions = transactions,
-       _identity = identity,
-       _fieldPermissions = fieldPermissions,
-       _context = context,
-       _clock = clock;
+    required this._transactions,
+    required this._identity,
+    required this._fieldPermissions,
+    required this._context,
+    required this._clock,
+  });
 
   final LocalStoreTransactionBoundary _transactions;
   final LocalOperationAuthorizationPort _identity;
@@ -351,7 +350,10 @@ class Stage091PrintTemplateStateRepository {
   }) async => {
     'moduleId': moduleId,
     'docType': docTypeName,
-    'state': (await read(moduleId: moduleId, docTypeName: docTypeName)).toJson(),
+    'state': (await read(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+    )).toJson(),
   };
 
   Future<Stage091PrintTemplateState> importState(
@@ -362,7 +364,8 @@ class Stage091PrintTemplateStateRepository {
     if (source.keys.any(
           (key) => !{'moduleId', 'docType', 'state'}.contains(key),
         ) ||
-        source['moduleId'] != moduleId || source['docType'] != docTypeName) {
+        source['moduleId'] != moduleId ||
+        source['docType'] != docTypeName) {
       throw const ContractError(
         'INCOMPATIBLE_PRINT_TEMPLATE_STATE',
         'The portable template state targets another module or DocType.',
@@ -411,10 +414,12 @@ class Stage091PrintTemplateStateRepository {
       moduleId: moduleId,
       docTypeName: docTypeName,
     );
-    if (!context.docTypes.any((type) =>
-            type.name == docTypeName && type.moduleId == moduleId) ||
-        context.catalog.templates.any((template) =>
-            template.moduleId != moduleId)) {
+    if (!context.docTypes.any(
+          (type) => type.name == docTypeName && type.moduleId == moduleId,
+        ) ||
+        context.catalog.templates.any(
+          (template) => template.moduleId != moduleId,
+        )) {
       throw const ContractError(
         'INCOMPATIBLE_PRINT_TEMPLATE_STATE',
         'The current template package or DocType is unavailable.',
@@ -499,11 +504,10 @@ class Stage091PrintTemplateStateRepository {
     );
   }
 
-  ExtensionStoreException _unavailable() =>
-      const ExtensionStoreException(
-        'PRINT_TEMPLATE_STATE_UNAVAILABLE',
-        'The saved print template state is unavailable under current policy.',
-      );
+  ExtensionStoreException _unavailable() => const ExtensionStoreException(
+    'PRINT_TEMPLATE_STATE_UNAVAILABLE',
+    'The saved print template state is unavailable under current policy.',
+  );
 
   Object _requireSession() =>
       _identity.authenticatedLocalSession ?? (throw _unavailable());

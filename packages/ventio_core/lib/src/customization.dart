@@ -27,16 +27,21 @@ class MetadataCustomization {
   }) {
     if (target.moduleId != moduleId ||
         compareSemver(target.version, moduleVersion) <= 0) {
-      throw const ContractError('INVALID_CUSTOMIZATION_REBASE',
-          'A rebase requires a newer release of the same module.');
+      throw const ContractError(
+        'INVALID_CUSTOMIZATION_REBASE',
+        'A rebase requires a newer release of the same module.',
+      );
     }
     final doc = target.docTypes.where((item) => item.name == docType).toList();
     if (doc.length != 1)
       throw const ContractError(
-          'INVALID_CUSTOMIZATION_REBASE', 'Target DocType is unavailable.');
-    final names = requireList(json, 'fields')
-        .map((raw) => requireString(requireMap(raw, 'field'), 'name'))
-        .toList();
+        'INVALID_CUSTOMIZATION_REBASE',
+        'Target DocType is unavailable.',
+      );
+    final names = requireList(
+      json,
+      'fields',
+    ).map((raw) => requireString(requireMap(raw, 'field'), 'name')).toList();
     final ui = <String, dynamic>{
       ...requireMap(json['ui'], 'ui'),
       'listColumns': [...doc.single.listColumns, ...names],
@@ -212,8 +217,10 @@ class MetadataCustomization {
     final catalog = requireMap(source['englishCatalog'], 'englishCatalog');
     void label(String key, String value) {
       if (catalog.containsKey(key) && catalog[key] != value) {
-        throw const ContractError('CUSTOMIZATION_LABEL_COLLISION',
-            'A customization cannot replace another metadata label.');
+        throw const ContractError(
+          'CUSTOMIZATION_LABEL_COLLISION',
+          'A customization cannot replace another metadata label.',
+        );
       }
       catalog[key] = value;
     }
@@ -311,9 +318,9 @@ class MetadataCustomization {
       }
       if (missing.isNotEmpty) {
         (sections.last['fields'] as List).addAll(
-          (ui['formFields'] as List)
-              .whereType<String>()
-              .where(missing.contains),
+          (ui['formFields'] as List).whereType<String>().where(
+                missing.contains,
+              ),
         );
       }
       ui['formSections'] = sections;

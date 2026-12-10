@@ -1,0 +1,32 @@
+Starting baseline SHA 7c0ae46eb256ed92738889d6476ea319f4c6d951
+Flutter 3.44.1 • channel [user-branch] • unknown source
+Framework • revision 924134a44c (7 months ago) • 2026-05-29 12:13:22 -0400
+Engine • hash 39b1f7043775b9578bbb26a1676e79c4e31c8b5e (revision c416acfeb8) (6 months ago) • 2026-05-27 20:19:31.000Z
+Tools • Dart 3.12.1 • DevTools 2.57.0
+Exact filter ^(S072-NATIVE-EXEC07 receipt identity is isolated per authenticated user|S075-NATIVE15 later field denial rolls back earlier automatic effects and records a terminal delivery failure)$
+Started 2026-12-10T08:35:02Z
+00:00 +0: loading /workspace/Ventio/packages/ventio_native_client/test/records/stage072_native_execution_test.dart
+00:00 +0: /workspace/Ventio/packages/ventio_native_client/test/records/stage072_native_execution_test.dart: (setUpAll)
+00:00 +0: /workspace/Ventio/packages/ventio_native_client/test/records/stage072_native_execution_test.dart: S072-NATIVE-EXEC07 receipt identity is isolated per authenticated user
+00:20 +0 -1: /workspace/Ventio/packages/ventio_native_client/test/records/stage072_native_execution_test.dart: S072-NATIVE-EXEC07 receipt identity is isolated per authenticated user
+00:20 +0 -1: /workspace/Ventio/packages/ventio_native_client/test/events/stage075_native_execution_safety_test.dart: S075-NATIVE15 later field denial rolls back earlier automatic effects and records a terminal delivery failure [E]
+  Expected: 'AUTOMATION_EXECUTION_REJECTED'
+    Actual: 'AUTOMATION_GRAPH_INVALID'
+     Which: is different.
+            Expected: ... UTOMATION_EXECUTION_ ...
+              Actual: ... UTOMATION_GRAPH_INVA ...
+                                    ^
+             Differ at offset 11
+  
+  package:matcher                                               expect
+  package:flutter_test/src/widget_tester.dart 473:18            expect
+  test/events/stage075_native_execution_safety_test.dart 631:9  main.<fn>
+  
+00:20 +0 -1: /workspace/Ventio/packages/ventio_native_client/test/records/stage072_native_execution_test.dart: S072-NATIVE-EXEC07 receipt identity is isolated per authenticated user
+00:24 +1 -1: /workspace/Ventio/packages/ventio_native_client/test/records/stage072_native_execution_test.dart: (tearDownAll)
+00:24 +1 -1: Some tests failed.
+
+Failing tests:
+  /workspace/Ventio/packages/ventio_native_client/test/events/stage075_native_execution_safety_test.dart: S075-NATIVE15 later field denial rolls back earlier automatic effects and records a terminal delivery failure
+Finished 2026-12-10T08:35:48Z
+Flutter test exit status 1

@@ -92,7 +92,8 @@ class AggregateJoinDefinition {
         !_aggregateName.hasMatch(fromTable) ||
         !_aggregateName.hasMatch(toTable) ||
         !_aggregateName.hasMatch(fromField) ||
-        (toField != aggregateRecordIdJoinKey && !_aggregateName.hasMatch(toField)) ||
+        (toField != aggregateRecordIdJoinKey &&
+            !_aggregateName.hasMatch(toField)) ||
         maxMatches < 1 ||
         maxMatches > 100) {
       _invalidAggregate('Aggregate join definition is invalid.');
@@ -134,8 +135,7 @@ class AggregateSchema {
     if (this.tables.isEmpty ||
         this.tables.map((table) => table.name).toSet().length !=
             this.tables.length ||
-        this.joins.map((join) => join.id).toSet().length !=
-            this.joins.length) {
+        this.joins.map((join) => join.id).toSet().length != this.joins.length) {
       _invalidAggregate('Aggregate schema table or join IDs are duplicated.');
     }
     for (final join in this.joins) {
@@ -153,7 +153,9 @@ class AggregateSchema {
                   from.type != to.type ||
                   from.decimalScale != to.decimalScale ||
                   from.type == AggregateFieldType.money)) {
-        _invalidAggregate('Aggregate join fields must exist and have matching non-money types.');
+        _invalidAggregate(
+          'Aggregate join fields must exist and have matching non-money types.',
+        );
       }
     }
   }
@@ -192,8 +194,10 @@ class AggregateInputRow {
 }
 
 class AggregateTableData {
-  AggregateTableData({required this.tableName, required Iterable<AggregateInputRow> rows})
-      : rows = List.unmodifiable(rows) {
+  AggregateTableData({
+    required this.tableName,
+    required Iterable<AggregateInputRow> rows,
+  }) : rows = List.unmodifiable(rows) {
     if (!_aggregateName.hasMatch(tableName) ||
         this.rows.map((row) => row.id).toSet().length != this.rows.length) {
       _invalidAggregate('Aggregate input table name or row IDs are invalid.');
@@ -324,7 +328,8 @@ class AggregateQueryPlan {
     Iterable<AggregateGroupKey> groupBy = const [],
     required Iterable<AggregateMeasure> measures,
     Map<String, String> analyticsGroupKeyIdsByField = const {},
-    Map<String, AggregateMeasureResultShape> analyticsMeasureShapesById = const {},
+    Map<String, AggregateMeasureResultShape> analyticsMeasureShapesById =
+        const {},
     Iterable<String> canonicalDateTimeFields = const [],
   })  : joinPath = List.unmodifiable(joinPath),
         filters = List.unmodifiable(filters),
@@ -345,29 +350,48 @@ class AggregateQueryPlan {
         this.measures.length > maxAggregatePlanItems ||
         this.measures.map((measure) => measure.id).toSet().length !=
             this.measures.length ||
-        this.groupBy.map((key) => key.id).toSet().length != this.groupBy.length) {
+        this.groupBy.map((key) => key.id).toSet().length !=
+            this.groupBy.length) {
       _invalidAggregate('Aggregate plan exceeds its structural bounds.');
     }
     final groupIds = this.groupBy.map((key) => key.id).toSet();
     if (this.analyticsGroupKeyIdsByField.keys.toSet().length !=
             this.analyticsGroupKeyIdsByField.length ||
-        this.analyticsGroupKeyIdsByField.values.any((id) => !groupIds.contains(id)) ||
+        this.analyticsGroupKeyIdsByField.values.any(
+              (id) => !groupIds.contains(id),
+            ) ||
         this.analyticsGroupKeyIdsByField.values.toSet().length !=
             this.analyticsGroupKeyIdsByField.length) {
-      _invalidAggregate('Analytics group keys do not match the aggregate plan.');
+      _invalidAggregate(
+        'Analytics group keys do not match the aggregate plan.',
+      );
     }
     final measureIds = this.measures.map((measure) => measure.id).toSet();
-    final measuresById = {for (final measure in this.measures) measure.id: measure};
-    if (this.analyticsMeasureShapesById.keys.any((id) => !measureIds.contains(id)) ||
-        this.analyticsMeasureShapesById.values.any((shape) =>
-          shape.scale < 0 || shape.scale > 9 ||
-          (shape.kind == AggregateMeasureResultKind.integer && shape.scale != 0))) {
-      _invalidAggregate('Analytics measure shapes do not match the aggregate plan.');
+    final measuresById = {
+      for (final measure in this.measures) measure.id: measure,
+    };
+    if (this.analyticsMeasureShapesById.keys.any(
+              (id) => !measureIds.contains(id),
+            ) ||
+        this.analyticsMeasureShapesById.values.any(
+              (shape) =>
+                  shape.scale < 0 ||
+                  shape.scale > 9 ||
+                  (shape.kind == AggregateMeasureResultKind.integer &&
+                      shape.scale != 0),
+            )) {
+      _invalidAggregate(
+        'Analytics measure shapes do not match the aggregate plan.',
+      );
     }
-    if (this.analyticsMeasureShapesById.entries.any((entry) =>
-        measuresById[entry.key]!.operation == AggregateOperation.count &&
-        entry.value.kind != AggregateMeasureResultKind.integer)) {
-      _invalidAggregate('Count measures must have an integer analytics result shape.');
+    if (this.analyticsMeasureShapesById.entries.any(
+          (entry) =>
+              measuresById[entry.key]!.operation == AggregateOperation.count &&
+              entry.value.kind != AggregateMeasureResultKind.integer,
+        )) {
+      _invalidAggregate(
+        'Count measures must have an integer analytics result shape.',
+      );
     }
     final referencedSourceFields = <String>{
       for (final filter in this.filters)
@@ -378,10 +402,13 @@ class AggregateQueryPlan {
         if (measure.field?.table == sourceTable) measure.field!.field,
     };
     if (this.canonicalDateTimeFields.any(
-      (field) => !_aggregateName.hasMatch(field) ||
-          !referencedSourceFields.contains(field),
-    )) {
-      _invalidAggregate('Datetime normalization fields do not match the source plan.');
+          (field) =>
+              !_aggregateName.hasMatch(field) ||
+              !referencedSourceFields.contains(field),
+        )) {
+      _invalidAggregate(
+        'Datetime normalization fields do not match the source plan.',
+      );
     }
   }
 
@@ -390,10 +417,12 @@ class AggregateQueryPlan {
   final List<AggregateFilter> filters;
   final List<AggregateGroupKey> groupBy;
   final List<AggregateMeasure> measures;
+
   /// Exact field-to-group-key IDs selected by validated installed analytics
   /// metadata; the result runtime forwards this mapping without regeneration.
   final Map<String, String> analyticsGroupKeyIdsByField;
   final Map<String, AggregateMeasureResultShape> analyticsMeasureShapesById;
+
   /// Trusted source-field names whose stored datetime text must be normalized
   /// to UTC before matching filters or forming aggregate groups.
   final Set<String> canonicalDateTimeFields;
@@ -405,9 +434,13 @@ class AggregateExecutionLimits {
     int maxGroups = maxAggregateOutputGroups,
   })  : maxRows = maxRows,
         maxGroups = maxGroups {
-    if (maxRows < 1 || maxRows > maxAggregateInputRows ||
-        maxGroups < 1 || maxGroups > maxAggregateOutputGroups) {
-      _aggregateLimit('Requested aggregate limits exceed the supported bounds.');
+    if (maxRows < 1 ||
+        maxRows > maxAggregateInputRows ||
+        maxGroups < 1 ||
+        maxGroups > maxAggregateOutputGroups) {
+      _aggregateLimit(
+        'Requested aggregate limits exceed the supported bounds.',
+      );
     }
   }
 
@@ -455,15 +488,19 @@ class AggregateQueryExecutor {
     final tableData = {for (final item in inputTables) item.tableName: item};
     if (tableData.length != inputTables.length ||
         tableData.keys.any((name) => !tables.containsKey(name))) {
-      _invalidAggregate('Aggregate input table set is duplicated or undeclared.');
+      _invalidAggregate(
+        'Aggregate input table set is duplicated or undeclared.',
+      );
     }
     _validatePlan(schema, plan, access);
 
     final accessible = <String, List<AggregateInputRow>>{};
     for (final tableName in _tablesUsed(schema, plan)) {
       final rows = tableData[tableName]?.rows;
-      if (rows == null) _invalidAggregate('Aggregate input is missing table $tableName.');
-      final allowed = rows.where((row) => access.allowsRow(tableName, row.id)).toList();
+      if (rows == null)
+        _invalidAggregate('Aggregate input is missing table $tableName.');
+      final allowed =
+          rows.where((row) => access.allowsRow(tableName, row.id)).toList();
       if (allowed.length > executionLimits.maxRows) {
         _aggregateLimit('Authorized source rows exceed the input row limit.');
       }
@@ -517,7 +554,8 @@ class AggregateQueryExecutor {
       joined = next;
     }
 
-    final filtered = joined.where((rows) => _matchesFilters(schema, plan, rows)).toList();
+    final filtered =
+        joined.where((rows) => _matchesFilters(schema, plan, rows)).toList();
     final buckets = <String, _AggregateBucket>{};
     for (final rowSet in filtered) {
       final groupValues = <String, Object?>{};
@@ -543,7 +581,9 @@ class AggregateQueryExecutor {
               : rowSet[measure.field!.table]!.values[measure.field!.field],
           measure.field == null
               ? null
-              : schema.table(measure.field!.table)!.field(measure.field!.field)!,
+              : schema
+                  .table(measure.field!.table)!
+                  .field(measure.field!.field)!,
         );
       }
       if (buckets.length > executionLimits.maxGroups) {
@@ -570,17 +610,30 @@ void _validatePlan(
   var current = plan.sourceTable;
   for (final joinId in plan.joinPath) {
     final join = schema.join(joinId);
-    if (join == null || join.fromTable != current || tables.contains(join.toTable)) {
-      _invalidAggregate('Aggregate join path is undeclared, disconnected, or cyclic.');
+    if (join == null ||
+        join.fromTable != current ||
+        tables.contains(join.toTable)) {
+      _invalidAggregate(
+        'Aggregate join path is undeclared, disconnected, or cyclic.',
+      );
     }
     tables.add(join.toTable);
     current = join.toTable;
-    _requireReadable(schema, access, AggregateFieldRef(table: join.fromTable, field: join.fromField));
+    _requireReadable(
+      schema,
+      access,
+      AggregateFieldRef(table: join.fromTable, field: join.fromField),
+    );
     if (join.toField != aggregateRecordIdJoinKey) {
-      _requireReadable(schema, access, AggregateFieldRef(table: join.toTable, field: join.toField));
+      _requireReadable(
+        schema,
+        access,
+        AggregateFieldRef(table: join.toTable, field: join.toField),
+      );
     }
   }
-  if (schema.table(plan.sourceTable) == null) _invalidAggregate('Aggregate source table is undeclared.');
+  if (schema.table(plan.sourceTable) == null)
+    _invalidAggregate('Aggregate source table is undeclared.');
   for (final filter in plan.filters) {
     _requirePlanTable(tables, filter.field);
     final field = _requireReadable(schema, access, filter.field);
@@ -594,10 +647,16 @@ void _validatePlan(
     }
   }
   for (final measure in plan.measures) {
-    if (!_aggregateName.hasMatch(measure.id)) _invalidAggregate('Aggregate measure ID is invalid.');
-    if (measure.operation == AggregateOperation.count && measure.field == null) {
-      if (measure.moneyPolicy != null || measure.averageScale != null || measure.roundingMode != null) {
-        _invalidAggregate('Count-all cannot declare numeric or currency policy.');
+    if (!_aggregateName.hasMatch(measure.id))
+      _invalidAggregate('Aggregate measure ID is invalid.');
+    if (measure.operation == AggregateOperation.count &&
+        measure.field == null) {
+      if (measure.moneyPolicy != null ||
+          measure.averageScale != null ||
+          measure.roundingMode != null) {
+        _invalidAggregate(
+          'Count-all cannot declare numeric or currency policy.',
+        );
       }
       continue;
     }
@@ -606,27 +665,49 @@ void _validatePlan(
     _requirePlanTable(tables, ref);
     final field = _requireReadable(schema, access, ref);
     if (measure.operation == AggregateOperation.count) {
-      if (measure.moneyPolicy != null || measure.averageScale != null || measure.roundingMode != null) {
-        _invalidAggregate('Count-field cannot declare numeric or currency policy.');
+      if (measure.moneyPolicy != null ||
+          measure.averageScale != null ||
+          measure.roundingMode != null) {
+        _invalidAggregate(
+          'Count-field cannot declare numeric or currency policy.',
+        );
       }
       continue;
     }
-    if (![AggregateFieldType.integer, AggregateFieldType.decimal, AggregateFieldType.money].contains(field.type)) {
-      _invalidAggregate('Numeric aggregate requires an integer, decimal, or money field.');
+    if (![
+      AggregateFieldType.integer,
+      AggregateFieldType.decimal,
+      AggregateFieldType.money,
+    ].contains(field.type)) {
+      _invalidAggregate(
+        'Numeric aggregate requires an integer, decimal, or money field.',
+      );
     }
     if (field.type == AggregateFieldType.money) {
-      if (measure.moneyPolicy == null || measure.averageScale != null || measure.roundingMode != null) {
-        _invalidAggregate('Money aggregates require only an explicit money policy.');
+      if (measure.moneyPolicy == null ||
+          measure.averageScale != null ||
+          measure.roundingMode != null) {
+        _invalidAggregate(
+          'Money aggregates require only an explicit money policy.',
+        );
       }
       _validateMoneyPolicy(measure.moneyPolicy!);
     } else {
-      if (measure.moneyPolicy != null) _invalidAggregate('Non-money aggregate cannot use a currency policy.');
+      if (measure.moneyPolicy != null)
+        _invalidAggregate('Non-money aggregate cannot use a currency policy.');
       if (measure.operation == AggregateOperation.average) {
-        if (measure.averageScale == null || measure.averageScale! < 0 || measure.averageScale! > 9 || measure.roundingMode == null) {
-          _invalidAggregate('Numeric average requires an output scale and explicit rounding.');
+        if (measure.averageScale == null ||
+            measure.averageScale! < 0 ||
+            measure.averageScale! > 9 ||
+            measure.roundingMode == null) {
+          _invalidAggregate(
+            'Numeric average requires an output scale and explicit rounding.',
+          );
         }
       } else if (measure.averageScale != null || measure.roundingMode != null) {
-        _invalidAggregate('Only average measures declare output scale or rounding.');
+        _invalidAggregate(
+          'Only average measures declare output scale or rounding.',
+        );
       }
     }
   }
@@ -644,7 +725,9 @@ void _validateMoneyPolicy(MoneyAggregatePolicy policy) {
   } else if (policy.targetCurrency == null ||
       policy.currencyCode != null ||
       policy.roundingMode == null) {
-    _invalidAggregate('Currency-conversion policy requires a target and rounding.');
+    _invalidAggregate(
+      'Currency-conversion policy requires a target and rounding.',
+    );
   }
 }
 
@@ -654,7 +737,8 @@ Set<String> _tablesUsed(AggregateSchema schema, AggregateQueryPlan plan) => {
     };
 
 void _requirePlanTable(Set<String> tables, AggregateFieldRef ref) {
-  if (!tables.contains(ref.table)) _invalidAggregate('Field reference is outside the declared join path.');
+  if (!tables.contains(ref.table))
+    _invalidAggregate('Field reference is outside the declared join path.');
 }
 
 AggregateFieldDefinition _requireReadable(
@@ -664,7 +748,9 @@ AggregateFieldDefinition _requireReadable(
 ) {
   final definition = schema.table(ref.table)?.field(ref.field);
   if (definition == null || !access.canRead(ref.table, ref.field)) {
-    _invalidAggregate('Aggregate plan references an unknown or non-readable field.');
+    _invalidAggregate(
+      'Aggregate plan references an unknown or non-readable field.',
+    );
   }
   return definition;
 }
@@ -673,19 +759,24 @@ Object? _readValue(AggregateFieldDefinition field, Object? value) {
   if (value == null) return null;
   switch (field.type) {
     case AggregateFieldType.text:
-      if (value is! String) _invalidAggregate('Text aggregate input has the wrong type.');
+      if (value is! String)
+        _invalidAggregate('Text aggregate input has the wrong type.');
       return value;
     case AggregateFieldType.boolean:
-      if (value is! bool) _invalidAggregate('Boolean aggregate input has the wrong type.');
+      if (value is! bool)
+        _invalidAggregate('Boolean aggregate input has the wrong type.');
       return value;
     case AggregateFieldType.integer:
-      if (value is! int && value is! BigInt) _invalidAggregate('Integer aggregate input has the wrong type.');
+      if (value is! int && value is! BigInt)
+        _invalidAggregate('Integer aggregate input has the wrong type.');
       return value is int ? BigInt.from(value) : value;
     case AggregateFieldType.decimal:
-      if (value is! num || !value.isFinite) _invalidAggregate('Decimal aggregate input has the wrong type.');
+      if (value is! num || !value.isFinite)
+        _invalidAggregate('Decimal aggregate input has the wrong type.');
       return ExactDecimal.toScaledInteger(value, field.decimalScale!);
     case AggregateFieldType.money:
-      if (value is! MoneyAmount) _invalidAggregate('Money aggregate input has the wrong type.');
+      if (value is! MoneyAmount)
+        _invalidAggregate('Money aggregate input has the wrong type.');
       return value;
   }
 }
@@ -711,12 +802,12 @@ Object? _readPlanValue(
       !plan.canonicalDateTimeFields.contains(ref.field)) {
     return _readValue(field, value);
   }
-  if (value is! String ||
-      !RegExp(r'(Z|[+-]\d\d:\d\d)$').hasMatch(value)) {
+  if (value is! String || !RegExp(r'(Z|[+-]\d\d:\d\d)$').hasMatch(value)) {
     _invalidAggregate('Datetime aggregate input is malformed.');
   }
   final parsed = DateTime.tryParse(value);
-  if (parsed == null) _invalidAggregate('Datetime aggregate input is malformed.');
+  if (parsed == null)
+    _invalidAggregate('Datetime aggregate input is malformed.');
   return parsed.toUtc().toIso8601String();
 }
 
@@ -732,21 +823,32 @@ bool _matchesFilters(
   Map<String, AggregateInputRow> rows,
 ) {
   for (final filter in plan.filters) {
-    final definition = schema.table(filter.field.table)!.field(filter.field.field)!;
+    final definition =
+        schema.table(filter.field.table)!.field(filter.field.field)!;
     final actual = _readPlanValue(
       plan,
       filter.field,
       definition,
       rows[filter.field.table]!.values[filter.field.field],
     );
-    final expected = _readPlanValue(plan, filter.field, definition, filter.equals);
+    final expected = _readPlanValue(
+      plan,
+      filter.field,
+      definition,
+      filter.equals,
+    );
     if (_canonicalValue(actual) != _canonicalValue(expected)) return false;
   }
   return true;
 }
 
-String _canonicalGroupKey(AggregateQueryPlan plan, Map<String, Object?> values) =>
-    plan.groupBy.map((key) => '${key.id}:${_canonicalValue(values[key.id])}').join('|');
+String _canonicalGroupKey(
+  AggregateQueryPlan plan,
+  Map<String, Object?> values,
+) =>
+    plan.groupBy
+        .map((key) => '${key.id}:${_canonicalValue(values[key.id])}')
+        .join('|');
 
 String _canonicalValue(Object? value) {
   if (value == null) return 'null';
@@ -761,8 +863,10 @@ String _canonicalValue(Object? value) {
 }
 
 class _AggregateBucket {
-  _AggregateBucket(Map<String, Object?> groups, Iterable<AggregateMeasure> measures)
-      : groups = Map.unmodifiable(groups),
+  _AggregateBucket(
+    Map<String, Object?> groups,
+    Iterable<AggregateMeasure> measures,
+  )   : groups = Map.unmodifiable(groups),
         states = {for (final measure in measures) measure.id: _MeasureState()};
 
   final Map<String, Object?> groups;
@@ -774,7 +878,8 @@ class _AggregateBucket {
     AggregateFieldDefinition? field,
   ) {
     final state = states[measure.id]!;
-    if (measure.operation == AggregateOperation.count && measure.field == null) {
+    if (measure.operation == AggregateOperation.count &&
+        measure.field == null) {
       state.count++;
       return;
     }
@@ -789,20 +894,35 @@ class _AggregateBucket {
       case AggregateFieldType.integer:
         final integer = value is int ? BigInt.from(value) : value as BigInt;
         state.integerTotal += integer;
-        state.integerValue = _selectExtreme(state.integerValue, integer, measure.operation);
+        state.integerValue = _selectExtreme(
+          state.integerValue,
+          integer,
+          measure.operation,
+        );
         break;
       case AggregateFieldType.decimal:
         final decimal = value as BigInt;
         state.decimalScale = field.decimalScale!;
         state.decimalTotal += decimal;
-        state.decimalValue = _selectExtreme(state.decimalValue, decimal, measure.operation);
+        state.decimalValue = _selectExtreme(
+          state.decimalValue,
+          decimal,
+          measure.operation,
+        );
         break;
       case AggregateFieldType.money:
-        final converted = _moneyValue(value as MoneyAmount, measure.moneyPolicy!);
+        final converted = _moneyValue(
+          value as MoneyAmount,
+          measure.moneyPolicy!,
+        );
         state.moneyCode = converted.currencyCode;
         state.moneyScale = converted.decimalScale;
         state.moneyTotal += converted.minorUnits;
-        state.moneyValue = _selectExtreme(state.moneyValue, converted.minorUnits, measure.operation);
+        state.moneyValue = _selectExtreme(
+          state.moneyValue,
+          converted.minorUnits,
+          measure.operation,
+        );
         break;
       case AggregateFieldType.text:
       case AggregateFieldType.boolean:
@@ -812,7 +932,8 @@ class _AggregateBucket {
 
   Map<String, Object?> finish(Iterable<AggregateMeasure> measures) => {
         ...groups,
-        for (final measure in measures) measure.id: states[measure.id]!.finish(measure),
+        for (final measure in measures)
+          measure.id: states[measure.id]!.finish(measure),
       };
 }
 
@@ -886,7 +1007,11 @@ class _MeasureState {
   }
 }
 
-BigInt _selectExtreme(BigInt? current, BigInt value, AggregateOperation operation) {
+BigInt _selectExtreme(
+  BigInt? current,
+  BigInt value,
+  AggregateOperation operation,
+) {
   if (current == null) return value;
   return switch (operation) {
     AggregateOperation.min => value < current ? value : current,
@@ -898,20 +1023,26 @@ BigInt _selectExtreme(BigInt? current, BigInt value, AggregateOperation operatio
 MoneyAmount _moneyValue(MoneyAmount value, MoneyAggregatePolicy policy) {
   if (policy.mode == MoneyAggregateMode.sameCurrency) {
     if (value.currencyCode != policy.currencyCode) {
-      _invalidAggregate('Mixed-currency aggregate requires explicit conversion.');
+      _invalidAggregate(
+        'Mixed-currency aggregate requires explicit conversion.',
+      );
     }
     return value;
   }
   final target = policy.targetCurrency!;
   if (value.currencyCode == target.code) {
     if (value.decimalScale != target.decimalScale) {
-      _invalidAggregate('Money scale differs from the configured target currency.');
+      _invalidAggregate(
+        'Money scale differs from the configured target currency.',
+      );
     }
     return value;
   }
   final rate = policy.rateSnapshots[value.currencyCode];
   if (rate == null) {
-    _invalidAggregate('A historical rate snapshot is missing for a source currency.');
+    _invalidAggregate(
+      'A historical rate snapshot is missing for a source currency.',
+    );
   }
   return CurrencyConversionResult.convert(
     amount: value,
@@ -928,7 +1059,8 @@ BigInt _roundedDivide(
 ) {
   var quotient = numerator ~/ denominator;
   final remainder = numerator.remainder(denominator);
-  if (remainder == BigInt.zero || mode == CurrencyRoundingMode.towardZero) return quotient;
+  if (remainder == BigInt.zero || mode == CurrencyRoundingMode.towardZero)
+    return quotient;
   final direction = numerator.isNegative ? -BigInt.one : BigInt.one;
   switch (mode) {
     case CurrencyRoundingMode.halfAwayFromZero:

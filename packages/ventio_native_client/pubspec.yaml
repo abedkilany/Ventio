@@ -30,6 +30,7 @@ dev_dependencies:
     sdk: flutter
   flutter_test:
     sdk: flutter
+  path_provider_platform_interface: 2.1.3
   postgres: ^3.5.20
   ventio_host:
     path: ../ventio_host

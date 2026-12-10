@@ -89,12 +89,7 @@ Map<String, dynamic> _reportBundleJson() {
       'labelKey': '$w2Label.report.detail',
       'filters': ['name'],
       'parameters': [
-        {
-          'id': 'asset_name',
-          'field': 'name',
-          'type': 'text',
-          'required': true,
-        },
+        {'id': 'asset_name', 'field': 'name', 'type': 'text', 'required': true},
       ],
       'reportType': 'detail',
       'detailFields': ['name', 'amount'],
@@ -120,7 +115,9 @@ Object? _rewriteTargetPackage(Object? value) {
   if (value is Map) {
     return <String, dynamic>{
       for (final entry in value.entries)
-        _rewriteTargetPackage(entry.key) as String: _rewriteTargetPackage(entry.value),
+        _rewriteTargetPackage(entry.key) as String: _rewriteTargetPackage(
+          entry.value,
+        ),
     };
   }
   if (value is List) return value.map(_rewriteTargetPackage).toList();
@@ -156,56 +153,54 @@ Map<String, dynamic> _externalRelationshipBundleJson() {
     'labelKey': '$w2Label.asset.linked_record',
   });
   (asset['ui'] as Map<String, dynamic>)['detailFields'] = ['name'];
-  (source['englishCatalog'] as Map<String, dynamic>)[
-        '$w2Label.asset.linked_record'
-      ] =
+  (source['englishCatalog']
+          as Map<String, dynamic>)['$w2Label.asset.linked_record'] =
       'Linked record';
   final digest = sha256
       .convert(utf8.encode('Asset.linked_record->TargetRecord'))
       .toString();
   final joinId = 'ref_${digest.substring(0, 32)}';
   final externalSummary = {
-      'schemaVersion': ReportDefinition.currentSchemaVersion,
-      'id': 'asset_external_summary',
-      'docType': 'Asset',
-      'label': 'Asset summary',
-      'labelKey': '$w2Label.report.count',
-      'filters': <String>[],
-      'relationshipFields': ['linked_record'],
-      'relationshipJoinPath': [joinId],
-      'relationshipJoins': [
-        {
-          'id': joinId,
-          'fromModuleId': w2Module,
-          'fromDocType': 'Asset',
-          'fromField': 'linked_record',
-          'toModuleId': _targetModule,
-          'toDocType': 'TargetRecord',
-          'toField': aggregateRecordIdJoinKey,
-        },
-      ],
-      'groupBy': null,
-      'sortBy': null,
-      'descending': false,
-      'aggregates': [
-        {
-          'id': 'count',
-          'operation': 'count',
-          'label': 'Count',
-          'labelKey': '$w2Label.report.count.value',
-        },
-      ],
-    };
+    'schemaVersion': ReportDefinition.currentSchemaVersion,
+    'id': 'asset_external_summary',
+    'docType': 'Asset',
+    'label': 'Asset summary',
+    'labelKey': '$w2Label.report.count',
+    'filters': <String>[],
+    'relationshipFields': ['linked_record'],
+    'relationshipJoinPath': [joinId],
+    'relationshipJoins': [
+      {
+        'id': joinId,
+        'fromModuleId': w2Module,
+        'fromDocType': 'Asset',
+        'fromField': 'linked_record',
+        'toModuleId': _targetModule,
+        'toDocType': 'TargetRecord',
+        'toField': aggregateRecordIdJoinKey,
+      },
+    ],
+    'groupBy': null,
+    'sortBy': null,
+    'descending': false,
+    'aggregates': [
+      {
+        'id': 'count',
+        'operation': 'count',
+        'label': 'Count',
+        'labelKey': '$w2Label.report.count.value',
+      },
+    ],
+  };
   source['reports'] = [
     externalSummary,
-    {
-      ...externalSummary,
+    jsonDecode(jsonEncode(externalSummary)) as Map<String, dynamic>..addAll({
       'id': 'asset_external_detail',
       'label': 'Asset detail',
       'reportType': 'detail',
       'detailFields': ['name'],
       'aggregates': <Object>[],
-    },
+    }),
   ];
   return source;
 }
@@ -213,107 +208,106 @@ Map<String, dynamic> _externalRelationshipBundleJson() {
 void main() {
   setUpAll(sqfliteFfiInit);
 
-  test('S085-RUNTIME-01 applies typed parameters and calculated columns through S083', () async {
-    final directory = await Directory.systemTemp.createTemp('s085-report-');
-    final store = await LocalExtensionStore.open(
-      factory: databaseFactoryFfi,
-      path: '${directory.path}/workspace.sqlite',
-      singleInstance: false,
-    );
-    addTearDown(() async {
-      await store.close();
-      await directory.delete(recursive: true);
-    });
-    await store.createLocalWorkspace(
-      workspaceName: 'S085 workspace',
-      ownerDisplayName: 'S085 owner',
-      username: 'owner',
-      password: 'S085-local-owner-password-44!',
-    );
-    await store.installBundle(ExtensionBundle.fromJson(_reportBundleJson()));
-    await store.activate(w2Module);
-    const scope = RecordScope(
-      organizationId: 'org-s085',
-      companyId: 'co-s085',
-      branchId: 'branch-s085',
-    );
-    final alpha = await store.createRecord(
-      moduleId: w2Module,
-      docTypeName: 'Asset',
-      scope: scope,
-      recordId: w2Id(811),
-      values: {'name': 'Alpha', 'amount': 1.50},
-    );
-    final beta = await store.createRecord(
-      moduleId: w2Module,
-      docTypeName: 'Asset',
-      scope: scope,
-      recordId: w2Id(812),
-      values: {'name': 'Beta', 'amount': 2.50},
-    );
-    final reports = LocalSampleReportService(store);
-
-    final summary = await reports.run(
-      moduleId: w2Module,
-      reportId: 'asset_summary',
-      scope: scope,
-      filters: {'asset_name': 'Beta'},
-    );
-    expect(summary.appliedFilters, {'name': 'Beta'});
-    expect(summary.rowCount, 1);
-    expect(summary.groups.single.key, 'Beta');
-    expect(summary.groups.single.aggregates, {
-      'count': 1,
-      'amount_total': '2.5',
-      'amount_per_asset': 2.5,
-    });
-
-    final details = await reports.run(
-      moduleId: w2Module,
-      reportId: 'asset_detail',
-      scope: scope,
-      filters: {'asset_name': 'Beta'},
-    );
-    expect(details.appliedFilters, {'name': 'Beta'});
-    expect(details.rowCount, 1);
-    expect(details.rows.single.recordId, beta.recordId);
-    expect(details.rows.single.values, {
-      'name': 'Beta',
-      'amount': 2.5,
-      'amount_twice': 6.25,
-    });
-    expect(alpha.recordId, isNot(beta.recordId));
-
-    await expectLater(
-      reports.run(
+  test(
+    'S085-RUNTIME-01 applies typed parameters and calculated columns through S083',
+    () async {
+      final directory = await Directory.systemTemp.createTemp('s085-report-');
+      final store = await LocalExtensionStore.open(
+        factory: databaseFactoryFfi,
+        path: '${directory.path}/workspace.sqlite',
+        singleInstance: false,
+      );
+      addTearDown(() async {
+        await store.close();
+        await directory.delete(recursive: true);
+      });
+      await store.createLocalWorkspace(
+        workspaceName: 'S085 workspace',
+        ownerDisplayName: 'S085 owner',
+        username: 'owner',
+        password: 'S085-local-owner-password-44!',
+      );
+      await store.installBundle(ExtensionBundle.fromJson(_reportBundleJson()));
+      await store.activate(w2Module);
+      const scope = RecordScope(
+        organizationId: 'org-s085',
+        companyId: 'co-s085',
+        branchId: 'branch-s085',
+      );
+      final alpha = await store.createRecord(
         moduleId: w2Module,
-        reportId: 'asset_detail',
+        docTypeName: 'Asset',
         scope: scope,
-      ),
-      throwsA(
-        isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_REPORT_UNAVAILABLE',
-        ),
-      ),
-    );
-    await expectLater(
-      reports.run(
+        recordId: w2Id(811),
+        values: {'name': 'Alpha', 'amount': 1.50},
+      );
+      final beta = await store.createRecord(
+        moduleId: w2Module,
+        docTypeName: 'Asset',
+        scope: scope,
+        recordId: w2Id(812),
+        values: {'name': 'Beta', 'amount': 2.50},
+      );
+      final reports = LocalSampleReportService(store);
+
+      final summary = await reports.run(
         moduleId: w2Module,
         reportId: 'asset_summary',
         scope: scope,
-        filters: {'name': 'Beta'},
-      ),
-      throwsA(
-        isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_REPORT_UNAVAILABLE',
+        filters: {'asset_name': 'Beta'},
+      );
+      expect(summary.appliedFilters, {'name': 'Beta'});
+      expect(summary.rowCount, 1);
+      expect(summary.groups.single.key, 'Beta');
+      expect(summary.groups.single.aggregates, {
+        'count': 1,
+        'amount_total': '2.5',
+        'amount_per_asset': 2.5,
+      });
+
+      final details = await reports.run(
+        moduleId: w2Module,
+        reportId: 'asset_detail',
+        scope: scope,
+        filters: {'asset_name': 'Beta'},
+      );
+      expect(details.appliedFilters, {'name': 'Beta'});
+      expect(details.rowCount, 1);
+      expect(details.rows.single.recordId, beta.recordId);
+      expect(details.rows.single.values, {
+        'name': 'Beta',
+        'amount': 2.5,
+        'amount_twice': 6.25,
+      });
+      expect(alpha.recordId, isNot(beta.recordId));
+
+      await expectLater(
+        reports.run(moduleId: w2Module, reportId: 'asset_detail', scope: scope),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_REPORT_UNAVAILABLE',
+          ),
         ),
-      ),
-    );
-  });
+      );
+      await expectLater(
+        reports.run(
+          moduleId: w2Module,
+          reportId: 'asset_summary',
+          scope: scope,
+          filters: {'name': 'Beta'},
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_REPORT_UNAVAILABLE',
+          ),
+        ),
+      );
+    },
+  );
 
   test('S085-RUNTIME-02 resolves declared cross-application joins', () async {
     final directory = await Directory.systemTemp.createTemp('s085-join-');

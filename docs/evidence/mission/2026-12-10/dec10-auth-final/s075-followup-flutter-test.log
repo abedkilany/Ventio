@@ -1,0 +1,15 @@
+Starting SHA ebc769313bc8199f8f14dc6eb95c2fd00a6d0110
+Tested source tree 56c04c611799166acc9bf9f983fbee2e75574312
+Flutter 3.44.1 • channel [user-branch] • unknown source
+Framework • revision 924134a44c (7 months ago) • 2026-05-29 12:13:22 -0400
+Engine • hash 39b1f7043775b9578bbb26a1676e79c4e31c8b5e (revision c416acfeb8) (6 months ago) • 2026-05-27 20:19:31.000Z
+Tools • Dart 3.12.1 • DevTools 2.57.0
+Exact filter ^S075-NATIVE15 later field denial rolls back earlier automatic effects and records a terminal delivery failure$
+Started 2026-12-10T08:45:45Z
+00:00 +0: loading /workspace/Ventio/packages/ventio_native_client/test/events/stage075_native_execution_safety_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: S075-NATIVE15 later field denial rolls back earlier automatic effects and records a terminal delivery failure
+00:19 +1: (tearDownAll)
+00:19 +1: All tests passed!
+Finished 2026-12-10T08:46:11Z
+Flutter test exit status 0

@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:sqflite_common/sqlite_api.dart';
-import 'package:ventio_core/ventio_core.dart';
 
 import '../audit/local_audit_event_repository.dart';
 import '../local_data/local_store_contracts.dart';
@@ -10,6 +9,7 @@ import 'local_record_models.dart';
 const localRecordSharingGrantsTableName = 'local_record_sharing_grants';
 
 enum LocalRecordShareAccess { read, write }
+
 enum LocalRecordShareRecipientKind { user, role }
 
 /// Complete local record context. A bare record id is never a share key.
@@ -164,15 +164,12 @@ abstract interface class LocalRecordSharingAuthorizationPort {
 /// operation authorization paths.
 class LocalRecordSharingRepository {
   LocalRecordSharingRepository({
-    required LocalStoreTransactionBoundary transactions,
-    required LocalRecordSharingAuthorizationPort authorization,
-    required LocalAuditEventPort auditEvents,
+    required this._transactions,
+    required this._authorization,
+    required this._auditEvents,
     DateTime Function()? clock,
     String Function()? idGenerator,
-  }) : _transactions = transactions,
-       _authorization = authorization,
-       _auditEvents = auditEvents,
-       _clock = clock ?? DateTime.now,
+  }) : _clock = clock ?? DateTime.now,
        _idGenerator = idGenerator ?? _newId;
 
   final LocalStoreTransactionBoundary _transactions;
@@ -221,8 +218,10 @@ class LocalRecordSharingRepository {
       'PRAGMA table_info($localRecordSharingGrantsTableName)',
     );
     if (!columns.any((row) => row['name'] == 'expiry_observed_at_utc')) {
-      await executor.execute('ALTER TABLE $localRecordSharingGrantsTableName '
-        'ADD COLUMN expiry_observed_at_utc TEXT');
+      await executor.execute(
+        'ALTER TABLE $localRecordSharingGrantsTableName '
+        'ADD COLUMN expiry_observed_at_utc TEXT',
+      );
     }
     await executor.execute('''
       CREATE INDEX IF NOT EXISTS local_record_sharing_active_target
@@ -242,7 +241,9 @@ class LocalRecordSharingRepository {
   }) {
     final sessionToken = _authorization.captureSessionToken();
     if (sessionToken == null) {
-      return Future.error(StateError('An authenticated local session is required.'));
+      return Future.error(
+        StateError('An authenticated local session is required.'),
+      );
     }
     _transactions.ensureOpen();
     target.validate();
@@ -257,14 +258,19 @@ class LocalRecordSharingRepository {
     }
     final expiry = expiresAtUtc?.toUtc();
     return _transactions.runRetryingWrite((transaction) async {
-      final grantor = await _authorization.requireAuthenticatedUserId(transaction);
+      final grantor = await _authorization.requireAuthenticatedUserId(
+        transaction,
+      );
       _requireIdentity(grantor, 'An authenticated local user is required.');
       _ensureSessionCurrent(sessionToken, target.workspaceId, grantor);
       if (grantor == recipientUserId) {
         throw ArgumentError('A user cannot grant a record to themselves.');
       }
       await _authorization.requireGrantAuthority(
-        transaction, target, grantor, requestedAccess: access,
+        transaction,
+        target,
+        grantor,
+        requestedAccess: access,
       );
       await _observeExpiredGrants(transaction, target);
       await _authorization.requireEligibleRecipient(
@@ -281,7 +287,11 @@ class LocalRecordSharingRepository {
           AND branch_id = ? AND recipient_kind = 'USER' AND recipient_id = ? AND revoked_at_utc IS NULL
           AND expiry_observed_at_utc IS NULL
           AND (expires_at_utc IS NULL OR expires_at_utc > ?)''',
-        whereArgs: [...target.databaseKey, recipientUserId, now.toIso8601String()],
+        whereArgs: [
+          ...target.databaseKey,
+          recipientUserId,
+          now.toIso8601String(),
+        ],
         limit: 1,
       );
       if (existing.isNotEmpty) {
@@ -334,7 +344,9 @@ class LocalRecordSharingRepository {
   }) {
     final sessionToken = _authorization.captureSessionToken();
     if (sessionToken == null) {
-      return Future.error(StateError('An authenticated local session is required.'));
+      return Future.error(
+        StateError('An authenticated local session is required.'),
+      );
     }
     _transactions.ensureOpen();
     target.validate();
@@ -349,11 +361,16 @@ class LocalRecordSharingRepository {
     }
     final expiry = expiresAtUtc?.toUtc();
     return _transactions.runRetryingWrite((transaction) async {
-      final grantor = await _authorization.requireAuthenticatedUserId(transaction);
+      final grantor = await _authorization.requireAuthenticatedUserId(
+        transaction,
+      );
       _requireIdentity(grantor, 'An authenticated local user is required.');
       _ensureSessionCurrent(sessionToken, target.workspaceId, grantor);
       await _authorization.requireGrantAuthority(
-        transaction, target, grantor, requestedAccess: access,
+        transaction,
+        target,
+        grantor,
+        requestedAccess: access,
       );
       await _observeExpiredGrants(transaction, target);
       await _authorization.requireEligibleRoleRecipient(
@@ -371,7 +388,11 @@ class LocalRecordSharingRepository {
           AND revoked_at_utc IS NULL
           AND expiry_observed_at_utc IS NULL
           AND (expires_at_utc IS NULL OR expires_at_utc > ?)''',
-        whereArgs: [...target.databaseKey, recipientRoleId, now.toIso8601String()],
+        whereArgs: [
+          ...target.databaseKey,
+          recipientRoleId,
+          now.toIso8601String(),
+        ],
         limit: 1,
       );
       if (existing.isNotEmpty) {
@@ -419,17 +440,23 @@ class LocalRecordSharingRepository {
   }) {
     final sessionToken = _authorization.captureSessionToken();
     if (sessionToken == null) {
-      return Future.error(StateError('An authenticated local session is required.'));
+      return Future.error(
+        StateError('An authenticated local session is required.'),
+      );
     }
     _transactions.ensureOpen();
     target.validate();
     _requireIdentity(grantId, 'A share grant is required.');
     return _transactions.runRetryingWrite((transaction) async {
-      final actor = await _authorization.requireAuthenticatedUserId(transaction);
+      final actor = await _authorization.requireAuthenticatedUserId(
+        transaction,
+      );
       _requireIdentity(actor, 'An authenticated local user is required.');
       _ensureSessionCurrent(sessionToken, target.workspaceId, actor);
       await _authorization.requireGrantManagementAuthority(
-        transaction, target, actor,
+        transaction,
+        target,
+        actor,
       );
       await _observeExpiredGrants(transaction, target);
       _ensureSessionCurrent(sessionToken, target.workspaceId, actor);
@@ -475,7 +502,9 @@ class LocalRecordSharingRepository {
   ) {
     final sessionToken = _authorization.captureSessionToken();
     if (sessionToken == null) {
-      return Future.error(StateError('An authenticated local session is required.'));
+      return Future.error(
+        StateError('An authenticated local session is required.'),
+      );
     }
     _transactions.ensureOpen();
     target.validate();
@@ -484,7 +513,9 @@ class LocalRecordSharingRepository {
       _requireIdentity(actor, 'An authenticated local user is required.');
       _ensureSessionCurrent(sessionToken, target.workspaceId, actor);
       await _authorization.requireGrantManagementAuthority(
-        executor, target, actor,
+        executor,
+        target,
+        actor,
       );
       await _observeExpiredGrants(executor, target);
       _ensureSessionCurrent(sessionToken, target.workspaceId, actor);
@@ -497,11 +528,13 @@ class LocalRecordSharingRepository {
           AND expiry_observed_at_utc IS NULL
           AND (expires_at_utc IS NULL OR expires_at_utc > ?)''',
         whereArgs: [...target.databaseKey, actor, _now().toIso8601String()],
-        orderBy: 'created_at_utc DESC, grant_id DESC',
+        orderBy: 'created_at_utc ASC, grant_id ASC',
         limit: 100,
       );
       if (rows.length == 100) {
-        throw StateError('The active share list exceeds its safe display bound.');
+        throw StateError(
+          'The active share list exceeds its safe display bound.',
+        );
       }
       _ensureSessionCurrent(sessionToken, target.workspaceId, actor);
       return List.unmodifiable(rows.map(_grantFromRow));
@@ -510,27 +543,39 @@ class LocalRecordSharingRepository {
 
   /// Records expiry once, when the owner next manages the exact target.
   /// Authorization denies expired shares independently of this audit write.
-  Future<void> _observeExpiredGrants(DatabaseExecutor executor,
-      LocalRecordSharingTarget target) async {
+  Future<void> _observeExpiredGrants(
+    DatabaseExecutor executor,
+    LocalRecordSharingTarget target,
+  ) async {
     final now = _now().toIso8601String();
-    final rows = await executor.query(localRecordSharingGrantsTableName,
+    final rows = await executor.query(
+      localRecordSharingGrantsTableName,
       columns: const ['grant_id'],
       where: '''workspace_id = ? AND module_id = ? AND doctype_name = ?
         AND record_id = ? AND organization_id = ? AND company_id = ? AND branch_id = ?
         AND revoked_at_utc IS NULL AND expiry_observed_at_utc IS NULL
         AND expires_at_utc IS NOT NULL AND expires_at_utc <= ?''',
       whereArgs: [...target.databaseKey, now],
-      orderBy: 'expires_at_utc, grant_id', limit: 100,
+      orderBy: 'expires_at_utc, grant_id',
+      limit: 100,
     );
     for (final row in rows) {
       final id = row['grant_id']! as String;
-      final changed = await executor.update(localRecordSharingGrantsTableName,
+      final changed = await executor.update(
+        localRecordSharingGrantsTableName,
         {'expiry_observed_at_utc': now, 'updated_at_utc': now},
-        where: 'grant_id = ? AND expiry_observed_at_utc IS NULL AND revoked_at_utc IS NULL',
-        whereArgs: [id]);
+        where:
+            'grant_id = ? AND expiry_observed_at_utc IS NULL AND revoked_at_utc IS NULL',
+        whereArgs: [id],
+      );
       if (changed == 1) {
-        await _auditEvents.appendSuccess(executor, action: 'record.share.expire',
-          targetKind: 'record', targetId: id, correlationId: _newOpaqueUuid());
+        await _auditEvents.appendSuccess(
+          executor,
+          action: 'record.share.expire',
+          targetKind: 'record',
+          targetId: id,
+          correlationId: _newOpaqueUuid(),
+        );
       }
     }
   }
@@ -568,94 +613,94 @@ class LocalRecordSharingRepository {
     if (operation != 'read' && operation != 'write') {
       throw ArgumentError.value(operation, 'operation');
     }
-      final sessionToken = _authorization.captureSessionToken();
-      if (sessionToken == null) return false;
-      final userId = await _authorization.requireAuthenticatedUserId(executor);
-      _requireIdentity(userId, 'An authenticated local user is required.');
+    final sessionToken = _authorization.captureSessionToken();
+    if (sessionToken == null) return false;
+    final userId = await _authorization.requireAuthenticatedUserId(executor);
+    _requireIdentity(userId, 'An authenticated local user is required.');
+    _ensureSessionCurrent(sessionToken, target.workspaceId, userId);
+    final roleIds = await _authorization.activeRoleIdsForUser(
+      executor,
+      workspaceId: target.workspaceId,
+      userId: userId,
+    );
+    _ensureSessionCurrent(sessionToken, target.workspaceId, userId);
+    if (roleIds.length > 64 ||
+        roleIds.any((roleId) => roleId.trim().isEmpty || roleId.length > 256)) {
       _ensureSessionCurrent(sessionToken, target.workspaceId, userId);
-      final roleIds = await _authorization.activeRoleIdsForUser(
-        executor,
-        workspaceId: target.workspaceId,
-        userId: userId,
-      );
-      _ensureSessionCurrent(sessionToken, target.workspaceId, userId);
-      if (roleIds.length > 64 ||
-          roleIds.any((roleId) => roleId.trim().isEmpty || roleId.length > 256)) {
-        _ensureSessionCurrent(sessionToken, target.workspaceId, userId);
-        return false;
-      }
-      final roleClause = roleIds.isEmpty
-          ? ''
-          : ' OR (recipient_kind = \'ROLE\' AND recipient_id IN (${List.filled(roleIds.length, '?').join(',')}))';
-      final rows = await executor.query(
-        localRecordSharingGrantsTableName,
-        columns: const [
-          'access',
-          'expires_at_utc',
-          'recipient_kind',
-          'recipient_id',
-          'grantor_user_id',
-        ],
-        where: '''workspace_id = ? AND module_id = ? AND doctype_name = ?
+      return false;
+    }
+    final roleClause = roleIds.isEmpty
+        ? ''
+        : ' OR (recipient_kind = \'ROLE\' AND recipient_id IN (${List.filled(roleIds.length, '?').join(',')}))';
+    final rows = await executor.query(
+      localRecordSharingGrantsTableName,
+      columns: const [
+        'access',
+        'expires_at_utc',
+        'recipient_kind',
+        'recipient_id',
+        'grantor_user_id',
+      ],
+      where: '''workspace_id = ? AND module_id = ? AND doctype_name = ?
           AND record_id = ? AND organization_id = ? AND company_id = ?
           AND branch_id = ? AND revoked_at_utc IS NULL
           AND expiry_observed_at_utc IS NULL
         AND ((recipient_kind = 'USER' AND recipient_id = ?) $roleClause)''',
-        whereArgs: [...target.databaseKey, userId, ...roleIds],
-        orderBy: 'created_at_utc DESC, grant_id DESC',
-        limit: 256,
-      );
-      // The canonical resolver fails closed rather than silently ignoring a
-      // large or malformed grant set.
-      if (rows.length == 256) {
+      whereArgs: [...target.databaseKey, userId, ...roleIds],
+      orderBy: 'created_at_utc DESC, grant_id DESC',
+      limit: 256,
+    );
+    // The canonical resolver fails closed rather than silently ignoring a
+    // large or malformed grant set.
+    if (rows.length == 256) {
+      _ensureSessionCurrent(sessionToken, target.workspaceId, userId);
+      return false;
+    }
+    final now = _now();
+    for (final row in rows) {
+      final access = _parseAccess(row['access']);
+      final grantorUserId = row['grantor_user_id'];
+      if (access == null ||
+          grantorUserId is! String ||
+          grantorUserId.trim().isEmpty ||
+          grantorUserId.length > 256 ||
+          !{'USER', 'ROLE'}.contains(row['recipient_kind']) ||
+          row['recipient_id'] is! String) {
         _ensureSessionCurrent(sessionToken, target.workspaceId, userId);
         return false;
       }
-      final now = _now();
-      for (final row in rows) {
-        final access = _parseAccess(row['access']);
-        final grantorUserId = row['grantor_user_id'];
-        if (access == null ||
-            grantorUserId is! String ||
-            grantorUserId.trim().isEmpty ||
-            grantorUserId.length > 256 ||
-            !{'USER', 'ROLE'}.contains(row['recipient_kind']) ||
-            row['recipient_id'] is! String) {
-          _ensureSessionCurrent(sessionToken, target.workspaceId, userId);
-          return false;
-        }
-        final expiresAt = _parseUtc(row['expires_at_utc']);
-        if (expiresAt != null && !expiresAt.isAfter(now)) continue;
-        if (operation == 'write' && access != LocalRecordShareAccess.write) {
-          continue;
-        }
-        if (!await _authorization.originalGrantorStillEligible(
-          executor,
-          target: target,
-          grantorUserId: grantorUserId,
-          requestedAccess: access,
-        )) {
-          _ensureSessionCurrent(sessionToken, target.workspaceId, userId);
-          continue;
-        }
+      final expiresAt = _parseUtc(row['expires_at_utc']);
+      if (expiresAt != null && !expiresAt.isAfter(now)) continue;
+      if (operation == 'write' && access != LocalRecordShareAccess.write) {
+        continue;
+      }
+      if (!await _authorization.originalGrantorStillEligible(
+        executor,
+        target: target,
+        grantorUserId: grantorUserId,
+        requestedAccess: access,
+      )) {
         _ensureSessionCurrent(sessionToken, target.workspaceId, userId);
-        if (await _authorization.permitsSharedOperation(
-          executor,
-          target: target,
-          userId: userId,
-          operation: operation,
-          grantAccess: access,
-          recipientRoleId: row['recipient_kind'] == 'ROLE'
-              ? row['recipient_id']! as String
-              : null,
-        )) {
-          _ensureSessionCurrent(sessionToken, target.workspaceId, userId);
-          return true;
-        }
-        _ensureSessionCurrent(sessionToken, target.workspaceId, userId);
+        continue;
       }
       _ensureSessionCurrent(sessionToken, target.workspaceId, userId);
-      return false;
+      if (await _authorization.permitsSharedOperation(
+        executor,
+        target: target,
+        userId: userId,
+        operation: operation,
+        grantAccess: access,
+        recipientRoleId: row['recipient_kind'] == 'ROLE'
+            ? row['recipient_id']! as String
+            : null,
+      )) {
+        _ensureSessionCurrent(sessionToken, target.workspaceId, userId);
+        return true;
+      }
+      _ensureSessionCurrent(sessionToken, target.workspaceId, userId);
+    }
+    _ensureSessionCurrent(sessionToken, target.workspaceId, userId);
+    return false;
   }
 
   Future<bool> permitsSharedOperationForUserWithin(
@@ -692,7 +737,10 @@ class LocalRecordSharingRepository {
     final rows = await executor.query(
       localRecordSharingGrantsTableName,
       columns: const [
-        'access', 'expires_at_utc', 'recipient_kind', 'recipient_id',
+        'access',
+        'expires_at_utc',
+        'recipient_kind',
+        'recipient_id',
         'grantor_user_id',
       ],
       where: '''workspace_id = ? AND module_id = ? AND doctype_name = ?
@@ -711,8 +759,11 @@ class LocalRecordSharingRepository {
       final grantor = row['grantor_user_id'];
       final recipientKind = row['recipient_kind'];
       final recipientId = row['recipient_id'];
-      if (access == null || grantor is! String || grantor.trim().isEmpty ||
-          !{'USER', 'ROLE'}.contains(recipientKind) || recipientId is! String ||
+      if (access == null ||
+          grantor is! String ||
+          grantor.trim().isEmpty ||
+          !{'USER', 'ROLE'}.contains(recipientKind) ||
+          recipientId is! String ||
           (recipientKind == 'USER' && recipientId != userId) ||
           (recipientKind == 'ROLE' && !roleIds.contains(recipientId))) {
         return false;
@@ -763,7 +814,9 @@ class LocalRecordSharingRepository {
   );
 
   static void _requireIdentity(String value, String message) {
-    if (value.trim().isEmpty || value.length > 256) throw ArgumentError(message);
+    if (value.trim().isEmpty || value.length > 256) {
+      throw ArgumentError(message);
+    }
   }
 
   static String _accessName(LocalRecordShareAccess access) => switch (access) {
@@ -779,7 +832,9 @@ class LocalRecordSharingRepository {
 
   static DateTime? _parseUtc(Object? value) {
     if (value == null) return null;
-    if (value is! String) return DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
+    if (value is! String) {
+      return DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
+    }
     final parsed = DateTime.tryParse(value);
     if (parsed == null || !parsed.isUtc) {
       return DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
@@ -787,24 +842,29 @@ class LocalRecordSharingRepository {
     return parsed;
   }
 
-  static Map<String, Object?> _targetValues(LocalRecordSharingTarget target) => {
-    'workspace_id': target.workspaceId,
-    'module_id': target.moduleId,
-    'doctype_name': target.docTypeName,
-    'record_id': target.recordId,
-    'organization_id': target.scope.organizationId,
-    'company_id': target.scope.companyId,
-    'branch_id': target.scope.branchId,
-  };
+  static Map<String, Object?> _targetValues(LocalRecordSharingTarget target) =>
+      {
+        'workspace_id': target.workspaceId,
+        'module_id': target.moduleId,
+        'doctype_name': target.docTypeName,
+        'record_id': target.recordId,
+        'organization_id': target.scope.organizationId,
+        'company_id': target.scope.companyId,
+        'branch_id': target.scope.branchId,
+      };
 
   static LocalRecordSharingGrant _grantFromRow(Map<String, Object?> row) {
     final kind = switch (row['recipient_kind']) {
       'USER' => LocalRecordShareRecipientKind.user,
       'ROLE' => LocalRecordShareRecipientKind.role,
-      _ => throw const FormatException('Stored share recipient kind is invalid.'),
+      _ => throw const FormatException(
+        'Stored share recipient kind is invalid.',
+      ),
     };
     final access = _parseAccess(row['access']);
-    if (access == null) throw const FormatException('Stored share access is invalid.');
+    if (access == null) {
+      throw const FormatException('Stored share access is invalid.');
+    }
     return LocalRecordSharingGrant(
       grantId: row['grant_id']! as String,
       target: LocalRecordSharingTarget(

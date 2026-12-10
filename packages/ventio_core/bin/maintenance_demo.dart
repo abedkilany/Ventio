@@ -7,18 +7,21 @@ void main(List<String> args) {
   final root = args.isNotEmpty ? args.first : '../../spec/v1.2';
   final prototype = bootstrapMaintenancePrototype(root);
   final command = CommandEnvelope.fromJson(
-      loadJsonFile('$root/examples/create_maintenance_command.json'));
+    loadJsonFile('$root/examples/create_maintenance_command.json'),
+  );
   final principal = Principal(
-      actorId: command.actorId,
-      deviceId: command.deviceId,
-      tenantId: command.tenantId,
-      companyIds: {command.companyId},
-      branchIds: {command.branchId},
-      permissions: {'maintenance.create', 'maintenance.read'});
+    actorId: command.actorId,
+    deviceId: command.deviceId,
+    tenantId: command.tenantId,
+    companyIds: {command.companyId},
+    branchIds: {command.branchId},
+    permissions: {'maintenance.create', 'maintenance.read'},
+  );
   final accepted = prototype.host.execute(command, principal);
   final retry = prototype.host.execute(command, principal);
-  stdout
-      .writeln('Module: ${prototype.english.text('maintenance.module.name')}');
+  stdout.writeln(
+    'Module: ${prototype.english.text('maintenance.module.name')}',
+  );
   stdout.writeln('First execution: ${jsonEncode(accepted.toJson())}');
   stdout.writeln('Identical retry: ${jsonEncode(retry.toJson())}');
   stdout.writeln('Records: ${prototype.host.recordCount}');

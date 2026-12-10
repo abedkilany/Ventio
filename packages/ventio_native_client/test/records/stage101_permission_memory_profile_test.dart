@@ -173,18 +173,20 @@ Future<void> _assertForeignExecutorBypass({
       final cachedStats = cache.stats;
       expect(cachedStats.admissions, greaterThan(0));
 
-      await foreignDatabase.transaction((foreignTransaction) async {
-        expect(cache.isBoundTo(foreignTransaction), isFalse);
-        final liveAllows = await permissions.allowsFieldWithin(
-          foreignTransaction,
-          moduleId: _moduleId,
-          docTypeName: 'Asset',
-          fieldPath: 'name',
-          operation: 'read',
-          metadataCache: cache,
-        );
-        expect(liveAllows, isTrue);
-      });
+      // A second transaction on the same SQLite file would try to acquire an
+      // immediate write reservation while this read transaction is active.
+      // Pass the independently opened database executor directly to exercise
+      // the cache's foreign-executor bypass without introducing that lock.
+      expect(cache.isBoundTo(foreignDatabase), isFalse);
+      final liveAllows = await permissions.allowsFieldWithin(
+        foreignDatabase,
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        fieldPath: 'name',
+        operation: 'read',
+        metadataCache: cache,
+      );
+      expect(liveAllows, isTrue);
 
       expect(cache.stats.hits, cachedStats.hits);
       expect(cache.stats.misses, cachedStats.misses);
@@ -708,7 +710,9 @@ void main() {
           'name': 'profile-record-crud',
           'visibility': 'restricted',
           'secret': 'crud-secret',
-          'contacts': [{'publicLabel': 'crud-visible', 'privateLabel': 'crud-private'}],
+          'contacts': [
+            {'publicLabel': 'crud-visible', 'privateLabel': 'crud-private'},
+          ],
         },
       );
       var afterInsert = await memberStore!.listRecords(
@@ -717,8 +721,13 @@ void main() {
         scope: _scope,
         limit: 120,
       );
-      expect(afterInsert.any((row) => row.recordId == 's101-cache-crud'), isTrue);
-      final inserted = afterInsert.singleWhere((row) => row.recordId == 's101-cache-crud');
+      expect(
+        afterInsert.any((row) => row.recordId == 's101-cache-crud'),
+        isTrue,
+      );
+      final inserted = afterInsert.singleWhere(
+        (row) => row.recordId == 's101-cache-crud',
+      );
       await store.updateRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
@@ -729,7 +738,12 @@ void main() {
           'name': 'profile-record-crud-edited',
           'visibility': 'restricted',
           'secret': 'crud-secret-edited',
-          'contacts': [{'publicLabel': 'crud-visible-edited', 'privateLabel': 'crud-private-edited'}],
+          'contacts': [
+            {
+              'publicLabel': 'crud-visible-edited',
+              'privateLabel': 'crud-private-edited',
+            },
+          ],
         },
       );
       afterInsert = await memberStore!.listRecords(
@@ -739,7 +753,9 @@ void main() {
         limit: 120,
       );
       expect(
-        afterInsert.singleWhere((row) => row.recordId == 's101-cache-crud').values['name'],
+        afterInsert
+            .singleWhere((row) => row.recordId == 's101-cache-crud')
+            .values['name'],
         'profile-record-crud-edited',
       );
       await store.deleteLocalRecord(
@@ -755,7 +771,10 @@ void main() {
         scope: _scope,
         limit: 120,
       );
-      expect(afterDelete.any((row) => row.recordId == 's101-cache-crud'), isFalse);
+      expect(
+        afterDelete.any((row) => row.recordId == 's101-cache-crud'),
+        isFalse,
+      );
 
       // Closing and reopening starts a new session and a fresh transaction
       // cache. Existing policy revocations remain effective after restart.
@@ -787,7 +806,10 @@ void main() {
         limit: 120,
       );
       expect(afterRestart, hasLength(30));
-      expect(afterRestart.every((row) => !row.values.containsKey('secret')), isTrue);
+      expect(
+        afterRestart.every((row) => !row.values.containsKey('secret')),
+        isTrue,
+      );
 
       // Install a new active schema version while the member remains
       // authenticated. A subsequent transaction must use the changed field
@@ -817,7 +839,9 @@ void main() {
           'visibility': 'restricted',
           'secret': 'schema-secret',
           'postChange': 'schema-visible',
-          'contacts': [{'publicLabel': 'schema-child', 'privateLabel': 'schema-private'}],
+          'contacts': [
+            {'publicLabel': 'schema-child', 'privateLabel': 'schema-private'},
+          ],
         },
       );
       final afterSchemaChange = await memberStore!.listRecords(
@@ -926,24 +950,34 @@ void main() {
         limit: 120,
       );
       expect(afterRoleChange, hasLength(31));
-      expect(afterRoleChange.every((row) => !row.values.containsKey('secret')), isTrue);
+      expect(
+        afterRoleChange.every((row) => !row.values.containsKey('secret')),
+        isTrue,
+      );
 
       // RSS is process-wide and GC-sensitive; it is not per-query allocation data.
       // Preserve the raw vector and every memory sample for independent review.
       final profile = <String, Object?>{
         'transactionMetadataCache': cacheMode,
         'cacheCounters': performanceCacheCounters,
-        'sourceCommit': Platform.environment['S101_A_SOURCE_SHA'] ?? 'not supplied',
-        'sourceTree': Platform.environment['S101_A_SOURCE_TREE'] ?? 'not supplied',
-        'checkoutCommit': Platform.environment['S101_A_CHECKOUT_SHA'] ?? 'not supplied',
-        'checkoutTree': Platform.environment['S101_A_CHECKOUT_TREE'] ?? 'not supplied',
-        'checkoutDirty': Platform.environment['S101_A_WORKTREE_DIRTY'] == 'true',
+        'sourceCommit':
+            Platform.environment['S101_A_SOURCE_SHA'] ?? 'not supplied',
+        'sourceTree':
+            Platform.environment['S101_A_SOURCE_TREE'] ?? 'not supplied',
+        'checkoutCommit':
+            Platform.environment['S101_A_CHECKOUT_SHA'] ?? 'not supplied',
+        'checkoutTree':
+            Platform.environment['S101_A_CHECKOUT_TREE'] ?? 'not supplied',
+        'checkoutDirty':
+            Platform.environment['S101_A_WORKTREE_DIRTY'] == 'true',
         'platform': Platform.operatingSystem,
         'osVersion': Platform.operatingSystemVersion,
         'dartVersion': Platform.version,
-        'flutterVersion': Platform.environment['S101_A_FLUTTER_VERSION'] ?? 'not supplied',
+        'flutterVersion':
+            Platform.environment['S101_A_FLUTTER_VERSION'] ?? 'not supplied',
         'processorCount': Platform.numberOfProcessors,
-        'command': Platform.environment['S101_A_COMMAND'] ??
+        'command':
+            Platform.environment['S101_A_COMMAND'] ??
             'flutter test --no-pub --reporter expanded --timeout 10m '
                 'test/records/stage101_permission_memory_profile_test.dart',
         'rows': 120,
@@ -959,12 +993,13 @@ void main() {
         'rssAfter': rssAfter,
         'rssDeltaBytes': rssAfter['rssBytes']! - rssBefore['rssBytes']!,
         'peakSampledRssBytes': sampledRss.reduce((a, b) => a > b ? a : b),
-        'rssSampleSpreadBytes': sampledRss.reduce((a, b) => a > b ? a : b) -
+        'rssSampleSpreadBytes':
+            sampledRss.reduce((a, b) => a > b ? a : b) -
             sampledRss.reduce((a, b) => a < b ? a : b),
         'rssSampleStddevBytes': _sampleStandardDeviation(sampledRss),
         'lastThreeSampleMedianRssBytes': _percentile(lastThreeRss, .5),
         'peakVmHwmBytes': [rssBefore, ...rssSamples, rssAfter]
-            .map((snapshot) => snapshot['vmHwmBytes'] as int? ?? 0)
+            .map((snapshot) => snapshot['vmHwmBytes'] ?? 0)
             .fold<int>(0, (a, b) => a > b ? a : b),
         'authorizationEquivalenceSignatures': resultSignatures.length,
         'authorizationResultFingerprintSha256': resultSignatures.single,
@@ -975,7 +1010,9 @@ void main() {
         'rowsAfterRestart': afterRestart.length,
         'rowsAfterSchemaChange': afterSchemaChange.length,
         'rowsAfterPackageReactivation': afterReactivation.length,
-        'packageVersionAfterUpgrade': (await store.getExtension(_moduleId))!.version,
+        'packageVersionAfterUpgrade': (await store.getExtension(
+          _moduleId,
+        ))!.version,
         'rowsAfterPackageUpgrade': afterPackageUpgrade.length,
         'rowsAfterRoleChange': afterRoleChange.length,
         'outOfScopeRows': 1,
@@ -987,7 +1024,7 @@ void main() {
       );
       evidencePath.parent.createSync(recursive: true);
       evidencePath.writeAsStringSync('${jsonEncode(profile)}\n');
-      print('S101_PERMISSION_PROFILE_JSON:${jsonEncode(profile)}');
+      stdout.writeln('S101_PERMISSION_PROFILE_JSON:${jsonEncode(profile)}');
     },
     timeout: const Timeout(Duration(minutes: 5)),
   );

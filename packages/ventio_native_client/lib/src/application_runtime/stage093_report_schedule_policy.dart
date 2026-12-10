@@ -31,7 +31,8 @@ final class Stage093ReportScheduleRequest {
         filters.length > maximumFilters ||
         filters.keys.any((key) => !_identifier.hasMatch(key)) ||
         filters.values.any((value) => !_supportedFilterValue(value)) ||
-        retentionDays < 0 || retentionDays > maximumRetentionDays) {
+        retentionDays < 0 ||
+        retentionDays > maximumRetentionDays) {
       throw const FormatException('Invalid scheduled report request.');
     }
     try {
@@ -44,7 +45,13 @@ final class Stage093ReportScheduleRequest {
   static const maximumFilters = 10;
   static const maximumRetentionDays = 3650;
   static final _identifier = RegExp(r'^[A-Za-z][A-Za-z0-9_.-]{0,79}$');
-  static final _version = RegExp(r'^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][A-Za-z0-9.-]+)?$');
+  // Schedule IDs are generated UUIDs; keep metadata identifiers stricter.
+  static final _scheduleUuid = RegExp(
+    r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+  );
+  static final _version = RegExp(
+    r'^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][A-Za-z0-9.-]+)?$',
+  );
 
   final String moduleId;
   final String reportId;
@@ -74,10 +81,18 @@ final class Stage093ReportScheduleRequest {
     'retentionDays': retentionDays,
   });
 
-  static Stage093ReportScheduleRequest fromPayload(Map<String, Object?> payload) {
+  static Stage093ReportScheduleRequest fromPayload(
+    Map<String, Object?> payload,
+  ) {
     const expected = {
-      'moduleId', 'reportId', 'reportVersion', 'outputFormat',
-      'destinationProfileId', 'filters', 'retentionDays', 'scope',
+      'moduleId',
+      'reportId',
+      'reportVersion',
+      'outputFormat',
+      'destinationProfileId',
+      'filters',
+      'retentionDays',
+      'scope',
     };
     if (payload.length != expected.length ||
         !payload.keys.toSet().containsAll(expected)) {
@@ -88,10 +103,13 @@ final class Stage093ReportScheduleRequest {
     if (rawFilters is! Map || rawFilters.keys.any((key) => key is! String)) {
       throw const FormatException('Invalid scheduled report filters.');
     }
-    if (rawScope is! Map || rawScope.keys.any((key) => key is! String) ||
+    if (rawScope is! Map ||
+        rawScope.keys.any((key) => key is! String) ||
         rawScope.keys.toSet().length != 3 ||
         !rawScope.keys.toSet().containsAll(const {
-          'organizationId', 'companyId', 'branchId',
+          'organizationId',
+          'companyId',
+          'branchId',
         }) ||
         rawScope.values.any((value) => value is! String)) {
       throw const FormatException('Invalid scheduled report scope.');
@@ -101,9 +119,12 @@ final class Stage093ReportScheduleRequest {
       values[entry.key as String] = entry.value;
     }
     final retention = payload['retentionDays'];
-    if (payload['moduleId'] is! String || payload['reportId'] is! String ||
-        payload['reportVersion'] is! String || payload['outputFormat'] is! String ||
-        payload['destinationProfileId'] is! String || retention is! int) {
+    if (payload['moduleId'] is! String ||
+        payload['reportId'] is! String ||
+        payload['reportVersion'] is! String ||
+        payload['outputFormat'] is! String ||
+        payload['destinationProfileId'] is! String ||
+        retention is! int) {
       throw const FormatException('Invalid scheduled report payload.');
     }
     return Stage093ReportScheduleRequest(
@@ -128,12 +149,16 @@ final class Stage093ReportScheduleRequest {
     final scheduleId = payload['scheduleId'];
     final eventId = payload['eventId'];
     final occurredAtRaw = payload['occurredAtUtc'];
-    if (scheduleId is! String || !_identifier.hasMatch(scheduleId) ||
-        eventId is! String || occurredAtRaw is! String) {
+    if (scheduleId is! String ||
+        (!_identifier.hasMatch(scheduleId) &&
+            !_scheduleUuid.hasMatch(scheduleId)) ||
+        eventId is! String ||
+        occurredAtRaw is! String) {
       throw const FormatException('Scheduled report occurrence is invalid.');
     }
     final occurredAt = DateTime.tryParse(occurredAtRaw);
-    if (occurredAt == null || !occurredAt.isUtc ||
+    if (occurredAt == null ||
+        !occurredAt.isUtc ||
         eventId != '$scheduleId:${occurredAt.toIso8601String()}') {
       throw const FormatException('Scheduled report occurrence is invalid.');
     }
@@ -254,11 +279,10 @@ class LocalReportScheduleDecision {
 /// output formats must come from handlers actually registered with S078.
 final class Stage093ScheduledReportService {
   Stage093ScheduledReportService({
-    required LocalScheduleService schedules,
+    required this._schedules,
     required Set<String> registeredJobTypes,
     required Set<String> registeredOutputFormats,
-  }) : _schedules = schedules,
-       _registeredOutputFormats = Set.unmodifiable(registeredOutputFormats) {
+  }) : _registeredOutputFormats = Set.unmodifiable(registeredOutputFormats) {
     if (!registeredJobTypes.contains(stage093ReportScheduleJobType)) {
       throw ArgumentError.value(
         registeredJobTypes,

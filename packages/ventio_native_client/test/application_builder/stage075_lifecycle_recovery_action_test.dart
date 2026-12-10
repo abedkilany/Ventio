@@ -5,7 +5,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_builder/extension_details_page.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 
@@ -45,14 +44,47 @@ Future<_Fixture> _openActiveFixture() async {
     displayName: 'S075 recovery application',
     description: 'Synthetic app-local lifecycle recovery fixture.',
   );
+  await store.saveDocType({
+    'name': 'Item',
+    'moduleId': _moduleId,
+    'schemaVersion': 1,
+    'kind': 'operational',
+    'label': 'Item',
+    'labelKey': 'extension.com_example_s075_lifecycle_recovery.item.label',
+    'operations': ['read', 'create'],
+    'permissions': {
+      'read': 'extension.com_example_s075_lifecycle_recovery.item.read',
+      'create': 'extension.com_example_s075_lifecycle_recovery.item.create',
+    },
+    'fields': [
+      {
+        'name': 'title',
+        'type': 'text',
+        'required': true,
+        'maxLength': 80,
+        'label': 'Title',
+        'labelKey': 'extension.com_example_s075_lifecycle_recovery.item.title',
+      },
+    ],
+    'ui': {
+      'listColumns': ['title'],
+      'formFields': ['title'],
+      'detailFields': ['title'],
+    },
+  });
+  final exported = await store.exportLocalPackage(_moduleId);
+  await store.remove(_moduleId);
+  await store.installLocalPackage(exported);
   await store.activate(_moduleId);
   return _Fixture(directory, store);
 }
 
-Future<void> _closeFixture(_Fixture fixture) async {
-  fixture.store.signOutLocalOwner();
-  await fixture.store.close();
-  await fixture.directory.delete(recursive: true);
+Future<void> _closeFixture(WidgetTester tester, _Fixture fixture) async {
+  await tester.runAsync(() async {
+    fixture.store.signOutLocalOwner();
+    await fixture.store.close();
+    await fixture.directory.delete(recursive: true);
+  });
 }
 
 Future<void> _waitFor(WidgetTester tester, Finder finder) async {
@@ -66,14 +98,33 @@ Future<void> _waitFor(WidgetTester tester, Finder finder) async {
   expect(finder, findsOneWidget);
 }
 
+Future<void> _revealPendingAction(WidgetTester tester) async {
+  final list = find.byKey(const ValueKey('extension-details-scroll'));
+  await _waitFor(tester, list);
+  final pending = find.byKey(const ValueKey('s075-process-pending'));
+  if (pending.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      pending,
+      240,
+      scrollable: find
+          .descendant(of: list, matching: find.byType(Scrollable))
+          .first,
+      maxScrolls: 40,
+    );
+  }
+  await tester.ensureVisible(pending);
+  await tester.pump();
+  expect(pending.hitTestable(), findsOneWidget);
+}
+
 void main() {
   setUpAll(sqfliteFfiInit);
 
   testWidgets(
     'S075-APP01 active installed app exposes bounded pending action processing',
     (tester) async {
-      final fixture = await _openActiveFixture();
-      addTearDown(() => _closeFixture(fixture));
+      final fixture = (await tester.runAsync(_openActiveFixture))!;
+      addTearDown(() => _closeFixture(tester, fixture));
       await tester.pumpWidget(
         MaterialApp(
           home: ExtensionDetailsPage(
@@ -83,14 +134,16 @@ void main() {
           ),
         ),
       );
+      await _revealPendingAction(tester);
+
+      await tester.runAsync(
+        () => tester.tap(find.byKey(const ValueKey('s075-process-pending'))),
+      );
+      await tester.pump();
       await _waitFor(
         tester,
-        find.byKey(const ValueKey('s075-process-pending')),
+        find.text('No pending automations were available.'),
       );
-
-      await tester.tap(find.byKey(const ValueKey('s075-process-pending')));
-      await tester.pump();
-      await _waitFor(tester, find.text('No pending automations were available.'));
 
       expect(find.textContaining('completed ·'), findsNothing);
       expect(find.textContaining('failed'), findsNothing);
@@ -100,8 +153,8 @@ void main() {
   testWidgets(
     'S075-APP02 unavailable identity shows only bounded recovery guidance',
     (tester) async {
-      final fixture = await _openActiveFixture();
-      addTearDown(() => _closeFixture(fixture));
+      final fixture = (await tester.runAsync(_openActiveFixture))!;
+      addTearDown(() => _closeFixture(tester, fixture));
       await tester.pumpWidget(
         MaterialApp(
           home: ExtensionDetailsPage(
@@ -111,13 +164,12 @@ void main() {
           ),
         ),
       );
-      await _waitFor(
-        tester,
-        find.byKey(const ValueKey('s075-process-pending')),
-      );
+      await _revealPendingAction(tester);
       fixture.store.signOutLocalOwner();
 
-      await tester.tap(find.byKey(const ValueKey('s075-process-pending')));
+      await tester.runAsync(
+        () => tester.tap(find.byKey(const ValueKey('s075-process-pending'))),
+      );
       await tester.pump();
       await _waitFor(
         tester,

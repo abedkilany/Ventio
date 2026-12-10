@@ -26,9 +26,7 @@ void _addDecimalField(Map<String, dynamic> bundle) {
   });
   (_ui(bundle)['detailFields'] as List).add('amount');
   (_ui(bundle)['formFields'] as List).add('amount');
-  (bundle['englishCatalog'] as Map<String, dynamic>)[
-        '$w2Label.asset.amount'
-      ] =
+  (bundle['englishCatalog'] as Map<String, dynamic>)['$w2Label.asset.amount'] =
       'Amount';
 }
 
@@ -44,9 +42,8 @@ void _addProtectedDecimalField(Map<String, dynamic> bundle) {
   });
   (_ui(bundle)['detailFields'] as List).add('private_amount');
   (_ui(bundle)['formFields'] as List).add('private_amount');
-  (bundle['englishCatalog'] as Map<String, dynamic>)[
-        '$w2Label.asset.private_amount'
-      ] =
+  (bundle['englishCatalog']
+          as Map<String, dynamic>)['$w2Label.asset.private_amount'] =
       'Private amount';
 }
 
@@ -62,9 +59,8 @@ void _addCrossAppReference(Map<String, dynamic> bundle) {
   });
   (_ui(bundle)['detailFields'] as List).add('linked_record');
   (_ui(bundle)['formFields'] as List).add('linked_record');
-  (bundle['englishCatalog'] as Map<String, dynamic>)[
-        '$w2Label.asset.linked_record'
-      ] =
+  (bundle['englishCatalog']
+          as Map<String, dynamic>)['$w2Label.asset.linked_record'] =
       'Linked record';
 }
 
@@ -101,7 +97,9 @@ Future<void> main() async {
         ..['groupBy'] = null
         ..['sortBy'] = 'amount'
         ..['aggregates'] = <Object>[];
-      final legacyDetail = ExtensionBundle.fromJson(legacyDetailBundle).reports.single;
+      final legacyDetail = ExtensionBundle.fromJson(
+        legacyDetailBundle,
+      ).reports.single;
       w2Expect(
         legacyDetail.schemaVersion == ReportDefinition.legacySchemaVersion &&
             legacyDetail.reportType == 'detail' &&
@@ -109,7 +107,9 @@ Future<void> main() async {
             ReportDefinition.fromJson(
                   legacyDetail.toJson(),
                   moduleId: w2Module,
-                  docTypes: ExtensionBundle.fromJson(legacyDetailBundle).docTypes,
+                  docTypes: ExtensionBundle.fromJson(
+                    legacyDetailBundle,
+                  ).docTypes,
                 ).detailFields.join(',') ==
                 'name,amount',
         'Legacy schema v1 must preserve S084 detail projections and round-trip.',
@@ -209,11 +209,7 @@ Future<void> main() async {
       );
       w2Contract(
         () => report.evaluateCalculatedColumns(
-          declaredOutputs: {
-            'name': 'Widget',
-            'amount': 12.34,
-            'secret': 900,
-          },
+          declaredOutputs: {'name': 'Widget', 'amount': 12.34, 'secret': 900},
           sourceDocType: bundle.docTypes.single,
           readableFields: {'name', 'amount'},
         ),
@@ -261,15 +257,11 @@ Future<void> main() async {
         code: 'PERMISSION_DENIED',
       );
       w2Expect(
-        protectedBundle.reports.single
-                .evaluateCalculatedColumns(
-                  declaredOutputs: {
-                    'amount': 12.34,
-                    'private_amount': 9.00,
-                  },
-                  sourceDocType: protectedBundle.docTypes.single,
-                  readableFields: {'amount', 'private_amount'},
-                )['combined_amount'] ==
+        protectedBundle.reports.single.evaluateCalculatedColumns(
+              declaredOutputs: {'amount': 12.34, 'private_amount': 9.00},
+              sourceDocType: protectedBundle.docTypes.single,
+              readableFields: {'amount', 'private_amount'},
+            )['combined_amount'] ==
             21.34,
         'A declared protected numeric output may feed a formula only when present in the authenticated readable-field mask.',
       );
@@ -285,12 +277,7 @@ Future<void> main() async {
       final report = _report(source);
       report['schemaVersion'] = ReportDefinition.currentSchemaVersion;
       report['parameters'] = [
-        {
-          'id': 'asset_name',
-          'field': 'name',
-          'type': 'text',
-          'required': true,
-        },
+        {'id': 'asset_name', 'field': 'name', 'type': 'text', 'required': true},
       ];
       final valid = ExtensionBundle.fromJson(source).reports.single;
       w2Expect(
@@ -348,12 +335,18 @@ Future<void> main() async {
       final wrongType = w2Copy(source);
       ((_report(wrongType)['parameters'] as List).single
           as Map<String, dynamic>)['type'] = 'integer';
-      w2Contract(() => ExtensionBundle.fromJson(wrongType), code: 'INVALID_REPORT');
+      w2Contract(
+        () => ExtensionBundle.fromJson(wrongType),
+        code: 'INVALID_REPORT',
+      );
 
       final notAFilter = w2Copy(source);
       ((_report(notAFilter)['parameters'] as List).single
           as Map<String, dynamic>)['field'] = 'secret';
-      w2Contract(() => ExtensionBundle.fromJson(notAFilter), code: 'INVALID_REPORT');
+      w2Contract(
+        () => ExtensionBundle.fromJson(notAFilter),
+        code: 'INVALID_REPORT',
+      );
 
       final tooManyFilters = w2Copy(source);
       _report(tooManyFilters)['filters'] = List<String>.generate(
@@ -366,7 +359,9 @@ Future<void> main() async {
       );
 
       final tooManyParameters = w2Copy(source);
-      _report(tooManyParameters)['parameters'] = List<Map<String, dynamic>>.generate(
+      _report(
+        tooManyParameters,
+      )['parameters'] = List<Map<String, dynamic>>.generate(
         ReportDefinition.maxParameters + 1,
         (index) => {
           'id': 'name_filter_$index',
@@ -464,7 +459,7 @@ Future<void> main() async {
 
       final foreignLabel = w2Copy(source);
       ((_report(foreignLabel)['calculatedColumns'] as List).single
-          as Map<String, dynamic>)['labelKey'] =
+              as Map<String, dynamic>)['labelKey'] =
           'extension.other_module.report.amount_per_asset';
       w2Contract(
         () => ExtensionBundle.fromJson(foreignLabel),

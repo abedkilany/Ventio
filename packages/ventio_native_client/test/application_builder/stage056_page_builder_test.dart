@@ -12,7 +12,9 @@ import 'package:ventio_native_client/src/application_manager/local_extension_sto
 const _moduleId = 'com.example.s056_pages';
 const _namespace = 'extension.com_example_s056_pages';
 
-Map<String, dynamic> _docType({List<Map<String, dynamic>> actions = const []}) => {
+Map<String, dynamic> _docType({
+  List<Map<String, dynamic>> actions = const [],
+}) => {
   'name': 'Order',
   'moduleId': _moduleId,
   'schemaVersion': 1,
@@ -97,9 +99,7 @@ Future<Map<String, dynamic>> _waitForSavedLayout(
     if (remaining <= Duration.zero) break;
     saved = await tester.runAsync<Map<String, dynamic>?>(() async {
       try {
-        return await store
-            .getDocType(_moduleId, 'Order')
-            .timeout(remaining);
+        return await store.getDocType(_moduleId, 'Order').timeout(remaining);
       } on TimeoutException {
         return null;
       }
@@ -172,7 +172,10 @@ void main() {
       expect(find.text('Orders for review'), findsOneWidget);
       expect(find.text('List preview · Order'), findsOneWidget);
       expect(find.text('Form preview · Order'), findsOneWidget);
-      expect(find.byKey(const ValueKey('s056-action:s056-action-4')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('s056-action:s056-action-4')),
+        findsOneWidget,
+      );
       await tester.pageBack();
       await tester.pumpAndSettle();
 
@@ -182,7 +185,7 @@ void main() {
       );
       final saved = await _waitForSavedLayout(tester, fixture.store);
       await tester.pumpAndSettle();
-      final rawLayout = (saved!['ui'] as Map)['pageLayout'] as Map;
+      final rawLayout = (saved['ui'] as Map)['pageLayout'] as Map;
       expect(rawLayout['version'], 1);
       final children = (rawLayout['root'] as Map)['children'] as List;
       expect(children.map((node) => (node as Map)['type']).toList(), [
@@ -196,18 +199,19 @@ void main() {
       ))!;
       final parsed = fixture.store.parseLocalPackage(package);
       expect(
-        canonicalJson(
-          (parsed.docTypeJson.single['ui'] as Map)['pageLayout'],
-        ),
+        canonicalJson((parsed.docTypeJson.single['ui'] as Map)['pageLayout']),
         canonicalJson(rawLayout),
       );
       expect(tester.takeException(), isNull);
     },
   );
 
-  test('S056-BUILDER02 legacy metadata remains without implicit page layout', () {
-    final legacy = DocTypeDefinition.fromJson(_docType());
-    expect(legacy.pageLayout, isNull);
-    expect(((_docType()['ui']) as Map).containsKey('pageLayout'), isFalse);
-  });
+  test(
+    'S056-BUILDER02 legacy metadata remains without implicit page layout',
+    () {
+      final legacy = DocTypeDefinition.fromJson(_docType());
+      expect(legacy.pageLayout, isNull);
+      expect(((_docType()['ui']) as Map).containsKey('pageLayout'), isFalse);
+    },
+  );
 }

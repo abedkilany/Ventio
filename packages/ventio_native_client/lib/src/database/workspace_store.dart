@@ -107,8 +107,8 @@ class WorkspaceStore {
     owner TEXT NOT NULL, operation_id TEXT NOT NULL, operation TEXT NOT NULL, body TEXT NOT NULL,
     PRIMARY KEY(owner,operation_id))''');
 
-  static Future<void> _createLocalPreferences(DatabaseExecutor db) => db
-      .execute('''CREATE TABLE IF NOT EXISTS workspace_local_preferences (
+  static Future<void> _createLocalPreferences(DatabaseExecutor db) =>
+      db.execute('''CREATE TABLE IF NOT EXISTS workspace_local_preferences (
     owner TEXT NOT NULL, workspace_id TEXT NOT NULL, user_id TEXT NOT NULL,
     body TEXT NOT NULL, PRIMARY KEY(owner,workspace_id,user_id))''');
 

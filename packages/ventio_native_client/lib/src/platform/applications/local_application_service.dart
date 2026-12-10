@@ -12,7 +12,6 @@ import '../../applications/local_application_navigation_catalog.dart';
 import '../../database/app_database.dart';
 import '../../diagnostics/local_diagnostics.dart';
 import '../../records/local_record_models.dart';
-import '../../records/local_business_rule_models.dart';
 import '../attachments/local_record_attachment_service.dart';
 import '../backup/local_workspace_backup_service.dart';
 import '../backup/local_workspace_restore_service.dart';
@@ -120,9 +119,8 @@ class LocalApplicationService {
     required int maxDeliveries,
   }) => _observe(
     LocalDiagnosticOperation.recordWrite,
-    () => _repository.recoverPendingLifecycleEvents(
-      maxDeliveries: maxDeliveries,
-    ),
+    () =>
+        _repository.recoverPendingLifecycleEvents(maxDeliveries: maxDeliveries),
   );
 
   Future<void> createExtension({
@@ -635,6 +633,27 @@ class LocalApplicationService {
     ),
   );
 
+  /// Recheck current field policy before exposing a report filter or result.
+  /// Record a sanitized denial even when the UI stops before report execution.
+  Future<Set<String>> requireReadableReportFields({
+    required String moduleId,
+    required String docTypeName,
+    required Iterable<String> requiredFields,
+  }) => _observe(LocalDiagnosticOperation.recordRead, () async {
+    final fields = List<String>.of(requiredFields);
+    final readable = await _repository.readableLocalFieldNames(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+    );
+    if (fields.any((field) => !readable.contains(field))) {
+      throw const ExtensionStoreException(
+        'LOCAL_FIELD_PERMISSION_DENIED',
+        'The requested local field operation is unavailable.',
+      );
+    }
+    return Set<String>.unmodifiable(readable);
+  });
+
   Future<LocalSampleReportResult> runLocalReport({
     required String moduleId,
     required String reportId,
@@ -789,10 +808,7 @@ class LocalApplicationService {
     required RecordScope scope,
   }) => _observe(
     LocalDiagnosticOperation.applicationWrite,
-    () => _repository.activateLocalDataMapping(
-      mapping: mapping,
-      scope: scope,
-    ),
+    () => _repository.activateLocalDataMapping(mapping: mapping, scope: scope),
   );
 
   /// Removes the active mapping for one module, DocType, and local scope.

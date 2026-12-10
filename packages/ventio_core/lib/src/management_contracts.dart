@@ -47,9 +47,8 @@ enum ManagementHealthState {
   static ManagementHealthState parse(Object? value) =>
       ManagementHealthState.values.firstWhere(
         (state) => state.wireValue == value,
-        orElse: () => throw const FormatException(
-          'Unknown management health state.',
-        ),
+        orElse: () =>
+            throw const FormatException('Unknown management health state.'),
       );
 }
 
@@ -66,9 +65,8 @@ enum ManagementComponent {
   static ManagementComponent parse(Object? value) =>
       ManagementComponent.values.firstWhere(
         (component) => component.wireValue == value,
-        orElse: () => throw const FormatException(
-          'Unknown management component.',
-        ),
+        orElse: () =>
+            throw const FormatException('Unknown management component.'),
       );
 }
 
@@ -107,8 +105,9 @@ class ManagementComponentHealth {
       'checkedAtUtc',
       'reasonCode',
     });
-    final checkedAt =
-        DateTime.tryParse(_managementString(json, 'checkedAtUtc'));
+    final checkedAt = DateTime.tryParse(
+      _managementString(json, 'checkedAtUtc'),
+    );
     if (checkedAt == null || !checkedAt.isUtc) {
       throw const FormatException('Management timestamp must be UTC.');
     }
@@ -132,8 +131,9 @@ class HostReadinessSnapshot {
     required Iterable<ManagementComponentHealth> components,
   })  : checkedAtUtc = checkedAtUtc.toUtc(),
         components = List.unmodifiable(components) {
-    if (!RegExp(r'^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$')
-        .hasMatch(hostVersion)) {
+    if (!RegExp(
+      r'^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$',
+    ).hasMatch(hostVersion)) {
       throw ArgumentError('Invalid Host version.');
     }
     final ids = this.components.map((item) => item.component).toSet();
@@ -163,8 +163,9 @@ class HostReadinessSnapshot {
     )) {
       return ManagementHealthState.unknown;
     }
-    if (components
-        .any((item) => item.state == ManagementHealthState.degraded)) {
+    if (components.any(
+      (item) => item.state == ManagementHealthState.degraded,
+    )) {
       return ManagementHealthState.degraded;
     }
     return ManagementHealthState.ready;
@@ -192,16 +193,18 @@ class HostReadinessSnapshot {
         json['components'] is! List) {
       throw const FormatException('Unsupported readiness contract.');
     }
-    final checkedAt =
-        DateTime.tryParse(_managementString(json, 'checkedAtUtc'));
+    final checkedAt = DateTime.tryParse(
+      _managementString(json, 'checkedAtUtc'),
+    );
     if (checkedAt == null || !checkedAt.isUtc) {
       throw const FormatException('Management timestamp must be UTC.');
     }
     final snapshot = HostReadinessSnapshot(
       checkedAtUtc: checkedAt,
       hostVersion: _managementString(json, 'hostVersion'),
-      components:
-          (json['components'] as List).map(ManagementComponentHealth.fromJson),
+      components: (json['components'] as List).map(
+        ManagementComponentHealth.fromJson,
+      ),
     );
     if (ManagementHealthState.parse(json['overallState']) !=
         snapshot.overallState) {
@@ -296,11 +299,13 @@ class ManagementDiagnosticEvent {
         (protectedTechnicalCode != null &&
             !RegExp(r'^[0-9A-Z]{5}$').hasMatch(protectedTechnicalCode!)) ||
         (protectedFailureType != null &&
-            !RegExp(r'^[A-Za-z][A-Za-z0-9_.]{0,79}$')
-                .hasMatch(protectedFailureType!)) ||
+            !RegExp(
+              r'^[A-Za-z][A-Za-z0-9_.]{0,79}$',
+            ).hasMatch(protectedFailureType!)) ||
         (protectedFailureSource != null &&
-            !RegExp(r'^[A-Za-z0-9_.$<>]{1,120}$')
-                .hasMatch(protectedFailureSource!)) ||
+            !RegExp(
+              r'^[A-Za-z0-9_.$<>]{1,120}$',
+            ).hasMatch(protectedFailureSource!)) ||
         !RegExp(r'^[a-z][a-z0-9_.-]{0,79}$').hasMatch(component) ||
         !RegExp(r'^cor_[a-f0-9]{32}$').hasMatch(correlationId) ||
         !RegExp(r'^[a-z][a-z0-9_.-]{0,159}$').hasMatch(messageKey) ||
@@ -313,7 +318,8 @@ class ManagementDiagnosticEvent {
     if (_containsCredentialMaterial(safeExplanation) ||
         _containsCredentialMaterial(recommendedAction)) {
       throw ArgumentError(
-          'Diagnostic copy contains protected credential data.');
+        'Diagnostic copy contains protected credential data.',
+      );
     }
   }
 
@@ -376,8 +382,9 @@ class ManagementDiagnosticEvent {
         value['retryable'] is! bool) {
       throw const FormatException('Diagnostic event contract is invalid.');
     }
-    final occurredAt =
-        DateTime.tryParse(value['occurredAtUtc'] as String? ?? '');
+    final occurredAt = DateTime.tryParse(
+      value['occurredAtUtc'] as String? ?? '',
+    );
     if (occurredAt == null || !occurredAt.isUtc) {
       throw const FormatException('Diagnostic timestamp must be UTC.');
     }

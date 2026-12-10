@@ -47,14 +47,14 @@ class Stage088DashboardCardLayout {
       rowSpan <= 100;
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'kind': kind.name,
-        'componentId': componentId,
-        'column': column,
-        'row': row,
-        'columnSpan': columnSpan,
-        'rowSpan': rowSpan,
-      };
+    'id': id,
+    'kind': kind.name,
+    'componentId': componentId,
+    'column': column,
+    'row': row,
+    'columnSpan': columnSpan,
+    'rowSpan': rowSpan,
+  };
 
   factory Stage088DashboardCardLayout.fromJson(Map<String, Object?> json) {
     _onlyKeys(json, const {
@@ -103,13 +103,15 @@ class Stage088DashboardLayout {
     this.version = stage088DashboardLayoutVersion,
   }) : cards = List.unmodifiable(cards),
        filters = List.unmodifiable(
-         filters.map((filter) => Map<String, Object?>.unmodifiable({
-           ...filter,
-           if (filter['allowedValues'] is List)
-             'allowedValues': List.unmodifiable(
-               (filter['allowedValues']! as List).cast<Object?>(),
-             ),
-         })),
+         filters.map(
+           (filter) => Map<String, Object?>.unmodifiable({
+             ...filter,
+             if (filter['allowedValues'] is List)
+               'allowedValues': List.unmodifiable(
+                 (filter['allowedValues']! as List).cast<Object?>(),
+               ),
+           }),
+         ),
        ),
        filterBindings = List.unmodifiable(
          filterBindings.map(
@@ -141,9 +143,13 @@ class Stage088DashboardLayout {
     if (filters.length > 10) return false;
     final ids = <String>{};
     for (final filter in filters) {
-      if (filter.keys.toSet().difference(
-            const {'id', 'label', 'valueType', 'initialValue', 'allowedValues'},
-          ).isNotEmpty ||
+      if (filter.keys.toSet().difference(const {
+            'id',
+            'label',
+            'valueType',
+            'initialValue',
+            'allowedValues',
+          }).isNotEmpty ||
           !_isId(filter['id'] is String ? filter['id']! as String : '') ||
           !ids.add(filter['id']! as String) ||
           filter['label'] is! String ||
@@ -179,9 +185,11 @@ class Stage088DashboardLayout {
     final targets = <String>{};
     final usedFilters = <String>{};
     for (final binding in filterBindings) {
-      if (binding.keys.toSet().difference(
-            const {'filterId', 'cardId', 'parameterId'},
-          ).isNotEmpty) {
+      if (binding.keys.toSet().difference(const {
+        'filterId',
+        'cardId',
+        'parameterId',
+      }).isNotEmpty) {
         return false;
       }
       final filterId = binding['filterId'];
@@ -203,13 +211,13 @@ class Stage088DashboardLayout {
   }
 
   Map<String, Object?> toJson() => {
-        'version': version,
-        'id': id,
-        'title': title,
+    'version': version,
+    'id': id,
+    'title': title,
     'cards': cards.map((card) => card.toJson()).toList(growable: false),
     if (filters.isNotEmpty) 'filters': filters,
     if (filterBindings.isNotEmpty) 'filterBindings': filterBindings,
-      };
+  };
 
   /// Stable package-transfer representation. Data and authorization decisions
   /// are deliberately absent; callers must resolve and authorize references
@@ -242,9 +250,7 @@ class Stage088DashboardLayout {
         throw const FormatException('Invalid dashboard card.');
       }
       parsedCards.add(
-        Stage088DashboardCardLayout.fromJson(
-          Map<String, Object?>.from(raw),
-        ),
+        Stage088DashboardCardLayout.fromJson(Map<String, Object?>.from(raw)),
       );
     }
     List<Map<String, Object?>> readMaps(String key, int maximum) {
@@ -253,13 +259,16 @@ class Stage088DashboardLayout {
       if (raw is! List || raw.length > maximum) {
         throw FormatException('Invalid dashboard $key.');
       }
-      return raw.map((item) {
-        if (item is! Map || item.keys.any((entry) => entry is! String)) {
-          throw FormatException('Invalid dashboard $key item.');
-        }
-        return Map<String, Object?>.from(item);
-      }).toList(growable: false);
+      return raw
+          .map((item) {
+            if (item is! Map || item.keys.any((entry) => entry is! String)) {
+              throw FormatException('Invalid dashboard $key item.');
+            }
+            return Map<String, Object?>.from(item);
+          })
+          .toList(growable: false);
     }
+
     final result = Stage088DashboardLayout(
       id: _requiredString(json, 'id'),
       title: _requiredString(json, 'title'),
@@ -292,7 +301,14 @@ bool _isDashboardScalar(Object? value) =>
     value is double && value.isFinite;
 
 const _dashboardFilterTypes = {
-  'text', 'long_text', 'enum', 'integer', 'decimal', 'boolean', 'date', 'datetime',
+  'text',
+  'long_text',
+  'enum',
+  'integer',
+  'decimal',
+  'boolean',
+  'date',
+  'datetime',
 };
 
 bool _matchesDashboardType(String type, Object? value) => switch (type) {
@@ -309,20 +325,22 @@ bool _matchesDeclaredDashboardType(Object? type, List<dynamic> values) {
   return values.every((value) => _matchesDashboardType(type, value));
 }
 
-bool _isId(String value) =>
-    RegExp(r'^[a-z][a-z0-9_-]{0,63}$').hasMatch(value);
+bool _isId(String value) => RegExp(r'^[a-z][a-z0-9_-]{0,63}$').hasMatch(value);
 
 bool _hasNoOverlap(List<Stage088DashboardCardLayout> cards) {
   for (var leftIndex = 0; leftIndex < cards.length; leftIndex++) {
     final left = cards[leftIndex];
-    for (var rightIndex = leftIndex + 1;
-        rightIndex < cards.length;
-        rightIndex++) {
+    for (
+      var rightIndex = leftIndex + 1;
+      rightIndex < cards.length;
+      rightIndex++
+    ) {
       final right = cards[rightIndex];
       final columnsOverlap =
           left.column < right.column + right.columnSpan &&
-              right.column < left.column + left.columnSpan;
-      final rowsOverlap = left.row < right.row + right.rowSpan &&
+          right.column < left.column + left.columnSpan;
+      final rowsOverlap =
+          left.row < right.row + right.rowSpan &&
           right.row < left.row + left.rowSpan;
       if (columnsOverlap && rowsOverlap) return false;
     }

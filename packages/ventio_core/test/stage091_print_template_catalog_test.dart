@@ -34,21 +34,25 @@ void main() {
     },
   });
 
-  final layout = PrintFormatDefinition.fromJson({
-    'id': 'product_receipt',
-    'docType': 'Product',
-    'label': 'Product receipt',
-    'labelKey': 'extension.com_example_inventory.print.product_receipt',
-    'pageSize': 'a4',
-    'orientation': 'portrait',
-    'version': PrintFormatDefinition.currentVersion,
-    'header': 'Receipt header',
-    'footer': 'Receipt footer',
-    'blocks': [
-      {'type': 'text', 'text': 'Packaged text'},
-      {'type': 'field', 'field': 'name'},
-    ],
-  }, moduleId: 'com.example.inventory', docTypes: [product]);
+  final layout = PrintFormatDefinition.fromJson(
+    {
+      'id': 'product_receipt',
+      'docType': 'Product',
+      'label': 'Product receipt',
+      'labelKey': 'extension.com_example_inventory.print.product_receipt',
+      'pageSize': 'a4',
+      'orientation': 'portrait',
+      'version': PrintFormatDefinition.currentVersion,
+      'header': 'Receipt header',
+      'footer': 'Receipt footer',
+      'blocks': [
+        {'type': 'text', 'text': 'Packaged text'},
+        {'type': 'field', 'field': 'name'},
+      ],
+    },
+    moduleId: 'com.example.inventory',
+    docTypes: [product],
+  );
 
   PrintTemplateDefinition template() => PrintTemplateDefinition(
         id: 'product_receipt_template',
@@ -74,7 +78,10 @@ void main() {
 
   test('instances are independent copies of the packaged original', () {
     final original = template();
-    final first = original.instantiate(instanceId: 'receipt_copy', label: 'Copy');
+    final first = original.instantiate(
+      instanceId: 'receipt_copy',
+      label: 'Copy',
+    );
     final second = original.instantiate(instanceId: 'receipt_copy_two');
 
     expect(first.format.id, 'receipt_copy');
@@ -161,15 +168,11 @@ void main() {
     );
     final first = PrintTemplateCatalog(
       templates: [template(), alternate],
-      defaultsByDocType: {
-        'Product': 'product_summary_template',
-      },
+      defaultsByDocType: {'Product': 'product_summary_template'},
     );
     final second = PrintTemplateCatalog(
       templates: [alternate, template()],
-      defaultsByDocType: {
-        'Product': 'product_summary_template',
-      },
+      defaultsByDocType: {'Product': 'product_summary_template'},
     );
     final encoded = jsonEncode(first.toJson());
     final restored = PrintTemplateCatalog.fromJson(
@@ -183,66 +186,69 @@ void main() {
     expect(restored.templates.first.layout.header, 'Receipt header');
   });
 
-  test('catalog loader rejects duplicates, unknown keys, and invalid defaults', () {
-    final serializedTemplate = template().toJson();
-    final duplicated = {
-      'templates': [serializedTemplate, serializedTemplate],
-      'defaults': <Object>[],
-    };
-    expect(
-      () => PrintTemplateCatalog.fromJson(duplicated, docTypes: [product]),
-      throwsA(isA<ContractError>()),
-    );
-    expect(
-      () => PrintTemplateCatalog.fromJson(
-        {
-          'templates': [serializedTemplate],
-          'defaults': [
-            {'docType': 'Product', 'templateId': 'product_receipt_template'},
-            {'docType': 'Product', 'templateId': 'product_receipt_template'},
-          ],
-        },
-        docTypes: [product],
-      ),
-      throwsA(isA<ContractError>()),
-    );
-    expect(
-      () => PrintTemplateCatalog.fromJson(
-        {
-          'templates': [serializedTemplate],
-          'defaults': [
-            {'docType': 'Product', 'templateId': 'missing_template'},
-          ],
-        },
-        docTypes: [product],
-      ),
-      throwsA(isA<ContractError>()),
-    );
-    expect(
-      () => PrintTemplateCatalog.fromJson(
-        {
-          'templates': [serializedTemplate],
-          'defaults': <Object>[],
-          'unexpected': true,
-        },
-        docTypes: [product],
-      ),
-      throwsA(isA<ContractError>()),
-    );
-  });
+  test(
+    'catalog loader rejects duplicates, unknown keys, and invalid defaults',
+    () {
+      final serializedTemplate = template().toJson();
+      final duplicated = {
+        'templates': [serializedTemplate, serializedTemplate],
+        'defaults': <Object>[],
+      };
+      expect(
+        () => PrintTemplateCatalog.fromJson(duplicated, docTypes: [product]),
+        throwsA(isA<ContractError>()),
+      );
+      expect(
+        () => PrintTemplateCatalog.fromJson(
+          {
+            'templates': [serializedTemplate],
+            'defaults': [
+              {'docType': 'Product', 'templateId': 'product_receipt_template'},
+              {'docType': 'Product', 'templateId': 'product_receipt_template'},
+            ],
+          },
+          docTypes: [product],
+        ),
+        throwsA(isA<ContractError>()),
+      );
+      expect(
+        () => PrintTemplateCatalog.fromJson(
+          {
+            'templates': [serializedTemplate],
+            'defaults': [
+              {'docType': 'Product', 'templateId': 'missing_template'},
+            ],
+          },
+          docTypes: [product],
+        ),
+        throwsA(isA<ContractError>()),
+      );
+      expect(
+        () => PrintTemplateCatalog.fromJson(
+          {
+            'templates': [serializedTemplate],
+            'defaults': <Object>[],
+            'unexpected': true,
+          },
+          docTypes: [product],
+        ),
+        throwsA(isA<ContractError>()),
+      );
+    },
+  );
 
-  test('catalog loader revalidates package layouts against current DocTypes', () {
-    expect(
-      () => PrintTemplateCatalog.fromJson(
-        {
+  test(
+    'catalog loader revalidates package layouts against current DocTypes',
+    () {
+      expect(
+        () => PrintTemplateCatalog.fromJson({
           'templates': [template().toJson()],
           'defaults': <Object>[],
-        },
-        docTypes: const <DocTypeDefinition>[],
-      ),
-      throwsA(isA<ContractError>()),
-    );
-  });
+        }, docTypes: const <DocTypeDefinition>[]),
+        throwsA(isA<ContractError>()),
+      );
+    },
+  );
 
   test('catalog rejects a template whose required field disappeared', () {
     final incompatible = DocTypeDefinition.fromJson({
@@ -281,28 +287,35 @@ void main() {
     );
   });
 
-  test('field blocks are typed placeholders constrained by permission projection', () {
-    final catalog = PrintTemplateCatalog(templates: [template()]);
-    final packaged = catalog.templates.single;
+  test(
+    'field blocks are typed placeholders constrained by permission projection',
+    () {
+      final catalog = PrintTemplateCatalog(templates: [template()]);
+      final packaged = catalog.templates.single;
 
-    expect(packaged.placeholderBindings, {'name'});
-    expect(
-      () => catalog.resolveCompatibleLayout(
-        packaged,
-        currentDocTypes: [product],
-        permittedFields: const <String>{},
-      ),
-      throwsA(isA<ContractError>()),
-    );
-    expect(
-      catalog.resolveCompatibleLayout(
-        packaged,
-        currentDocTypes: [product],
-        permittedFields: const {'name'},
-      ).blocks.first.type,
-      'text',
-    );
-  });
+      expect(packaged.placeholderBindings, {'name'});
+      expect(
+        () => catalog.resolveCompatibleLayout(
+          packaged,
+          currentDocTypes: [product],
+          permittedFields: const <String>{},
+        ),
+        throwsA(isA<ContractError>()),
+      );
+      expect(
+        catalog
+            .resolveCompatibleLayout(
+              packaged,
+              currentDocTypes: [product],
+              permittedFields: const {'name'},
+            )
+            .blocks
+            .first
+            .type,
+        'text',
+      );
+    },
+  );
 
   test('editing an instance cannot change its template DocType', () {
     final instance = template().instantiate(instanceId: 'receipt_copy');

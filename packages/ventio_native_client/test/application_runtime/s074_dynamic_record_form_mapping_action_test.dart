@@ -1,4 +1,5 @@
 // S074 per-record form mapping action. Authored source-only; NOT_RUN.
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -10,7 +11,6 @@ import 'package:ventio_native_client/src/application_runtime/dynamic_record_form
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
 import 'package:ventio_native_client/src/records/local_data_mapping_executor.dart';
 import 'package:ventio_native_client/src/records/local_record_condition.dart';
-import 'package:ventio_native_client/src/records/local_record_models.dart';
 
 const _moduleId = 'com.example.s074_form_action';
 const _scope = RecordScope(
@@ -25,40 +25,41 @@ DataMappingDefinition _mapping({
   String id = 'copy_supplier',
   DataMappingSemantics semantics = DataMappingSemantics.snapshot,
   DataMappingRefresh refresh = DataMappingRefresh.onReferenceSelection,
-}) =>
-    DataMappingDefinition.fromJson({
-      'id': id,
-      'version': 1,
-      'rules': [
-        {
-          'id': 'supplier_name',
-          'reference': {
-            'record': 'order',
-            'moduleId': _moduleId,
-            'docType': 'Order',
-            'field': 'supplier',
-          },
-          'source': {
-            'record': 'supplier',
-            'moduleId': _moduleId,
-            'docType': 'Supplier',
-            'field': 'displayName',
-          },
-          'target': {
-            'record': 'order',
-            'moduleId': _moduleId,
-            'docType': 'Order',
-            'field': 'supplierName',
-          },
-          'cardinality': 'one',
-          'semantics': semantics.wireName,
-          'refresh': refresh.wireName,
-        },
-      ],
-    });
+}) => DataMappingDefinition.fromJson({
+  'id': id,
+  'version': 1,
+  'rules': [
+    {
+      'id': 'supplier_name',
+      'reference': {
+        'record': 'order',
+        'moduleId': _moduleId,
+        'docType': 'Order',
+        'field': 'supplier',
+      },
+      'source': {
+        'record': 'supplier',
+        'moduleId': _moduleId,
+        'docType': 'Supplier',
+        'field': 'displayName',
+      },
+      'target': {
+        'record': 'order',
+        'moduleId': _moduleId,
+        'docType': 'Order',
+        'field': 'supplierName',
+      },
+      'cardinality': 'one',
+      'semantics': semantics.wireName,
+      'refresh': refresh.wireName,
+    },
+  ],
+});
 
 final _definition = DocTypeDefinition.fromJson({
   'name': 'Order',
+  'label': 'Order',
+  'labelKey': 's074.form.order',
   'moduleId': _moduleId,
   'schemaVersion': 1,
   'kind': 'operational',
@@ -70,21 +71,21 @@ final _definition = DocTypeDefinition.fromJson({
       'required': false,
       'referenceTo': 'Supplier',
       'label': 'Supplier',
-      'labelKey': 's074.supplier',
+      'labelKey': 's074.form.supplier',
     },
     {
       'name': 'supplierName',
       'type': 'text',
       'required': false,
       'label': 'Supplier name',
-      'labelKey': 's074.supplier_name',
+      'labelKey': 's074.form.supplier_name',
     },
     {
       'name': 'note',
       'type': 'text',
       'required': false,
       'label': 'Note',
-      'labelKey': 's074.note',
+      'labelKey': 's074.form.note',
     },
   ],
   'permissions': {'read': 'order.read', 'update': 'order.update'},
@@ -247,30 +248,29 @@ Widget _host(
   LocalExtensionStore store,
   _Applications applications,
   LocalExtensionRecord target,
-) =>
-    MaterialApp(
-      home: Scaffold(
-        body: Builder(
-          builder: (context) => Center(
-            child: ElevatedButton(
-              onPressed: () => Navigator.of(context).push<bool>(
-                MaterialPageRoute(
-                  builder: (_) => DynamicRecordFormPage(
-                    store: store,
-                    applicationService: applications,
-                    moduleId: _moduleId,
-                    definition: _definition,
-                    scope: _scope,
-                    record: target,
-                  ),
-                ),
+) => MaterialApp(
+  home: Scaffold(
+    body: Builder(
+      builder: (context) => Center(
+        child: ElevatedButton(
+          onPressed: () => Navigator.of(context).push<bool>(
+            MaterialPageRoute(
+              builder: (_) => DynamicRecordFormPage(
+                store: store,
+                applicationService: applications,
+                moduleId: _moduleId,
+                definition: _definition,
+                scope: _scope,
+                record: target,
               ),
-              child: const Text('Open form'),
             ),
           ),
+          child: const Text('Open form'),
         ),
       ),
-    );
+    ),
+  ),
+);
 
 void main() {
   late Directory directory;
@@ -318,44 +318,48 @@ void main() {
     await directory.delete(recursive: true);
   });
 
-  testWidgets('S074-FORM01 applies one active mapping only after explicit selection', (
-    tester,
-  ) async {
-    final applications = _Applications(
-      store: store,
-      target: target,
-      source: source,
-      mappings: [_mapping()],
-    );
-    await tester.pumpWidget(_host(store, applications, target));
-    await tester.tap(find.text('Open form'));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('s074-apply-mapping-supplier')), findsNothing);
-    expect(applications.selectionCalls, 0);
+  testWidgets(
+    'S074-FORM01 applies one active mapping only after explicit selection',
+    (tester) async {
+      final applications = _Applications(
+        store: store,
+        target: target,
+        source: source,
+        mappings: [_mapping()],
+      );
+      await tester.pumpWidget(_host(store, applications, target));
+      await tester.tap(find.text('Open form'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('s074-apply-mapping-supplier')),
+        findsNothing,
+      );
+      expect(applications.selectionCalls, 0);
 
-    await tester.tap(find.byType(DropdownButtonFormField<String?>).first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Northwind').last);
-    await tester.pumpAndSettle();
-    final action = find.byKey(const ValueKey('s074-apply-mapping-supplier'));
-    expect(action, findsOneWidget);
-    await tester.tap(action);
-    await tester.pumpAndSettle();
+      await tester.tap(find.byType(DropdownButtonFormField<String?>).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Northwind').last);
+      await tester.pumpAndSettle();
+      final action = find.byKey(const ValueKey('s074-apply-mapping-supplier'));
+      expect(action, findsOneWidget);
+      await tester.tap(action);
+      await tester.pumpAndSettle();
 
-    expect(applications.selectionCalls, 1);
-    expect(applications.selectionArguments, [
-      _moduleId,
-      'Order',
-      'copy_supplier',
-      1,
-      'order-1',
-      _scope,
-      4,
-      9,
-      'supplier-1',
-    ]);
-    expect(find.byType(DynamicRecordFormPage), findsNothing);
-  });
+      expect(applications.selectionCalls, 1);
+      expect(applications.selectionArguments, [
+        _moduleId,
+        'Order',
+        'copy_supplier',
+        1,
+        'order-1',
+        _scope,
+        4,
+        9,
+        'supplier-1',
+      ]);
+      expect(find.byType(DynamicRecordFormPage), findsNothing);
+    },
+  );
 
   testWidgets('S074-FORM02 preview forms never expose mapping actions', (
     tester,
@@ -380,9 +384,71 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('s074-apply-mapping-supplier')), findsNothing);
+    expect(
+      find.byKey(const ValueKey('s074-apply-mapping-supplier')),
+      findsNothing,
+    );
     expect(applications.selectionCalls, 0);
   });
+
+  testWidgets(
+    'S074-REG01 existing reference has one hidden placeholder while loading',
+    (tester) async {
+      target = _record(
+        session: store.authenticatedLocalSession!,
+        id: 'order-1',
+        docType: 'Order',
+        values: {
+          'supplier': source.recordId,
+          'supplierName': null,
+          'note': null,
+        },
+        revision: 4,
+      );
+      final pending = Completer<List<LocalExtensionRecord>>();
+      final applications = _Applications(
+        store: store,
+        target: target,
+        source: source,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DynamicRecordFormPage(
+            store: store,
+            applicationService: applications,
+            moduleId: _moduleId,
+            definition: _definition,
+            scope: _scope,
+            record: target,
+            referenceLoader: (_) => pending.future,
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      final dropdown = find.byType(DropdownButton<String?>);
+      expect(dropdown, findsOneWidget);
+      final loading = tester.widget<DropdownButton<String?>>(dropdown);
+      expect(loading.value, source.recordId);
+      expect(
+        loading.items!.where((item) => item.value == source.recordId),
+        hasLength(1),
+      );
+      expect(loading.onChanged, isNull);
+      expect(find.text(source.recordId), findsNothing);
+
+      pending.complete([source]);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final loaded = tester.widget<DropdownButton<String?>>(dropdown);
+      expect(loaded.value, source.recordId);
+      expect(
+        loaded.items!.where((item) => item.value == source.recordId),
+        hasLength(1),
+      );
+      expect(find.text('Northwind'), findsOneWidget);
+      expect(applications.selectionCalls, 0);
+    },
+  );
 
   testWidgets('S074-FORM03 unrelated unsaved edits disable a mapping action', (
     tester,
@@ -400,7 +466,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Northwind').last);
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextFormField, 'Note'), 'unsaved');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Note'),
+      'unsaved',
+    );
     await tester.pumpAndSettle();
 
     final action = find.byKey(const ValueKey('s074-apply-mapping-supplier'));
@@ -416,7 +485,10 @@ void main() {
       store: store,
       target: target,
       source: source,
-      mappings: [_mapping(), _mapping(id: 'copy_supplier_alt')],
+      mappings: [
+        _mapping(),
+        _mapping(id: 'copy_supplier_alt'),
+      ],
     );
     await tester.pumpWidget(_host(store, applications, target));
     await tester.tap(find.text('Open form'));
@@ -426,7 +498,10 @@ void main() {
     await tester.tap(find.text('Northwind').last);
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey('s074-apply-mapping-supplier')), findsNothing);
+    expect(
+      find.byKey(const ValueKey('s074-apply-mapping-supplier')),
+      findsNothing,
+    );
     expect(applications.selectionCalls, 0);
   });
 
@@ -489,7 +564,11 @@ void main() {
         session: store.authenticatedLocalSession!,
         id: 'order-1',
         docType: 'Order',
-        values: const {'supplier': 'supplier-1', 'supplierName': null, 'note': null},
+        values: const {
+          'supplier': 'supplier-1',
+          'supplierName': null,
+          'note': null,
+        },
         revision: 4,
       );
       final policies = [
@@ -519,41 +598,45 @@ void main() {
     },
   );
 
-  testWidgets(
-    'S074-FORM07 unrelated unsaved edits disable manual refresh',
-    (tester) async {
-      target = _record(
-        session: store.authenticatedLocalSession!,
-        id: 'order-1',
-        docType: 'Order',
-        values: const {'supplier': 'supplier-1', 'supplierName': null, 'note': null},
-        revision: 4,
-      );
-      final applications = _Applications(
-        store: store,
-        target: target,
-        source: source,
-        mappings: [
-          _mapping(
-            semantics: DataMappingSemantics.live,
-            refresh: DataMappingRefresh.manual,
-          ),
-        ],
-      );
-      await tester.pumpWidget(_host(store, applications, target));
-      await tester.tap(find.text('Open form'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.widgetWithText(TextFormField, 'Note'), 'unsaved');
-      await tester.pumpAndSettle();
+  testWidgets('S074-FORM07 unrelated unsaved edits disable manual refresh', (
+    tester,
+  ) async {
+    target = _record(
+      session: store.authenticatedLocalSession!,
+      id: 'order-1',
+      docType: 'Order',
+      values: const {
+        'supplier': 'supplier-1',
+        'supplierName': null,
+        'note': null,
+      },
+      revision: 4,
+    );
+    final applications = _Applications(
+      store: store,
+      target: target,
+      source: source,
+      mappings: [
+        _mapping(
+          semantics: DataMappingSemantics.live,
+          refresh: DataMappingRefresh.manual,
+        ),
+      ],
+    );
+    await tester.pumpWidget(_host(store, applications, target));
+    await tester.tap(find.text('Open form'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Note'),
+      'unsaved',
+    );
+    await tester.pumpAndSettle();
 
-      final action = find.byKey(
-        const ValueKey('s074-refresh-mapping-supplier'),
-      );
-      expect(action, findsOneWidget);
-      expect(tester.widget<TextButton>(action).onPressed, isNull);
-      expect(applications.refreshCalls, 0);
-    },
-  );
+    final action = find.byKey(const ValueKey('s074-refresh-mapping-supplier'));
+    expect(action, findsOneWidget);
+    expect(tester.widget<TextButton>(action).onPressed, isNull);
+    expect(applications.refreshCalls, 0);
+  });
 
   testWidgets(
     'S074-FORM08 stale or revoked manual refresh fails closed in the form',
@@ -562,7 +645,11 @@ void main() {
         session: store.authenticatedLocalSession!,
         id: 'order-1',
         docType: 'Order',
-        values: const {'supplier': 'supplier-1', 'supplierName': null, 'note': null},
+        values: const {
+          'supplier': 'supplier-1',
+          'supplierName': null,
+          'note': null,
+        },
         revision: 4,
       );
       final applications = _Applications(
@@ -580,7 +667,11 @@ void main() {
         session: store.authenticatedLocalSession!,
         id: 'order-1',
         docType: 'Order',
-        values: const {'supplier': 'supplier-1', 'supplierName': null, 'note': null},
+        values: const {
+          'supplier': 'supplier-1',
+          'supplierName': null,
+          'note': null,
+        },
         revision: 5,
       );
       await tester.pumpWidget(_host(store, applications, target));
@@ -597,21 +688,24 @@ void main() {
         find.text('No active data mapping is available for this record.'),
         findsOneWidget,
       );
+      await tester.pumpWidget(const SizedBox.shrink());
 
-      final staleApplications = _Applications(
-        store: store,
-        target: target,
-        source: source,
-        mappings: [
-          _mapping(
-            semantics: DataMappingSemantics.live,
-            refresh: DataMappingRefresh.manual,
-          ),
-        ],
-      )..refreshError = const LocalDataMappingException(
-        'DATA_MAPPING_STALE_SOURCE',
-        'The current source revision is unavailable.',
-      );
+      final staleApplications =
+          _Applications(
+              store: store,
+              target: target,
+              source: source,
+              mappings: [
+                _mapping(
+                  semantics: DataMappingSemantics.live,
+                  refresh: DataMappingRefresh.manual,
+                ),
+              ],
+            )
+            ..refreshError = const LocalDataMappingException(
+              'DATA_MAPPING_STALE_SOURCE',
+              'The current source revision is unavailable.',
+            );
       await tester.pumpWidget(_host(store, staleApplications, target));
       await tester.tap(find.text('Open form'));
       await tester.pumpAndSettle();
@@ -621,21 +715,24 @@ void main() {
       await tester.pumpAndSettle();
       expect(staleApplications.refreshCalls, 1);
       expect(find.byType(DynamicRecordFormPage), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
 
-      final revokedApplications = _Applications(
-        store: store,
-        target: target,
-        source: source,
-        mappings: [
-          _mapping(
-            semantics: DataMappingSemantics.live,
-            refresh: DataMappingRefresh.manual,
-          ),
-        ],
-      )..refreshError = const ExtensionStoreException(
-        'LOCAL_PERMISSION_DENIED',
-        'Current record access was revoked.',
-      );
+      final revokedApplications =
+          _Applications(
+              store: store,
+              target: target,
+              source: source,
+              mappings: [
+                _mapping(
+                  semantics: DataMappingSemantics.live,
+                  refresh: DataMappingRefresh.manual,
+                ),
+              ],
+            )
+            ..refreshError = const ExtensionStoreException(
+              'LOCAL_PERMISSION_DENIED',
+              'Current record access was revoked.',
+            );
       await tester.pumpWidget(_host(store, revokedApplications, target));
       await tester.tap(find.text('Open form'));
       await tester.pumpAndSettle();

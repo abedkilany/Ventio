@@ -44,7 +44,8 @@ Map<String, dynamic> _assetType() => {
       'required': true,
       'maxLength': 120,
       'label': 'Name',
-      'labelKey': 'extension.com_example_s098_accepted_share_route.asset.name_field',
+      'labelKey':
+          'extension.com_example_s098_accepted_share_route.asset.name_field',
     },
   ],
   'ui': {
@@ -128,12 +129,15 @@ void main() {
       scope: _scope,
       commandId: 's098-accepted-route-receipt',
     );
-    expect(await store.getRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      recordId: created.recordId,
-      scope: _scope,
-    ), isNull);
+    expect(
+      await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: created.recordId,
+        scope: _scope,
+      ),
+      isNull,
+    );
     // Model a route snapshot captured before the accepted-record local-read
     // boundary stopped returning accepted values to the owner UI.
     acceptedRecord = LocalExtensionRecord(
@@ -175,50 +179,56 @@ void main() {
     'owner can manage existing grants from accepted details without creating new shares',
     (tester) async {
       try {
-      tester.view.physicalSize = const Size(1200, 1600);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+        tester.view.physicalSize = const Size(1200, 1600);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      final ownerSession = store.authenticatedLocalSession!;
-      expect(shareTarget.workspaceId, ownerSession.workspaceId);
-      expect(shareTarget.moduleId, _moduleId);
-      expect(shareTarget.docTypeName, 'Asset');
-      expect(shareTarget.recordId, acceptedRecord.recordId);
-      expect(shareTarget.scope.organizationId, _scope.organizationId);
-      expect(shareTarget.scope.companyId, _scope.companyId);
-      expect(shareTarget.scope.branchId, _scope.branchId);
-      expect(acceptedRecord.authorityState, 'HOST_ACCEPTED');
-      expect(acceptedRecord.values['name'], _routeSensitiveSentinel);
-      expect(
-        (await tester.runAsync(() => store.recordSharing.listActiveGrants(shareTarget)))!
-            .map((grant) => grant.grantId),
-        [grantId],
-      );
+        final ownerSession = store.authenticatedLocalSession!;
+        expect(shareTarget.workspaceId, ownerSession.workspaceId);
+        expect(shareTarget.moduleId, _moduleId);
+        expect(shareTarget.docTypeName, 'Asset');
+        expect(shareTarget.recordId, acceptedRecord.recordId);
+        expect(shareTarget.scope.organizationId, _scope.organizationId);
+        expect(shareTarget.scope.companyId, _scope.companyId);
+        expect(shareTarget.scope.branchId, _scope.branchId);
+        expect(acceptedRecord.authorityState, 'HOST_ACCEPTED');
+        expect(acceptedRecord.values['name'], _routeSensitiveSentinel);
+        expect(
+          (await tester.runAsync(
+            () => store.recordSharing.listActiveGrants(shareTarget),
+          ))!.map((grant) => grant.grantId),
+          [grantId],
+        );
 
-      await tester.runAsync(() async {
-        await tester.pumpWidget(MaterialApp(
-          home: DynamicRecordDetailsPage(
-            store: store,
-            moduleId: _moduleId,
-            definition: definition,
-            scope: _scope,
-            record: acceptedRecord,
-          ),
-        ));
-      });
-      await waitFor(tester, find.text('Local sharing cleanup'));
-      await waitFor(tester, find.text('S098 Route Reader'));
-      expect(find.byTooltip('Revoke local share'), findsOneWidget);
-      expect(find.text(_routeSensitiveSentinel), findsNothing);
-      expect(find.text(_acceptedValue), findsNothing);
-      expect(find.byKey(const ValueKey('stage098-create-share')), findsNothing);
-      expect(find.text('Share record'), findsNothing);
-      expect(find.text('Local user or role'), findsNothing);
-      // Existing grant badge; creation controls must remain unavailable.
-      expect(find.text('Read only'), findsOneWidget);
-      expect(find.text('Expiry'), findsNothing);
-      expect(tester.takeException(), isNull);
+        await tester.runAsync(() async {
+          await tester.pumpWidget(
+            MaterialApp(
+              home: DynamicRecordDetailsPage(
+                store: store,
+                moduleId: _moduleId,
+                definition: definition,
+                scope: _scope,
+                record: acceptedRecord,
+              ),
+            ),
+          );
+        });
+        await waitFor(tester, find.text('Local sharing cleanup'));
+        await waitFor(tester, find.text('S098 Route Reader'));
+        expect(find.byTooltip('Revoke local share'), findsOneWidget);
+        expect(find.text(_routeSensitiveSentinel), findsNothing);
+        expect(find.text(_acceptedValue), findsNothing);
+        expect(
+          find.byKey(const ValueKey('stage098-create-share')),
+          findsNothing,
+        );
+        expect(find.text('Share record'), findsNothing);
+        expect(find.text('Local user or role'), findsNothing);
+        // Existing grant badge; creation controls must remain unavailable.
+        expect(find.text('Read only'), findsOneWidget);
+        expect(find.text('Expiry'), findsNothing);
+        expect(tester.takeException(), isNull);
       } finally {
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump();
@@ -230,64 +240,77 @@ void main() {
     'session change clears the accepted owner grant cleanup projection',
     (tester) async {
       try {
-      tester.view.physicalSize = const Size(1200, 1600);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+        tester.view.physicalSize = const Size(1200, 1600);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.runAsync(() async {
-        await tester.pumpWidget(MaterialApp(
-          home: DynamicRecordDetailsPage(
-            store: store,
-            moduleId: _moduleId,
-            definition: definition,
-            scope: _scope,
-            record: acceptedRecord,
-          ),
-        ));
-      });
-      await waitFor(tester, find.text('Local sharing cleanup'));
-      await waitFor(tester, find.text('S098 Route Reader'));
-      expect(find.byTooltip('Revoke local share'), findsOneWidget);
+        await tester.runAsync(() async {
+          await tester.pumpWidget(
+            MaterialApp(
+              home: DynamicRecordDetailsPage(
+                store: store,
+                moduleId: _moduleId,
+                definition: definition,
+                scope: _scope,
+                record: acceptedRecord,
+              ),
+            ),
+          );
+        });
+        await waitFor(tester, find.text('Local sharing cleanup'));
+        await waitFor(tester, find.text('S098 Route Reader'));
+        expect(find.byTooltip('Revoke local share'), findsOneWidget);
 
-      store.signOutLocalOwner();
-      await tester.pump();
-      expect(find.text('S098 Route Reader'), findsNothing);
-      expect(find.byTooltip('Revoke local share'), findsNothing);
-      expect(find.text(_routeSensitiveSentinel), findsNothing);
-      expect(find.text(_acceptedValue), findsNothing);
-      expect(find.byKey(const ValueKey('stage098-create-share')), findsNothing);
-      expect(find.text('Share record'), findsNothing);
-      expect(find.text('Local sharing cleanup'), findsNothing);
-
-      expect(
-        await tester.runAsync(() => store.internalAuthenticateLocalUser(
-          username: _readerUsername,
-          password: _readerPassword,
-        )),
-        isNotNull,
-      );
-      await tester.pump();
-      final deadline = Stopwatch()..start();
-      while (find.byType(CircularProgressIndicator).evaluate().isNotEmpty &&
-          deadline.elapsed < const Duration(seconds: 8)) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        store.signOutLocalOwner();
+        await tester.pump();
+        expect(find.text('S098 Route Reader'), findsNothing);
+        expect(find.byTooltip('Revoke local share'), findsNothing);
+        expect(find.text(_routeSensitiveSentinel), findsNothing);
+        expect(find.text(_acceptedValue), findsNothing);
+        expect(
+          find.byKey(const ValueKey('stage098-create-share')),
+          findsNothing,
         );
-        await tester.pump(const Duration(milliseconds: 20));
-      }
+        expect(find.text('Share record'), findsNothing);
+        expect(find.text('Local sharing cleanup'), findsNothing);
 
-      expect(find.text('The record could not be saved. Try again.'), findsWidgets);
-      expect(find.text('Local sharing'), findsNothing);
-      expect(find.text('Local sharing cleanup'), findsNothing);
-      expect(find.text('S098 Route Reader'), findsNothing);
-      expect(find.byTooltip('Revoke local share'), findsNothing);
-      expect(find.text(_routeSensitiveSentinel), findsNothing);
-      expect(find.text(_acceptedValue), findsNothing);
-      expect(find.byKey(const ValueKey('stage098-create-share')), findsNothing);
-      expect(find.text('Share record'), findsNothing);
-      expect(find.text('Local user or role'), findsNothing);
-      expect(tester.takeException(), isNull);
+        expect(
+          await tester.runAsync(
+            () => store.internalAuthenticateLocalUser(
+              username: _readerUsername,
+              password: _readerPassword,
+            ),
+          ),
+          isNotNull,
+        );
+        await tester.pump();
+        final deadline = Stopwatch()..start();
+        while (find.byType(CircularProgressIndicator).evaluate().isNotEmpty &&
+            deadline.elapsed < const Duration(seconds: 8)) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pump(const Duration(milliseconds: 20));
+        }
+
+        expect(
+          find.text('The record could not be saved. Try again.'),
+          findsWidgets,
+        );
+        expect(find.text('Local sharing'), findsNothing);
+        expect(find.text('Local sharing cleanup'), findsNothing);
+        expect(find.text('S098 Route Reader'), findsNothing);
+        expect(find.byTooltip('Revoke local share'), findsNothing);
+        expect(find.text(_routeSensitiveSentinel), findsNothing);
+        expect(find.text(_acceptedValue), findsNothing);
+        expect(
+          find.byKey(const ValueKey('stage098-create-share')),
+          findsNothing,
+        );
+        expect(find.text('Share record'), findsNothing);
+        expect(find.text('Local user or role'), findsNothing);
+        expect(tester.takeException(), isNull);
       } finally {
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump();

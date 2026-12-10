@@ -3,9 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart' show ConflictAlgorithm;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/application_runtime/page_layout_renderer.dart';
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
@@ -73,7 +71,10 @@ Map<String, dynamic> _assetMetadata() => {
     'listColumns': ['name', 'amount', 'confidentialBalance'],
     'formFields': ['name', 'amount', 'confidentialBalance'],
     'detailFields': ['name', 'amount', 'confidentialBalance'],
-    'actions': {'version': 1, 'items': [_action]},
+    'actions': {
+      'version': 1,
+      'items': [_action],
+    },
     'pageLayout': {
       'version': 1,
       'root': {
@@ -135,7 +136,11 @@ Map<String, dynamic> _dashboardMetadata() => {
             'title': 'Asset summary',
             'direction': 'column',
             'children': [
-              {'id': 'summary-text', 'type': 'text', 'value': 'Authorized assets'},
+              {
+                'id': 'summary-text',
+                'type': 'text',
+                'value': 'Authorized assets',
+              },
               {
                 'id': 'asset-count',
                 'type': 'metric',
@@ -189,7 +194,10 @@ Future<({Directory directory, LocalExtensionStore store})> _openFixture({
     username: _owner,
     password: _ownerPassword,
   );
-  await store.authenticateLocalOwner(username: _owner, password: _ownerPassword);
+  await store.authenticateLocalOwner(
+    username: _owner,
+    password: _ownerPassword,
+  );
   await store.createExtension(
     moduleId: _moduleId,
     displayName: 'S058 interfaces',
@@ -238,6 +246,15 @@ Future<void> _prepareReader(
       effect: LocalPermissionEffect.allow,
     );
   }
+  // Reading the explicitly authorized fields is not a row-level grant.
+  await store.setLocalRecordPolicy(
+    roleId: role.roleId,
+    moduleId: _moduleId,
+    docTypeName: 'Asset',
+    operation: 'read',
+    effect: 'ALLOW',
+    predicate: const {'op': 'true'},
+  );
   final workspace = await store.getLocalWorkspaceInfo();
   final database = await databaseFactoryFfiNoIsolate.openDatabase(databasePath);
   for (final field in const ['name', 'amount']) {
@@ -286,12 +303,14 @@ void main() {
   testWidgets(
     'S058-RUNTIME01 contrasting native pages render configured component allowlist',
     (tester) async {
-      final fixture = await _openFixture();
+      final fixture = (await tester.runAsync(_openFixture))!;
       addTearDown(() => _closeFixture(tester, fixture));
       final bundle = await tester.runAsync(
         () => fixture.store.readInstalledBundle(_moduleId),
       );
-      final asset = bundle!.docTypes.singleWhere((item) => item.name == 'Asset');
+      final asset = bundle!.docTypes.singleWhere(
+        (item) => item.name == 'Asset',
+      );
       final dashboard = bundle.docTypes.singleWhere(
         (item) => item.name == 'Dashboard',
       );
@@ -335,15 +354,17 @@ void main() {
   testWidgets(
     'S058-RUNTIME02 projected tables and metrics hide unauthorized values',
     (tester) async {
-      final fixture = await _openFixture();
+      final fixture = (await tester.runAsync(_openFixture))!;
       addTearDown(() => _closeFixture(tester, fixture));
       final databasePath = '${fixture.directory.path}/workspace.sqlite3';
-      await _prepareReader(fixture.store, databasePath);
-      fixture.store.signOutLocalOwner();
-      await fixture.store.internalAuthenticateLocalUser(
-        username: _reader,
-        password: _readerPassword,
-      );
+      await tester.runAsync(() async {
+        await _prepareReader(fixture.store, databasePath);
+        fixture.store.signOutLocalOwner();
+        await fixture.store.internalAuthenticateLocalUser(
+          username: _reader,
+          password: _readerPassword,
+        );
+      });
       final bundle = await tester.runAsync(
         () => fixture.store.readInstalledBundle(_moduleId),
       );
@@ -376,7 +397,7 @@ void main() {
   testWidgets(
     'S058-RUNTIME03 row layouts stack below the responsive breakpoint',
     (tester) async {
-      final fixture = await _openFixture();
+      final fixture = (await tester.runAsync(_openFixture))!;
       addTearDown(() => _closeFixture(tester, fixture));
       final bundle = await tester.runAsync(
         () => fixture.store.readInstalledBundle(_moduleId),
@@ -420,7 +441,9 @@ void main() {
   testWidgets(
     'S058-RUNTIME04 bounded results show an explicit overflow notice',
     (tester) async {
-      final fixture = await _openFixture(recordCount: pageLayoutRecordLimit + 1);
+      final fixture = (await tester.runAsync(
+        () => _openFixture(recordCount: pageLayoutRecordLimit + 1),
+      ))!;
       addTearDown(() => _closeFixture(tester, fixture));
       final bundle = await tester.runAsync(
         () => fixture.store.readInstalledBundle(_moduleId),

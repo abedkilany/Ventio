@@ -109,7 +109,8 @@ class _LocalGlobalSearchPageState extends State<LocalGlobalSearchPage>
           isTruncated: false,
         );
         _loading = false;
-        _error = 'Enter a query of 256 characters or fewer without control characters.';
+        _error =
+            'Enter a query of 256 characters or fewer without control characters.';
       });
     } on Object {
       if (!mounted || generation != _requestGeneration) return;

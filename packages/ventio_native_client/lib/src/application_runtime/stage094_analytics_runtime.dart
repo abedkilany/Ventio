@@ -1,9 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:ventio_core/src/data_aggregation.dart';
-import 'package:ventio_core/src/final16/b/stage094_advanced_analytics.dart';
-import 'package:ventio_core/src/final16/b/stage094_analytics_definition.dart';
-import 'package:ventio_core/src/final16/b/stage094_ratio_trend.dart';
-import 'package:ventio_core/src/multiple_currencies.dart';
+import 'package:ventio_core/ventio_core.dart';
 
 class Stage094RatioGroup {
   const Stage094RatioGroup({required this.groupValue, required this.value});
@@ -24,9 +20,9 @@ class Stage094AnalyticsResult {
     this.comparison,
     Iterable<Stage094TrendPoint> trend = const [],
     Iterable<Stage094RatioGroup> ratios = const [],
-  })  : appliedFilters = Map.unmodifiable(appliedFilters),
-        trend = List.unmodifiable(trend),
-        ratios = List.unmodifiable(ratios);
+  }) : appliedFilters = Map.unmodifiable(appliedFilters),
+       trend = List.unmodifiable(trend),
+       ratios = List.unmodifiable(ratios);
 
   final Stage094AnalyticsDefinition definition;
   final String moduleId;
@@ -55,7 +51,8 @@ class Stage094AnalyticsResult {
     }
     for (final entry in appliedFilters.entries) {
       final value = this.appliedFilters[entry.key];
-      if (value.runtimeType != entry.value.runtimeType || value != entry.value) {
+      if (value.runtimeType != entry.value.runtimeType ||
+          value != entry.value) {
         return false;
       }
     }
@@ -92,10 +89,13 @@ class Stage094ReportAnalyticsRunner {
     // the trusted aggregate grouping boundary. In particular, datetimes are
     // canonicalized to UTC there; comparing the user's offset spelling
     // directly against those keys would incorrectly report a missing period.
-    final executionDefinition =
-        definition.canonicalizedPeriods(authorizedPeriodFieldTypes);
+    final executionDefinition = definition.canonicalizedPeriods(
+      authorizedPeriodFieldTypes,
+    );
     if (aggregateResult.groups.length > maxAggregateOutputGroups) {
-      throw const FormatException('Analytics aggregate result exceeds its bound.');
+      throw const FormatException(
+        'Analytics aggregate result exceeds its bound.',
+      );
     }
     final resultGroups = aggregateResult.groups;
     final groupKeyIdsByField = trustedPlan.analyticsGroupKeyIdsByField;
@@ -119,14 +119,21 @@ class Stage094ReportAnalyticsRunner {
         !groupKeyIdsByField.keys.toSet().containsAll(groupedFields) ||
         groupKeyIdsByField.values.toSet().length != groupKeyIdsByField.length ||
         groupKeyIdsByField.values.any(declaredAggregateIds.contains) ||
-        measureShapesById.keys.any((id) => !declaredAggregateIds.contains(id)) ||
+        measureShapesById.keys.any(
+          (id) => !declaredAggregateIds.contains(id),
+        ) ||
         (resultGroups.isEmpty &&
             definition.kind != Stage094AnalyticsKind.pivot) ||
-        resultGroups.any((group) =>
-            !measureIds.every(group.containsKey) ||
-            groupedFields.any((field) =>
-                !group.containsKey(groupKeyIdsByField[field])))) {
-      throw const FormatException('Analytics output does not match its declared report plan.');
+        resultGroups.any(
+          (group) =>
+              !measureIds.every(group.containsKey) ||
+              groupedFields.any(
+                (field) => !group.containsKey(groupKeyIdsByField[field]),
+              ),
+        )) {
+      throw const FormatException(
+        'Analytics output does not match its declared report plan.',
+      );
     }
 
     final Stage094PivotResult? pivot;
@@ -137,7 +144,9 @@ class Stage094ReportAnalyticsRunner {
       case Stage094AnalyticsKind.pivot:
         final measureShape = measureShapesById[definition.measureId];
         if (measureShape == null) {
-          throw const FormatException('Pivot measure shape is missing from the trusted report plan.');
+          throw const FormatException(
+            'Pivot measure shape is missing from the trusted report plan.',
+          );
         }
         pivot = const Stage094AdvancedAnalytics().pivot(
           input: aggregateResult,
@@ -203,7 +212,9 @@ class Stage094ReportAnalyticsRunner {
             ? null
             : groupKeyIdsByField[groupField];
         if (groupField == null && resultGroups.length != 1) {
-          throw const FormatException('Ungrouped ratio requires one aggregate group.');
+          throw const FormatException(
+            'Ungrouped ratio requires one aggregate group.',
+          );
         }
         ratios = List.unmodifiable([
           for (final group in resultGroups)
@@ -250,9 +261,14 @@ List<Map<String, Object?>> _requirePeriods({
   final byPeriod = <String, Map<String, Object?>>{};
   for (final group in groups) {
     final period = group[keyId];
-    if (period is! String || period.trim().isEmpty || period.length > 64 ||
-        !group.containsKey(measureId) || byPeriod.containsKey(period)) {
-      throw const FormatException('Analytics period output is invalid or duplicated.');
+    if (period is! String ||
+        period.trim().isEmpty ||
+        period.length > 64 ||
+        !group.containsKey(measureId) ||
+        byPeriod.containsKey(period)) {
+      throw const FormatException(
+        'Analytics period output is invalid or duplicated.',
+      );
     }
     byPeriod[period] = group;
   }
@@ -260,7 +276,9 @@ List<Map<String, Object?>> _requirePeriods({
   for (final period in periods) {
     final group = byPeriod[period];
     if (group == null) {
-      throw const FormatException('An explicitly selected analytics period is missing.');
+      throw const FormatException(
+        'An explicitly selected analytics period is missing.',
+      );
     }
     selected.add(group);
   }
@@ -286,9 +304,15 @@ class Stage094AnalyticsResultView extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Previous: ${_formatValue(comparison['previous'], unit: currency)}'),
-          Text('Current: ${_formatValue(comparison['current'], unit: currency)}'),
-          Text('Difference: ${_formatValue(comparison['difference'], unit: currency)}'),
+          Text(
+            'Previous: ${_formatValue(comparison['previous'], unit: currency)}',
+          ),
+          Text(
+            'Current: ${_formatValue(comparison['current'], unit: currency)}',
+          ),
+          Text(
+            'Difference: ${_formatValue(comparison['difference'], unit: currency)}',
+          ),
           Text('Percent change: ${_formatValue(comparison['percentChange'])}'),
         ],
       );
@@ -338,7 +362,9 @@ class Stage094AnalyticsResultView extends StatelessWidget {
                   cells: [
                     DataCell(Text(row?.toString() ?? '—')),
                     for (final column in columns)
-                      DataCell(Text(_formatValue(pivot.cells[row]?[column] ?? 0))),
+                      DataCell(
+                        Text(_formatValue(pivot.cells[row]?[column] ?? 0)),
+                      ),
                     DataCell(Text(_formatValue(pivot.rowTotals[row] ?? 0))),
                   ],
                 ),
@@ -346,7 +372,9 @@ class Stage094AnalyticsResultView extends StatelessWidget {
                 cells: [
                   const DataCell(Text('Total')),
                   for (final column in columns)
-                    DataCell(Text(_formatValue(pivot.columnTotals[column] ?? 0))),
+                    DataCell(
+                      Text(_formatValue(pivot.columnTotals[column] ?? 0)),
+                    ),
                   DataCell(Text(_formatValue(pivot.grandTotal))),
                 ],
               ),
@@ -366,7 +394,10 @@ class Stage094AnalyticsResultView extends StatelessWidget {
 String _formatValue(Object? value, {String? unit}) {
   if (value is MoneyAmount) {
     if (value.decimalScale < 0 || value.decimalScale > 9) return '—';
-    final digits = value.minorUnits.abs().toString().padLeft(value.decimalScale + 1, '0');
+    final digits = value.minorUnits.abs().toString().padLeft(
+      value.decimalScale + 1,
+      '0',
+    );
     final sign = value.minorUnits.isNegative ? '-' : '';
     if (value.decimalScale == 0) return '${value.currencyCode} $sign$digits';
     final split = digits.length - value.decimalScale;
@@ -375,7 +406,10 @@ String _formatValue(Object? value, {String? unit}) {
   if (value is AggregateDecimal) {
     if (value.scale < 0 || value.scale > 9) return '—';
     final negative = value.coefficient.isNegative;
-    final digits = value.coefficient.abs().toString().padLeft(value.scale + 1, '0');
+    final digits = value.coefficient.abs().toString().padLeft(
+      value.scale + 1,
+      '0',
+    );
     if (value.scale == 0) {
       return '${unit == null ? '' : '$unit '}${negative ? '-' : ''}$digits';
     }

@@ -40,15 +40,12 @@ abstract interface class LocalRecordCommentAuthorizationPort {
 /// workspace store before exposing this repository to a record page.
 class LocalRecordCommentRepository {
   LocalRecordCommentRepository({
-    required LocalStoreTransactionBoundary transactions,
-    required LocalRecordCommentAuthorizationPort authorization,
-    Stage097LocalMentionDelivery? mentionDelivery,
+    required this._transactions,
+    required this._authorization,
+    this._mentionDelivery,
     DateTime Function()? clock,
     String Function()? idGenerator,
-  }) : _transactions = transactions,
-       _authorization = authorization,
-       _mentionDelivery = mentionDelivery,
-       _clock = clock ?? DateTime.now,
+  }) : _clock = clock ?? DateTime.now,
        _idGenerator = idGenerator ?? _newId;
 
   static const int maxBodyUtf8Bytes = 12000;
@@ -61,9 +58,10 @@ class LocalRecordCommentRepository {
 
   static String _newId() {
     final random = Random.secure();
-    return List<int>.generate(16, (_) => random.nextInt(256))
-        .map((value) => value.toRadixString(16).padLeft(2, '0'))
-        .join();
+    return List<int>.generate(
+      16,
+      (_) => random.nextInt(256),
+    ).map((value) => value.toRadixString(16).padLeft(2, '0')).join();
   }
 
   static Future<void> createSchema(DatabaseExecutor executor) async {
@@ -191,11 +189,7 @@ class LocalRecordCommentRepository {
     final pinnedSession = _requireSession();
     return _transactions.runReadTransaction((transaction) async {
       _checkSession(pinnedSession);
-      await _requireActor(
-        transaction,
-        target,
-        operation: 'comment.read',
-      );
+      await _requireActor(transaction, target, operation: 'comment.read');
       final rows = await transaction.query(
         localRecordCommentsTableName,
         where: '''workspace_id = ? AND module_id = ? AND doctype_name = ?
@@ -346,19 +340,18 @@ class LocalRecordCommentRepository {
     final pinnedSession = _requireSession();
     return _transactions.runReadTransaction((transaction) async {
       _checkSession(pinnedSession);
-      await _requireActor(
-        transaction,
-        target,
-        operation: 'comment.read',
-      );
-      final rows = await transaction.rawQuery('''
+      await _requireActor(transaction, target, operation: 'comment.read');
+      final rows = await transaction.rawQuery(
+        '''
         SELECT h.* FROM $localRecordCommentHistoryTableName h
         JOIN $localRecordCommentsTableName c ON c.comment_id = h.comment_id
         WHERE h.comment_id = ? AND c.workspace_id = ? AND c.module_id = ?
           AND c.doctype_name = ? AND c.record_id = ? AND c.organization_id = ?
           AND c.company_id = ? AND c.branch_id = ?
         ORDER BY h.occurred_at_utc ASC, h.event_id ASC
-      ''', [commentId, ...target.databaseKey]);
+      ''',
+        [commentId, ...target.databaseKey],
+      );
       final entries = rows.map(_historyFromRow).toList(growable: false);
       _checkSession(pinnedSession);
       return entries;
@@ -405,7 +398,10 @@ class LocalRecordCommentRepository {
   }
 
   void _checkSession(Object pinnedSession) {
-    if (!identical(pinnedSession, _authorization.authenticatedSessionIdentity)) {
+    if (!identical(
+      pinnedSession,
+      _authorization.authenticatedSessionIdentity,
+    )) {
       throw _unavailable();
     }
   }
@@ -434,17 +430,16 @@ class LocalRecordCommentRepository {
 
   String _now() => _clock().toUtc().toIso8601String();
 
-  static Map<String, Object?> _targetValues(
-    LocalRecordCommentTarget target,
-  ) => {
-    'workspace_id': target.workspaceId,
-    'module_id': target.moduleId,
-    'doctype_name': target.docTypeName,
-    'record_id': target.recordId,
-    'organization_id': target.scope.organizationId,
-    'company_id': target.scope.companyId,
-    'branch_id': target.scope.branchId,
-  };
+  static Map<String, Object?> _targetValues(LocalRecordCommentTarget target) =>
+      {
+        'workspace_id': target.workspaceId,
+        'module_id': target.moduleId,
+        'doctype_name': target.docTypeName,
+        'record_id': target.recordId,
+        'organization_id': target.scope.organizationId,
+        'company_id': target.scope.companyId,
+        'branch_id': target.scope.branchId,
+      };
 
   static LocalRecordComment _commentFromRow(Map<String, Object?> row) {
     final rawDeletedAt = row['deleted_at_utc'];
@@ -452,27 +447,27 @@ class LocalRecordCommentRepository {
       throw const FormatException('Stored comment deletion time is invalid.');
     }
     return LocalRecordComment(
-        commentId: row['comment_id']! as String,
-        target: LocalRecordCommentTarget(
-          workspaceId: row['workspace_id']! as String,
-          moduleId: row['module_id']! as String,
-          docTypeName: row['doctype_name']! as String,
-          recordId: row['record_id']! as String,
-          scope: RecordScope(
-            organizationId: row['organization_id']! as String,
-            companyId: row['company_id']! as String,
-            branchId: row['branch_id']! as String,
-          ),
+      commentId: row['comment_id']! as String,
+      target: LocalRecordCommentTarget(
+        workspaceId: row['workspace_id']! as String,
+        moduleId: row['module_id']! as String,
+        docTypeName: row['doctype_name']! as String,
+        recordId: row['record_id']! as String,
+        scope: RecordScope(
+          organizationId: row['organization_id']! as String,
+          companyId: row['company_id']! as String,
+          branchId: row['branch_id']! as String,
         ),
-        parentCommentId: row['parent_comment_id'] as String?,
-        authorUserId: row['author_user_id']! as String,
-        body: row['body']! as String,
-        createdAtUtc: DateTime.parse(row['created_at_utc']! as String),
-        updatedAtUtc: DateTime.parse(row['updated_at_utc']! as String),
-        deletedAtUtc: rawDeletedAt == null
-            ? null
-            : DateTime.parse(rawDeletedAt as String),
-      );
+      ),
+      parentCommentId: row['parent_comment_id'] as String?,
+      authorUserId: row['author_user_id']! as String,
+      body: row['body']! as String,
+      createdAtUtc: DateTime.parse(row['created_at_utc']! as String),
+      updatedAtUtc: DateTime.parse(row['updated_at_utc']! as String),
+      deletedAtUtc: rawDeletedAt == null
+          ? null
+          : DateTime.parse(rawDeletedAt as String),
+    );
   }
 
   static LocalRecordCommentHistoryEntry _historyFromRow(

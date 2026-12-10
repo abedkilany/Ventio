@@ -1,9 +1,7 @@
 import 'package:sqflite_common/sqlite_api.dart';
 
-const localConditionActionGraphsTableName =
-    'local_condition_action_graphs';
-const localConditionActionReceiptsTableName =
-    'local_condition_action_receipts';
+const localConditionActionGraphsTableName = 'local_condition_action_graphs';
+const localConditionActionReceiptsTableName = 'local_condition_action_receipts';
 
 /// S072's active-graph and manual execution receipt persistence.
 ///
@@ -155,18 +153,22 @@ class LocalConditionActionRepository {
     required String resultJson,
     required String createdAtUtc,
   }) async {
-    await executor.insert(localConditionActionReceiptsTableName, {
-      'receipt_id': receiptId,
-      'workspace_id': workspaceId,
-      'user_id': userId,
-      'module_id': moduleId,
-      'doctype_name': docTypeName,
-      'graph_id': graphId,
-      'graph_version': graphVersion,
-      'execution_id': executionId,
-      'request_hash': requestHash,
-      'result_json': resultJson,
-      'created_at_utc': createdAtUtc,
-    }, conflictAlgorithm: ConflictAlgorithm.abort);
+    await executor.insert(
+      localConditionActionReceiptsTableName,
+      {
+        'receipt_id': receiptId,
+        'workspace_id': workspaceId,
+        'user_id': userId,
+        'module_id': moduleId,
+        'doctype_name': docTypeName,
+        'graph_id': graphId,
+        'graph_version': graphVersion,
+        'execution_id': executionId,
+        'request_hash': requestHash,
+        'result_json': resultJson,
+        'created_at_utc': createdAtUtc,
+      },
+      conflictAlgorithm: ConflictAlgorithm.abort,
+    );
   }
 }

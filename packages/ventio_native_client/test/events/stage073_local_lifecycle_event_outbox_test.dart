@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
@@ -74,9 +73,8 @@ Future<_OutboxFixture> _openFixture({DateTime Function()? clock}) async {
     clock: clock ?? DateTime.now,
   );
   await transactions.runRetryingWrite(
-    (transaction) => LocalLifecycleEventOutboxRepository.createTable(
-      transaction,
-    ),
+    (transaction) =>
+        LocalLifecycleEventOutboxRepository.createTable(transaction),
   );
   return _OutboxFixture(
     directory: directory,
@@ -123,16 +121,12 @@ void main() {
       final request = _request();
 
       final first = await fixture.transactions.runRetryingWrite(
-        (transaction) => fixture.repository.enqueueAfterCommit(
-          transaction,
-          request,
-        ),
+        (transaction) =>
+            fixture.repository.enqueueAfterCommit(transaction, request),
       );
       final duplicate = await fixture.transactions.runRetryingWrite(
-        (transaction) => fixture.repository.enqueueAfterCommit(
-          transaction,
-          request,
-        ),
+        (transaction) =>
+            fixture.repository.enqueueAfterCommit(transaction, request),
       );
       expect(first, isTrue);
       expect(duplicate, isFalse);
@@ -141,8 +135,7 @@ void main() {
         localLifecycleEventOutboxTableName,
       );
       expect(rows, hasLength(1));
-      final payload =
-          jsonDecode(rows.single['payload_json']! as String) as Map;
+      final payload = jsonDecode(rows.single['payload_json']! as String) as Map;
       final event = payload['event'] as Map;
       expect(
         event['actorUserId'],
@@ -173,10 +166,8 @@ void main() {
         await fixture.directory.delete(recursive: true);
       });
       await fixture.transactions.runRetryingWrite(
-        (transaction) => fixture.repository.enqueueAfterCommit(
-          transaction,
-          _request(),
-        ),
+        (transaction) =>
+            fixture.repository.enqueueAfterCommit(transaction, _request()),
       );
       final first = await fixture.transactions.runRetryingWrite(
         (transaction) => fixture.repository.claimNext(
@@ -205,10 +196,7 @@ void main() {
       expect(second?.leaseToken, isNot(first?.leaseToken));
       expect(
         await fixture.transactions.runRetryingWrite(
-          (transaction) => fixture.repository.complete(
-            transaction,
-            first!,
-          ),
+          (transaction) => fixture.repository.complete(transaction, first!),
         ),
         isFalse,
       );
@@ -230,10 +218,8 @@ void main() {
       expect(retryClaim?.attempt, 3);
       expect(
         await fixture.transactions.runRetryingWrite(
-          (transaction) => fixture.repository.complete(
-            transaction,
-            retryClaim!,
-          ),
+          (transaction) =>
+              fixture.repository.complete(transaction, retryClaim!),
         ),
         isTrue,
       );
@@ -257,10 +243,7 @@ void main() {
       });
       await expectLater(
         fixture.transactions.runRetryingWrite((transaction) async {
-          await fixture.repository.enqueueAfterCommit(
-            transaction,
-            _request(),
-          );
+          await fixture.repository.enqueueAfterCommit(transaction, _request());
           throw StateError('rollback fixture');
         }),
         throwsA(isA<StateError>()),
@@ -303,10 +286,8 @@ void main() {
     () async {
       final fixture = await _openFixture();
       await fixture.transactions.runRetryingWrite(
-        (transaction) => fixture.repository.enqueueAfterCommit(
-          transaction,
-          _request(),
-        ),
+        (transaction) =>
+            fixture.repository.enqueueAfterCommit(transaction, _request()),
       );
       final path = fixture.path;
       final directory = fixture.directory;
@@ -333,9 +314,8 @@ void main() {
         identityIds: identity,
       );
       await transactions.runRetryingWrite(
-        (transaction) => LocalLifecycleEventOutboxRepository.createTable(
-          transaction,
-        ),
+        (transaction) =>
+            LocalLifecycleEventOutboxRepository.createTable(transaction),
       );
       addTearDown(transactions.close);
 
@@ -355,54 +335,49 @@ void main() {
     },
   );
 
-  test(
-    'S073-NATIVE05 exhausted delivery attempts become terminal',
-    () async {
-      final fixture = await _openFixture();
-      addTearDown(() async {
-        await fixture.transactions.close();
-        await fixture.directory.delete(recursive: true);
-      });
-      await fixture.transactions.runRetryingWrite(
-        (transaction) => fixture.repository.enqueueAfterCommit(
-          transaction,
-          _request(),
-        ),
-      );
+  test('S073-NATIVE05 exhausted delivery attempts become terminal', () async {
+    final fixture = await _openFixture();
+    addTearDown(() async {
+      await fixture.transactions.close();
+      await fixture.directory.delete(recursive: true);
+    });
+    await fixture.transactions.runRetryingWrite(
+      (transaction) =>
+          fixture.repository.enqueueAfterCommit(transaction, _request()),
+    );
 
-      LocalLifecycleOutboxDelivery? delivery;
-      for (
-        var attempt = 1;
-        attempt <= maxLocalLifecycleOutboxAttempts;
-        attempt++
-      ) {
-        delivery = await fixture.transactions.runRetryingWrite(
-          (transaction) => fixture.repository.claimNext(transaction),
-        );
-        expect(delivery?.attempt, attempt);
-        expect(
-          await fixture.transactions.runRetryingWrite(
-            (transaction) => fixture.repository.retry(
-              transaction,
-              delivery!,
-              failureCode: 'HANDLER_UNAVAILABLE',
-              delay: Duration.zero,
-            ),
-          ),
-          isTrue,
-        );
-      }
-      final row = (await fixture.database.query(
-        localLifecycleEventOutboxTableName,
-      )).single;
-      expect(row['state'], 'DEAD');
-      expect(row['attempts'], maxLocalLifecycleOutboxAttempts);
+    LocalLifecycleOutboxDelivery? delivery;
+    for (
+      var attempt = 1;
+      attempt <= maxLocalLifecycleOutboxAttempts;
+      attempt++
+    ) {
+      delivery = await fixture.transactions.runRetryingWrite(
+        (transaction) => fixture.repository.claimNext(transaction),
+      );
+      expect(delivery?.attempt, attempt);
       expect(
         await fixture.transactions.runRetryingWrite(
-          (transaction) => fixture.repository.claimNext(transaction),
+          (transaction) => fixture.repository.retry(
+            transaction,
+            delivery!,
+            failureCode: 'HANDLER_UNAVAILABLE',
+            delay: Duration.zero,
+          ),
         ),
-        isNull,
+        isTrue,
       );
-    },
-  );
+    }
+    final row = (await fixture.database.query(
+      localLifecycleEventOutboxTableName,
+    )).single;
+    expect(row['state'], 'DEAD');
+    expect(row['attempts'], maxLocalLifecycleOutboxAttempts);
+    expect(
+      await fixture.transactions.runRetryingWrite(
+        (transaction) => fixture.repository.claimNext(transaction),
+      ),
+      isNull,
+    );
+  });
 }

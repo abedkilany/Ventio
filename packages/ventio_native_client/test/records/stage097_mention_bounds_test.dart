@@ -19,33 +19,26 @@ void main() {
   });
 
   test('mention parser rejects more than 32 unique candidates', () {
-    final text = List.generate(
-      33,
-      (index) {
-        final suffix = index.toString().padLeft(2, '0');
-        return '@{user$suffix}';
-      },
-    ).join(' ');
+    final text = List.generate(33, (index) {
+      final suffix = index.toString().padLeft(2, '0');
+      return '@{user$suffix}';
+    }).join(' ');
 
-    expect(
-      () => parseLocalRecordMentionCandidates(text),
-      throwsArgumentError,
-    );
+    expect(() => parseLocalRecordMentionCandidates(text), throwsArgumentError);
   });
 
   test('mention parser keeps exactly 32 unique candidates bounded', () {
-    final text = List.generate(
-      32,
-      (index) {
-        final suffix = index.toString().padLeft(2, '0');
-        return '@{user$suffix}';
-      },
-    ).join(' ');
+    final text = List.generate(32, (index) {
+      final suffix = index.toString().padLeft(2, '0');
+      return '@{user$suffix}';
+    }).join(' ');
 
     final candidates = parseLocalRecordMentionCandidates(text);
 
     expect(candidates, hasLength(32));
-    expect(candidates.map((candidate) => candidate.normalizedUsername).toSet(),
-        hasLength(32));
+    expect(
+      candidates.map((candidate) => candidate.normalizedUsername).toSet(),
+      hasLength(32),
+    );
   });
 }

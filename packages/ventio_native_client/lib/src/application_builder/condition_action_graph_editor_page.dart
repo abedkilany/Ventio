@@ -94,7 +94,9 @@ class _ConditionActionGraphEditorPageState
   final Map<String, String> _actionValueText = {};
   final Map<String, String> _recordIdText = {};
   final TextEditingController _graphIdController = TextEditingController();
-  final TextEditingController _graphVersionController = TextEditingController(text: '1');
+  final TextEditingController _graphVersionController = TextEditingController(
+    text: '1',
+  );
   final Map<LocalLifecycleEventKind, bool> _eventBindings = {};
   final Map<String, List<LocalExtensionRecord>> _recordsByAlias = {};
   final Map<String, String> _selectedRecordIdByAlias = {};
@@ -151,7 +153,11 @@ class _ConditionActionGraphEditorPageState
               for (final assignment in assignments) {
                 visitExpression(assignment.value);
               }
-            case ConditionActionUpdateRecord(:final target, :final recordId, :final assignments):
+            case ConditionActionUpdateRecord(
+              :final target,
+              :final recordId,
+              :final assignments,
+            ):
               aliases.add(target.recordAlias);
               visitExpression(recordId);
               for (final assignment in assignments) {
@@ -193,7 +199,10 @@ class _ConditionActionGraphEditorPageState
     return 's072_${normalized.length > 57 ? normalized.substring(0, 57) : normalized}';
   }
 
-  List<AutomaticActionDefinition> _automaticActions(String graphId, int version) => [
+  List<AutomaticActionDefinition> _automaticActions(
+    String graphId,
+    int version,
+  ) => [
     for (final entry in _eventBindings.entries.where((entry) => entry.value))
       AutomaticActionDefinition(
         id: 's072_${entry.key.wireName.replaceAll('.', '_')}',
@@ -230,7 +239,8 @@ class _ConditionActionGraphEditorPageState
         .where((resource) => requiredAliases.contains(resource.alias))
         .every((resource) {
           final selectedId = _selectedRecordIdByAlias[resource.alias];
-          return (_recordsByAlias[resource.alias] ?? const <LocalExtensionRecord>[])
+          return (_recordsByAlias[resource.alias] ??
+                  const <LocalExtensionRecord>[])
               .any((record) => record.recordId == selectedId);
         });
   }
@@ -240,7 +250,9 @@ class _ConditionActionGraphEditorPageState
     setState(() => _activating = true);
     try {
       if (!_hasDraft) {
-        throw const FormatException('Save a valid local draft before activation.');
+        throw const FormatException(
+          'Save a valid local draft before activation.',
+        );
       }
       final graph = _buildGraph();
       ConditionActionGraphValidator(
@@ -252,7 +264,9 @@ class _ConditionActionGraphEditorPageState
       final service = widget.applicationService;
       final scope = widget.scope;
       if (service == null || scope == null) {
-        throw const FormatException('Activation is unavailable in this editor context.');
+        throw const FormatException(
+          'Activation is unavailable in this editor context.',
+        );
       }
       await widget.drafts.save(
         moduleId: widget.moduleId,
@@ -271,11 +285,18 @@ class _ConditionActionGraphEditorPageState
         ),
       );
       if (!mounted) return;
-      setState(() => _executionStatus = context.ventioText('native.ui.s072_activation_success'));
+      setState(
+        () => _executionStatus = context.ventioText(
+          'native.ui.s072_activation_success',
+        ),
+      );
     } on Object catch (error) {
       if (!mounted) return;
       final code = error is ContractError ? ' ${error.code}' : '';
-      setState(() => _executionStatus = '${context.ventioText('native.ui.s072_activation_failure')}$code');
+      setState(
+        () => _executionStatus =
+            '${context.ventioText('native.ui.s072_activation_failure')}$code',
+      );
     } finally {
       if (mounted) setState(() => _activating = false);
     }
@@ -288,12 +309,16 @@ class _ConditionActionGraphEditorPageState
       final service = widget.applicationService;
       final scope = widget.scope;
       if (service == null || scope == null) {
-        throw const FormatException('Record loading is unavailable in this editor context.');
+        throw const FormatException(
+          'Record loading is unavailable in this editor context.',
+        );
       }
       scope.validate();
       final requiredAliases = _requiredRecordAliases(_buildGraph());
       final loaded = <String, List<LocalExtensionRecord>>{};
-      for (final resource in widget.resources.where((item) => requiredAliases.contains(item.alias))) {
+      for (final resource in widget.resources.where(
+        (item) => requiredAliases.contains(item.alias),
+      )) {
         loaded[resource.alias] = await service.listRecords(
           moduleId: resource.definition.moduleId,
           docTypeName: resource.docTypeName,
@@ -307,11 +332,18 @@ class _ConditionActionGraphEditorPageState
         _recordsByAlias
           ..clear()
           ..addAll(loaded);
-        _selectedRecordIdByAlias.removeWhere((alias, id) =>
-            !(loaded[alias] ?? const <LocalExtensionRecord>[]).any((row) => row.recordId == id));
-        for (final resource in widget.resources.where((item) => requiredAliases.contains(item.alias))) {
+        _selectedRecordIdByAlias.removeWhere(
+          (alias, id) => !(loaded[alias] ?? const <LocalExtensionRecord>[]).any(
+            (row) => row.recordId == id,
+          ),
+        );
+        for (final resource in widget.resources.where(
+          (item) => requiredAliases.contains(item.alias),
+        )) {
           final rows = loaded[resource.alias] ?? const <LocalExtensionRecord>[];
-          if (rows.length == 1) _selectedRecordIdByAlias[resource.alias] = rows.single.recordId;
+          if (rows.length == 1) {
+            _selectedRecordIdByAlias[resource.alias] = rows.single.recordId;
+          }
         }
         _executionStatus = null;
         _executionErrorCode = null;
@@ -320,7 +352,10 @@ class _ConditionActionGraphEditorPageState
     } on Object catch (error) {
       if (!mounted) return;
       final code = error is ContractError ? ' ${error.code}' : '';
-      setState(() => _executionStatus = '${context.ventioText('native.ui.s072_run_failure')}$code');
+      setState(
+        () => _executionStatus =
+            '${context.ventioText('native.ui.s072_run_failure')}$code',
+      );
     } finally {
       if (mounted) setState(() => _loadingRecords = false);
     }
@@ -334,12 +369,19 @@ class _ConditionActionGraphEditorPageState
       final version = _graphVersion();
       final requiredAliases = _requiredRecordAliases(_buildGraph());
       final bindings = <String, LocalBusinessRuleRecordBinding>{};
-      for (final resource in widget.resources.where((item) => requiredAliases.contains(item.alias))) {
+      for (final resource in widget.resources.where(
+        (item) => requiredAliases.contains(item.alias),
+      )) {
         final selectedId = _selectedRecordIdByAlias[resource.alias];
-        final rows = _recordsByAlias[resource.alias] ?? const <LocalExtensionRecord>[];
-        final selected = rows.where((record) => record.recordId == selectedId).firstOrNull;
+        final rows =
+            _recordsByAlias[resource.alias] ?? const <LocalExtensionRecord>[];
+        final selected = rows
+            .where((record) => record.recordId == selectedId)
+            .firstOrNull;
         if (selected == null) {
-          throw FormatException('Select a current record for ${resource.label}.');
+          throw FormatException(
+            'Select a current record for ${resource.label}.',
+          );
         }
         bindings[resource.alias] = LocalBusinessRuleRecordBinding(
           moduleId: resource.definition.moduleId,
@@ -351,7 +393,9 @@ class _ConditionActionGraphEditorPageState
       final service = widget.applicationService;
       final scope = widget.scope;
       if (service == null || scope == null) {
-        throw const FormatException('Manual execution is unavailable in this editor context.');
+        throw const FormatException(
+          'Manual execution is unavailable in this editor context.',
+        );
       }
       final report = await service.runLocalConditionActionGraph(
         request: LocalConditionActionRunRequest(
@@ -359,7 +403,8 @@ class _ConditionActionGraphEditorPageState
           docTypeName: widget.docTypeName,
           graphId: graphId,
           graphVersion: version,
-          executionId: 'manual_${DateTime.now().toUtc().microsecondsSinceEpoch}',
+          executionId:
+              'manual_${DateTime.now().toUtc().microsecondsSinceEpoch}',
           scope: scope,
           invocations: [LocalBusinessRuleInvocation(recordsByAlias: bindings)],
         ),
@@ -367,16 +412,22 @@ class _ConditionActionGraphEditorPageState
       if (!mounted) return;
       setState(() {
         _runReport = report;
-        _executionErrorCode = report.rows.where((row) => row.errorCode != null).map((row) => row.errorCode!).firstOrNull;
+        _executionErrorCode = report.rows
+            .where((row) => row.errorCode != null)
+            .map((row) => row.errorCode!)
+            .firstOrNull;
         _executionStatus = report.committed && report.failed == 0
-          ? context.ventioText('native.ui.s072_run_success')
-            : '${context.ventioText('native.ui.s072_run_failure')} ${_executionErrorCode ?? ''}'.trim();
+            ? context.ventioText('native.ui.s072_run_success')
+            : '${context.ventioText('native.ui.s072_run_failure')} ${_executionErrorCode ?? ''}'
+                  .trim();
       });
     } on Object catch (error) {
       if (!mounted) return;
       setState(() {
         _executionErrorCode = error is ContractError ? error.code : null;
-        _executionStatus = '${context.ventioText('native.ui.s072_run_failure')} ${_executionErrorCode ?? ''}'.trim();
+        _executionStatus =
+            '${context.ventioText('native.ui.s072_run_failure')} ${_executionErrorCode ?? ''}'
+                .trim();
       });
     } finally {
       if (mounted) setState(() => _running = false);
@@ -443,7 +494,11 @@ class _ConditionActionGraphEditorPageState
     switch (action) {
       case ConditionActionSetField(:final target, :final value):
         _actionValueText[id] = _literalText(value);
-        _setLoadedActionValue(id, 'fieldKey', '${target.recordAlias}.${target.fieldName}');
+        _setLoadedActionValue(
+          id,
+          'fieldKey',
+          '${target.recordAlias}.${target.fieldName}',
+        );
         break;
       case ConditionActionCreateRecord(:final assignments):
         if (assignments.isNotEmpty) {
@@ -454,7 +509,7 @@ class _ConditionActionGraphEditorPageState
             '${assignments.first.field.recordAlias}.${assignments.first.field.fieldName}',
           );
         }
-        final create = action as ConditionActionCreateRecord;
+        final create = action;
         _setLoadedActionValue(id, 'targetAlias', create.target.recordAlias);
         break;
       case ConditionActionUpdateRecord(:final recordId, :final assignments):
@@ -467,7 +522,7 @@ class _ConditionActionGraphEditorPageState
             '${assignments.first.field.recordAlias}.${assignments.first.field.fieldName}',
           );
         }
-        final update = action as ConditionActionUpdateRecord;
+        final update = action;
         _setLoadedActionValue(id, 'targetAlias', update.target.recordAlias);
         break;
       case ConditionActionShowMessage(:final messageKey):
@@ -482,10 +537,11 @@ class _ConditionActionGraphEditorPageState
     if (action is Map<String, dynamic>) action[key] = value;
   }
 
-  String _literalText(BusinessRuleExpression expression) => switch (expression) {
-    BusinessRuleLiteralExpression(:final value) => value?.toString() ?? '',
-    _ => '',
-  };
+  String _literalText(BusinessRuleExpression expression) =>
+      switch (expression) {
+        BusinessRuleLiteralExpression(:final value) => value?.toString() ?? '',
+        _ => '',
+      };
 
   ConditionActionGraph _buildGraph() {
     final nodes = <Map<String, dynamic>>[];
@@ -496,9 +552,9 @@ class _ConditionActionGraphEditorPageState
           nodes.add({
             'id': id,
             'kind': 'branch',
-            'condition': (_conditions[id] ?? _ConditionGroupDraft()).toExpression(
-              _fields,
-            ).toJson(),
+            'condition': (_conditions[id] ?? _ConditionGroupDraft())
+                .toExpression(_fields)
+                .toJson(),
             'whenTrue': node['whenTrue'],
             'whenFalse': node['whenFalse'],
             'whenNull': node['whenNull'],
@@ -508,7 +564,10 @@ class _ConditionActionGraphEditorPageState
           nodes.add({
             'id': id,
             'kind': 'action',
-            'action': _buildAction(id, Map<String, dynamic>.from(node['action'] as Map)),
+            'action': _buildAction(
+              id,
+              Map<String, dynamic>.from(node['action'] as Map),
+            ),
             'next': node['next'],
           });
           break;
@@ -531,14 +590,20 @@ class _ConditionActionGraphEditorPageState
     }
     if (kind == 'setField') {
       final choice = _fieldByKey(raw['fieldKey'] as String?);
-      if (choice == null || _resource(choice.recordAlias).updatePermission == null) {
-        throw const FormatException('Choose a writable target field with an update operation.');
+      if (choice == null ||
+          _resource(choice.recordAlias).updatePermission == null) {
+        throw const FormatException(
+          'Choose a writable target field with an update operation.',
+        );
       }
       return {
         'kind': kind,
         'target': choice.reference.toJson(),
         'permission': _resource(choice.recordAlias).updatePermission!,
-        'value': _valueExpression(choice.field.valueType, _actionValueText[id] ?? '').toJson(),
+        'value': _valueExpression(
+          choice.field.valueType,
+          _actionValueText[id] ?? '',
+        ).toJson(),
       };
     }
     final target = _resource(raw['targetAlias'] as String? ?? '');
@@ -546,13 +611,17 @@ class _ConditionActionGraphEditorPageState
         ? target.createPermission
         : target.updatePermission;
     if (permission == null) {
-      throw const FormatException('The target DocType does not declare this operation.');
+      throw const FormatException(
+        'The target DocType does not declare this operation.',
+      );
     }
     final targetFields = _writableFields(target.alias);
     final field = targetFields.firstWhereOrNull(
       (item) => item.key == raw['fieldKey'],
     );
-    if (field == null) throw const FormatException('Choose a writable target field.');
+    if (field == null) {
+      throw const FormatException('Choose a writable target field.');
+    }
     final action = <String, dynamic>{
       'kind': kind,
       'target': {
@@ -563,7 +632,10 @@ class _ConditionActionGraphEditorPageState
       'assignments': [
         {
           'field': field.reference.toJson(),
-          'value': _valueExpression(field.field.valueType, _actionValueText[id] ?? '').toJson(),
+          'value': _valueExpression(
+            field.field.valueType,
+            _actionValueText[id] ?? '',
+          ).toJson(),
         },
       ],
       'permission': permission,
@@ -592,20 +664,25 @@ class _ConditionActionGraphEditorPageState
       BusinessRuleValueType.enumeration ||
       BusinessRuleValueType.reference => source,
     };
-    if (value == null) throw const FormatException('Enter a value matching the selected field type.');
+    if (value == null) {
+      throw const FormatException(
+        'Enter a value matching the selected field type.',
+      );
+    }
     return BusinessRuleLiteralExpression(type, value);
   }
 
-  ConditionActionEditorResource _resource(String alias) => widget.resources
-      .firstWhere((resource) => resource.alias == alias);
+  ConditionActionEditorResource _resource(String alias) =>
+      widget.resources.firstWhere((resource) => resource.alias == alias);
 
   ConditionActionFieldChoice? _fieldByKey(String? key) =>
       _setFieldTargets.firstWhereOrNull((field) => field.key == key);
 
   List<ConditionActionFieldChoice> get _setFieldTargets => _fields
-      .where((field) =>
-          field.isWritable &&
-          _resource(field.recordAlias).updatePermission != null,
+      .where(
+        (field) =>
+            field.isWritable &&
+            _resource(field.recordAlias).updatePermission != null,
       )
       .toList(growable: false);
 
@@ -614,12 +691,15 @@ class _ConditionActionGraphEditorPageState
       .toList(growable: false);
 
   List<ConditionActionEditorResource> _recordActionTargets(String kind) =>
-      widget.resources.where((resource) {
-        final permission = kind == 'createRecord'
-            ? resource.createPermission
-            : resource.updatePermission;
-        return permission != null && _writableFields(resource.alias).isNotEmpty;
-      }).toList(growable: false);
+      widget.resources
+          .where((resource) {
+            final permission = kind == 'createRecord'
+                ? resource.createPermission
+                : resource.updatePermission;
+            return permission != null &&
+                _writableFields(resource.alias).isNotEmpty;
+          })
+          .toList(growable: false);
 
   Future<void> _saveDraft() async {
     if (_saving) return;
@@ -637,13 +717,15 @@ class _ConditionActionGraphEditorPageState
       if (!mounted) return;
       setState(() => _hasDraft = true);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.ventioText('native.ui.s072_draft_saved'))),
+        SnackBar(
+          content: Text(context.ventioText('native.ui.s072_draft_saved')),
+        ),
       );
     } on Object catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error.toString())));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -733,7 +815,12 @@ class _ConditionActionGraphEditorPageState
       _actionValueText.remove(id);
       _recordIdText.remove(id);
       for (final node in _nodes) {
-        for (final edge in const ['whenTrue', 'whenFalse', 'whenNull', 'next']) {
+        for (final edge in const [
+          'whenTrue',
+          'whenFalse',
+          'whenNull',
+          'next',
+        ]) {
           if (node[edge] == id) node[edge] = successor;
         }
       }
@@ -741,8 +828,15 @@ class _ConditionActionGraphEditorPageState
   }
 
   List<MapEntry<String, String>> _laterTargets(int index) => [
-    for (var targetIndex = index + 1; targetIndex < _nodes.length; targetIndex++)
-      MapEntry(_nodes[targetIndex]['id'] as String, _nodes[targetIndex]['id'] as String),
+    for (
+      var targetIndex = index + 1;
+      targetIndex < _nodes.length;
+      targetIndex++
+    )
+      MapEntry(
+        _nodes[targetIndex]['id'] as String,
+        _nodes[targetIndex]['id'] as String,
+      ),
   ];
 
   @override
@@ -761,7 +855,10 @@ class _ConditionActionGraphEditorPageState
           tooltip: context.ventioText('native.ui.s072_save_local_draft'),
           onPressed: _loading || _saving ? null : _saveDraft,
           icon: _saving
-              ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              ? const SizedBox.square(
+                  dimension: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
               : const Icon(Icons.save_outlined),
         ),
       ],
@@ -778,12 +875,22 @@ class _ConditionActionGraphEditorPageState
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(widget.docTypeName, style: Theme.of(context).textTheme.titleLarge),
+                        Text(
+                          widget.docTypeName,
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
                         const SizedBox(height: 8),
-                        Text(context.ventioText('native.ui.s072_draft_only_notice')),
+                        Text(
+                          context.ventioText(
+                            'native.ui.s072_draft_only_notice',
+                          ),
+                        ),
                         if (_loadError != null) ...[
                           const SizedBox(height: 8),
-                          Text(_loadError!, key: const ValueKey('s072-draft-load-error')),
+                          Text(
+                            _loadError!,
+                            key: const ValueKey('s072-draft-load-error'),
+                          ),
                         ],
                       ],
                     ),
@@ -801,7 +908,9 @@ class _ConditionActionGraphEditorPageState
                           ? null
                           : () => _addNode('branch'),
                       icon: const Icon(Icons.account_tree_outlined),
-                      label: Text(context.ventioText('native.ui.s072_add_condition')),
+                      label: Text(
+                        context.ventioText('native.ui.s072_add_condition'),
+                      ),
                     ),
                     OutlinedButton.icon(
                       key: const ValueKey('s072-add-action'),
@@ -809,7 +918,9 @@ class _ConditionActionGraphEditorPageState
                           ? null
                           : () => _addNode('action'),
                       icon: const Icon(Icons.playlist_add),
-                      label: Text(context.ventioText('native.ui.s072_add_action')),
+                      label: Text(
+                        context.ventioText('native.ui.s072_add_action'),
+                      ),
                     ),
                   ],
                 ),
@@ -817,9 +928,12 @@ class _ConditionActionGraphEditorPageState
                 FilledButton.icon(
                   onPressed: _loading || _saving ? null : _saveDraft,
                   icon: const Icon(Icons.save_outlined),
-                  label: Text(context.ventioText('native.ui.s072_save_local_draft')),
+                  label: Text(
+                    context.ventioText('native.ui.s072_save_local_draft'),
+                  ),
                 ),
-                if (widget.applicationService != null && widget.scope != null) ...[
+                if (widget.applicationService != null &&
+                    widget.scope != null) ...[
                   const SizedBox(height: 20),
                   Card(
                     child: Padding(
@@ -827,39 +941,71 @@ class _ConditionActionGraphEditorPageState
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(context.ventioText('native.ui.s072_graph_revision'), style: Theme.of(context).textTheme.titleMedium),
+                          Text(
+                            context.ventioText('native.ui.s072_graph_revision'),
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
                           const SizedBox(height: 8),
                           TextFormField(
                             key: const ValueKey('s072-graph-id'),
                             controller: _graphIdController,
-                            decoration: InputDecoration(labelText: context.ventioText('native.ui.s072_graph_id')),
+                            decoration: InputDecoration(
+                              labelText: context.ventioText(
+                                'native.ui.s072_graph_id',
+                              ),
+                            ),
                           ),
                           TextFormField(
                             key: const ValueKey('s072-graph-version'),
                             controller: _graphVersionController,
                             keyboardType: TextInputType.number,
-                            decoration: InputDecoration(labelText: context.ventioText('native.ui.s072_graph_version')),
+                            decoration: InputDecoration(
+                              labelText: context.ventioText(
+                                'native.ui.s072_graph_version',
+                              ),
+                            ),
                           ),
                           const SizedBox(height: 12),
-                          Text(context.ventioText('native.ui.s072_event_bindings'), style: Theme.of(context).textTheme.titleSmall),
-                          Text('${context.ventioText('native.ui.s072_event_phase')}: ${context.ventioText('native.ui.s072_after_commit')}'),
+                          Text(
+                            context.ventioText('native.ui.s072_event_bindings'),
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                          Text(
+                            '${context.ventioText('native.ui.s072_event_phase')}: ${context.ventioText('native.ui.s072_after_commit')}',
+                          ),
                           for (final event in LocalLifecycleEventKind.values)
                             CheckboxListTile(
                               key: ValueKey('s072-event-${event.name}'),
                               contentPadding: EdgeInsets.zero,
-                              title: Text('${context.ventioText('native.ui.s072_event_kind')}: ${event.wireName}'),
+                              title: Text(
+                                '${context.ventioText('native.ui.s072_event_kind')}: ${event.wireName}',
+                              ),
                               value: _eventBindings[event] ?? false,
                               onChanged: _activating || _running
                                   ? null
-                                  : (value) => setState(() => _eventBindings[event] = value ?? false),
+                                  : (value) => setState(
+                                      () => _eventBindings[event] =
+                                          value ?? false,
+                                    ),
                             ),
                           FilledButton.icon(
                             key: const ValueKey('s072-activate-graph'),
-                            onPressed: !_hasDraft || _activating || _saving ? null : _activateGraph,
+                            onPressed: !_hasDraft || _activating || _saving
+                                ? null
+                                : _activateGraph,
                             icon: _activating
-                                ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                                ? const SizedBox.square(
+                                    dimension: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
                                 : const Icon(Icons.verified_outlined),
-                            label: Text(context.ventioText('native.ui.s072_activate_graph')),
+                            label: Text(
+                              context.ventioText(
+                                'native.ui.s072_activate_graph',
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -871,55 +1017,119 @@ class _ConditionActionGraphEditorPageState
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(context.ventioText('native.ui.s072_run_graph'), style: Theme.of(context).textTheme.titleMedium),
+                          Text(
+                            context.ventioText('native.ui.s072_run_graph'),
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
                           OutlinedButton.icon(
                             key: const ValueKey('s072-load-current-records'),
-                            onPressed: _loadingRecords || _running ? null : _loadCurrentRecords,
+                            onPressed: _loadingRecords || _running
+                                ? null
+                                : _loadCurrentRecords,
                             icon: _loadingRecords
-                                ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                                ? const SizedBox.square(
+                                    dimension: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
                                 : const Icon(Icons.refresh),
-                            label: Text(context.ventioText('native.ui.refresh_records')),
+                            label: Text(
+                              context.ventioText('native.ui.refresh_records'),
+                            ),
                           ),
-                          for (final resource in widget.resources.where((item) => (_currentRequiredRecordAliases ?? const <String>{}).contains(item.alias)))
+                          for (final resource in widget.resources.where(
+                            (item) =>
+                                (_currentRequiredRecordAliases ??
+                                        const <String>{})
+                                    .contains(item.alias),
+                          ))
                             DropdownButtonFormField<String>(
                               key: ValueKey('s072-record-${resource.alias}'),
-                              value: _selectedRecordIdByAlias[resource.alias],
-                              decoration: InputDecoration(labelText: resource.label),
+                              initialValue:
+                                  _selectedRecordIdByAlias[resource.alias],
+                              decoration: InputDecoration(
+                                labelText: resource.label,
+                              ),
                               items: [
-                                for (final record in _recordsByAlias[resource.alias] ?? const <LocalExtensionRecord>[])
+                                for (final record
+                                    in _recordsByAlias[resource.alias] ??
+                                        const <LocalExtensionRecord>[])
                                   DropdownMenuItem(
                                     value: record.recordId,
-                                    child: Text(context.ventioText('native.ui.s072_record_revision', params: {'value1': record.recordId, 'value2': record.revision})),
+                                    child: Text(
+                                      context.ventioText(
+                                        'native.ui.s072_record_revision',
+                                        params: {
+                                          'value1': record.recordId,
+                                          'value2': record.revision,
+                                        },
+                                      ),
+                                    ),
                                   ),
                               ],
                               onChanged: _running
                                   ? null
-                                  : (value) => setState(() => _selectedRecordIdByAlias[resource.alias] = value ?? ''),
+                                  : (value) => setState(
+                                      () =>
+                                          _selectedRecordIdByAlias[resource
+                                                  .alias] =
+                                              value ?? '',
+                                    ),
                             ),
                           FilledButton.icon(
                             key: const ValueKey('s072-run-graph'),
-                            onPressed: _running || _activating || !_hasRunBindings
+                            onPressed:
+                                _running || _activating || !_hasRunBindings
                                 ? null
                                 : _runGraph,
                             icon: _running
-                                ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                                ? const SizedBox.square(
+                                    dimension: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
                                 : const Icon(Icons.play_arrow),
-                            label: Text(context.ventioText('native.ui.s072_run_graph')),
+                            label: Text(
+                              context.ventioText('native.ui.s072_run_graph'),
+                            ),
                           ),
                           if (_executionStatus != null)
                             Padding(
                               padding: const EdgeInsets.only(top: 8),
-                              child: Text(_executionStatus!, key: const ValueKey('s072-execution-status')),
+                              child: Text(
+                                _executionStatus!,
+                                key: const ValueKey('s072-execution-status'),
+                              ),
                             ),
                           if (_runReport?.committed == true)
-                            for (final effect in _runReport!.rows.expand((row) => row.effects).where((effect) => effect.messageKey != null))
+                            for (final effect
+                                in _runReport!.rows
+                                    .expand((row) => row.effects)
+                                    .where(
+                                      (effect) => effect.messageKey != null,
+                                    ))
                               ListTile(
-                                key: ValueKey('s072-message-${effect.messageOrdinal}'),
+                                key: ValueKey(
+                                  's072-message-${effect.messageOrdinal}',
+                                ),
                                 dense: true,
-                                title: Text(context.ventioText(effect.messageKey!)),
+                                title: Text(
+                                  context.ventioText(effect.messageKey!),
+                                ),
                               ),
                           if (_runReport != null)
-                            Text(context.ventioText('native.ui.s072_run_receipt_summary', params: {'value1': _runReport!.receiptId, 'value2': _runReport!.succeeded, 'value3': _runReport!.failed})),
+                            Text(
+                              context.ventioText(
+                                'native.ui.s072_run_receipt_summary',
+                                params: {
+                                  'value1': _runReport!.receiptId,
+                                  'value2': _runReport!.succeeded,
+                                  'value3': _runReport!.failed,
+                                },
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -943,7 +1153,12 @@ class _ConditionActionGraphEditorPageState
           children: [
             Row(
               children: [
-                Expanded(child: Text('$kind · $id', style: Theme.of(context).textTheme.titleMedium)),
+                Expanded(
+                  child: Text(
+                    '$kind · $id',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
                 if (index == _nodes.length - 2 && kind == 'action')
                   IconButton(
                     key: ValueKey('s072-remove-$id'),
@@ -962,29 +1177,50 @@ class _ConditionActionGraphEditorPageState
     );
   }
 
-  List<Widget> _branchControls(int index, String id, Map<String, dynamic> node) {
+  List<Widget> _branchControls(
+    int index,
+    String id,
+    Map<String, dynamic> node,
+  ) {
     final group = _conditions.putIfAbsent(id, _ConditionGroupDraft.new);
     return [
       DropdownButtonFormField<String>(
         key: ValueKey('s072-group-$id'),
         initialValue: group.operator,
-        decoration: InputDecoration(labelText: context.ventioText('native.ui.s072_match_conditions')),
+        decoration: InputDecoration(
+          labelText: context.ventioText('native.ui.s072_match_conditions'),
+        ),
         items: [
-          DropdownMenuItem(value: 'and', child: Text(context.ventioText('native.ui.s072_match_all'))),
-          DropdownMenuItem(value: 'or', child: Text(context.ventioText('native.ui.s072_match_any'))),
+          DropdownMenuItem(
+            value: 'and',
+            child: Text(context.ventioText('native.ui.s072_match_all')),
+          ),
+          DropdownMenuItem(
+            value: 'or',
+            child: Text(context.ventioText('native.ui.s072_match_any')),
+          ),
         ],
         onChanged: (value) => setState(() => group.operator = value ?? 'and'),
       ),
-      for (var clauseIndex = 0; clauseIndex < group.clauses.length; clauseIndex++)
+      for (
+        var clauseIndex = 0;
+        clauseIndex < group.clauses.length;
+        clauseIndex++
+      )
         _conditionClause(id, group.clauses[clauseIndex], group.clauses),
       if (group.clauses.isEmpty)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Text(context.ventioText('native.ui.s072_unconditional_branch')),
+          child: Text(
+            context.ventioText('native.ui.s072_unconditional_branch'),
+          ),
         ),
       TextButton.icon(
         key: ValueKey('s072-add-clause-$id'),
-        onPressed: _fields.isEmpty ? null : () => setState(() => group.addClause(_fields.first, _nextClause++)),
+        onPressed: _fields.isEmpty
+            ? null
+            : () =>
+                  setState(() => group.addClause(_fields.first, _nextClause++)),
         icon: const Icon(Icons.add),
         label: Text(context.ventioText('native.ui.s072_add_condition_clause')),
       ),
@@ -1006,28 +1242,53 @@ class _ConditionActionGraphEditorPageState
             DropdownButtonFormField<String>(
               key: ValueKey('s072-nested-group-$nodeId-${clause.id}'),
               initialValue: clause.groupOperator,
-              decoration: InputDecoration(labelText: context.ventioText('native.ui.s072_nested_group')),
+              decoration: InputDecoration(
+                labelText: context.ventioText('native.ui.s072_nested_group'),
+              ),
               items: [
-                DropdownMenuItem(value: 'and', child: Text(context.ventioText('native.ui.s072_match_all'))),
-                DropdownMenuItem(value: 'or', child: Text(context.ventioText('native.ui.s072_match_any'))),
+                DropdownMenuItem(
+                  value: 'and',
+                  child: Text(context.ventioText('native.ui.s072_match_all')),
+                ),
+                DropdownMenuItem(
+                  value: 'or',
+                  child: Text(context.ventioText('native.ui.s072_match_any')),
+                ),
               ],
-              onChanged: (value) => setState(() => clause.groupOperator = value ?? 'and'),
+              onChanged: (value) =>
+                  setState(() => clause.groupOperator = value ?? 'and'),
             ),
             for (final child in clause.children)
-              _conditionClause(nodeId, child, clause.children, depth: depth + 1),
+              _conditionClause(
+                nodeId,
+                child,
+                clause.children,
+                depth: depth + 1,
+              ),
             SwitchListTile(
               key: ValueKey('s072-negate-group-$nodeId-${clause.id}'),
               contentPadding: EdgeInsets.zero,
-              title: Text(context.ventioText('native.ui.s072_negate_condition')),
+              title: Text(
+                context.ventioText('native.ui.s072_negate_condition'),
+              ),
               value: clause.negated,
               onChanged: (value) => setState(() => clause.negated = value),
             ),
             TextButton.icon(
               onPressed: _fields.isEmpty || depth >= 7
                   ? null
-                  : () => setState(() => clause.children.add(_ConditionClauseDraft.leaf(_fields.first, _nextClause++))),
+                  : () => setState(
+                      () => clause.children.add(
+                        _ConditionClauseDraft.leaf(
+                          _fields.first,
+                          _nextClause++,
+                        ),
+                      ),
+                    ),
               icon: const Icon(Icons.add),
-              label: Text(context.ventioText('native.ui.s072_add_nested_condition')),
+              label: Text(
+                context.ventioText('native.ui.s072_add_nested_condition'),
+              ),
             ),
             Align(
               alignment: AlignmentDirectional.centerEnd,
@@ -1054,7 +1315,9 @@ class _ConditionActionGraphEditorPageState
         ),
       );
     }
-    final current = _fields.firstWhereOrNull((field) => field.key == clause.fieldKey);
+    final current = _fields.firstWhereOrNull(
+      (field) => field.key == clause.fieldKey,
+    );
     final operators = _operators(current?.field.valueType);
     if (!operators.contains(clause.operator)) clause.operator = 'eq';
     return Padding(
@@ -1065,13 +1328,22 @@ class _ConditionActionGraphEditorPageState
           DropdownButtonFormField<String>(
             key: ValueKey('s072-condition-field-$nodeId-${clause.id}'),
             initialValue: current?.key,
-            decoration: InputDecoration(labelText: context.ventioText('native.ui.s072_field')),
+            decoration: InputDecoration(
+              labelText: context.ventioText('native.ui.s072_field'),
+            ),
             items: [
               for (final field in _fields)
-                DropdownMenuItem(value: field.key, child: Text('${field.resourceLabel} · ${field.field.name} (${field.field.type})')),
+                DropdownMenuItem(
+                  value: field.key,
+                  child: Text(
+                    '${field.resourceLabel} · ${field.field.name} (${field.field.type})',
+                  ),
+                ),
             ],
             onChanged: (key) => setState(() {
-              final selected = _fields.firstWhereOrNull((field) => field.key == key);
+              final selected = _fields.firstWhereOrNull(
+                (field) => field.key == key,
+              );
               if (selected != null) {
                 clause.fieldKey = key!;
                 clause.operator = 'eq';
@@ -1082,10 +1354,18 @@ class _ConditionActionGraphEditorPageState
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
             key: ValueKey('s072-condition-operator-$nodeId-${clause.id}'),
-            initialValue: operators.contains(clause.operator) ? clause.operator : operators.first,
-            decoration: InputDecoration(labelText: context.ventioText('native.ui.s072_operator')),
-            items: [for (final op in operators) DropdownMenuItem(value: op, child: Text(op))],
-            onChanged: (value) => setState(() => clause.operator = value ?? 'eq'),
+            initialValue: operators.contains(clause.operator)
+                ? clause.operator
+                : operators.first,
+            decoration: InputDecoration(
+              labelText: context.ventioText('native.ui.s072_operator'),
+            ),
+            items: [
+              for (final op in operators)
+                DropdownMenuItem(value: op, child: Text(op)),
+            ],
+            onChanged: (value) =>
+                setState(() => clause.operator = value ?? 'eq'),
           ),
           if (clause.operator != 'isNull')
             TextFormField(
@@ -1093,7 +1373,9 @@ class _ConditionActionGraphEditorPageState
                 's072-condition-value-$nodeId-${clause.id}-${current?.field.valueType.wireName}',
               ),
               initialValue: clause.value,
-              decoration: InputDecoration(labelText: context.ventioText('native.ui.s072_value')),
+              decoration: InputDecoration(
+                labelText: context.ventioText('native.ui.s072_value'),
+              ),
               onChanged: (value) => clause.value = value,
             ),
           SwitchListTile(
@@ -1128,7 +1410,12 @@ class _ConditionActionGraphEditorPageState
                       clause.groupOperator = 'and';
                       clause.children
                         ..add(child)
-                        ..add(_ConditionClauseDraft.leaf(_fields.first, _nextClause++));
+                        ..add(
+                          _ConditionClauseDraft.leaf(
+                            _fields.first,
+                            _nextClause++,
+                          ),
+                        );
                       clause.fieldKey = '';
                       clause.operator = 'eq';
                       clause.value = '';
@@ -1146,13 +1433,18 @@ class _ConditionActionGraphEditorPageState
   List<String> _operators(BusinessRuleValueType? type) => [
     'eq',
     'neq',
-    if (type == BusinessRuleValueType.integer || type == BusinessRuleValueType.decimal || type == BusinessRuleValueType.date || type == BusinessRuleValueType.datetime) ...[
+    if (type == BusinessRuleValueType.integer ||
+        type == BusinessRuleValueType.decimal ||
+        type == BusinessRuleValueType.date ||
+        type == BusinessRuleValueType.datetime) ...[
       'gt',
       'gte',
       'lt',
       'lte',
     ],
-    if (type == BusinessRuleValueType.text || type == BusinessRuleValueType.longText) 'contains',
+    if (type == BusinessRuleValueType.text ||
+        type == BusinessRuleValueType.longText)
+      'contains',
     'isNull',
   ];
 
@@ -1162,14 +1454,20 @@ class _ConditionActionGraphEditorPageState
     _ => '',
   };
 
-  List<Widget> _actionControls(int index, String id, Map<String, dynamic> node) {
+  List<Widget> _actionControls(
+    int index,
+    String id,
+    Map<String, dynamic> node,
+  ) {
     final action = node['action'] as Map<String, dynamic>;
     final kind = action['kind'] as String? ?? 'showMessage';
     return [
       DropdownButtonFormField<String>(
         key: ValueKey('s072-action-kind-$id'),
         initialValue: kind,
-        decoration: InputDecoration(labelText: context.ventioText('native.ui.s072_action')),
+        decoration: InputDecoration(
+          labelText: context.ventioText('native.ui.s072_action'),
+        ),
         items: [
           DropdownMenuItem(
             value: 'setField',
@@ -1186,7 +1484,10 @@ class _ConditionActionGraphEditorPageState
             enabled: _recordActionTargets('updateRecord').isNotEmpty,
             child: Text(context.ventioText('native.ui.s072_update_record')),
           ),
-          DropdownMenuItem(value: 'showMessage', child: Text(context.ventioText('native.ui.s072_show_message'))),
+          DropdownMenuItem(
+            value: 'showMessage',
+            child: Text(context.ventioText('native.ui.s072_show_message')),
+          ),
         ],
         onChanged: (value) => setState(() {
           final nextKind = value ?? 'showMessage';
@@ -1197,12 +1498,16 @@ class _ConditionActionGraphEditorPageState
       if (kind == 'showMessage')
         TextFormField(
           key: ValueKey('s072-message-key-$id'),
-          initialValue: _actionValueText[id] ?? action['messageKey'] as String? ?? '',
-          decoration: InputDecoration(labelText: context.ventioText('native.ui.s072_message_key')),
+          initialValue:
+              _actionValueText[id] ?? action['messageKey'] as String? ?? '',
+          decoration: InputDecoration(
+            labelText: context.ventioText('native.ui.s072_message_key'),
+          ),
           onChanged: (value) => _actionValueText[id] = value,
         ),
       if (kind == 'setField') ..._setFieldControls(id, action),
-      if (kind == 'createRecord' || kind == 'updateRecord') ..._recordActionControls(id, action, kind),
+      if (kind == 'createRecord' || kind == 'updateRecord')
+        ..._recordActionControls(id, action, kind),
     ];
   }
 
@@ -1221,7 +1526,9 @@ class _ConditionActionGraphEditorPageState
     }
     final targets = _recordActionTargets(kind);
     final target = targets.firstOrNull;
-    final field = target == null ? null : _writableFields(target.alias).firstOrNull;
+    final field = target == null
+        ? null
+        : _writableFields(target.alias).firstOrNull;
     if (target == null || field == null) return {'kind': kind};
     _actionValueText[id] = _defaultValue(field.field.valueType);
     _recordIdText[id] = '';
@@ -1239,12 +1546,22 @@ class _ConditionActionGraphEditorPageState
       DropdownButtonFormField<String>(
         key: ValueKey('s072-set-target-$id-$key'),
         initialValue: fields.any((item) => item.key == key) ? key : null,
-        decoration: InputDecoration(labelText: context.ventioText('native.ui.s072_action_target')),
-        items: [for (final item in fields) DropdownMenuItem(value: item.key, child: Text('${item.resourceLabel} · ${item.field.name}'))],
+        decoration: InputDecoration(
+          labelText: context.ventioText('native.ui.s072_action_target'),
+        ),
+        items: [
+          for (final item in fields)
+            DropdownMenuItem(
+              value: item.key,
+              child: Text('${item.resourceLabel} · ${item.field.name}'),
+            ),
+        ],
         onChanged: (value) => setState(() {
           action['fieldKey'] = value;
           final selected = _fieldByKey(value);
-          _actionValueText[id] = selected == null ? '' : _defaultValue(selected.field.valueType);
+          _actionValueText[id] = selected == null
+              ? ''
+              : _defaultValue(selected.field.valueType);
         }),
       ),
       if (field != null)
@@ -1252,38 +1569,69 @@ class _ConditionActionGraphEditorPageState
     ];
   }
 
-  List<Widget> _recordActionControls(String id, Map<String, dynamic> action, String kind) {
+  List<Widget> _recordActionControls(
+    String id,
+    Map<String, dynamic> action,
+    String kind,
+  ) {
     final targets = _recordActionTargets(kind);
-    final target = targets.firstWhereOrNull((item) => item.alias == action['targetAlias']) ?? targets.firstOrNull;
-    if (target == null) return [Text(context.ventioText('native.ui.s072_no_action_targets'))];
+    final target =
+        targets.firstWhereOrNull(
+          (item) => item.alias == action['targetAlias'],
+        ) ??
+        targets.firstOrNull;
+    if (target == null) {
+      return [Text(context.ventioText('native.ui.s072_no_action_targets'))];
+    }
     final fields = _writableFields(target.alias);
-    final currentFieldKey = fields.any((field) => field.key == action['fieldKey'])
+    final currentFieldKey =
+        fields.any((field) => field.key == action['fieldKey'])
         ? action['fieldKey'] as String
         : fields.firstOrNull?.key;
-    final field = fields.firstWhereOrNull((item) => item.key == currentFieldKey);
+    final field = fields.firstWhereOrNull(
+      (item) => item.key == currentFieldKey,
+    );
     return [
       DropdownButtonFormField<String>(
         key: ValueKey('s072-record-target-$id-${target.alias}'),
         initialValue: target.alias,
-        decoration: InputDecoration(labelText: context.ventioText('native.ui.s072_action_target')),
-        items: [for (final item in targets) DropdownMenuItem(value: item.alias, child: Text(item.label))],
+        decoration: InputDecoration(
+          labelText: context.ventioText('native.ui.s072_action_target'),
+        ),
+        items: [
+          for (final item in targets)
+            DropdownMenuItem(value: item.alias, child: Text(item.label)),
+        ],
         onChanged: (value) => setState(() {
           action['targetAlias'] = value;
-          final selected = widget.resources.firstWhereOrNull((item) => item.alias == value);
-          final firstField = selected == null ? null : _writableFields(selected.alias).firstOrNull;
+          final selected = widget.resources.firstWhereOrNull(
+            (item) => item.alias == value,
+          );
+          final firstField = selected == null
+              ? null
+              : _writableFields(selected.alias).firstOrNull;
           action['fieldKey'] = firstField?.key;
-          _actionValueText[id] = firstField == null ? '' : _defaultValue(firstField.field.valueType);
+          _actionValueText[id] = firstField == null
+              ? ''
+              : _defaultValue(firstField.field.valueType);
         }),
       ),
       DropdownButtonFormField<String>(
         key: ValueKey('s072-record-field-$id-${target.alias}-$currentFieldKey'),
         initialValue: currentFieldKey,
-        decoration: InputDecoration(labelText: context.ventioText('native.ui.s072_assignment_field')),
-        items: [for (final item in fields) DropdownMenuItem(value: item.key, child: Text(item.field.name))],
+        decoration: InputDecoration(
+          labelText: context.ventioText('native.ui.s072_assignment_field'),
+        ),
+        items: [
+          for (final item in fields)
+            DropdownMenuItem(value: item.key, child: Text(item.field.name)),
+        ],
         onChanged: (value) => setState(() {
           action['fieldKey'] = value;
           final selected = fields.firstWhereOrNull((item) => item.key == value);
-          _actionValueText[id] = selected == null ? '' : _defaultValue(selected.field.valueType);
+          _actionValueText[id] = selected == null
+              ? ''
+              : _defaultValue(selected.field.valueType);
         }),
       ),
       if (field != null)
@@ -1292,7 +1640,9 @@ class _ConditionActionGraphEditorPageState
         TextFormField(
           key: ValueKey('s072-record-id-$id'),
           initialValue: _recordIdText[id] ?? '',
-          decoration: InputDecoration(labelText: context.ventioText('native.ui.s072_record_id')),
+          decoration: InputDecoration(
+            labelText: context.ventioText('native.ui.s072_record_id'),
+          ),
           onChanged: (value) => _recordIdText[id] = value,
         ),
     ];
@@ -1306,14 +1656,25 @@ class _ConditionActionGraphEditorPageState
     BusinessRuleValueType.boolean => DropdownButtonFormField<String>(
       key: ValueKey('s072-value-$id-${type.wireName}-$keySalt'),
       initialValue: _actionValueText[id] == 'false' ? 'false' : 'true',
-      decoration: InputDecoration(labelText: context.ventioText('native.ui.s072_value')),
-      items: const [DropdownMenuItem(value: 'true', child: Text('true')), DropdownMenuItem(value: 'false', child: Text('false'))],
-      onChanged: (value) => setState(() => _actionValueText[id] = value ?? 'true'),
+      decoration: InputDecoration(
+        labelText: context.ventioText('native.ui.s072_value'),
+      ),
+      items: const [
+        DropdownMenuItem(value: 'true', child: Text('true')),
+        DropdownMenuItem(value: 'false', child: Text('false')),
+      ],
+      onChanged: (value) =>
+          setState(() => _actionValueText[id] = value ?? 'true'),
     ),
     _ => TextFormField(
       key: ValueKey('s072-value-$id-${type.wireName}-$keySalt'),
       initialValue: _actionValueText[id] ?? '',
-      decoration: InputDecoration(labelText: context.ventioText('native.ui.s072_value_type', params: {'value1': type.wireName})),
+      decoration: InputDecoration(
+        labelText: context.ventioText(
+          'native.ui.s072_value_type',
+          params: {'value1': type.wireName},
+        ),
+      ),
       onChanged: (value) => _actionValueText[id] = value,
     ),
   };
@@ -1341,7 +1702,10 @@ class _ConditionActionGraphEditorPageState
               _ => throw StateError('Unknown condition graph route: $edge'),
             }),
           ),
-          items: [for (final target in options) DropdownMenuItem(value: target.key, child: Text(target.value))],
+          items: [
+            for (final target in options)
+              DropdownMenuItem(value: target.key, child: Text(target.value)),
+          ],
           onChanged: (value) => setState(() => node[edge] = value),
         ),
     ];
@@ -1389,8 +1753,10 @@ class _ConditionGroupDraft {
       return group;
     }
     Iterable<BusinessRuleExpression> children = [expression];
-    if (expression case BusinessRuleCallExpression(:final operator, :final arguments)
-        when operator == BusinessRuleOperator.and || operator == BusinessRuleOperator.or) {
+    if (expression
+        case BusinessRuleCallExpression(:final operator, :final arguments)
+        when operator == BusinessRuleOperator.and ||
+            operator == BusinessRuleOperator.or) {
       group.operator = operator.wireName;
       children = arguments;
     }
@@ -1399,7 +1765,7 @@ class _ConditionGroupDraft {
         child,
         nextClauseId: nextClauseId,
       );
-      if (clause != null) group.clauses.add(clause);
+      group.clauses.add(clause);
     }
     return group;
   }
@@ -1419,9 +1785,14 @@ class _ConditionGroupDraft {
 
   BusinessRuleExpression toExpression(List<ConditionActionFieldChoice> fields) {
     if (clauses.isEmpty) {
-      return const BusinessRuleLiteralExpression(BusinessRuleValueType.boolean, true);
+      return const BusinessRuleLiteralExpression(
+        BusinessRuleValueType.boolean,
+        true,
+      );
     }
-    final expressions = clauses.map((clause) => clause.toExpression(fields)).toList();
+    final expressions = clauses
+        .map((clause) => clause.toExpression(fields))
+        .toList();
     if (expressions.length == 1) return expressions.single;
     return BusinessRuleCallExpression(
       operator == 'or' ? BusinessRuleOperator.or : BusinessRuleOperator.and,
@@ -1466,8 +1837,8 @@ class _ConditionClauseDraft {
   final BusinessRuleExpression? originalExpression;
 
   static _ConditionClauseDraft fromExpression(
-    BusinessRuleExpression expression,
-    {required int Function() nextClauseId,
+    BusinessRuleExpression expression, {
+    required int Function() nextClauseId,
   }) {
     final id = nextClauseId();
     var negated = false;
@@ -1478,10 +1849,10 @@ class _ConditionClauseDraft {
       expression = arguments.single;
       negated = true;
     }
-    if (expression case BusinessRuleCallExpression(
-      :final operator,
-      :final arguments,
-    ) when operator == BusinessRuleOperator.and || operator == BusinessRuleOperator.or) {
+    if (expression
+        case BusinessRuleCallExpression(:final operator, :final arguments)
+        when operator == BusinessRuleOperator.and ||
+            operator == BusinessRuleOperator.or) {
       return _ConditionClauseDraft(
         id: id,
         fieldKey: '',
@@ -1495,10 +1866,13 @@ class _ConditionClauseDraft {
         ],
       );
     }
-    if (expression case BusinessRuleCallExpression(
-      operator: BusinessRuleOperator.isNull,
-      arguments: final arguments,
-    ) when arguments.length == 1 && arguments.single is BusinessRuleFieldExpression) {
+    if (expression
+        case BusinessRuleCallExpression(
+          operator: BusinessRuleOperator.isNull,
+          arguments: final arguments,
+        )
+        when arguments.length == 1 &&
+            arguments.single is BusinessRuleFieldExpression) {
       final field = (arguments.single as BusinessRuleFieldExpression).reference;
       return _ConditionClauseDraft(
         id: id,
@@ -1508,10 +1882,11 @@ class _ConditionClauseDraft {
         negated: negated,
       );
     }
-    if (expression case BusinessRuleCallExpression(
-      :final operator,
-      :final arguments,
-    ) when arguments.length == 2 && arguments.first is BusinessRuleFieldExpression && arguments.last is BusinessRuleLiteralExpression) {
+    if (expression
+        case BusinessRuleCallExpression(:final operator, :final arguments)
+        when arguments.length == 2 &&
+            arguments.first is BusinessRuleFieldExpression &&
+            arguments.last is BusinessRuleLiteralExpression) {
       final field = (arguments.first as BusinessRuleFieldExpression).reference;
       final literal = arguments.last as BusinessRuleLiteralExpression;
       return _ConditionClauseDraft(
@@ -1535,26 +1910,31 @@ class _ConditionClauseDraft {
   BusinessRuleExpression toExpression(List<ConditionActionFieldChoice> fields) {
     if (originalExpression != null) {
       if (negated) {
-        return BusinessRuleCallExpression(
-          BusinessRuleOperator.not,
-          [originalExpression!],
-        );
+        return BusinessRuleCallExpression(BusinessRuleOperator.not, [
+          originalExpression!,
+        ]);
       }
       return originalExpression!;
     }
     if (groupOperator != null) {
       if (children.length < 2) {
-        throw const FormatException('A nested condition group needs at least two clauses.');
+        throw const FormatException(
+          'A nested condition group needs at least two clauses.',
+        );
       }
       final nested = BusinessRuleCallExpression(
-        groupOperator == 'or' ? BusinessRuleOperator.or : BusinessRuleOperator.and,
+        groupOperator == 'or'
+            ? BusinessRuleOperator.or
+            : BusinessRuleOperator.and,
         children.map((child) => child.toExpression(fields)),
       );
       return negated
           ? BusinessRuleCallExpression(BusinessRuleOperator.not, [nested])
           : nested;
     }
-    final field = fields.firstWhereOrNull((candidate) => candidate.key == fieldKey);
+    final field = fields.firstWhereOrNull(
+      (candidate) => candidate.key == fieldKey,
+    );
     if (field == null) throw const FormatException('Choose a condition field.');
     final reference = BusinessRuleFieldExpression(field.reference);
     final op = switch (operator) {
@@ -1577,17 +1957,24 @@ class _ConditionClauseDraft {
             ),
           ]);
     if (negated) {
-      expression = BusinessRuleCallExpression(BusinessRuleOperator.not, [expression]);
+      expression = BusinessRuleCallExpression(BusinessRuleOperator.not, [
+        expression,
+      ]);
     }
     return expression;
   }
 
-  Object _parseConditionValue(BusinessRuleValueType type, String source) => switch (type) {
-    BusinessRuleValueType.boolean => source == 'true',
-    BusinessRuleValueType.integer => int.tryParse(source) ?? (throw const FormatException('Enter an integer value.')),
-    BusinessRuleValueType.decimal => double.tryParse(source) ?? (throw const FormatException('Enter a number value.')),
-    _ => source,
-  };
+  Object _parseConditionValue(BusinessRuleValueType type, String source) =>
+      switch (type) {
+        BusinessRuleValueType.boolean => source == 'true',
+        BusinessRuleValueType.integer =>
+          int.tryParse(source) ??
+              (throw const FormatException('Enter an integer value.')),
+        BusinessRuleValueType.decimal =>
+          double.tryParse(source) ??
+              (throw const FormatException('Enter a number value.')),
+        _ => source,
+      };
 }
 
 extension _FirstOrNull<T> on Iterable<T> {

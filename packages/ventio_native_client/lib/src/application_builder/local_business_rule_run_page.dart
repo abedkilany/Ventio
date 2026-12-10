@@ -3,8 +3,6 @@ import 'package:ventio_core/ventio_core.dart';
 
 import '../application_manager/local_extension_store.dart';
 import '../platform/applications/local_application_service.dart';
-import '../records/local_business_rule_models.dart';
-import '../records/local_record_models.dart';
 
 const _maxRuleCatalogResources = 32;
 const _maxRuleRunBindings = 100;
@@ -61,12 +59,11 @@ class _InvocationDraft {
     String? rightRecordId,
     bool clearLeft = false,
     bool clearRight = false,
-  }) =>
-      _InvocationDraft(
-        id: id,
-        leftRecordId: clearLeft ? null : leftRecordId ?? this.leftRecordId,
-        rightRecordId: clearRight ? null : rightRecordId ?? this.rightRecordId,
-      );
+  }) => _InvocationDraft(
+    id: id,
+    leftRecordId: clearLeft ? null : leftRecordId ?? this.leftRecordId,
+    rightRecordId: clearRight ? null : rightRecordId ?? this.rightRecordId,
+  );
 }
 
 /// A temporary, no-code editor for applying one bounded local rule batch.
@@ -133,7 +130,8 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
 
   _RuleResourceChoice? _resourceFor(String? name) {
     if (name == null) return null;
-    return _catalog.where((resource) => resource.definition.name == name)
+    return _catalog
+        .where((resource) => resource.definition.name == name)
         .firstOrNull;
   }
 
@@ -250,7 +248,9 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
     if (left == null) return resource.readableRuleFields.firstOrNull?.name;
     final type = BusinessRuleValueType.fromFieldType(left.type);
     return resource.readableRuleFields
-        .where((field) => BusinessRuleValueType.fromFieldType(field.type) == type)
+        .where(
+          (field) => BusinessRuleValueType.fromFieldType(field.type) == type,
+        )
         .firstOrNull
         ?.name;
   }
@@ -292,20 +292,22 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
     _RuleResourceChoice resource,
     String alias,
     String fieldName,
-  ) =>
-      BusinessRuleFieldReference(
-        recordAlias: alias,
-        moduleId: widget.moduleId,
-        docTypeName: resource.definition.name,
-        fieldName: fieldName,
-      );
+  ) => BusinessRuleFieldReference(
+    recordAlias: alias,
+    moduleId: widget.moduleId,
+    docTypeName: resource.definition.name,
+    fieldName: fieldName,
+  );
 
   BusinessRuleExpression _comparisonExpression() {
     final left = _leftResource;
     final right = _rightResource;
     final leftField = _leftField;
     final rightField = _rightField;
-    if (left == null || right == null || leftField == null || rightField == null) {
+    if (left == null ||
+        right == null ||
+        leftField == null ||
+        rightField == null) {
       throw const FormatException('Select two readable fields.');
     }
     return BusinessRuleCallExpression(_operator, [
@@ -340,21 +342,25 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
       throw const FormatException('Select a writable target field.');
     }
     final type = BusinessRuleValueType.fromFieldType(field.type);
-    if (type == null) throw const FormatException('The field type is unsupported.');
+    if (type == null) {
+      throw const FormatException('The field type is unsupported.');
+    }
     final literal = _targetLiteral(field, type);
+    final permission = target.definition.permissions['update'];
+    if (permission == null || permission.isEmpty) {
+      throw const FormatException(
+        'The declared update permission is unavailable.',
+      );
+    }
     return BusinessRuleDefinition(
       id: 'manual_conditional_update',
       version: 1,
       condition: comparison,
       operations: [
         BusinessRuleSetFieldOperation(
-          target: _reference(
-            target,
-            _targetAlias,
-            targetFieldName,
-          ),
+          target: _reference(target, _targetAlias, targetFieldName),
           value: BusinessRuleLiteralExpression(type, literal),
-          permission: 'platform.records.update',
+          permission: permission,
         ),
       ],
     );
@@ -382,9 +388,12 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
       BusinessRuleValueType.date ||
       BusinessRuleValueType.datetime ||
       BusinessRuleValueType.reference => raw,
-      BusinessRuleValueType.boolean || BusinessRuleValueType.enumeration => null,
+      BusinessRuleValueType.boolean ||
+      BusinessRuleValueType.enumeration => null,
     };
-    if (value == null) throw const FormatException('Enter a value for the selected type.');
+    if (value == null) {
+      throw const FormatException('Enter a value for the selected type.');
+    }
     return value;
   }
 
@@ -405,7 +414,9 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
         right ?? _catalog.first,
         _fieldFor(_leftResource, _leftField),
       );
-      if (!_operatorsFor(_fieldFor(_leftResource, _leftField)).contains(_operator)) {
+      if (!_operatorsFor(
+        _fieldFor(_leftResource, _leftField),
+      ).contains(_operator)) {
         _operator = BusinessRuleOperator.equal;
       }
       _targetField = _targetResource?.writableRuleFields.firstOrNull?.name;
@@ -420,7 +431,8 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
       return;
     }
     final leftRecord = _leftResource?.records.firstOrNull;
-    final rightRecords = _rightResource?.records ?? const <LocalExtensionRecord>[];
+    final rightRecords =
+        _rightResource?.records ?? const <LocalExtensionRecord>[];
     final rightRecord = rightRecords
         .where((record) => record.recordId != leftRecord?.recordId)
         .firstOrNull;
@@ -457,12 +469,11 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
     });
   }
 
-  LocalExtensionRecord? _recordFor(
-    _RuleResourceChoice? resource,
-    String? id,
-  ) {
+  LocalExtensionRecord? _recordFor(_RuleResourceChoice? resource, String? id) {
     if (resource == null || id == null) return null;
-    return resource.records.where((record) => record.recordId == id).firstOrNull;
+    return resource.records
+        .where((record) => record.recordId == id)
+        .firstOrNull;
   }
 
   Future<void> _runRule() async {
@@ -510,12 +521,15 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
         if (leftRecord.moduleId == rightRecord.moduleId &&
             leftRecord.docTypeName == rightRecord.docTypeName &&
             leftRecord.recordId == rightRecord.recordId) {
-          throw const FormatException('Each alias must bind a different record.');
+          throw const FormatException(
+            'Each alias must bind a different record.',
+          );
         }
         final targetRecord = targetAlias == 'right' ? rightRecord : leftRecord;
-        if (targetAlias != null && !targetRecords.add(
-          '${targetRecord.moduleId}/${targetRecord.docTypeName}/${targetRecord.recordId}',
-        )) {
+        if (targetAlias != null &&
+            !targetRecords.add(
+              '${targetRecord.moduleId}/${targetRecord.docTypeName}/${targetRecord.recordId}',
+            )) {
           throw const FormatException(
             'Update batches can target each record only once.',
           );
@@ -609,10 +623,14 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
                     ),
                   ],
                 ),
-                if (_catalog.any((resource) => resource.records.length >= _maxRuleRunBindings))
+                if (_catalog.any(
+                  (resource) => resource.records.length >= _maxRuleRunBindings,
+                ))
                   const Padding(
                     padding: EdgeInsets.only(top: 4),
-                    child: Text('Showing at most 100 authorized rows per type.'),
+                    child: Text(
+                      'Showing at most 100 authorized rows per type.',
+                    ),
                   ),
                 for (final invocation in _invocations)
                   _invocationCard(invocation),
@@ -633,7 +651,10 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
                   const SizedBox(height: 12),
                   Semantics(
                     liveRegion: true,
-                    child: Text(_message!, key: const ValueKey('s071_rule_status')),
+                    child: Text(
+                      _message!,
+                      key: const ValueKey('s071_rule_status'),
+                    ),
                   ),
                 ],
                 if (_report != null) ...[
@@ -646,7 +667,9 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
                     Card(
                       child: ListTile(
                         key: ValueKey('s071_rule_result_${row.index}'),
-                        title: Text('Invocation ${row.index + 1}: ${row.status}'),
+                        title: Text(
+                          'Invocation ${row.index + 1}: ${row.status}',
+                        ),
                         subtitle: Text(
                           [
                             if (row.errorCode != null) 'Code: ${row.errorCode}',
@@ -665,7 +688,7 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
     children: [
       DropdownButtonFormField<String>(
         key: const ValueKey('s071_rule_left_resource'),
-        value: _leftDocType,
+        initialValue: _leftDocType,
         decoration: const InputDecoration(labelText: 'First record type'),
         items: [
           for (final resource in _catalog)
@@ -679,7 +702,7 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
       const SizedBox(height: 12),
       DropdownButtonFormField<String>(
         key: const ValueKey('s071_rule_right_resource'),
-        value: _rightDocType,
+        initialValue: _rightDocType,
         decoration: const InputDecoration(labelText: 'Second record type'),
         items: [
           for (final resource in _catalog)
@@ -714,7 +737,7 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
           key: const ValueKey('s071_rule_left_field'),
-          value: _leftField,
+          initialValue: _leftField,
           decoration: const InputDecoration(labelText: 'First readable field'),
           items: [
             for (final field in leftFields)
@@ -735,7 +758,7 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
         const SizedBox(height: 8),
         DropdownButtonFormField<BusinessRuleOperator>(
           key: const ValueKey('s071_rule_operator'),
-          value: operators.contains(_operator)
+          initialValue: operators.contains(_operator)
               ? _operator
               : BusinessRuleOperator.equal,
           decoration: const InputDecoration(labelText: 'Comparison'),
@@ -758,7 +781,8 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
           key: const ValueKey('s071_rule_right_field'),
-          value: compatibleRightFields.any((field) => field.name == _rightField)
+          initialValue:
+              compatibleRightFields.any((field) => field.name == _rightField)
               ? _rightField
               : compatibleRightFields.firstOrNull?.name,
           decoration: const InputDecoration(labelText: 'Second readable field'),
@@ -789,35 +813,34 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
     BusinessRuleOperator.isNull => 'is null',
   };
 
-  Widget _modeSelector() => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      const Text('Rule action'),
-      RadioListTile<_ManualRuleMode>(
-        key: const ValueKey('s071_rule_mode_validate'),
-        value: _ManualRuleMode.validate,
-        groupValue: _mode,
-        title: const Text('Validate the cross-record condition'),
-        onChanged: _running
-            ? null
-            : (value) => setState(() {
-                _mode = value ?? _ManualRuleMode.validate;
-                _report = null;
-              }),
+  Widget _modeSelector() => IgnorePointer(
+    ignoring: _running,
+    child: RadioGroup<_ManualRuleMode>(
+      groupValue: _mode,
+      onChanged: (value) {
+        if (_running || value == null) return;
+        setState(() {
+          _mode = value;
+          _report = null;
+        });
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Rule action'),
+          const RadioListTile<_ManualRuleMode>(
+            key: ValueKey('s071_rule_mode_validate'),
+            value: _ManualRuleMode.validate,
+            title: Text('Validate the cross-record condition'),
+          ),
+          const RadioListTile<_ManualRuleMode>(
+            key: ValueKey('s071_rule_mode_update'),
+            value: _ManualRuleMode.update,
+            title: Text('Update one field when the condition matches'),
+          ),
+        ],
       ),
-      RadioListTile<_ManualRuleMode>(
-        key: const ValueKey('s071_rule_mode_update'),
-        value: _ManualRuleMode.update,
-        groupValue: _mode,
-        title: const Text('Update one field when the condition matches'),
-        onChanged: _running
-            ? null
-            : (value) => setState(() {
-                _mode = value ?? _ManualRuleMode.update;
-                _report = null;
-              }),
-      ),
-    ],
+    ),
   );
 
   Widget _updateEditor() {
@@ -831,7 +854,7 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
       children: [
         DropdownButtonFormField<String>(
           key: const ValueKey('s071_rule_target_alias'),
-          value: _targetAlias,
+          initialValue: _targetAlias,
           decoration: const InputDecoration(labelText: 'Record to update'),
           items: const [
             DropdownMenuItem(value: 'left', child: Text('First record')),
@@ -841,7 +864,8 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
             if (value == null) return;
             setState(() {
               _targetAlias = value;
-              _targetField = _targetResource?.writableRuleFields.firstOrNull?.name;
+              _targetField =
+                  _targetResource?.writableRuleFields.firstOrNull?.name;
               _enumValue = null;
               _booleanValue = null;
               _valueController.clear();
@@ -851,7 +875,7 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
           key: const ValueKey('s071_rule_target_field'),
-          value: fields.any((field) => field.name == _targetField)
+          initialValue: fields.any((field) => field.name == _targetField)
               ? _targetField
               : fields.firstOrNull?.name,
           decoration: const InputDecoration(labelText: 'Writable field'),
@@ -872,7 +896,7 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
         if (type == BusinessRuleValueType.boolean)
           DropdownButtonFormField<bool>(
             key: const ValueKey('s071_rule_boolean_value'),
-            value: _booleanValue,
+            initialValue: _booleanValue,
             decoration: const InputDecoration(labelText: 'Value'),
             items: const [
               DropdownMenuItem(value: true, child: Text('True')),
@@ -886,7 +910,7 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
         else if (type == BusinessRuleValueType.enumeration)
           DropdownButtonFormField<String>(
             key: const ValueKey('s071_rule_enum_value'),
-            value: targetField!.enumValues.contains(_enumValue)
+            initialValue: targetField!.enumValues.contains(_enumValue)
                 ? _enumValue
                 : null,
             decoration: const InputDecoration(labelText: 'Value'),
@@ -903,11 +927,13 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
           TextFormField(
             key: const ValueKey('s071_rule_literal_value'),
             controller: _valueController,
-            maxLength: type == BusinessRuleValueType.text ||
+            maxLength:
+                type == BusinessRuleValueType.text ||
                     type == BusinessRuleValueType.longText
                 ? 4096
                 : 128,
-            keyboardType: type == BusinessRuleValueType.integer ||
+            keyboardType:
+                type == BusinessRuleValueType.integer ||
                     type == BusinessRuleValueType.decimal
                 ? const TextInputType.numberWithOptions(decimal: true)
                 : TextInputType.text,
@@ -926,8 +952,10 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
   }
 
   Widget _invocationCard(_InvocationDraft invocation) {
-    final leftRecords = _leftResource?.records ?? const <LocalExtensionRecord>[];
-    final rightRecords = _rightResource?.records ?? const <LocalExtensionRecord>[];
+    final leftRecords =
+        _leftResource?.records ?? const <LocalExtensionRecord>[];
+    final rightRecords =
+        _rightResource?.records ?? const <LocalExtensionRecord>[];
     String label(LocalExtensionRecord record) =>
         '${record.recordId} · revision ${record.revision}';
     return Card(
@@ -938,12 +966,18 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
           children: [
             Row(
               children: [
-                Expanded(child: Text('Invocation ${_invocations.indexOf(invocation) + 1}')),
+                Expanded(
+                  child: Text(
+                    'Invocation ${_invocations.indexOf(invocation) + 1}',
+                  ),
+                ),
                 IconButton(
                   tooltip: 'Remove binding pair',
                   key: ValueKey('s071_rule_remove_${invocation.id}'),
                   onPressed: () => setState(() {
-                    _invocations.removeWhere((item) => item.id == invocation.id);
+                    _invocations.removeWhere(
+                      (item) => item.id == invocation.id,
+                    );
                     _report = null;
                   }),
                   icon: const Icon(Icons.close),
@@ -952,13 +986,21 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
             ),
             DropdownButtonFormField<String>(
               key: ValueKey('s071_rule_left_record_${invocation.id}'),
-              value: leftRecords.any((record) => record.recordId == invocation.leftRecordId)
+              initialValue:
+                  leftRecords.any(
+                    (record) => record.recordId == invocation.leftRecordId,
+                  )
                   ? invocation.leftRecordId
                   : null,
-              decoration: const InputDecoration(labelText: 'First record binding'),
+              decoration: const InputDecoration(
+                labelText: 'First record binding',
+              ),
               items: [
                 for (final record in leftRecords)
-                  DropdownMenuItem(value: record.recordId, child: Text(label(record))),
+                  DropdownMenuItem(
+                    value: record.recordId,
+                    child: Text(label(record)),
+                  ),
               ],
               onChanged: (value) => _updateInvocation(
                 invocation.id,
@@ -969,13 +1011,21 @@ class _LocalBusinessRuleRunPageState extends State<LocalBusinessRuleRunPage> {
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
               key: ValueKey('s071_rule_right_record_${invocation.id}'),
-              value: rightRecords.any((record) => record.recordId == invocation.rightRecordId)
+              initialValue:
+                  rightRecords.any(
+                    (record) => record.recordId == invocation.rightRecordId,
+                  )
                   ? invocation.rightRecordId
                   : null,
-              decoration: const InputDecoration(labelText: 'Second record binding'),
+              decoration: const InputDecoration(
+                labelText: 'Second record binding',
+              ),
               items: [
                 for (final record in rightRecords)
-                  DropdownMenuItem(value: record.recordId, child: Text(label(record))),
+                  DropdownMenuItem(
+                    value: record.recordId,
+                    child: Text(label(record)),
+                  ),
               ],
               onChanged: (value) => _updateInvocation(
                 invocation.id,

@@ -49,9 +49,9 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
         _appearance = appearance;
         _busy = false;
       });
-      VentioThemeModeScope.maybeOf(context)?.apply(
-        VentioThemeModeController.modeForSetting(value),
-      );
+      VentioThemeModeScope.maybeOf(
+        context,
+      )?.apply(VentioThemeModeController.modeForSetting(value));
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -80,9 +80,9 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
           _error = null;
           _busy = false;
         });
-        VentioThemeModeScope.maybeOf(context)?.apply(
-          VentioThemeModeController.modeForSetting(themeValue),
-        );
+        VentioThemeModeScope.maybeOf(
+          context,
+        )?.apply(VentioThemeModeController.modeForSetting(themeValue));
       }
     } catch (_) {
       if (mounted) {
@@ -214,10 +214,7 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
                   labelText: 'Typography scale',
                 ),
                 items: const [
-                  DropdownMenuItem(
-                    value: 'standard',
-                    child: Text('Standard'),
-                  ),
+                  DropdownMenuItem(value: 'standard', child: Text('Standard')),
                   DropdownMenuItem(value: 'large', child: Text('Large')),
                   DropdownMenuItem(
                     value: 'extraLarge',
@@ -243,14 +240,9 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
               DropdownButtonFormField<String>(
                 key: const ValueKey('settings-appearance-components'),
                 initialValue: _appearance.componentStyle,
-                decoration: const InputDecoration(
-                  labelText: 'Component style',
-                ),
+                decoration: const InputDecoration(labelText: 'Component style'),
                 items: const [
-                  DropdownMenuItem(
-                    value: 'standard',
-                    child: Text('Standard'),
-                  ),
+                  DropdownMenuItem(value: 'standard', child: Text('Standard')),
                   DropdownMenuItem(value: 'soft', child: Text('Soft')),
                 ],
                 onChanged: (value) =>

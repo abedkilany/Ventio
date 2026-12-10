@@ -49,7 +49,8 @@ Map<String, dynamic> _doctype() => {
   },
 };
 
-Future<({Directory directory, LocalExtensionStore store})> _openFixture() async {
+Future<({Directory directory, LocalExtensionStore store})>
+_openFixture() async {
   final directory = await Directory.systemTemp.createTemp('s058-builder-');
   final store = await LocalExtensionStore.open(
     factory: databaseFactoryFfiNoIsolate,
@@ -119,7 +120,7 @@ void main() {
   testWidgets(
     'S058-BUILDER01 configures reusable sections metrics and table columns',
     (tester) async {
-      final fixture = await _openFixture();
+      final fixture = (await tester.runAsync(_openFixture))!;
       addTearDown(() async {
         await tester.runAsync(() async {
           await fixture.store.close();
@@ -194,7 +195,9 @@ void main() {
       );
       final roundTrip = fixture.store.parseLocalPackage(package!);
       expect(
-        canonicalJson((roundTrip.docTypeJson.single['ui'] as Map)['pageLayout']),
+        canonicalJson(
+          (roundTrip.docTypeJson.single['ui'] as Map)['pageLayout'],
+        ),
         canonicalJson((saved['ui'] as Map)['pageLayout']),
       );
     },

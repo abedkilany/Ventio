@@ -8,7 +8,6 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_builder/extension_studio_page.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
-import 'package:ventio_native_client/src/application_runtime/dynamic_record_details_page.dart';
 import 'package:ventio_native_client/src/application_runtime/local_global_search_page.dart';
 import 'package:ventio_native_client/src/database/local_command_queue.dart';
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
@@ -180,22 +179,22 @@ void main() {
       await tester.pumpAndSettle();
 
       await openNavigation(tester);
-      final searchNavigation =
-          find.byKey(const ValueKey('workspace-nav-global-search'));
+      final searchNavigation = find.byKey(
+        const ValueKey('workspace-nav-global-search'),
+      );
       expect(searchNavigation, findsOneWidget);
       await tester.tap(searchNavigation);
-      await tester.pumpAndSettle();
-
       final query = find.byKey(const ValueKey('s060-global-search-query'));
+      await pumpUntilFound(
+        tester,
+        query,
+        phase: 'S060-REOPEN01 reopened search form',
+      );
       expect(query, findsOneWidget);
       await tester.enterText(query, 'typed search');
-      await tester.tap(
-        find.byKey(const ValueKey('s060-global-search-submit')),
-      );
+      await tester.tap(find.byKey(const ValueKey('s060-global-search-submit')));
       final result = find.byKey(
-        const ValueKey(
-          's060-search-result:$_moduleId::Item::needle-item',
-        ),
+        const ValueKey('s060-search-result:$_moduleId::Item::needle-item'),
       );
       await pumpUntilFound(
         tester,
@@ -229,13 +228,9 @@ void main() {
 
       final query = find.byKey(const ValueKey('s060-global-search-query'));
       await tester.enterText(query, 'typed search');
-      await tester.tap(
-        find.byKey(const ValueKey('s060-global-search-submit')),
-      );
+      await tester.tap(find.byKey(const ValueKey('s060-global-search-submit')));
       final result = find.byKey(
-        const ValueKey(
-          's060-search-result:$_moduleId::Item::needle-item',
-        ),
+        const ValueKey('s060-search-result:$_moduleId::Item::needle-item'),
       );
       await pumpUntilFound(
         tester,
@@ -261,31 +256,35 @@ void main() {
   testWidgets(
     'S060-REOPEN01 reopened search rebuilds results and rechecks current permissions',
     (tester) async {
-      final member = await store.createLocalUser(
-        username: 's060-page-member',
-        displayName: 'S060 Search Page Member',
-        password: _memberPassword,
-      );
-      final role = await store.createLocalRole(name: 'S060 Page Search Reader');
-      await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
-      await store.setLocalRolePermission(
-        roleId: role.roleId,
-        permission: 'platform.extensions.read',
-        effect: LocalPermissionEffect.allow,
-      );
+      await tester.runAsync(() async {
+        final member = await store.createLocalUser(
+          username: 's060-page-member',
+          displayName: 'S060 Search Page Member',
+          password: _memberPassword,
+        );
+        final role = await store.createLocalRole(
+          name: 'S060 Page Search Reader',
+        );
+        await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
+        await store.setLocalRolePermission(
+          roleId: role.roleId,
+          permission: 'platform.extensions.read',
+          effect: LocalPermissionEffect.allow,
+        );
 
-      store.signOutLocalOwner();
-      await store.close();
-      store = await LocalExtensionStore.open(
-        factory: databaseFactoryFfiNoIsolate,
-        path: databasePath,
-        enforceLocalIdentity: true,
-        singleInstance: false,
-      );
-      await store.authenticateLocalOwner(
-        username: 'workspace-owner',
-        password: _ownerPassword,
-      );
+        store.signOutLocalOwner();
+        await store.close();
+        store = await LocalExtensionStore.open(
+          factory: databaseFactoryFfiNoIsolate,
+          path: databasePath,
+          enforceLocalIdentity: true,
+          singleInstance: false,
+        );
+        await store.authenticateLocalOwner(
+          username: 'workspace-owner',
+          password: _ownerPassword,
+        );
+      });
 
       await tester.pumpWidget(
         MaterialApp(
@@ -303,13 +302,9 @@ void main() {
 
       final query = find.byKey(const ValueKey('s060-global-search-query'));
       await tester.enterText(query, 'typed search');
-      await tester.tap(
-        find.byKey(const ValueKey('s060-global-search-submit')),
-      );
+      await tester.tap(find.byKey(const ValueKey('s060-global-search-submit')));
       final result = find.byKey(
-        const ValueKey(
-          's060-search-result:$_moduleId::Item::needle-item',
-        ),
+        const ValueKey('s060-search-result:$_moduleId::Item::needle-item'),
       );
       await pumpUntilFound(
         tester,
@@ -317,14 +312,16 @@ void main() {
         phase: 'S060-REOPEN01 reopened search',
         terminalError: find.byKey(const ValueKey('s060-search-error')),
       );
-      await tester.pumpAndSettle();
+      await tester.pump();
       expect(result, findsOneWidget);
 
-      store.signOutLocalOwner();
-      await store.internalAuthenticateLocalUser(
-        username: 's060-page-member',
-        password: _memberPassword,
-      );
+      await tester.runAsync(() async {
+        store.signOutLocalOwner();
+        await store.internalAuthenticateLocalUser(
+          username: 's060-page-member',
+          password: _memberPassword,
+        );
+      });
       await tester.tap(result);
       const revokedMessage =
           'The result is no longer available under the current policy.';

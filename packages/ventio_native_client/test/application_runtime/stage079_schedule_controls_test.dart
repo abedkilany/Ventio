@@ -42,18 +42,37 @@ Widget _app({
 );
 
 void main() {
-  testWidgets('renders payload-free visible schedules and invokes controls',
-      (tester) async {
+  testWidgets('renders payload-free visible schedules and invokes controls', (
+    tester,
+  ) async {
     final actions = <String>[];
-    await tester.pumpWidget(_app(
-      schedules: [_snapshot()],
-      pause: (id) async { actions.add('pause:$id'); },
-      cancel: (id) async { actions.add('cancel:$id'); },
-    ));
+    await tester.pumpWidget(
+      _app(
+        schedules: [_snapshot()],
+        pause: (id) async {
+          actions.add('pause:$id');
+        },
+        cancel: (id) async {
+          actions.add('cancel:$id');
+        },
+      ),
+    );
 
-    expect(find.text('report.generate'), findsOneWidget);
-    expect(find.textContaining('UTC): 2026-12-06T14:30:00.000Z'), findsOneWidget);
-    expect(find.byKey(const ValueKey('stage079-pause-schedule-1')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('stage079-schedule-schedule-1')),
+        matching: find.text('report.generate'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('UTC): 2026-12-06T14:30:00.000Z'),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('stage079-pause-schedule-1')),
+      findsOneWidget,
+    );
     expect(find.textContaining('payload_json'), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('stage079-pause-schedule-1')));
@@ -68,8 +87,18 @@ void main() {
   });
 
   testWidgets('validates and sends a bounded recurring draft', (tester) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     Stage079ScheduleDraft? draft;
-    await tester.pumpWidget(_app(create: (value) async { draft = value; }));
+    await tester.pumpWidget(
+      _app(
+        create: (value) async {
+          draft = value;
+        },
+      ),
+    );
     await tester.enterText(
       find.byKey(const ValueKey('stage079-local-date-time')),
       '2026-12-06 09:30',
@@ -89,17 +118,35 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('stage079-recurrence-enabled')));
     await tester.pumpAndSettle();
     await tester.enterText(
-      find.byKey(const ValueKey('stage079-recurrence-days')), '2');
+      find.byKey(const ValueKey('stage079-recurrence-days')),
+      '2',
+    );
     await tester.enterText(
-      find.byKey(const ValueKey('stage079-recurrence-maximum')), '8');
-    await tester.tap(find.byKey(const ValueKey('stage079-missed-policy')));
+      find.byKey(const ValueKey('stage079-recurrence-maximum')),
+      '8',
+    );
+    final missedPolicy = find.byKey(const ValueKey('stage079-missed-policy'));
+    await tester.scrollUntilVisible(
+      missedPolicy,
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(missedPolicy);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Catch up bounded runs').last);
     await tester.pumpAndSettle();
     await tester.enterText(
-      find.byKey(const ValueKey('stage079-max-catch-up')), '3');
+      find.byKey(const ValueKey('stage079-max-catch-up')),
+      '3',
+    );
 
-    await tester.tap(find.byKey(const ValueKey('stage079-create-button')));
+    final createButton = find.byKey(const ValueKey('stage079-create-button'));
+    await tester.scrollUntilVisible(
+      createButton,
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(createButton);
     await tester.pumpAndSettle();
     expect(draft, isNotNull);
     expect(draft!.jobType, 'report.generate');
@@ -114,23 +161,41 @@ void main() {
     expect(draft!.maxCatchUp, 3);
   });
 
-  testWidgets('shows validation and safe action errors without exception detail',
-      (tester) async {
-    var createCalls = 0;
-    await tester.pumpWidget(_app(
-      schedules: [_snapshot(state: LocalScheduleState.paused)],
-      create: (_) async { createCalls++; },
-      resume: (_) async => throw StateError('private database detail'),
-    ));
+  testWidgets(
+    'shows validation and safe action errors without exception detail',
+    (tester) async {
+      tester.view.physicalSize = const Size(800, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      var createCalls = 0;
+      await tester.pumpWidget(
+        _app(
+          schedules: [_snapshot(state: LocalScheduleState.paused)],
+          create: (_) async {
+            createCalls++;
+          },
+          resume: (_) async => throw StateError('private database detail'),
+        ),
+      );
 
-    await tester.tap(find.byKey(const ValueKey('stage079-create-button')));
-    await tester.pumpAndSettle();
-    expect(createCalls, 0);
-    expect(find.textContaining('valid local date and time'), findsOneWidget);
+      final createButton = find.byKey(const ValueKey('stage079-create-button'));
+      await tester.scrollUntilVisible(
+        createButton,
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(createButton);
+      await tester.pumpAndSettle();
+      expect(createCalls, 0);
+      expect(find.textContaining('valid local date and time'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('stage079-resume-schedule-1')));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('no longer be available'), findsOneWidget);
-    expect(find.textContaining('private database detail'), findsNothing);
-  });
+      await tester.tap(
+        find.byKey(const ValueKey('stage079-resume-schedule-1')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('no longer be available'), findsOneWidget);
+      expect(find.textContaining('private database detail'), findsNothing);
+    },
+  );
 }

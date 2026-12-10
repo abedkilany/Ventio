@@ -42,44 +42,41 @@ void main() {
     await directory.delete(recursive: true);
   });
 
-  test('portable dashboard layout persists per current user and imports after restart', () async {
-    final layout = Stage088DashboardLayout(
-      id: 'analytics_dashboard',
-      title: 'Asset analytics',
-      cards: const [
-        Stage088DashboardCardLayout(
-          id: 'assets_report',
-          kind: Stage088DashboardCardKind.report,
-          componentId: 'asset_count',
-          column: 0,
-          row: 0,
-          columnSpan: 6,
-          rowSpan: 2,
-        ),
-      ],
-    );
-    await store.saveDashboardLayout(
-      moduleId: w2Module,
-      layout: layout,
-    );
-    final portable = await store.exportDashboardLayout(w2Module);
-    await store.close();
-    await open();
-    await store.authenticateLocalOwner(
-      username: 'stage088-owner',
-      password: 'S088-owner-password-2026!',
-    );
-    expect(
-      (await store.loadDashboardLayout(w2Module))?.encode(),
-      layout.encode(),
-    );
-    await store.importDashboardLayout(
-      moduleId: w2Module,
-      encoded: portable,
-    );
-    expect(
-      (await store.loadDashboardLayout(w2Module))?.title,
-      'Asset analytics',
-    );
-  });
+  test(
+    'portable dashboard layout persists per current user and imports after restart',
+    () async {
+      final layout = Stage088DashboardLayout(
+        id: 'analytics_dashboard',
+        title: 'Asset analytics',
+        cards: const [
+          Stage088DashboardCardLayout(
+            id: 'assets_report',
+            kind: Stage088DashboardCardKind.report,
+            componentId: 'asset_count',
+            column: 0,
+            row: 0,
+            columnSpan: 6,
+            rowSpan: 2,
+          ),
+        ],
+      );
+      await store.saveDashboardLayout(moduleId: w2Module, layout: layout);
+      final portable = await store.exportDashboardLayout(w2Module);
+      await store.close();
+      await open();
+      await store.authenticateLocalOwner(
+        username: 'stage088-owner',
+        password: 'S088-owner-password-2026!',
+      );
+      expect(
+        (await store.loadDashboardLayout(w2Module))?.encode(),
+        layout.encode(),
+      );
+      await store.importDashboardLayout(moduleId: w2Module, encoded: portable);
+      expect(
+        (await store.loadDashboardLayout(w2Module))?.title,
+        'Asset analytics',
+      );
+    },
+  );
 }

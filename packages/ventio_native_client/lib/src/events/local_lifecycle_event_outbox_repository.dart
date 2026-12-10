@@ -67,14 +67,11 @@ class LocalLifecycleOutboxDelivery {
 /// This repository does not dispatch handlers or create lifecycle hooks.
 class LocalLifecycleEventOutboxRepository {
   LocalLifecycleEventOutboxRepository({
-    required LocalStoreTransactionBoundary transactions,
-    required LocalOperationAuthorizationPort identity,
-    required LocalIdentityGenerationPort identityIds,
+    required this._transactions,
+    required this._identity,
+    required this._identityIds,
     DateTime Function()? clock,
-  }) : _transactions = transactions,
-       _identity = identity,
-       _identityIds = identityIds,
-       _clock = clock ?? DateTime.now;
+  }) : _clock = clock ?? DateTime.now;
 
   final LocalStoreTransactionBoundary _transactions;
   final LocalOperationAuthorizationPort _identity;
@@ -156,9 +153,9 @@ class LocalLifecycleEventOutboxRepository {
       event: event,
       triggerId: request.triggerId,
     );
-    final chain = LocalLifecycleEventChain(request.ancestry).append(
-      request.triggerId,
-    );
+    final chain = LocalLifecycleEventChain(
+      request.ancestry,
+    ).append(request.triggerId);
     final payload = canonicalJson({
       'event': event.toJson(),
       'chain': chain.toJson(),
@@ -233,7 +230,8 @@ class LocalLifecycleEventOutboxRepository {
     );
     final rows = await transaction.query(
       localLifecycleEventOutboxTableName,
-      where: "((state = 'PENDING' AND available_at_ms <= ?) OR "
+      where:
+          "((state = 'PENDING' AND available_at_ms <= ?) OR "
           "(state = 'LEASED' AND lease_expires_at_ms <= ?)) AND attempts < ?",
       whereArgs: [nowMs, nowMs, maxLocalLifecycleOutboxAttempts],
       orderBy:
@@ -288,7 +286,8 @@ class LocalLifecycleEventOutboxRepository {
         'lease_expires_at_ms': null,
         'last_error_code': null,
       },
-      where: "logical_event_id = ? AND trigger_id = ? AND state = 'LEASED' "
+      where:
+          "logical_event_id = ? AND trigger_id = ? AND state = 'LEASED' "
           'AND lease_token = ? AND lease_expires_at_ms > ?',
       whereArgs: [
         delivery.key.logicalEventId,
@@ -329,7 +328,8 @@ class LocalLifecycleEventOutboxRepository {
         'lease_expires_at_ms': null,
         'last_error_code': failureCode,
       },
-      where: "logical_event_id = ? AND trigger_id = ? AND state = 'LEASED' "
+      where:
+          "logical_event_id = ? AND trigger_id = ? AND state = 'LEASED' "
           'AND lease_token = ? AND lease_expires_at_ms > ?',
       whereArgs: [
         delivery.key.logicalEventId,
@@ -372,7 +372,8 @@ class LocalLifecycleEventOutboxRepository {
         'lease_expires_at_ms': null,
         'last_error_code': failureCode,
       },
-      where: "logical_event_id = ? AND trigger_id = ? AND state = 'LEASED' "
+      where:
+          "logical_event_id = ? AND trigger_id = ? AND state = 'LEASED' "
           'AND lease_token = ? AND attempts = ? AND lease_expires_at_ms = ? '
           'AND lease_expires_at_ms > ?',
       whereArgs: [

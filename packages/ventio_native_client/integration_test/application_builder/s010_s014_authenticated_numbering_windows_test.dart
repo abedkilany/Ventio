@@ -350,7 +350,13 @@ void main() {
         expect(created.values['documentNumber'], 'AST-0003');
         debugPrint('UI_CHECKPOINT: record-saved-AST-0003');
 
-        await _tap(tester, find.text('Office-created asset'));
+        // Target the full, keyed record card so the desktop click lands on
+        // the ListTile hit region even when the title text is small or
+        // positioned near the card edge at the Windows test viewport size.
+        await _tap(
+          tester,
+          find.byKey(ValueKey('s050-grid-open-record:${created.recordId}')),
+        );
         await _waitForWidget(tester, find.byType(DynamicRecordDetailsPage));
         await _tap(tester, find.text('Add related record'));
         await _waitForWidget(tester, find.text('Select Asset'));

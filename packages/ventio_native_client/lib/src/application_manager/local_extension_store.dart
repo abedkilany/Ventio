@@ -41,7 +41,6 @@ import '../records/stage098_record_sharing_authorization_adapter.dart';
 import '../records/local_record_comment_models.dart';
 import '../records/local_record_comment_repository.dart';
 import '../records/stage096_internal_note_repository.dart';
-import '../records/stage096_internal_note_models.dart';
 import '../records/stage097_user_mentions.dart';
 import 'stage091_print_template_state_repository.dart';
 import '../application_runtime/stage088_dashboard_layout.dart';
@@ -72,9 +71,9 @@ import '../jobs/stage079_local_schedule.dart';
 import '../application_runtime/stage093_report_schedule_policy.dart';
 import '../application_runtime/print_format_renderer.dart';
 import '../platform/applications/local_sample_report_service.dart';
+import '../platform/applications/local_report_staging.dart';
 import '../platform/applications/stage089_report_csv_export_service.dart';
 import '../platform/applications/stage092_pdf_file_service.dart';
-import '../platform/applications/stage092_report_pdf_export.dart';
 import '../tasks/local_task_repository.dart';
 import '../tasks/local_task_models.dart';
 import '../tasks/local_task_target_access_adapter.dart';
@@ -117,8 +116,7 @@ export '../records/local_record_comment_models.dart'
         LocalRecordCommentHistoryEntry;
 export '../records/stage096_internal_note_models.dart'
     show LocalInternalNote, LocalInternalNoteAuditEntry;
-export '../records/stage097_user_mentions.dart'
-    show Stage097MentionContentKind;
+export '../records/stage097_user_mentions.dart' show Stage097MentionContentKind;
 export '../records/local_business_rule_models.dart'
     show
         LocalBusinessRuleRecordBinding,
@@ -340,6 +338,7 @@ class LocalExtensionStore
       transactions: _transactions,
       enforceIdentity: enforceLocalIdentity,
       clock: clock,
+      extensionSchema: () => _schemaReads,
     );
     _currencyService = LocalMultipleCurrencyService(
       transactions: _transactions,
@@ -388,43 +387,52 @@ class LocalExtensionStore
     );
     _stage097MentionAccess = _LocalStage097MentionRecipientAdapter(
       identity: _identity,
-      canReadTargetForUser: (executor, userId, target, visibilityScopeId) async {
-        if (executor is! Transaction ||
-            !await _identity.userHasPermissionWithin(
+      canReadTargetForUser:
+          (executor, userId, target, visibilityScopeId) async {
+            if (executor is! Transaction ||
+                !await _identity.userHasPermissionWithin(
+                  executor,
+                  workspaceId: target.workspaceId,
+                  userId: userId,
+                  permission: 'platform.extensions.read',
+                )) {
+              return false;
+            }
+            final extensionRows = await executor.query(
+              _extensionsTable,
+              where: 'module_id = ?',
+              whereArgs: [target.moduleId],
+              limit: 1,
+            );
+            if (extensionRows.length != 1) return false;
+            final extension = LocalExtension.fromRow(extensionRows.single);
+            if (!extension.isInstalled ||
+                extension.state != ExtensionState.active) {
+              return false;
+            }
+            final bundle = await _readInstalledBundleWithin(
+              executor,
+              target.moduleId,
+            );
+            if (bundle.moduleId != target.moduleId ||
+                bundle.version != extension.version ||
+                !bundle.manifest.entryPoints.contains(target.docTypeName) ||
+                !bundle.docTypes.any(
+                  (type) => type.name == target.docTypeName,
+                )) {
+              return false;
+            }
+            return _recordRepository.canReadTargetForUserWithin(
               executor,
               workspaceId: target.workspaceId,
               userId: userId,
-              permission: 'platform.extensions.read',
-            )) return false;
-        final extensionRows = await executor.query(
-          _extensionsTable,
-          where: 'module_id = ?',
-          whereArgs: [target.moduleId],
-          limit: 1,
-        );
-        if (extensionRows.length != 1) return false;
-        final extension = LocalExtension.fromRow(extensionRows.single);
-        if (!extension.isInstalled || extension.state != ExtensionState.active) {
-          return false;
-        }
-        final bundle = await _readInstalledBundleWithin(executor, target.moduleId);
-        if (bundle.moduleId != target.moduleId ||
-            bundle.version != extension.version ||
-            !bundle.manifest.entryPoints.contains(target.docTypeName) ||
-            !bundle.docTypes.any((type) => type.name == target.docTypeName)) {
-          return false;
-        }
-        return _recordRepository.canReadTargetForUserWithin(
-          executor,
-          workspaceId: target.workspaceId,
-          userId: userId,
-          moduleId: target.moduleId,
-          docTypeName: target.docTypeName,
-          recordId: target.recordId,
-          scope: target.scope,
-          internalNoteVisibilityScopeId: visibilityScopeId,
-        );
-      },
+              moduleId: target.moduleId,
+              docTypeName: target.docTypeName,
+              recordId: target.recordId,
+              scope: target.scope,
+              internalNoteVisibilityScopeId: visibilityScopeId,
+            );
+          },
     );
     _stage097MentionDelivery = Stage097LocalMentionDelivery(
       recipients: _stage097MentionAccess,
@@ -474,17 +482,18 @@ class LocalExtensionStore
       authorization: _LocalNotificationAuthorizationAdapter(
         identity: _identity,
         mentionRecipients: _stage097MentionAccess,
-        canReadTarget: (executor, target) => _recordRepository.canReadTargetWithin(
-          executor as Transaction,
-          moduleId: target.moduleId,
-          docTypeName: target.docTypeName,
-          recordId: target.recordId,
-          scope: RecordScope(
-            organizationId: target.organizationId,
-            companyId: target.companyId,
-            branchId: target.branchId,
-          ),
-        ),
+        canReadTarget: (executor, target) =>
+            _recordRepository.canReadTargetWithin(
+              executor as Transaction,
+              moduleId: target.moduleId,
+              docTypeName: target.docTypeName,
+              recordId: target.recordId,
+              scope: RecordScope(
+                organizationId: target.organizationId,
+                companyId: target.companyId,
+                branchId: target.branchId,
+              ),
+            ),
       ),
       clock: clock,
       idGenerator: _identity.newLocalIdentityId,
@@ -603,8 +612,8 @@ class LocalExtensionStore
                 'Publish a pinned condition graph for this workflow condition.',
               );
             },
-            evaluateConditionGraph: _recordRepository
-                .evaluateLocalWorkflowConditionGraphWithin,
+            evaluateConditionGraph:
+                _recordRepository.evaluateLocalWorkflowConditionGraphWithin,
             runAction: (transaction, before, after, transition, eventId) async {
               final graphId = transition.actionGraphId;
               final graphVersion = transition.actionGraphVersion;
@@ -693,10 +702,12 @@ class LocalExtensionStore
       identity: _identity,
       adapter: recordRepository,
     );
-    final lifecycleAuthorization =
-        LocalLifecycleEventReauthorizationAdapter(_identity);
-    final lifecycleActionExecutor =
-        LocalLifecycleActionExecutor(runner: recordRepository);
+    final lifecycleAuthorization = LocalLifecycleEventReauthorizationAdapter(
+      _identity,
+    );
+    final lifecycleActionExecutor = LocalLifecycleActionExecutor(
+      runner: recordRepository,
+    );
     final beforeCommitLifecycleHandler = enforceLocalIdentity
         ? LocalLifecycleBeforeCommitHandler(
             automations: _lifecycleBindings,
@@ -821,7 +832,8 @@ class LocalExtensionStore
   late final LocalScheduleService? _schedules;
   late final Set<String> _scheduleJobTypes;
   late final LocalDataMappingExecutor _localDataMappingExecutor;
-  late final LocalDataMappingReferenceBindingRepository _localDataMappingBindings;
+  late final LocalDataMappingReferenceBindingRepository
+  _localDataMappingBindings;
   late final LocalRecordDeletionRepository _recordDeletion;
   late final LocalRelationshipPort _relationships;
   final LocalPackageMetadataRepository _packageMetadata =
@@ -872,11 +884,7 @@ class LocalExtensionStore
         where: scheduleId == null
             ? 'workspace_id = ? AND execution_user_id = ?'
             : 'workspace_id = ? AND execution_user_id = ? AND schedule_id = ?',
-        whereArgs: [
-          session.workspaceId,
-          session.userId,
-          if (scheduleId != null) scheduleId,
-        ],
+        whereArgs: [session.workspaceId, session.userId, ?scheduleId],
         orderBy: 'created_at_utc DESC, event_id DESC',
         limit: limit,
       );
@@ -916,7 +924,9 @@ class LocalExtensionStore
     LocalDurableJob job,
     String idempotencyKey,
   ) async {
-    final occurrence = Stage093ReportScheduleRequest.fromJobPayload(job.payload);
+    final occurrence = Stage093ReportScheduleRequest.fromJobPayload(
+      job.payload,
+    );
     if (job.jobType != stage093ReportScheduleJobType ||
         job.status != LocalJobStatus.leased ||
         job.idempotencyKey != idempotencyKey ||
@@ -967,30 +977,30 @@ class LocalExtensionStore
       transaction,
       occurrence.request.moduleId,
     );
-    if (extension == null || !extension.isInstalled ||
+    if (extension == null ||
+        !extension.isInstalled ||
         extension.state != ExtensionState.active ||
         extension.version != occurrence.request.reportVersion) {
-      throw const LocalJobHandlerFailure('SCHEDULE_REPORT_UNAVAILABLE');
+      throw const LocalJobHandlerFailure(
+        'SCHEDULE_REPORT_UNAVAILABLE',
+        retryable: true,
+      );
     }
     final payloadJson = canonicalJson(job.payload);
     final hash = sha256.convert(utf8.encode(occurrence.eventId)).toString();
     final outputName = 'scheduled-$hash.${occurrence.request.outputFormat}';
     final now = _clock().toUtc().toIso8601String();
-    await transaction.insert(
-      _stage093ReportEffectsTable,
-      {
-        'workspace_id': job.workspaceId,
-        'event_id': occurrence.eventId,
-        'schedule_id': occurrence.scheduleId,
-        'execution_user_id': job.executionUserId,
-        'payload_json': payloadJson,
-        'state': 'PENDING',
-        'output_name': outputName,
-        'created_at_utc': now,
-        'updated_at_utc': now,
-      },
-      conflictAlgorithm: ConflictAlgorithm.ignore,
-    );
+    await transaction.insert(_stage093ReportEffectsTable, {
+      'workspace_id': job.workspaceId,
+      'event_id': occurrence.eventId,
+      'schedule_id': occurrence.scheduleId,
+      'execution_user_id': job.executionUserId,
+      'payload_json': payloadJson,
+      'state': 'PENDING',
+      'output_name': outputName,
+      'created_at_utc': now,
+      'updated_at_utc': now,
+    }, conflictAlgorithm: ConflictAlgorithm.ignore);
     final rows = await transaction.query(
       _stage093ReportEffectsTable,
       where: 'workspace_id = ? AND event_id = ?',
@@ -1022,12 +1032,15 @@ class LocalExtensionStore
     // Failure bookkeeping is scoped to the authenticated execution identity;
     // it never reads report contents or authorizes publication.
     if (await _failRevokedScheduledReportEffects(session)) {
-      throw const ExtensionStoreException('LOCAL_PERMISSION_DENIED',
-        'Report execution permission is unavailable.');
+      throw const ExtensionStoreException(
+        'LOCAL_PERMISSION_DENIED',
+        'Report execution permission is unavailable.',
+      );
     }
     await schedules.enqueueDue(
       limit: maxSchedules,
-      isSessionCurrent: () => identical(session, _identity.authenticatedLocalSession),
+      isSessionCurrent: () =>
+          identical(session, _identity.authenticatedLocalSession),
       canContinue: canContinue,
     );
     if (!identical(session, _identity.authenticatedLocalSession)) {
@@ -1053,19 +1066,29 @@ class LocalExtensionStore
       if (!identical(session, _identity.authenticatedLocalSession)) {
         throw const LocalJobAuthorizationDenied();
       }
-      final permitted = await _identity.userHasPermissionWithin(transaction,
-        workspaceId: session.workspaceId, userId: session.userId,
-        permission: 'platform.records.read');
+      final permitted = await _identity.userHasPermissionWithin(
+        transaction,
+        workspaceId: session.workspaceId,
+        userId: session.userId,
+        permission: 'platform.records.read',
+      );
       if (!identical(session, _identity.authenticatedLocalSession)) {
         throw const LocalJobAuthorizationDenied();
       }
       if (permitted) return false;
-      await transaction.update(_stage093ReportEffectsTable, {
-        'state': 'FAILED', 'claim_at_utc': null, 'next_attempt_at_utc': null,
-        'last_error_code': 'SCHEDULE_REPORT_AUTHORIZATION_FAILED',
-        'updated_at_utc': _clock().toUtc().toIso8601String(),
-      }, where: "workspace_id = ? AND execution_user_id = ? AND state IN ('PENDING', 'PUBLISHING')",
-        whereArgs: [session.workspaceId, session.userId]);
+      await transaction.update(
+        _stage093ReportEffectsTable,
+        {
+          'state': 'FAILED',
+          'claim_at_utc': null,
+          'next_attempt_at_utc': null,
+          'last_error_code': 'SCHEDULE_REPORT_AUTHORIZATION_FAILED',
+          'updated_at_utc': _clock().toUtc().toIso8601String(),
+        },
+        where:
+            "workspace_id = ? AND execution_user_id = ? AND state IN ('PENDING', 'PUBLISHING')",
+        whereArgs: [session.workspaceId, session.userId],
+      );
       if (!identical(session, _identity.authenticatedLocalSession)) {
         throw const LocalJobAuthorizationDenied();
       }
@@ -1082,16 +1105,22 @@ class LocalExtensionStore
     if (!identical(expectedSession, _identity.authenticatedLocalSession)) {
       throw const LocalJobAuthorizationDenied();
     }
-    final rows = await _transactions.withDatabaseExecutor((executor) =>
-      executor.query(
+    final rows = await _transactions.withDatabaseExecutor(
+      (executor) => executor.query(
         _stage093ReportEffectsTable,
         where: '''workspace_id = ? AND execution_user_id = ? AND
           state IN ('PENDING', 'PUBLISHING')
           AND (next_attempt_at_utc IS NULL OR next_attempt_at_utc <= ?)
           AND (claim_at_utc IS NULL OR claim_at_utc <= ?)''',
-        whereArgs: [expectedSession.workspaceId, expectedSession.userId,
+        whereArgs: [
+          expectedSession.workspaceId,
+          expectedSession.userId,
           _clock().toUtc().toIso8601String(),
-          _clock().toUtc().subtract(const Duration(minutes: 10)).toIso8601String()],
+          _clock()
+              .toUtc()
+              .subtract(const Duration(minutes: 10))
+              .toIso8601String(),
+        ],
         orderBy: 'created_at_utc ASC, event_id ASC',
         limit: limit,
       ),
@@ -1102,8 +1131,10 @@ class LocalExtensionStore
         throw const LocalJobAuthorizationDenied();
       }
       if (await _failRevokedScheduledReportEffects(expectedSession)) {
-        throw const ExtensionStoreException('LOCAL_PERMISSION_DENIED',
-          'Report execution permission is unavailable.');
+        throw const ExtensionStoreException(
+          'LOCAL_PERMISSION_DENIED',
+          'Report execution permission is unavailable.',
+        );
       }
       final claimed = await _claimScheduledReportEffect(
         workspaceId: expectedSession.workspaceId,
@@ -1116,28 +1147,39 @@ class LocalExtensionStore
       try {
         await _publishScheduledReportEffect(claimed, expectedSession);
       } on Object catch (error) {
-        final cause = error is LocalReportCsvExportFailure ? error.cause : error;
+        final cause = error is LocalReportCsvExportFailure
+            ? error.cause
+            : error;
         final code = switch (cause) {
           ExtensionStoreException() => cause.code,
           LocalJobHandlerFailure() => cause.code,
           LocalReportCsvDestinationAlreadyExists() ||
           Stage092PdfDestinationExists() => 'SCHEDULE_REPORT_OUTPUT_CONFLICT',
           ContractError() => cause.code,
-          LocalJobAuthorizationDenied() => 'SCHEDULE_REPORT_AUTHORIZATION_FAILED',
-          LocalReportCsvExportContextChanged() => 'SCHEDULE_REPORT_CONTEXT_CHANGED',
+          LocalJobAuthorizationDenied() =>
+            'SCHEDULE_REPORT_AUTHORIZATION_FAILED',
+          LocalReportCsvExportContextChanged() =>
+            'SCHEDULE_REPORT_CONTEXT_CHANGED',
           _ => switch (error) {
-            LocalReportCsvExportFailure(stage: LocalReportCsvExportFailureStage.context) =>
+            LocalReportCsvExportFailure(
+              stage: LocalReportCsvExportFailureStage.context,
+            ) =>
               'SCHEDULE_REPORT_CONTEXT_CHANGED',
-            LocalReportCsvExportFailure(stage: LocalReportCsvExportFailureStage.loadAuthorizedResult) =>
+            LocalReportCsvExportFailure(
+              stage: LocalReportCsvExportFailureStage.loadAuthorizedResult,
+            ) =>
               'SCHEDULE_REPORT_AUTHORIZATION_FAILED',
-            LocalReportCsvExportFailure(stage: LocalReportCsvExportFailureStage.serialize) =>
+            LocalReportCsvExportFailure(
+              stage: LocalReportCsvExportFailureStage.serialize,
+            ) =>
               'SCHEDULE_REPORT_SERIALIZATION_FAILED',
             LocalReportCsvExportFailure() => 'SCHEDULE_REPORT_OUTPUT_FAILED',
             _ => 'SCHEDULE_REPORT_FAILED',
           },
         };
         final attempts = (claimed['attempt_count'] as int? ?? 0) + 1;
-        final retryable = attempts < 5 && _isRetryableScheduledReportError(error, code);
+        final retryable =
+            attempts < 5 && _isRetryableScheduledReportError(error, code);
         await _finishScheduledReportAttempt(
           workspaceId: expectedSession.workspaceId,
           userId: expectedSession.userId,
@@ -1146,7 +1188,9 @@ class LocalExtensionStore
           state: retryable ? 'PENDING' : 'FAILED',
           attempts: attempts,
           retryAt: retryable
-              ? _clock().toUtc().add(Duration(seconds: 30 * (1 << (attempts - 1))))
+              ? _clock().toUtc().add(
+                  Duration(seconds: 30 * (1 << (attempts - 1))),
+                )
               : null,
           errorCode: _safeScheduledReportError(code),
         );
@@ -1162,28 +1206,43 @@ class LocalExtensionStore
   }) async {
     final now = _clock().toUtc();
     final session = _identity.authenticatedLocalSession;
-    if (session == null || session.workspaceId != workspaceId || session.userId != userId) {
+    if (session == null ||
+        session.workspaceId != workspaceId ||
+        session.userId != userId) {
       throw const LocalJobAuthorizationDenied();
     }
     return _transactions.runRetryingWrite((transaction) async {
       if (!identical(session, _identity.authenticatedLocalSession)) {
         throw const LocalJobAuthorizationDenied();
       }
-      await _identity.requireLocalPermissionWithin(transaction, 'platform.records.read');
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.records.read',
+      );
       final changed = await transaction.update(
         _stage093ReportEffectsTable,
-        {'claim_at_utc': now.toIso8601String(), 'updated_at_utc': now.toIso8601String()},
-        where: '''workspace_id = ? AND execution_user_id = ? AND event_id = ? AND state = ?
+        {
+          'claim_at_utc': now.toIso8601String(),
+          'updated_at_utc': now.toIso8601String(),
+        },
+        where:
+            '''workspace_id = ? AND execution_user_id = ? AND event_id = ? AND state = ?
           AND (claim_at_utc IS NULL OR claim_at_utc <= ?)
           AND (next_attempt_at_utc IS NULL OR next_attempt_at_utc <= ?)''',
-        whereArgs: [workspaceId, userId, eventId, state,
+        whereArgs: [
+          workspaceId,
+          userId,
+          eventId,
+          state,
           now.subtract(const Duration(minutes: 10)).toIso8601String(),
-          now.toIso8601String()],
+          now.toIso8601String(),
+        ],
       );
       if (changed != 1) return null;
       final rows = await transaction.query(
         _stage093ReportEffectsTable,
-        where: 'workspace_id = ? AND execution_user_id = ? AND event_id = ? AND claim_at_utc = ?',
+        where:
+            'workspace_id = ? AND execution_user_id = ? AND event_id = ? AND claim_at_utc = ?',
         whereArgs: [workspaceId, userId, eventId, now.toIso8601String()],
         limit: 1,
       );
@@ -1193,10 +1252,14 @@ class LocalExtensionStore
 
   bool _isRetryableScheduledReportError(Object error, String code) {
     if (error is LocalJobAuthorizationDenied ||
-        code.contains('AUTHORIZATION') || code.contains('PERMISSION') ||
-        code.contains('CONFLICT') || code.contains('INVALID') ||
-        code.contains('SOURCE_CHANGED') || code.contains('UNAVAILABLE') ||
-        code.contains('CANCELLED') || code.contains('CONTEXT_CHANGED')) {
+        code.contains('AUTHORIZATION') ||
+        code.contains('PERMISSION') ||
+        code.contains('CONFLICT') ||
+        code.contains('INVALID') ||
+        code.contains('SOURCE_CHANGED') ||
+        code.contains('UNAVAILABLE') ||
+        code.contains('CANCELLED') ||
+        code.contains('CONTEXT_CHANGED')) {
       return false;
     }
     return error is FileSystemException ||
@@ -1218,7 +1281,9 @@ class LocalExtensionStore
     required String errorCode,
   }) async {
     final session = _identity.authenticatedLocalSession;
-    if (session == null || session.workspaceId != workspaceId || session.userId != userId) {
+    if (session == null ||
+        session.workspaceId != workspaceId ||
+        session.userId != userId) {
       throw const LocalJobAuthorizationDenied();
     }
     await _transactions.runRetryingWrite((transaction) async {
@@ -1227,9 +1292,12 @@ class LocalExtensionStore
       }
       // The permission denial can itself be the reason for failure.
       // Keep the identity and claim fence; never authorize output here.
-      final mayRead = await _identity.userHasPermissionWithin(transaction,
-        workspaceId: workspaceId, userId: userId,
-        permission: 'platform.records.read');
+      final mayRead = await _identity.userHasPermissionWithin(
+        transaction,
+        workspaceId: workspaceId,
+        userId: userId,
+        permission: 'platform.records.read',
+      );
       if (!identical(session, _identity.authenticatedLocalSession)) {
         throw const LocalJobAuthorizationDenied();
       }
@@ -1248,18 +1316,24 @@ class LocalExtensionStore
       final changed = await transaction.update(
         _stage093ReportEffectsTable,
         {
-          'state': !mayRead ? 'FAILED' : (state == 'PENDING' ? persistedState : state),
+          'state': !mayRead
+              ? 'FAILED'
+              : (state == 'PENDING' ? persistedState : state),
           'attempt_count': attempts,
           'next_attempt_at_utc': mayRead ? retryAt?.toIso8601String() : null,
           'claim_at_utc': null,
-          'last_error_code': mayRead ? errorCode : 'SCHEDULE_REPORT_AUTHORIZATION_FAILED',
+          'last_error_code': mayRead
+              ? errorCode
+              : 'SCHEDULE_REPORT_AUTHORIZATION_FAILED',
           'updated_at_utc': _clock().toUtc().toIso8601String(),
         },
         where: '''workspace_id = ? AND execution_user_id = ? AND event_id = ?
           AND state IN ('PENDING', 'PUBLISHING') AND claim_at_utc = ?''',
         whereArgs: [workspaceId, userId, eventId, claimAt],
       );
-      if (changed != 1) throw const LocalJobHandlerFailure('SCHEDULE_REPORT_STATE_CHANGED');
+      if (changed != 1) {
+        throw const LocalJobHandlerFailure('SCHEDULE_REPORT_STATE_CHANGED');
+      }
     });
   }
 
@@ -1278,7 +1352,8 @@ class LocalExtensionStore
     );
     if (occurrence.eventId != eventId ||
         occurrence.scheduleId != effect['schedule_id'] ||
-        occurrence.request.destinationProfileId != stage093DocumentsReportsProfile) {
+        occurrence.request.destinationProfileId !=
+            stage093DocumentsReportsProfile) {
       throw const LocalJobHandlerFailure('SCHEDULE_REPORT_INVALID');
     }
     final initial = await _loadScheduledReportSnapshot(
@@ -1335,7 +1410,10 @@ class LocalExtensionStore
       eventId: eventId,
       claimAt: effect['claim_at_utc']! as String,
     );
-    final bytes = await _scheduledReportBytes(initial, occurrence.request.outputFormat);
+    final bytes = await _scheduledReportBytes(
+      initial,
+      occurrence.request.outputFormat,
+    );
     final digest = sha256.convert(bytes).toString();
     if (state == 'PUBLISHING' &&
         (priorSourceHash == null
@@ -1387,6 +1465,7 @@ class LocalExtensionStore
       );
       return current;
     }
+
     await _stage093EffectTestHook?.call(
       Stage093EffectTestPoint.beforePublish,
       eventId,
@@ -1456,17 +1535,29 @@ class LocalExtensionStore
       throw const LocalJobAuthorizationDenied();
     }
     await _transactions.runReadTransaction((transaction) async {
-      await _identity.requireLocalPermissionWithin(transaction, 'platform.records.read');
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.records.read',
+      );
       final schedules = await transaction.query(
         localSchedulesTableName,
         columns: const ['state'],
-        where: 'workspace_id = ? AND owner_user_id = ? AND schedule_id = ? AND job_type = ?',
-        whereArgs: [expectedSession.workspaceId, expectedSession.userId,
-          scheduleId, stage093ReportScheduleJobType],
+        where:
+            'workspace_id = ? AND owner_user_id = ? AND schedule_id = ? AND job_type = ?',
+        whereArgs: [
+          expectedSession.workspaceId,
+          expectedSession.userId,
+          scheduleId,
+          stage093ReportScheduleJobType,
+        ],
         limit: 1,
       );
       if (schedules.length != 1 ||
-          !const {'ACTIVE', 'PAUSED', 'COMPLETED'}.contains(schedules.single['state'])) {
+          !const {
+            'ACTIVE',
+            'PAUSED',
+            'COMPLETED',
+          }.contains(schedules.single['state'])) {
         throw const LocalJobHandlerFailure('SCHEDULE_REPORT_CANCELLED');
       }
       final claims = await transaction.query(
@@ -1474,8 +1565,13 @@ class LocalExtensionStore
         columns: const ['event_id'],
         where: '''workspace_id = ? AND execution_user_id = ? AND schedule_id = ?
           AND event_id = ? AND claim_at_utc = ? AND state IN ('PENDING', 'PUBLISHING')''',
-        whereArgs: [expectedSession.workspaceId, expectedSession.userId,
-          scheduleId, eventId, claimAt],
+        whereArgs: [
+          expectedSession.workspaceId,
+          expectedSession.userId,
+          scheduleId,
+          eventId,
+          claimAt,
+        ],
         limit: 1,
       );
       if (claims.length != 1) {
@@ -1495,17 +1591,23 @@ class LocalExtensionStore
       throw const LocalJobAuthorizationDenied();
     }
     final extension = await getExtension(request.moduleId);
-    if (extension == null || !extension.isInstalled ||
+    if (extension == null ||
+        !extension.isInstalled ||
         extension.state != ExtensionState.active ||
         extension.version != request.reportVersion) {
-      throw const LocalJobHandlerFailure('SCHEDULE_REPORT_UNAVAILABLE');
+      throw const LocalJobHandlerFailure(
+        'SCHEDULE_REPORT_UNAVAILABLE',
+        retryable: true,
+      );
     }
     final bundle = await readInstalledBundle(request.moduleId);
     if (bundle.moduleId != request.moduleId ||
         bundle.version != request.reportVersion) {
       throw const LocalJobHandlerFailure('SCHEDULE_REPORT_UNAVAILABLE');
     }
-    final reports = bundle.reports.where((value) => value.id == request.reportId);
+    final reports = bundle.reports.where(
+      (value) => value.id == request.reportId,
+    );
     if (reports.length != 1) {
       throw const LocalJobHandlerFailure('SCHEDULE_REPORT_UNAVAILABLE');
     }
@@ -1520,7 +1622,9 @@ class LocalExtensionStore
         result.packageVersion != request.reportVersion) {
       throw const LocalJobAuthorizationDenied();
     }
-    final docTypes = bundle.docTypes.where((type) => type.name == report.docType);
+    final docTypes = bundle.docTypes.where(
+      (type) => type.name == report.docType,
+    );
     if (docTypes.length != 1) {
       throw const LocalJobHandlerFailure('SCHEDULE_REPORT_UNAVAILABLE');
     }
@@ -1528,11 +1632,13 @@ class LocalExtensionStore
       for (final field in docTypes.single.fields) field.name: field.label,
     };
     final columns = report.reportType == 'detail'
-        ? [for (final field in report.detailFields)
-            LocalReportCsvColumn.detailField(
-              fieldName: field,
-              label: fieldLabels[field] ?? field,
-            )]
+        ? [
+            for (final field in report.detailFields)
+              LocalReportCsvColumn.detailField(
+                fieldName: field,
+                label: fieldLabels[field] ?? field,
+              ),
+          ]
         : [
             if (report.groupBy != null)
               LocalReportCsvColumn.groupKey(
@@ -1576,11 +1682,13 @@ class LocalExtensionStore
           snapshot.result,
           columns: snapshot.columns,
         )
-      : Uint8List.fromList(await buildAuthorizedReportPdf(
-          title: snapshot.title,
-          result: snapshot.result,
-          columns: snapshot.columns,
-        ));
+      : Uint8List.fromList(
+          await buildAuthorizedReportPdf(
+            title: snapshot.title,
+            result: snapshot.result,
+            columns: snapshot.columns,
+          ),
+        );
 
   Future<File> _scheduledReportTarget(String outputName, String format) async {
     if (!RegExp(r'^scheduled-[a-f0-9]{64}\.(csv|pdf)$').hasMatch(outputName) ||
@@ -1590,7 +1698,9 @@ class LocalExtensionStore
     final documents = await getApplicationDocumentsDirectory();
     if (await FileSystemEntity.type(documents.path, followLinks: false) !=
         FileSystemEntityType.directory) {
-      throw const LocalJobHandlerFailure('SCHEDULE_REPORT_DESTINATION_UNAVAILABLE');
+      throw const LocalJobHandlerFailure(
+        'SCHEDULE_REPORT_DESTINATION_UNAVAILABLE',
+      );
     }
     var root = Directory(await documents.resolveSymbolicLinks());
     for (final segment in const ['Ventio', 'Reports']) {
@@ -1600,10 +1710,15 @@ class LocalExtensionStore
         await next.create();
         kind = await FileSystemEntity.type(next.path, followLinks: false);
       }
+      final resolvedPath = await next.resolveSymbolicLinks();
       if (kind != FileSystemEntityType.directory ||
-          p.normalize(p.absolute(await next.resolveSymbolicLinks())) !=
-              p.normalize(p.absolute(next.path))) {
-        throw const LocalJobHandlerFailure('SCHEDULE_REPORT_DESTINATION_UNAVAILABLE');
+          !await LocalReportStaging.sameDirectoryIdentity(
+            next.path,
+            resolvedPath,
+          )) {
+        throw const LocalJobHandlerFailure(
+          'SCHEDULE_REPORT_DESTINATION_UNAVAILABLE',
+        );
       }
       root = next;
     }
@@ -1625,7 +1740,8 @@ class LocalExtensionStore
     String? errorCode,
   }) async {
     final session = _identity.authenticatedLocalSession;
-    if (session == null || session.workspaceId != workspaceId ||
+    if (session == null ||
+        session.workspaceId != workspaceId ||
         session.userId != userId) {
       throw const LocalJobAuthorizationDenied();
     }
@@ -1641,8 +1757,8 @@ class LocalExtensionStore
         _stage093ReportEffectsTable,
         {
           'state': state,
-          if (outputSha256 != null) 'output_sha256': outputSha256,
-          if (sourceSha256 != null) 'source_sha256': sourceSha256,
+          'output_sha256': ?outputSha256,
+          'source_sha256': ?sourceSha256,
           if (state == 'COMPLETED' || state == 'FAILED') 'claim_at_utc': null,
           if (state != 'PENDING') 'next_attempt_at_utc': null,
           'last_error_code': errorCode,
@@ -1650,7 +1766,13 @@ class LocalExtensionStore
         },
         where: '''workspace_id = ? AND execution_user_id = ? AND event_id = ?
           AND state = ? AND claim_at_utc = ?''',
-        whereArgs: [workspaceId, userId, eventId, expectedState, expectedClaimAt],
+        whereArgs: [
+          workspaceId,
+          userId,
+          eventId,
+          expectedState,
+          expectedClaimAt,
+        ],
       );
       if (changed != 1) {
         throw const LocalJobHandlerFailure('SCHEDULE_REPORT_UNAVAILABLE');
@@ -1666,19 +1788,26 @@ class LocalExtensionStore
     if (!identical(expectedSession, _identity.authenticatedLocalSession)) {
       throw const LocalJobAuthorizationDenied();
     }
-    final rows = await _transactions.withDatabaseExecutor((executor) =>
-      executor.query(
+    final rows = await _transactions.withDatabaseExecutor(
+      (executor) => executor.query(
         _stage093ReportEffectsTable,
-        where: 'workspace_id = ? AND execution_user_id = ? AND schedule_id = ? AND state = ? AND created_at_utc < ?',
-        whereArgs: [expectedSession.workspaceId, expectedSession.userId,
-          scheduleId, 'COMPLETED', keepAfter.toIso8601String()],
+        where:
+            'workspace_id = ? AND execution_user_id = ? AND schedule_id = ? AND state = ? AND created_at_utc < ?',
+        whereArgs: [
+          expectedSession.workspaceId,
+          expectedSession.userId,
+          scheduleId,
+          'COMPLETED',
+          keepAfter.toIso8601String(),
+        ],
       ),
     );
     final target = await _scheduledReportTargetDirectory();
     for (final row in rows) {
       final name = row['output_name'];
       final digest = row['output_sha256'];
-      if (name is! String || digest is! String ||
+      if (name is! String ||
+          digest is! String ||
           !RegExp(r'^scheduled-[a-f0-9]{64}\.(csv|pdf)$').hasMatch(name)) {
         continue;
       }
@@ -1710,37 +1839,42 @@ class LocalExtensionStore
     return sample.parent;
   }
 
-  static String _scheduledReportContentIdentity(LocalSampleReportResult result) =>
-      canonicalJson({
-        'rows': result.rows.map((row) => {
-          'recordId': row.recordId,
-          'values': row.values,
-        }).toList(growable: false),
-        'groups': result.groups.map((group) => {
-          'key': group.key,
-          'aggregates': group.aggregates,
-        }).toList(growable: false),
-        'filters': result.appliedFilters,
-      });
+  static String _scheduledReportContentIdentity(
+    LocalSampleReportResult result,
+  ) => canonicalJson({
+    'rows': result.rows
+        .map((row) => {'recordId': row.recordId, 'values': row.values})
+        .toList(growable: false),
+    'groups': result.groups
+        .map((group) => {'key': group.key, 'aggregates': group.aggregates})
+        .toList(growable: false),
+    'filters': result.appliedFilters,
+  });
 
   static String _scheduledReportSourceHash(
     _Stage093ScheduledReportSnapshot snapshot,
-  ) => sha256.convert(utf8.encode(canonicalJson({
-        'context': {
-          'moduleId': snapshot.context.moduleId,
-          'scopeIdentity': snapshot.context.scopeIdentity,
-          'packageVersion': snapshot.context.packageVersion,
-          'reportId': snapshot.context.reportId,
-          'reportMetadataIdentity': snapshot.context.reportMetadataIdentity,
-          'resolvedFiltersIdentity': snapshot.context.filtersIdentity,
-        },
-        'result': _scheduledReportContentIdentity(snapshot.result),
-      }))).toString();
+  ) => sha256
+      .convert(
+        utf8.encode(
+          canonicalJson({
+            'context': {
+              'moduleId': snapshot.context.moduleId,
+              'scopeIdentity': snapshot.context.scopeIdentity,
+              'packageVersion': snapshot.context.packageVersion,
+              'reportId': snapshot.context.reportId,
+              'reportMetadataIdentity': snapshot.context.reportMetadataIdentity,
+              'resolvedFiltersIdentity': snapshot.context.filtersIdentity,
+            },
+            'result': _scheduledReportContentIdentity(snapshot.result),
+          }),
+        ),
+      )
+      .toString();
 
   static String _safeScheduledReportError(String code) =>
       RegExp(r'^[A-Z][A-Z0-9_]{1,63}$').hasMatch(code)
-          ? code
-          : 'SCHEDULE_REPORT_FAILED';
+      ? code
+      : 'SCHEDULE_REPORT_FAILED';
 
   /// Shared read boundary for reports and print preview. No caller can supply
   /// a session or transaction; identity is pinned before acquisition and
@@ -1754,15 +1888,18 @@ class LocalExtensionStore
       if ((enforceLocalIdentity && session == null) ||
           !identical(session, _identity.authenticatedLocalSession)) {
         throw const ExtensionStoreException(
-          'LOCAL_AUTH_REQUIRED', 'The current local identity changed.',
+          'LOCAL_AUTH_REQUIRED',
+          'The current local identity changed.',
         );
       }
     }
+
     requireCurrentSession();
     final value = await _transactions.runReadTransaction((transaction) async {
       requireCurrentSession();
       await _identity.requireLocalPermissionWithin(
-        transaction, 'platform.records.read',
+        transaction,
+        'platform.records.read',
       );
       final result = await action(transaction);
       requireCurrentSession();
@@ -1913,6 +2050,36 @@ class LocalExtensionStore
     required String permission,
   }) => _identity.removeLocalRolePermission(
     roleId: roleId,
+    permission: permission,
+  );
+
+  Future<void> setLocalExtensionRolePermission({
+    required String roleId,
+    required String moduleId,
+    required String docTypeName,
+    required String operation,
+    required String permission,
+    required LocalPermissionEffect effect,
+  }) => _identity.setLocalExtensionRolePermission(
+    roleId: roleId,
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    operation: operation,
+    permission: permission,
+    effect: effect,
+  );
+
+  Future<void> removeLocalExtensionRolePermission({
+    required String roleId,
+    required String moduleId,
+    required String docTypeName,
+    required String operation,
+    required String permission,
+  }) => _identity.removeLocalExtensionRolePermission(
+    roleId: roleId,
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    operation: operation,
     permission: permission,
   );
 
@@ -2630,7 +2797,8 @@ class LocalExtensionStore
       }
       final result = await queue.runNext(
         workerId: _identity.newLocalIdentityId(),
-        isSessionCurrent: () => identical(session, _identity.authenticatedLocalSession),
+        isSessionCurrent: () =>
+            identical(session, _identity.authenticatedLocalSession),
       );
       if (!identical(session, _identity.authenticatedLocalSession)) {
         throw const LocalJobAuthorizationDenied();
@@ -2917,7 +3085,9 @@ class LocalExtensionStore
     if ((contentKind == Stage097MentionContentKind.internalNote &&
             visibilityScopeId != 'internal') ||
         (contentKind == Stage097MentionContentKind.comment &&
-            visibilityScopeId != null)) return const {};
+            visibilityScopeId != null)) {
+      return const {};
+    }
     return _transactions.runReadTransaction((executor) async {
       final rows = contentKind == Stage097MentionContentKind.comment
           ? await executor.query(
@@ -2939,15 +3109,18 @@ class LocalExtensionStore
               whereArgs: [contentId, ...target.databaseKey, visibilityScopeId],
               limit: 1,
             );
-      if (rows.length != 1 || !await _stage097MentionAccess.mayReceiveMention(
-        executor,
-        workspaceId: target.workspaceId,
-        recipientUserId: session.userId,
-        target: target,
-        contentKind: contentKind,
-        contentId: contentId,
-        visibilityScopeId: visibilityScopeId,
-      )) return const {};
+      if (rows.length != 1 ||
+          !await _stage097MentionAccess.mayReceiveMention(
+            executor,
+            workspaceId: target.workspaceId,
+            recipientUserId: session.userId,
+            target: target,
+            contentKind: contentKind,
+            contentId: contentId,
+            visibilityScopeId: visibilityScopeId,
+          )) {
+        return const {};
+      }
       final stored = await executor.query(
         stage097MentionRecipientHistoryTable,
         columns: const ['recipient_user_id'],
@@ -2967,8 +3140,11 @@ class LocalExtensionStore
       final eligible = <String>{};
       for (final row in stored) {
         final recipientId = row['recipient_user_id'];
-        if (recipientId is! String || recipientId.trim().isEmpty ||
-            recipientId.length > 256) return const {};
+        if (recipientId is! String ||
+            recipientId.trim().isEmpty ||
+            recipientId.length > 256) {
+          return const {};
+        }
         if (await _stage097MentionAccess.mayReceiveMention(
           executor,
           workspaceId: target.workspaceId,
@@ -2988,9 +3164,7 @@ class LocalExtensionStore
     });
   }
 
-  Future<Stage088DashboardLayout?> loadDashboardLayout(
-    String moduleId,
-  ) async {
+  Future<Stage088DashboardLayout?> loadDashboardLayout(String moduleId) async {
     _ensureOpen();
     await _identity.requireLocalPermission('platform.extensions.read');
     final session = _identity.authenticatedLocalSession;
@@ -3084,17 +3258,13 @@ class LocalExtensionStore
           'The dashboard layout session changed.',
         );
       }
-      await transaction.insert(
-        'stage088_dashboard_layouts',
-        {
-          'workspace_id': session.workspaceId,
-          'module_id': moduleId,
-          'user_id': session.userId,
-          'layout_json': encoded,
-          'updated_at_utc': _now(),
-        },
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+      await transaction.insert('stage088_dashboard_layouts', {
+        'workspace_id': session.workspaceId,
+        'module_id': moduleId,
+        'user_id': session.userId,
+        'layout_json': encoded,
+        'updated_at_utc': _now(),
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
     });
   }
 
@@ -3171,19 +3341,23 @@ class LocalExtensionStore
     for (final event in events) {
       if (!identical(entrySession, _identity.authenticatedLocalSession)) {
         throw const ExtensionStoreException(
-          'LOCAL_AUTH_REQUIRED', 'The notification session changed.',
+          'LOCAL_AUTH_REQUIRED',
+          'The notification session changed.',
         );
       }
       final eventId = event['event_id'];
       var disposition = 'QUARANTINED';
       try {
-        if (eventId is! String || eventId.isEmpty ||
+        if (eventId is! String ||
+            eventId.isEmpty ||
             event['assignee_user_id'] != entrySession.userId ||
             event['target_json'] is! String) {
           throw const FormatException('Invalid task event envelope.');
         }
         final rawTarget = jsonDecode(event['target_json']! as String);
-        if (rawTarget is! Map) throw const FormatException('Invalid task target.');
+        if (rawTarget is! Map) {
+          throw const FormatException('Invalid task target.');
+        }
         final taskTarget = LocalTaskTarget.fromJson(
           Map<String, dynamic>.from(rawTarget),
         );
@@ -3220,7 +3394,8 @@ class LocalExtensionStore
         await _transactions.runRetryingWrite((transaction) async {
           if (!identical(entrySession, _identity.authenticatedLocalSession)) {
             throw const ExtensionStoreException(
-              'LOCAL_AUTH_REQUIRED', 'The notification session changed.',
+              'LOCAL_AUTH_REQUIRED',
+              'The notification session changed.',
             );
           }
           await transaction.insert(
@@ -3249,7 +3424,8 @@ class LocalExtensionStore
     );
     if (!identical(entrySession, _identity.authenticatedLocalSession)) {
       throw const ExtensionStoreException(
-        'LOCAL_AUTH_REQUIRED', 'The notification session changed.',
+        'LOCAL_AUTH_REQUIRED',
+        'The notification session changed.',
       );
     }
     return result;
@@ -3771,7 +3947,9 @@ class LocalExtensionStore
       await LocalConditionActionRepository.createTables(transaction);
       await LocalLifecycleEventOutboxRepository.createTable(transaction);
       await LocalLifecycleAutomationBindingRepository.createTables(transaction);
-      await LocalDataMappingReferenceBindingRepository.createTables(transaction);
+      await LocalDataMappingReferenceBindingRepository.createTables(
+        transaction,
+      );
       await createWorkflowTables(transaction);
       await LocalJobQueue.createTable(transaction);
       await LocalScheduleService.createTable(transaction);
@@ -4604,78 +4782,91 @@ class LocalExtensionStore
   }
 
   Future<LocalExtension?> _getExtensionWithin(
-    DatabaseExecutor executor, String moduleId,
+    DatabaseExecutor executor,
+    String moduleId,
   ) async {
-    await _identity.requireLocalPermissionWithin(executor, 'platform.extensions.read');
+    await _identity.requireLocalPermissionWithin(
+      executor,
+      'platform.extensions.read',
+    );
     final rows = await executor.query(
-      _extensionsTable, where: 'module_id = ?', whereArgs: [moduleId], limit: 1,
+      _extensionsTable,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+      limit: 1,
     );
     return rows.isEmpty ? null : LocalExtension.fromRow(rows.single);
   }
 
   Future<ExtensionBundle> _readInstalledBundleWithin(
-    Transaction tx, String moduleId,
+    Transaction tx,
+    String moduleId,
   ) async {
-      await _identity.requireLocalPermissionWithin(tx, 'platform.extensions.read');
-      final rows = await tx.query(
-        _extensionsTable,
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-        limit: 1,
+    await _identity.requireLocalPermissionWithin(
+      tx,
+      'platform.extensions.read',
+    );
+    final rows = await tx.query(
+      _extensionsTable,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+      limit: 1,
+    );
+    if (rows.isEmpty) {
+      throw const ExtensionStoreException(
+        'UNKNOWN_MODULE',
+        'The local module is unavailable.',
       );
-      if (rows.isEmpty) {
-        throw const ExtensionStoreException(
-          'UNKNOWN_MODULE',
-          'The local module is unavailable.',
-        );
-      }
-      final local = LocalExtension.fromRow(rows.single);
-      final raw = rows.single['installed_bundle_json'] as String?;
-      if (raw == null || local.state == ExtensionState.draft) {
-        // Draft metadata is intentionally editable. Resolve it from the
-        // authoritative local schema/report/format/catalog tables; immutable
-        // package snapshots are enforced for active and disabled installs.
-        return _exportBundleWithin(tx, moduleId); // Legacy/draft, same snapshot.
-      }
-      final bundle = ExtensionBundle.fromJson(
-        _decodeMap(raw),
-        allowSensitiveDocTypes: true,
+    }
+    final local = LocalExtension.fromRow(rows.single);
+    final raw = rows.single['installed_bundle_json'] as String?;
+    if (raw == null || !local.isInstalled) {
+      // Draft metadata is intentionally editable. Resolve it from the
+      // authoritative local schema/report/format/catalog tables. A package
+      // may still be in DRAFT state immediately after import, but its
+      // installed identity is already immutable. Only uninstalled drafts
+      // should use the editable projection.
+      return _exportBundleWithin(tx, moduleId); // Legacy/draft, same snapshot.
+    }
+    final bundle = ExtensionBundle.fromJson(
+      _decodeMap(raw),
+      allowSensitiveDocTypes: true,
+    );
+    final types = await tx.query(
+      _docTypesTable,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+    );
+    final expected = {
+      for (final type in bundle.docTypeJson) type['name'] as String: type,
+    };
+    final valid =
+        bundle.moduleId == moduleId &&
+        bundle.version == local.version &&
+        bundle.manifest.displayName == local.displayName &&
+        (bundle.manifestJson['description'] as String? ?? '') ==
+            local.description &&
+        canonicalJson(bundle.dependencyVersions) ==
+            canonicalJson(local.dependencies) &&
+        canonicalJson(bundle.reportJson) ==
+            canonicalJson(local.reportDefinitions) &&
+        canonicalJson(bundle.printFormatJson) ==
+            canonicalJson(local.printFormatDefinitions) &&
+        types.length == expected.length &&
+        types.every((row) {
+          final type = expected[row['doctype_name']];
+          return type != null &&
+              row['schema_version'] == type['schemaVersion'] &&
+              canonicalJson(_decodeMap(row['metadata_json'])) ==
+                  canonicalJson(type);
+        });
+    if (!valid) {
+      throw const ExtensionStoreException(
+        'LOCAL_PACKAGE_INTEGRITY_FAILED',
+        'Installed metadata differs from its package.',
       );
-      final types = await tx.query(
-        _docTypesTable,
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-      );
-      final expected = {
-        for (final type in bundle.docTypeJson) type['name'] as String: type,
-      };
-      final valid =
-          bundle.moduleId == moduleId &&
-          bundle.version == local.version &&
-          bundle.manifest.displayName == local.displayName &&
-          (bundle.manifestJson['description'] as String? ?? '') ==
-              local.description &&
-          canonicalJson(bundle.dependencyVersions) ==
-              canonicalJson(local.dependencies) &&
-          canonicalJson(bundle.reportJson) ==
-              canonicalJson(local.reportDefinitions) &&
-          canonicalJson(bundle.printFormatJson) ==
-              canonicalJson(local.printFormatDefinitions) &&
-          types.length == expected.length &&
-          types.every((row) {
-            final type = expected[row['doctype_name']];
-            return type != null &&
-                row['schema_version'] == type['schemaVersion'] &&
-                canonicalJson(_decodeMap(row['metadata_json'])) ==
-                    canonicalJson(type);
-          });
-      if (!valid) {
-        throw const ExtensionStoreException(
-          'LOCAL_PACKAGE_INTEGRITY_FAILED',
-          'Installed metadata differs from its package.',
-        );
-      }
-      return bundle;
+    }
+    return bundle;
   }
 
   Future<List<LocalCustomizationEntry>> listCustomizations(
@@ -4882,7 +5073,8 @@ class LocalExtensionStore
   }
 
   Future<ExtensionBundle> _exportBundleWithin(
-    Transaction transaction, String moduleId,
+    Transaction transaction,
+    String moduleId,
   ) async {
     final extension = await _getExtensionWithin(transaction, moduleId);
     if (extension == null) {
@@ -4939,8 +5131,8 @@ class LocalExtensionStore
           allowSensitiveDocTypes: true,
         );
         priorEnglishCatalog = priorBundle.englishCatalog;
-        priorPrintTemplateCatalogJson =
-            priorBundle.printTemplateCatalog?.toJson();
+        priorPrintTemplateCatalogJson = priorBundle.printTemplateCatalog
+            ?.toJson();
       } on Object {
         // A stale imported package label is never used as a fallback.
       }
@@ -5318,8 +5510,9 @@ class LocalExtensionStore
             priorPrintTemplateCatalogJson,
             docTypes: exportDefinitions,
           );
-    for (final template in
-        exportTemplateCatalog?.templates ?? const <PrintTemplateDefinition>[]) {
+    for (final template
+        in exportTemplateCatalog?.templates ??
+            const <PrintTemplateDefinition>[]) {
       addLabel(template.layout.labelKey, template.layout.label);
     }
 
@@ -5961,6 +6154,61 @@ class LocalExtensionStore
     });
   }
 
+  // Draft authoring only: no record projection and no active-schema fallback.
+  // Only the authenticated owner may bind ordinary, unprotected fields from
+  // draft metadata. Runtime preview still requires the active record/schema
+  // and its full policy projection.
+  Future<Set<String>> _newDraftPrintFieldsWithin(
+    Transaction transaction,
+    ({LocalExtension extension, List<DocTypeDefinition> definitions}) snapshot,
+    String docTypeName,
+  ) async {
+    if (!enforceLocalIdentity ||
+        snapshot.extension.state != ExtensionState.draft) {
+      throw const ExtensionStoreException(
+        'LOCAL_PERMISSION_DENIED',
+        'Draft print authoring is unavailable.',
+      );
+    }
+    final session = _identity.authenticatedLocalSession;
+    await _identity.requireLocalPermissionWithin(
+      transaction,
+      'platform.extensions.manage',
+    );
+    await _identity.requireLocalPermissionWithin(
+      transaction,
+      'platform.records.read',
+    );
+    await _identity.requireLocalOwnerAuthorityWithin(transaction);
+    final matches = snapshot.definitions.where(
+      (item) => item.name == docTypeName,
+    );
+    if (matches.length != 1 || !matches.single.operations.contains('read')) {
+      return const <String>{};
+    }
+    final paths = <String>{};
+    void collect(List<FieldDefinition> fields, String prefix) {
+      for (final field in fields) {
+        if (field.readPermission != null) continue;
+        final path = prefix.isEmpty ? field.name : '$prefix.${field.name}';
+        paths.add(path);
+        if (field.childDocType case final child?) {
+          collect(child.fields, path);
+        }
+      }
+    }
+
+    collect(matches.single.fields, '');
+    if (session == null ||
+        !identical(session, _identity.authenticatedLocalSession)) {
+      throw const ExtensionStoreException(
+        'LOCAL_AUTH_REQUIRED',
+        'The current local identity changed.',
+      );
+    }
+    return Set.unmodifiable(paths);
+  }
+
   /// Saves a bounded data-only print format in an ordinary extension draft.
   Future<void> savePrintFormatDefinition({
     required String moduleId,
@@ -5982,9 +6230,15 @@ class LocalExtensionStore
         moduleId: moduleId,
         docTypes: snapshot.definitions,
       );
-      // Recheck every field and child-field binding in the same write
-      // transaction as the package update. The editor's earlier permission
-      // projection is only for authoring; it cannot survive a revocation.
+      // Recheck every binding in the same write transaction. Draft metadata
+      // authoring is owner-only and never reads records.
+      final draftFields = snapshot.extension.state == ExtensionState.draft
+          ? await _newDraftPrintFieldsWithin(
+              transaction,
+              snapshot,
+              format.docType,
+            )
+          : null;
       for (final block in format.blocks) {
         final paths = <String>{
           if (block.field != null) block.field!,
@@ -5992,13 +6246,16 @@ class LocalExtensionStore
             for (final column in block.columns) '${block.field}.$column',
         };
         for (final path in paths) {
-          if (!await _recordFieldPermissions.allowsFieldWithin(
-            transaction,
-            moduleId: moduleId,
-            docTypeName: format.docType,
-            fieldPath: path,
-            operation: 'read',
-          )) {
+          final allowed = draftFields != null
+              ? draftFields.contains(path)
+              : await _recordFieldPermissions.allowsFieldWithin(
+                  transaction,
+                  moduleId: moduleId,
+                  docTypeName: format.docType,
+                  fieldPath: path,
+                  operation: 'read',
+                );
+          if (!allowed) {
             throw const ExtensionStoreException(
               'LOCAL_PERMISSION_DENIED',
               'The current identity cannot publish a restricted print field.',
@@ -6100,10 +6357,13 @@ class LocalExtensionStore
         where: 'module_id = ?',
         whereArgs: [moduleId],
       );
-      for (var attempts = 0;
-          releasedVersions.any((row) =>
-              compareSemver(nextVersion, row['version']! as String) <= 0);
-          attempts++) {
+      for (
+        var attempts = 0;
+        releasedVersions.any(
+          (row) => compareSemver(nextVersion, row['version']! as String) <= 0,
+        );
+        attempts++
+      ) {
         if (attempts == 63) {
           throw const ExtensionStoreException(
             'PRINT_TEMPLATE_VERSION_UNAVAILABLE',
@@ -6164,15 +6424,11 @@ class LocalExtensionStore
           'The local module is unavailable.',
         );
       }
-      await transaction.insert(
-        _printTemplateCatalogsTable,
-        {
-          'module_id': moduleId,
-          'catalog_json': canonicalJson(catalog.toJson()),
-          'updated_at_utc': _now(),
-        },
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+      await transaction.insert(_printTemplateCatalogsTable, {
+        'module_id': moduleId,
+        'catalog_json': canonicalJson(catalog.toJson()),
+        'updated_at_utc': _now(),
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
       if (!identical(session, _identity.authenticatedLocalSession)) {
         throw const ExtensionStoreException(
           'LOCAL_AUTH_REQUIRED',
@@ -6209,6 +6465,7 @@ class LocalExtensionStore
         whereArgs: [moduleId],
       );
       if (deleted == 0) throw StateError('Unknown extension: $moduleId');
+      await revokeExtensionActionGrantsForRemovalWithin(transaction, moduleId);
     });
   }
 
@@ -7644,14 +7901,16 @@ final class _LocalRecordCommentAuthorizationAdapter
     final session = identity.authenticatedLocalSession;
     if (session == null || session.workspaceId != target.workspaceId) {
       throw const ExtensionStoreException(
-        'LOCAL_AUTH_REQUIRED', 'Sign in to access this record.',
+        'LOCAL_AUTH_REQUIRED',
+        'Sign in to access this record.',
       );
     }
     final recordOperation = switch (operation) {
       'comment.read' => 'read',
       'comment.create' || 'comment.edit' || 'comment.delete' => 'update',
       _ => throw const ExtensionStoreException(
-        'LOCAL_RECORD_PERMISSION_DENIED', 'Comment access is denied.',
+        'LOCAL_RECORD_PERMISSION_DENIED',
+        'Comment access is denied.',
       ),
     };
     await identity.requireLocalPermissionWithin(
@@ -7661,11 +7920,16 @@ final class _LocalRecordCommentAuthorizationAdapter
           : 'platform.records.update',
     );
     final metadata = DocTypeDefinition.fromJson(
-      await schema.loadActiveDocType(executor, target.moduleId, target.docTypeName),
+      await schema.loadActiveDocType(
+        executor,
+        target.moduleId,
+        target.docTypeName,
+      ),
     );
     if (!metadata.operations.contains(recordOperation)) {
       throw const ExtensionStoreException(
-        'LOCAL_RECORD_PERMISSION_DENIED', 'Record access is denied.',
+        'LOCAL_RECORD_PERMISSION_DENIED',
+        'Record access is denied.',
       );
     }
     final rows = await executor.query(
@@ -7686,13 +7950,15 @@ final class _LocalRecordCommentAuthorizationAdapter
     );
     if (rows.isEmpty) {
       throw const ExtensionStoreException(
-        'LOCAL_RECORD_PERMISSION_DENIED', 'Record access is denied.',
+        'LOCAL_RECORD_PERMISSION_DENIED',
+        'Record access is denied.',
       );
     }
     final decoded = jsonDecode(rows.single['data_json']! as String);
     if (decoded is! Map) {
       throw const ExtensionStoreException(
-        'LOCAL_RECORD_PERMISSION_DENIED', 'Record access is denied.',
+        'LOCAL_RECORD_PERMISSION_DENIED',
+        'Record access is denied.',
       );
     }
     await rowPermissions.requireRowAccess(
@@ -7704,7 +7970,8 @@ final class _LocalRecordCommentAuthorizationAdapter
     );
     if (!identical(session, identity.authenticatedLocalSession)) {
       throw const ExtensionStoreException(
-        'LOCAL_AUTH_REQUIRED', 'The comment session changed.',
+        'LOCAL_AUTH_REQUIRED',
+        'The comment session changed.',
       );
     }
     return session.userId;
@@ -7792,7 +8059,8 @@ final class _LocalInternalNoteAuthorizationAdapter
       ),
       _ => false,
     };
-    return permittedOperation && visibilityScopeId == 'internal' &&
+    return permittedOperation &&
+        visibilityScopeId == 'internal' &&
         session != null &&
         session.workspaceId == target.workspaceId &&
         session.userId == actorUserId &&
@@ -7859,7 +8127,8 @@ final class _LocalPrintTemplateContextAdapter
   final Future<ExtensionBundle> Function(
     DatabaseExecutor executor,
     String moduleId,
-  ) loadBundleWithin;
+  )
+  loadBundleWithin;
 
   @override
   Future<Stage091PrintTemplateContext> loadWithin(
@@ -7874,11 +8143,7 @@ final class _LocalPrintTemplateContextAdapter
     final bundle = await loadBundleWithin(executor, moduleId);
     final currentTypes = <DocTypeDefinition>[];
     for (final type in bundle.docTypes) {
-      final raw = await schema.loadActiveDocType(
-        executor,
-        moduleId,
-        type.name,
-      );
+      final raw = await schema.loadActiveDocType(executor, moduleId, type.name);
       currentTypes.add(DocTypeDefinition.fromJson(raw));
     }
     if (!currentTypes.any((type) => type.name == docTypeName)) {
@@ -7888,7 +8153,8 @@ final class _LocalPrintTemplateContextAdapter
       );
     }
     return Stage091PrintTemplateContext(
-      catalog: bundle.printTemplateCatalog ??
+      catalog:
+          bundle.printTemplateCatalog ??
           PrintTemplateCatalog(templates: const []),
       docTypes: List.unmodifiable(currentTypes),
     );
@@ -7914,7 +8180,8 @@ final class _Stage081ScheduledWorkflowNotificationHandler
     required String idempotencyKey,
   }) async {
     final session = identity.authenticatedLocalSession;
-    if (session == null || session.workspaceId != job.workspaceId ||
+    if (session == null ||
+        session.workspaceId != job.workspaceId ||
         session.userId != job.executionUserId) {
       throw const LocalJobAuthorizationDenied();
     }
@@ -7929,7 +8196,8 @@ final class _Stage081ScheduledWorkflowNotificationHandler
     final instanceId = job.payload['instanceId'];
     if (instanceId is! String) {
       throw const LocalJobHandlerFailure(
-        'WORKFLOW_JOB_INVALID', retryable: false,
+        'WORKFLOW_JOB_INVALID',
+        retryable: false,
       );
     }
     final instances = await transaction.query(
@@ -7940,7 +8208,8 @@ final class _Stage081ScheduledWorkflowNotificationHandler
     );
     if (instances.length != 1) {
       throw const LocalJobHandlerFailure(
-        'WORKFLOW_INSTANCE_UNAVAILABLE', retryable: false,
+        'WORKFLOW_INSTANCE_UNAVAILABLE',
+        retryable: false,
       );
     }
     final row = instances.single;
@@ -7974,7 +8243,8 @@ final class _Stage081ScheduledWorkflowNotificationHandler
 }
 
 final class _LocalNotificationAuthorizationAdapter
-    implements Stage081NotificationAuthorizationPort,
+    implements
+        Stage081NotificationAuthorizationPort,
         Stage081ExplicitMentionAuthorizationPort {
   const _LocalNotificationAuthorizationAdapter({
     required this.identity,
@@ -7986,17 +8256,23 @@ final class _LocalNotificationAuthorizationAdapter
   final Future<bool> Function(
     DatabaseExecutor executor,
     Stage081NotificationTarget target,
-  ) canReadTarget;
+  )
+  canReadTarget;
   final _LocalStage097MentionRecipientAdapter mentionRecipients;
 
   @override
   Object? captureSessionToken() => identity.authenticatedLocalSession;
 
   @override
-  bool isSessionCurrent(Object sessionToken, String workspaceId, String userId) {
+  bool isSessionCurrent(
+    Object sessionToken,
+    String workspaceId,
+    String userId,
+  ) {
     final current = identity.authenticatedLocalSession;
     return identical(current, sessionToken) &&
-        current?.workspaceId == workspaceId && current?.userId == userId;
+        current?.workspaceId == workspaceId &&
+        current?.userId == userId;
   }
 
   Future<bool> _hasPermission(
@@ -8015,9 +8291,9 @@ final class _LocalNotificationAuthorizationAdapter
   Future<bool> mayReceive(
     DatabaseExecutor executor,
     String workspaceId,
-    String recipientUserId,
-    {required Object sessionToken}
-  ) async {
+    String recipientUserId, {
+    required Object sessionToken,
+  }) async {
     final session = identity.authenticatedLocalSession;
     return identical(session, sessionToken) &&
         session?.workspaceId == workspaceId &&
@@ -8036,7 +8312,8 @@ final class _LocalNotificationAuthorizationAdapter
     required Stage081NotificationTarget? target,
   }) async {
     final session = identity.authenticatedLocalSession;
-    if (session == null || session.workspaceId != workspaceId ||
+    if (session == null ||
+        session.workspaceId != workspaceId ||
         session.userId != recipientUserId) {
       return false;
     }
@@ -8044,7 +8321,12 @@ final class _LocalNotificationAuthorizationAdapter
       if (notificationKind != 'scheduled.alert' || target == null) return false;
       final jobRows = await executor.query(
         localDurableJobsTableName,
-        columns: const ['job_type', 'payload_json', 'execution_user_id', 'status'],
+        columns: const [
+          'job_type',
+          'payload_json',
+          'execution_user_id',
+          'status',
+        ],
         where: '''workspace_id = ? AND idempotency_key = ? AND status = 'LEASED'
           AND execution_user_id = ?''',
         whereArgs: [workspaceId, producerEventId, recipientUserId],
@@ -8052,7 +8334,9 @@ final class _LocalNotificationAuthorizationAdapter
       );
       if (jobRows.length != 1 ||
           jobRows.single['job_type'] != 'workflow.transition' ||
-          jobRows.single['status'] != 'LEASED') return false;
+          jobRows.single['status'] != 'LEASED') {
+        return false;
+      }
       final rawPayload = jsonDecode(jobRows.single['payload_json']! as String);
       if (rawPayload is! Map) return false;
       final payload = Map<String, dynamic>.from(rawPayload);
@@ -8061,8 +8345,10 @@ final class _LocalNotificationAuthorizationAdapter
           ? DateTime.tryParse(occurredAtRaw)
           : null;
       final instanceId = payload['instanceId'];
-      if (occurredAt == null || !occurredAt.isUtc ||
-          payload['eventId'] != producerEventId || instanceId is! String) {
+      if (occurredAt == null ||
+          !occurredAt.isUtc ||
+          payload['eventId'] != producerEventId ||
+          instanceId is! String) {
         return false;
       }
       final occurrenceRows = await executor.rawQuery(
@@ -8074,7 +8360,13 @@ final class _LocalNotificationAuthorizationAdapter
             AND o.job_type = 'workflow.transition'
             AND o.execution_user_id = ?
             AND s.workspace_id = ? AND s.owner_user_id = ?''',
-        [workspaceId, producerEventId, recipientUserId, workspaceId, recipientUserId],
+        [
+          workspaceId,
+          producerEventId,
+          recipientUserId,
+          workspaceId,
+          recipientUserId,
+        ],
       );
       if (occurrenceRows.length != 1) return false;
       final occurrence = occurrenceRows.single;
@@ -8088,7 +8380,9 @@ final class _LocalNotificationAuthorizationAdapter
       }
       final proofPayload = jsonDecode(occurrence['payload_json']! as String);
       if (proofPayload is! Map ||
-          canonicalJson(proofPayload) != canonicalJson(payload)) return false;
+          canonicalJson(proofPayload) != canonicalJson(payload)) {
+        return false;
+      }
       final instances = await executor.query(
         'local_workflow_instances',
         where: 'instance_id = ?',
@@ -8155,8 +8449,11 @@ final class _LocalNotificationAuthorizationAdapter
     required Stage081NotificationTarget target,
   }) async {
     final session = identity.authenticatedLocalSession;
-    if (session == null || session.workspaceId != workspaceId ||
-        target.workspaceId != workspaceId) return false;
+    if (session == null ||
+        session.workspaceId != workspaceId ||
+        target.workspaceId != workspaceId) {
+      return false;
+    }
     return mentionRecipients.mayReceiveMention(
       executor,
       workspaceId: workspaceId,
@@ -8179,12 +8476,16 @@ final class _LocalNotificationAuthorizationAdapter
     required Stage081NotificationTarget target,
   }) async {
     final session = identity.authenticatedLocalSession;
-    if (session == null || session.workspaceId != workspaceId ||
-        session.userId != recipientUserId || target.workspaceId != workspaceId ||
-        sourceEventId.trim().isEmpty || sourceEventId.length > 256) {
+    if (session == null ||
+        session.workspaceId != workspaceId ||
+        session.userId != recipientUserId ||
+        target.workspaceId != workspaceId ||
+        sourceEventId.trim().isEmpty ||
+        sourceEventId.length > 256) {
       return false;
     }
-    final commentRows = await executor.rawQuery('''
+    final commentRows = await executor.rawQuery(
+      '''
       SELECT h.actor_user_id, h.action, h.comment_id, h.next_body,
         c.author_user_id, c.deleted_at_utc, c.workspace_id, c.module_id,
         c.doctype_name, c.record_id, c.organization_id, c.company_id,
@@ -8192,8 +8493,11 @@ final class _LocalNotificationAuthorizationAdapter
       FROM $localRecordCommentHistoryTableName h
       JOIN $localRecordCommentsTableName c ON c.comment_id = h.comment_id
       WHERE h.event_id = ? AND c.workspace_id = ?
-    ''', [sourceEventId, workspaceId]);
-    final noteRows = await executor.rawQuery('''
+    ''',
+      [sourceEventId, workspaceId],
+    );
+    final noteRows = await executor.rawQuery(
+      '''
       SELECT a.actor_user_id, a.action, a.note_id,
         n.author_user_id, n.visibility_scope_id, n.deleted_at_utc,
         n.workspace_id, n.module_id, n.doctype_name, n.record_id,
@@ -8201,7 +8505,9 @@ final class _LocalNotificationAuthorizationAdapter
       FROM $stage096InternalNoteAuditTableName a
       JOIN $stage096InternalNotesTableName n ON n.note_id = a.note_id
       WHERE a.event_id = ? AND n.workspace_id = ?
-    ''', [sourceEventId, workspaceId]);
+    ''',
+      [sourceEventId, workspaceId],
+    );
     if (commentRows.length + noteRows.length != 1) return false;
 
     final Stage097MentionContentKind contentKind;
@@ -8212,7 +8518,9 @@ final class _LocalNotificationAuthorizationAdapter
       if (!{'CREATED', 'EDITED'}.contains(row['action']) ||
           row['actor_user_id'] != row['author_user_id'] ||
           row['deleted_at_utc'] != null ||
-          !_rowMatchesMentionTarget(row, target)) return false;
+          !_rowMatchesMentionTarget(row, target)) {
+        return false;
+      }
       contentKind = Stage097MentionContentKind.comment;
       contentId = row['comment_id']! as String;
       visibilityScopeId = null;
@@ -8222,17 +8530,16 @@ final class _LocalNotificationAuthorizationAdapter
           row['actor_user_id'] != row['author_user_id'] ||
           row['deleted_at_utc'] != null ||
           row['visibility_scope_id'] != 'internal' ||
-          !_rowMatchesMentionTarget(row, target)) return false;
+          !_rowMatchesMentionTarget(row, target)) {
+        return false;
+      }
       contentKind = Stage097MentionContentKind.internalNote;
       contentId = row['note_id']! as String;
       visibilityScopeId = 'internal';
     }
     final selectedRecipient = await executor.query(
       stage097MentionRecipientHistoryTable,
-      columns: const [
-        'recipient_user_id',
-        'associated_source_event_id',
-      ],
+      columns: const ['recipient_user_id', 'associated_source_event_id'],
       where: '''workspace_id = ? AND content_kind = ? AND content_id = ?
         AND visibility_scope_id = ? AND recipient_user_id = ?''',
       whereArgs: [
@@ -8247,7 +8554,8 @@ final class _LocalNotificationAuthorizationAdapter
       limit: 1,
     );
     if (selectedRecipient.length != 1 ||
-        selectedRecipient.single['associated_source_event_id'] != sourceEventId) {
+        selectedRecipient.single['associated_source_event_id'] !=
+            sourceEventId) {
       return false;
     }
     return identical(session, identity.authenticatedLocalSession) &&
@@ -8276,8 +8584,10 @@ final class _LocalNotificationAuthorizationAdapter
     required Stage081NotificationTarget target,
   }) async {
     final session = identity.authenticatedLocalSession;
-    if (session == null || session.workspaceId != workspaceId ||
-        session.userId != producerUserId || target.workspaceId != workspaceId ||
+    if (session == null ||
+        session.workspaceId != workspaceId ||
+        session.userId != producerUserId ||
+        target.workspaceId != workspaceId ||
         (contentKind != 'comment' && contentKind != 'internal_note')) {
       return false;
     }
@@ -8285,13 +8595,16 @@ final class _LocalNotificationAuthorizationAdapter
     final scopeKey = visibilityScopeId ?? '';
     final selected = await executor.query(
       stage097MentionRecipientHistoryTable,
-      columns: const [
-        'recipient_user_id',
-        'associated_source_event_id',
-      ],
+      columns: const ['recipient_user_id', 'associated_source_event_id'],
       where: '''workspace_id = ? AND content_kind = ? AND content_id = ?
         AND visibility_scope_id = ? AND recipient_user_id = ?''',
-      whereArgs: [workspaceId, historyKind, sourceContentId, scopeKey, recipientUserId],
+      whereArgs: [
+        workspaceId,
+        historyKind,
+        sourceContentId,
+        scopeKey,
+        recipientUserId,
+      ],
       limit: 1,
     );
     if (selected.length != 1 ||
@@ -8300,7 +8613,8 @@ final class _LocalNotificationAuthorizationAdapter
     }
     if (contentKind == 'comment') {
       if (visibilityScopeId != null) return false;
-      final rows = await executor.rawQuery('''
+      final rows = await executor.rawQuery(
+        '''
         SELECT h.actor_user_id, h.action, h.comment_id, h.next_body,
           c.author_user_id, c.deleted_at_utc, c.workspace_id, c.module_id,
           c.doctype_name, c.record_id, c.organization_id, c.company_id,
@@ -8308,7 +8622,9 @@ final class _LocalNotificationAuthorizationAdapter
         FROM $localRecordCommentHistoryTableName h
         JOIN $localRecordCommentsTableName c ON c.comment_id = h.comment_id
         WHERE h.event_id = ? AND h.comment_id = ?
-      ''', [sourceEventId, sourceContentId]);
+      ''',
+        [sourceEventId, sourceContentId],
+      );
       if (rows.length != 1 ||
           !{'CREATED', 'EDITED'}.contains(rows.single['action']) ||
           rows.single['actor_user_id'] != producerUserId ||
@@ -8316,12 +8632,15 @@ final class _LocalNotificationAuthorizationAdapter
           rows.single['deleted_at_utc'] != null ||
           (rows.single['next_body'] != null &&
               rows.single['next_body'] != rows.single['body']) ||
-          !_rowMatchesMentionTarget(rows.single, target)) return false;
+          !_rowMatchesMentionTarget(rows.single, target)) {
+        return false;
+      }
     } else {
       if (visibilityScopeId == null || visibilityScopeId.trim().isEmpty) {
         return false;
       }
-      final rows = await executor.rawQuery('''
+      final rows = await executor.rawQuery(
+        '''
         SELECT a.actor_user_id, a.action, a.note_id,
           n.author_user_id, n.visibility_scope_id, n.deleted_at_utc,
           n.workspace_id, n.module_id, n.doctype_name, n.record_id,
@@ -8329,14 +8648,18 @@ final class _LocalNotificationAuthorizationAdapter
         FROM $stage096InternalNoteAuditTableName a
         JOIN $stage096InternalNotesTableName n ON n.note_id = a.note_id
         WHERE a.event_id = ? AND a.note_id = ?
-      ''', [sourceEventId, sourceContentId]);
+      ''',
+        [sourceEventId, sourceContentId],
+      );
       if (rows.length != 1 ||
           !{'CREATED', 'EDITED'}.contains(rows.single['action']) ||
           rows.single['actor_user_id'] != producerUserId ||
           rows.single['author_user_id'] != producerUserId ||
           rows.single['visibility_scope_id'] != visibilityScopeId ||
           rows.single['deleted_at_utc'] != null ||
-          !_rowMatchesMentionTarget(rows.single, target)) return false;
+          !_rowMatchesMentionTarget(rows.single, target)) {
+        return false;
+      }
     }
     if (!identical(session, identity.authenticatedLocalSession)) return false;
     return true;
@@ -8355,7 +8678,10 @@ final class _LocalNotificationAuthorizationAdapter
       return false;
     }
     try {
-      await identity.requireLocalPermissionWithin(executor, 'platform.records.read');
+      await identity.requireLocalPermissionWithin(
+        executor,
+        'platform.records.read',
+      );
       final allowed = await canReadTarget(executor, target);
       if (!allowed) return false;
       return identical(session, identity.authenticatedLocalSession);
@@ -8378,7 +8704,8 @@ final class _LocalStage097MentionRecipientAdapter
     String userId,
     LocalRecordCommentTarget target,
     String? internalNoteVisibilityScopeId,
-  ) canReadTargetForUser;
+  )
+  canReadTargetForUser;
 
   @override
   Future<bool> mayReceiveMention(
@@ -8401,7 +8728,9 @@ final class _LocalStage097MentionRecipientAdapter
         (contentKind == Stage097MentionContentKind.internalNote &&
             visibilityScopeId != 'internal') ||
         (contentKind == Stage097MentionContentKind.comment &&
-            visibilityScopeId != null)) return false;
+            visibilityScopeId != null)) {
+      return false;
+    }
     final readAllowed = await canReadTargetForUser(
       executor,
       recipientUserId,
@@ -8478,7 +8807,8 @@ LocalRecordCommentTarget _commentTargetFromStage081(
 bool _rowMatchesMentionTarget(
   Map<String, Object?> row,
   Stage081NotificationTarget target,
-) => row['workspace_id'] == target.workspaceId &&
+) =>
+    row['workspace_id'] == target.workspaceId &&
     row['module_id'] == target.moduleId &&
     row['doctype_name'] == target.docTypeName &&
     row['record_id'] == target.recordId &&
@@ -8658,9 +8988,11 @@ extension LocalExtensionStoreInternalFieldChoices on LocalExtensionStore {
     required String docTypeName,
   }) async {
     try {
-      return await _readAuthorizedSnapshot((transaction) =>
-        _recordRepository.readableFieldPathsWithin(
-          transaction, moduleId: moduleId, docTypeName: docTypeName,
+      return await _readAuthorizedSnapshot(
+        (transaction) => _recordRepository.readableFieldPathsWithin(
+          transaction,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
         ),
       );
     } on Object {
@@ -8668,9 +9000,40 @@ extension LocalExtensionStoreInternalFieldChoices on LocalExtensionStore {
     }
   }
 
+  /// Authoring choices are distinct from runtime record readability.
+  Future<Set<String>> readablePrintAuthoringFieldPaths({
+    required String moduleId,
+    required String docTypeName,
+  }) async {
+    try {
+      return await _readAuthorizedSnapshot((transaction) async {
+        final snapshot = await _loadExtensionDefinitionSnapshot(
+          transaction,
+          moduleId,
+        );
+        if (snapshot.extension.state == ExtensionState.draft) {
+          return _newDraftPrintFieldsWithin(transaction, snapshot, docTypeName);
+        }
+        return _recordRepository.readableFieldPathsWithin(
+          transaction,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+        );
+      });
+    } on Object {
+      return const <String>{};
+    }
+  }
+
   /// The record, its child projection and permitted bindings come from one
   /// authorized read transaction. A specified ID is never substituted.
-  Future<({String recordId, Map<String, dynamic> values, Set<String> permittedFields})>
+  Future<
+    ({
+      String recordId,
+      Map<String, dynamic> values,
+      Set<String> permittedFields,
+    })
+  >
   readLocalPrintPreviewSnapshot({
     required String moduleId,
     required String docTypeName,
@@ -8679,24 +9042,34 @@ extension LocalExtensionStoreInternalFieldChoices on LocalExtensionStore {
   }) => _readAuthorizedSnapshot((transaction) async {
     final records = _recordRepository.readSnapshotView(transaction);
     final fields = await records.readableFieldPathsWithin(
-      transaction, moduleId: moduleId, docTypeName: docTypeName,
+      transaction,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
     );
     final LocalExtensionRecord? record;
     if (recordId == null) {
       final page = await records.queryRecords(
-        moduleId: moduleId, docTypeName: docTypeName, scope: scope, limit: 1,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        scope: scope,
+        limit: 1,
       );
       record = page.records.isEmpty ? null : page.records.first;
     } else {
       record = await records.getRecord(
-        moduleId: moduleId, docTypeName: docTypeName,
-        scope: scope, recordId: recordId,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        scope: scope,
+        recordId: recordId,
       );
     }
-    if (record == null || record.isDeleted ||
-        record.authorityState != 'LOCAL_ONLY' || record.pendingCommandId != null) {
+    if (record == null ||
+        record.isDeleted ||
+        record.authorityState != 'LOCAL_ONLY' ||
+        record.pendingCommandId != null) {
       throw const ExtensionStoreException(
-        'PRINT_PREVIEW_UNAVAILABLE', 'The authorized preview record is unavailable.',
+        'PRINT_PREVIEW_UNAVAILABLE',
+        'The authorized preview record is unavailable.',
       );
     }
     return (
@@ -8761,13 +9134,7 @@ final class _Stage093ScheduledReportSnapshot {
   final String title;
 }
 
-enum Stage093ReportExecutionState {
-  pending,
-  running,
-  retry,
-  completed,
-  failed,
-}
+enum Stage093ReportExecutionState { pending, running, retry, completed, failed }
 
 final class Stage093ReportExecutionSnapshot {
   const Stage093ReportExecutionSnapshot({
@@ -8800,17 +9167,24 @@ final class Stage093ReportExecutionSnapshot {
     final updatedAt = row['updated_at_utc'];
     final stateValue = row['state'];
     final attempts = row['attempt_count'];
-    if (outputName is! String || !RegExp(r'^scheduled-[a-f0-9]{64}\.(csv|pdf)$').hasMatch(outputName) ||
-        eventId is! String || scheduleId is! String || createdAt is! String ||
-        updatedAt is! String || stateValue is! String || attempts is! int) {
+    if (outputName is! String ||
+        !RegExp(r'^scheduled-[a-f0-9]{64}\.(csv|pdf)$').hasMatch(outputName) ||
+        eventId is! String ||
+        scheduleId is! String ||
+        createdAt is! String ||
+        updatedAt is! String ||
+        stateValue is! String ||
+        attempts is! int) {
       throw const LocalJobHandlerFailure('SCHEDULE_REPORT_STATE_INVALID');
     }
     final parsedState = switch (stateValue) {
       'PENDING' when attempts > 0 && row['next_attempt_at_utc'] is String =>
         Stage093ReportExecutionState.retry,
       'PENDING' => Stage093ReportExecutionState.pending,
-      'PUBLISHING' when row['claim_at_utc'] == null &&
-          row['next_attempt_at_utc'] is String => Stage093ReportExecutionState.retry,
+      'PUBLISHING'
+          when row['claim_at_utc'] == null &&
+              row['next_attempt_at_utc'] is String =>
+        Stage093ReportExecutionState.retry,
       'PUBLISHING' => Stage093ReportExecutionState.running,
       'COMPLETED' => Stage093ReportExecutionState.completed,
       'FAILED' => Stage093ReportExecutionState.failed,
@@ -8825,7 +9199,9 @@ final class Stage093ReportExecutionSnapshot {
       attemptCount: attempts,
       createdAtUtc: DateTime.parse(createdAt).toUtc(),
       updatedAtUtc: DateTime.parse(updatedAt).toUtc(),
-      nextAttemptAtUtc: nextAttempt is String ? DateTime.parse(nextAttempt).toUtc() : null,
+      nextAttemptAtUtc: nextAttempt is String
+          ? DateTime.parse(nextAttempt).toUtc()
+          : null,
       outputFormat: outputName.endsWith('.csv') ? 'csv' : 'pdf',
       lastErrorCode: lastError is String ? lastError : null,
     );
@@ -8871,18 +9247,26 @@ final class _LocalAggregateReadSnapshotAdapter
   final LocalExtensionStore _store;
 
   @override
-  Future<T> read<T>(Future<T> Function(LocalDataAggregationService service) action) =>
-      _store._readAuthorizedSnapshot((transaction) {
-        final records = _store._recordRepository.readSnapshotView(transaction);
-        return action(LocalDataAggregationService(
+  Future<T> read<T>(
+    Future<T> Function(LocalDataAggregationService service) action,
+  ) => _store._readAuthorizedSnapshot((transaction) {
+    final records = _store._recordRepository.readSnapshotView(transaction);
+    return action(
+      LocalDataAggregationService(
+        records: records,
+        fieldAuthorization: _LocalAggregateFieldAuthorizationAdapter(
+          _store._identity,
+          _store._recordFieldPermissions,
+          transaction: transaction,
           records: records,
-          fieldAuthorization: _LocalAggregateFieldAuthorizationAdapter(
-            _store._identity, _store._recordFieldPermissions,
-            transaction: transaction, records: records,
-          ),
-          metadata: _LocalAggregateMetadataAdapter(_store, transaction: transaction),
-        ));
-      });
+        ),
+        metadata: _LocalAggregateMetadataAdapter(
+          _store,
+          transaction: transaction,
+        ),
+      ),
+    );
+  });
 }
 
 final class _LocalAggregateFieldAuthorizationAdapter
@@ -8909,20 +9293,27 @@ final class _LocalAggregateFieldAuthorizationAdapter
     final tx = transaction;
     if (tx != null) {
       final readable = await records!.readableFieldPathsWithin(
-        tx, moduleId: moduleId, docTypeName: docTypeName,
+        tx,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
       );
       if (!readable.containsAll(fieldNames)) {
         throw const ExtensionStoreException(
-          'LOCAL_PERMISSION_DENIED', 'The local identity cannot read an aggregate field.',
+          'LOCAL_FIELD_PERMISSION_DENIED',
+          'The requested local field operation is unavailable.',
         );
       }
       for (final fieldName in fieldNames) {
         if (!await _fieldPermissions.allowsFieldWithin(
-          tx, moduleId: moduleId, docTypeName: docTypeName,
-          fieldPath: fieldName, operation: 'read',
+          tx,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          fieldPath: fieldName,
+          operation: 'read',
         )) {
           throw const ExtensionStoreException(
-            'LOCAL_PERMISSION_DENIED', 'The local identity cannot read an aggregate field.',
+            'LOCAL_FIELD_PERMISSION_DENIED',
+            'The requested local field operation is unavailable.',
           );
         }
       }
@@ -8937,8 +9328,8 @@ final class _LocalAggregateFieldAuthorizationAdapter
         operation: 'read',
       )) {
         throw const ExtensionStoreException(
-          'LOCAL_PERMISSION_DENIED',
-          'The local identity cannot read an aggregate field.',
+          'LOCAL_FIELD_PERMISSION_DENIED',
+          'The requested local field operation is unavailable.',
         );
       }
     }
@@ -8976,7 +9367,9 @@ final class _LocalAggregateMetadataAdapter
 
   Future<T> _withExecutor<T>(Future<T> Function(DatabaseExecutor) action) {
     final tx = transaction;
-    return tx == null ? _store._transactions.withDatabaseExecutor(action) : action(tx);
+    return tx == null
+        ? _store._transactions.withDatabaseExecutor(action)
+        : action(tx);
   }
 
   @override
@@ -9059,14 +9452,13 @@ final class _LocalAggregateMetadataAdapter
           (join.fromModuleId, join.fromDocType),
           (join.toModuleId, join.toDocType),
         ]) {
-          referencedModules.putIfAbsent(endpoint.$1, () => <String>{})
-            ..add(endpoint.$2);
+          referencedModules
+              .putIfAbsent(endpoint.$1, () => <String>{})
+              .add(endpoint.$2);
         }
       }
-      final externalModules = referencedModules.keys
-          .where((id) => id != moduleId)
-          .toList()
-        ..sort();
+      final externalModules =
+          referencedModules.keys.where((id) => id != moduleId).toList()..sort();
       for (final dependencyId in externalModules) {
         final minimum = report.dependencyVersions[dependencyId];
         if (minimum == null ||
@@ -9125,44 +9517,45 @@ final class _LocalAggregateMetadataAdapter
             },
       ...dependencyDocTypes,
     };
-    final definitions = await _withExecutor(
-      (executor) async {
-        final loaded = <DocTypeDefinition>[];
-        for (final entry in requested.entries) {
-          final package = packages[entry.key]!;
-          for (final name in entry.value) {
-            final declared = package.docTypes
-                .where((item) => item.name == name)
-                .toList(growable: false);
-            if (declared.length != 1 ||
-                !package.manifest.docTypes.contains(name)) {
-              throw const ContractError(
-                'INVALID_AGGREGATE',
-                'A report relationship DocType is not declared by its package.',
-              );
-            }
-            final activeJson = await _store._schema.loadActiveDocType(
-              executor,
-              entry.key,
-              name,
+    final definitions = await _withExecutor((executor) async {
+      final loaded = <DocTypeDefinition>[];
+      for (final entry in requested.entries) {
+        final package = packages[entry.key]!;
+        for (final name in entry.value) {
+          final declared = package.docTypes
+              .where((item) => item.name == name)
+              .toList(growable: false);
+          if (declared.length != 1 ||
+              !package.manifest.docTypes.contains(name)) {
+            throw const ContractError(
+              'INVALID_AGGREGATE',
+              'A report relationship DocType is not declared by its package.',
             );
-            final definition = DocTypeDefinition.fromJson(activeJson);
-            if (definition.moduleId != entry.key || definition.name != name ||
-                canonicalJson(activeJson) !=
-                    canonicalJson(package.docTypeJson.singleWhere(
-                      (json) => json['name'] == name,
-                    ))) {
-              throw const ContractError(
-                'INVALID_AGGREGATE',
-                'Active DocType metadata does not match its installed package.',
-              );
-            }
-            loaded.add(definition);
           }
+          final activeJson = await _store._schema.loadActiveDocType(
+            executor,
+            entry.key,
+            name,
+          );
+          final definition = DocTypeDefinition.fromJson(activeJson);
+          if (definition.moduleId != entry.key ||
+              definition.name != name ||
+              canonicalJson(activeJson) !=
+                  canonicalJson(
+                    package.docTypeJson.singleWhere(
+                      (json) => json['name'] == name,
+                    ),
+                  )) {
+            throw const ContractError(
+              'INVALID_AGGREGATE',
+              'Active DocType metadata does not match its installed package.',
+            );
+          }
+          loaded.add(definition);
         }
-        return loaded;
-      },
-    );
+      }
+      return loaded;
+    });
     final definitionsByEndpoint = {
       for (final definition in definitions)
         '${definition.moduleId}/${definition.name}': definition,
@@ -9204,21 +9597,22 @@ final class _LocalAggregateMetadataAdapter
             'Active field names collide after aggregate normalization.',
           );
         }
-        fields.add(AggregateFieldDefinition(
-          name: aggregateName,
-          type: type,
-          decimalScale: type == AggregateFieldType.decimal
-              ? field.precision
-              : null,
-        ));
+        fields.add(
+          AggregateFieldDefinition(
+            name: aggregateName,
+            type: type,
+            decimalScale: type == AggregateFieldType.decimal
+                ? field.precision
+                : null,
+          ),
+        );
         fieldNames[aggregateName] = field.name;
       }
       if (fields.isEmpty) continue;
       tableByEndpoint[endpoint] = tableName;
-      tableDefinitions.add(AggregateTableDefinition(
-        name: tableName,
-        fields: fields,
-      ));
+      tableDefinitions.add(
+        AggregateTableDefinition(name: tableName, fields: fields),
+      );
       fieldNamesByEndpoint[endpoint] = fieldNames;
     }
     final sourceTable = tableByEndpoint['$moduleId/$docTypeName'];
@@ -9241,22 +9635,28 @@ final class _LocalAggregateMetadataAdapter
         final toField = binding.toField == aggregateRecordIdJoinKey
             ? aggregateRecordIdJoinKey
             : _aggregateFieldName(binding.toField);
-        if (fromTable == null || toTable == null || fromFields == null ||
-            toFields == null || !fromFields.containsKey(fromField) ||
-            (toField != aggregateRecordIdJoinKey && !toFields.containsKey(toField))) {
+        if (fromTable == null ||
+            toTable == null ||
+            fromFields == null ||
+            toFields == null ||
+            !fromFields.containsKey(fromField) ||
+            (toField != aggregateRecordIdJoinKey &&
+                !toFields.containsKey(toField))) {
           throw const ContractError(
             'INVALID_AGGREGATE',
             'A report relationship field is not present in the trusted schema.',
           );
         }
-        joins.add(AggregateJoinDefinition(
-          id: binding.id,
-          fromTable: fromTable,
-          fromField: fromField,
-          toTable: toTable,
-          toField: toField,
-          maxMatches: 1,
-        ));
+        joins.add(
+          AggregateJoinDefinition(
+            id: binding.id,
+            fromTable: fromTable,
+            fromField: fromField,
+            toTable: toTable,
+            toField: toField,
+            maxMatches: 1,
+          ),
+        );
       }
     } else {
       for (final definition in definitions) {
@@ -9267,25 +9667,27 @@ final class _LocalAggregateMetadataAdapter
         for (final field in definition.fields.where(
           (field) => field.type == 'reference' && field.referenceTo != null,
         )) {
-          final targetModuleId = field.referenceModuleId ?? definition.moduleId!;
+          final targetModuleId = field.referenceModuleId ?? definition.moduleId;
           final targetEndpoint = '$targetModuleId/${field.referenceTo}';
           final targetTable = tableByEndpoint[targetEndpoint];
           if (targetTable == null) continue;
           final digest = sha256
-              .convert(utf8.encode(
-                '$endpoint.${field.name}->${field.referenceTo}',
-              ))
+              .convert(
+                utf8.encode('$endpoint.${field.name}->${field.referenceTo}'),
+              )
               .toString();
           final fromField = _aggregateFieldName(field.name);
           if (!fromFields.containsKey(fromField)) continue;
-          joins.add(AggregateJoinDefinition(
-            id: 'ref_${digest.substring(0, 32)}',
-            fromTable: fromTable,
-            fromField: fromField,
-            toTable: targetTable,
-            toField: aggregateRecordIdJoinKey,
-            maxMatches: 1,
-          ));
+          joins.add(
+            AggregateJoinDefinition(
+              id: 'ref_${digest.substring(0, 32)}',
+              fromTable: fromTable,
+              fromField: fromField,
+              toTable: targetTable,
+              toField: aggregateRecordIdJoinKey,
+              maxMatches: 1,
+            ),
+          );
         }
       }
     }
@@ -9293,13 +9695,15 @@ final class _LocalAggregateMetadataAdapter
       schema: AggregateSchema(tables: tableDefinitions, joins: joins),
       sources: [
         for (final definition in definitions)
-          if (tableByEndpoint['${definition.moduleId}/${definition.name}'] case final tableName?)
+          if (tableByEndpoint['${definition.moduleId}/${definition.name}']
+              case final tableName?)
             LocalAggregateSourceBinding(
               tableName: tableName,
-              moduleId: definition.moduleId!,
+              moduleId: definition.moduleId,
               docTypeName: definition.name,
               scope: scope,
-              fieldNames: fieldNamesByEndpoint['${definition.moduleId}/${definition.name}']!,
+              fieldNames:
+                  fieldNamesByEndpoint['${definition.moduleId}/${definition.name}']!,
             ),
       ],
       tablesByModuleAndDocType: tableByEndpoint,
@@ -9308,8 +9712,12 @@ final class _LocalAggregateMetadataAdapter
   }
 
   static AggregateFieldType? _aggregateFieldType(String type) => switch (type) {
-    'text' || 'long_text' || 'enum' || 'date' || 'datetime' || 'reference' =>
-      AggregateFieldType.text,
+    'text' ||
+    'long_text' ||
+    'enum' ||
+    'date' ||
+    'datetime' ||
+    'reference' => AggregateFieldType.text,
     'integer' => AggregateFieldType.integer,
     'decimal' => AggregateFieldType.decimal,
     'boolean' => AggregateFieldType.boolean,

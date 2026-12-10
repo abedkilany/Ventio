@@ -13,6 +13,24 @@ const localUsersTableName = 'local_users';
 const localRolesTableName = 'local_roles';
 const localRoleAssignmentsTableName = 'local_role_assignments';
 const localRolePermissionsTableName = 'local_role_permissions';
+const _extensionRolePermissionPrefix = 'local-extension:';
+
+/// Revokes only the action grants for the exact module being uninstalled or
+/// removed. The caller owns the authorized package lifecycle transaction.
+/// Temporary disable/enable does not revoke grants.
+Future<void> revokeExtensionActionGrantsForRemovalWithin(
+  DatabaseExecutor executor,
+  String moduleId,
+) async {
+  final prefix = '$_extensionRolePermissionPrefix[${jsonEncode(moduleId)},';
+  await executor.delete(
+    localRolePermissionsTableName,
+    where: 'workspace_id IN (SELECT workspace_id FROM '
+        '$localWorkspaceTableName WHERE singleton = 1) '
+        'AND substr(permission_key, 1, ?) = ?',
+    whereArgs: [prefix.length, prefix],
+  );
+}
 const localOperationPermissionKeys = <String>{
   'platform.records.read',
   'platform.records.create',
@@ -280,11 +298,13 @@ class LocalIdentityRepository
     required this._transactions,
     required this._enforceIdentity,
     required this._clock,
-  });
+    LocalSchemaReadPort Function()? extensionSchema,
+  }) : _extensionSchema = extensionSchema;
 
   final DateTime Function() _clock;
   final LocalStoreTransactionBoundary _transactions;
   final bool _enforceIdentity;
+  final LocalSchemaReadPort Function()? _extensionSchema;
   LocalAuditEventPort? _auditEvents;
   static const _idleTimeout = Duration(minutes: 30);
   static const _absoluteTimeout = Duration(hours: 12);
@@ -1399,6 +1419,37 @@ class LocalIdentityRepository
     required LocalPermissionEffect effect,
   }) async {
     final key = _normalizePermission(permission);
+    return _setRolePermission(roleId, effect, (_) async => key);
+  }
+
+  /// Grants or denies one active DocType action declaration for a local role.
+  Future<void> setLocalExtensionRolePermission({
+    required String roleId,
+    required String moduleId,
+    required String docTypeName,
+    required String operation,
+    required String permission,
+    required LocalPermissionEffect effect,
+  }) async {
+    await _setRolePermission(
+      roleId,
+      effect,
+      (database) => _declaredExtensionPermissionKey(
+        database,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        operation: operation,
+        permission: permission,
+      ),
+    );
+  }
+
+  Future<LocalRoleSummary> _setRolePermission(
+    String roleId,
+    LocalPermissionEffect effect,
+    Future<String> Function(DatabaseExecutor) resolveKey,
+  ) async {
+    final session = authenticatedLocalSession;
     final now = _clock().toUtc().toIso8601String();
     final correlationId = generateLocalIdentityId();
     return _recordDeniedAuthorization(
@@ -1414,6 +1465,8 @@ class LocalIdentityRepository
             'The reserved owner role permissions cannot be edited.',
           );
         }
+        final key = await resolveKey(database);
+        _requireSamePermissionSession(session);
         final prior = await database.query(
           localRolePermissionsTableName,
           columns: const ['effect'],
@@ -1424,36 +1477,34 @@ class LocalIdentityRepository
         final effectName = effect == LocalPermissionEffect.allow
             ? 'ALLOW'
             : 'DENY';
-        if (prior.isNotEmpty && prior.single['effect'] == effectName) {
-          return (await _listRoleSummaries(
+        if (prior.isEmpty || prior.single['effect'] != effectName) {
+          await database.insert(
+            localRolePermissionsTableName,
+            {
+              'workspace_id': owner['workspace_id'],
+              'role_id': roleId,
+              'permission_key': key,
+              'effect': effectName,
+              'created_at_utc': now,
+              'updated_at_utc': now,
+            },
+            conflictAlgorithm: ConflictAlgorithm.replace,
+          );
+          await _auditEvents?.appendSuccess(
             database,
-            owner['workspace_id']! as String,
-          )).singleWhere((r) => r.roleId == roleId);
+            action: effect == LocalPermissionEffect.allow
+                ? 'permission.grant'
+                : 'permission.deny',
+            targetKind: 'permission',
+            correlationId: correlationId,
+          );
         }
-        await database.insert(
-          localRolePermissionsTableName,
-          {
-            'workspace_id': owner['workspace_id'],
-            'role_id': roleId,
-            'permission_key': key,
-            'effect': effectName,
-            'created_at_utc': now,
-            'updated_at_utc': now,
-          },
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
-        await _auditEvents?.appendSuccess(
-          database,
-          action: effect == LocalPermissionEffect.allow
-              ? 'permission.grant'
-              : 'permission.deny',
-          targetKind: 'permission',
-          correlationId: correlationId,
-        );
-        return (await _listRoleSummaries(
+        final roles = await _listRoleSummaries(
           database,
           owner['workspace_id']! as String,
-        )).singleWhere((r) => r.roleId == roleId);
+        );
+        _requireSamePermissionSession(session);
+        return roles.singleWhere((r) => r.roleId == roleId);
       }),
       targetKind: 'permission',
       correlationId: correlationId,
@@ -1464,8 +1515,28 @@ class LocalIdentityRepository
   Future<LocalRoleSummary> removeLocalRolePermission({
     required String roleId,
     required String permission,
+  }) async =>
+      _removeRolePermission(roleId, _normalizePermissionForRemoval(permission));
+
+  /// A previous grant can be removed even when its declaration is inactive.
+  Future<void> removeLocalExtensionRolePermission({
+    required String roleId,
+    required String moduleId,
+    required String docTypeName,
+    required String operation,
+    required String permission,
   }) async {
-    final key = _normalizePermissionForRemoval(permission);
+    await _removeRolePermission(
+      roleId,
+      _extensionPermissionKey(moduleId, docTypeName, operation, permission),
+    );
+  }
+
+  Future<LocalRoleSummary> _removeRolePermission(
+    String roleId,
+    String key,
+  ) async {
+    final session = authenticatedLocalSession;
     final correlationId = generateLocalIdentityId();
     return _recordDeniedAuthorization(
       () => _transactions.runRetryingWrite((database) async {
@@ -1480,6 +1551,7 @@ class LocalIdentityRepository
             'The reserved owner role permissions cannot be edited.',
           );
         }
+        _requireSamePermissionSession(session);
         final changed = await database.delete(
           localRolePermissionsTableName,
           where: 'workspace_id = ? AND role_id = ? AND permission_key = ?',
@@ -1493,10 +1565,12 @@ class LocalIdentityRepository
             correlationId: correlationId,
           );
         }
-        return (await _listRoleSummaries(
+        final roles = await _listRoleSummaries(
           database,
           owner['workspace_id']! as String,
-        )).singleWhere((r) => r.roleId == roleId);
+        );
+        _requireSamePermissionSession(session);
+        return roles.singleWhere((r) => r.roleId == roleId);
       }),
       targetKind: 'permission',
       correlationId: correlationId,
@@ -1535,12 +1609,13 @@ class LocalIdentityRepository
     ''',
       [workspaceId, userId],
     );
+    final operationRows = rows.where(_isOperationPermissionRow);
     return LocalPermissionResolution(
       isOwner: false,
-      grants: rows
+      grants: operationRows
           .where((r) => r['effect'] == 'ALLOW')
           .map((r) => r['permission_key']! as String),
-      denies: rows
+      denies: operationRows
           .where((r) => r['effect'] == 'DENY')
           .map((r) => r['permission_key']! as String),
     );
@@ -1558,12 +1633,13 @@ class LocalIdentityRepository
     );
     final result = <LocalRoleSummary>[];
     for (final role in roles) {
-      final permissions = await database.query(
+      final permissionRows = await database.query(
         localRolePermissionsTableName,
         columns: const ['permission_key', 'effect'],
         where: 'workspace_id = ? AND role_id = ?',
         whereArgs: [workspaceId, role['role_id']],
       );
+      final permissions = permissionRows.where(_isOperationPermissionRow);
       result.add(
         LocalRoleSummary(
           roleId: role['role_id']! as String,
@@ -1587,6 +1663,11 @@ class LocalIdentityRepository
     }
     return result;
   }
+
+  bool _isOperationPermissionRow(Map<String, Object?> row) =>
+      !(row['permission_key']! as String).startsWith(
+        _extensionRolePermissionPrefix,
+      );
 
   Future<Map<String, Object?>> _requireRole(
     DatabaseExecutor database,
@@ -1711,6 +1792,78 @@ class LocalIdentityRepository
       );
     }
     return value;
+  }
+
+  static final _extensionPermissionPattern = RegExp(
+    r'^extension\.[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$',
+  );
+
+  static const _declaredExtensionPermissionDenied = ExtensionStoreException(
+    'LOCAL_PERMISSION_DENIED',
+    'The declared extension permission is unavailable locally.',
+  );
+
+  String _extensionPermissionKey(
+    String moduleId,
+    String docTypeName,
+    String operation,
+    String permission,
+  ) {
+    if (!const {'create', 'update'}.contains(operation) ||
+        moduleId.isEmpty ||
+        moduleId.length > 256 ||
+        docTypeName.isEmpty ||
+        docTypeName.length > 256 ||
+        permission.length > 256 ||
+        !_extensionPermissionPattern.hasMatch(permission) ||
+        !permission.startsWith('extension.${moduleId.replaceAll('.', '_')}.')) {
+      throw _declaredExtensionPermissionDenied;
+    }
+    // Keep the original platform keys and legacy unknown keys separate.
+    // JSON preserves exact boundaries between module, DocType, and operation.
+    return '$_extensionRolePermissionPrefix${jsonEncode([moduleId, docTypeName, operation, permission])}';
+  }
+
+  Future<String> _declaredExtensionPermissionKey(
+    DatabaseExecutor executor, {
+    required String moduleId,
+    required String docTypeName,
+    required String operation,
+    required String permission,
+  }) async {
+    final key = _extensionPermissionKey(
+      moduleId,
+      docTypeName,
+      operation,
+      permission,
+    );
+    final schema = _extensionSchema?.call();
+    if (!_enforceIdentity || schema == null) {
+      throw _declaredExtensionPermissionDenied;
+    }
+    late final DocTypeDefinition definition;
+    try {
+      definition = DocTypeDefinition.fromJson(
+        await schema.loadActiveDocType(executor, moduleId, docTypeName),
+      );
+    } on StateError {
+      throw _declaredExtensionPermissionDenied;
+    }
+    if (definition.moduleId != moduleId ||
+        definition.name != docTypeName ||
+        definition.permissions[operation] != permission) {
+      throw _declaredExtensionPermissionDenied;
+    }
+    return key;
+  }
+
+  void _requireSamePermissionSession(LocalWorkspaceSession? session) {
+    if (session == null || !identical(session, authenticatedLocalSession)) {
+      throw const ExtensionStoreException(
+        'LOCAL_AUTH_REQUIRED',
+        'The current local identity changed.',
+      );
+    }
   }
 
   @override
@@ -2049,6 +2202,21 @@ class LocalIdentityRepository
     await _transactions.withDatabaseExecutor(_requireCurrentOwner);
   }
 
+  /// Verify owner authority in the caller's existing metadata transaction.
+  Future<void> requireLocalOwnerAuthorityWithin(
+    DatabaseExecutor executor,
+  ) async {
+    _transactions.ensureOpen();
+    final session = authenticatedLocalSession;
+    await _requireCurrentOwner(executor);
+    if (session == null || !identical(session, authenticatedLocalSession)) {
+      throw const ExtensionStoreException(
+        'LOCAL_AUTH_REQUIRED',
+        'The current local identity changed.',
+      );
+    }
+  }
+
   @override
   Future<void> requireLocalPermission(String permission) async {
     _transactions.ensureOpen();
@@ -2064,23 +2232,8 @@ class LocalIdentityRepository
     await _requireLocalPermission(permission, executor: executor);
   }
 
-  /// A declared lifecycle edge is checked using the local extension permission
-  /// boundary, after the caller has validated the active edge declaration.
+  /// Lifecycle edges retain their existing owner authority.
   Future<void> requireLocalLifecycleEdgePermission({
-    required String moduleId,
-    required String permission,
-    DatabaseExecutor? executor,
-  }) => requireLocalDeclaredExtensionPermission(
-    moduleId: moduleId,
-    permission: permission,
-    executor: executor,
-  );
-
-  /// A validated extension declaration is not a platform role key. Until
-  /// extension-specific local role grants exist, fail closed for non-owners.
-  /// The caller must first verify the exact active metadata declaration and
-  /// the corresponding platform operation permission in the same transaction.
-  Future<void> requireLocalDeclaredExtensionPermission({
     required String moduleId,
     required String permission,
     DatabaseExecutor? executor,
@@ -2088,8 +2241,10 @@ class LocalIdentityRepository
     _transactions.ensureOpen();
     final session = authenticatedLocalSession;
     final prefix = 'extension.${moduleId.replaceAll('.', '_')}.';
-    if (!_enforceIdentity || session == null ||
-        !permission.startsWith(prefix) || permission.length <= prefix.length) {
+    if (!_enforceIdentity ||
+        session == null ||
+        !permission.startsWith(prefix) ||
+        permission.length <= prefix.length) {
       throw const ExtensionStoreException(
         'LOCAL_PERMISSION_DENIED',
         'The declared extension permission is unavailable locally.',
@@ -2108,10 +2263,46 @@ class LocalIdentityRepository
         );
       }
     }
+
     if (executor == null) {
       await _transactions.withDatabaseExecutor(check);
     } else {
       await check(executor);
+    }
+  }
+
+  /// Checks the live S041 permission and the exact active extension declaration
+  /// for the current session, within the caller's mutation transaction.
+  Future<void> requireLocalDeclaredExtensionPermission({
+    required String moduleId,
+    required String docTypeName,
+    required String operation,
+    required String permission,
+    required DatabaseExecutor executor,
+  }) async {
+    _transactions.ensureOpen();
+    final session = authenticatedLocalSession;
+    if (session == null) throw _declaredExtensionPermissionDenied;
+    final key = await _declaredExtensionPermissionKey(
+      executor,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      operation: operation,
+      permission: permission,
+    );
+    await _checkSessionPermission(
+      executor,
+      session: session,
+      permission: 'platform.records.$operation',
+    );
+    final allowed = await _userHasPermissionWithin(
+      executor,
+      workspaceId: session.workspaceId,
+      userId: session.userId,
+      permission: key,
+    );
+    if (!allowed || !identical(session, authenticatedLocalSession)) {
+      throw _declaredExtensionPermissionDenied;
     }
   }
 
@@ -2124,9 +2315,24 @@ class LocalIdentityRepository
     required String userId,
     required String permission,
   }) async {
-    if (!_enforceIdentity || !localOperationPermissionKeys.contains(permission)) {
+    if (!_enforceIdentity ||
+        !localOperationPermissionKeys.contains(permission)) {
       return false;
     }
+    return _userHasPermissionWithin(
+      executor,
+      workspaceId: workspaceId,
+      userId: userId,
+      permission: permission,
+    );
+  }
+
+  Future<bool> _userHasPermissionWithin(
+    DatabaseExecutor executor, {
+    required String workspaceId,
+    required String userId,
+    required String permission,
+  }) async {
     final workspace = await executor.query(
       localWorkspaceTableName,
       columns: const ['owner_user_id'],
@@ -2145,7 +2351,8 @@ class LocalIdentityRepository
       return false;
     }
     if (workspace.single['owner_user_id'] == userId) return true;
-    final rows = await executor.rawQuery('''
+    final rows = await executor.rawQuery(
+      '''
       SELECT p.effect FROM $localRoleAssignmentsTableName a
       JOIN $localRolePermissionsTableName p
         ON p.workspace_id = a.workspace_id AND p.role_id = a.role_id
@@ -2155,7 +2362,9 @@ class LocalIdentityRepository
         AND r.role_kind IN ('MEMBER', 'CUSTOM')
         AND p.permission_key = ?
       ORDER BY a.role_id ASC LIMIT 65
-    ''', [workspaceId, userId, permission]);
+    ''',
+      [workspaceId, userId, permission],
+    );
     if (rows.length > 64) return false;
     if (rows.any((row) => !{'ALLOW', 'DENY'}.contains(row['effect']))) {
       return false;

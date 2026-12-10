@@ -1,10 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
-import 'package:ventio_native_client/src/records/local_record_models.dart' show RecordScope;
+import 'package:ventio_native_client/src/records/local_record_models.dart'
+    show RecordScope;
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
 import 'package:ventio_native_client/src/records/local_record_comment_models.dart';
 import 'package:ventio_native_client/src/records/stage096_internal_note_repository.dart';
@@ -33,37 +32,46 @@ class _Authorization implements Stage096InternalNoteAuthorizationPort {
   Object? get authenticatedSessionIdentity => session;
 
   @override
-  Future<String> requireRecordAccess(DatabaseExecutor executor,
-      LocalRecordCommentTarget target, {required String operation}) async {
+  Future<String> requireRecordAccess(
+    DatabaseExecutor executor,
+    LocalRecordCommentTarget target, {
+    required String operation,
+  }) async {
     final current = actor;
     if (replaceSessionDuringRecordCheck) session = Object();
     return current;
   }
 
   @override
-  Future<bool> mayViewInternalNotes(DatabaseExecutor executor, {
+  Future<bool> mayViewInternalNotes(
+    DatabaseExecutor executor, {
     required LocalRecordCommentTarget target,
     required String actorUserId,
     required String visibilityScopeId,
     required String operation,
-  }) async => visibleAudiences.contains(visibilityScopeId) &&
+  }) async =>
+      visibleAudiences.contains(visibilityScopeId) &&
       (operation != 'note.export' || exportAllowed);
 
   @override
-  Future<bool> mayWriteInternalNotes(DatabaseExecutor executor, {
+  Future<bool> mayWriteInternalNotes(
+    DatabaseExecutor executor, {
     required LocalRecordCommentTarget target,
     required String actorUserId,
     required String visibilityScopeId,
   }) async => writableAudiences.contains(visibilityScopeId);
 
   @override
-  Future<bool> mayManageInternalNote(DatabaseExecutor executor, {
+  Future<bool> mayManageInternalNote(
+    DatabaseExecutor executor, {
     required LocalRecordCommentTarget target,
     required String actorUserId,
     required String authorUserId,
     required String visibilityScopeId,
     required String operation,
-  }) async => visibleAudiences.contains(visibilityScopeId) && actorUserId == authorUserId;
+  }) async =>
+      visibleAudiences.contains(visibilityScopeId) &&
+      actorUserId == authorUserId;
 }
 
 void main() {
@@ -102,32 +110,42 @@ void main() {
     await directory.delete(recursive: true);
   });
 
-  test('audience authorization gates list, direct-ID edit and export', () async {
-    final note = await repository.addNote(
-      target: _target,
-      visibilityScopeId: 'finance',
-      body: 'Salary review',
-    );
-    authorization.visibleAudiences.clear(); // actor still reads the record
-    await expectLater(
-      repository.listNotes(target: _target, visibilityScopeId: 'finance'),
-      throwsStateError,
-    );
-    await expectLater(
-      repository.editNote(target: _target, noteId: note.noteId, body: 'Probe'),
-      throwsStateError,
-    );
-    await expectLater(
-      repository.audit(target: _target, noteId: note.noteId),
-      throwsStateError,
-    );
-    authorization.visibleAudiences.add('finance');
-    authorization.exportAllowed = false;
-    await expectLater(
-      repository.listNotesForExport(target: _target, visibilityScopeId: 'finance'),
-      throwsStateError,
-    );
-  });
+  test(
+    'audience authorization gates list, direct-ID edit and export',
+    () async {
+      final note = await repository.addNote(
+        target: _target,
+        visibilityScopeId: 'finance',
+        body: 'Salary review',
+      );
+      authorization.visibleAudiences.clear(); // actor still reads the record
+      await expectLater(
+        repository.listNotes(target: _target, visibilityScopeId: 'finance'),
+        throwsStateError,
+      );
+      await expectLater(
+        repository.editNote(
+          target: _target,
+          noteId: note.noteId,
+          body: 'Probe',
+        ),
+        throwsStateError,
+      );
+      await expectLater(
+        repository.audit(target: _target, noteId: note.noteId),
+        throwsStateError,
+      );
+      authorization.visibleAudiences.add('finance');
+      authorization.exportAllowed = false;
+      await expectLater(
+        repository.listNotesForExport(
+          target: _target,
+          visibilityScopeId: 'finance',
+        ),
+        throwsStateError,
+      );
+    },
+  );
 
   test('session replacement during a repository read is denied', () async {
     await repository.addNote(
@@ -161,41 +179,86 @@ void main() {
     );
   });
 
-  test('scoped notes sanitize text, preserve audit and survive reopen', () async {
-    final note = await repository.addNote(
-      target: _target,
-      visibilityScopeId: 'finance',
-      body: '<script>alert(1)</script>\r\nKeep literal',
-    );
-    expect(note.body, '<script>alert(1)</script>\nKeep literal');
-    tick = tick.add(const Duration(minutes: 1));
-    await repository.editNote(
-      target: _target,
-      noteId: note.noteId,
-      body: 'Revised literal',
-    );
-    tick = tick.add(const Duration(minutes: 1));
-    await repository.deleteNote(target: _target, noteId: note.noteId);
-    expect((await repository.audit(target: _target, noteId: note.noteId))
-        .map((event) => event.action), ['CREATED', 'EDITED', 'DELETED']);
-    expect((await repository.audit(target: _target, noteId: note.noteId))
-        .every((event) => event.actorUserId == 'owner'), isTrue);
-    expect(await repository.listNotes(target: _target, visibilityScopeId: 'finance'), isEmpty);
-    await transactions.close();
-    await openStore();
-    expect(await repository.listNotes(target: _target, visibilityScopeId: 'finance'), isEmpty);
-    expect((await repository.audit(target: _target, noteId: note.noteId)).length, 3);
-  });
+  test(
+    'scoped notes sanitize text, preserve audit and survive reopen',
+    () async {
+      final note = await repository.addNote(
+        target: _target,
+        visibilityScopeId: 'finance',
+        body: '<script>alert(1)</script>\r\nKeep literal',
+      );
+      expect(note.body, '<script>alert(1)</script>\nKeep literal');
+      tick = tick.add(const Duration(minutes: 1));
+      await repository.editNote(
+        target: _target,
+        noteId: note.noteId,
+        body: 'Revised literal',
+      );
+      tick = tick.add(const Duration(minutes: 1));
+      await repository.deleteNote(target: _target, noteId: note.noteId);
+      expect(
+        (await repository.audit(
+          target: _target,
+          noteId: note.noteId,
+        )).map((event) => event.action),
+        ['CREATED', 'EDITED', 'DELETED'],
+      );
+      expect(
+        (await repository.audit(
+          target: _target,
+          noteId: note.noteId,
+        )).every((event) => event.actorUserId == 'owner'),
+        isTrue,
+      );
+      expect(
+        await repository.listNotes(
+          target: _target,
+          visibilityScopeId: 'finance',
+        ),
+        isEmpty,
+      );
+      await transactions.close();
+      await openStore();
+      expect(
+        await repository.listNotes(
+          target: _target,
+          visibilityScopeId: 'finance',
+        ),
+        isEmpty,
+      );
+      expect(
+        (await repository.audit(target: _target, noteId: note.noteId)).length,
+        3,
+      );
+    },
+  );
 
-  test('requires an explicit audience and denies unauthorized scope writes', () async {
-    await expectLater(
-      repository.addNote(target: _target, visibilityScopeId: ' ', body: 'secret'),
-      throwsArgumentError,
-    );
-    await expectLater(
-      repository.addNote(target: _target, visibilityScopeId: 'legal', body: 'secret'),
-      throwsStateError,
-    );
-    expect(await repository.listNotes(target: _target, visibilityScopeId: 'finance'), isEmpty);
-  });
+  test(
+    'requires an explicit audience and denies unauthorized scope writes',
+    () async {
+      expect(
+        () => repository.addNote(
+          target: _target,
+          visibilityScopeId: ' ',
+          body: 'secret',
+        ),
+        throwsArgumentError,
+      );
+      await expectLater(
+        repository.addNote(
+          target: _target,
+          visibilityScopeId: 'legal',
+          body: 'secret',
+        ),
+        throwsStateError,
+      );
+      expect(
+        await repository.listNotes(
+          target: _target,
+          visibilityScopeId: 'finance',
+        ),
+        isEmpty,
+      );
+    },
+  );
 }

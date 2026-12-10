@@ -17,33 +17,42 @@ class Stage094AnalyticsDefinition {
     Iterable<String> periods = const [],
     this.outputScale = 2,
   }) : periods = List.unmodifiable(periods) {
-    if (outputScale < 0 || outputScale > 9 ||
+    if (outputScale < 0 ||
+        outputScale > 9 ||
         this.periods.length > 120 ||
-        this.periods.any((period) =>
-            period.trim().isEmpty || period.length > 64) ||
+        this.periods.any(
+              (period) => period.trim().isEmpty || period.length > 64,
+            ) ||
         this.periods.toSet().length != this.periods.length) {
       _invalid();
     }
     switch (kind) {
       case Stage094AnalyticsKind.pivot:
-        if (!_validField(rowField) || !_validField(columnField) ||
-            rowField == columnField || !_validAggregate(measureId) ||
-            numeratorAggregateId != null || denominatorAggregateId != null ||
+        if (!_validField(rowField) ||
+            !_validField(columnField) ||
+            rowField == columnField ||
+            !_validAggregate(measureId) ||
+            numeratorAggregateId != null ||
+            denominatorAggregateId != null ||
             this.periods.isNotEmpty) {
           _invalid();
         }
         break;
       case Stage094AnalyticsKind.periodComparison:
-        if (rowField != null || !_validField(columnField) ||
-            !_validAggregate(measureId) || numeratorAggregateId != null ||
-            denominatorAggregateId != null || this.periods.length != 2 ||
+        if (rowField != null ||
+            !_validField(columnField) ||
+            !_validAggregate(measureId) ||
+            numeratorAggregateId != null ||
+            denominatorAggregateId != null ||
+            this.periods.length != 2 ||
             this.periods[0] == this.periods[1]) {
           _invalid();
         }
         break;
       case Stage094AnalyticsKind.ratio:
         if ((rowField != null && !_validField(rowField)) ||
-            columnField != null || measureId != null ||
+            columnField != null ||
+            measureId != null ||
             !_validAggregate(numeratorAggregateId) ||
             !_validAggregate(denominatorAggregateId) ||
             numeratorAggregateId == denominatorAggregateId ||
@@ -52,9 +61,12 @@ class Stage094AnalyticsDefinition {
         }
         break;
       case Stage094AnalyticsKind.trend:
-        if (rowField != null || !_validField(columnField) ||
-            !_validAggregate(measureId) || numeratorAggregateId != null ||
-            denominatorAggregateId != null || this.periods.length < 2) {
+        if (rowField != null ||
+            !_validField(columnField) ||
+            !_validAggregate(measureId) ||
+            numeratorAggregateId != null ||
+            denominatorAggregateId != null ||
+            this.periods.length < 2) {
           _invalid();
         }
         break;
@@ -65,19 +77,27 @@ class Stage094AnalyticsDefinition {
 
   final Stage094AnalyticsKind kind;
   final String? rowField;
+
   /// Pivot column dimension or the explicit period-key dimension.
   final String? columnField;
   final String? measureId;
   final String? numeratorAggregateId;
   final String? denominatorAggregateId;
+
   /// Explicit, ordered period keys; comparison requires exactly two.
   final List<String> periods;
   final int outputScale;
 
   factory Stage094AnalyticsDefinition.fromJson(Map<String, dynamic> json) {
     const allowed = {
-      'schemaVersion', 'kind', 'rowField', 'columnField', 'measureId',
-      'numeratorAggregateId', 'denominatorAggregateId', 'periods',
+      'schemaVersion',
+      'kind',
+      'rowField',
+      'columnField',
+      'measureId',
+      'numeratorAggregateId',
+      'denominatorAggregateId',
+      'periods',
       'outputScale',
     };
     if (json.keys.any((key) => !allowed.contains(key)) ||
@@ -97,6 +117,7 @@ class Stage094AnalyticsDefinition {
       if (value is! String) _invalid();
       return value;
     }
+
     final kind = switch (json['kind']) {
       'pivot' => Stage094AnalyticsKind.pivot,
       'periodComparison' => Stage094AnalyticsKind.periodComparison,
@@ -144,9 +165,11 @@ class Stage094AnalyticsDefinition {
     }
     if (periodField != null) {
       final type = periodFieldTypes[periodField];
-      if (type == null || !const {'text', 'date', 'datetime'}.contains(type) ||
+      if (type == null ||
+          !const {'text', 'date', 'datetime'}.contains(type) ||
           !periodLabelFields.contains(periodField) ||
-          (type == 'date' && periods.any((period) => !_validDatePeriod(period))) ||
+          (type == 'date' &&
+              periods.any((period) => !_validDatePeriod(period))) ||
           (type == 'datetime' &&
               periods.any((period) => !_validDateTimePeriod(period)))) {
         _invalid();
@@ -164,13 +187,16 @@ class Stage094AnalyticsDefinition {
         ? columnField
         : null;
     final periodType = periodFieldTypes[periodField];
-    if ((periodType == 'date' && periods.any((period) => !_validDatePeriod(period))) ||
+    if ((periodType == 'date' &&
+            periods.any((period) => !_validDatePeriod(period))) ||
         (periodType == 'datetime' &&
             periods.any((period) => !_validDateTimePeriod(period)))) {
       _invalid();
     }
     final canonicalPeriods = periodType == 'datetime'
-        ? periods.map((period) => DateTime.parse(period).toUtc().toIso8601String())
+        ? periods.map(
+            (period) => DateTime.parse(period).toUtc().toIso8601String(),
+          )
         : periods;
     return Stage094AnalyticsDefinition(
       kind: kind,

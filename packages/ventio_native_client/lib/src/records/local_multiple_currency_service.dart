@@ -16,12 +16,10 @@ abstract interface class LocalCurrencyAuthorizationPort {
 /// existing local store transaction boundary. No second database is opened.
 class LocalMultipleCurrencyService {
   LocalMultipleCurrencyService({
-    required LocalStoreTransactionBoundary transactions,
-    required LocalCurrencyAuthorizationPort authorization,
-    required DateTime Function() utcNow,
-  }) : _transactions = transactions,
-       _authorization = authorization,
-       _utcNow = utcNow;
+    required this._transactions,
+    required this._authorization,
+    required this._utcNow,
+  });
 
   static const maxCatalogRows = 1000;
   static const _readPermission = 'platform.extensions.read';
@@ -152,32 +150,34 @@ class LocalMultipleCurrencyService {
     return currency;
   });
 
-  Future<CurrencyRateRecord> recordRate({
-    required CurrencyRateRecord rate,
-  }) => _transactions.runRetryingWrite((transaction) async {
-    await _authorization.requirePermission(transaction, _managePermission);
-    final actor = _actor();
-    final currencies = await transaction.query(
-      'local_currencies',
-      columns: const ['code'],
-      where: 'code IN (?, ?)',
-      whereArgs: [rate.baseCurrency, rate.quoteCurrency],
-      limit: 2,
-    );
-    if (currencies.length != 2) {
-      throw const ContractError('UNKNOWN_CURRENCY', 'Both rate currencies must be registered.');
-    }
-    await transaction.insert('local_currency_rates', {
-      'id': rate.id,
-      'base_currency': rate.baseCurrency,
-      'quote_currency': rate.quoteCurrency,
-      'effective_at_utc': rate.effectiveAt.toIso8601String(),
-      'rate_json': jsonEncode(rate.toJson()),
-      'created_at_utc': _now().toIso8601String(),
-      'created_by': actor,
-    }, conflictAlgorithm: ConflictAlgorithm.abort);
-    return rate;
-  });
+  Future<CurrencyRateRecord> recordRate({required CurrencyRateRecord rate}) =>
+      _transactions.runRetryingWrite((transaction) async {
+        await _authorization.requirePermission(transaction, _managePermission);
+        final actor = _actor();
+        final currencies = await transaction.query(
+          'local_currencies',
+          columns: const ['code'],
+          where: 'code IN (?, ?)',
+          whereArgs: [rate.baseCurrency, rate.quoteCurrency],
+          limit: 2,
+        );
+        if (currencies.length != 2) {
+          throw const ContractError(
+            'UNKNOWN_CURRENCY',
+            'Both rate currencies must be registered.',
+          );
+        }
+        await transaction.insert('local_currency_rates', {
+          'id': rate.id,
+          'base_currency': rate.baseCurrency,
+          'quote_currency': rate.quoteCurrency,
+          'effective_at_utc': rate.effectiveAt.toIso8601String(),
+          'rate_json': jsonEncode(rate.toJson()),
+          'created_at_utc': _now().toIso8601String(),
+          'created_by': actor,
+        }, conflictAlgorithm: ConflictAlgorithm.abort);
+        return rate;
+      });
 
   Future<CurrencyRateSnapshot> resolveRate({
     required String baseCurrency,
@@ -192,15 +192,21 @@ class LocalMultipleCurrencyService {
     final rows = await transaction.query(
       'local_currency_rates',
       columns: const ['rate_json'],
-      where: 'base_currency = ? AND quote_currency = ? AND ($_effectiveAtOrderKey) <= ?',
+      where:
+          'base_currency = ? AND quote_currency = ? AND ($_effectiveAtOrderKey) <= ?',
       whereArgs: [baseCurrency, quoteCurrency, effectiveAtKey],
       orderBy: '($_effectiveAtOrderKey) DESC, id DESC',
       limit: 1,
     );
     if (rows.isEmpty) {
-      throw const ContractError('CURRENCY_RATE_MISSING', 'No effective rate is registered.');
+      throw const ContractError(
+        'CURRENCY_RATE_MISSING',
+        'No effective rate is registered.',
+      );
     }
-    final record = CurrencyRateRecord.fromJson(jsonDecode(rows.single['rate_json'] as String));
+    final record = CurrencyRateRecord.fromJson(
+      jsonDecode(rows.single['rate_json'] as String),
+    );
     return record.snapshot(capturedAt: _now());
   });
 
@@ -211,20 +217,29 @@ class LocalMultipleCurrencyService {
     await _authorization.requirePermission(transaction, _managePermission);
     final actor = _actor();
     final postedAt = _now();
-    if (conversion.rateSnapshot.capturedAt.isAfter(postedAt)) {
-      throw const ContractError('INVALID_CURRENCY', 'Conversion snapshot is from the future.');
+    final validatedConversion = CurrencyConversionResult.fromJson(
+      conversion.toJson(),
+    );
+    if (validatedConversion.rateSnapshot.capturedAt.isAfter(postedAt)) {
+      throw const ContractError(
+        'INVALID_CURRENCY',
+        'Conversion snapshot is from the future.',
+      );
     }
-    await _requireConfiguredAmount(transaction, conversion.source);
-    await _requireConfiguredAmount(transaction, conversion.converted);
-    await _requirePersistedSnapshot(transaction, conversion.rateSnapshot);
+    await _requireConfiguredAmount(transaction, validatedConversion.source);
+    await _requireConfiguredAmount(transaction, validatedConversion.converted);
+    await _requirePersistedSnapshot(
+      transaction,
+      validatedConversion.rateSnapshot,
+    );
     await transaction.insert('local_currency_transactions', {
       'transaction_id': _requireId(transactionId),
-      'conversion_json': jsonEncode(conversion.toJson()),
+      'conversion_json': jsonEncode(validatedConversion.toJson()),
       'revision': 1,
       'posted_at_utc': postedAt.toIso8601String(),
       'posted_by': actor,
     }, conflictAlgorithm: ConflictAlgorithm.abort);
-    return conversion;
+    return validatedConversion;
   });
 
   Future<CurrencyRevaluationAudit> revalueTransaction({
@@ -244,7 +259,10 @@ class LocalMultipleCurrencyService {
       limit: 1,
     );
     if (rows.isEmpty) {
-      throw const ContractError('CURRENCY_TRANSACTION_MISSING', 'Posted conversion was not found.');
+      throw const ContractError(
+        'CURRENCY_TRANSACTION_MISSING',
+        'Posted conversion was not found.',
+      );
     }
     final previous = CurrencyConversionResult.fromJson(
       jsonDecode(rows.single['conversion_json'] as String),
@@ -309,7 +327,10 @@ class LocalMultipleCurrencyService {
     int limit = 100,
   }) async {
     if (limit < 1 || limit > 500) {
-      throw const ContractError('INVALID_CURRENCY', 'Revaluation history limit is outside the supported range.');
+      throw const ContractError(
+        'INVALID_CURRENCY',
+        'Revaluation history limit is outside the supported range.',
+      );
     }
     return _transactions.runReadTransaction((transaction) async {
       await _authorization.requirePermission(transaction, _readPermission);
@@ -321,16 +342,23 @@ class LocalMultipleCurrencyService {
         orderBy: 'revision ASC',
         limit: limit,
       );
-      return List.unmodifiable(rows.map((row) => CurrencyRevaluationAudit.fromJson(
-        jsonDecode(row['audit_json'] as String),
-      )));
+      return List.unmodifiable(
+        rows.map(
+          (row) => CurrencyRevaluationAudit.fromJson(
+            jsonDecode(row['audit_json'] as String),
+          ),
+        ),
+      );
     });
   }
 
   String _actor() {
     final actor = _authorization.localAuditActorUserId;
     if (actor == null || actor.trim().isEmpty) {
-      throw const ContractError('AUTHENTICATION_REQUIRED', 'A verified local actor is required.');
+      throw const ContractError(
+        'AUTHENTICATION_REQUIRED',
+        'A verified local actor is required.',
+      );
     }
     return actor;
   }
@@ -343,7 +371,10 @@ class LocalMultipleCurrencyService {
 
   static String _requireId(String value) {
     if (value.trim().isEmpty || value.length > 128) {
-      throw const ContractError('INVALID_CURRENCY', 'Currency record ID is invalid.');
+      throw const ContractError(
+        'INVALID_CURRENCY',
+        'Currency record ID is invalid.',
+      );
     }
     return value;
   }
@@ -385,16 +416,24 @@ class LocalMultipleCurrencyService {
       limit: 1,
     );
     if (rows.isEmpty) {
-      throw const ContractError('CURRENCY_RATE_MISSING', 'Rate snapshot is not registered.');
+      throw const ContractError(
+        'CURRENCY_RATE_MISSING',
+        'Rate snapshot is not registered.',
+      );
     }
-    final record = CurrencyRateRecord.fromJson(jsonDecode(rows.single['rate_json'] as String));
+    final record = CurrencyRateRecord.fromJson(
+      jsonDecode(rows.single['rate_json'] as String),
+    );
     if (record.baseCurrency != snapshot.baseCurrency ||
         record.quoteCurrency != snapshot.quoteCurrency ||
         record.rateCoefficient != snapshot.rateCoefficient ||
         record.rateScale != snapshot.rateScale ||
         record.effectiveAt != snapshot.effectiveAt ||
         record.source != snapshot.source) {
-      throw const ContractError('INVALID_CURRENCY', 'Rate snapshot differs from the registered rate.');
+      throw const ContractError(
+        'INVALID_CURRENCY',
+        'Rate snapshot differs from the registered rate.',
+      );
     }
   }
 

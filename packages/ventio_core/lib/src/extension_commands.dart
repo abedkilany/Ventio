@@ -5,10 +5,15 @@ import 'contracts.dart';
 /// supplies an executable command handler.
 class ExtensionRecordCommand {
   ExtensionRecordCommand._(
-      this.envelope, this.moduleId, this.docType, this.values);
+    this.envelope,
+    this.moduleId,
+    this.docType,
+    this.values,
+  );
 
-  static final _moduleIdPattern =
-      RegExp(r'^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$');
+  static final _moduleIdPattern = RegExp(
+    r'^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$',
+  );
   static final _docTypePattern = RegExp(r'^[A-Z][A-Za-z0-9_]*$');
 
   static const createType = 'extension.record.create';
@@ -26,7 +31,9 @@ class ExtensionRecordCommand {
         updateType => 'update',
         deleteType => 'delete',
         _ => throw const ContractError(
-            'UNKNOWN_COMMAND', 'Unknown record command.'),
+            'UNKNOWN_COMMAND',
+            'Unknown record command.',
+          ),
       };
 
   factory ExtensionRecordCommand.create({
@@ -182,12 +189,7 @@ class ExtensionRecordCommand {
         !ExtensionRecordCommand._docTypePattern.hasMatch(docType)) {
       throw const ContractError('INVALID_DOCTYPE', 'Invalid DocType name.');
     }
-    return ExtensionRecordCommand._(
-      envelope,
-      moduleId,
-      docType,
-      values,
-    );
+    return ExtensionRecordCommand._(envelope, moduleId, docType, values);
   }
 
   static ExtensionRecordCommand _build({
@@ -234,8 +236,14 @@ class ExtensionRecordCommand {
 /// only bounded data; the Host resolves the approved declaration and runs its
 /// Core-owned effect implementation.
 class ExtensionBusinessOperationCommand {
-  const ExtensionBusinessOperationCommand._(this.envelope, this.moduleId,
-      this.docType, this.operationId, this.operationVersion, this.inputs);
+  const ExtensionBusinessOperationCommand._(
+    this.envelope,
+    this.moduleId,
+    this.docType,
+    this.operationId,
+    this.operationVersion,
+    this.inputs,
+  );
 
   static const commandType = 'extension.operation.execute';
   static const commandVersion = 1;
@@ -294,13 +302,16 @@ class ExtensionBusinessOperationCommand {
   }
 
   factory ExtensionBusinessOperationCommand.fromEnvelope(
-      CommandEnvelope envelope) {
+    CommandEnvelope envelope,
+  ) {
     if (envelope.type != commandType ||
         envelope.typeVersion != commandVersion ||
         envelope.expectedRevision == null ||
         envelope.expectedRevision! < 1) {
       throw const ContractError(
-          'INVALID_COMMAND', 'Invalid business operation command.');
+        'INVALID_COMMAND',
+        'Invalid business operation command.',
+      );
     }
     final payload = envelope.payload;
     if (payload.keys.toSet().difference(const {
@@ -312,7 +323,9 @@ class ExtensionBusinessOperationCommand {
         }).isNotEmpty ||
         payload.length != 5) {
       throw const ContractError(
-          'INVALID_CONTRACT', 'Invalid business operation command payload.');
+        'INVALID_CONTRACT',
+        'Invalid business operation command payload.',
+      );
     }
     final moduleId = requireString(payload, 'moduleId');
     final docType = requireString(payload, 'docType');
@@ -331,13 +344,17 @@ class ExtensionBusinessOperationCommand {
         !RegExp(r'^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$').hasMatch(operationId) ||
         operationVersion > 255 ||
         inputs.length > 32 ||
-        inputs.entries.any((entry) =>
-            !RegExp(r'^[a-z][A-Za-z0-9_]{0,79}$').hasMatch(entry.key) ||
-            entry.value is Map ||
-            entry.value is List ||
-            (entry.value is num && !(entry.value as num).isFinite))) {
+        inputs.entries.any(
+          (entry) =>
+              !RegExp(r'^[a-z][A-Za-z0-9_]{0,79}$').hasMatch(entry.key) ||
+              entry.value is Map ||
+              entry.value is List ||
+              (entry.value is num && !(entry.value as num).isFinite),
+        )) {
       throw const ContractError(
-          'INVALID_CONTRACT', 'Invalid business operation inputs.');
+        'INVALID_CONTRACT',
+        'Invalid business operation inputs.',
+      );
     }
     return ExtensionBusinessOperationCommand._(
       envelope,

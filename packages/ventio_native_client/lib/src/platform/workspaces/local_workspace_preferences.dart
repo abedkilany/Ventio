@@ -1,13 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../../application_manager/local_extension_store.dart';
 import '../../applications/local_application_navigation_catalog.dart';
 import '../../database/workspace_store.dart';
-import '../../records/local_record_models.dart';
 import '../applications/local_application_service.dart';
 
 const localWorkspacePreferencesId = 'personal-workspace';
@@ -144,13 +142,16 @@ class LocalWorkspacePreferencesService {
         preferences.title.trim().length > 120 ||
         preferences.shortcutRouteIds.length > localWorkspaceShortcutLimit ||
         preferences.savedViews.length > localWorkspaceSavedViewLimit ||
-        preferences.dashboardRouteIds.length > localWorkspaceDashboardSlotLimit ||
+        preferences.dashboardRouteIds.length >
+            localWorkspaceDashboardSlotLimit ||
         preferences.shortcutRouteIds.toSet().length !=
             preferences.shortcutRouteIds.length ||
         preferences.dashboardRouteIds.toSet().length !=
             preferences.dashboardRouteIds.length ||
         preferences.shortcutRouteIds.any((route) => !allowed.contains(route)) ||
-        preferences.dashboardRouteIds.any((route) => !allowed.contains(route)) ||
+        preferences.dashboardRouteIds.any(
+          (route) => !allowed.contains(route),
+        ) ||
         preferences.savedViews.any(
           (view) =>
               view.id.isEmpty ||
@@ -198,14 +199,14 @@ class LocalWorkspacePreferencesService {
     }
     final title = requireString(body, 'title');
     final shortcuts = strings(
-      requireList(body['shortcutRouteIds'], 'shortcutRouteIds'),
+      requireList(body, 'shortcutRouteIds'),
       'shortcutRouteIds',
     );
     final dashboards = strings(
-      requireList(body['dashboardRouteIds'], 'dashboardRouteIds'),
+      requireList(body, 'dashboardRouteIds'),
       'dashboardRouteIds',
     );
-    final rawViews = requireList(body['savedViews'], 'savedViews');
+    final rawViews = requireList(body, 'savedViews');
     final views = <LocalWorkspaceSavedView>[];
     for (final raw in rawViews) {
       final json = requireMap(raw, 'savedView');
@@ -230,11 +231,7 @@ class LocalWorkspacePreferencesService {
         savedViews: views,
         dashboardRouteIds: dashboards,
       ),
-      {
-        ...shortcuts,
-        ...dashboards,
-        for (final view in views) view.routeId,
-      },
+      {...shortcuts, ...dashboards, for (final view in views) view.routeId},
     );
   }
 
@@ -256,7 +253,8 @@ class LocalWorkspaceBuilderPage extends StatefulWidget {
   final List<LocalApplicationNavigationTarget> targets;
   final Future<LocalWorkspacePreferences> Function(
     LocalWorkspacePreferences preferences,
-  ) onSave;
+  )
+  onSave;
 
   @override
   State<LocalWorkspaceBuilderPage> createState() =>
@@ -267,9 +265,13 @@ class _LocalWorkspaceBuilderPageState extends State<LocalWorkspaceBuilderPage> {
   late final TextEditingController _title = TextEditingController(
     text: widget.initial.title,
   );
-  late List<String> _shortcuts = List.of(widget.initial.shortcutRouteIds);
-  late List<LocalWorkspaceSavedView> _views = List.of(widget.initial.savedViews);
-  late List<String> _dashboard = List.of(widget.initial.dashboardRouteIds);
+  late final List<String> _shortcuts = List.of(widget.initial.shortcutRouteIds);
+  late final List<LocalWorkspaceSavedView> _views = List.of(
+    widget.initial.savedViews,
+  );
+  late final List<String> _dashboard = List.of(
+    widget.initial.dashboardRouteIds,
+  );
   bool _saving = false;
   String? _error;
 
@@ -301,7 +303,9 @@ class _LocalWorkspaceBuilderPageState extends State<LocalWorkspaceBuilderPage> {
         ),
       );
     } on Object {
-      if (mounted) setState(() => _error = 'Workspace settings could not be saved.');
+      if (mounted) {
+        setState(() => _error = 'Workspace settings could not be saved.');
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -311,7 +315,10 @@ class _LocalWorkspaceBuilderPageState extends State<LocalWorkspaceBuilderPage> {
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.all(24),
     children: [
-      Text('Configure workspace', style: Theme.of(context).textTheme.headlineSmall),
+      Text(
+        'Configure workspace',
+        style: Theme.of(context).textTheme.headlineSmall,
+      ),
       const SizedBox(height: 16),
       TextField(
         key: const ValueKey('s059-workspace-title'),
@@ -323,7 +330,9 @@ class _LocalWorkspaceBuilderPageState extends State<LocalWorkspaceBuilderPage> {
       for (var index = 0; index < _shortcuts.length; index++)
         ListTile(
           key: ValueKey('s059-shortcut-${_shortcuts[index]}'),
-          title: Text(_target(_shortcuts[index])?.pageTitle ?? 'Unavailable page'),
+          title: Text(
+            _target(_shortcuts[index])?.pageTitle ?? 'Unavailable page',
+          ),
           leading: const Icon(Icons.link),
           trailing: Wrap(
             children: [
@@ -362,7 +371,10 @@ class _LocalWorkspaceBuilderPageState extends State<LocalWorkspaceBuilderPage> {
           for (final target in widget.targets.where(
             (item) => !_shortcuts.contains(item.routeId),
           ))
-            DropdownMenuItem(value: target.routeId, child: Text(target.pageTitle)),
+            DropdownMenuItem(
+              value: target.routeId,
+              child: Text(target.pageTitle),
+            ),
         ],
         onChanged: (routeId) {
           if (routeId != null) setState(() => _shortcuts.add(routeId));
@@ -374,7 +386,9 @@ class _LocalWorkspaceBuilderPageState extends State<LocalWorkspaceBuilderPage> {
         ListTile(
           key: ValueKey('s059-saved-view-${view.id}'),
           title: Text(view.title),
-          subtitle: Text(_target(view.routeId)?.pageTitle ?? 'Unavailable page'),
+          subtitle: Text(
+            _target(view.routeId)?.pageTitle ?? 'Unavailable page',
+          ),
           trailing: IconButton(
             onPressed: () => setState(() => _views.remove(view)),
             icon: const Icon(Icons.delete_outline),
@@ -395,7 +409,9 @@ class _LocalWorkspaceBuilderPageState extends State<LocalWorkspaceBuilderPage> {
       for (var index = 0; index < _dashboard.length; index++)
         ListTile(
           key: ValueKey('s059-dashboard-slot-$index'),
-          title: Text(_target(_dashboard[index])?.pageTitle ?? 'Unavailable page'),
+          title: Text(
+            _target(_dashboard[index])?.pageTitle ?? 'Unavailable page',
+          ),
           trailing: IconButton(
             onPressed: () => setState(() => _dashboard.removeAt(index)),
             icon: const Icon(Icons.remove_circle_outline),
@@ -408,10 +424,14 @@ class _LocalWorkspaceBuilderPageState extends State<LocalWorkspaceBuilderPage> {
           for (final target in widget.targets.where(
             (item) => !_dashboard.contains(item.routeId),
           ))
-            DropdownMenuItem(value: target.routeId, child: Text(target.pageTitle)),
+            DropdownMenuItem(
+              value: target.routeId,
+              child: Text(target.pageTitle),
+            ),
         ],
         onChanged: (routeId) {
-          if (routeId != null && _dashboard.length < localWorkspaceDashboardSlotLimit) {
+          if (routeId != null &&
+              _dashboard.length < localWorkspaceDashboardSlotLimit) {
             setState(() => _dashboard.add(routeId));
           }
         },
@@ -455,7 +475,10 @@ class _LocalWorkspaceBuilderPageState extends State<LocalWorkspaceBuilderPage> {
                 decoration: const InputDecoration(labelText: 'Page'),
                 items: [
                   for (final target in widget.targets)
-                    DropdownMenuItem(value: target.routeId, child: Text(target.pageTitle)),
+                    DropdownMenuItem(
+                      value: target.routeId,
+                      child: Text(target.pageTitle),
+                    ),
                 ],
                 onChanged: (value) => selected = value,
               ),
@@ -507,7 +530,8 @@ class LocalWorkspaceSavedViewPage extends StatefulWidget {
       _LocalWorkspaceSavedViewPageState();
 }
 
-class _LocalWorkspaceSavedViewPageState extends State<LocalWorkspaceSavedViewPage>
+class _LocalWorkspaceSavedViewPageState
+    extends State<LocalWorkspaceSavedViewPage>
     with WidgetsBindingObserver {
   static const _resultLimit = 50;
   List<LocalExtensionRecord> _records = const [];
@@ -619,17 +643,24 @@ class _LocalWorkspaceSavedViewPageState extends State<LocalWorkspaceSavedViewPag
         : ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              Text(_pageTitle ?? '', style: Theme.of(context).textTheme.titleLarge),
+              Text(
+                _pageTitle ?? '',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
               if (widget.view.search.isNotEmpty)
                 Text('Search: ${widget.view.search}'),
               if (_records.isEmpty) const Text('No matching records.'),
               for (final record in _records)
                 Card(
                   child: ListTile(
-                    title: Text(_columns
-                        .map((field) => record.values[field]?.toString() ?? '')
-                        .where((value) => value.isNotEmpty)
-                        .join(' · ')),
+                    title: Text(
+                      _columns
+                          .map(
+                            (field) => record.values[field]?.toString() ?? '',
+                          )
+                          .where((value) => value.isNotEmpty)
+                          .join(' · '),
+                    ),
                   ),
                 ),
               if (_overflow)

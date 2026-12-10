@@ -61,19 +61,24 @@ Future<void> main() async {
     'S068',
     'Strict UTF-8 bytes support BOM and selected delimiters',
     () {
-      final rows = StructuredCsv.decodeUtf8Bytes(
-        [0xef, 0xbb, 0xbf, ...utf8.encode('id;Name\r\na;"Comma, value"')],
-        delimiter: CsvImportDelimiter.semicolon,
-      );
-      w2Equal(rows, [
-        ['id', 'Name'],
-        ['a', 'Comma, value'],
-      ], 'BOM or selected delimiter changed');
+      final rows = StructuredCsv.decodeUtf8Bytes([
+        0xef,
+        0xbb,
+        0xbf,
+        ...utf8.encode('id;Name\r\na;"Comma, value"'),
+      ], delimiter: CsvImportDelimiter.semicolon);
+      w2Equal(
+          rows,
+          [
+            ['id', 'Name'],
+            ['a', 'Comma, value'],
+          ],
+          'BOM or selected delimiter changed');
       w2Contract(
-        () => StructuredCsv.decodeUtf8Bytes(
-          [0xff, 0xfe],
-          delimiter: CsvImportDelimiter.comma,
-        ),
+        () => StructuredCsv.decodeUtf8Bytes([
+          0xff,
+          0xfe,
+        ], delimiter: CsvImportDelimiter.comma),
         code: 'INVALID_UTF8',
       );
     },
@@ -86,7 +91,9 @@ Future<void> main() async {
     () {
       final definition = _definition();
       final preview = previewLocalCsvImport(
-        sourceBytes: utf8.encode('id,Name\nnew-asset,New name\nexisting,Changed'),
+        sourceBytes: utf8.encode(
+          'id,Name\nnew-asset,New name\nexisting,Changed',
+        ),
         delimiter: CsvImportDelimiter.comma,
         definition: definition,
         mapping: const {'Name': 'name'},
@@ -167,7 +174,9 @@ Future<void> main() async {
       );
       w2Expect(!duplicates.canApply, 'Duplicate IDs were applyable');
       w2Expect(
-        duplicates.rows.every((row) => row.errors.contains('DUPLICATE_RECORD_ID')),
+        duplicates.rows.every(
+          (row) => row.errors.contains('DUPLICATE_RECORD_ID'),
+        ),
         'Duplicate source rows were not rejected consistently',
       );
       final updateMissing = previewLocalCsvImport(
@@ -322,8 +331,16 @@ Future<void> main() async {
         existingRecords: const {},
       );
       w2Expect(preview.canApply, 'Valid typed row was rejected');
-      w2Equal(preview.rows.single.patchValues['name'], 'Crème', 'Unicode changed');
-      w2Equal(preview.rows.single.patchValues['amount'], 1234.5, 'Decimal changed');
+      w2Equal(
+        preview.rows.single.patchValues['name'],
+        'Crème',
+        'Unicode changed',
+      );
+      w2Equal(
+        preview.rows.single.patchValues['amount'],
+        1234.5,
+        'Decimal changed',
+      );
       w2Equal(
         preview.rows.single.patchValues['effectiveDate'],
         '2026-12-05',
@@ -351,17 +368,17 @@ Future<void> main() async {
       }
 
       CsvImportPreview preview(int rowCount) => previewLocalCsvImport(
-        sourceBytes: utf8.encode(sourceWithRows(rowCount)),
-        delimiter: CsvImportDelimiter.comma,
-        definition: _definition(),
-        mapping: const {'Name': 'name'},
-        recordIdHeader: 'id',
-        matchMode: CsvImportMatchMode.createOnly,
-        scopeIdentity: 'scope',
-        defaultTimeUtc: DateTime.utc(2026, 12, 5),
-        writableFields: const {'name'},
-        existingRecords: const {},
-      );
+            sourceBytes: utf8.encode(sourceWithRows(rowCount)),
+            delimiter: CsvImportDelimiter.comma,
+            definition: _definition(),
+            mapping: const {'Name': 'name'},
+            recordIdHeader: 'id',
+            matchMode: CsvImportMatchMode.createOnly,
+            scopeIdentity: 'scope',
+            defaultTimeUtc: DateTime.utc(2026, 12, 5),
+            writableFields: const {'name'},
+            existingRecords: const {},
+          );
 
       final maximum = preview(StructuredCsv.maxRows);
       w2Expect(maximum.canApply, 'The supported row limit was rejected');
@@ -371,10 +388,7 @@ Future<void> main() async {
         'asset-${StructuredCsv.maxRows - 1}',
         'Final bounded row was changed',
       );
-      w2Contract(
-        () => preview(StructuredCsv.maxRows + 1),
-        code: 'CSV_LIMIT',
-      );
+      w2Contract(() => preview(StructuredCsv.maxRows + 1), code: 'CSV_LIMIT');
     },
   );
 }

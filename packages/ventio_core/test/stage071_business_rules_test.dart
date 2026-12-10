@@ -11,98 +11,106 @@ Map<String, dynamic> _field(
   String name, {
   String? docType,
   String moduleId = _module,
-}) => {
-  'record': alias,
-  'moduleId': moduleId,
-  'docType': docType ?? (alias == 'customer' ? 'Customer' : 'Invoice'),
-  'field': name,
-};
+}) =>
+    {
+      'record': alias,
+      'moduleId': moduleId,
+      'docType': docType ?? (alias == 'customer' ? 'Customer' : 'Invoice'),
+      'field': name,
+    };
 
 Map<String, dynamic> _literal(String type, Object? value) => {
-  'literal': {'type': type, 'value': value},
-};
+      'literal': {'type': type, 'value': value},
+    };
 
 Map<String, dynamic> _eq(Object left, Object right) => {
-  'op': 'eq',
-  'args': [left, right],
-};
+      'op': 'eq',
+      'args': [left, right],
+    };
 
 BusinessRuleValidator _validator() => BusinessRuleValidator([
-  BusinessRuleResourceDefinition(
-    recordAlias: 'invoice',
-    moduleId: _module,
-    docTypeName: 'Invoice',
-    fields: [
-      BusinessRuleFieldDefinition(
-        name: 'amount',
-        type: 'decimal',
-        writable: false,
+      BusinessRuleResourceDefinition(
+        recordAlias: 'invoice',
+        moduleId: _module,
+        docTypeName: 'Invoice',
+        fields: [
+          BusinessRuleFieldDefinition(
+            name: 'amount',
+            type: 'decimal',
+            writable: false,
+          ),
+          BusinessRuleFieldDefinition(
+            name: 'state',
+            type: 'enum',
+            writable: true,
+            enumValues: const ['draft', 'approved'],
+          ),
+          BusinessRuleFieldDefinition(
+            name: 'approved',
+            type: 'boolean',
+            writable: true,
+          ),
+          BusinessRuleFieldDefinition(
+            name: 'summary',
+            type: 'text',
+            writable: false,
+          ),
+        ],
       ),
-      BusinessRuleFieldDefinition(
-        name: 'state',
-        type: 'enum',
-        writable: true,
-        enumValues: const ['draft', 'approved'],
+      BusinessRuleResourceDefinition(
+        recordAlias: 'customer',
+        moduleId: _module,
+        docTypeName: 'Customer',
+        fields: [
+          BusinessRuleFieldDefinition(
+            name: 'active',
+            type: 'boolean',
+            writable: false,
+          ),
+        ],
       ),
-      BusinessRuleFieldDefinition(
-        name: 'approved',
-        type: 'boolean',
-        writable: true,
-      ),
-      BusinessRuleFieldDefinition(
-        name: 'summary',
-        type: 'text',
-        writable: false,
-      ),
-    ],
-  ),
-  BusinessRuleResourceDefinition(
-    recordAlias: 'customer',
-    moduleId: _module,
-    docTypeName: 'Customer',
-    fields: [
-      BusinessRuleFieldDefinition(
-        name: 'active',
-        type: 'boolean',
-        writable: false,
-      ),
-    ],
-  ),
-]);
+    ]);
 
 Map<String, dynamic> _program({
   Object? condition,
   List<Map<String, dynamic>>? operations,
-}) => {
-  'id': 'approve_invoice',
-  'version': 1,
-  'condition': condition ?? {
-    'op': 'and',
-    'args': [
-      {
-        'op': 'gte',
-        'args': [{'field': _field('invoice', 'amount')}, _literal('decimal', 100.0)],
-      },
-      _eq({'field': _field('customer', 'active')}, _literal('boolean', true)),
-    ],
-  },
-  'operations': operations ?? [
+}) =>
     {
-      'kind': 'assert',
-      'condition': _eq(
-        {'field': _field('invoice', 'state')},
-        _literal('enum', 'draft'),
-      ),
-      'errorCode': 'invoice_not_draft',
-    },
-    {
-      'kind': 'setField',
-      'target': _field('invoice', 'approved'),
-      'value': _literal('boolean', true),
-      'permission': _rulePermission,
-    },
-  ],
-};
+      'id': 'approve_invoice',
+      'version': 1,
+      'condition': condition ??
+          {
+            'op': 'and',
+            'args': [
+              {
+                'op': 'gte',
+                'args': [
+                  {'field': _field('invoice', 'amount')},
+                  _literal('decimal', 100.0),
+                ],
+              },
+              _eq({
+                'field': _field('customer', 'active'),
+              }, _literal('boolean', true)),
+            ],
+          },
+      'operations': operations ??
+          [
+            {
+              'kind': 'assert',
+              'condition': _eq({
+                'field': _field('invoice', 'state'),
+              }, _literal('enum', 'draft')),
+              'errorCode': 'invoice_not_draft',
+            },
+            {
+              'kind': 'setField',
+              'target': _field('invoice', 'approved'),
+              'value': _literal('boolean', true),
+              'permission': _rulePermission,
+            },
+          ],
+    };
 
 void main() async {
   final cases = W2Cases();
@@ -119,7 +127,10 @@ void main() async {
         'Rule serialization changed its declared structure',
       );
       final plan = _validator().validate(definition);
-      w2Expect(plan.ruleId == 'approve_invoice', 'Validated rule identity lost');
+      w2Expect(
+        plan.ruleId == 'approve_invoice',
+        'Validated rule identity lost',
+      );
       w2Expect(
         plan.condition.valueType == BusinessRuleValueType.boolean,
         'Cross-record condition was not typed as boolean',
@@ -131,7 +142,10 @@ void main() async {
         'Validated operation order was not deterministic',
       );
       final update = plan.operations.last as TypedBusinessRuleSetField;
-      w2Expect(update.permission == _rulePermission, 'Write permission was lost');
+      w2Expect(
+        update.permission == _rulePermission,
+        'Write permission was lost',
+      );
       w2Expect(
         update.target.recordAlias == 'invoice' &&
             update.target.fieldName == 'approved',
@@ -151,10 +165,7 @@ void main() async {
         code: 'INVALID_BUSINESS_RULE',
       );
       final unknownOperator = _program(
-        condition: {
-          'op': 'executeSql',
-          'args': [],
-        },
+        condition: {'op': 'executeSql', 'args': []},
       );
       w2Contract(
         () => BusinessRuleDefinition.fromJson(unknownOperator),
@@ -178,17 +189,24 @@ void main() async {
     'Field resolution, operand typing and protected writes fail closed',
     () {
       final unboundField = _program(
-        condition: _eq({'field': _field('missing', 'active')}, _literal('boolean', true)),
+        condition: _eq({
+          'field': _field('missing', 'active'),
+        }, _literal('boolean', true)),
       );
       w2Contract(
-        () => _validator().validate(BusinessRuleDefinition.fromJson(unboundField)),
+        () => _validator().validate(
+          BusinessRuleDefinition.fromJson(unboundField),
+        ),
         code: 'INVALID_BUSINESS_RULE',
       );
       final wrongTypes = _program(
-        condition: _eq({'field': _field('invoice', 'amount')}, _literal('text', '100')),
+        condition: _eq({
+          'field': _field('invoice', 'amount'),
+        }, _literal('text', '100')),
       );
       w2Contract(
-        () => _validator().validate(BusinessRuleDefinition.fromJson(wrongTypes)),
+        () =>
+            _validator().validate(BusinessRuleDefinition.fromJson(wrongTypes)),
         code: 'INVALID_BUSINESS_RULE',
       );
       final protectedTarget = _program(
@@ -218,7 +236,9 @@ void main() async {
         ],
       );
       w2Contract(
-        () => _validator().validate(BusinessRuleDefinition.fromJson(badPermission)),
+        () => _validator().validate(
+          BusinessRuleDefinition.fromJson(badPermission),
+        ),
         code: 'INVALID_BUSINESS_RULE',
       );
     },
@@ -231,12 +251,13 @@ void main() async {
     () {
       Object deep = _literal('boolean', true);
       for (var i = 0; i < maxBusinessRuleExpressionDepth + 1; i++) {
-        deep = {'op': 'not', 'args': [deep]};
+        deep = {
+          'op': 'not',
+          'args': [deep],
+        };
       }
       w2Contract(
-        () => BusinessRuleDefinition.fromJson(
-          _program(condition: deep),
-        ),
+        () => BusinessRuleDefinition.fromJson(_program(condition: deep)),
         code: 'INVALID_BUSINESS_RULE',
       );
 
@@ -308,7 +329,8 @@ void main() async {
         ],
       );
       w2Contract(
-        () => _validator().validate(BusinessRuleDefinition.fromJson(invalidEnum)),
+        () =>
+            _validator().validate(BusinessRuleDefinition.fromJson(invalidEnum)),
         code: 'INVALID_BUSINESS_RULE',
       );
     },

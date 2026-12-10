@@ -3,8 +3,11 @@ import 'contracts.dart';
 /// The baseline requires English messages. No translation module is installed.
 /// A future optional module may implement this contract to provide other locales.
 abstract interface class LocalizationProvider {
-  String text(String key,
-      {Map<String, Object?> params = const {}, String locale = 'en'});
+  String text(
+    String key, {
+    Map<String, Object?> params = const {},
+    String locale = 'en',
+  });
 }
 
 class EnglishCatalog implements LocalizationProvider {
@@ -63,10 +66,12 @@ class EnglishCatalog implements LocalizationProvider {
       if (english == null) {
         throw ContractError('UNKNOWN_TRANSLATION_KEY', entry.key);
       }
-      if (!_placeholders(english)
-              .containsAll(_placeholders(entry.value as String)) ||
-          !_placeholders(entry.value as String)
-              .containsAll(_placeholders(english))) {
+      if (!_placeholders(
+            english,
+          ).containsAll(_placeholders(entry.value as String)) ||
+          !_placeholders(
+            entry.value as String,
+          ).containsAll(_placeholders(english))) {
         throw ContractError('INVALID_TRANSLATION_PLACEHOLDERS', entry.key);
       }
       replacements[entry.key] = entry.value as String;
@@ -78,11 +83,9 @@ class EnglishCatalog implements LocalizationProvider {
 
   Set<String> get messageKeys => Set.unmodifiable(_messages.keys);
 
-  static Set<String> _placeholders(String value) =>
-      RegExp(r'\{([a-zA-Z][a-zA-Z0-9_]*)\}')
-          .allMatches(value)
-          .map((match) => match.group(1)!)
-          .toSet();
+  static Set<String> _placeholders(String value) => RegExp(
+        r'\{([a-zA-Z][a-zA-Z0-9_]*)\}',
+      ).allMatches(value).map((match) => match.group(1)!).toSet();
 
   void _validateMessage(String key, String value) {
     if (!RegExp(r'^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2,}$').hasMatch(key)) {
@@ -96,8 +99,11 @@ class EnglishCatalog implements LocalizationProvider {
   bool hasKey(String key) => _messages.containsKey(key);
 
   @override
-  String text(String key,
-      {Map<String, Object?> params = const {}, String locale = 'en'}) {
+  String text(
+    String key, {
+    Map<String, Object?> params = const {},
+    String locale = 'en',
+  }) {
     // The base framework always returns English. Unsupported locales are not
     // silently embedded in the platform: optional packs are an extension.
     var value = (locale == 'en' ? null : _translations[locale]?[key]) ??

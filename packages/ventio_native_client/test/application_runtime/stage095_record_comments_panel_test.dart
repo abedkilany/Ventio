@@ -2,10 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
-import 'package:ventio_native_client/src/records/local_record_models.dart' show RecordScope;
+import 'package:ventio_native_client/src/records/local_record_models.dart'
+    show RecordScope;
 import 'package:ventio_native_client/src/application_runtime/local_record_comments_panel.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
 import 'package:ventio_native_client/src/records/local_record_comment_models.dart';
@@ -34,8 +33,7 @@ class _Authorization implements LocalRecordCommentAuthorizationPort {
     DatabaseExecutor executor,
     LocalRecordCommentTarget target, {
     required String operation,
-  }) async =>
-      'member-one';
+  }) async => 'member-one';
 
   @override
   Future<bool> mayManageComment(
@@ -44,17 +42,23 @@ class _Authorization implements LocalRecordCommentAuthorizationPort {
     required String actorUserId,
     required String authorUserId,
     required String operation,
-  }) async =>
-      actorUserId == authorUserId;
+  }) async => actorUserId == authorUserId;
 }
 
 void main() {
   sqfliteFfiInit();
-  testWidgets('renders hostile markup literally after create and edit', (tester) async {
-    final directory = await Directory.systemTemp.createTemp('ventio-s095-ui-');
+  testWidgets('renders hostile markup literally after create and edit', (
+    tester,
+  ) async {
+    final directory = (await tester.runAsync(
+      () => Directory.systemTemp.createTemp('ventio-s095-ui-'),
+    ))!;
     final path = '${directory.path}/comments.sqlite';
-    final database = await databaseFactoryFfiNoIsolate.openDatabase(path);
-    await LocalRecordCommentRepository.createSchema(database);
+    final database = (await tester.runAsync(() async {
+      final database = await databaseFactoryFfiNoIsolate.openDatabase(path);
+      await LocalRecordCommentRepository.createSchema(database);
+      return database;
+    }))!;
     final transactions = LocalStoreTransactionCoordinator(database, path);
     var nextId = 0;
     final repository = LocalRecordCommentRepository(
@@ -63,6 +67,12 @@ void main() {
       idGenerator: () => 'ui-comment-${nextId++}',
     );
     var shownTarget = _target;
+    addTearDown(
+      () => tester.runAsync(() async {
+        await transactions.close();
+        await directory.delete(recursive: true);
+      }),
+    );
     await tester.pumpWidget(
       MaterialApp(
         home: StatefulBuilder(
@@ -143,8 +153,6 @@ void main() {
     expect(find.text(hostileBody), findsNothing);
     expect(find.text(editedHostileBody), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
-    await transactions.close();
-    await directory.delete(recursive: true);
   });
 
   testWidgets('panel enforces the UTF-8 byte limit before dispatch', (
@@ -174,7 +182,10 @@ void main() {
     final byteLimit = LocalRecordCommentRepository.maxBodyUtf8Bytes;
     final atByteLimit = List.filled(byteLimit ~/ 2, 'é').join();
     await tester.enterText(textField, atByteLimit);
-    expect(find.byKey(const ValueKey('comments-body-limit-error')), findsNothing);
+    expect(
+      find.byKey(const ValueKey('comments-body-limit-error')),
+      findsNothing,
+    );
     await tester.tap(addButton);
     await tester.pumpAndSettle();
     expect(addCalls, 1);
@@ -182,6 +193,7 @@ void main() {
 
     final overByteLimit = List.filled(byteLimit ~/ 2 + 1, 'é').join();
     await tester.enterText(textField, overByteLimit);
+    await tester.pump();
     expect(
       find.byKey(const ValueKey('comments-body-limit-error')),
       findsOneWidget,
@@ -192,65 +204,66 @@ void main() {
     expect(addCalls, 1);
   });
 
-  testWidgets('clears cached comments while covered and reauthorizes on return', (
-    tester,
-  ) async {
-    final comment = LocalRecordComment(
-      commentId: 'route-comment',
-      target: _target,
-      authorUserId: 'member-one',
-      body: 'Visible before route change',
-      createdAtUtc: DateTime.utc(2026, 12, 6),
-      updatedAtUtc: DateTime.utc(2026, 12, 6),
-    );
-    var mayRead = true;
-    var loadCount = 0;
-    final navigatorKey = GlobalKey<NavigatorState>();
-    await tester.pumpWidget(
-      MaterialApp(
-        navigatorKey: navigatorKey,
-        home: Scaffold(
-          body: Column(
-            children: [
-              LocalRecordCommentsPanel(
-                loadComments: () async {
-                  loadCount++;
-                  if (!mayRead) throw StateError('permission revoked');
-                  return [comment];
-                },
-                addComment: (_) async {},
-                editComment: (_, _) async {},
-                deleteComment: (_) async {},
-              ),
-              TextButton(
-                onPressed: () {
-                  mayRead = false;
-                  navigatorKey.currentState!.push<void>(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const Scaffold(body: Text('Settings')),
-                    ),
-                  );
-                },
-                child: const Text('Open settings'),
-              ),
-            ],
+  testWidgets(
+    'clears cached comments while covered and reauthorizes on return',
+    (tester) async {
+      final comment = LocalRecordComment(
+        commentId: 'route-comment',
+        target: _target,
+        authorUserId: 'member-one',
+        body: 'Visible before route change',
+        createdAtUtc: DateTime.utc(2026, 12, 6),
+        updatedAtUtc: DateTime.utc(2026, 12, 6),
+      );
+      var mayRead = true;
+      var loadCount = 0;
+      final navigatorKey = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorKey: navigatorKey,
+          home: Scaffold(
+            body: Column(
+              children: [
+                LocalRecordCommentsPanel(
+                  loadComments: () async {
+                    loadCount++;
+                    if (!mayRead) throw StateError('permission revoked');
+                    return [comment];
+                  },
+                  addComment: (_) async {},
+                  editComment: (_, _) async {},
+                  deleteComment: (_) async {},
+                ),
+                TextButton(
+                  onPressed: () {
+                    mayRead = false;
+                    navigatorKey.currentState!.push<void>(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const Scaffold(body: Text('Settings')),
+                      ),
+                    );
+                  },
+                  child: const Text('Open settings'),
+                ),
+              ],
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Visible before route change'), findsOneWidget);
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Visible before route change'), findsOneWidget);
 
-    await tester.tap(find.text('Open settings'));
-    await tester.pumpAndSettle();
-    expect(find.text('Settings'), findsOneWidget);
+      await tester.tap(find.text('Open settings'));
+      await tester.pumpAndSettle();
+      expect(find.text('Settings'), findsOneWidget);
 
-    navigatorKey.currentState!.pop();
-    await tester.pumpAndSettle();
-    expect(loadCount, 2);
-    expect(find.text('Visible before route change'), findsNothing);
-    expect(find.byKey(const ValueKey('comments-error')), findsOneWidget);
-  });
+      navigatorKey.currentState!.pop();
+      await tester.pumpAndSettle();
+      expect(loadCount, 2);
+      expect(find.text('Visible before route change'), findsNothing);
+      expect(find.byKey(const ValueKey('comments-error')), findsOneWidget);
+    },
+  );
 
   testWidgets('panel enforces the UTF-8 byte limit before edit dispatch', (
     tester,
@@ -302,6 +315,7 @@ void main() {
     await tester.tap(find.byTooltip('Edit comment'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, overByteLimit);
+    await tester.pump();
     expect(
       find.byKey(const ValueKey('comments-edit-body-limit-error')),
       findsOneWidget,
@@ -339,10 +353,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(const ValueKey('comments-error')),
-      findsOneWidget,
-    );
+    expect(find.byKey(const ValueKey('comments-error')), findsOneWidget);
     expect(
       find.text('Comments are unavailable for this record.'),
       findsOneWidget,

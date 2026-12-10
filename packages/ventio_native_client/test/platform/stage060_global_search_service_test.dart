@@ -110,7 +110,8 @@ void main() {
 
   setUp(() async {
     temporary = await Directory.systemTemp.createTemp('ventio_s060_search_');
-    databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    databasePath =
+        '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
     await openStore();
     await store.createLocalWorkspace(
       workspaceName: 'S060 global search workspace',
@@ -167,10 +168,7 @@ void main() {
         response.results.map(
           (result) => (result.moduleId, result.docTypeName, result.recordId),
         ),
-        [
-          (alpha, 'Item', 'alpha-needle'),
-          (beta, 'Item', 'beta-needle'),
-        ],
+        [(alpha, 'Item', 'alpha-needle'), (beta, 'Item', 'beta-needle')],
       );
       expect(response.results.first.routeId, '$alpha::Item');
       expect(response.results.first.recordLabel, 'Needle in alpha');
@@ -194,7 +192,7 @@ void main() {
         scope: _scope,
         values: {'title': 'Needle before edit', 'secret': 'not indexed'},
       );
-      final search = () => LocalGlobalSearchService(
+      Future<LocalGlobalSearchResponse> search() => LocalGlobalSearchService(
         store: store,
         applications: LocalApplicationService(store),
         scope: _scope,
@@ -304,8 +302,10 @@ void main() {
         (await service.search('S060-PRIVATE-NEVER-INDEX')).results,
         isEmpty,
       );
-      expect((await service.search('Ordinary readable label')).results,
-          isEmpty);
+      expect(
+        (await service.search('Ordinary readable label')).results,
+        isEmpty,
+      );
     },
   );
 
@@ -330,10 +330,7 @@ void main() {
         permission: 'platform.extensions.read',
         effect: LocalPermissionEffect.allow,
       );
-      final service = LocalGlobalSearchService(
-        store: store,
-        scope: _scope,
-      );
+      final service = LocalGlobalSearchService(store: store, scope: _scope);
       store.signOutLocalOwner();
       await store.internalAuthenticateLocalUser(
         username: 's060-no-record-read',

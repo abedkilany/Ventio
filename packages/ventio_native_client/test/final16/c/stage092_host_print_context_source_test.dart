@@ -3,8 +3,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final pageSource =
-      File('lib/src/application_runtime/dynamic_record_details_page.dart');
+  final pageSource = File(
+    'lib/src/application_runtime/dynamic_record_details_page.dart',
+  );
 
   test('S092 host print pins DocType across asynchronous authorization', () {
     final source = pageSource.readAsStringSync();
@@ -23,11 +24,19 @@ void main() {
 
     final printFlow = source.substring(captureStart, callbackEnd);
     final callback = source.substring(callbackStart, callbackEnd);
+    final contextStart = source.indexOf('bool hostPrintContextCurrent() =>');
+    final contextEnd = source.indexOf(
+      'if (!hostPrintContextCurrent())',
+      contextStart,
+    );
+    expect(contextStart, greaterThanOrEqualTo(captureStart));
+    expect(contextEnd, greaterThan(contextStart));
+    final contextGuard = source.substring(contextStart, contextEnd);
     expect(printFlow, contains('final docType = widget.definition;'));
     expect(printFlow, contains('final docTypeName = docType.name;'));
-    expect(callback, contains('widget.definition.name != docTypeName'));
-    expect(callback, contains('canonicalJson(widget.definition.toJson()) !='));
-    expect(callback, contains('_record.docTypeName != docTypeName'));
+    expect(contextGuard, contains('identical(widget.definition, docType)'));
+    expect(contextGuard, contains('_record.docTypeName == docTypeName'));
+    expect(callback, contains('if (!hostPrintContextCurrent())'));
     expect(callback, contains('docType: docTypeName,'));
     expect(callback, isNot(contains('docType: widget.definition.name')));
   });

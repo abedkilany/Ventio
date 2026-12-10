@@ -3,7 +3,8 @@ import 'package:sqflite_common/sqlite_api.dart';
 
 import 'local_record_comment_models.dart';
 
-const stage097MentionRecipientHistoryTable = 'stage097_mention_recipient_history';
+const stage097MentionRecipientHistoryTable =
+    'stage097_mention_recipient_history';
 const stage097MaxMentionTextLength = 12000;
 const stage097MaxMentionCandidates = 32;
 
@@ -73,7 +74,8 @@ enum Stage097MentionContentKind { comment, internalNote }
 /// the exact content audience. For internal notes this must also check the
 /// note visibility scope. Caller-supplied usernames are never identities.
 abstract interface class Stage097MentionRecipientPort {
-  Future<bool> mayReceiveMention(DatabaseExecutor executor, {
+  Future<bool> mayReceiveMention(
+    DatabaseExecutor executor, {
     required String workspaceId,
     required String recipientUserId,
     required LocalRecordCommentTarget target,
@@ -90,7 +92,8 @@ abstract interface class Stage097MentionRecipientPort {
 /// notification is generic/redacted; this contract deliberately carries no
 /// body or private-note text.
 abstract interface class Stage097MentionNotificationPort {
-  Future<void> notifyMentionWithin(DatabaseExecutor executor, {
+  Future<void> notifyMentionWithin(
+    DatabaseExecutor executor, {
     required String workspaceId,
     required String recipientUserId,
     required String sourceEventId,
@@ -129,7 +132,9 @@ abstract final class Stage097MentionRecipientHistory {
         ADD COLUMN associated_source_event_id TEXT
       ''');
     }
-    if (!columns.any((row) => row['name'] == 'associated_source_event_checked')) {
+    if (!columns.any(
+      (row) => row['name'] == 'associated_source_event_checked',
+    )) {
       await executor.execute('''
         ALTER TABLE $stage097MentionRecipientHistoryTable
         ADD COLUMN associated_source_event_checked INTEGER NOT NULL DEFAULT 0
@@ -160,20 +165,23 @@ abstract final class Stage097MentionRecipientHistory {
       limit: 128,
     );
     for (final row in pending) {
-      await executor.rawUpdate('''
+      await executor.rawUpdate(
+        '''
         UPDATE $stage097MentionRecipientHistoryTable
         SET associated_source_event_id = NULL,
             associated_source_event_checked = 1
         WHERE workspace_id IS ? AND content_kind IS ? AND content_id IS ?
           AND visibility_scope_id IS ? AND recipient_user_id IS ?
           AND associated_source_event_checked = 0
-      ''', [
-        row['workspace_id'],
-        row['content_kind'],
-        row['content_id'],
-        row['visibility_scope_id'],
-        row['recipient_user_id'],
-      ]);
+      ''',
+        [
+          row['workspace_id'],
+          row['content_kind'],
+          row['content_id'],
+          row['visibility_scope_id'],
+          row['recipient_user_id'],
+        ],
+      );
     }
   }
 }
@@ -184,15 +192,15 @@ abstract final class Stage097MentionRecipientHistory {
 /// and delivery intent cannot split across commits.
 class Stage097LocalMentionDelivery {
   const Stage097LocalMentionDelivery({
-    required Stage097MentionRecipientPort recipients,
-    required Stage097MentionNotificationPort notifications,
-  }) : _recipients = recipients,
-       _notifications = notifications;
+    required this._recipients,
+    required this._notifications,
+  });
 
   final Stage097MentionRecipientPort _recipients;
   final Stage097MentionNotificationPort _notifications;
 
-  Future<void> processEventWithin(DatabaseExecutor executor, {
+  Future<void> processEventWithin(
+    DatabaseExecutor executor, {
     required String workspaceId,
     required LocalRecordCommentTarget target,
     required Stage097MentionContentKind contentKind,

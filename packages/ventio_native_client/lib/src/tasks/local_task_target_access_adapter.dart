@@ -30,7 +30,8 @@ class LocalTaskTargetAccessAdapter implements LocalTaskTargetAccessPort {
     required String userId,
     required LocalTaskTarget target,
   }) async {
-    if (target is! LocalTaskRecordTarget && target is! LocalTaskWorkflowTarget) {
+    if (target is! LocalTaskRecordTarget &&
+        target is! LocalTaskWorkflowTarget) {
       return false;
     }
     final entrySession = identity.authenticatedLocalSession;

@@ -39,8 +39,10 @@ void main() {
     final serialized = first.toJson();
     final restored = ExtensionBundle.fromJson(serialized);
 
-    expect(restored.printTemplateCatalog?.templates.single.id,
-        'asset_receipt_template');
+    expect(
+      restored.printTemplateCatalog?.templates.single.id,
+      'asset_receipt_template',
+    );
     expect(
       restored.printTemplateCatalog?.defaultFor('Asset')?.layout.id,
       'asset_receipt',

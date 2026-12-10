@@ -13,19 +13,24 @@ const _scope = RecordScope(
   companyId: 'transaction-company',
   branchId: 'transaction-branch',
 );
+const _writerOwner = 's003-writer-owner';
+const _writerPassword = 'S003-Writer-Owner-Password-2026!';
 
 @pragma('vm:entry-point')
 Future<void> _independentStoreWriter(List<Object?> args) async {
   final path = args[0]! as String;
   final readyPort = args[1]! as SendPort;
+  final username = args[2]! as String;
+  final password = args[3]! as String;
   sqfliteFfiInit();
   final requests = ReceivePort();
   final store = await LocalExtensionStore.open(
     factory: databaseFactoryFfiNoIsolate,
     path: path,
     singleInstance: false,
-    enforceLocalIdentity: false,
+    enforceLocalIdentity: true,
   );
+  await store.authenticateLocalOwner(username: username, password: password);
   readyPort.send(requests.sendPort);
   await for (final request in requests) {
     final message = request as Map;
@@ -84,11 +89,17 @@ class _IndependentWriter {
   final Isolate _isolate;
   bool _closed = false;
 
-  static Future<_IndependentWriter> start(String path) async {
+  static Future<_IndependentWriter> start(
+    String path, {
+    required String username,
+    required String password,
+  }) async {
     final ready = ReceivePort();
     final isolate = await Isolate.spawn(_independentStoreWriter, [
       path,
       ready.sendPort,
+      username,
+      password,
     ]);
     final commands = await ready.first.timeout(const Duration(seconds: 15));
     ready.close();
@@ -364,7 +375,24 @@ void main() {
   test(
     'independent writers preserve definitions and reject stale record revisions',
     () async {
-      final first = await openStore('concurrent');
+      final path = dbPath('concurrent');
+      final first = await LocalExtensionStore.open(
+        factory: databaseFactoryFfi,
+        path: path,
+        singleInstance: false,
+        enforceLocalIdentity: true,
+      );
+      stores.add(first);
+      await first.createLocalWorkspace(
+        workspaceName: 'S003 independent writer workspace',
+        ownerDisplayName: 'S003 independent writer owner',
+        username: _writerOwner,
+        password: _writerPassword,
+      );
+      await first.authenticateLocalOwner(
+        username: _writerOwner,
+        password: _writerPassword,
+      );
       final bundle = await inventoryBundle();
       await first.installBundle(bundle);
       await first.activate(_moduleId);
@@ -390,8 +418,16 @@ void main() {
             'extension.com_ventio_inventory_operations.$definitionKind.$id',
       };
 
-      final writerOne = await _IndependentWriter.start(dbPath('concurrent'));
-      final writerTwo = await _IndependentWriter.start(dbPath('concurrent'));
+      final writerOne = await _IndependentWriter.start(
+        path,
+        username: _writerOwner,
+        password: _writerPassword,
+      );
+      final writerTwo = await _IndependentWriter.start(
+        path,
+        username: _writerOwner,
+        password: _writerPassword,
+      );
       addTearDown(writerOne.close);
       addTearDown(writerTwo.close);
       final reportResults = await Future.wait([
@@ -435,7 +471,11 @@ void main() {
           ),
         ),
       ]);
-      expect(printResults.every((result) => result['ok'] == true), isTrue);
+      expect(
+        printResults.every((result) => result['ok'] == true),
+        isTrue,
+        reason: 'Independent print writers failed: $printResults',
+      );
       final updateResults = await Future.wait([
         writerOne.invoke('update', quantity: 6.0),
         writerTwo.invoke('update', quantity: 9.0),
@@ -451,7 +491,17 @@ void main() {
       await writerOne.close();
       await writerTwo.close();
 
-      final reopened = await openStore('concurrent');
+      final reopened = await LocalExtensionStore.open(
+        factory: databaseFactoryFfi,
+        path: path,
+        singleInstance: false,
+        enforceLocalIdentity: true,
+      );
+      stores.add(reopened);
+      await reopened.authenticateLocalOwner(
+        username: _writerOwner,
+        password: _writerPassword,
+      );
       final extension = (await reopened.getExtension(_moduleId))!;
       expect(
         extension.reportDefinitions.map((item) => item['id']),

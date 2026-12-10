@@ -308,8 +308,9 @@ class ExtensionBundle {
       return _freezeMap(json);
     }).toList(growable: false);
     final docTypeNames = docTypeJson.map((type) => type['name']).toSet();
-    if (manifest.entryPoints
-        .any((entryPoint) => !docTypeNames.contains(entryPoint))) {
+    if (manifest.entryPoints.any(
+      (entryPoint) => !docTypeNames.contains(entryPoint),
+    )) {
       throw const ContractError(
         'INVALID_ENTRY_POINT',
         'Every entry point must reference a DocType included in the package.',
@@ -326,15 +327,17 @@ class ExtensionBundle {
       }
       final ids = <String>{};
       for (final rawRelationship in rawRelationships) {
-        final relationship = requireMap(
-          rawRelationship,
-          'relationships[]',
-        );
+        final relationship = requireMap(rawRelationship, 'relationships[]');
         _checkKeys(
-          relationship,
-          const {'id', 'name', 'targetDocType', 'cardinality', 'onDelete'},
-          'relationship',
-        );
+            relationship,
+            const {
+              'id',
+              'name',
+              'targetDocType',
+              'cardinality',
+              'onDelete',
+            },
+            'relationship');
         final id = requireString(relationship, 'id');
         final name = requireString(relationship, 'name');
         final target = requireString(relationship, 'targetDocType');
@@ -346,9 +349,11 @@ class ExtensionBundle {
             name.length > 100 ||
             !RegExp(r'^[A-Z][A-Za-z0-9_]{0,79}$').hasMatch(target) ||
             !docTypeNames.contains(target) ||
-            !const {'oneToOne', 'oneToMany', 'manyToMany'}.contains(
-              cardinality,
-            ) ||
+            !const {
+              'oneToOne',
+              'oneToMany',
+              'manyToMany',
+            }.contains(cardinality) ||
             !const {'restrict', 'cascade'}.contains(onDelete)) {
           throw const ContractError(
             'INVALID_RELATIONSHIP',
@@ -363,8 +368,11 @@ class ExtensionBundle {
       (type) => type.actions.any(
         (action) =>
             !docTypeNames.contains(action.targetDocType) ||
-            (const {'openRecord', 'editRecord', 'deleteRecord'}
-                    .contains(action.kind) &&
+            (const {
+                  'openRecord',
+                  'editRecord',
+                  'deleteRecord',
+                }.contains(action.kind) &&
                 action.targetDocType != type.name),
       ),
     )) {
@@ -826,8 +834,8 @@ class ExtensionBundle {
     for (final format in printFormats) {
       requiredLabels.add(format.labelKey);
     }
-    for (final template in
-        printTemplateCatalog?.templates ?? const <PrintTemplateDefinition>[]) {
+    for (final template in printTemplateCatalog?.templates ??
+        const <PrintTemplateDefinition>[]) {
       requiredLabels.add(template.layout.labelKey);
     }
     if (requiredLabels.any((key) => !catalog.containsKey(key))) {

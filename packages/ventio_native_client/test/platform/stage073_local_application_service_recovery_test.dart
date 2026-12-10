@@ -48,49 +48,54 @@ Future<LocalLifecycleRecoverySummary> _emptyRecoverySummary() =>
     ).recoverPending(maxDeliveries: 2);
 
 void main() {
-  test('S073-NATIVE36 manual service wrapper forwards bound and returns summary', () async {
-    final store = _Store()..summary = await _emptyRecoverySummary();
-    final service = LocalApplicationService(store);
+  test(
+    'S073-NATIVE36 manual service wrapper forwards bound and returns summary',
+    () async {
+      final store = _Store()..summary = await _emptyRecoverySummary();
+      final service = LocalApplicationService(store);
 
-    final result = await service.recoverPendingLifecycleEvents(
-      maxDeliveries: 7,
-    );
+      final result = await service.recoverPendingLifecycleEvents(
+        maxDeliveries: 7,
+      );
 
-    expect(store.bounds, [7]);
-    expect(identical(result, store.summary), isTrue);
-    expect(result.maxDeliveries, 2);
-    expect(result.stopReason, LocalLifecycleRecoveryStopReason.noWork);
-  });
+      expect(store.bounds, [7]);
+      expect(identical(result, store.summary), isTrue);
+      expect(result.maxDeliveries, 2);
+      expect(result.stopReason, LocalLifecycleRecoveryStopReason.noWork);
+    },
+  );
 
-  test('S073-NATIVE37 recovery failures use the existing safe diagnostic path', () async {
-    const failure = ExtensionStoreException(
-      'LOCAL_IDENTITY_REQUIRED',
-      'private lifecycle identity detail',
-    );
-    final store = _Store()..failure = failure;
-    final diagnostics = _DiagnosticSource();
-    final service = LocalApplicationService(
-      store,
-      diagnosticEventSource: diagnostics,
-    );
+  test(
+    'S073-NATIVE37 recovery failures use the existing safe diagnostic path',
+    () async {
+      const failure = ExtensionStoreException(
+        'LOCAL_IDENTITY_REQUIRED',
+        'private lifecycle identity detail',
+      );
+      final store = _Store()..failure = failure;
+      final diagnostics = _DiagnosticSource();
+      final service = LocalApplicationService(
+        store,
+        diagnosticEventSource: diagnostics,
+      );
 
-    await expectLater(
-      service.recoverPendingLifecycleEvents(maxDeliveries: 4),
-      throwsA(same(failure)),
-    );
+      await expectLater(
+        service.recoverPendingLifecycleEvents(maxDeliveries: 4),
+        throwsA(same(failure)),
+      );
 
-    expect(store.bounds, [4]);
-    expect(diagnostics.input?.code, 'LOCAL_IDENTITY_REQUIRED');
-    expect(diagnostics.input?.component, 'local.runtime.record');
-    expect(
-      diagnostics.input?.safeExplanation,
-      isNot(contains('private lifecycle identity detail')),
-    );
-  });
+      expect(store.bounds, [4]);
+      expect(diagnostics.input?.code, 'LOCAL_IDENTITY_REQUIRED');
+      expect(diagnostics.input?.component, 'local.runtime.record');
+      expect(
+        diagnostics.input?.safeExplanation,
+        isNot(contains('private lifecycle identity detail')),
+      );
+    },
+  );
 
   test('S073-NATIVE38 invalid bounds are delegated to the Store', () async {
-    final store = _Store()
-      ..failure = ArgumentError.value(0, 'maxDeliveries');
+    final store = _Store()..failure = ArgumentError.value(0, 'maxDeliveries');
     final service = LocalApplicationService(store);
 
     await expectLater(

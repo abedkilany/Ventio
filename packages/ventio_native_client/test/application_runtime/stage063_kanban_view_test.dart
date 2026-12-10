@@ -2,14 +2,12 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart' show ConflictAlgorithm;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/application_runtime/dynamic_record_kanban_page.dart';
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
 import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
-import 'package:ventio_native_client/src/records/local_record_models.dart';
 
 const _moduleId = 'com.example.s063_kanban';
 const _scope = RecordScope(
@@ -27,9 +25,10 @@ Map<String, dynamic> _metadata({bool update = true}) => {
   'kind': 'operational',
   'label': 'Task',
   'labelKey': 'extension.com_example_s063_kanban.task.label',
-  'operations': ['read', if (update) 'update'],
+  'operations': ['read', 'create', if (update) 'update'],
   'permissions': {
     'read': 'extension.com_example_s063_kanban.task.read',
+    'create': 'extension.com_example_s063_kanban.task.create',
     if (update) 'update': 'extension.com_example_s063_kanban.task.update',
   },
   'fields': [

@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../application_manager/local_extension_store.dart';
-import '../applications/local_extension.dart';
 import '../platform/applications/local_application_service.dart';
 import '../platform/applications/local_ui_action_dispatcher.dart';
 import '../platform/localization/app_localization.dart';
-import '../records/local_record_models.dart';
 import 'dynamic_record_details_page.dart';
 import 'dynamic_record_form_page.dart';
 import 'dynamic_record_grid_page.dart';
@@ -117,7 +115,9 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
           throw LocalUiActionDispatcher.unavailable;
         }
         final bundle = await widget.store.readInstalledBundle(moduleId);
-        if (bundle.moduleId != moduleId) throw LocalUiActionDispatcher.unavailable;
+        if (bundle.moduleId != moduleId) {
+          throw LocalUiActionDispatcher.unavailable;
+        }
         bundles[moduleId] = bundle;
       }
       final ownerBundle = bundles[widget.moduleId];
@@ -138,27 +138,27 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
       final overflowBindings = <String>{};
       if (!widget.previewOnly) {
         for (final binding in bindings.values) {
-          final definition = definitions[_key(binding.moduleId, binding.docType)]!;
+          final definition =
+              definitions[_key(binding.moduleId, binding.docType)]!;
           if (!definition.operations.contains('read')) {
             records[_key(binding.moduleId, binding.docType)] = const [];
             readableFields[_key(binding.moduleId, binding.docType)] = const {};
             continue;
           }
-          final readable = await widget.applicationService.listReadableLocalFields(
-            moduleId: binding.moduleId,
-            docTypeName: binding.docType,
-          );
-          final key = _key(binding.moduleId, binding.docType);
-          readableFields[key] = readable;
-          final page = await widget
-              .applicationService
-              .listRecords(
+          final readable = await widget.applicationService
+              .listReadableLocalFields(
                 moduleId: binding.moduleId,
                 docTypeName: binding.docType,
-                scope: widget.scope,
-                limit: pageLayoutRecordLimit,
-                readableFields: readable,
               );
+          final key = _key(binding.moduleId, binding.docType);
+          readableFields[key] = readable;
+          final page = await widget.applicationService.listRecords(
+            moduleId: binding.moduleId,
+            docTypeName: binding.docType,
+            scope: widget.scope,
+            limit: pageLayoutRecordLimit,
+            readableFields: readable,
+          );
           records[key] = page;
           if (page.length == pageLayoutRecordLimit) {
             final overflow = await widget.applicationService.listRecords(
@@ -280,7 +280,10 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(node.title ?? '', style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            node.title ?? '',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           if (node.children.isNotEmpty) ...[
             const SizedBox(height: 8),
             _renderChildren(node, availableWidth - 24),
@@ -303,7 +306,9 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
       );
     }
     if (definition == null || !definition.operations.contains('read')) {
-      return const ListTile(title: Text('List unavailable under current permissions.'));
+      return const ListTile(
+        title: Text('List unavailable under current permissions.'),
+      );
     }
     final items = widget.previewOnly
         ? <LocalExtensionRecord>[
@@ -341,12 +346,17 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
                           ListTile(
                             title: Text(
                               columns
-                                  .map((field) => record.values[field]?.toString() ?? '')
+                                  .map(
+                                    (field) =>
+                                        record.values[field]?.toString() ?? '',
+                                  )
                                   .where((value) => value.isNotEmpty)
                                   .join(' · '),
                             ),
-                            onTap: () => setState(() => _selectedRecord = record),
-                            selected: _selectedRecord?.recordId == record.recordId,
+                            onTap: () =>
+                                setState(() => _selectedRecord = record),
+                            selected:
+                                _selectedRecord?.recordId == record.recordId,
                           ),
                       ],
                     ),
@@ -383,9 +393,11 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
     final readable = _readableFields[key] ?? const <String>{};
     final columns = node.columns
         .where(readable.contains)
-        .map((name) => definition.fields
-            .where((field) => field.name == name && field.type != 'table')
-            .firstOrNull)
+        .map(
+          (name) => definition.fields
+              .where((field) => field.name == name && field.type != 'table')
+              .firstOrNull,
+        )
         .whereType<FieldDefinition>()
         .toList(growable: false);
     if (columns.isEmpty) {
@@ -463,8 +475,8 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
     final field = node.metricField == null
         ? null
         : definition.fields
-            .where((candidate) => candidate.name == node.metricField)
-            .firstOrNull;
+              .where((candidate) => candidate.name == node.metricField)
+              .firstOrNull;
     final readable = _readableFields[key] ?? const <String>{};
     final allowedField = field != null && readable.contains(field.name);
     final label = aggregation == 'count'
@@ -532,9 +544,7 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
         'average' => ExactDecimal.fromScaledInteger(
           ExactRational.fromInteger(total)
               .divide(ExactRational.fromInteger(BigInt.from(values.length)))
-              .divide(
-                ExactRational.fromInteger(BigInt.from(10).pow(scale)),
-              )
+              .divide(ExactRational.fromInteger(BigInt.from(10).pow(scale)))
               .quantize(2, halfAwayFromZero: true),
           2,
         ).toString(),
@@ -572,7 +582,9 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
       );
     }
     if (definition == null || !definition.operations.contains('create')) {
-      return const ListTile(title: Text('Form unavailable under current permissions.'));
+      return const ListTile(
+        title: Text('Form unavailable under current permissions.'),
+      );
     }
     return Card(
       child: Padding(

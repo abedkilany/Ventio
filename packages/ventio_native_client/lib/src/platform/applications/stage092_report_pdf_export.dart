@@ -15,11 +15,10 @@ typedef LocalAuthorizedReportPdfLoader =
 final class LocalReportPdfExportOutcome {
   const LocalReportPdfExportOutcome._({this.file, required this.cancelled});
 
-  const LocalReportPdfExportOutcome.cancelled()
-      : this._(cancelled: true);
+  const LocalReportPdfExportOutcome.cancelled() : this._(cancelled: true);
 
   const LocalReportPdfExportOutcome.succeeded(File file)
-      : this._(file: file, cancelled: false);
+    : this._(file: file, cancelled: false);
 
   final File? file;
   final bool cancelled;
@@ -46,7 +45,9 @@ final class LocalReportPdfExportWorkflow {
   }) async {
     await _requireCurrentContext(initialContext, readCurrentContext);
     final destination = await pickDestination();
-    if (destination == null) return const LocalReportPdfExportOutcome.cancelled();
+    if (destination == null) {
+      return const LocalReportPdfExportOutcome.cancelled();
+    }
     await _requireCurrentContext(initialContext, readCurrentContext);
     await _validateDestination(destination);
 
@@ -100,7 +101,10 @@ final class LocalReportPdfExportWorkflow {
     final parent = Directory(destination.parent.path);
     if (await FileSystemEntity.type(parent.path, followLinks: false) !=
         FileSystemEntityType.directory) {
-      throw FileSystemException('The PDF destination folder is unavailable.', parent.path);
+      throw FileSystemException(
+        'The PDF destination folder is unavailable.',
+        parent.path,
+      );
     }
     final canonicalParent = await parent.resolveSymbolicLinks();
     if (p.normalize(p.absolute(canonicalParent)) !=
@@ -118,16 +122,10 @@ final class LocalReportPdfExportWorkflow {
         'rowCount': result.rowCount,
         'filters': result.appliedFilters,
         'groups': result.groups
-            .map((group) => {
-                  'key': group.key,
-                  'aggregates': group.aggregates,
-                })
+            .map((group) => {'key': group.key, 'aggregates': group.aggregates})
             .toList(growable: false),
         'rows': result.rows
-            .map((row) => {
-                  'recordId': row.recordId,
-                  'values': row.values,
-                })
+            .map((row) => {'recordId': row.recordId, 'values': row.values})
             .toList(growable: false),
       });
 }

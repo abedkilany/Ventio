@@ -12,13 +12,12 @@ import '../platform/applications/local_report_staging.dart';
 /// a data mapping and never changes installed package metadata.
 class LocalDataMappingDraftStore {
   LocalDataMappingDraftStore({
-    required Directory directory,
+    required this._directory,
     required this.workspaceId,
     required this.userId,
     @visibleForTesting
     Future<File> Function(File source, String destination)? renameFile,
-  }) : _directory = directory,
-       _renameFile =
+  }) : _renameFile =
            renameFile ?? ((source, destination) => source.rename(destination));
 
   static const maxDraftBytes = 256 * 1024;

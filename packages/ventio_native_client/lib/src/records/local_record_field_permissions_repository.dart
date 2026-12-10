@@ -288,15 +288,19 @@ final class LocalRecordFieldPermissionsRepository
       if (!_isCanonicalFieldPath(definition, fieldPath)) {
         throw _invalidPolicy();
       }
-      await transaction.insert(localRecordFieldPoliciesTableName, {
-        'workspace_id': session.workspaceId,
-        'role_id': roleId,
-        'module_id': moduleId,
-        'doctype_name': docTypeName,
-        'field_path': fieldPath,
-        'operation': operation,
-        'effect': effect,
-      }, conflictAlgorithm: ConflictAlgorithm.replace);
+      await transaction.insert(
+        localRecordFieldPoliciesTableName,
+        {
+          'workspace_id': session.workspaceId,
+          'role_id': roleId,
+          'module_id': moduleId,
+          'doctype_name': docTypeName,
+          'field_path': fieldPath,
+          'operation': operation,
+          'effect': effect,
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
     });
   }
 
@@ -523,8 +527,9 @@ final class LocalRecordFieldPermissionsRepository
   }) async {
     if (!operations.contains(operation) ||
         userId.trim().isEmpty ||
-        userId.length > 256)
+        userId.length > 256) {
       return false;
+    }
     final workspace = await executor.query(
       localWorkspaceTableName,
       columns: const ['owner_user_id'],

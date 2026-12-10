@@ -730,7 +730,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
   Widget _mappingActionForField(FieldDefinition field) {
     final selectedReference = _selections[field.name];
     final mappings = _mappingsForReferenceField(field);
-    if (!_canUseLocalMappingAction || !_isEditable(field) ||
+    if (!_canUseLocalMappingAction ||
+        !_isEditable(field) ||
         selectedReference == null) {
       return const SizedBox.shrink();
     }
@@ -738,13 +739,12 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
     if (_activeDataMappingsUnavailable || mappings.length != 1) {
       return Align(
         alignment: AlignmentDirectional.centerEnd,
-        child: Text(
-          context.ventioText('native.ui.s074_mapping_unavailable'),
-        ),
+        child: Text(context.ventioText('native.ui.s074_mapping_unavailable')),
       );
     }
     final mapping = mappings.single;
-    final hasManualRefresh = mapping.rules.isNotEmpty &&
+    final hasManualRefresh =
+        mapping.rules.isNotEmpty &&
         mapping.rules.every(
           (rule) =>
               rule.semantics == DataMappingSemantics.live &&
@@ -760,8 +760,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
           )
         : const SizedBox.shrink();
     final persistedReference = _initialControlValues[field.name];
-    final referenceIsCurrent = canonicalJson(persistedReference) ==
-        canonicalJson(selectedReference);
+    final referenceIsCurrent =
+        canonicalJson(persistedReference) == canonicalJson(selectedReference);
     final refreshAction = hasManualRefresh && referenceIsCurrent
         ? _mappingButton(
             field: field,
@@ -776,10 +776,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
     }
     return Align(
       alignment: AlignmentDirectional.centerEnd,
-      child: Wrap(
-        spacing: 8,
-        children: [selectionAction, refreshAction],
-      ),
+      child: Wrap(spacing: 8, children: [selectionAction, refreshAction]),
     );
   }
 
@@ -793,7 +790,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
     final hasUnrelatedChanges = _hasUnrelatedFormChanges(field.name);
     return TextButton.icon(
       key: ValueKey(keyName),
-      onPressed: _loadingActiveDataMappings ||
+      onPressed:
+          _loadingActiveDataMappings ||
               _activeDataMappingsUnavailable ||
               hasUnrelatedChanges ||
               _saving
@@ -827,7 +825,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
     if (selectedSource.isDeleted ||
         selectedSource.authorityState != 'LOCAL_ONLY' ||
         !identical(selectedSource.localFormPermissionSession, currentSession) ||
-        selectedSource.moduleId != (field.referenceModuleId ?? widget.moduleId) ||
+        selectedSource.moduleId !=
+            (field.referenceModuleId ?? widget.moduleId) ||
         selectedSource.docTypeName != field.referenceTo ||
         !_sameScope(selectedSource.scope, widget.scope)) {
       _message('native.ui.s074_mapping_unavailable');
@@ -913,7 +912,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
     if (selectedSource.isDeleted ||
         selectedSource.authorityState != 'LOCAL_ONLY' ||
         !identical(selectedSource.localFormPermissionSession, currentSession) ||
-        selectedSource.moduleId != (field.referenceModuleId ?? widget.moduleId) ||
+        selectedSource.moduleId !=
+            (field.referenceModuleId ?? widget.moduleId) ||
         selectedSource.docTypeName != field.referenceTo ||
         !mapping.rules.every(
           (rule) =>
@@ -2190,7 +2190,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
               value: null,
               child: VentioText('native.ui.not_set'),
             ),
-          if ((widget.referenceLoader != null ||
+          if ((_loadingReferences ||
+                  widget.referenceLoader != null ||
                   widget.definition.hierarchy?.parentField == field.name) &&
               _selections[field.name] != null &&
               !records.any(
@@ -2198,7 +2199,11 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
               ))
             DropdownMenuItem<String?>(
               value: _selections[field.name],
-              child: Text(_selections[field.name]!),
+              // Exactly one placeholder for an existing selection. Do not
+              // display its raw identifier while authorized labels load.
+              child: _loadingReferences
+                  ? const SizedBox.shrink()
+                  : Text(_selections[field.name]!),
             ),
           for (final record in records)
             DropdownMenuItem<String?>(
@@ -2206,7 +2211,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
               child: Text(runtimeRecordTitle(record)),
             ),
         ],
-        onChanged: !editable
+        onChanged: !editable || _loadingReferences
             ? null
             : (value) => setState(() {
                 _selections[field.name] = value;

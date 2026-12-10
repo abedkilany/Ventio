@@ -195,6 +195,28 @@ void main() {
     expect(ready(), isTrue, reason: reason);
   }
 
+  Future<void> revealReportAction(WidgetTester tester) async {
+    final list = find.byKey(const ValueKey('extension-details-scroll'));
+    await waitForGap044(
+      tester,
+      () => list.evaluate().length == 1,
+      'Extension details must load before scrolling',
+    );
+    final runButton = find.byTooltip('Run local report');
+    if (runButton.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(
+        runButton,
+        240,
+        scrollable: find
+            .descendant(of: list, matching: find.byType(Scrollable))
+            .first,
+        maxScrolls: 40,
+      );
+    }
+    await tester.ensureVisible(runButton);
+    await tester.pump();
+  }
+
   Future<void> openProtectedReport(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1280, 1600);
     tester.view.devicePixelRatio = 1;
@@ -211,6 +233,7 @@ void main() {
       ),
     );
     await tester.pump();
+    await revealReportAction(tester);
     final runButton = find.byTooltip('Run local report');
     await waitForGap044(
       tester,
@@ -223,7 +246,7 @@ void main() {
       () => runButton.hitTestable().evaluate().length == 1,
       'Report action visibility',
     );
-    await tester.tap(runButton.hitTestable());
+    await tester.runAsync(() => tester.tap(runButton.hitTestable()));
     await tester.pump();
     await waitForGap044(
       tester,
@@ -412,13 +435,14 @@ void main() {
       );
       await tester.pump();
 
+      await revealReportAction(tester);
       final runButton = find.byTooltip('Run local report');
       await waitFor(() => runButton.evaluate().length == 1);
       expect(find.text('S044 Protected Application'), findsWidgets);
 
       await tester.ensureVisible(runButton);
       await waitFor(() => runButton.hitTestable().evaluate().length == 1);
-      await tester.tap(runButton.hitTestable());
+      await tester.runAsync(() => tester.tap(runButton.hitTestable()));
       await tester.pump();
 
       final result = find.textContaining('S044-PRIVATE-REPORT-RESULT');
@@ -560,6 +584,7 @@ void main() {
         ),
       );
       await tester.pump();
+      await revealReportAction(tester);
       final runButton = find.byTooltip('Run local report');
       await waitFor(
         () => runButton.evaluate().length == 1,
@@ -570,7 +595,7 @@ void main() {
         () => runButton.hitTestable().evaluate().length == 1,
         'Report action visibility',
       );
-      await tester.tap(runButton.hitTestable());
+      await tester.runAsync(() => tester.tap(runButton.hitTestable()));
       await tester.pump();
       await waitFor(
         () =>

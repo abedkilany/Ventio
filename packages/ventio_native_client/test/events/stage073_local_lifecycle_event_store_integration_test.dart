@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
@@ -11,7 +10,6 @@ import 'package:ventio_native_client/src/events/local_lifecycle_automation_bindi
 import 'package:ventio_native_client/src/events/local_lifecycle_event_outbox_repository.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
-import 'package:ventio_native_client/src/records/local_condition_action_models.dart';
 import 'package:ventio_native_client/src/records/local_condition_action_repository.dart';
 import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
 import 'package:ventio_native_client/src/schema/local_schema_repository.dart';
@@ -60,10 +58,15 @@ Map<String, dynamic> _docType() => {
       'labelKey': 'extension.com_example_s073_store_hooks.ticket.state',
       'enumValues': ['draft', 'submitted'],
       'enumLabels': {
-        'draft': {'label': 'Draft', 'labelKey': 'extension.com_example_s073_store_hooks.ticket.state.draft'},
+        'draft': {
+          'label': 'Draft',
+          'labelKey':
+              'extension.com_example_s073_store_hooks.ticket.state.draft',
+        },
         'submitted': {
           'label': 'Submitted',
-          'labelKey': 'extension.com_example_s073_store_hooks.ticket.state.submitted',
+          'labelKey':
+              'extension.com_example_s073_store_hooks.ticket.state.submitted',
         },
       },
     },
@@ -225,7 +228,9 @@ ConditionActionGraph _beforeCommitGraph() {
         'condition': {
           'op': 'eq',
           'args': [
-            {'field': {...title, 'field': 'documentState'}},
+            {
+              'field': {...title, 'field': 'documentState'},
+            },
             const BusinessRuleLiteralExpression(
               BusinessRuleValueType.enumeration,
               'draft',
@@ -243,8 +248,7 @@ ConditionActionGraph _beforeCommitGraph() {
           'kind': 'setField',
           'target': title,
           'value': {'field': Map<String, Object?>.of(title)},
-          'permission':
-              'extension.com_example_s073_store_hooks.ticket.update',
+          'permission': 'extension.com_example_s073_store_hooks.ticket.update',
         },
         'next': 'done',
       },
@@ -301,7 +305,8 @@ void main() {
       final directory = await Directory.systemTemp.createTemp(
         's073_store_hooks_',
       );
-      final path = '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
+      final path =
+          '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
       var store = await LocalExtensionStore.open(
         factory: databaseFactoryFfiNoIsolate,
         path: path,
@@ -328,9 +333,9 @@ void main() {
         path,
         options: OpenDatabaseOptions(version: 28, singleInstance: false),
       );
-      final version = (await storeDb.rawQuery('PRAGMA user_version')).single[
-        'user_version'
-      ];
+      final version = (await storeDb.rawQuery(
+        'PRAGMA user_version',
+      )).single['user_version'];
       final tableRows = await storeDb.rawQuery(
         "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN (?, ?)",
         [
@@ -398,7 +403,9 @@ void main() {
       final payloads = rows
           .map((row) => jsonDecode(row['payload_json']! as String) as Map)
           .toList();
-      final events = payloads.map((payload) => payload['event'] as Map).toList();
+      final events = payloads
+          .map((payload) => payload['event'] as Map)
+          .toList();
       final kinds = events.map((event) => event['kind']).toList()..sort();
       expect(kinds, [
         'record.created',
@@ -408,13 +415,17 @@ void main() {
       ]);
       expect(kinds, isNot(contains('record.deleted')));
       expect(
-        events.any((event) => event['kind'] == 'record.updated' &&
-            ((event['target'] as Map)['recordId'] == 'ticket-transition')),
+        events.any(
+          (event) =>
+              event['kind'] == 'record.updated' &&
+              ((event['target'] as Map)['recordId'] == 'ticket-transition'),
+        ),
         isFalse,
       );
       expect(
         payloads.every(
-          (payload) => payload.keys.toSet().containsAll({'event', 'chain'}) &&
+          (payload) =>
+              payload.keys.toSet().containsAll({'event', 'chain'}) &&
               (payload['event'] as Map).keys.toSet().containsAll({
                 'logicalEventId',
                 'correlationId',
@@ -435,7 +446,8 @@ void main() {
       final directory = await Directory.systemTemp.createTemp(
         's073_before_commit_composed_',
       );
-      final path = '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
+      final path =
+          '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
       var store = await LocalExtensionStore.open(
         factory: databaseFactoryFfiNoIsolate,
         path: path,
@@ -466,9 +478,13 @@ void main() {
       // S070 is local-only; the default Host package parser must still reject it.
       expect(
         () => ExtensionBundle.fromJson(bundle.toJson()),
-        throwsA(isA<ContractError>().having(
-          (error) => error.code, 'code', 'UNSUPPORTED_METADATA',
-        )),
+        throwsA(
+          isA<ContractError>().having(
+            (error) => error.code,
+            'code',
+            'UNSUPPORTED_METADATA',
+          ),
+        ),
       );
       // Local packages still reject undeclared transition effects and foreign
       // permissions rather than treating lifecycle metadata as opaque JSON.
@@ -476,17 +492,21 @@ void main() {
         {'permission': 'platform.records.update'},
         {'effect': 'arbitrary-script'},
       ]) {
-        final invalid = jsonDecode(jsonEncode(bundle.toJson()))
-            as Map<String, dynamic>;
+        final invalid =
+            jsonDecode(jsonEncode(bundle.toJson())) as Map<String, dynamic>;
         final type = (invalid['docTypes'] as List).single as Map;
         final lifecycle = type['documentLifecycle'] as Map;
         final edge = (lifecycle['transitions'] as List).single as Map;
         edge.addAll(invalidEdge);
         expect(
           () => ExtensionBundle.fromJson(invalid, allowSensitiveDocTypes: true),
-          throwsA(isA<ContractError>().having(
-            (error) => error.code, 'code', 'INVALID_DOCUMENT_LIFECYCLE',
-          )),
+          throwsA(
+            isA<ContractError>().having(
+              (error) => error.code,
+              'code',
+              'INVALID_DOCUMENT_LIFECYCLE',
+            ),
+          ),
         );
       }
       await store.installBundle(bundle);
@@ -574,9 +594,13 @@ void main() {
           expectedRevision: updated.revision,
           values: const {'title': 'Denied member mutation'},
         ),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code, 'code', 'LOCAL_PERMISSION_DENIED',
-        )),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
       );
       store.signOutLocalOwner();
       await store.authenticateLocalOwner(
@@ -620,9 +644,13 @@ void main() {
           expectedRevision: transitioned.revision,
           values: const {'title': 'Locked edit'},
         ),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code, 'code', 'DOCUMENT_NOT_MUTABLE',
-        )),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'DOCUMENT_NOT_MUTABLE',
+          ),
+        ),
       );
       await store.createRecord(
         moduleId: _moduleId,
@@ -689,7 +717,8 @@ void main() {
       final directory = await Directory.systemTemp.createTemp(
         's073_store_hooks_denied_',
       );
-      final path = '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
+      final path =
+          '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
       var store = await LocalExtensionStore.open(
         factory: databaseFactoryFfiNoIsolate,
         path: path,
@@ -755,7 +784,8 @@ void main() {
       final directory = await Directory.systemTemp.createTemp(
         's073_store_hooks_overflow_',
       );
-      final path = '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
+      final path =
+          '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
       var store = await LocalExtensionStore.open(
         factory: databaseFactoryFfiNoIsolate,
         path: path,
@@ -799,8 +829,11 @@ void main() {
         transactions: transactions,
       );
       await transactions.runRetryingWrite((transaction) async {
-        for (var index = 0; index < maxLocalLifecycleAutomationTriggersPerEvent;
-            index++) {
+        for (
+          var index = 0;
+          index < maxLocalLifecycleAutomationTriggersPerEvent;
+          index++
+        ) {
           final definition = _definition(
             LocalLifecycleEventKind.recordCreated,
             'overflow_trigger_$index',

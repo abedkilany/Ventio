@@ -35,16 +35,14 @@ class LocalReportCsvColumn {
       fieldName = null;
 
   const LocalReportCsvColumn.aggregate({
-    required String aggregateId,
+    required String this.aggregateId,
     required this.label,
-  }) : aggregateId = aggregateId,
-       fieldName = null;
+  }) : fieldName = null;
 
   const LocalReportCsvColumn.detailField({
-    required String fieldName,
+    required String this.fieldName,
     required this.label,
-  }) : aggregateId = null,
-       fieldName = fieldName;
+  }) : aggregateId = null;
 
   final String label;
   final String? aggregateId;
@@ -113,9 +111,7 @@ class LocalReportCsvExportService {
     appendRow(columns.map((column) => column.label));
     if (columns.any((column) => column.isDetailField)) {
       for (final row in result.rows) {
-        appendRow([
-          for (final column in columns) row.values[column.fieldName],
-        ]);
+        appendRow([for (final column in columns) row.values[column.fieldName]]);
       }
     } else {
       for (final group in result.groups) {
@@ -158,8 +154,11 @@ class LocalReportCsvExportService {
             (detailColumns.length != columns.length ||
                 result.groups.isNotEmpty ||
                 result.rows.length != result.rowCount ||
-                result.rows.any((row) =>
-                    detailFields.any((field) => !row.values.containsKey(field)))))) {
+                result.rows.any(
+                  (row) => detailFields.any(
+                    (field) => !row.values.containsKey(field),
+                  ),
+                )))) {
       throw const LocalReportCsvSerializationException(
         'Detail export columns do not match the authorized report rows.',
       );
@@ -218,8 +217,7 @@ class LocalReportCsvExportService {
         'Report CSV supports only scalar values.',
       ),
     };
-    final addFormulaPrefix =
-        value is String && _startsWithFormulaOperator(raw);
+    final addFormulaPrefix = value is String && _startsWithFormulaOperator(raw);
     // Count the exact field bytes, including CSV enclosure, escaped quotes,
     // and the formula-neutralizing apostrophe, before constructing the cell.
     var encodedCellBytes = 2 + (addFormulaPrefix ? 1 : 0);
@@ -261,17 +259,14 @@ class LocalReportCsvExportService {
 }
 
 typedef LocalReportCsvDestinationPicker = Future<File?> Function();
-typedef LocalAuthorizedReportLoader = Future<LocalSampleReportResult> Function();
+typedef LocalAuthorizedReportLoader =
+    Future<LocalSampleReportResult> Function();
 typedef LocalReportCsvExportContextReader =
     Future<LocalReportCsvExportContext> Function();
-typedef LocalReportCsvTempWriter = Future<void> Function(
-  RandomAccessFile temporaryFile,
-  Uint8List bytes,
-);
-typedef LocalReportCsvFilePublisher = Future<void> Function(
-  File source,
-  File destination,
-);
+typedef LocalReportCsvTempWriter =
+    Future<void> Function(RandomAccessFile temporaryFile, Uint8List bytes);
+typedef LocalReportCsvFilePublisher =
+    Future<void> Function(File source, File destination);
 
 /// Immutable context captured when the user starts an export from a report.
 /// [sessionIdentity] must identify the authenticated session instance, not
@@ -434,10 +429,8 @@ class PosixNoReplaceReportCsvPublisher {
         allocator: malloc,
       );
       nativeDestination = destinationPointer;
-      final link = DynamicLibrary.process().lookupFunction<
-        _PosixLinkNative,
-        _PosixLinkDart
-      >('link');
+      final link = DynamicLibrary.process()
+          .lookupFunction<_PosixLinkNative, _PosixLinkDart>('link');
       linkResult = link(sourcePointer, destinationPointer);
     } on Object catch (error) {
       throw LocalReportCsvNativePublishFailure(
@@ -557,6 +550,7 @@ class LocalReportCsvExportWorkflow {
       }
       stage = LocalReportCsvExportFailureStage.context;
       await _requireCurrentContext(initialContext, readCurrentContext);
+      stage = LocalReportCsvExportFailureStage.destination;
       final targetPath = await _validateDestination(chosenDestination);
       stage = LocalReportCsvExportFailureStage.context;
       await _requireCurrentContext(initialContext, readCurrentContext);
@@ -596,6 +590,7 @@ class LocalReportCsvExportWorkflow {
       // Windows uses MoveFileW; POSIX uses an atomic hard link followed by
       // removal of the temporary name. Both operations preserve an existing
       // destination and publish only the fully flushed report.
+      await staging.validateForPublish();
       await (publisher ?? _platformReportCsvPublisher)(
         temporary,
         File(targetPath),
@@ -668,6 +663,4 @@ class LocalReportCsvExportWorkflow {
     }
     return targetPath;
   }
-
-
 }

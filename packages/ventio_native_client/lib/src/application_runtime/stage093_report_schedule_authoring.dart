@@ -7,7 +7,6 @@ import '../application_manager/local_extension_store.dart';
 import '../jobs/stage079_local_schedule.dart';
 import '../jobs/local_job_queue.dart' show LocalJobAuthorizationDenied;
 import '../platform/applications/stage089_report_csv_export_service.dart';
-import '../records/local_record_models.dart';
 import 'stage093_report_schedule_policy.dart';
 
 /// Typed authoring surface for one already-selected local report.
@@ -60,7 +59,8 @@ final class Stage093ReportExecutionStatusPanel extends StatelessWidget {
         key: ValueKey('stage093-executions-error'),
       );
     }
-    final executions = snapshot.data ?? const <Stage093ReportExecutionSnapshot>[];
+    final executions =
+        snapshot.data ?? const <Stage093ReportExecutionSnapshot>[];
     if (executions.isEmpty) {
       return const Text(
         'No report executions yet.',
@@ -89,18 +89,19 @@ final class Stage093ReportExecutionStatusPanel extends StatelessWidget {
   }
 }
 
-String _executionStateLabel(Stage093ReportExecutionState state) => switch (state) {
-  Stage093ReportExecutionState.pending => 'Pending',
-  Stage093ReportExecutionState.running => 'Running',
-  Stage093ReportExecutionState.retry => 'Retry scheduled',
-  Stage093ReportExecutionState.completed => 'Completed',
-  Stage093ReportExecutionState.failed => 'Failed',
-};
+String _executionStateLabel(Stage093ReportExecutionState state) =>
+    switch (state) {
+      Stage093ReportExecutionState.pending => 'Pending',
+      Stage093ReportExecutionState.running => 'Running',
+      Stage093ReportExecutionState.retry => 'Retry scheduled',
+      Stage093ReportExecutionState.completed => 'Completed',
+      Stage093ReportExecutionState.failed => 'Failed',
+    };
 
 String _safeExecutionError(String? code) =>
     code != null && RegExp(r'^[A-Z0-9_]{1,80}$').hasMatch(code)
-        ? code
-        : 'Execution details unavailable';
+    ? code
+    : 'Execution details unavailable';
 
 class _Stage093ReportScheduleAuthoringState
     extends State<Stage093ReportScheduleAuthoring>
@@ -110,8 +111,7 @@ class _Stage093ReportScheduleAuthoringState
   final _retentionDays = TextEditingController(text: '30');
   final _maximumOccurrences = TextEditingController(text: '30');
   String _outputFormat = 'csv';
-  LocalReportMissedRunPolicy _missedRunPolicy =
-      LocalReportMissedRunPolicy.skip;
+  LocalReportMissedRunPolicy _missedRunPolicy = LocalReportMissedRunPolicy.skip;
   bool _daily = false;
   bool _saving = false;
   String? _message;
@@ -143,7 +143,9 @@ class _Stage093ReportScheduleAuthoringState
   Future<List<Stage093ReportExecutionSnapshot>> _loadExecutionStatus() async {
     final session = widget.store.authenticatedLocalSession;
     if (session == null) throw const LocalJobAuthorizationDenied();
-    final executions = await widget.store.listScheduledReportExecutions(limit: 100);
+    final executions = await widget.store.listScheduledReportExecutions(
+      limit: 100,
+    );
     if (!identical(session, widget.store.authenticatedLocalSession)) {
       throw const LocalJobAuthorizationDenied();
     }
@@ -218,13 +220,15 @@ class _Stage093ReportScheduleAuthoringState
 
   Future<void> _changeSchedule(
     String scheduleId,
-    LocalScheduleState state,
-    {bool cancel = false}
-  ) async {
+    LocalScheduleState state, {
+    bool cancel = false,
+  }) async {
     try {
       if (cancel) {
         if (state == LocalScheduleState.cancelled ||
-            state == LocalScheduleState.completed) return;
+            state == LocalScheduleState.completed) {
+          return;
+        }
         await widget.store.schedules.cancel(scheduleId);
       } else {
         switch (state) {
@@ -241,7 +245,8 @@ class _Stage093ReportScheduleAuthoringState
       _reloadSchedules();
       if (mounted) {
         setState(() {
-          _message = 'The schedule could not be changed under the current policy.';
+          _message =
+              'The schedule could not be changed under the current policy.';
           _messageIsError = true;
         });
       }
@@ -272,12 +277,19 @@ class _Stage093ReportScheduleAuthoringState
   }
 
   DateTime? _parseLocalDateTime(String value) {
-    final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$')
-        .firstMatch(value.trim());
+    final match = RegExp(
+      r'^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$',
+    ).firstMatch(value.trim());
     if (match == null) return null;
-    final parts = [for (var index = 1; index <= 5; index++) int.parse(match[index]!)];
+    final parts = [
+      for (var index = 1; index <= 5; index++) int.parse(match[index]!),
+    ];
     final valueLocal = DateTime(
-      parts[0], parts[1], parts[2], parts[3], parts[4],
+      parts[0],
+      parts[1],
+      parts[2],
+      parts[3],
+      parts[4],
     );
     if (valueLocal.year != parts[0] ||
         valueLocal.month != parts[1] ||
@@ -307,7 +319,9 @@ class _Stage093ReportScheduleAuthoringState
     }
     if (_daily) {
       final maximum = int.tryParse(_maximumOccurrences.text.trim());
-      if (maximum == null || maximum < 1 || maximum > localScheduleMaxOccurrences) {
+      if (maximum == null ||
+          maximum < 1 ||
+          maximum > localScheduleMaxOccurrences) {
         return 'Daily runs must be bounded to 1–$localScheduleMaxOccurrences occurrences.';
       }
     }
@@ -390,8 +404,9 @@ class _Stage093ReportScheduleAuthoringState
         docTypeName: report.docType,
       );
       if (!currentAuthoringContext() ||
-          requiredReportCsvSourceFields(report)
-              .any((field) => !readableFields.contains(field))) {
+          requiredReportCsvSourceFields(
+            report,
+          ).any((field) => !readableFields.contains(field))) {
         throw const FormatException('A report field is unavailable.');
       }
       final request = Stage093ReportScheduleRequest(
@@ -426,7 +441,8 @@ class _Stage093ReportScheduleAuthoringState
     } catch (_) {
       if (mounted) {
         setState(() {
-          _message = 'The report schedule could not be saved. Check access, time zone, and report details.';
+          _message =
+              'The report schedule could not be saved. Check access, time zone, and report details.';
           _messageIsError = true;
         });
       }
@@ -507,7 +523,9 @@ class _Stage093ReportScheduleAuthoringState
           key: const ValueKey('stage093-daily-toggle'),
           contentPadding: EdgeInsets.zero,
           title: const Text('Repeat daily'),
-          subtitle: const Text('Daily schedules stop after a fixed number of runs.'),
+          subtitle: const Text(
+            'Daily schedules stop after a fixed number of runs.',
+          ),
           value: _daily,
           onChanged: _saving ? null : (value) => setState(() => _daily = value),
         ),
@@ -582,8 +600,10 @@ class _Stage093ReportScheduleAuthoringState
           label: Text(_saving ? 'Saving…' : 'Save report schedule'),
         ),
         const SizedBox(height: 24),
-        Text('Your report schedules',
-            style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          'Your report schedules',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
         FutureBuilder<List<LocalScheduleSnapshot>>(
           key: ValueKey('stage093-schedules-$_sessionGeneration'),
           future: _ownedSchedules,
@@ -595,49 +615,62 @@ class _Stage093ReportScheduleAuthoringState
               );
             }
             if (snapshot.hasError) {
-              return const Text('Schedules are unavailable under the current policy.');
+              return const Text(
+                'Schedules are unavailable under the current policy.',
+              );
             }
             final schedules = (snapshot.data ?? const <LocalScheduleSnapshot>[])
                 .where((item) => item.jobType == stage093ReportScheduleJobType)
                 .toList(growable: false);
-            if (schedules.isEmpty) return const Text('No report schedules yet.');
+            if (schedules.isEmpty) {
+              return const Text('No report schedules yet.');
+            }
             return Column(
               children: [
                 for (final schedule in schedules)
                   Card(
                     child: ListTile(
                       key: ValueKey('stage093-schedule-${schedule.scheduleId}'),
-                      title: Text('${schedule.state.name} · ${schedule.enqueuedOccurrences}/${schedule.maximumOccurrences} runs'),
+                      title: Text(
+                        '${schedule.state.name} · ${schedule.enqueuedOccurrences}/${schedule.maximumOccurrences} runs',
+                      ),
                       subtitle: Text(
                         '${schedule.scheduleId} · next ${schedule.nextRunUtc.toUtc().toIso8601String()} · ${schedule.timeZoneId}'
                         '${schedule.lastErrorCode == null ? '' : ' · ${_safeExecutionError(schedule.lastErrorCode)}'}',
                       ),
-                      trailing: schedule.state == LocalScheduleState.active ||
+                      trailing:
+                          schedule.state == LocalScheduleState.active ||
                               schedule.state == LocalScheduleState.paused
                           ? Wrap(
                               children: [
                                 if (schedule.state == LocalScheduleState.active)
                                   IconButton(
-                              key: ValueKey('stage093-pause-${schedule.scheduleId}'),
-                              tooltip: 'Pause schedule',
-                              onPressed: () => _changeSchedule(
-                                schedule.scheduleId,
-                                schedule.state,
-                              ),
-                              icon: const Icon(Icons.pause),
+                                    key: ValueKey(
+                                      'stage093-pause-${schedule.scheduleId}',
+                                    ),
+                                    tooltip: 'Pause schedule',
+                                    onPressed: () => _changeSchedule(
+                                      schedule.scheduleId,
+                                      schedule.state,
+                                    ),
+                                    icon: const Icon(Icons.pause),
                                   )
                                 else
                                   IconButton(
-                                  key: ValueKey('stage093-resume-${schedule.scheduleId}'),
-                                  tooltip: 'Resume schedule',
-                                  onPressed: () => _changeSchedule(
-                                    schedule.scheduleId,
-                                    schedule.state,
-                                  ),
-                                  icon: const Icon(Icons.play_arrow),
+                                    key: ValueKey(
+                                      'stage093-resume-${schedule.scheduleId}',
+                                    ),
+                                    tooltip: 'Resume schedule',
+                                    onPressed: () => _changeSchedule(
+                                      schedule.scheduleId,
+                                      schedule.state,
+                                    ),
+                                    icon: const Icon(Icons.play_arrow),
                                   ),
                                 IconButton(
-                                  key: ValueKey('stage093-cancel-${schedule.scheduleId}'),
+                                  key: ValueKey(
+                                    'stage093-cancel-${schedule.scheduleId}',
+                                  ),
                                   tooltip: 'Cancel schedule',
                                   onPressed: () => _changeSchedule(
                                     schedule.scheduleId,
@@ -656,8 +689,10 @@ class _Stage093ReportScheduleAuthoringState
           },
         ),
         const SizedBox(height: 20),
-        Text('Recent report executions',
-            style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          'Recent report executions',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
         FutureBuilder<List<Stage093ReportExecutionSnapshot>>(
           key: ValueKey('stage093-executions-$_sessionGeneration'),
           future: _ownedExecutions,

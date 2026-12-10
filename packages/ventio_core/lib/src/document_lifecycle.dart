@@ -2,8 +2,9 @@ import 'contracts.dart';
 
 final _lifecycleIdPattern = RegExp(r'^[a-z][a-z0-9_-]{0,63}$');
 final _lifecycleFieldPattern = RegExp(r'^[a-z][A-Za-z0-9_]{0,79}$');
-final _lifecyclePermissionPattern =
-    RegExp(r'^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2,}$');
+final _lifecyclePermissionPattern = RegExp(
+  r'^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2,}$',
+);
 
 /// One metadata-declared state and its write/delete policy.
 class DocumentLifecycleState {
@@ -18,10 +19,11 @@ class DocumentLifecycleState {
   final bool deletable;
 
   factory DocumentLifecycleState.fromJson(Map<String, dynamic> json) {
-    if (json.keys
-        .toSet()
-        .difference(const {'id', 'mutable', 'deletable'})
-        .isNotEmpty) {
+    if (json.keys.toSet().difference(const {
+      'id',
+      'mutable',
+      'deletable',
+    }).isNotEmpty) {
       throw const ContractError(
         'INVALID_DOCUMENT_LIFECYCLE',
         'Unknown document lifecycle state property.',
@@ -46,10 +48,10 @@ class DocumentLifecycleState {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'mutable': mutable,
-    'deletable': deletable,
-  };
+        'id': id,
+        'mutable': mutable,
+        'deletable': deletable,
+      };
 }
 
 /// One permitted state edge, guarded by a local permission key.
@@ -101,11 +103,11 @@ class DocumentLifecycleTransition {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'from': from,
-    'to': to,
-    'permission': permission,
-  };
+        'id': id,
+        'from': from,
+        'to': to,
+        'permission': permission,
+      };
 }
 
 /// Finite state-machine metadata for local records of one DocType.
@@ -119,8 +121,8 @@ class DocumentLifecycleDefinition {
     required this.initialState,
     required Iterable<DocumentLifecycleState> states,
     required Iterable<DocumentLifecycleTransition> transitions,
-  }) : states = List.unmodifiable(states),
-       transitions = List.unmodifiable(transitions);
+  })  : states = List.unmodifiable(states),
+        transitions = List.unmodifiable(transitions);
 
   final String stateField;
   final String initialState;
@@ -169,9 +171,8 @@ class DocumentLifecycleDefinition {
     }
     final states = rawStates
         .map(
-          (item) => DocumentLifecycleState.fromJson(
-            requireMap(item, 'states[]'),
-          ),
+          (item) =>
+              DocumentLifecycleState.fromJson(requireMap(item, 'states[]')),
         )
         .toList(growable: false);
     final transitions = rawTransitions
@@ -220,8 +221,7 @@ class DocumentLifecycleDefinition {
     final stateIds = states.map((item) => item.id).toSet();
     final declaredValues = enumValues.toList();
     if (transitions.any(
-      (transition) =>
-          !transition.permission.startsWith(permissionPrefix),
+      (transition) => !transition.permission.startsWith(permissionPrefix),
     )) {
       throw const ContractError(
         'INVALID_DOCUMENT_LIFECYCLE',
@@ -239,17 +239,16 @@ class DocumentLifecycleDefinition {
       throw const ContractError(
         'INVALID_DOCUMENT_LIFECYCLE',
         'The lifecycle state field must be a required, read-only enum with '
-        'the declared initial state as its default.',
+            'the declared initial state as its default.',
       );
     }
   }
 
   Map<String, dynamic> toJson() => {
-    'stateField': stateField,
-    'initialState': initialState,
-    'states': states.map((item) => item.toJson()).toList(growable: false),
-    'transitions': transitions
-        .map((item) => item.toJson())
-        .toList(growable: false),
-  };
+        'stateField': stateField,
+        'initialState': initialState,
+        'states': states.map((item) => item.toJson()).toList(growable: false),
+        'transitions':
+            transitions.map((item) => item.toJson()).toList(growable: false),
+      };
 }

@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_native_client/src/local_data/local_store_contracts.dart';
 import 'package:ventio_native_client/src/notifications/stage081_local_notification_models.dart';
@@ -35,65 +34,80 @@ void main() {
 
   tearDown(() => database.close());
 
-  test('deduplicates events and rechecks target access before inbox display', () async {
-    final target = _target();
-    final first = await repository.trigger(
-      workspaceId: 'workspace-1',
-      recipientUserId: 'user-1',
-      producerEventId: 'event-42',
-      producerKind: 'task.history',
-      deduplicationKey: 'event-42',
-      kind: 'task.updated',
-      target: target,
-    );
-    final retry = await repository.trigger(
-      workspaceId: 'workspace-1',
-      recipientUserId: 'user-1',
-      producerEventId: 'event-42',
-      producerKind: 'task.history',
-      deduplicationKey: 'event-42',
-      kind: 'task.updated',
-      target: target,
-    );
-
-    expect(retry.notificationId, first.notificationId);
-    await expectLater(
-      repository.trigger(
+  test(
+    'deduplicates events and rechecks target access before inbox display',
+    () async {
+      final target = _target();
+      final first = await repository.trigger(
         workspaceId: 'workspace-1',
         recipientUserId: 'user-1',
         producerEventId: 'event-42',
         producerKind: 'task.history',
         deduplicationKey: 'event-42',
-        kind: 'task.assigned',
+        kind: 'task.updated',
         target: target,
-      ),
-      throwsA(isA<Stage081NotificationConflictException>()),
-    );
-    expect((await repository.inbox('workspace-1', 'user-1')).single.title, 'Task activity');
-    expect(await repository.inbox('workspace-1', 'user-2'), isEmpty);
-    final navigationTarget = await repository.authorizedNavigationTarget(
+      );
+      final retry = await repository.trigger(
+        workspaceId: 'workspace-1',
+        recipientUserId: 'user-1',
+        producerEventId: 'event-42',
+        producerKind: 'task.history',
+        deduplicationKey: 'event-42',
+        kind: 'task.updated',
+        target: target,
+      );
+
+      expect(retry.notificationId, first.notificationId);
+      await expectLater(
+        repository.trigger(
+          workspaceId: 'workspace-1',
+          recipientUserId: 'user-1',
+          producerEventId: 'event-42',
+          producerKind: 'task.history',
+          deduplicationKey: 'event-42',
+          kind: 'task.assigned',
+          target: target,
+        ),
+        throwsA(isA<Stage081NotificationConflictException>()),
+      );
+      expect(
+        (await repository.inbox('workspace-1', 'user-1')).single.title,
+        'Task activity',
+      );
+      expect(await repository.inbox('workspace-1', 'user-2'), isEmpty);
+      final navigationTarget = await repository.authorizedNavigationTarget(
         workspaceId: 'workspace-1',
         recipientUserId: 'user-1',
         notificationId: first.notificationId,
       );
-    expect(navigationTarget?.databaseKey, target.databaseKey);
+      expect(navigationTarget?.databaseKey, target.databaseKey);
 
-    authorization.allowedTarget = false;
-    expect(await repository.inbox('workspace-1', 'user-1'), isEmpty);
-    expect(await repository.markRead('workspace-1', 'user-1', first.notificationId), isFalse);
-    expect(
-      await repository.authorizedNavigationTarget(
-        workspaceId: 'workspace-1',
-        recipientUserId: 'user-1',
-        notificationId: first.notificationId,
-      ),
-      isNull,
-    );
-  });
+      authorization.allowedTarget = false;
+      expect(await repository.inbox('workspace-1', 'user-1'), isEmpty);
+      expect(
+        await repository.markRead(
+          'workspace-1',
+          'user-1',
+          first.notificationId,
+        ),
+        isFalse,
+      );
+      expect(
+        await repository.authorizedNavigationTarget(
+          workspaceId: 'workspace-1',
+          recipientUserId: 'user-1',
+          notificationId: first.notificationId,
+        ),
+        isNull,
+      );
+    },
+  );
 
-  test('explicit mentions bind event identity and do not switch to recipient session', () async {
-    final notification = await transactions.runRetryingWrite((transaction) =>
-        repository.triggerExplicitMentionWithin(
+  test(
+    'explicit mentions bind event identity and do not switch to recipient session',
+    () async {
+      final notification = await transactions.runRetryingWrite(
+        (transaction) => repository.triggerExplicitMentionWithin(
           transaction,
           workspaceId: 'workspace-1',
           producerUserId: 'user-1',
@@ -103,38 +117,45 @@ void main() {
           contentKind: 'comment',
           visibilityScopeId: null,
           target: _target(),
-        ));
-    expect(authorization.currentUserId, 'user-1');
-    expect(notification.recipientUserId, 'user-2');
-    expect(notification.title, 'Record mention');
-    expect(notification.message, 'Someone mentioned you in a record you can access.');
-    expect(notification.kind, 'record.mention');
+        ),
+      );
+      expect(authorization.currentUserId, 'user-1');
+      expect(notification.recipientUserId, 'user-2');
+      expect(notification.title, 'Record mention');
+      expect(
+        notification.message,
+        'Someone mentioned you in a record you can access.',
+      );
+      expect(notification.kind, 'record.mention');
 
-    authorization.currentUserId = 'user-2';
-    expect(await repository.inbox('workspace-1', 'user-2'), hasLength(1));
-    authorization.liveMentionEvent = false;
-    expect(await repository.inbox('workspace-1', 'user-2'), isEmpty);
-    expect(
-      await repository.authorizedNavigationTarget(
-        workspaceId: 'workspace-1',
-        recipientUserId: 'user-2',
-        notificationId: notification.notificationId,
-      ),
-      isNull,
-    );
-    expect(
-      await repository.markRead(
-        'workspace-1',
-        'user-2',
-        notification.notificationId,
-      ),
-      isFalse,
-    );
-  });
+      authorization.currentUserId = 'user-2';
+      expect(await repository.inbox('workspace-1', 'user-2'), hasLength(1));
+      authorization.liveMentionEvent = false;
+      expect(await repository.inbox('workspace-1', 'user-2'), isEmpty);
+      expect(
+        await repository.authorizedNavigationTarget(
+          workspaceId: 'workspace-1',
+          recipientUserId: 'user-2',
+          notificationId: notification.notificationId,
+        ),
+        isNull,
+      );
+      expect(
+        await repository.markRead(
+          'workspace-1',
+          'user-2',
+          notification.notificationId,
+        ),
+        isFalse,
+      );
+    },
+  );
 
-  test('deleted internal-note mention is suppressed from inbox and actions', () async {
-    final notification = await transactions.runRetryingWrite((transaction) =>
-        repository.triggerExplicitMentionWithin(
+  test(
+    'deleted internal-note mention is suppressed from inbox and actions',
+    () async {
+      final notification = await transactions.runRetryingWrite(
+        (transaction) => repository.triggerExplicitMentionWithin(
           transaction,
           workspaceId: 'workspace-1',
           producerUserId: 'user-1',
@@ -144,104 +165,136 @@ void main() {
           contentKind: 'internal_note',
           visibilityScopeId: 'internal',
           target: _target(),
-        ));
-    authorization.currentUserId = 'user-2';
-    expect(await repository.inbox('workspace-1', 'user-2'), hasLength(1));
+        ),
+      );
+      authorization.currentUserId = 'user-2';
+      expect(await repository.inbox('workspace-1', 'user-2'), hasLength(1));
 
-    // Models a live source resolver rejecting the old event after the note
-    // has been soft-deleted or its recipient audience has been revoked.
-    authorization.liveMentionEvent = false;
-    expect(await repository.inbox('workspace-1', 'user-2'), isEmpty);
-    expect(
-      await repository.authorizedNavigationTarget(
-        workspaceId: 'workspace-1',
-        recipientUserId: 'user-2',
-        notificationId: notification.notificationId,
-      ),
-      isNull,
-    );
-    expect(
-      await repository.markRead(
-        'workspace-1',
-        'user-2',
-        notification.notificationId,
-      ),
-      isFalse,
-    );
-  });
+      // Models a live source resolver rejecting the old event after the note
+      // has been soft-deleted or its recipient audience has been revoked.
+      authorization.liveMentionEvent = false;
+      expect(await repository.inbox('workspace-1', 'user-2'), isEmpty);
+      expect(
+        await repository.authorizedNavigationTarget(
+          workspaceId: 'workspace-1',
+          recipientUserId: 'user-2',
+          notificationId: notification.notificationId,
+        ),
+        isNull,
+      );
+      expect(
+        await repository.markRead(
+          'workspace-1',
+          'user-2',
+          notification.notificationId,
+        ),
+        isFalse,
+      );
+    },
+  );
 
-  test('session replacement during target reauthorization discards navigation', () async {
-    final notification = await repository.trigger(
-      workspaceId: 'workspace-1',
-      recipientUserId: 'user-1',
-      producerEventId: 'switch-event',
-      deduplicationKey: 'switch-event',
-      producerKind: 'task.history',
-      kind: 'task.updated',
-      target: _target(),
-    );
-    authorization.replaceSessionDuringTargetCheck = true;
-    expect(
-      await repository.authorizedNavigationTarget(
+  test(
+    'session replacement during target reauthorization discards navigation',
+    () async {
+      final notification = await repository.trigger(
         workspaceId: 'workspace-1',
         recipientUserId: 'user-1',
-        notificationId: notification.notificationId,
-      ),
-      isNull,
-    );
-    authorization.replaceSessionDuringTargetCheck = true;
-    expect(
-      await repository.markRead(
-        'workspace-1',
-        'user-1',
-        notification.notificationId,
-      ),
-      isFalse,
-    );
-    expect((await repository.inbox('workspace-1', 'user-1')).single.isRead, isFalse);
-  });
+        producerEventId: 'switch-event',
+        deduplicationKey: 'switch-event',
+        producerKind: 'task.history',
+        kind: 'task.updated',
+        target: _target(),
+      );
+      authorization.replaceSessionDuringTargetCheck = true;
+      expect(
+        await repository.authorizedNavigationTarget(
+          workspaceId: 'workspace-1',
+          recipientUserId: 'user-1',
+          notificationId: notification.notificationId,
+        ),
+        isNull,
+      );
+      authorization.replaceSessionDuringTargetCheck = true;
+      expect(
+        await repository.markRead(
+          'workspace-1',
+          'user-1',
+          notification.notificationId,
+        ),
+        isFalse,
+      );
+      expect(
+        (await repository.inbox('workspace-1', 'user-1')).single.isRead,
+        isFalse,
+      );
+    },
+  );
 
-  test('deduplication is isolated by workspace and producer denial is separate', () async {
-    final workspaceOne = await repository.trigger(
-      workspaceId: 'workspace-1',
-      recipientUserId: 'user-1',
-      producerEventId: 'same-event',
-      producerKind: 'task.history',
-      deduplicationKey: 'same-event',
-      kind: 'task.updated',
-    );
+  test(
+    'deduplication is isolated by workspace and producer denial is separate',
+    () async {
+      final workspaceOne = await repository.trigger(
+        workspaceId: 'workspace-1',
+        recipientUserId: 'user-1',
+        producerEventId: 'same-event',
+        producerKind: 'task.history',
+        deduplicationKey: 'same-event',
+        kind: 'task.updated',
+      );
 
-    authorization.currentWorkspaceId = 'workspace-2';
-    authorization.currentUserId = 'user-2';
-    final workspaceTwo = await repository.trigger(
-      workspaceId: 'workspace-2',
-      recipientUserId: 'user-2',
-      producerEventId: 'same-event',
-      producerKind: 'task.history',
-      deduplicationKey: 'same-event',
-      kind: 'task.updated',
-    );
-    expect(workspaceTwo.notificationId, isNot(workspaceOne.notificationId));
-    expect((await repository.inbox('workspace-2', 'user-2')).single.title, 'Task activity');
-
-    authorization.allowedProducer = false;
-    await expectLater(
-      repository.trigger(
+      authorization.currentWorkspaceId = 'workspace-2';
+      authorization.currentUserId = 'user-2';
+      final workspaceTwo = await repository.trigger(
         workspaceId: 'workspace-2',
         recipientUserId: 'user-2',
-        producerEventId: 'untrusted-event',
+        producerEventId: 'same-event',
         producerKind: 'task.history',
-        deduplicationKey: 'untrusted-event',
+        deduplicationKey: 'same-event',
         kind: 'task.updated',
-      ),
-      throwsA(isA<Stage081NotificationAccessDeniedException>()),
-    );
-  });
+      );
+      expect(workspaceTwo.notificationId, isNot(workspaceOne.notificationId));
+      expect(
+        (await repository.inbox('workspace-2', 'user-2')).single.title,
+        'Task activity',
+      );
 
-  test('scheduled job notification rolls back with its effect transaction', () async {
-    await expectLater(
-      database.transaction((transaction) async {
-        await repository.triggerWithin(
+      authorization.allowedProducer = false;
+      await expectLater(
+        repository.trigger(
+          workspaceId: 'workspace-2',
+          recipientUserId: 'user-2',
+          producerEventId: 'untrusted-event',
+          producerKind: 'task.history',
+          deduplicationKey: 'untrusted-event',
+          kind: 'task.updated',
+        ),
+        throwsA(isA<Stage081NotificationAccessDeniedException>()),
+      );
+    },
+  );
+
+  test(
+    'scheduled job notification rolls back with its effect transaction',
+    () async {
+      await expectLater(
+        database.transaction((transaction) async {
+          await repository.triggerWithin(
+            transaction,
+            workspaceId: 'workspace-1',
+            recipientUserId: 'user-1',
+            producerEventId: 'schedule-one:2026-01-01T12:01:00.000Z',
+            deduplicationKey: 'schedule-one:2026-01-01T12:01:00.000Z',
+            producerKind: 'scheduled.job',
+            kind: 'scheduled.alert',
+          );
+          throw StateError('simulate the job acknowledgement failing');
+        }),
+        throwsStateError,
+      );
+      expect(await repository.inbox('workspace-1', 'user-1'), isEmpty);
+
+      final notification = await database.transaction(
+        (transaction) => repository.triggerWithin(
           transaction,
           workspaceId: 'workspace-1',
           recipientUserId: 'user-1',
@@ -249,128 +302,131 @@ void main() {
           deduplicationKey: 'schedule-one:2026-01-01T12:01:00.000Z',
           producerKind: 'scheduled.job',
           kind: 'scheduled.alert',
-        );
-        throw StateError('simulate the job acknowledgement failing');
-      }),
-      throwsStateError,
-    );
-    expect(await repository.inbox('workspace-1', 'user-1'), isEmpty);
-
-    final notification = await database.transaction(
-      (transaction) => repository.triggerWithin(
-        transaction,
-        workspaceId: 'workspace-1',
-        recipientUserId: 'user-1',
-        producerEventId: 'schedule-one:2026-01-01T12:01:00.000Z',
-        deduplicationKey: 'schedule-one:2026-01-01T12:01:00.000Z',
-        producerKind: 'scheduled.job',
-        kind: 'scheduled.alert',
-      ),
-    );
-    expect(notification.title, 'Scheduled reminder');
-    expect(
-      (await repository.inbox('workspace-1', 'user-1')).single.notificationId,
-      notification.notificationId,
-    );
-    expect(
-      await repository.authorizedNavigationTarget(
-        workspaceId: 'workspace-1',
-        recipientUserId: 'user-1',
-        notificationId: notification.notificationId,
-      ),
-      isNull,
-    );
-  });
-
-  test('rejects an occurrence that the trusted source resolver does not know', () async {
-    authorization.trustedProducerEventId = 'schedule-one:2026-01-01T12:01:00.000Z';
-    await expectLater(
-      repository.trigger(
-        workspaceId: 'workspace-1',
-        recipientUserId: 'user-1',
-        producerEventId: 'forged-occurrence',
-        deduplicationKey: 'forged-occurrence',
-        producerKind: 'scheduled.job',
-        kind: 'scheduled.alert',
-      ),
-      throwsA(isA<Stage081NotificationAccessDeniedException>()),
-    );
-    expect(await repository.inbox('workspace-1', 'user-1'), isEmpty);
-  });
-
-  test('inbox state survives closing and reopening the durable store', () async {
-    final directory = await Directory.systemTemp.createTemp('stage081-restart-');
-    final path = '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
-    var durableDatabase = await databaseFactoryFfiNoIsolate.openDatabase(path);
-    await _createUserFixture(durableDatabase);
-    await Stage081LocalNotificationRepository.createSchema(durableDatabase);
-    final durableAuthorization = _TestAuthorization();
-    var durableTransactions = _TestTransactions(durableDatabase);
-    var durableRepository = Stage081LocalNotificationRepository(
-      transactions: durableTransactions,
-      authorization: durableAuthorization,
-    );
-    try {
-      await durableRepository.trigger(
-        workspaceId: 'workspace-1',
-        recipientUserId: 'user-1',
-        producerEventId: 'restart-event',
-        deduplicationKey: 'restart-event',
-        producerKind: 'task.history',
-        kind: 'task.updated',
+        ),
       );
-      await durableTransactions.close();
+      expect(notification.title, 'Scheduled reminder');
+      expect(
+        (await repository.inbox('workspace-1', 'user-1')).single.notificationId,
+        notification.notificationId,
+      );
+      expect(
+        await repository.authorizedNavigationTarget(
+          workspaceId: 'workspace-1',
+          recipientUserId: 'user-1',
+          notificationId: notification.notificationId,
+        ),
+        isNull,
+      );
+    },
+  );
 
-      durableDatabase = await databaseFactoryFfiNoIsolate.openDatabase(path);
+  test(
+    'rejects an occurrence that the trusted source resolver does not know',
+    () async {
+      authorization.trustedProducerEventId =
+          'schedule-one:2026-01-01T12:01:00.000Z';
+      await expectLater(
+        repository.trigger(
+          workspaceId: 'workspace-1',
+          recipientUserId: 'user-1',
+          producerEventId: 'forged-occurrence',
+          deduplicationKey: 'forged-occurrence',
+          producerKind: 'scheduled.job',
+          kind: 'scheduled.alert',
+        ),
+        throwsA(isA<Stage081NotificationAccessDeniedException>()),
+      );
+      expect(await repository.inbox('workspace-1', 'user-1'), isEmpty);
+    },
+  );
+
+  test(
+    'inbox state survives closing and reopening the durable store',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'stage081-restart-',
+      );
+      final path =
+          '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
+      var durableDatabase = await databaseFactoryFfiNoIsolate.openDatabase(
+        path,
+      );
+      await _createUserFixture(durableDatabase);
       await Stage081LocalNotificationRepository.createSchema(durableDatabase);
-      durableTransactions = _TestTransactions(durableDatabase);
-      durableRepository = Stage081LocalNotificationRepository(
+      final durableAuthorization = _TestAuthorization();
+      var durableTransactions = _TestTransactions(durableDatabase);
+      var durableRepository = Stage081LocalNotificationRepository(
         transactions: durableTransactions,
         authorization: durableAuthorization,
       );
-      expect(await durableRepository.inbox('workspace-1', 'user-1'), hasLength(1));
-    } finally {
-      await durableTransactions.close();
-      await directory.delete(recursive: true);
-    }
-  });
+      try {
+        await durableRepository.trigger(
+          workspaceId: 'workspace-1',
+          recipientUserId: 'user-1',
+          producerEventId: 'restart-event',
+          deduplicationKey: 'restart-event',
+          producerKind: 'task.history',
+          kind: 'task.updated',
+        );
+        await durableTransactions.close();
 
-  test('rejects unsupported presentation and unauthorized recipients', () async {
-    await expectLater(
-      repository.trigger(
-        workspaceId: 'workspace-1',
-        recipientUserId: 'user-1',
-        producerEventId: 'bad',
-        producerKind: 'task.history',
-        deduplicationKey: 'bad',
-        kind: 'unknown.kind',
-      ),
-      throwsArgumentError,
-    );
-    await expectLater(
-      repository.trigger(
-        workspaceId: 'workspace-1',
-        recipientUserId: 'user-1',
-        producerEventId: 'wrong-source-kind',
-        deduplicationKey: 'wrong-source-kind',
-        producerKind: 'task.history',
-        kind: 'scheduled.alert',
-      ),
-      throwsArgumentError,
-    );
-    authorization.allowedRecipient = false;
-    await expectLater(
-      repository.trigger(
-        workspaceId: 'workspace-1',
-        recipientUserId: 'user-1',
-        producerEventId: 'unauthorized',
-        producerKind: 'task.history',
-        deduplicationKey: 'unauthorized',
-        kind: 'task.updated',
-      ),
-      throwsA(isA<Stage081NotificationAccessDeniedException>()),
-    );
-  });
+        durableDatabase = await databaseFactoryFfiNoIsolate.openDatabase(path);
+        await Stage081LocalNotificationRepository.createSchema(durableDatabase);
+        durableTransactions = _TestTransactions(durableDatabase);
+        durableRepository = Stage081LocalNotificationRepository(
+          transactions: durableTransactions,
+          authorization: durableAuthorization,
+        );
+        expect(
+          await durableRepository.inbox('workspace-1', 'user-1'),
+          hasLength(1),
+        );
+      } finally {
+        await durableTransactions.close();
+        await directory.delete(recursive: true);
+      }
+    },
+  );
+
+  test(
+    'rejects unsupported presentation and unauthorized recipients',
+    () async {
+      await expectLater(
+        repository.trigger(
+          workspaceId: 'workspace-1',
+          recipientUserId: 'user-1',
+          producerEventId: 'bad',
+          producerKind: 'task.history',
+          deduplicationKey: 'bad',
+          kind: 'unknown.kind',
+        ),
+        throwsArgumentError,
+      );
+      await expectLater(
+        repository.trigger(
+          workspaceId: 'workspace-1',
+          recipientUserId: 'user-1',
+          producerEventId: 'wrong-source-kind',
+          deduplicationKey: 'wrong-source-kind',
+          producerKind: 'task.history',
+          kind: 'scheduled.alert',
+        ),
+        throwsArgumentError,
+      );
+      authorization.allowedRecipient = false;
+      await expectLater(
+        repository.trigger(
+          workspaceId: 'workspace-1',
+          recipientUserId: 'user-1',
+          producerEventId: 'unauthorized',
+          producerKind: 'task.history',
+          deduplicationKey: 'unauthorized',
+          kind: 'task.updated',
+        ),
+        throwsA(isA<Stage081NotificationAccessDeniedException>()),
+      );
+    },
+  );
 }
 
 Stage081NotificationTarget _target() => const Stage081NotificationTarget(
@@ -401,8 +457,10 @@ Future<void> _createUserFixture(Database database) async {
   });
 }
 
-class _TestAuthorization implements Stage081NotificationAuthorizationPort,
-    Stage081ExplicitMentionAuthorizationPort {
+class _TestAuthorization
+    implements
+        Stage081NotificationAuthorizationPort,
+        Stage081ExplicitMentionAuthorizationPort {
   bool allowedRecipient = true;
   bool allowedTarget = true;
   bool allowedProducer = true;
@@ -417,7 +475,11 @@ class _TestAuthorization implements Stage081NotificationAuthorizationPort,
   Object? captureSessionToken() => currentSession;
 
   @override
-  bool isSessionCurrent(Object sessionToken, String workspaceId, String userId) =>
+  bool isSessionCurrent(
+    Object sessionToken,
+    String workspaceId,
+    String userId,
+  ) =>
       identical(sessionToken, currentSession) &&
       workspaceId == currentWorkspaceId &&
       userId == currentUserId;
@@ -428,7 +490,8 @@ class _TestAuthorization implements Stage081NotificationAuthorizationPort,
     String recipientUserId,
     Stage081NotificationTarget target,
   ) async {
-    final allowed = allowedTarget &&
+    final allowed =
+        allowedTarget &&
         target.workspaceId == currentWorkspaceId &&
         recipientUserId == currentUserId;
     if (replaceSessionDuringTargetCheck) {
@@ -442,9 +505,9 @@ class _TestAuthorization implements Stage081NotificationAuthorizationPort,
   Future<bool> mayReceive(
     DatabaseExecutor executor,
     String workspaceId,
-    String recipientUserId,
-    {required Object sessionToken}
-  ) async =>
+    String recipientUserId, {
+    required Object sessionToken,
+  }) async =>
       allowedRecipient &&
       isSessionCurrent(sessionToken, workspaceId, recipientUserId);
 
@@ -458,15 +521,18 @@ class _TestAuthorization implements Stage081NotificationAuthorizationPort,
     required String recipientUserId,
     required Stage081NotificationTarget? target,
   }) async =>
-      allowedProducer && workspaceId == currentWorkspaceId &&
+      allowedProducer &&
+      workspaceId == currentWorkspaceId &&
       producerEventId.isNotEmpty &&
       (trustedProducerEventId == null ||
           trustedProducerEventId == producerEventId) &&
-      const {'task.history', 'scheduled.job'}
-          .contains(producerKind) &&
+      const {'task.history', 'scheduled.job'}.contains(producerKind) &&
       (producerKind == 'task.history'
-          ? const {'task.created', 'task.assigned', 'task.updated'}
-              .contains(notificationKind)
+          ? const {
+              'task.created',
+              'task.assigned',
+              'task.updated',
+            }.contains(notificationKind)
           : notificationKind == 'scheduled.alert') &&
       recipientUserId == currentUserId;
 
@@ -478,7 +544,8 @@ class _TestAuthorization implements Stage081NotificationAuthorizationPort,
     required String? visibilityScopeId,
     required Stage081NotificationTarget target,
   }) async =>
-      allowedRecipient && workspaceId == target.workspaceId &&
+      allowedRecipient &&
+      workspaceId == target.workspaceId &&
       (recipientUserId == 'user-1' || recipientUserId == 'user-2') &&
       target.databaseKey.isNotEmpty &&
       (visibilityScopeId == null || visibilityScopeId == 'internal');
@@ -508,8 +575,10 @@ class _TestAuthorization implements Stage081NotificationAuthorizationPort,
     required String? visibilityScopeId,
     required Stage081NotificationTarget target,
   }) async =>
-      allowedProducer && workspaceId == currentWorkspaceId &&
-      producerUserId == currentUserId && sourceEventId.isNotEmpty &&
+      allowedProducer &&
+      workspaceId == currentWorkspaceId &&
+      producerUserId == currentUserId &&
+      sourceEventId.isNotEmpty &&
       sourceContentId.isNotEmpty &&
       const {'comment', 'internal_note'}.contains(contentKind) &&
       target.workspaceId == workspaceId &&
@@ -529,20 +598,23 @@ class _TestTransactions implements LocalStoreTransactionBoundary {
   @override
   Future<T> withDatabaseExecutor<T>(
     Future<T> Function(DatabaseExecutor executor) action,
-  ) =>
-      action(database);
+  ) => action(database);
 
   @override
-  Future<T> runRetryingWrite<T>(Future<T> Function(Transaction transaction) action) =>
-      database.transaction(action);
+  Future<T> runRetryingWrite<T>(
+    Future<T> Function(Transaction transaction) action,
+  ) => database.transaction(action);
 
   @override
-  Future<T> runReadTransaction<T>(Future<T> Function(Transaction transaction) action) =>
-      database.transaction(action);
+  Future<T> runReadTransaction<T>(
+    Future<T> Function(Transaction transaction) action,
+  ) => database.transaction(action);
 
   @override
-  Future<T> withWriteQueue<T>(String databaseKey, Future<T> Function() action) =>
-      action();
+  Future<T> withWriteQueue<T>(
+    String databaseKey,
+    Future<T> Function() action,
+  ) => action();
 
   @override
   String get databasePath => inMemoryDatabasePath;

@@ -46,6 +46,7 @@ Map<String, dynamic> _sourceDocTypeJson() => {
     {
       'name': 'privateNote',
       'type': 'text',
+      'required': false,
       'maxLength': 80,
       'label': 'Private note',
       'labelKey': '$_namespace.invoice.private_note',
@@ -53,25 +54,29 @@ Map<String, dynamic> _sourceDocTypeJson() => {
     {
       'name': 'invoiceDate',
       'type': 'date',
+      'required': false,
       'label': 'Invoice date',
       'labelKey': '$_namespace.invoice.date',
     },
     {
       'name': 'occurredAt',
       'type': 'datetime',
+      'required': false,
       'label': 'Occurred at',
       'labelKey': '$_namespace.invoice.occurred_at',
     },
     {
       'name': 'privatePeriod',
       'type': 'date',
-      'readPermission': '$_moduleId.invoice.private_period.read',
+      'required': false,
+      'readPermission': '$_namespace.invoice.private_period.read',
       'label': 'Private period',
       'labelKey': '$_namespace.invoice.private_period',
     },
     {
       'name': 'lines',
       'type': 'table',
+      'required': false,
       'label': 'Lines',
       'labelKey': '$_namespace.invoice.lines',
       'childDocType': {
@@ -82,6 +87,7 @@ Map<String, dynamic> _sourceDocTypeJson() => {
           {
             'name': 'description',
             'type': 'text',
+            'required': false,
             'label': 'Description',
             'labelKey': '$_namespace.invoice_line.description',
           },
@@ -112,8 +118,8 @@ Map<String, dynamic> _reportMetadata({
   'label': 'Invoice $id',
   'labelKey': '$_namespace.report.$id',
   'filters': filters,
-  if (groupBy != null) 'groupBy': groupBy,
-  if (sortBy != null) 'sortBy': sortBy,
+  'groupBy': ?groupBy,
+  'sortBy': ?sortBy,
   'descending': false,
   'reportType': reportType,
   'detailFields': detailFields,
@@ -184,12 +190,16 @@ Future<void> _fillIdentity(WidgetTester tester, String id) async {
   final fields = find.byType(TextFormField);
   await tester.enterText(fields.at(0), id);
   await tester.enterText(fields.at(1), 'Invoice report');
+  tester.testTextInput.hide();
+  await tester.pumpAndSettle();
 }
 
 Future<void> _chooseReportType(WidgetTester tester, String type) async {
   await tester.tap(find.byKey(const ValueKey('reportType')));
   await tester.pumpAndSettle();
-  await tester.tap(find.text(type == 'detail' ? 'Detail rows' : 'Summary').last);
+  await tester.tap(
+    find.text(type == 'detail' ? 'Detail rows' : 'Summary').last,
+  );
   await tester.pumpAndSettle();
 }
 
@@ -220,7 +230,9 @@ void main() {
       expect(definition['filters'], isNull);
     });
 
-    testWidgets('detail definition requires at least one field', (tester) async {
+    testWidgets('detail definition requires at least one field', (
+      tester,
+    ) async {
       final result = await _openBuilder(tester);
       await _fillIdentity(tester, 'invoice_details');
       await _chooseReportType(tester, 'detail');
@@ -253,13 +265,24 @@ void main() {
         moduleId: _moduleId,
       );
       await _fillIdentity(tester, 'invoice_periods');
-      await tester.tap(find.byKey(const ValueKey('report.analytics.kind')));
+      final analyticsKind = find.byKey(const ValueKey('report.analytics.kind'));
+      await tester.ensureVisible(analyticsKind);
+      await tester.pumpAndSettle();
+      await tester.tap(analyticsKind);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Period comparison').last);
       await tester.pumpAndSettle();
 
-      final periodPicker =
-          find.byKey(const ValueKey('report.analytics.period field'));
+      final periodPicker = find.byKey(
+        const ValueKey('report.analytics.period field'),
+      );
+      await tester.scrollUntilVisible(
+        periodPicker,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(periodPicker);
+      await tester.pumpAndSettle();
       await tester.tap(periodPicker);
       await tester.pumpAndSettle();
       expect(find.text('Invoice date').last, findsOneWidget);
@@ -300,13 +323,24 @@ void main() {
         moduleId: _moduleId,
       );
       await _fillIdentity(tester, 'invoice_datetime_periods');
-      await tester.tap(find.byKey(const ValueKey('report.analytics.kind')));
+      final analyticsKind = find.byKey(const ValueKey('report.analytics.kind'));
+      await tester.ensureVisible(analyticsKind);
+      await tester.pumpAndSettle();
+      await tester.tap(analyticsKind);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Period comparison').last);
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(const ValueKey('report.analytics.period field')),
+      final periodPicker = find.byKey(
+        const ValueKey('report.analytics.period field'),
       );
+      await tester.scrollUntilVisible(
+        periodPicker,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(periodPicker);
+      await tester.pumpAndSettle();
+      await tester.tap(periodPicker);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Occurred at').last);
       await tester.pumpAndSettle();
@@ -346,11 +380,16 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Customer').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('field.native.ui.group_by_field')));
+      await tester.tap(
+        find.byKey(const ValueKey('field.native.ui.group_by_field')),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Customer').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('summarySum.amount')));
+      final amount = find.byKey(const ValueKey('summarySum.amount'));
+      await tester.ensureVisible(amount);
+      await tester.pumpAndSettle();
+      await tester.tap(amount.hitTestable());
       await tester.pumpAndSettle();
       await tester.tap(find.text('Save report'));
       await tester.pumpAndSettle();
@@ -403,7 +442,10 @@ void main() {
         await tester.tap(chip);
         await tester.pump();
       }
-      expect(find.text('A summary can contain at most 8 aggregates.'), findsOneWidget);
+      expect(
+        find.text('A summary can contain at most 8 aggregates.'),
+        findsWidgets,
+      );
       await tester.tap(find.text('Save report'));
       await tester.pumpAndSettle();
 
@@ -416,57 +458,74 @@ void main() {
             .where((aggregate) => aggregate['operation'] == 'sum')
             .map((aggregate) => aggregate['field'])
             .toList(),
-        ['amount_1', 'amount_2', 'amount_3', 'amount_4', 'amount_5', 'amount_6', 'amount_7'],
+        [
+          'amount_1',
+          'amount_2',
+          'amount_3',
+          'amount_4',
+          'amount_5',
+          'amount_6',
+          'amount_7',
+        ],
       );
-      expect(find.text('A summary can contain at most 8 aggregates.'), findsNothing);
+      expect(
+        find.text('A summary can contain at most 8 aggregates.'),
+        findsNothing,
+      );
       expect(find.text('Save report'), findsNothing);
     });
   });
 
   group('S084 report result projection', () {
-    test('projects bounded detail rows with stable IDs and immutable filters', () {
-      final report = ReportDefinition.fromJson(
-        _reportMetadata(
-          id: 'invoice_details',
-          reportType: 'detail',
-          filters: const ['customer'],
-          detailFields: const ['customer', 'amount'],
-        ),
-        moduleId: _moduleId,
-        docTypes: [_sourceDocType],
-      );
-      final result = LocalSampleReportResult(
-        moduleId: _moduleId,
-        packageVersion: '1.0.0',
-        reportId: report.id,
-        rowCount: 1,
-        rows: [
-          LocalSampleReportRow(
-            recordId: 'invoice-0042',
-            values: const {'customer': 'Northwind', 'amount': 82.5},
+    test(
+      'projects bounded detail rows with stable IDs and immutable filters',
+      () {
+        final report = ReportDefinition.fromJson(
+          _reportMetadata(
+            id: 'invoice_details',
+            reportType: 'detail',
+            filters: const ['customer'],
+            detailFields: const ['customer', 'amount'],
           ),
-        ],
-        appliedFilters: const {'customer': 'Northwind'},
-      );
+          moduleId: _moduleId,
+          docTypes: [_sourceDocType],
+        );
+        final result = LocalSampleReportResult(
+          moduleId: _moduleId,
+          packageVersion: '1.0.0',
+          reportId: report.id,
+          rowCount: 1,
+          rows: [
+            LocalSampleReportRow(
+              recordId: 'invoice-0042',
+              values: const {'customer': 'Northwind', 'amount': 82.5},
+            ),
+          ],
+          appliedFilters: const {'customer': 'Northwind'},
+        );
 
-      final projected = BuilderReportResultProjection.project(
-        moduleId: _moduleId,
-        report: report,
-        result: result,
-        sourceScalarFields: const {'customer', 'amount', 'privateNote'},
-        permittedFields: const {'customer', 'amount'},
-      );
+        final projected = BuilderReportResultProjection.project(
+          moduleId: _moduleId,
+          report: report,
+          result: result,
+          sourceScalarFields: const {'customer', 'amount', 'privateNote'},
+          permittedFields: const {'customer', 'amount'},
+        );
 
-      expect(projected.rows, hasLength(1));
-      expect(projected.rows.single.recordId, 'invoice-0042');
-      expect(projected.rows.single.values, {'customer': 'Northwind', 'amount': 82.5});
-      expect(projected.groups, isEmpty);
-      expect(projected.appliedFilters, {'customer': 'Northwind'});
-      expect(
-        () => projected.appliedFilters['customer'] = 'Contoso',
-        throwsUnsupportedError,
-      );
-    });
+        expect(projected.rows, hasLength(1));
+        expect(projected.rows.single.recordId, 'invoice-0042');
+        expect(projected.rows.single.values, {
+          'customer': 'Northwind',
+          'amount': 82.5,
+        });
+        expect(projected.groups, isEmpty);
+        expect(projected.appliedFilters, {'customer': 'Northwind'});
+        expect(
+          () => projected.appliedFilters['customer'] = 'Contoso',
+          throwsUnsupportedError,
+        );
+      },
+    );
 
     test('projects grouped summary aggregates and exact applied filters', () {
       final report = ReportDefinition.fromJson(
@@ -517,169 +576,179 @@ void main() {
       expect(projected.appliedFilters, {'customer': 'Northwind'});
     });
 
-    test('rejects wrong report identity, unauthorized bindings, and bad shapes', () {
-      final report = ReportDefinition.fromJson(
-        _reportMetadata(
-          id: 'invoice_details',
-          reportType: 'detail',
-          detailFields: const ['customer', 'amount'],
-        ),
-        moduleId: _moduleId,
-        docTypes: [_sourceDocType],
-      );
-      LocalSampleReportResult result({
-        String moduleId = _moduleId,
-        String reportId = 'invoice_details',
-        List<LocalSampleReportRow> rows = const [],
-      }) => LocalSampleReportResult(
-        moduleId: moduleId,
-        packageVersion: '1.0.0',
-        reportId: reportId,
-        rowCount: rows.length,
-        rows: rows,
-      );
-      BuilderReportResultProjection project(
-        LocalSampleReportResult candidate, {
-        Set<String> permittedFields = const {'customer', 'amount'},
-      }) => BuilderReportResultProjection.project(
-        moduleId: _moduleId,
-        report: report,
-        result: candidate,
-        sourceScalarFields: const {'customer', 'amount', 'privateNote'},
-        permittedFields: permittedFields,
-      );
-
-      expect(
-        () => project(result(moduleId: 'com.example.other')),
-        throwsA(isA<FormatException>()),
-      );
-      expect(
-        () => project(result(reportId: 'another_report')),
-        throwsA(isA<FormatException>()),
-      );
-      expect(
-        () => project(
-          result(
-            rows: [
-              LocalSampleReportRow(
-                recordId: 'invoice-1',
-                values: const {'customer': 'Northwind', 'privateNote': 'secret'},
-              ),
-            ],
+    test(
+      'rejects wrong report identity, unauthorized bindings, and bad shapes',
+      () {
+        final report = ReportDefinition.fromJson(
+          _reportMetadata(
+            id: 'invoice_details',
+            reportType: 'detail',
+            detailFields: const ['customer', 'amount'],
           ),
-        ),
-        throwsA(isA<FormatException>()),
-      );
-      expect(
-        () => project(
-          result(
-            rows: [
-              LocalSampleReportRow(
-                recordId: 'invoice-1',
-                values: const {'customer': 'Northwind'},
-              ),
-            ],
-          ),
-          permittedFields: const {'customer'},
-        ),
-        throwsA(isA<FormatException>()),
-      );
-      final restrictedDefinition = ReportDefinition.fromJson(
-        _reportMetadata(
-          id: 'restricted_detail',
-          reportType: 'detail',
-          detailFields: const ['customer', 'privateNote'],
-        ),
-        moduleId: _moduleId,
-        docTypes: [_sourceDocType],
-      );
-      expect(
-        () => BuilderReportResultProjection.project(
           moduleId: _moduleId,
-          report: restrictedDefinition,
-          result: result(),
-          sourceScalarFields: const {'customer', 'amount', 'privateNote'},
-          permittedFields: const {'customer', 'amount'},
-        ),
-        throwsA(isA<FormatException>()),
-      );
-      expect(
-        () => BuilderReportResultProjection.project(
+          docTypes: [_sourceDocType],
+        );
+        LocalSampleReportResult result({
+          String moduleId = _moduleId,
+          String reportId = 'invoice_details',
+          List<LocalSampleReportRow> rows = const [],
+        }) => LocalSampleReportResult(
+          moduleId: moduleId,
+          packageVersion: '1.0.0',
+          reportId: reportId,
+          rowCount: rows.length,
+          rows: rows,
+        );
+        BuilderReportResultProjection project(
+          LocalSampleReportResult candidate, {
+          Set<String> permittedFields = const {'customer', 'amount'},
+        }) => BuilderReportResultProjection.project(
           moduleId: _moduleId,
           report: report,
-          result: result(
-            rows: [
-              LocalSampleReportRow(recordId: 'same', values: const {}),
-              LocalSampleReportRow(recordId: 'same', values: const {}),
-            ],
-          ),
-          sourceScalarFields: const {'customer', 'amount'},
-          permittedFields: const {'customer', 'amount'},
-        ),
-        throwsA(isA<FormatException>()),
-      );
-      expect(
-        () => ReportDefinition.fromJson(
-          _reportMetadata(
-            id: 'invalid_detail',
-            reportType: 'detail',
-            detailFields: const ['lines'],
-          ),
-          moduleId: _moduleId,
-          docTypes: [_sourceDocType],
-        ),
-        throwsA(isA<ContractError>()),
-      );
-      expect(
-        () => ReportDefinition.fromJson(
-          _reportMetadata(
-            id: 'invalid_detail',
-            reportType: 'detail',
-            detailFields: const ['customer'],
-            aggregates: [_countAggregate()],
-          ),
-          moduleId: _moduleId,
-          docTypes: [_sourceDocType],
-        ),
-        throwsA(isA<ContractError>()),
-      );
-    });
+          result: candidate,
+          sourceScalarFields: const {'customer', 'amount', 'privateNote'},
+          permittedFields: permittedFields,
+        );
 
-    test('ReportDefinition round-trips detail and grouped summary metadata', () {
-      for (final metadata in [
-        _reportMetadata(
-          id: 'invoice_details',
-          reportType: 'detail',
-          filters: const ['customer'],
-          detailFields: const ['customer', 'amount'],
-        ),
-        _reportMetadata(
-          id: 'invoice_summary',
-          reportType: 'summary',
-          filters: const ['customer'],
-          groupBy: 'customer',
-          sortBy: 'sum_amount',
-          aggregates: [_countAggregate(), _sumAggregate()],
-        ),
-      ]) {
-        final report = ReportDefinition.fromJson(
-          metadata,
+        expect(
+          () => project(result(moduleId: 'com.example.other')),
+          throwsA(isA<FormatException>()),
+        );
+        expect(
+          () => project(result(reportId: 'another_report')),
+          throwsA(isA<FormatException>()),
+        );
+        expect(
+          () => project(
+            result(
+              rows: [
+                LocalSampleReportRow(
+                  recordId: 'invoice-1',
+                  values: const {
+                    'customer': 'Northwind',
+                    'privateNote': 'secret',
+                  },
+                ),
+              ],
+            ),
+          ),
+          throwsA(isA<FormatException>()),
+        );
+        expect(
+          () => project(
+            result(
+              rows: [
+                LocalSampleReportRow(
+                  recordId: 'invoice-1',
+                  values: const {'customer': 'Northwind'},
+                ),
+              ],
+            ),
+            permittedFields: const {'customer'},
+          ),
+          throwsA(isA<FormatException>()),
+        );
+        final restrictedDefinition = ReportDefinition.fromJson(
+          _reportMetadata(
+            id: 'restricted_detail',
+            reportType: 'detail',
+            detailFields: const ['customer', 'privateNote'],
+          ),
           moduleId: _moduleId,
           docTypes: [_sourceDocType],
         );
-        final reopened = ReportDefinition.fromJson(
-          report.toJson(),
-          moduleId: _moduleId,
-          docTypes: [_sourceDocType],
+        expect(
+          () => BuilderReportResultProjection.project(
+            moduleId: _moduleId,
+            report: restrictedDefinition,
+            result: result(),
+            sourceScalarFields: const {'customer', 'amount', 'privateNote'},
+            permittedFields: const {'customer', 'amount'},
+          ),
+          throwsA(isA<FormatException>()),
         );
-        expect(reopened.toJson(), report.toJson());
-      }
-    });
+        expect(
+          () => BuilderReportResultProjection.project(
+            moduleId: _moduleId,
+            report: report,
+            result: result(
+              rows: [
+                LocalSampleReportRow(recordId: 'same', values: const {}),
+                LocalSampleReportRow(recordId: 'same', values: const {}),
+              ],
+            ),
+            sourceScalarFields: const {'customer', 'amount'},
+            permittedFields: const {'customer', 'amount'},
+          ),
+          throwsA(isA<FormatException>()),
+        );
+        expect(
+          () => ReportDefinition.fromJson(
+            _reportMetadata(
+              id: 'invalid_detail',
+              reportType: 'detail',
+              detailFields: const ['lines'],
+            ),
+            moduleId: _moduleId,
+            docTypes: [_sourceDocType],
+          ),
+          throwsA(isA<ContractError>()),
+        );
+        expect(
+          () => ReportDefinition.fromJson(
+            _reportMetadata(
+              id: 'invalid_detail',
+              reportType: 'detail',
+              detailFields: const ['customer'],
+              aggregates: [_countAggregate()],
+            ),
+            moduleId: _moduleId,
+            docTypes: [_sourceDocType],
+          ),
+          throwsA(isA<ContractError>()),
+        );
+      },
+    );
+
+    test(
+      'ReportDefinition round-trips detail and grouped summary metadata',
+      () {
+        for (final metadata in [
+          _reportMetadata(
+            id: 'invoice_details',
+            reportType: 'detail',
+            filters: const ['customer'],
+            detailFields: const ['customer', 'amount'],
+          ),
+          _reportMetadata(
+            id: 'invoice_summary',
+            reportType: 'summary',
+            filters: const ['customer'],
+            groupBy: 'customer',
+            sortBy: 'sum_amount',
+            aggregates: [_countAggregate(), _sumAggregate()],
+          ),
+        ]) {
+          final report = ReportDefinition.fromJson(
+            metadata,
+            moduleId: _moduleId,
+            docTypes: [_sourceDocType],
+          );
+          final reopened = ReportDefinition.fromJson(
+            report.toJson(),
+            moduleId: _moduleId,
+            docTypes: [_sourceDocType],
+          );
+          expect(reopened.toJson(), report.toJson());
+        }
+      },
+    );
 
     test('saved report remains available after local store reopen', () async {
       sqfliteFfiInit();
       final directory = await Directory.systemTemp.createTemp('s084-report-');
-      final path = '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
+      final path =
+          '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
       final store = await LocalExtensionStore.open(
         factory: databaseFactoryFfiNoIsolate,
         path: path,

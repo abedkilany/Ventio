@@ -248,8 +248,10 @@ void main() {
             ),
           );
 
-      await tester.pumpWidget(details(ownerRecord));
-      await tester.pumpAndSettle();
+      addTearDown(() async {
+        await tester.runAsync(() => tester.pumpWidget(const SizedBox.shrink()));
+      });
+      await tester.runAsync(() => tester.pumpWidget(details(ownerRecord)));
       await waitForProjection(
         tester,
         () => hasSelectableValue(tester, _sensitiveValue),
@@ -274,7 +276,7 @@ void main() {
         );
       }))!;
       expect(memberRecord.values, {'title': 'Visible title'});
-      await tester.pumpWidget(details(memberRecord));
+      await tester.runAsync(() => tester.pumpWidget(details(memberRecord)));
       await tester.pump();
       expect(
         tester
@@ -283,7 +285,6 @@ void main() {
         isNot(contains(_sensitiveValue)),
       );
       expect(find.text(_sensitiveValue), findsNothing);
-      await tester.pumpAndSettle();
 
       await waitForProjection(
         tester,
@@ -302,12 +303,13 @@ void main() {
 
       // A newly-created member page must not briefly display an owner snapshot
       // supplied as its route input while its current-session read is pending.
-      await tester.pumpWidget(
-        details(ownerRecord, pageKey: const ValueKey('fresh-member-details')),
+      await tester.runAsync(
+        () => tester.pumpWidget(
+          details(ownerRecord, pageKey: const ValueKey('fresh-member-details')),
+        ),
       );
       expect(find.text(_sensitiveValue), findsNothing);
       expect(find.byType(SelectableText), findsNothing);
-      await tester.pumpAndSettle();
       await waitForProjection(
         tester,
         () => hasSelectableValue(tester, 'Visible title'),

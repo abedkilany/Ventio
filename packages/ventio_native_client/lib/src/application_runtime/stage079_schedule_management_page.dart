@@ -32,7 +32,9 @@ class _Stage079ScheduleManagementPageState
   }
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<List<LocalScheduleSnapshot>>(
+  Widget build(
+    BuildContext context,
+  ) => FutureBuilder<List<LocalScheduleSnapshot>>(
     future: _schedules,
     builder: (context, snapshot) {
       if (snapshot.connectionState != ConnectionState.done) {

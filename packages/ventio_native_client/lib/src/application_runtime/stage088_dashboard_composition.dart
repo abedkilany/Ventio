@@ -36,31 +36,39 @@ class Stage088DashboardReportCard extends StatelessWidget {
       result.appliedFilters.keys.every(report.filterFields.contains) &&
       (report.reportType == 'detail'
           ? report.detailFields.isNotEmpty &&
-              report.detailFields.length <= ReportDefinition.maxDetailFields &&
-              report.aggregates.isEmpty &&
-              report.groupBy == null &&
-              _sourceFieldsValid &&
-              result.groups.isEmpty &&
-              result.rows.length == result.rowCount &&
-              result.rows.length <= 1000 &&
-              result.rows.every((row) =>
-                  row.recordId.isNotEmpty &&
-                  row.values.length == report.detailFields.length &&
-                  row.values.keys.toSet().containsAll(report.detailFields))
+                report.detailFields.length <=
+                    ReportDefinition.maxDetailFields &&
+                report.aggregates.isEmpty &&
+                report.groupBy == null &&
+                _sourceFieldsValid &&
+                result.groups.isEmpty &&
+                result.rows.length == result.rowCount &&
+                result.rows.length <= 1000 &&
+                result.rows.every(
+                  (row) =>
+                      row.recordId.isNotEmpty &&
+                      row.values.length == report.detailFields.length &&
+                      row.values.keys.toSet().containsAll(report.detailFields),
+                )
           : report.reportType == 'summary' &&
-              report.aggregates.isNotEmpty &&
-              report.aggregates.length <= ReportDefinition.maxAggregates &&
-              report.aggregates.map((aggregate) => aggregate.id).toSet().length ==
-                  report.aggregates.length &&
-              result.rows.isEmpty &&
-              result.groups.length <= 1000 &&
-              (result.rowCount != 0 || result.groups.isEmpty) &&
-              result.groups.every((group) =>
-                  group.aggregates.length == report.aggregates.length &&
-                  group.aggregates.keys.toSet().containsAll(
+                report.aggregates.isNotEmpty &&
+                report.aggregates.length <= ReportDefinition.maxAggregates &&
+                report.aggregates
+                        .map((aggregate) => aggregate.id)
+                        .toSet()
+                        .length ==
+                    report.aggregates.length &&
+                result.rows.isEmpty &&
+                result.groups.length <= 1000 &&
+                (result.rowCount != 0 || result.groups.isEmpty) &&
+                result.groups.every(
+                  (group) =>
+                      group.aggregates.length == report.aggregates.length &&
+                      group.aggregates.keys.toSet().containsAll(
                         report.aggregates.map((aggregate) => aggregate.id),
-                      )) &&
-              (report.groupBy != null || result.groups.length <= 1));
+                      ),
+                ) &&
+                (report.groupBy != null || result.groups.length <= 1));
 
   bool get _sourceFieldsValid {
     final sourceTypes = resolvedPackage.docTypes
@@ -97,42 +105,52 @@ class Stage088DashboardReportCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: SingleChildScrollView(
           child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(report.label, style: Theme.of(context).textTheme.titleMedium),
-            Text('${result.rowCount} rows'),
-            const SizedBox(height: 8),
-            if (result.groups.isEmpty && result.rows.isEmpty)
-              const Text('No report data is available.'),
-            if (result.groups.isNotEmpty)
-              for (final group in result.groups.take(20))
-                ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(_display(group.key)),
-                  subtitle: Text(
-                    report.aggregates
-                        .map((aggregate) =>
-                            '${aggregate.label}: ${_display(group.aggregates[aggregate.id])}')
-                        .join(' · '),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                report.label,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              Text('${result.rowCount} rows'),
+              const SizedBox(height: 8),
+              if (result.groups.isEmpty && result.rows.isEmpty)
+                const Text('No report data is available.'),
+              if (result.groups.isNotEmpty)
+                for (final group in result.groups.take(20))
+                  ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(_display(group.key)),
+                    subtitle: Text(
+                      report.aggregates
+                          .map(
+                            (aggregate) =>
+                                '${aggregate.label}: ${_display(group.aggregates[aggregate.id])}',
+                          )
+                          .join(' · '),
+                    ),
                   ),
-                ),
-            if (report.reportType == 'detail' && sourceType.length == 1)
-              for (final row in result.rows.take(20))
-                ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    '${report.detailFields.first}: ${_detailValue(context, sourceType.single, row, report.detailFields.first)}',
+              if (report.reportType == 'detail' && sourceType.length == 1)
+                for (final row in result.rows.take(20))
+                  ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      '${report.detailFields.first}: ${_detailValue(context, sourceType.single, row, report.detailFields.first)}',
+                    ),
+                    subtitle: Text(
+                      report.detailFields
+                          .skip(1)
+                          .map(
+                            (fieldName) =>
+                                '$fieldName: ${_detailValue(context, sourceType.single, row, fieldName)}',
+                          )
+                          .join(' · '),
+                    ),
                   ),
-                  subtitle: Text(
-                    report.detailFields.skip(1).map((fieldName) =>
-                        '$fieldName: ${_detailValue(context, sourceType.single, row, fieldName)}').join(' · '),
-                  ),
-                ),
-            if (result.groups.length > 20 || result.rows.length > 20)
-              const Text('Showing the first 20 report rows.'),
-          ],
+              if (result.groups.length > 20 || result.rows.length > 20)
+                const Text('Showing the first 20 report rows.'),
+            ],
           ),
         ),
       ),
@@ -168,6 +186,7 @@ class Stage088DashboardFilter {
   final String label;
   final Object initialValue;
   final List<Object> allowedValues;
+
   /// Canonical FieldDefinition type carried by the portable layout.
   final String? valueType;
 
@@ -180,9 +199,17 @@ class Stage088DashboardFilter {
       allowedValues.toSet().length == allowedValues.length &&
       allowedValues.contains(initialValue) &&
       allowedValues.every(_isScalar) &&
-      (valueType == null || {
-        'text', 'long_text', 'enum', 'integer', 'decimal', 'boolean', 'date', 'datetime',
-      }.contains(valueType));
+      (valueType == null ||
+          {
+            'text',
+            'long_text',
+            'enum',
+            'integer',
+            'decimal',
+            'boolean',
+            'date',
+            'datetime',
+          }.contains(valueType));
 }
 
 /// Maps a dashboard filter to a declared S084 report parameter on one card.
@@ -239,23 +266,27 @@ class Stage088DashboardComposition extends StatefulWidget {
     this.filters = const [],
     this.filterBindings = const [],
     this.onFiltersChanged,
-  })  : dataSources = Map.unmodifiable(dataSources),
-        reports = Map.unmodifiable(reports),
-        charts = Map.unmodifiable(charts),
-        kpis = Map.unmodifiable(kpis);
+  }) : dataSources = Map.unmodifiable(dataSources),
+       reports = Map.unmodifiable(reports),
+       charts = Map.unmodifiable(charts),
+       kpis = Map.unmodifiable(kpis);
 
   final Stage088DashboardLayout layout;
+
   /// Exact S084 report definitions backing each report/chart/KPI card ID.
   final Map<String, Stage088DashboardDataSource> dataSources;
+
   /// Keys are dashboard card IDs, not untrusted component expressions.
   final Map<String, Stage088DashboardReportCard> reports;
   final Map<String, Stage086ReportChart> charts;
   final Map<String, Stage087ReportKpiCard> kpis;
   final List<Stage088DashboardFilter> filters;
   final List<Stage088DashboardFilterBinding> filterBindings;
+
   /// Caller reruns each bound report through S084 and rebuilds the composition
   /// with fresh S086/S087 views. This widget never substitutes its own query.
-  final Future<void> Function(Map<String, Map<String, Object>>)? onFiltersChanged;
+  final Future<void> Function(Map<String, Map<String, Object>>)?
+  onFiltersChanged;
 
   @override
   State<Stage088DashboardComposition> createState() =>
@@ -283,16 +314,20 @@ class _Stage088DashboardCompositionState
     // Keep the selected shared filters when a caller rebuilds the dashboard
     // with newly authorized report results. Drop only removed or no-longer
     // permitted values.
-    final filtersById = {for (final filter in widget.filters) filter.id: filter};
+    final filtersById = {
+      for (final filter in widget.filters) filter.id: filter,
+    };
     _filterValues = {
       for (final filter in widget.filters)
         filter.id: filter.allowedValues.contains(_filterValues[filter.id])
             ? _filterValues[filter.id]!
             : filter.initialValue,
     };
-    if (oldWidget.filters.map((filter) => filter.id).toSet().difference(
-          filtersById.keys.toSet(),
-        ).isNotEmpty) {
+    if (oldWidget.filters
+        .map((filter) => filter.id)
+        .toSet()
+        .difference(filtersById.keys.toSet())
+        .isNotEmpty) {
       _refreshGeneration++;
     }
   }
@@ -374,10 +409,7 @@ class _Stage088DashboardCompositionState
                 delegate: _Stage088DashboardGridDelegate(cards),
                 children: [
                   for (final card in cards)
-                    LayoutId(
-                      id: card.id,
-                      child: _card(card),
-                    ),
+                    LayoutId(id: card.id, child: _card(card)),
                 ],
               ),
           ],
@@ -392,18 +424,23 @@ class _Stage088DashboardCompositionState
         widget.filters.any((filter) => !filter.isValid) ||
         widget.filters.map((filter) => filter.id).toSet().length !=
             widget.filters.length ||
-        widget.filterBindings.length > 64) return false;
+        widget.filterBindings.length > 64) {
+      return false;
+    }
     if (widget.filters.isNotEmpty && widget.onFiltersChanged == null) {
       return false;
     }
     final cardsById = {for (final card in widget.layout.cards) card.id: card};
-    final filtersById = {for (final filter in widget.filters) filter.id: filter};
+    final filtersById = {
+      for (final filter in widget.filters) filter.id: filter,
+    };
     final bindingKeys = <String>{};
     final parameterTargets = <String>{};
     for (final binding in widget.filterBindings) {
       final filter = filtersById[binding.filterId];
       final card = cardsById[binding.cardId];
-      if (filter == null || card == null ||
+      if (filter == null ||
+          card == null ||
           !RegExp(r'^[a-z][a-z0-9_-]{0,63}$').hasMatch(binding.parameterId) ||
           !bindingKeys.add('${binding.filterId}:${binding.cardId}') ||
           !parameterTargets.add('${binding.cardId}:${binding.parameterId}')) {
@@ -420,19 +457,20 @@ class _Stage088DashboardCompositionState
           component == null ||
           !_componentUsesSource(card.kind, component, source) ||
           !_sourceDeclaresParameter(source, binding.parameterId) ||
-          !_filterMatchesParameterType(
-            filter,
-            source,
-            binding.parameterId,
-          ) ||
-          !_componentReportsFilterValue(
-            card,
-            binding.parameterId,
-            _filterValues[filter.id],
-          )) return false;
+          !_filterMatchesParameterType(filter, source, binding.parameterId) ||
+          (!(_refreshing || _refreshFailed) &&
+              !_componentReportsFilterValue(
+                card,
+                binding.parameterId,
+                _filterValues[filter.id],
+              ))) {
+        return false;
+      }
     }
-    return widget.filters.every((filter) =>
-        widget.filterBindings.any((binding) => binding.filterId == filter.id));
+    return widget.filters.every(
+      (filter) =>
+          widget.filterBindings.any((binding) => binding.filterId == filter.id),
+    );
   }
 
   /// A completed S084 result is usable only when it reflects the dashboard's
@@ -445,13 +483,14 @@ class _Stage088DashboardCompositionState
   ) {
     final source = widget.dataSources[card.id];
     if (source == null || !source.isValid) return false;
-    final parameters = source.report.parameters
-        .where((parameter) => parameter.id == parameterId);
+    final parameters = source.report.parameters.where(
+      (parameter) => parameter.id == parameterId,
+    );
     final fieldName = source.report.parameters.isEmpty
         ? parameterId
         : parameters.length == 1
-            ? parameters.single.field
-            : null;
+        ? parameters.single.field
+        : null;
     if (fieldName == null) return false;
     final result = switch (card.kind) {
       Stage088DashboardCardKind.report => widget.reports[card.id]?.result,
@@ -491,7 +530,9 @@ class _Stage088DashboardCompositionState
     if (source.report.parameters.isEmpty) {
       return source.report.filterFields.contains(parameterId);
     }
-    return source.report.parameters.any((parameter) => parameter.id == parameterId);
+    return source.report.parameters.any(
+      (parameter) => parameter.id == parameterId,
+    );
   }
 
   bool _filterMatchesParameterType(
@@ -500,20 +541,23 @@ class _Stage088DashboardCompositionState
     String parameterId,
   ) {
     final report = source.report;
-    final parameters = report.parameters
-        .where((parameter) => parameter.id == parameterId);
+    final parameters = report.parameters.where(
+      (parameter) => parameter.id == parameterId,
+    );
     final fieldName = report.parameters.isEmpty
         ? parameterId
         : parameters.length == 1
-            ? parameters.single.field
-            : null;
+        ? parameters.single.field
+        : null;
     if (fieldName == null) return false;
     final fields = source.sourceFields
         .where((field) => field.name == fieldName)
         .toList(growable: false);
     return fields.length == 1 &&
         (filter.valueType == null || fields.single.type == filter.valueType) &&
-        filter.allowedValues.every((value) => fields.single.validate(value) == null);
+        filter.allowedValues.every(
+          (value) => fields.single.validate(value) == null,
+        );
   }
 
   bool _componentUsesSource(
@@ -521,32 +565,37 @@ class _Stage088DashboardCompositionState
     Object component,
     Stage088DashboardDataSource dataSource,
   ) => switch ((kind, component)) {
-        (Stage088DashboardCardKind.report, ReportDefinition report) =>
-          report.id == dataSource.report.id &&
-              jsonEncode(report.toJson()) ==
-                  jsonEncode(dataSource.report.toJson()),
-        (Stage088DashboardCardKind.chart, Stage086ReportChartDefinition chart) =>
-          chart.reportId == dataSource.report.id &&
-              chart.moduleId == dataSource.moduleId &&
-              chart.packageVersion == dataSource.packageVersion &&
-              dataSource.report.reportType == 'summary' &&
-              dataSource.report.groupBy != null &&
-              dataSource.report.aggregates.any(
-                  (aggregate) => aggregate.id == chart.aggregateId),
-        (Stage088DashboardCardKind.kpi, Stage087ReportKpiDefinition kpi) =>
-          kpi.reportId == dataSource.report.id &&
-              kpi.moduleId == dataSource.moduleId &&
-              kpi.packageVersion == dataSource.packageVersion &&
-              kpi.isValid &&
-              dataSource.report.reportType == 'summary' &&
-              dataSource.report.groupBy == null &&
-              dataSource.report.aggregates.map((aggregate) => aggregate.id).toSet().containsAll({
+    (Stage088DashboardCardKind.report, ReportDefinition report) =>
+      report.id == dataSource.report.id &&
+          jsonEncode(report.toJson()) == jsonEncode(dataSource.report.toJson()),
+    (Stage088DashboardCardKind.chart, Stage086ReportChartDefinition chart) =>
+      chart.reportId == dataSource.report.id &&
+          chart.moduleId == dataSource.moduleId &&
+          chart.packageVersion == dataSource.packageVersion &&
+          dataSource.report.reportType == 'summary' &&
+          dataSource.report.groupBy != null &&
+          dataSource.report.aggregates.any(
+            (aggregate) => aggregate.id == chart.aggregateId,
+          ),
+    (Stage088DashboardCardKind.kpi, Stage087ReportKpiDefinition kpi) =>
+      kpi.reportId == dataSource.report.id &&
+          kpi.moduleId == dataSource.moduleId &&
+          kpi.packageVersion == dataSource.packageVersion &&
+          kpi.isValid &&
+          dataSource.report.reportType == 'summary' &&
+          dataSource.report.groupBy == null &&
+          dataSource.report.aggregates
+              .map((aggregate) => aggregate.id)
+              .toSet()
+              .containsAll({
                 kpi.aggregateId,
-                if (kpi.denominatorAggregateId != null) kpi.denominatorAggregateId!,
-                if (kpi.comparisonAggregateId != null) kpi.comparisonAggregateId!,
+                if (kpi.denominatorAggregateId != null)
+                  kpi.denominatorAggregateId!,
+                if (kpi.comparisonAggregateId != null)
+                  kpi.comparisonAggregateId!,
               }),
-        _ => false,
-      };
+    _ => false,
+  };
 
   Map<String, Map<String, Object>> get _boundFilterValues {
     final mapped = <String, Map<String, Object>>{};
@@ -625,5 +674,7 @@ class _Stage088DashboardGridDelegate extends MultiChildLayoutDelegate {
 }
 
 bool _isScalar(Object value) =>
-    value is String || value is bool || value is int ||
+    value is String ||
+    value is bool ||
+    value is int ||
     value is double && value.isFinite;
