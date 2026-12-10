@@ -25,6 +25,7 @@ This register collects observations during actual use. Record feedback before ma
 | BETA-011 | First application creation and preview | UX / workflow friction and progress clarity | Open |
 | BETA-012 | Application details / activation | UX / primary action discoverability | Open |
 | BETA-013 | Local application activation | UX / success feedback and next action | Open |
+| BETA-014 | Applications list / status badges | UX / human-readable status labels | Open |
 
 ## BETA-001 — Simplify user-facing terminology
 
@@ -149,6 +150,16 @@ This register collects observations during actual use. Record feedback before ma
 - **Related:** BETA-011, BETA-012.
 - **Status:** Open — owner-confirmed UX observation; no implementation authorized.
 
+## BETA-014 — Replace internal status identifiers with human-readable labels
+
+- **Observed:** 2026-12-11, Applications list, activated Product Management v0.1.1.
+- **Owner feedback:** The displayed status `ACTIVE_LOCAL` is visually unattractive and reads like an internal programming identifier rather than a user-facing label.
+- **Required direction:** Display concise, human-readable, localized status labels throughout Ventio. For example, use “Active” or “Active on this device” instead of `ACTIVE_LOCAL`, with the local scope clear from context. Audit other raw status enums and technical identifiers exposed to users. Preserve meaningful distinctions between statuses, internal enum values, behavior and permissions.
+- **Suggested presentation:** Clear status text, with a restrained visual indicator where appropriate; final wording and styling subject to owner review.
+- **Acceptance:** No raw status enum is exposed as an ordinary user-facing status label, and users can distinguish draft, active and disabled states without technical knowledge.
+- **Related:** BETA-001, BETA-013.
+- **Status:** Open — owner-confirmed UX observation; no implementation authorized.
+
 ## Change log
 
 - 2026-12-11: Created register and recorded BETA-001.
@@ -161,3 +172,4 @@ This register collects observations during actual use. Record feedback before ma
 - 2026-12-11: Recorded BETA-011, excessive first-application workflow friction and unclear readiness.
 - 2026-12-11: Recorded BETA-012, activation action buried at the bottom of the application details page.
 - 2026-12-11: Recorded BETA-013, unclear activation success feedback and missing obvious next action.
+- 2026-12-11: Recorded BETA-014, raw ACTIVE_LOCAL status label in Applications.
