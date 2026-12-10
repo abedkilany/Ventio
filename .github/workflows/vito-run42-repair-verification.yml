@@ -1,0 +1,150 @@
+name: VITO Run 42 repair verification (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      authorization:
+        description: Enter AUTHORIZE_PRODUCT_TESTS
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vito-run42-repair-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  quality:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Require main and explicit authorization
+        shell: pwsh
+        env:
+          AUTHORIZATION: ${{ inputs.authorization }}
+        run: |
+          if ($env:GITHUB_REF_NAME -cne 'main' -or $env:AUTHORIZATION -cne 'AUTHORIZE_PRODUCT_TESTS') { throw 'Wrong branch or authorization' }
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: subosito/flutter-action@v2.15.0
+        with:
+          flutter-version: '3.44.1'
+          channel: stable
+          cache: true
+      - name: Resolve pinned SDK and dependencies
+        shell: pwsh
+        working-directory: packages/ventio_native_client
+        run: |
+          $sdk = flutter --version --machine | ConvertFrom-Json
+          if ($sdk.frameworkVersion -ne '3.44.1' -or $sdk.dartSdkVersion -ne '3.12.1') { throw 'Wrong SDK' }
+          flutter pub get --enforce-lockfile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Generate formatter-only patch and exact replacement files
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'run42-quality'
+          New-Item -ItemType Directory -Path $root -Force | Out-Null
+          $pkg = 'packages/ventio_native_client'
+          dart format "$pkg/lib" "$pkg/test" "$pkg/integration_test"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $paths = @(git diff --name-only -- "$pkg/lib" "$pkg/test" "$pkg/integration_test")
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --binary "--output=$root/formatter.patch" -- "$pkg/lib" "$pkg/test" "$pkg/integration_test"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $rows = @()
+          foreach ($path in $paths) {
+            if ($path -notmatch '^packages/ventio_native_client/(lib|test|integration_test)/[A-Za-z0-9_./-]+\.dart$') { throw "Unexpected format path: $path" }
+            $dest = Join-Path $root "formatted/$path"
+            New-Item -ItemType Directory -Path (Split-Path $dest) -Force | Out-Null
+            Copy-Item -LiteralPath $path -Destination $dest
+            $rows += @{path=$path; sha256=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()}
+          }
+          @{commit=$env:GITHUB_SHA; files=$rows; note='Formatting changes are NOT committed. Analyze is on the formatted working tree.'} | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $root 'format-manifest.json') -Encoding utf8
+          dart format --output=none --set-exit-if-changed "$pkg/lib" "$pkg/test" "$pkg/integration_test"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Analyze formatted candidate
+        shell: pwsh
+        working-directory: packages/ventio_native_client
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'run42-quality'
+          flutter analyze --no-pub 2>&1 | Tee-Object -FilePath (Join-Path $root 'native-analyze.log')
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: run42-quality
+          path: ${{ runner.temp }}/run42-quality/
+          if-no-files-found: error
+          retention-days: 90
+
+  targeted:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: sqlite
+            path: test/database/local_transaction_safety_test.dart
+          - id: benchmark
+            path: test/records/s101_query_global_search_benchmark_test.dart
+          - id: workflow-transaction
+            path: test/records/stage072_local_record_transaction_action_test.dart
+          - id: attachments
+            path: integration_test/platform/record_attachments_windows_test.dart
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Require main and explicit authorization
+        shell: pwsh
+        env:
+          AUTHORIZATION: ${{ inputs.authorization }}
+        run: |
+          if ($env:GITHUB_REF_NAME -cne 'main' -or $env:AUTHORIZATION -cne 'AUTHORIZE_PRODUCT_TESTS') { throw 'Wrong branch or authorization' }
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: subosito/flutter-action@v2.15.0
+        with:
+          flutter-version: '3.44.1'
+          channel: stable
+          cache: true
+      - name: Prepare Windows runner
+        shell: pwsh
+        run: ./scripts/prepare_native_client_platforms.ps1
+      - name: Resolve pinned SDK and dependencies
+        shell: pwsh
+        working-directory: packages/ventio_native_client
+        run: |
+          $sdk = flutter --version --machine | ConvertFrom-Json
+          if ($sdk.frameworkVersion -ne '3.44.1' -or $sdk.dartSdkVersion -ne '3.12.1') { throw 'Wrong SDK' }
+          flutter pub get --enforce-lockfile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Execute only the assigned repaired file
+        shell: pwsh
+        env:
+          TARGET: ${{ matrix.path }}
+          LANE: ${{ matrix.id }}
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP "run42-$env:LANE"
+          New-Item -ItemType Directory -Path $root -Force | Out-Null
+          @{commit=$env:GITHUB_SHA; run_id=$env:GITHUB_RUN_ID; attempt=$env:GITHUB_RUN_ATTEMPT; target=$env:TARGET} | ConvertTo-Json | Set-Content (Join-Path $root 'identity.json')
+          $raw = Join-Path $root 'guarded.log'
+          python -u ./tools/verification/vito_guarded.py command --seconds 900 --log $raw -- pwsh -NoProfile -File ./tools/verification/Invoke-LocalWindowsVerification.ps1 -Operation test-file -TestPath $env:TARGET -EvidenceRoot $root
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: run42-${{ matrix.id }}
+          path: ${{ runner.temp }}/run42-${{ matrix.id }}/
+          if-no-files-found: error
+          retention-days: 90
