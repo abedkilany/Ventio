@@ -1,0 +1,128 @@
+{
+  "aggregate_status": "PASS",
+  "attempt": 1,
+  "commit": "3c45eab35d11a64e18ecd62529e93852322ab0cc",
+  "execution_result": "success",
+  "expected_jobs": 1,
+  "incomplete_native_jobs": [],
+  "jobs": [
+    {
+      "commands": [
+        {
+          "failed": 0,
+          "id": "native-tests",
+          "passed": 12,
+          "seconds": 129.209,
+          "skipped": 0,
+          "status": "PASS",
+          "total": 12
+        }
+      ],
+      "finished_at": "2026-12-10T16:43:34.7712637+00:00",
+      "id": "native-01",
+      "operation": "native-shard",
+      "seconds": 135.307,
+      "started_at": "2026-12-10T16:41:19.4639256+00:00",
+      "status": "PASS"
+    }
+  ],
+  "missing_jobs": [],
+  "native_cases": [
+    {
+      "duration_ms": 12504,
+      "name": "S053-BOUND01 exactly 10,000 in-scope rows return complete group counts",
+      "package": "ventio_native_client",
+      "path": "test/records/stage053_sorting_grouping_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 8665,
+      "name": "S053-BOUND02 more than 10,000 in-scope candidates fail closed",
+      "package": "ventio_native_client",
+      "path": "test/records/stage053_sorting_grouping_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 8259,
+      "name": "S053-GROUP01 counts the full authorized filtered set before page slicing",
+      "package": "ventio_native_client",
+      "path": "test/records/stage053_sorting_grouping_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 8166,
+      "name": "S053-GROUP02 null and missing share a group while empty is separate",
+      "package": "ventio_native_client",
+      "path": "test/records/stage053_sorting_grouping_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 8105,
+      "name": "S053-NULL01 null and missing sort last both ways; empty stays distinct",
+      "package": "ventio_native_client",
+      "path": "test/records/stage053_sorting_grouping_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 8140,
+      "name": "S053-PAGE01 concatenated sorted pages have no duplicates or omissions",
+      "package": "ventio_native_client",
+      "path": "test/records/stage053_sorting_grouping_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 9923,
+      "name": "S053-PERM01 hidden sort and group keys deny before exposing order or counts",
+      "package": "ventio_native_client",
+      "path": "test/records/stage053_sorting_grouping_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 10135,
+      "name": "S053-PERM02 group totals exclude S042-denied rows for the current member",
+      "package": "ventio_native_client",
+      "path": "test/records/stage053_sorting_grouping_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 10071,
+      "name": "S053-PERM03 S041 record-read denial returns no query result",
+      "package": "ventio_native_client",
+      "path": "test/records/stage053_sorting_grouping_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 8061,
+      "name": "S053-QUERY01 undeclared keys and more than three sort terms fail closed",
+      "package": "ventio_native_client",
+      "path": "test/records/stage053_sorting_grouping_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 8530,
+      "name": "S053-SORT01 declared scalar fields use typed ascending and descending order",
+      "package": "ventio_native_client",
+      "path": "test/records/stage053_sorting_grouping_test.dart",
+      "status": "PASS"
+    },
+    {
+      "duration_ms": 8082,
+      "name": "S053-TIE01 up to three sort keys have a stable record ID tie break",
+      "package": "ventio_native_client",
+      "path": "test/records/stage053_sorting_grouping_test.dart",
+      "status": "PASS"
+    }
+  ],
+  "native_complete": true,
+  "run_id": 48594965723,
+  "schema": 1,
+  "scope": "targeted",
+  "source": "https://github.com/abedkilany/Ventio/actions/runs/48594965723",
+  "source_run": null,
+  "toolchain": {
+    "dart": "3.12.1",
+    "flutter": "3.44.1",
+    "os": "Windows"
+  },
+  "wave_id": null
+}
