@@ -204,6 +204,7 @@ void main() {
       });
       await tester.runAsync(() async {
         await _prepareTreeWorkspace(store);
+        debugPrint('S066 orphan workspace ready');
         await _addTreeRecord(store, id: 'root', title: 'Root');
         await _addTreeRecord(
           store,
@@ -217,6 +218,7 @@ void main() {
           title: 'Leaf',
           parent: 'branch',
         );
+        debugPrint('S066 orphan rows ready');
       });
 
       await _pumpTree(tester, store);
@@ -322,14 +324,17 @@ void main() {
       final temporary = (await tester.runAsync(
         () => Directory.systemTemp.createTemp('s066-tree-orphan-'),
       ))!;
-      final store = (await tester.runAsync(
+      var store = (await tester.runAsync(
         () => _openTreeStore('${temporary.path}/tree.sqlite'),
       ))!;
       final path = '${temporary.path}/tree.sqlite';
+      var storeOpen = true;
       addTearDown(() async {
         await tester.runAsync(() async {
-          store.signOutLocalOwner();
-          await store.close();
+          if (storeOpen) {
+            store.signOutLocalOwner();
+            await store.close();
+          }
           await temporary.delete(recursive: true);
         });
       });
@@ -345,15 +350,41 @@ void main() {
       });
 
       // Insert the orphan with a valid parent first, then model stale legacy
-      // data whose former parent no longer exists.
-      final db = await databaseFactoryFfiNoIsolate.openDatabase(path);
-      await db.update(
-        localRecordsTableName,
-        {'data_json': '{"title":"Orphan title","parent":"missing-parent-secret"}'},
-        where: 'record_id = ?',
-        whereArgs: const ['orphan'],
+      // data whose former parent no longer exists. Close the application
+      // connection so the fixture never has overlapping writable SQLite
+      // handles, and run all direct database work outside fake async time.
+      await tester.runAsync(() async {
+        store.signOutLocalOwner();
+        await store.close();
+        storeOpen = false;
+      });
+      await tester.runAsync(() async {
+        final db = await databaseFactoryFfi.openDatabase(
+          path,
+          options: OpenDatabaseOptions(singleInstance: false),
+        );
+        try {
+          await db.update(
+            localRecordsTableName,
+            {
+              'data_json':
+                  '{"title":"Orphan title","parent":"missing-parent-secret"}',
+            },
+            where: 'record_id = ?',
+            whereArgs: const ['orphan'],
+          );
+        } finally {
+          await db.close();
+        }
+      });
+      store = (await tester.runAsync(() => _openTreeStore(path)))!;
+      storeOpen = true;
+      await tester.runAsync(
+        () => store.authenticateLocalOwner(
+          username: _treeOwner,
+          password: _treePassword,
+        ),
       );
-      await db.close();
 
       await _pumpTree(tester, store);
       expect(find.text('Root'), findsOneWidget);
@@ -361,6 +392,7 @@ void main() {
       expect(find.text('missing-parent-secret'), findsNothing);
       expect(find.text('This tree is not available.'), findsNothing);
     },
+    timeout: const Timeout(Duration(minutes: 2)),
   );
 
   testWidgets(

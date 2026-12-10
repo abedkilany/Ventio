@@ -4631,10 +4631,12 @@ class LocalExtensionStore
       }
       final local = LocalExtension.fromRow(rows.single);
       final raw = rows.single['installed_bundle_json'] as String?;
-      if (raw == null || local.state == ExtensionState.draft) {
+      if (raw == null || !local.isInstalled) {
         // Draft metadata is intentionally editable. Resolve it from the
-        // authoritative local schema/report/format/catalog tables; immutable
-        // package snapshots are enforced for active and disabled installs.
+        // authoritative local schema/report/format/catalog tables. A package
+        // may still be in DRAFT state immediately after import, but its
+        // installed identity is already immutable. Only uninstalled drafts
+        // should use the editable projection.
         return _exportBundleWithin(tx, moduleId); // Legacy/draft, same snapshot.
       }
       final bundle = ExtensionBundle.fromJson(
