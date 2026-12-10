@@ -244,8 +244,53 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
 
+  final-coverage-audit:
+    if: ${{ inputs.wave_id == 'DEC10-FINAL-COVERAGE-AUDIT' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Validate read-only audit scope
+        shell: bash
+        env:
+          MODE: ${{ inputs.mode }}
+          RUNNERS: ${{ inputs.runners }}
+          FILES: ${{ inputs.files }}
+          SOURCE_RUN: ${{ inputs.source_run }}
+          AUTHORIZATION: ${{ inputs.authorization }}
+        run: |
+          set -eu
+          test "$GITHUB_REF_NAME" = 'integration/dec09-ab-repair'
+          test "$MODE" = 'plan-only'
+          test "$RUNNERS" = '1'
+          test -z "$FILES"
+          test -z "$SOURCE_RUN"
+          test -z "$AUTHORIZATION"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Reconcile historical evidence without product execution
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUDIT_OUTPUT: ${{ runner.temp }}/vito-final-coverage-audit
+        run: python -u tools/verification/vito_final_coverage_audit.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vito-final-coverage-audit
+          path: ${{ runner.temp }}/vito-final-coverage-audit/
+          if-no-files-found: error
+          retention-days: 90
+
   plan:
-    if: ${{ inputs.wave_id != 'DEC09-AB-NEW' && inputs.wave_id != 'DEC10-QUICK-REPAIR' && inputs.wave_id != 'DEC10-SECURITY-REVIEW' }}
+    if: ${{ inputs.wave_id != 'DEC09-AB-NEW' && inputs.wave_id != 'DEC10-QUICK-REPAIR' && inputs.wave_id != 'DEC10-SECURITY-REVIEW' && inputs.wave_id != 'DEC10-FINAL-COVERAGE-AUDIT' }}
     permissions:
       contents: read
       actions: read
