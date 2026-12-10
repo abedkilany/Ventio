@@ -72,6 +72,7 @@ import '../jobs/stage079_local_schedule.dart';
 import '../application_runtime/stage093_report_schedule_policy.dart';
 import '../application_runtime/print_format_renderer.dart';
 import '../platform/applications/local_sample_report_service.dart';
+import '../platform/applications/local_report_staging.dart';
 import '../platform/applications/stage089_report_csv_export_service.dart';
 import '../platform/applications/stage092_pdf_file_service.dart';
 import '../platform/applications/stage092_report_pdf_export.dart';
@@ -970,7 +971,10 @@ class LocalExtensionStore
     if (extension == null || !extension.isInstalled ||
         extension.state != ExtensionState.active ||
         extension.version != occurrence.request.reportVersion) {
-      throw const LocalJobHandlerFailure('SCHEDULE_REPORT_UNAVAILABLE');
+      throw const LocalJobHandlerFailure(
+        'SCHEDULE_REPORT_UNAVAILABLE',
+        retryable: true,
+      );
     }
     final payloadJson = canonicalJson(job.payload);
     final hash = sha256.convert(utf8.encode(occurrence.eventId)).toString();
@@ -1498,7 +1502,10 @@ class LocalExtensionStore
     if (extension == null || !extension.isInstalled ||
         extension.state != ExtensionState.active ||
         extension.version != request.reportVersion) {
-      throw const LocalJobHandlerFailure('SCHEDULE_REPORT_UNAVAILABLE');
+      throw const LocalJobHandlerFailure(
+        'SCHEDULE_REPORT_UNAVAILABLE',
+        retryable: true,
+      );
     }
     final bundle = await readInstalledBundle(request.moduleId);
     if (bundle.moduleId != request.moduleId ||
@@ -1600,9 +1607,12 @@ class LocalExtensionStore
         await next.create();
         kind = await FileSystemEntity.type(next.path, followLinks: false);
       }
+      final resolvedPath = await next.resolveSymbolicLinks();
       if (kind != FileSystemEntityType.directory ||
-          p.normalize(p.absolute(await next.resolveSymbolicLinks())) !=
-              p.normalize(p.absolute(next.path))) {
+          !await LocalReportStaging.sameDirectoryIdentity(
+            next.path,
+            resolvedPath,
+          )) {
         throw const LocalJobHandlerFailure('SCHEDULE_REPORT_DESTINATION_UNAVAILABLE');
       }
       root = next;
@@ -5963,18 +5973,17 @@ class LocalExtensionStore
     });
   }
 
-  // Draft authoring only: no record projection and no installed/active schema
-  // fallback. Only the authenticated owner may bind ordinary, unprotected
-  // fields from a new uninstalled draft. Runtime preview still requires the
-  // active record/schema and its full policy projection.
+  // Draft authoring only: no record projection and no active-schema fallback.
+  // Only the authenticated owner may bind ordinary, unprotected fields from
+  // draft metadata. Runtime preview still requires the active record/schema
+  // and its full policy projection.
   Future<Set<String>> _newDraftPrintFieldsWithin(
     Transaction transaction,
     ({LocalExtension extension, List<DocTypeDefinition> definitions}) snapshot,
     String docTypeName,
   ) async {
     if (!enforceLocalIdentity ||
-        snapshot.extension.state != ExtensionState.draft ||
-        snapshot.extension.isInstalled) {
+        snapshot.extension.state != ExtensionState.draft) {
       throw const ExtensionStoreException(
         'LOCAL_PERMISSION_DENIED', 'Draft print authoring is unavailable.',
       );
@@ -6003,7 +6012,8 @@ class LocalExtensionStore
       }
     }
     collect(matches.single.fields, '');
-    if (session == null || !identical(session, _identity.authenticatedLocalSession)) {
+    if (session == null ||
+        !identical(session, _identity.authenticatedLocalSession)) {
       throw const ExtensionStoreException(
         'LOCAL_AUTH_REQUIRED', 'The current local identity changed.',
       );
@@ -6032,10 +6042,9 @@ class LocalExtensionStore
         moduleId: moduleId,
         docTypes: snapshot.definitions,
       );
-      // Recheck every binding in the same write transaction. New uninstalled
-      // drafts have no active schema; authoring is owner-only metadata access.
-      final draftFields = snapshot.extension.state == ExtensionState.draft &&
-              !snapshot.extension.isInstalled
+      // Recheck every binding in the same write transaction. Draft metadata
+      // authoring is owner-only and never reads records.
+      final draftFields = snapshot.extension.state == ExtensionState.draft
           ? await _newDraftPrintFieldsWithin(transaction, snapshot, format.docType)
           : null;
       for (final block in format.blocks) {
@@ -8732,8 +8741,7 @@ extension LocalExtensionStoreInternalFieldChoices on LocalExtensionStore {
     try {
       return await _readAuthorizedSnapshot((transaction) async {
         final snapshot = await _loadExtensionDefinitionSnapshot(transaction, moduleId);
-        if (snapshot.extension.state == ExtensionState.draft &&
-            !snapshot.extension.isInstalled) {
+        if (snapshot.extension.state == ExtensionState.draft) {
           return _newDraftPrintFieldsWithin(transaction, snapshot, docTypeName);
         }
         return _recordRepository.readableFieldPathsWithin(

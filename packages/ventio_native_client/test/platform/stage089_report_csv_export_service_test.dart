@@ -3,7 +3,6 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:path/path.dart' as p;
 import 'package:ventio_core/ventio_core.dart';
 import 'package:flutter/services.dart';
 import 'package:ventio_native_client/src/platform/applications/local_sample_report_service.dart';
@@ -504,9 +503,11 @@ void main() {
         await destination.readAsBytes(),
         expectedBytes,
       );
+      final files = directory.listSync().whereType<File>().toList();
+      expect(files, hasLength(1));
       expect(
-        directory.listSync().whereType<File>().map((file) => p.normalize(file.path)),
-        [p.normalize(destination.path)],
+        await FileSystemEntity.identical(files.single.path, destination.path),
+        isTrue,
       );
     });
 

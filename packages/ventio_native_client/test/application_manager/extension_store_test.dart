@@ -880,6 +880,19 @@ void main() {
   test(
     'Saved print formats persist and export with English package labels',
     () async {
+      await store.close();
+      store = await LocalExtensionStore.open(
+        factory: databaseFactoryFfi,
+        path: '${directory.path}${Platform.pathSeparator}extensions.sqlite3',
+        clock: () => DateTime.utc(2026, 10, 24, 2, sequence++),
+        enforceLocalIdentity: true,
+      );
+      await store.createLocalWorkspace(
+        workspaceName: 'Print format authoring workspace',
+        ownerDisplayName: 'Print format owner',
+        username: 'print-owner',
+        password: 'Print-Owner-Password-2026!',
+      );
       await store.createExtension(
         moduleId: _moduleId,
         displayName: 'Asset Register',

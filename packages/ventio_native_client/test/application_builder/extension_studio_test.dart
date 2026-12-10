@@ -21,6 +21,9 @@ import 'package:ventio_native_client/src/diagnostics/local_diagnostics.dart';
 import 'package:ventio_native_client/src/database/queued_record_reconciliation.dart';
 import 'package:ventio_native_client/src/testing/transport_fixture.dart';
 import 'package:ventio_native_client/src/platform/navigation/unified_workspace_shell.dart';
+import 'package:ventio_native_client/src/records/local_record_models.dart'
+    show LocalExtensionRecord;
+import '../support/stage098_accepted_record_fixture.dart';
 
 class _MemoryCredentialBackend implements HostCredentialBackend {
   final values = <String, String>{};
@@ -707,7 +710,10 @@ void main() {
     );
     await tester.tap(find.text('Add print format').hitTestable());
     await tester.pumpAndSettle();
-    final chooser = find.widgetWithText(ListTile, 'Asset');
+    final chooser = find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.widgetWithText(ListTile, 'Asset'),
+    );
     expect(chooser, findsOneWidget);
     await tester.runAsync(() => tester.tap(chooser));
     await tester.pump();
@@ -741,7 +747,7 @@ void main() {
     LocalExtension? saved;
     for (var attempt = 0; attempt < 250; attempt++) {
       saved = await tester.runAsync<LocalExtension?>(
-        () => store.getExtension(moduleId),
+        () async => store.getExtension(moduleId),
       );
       if (saved?.printFormatDefinitions.length == 1) break;
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
@@ -5633,6 +5639,7 @@ void main() {
   testWidgets(
     'Printing refreshes an accepted record from its exact Host scope',
     (tester) async {
+      await openAuthenticatedGridWorkspace(tester);
       const moduleId = 'com.example.print_records';
       const scope = RecordScope(
         organizationId: 'tenant-print',
@@ -5700,27 +5707,34 @@ void main() {
         values: const {'name': 'Stale local value'},
         recordId: 'print-record-1',
       );
-      await store.markRecordPending(
+      final accepted = LocalExtensionRecord(
         recordId: created.recordId,
-        scope: scope,
-        commandId: 'print-accepted-command',
-      );
-      await store.applyHostReceipt(
-        recordId: created.recordId,
-        scope: scope,
-        commandId: 'print-accepted-command',
-        receipt: CommandReceipt(
-          commandId: 'print-accepted-command',
-          status: 'ACCEPTED',
-          hostRevision: 3,
-        ),
-      );
-      final accepted = (await store.getRecord(
         moduleId: moduleId,
         docTypeName: 'Asset',
-        recordId: created.recordId,
         scope: scope,
-      ))!;
+        schemaVersion: created.schemaVersion,
+        revision: created.revision,
+        values: created.values,
+        updatedAtUtc: created.updatedAtUtc,
+        hostRevision: 3,
+        authorityState: 'HOST_ACCEPTED',
+      );
+      await tester.runAsync(() => seedLegacyAcceptedRecord(
+            factory: databaseFactoryFfiNoIsolate,
+            path: '${directory.path}${Platform.pathSeparator}extensions.sqlite3',
+            recordId: created.recordId,
+            scope: scope,
+            commandId: 'print-accepted-command',
+          ));
+      expect(
+        await tester.runAsync(() => store.getRecord(
+              moduleId: moduleId,
+              docTypeName: 'Asset',
+              recordId: created.recordId,
+              scope: scope,
+            )),
+        isNull,
+      );
       final queryClient = _FakeRecordQueryClient(
         endpoint: Uri.parse('https://host.example.test'),
         credentials: HostCredentialVault(_MemoryCredentialBackend()),
@@ -5768,8 +5782,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Print record'), findsOneWidget);
-      await tester.tap(find.byTooltip('Print record'));
+      expect(find.byIcon(Icons.print_outlined), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.print_outlined));
       await tester.pumpAndSettle();
       expect(queryClient.queriedRecordId, created.recordId);
       expect(queryClient.queriedCompany, 'company-print');

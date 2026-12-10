@@ -369,13 +369,63 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
           try {
             // A host-accepted row is intentionally unavailable to the local
             // value projection. An owner may still reach the exact-target
-            // grant cleanup view, which returns grant metadata only.
+            // grant cleanup view, which returns grant metadata only. Printing
+            // can use a separate, fresh Host query after the local package and
+            // exact Host scope have been revalidated.
             await widget.store.recordSharing.listActiveGrants(target);
             if (!currentRequest()) return;
+            final extension = await _applications.getExtension(widget.moduleId);
+            if (!currentRequest()) return;
+            final rawTypeDefinitions = await _applications.listDocTypes(
+              widget.moduleId,
+            );
+            if (!currentRequest()) return;
+            ExtensionBundle? installedBundle;
+            try {
+              installedBundle = await widget.store.readInstalledBundle(
+                widget.moduleId,
+              );
+            } on Object {
+              // The cleanup projection remains available when package state is
+              // unavailable, but no Host print capability is admitted.
+            }
+            if (!currentRequest()) return;
+            final hostSchemaMatches = rawTypeDefinitions.where((raw) =>
+              raw['name'] == widget.definition.name &&
+              raw['moduleId'] == widget.moduleId).toList(growable: false);
+            final packageMatches = installedBundle != null &&
+                installedBundle.moduleId == widget.moduleId &&
+                installedBundle.version == widget.moduleVersion;
+            final hostSchemaIdentity = packageMatches &&
+                    hostSchemaMatches.length == 1
+                ? canonicalJson(hostSchemaMatches.single)
+                : null;
+            final hostPackageIdentity = packageMatches &&
+                    hostSchemaIdentity != null
+                ? sha256
+                    .convert(utf8.encode(canonicalJson(installedBundle!.toJson())))
+                    .toString()
+                : null;
+            final typeDefinitions = rawTypeDefinitions
+                .map(DocTypeDefinition.fromJson)
+                .toList(growable: false);
+            final formats = <PrintFormatDefinition>[
+              ...?extension?.printFormatDefinitions
+                  .map((raw) => PrintFormatDefinition.fromJson(
+                        raw,
+                        moduleId: widget.moduleId,
+                        docTypes: typeDefinitions,
+                      ))
+                  .where((format) => format.docType == widget.definition.name),
+            ];
             setState(() {
               _record = _withoutValues(routeSnapshot);
               _grantCleanupOnly = true;
               _grantCleanupSessionToken = requestSession;
+              _printFormats = formats;
+              _hostPrintSchemaIdentity = hostSchemaIdentity;
+              _hostPrintPackageIdentity = hostPackageIdentity;
+              _printTemplateUnavailable = false;
               _authorizationInvalidated = false;
               _recordProjectionLoading = false;
             });
@@ -967,6 +1017,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         revision: source.revision,
         values: const {},
         updatedAtUtc: source.updatedAtUtc,
+        hostRevision: source.hostRevision,
         authorityState: source.authorityState,
         documentStatus: source.documentStatus,
         isDeleted: source.isDeleted,
@@ -1115,9 +1166,23 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
     }
     return record.authorityState == 'HOST_ACCEPTED' &&
         record.hostRevision != null &&
-        widget.hostProfile != null &&
+        _hostPrintScopeMatches &&
         widget.credentialVault != null &&
         widget.moduleVersion != null;
+  }
+
+  bool get _hostPrintScopeMatches {
+    final profile = widget.hostProfile;
+    if (profile == null ||
+        profile.tenantId != widget.scope.organizationId ||
+        profile.companyId != widget.scope.companyId ||
+        profile.branchId != widget.scope.branchId) {
+      return false;
+    }
+    final endpoint = Uri.tryParse(profile.endpoint);
+    return endpoint != null &&
+        endpoint.scheme == 'https' &&
+        endpoint.host.isNotEmpty;
   }
 
   Future<void> _printRecord({bool saveToFiles = false}) async {
@@ -1150,7 +1215,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         (localOnly && localSession == null) ||
         (!localOnly &&
             (_record.hostRevision == null ||
-                profile == null ||
+                !_hostPrintScopeMatches ||
                 vault == null ||
                 moduleVersion == null))) {
       return;
@@ -1207,6 +1272,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
           identical(widget.definition, docType) &&
           widget.moduleId == moduleId &&
           widget.moduleVersion == moduleVersion &&
+          _hostPrintScopeMatches &&
           identical(widget.credentialVault, vault) &&
           widget.hostProfile == profile &&
           identical(widget.hostPackageClientFactory, printClientFactory) &&
@@ -2289,7 +2355,23 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage>
         );
       }
       return Scaffold(
-        appBar: AppBar(title: const Text('Local sharing cleanup')),
+        appBar: AppBar(
+          title: const Text('Local sharing cleanup'),
+          actions: [
+            if (_printFormats.isNotEmpty && _canPrintRecord(_record))
+              IconButton(
+                tooltip: context.ventioText('native.ui.print_record'),
+                onPressed: _printingRecord ? null : _printRecord,
+                icon: _printingRecord
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.print_outlined),
+              ),
+          ],
+        ),
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [

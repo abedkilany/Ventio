@@ -152,6 +152,22 @@ class _ReportPreviewService extends LocalApplicationService {
   }
 
   @override
+  Future<Set<String>> requireReadableReportFields({
+    required String moduleId,
+    required String docTypeName,
+    required Iterable<String> requiredFields,
+  }) async {
+    final readable = await listReadableLocalFields(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+    );
+    if (requiredFields.any((field) => !readable.contains(field))) {
+      throw const FormatException('The requested local field is unavailable.');
+    }
+    return readable;
+  }
+
+  @override
   Future<LocalSampleReportResult> runLocalReport({
     required String moduleId,
     required String reportId,

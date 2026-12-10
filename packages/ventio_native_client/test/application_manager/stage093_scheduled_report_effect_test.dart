@@ -506,6 +506,7 @@ void main() {
     expect(await outputFiles(), hasLength(1));
 
     now = DateTime.utc(2026, 12, 2, 11);
+    await store.authenticateLocalOwner(username: _username, password: _password);
     expect(await store.schedules.enqueueDue(), 1);
     await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
     expect(await outputFiles(), hasLength(2));
@@ -851,6 +852,7 @@ void main() {
     expect((await readEffect(eventId))?['state'], 'COMPLETED');
     expect(await outputFiles(), hasLength(1));
     now = DateTime.utc(2026, 12, 2, 11);
+    await store.authenticateLocalOwner(username: _username, password: _password);
     expect(await store.schedules.enqueueDue(), 0);
     expect((await store.schedules.listOwned()).single.state,
         LocalScheduleState.paused);
@@ -1000,6 +1002,7 @@ void main() {
     await unrelated.writeAsString('keep this unrelated file');
 
     now = DateTime.utc(2026, 12, 2, 11, 6);
+    await store.authenticateLocalOwner(username: _username, password: _password);
     await store.dispatchDueLocalSchedulesForeground(maxJobs: 1);
     final retained = await outputFiles();
     expect(await firstOutput.exists(), isFalse);

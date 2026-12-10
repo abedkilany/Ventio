@@ -7,11 +7,20 @@ import 'package:path/path.dart' as p;
 /// open mode. Never open/truncate a candidate in the shared destination folder.
 /// Final publication remains the caller's platform-specific no-replace move.
 final class LocalReportStaging {
-  LocalReportStaging._(this._directory, this.file);
+  LocalReportStaging._(
+    this._directory,
+    this.file,
+  );
 
   final Directory _directory;
   final File file;
+  String? _resolvedDirectoryPath;
   bool _ownsFile = false;
+
+  /// Compare filesystem identity so Windows path namespaces and separators
+  /// do not change the result of a security check.
+  static Future<bool> sameDirectoryIdentity(String left, String right) =>
+      FileSystemEntity.identical(left, right);
 
   static Future<LocalReportStaging> create(String targetPath) async {
     final directory = await Directory(p.dirname(targetPath))
@@ -21,11 +30,19 @@ final class LocalReportStaging {
       File(p.join(directory.path, 'report.partial')),
     );
     try {
+      staging._resolvedDirectoryPath = await directory.resolveSymbolicLinks();
       await staging.file.create(exclusive: true);
       staging._ownsFile = true;
       return staging;
     } on Object {
-      await staging.dispose();
+      if (staging._resolvedDirectoryPath != null) {
+        try {
+          await staging.dispose();
+        } on Object {
+          // Preserve the original creation error. A changed staging identity
+          // is deliberately left untouched for safety.
+        }
+      }
       rethrow;
     }
   }
@@ -36,8 +53,11 @@ final class LocalReportStaging {
             FileSystemEntityType.directory ||
         await FileSystemEntity.type(file.path, followLinks: false) !=
             FileSystemEntityType.file ||
-        p.normalize(await _directory.resolveSymbolicLinks()) !=
-            p.normalize(p.absolute(_directory.path))) {
+        _resolvedDirectoryPath == null ||
+        !await sameDirectoryIdentity(
+          _directory.path,
+          _resolvedDirectoryPath!,
+        )) {
       throw const FileSystemException('Report staging identity changed.');
     }
     return file.open(mode: FileMode.writeOnly);
@@ -48,8 +68,11 @@ final class LocalReportStaging {
     // directory link. Only the allocated temporary name may be removed.
     if (await FileSystemEntity.type(_directory.path, followLinks: false) !=
             FileSystemEntityType.directory ||
-        p.normalize(await _directory.resolveSymbolicLinks()) !=
-            p.normalize(p.absolute(_directory.path))) {
+        _resolvedDirectoryPath == null ||
+        !await sameDirectoryIdentity(
+          _directory.path,
+          _resolvedDirectoryPath!,
+        )) {
       throw const FileSystemException('Report staging directory changed.');
     }
     final type = await FileSystemEntity.type(file.path, followLinks: false);
