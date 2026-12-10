@@ -578,9 +578,65 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
 
+  posix-publication:
+    if: ${{ inputs.mode == 'full-regression' }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: subosito/flutter-action@v2.15.0
+        with:
+          flutter-version: '3.44.1'
+          channel: stable
+          cache: true
+      - name: Resolve pinned Flutter dependencies
+        working-directory: packages/ventio_native_client
+        run: |
+          set -euo pipefail
+          flutter --version --machine > "$RUNNER_TEMP/posix-sdk.json"
+          python -c 'import json,os; s=json.load(open(os.path.join(os.environ["RUNNER_TEMP"],"posix-sdk.json"))); assert s["frameworkVersion"]=="3.44.1" and s["dartSdkVersion"]=="3.12.1"'
+          flutter pub get --enforce-lockfile
+      - name: Execute both POSIX publication cases and require two passes
+        working-directory: packages/ventio_native_client
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/posix-publication"
+          mkdir -p "$root"
+          cp "$RUNNER_TEMP/posix-sdk.json" "$root/sdk.json"
+          timeout 300 flutter test --no-pub --reporter=json --concurrency=1 test/platform/stage089_report_csv_export_service_test.dart --plain-name S089-POSIX-PUBLISH > "$root/flutter-test.jsonl" 2>&1
+          PYTHONPATH=../../tools/verification python - "$root" <<'PY'
+          import json, os, pathlib, sys, vito
+          root = pathlib.Path(sys.argv[1])
+          cases, _ = vito.parse_log(root / "flutter-test.jsonl", [vito.POSIX_PATH])
+          expected = {(vito.POSIX_PATH, name): "PASS" for name in vito.POSIX_NAMES}
+          if cases != expected:
+              raise SystemExit("Expected exactly the two passing POSIX cases")
+          (root / "result.json").write_text(json.dumps({
+              "commit": os.environ["GITHUB_SHA"],
+              "run_id": os.environ["GITHUB_RUN_ID"],
+              "attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "cases": [{"path": p, "name": n, "status": status}
+                        for (p, n), status in sorted(cases.items())]
+          }, indent=2) + "\n", encoding="utf-8")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vito-posix-publication
+          path: ${{ runner.temp }}/posix-publication/
+          if-no-files-found: error
+          retention-days: 90
+
   aggregate:
     if: ${{ always() && inputs.mode != 'plan-only' && needs.plan.result == 'success' }}
-    needs: [plan, windows-watchdog-preflight, execute, additional-local-tests]
+    needs: [plan, windows-watchdog-preflight, execute, additional-local-tests, posix-publication]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -604,6 +660,7 @@ jobs:
         env:
           EXECUTE_RESULT: ${{ needs.execute.result }}
           SUPPLEMENTAL_RESULT: ${{ needs.additional-local-tests.result }}
+          POSIX_RESULT: ${{ needs.posix-publication.result }}
           VITO_MODE: ${{ inputs.mode }}
         run: |
           mkdir -p evidence
@@ -612,7 +669,7 @@ jobs:
             name="$(basename "$dir")"
             mv "$dir" "evidence/${name#vito-evidence-}"
           done
-          if [ "$VITO_MODE" = full-regression ] && [ "$SUPPLEMENTAL_RESULT" != success ]; then
+          if [ "$VITO_MODE" = full-regression ] && { [ "$SUPPLEMENTAL_RESULT" != success ] || [ "$POSIX_RESULT" != success ]; }; then
             EXECUTE_RESULT=failure
           fi
           python tools/verification/vito_scoped.py aggregate --plan vito-plan/plan.json --evidence evidence --output vito-result --run-id "$GITHUB_RUN_ID" --execute-result "$EXECUTE_RESULT"

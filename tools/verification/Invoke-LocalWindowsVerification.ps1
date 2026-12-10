@@ -300,6 +300,16 @@ function Get-FlutterTestCounts {
             ) {
                 $allowed = $true
             }
+            elseif (
+                $relativePath -ceq 'test/platform/stage089_report_csv_export_service_test.dart' -and
+                $skipReason -ceq 'POSIX publication requires Linux' -and
+                $testName -cin @(
+                    'S089 POSIX no-replace publication S089-POSIX-PUBLISH creates the complete destination atomically',
+                    'S089 POSIX no-replace publication S089-POSIX-PUBLISH preserves a destination created during publication and cleans temp'
+                )
+            ) {
+                $allowed = $true
+            }
             $item = [pscustomobject]@{
                 name = $testName
                 path = $relativePath

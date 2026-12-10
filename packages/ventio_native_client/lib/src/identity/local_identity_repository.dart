@@ -25,12 +25,14 @@ Future<void> revokeExtensionActionGrantsForRemovalWithin(
   final prefix = '$_extensionRolePermissionPrefix[${jsonEncode(moduleId)},';
   await executor.delete(
     localRolePermissionsTableName,
-    where: 'workspace_id IN (SELECT workspace_id FROM '
+    where:
+        'workspace_id IN (SELECT workspace_id FROM '
         '$localWorkspaceTableName WHERE singleton = 1) '
         'AND substr(permission_key, 1, ?) = ?',
     whereArgs: [prefix.length, prefix],
   );
 }
+
 const localOperationPermissionKeys = <String>{
   'platform.records.read',
   'platform.records.create',

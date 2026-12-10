@@ -19,6 +19,20 @@ ALLOWED = {
     "test/database/official_inventory_host_sqlite_integration_test.dart":
         "explicitly enabled disposable loopback PostgreSQL test database",
 }
+POSIX_PATH = "test/platform/stage089_report_csv_export_service_test.dart"
+POSIX_NAMES = frozenset({
+    "S089 POSIX no-replace publication S089-POSIX-PUBLISH creates the complete destination atomically",
+    "S089 POSIX no-replace publication S089-POSIX-PUBLISH preserves a destination created during publication and cleans temp",
+})
+POSIX_REASON = "POSIX publication requires Linux"
+
+
+def allowed_skip(path, name, reason):
+    if path == POSIX_PATH:
+        return name in POSIX_NAMES and reason == POSIX_REASON
+    return path in ALLOWED and ALLOWED[path] in reason
+
+
 EXCLUSIVE = frozenset({
     "test/records/local_record_permissions_test.dart",
     "test/security/stage043_field_permissions_test.dart",
@@ -162,7 +176,7 @@ def parse_log(path, assigned):
                 raise ValueError("Duplicate or out-of-shard case")
             if e.get("skipped"):
                 reason = t.get("metadata", {}).get("skipReason") or ""
-                if f not in ALLOWED or ALLOWED[f] not in reason:
+                if not allowed_skip(f, t["name"], reason):
                     raise ValueError("Unexpected skip: " + str(k))
             cases[k] = "SKIP" if e.get("skipped") else "PASS"
             elapsed = e["time"] - start

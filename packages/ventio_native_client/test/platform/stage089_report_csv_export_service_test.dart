@@ -9,28 +9,39 @@ import 'package:ventio_native_client/src/platform/applications/local_sample_repo
 import 'package:ventio_native_client/src/platform/applications/stage089_report_csv_export_service.dart';
 
 void main() {
-  test('S089-STAGING-IDENTITY rejects a replaced directory before write, publish and cleanup', () async {
-    final root = await Directory.systemTemp.createTemp('s089-staging-');
-    addTearDown(() => root.delete(recursive: true));
-    final destination = File('${root.path}${Platform.pathSeparator}out.csv');
-    final staging = await LocalReportStaging.create(destination.path);
-    final originalPath = staging.file.parent.path;
-    final handle = await staging.openForWrite();
-    await handle.writeString('original export');
-    await handle.flush();
-    await handle.close();
+  test(
+    'S089-STAGING-IDENTITY rejects a replaced directory before write, publish and cleanup',
+    () async {
+      final root = await Directory.systemTemp.createTemp('s089-staging-');
+      addTearDown(() => root.delete(recursive: true));
+      final destination = File('${root.path}${Platform.pathSeparator}out.csv');
+      final staging = await LocalReportStaging.create(destination.path);
+      final originalPath = staging.file.parent.path;
+      final handle = await staging.openForWrite();
+      await handle.writeString('original export');
+      await handle.flush();
+      await handle.close();
 
-    final moved = await Directory(originalPath).rename('$originalPath-moved');
-    await Directory(originalPath).create();
-    await staging.file.writeAsString('foreign file');
-    await expectLater(staging.openForWrite(), throwsA(isA<FileSystemException>()));
-    await expectLater(staging.validateForPublish(), throwsA(isA<FileSystemException>()));
-    await expectLater(staging.dispose(), throwsA(isA<FileSystemException>()));
-    expect(await staging.file.readAsString(), 'foreign file');
-    expect(await destination.exists(), isFalse);
-    final movedFile = File('${moved.path}${Platform.pathSeparator}report.partial');
-    expect(await movedFile.readAsString(), 'original export');
-  });
+      final moved = await Directory(originalPath).rename('$originalPath-moved');
+      await Directory(originalPath).create();
+      await staging.file.writeAsString('foreign file');
+      await expectLater(
+        staging.openForWrite(),
+        throwsA(isA<FileSystemException>()),
+      );
+      await expectLater(
+        staging.validateForPublish(),
+        throwsA(isA<FileSystemException>()),
+      );
+      await expectLater(staging.dispose(), throwsA(isA<FileSystemException>()));
+      expect(await staging.file.readAsString(), 'foreign file');
+      expect(await destination.exists(), isFalse);
+      final movedFile = File(
+        '${moved.path}${Platform.pathSeparator}report.partial',
+      );
+      expect(await movedFile.readAsString(), 'original export');
+    },
+  );
 
   test('S089-LEAD01 calculated output IDs are not physical source fields', () {
     const report = ReportDefinition(
@@ -979,7 +990,7 @@ void main() {
         );
         expect(directory.listSync().whereType<File>(), hasLength(1));
       },
-      skip: Platform.isWindows,
+      skip: Platform.isWindows ? 'POSIX publication requires Linux' : false,
     );
 
     test(
@@ -1039,7 +1050,7 @@ void main() {
         expect(await destination.readAsString(), original);
         expect(directory.listSync().whereType<File>(), hasLength(1));
       },
-      skip: Platform.isWindows,
+      skip: Platform.isWindows ? 'POSIX publication requires Linux' : false,
     );
   });
 

@@ -1051,8 +1051,7 @@ void main() {
     () async {
       final fixture = await _openFixture();
       const otherModule = 'com.example.s072_manual_other';
-      const actionPermission =
-          'extension.com_example_s072_manual.asset.update';
+      const actionPermission = 'extension.com_example_s072_manual.asset.update';
       try {
         final store = fixture.store;
         final bundle = await store.exportBundle(_module);
@@ -1079,12 +1078,16 @@ void main() {
           displayName: 'Other fixture',
           description: 'Independent permission lifecycle fixture.',
         );
-        final otherDefinition = jsonDecode(
-          jsonEncode(_assetDefinition())
-              .replaceAll(_module, otherModule)
-              .replaceAll('com_example_s072_manual',
-                  'com_example_s072_manual_other'),
-        ) as Map<String, dynamic>;
+        final otherDefinition =
+            jsonDecode(
+                  jsonEncode(_assetDefinition())
+                      .replaceAll(_module, otherModule)
+                      .replaceAll(
+                        'com_example_s072_manual',
+                        'com_example_s072_manual_other',
+                      ),
+                )
+                as Map<String, dynamic>;
         await store.saveDocType(otherDefinition);
         await store.installBundle(await store.exportBundle(otherModule));
         await store.activate(otherModule);

@@ -99,6 +99,23 @@ class VitoTests(unittest.TestCase):
         cases, _ = self.parse(e, [f])
         self.assertEqual(cases[(f, "case")], "SKIP")
 
+    def test_posix_windows_skip_is_exact(self):
+        for name in vito.POSIX_NAMES:
+            e = self.events(vito.POSIX_PATH)
+            e[-2]["skipped"] = True
+            e[-3]["test"]["name"] = name
+            e[-3]["test"]["metadata"]["skipReason"] = vito.POSIX_REASON
+            cases, _ = self.parse(e, [vito.POSIX_PATH])
+            self.assertEqual(cases[(vito.POSIX_PATH, name)], "SKIP")
+            for wrong_name, wrong_reason in (
+                ("unrelated test", vito.POSIX_REASON), (name, ""), (name, "other reason")
+            ):
+                invalid = copy.deepcopy(e)
+                invalid[-3]["test"]["name"] = wrong_name
+                invalid[-3]["test"]["metadata"]["skipReason"] = wrong_reason
+                with self.assertRaises(ValueError):
+                    self.parse(invalid, [vito.POSIX_PATH])
+
     def test_missing_artifact_rejected(self):
         with tempfile.TemporaryDirectory() as d:
             with self.assertRaises(ValueError):
