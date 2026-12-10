@@ -1167,7 +1167,11 @@ try {
                         'test/security/stage044_local_report_projection_test.dart'
                     )
                     $serial = @($paths | Where-Object { $_ -cin $exclusive }).Count -gt 0
-                    $expectedConcurrency = if ($serial) { 1 } else { 2 }
+                    $model = if ($manifest.PSObject.Properties.Name -contains 'execution_model') { $manifest.execution_model } else { $null }
+                    if ($null -ne $model -and $model -cne 'serial-files-v2') {
+                        throw 'Unknown shard execution model.'
+                    }
+                    $expectedConcurrency = if ($model -ceq 'serial-files-v2' -or $serial) { 1 } else { 2 }
                     if ($manifest.concurrency -ne $expectedConcurrency) {
                         throw 'Shard concurrency violates the resource isolation policy.'
                     }

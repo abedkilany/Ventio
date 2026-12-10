@@ -28,7 +28,27 @@ class VitoTests(unittest.TestCase):
         p = vito.plan(list(h["files"]), h, 6, "historical")
         vito.validate_plan(p, list(h["files"]), "historical")
         self.assertLess(max(s["estimated_wall_seconds"] for s in p["shards"]) -
-                        min(s["estimated_wall_seconds"] for s in p["shards"]), 30)
+                        min(s["estimated_wall_seconds"] for s in p["shards"]),
+                        max(vito.weight(row) for row in h["files"].values()) + 1)
+
+    def test_measured_wall_time_and_sixteen_runners(self):
+        schedule = vito.load(vito.SCHEDULE)
+        files = sorted(schedule["files"])
+        self.assertEqual(len(files), 237)
+        p = vito.plan(files, self.history, 16, "candidate", schedule)
+        vito.validate_plan(p, files, "candidate")
+        self.assertEqual(len(p["shards"]), 16)
+        self.assertEqual(p["unknown_files"], [])
+        self.assertEqual(p["scheduling_source"], 48567381534)
+        self.assertTrue(all(s["concurrency"] == 1 for s in p["shards"]))
+        self.assertTrue(all(s["weight_seconds"] == s["estimated_wall_seconds"]
+                            for s in p["shards"]))
+        self.assertAlmostEqual(sum(s["weight_seconds"] for s in p["shards"]),
+                               sum(vito.weight(row) for row in schedule["files"].values()),
+                               places=2)
+        self.assertLess(max(s["estimated_wall_seconds"] for s in p["shards"]), 660)
+        with self.assertRaises(ValueError):
+            vito.plan(files, self.history, 17, "candidate", schedule)
 
     def test_resource_isolation(self):
         files = sorted(vito.EXCLUSIVE) + self.files

@@ -12,6 +12,9 @@ from urllib.parse import unquote, urlparse
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 NATIVE = ROOT / "packages/ventio_native_client"
 HISTORY = pathlib.Path(__file__).with_name("vito-history.json")
+SCHEDULE = pathlib.Path(__file__).with_name("vito-schedule-timings.json")
+MAX_RUNNERS = 16
+EXECUTION_MODEL = "serial-files-v2"
 PREFIX = "packages/ventio_native_client/"
 ALLOWED = {
     "test/application_runtime/host_backed_extension_flow_test.dart":
@@ -79,34 +82,46 @@ def weight(row):
     return max(1.0, seconds)
 
 
-def plan(files, history, count, commit):
-    if len(files) != len(set(files)) or not files or not 1 <= count <= min(8, len(files)):
+def plan(files, history, count, commit, schedule=None):
+    if len(files) != len(set(files)) or not files or not 1 <= count <= min(MAX_RUNNERS, len(files)):
         raise ValueError("Invalid inventory or runner count")
     rows = history["files"]
-    known = [weight(rows[f]) for f in files if f in rows]
+    measured = (schedule or {}).get("files", {})
+    known = [weight(measured[f]) for f in files if f in measured]
+    if not known:
+        known = [weight(rows[f]) for f in files if f in rows]
     fallback = max(10.0, statistics.median(known)) if known else 30.0
-    weights = {f: weight(rows[f]) if f in rows else fallback for f in files}
+    # The guarded executor launches one Flutter subprocess per file, serially.
+    # Measured wall time includes process startup and is scheduling-only evidence.
+    weights = {
+        f: weight(measured[f]) if f in measured else
+        max(fallback, weight(rows[f]) + 5.0) if f in rows and measured else
+        weight(rows[f]) if f in rows else fallback
+        for f in files
+    }
     shards = [{"schema": 1, "id": f"native-{i+1:02}", "commit": commit,
-               "files": [], "weight_seconds": 0.0} for i in range(count)]
-    # Seed resource-sensitive suites on different runners when possible.
+               "execution_model": EXECUTION_MODEL,
+               "files": [], "weight_seconds": 0.0, "concurrency": 1}
+              for i in range(count)]
+    # Seed resource-sensitive suites separately; all runners remain serial.
     exclusive = sorted(set(files) & EXCLUSIVE, key=lambda p: (-weights[p], p))
-    ordered = exclusive + sorted(set(files) - EXCLUSIVE, key=lambda p: (-weights[p], p))
-    for f in ordered:
-        def projected(s):
-            serial = f in EXCLUSIVE or bool(EXCLUSIVE.intersection(s["files"]))
-            # Historical seconds are cumulative case time, not elapsed wall time.
-            return (s["weight_seconds"] + weights[f]) / (1.0 if serial else 1.5)
-        shard = min(shards, key=lambda s: (projected(s), s["id"]))
+    for i, f in enumerate(exclusive):
+        shard = shards[i % count]
         shard["files"].append(f)
         shard["weight_seconds"] += weights[f]
-    for s in shards:
-        s["files"].sort()
-        s["concurrency"] = 1 if EXCLUSIVE.intersection(s["files"]) else 2
-        s["weight_seconds"] = round(s["weight_seconds"], 3)
-        s["estimated_wall_seconds"] = round(s["weight_seconds"] / (1.0 if s["concurrency"] == 1 else 1.5), 3)
+    for f in sorted(set(files) - EXCLUSIVE, key=lambda p: (-weights[p], p)):
+        shard = min(shards, key=lambda s: (s["weight_seconds"], s["id"]))
+        shard["files"].append(f)
+        shard["weight_seconds"] += weights[f]
+    for shard in shards:
+        shard["files"].sort()
+        shard["weight_seconds"] = round(shard["weight_seconds"], 3)
+        shard["estimated_wall_seconds"] = shard["weight_seconds"]
     return {"schema": 1, "commit": commit, "files": sorted(files), "shards": shards,
-            "unknown_files": sorted(set(files)-set(rows)),
-            "fallback_seconds": fallback, "historical_source": history.get("source_run")}
+            "execution_model": EXECUTION_MODEL,
+            "unknown_files": sorted(set(files)-set(measured or rows)),
+            "fallback_seconds": fallback, "historical_source": history.get("source_run"),
+            "scheduling_source": (schedule or {}).get("source_run")}
 
 
 def validate_plan(p, files, commit):
@@ -114,15 +129,21 @@ def validate_plan(p, files, commit):
         raise ValueError("Wrong plan revision or inventory")
     shards = p["shards"]
     ids = [s["id"] for s in shards]
-    if not 1 <= len(ids) <= 8 or len(ids) != len(set(ids)):
+    model = p.get("execution_model")
+    if model not in (None, EXECUTION_MODEL):
+        raise ValueError("Unknown execution model")
+    cap = MAX_RUNNERS if model == EXECUTION_MODEL else 8
+    if not 1 <= len(ids) <= cap or len(ids) != len(set(ids)):
         raise ValueError("Invalid shard identities")
     assigned = []
     for s in shards:
         if s["schema"] != 1 or s["commit"] != commit or not s["files"]:
             raise ValueError("Invalid shard")
-        if not re.fullmatch(r"native-0[1-8]", s["id"]):
+        if s["id"] not in {f"native-{i:02}" for i in range(1, cap + 1)}:
             raise ValueError("Invalid shard ID")
-        expected_concurrency = 1 if EXCLUSIVE.intersection(s["files"]) else 2
+        if s.get("execution_model") != model:
+            raise ValueError("Shard execution model mismatch")
+        expected_concurrency = 1 if model == EXECUTION_MODEL or EXCLUSIVE.intersection(s["files"]) else 2
         if s.get("concurrency") != expected_concurrency:
             raise ValueError("Invalid resource isolation policy")
         assigned.extend(s["files"])
@@ -259,9 +280,10 @@ def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="command", required=True)
     q = sub.add_parser("plan")
-    q.add_argument("--runners", type=int, default=6)
+    q.add_argument("--runners", type=int, default=MAX_RUNNERS)
     q.add_argument("--output", type=pathlib.Path, required=True)
     q.add_argument("--history", type=pathlib.Path, default=HISTORY)
+    q.add_argument("--schedule", type=pathlib.Path, default=SCHEDULE)
     q = sub.add_parser("aggregate")
     q.add_argument("--plan", type=pathlib.Path, required=True)
     q.add_argument("--evidence", type=pathlib.Path, required=True)
@@ -285,7 +307,7 @@ def main():
                            "files": {f: {"seconds": round(weight(r), 3), "cases": r["cases"],
                                          "timed": r["cases"]} for f, r in sorted(rows.items())}})
     elif args.command == "plan":
-        p = plan(files, load(args.history), args.runners, commit)
+        p = plan(files, load(args.history), args.runners, commit, load(args.schedule))
         validate_plan(p, files, commit)
         save(args.output / "plan.json", p)
         for s in p["shards"]:

@@ -15,7 +15,7 @@ def select(inventory, requested):
     return sorted(paths)
 
 
-def scoped_plan(inventory, history, requested, runners, commit, mode, source_run=""):
+def scoped_plan(inventory, history, requested, runners, commit, mode, source_run="", schedule=None):
     if mode not in {"plan-only", "targeted", "repair", "full-regression"}:
         raise ValueError("Unknown mode")
     if mode == "repair" and not re.fullmatch(r"[1-9][0-9]*", source_run):
@@ -27,9 +27,9 @@ def scoped_plan(inventory, history, requested, runners, commit, mode, source_run
     files = select(inventory, requested) if requested.strip() else sorted(inventory)
     if mode in {"targeted", "repair"} and not requested.strip():
         raise ValueError("Explicit file selection required")
-    if not 1 <= runners <= 8:
+    if not 1 <= runners <= vito.MAX_RUNNERS:
         raise ValueError("Invalid runner count")
-    p = vito.plan(files, history, min(runners, len(files)), commit)
+    p = vito.plan(files, history, min(runners, len(files)), commit, schedule)
     vito.validate_plan(p, files, commit)
     p["scope"] = mode
     p["source_run"] = source_run or None
@@ -165,9 +165,10 @@ def main():
     q.add_argument("--mode", required=True)
     q.add_argument("--files", default="")
     q.add_argument("--source-run", default="")
-    q.add_argument("--runners", type=int, default=6)
+    q.add_argument("--runners", type=int, default=vito.MAX_RUNNERS)
     q.add_argument("--output", type=pathlib.Path, required=True)
     q.add_argument("--history", type=pathlib.Path, default=vito.HISTORY)
+    q.add_argument("--schedule", type=pathlib.Path, default=vito.SCHEDULE)
     q = sub.add_parser("aggregate")
     q.add_argument("--plan", type=pathlib.Path, required=True)
     q.add_argument("--evidence", type=pathlib.Path, required=True)
@@ -185,7 +186,7 @@ def main():
     inventory, commit = vito.inventory(), vito.git("rev-parse", "HEAD")
     history = vito.load(args.history if args.command == "plan" else vito.HISTORY)
     if args.command == "plan":
-        p = scoped_plan(inventory, history, args.files, args.runners, commit, args.mode, args.source_run)
+        p = scoped_plan(inventory, history, args.files, args.runners, commit, args.mode, args.source_run, vito.load(args.schedule))
         vito.save(args.output / "plan.json", p)
         for s in p["shards"]:
             vito.save(args.output / (s["id"] + ".json"), s)
