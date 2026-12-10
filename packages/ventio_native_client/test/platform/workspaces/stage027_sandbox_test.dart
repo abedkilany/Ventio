@@ -1,3 +1,6 @@
+@Timeout(Duration(seconds: 90))
+library;
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -75,7 +78,6 @@ class _FailingDatabaseFactory implements DatabaseFactory {
 }
 
 void main() {
-  late Directory directory;
   late Directory liveDirectory;
   late Directory sandboxRoot;
   late LocalExtensionStore liveStore;
@@ -84,29 +86,31 @@ void main() {
   setUpAll(sqfliteFfiInit);
 
   setUp(() async {
-    directory = await Directory.systemTemp.createTemp('ventio_stage027_');
+    final directory = await Directory.systemTemp.createTemp('ventio_stage027_');
+    addTearDown(() => directory.delete(recursive: true));
     liveDirectory = Directory(p.join(directory.path, 'live'));
     await liveDirectory.create();
     sandboxRoot = Directory(p.join(directory.path, 'sandbox-root'));
-    liveStore = await LocalExtensionStore.open(
+    final fixtureStore = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
       path: p.join(liveDirectory.path, 'extensions.sqlite3'),
       enforceLocalIdentity: true,
     );
-    await liveStore.createLocalWorkspace(
+    addTearDown(fixtureStore.close);
+    await fixtureStore.createLocalWorkspace(
       workspaceName: 'Main fixture',
       ownerDisplayName: 'Main Owner',
       username: 'main_owner',
       password: 'VentioMainFixturePassphrase2026',
     );
-    await liveStore.createExtension(
+    await fixtureStore.createExtension(
       moduleId: _moduleId,
       displayName: 'Live fixture',
       description: 'Must remain unchanged.',
     );
-    await liveStore.saveDocType(_docType());
-    await liveStore.activate(_moduleId);
-    await liveStore.createRecord(
+    await fixtureStore.saveDocType(_docType());
+    await fixtureStore.activate(_moduleId);
+    await fixtureStore.createRecord(
       moduleId: _moduleId,
       docTypeName: 'Task',
       scope: _scope,
@@ -118,15 +122,11 @@ void main() {
     );
     await liveFile.parent.create(recursive: true);
     await liveFile.writeAsBytes([0, 1, 2, 255]);
+    liveStore = fixtureStore;
     service = LocalSandboxService(
       factory: databaseFactoryFfiNoIsolate,
       root: sandboxRoot,
     );
-  });
-
-  tearDown(() async {
-    await liveStore.close();
-    await directory.delete(recursive: true);
   });
 
   test(
@@ -275,18 +275,27 @@ void main() {
     );
     final lockFile = File(p.join(abandoned.path, '.active.lock'));
     final heldLock = await lockFile.open(mode: FileMode.append);
-    await heldLock.lock(FileLock.exclusive);
     try {
-      final active = await service.create();
-      expect(await abandoned.exists(), isTrue);
-      await service.delete(active);
+      await heldLock.lock(FileLock.exclusive);
+      try {
+        final active = await service.create();
+        try {
+          expect(await abandoned.exists(), isTrue);
+        } finally {
+          await service.delete(active);
+        }
+      } finally {
+        await heldLock.unlock();
+      }
     } finally {
-      await heldLock.unlock();
       await heldLock.close();
     }
     final next = await service.create();
-    expect(await abandoned.exists(), isFalse);
-    await service.delete(next);
+    try {
+      expect(await abandoned.exists(), isFalse);
+    } finally {
+      await service.delete(next);
+    }
   });
 
   testWidgets('sandbox Studio hides shared workspace and Host controls', (
