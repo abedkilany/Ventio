@@ -494,6 +494,9 @@ void main() {
     'S075-NATIVE15 later field denial rolls back earlier automatic effects and records a terminal delivery failure',
     () async {
       final recordUpdates = <SqfliteLoggerSqlEvent<int>>[];
+      // The experimental logger is confined to this test to observe the
+      // intermediate SQL write before the transaction rolls it back.
+      // ignore: experimental_member_use
       final factory = SqfliteDatabaseFactoryLogger(
         databaseFactoryFfiNoIsolate,
         options: SqfliteLoggerOptions(

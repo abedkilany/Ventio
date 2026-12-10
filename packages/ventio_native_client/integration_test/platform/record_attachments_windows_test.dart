@@ -149,9 +149,19 @@ void main() {
       final sourcePath = find.byKey(const ValueKey('attachment-source-path'));
       await tester.ensureVisible(sourcePath);
       await tester.enterText(sourcePath, sourceOne.path);
-      await tester.tap(find.byKey(const ValueKey('attachment-upload')));
+      final upload = find.byKey(const ValueKey('attachment-upload'));
+      await tester.ensureVisible(upload);
       await tester.pumpAndSettle();
-      expect(find.text('guide.txt'), findsOneWidget);
+      expect(upload.hitTestable(), findsOneWidget);
+      await tester.tap(upload.hitTestable());
+      // Native filesystem work may outlast the last scheduled frame.
+      final uploadedGuide = find.text('guide.txt');
+      for (var attempt = 0; attempt < 100; attempt++) {
+        await tester.pumpAndSettle();
+        if (uploadedGuide.evaluate().isNotEmpty) break;
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+      expect(uploadedGuide, findsOneWidget);
 
       final destination = find.byKey(
         const ValueKey('attachment-export-directory'),

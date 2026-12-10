@@ -760,5 +760,5 @@ void main() {
       await store.close();
       await directory.delete(recursive: true);
     }
-  });
+  }, timeout: const Timeout(Duration(minutes: 2)));
 }

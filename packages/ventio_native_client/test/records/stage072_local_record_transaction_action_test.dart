@@ -430,10 +430,12 @@ Future<_ActionRepositoryFixture> _openActionRepository(
     options: OpenDatabaseOptions(singleInstance: false),
   );
   final transactions = LocalStoreTransactionCoordinator(database, fixture.path);
+  late final LocalSchemaRepository schema;
   final identity = LocalIdentityRepository(
     transactions: transactions,
     enforceIdentity: true,
     clock: _clock,
+    extensionSchema: () => schema,
   );
   if (writer) {
     await identity.authenticateLocalOwner(
@@ -451,7 +453,7 @@ Future<_ActionRepositoryFixture> _openActionRepository(
       password: _password,
     );
   }
-  final schema = LocalSchemaRepository(
+  schema = LocalSchemaRepository(
     transactions: transactions,
     identity: identity,
   );

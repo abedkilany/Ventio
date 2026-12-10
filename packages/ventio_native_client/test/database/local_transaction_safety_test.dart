@@ -137,6 +137,7 @@ class _IndependentWriter {
 void main() {
   late Directory directory;
   final stores = <LocalExtensionStore>[];
+  final writers = <_IndependentWriter>[];
 
   setUpAll(() {
     sqfliteFfiInit();
@@ -145,9 +146,13 @@ void main() {
   setUp(() async {
     directory = await Directory.systemTemp.createTemp('ventio_s003_');
     stores.clear();
+    writers.clear();
   });
 
   tearDown(() async {
+    for (final writer in writers.reversed) {
+      await writer.close();
+    }
     for (final store in stores.reversed) {
       await store.close();
     }
@@ -423,13 +428,13 @@ void main() {
         username: _writerOwner,
         password: _writerPassword,
       );
+      writers.add(writerOne);
       final writerTwo = await _IndependentWriter.start(
         path,
         username: _writerOwner,
         password: _writerPassword,
       );
-      addTearDown(writerOne.close);
-      addTearDown(writerTwo.close);
+      writers.add(writerTwo);
       final reportResults = await Future.wait([
         writerOne.invoke(
           'report',
@@ -529,8 +534,13 @@ void main() {
       expect([6.0, 9.0], contains(record.values['quantity']));
       final database = await databaseFactoryFfi.openDatabase(
         dbPath('concurrent'),
+        options: OpenDatabaseOptions(singleInstance: false),
       );
-      expect(await integrityCheck(database), 'ok');
+      try {
+        expect(await integrityCheck(database), 'ok');
+      } finally {
+        await database.close();
+      }
     },
   );
 

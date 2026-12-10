@@ -298,8 +298,8 @@ class LocalIdentityRepository
     required this._transactions,
     required this._enforceIdentity,
     required this._clock,
-    LocalSchemaReadPort Function()? extensionSchema,
-  }) : _extensionSchema = extensionSchema;
+    this._extensionSchema,
+  });
 
   final DateTime Function() _clock;
   final LocalStoreTransactionBoundary _transactions;
