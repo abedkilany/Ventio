@@ -41,3 +41,33 @@ jobs:
             await github.rest.actions.createWorkflowDispatch({...repo, workflow_id, ref: 'main',
               inputs: {mode: 'full-regression', runners: '16', files: '', source_run: '', wave_id: '', authorization: 'AUTHORIZE_PRODUCT_TESTS'}});
             await reply('VITO full regression dispatched on main with 16 runners. Follow: https://github.com/abedkilany/Ventio/actions/workflows/vito-standalone-regression.yml');
+
+  format-preview:
+    if: ${{ github.repository == 'abedkilany/Ventio' && github.event.issue.number == 45 && !github.event.issue.pull_request && github.event.issue.state == 'open' && github.event.comment.user.id == 153457997 && github.actor == 'abedkilany' && github.event.comment.body == '/vito format s072' && github.run_attempt == 1 }}
+    runs-on: windows-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2.15.0
+        with:
+          flutter-version: '3.44.1'
+          channel: stable
+          cache: true
+      - name: Obtain exact formatter patch without product tests
+        working-directory: packages/ventio_native_client
+        shell: pwsh
+        run: |
+          flutter pub get --enforce-lockfile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $path = 'test/records/stage072_local_record_transaction_action_test.dart'
+          dart format $path
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff -- $path
+          git hash-object -- $path
+          dart format --output=none --set-exit-if-changed $path
+          exit $LASTEXITCODE
